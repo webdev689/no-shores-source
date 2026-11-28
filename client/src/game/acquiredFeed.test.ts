@@ -128,3 +128,28 @@ test("short lines and rows are capped apart: a kill's currency, XP and reputatio
   wait(500);
   assert.equal(rows(), 11, 'a sixth line sends the oldest line, not a row, once it has faded');
 });
+
+test("a bounty taken and a quest acquired each stand as a row under the Journal's pictures, with no count", () => {
+  const { shown } = feed();
+  const plain = { count: 1, rarity: null, glyph: 'empty', tint: 0, item: null, emblem: null, icon: null } as const;
+  shown.tell([
+    { ...plain, key: 'bounty-0', name: 'Lantern Run', bounty: 0, bare: true, compact: false, word: null },
+    {
+      ...plain,
+      key: 'quest-house',
+      name: 'A House of Your Own',
+      banner: 'story-crown',
+      bare: true,
+      compact: false,
+      word: null,
+    },
+  ]);
+  const node = shown.node(sizes, VIEW, false);
+  assert.ok(node);
+  const laid = layout({ width: 'grow', height: 'grow', children: [node] } as Node, { x: 0, y: 0, ...VIEW }, { face });
+  const pictures = laid.flatMap((each) => (each.node.picture ? [each.node.picture.key] : []));
+  assert.ok(pictures.includes('bounty face 0'), "the board's poster");
+  assert.ok(pictures.includes('banner story-crown'), "the road's banner");
+  const counts = laid.filter((each) => each.node.text?.words === '+1');
+  assert.equal(counts.length, 0, 'neither counts');
+});

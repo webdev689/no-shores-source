@@ -1,6 +1,6 @@
 // The ship's tab of the menu, drawn by the game. Manage: its papers (what the naval rules say a ship of its hull is),
 // its power with a meter to its next level, its four modules and those carried, each a tile opening the module's
-// page with its node grid, its materials and its hands. Crew: each officer by name, post and grade, their level's
+// page with its node grid, and its hands. Crew: each officer by name, post and grade, their level's
 // meter, their duty and the presses that change it, paying them off, and their node grid on a page of their own. Then
 // the Shipwright's wares, part of the Harbourmaster's counter (harbour/harbourPage.ts); and the muster of the
 // officers of the day, on the screen of the faction pledged to's keeper, whose counter signs them on.
@@ -32,7 +32,6 @@ import { headingNode, hintNode, shipPage } from './menuPages.ts';
 import {
   NO_OFFERS,
   type OfficerShown,
-  SHIP_MATERIALS,
   carriedModules,
   fittedOf,
   moduleGlyph,
@@ -141,33 +140,9 @@ function emptySlot(name: string, glyph: Parameters<typeof glyphNode>[0]): Node {
   };
 }
 
-/** Its four materials in one row, each glyph at twice its cells so its grain and rings read, its count and name under
- *  it; then its hands of its complement. */
-function storesOf(ship: NonNullable<MenuContext['gear']['ship']>, width: number, size: number): Child[] {
-  const chip = Math.floor((width - 3 * 6) / 4);
+/** Its hands of its complement; its materials are in the inventory. */
+function storesOf(ship: NonNullable<MenuContext['gear']['ship']>): Child[] {
   return [
-    heading('Materials'),
-    {
-      width: 'grow',
-      gap: 6,
-      padding: [0, 0, 6, 0],
-      children: SHIP_MATERIALS.map(({ name, glyph }, index): Node => {
-        const count = (ship.stocks[index] ?? 0).toLocaleString('en');
-        return {
-          role: 'chip',
-          width: chip,
-          direction: 'column',
-          alignX: 'center',
-          gap: 2,
-          padding: [6, 6, 8, 6],
-          label: `${count} ${name}`,
-          children: [
-            glyphNode(glyph),
-            { gap: 5, alignY: 'end', children: [words(count, size, INK.word), words(name, 1, INK.faint)] },
-          ],
-        };
-      }),
-    },
     heading('Crew'),
     {
       width: 'grow',
@@ -248,14 +223,14 @@ function powerPanel(context: MenuContext, ship: NonNullable<MenuContext['gear'][
   };
 }
 
-/** Manage: its papers, with its materials and hands, beside its power. Without the room's word on the ship, its papers
+/** Manage: its papers, with its hands, beside its power. Without the room's word on the ship, its papers
  *  alone in their column. */
 function managePart(context: MenuContext, panel: ShipPanel | null): Node {
   const { gear, sizes, room } = context;
   const left = Math.floor((room.width - MANAGE_GAP) * PAPERS_SHARE);
   const ship = gear.ship;
   // The papers' panel leaves its own frame and padding round what it holds.
-  const stores = ship ? storesOf(ship, left - 48, sizes.name) : [];
+  const stores = ship ? storesOf(ship) : [];
   return {
     width: 'grow',
     gap: MANAGE_GAP,

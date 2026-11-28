@@ -67,12 +67,12 @@ const gear = (fields: Partial<GearState> = {}): GearState =>
 
 const PAPERS = { title: 'Your Sloop', parts: [{ heading: 'Vessel', rows: [['Hull', '96 / 120']] as const }] };
 
-test('Manage shows its papers with its materials and hands, its power and its modules; a module opens its page', () => {
+test('Manage shows its papers with its hands, its power and its modules; a module opens its page', () => {
   let part = 'manage';
   const page = drawn(gear(), (context) => shipTab(context, PAPERS, [part, null], (chosen) => (part = chosen)));
   const shown = page.shows();
-  assert.match(shown, /Your Sloop \| VESSEL \| Hull \| 96 \/ 120 \| MATERIALS \| 140 \| Timber/);
-  assert.match(shown, /CREW \| Hands aboard \| 18 \/ 24/);
+  assert.match(shown, /Your Sloop \| VESSEL \| Hull \| 96 \/ 120 \| CREW \| Hands aboard \| 18 \/ 24/);
+  assert.doesNotMatch(shown, /MATERIALS|Timber/, 'its materials are in the inventory');
   assert.match(shown, /SHIP LEVEL \| 4 \| Attack \| 100 \| Defense \| 60 \| Prestige \| 9/);
   assert.match(shown, /Sea fights carry your ship to level 5/);
   assert.match(shown, /FITTED .*Level 3 \| 48 Attack \| Hull \| None fitted/);

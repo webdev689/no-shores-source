@@ -409,7 +409,8 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   The refusals read "The bounty board opens after the prologue.", "That bounty is no longer on the board.", "You
   already hold that bounty.", "That bounty is not done yet." and "That bounty is turned in already."; they are
   numbered 80 to 84, apart from the rest. A faction's taken by one not pledged to it is refused "Pledge to them
-  first." (`NotPledged`).
+  first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster ([[Interface]], "Acquired";
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **At sea** the sea's room keeps its sailors' characters ([[Accounts]], "At sea") and counts each captain's ship
   that goes down, sunk or taken (a ship taken is scuttled once her boarders leave her), on the character it keeps for
   each player who fought her, once each however often they are listed, by the water she went down in (its

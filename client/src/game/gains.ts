@@ -1,10 +1,11 @@
 // What the player gained between two words from the room on their gear: Aurem and Shapes, XP, each faction's
 // reputation, each Art's progress and fragments, fragments, essence and Fruit of Dagon, each island's resource, the
 // ship's materials and XP, ammunition from an Ammo box, Ammo crates, every item, Vestige, emblem and cosmetic new to
-// them, every ship and ship's dress new to them, and the letters sent to their mail. What they spent or moved is not a
-// gain, nor the ammunition a crate they used gave back. Currency, XP, reputation and an Art's progress are short lines,
-// as Destiny shows them over the items' rows. Prestige is not a gain: it is what the armour worn is worth.
-// The feed at the right of the screen shows these as Destiny shows what is picked up.
+// them, every ship and ship's dress new to them, the letters sent to their mail, each bounty taken and the quest
+// acquired. What they spent or moved is not a gain, nor the ammunition a crate they used gave back. Currency, XP,
+// reputation and an Art's progress are short lines, as Destiny shows them over the items' rows. Prestige is not a gain:
+// it is what the armour worn is worth. The feed at the right of the screen shows these as Destiny shows what is picked
+// up.
 
 import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json' };
 import factions from '../../../content/gear/factions.json' with { type: 'json' };
@@ -24,6 +25,8 @@ import { CHEST_PICTURE, SEARCH_PICTURE } from './overheadMarks.ts';
 import { SHIPYARD } from './harbour/harbourModel.ts';
 import { SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { rarityNamed } from './npc/npcWares.ts';
+import { QUESTS } from './quests/questBook.ts';
+import { pennantOf } from './journalWords.ts';
 
 /** One gain: what merges with the same gain shown already, its name, how many, and how it is drawn. */
 export interface Gain {
@@ -43,8 +46,12 @@ export interface Gain {
   readonly icon: string | null;
   /** A chest's tier, 1 to 4, shown as pips in place of a count. */
   readonly pips?: number;
-  /** Whether it names what was opened, with no count: a chest or a container searched. */
+  /** Whether it names what was opened or taken, with no count: a chest or a container searched, a bounty, a quest. */
   readonly bare?: boolean;
+  /** A bounty's poster, as the Journal's tile wears it: the faction posting it by its number, 0 the town's. */
+  readonly bounty?: number;
+  /** A quest's banner by its key, as its Journal card wears it. */
+  readonly banner?: string;
   /** Whether it stands as a short line, a count beside its icon (and its word, where the icon alone is not enough),
    *  over the items' rows: currency, XP, reputation, an Art's progress. */
   readonly compact: boolean;
@@ -182,13 +189,31 @@ function findGains(before: GearState, after: GearState): Gain[] {
   return searched ? [gain(`find-${opened}`, searched, 1, { icon: SEARCH_SVG, bare: true })] : [];
 }
 
+/** Each bounty taken from the day's board between two words of it, under its poster, and the quest walked acquired
+ *  from its keeper, under its banner: they go to the Journal as a piece goes to the inventory. */
+function takenGains(before: GearState, after: GearState): Gain[] {
+  const held = new Set((before.bounties ?? []).filter((bounty) => bounty.held).map((bounty) => bounty.place));
+  // A word with no board, then one with it, or a new day's board, took nothing.
+  const sameBoard = before.bounties !== undefined && before.day === after.day;
+  const bounties = (sameBoard ? (after.bounties ?? []) : [])
+    .filter((bounty) => bounty.held && !held.has(bounty.place))
+    .map((bounty) => gain(`bounty-${bounty.place}`, bounty.name, 1, { bounty: bounty.faction, bare: true }));
+  const [was, now] = [before.quest, after.quest];
+  // The keeper offering the quest walked no longer waits, as `stepsBetween` tells its notice.
+  const acquired = was && now && was.claimed !== false && now.claimed !== false && was.quest === now.quest;
+  const road = acquired && (was.offered ?? 0) > 0 && (now.offered ?? 0) === 0 ? now.quest - 1 : -1;
+  const quest = QUESTS[road];
+  const quests = quest ? [gain(`quest-${quest.id}`, quest.name, 1, { banner: pennantOf(road), bare: true })] : [];
+  return [...quests, ...bounties];
+}
+
 const CHEST_SVG = markSvg(CHEST_PICTURE.rows, CHEST_PICTURE.colours);
 const SEARCH_SVG = markSvg(SEARCH_PICTURE.rows, SEARCH_PICTURE.colours);
 
 /** What `after` holds that `before` did not: counts grown, and items, Vestiges and emblems new; a chest opened, or a
- *  container searched. */
+ *  container searched; a bounty taken, or a quest acquired. */
 export function gainsOf(before: GearState, after: GearState): Gain[] {
-  const gains: Gain[] = [...chestGains(before, after), ...findGains(before, after)];
+  const gains: Gain[] = [...chestGains(before, after), ...findGains(before, after), ...takenGains(before, after)];
   if (after.aurem > before.aurem) gains.push(line('aurem', 'Aurem', after.aurem - before.aurem, { glyph: 'aurem' }));
   const [shapes, shapesBefore] = [after.shapes ?? 0, before.shapes ?? 0];
   if (shapes > shapesBefore) gains.push(line('shapes', 'Shapes', shapes - shapesBefore, { icon: shapesSvg() }));
