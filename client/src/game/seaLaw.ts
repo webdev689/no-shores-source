@@ -216,7 +216,8 @@ export function timeText(seconds: number): string {
  *  looks for that place either side of its own, metres. */
 const FOLLOW = { perSecond: 4, windowM: 3_000 } as const;
 
-/** The room's word on the player's ship: where it has it and the pace it sailed it at, held down near a hostile ship. */
+/** The room's word on the player's ship: where it has it and the pace it sailed it at, held down near a hostile
+ *  ship. */
 export interface RoomWord {
   readonly x: number;
   readonly y: number;
@@ -289,4 +290,16 @@ export const easedNote = (sailed: SailedPace, set: Pace): string =>
 export function roomWords(room: { readonly rejoining: boolean } | null, lost: boolean): string {
   if (room) return room.rejoining ? ' · Reconnecting…' : '';
   return lost ? ' · The sea room was lost: sailing on alone' : '';
+}
+
+/** The sea's status line, ending with the room's words (`roomWords`): fighting; the room's alone (its leading dot
+ *  dropped) while the view is not over the ship; else where the voyage stands, and off the helm that its helmsman has
+ *  it while it sails on. */
+export function seaNote(
+  room: string,
+  ship: { readonly fighting: boolean; readonly overShip: boolean; readonly voyage: string; readonly helmsman: boolean },
+): string {
+  if (ship.fighting) return `Fighting${room}`;
+  if (!ship.overShip) return room.slice(3);
+  return ship.voyage + (ship.helmsman ? ' · Your helmsman has the helm' : '') + room;
 }

@@ -58,6 +58,8 @@ pub struct Snapshot<'snapshot> {
     pub arrivals: &'snapshot [room::ArrivalSeen],
     /// The ships parked at the room's island, each its number, at rest, and its looks; left out when there are none.
     pub ships: &'snapshot [(PlayerId, room::sea::Ship, room::sea::ShipLook)],
+    /// The traffic ids the island's seas have taken off their routes, whole each time; left out when there are none.
+    pub taken: &'snapshot [u64],
     /// In a passage zone, its deal as it stands for the player (`Room::passage_seen`); none in any other room.
     pub passage: Option<room::PassageSeen>,
     /// A boss's ring standing round its fight (`Room::boss_ring_seen`): its middle and radius; none while it is down.
@@ -241,6 +243,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         .map(|&(player, ship, look)| crate::sea_snapshot::ship_offset(&mut builder, player, ship, Some(look)))
         .collect();
     let ships = (!ships.is_empty()).then(|| builder.create_vector(&ships));
+    let taken = (!snapshot.taken.is_empty()).then(|| builder.create_vector(snapshot.taken));
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -264,6 +267,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         reviving,
         arrivals,
         ships,
+        taken,
         passage,
         boss_ring,
         ..messages::SnapshotArgs::default()

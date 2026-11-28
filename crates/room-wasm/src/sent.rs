@@ -60,6 +60,8 @@ pub struct Sent {
     lines: VecDeque<(u64, Line)>,
     /// The ships parked at the room's island, each with its player's account (`parked_door`).
     parked: Rc<[Parked]>,
+    /// The traffic ids its seas have taken off their routes, sent whole in every snapshot (`parked_door`).
+    taken: Vec<u64>,
 }
 
 /// A ship parked at the room's island: its player's account, the number it is sent under, and the ship and its looks.
@@ -83,9 +85,9 @@ impl Sent {
         Self { middle, ..Self::default() }
     }
 
-    /// The ships parked at the room's island from now on.
-    pub fn park(&mut self, ships: Vec<Parked>) {
-        self.parked = ships.into();
+    /// The ships parked at the room's island, and the traffic ids its seas have taken, from now on.
+    pub fn park(&mut self, ships: Vec<Parked>, taken: Vec<u64>) {
+        (self.parked, self.taken) = (ships.into(), taken);
     }
 
     /// The room's tick taken in, once whatever asks first: what happened since is kept, and how everyone stands.
@@ -149,8 +151,9 @@ impl Sent {
             parked.iter().map(|&(_, number, ship, look)| (number, ship, look)).collect()
         };
         let ships = sent(&latest.parked);
-        // Tick 0 is a screen that showed nothing yet, never a base, even where a snapshot was taken before the first tick.
-        // Parked ships left out stand as the base's, so a snapshot that has none where its base had some is sent whole.
+        // Tick 0 is a screen that showed nothing yet, never a base, even where a snapshot was taken before the first
+        // tick. Parked ships left out stand as the base's, so a snapshot that has none where its base had some is sent
+        // whole.
         let base = self.held.iter().find(|held| held.tick == shown && shown > 0 && shown < now.tick);
         let base = base.filter(|held| !ships.is_empty() || held.parked.is_empty());
         let ships = if base.is_some_and(|held| sent(&held.parked) == ships) { Vec::new() } else { ships };
@@ -228,6 +231,7 @@ impl Sent {
             reviving: &now.reviving,
             arrivals: &now.arrivals,
             ships: &ships,
+            taken: &self.taken,
             passage: room.passage_seen(viewer),
             boss_ring: room.boss_ring_seen(),
         })

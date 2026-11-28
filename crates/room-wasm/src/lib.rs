@@ -26,6 +26,7 @@ mod deck_door;
 mod dungeon_door;
 mod snapshot_door;
 pub use snapshot_door::snapshot;
+mod aboard_door;
 mod dress_door;
 mod fighter_door;
 mod finds_door;
@@ -144,8 +145,8 @@ fn keep(opened: Opened) {
     OPEN.with(|open| *open.borrow_mut() = Some(opened));
 }
 
-/// Opens a new room on a course: the spawn's x and y, then the blocks, six numbers each (`BLOCK_FLOATS`), little-endian floats.
-/// Answers whether the numbers made a course.
+/// Opens a new room on a course: the spawn's x and y, then the blocks, six numbers each (`BLOCK_FLOATS`), little-endian
+/// floats. Answers whether the numbers made a course.
 pub fn open(bytes: &[u8]) -> bool {
     open_course(bytes, Room::new)
 }
@@ -237,8 +238,9 @@ struct SeaRequest {
     islands: Option<std::collections::BTreeMap<String, String>>,
 }
 
-/// Opens the sea round the continents of a layout, its hostile ships' chances drawn from `seed`: the text is a layout file,
-/// or a layout with its ports (`SeaRequest`), whose lanes the Grey Tithe patrols. Answers whether the text was either.
+/// Opens the sea round the continents of a layout, its hostile ships' chances drawn from `seed`: the text is a layout
+/// file, or a layout with its ports (`SeaRequest`), whose lanes the Grey Tithe patrols. Answers whether the text was
+/// either.
 pub fn open_sea(text: &[u8], seed: u32) -> bool {
     let Ok(text) = std::str::from_utf8(text) else { return false };
     let opened = match serde_json::from_str::<SeaRequest>(text) {
@@ -578,23 +580,16 @@ pub extern "C" fn room_story_wreck() {
 }
 
 #[cfg(test)]
-#[path = "climb_door_tests.rs"]
 mod climb_door_tests;
 #[cfg(test)]
-#[path = "course_door_tests.rs"]
 mod course_door_tests;
 #[cfg(test)]
-#[path = "door_tests.rs"]
 mod door_tests;
 #[cfg(test)]
-#[path = "fleet_door_tests.rs"]
 mod fleet_door_tests;
 #[cfg(test)]
-#[path = "garrison_door_tests.rs"]
 mod garrison_door_tests;
 #[cfg(test)]
-#[path = "load_tests.rs"]
 mod load_tests;
 #[cfg(test)]
-#[path = "public_door_tests.rs"]
 mod public_door_tests;

@@ -8,8 +8,8 @@ status: in force
 > "Take your time and address/develop everything"
 
 The owner asked for Destiny's Roster with every function ([[The Roster Follows Destiny 1, With Blocking]]) and
-Destiny's emblems ([[Cosmetics Follow Destiny, Shown in Many Places]]), researched first. What the research found of Destiny
-is kept; where Overlook must choose, the choice is Claude's, with its reason. The owner can change any.
+Destiny's emblems ([[Cosmetics Follow Destiny, Shown in Many Places]]), researched first. What the research found of
+Destiny is kept; where Overlook must choose, the choice is Claude's, with its reason. The owner can change any.
 
 ## What it settles
 
@@ -24,7 +24,7 @@ is kept; where Overlook must choose, the choice is Claude's, with its reason. Th
 | Privacy | Public, Friends Only, Invite Only, Closed; Friends Only first | Destiny 1's four, and its first setting |
 | A leader who leaves | The lead passes to the longest there | A company is not lost with its leader |
 | Away | A member not playing ten minutes leaves; the player looking at the Roster never does | Destiny's fireteam left with a player who quit |
-| Joining | Joins their company, and goes to them on foot on this landmass at their seas; the ship stays where it lies | Destiny's join brings a player into the other's game; a landmass across the sea is not open |
+| Joining | Joins their company, and goes to them on foot on any landmass at their seas, or aboard their ship at sea; the ship stays where it lies | Destiny's join brings a player into the other's game; the owner's "Any landmass" ([[The Story's Mark Stays With the Character, the Page Plays Online, and a Join Reaches Any Landmass]]) |
 | Guild ranks | Founder, Admin, Member; a hundred at most | Destiny 2's clans, less Beginner, which has nothing to do here yet |
 | Guild name and tag | Name 3 to 24 letters and digits, with single spaces, dashes or apostrophes between; tag 2 to 4 letters or digits; each unique | Destiny's tag is up to 4 |
 | Founding | Any player with a username, in no guild, from the Roster; the Guild tab stays Later | The roster's guild list needs a guild; the tab's own page waits on the owner |
@@ -39,7 +39,9 @@ is kept; where Overlook must choose, the choice is Claude's, with its reason. Th
 | The Tailor | Six a day of twelve, Magic 500 Aurem, Rare 2,500, some from a level | Destiny 1's Outfitter sold a day's choice for Glimmer, Rare dearer, some by rank |
 | Where emblems show | Roster rows, the menu's header, details, the company on the HUD, the Emblem slot, the Tailor | Destiny 1's rosters, character screen, loading screens and kiosk |
 
-Replaced in part by [[Factions and Vendors as Claude Shapes Them]]: emblems are also had at a faction's first rank; the Appearance button stands where the Emblem slot was, and they show in its corner and on its screen ([[The Character Page Opens Appearance From an Icon Button]]).
+Replaced in part by [[Factions and Vendors as Claude Shapes Them]]: emblems are also had at a faction's first rank; the
+Appearance button stands where the Emblem slot was, and they show in its corner and on its screen
+([[The Character Page Opens Appearance From an Icon Button]]).
 
 Replaced in part by [[Chat Comes From DFO With Local, World and Whisper]]: Overlook has text chat, Local, World and
 Whisper. By [[A Player May Mute Another]]: a player may mute another.
@@ -48,3 +50,7 @@ Links: [[Accounts]], [[Interface]], [[Gear]], [[Gear as Claude Shapes It]].
 
 Replaced in part by [[Guilds Gain Banners, Levels, Bounties and Outposts]]: the Guild tab is built, and founds a guild
 as well as the Roster ([[Guilds and Outposts as Claude Shapes Them]]).
+
+The owner's answers on it:
+
+- [[The Story's Mark Stays With the Character, the Page Plays Online, and a Join Reaches Any Landmass]]

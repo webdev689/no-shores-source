@@ -30,7 +30,7 @@ pub(crate) const SPAWN_CLEAR: f64 = 25.0;
 /// A cleared group stands again this many ticks (120 s) after its last foe fell, once no player stands within
 /// CLEAR_AROUND metres of its post.
 pub(crate) const STAND_AGAIN: u64 = 120 * 60;
-/// A group with a Miniboss or a Boss stands again only 10 minutes after it fell, so neither is farmed: the owner's.
+/// A group with a Miniboss or a Boss stands again only 10 minutes after it fell, so neither is farmed.
 pub(crate) const GREAT_STAND_AGAIN: u64 = 600 * 60;
 pub(crate) const CLEAR_AROUND: f64 = 40.0;
 /// Posts are chosen on a lattice this many metres apart, this far inside the section's edge and the baked square's,
@@ -46,7 +46,8 @@ const BEAT_STREAM: u64 = 0x6265_6174;
 /// A group as the seed draws it: its foes by type and rank.
 pub(crate) struct Group {
     pub members: Vec<(u8, Rank)>,
-    /// Its first stands in its middle facing the nearest spawn, the rest round it: a Boss's, and an isle's at its landmark.
+    /// Its first stands in its middle facing the nearest spawn, the rest round it: a Boss's, and an isle's at its
+    /// landmark.
     pub leads: bool,
     /// It takes the post farthest from the spawns and holds it, walking no beat: a Boss's or a Miniboss's.
     pub farthest: bool,
@@ -390,7 +391,7 @@ impl Room {
         for post in &mut self.garrison {
             for &(_, rank, _, _) in &post.members {
                 let (level, shield) = gird_of(seed, nth, levels, shield_chance);
-                // A Boss or a Miniboss never stands shielded, at the owner's word; the draw is still made, so every
+                // A Boss or a Miniboss never stands shielded; the draw is still made, so every
                 // other foe's stays as it was.
                 post.girds.push((level, shield.filter(|_| !matches!(rank, Rank::Miniboss | Rank::Boss))));
                 nth += 1;
@@ -413,7 +414,8 @@ impl Room {
         (draws, beats): (&mut Mulberry32, &mut Mulberry32),
     ) -> Option<Post> {
         let mesh = self.mesh_at([x, y, 0.0]);
-        // Each place on the mesh and a body's radius clear of a dungeon's rock and solids, which the mesh keeps less off.
+        // Each place on the mesh and a body's radius clear of a dungeon's rock and solids, which the mesh keeps less
+        // off.
         let at = self.floor.standing_clear(mesh.nearest_point([x, y, self.floor.height_at(x, y)])?);
         let round = &group.members[usize::from(group.leads)..];
         let start = draws.draw() * TAU;

@@ -63,6 +63,7 @@ fn public_bytes() -> (usize, usize) {
         reviving: &[],
         arrivals: &[],
         ships: &[],
+        taken: &[],
         passage: None,
         boss_ring: None,
     };

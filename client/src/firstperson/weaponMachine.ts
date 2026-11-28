@@ -34,7 +34,7 @@ const SWING_BASE_FRAME = (3 * (115 - 50)) / 980;
 const SWING_FRAME_MIN = 0.09;
 const SWING_FRAME_MAX = 0.4;
 const TWO_HANDED = 1.06;
-/** At the owner's word every swing takes three quarters of the law's time, as the combat crate's `SWING_PACE`. */
+/** Every swing takes three quarters of the law's time, as the combat crate's `SWING_PACE`. */
 const SWING_PACE = 0.75;
 /** How quickly each kind comes round apart from its weight, a sword the measure. */
 const HANDLING: Readonly<Record<WeaponKind, number>> = {
@@ -63,7 +63,8 @@ const STRIKE_FRAMES = 5;
 export const HIT_FRAME = 2;
 /** How fast a strike's frames run, faster than DFO's: the frames before the blow in the last three quarters of the
  *  time up to it, the first held before; the blow's frame as it lands; the rest over a little over half that time
- *  after it. The blow still lands when the fight's rules land it. The figure seen from outside runs at this pace too. */
+ *  after it. The blow still lands when the fight's rules land it. The figure seen from outside runs at this pace
+ *  too. */
 export const STRIKE_PACE = { windup: 0.75, recover: 0.55 } as const;
 /** A blow or an end due within this many seconds of now comes now: whole ticks summed as seconds are never exact. */
 const DUE = 1e-6;

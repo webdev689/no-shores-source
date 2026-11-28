@@ -122,10 +122,10 @@ answered only within reach of that counter (`ShipAsk`).
   A hull is held to buy, paid whole or refused whole, and sailed from then on; the ship sailed before stays at the
   harbour. One kept is clicked to sail it again. Nothing is sold back.
 - **Paint**: a dress is bought once and kept for every ship (`content/gear/ship_dress.json`), then clicked to lay it on
-  the ship chosen. Four parts: the hull's paint, the stripe along its gunports, its canvas (a colour, or two on alternate
-  cloths) and its flag (a ground with a device in its ink, or the emblem its player wears). Each part has a start
-  entry, the ship as built. Prices follow the Tailor's dyes: Magic 1,000 Aurem, Rare 2,500, Legendary 5,000, each from a
-  ship level; each house's canvas and colours are kept at its second rank, never sold.
+  the ship chosen. Four parts: the hull's paint, the stripe along its gunports, its canvas (a colour, or two on
+  alternate cloths) and its flag (a ground with a device in its ink, or the emblem its player wears). Each part has a
+  start entry, the ship as built. Prices follow the Tailor's dyes: Magic 1,000 Aurem, Rare 2,500, Legendary 5,000, each
+  from a ship level; each house's canvas and colours are kept at its second rank, never sold.
 - **Name**: a ship is named from two lists of words, its first word none or one of the first list's; the first name
   is free, each after 250 Aurem, held for. Read as "the Grey Gull". The ask says which it is (`count` 1 a renaming):
   a free name asked of a ship named already is refused, and so is the name it bears, so an ask sent twice never pays.
@@ -152,7 +152,15 @@ Dresses and the name's words cross the wire by their place in their lists, so bo
   battery's weight lands, so a wary one rates a Frigate a little above what it throws.
 - A player joined to a companion in a place entered only from the sea (a sea island, a run begun at sea) is not asked
   for a ship. Leaving, one who keeps none is turned away by the sea, and the page sails on alone, kept by no room,
-  until they come ashore. Whether a shipless player may join a companion there is the owner's to choose.
+  until they come ashore.
+- A player may travel aboard a company member's ship instead of their own, shipless or not
+  ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]): the Roster's "Go to them" on
+  one at sea boards their ship, online ([[Server]], "The sea"). Aboard, the passenger sees what its captain sees and
+  takes no helm; let off as the captain leaves the sea, they go back to their own ship, or, keeping none, to Overlook.
+  Not built yet: a way to get off at will other than leaving for another place, the captain's fight shown to the
+  passenger, the helm's controls hidden from them (the room refuses their courses), going ashore with the captain
+  other than by "Go to them" once the captain has landed, and a let-off far from Overlook's island for one keeping
+  no ship.
 - A page the accounts leave unkept at sea sails the Sloop as built whatever it keeps, as it is kept by no one.
 - Playing offline the page holds no gear, so it sails the Sloop as built.
 - A figurehead waits on a model of one; the owner's ask was the models built.

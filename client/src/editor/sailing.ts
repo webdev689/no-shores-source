@@ -18,7 +18,7 @@ export interface SailSource {
 const STILL: Helm = { steer: 0, climb: 0 };
 export { SAILS_RUNG } from './afloat.ts';
 
-/** The ship under the owner's hand in the World Editor: its hull, its numbers as the rules last answered them, the
+/** The ship sailed by hand in the World Editor: its hull, its numbers as the rules last answered them, the
  *  ticks the page owes it, and the rung presses waiting for a step. One step is with the rules at a time. */
 export class Sailing extends Afloat {
   readonly hullKind: number;
@@ -61,8 +61,8 @@ export class Sailing extends Afloat {
     if (isRungKey(key)) this.presses.push(key);
   }
 
-  /** Owes it `seconds` more and, unless a step is with the rules, sends the whole ticks owed (a second's at most), the last
-   *  ending at `time`, with the helm the keys held and the next press ask. */
+  /** Owes it `seconds` more and, unless a step is with the rules, sends the whole ticks owed (a second's at most), the
+   *  last ending at `time`, with the helm the keys held and the next press ask. */
   advance(seconds: number, held: ReadonlySet<string>, time: number, fail: (error: unknown) => void): void {
     this.owed = Math.min(this.owed + seconds, MOST_TICKS * TICK_SECONDS);
     if (this.pending) return;

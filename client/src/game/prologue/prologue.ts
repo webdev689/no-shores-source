@@ -1,4 +1,4 @@
-// The story's director: it runs the owner's beats in order, hands each what the last left (the camera's shot, the
+// The story's director: it runs the beats in order, hands each what the last left (the camera's shot, the
 // ships sighted, where the two ships met), lets a cutscene be skipped by holding Space, and, once the player has
 // washed up on Saltmere's shore, gives the game back to the player at Overlook's social space.
 import { HoldToSkip } from '../../cinema/cues.ts';
@@ -199,14 +199,15 @@ export class Prologue {
     this.end = 'played';
   }
 
-  /** What the beat that ended leaves for those after it; a played story ends at the title, and the story at the shore. */
+  /** What the beat that ended leaves for those after it; a played story ends at the title, and the story at the
+   *  shore. */
   private carry(ended: Beat): void {
     ended.leave?.();
     if (ended instanceof Sighted) this.carried.inbound = ended.inbound;
     if (ended instanceof Battle || ended instanceof Calm) this.carried.wrecks = ended.wrecks;
     if (ended instanceof Ram) this.carried.meeting = ended.meeting;
     if (ended instanceof Ram) void this.openRun();
-    if (ended instanceof Intro && (ended.onward ?? this.played)) {
+    if (ended.onward ?? (ended instanceof Intro && this.played)) {
       this.end = 'begun';
       return;
     }
