@@ -16,6 +16,7 @@ import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
 import { autoChosen, heardFrame } from './renderScale.ts';
 import type { Foot } from './foot.ts';
 import { type Fallen, ReviveNotices } from './footRevive.ts';
+import { PatrolNews, patrolTracked } from './patrolTasks.ts';
 import { contextOf, interfaceKeys, withoutTaken } from './gameKeys.ts';
 import { gearScreenOpen } from './gearWindow.ts';
 import { stripOf, withFollow, withMapAndChat } from './hints.ts';
@@ -140,6 +141,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   };
   /** An ally down, a revive given or taken, a checkpoint reached: told over the middle of the view on foot. */
   const reviveNotices = new ReviveNotices();
+  const patrolNews = new PatrolNews();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
     if (parts.heed(here)) return true;
@@ -331,7 +333,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
-    hud.strip(looking ? stripOf('landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))));
+    const zones = (here.node.landings?.length ?? 0) > 1;
+    hud.strip(
+      looking ? stripOf(zones ? 'landZones' : 'landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))),
+    );
     // The leave held through takes the player to their ship: not under a window, the sheet, the held map or the chat,
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;
@@ -340,11 +345,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
     // The tracker is set once a frame, so a public event's steps stand in it unblinking, in the quest's place.
-    hud.tasks.show(shown.quest ?? parts.passages.tracker() ?? quests.tracked);
+    hud.tasks.show(shown.quest ?? parts.passages.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
     hud.leaveWarning = parts.passages.leaveWarning();
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());
-    hud.toast(...toldNow(), ...reviveNotices.lines(performance.now()), ...playing.lore.toasts);
+    const patrols = patrolNews.hear(here.gear?.gear);
+    hud.toast(...toldNow(), ...reviveNotices.lines(performance.now()), ...patrols, ...playing.lore.toasts);
     heldHud(hud, footView, told);
     hideSeaHud(hud);
     hud.note(here.roomNote);

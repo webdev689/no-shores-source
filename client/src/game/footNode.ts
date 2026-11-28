@@ -10,6 +10,7 @@ import type { Heard } from './footPlace.ts';
 import { WORLD_CLOCK, worldSeconds } from '../sky/worldClock.ts';
 import { askedMinute, askedPublic, minuteShift } from './publicLaw.ts';
 import { roomSeas } from './rooms.ts';
+import { type NodeInfo, landedOn } from './worldData.ts';
 
 /** `node`'s room alone from its file's `text`, joined before entrance `entrance`'s door if given, at the difficulty
  *  the voyage's `seas` stand it at (`roomSeas`): in the rooms' worker, its word on the player's gear going to
@@ -19,13 +20,19 @@ import { roomSeas } from './rooms.ts';
  *  thread, where a picture script reaches its play. */
 export async function openNodeAlone(
   module: WebAssembly.Module,
-  node: { readonly id: string; readonly kind: string },
+  node: Pick<NodeInfo, 'id' | 'kind' | 'landings' | 'landedAt'>,
   text: string,
   heard: Heard,
   entrance?: number,
   seas: Difficulty = 'normal',
 ): Promise<RoomLink> {
-  const local = { gear: heard.gear, entrance, seas: Math.max(0, TIERS.indexOf(roomSeas(node, seas))) };
+  // Stood at the landing zone chosen on the zone's map, as the servers stand a player who asked for one.
+  const local = {
+    gear: heard.gear,
+    entrance,
+    at: landedOn(node),
+    seas: Math.max(0, TIERS.indexOf(roomSeas(node, seas))),
+  };
   const wanted = import.meta.env.DEV ? askedPublic(location.search) : null;
   const play = import.meta.env.DEV ? botPlayOf(location.search) : null;
   const asked = import.meta.env.DEV ? askedMinute(location.search) : null;

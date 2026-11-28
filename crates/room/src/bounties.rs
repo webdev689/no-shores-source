@@ -19,6 +19,7 @@ impl Room {
             found.gear_changed = true;
         }
         self.guild_saw(player, feat);
+        self.patrol_saw(player, feat);
     }
 }
 

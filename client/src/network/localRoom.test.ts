@@ -38,3 +38,42 @@ test('a room in the page is told the world’s minute as it steps, so its day tu
     Date.now = realNow;
   }
 });
+
+/** A node's file as the bake writes it, as small as a room opens: a section 100 m square of flat land 10 m up, its
+ *  one spawn at its middle. */
+function glade(): string {
+  const grid = (value: number) => ({
+    ...{ width: 4, height: 4, left_m: -2000, top_m: -2000, cell_m: 1000, first_column: 0, first_row: 0 },
+    data: Array<number>(16).fill(value),
+  });
+  const layers = { land: grid(10), lake_level: Array<number>(16).fill(0), rivers: [], roads: [], towns: [] };
+  const ground = { ...layers, coast: grid(5000), across: grid(-50), pads: [], seed: 7 };
+  const ring = [
+    [-50, -50],
+    [50, -50],
+    [50, 50],
+    [-50, 50],
+  ];
+  return JSON.stringify({
+    ...{ id: 'glade', kind: 'patrol', ring, spawns: [[0, 0]], bounds: [-150, -150, 150, 150], boxes: [] },
+    ground,
+  });
+}
+
+test("a node's room in the page stands its player at the landing zone chosen, as the servers do", () => {
+  const zone = [30, -20] as const;
+  const seen: { x: number; y: number }[] = [];
+  const room = LocalRoom.openNode(
+    compiled,
+    glade(),
+    (snapshot) => {
+      const own = snapshot.players[0];
+      if (own) seen.push({ x: own.body.x, y: own.body.y });
+    },
+    false,
+    { at: [zone[0], zone[1]] },
+  );
+  room.pump(2);
+  const stood = seen.at(-1);
+  assert.ok(stood && Math.hypot(stood.x - zone[0], stood.y - zone[1]) < 2, `at the zone: ${JSON.stringify(stood)}`);
+});
