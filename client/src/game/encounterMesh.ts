@@ -8,6 +8,7 @@
 // the room lays them (`room_dungeon`).
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { type EncounterSeen, SEAL_KIND, SEAL_STATE } from '../network/encounterMessages.ts';
+import { ceilingHeights } from './dungeonCeilings.ts';
 import { cellAt } from './dungeonCells.ts';
 import {
   type DungeonLayout,
@@ -31,11 +32,11 @@ const RELIC = { half: 0.18, low: 1.9, high: 2.6 } as const;
 /** How far over the floor the drowned floor's water lies (m): over the floor's own face, under a body's step. */
 const WATER_M = 0.04;
 
-/** A seal room's rite, inlaid in gilt just over the floor: each ring's band and how far outside its piece's own mark it
- *  lies, the pieces it is cut into, a spoke's width and how far short of a ring it stops, and the hub's radius; an
- *  Ascent's rungs, one every so high from the first, their thickness and how far proud of the pad; and a Holdfast's
- *  chains' links (m). */
-const RITE = { inlay: 0.008, band: 0.16, outside: 0.22, segments: 24, spoke: 0.1, hub: 0.35 } as const;
+/** A seal room's rite, inlaid in gilt just over the floor: each ring's band, how far outside its piece's own mark it
+ *  lies and the least gap it keeps to a mark or another ring, the pieces it is cut into, a spoke's width, and the
+ *  hub's radius; an Ascent's rungs, one every so high from the first, their thickness and how far proud of the pad;
+ *  and a Holdfast's chains' links (m). */
+const RITE = { inlay: 0.008, band: 0.16, outside: 0.22, gap: 0.04, segments: 24, spoke: 0.1, hub: 0.35 } as const;
 const RUNG = { every: 0.35, first: 0.3, thick: 0.035, proud: 0.03 } as const;
 const LINK = { long: 0.09, wide: 0.05, apart: 0.14 } as const;
 
@@ -133,17 +134,41 @@ function rite(mesh: MeshBuilder, layout: DungeonLayout, seal: SealLayout, reach:
   }
   if (seal.kind === SEAL_KIND.ascent) for (const pad of seal.pads) rungs(mesh, pad);
   if (seal.kind !== SEAL_KIND.litany && seal.kind !== SEAL_KIND.weighing) return;
-  const own = (seal.kind === SEAL_KIND.litany ? reach.rune : PLATE.half) + RITE.outside + RITE.band / 2;
+  const { x: west = 0, y: north = 0, width = 0, depth = 0 } = layout.rooms[seal.room] ?? {};
+  const [east, south] = [(west + width) * layout.cell, (north + depth) * layout.cell];
+  const toWall = (x: number, y: number) =>
+    Math.min(x - west * layout.cell, east - x, y - north * layout.cell, south - y);
+  // A rune's mark is round; a plate's ring keeps clear of its square's corners.
+  const mark = seal.kind === SEAL_KIND.litany ? reach.rune : Math.max(reach.plate, PLATE.half * Math.SQRT2);
+  const own = mark + RITE.outside + RITE.band / 2;
   const hubX = seal.pieces.reduce((sum, [x]) => sum + x, 0) / seal.pieces.length;
   const hubY = seal.pieces.reduce((sum, [, y]) => sum + y, 0) / seal.pieces.length;
-  ring([hubX, hubY], RITE.hub);
-  for (const [x, y] of seal.pieces) {
-    ring([x, y], own);
-    const away = Math.hypot(x - hubX, y - hubY);
-    if (away < own + RITE.hub) continue;
-    const along = (out: number) => [hubX + ((x - hubX) / away) * out, hubY + ((y - hubY) / away) * out];
-    inlaid(mesh, layout, inlay, along(RITE.hub), along(away - own), RITE.spoke);
+  // Each ring drawn in, short of halfway to the nearest other piece and of the room's walls, so a ring never
+  // crosses another or runs into the rock.
+  const fits = (radius: number) => radius >= mark + RITE.band / 2 + RITE.gap;
+  const radii = seal.pieces.map(([x, y]) => {
+    const others = seal.pieces.filter(([otherX, otherY]) => otherX !== x || otherY !== y);
+    const nearest = Math.min(...others.map(([otherX, otherY]) => Math.hypot(otherX - x, otherY - y)));
+    return Math.min(own, Math.min(nearest / 2, toWall(x, y)) - RITE.band / 2 - RITE.gap);
+  });
+  if (!radii.every(fits)) {
+    // Too close for a ring each: one ring round them all, the circle they are read within.
+    const farthest = Math.max(...seal.pieces.map(([x, y]) => Math.hypot(x - hubX, y - hubY))) + mark;
+    const great = Math.min(farthest + RITE.outside + RITE.band / 2, toWall(hubX, hubY) - RITE.band / 2 - RITE.gap);
+    if (great >= farthest + RITE.band / 2 + RITE.gap) ring([hubX, hubY], great);
+    return;
   }
+  // The hub's ring only where it keeps off every mark.
+  const clearOfHub = (x: number, y: number) => Math.hypot(x - hubX, y - hubY) >= mark + RITE.hub + RITE.band;
+  if (seal.pieces.every(([x, y]) => clearOfHub(x, y))) ring([hubX, hubY], RITE.hub);
+  seal.pieces.forEach(([x, y], nth) => {
+    const radius = radii[nth] ?? own;
+    ring([x, y], radius);
+    const away = Math.hypot(x - hubX, y - hubY);
+    if (away < radius + RITE.hub) return;
+    const along = (out: number) => [hubX + ((x - hubX) / away) * out, hubY + ((y - hubY) / away) * out];
+    inlaid(mesh, layout, inlay, along(RITE.hub), along(away - radius), RITE.spoke);
+  });
 }
 
 /** Iron rungs up each side of a pad, one every RUNG.every from RUNG.first to under its top. */
@@ -158,11 +183,13 @@ function rungs(mesh: MeshBuilder, [minX, minY, maxX, maxY, top]: SealLayout['pad
   }
 }
 
-/** Two chains from the Holdfast's relic up to the ceiling over it, their links turned each way in turn. */
+/** Two chains from the Holdfast's relic up to the ceiling over it as it is drawn, a vault's or dome's or a cave's,
+ *  their links turned each way in turn. */
 function chains(mesh: MeshBuilder, layout: DungeonLayout, [x = 0, y = 0]: readonly number[]): void {
-  const ceiling = layout.ceilings[cellAt(layout, x, y)] ?? 0;
+  const over = ceilingHeights(layout)(cellAt(layout, x, y));
   for (const side of [-1, 1]) {
     const chainX = x + side * LINK.apart;
+    const ceiling = over(chainX, y);
     for (let low = RELIC.high, nth = 0; low + LINK.long <= ceiling; low += LINK.long, nth++) {
       const [halfX, halfY] = nth % 2 === 0 ? [LINK.wide / 2, 0.01] : [0.01, LINK.wide / 2];
       box(mesh, IRON, [chainX - halfX, y - halfY, low], [chainX + halfX, y + halfY, low + LINK.long]);

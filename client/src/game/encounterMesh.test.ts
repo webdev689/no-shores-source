@@ -15,7 +15,7 @@ const layout = {
   end: 0,
   pictures: [123, 124],
   looks: [{ style: 'crypt', pictures: [123, 124] }],
-  rooms: [{ look: 0 }],
+  rooms: [{ look: 0, x: 0, y: 0, width: 2, depth: 1 }],
   encounters: {
     seals: [
       {
@@ -108,34 +108,72 @@ function cornersOf(seal: object, ceilings?: readonly number[]) {
   );
 }
 
-test('each rune and plate is ringed in iron inlaid just outside its mark, spoked to a hub, only in its room', () => {
-  const pieces = [
-    [1.4, 1.6, 0],
-    [5, 1.6, 0],
-  ] as const;
-  const { rune } = layout.encounters!.reach;
-  for (const [kind, mark] of [
-    [SEAL_KIND.litany, rune],
-    [SEAL_KIND.weighing, PLATE.half],
-  ] as const) {
-    const corners = cornersOf({ kind, room: 0, pieces, pads: [], drowned: [], doors: [] });
-    const iron = corners.filter((corner) => corner.archive === COLOUR.gold);
-    assert.ok(iron.length > 0 && iron.every((corner) => corner.z < 0.01), 'gilt, flush with the floor');
-    assert.ok(
-      iron.every((corner) => corner.x >= 0 && corner.x <= 6.4 && corner.y >= 0 && corner.y <= 3.2),
-      'inlaid in its room alone, never past its walls',
-    );
-    // Round each piece, nothing of the rite inside its mark, where the mark is read.
-    for (const [x, y] of pieces)
+test('each rune and plate is ringed in gilt inlaid just outside its mark, spoked to a hub, only in its room', () => {
+  const { rune, plate } = layout.encounters!.reach;
+  // Far apart, and as near as runes stand (2 m and a little): no ring ever crosses a mark.
+  for (const apart of [3.6, 2.1])
+    for (const [kind, mark] of [
+      [SEAL_KIND.litany, rune],
+      [SEAL_KIND.weighing, Math.max(plate, PLATE.half * Math.SQRT2)],
+    ] as const) {
+      const pieces = [
+        [1.4, 1.6, 0],
+        [1.4 + apart, 1.6, 0],
+      ] as const;
+      const corners = cornersOf({ kind, room: 0, pieces, pads: [], drowned: [], doors: [] });
+      const gilt = corners.filter((corner) => corner.archive === COLOUR.gold);
+      assert.ok(gilt.length > 0 || apart < 3, 'gilt where the rings fit');
       assert.ok(
-        iron.every((corner) => Math.hypot(corner.x - x, corner.y - y) > mark),
-        'clear of the mark',
+        gilt.every((corner) => corner.z < 0.01),
+        'flush with the floor',
       );
+      assert.ok(
+        gilt.every((corner) => corner.x >= 0 && corner.x <= 6.4 && corner.y >= 0 && corner.y <= 3.2),
+        'inlaid in its room alone, never past its walls',
+      );
+      // Round each piece, nothing of the rite inside its mark, where the mark is read.
+      for (const [x, y] of pieces)
+        assert.ok(
+          gilt.every((corner) => Math.hypot(corner.x - x, corner.y - y) > mark),
+          `${apart} m apart: clear of the mark`,
+        );
+      if (apart > 3)
+        assert.ok(
+          gilt.some((corner) => Math.abs(Math.hypot(corner.x - 1.4, corner.y - 1.6) - (mark + 0.3)) < 0.1),
+          'a ring just outside it',
+        );
+    }
+});
+
+test('runes too close for a ring each are read within one gilt ring round them all, clear of every mark', () => {
+  const hall = {
+    ...layout,
+    columns: 3,
+    rows: 3,
+    cells: Array.from({ length: 9 }, () => 0),
+    rooms: [{ look: 0, x: 0, y: 0, width: 3, depth: 3 }],
+  } as unknown as DungeonLayout;
+  const pieces = [
+    [3.8, 4.8, 0],
+    [5.9, 4.8, 0],
+  ] as const;
+  const seal = { kind: SEAL_KIND.litany, room: 0, pieces, pads: [], drowned: [], doors: [] };
+  const mesh = meshBuilder();
+  layEncounters(mesh, { ...hall, encounters: { ...hall.encounters!, seals: [seal], anchors: [] } });
+  const model = mesh.model();
+  const gilt = model.parts
+    .filter((part) => part.archive === COLOUR.gold)
+    .flatMap((part) => Array.from({ length: part.count }, (_unused, nth) => model.indices[part.start + nth] ?? 0))
+    .map((vertex) => [model.positions[vertex * 3] ?? 0, model.positions[vertex * 3 + 1] ?? 0] as const);
+  const { rune } = hall.encounters!.reach;
+  assert.ok(gilt.length > 0, 'a ring round them');
+  for (const [x, y] of pieces)
     assert.ok(
-      iron.some((corner) => Math.abs(Math.hypot(corner.x - 1.4, corner.y - 1.6) - (mark + 0.3)) < 0.1),
-      'a ring just outside it',
+      gilt.every(([gx, gy]) => Math.hypot(gx - x, gy - y) > rune),
+      'clear',
     );
-  }
+  const fromHub = gilt.map(([gx, gy]) => Math.hypot(gx - 4.85, gy - 4.8));
+  assert.ok(Math.min(...fromHub) > 1.05 + rune, 'round them all');
 });
 
 test("an Ascent's pads take iron rungs up their sides, and a Holdfast's relic hangs on chains to the ceiling", () => {

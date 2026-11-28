@@ -5,7 +5,8 @@ import { meshBuilder } from '../models/model.ts';
 import { cellAt, isOpen, rockOn, SIDES, stepOf, wallPoint } from './dungeonCells.ts';
 import { coldRooms, DREAD_ROLES, layDread } from './dungeonDread.ts';
 import { askLayout, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
-import { COLOUR } from './dungeonMesh.ts';
+import { ceilingHeights } from './dungeonCeilings.ts';
+import { COLOUR, IRON } from './dungeonMesh.ts';
 import { storeyPlanes } from './dungeonStoreyPlanes.ts';
 
 const roomModule = (() => {
@@ -72,7 +73,7 @@ test("the dread never stands in a body's way: on the floor under a step, on a wa
           ];
           drawn++;
           if (z < 0.2) continue;
-          if (z > 2.15) {
+          if (z >= 2.3 - 1e-6) {
             hung++;
             continue;
           }
@@ -91,4 +92,39 @@ test("the dread never stands in a body's way: on the floor under a step, on a wa
     }
   }
   assert.ok(drawn > 1000 && hung > 0, `${drawn} corners drawn, ${hung} hung over a head`);
+});
+
+test('a chain hangs from the ceiling as it is drawn over it, a vault, a dome or a cave, not from under it', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  let chains = 0;
+  for (const layout of dungeons(roomModule)) {
+    for (const plane of storeyPlanes(layout)) {
+      const mesh = meshBuilder();
+      layDread(mesh, plane);
+      const model = mesh.model();
+      const local = plane.layout;
+      const heightOf = ceilingHeights(local);
+      const tops = new Map<number, [number, number, number]>();
+      for (const part of model.parts.filter((each) => each.archive === IRON[0]))
+        for (let index = part.start; index < part.start + part.count; index++) {
+          const vertex = model.indices[index] ?? 0;
+          const [x, y, z] = [0, 1, 2].map((axis) => model.positions[vertex * 3 + axis] ?? 0) as [
+            number,
+            number,
+            number,
+          ];
+          const cell = cellAt(local, x, y);
+          if (z > (tops.get(cell)?.[2] ?? -Infinity)) tops.set(cell, [x, y, z]);
+        }
+      for (const [cell, [x, y, z]] of tops) {
+        chains++;
+        const ceiling = heightOf(cell)(x, y);
+        assert.ok(
+          Math.abs(z - ceiling) < 0.06,
+          `${layout.name}: a chain's top at ${z.toFixed(2)} under ${ceiling.toFixed(2)}`,
+        );
+      }
+    }
+  }
+  assert.ok(chains > 10, `${chains} chains`);
 });

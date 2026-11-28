@@ -197,7 +197,8 @@ export class NearestLights {
       const east = at[0] - eye[0];
       const south = at[1] - eye[1];
       const up = at[2] - eye[2];
-      const reaches = seen === undefined || space === undefined || (space & seen) !== 0;
+      // A cold torch reaches nothing, so it never takes a lit light's place.
+      const reaches = burning.reach > 0 && (seen === undefined || space === undefined || (space & seen) !== 0);
       past[number] = reaches ? Math.sqrt(east * east + south * south + up * up) - burning.reach : Infinity;
     }
     if (!open) past[this.portal.number] = Infinity;
@@ -308,7 +309,7 @@ fn lights_at(point: vec3f, normal: vec3f, time: f32, mood: vec3f, span: vec3u) -
     if !reaches(lamp, space) { continue; }
     let towards = lamp.place.xyz - point;
     let distance = length(towards);
-    let share = max(0.0, 1.0 - distance / lamp.colour.w);
+    let share = max(0.0, 1.0 - distance / max(lamp.colour.w, 1e-3));
     // Half the light wraps round, so a face turned a little away from a light still catches some.
     let facing = 0.5 + 0.5 * dot(normal, towards / max(distance, 1e-3));
     light += lamp.colour.rgb * share * share * facing * burns(lamp, time);

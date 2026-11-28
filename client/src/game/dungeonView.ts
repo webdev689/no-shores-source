@@ -21,6 +21,7 @@ import type { ChestDrawn } from './finds.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type StyleKey } from './dungeonLayout.ts';
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
 import { dressingOf } from './dungeonDressing.ts';
+import { joinedOn } from './dungeonJoins.ts';
 import { burningOf, cellWords, LIGHT_KINDS, type Light, lightAt, MOODS, NearestLights } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
@@ -177,6 +178,7 @@ export class DungeonView {
     // Each storey is furnished from its own floor, with its own props, fixtures and seals.
     const forgedOn = (plane: StoreyPlane) => plane.props.map((index) => forged[index] ?? null);
     const dressing = dressingOf(layout, packs, climate.climate, (plane) => propPlans(plane.layout, forgedOn(plane)));
+    const joined = joinedOn(layout);
     const model = dungeonMesh(
       layout,
       door,
@@ -188,7 +190,7 @@ export class DungeonView {
         });
         for (const fixture of plane.layout.fixtures) fixtureMesh(mesh, fixture, bedOf(plane.layout, fixture));
         dressing.lay(mesh, plane);
-        layDread(mesh, plane);
+        layDread(mesh, plane, joined(plane.storey).opened);
         layEncounters(mesh, plane.layout);
       },
       dressing,

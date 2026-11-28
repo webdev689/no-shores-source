@@ -1,12 +1,13 @@
 // The dread a dungeon is drawn with, by the page alone and only where no body meets it, so the rules never know it:
 // blood pooled on floors and smeared down corridors, bones scattered in the dread rooms (`DREAD_ROLES`), chains and
 // shrouded dead hung from high ceilings, handprints and scratches on walls, and eyes that catch the light far off in
-// the dark and are gone as one comes near. A few rooms' torches stand cold, more the deeper a storey lies, and every
-// dread room's but the way in's, the end's and a seal's. Each is drawn from where it stands (`kitHash`), so every
-// machine draws the same.
+// the dark and are gone as one comes near. A few rooms' torches stand cold, more the deeper a storey lies, and seven in
+// ten of the dread rooms', never the way in's, the end's or a seal's. Each is drawn from where it stands (`kitHash`),
+// so every machine draws the same.
 import type { MeshBuilder } from '../models/model.ts';
 import { type DungeonLayout, CORRIDOR, storeyUnder } from './dungeonLayout.ts';
 import { cellAt, centreOf, isOpen, rockOn, SIDES, stepOf, wallPoint } from './dungeonCells.ts';
+import { ceilingHeights } from './dungeonCeilings.ts';
 import { kitHash } from './dungeonKits.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
@@ -36,8 +37,7 @@ const HUNG_ROLES: ReadonlySet<string> = new Set([
   'weeping-chamber',
   'bleeding-altar',
 ]);
-/** How likely a room's torches are cold, by its storey from the top; a dread room's, always but where it must be
- *  lit. */
+/** How likely a room's torches are cold, by its storey from the top; a dread room's, seven in ten (`coldRooms`). */
 const COLD_BY_STOREY = [0.04, 0.1, 0.18, 0.26, 0.34] as const;
 /** How likely a cell holds each thing: in a dread room, in any other room by its storey, in a corridor. */
 const CHANCE = {
@@ -147,6 +147,11 @@ function bones(mesh: MeshBuilder, [x, y]: readonly [number, number], draw: () =>
   bar(mesh, COLOUR.bone, [x + (draw() - 0.5), y + (draw() - 0.5), 0], draw() * Math.PI, [0.18, 0.15, 0.14]);
 }
 
+/** How far a chain's hook hangs under its last link (m). */
+const HOOK_M = 0.12;
+/** How far from a cell's middle each way a pool, a pile of bones or a chain may lie (m), so they never line up. */
+const SPREAD_M = 0.7;
+
 /** A chain hung from `top` down to `low` over (x, y), its links turned each way in turn, a hook at its foot; and, one
  *  time in three where the ceiling is high, a shrouded body hung from the hook. */
 function chain(mesh: MeshBuilder, [x, y]: readonly [number, number], top: number, low: number, draw: () => number) {
@@ -155,15 +160,18 @@ function chain(mesh: MeshBuilder, [x, y]: readonly [number, number], top: number
     const turn = Math.round((top - height) / link) % 2 === 0 ? 0 : Math.PI / 2;
     bar(mesh, IRON[0], [x, y, height - link], turn, [0.05, 0.012, link]);
   }
-  bar(mesh, IRON[0], [x, y, low - 0.12], 0, [0.12, 0.02, 0.12]);
-  const shroudTop = low - 0.14;
+  bar(mesh, IRON[0], [x, y, low - HOOK_M], 0, [0.12, 0.02, HOOK_M]);
+  const shroudTop = low - HOOK_M - 0.02;
   if (shroudTop - 1.3 >= HUNG_LOWEST_M && draw() < 0.34)
     bar(mesh, COLOUR.shroud, [x, y, shroudTop - 1.3], draw() * Math.PI, [0.34, 0.26, 1.3]);
 }
 
-/** Lays one storey's dread into `mesh`, from that storey's floor (`plane.layout`, as `storeyPlanes` cuts it). */
-export function layDread(mesh: MeshBuilder, plane: StoreyPlane): void {
+/** Lays one storey's dread into `mesh`, from that storey's floor (`plane.layout`, as `storeyPlanes` cuts it). A chain
+ *  hangs from the ceiling as it is drawn over its point, a vault's or dome's or a cave's, and never from the open air
+ *  of a gallery over a hall (`open`, its cells). */
+export function layDread(mesh: MeshBuilder, plane: StoreyPlane, open: ReadonlySet<number> = new Set()): void {
   const { layout, storey } = plane;
+  const heightOf = ceilingHeights(layout);
   const depth = Math.min(4, storey);
   const solidAt = (cell: number) => {
     const [x, y] = centreOf(layout, cell);
@@ -181,13 +189,19 @@ export function layDread(mesh: MeshBuilder, plane: StoreyPlane): void {
     const dread = room !== undefined && DREAD_ROLES.has(room.role);
     const middle = centreOf(layout, cell);
     const chance = (salt: string) => drawOf(layout, cell, salt);
+    const spread = (salt: string): [number, number] => [
+      middle[0] + (chance(`${salt} east`) - 0.5) * 2 * SPREAD_M,
+      middle[1] + (chance(`${salt} south`) - 0.5) * 2 * SPREAD_M,
+    ];
     if (room) {
       if (chance('pool') < (dread ? CHANCE.dreadPool : CHANCE.pool[depth]))
-        pool(mesh, middle, 0.5 + draw() * 0.7, draw);
-      if (dread && chance('bones') < CHANCE.bones && !solidAt(cell)) bones(mesh, middle, draw);
-      const ceiling = layout.ceilings[cell] ?? 0;
-      if (dread && HUNG_ROLES.has(room.role) && chance('chain') < 0.3 && ceiling > HUNG_LOWEST_M + 0.6)
-        chain(mesh, middle, ceiling, HUNG_LOWEST_M + draw() * (ceiling - HUNG_LOWEST_M - 0.5), draw);
+        pool(mesh, spread('pool'), 0.5 + draw() * 0.7, draw);
+      if (dread && chance('bones') < CHANCE.bones && !solidAt(cell)) bones(mesh, spread('bones'), draw);
+      const hung = spread('chain');
+      const ceiling = heightOf(cell)(hung[0], hung[1]);
+      const lowest = HUNG_LOWEST_M + HOOK_M;
+      if (dread && HUNG_ROLES.has(room.role) && chance('chain') < 0.3 && !open.has(cell) && ceiling > lowest + 0.6)
+        chain(mesh, hung, ceiling, lowest + draw() * (ceiling - lowest - 0.5), draw);
     } else if (chance('smear') < CHANCE.smear[depth]) smear(mesh, layout, cell, draw);
     for (const side of SIDES) {
       if (!rockOn(layout, cell, side)) continue;
