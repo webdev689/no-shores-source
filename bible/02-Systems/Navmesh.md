@@ -97,9 +97,10 @@ and their firing spots by it, and climb and drop where its links say.
    up to six corners.
    Polys that share an edge are neighbours, across regions too.
 6. **Heights.** Each corner is set on the surface nearest its own level: a block's top, or the ground where no block
-   stands on it, blended between cell centres but never across an edge higher than a body's step (`Edged`), and only
-   where that surface lies within a step of the corner's own level: farther off, at a cell's edge, it is another
-   floor's or the rock's, and the corner keeps its voxel's height.
+   stands on it, blended between cell centres but never across an edge higher than a body's step (`Edged`). Where the
+   ground's four cells round a corner straddle more than a step (a storey's or a cliff's edge), only a surface within
+   a step of the corner's own level: farther off it is another floor's or the rock's, and the corner keeps its
+   voxel's height. Elsewhere the corner is lifted however far, as the slicer's corners on a slope lie on its chord.
 
 **A bake a slice at a time** (`Baking`) is the same bake spread over a room's ticks, for a place's square baked while
 the room runs: twelve rows of the ground sampled a slice, then the voxels, the walkable floor, its erosion, the links

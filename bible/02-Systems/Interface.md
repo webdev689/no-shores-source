@@ -1101,7 +1101,8 @@ never while a press is held. Each press is an ask the room answers.
     the day (the passages' lamp, gold once it has paid today, grey until then).
     Under This week: the Elite and the Abyss Dungeon of the week (their doors under a brass chevron and with a
     burning eye), each its level, its tick or padlock, a "Playlist" mark whose words say it is queued from the
-    Playlist beside any port, the Abyss's five revives (a heart) and its wipe (a skull), its
+    Playlist beside any port, the Abyss's five revives (a heart) and its wipe (the word, as one skull is a Normal
+    dungeon's tier), its
     modifiers each by its icon alone, its name and what it does said at the foot (Burn's flame in its Art's colours,
     Brawler's fist, Marksman's target, Lightswitch's claws, Ironclad's shield, Trickle's drop, Juggler's three balls on
     an arc, Exposure's broken heart) and its pay (the Vestige
@@ -1271,7 +1272,8 @@ The Test Ground makes its own sound at full volume on the first click into its v
 
 E at a dungeon's entrance ([[Game]], "A dungeon") opens a card drawn in a window of the menu's kit, in the middle of
 the view (`EntranceCardView`, a layer of its own over the menu's), its words as large as the menu's on the same
-screen: the dungeon's name in its header, beside it the tier's skulls as the island's tiles draw them (one Normal,
+screen: the dungeon's name in its header, a long one wrapping within the card, beside it the tier's skulls as the
+island's tiles draw them (one Normal,
 two Elite, three Abyss; `EntranceCard.rank`); under it the run's tier and level ("Elite seas · Levels 3 to 6", "Elite
 Dungeon · Levels 1 to 4", "Elite Dungeon of the week · Level 26"), its rules (an Abyss run's revives, and the Abyss
 Dungeon of the week's "Never matched. Bring your company."), its modifiers each led by its icon as the timers draw it,
@@ -1444,27 +1446,32 @@ stand:
 A tile's words are its name in brass at the larger size and under it its levels in short and its kind ("Lv 1–5 ·
 Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's tier),
 the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand its
-tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone. Every other
+tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
+wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
+other
 detail is a glyph at its head, each saying its words in the tile's label; with the pointer or the focus on a tile one
-card stands beside it (to its right, or its left where the right has no room), never clipped by the list: its name and
-skulls, its levels and kind, each glyph beside what it means (a padlock "Shut:" and why;
-[[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a click does. The glyphs are the
+card stands beside it (toward the grid's middle: to its right in the grid's left half, else to its left), never
+clipped by the list: its name and skulls, its levels and kind, each glyph beside what it means at 24 px (a padlock
+"Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A"
+while the pad is in use, else "Click or Enter". The glyphs are the
 Journal's icons (`journalIcons.ts`) and the tiles' own in their style (`islandIconMaps.ts`): the port's counters (a
 stall under its awning) and its moorings (an anchor); a patrol zone's dungeons (its door), its resources (a rock veined
 with ore), its foes (two blades crossed), its Elite and Abyss seas (dim while shut) and today's modifier; an Elite
 Dungeon's blocks (courses of stone), seals (a wax seal), company (two of it), pay (the cache's chest), its week, the
 Elite's or the Abyss's, and its modifiers; the Playlist's today, its week's two and its rewards; a region's dungeon's
-tier, kind, company, pay and day, and at Abyss its revives; a padlock on a place that is shut. Nine fit a tile at its
-narrowest; more wrap onto a second row. Its label reads all of it out: its name, its line, every glyph's meaning and its
-details. Each tile stands in a carved frame (`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a
-hairline inset, brass brackets with a rivet at each corner and a jewel at the head of its top edge; a tile met at a tier
-wears that tier's tone (steel for Normal, brass for Elite, violet for Abyss), any other the brass. The tile the keys or
-the pad have focused is lit, else the one under the pointer, else the first place's: its frame's brass and jewel burn
-brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles the interface takes the keys and
-the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one focused, the game's own Enter
-then yielding to it; with none focused, Enter does what the lit tile does. A tile still rising takes no click. A shut
-tile's name is dim and a click on it does nothing. A landing chooses its node before it lands, as the flow lands only at
-the node chosen. A desolate city's social space is listed nowhere.
+kind, company, pay and day, and at Abyss its revives (its tier is its skulls, its tone and its kind, and no glyph); a
+padlock on a place that is shut. Nine fit a tile at its narrowest; more wrap onto a second row. Its label reads all of
+it out: its name, its line, every glyph's meaning and its details. Each tile stands in a carved frame
+(`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at
+each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a
+point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger
+hairline at rest (steel for Normal, gold for Elite, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
+darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
+its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
+the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
+focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
+rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
+lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
 
 ## The character screen
 

@@ -23,7 +23,7 @@ pub enum Shape {
     Round,
     /// A walk round a core of rock left standing in the middle, as a cloister runs round its garth.
     Ring,
-    /// A bar along one long side and a stem down the middle of the rest.
+    /// A bar across the rectangle's head or foot and a stem down the middle of the rest.
     Tee,
     /// A rhombus standing on its corners in the rectangle.
     Diamond,
@@ -235,8 +235,8 @@ pub enum Roof {
 }
 
 /// A room's ceiling form: rough over a cave or under a rough roof; under an arched roof, a dome over a square room, an
-/// octagon or a round chamber, and a vault along a hall of alcoves, a T or a long rectangle (its longer side at least
-/// half again its shorter); flat otherwise, a ring's and a diamond's among them.
+/// octagon or a round chamber, and a vault along a hall of alcoves or a long rectangle (its longer side at least half
+/// again its shorter); flat otherwise, a T's, a ring's and a diamond's among them.
 pub(crate) fn ceiling(shape: Shape, width: usize, depth: usize, roof: Roof) -> Ceiling {
     let (long, short) = (width.max(depth), width.min(depth));
     match (roof, shape) {

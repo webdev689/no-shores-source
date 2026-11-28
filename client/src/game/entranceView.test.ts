@@ -78,8 +78,8 @@ test("each style's facade stands round its entrance's door in its own stone, and
       `${style}: in its own stone or timber`,
     );
     // Each facade triangle, laid alone and sampled across its face, stays out of the doorway (within the door's
-    // width less a hand, from a rail's height over its sill to under its lintel, from the door out past a body's stride), so a
-    // body walking on the ground there neither meets it nor sinks its feet in it.
+    // width less a hand, from a rail's height over its sill to under its lintel, from the door out past a body's
+    // stride), so a body walking on the ground there neither meets it nor sinks its feet in it.
     const alone = meshBuilder();
     const foot = [door.middle[0], door.middle[1], door.bottom] as const;
     for (let seed = 1; seed < 40; seed++)

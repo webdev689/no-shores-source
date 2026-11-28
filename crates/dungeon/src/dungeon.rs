@@ -1,4 +1,4 @@
-//! A whole dungeon (laid by `forge.rs`): two to five blocks in a chain from the way in's, each one to three storeys
+//! A whole dungeon (laid by `forge.rs`): two to five blocks in a chain from the way in's, each one to five storeys
 //! deep, so the way runs from a beginning through a middle to an end; in about half of them the last block is laid in
 //! the style below the first. With it, what the rooms and the Game read: the way in's exit door, the return portal in
 //! the end room, each room's walk from the way in, purpose, name and ceiling, its landmarks, and what a body runs into

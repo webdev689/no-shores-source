@@ -1,4 +1,4 @@
-//! A whole dungeon laid from its seed: two to five blocks in a chain from the way in's, each one to three storeys deep
+//! A whole dungeon laid from its seed: two to five blocks in a chain from the way in's, each one to five storeys deep
 //! (`descent.rs`), each block storey laid to its plan (`block.rs`) and copied into the grid, its flights and its
 //! gallery with it; then the way in, the end on the deepest storey of the last block, the main way between them, the
 //! vaults off it, and everything the rooms stand.

@@ -30,19 +30,22 @@ like, the owner chose "Your call". Asked how a dungeon's tier is shown on its ti
 
 - **Each region of an island has dungeons of its own**, each named procedurally, met at Normal, Elite or Abyss drawn
   at random among the tiers the player's progress opens.
-- **A patrol zone's dungeons do the same**: each is met at a tier drawn for the player wanting to enter.
+- **The dungeons within Saltgrass do the same** for the player wanting to enter.
 - **A dungeon's entrance has a design outside**, above ground; Blender may build it.
 - **The island's tiles keep their icons and hover, handled better**, in a better border; the missions, outposts and
   world bosses are taken off the tiles until they are integrated in a meaningful way.
 - **No doorway stands apart from the roof over it.**
 - **The puzzle rooms are overhauled in looks**, the look Claude's call; **a dungeon's tier shows as skulls** beside its
   name, one Normal, two Elite, three Abyss.
-- **The dungeons go deeper**: more variation, more storeys, layouts a player can get lost in, larger rooms, varied
-  geometry, more horror.
+- **The dungeons go deeper**: even more variation, deeper dungeons, layouts a player could get lost in, larger rooms,
+  varied geometry, more horror elements.
 - **Claude builds it on its own autonomy**, its choices recorded in [[The Dungeon Overhaul as Claude Builds It]], each
   the owner's to change.
 
-Builds on [[The Dungeons Are Perfect and Insanely Varied]],
+Replaces in part [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]],
+[[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]] and
+[[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]]. Builds on
+[[The Dungeons Are Perfect and Insanely Varied]],
 [[Dungeons Go Deeper, With Storeys, Stairs, More Ways and DFO's 3D Map]] and
 [[Matchmade Dungeons Gain Encounters, Puzzles, Climbs and Raid Mechanics]]. How it works:
 [[Dungeons]], [[Interface]] ("The island's tiles"), [[Activities]] ("A region's dungeons") and [[World Map]]
