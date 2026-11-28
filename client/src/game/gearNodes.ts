@@ -221,7 +221,8 @@ export function boxWithin(picture: Pixels, width: number, height: number): numbe
 /** A picture in a box `box` CSS pixels a side, its clear margin trimmed and fitted as Enhanced Plus fits its icons
  *  (`fitIcon`), never past `cap` to a pixel of its own; an icon long and thin is laid on the box's diagonal, as a
  *  weapon is, unless capped or drawn upright. Drawn at the screen's own pixels: grown by whole pixels, then smoothed
- *  down once only where it must be; one larger than its box (a large picture) shrunk to it by an area average instead. */
+ *  down once only where it must be; one larger than its box (a large picture) shrunk to it by an area average
+ *  instead. */
 export function pictureNode(picture: Pixels, box: number, ratio: number, cap?: number): Node {
   const [, , width, height] = boundsOf(picture);
   const key = `${nameOf(picture)} ${box} ${ratio} ${cap ?? 'icon'}`;
@@ -346,7 +347,8 @@ const GILDED_CORNER: Node = {
 /** How a tile stands: at rest, lit under the pointer or the keys' focus, open (its flyout shown), or vacant. */
 export type TileState = 'rest' | 'lit' | 'open';
 
-/** A tile's colours where a rarity's are not used: its lit and shaded edges, its colour lit, and its glow's channels. */
+/** A tile's colours where a rarity's are not used: its lit and shaded edges, its colour lit, and its glow's
+ *  channels. */
 export interface TileTone {
   readonly lit: string;
   readonly shade: string;

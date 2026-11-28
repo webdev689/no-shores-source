@@ -23,10 +23,10 @@ const MARKS_EVERY_S = 0.1;
 /** What the map at the helm draws over the finished picture. */
 export type MapDraw = (encoder: GPUCommandEncoder, view: GPUTextureView) => void;
 
-/** What the map is made with: the GPU, every continent's coast, the forge's art, the interface it draws its marks on, and
- *  the ship at sea, if one is; what a destination set does (sails for it, or travels there, the prompt answered yes);
- *  what is handed to the map once it is made (the waters' tint); and the nodes the quest walked names. The tier the map
- *  sets is read from it as the voyage lands (`difficulty`): every voyage sails the one sea at Normal. */
+/** What the map is made with: the GPU, every continent's coast, the forge's art, the interface it draws its marks on,
+ *  and the ship at sea, if one is; what a destination set does (sails for it, or travels there, the prompt answered
+ *  yes); what is handed to the map once it is made (the waters' tint); and the nodes the quest walked names. The tier
+ *  the map sets is read from it as the voyage lands (`difficulty`): every voyage sails the one sea at Normal. */
 export interface HelmMapContext {
   readonly gpu: Gpu;
   readonly outlines: readonly (readonly Point2[])[];

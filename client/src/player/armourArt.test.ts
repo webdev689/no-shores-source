@@ -12,7 +12,8 @@ import { wornArt } from './itemPictures.ts';
 const plain: Outfit = { armour: {}, garments: [], dyes: {}, right: null, left: null, drawn: true, hair: null };
 /** The armour slots and the cloak's, by the gear crate's numbers. */
 const [HEAD, TORSO, ARMS, LEGS, CLOAK] = [2, 3, 4, 5, 6];
-/** The pieces of a set each armour slot's look needs drawn, as armourart.py `NEEDED` draws a look only where they are. */
+/** The pieces of a set each armour slot's look needs drawn, as armourart.py `NEEDED` draws a look only where they
+ *  are. */
 const NEEDED: Readonly<Record<string, readonly string[]>> = {
   head: ['helm'],
   torso: ['cuirass'],

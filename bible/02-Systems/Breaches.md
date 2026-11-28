@@ -83,16 +83,17 @@ Claude's ([[The Drowned Vale as Claude Builds It]]).
   a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two and one
   more for every two of the company's living holders, six at most, each growth's foes forming under a crown of the
   Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
-  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). The Spire woken, the gate opens to that company
-  alone until its Breach is cleared or a day has passed, and no company whose run opened takes the gate again (a run
-  it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut outlive an eviction, a
-  restart or a deploy in the zone's object's storage, and a run asking whether its gate opened opens the zone's room
-  where no one has joined it since, so the gate answers as it stood; lost
+  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). The Spire woken, the gate opens to that
+  company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the gate again (a
+  run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut outlive an
+  eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened opens the
+  zone's room where no one has joined it since, so the gate answers as it stood; lost
   (a wipe, or the Spire standing empty a whole minute), the company stands whole at the gate's arrival and the gate is
   free. The zone hears only the runs it opened, so a run no one was let into shows no company inside. The gate's
   company holds eight at most, and only those the Breach would let in (its tier's level, and Hard's Normal win); one
   refused is told why (`ShutOut`). The gate stands only in the Gullwing Vale's room at Normal seas, its doorway shut by
-  rock behind its seal. Everyone in the zone sees the Waking, and the companies inside the run by the name of their run's first player, tier and encounter.
+  rock behind its seal. Everyone in the zone sees the Waking, and the companies inside the run by the name of their
+  run's first player, tier and encounter.
 - **Into the run.** The run's room lets a character in only once the zone's room says its company's gate opened
   (`server/breach.ts`), and its first player must be one the run was launched for. The zone's room judges a gate's day
   by the minute its host gives it as it is asked, so a zone no one stands in, which does not tick, still shuts it. Its
@@ -254,7 +255,8 @@ slowly and glints with the lamps over it ([[Modules]], "In the game").
 - **The Drowned horse is not rendered yet.** Its ridden strips come only from a forge run started by hand
   (`figures.yml`, `anims` = `horseidle,horsewalk,horsegallop`, `layers` = `horse_drowned`), which writes to R2 and so
   waits for the owner's named yes; its first-person frames (`fpride.py --looks`) are in no workflow. Until then the page
-  draws the bare horse under it. The swatches' count sets every look's stripes, so that run redraws the other four looks too.
+  draws the bare horse under it. The swatches' count sets every look's stripes, so that run redraws the other four looks
+  too.
 - **The Scrivener and the Steward** wear the Idol's and the Heart's bodies until their own are drawn.
 - **The page copies some of the rules' numbers** (the standing-again times, the hollow's reach, the Choir's rounds and
   the font's rest, a Watcher's hearing, a shore's strand, the Scrivener's fury, a Bulwark's claim, the court's
