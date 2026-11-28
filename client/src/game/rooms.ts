@@ -28,7 +28,8 @@ const LOOPBACK = /^(?:https?|wss?):\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+
 /** Where the game's accounts are, from the rooms its page asks for and its `?accounts=`. The deployed rooms keep
  *  characters on the deployed accounts; a room server on this machine keeps them on accounts named on this machine
  *  (`?accounts=http://127.0.0.1:8788` under `npm run accounts`). A session goes nowhere else, so a crafted link
- *  cannot send it to another's room or accounts: offline, or with a room server or accounts elsewhere, none are kept. */
+ *  cannot send it to another's room or accounts: offline, or with a room server or accounts elsewhere, none are
+ *  kept. */
 export function accountsFrom(rooms: string | null, given: string | null): string | null {
   if (rooms === null) return null;
   const named = /^wss?:\/\//.test(rooms);
@@ -150,8 +151,8 @@ export {
 } from '../../../server/roomNames.ts';
 export { NO_WAY_HERE } from '../../../server/arrival.ts';
 
-/** The copy of a Breach's gate's zone a test run of it is opened from, named by the run's instance; null for a room that
- *  is no Breach's test run. */
+/** The copy of a Breach's gate's zone a test run of it is opened from, named by the run's instance; null for a room
+ *  that is no Breach's test run. */
 export function testZoneOf(room: string): string | null {
   const named = nodeOfRoom(room);
   return named?.test && named.breach !== null ? `node-${named.id}--test-${named.run ?? ''}` : null;

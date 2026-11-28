@@ -88,18 +88,20 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
 - **Shut**, it shows the newest five lines, each whole for 15 s and then fading out over 5 s, in steps of a twentieth,
   the band fading with its newest line. It keeps the newest 200 lines.
 - **Open** (Chat, T, or the pad's View and Start together, on foot, at the helm and in a sea fight, while no window
-  of the menu, a player's menu or Inspect is up; the key strip shows it at rest on foot), it shows the newest 12 lines, fewer in a view too short to keep its top 200 px clear (3 at the fewest, the
-  band cut to fit, its oldest rows first), and a field, its channel before it ("Local:", the water's name, "World:",
-  or "To Ada:"), and holds the keys while it is open. Enter says the line and shuts it, an empty Enter or Escape shuts
-  it, Tab turns the channel between Local (Region at sea) and World, and the up and down arrows read back as many
-  lines at a time as it shows. A line the page cannot send yet stays in the field.
+  of the menu, a player's menu or Inspect is up; the key strip shows it at rest on foot), it shows the newest 12 lines,
+  fewer in a view too short to keep its top 200 px clear (3 at the fewest, the band cut to fit, its oldest rows first),
+  and a field, its channel before it ("Local:", the water's name, "World:", or "To Ada:"), and holds the keys while it
+  is open. Enter says the line and shuts it, an empty Enter or Escape shuts it, Tab turns the channel between Local
+  (Region at sea) and World, and the up and down arrows read back as many lines at a time as it shows. A line the page
+  cannot send yet stays in the field.
 - **At sea** the field says Region in Local's place, by its water's name, and Local's again on land.
 - **Commands**: `/l`, `/local`, `/s`, `/say` (Local); `/sea`, `/region` (Region); `/g`, `/world` (World); `/w`,
   `/whisper`, `/tell` and a name (a Whisper); `/r`, `/reply`; `/mute` and `/unmute` and a name; `/help` or `/?` lists
   them; `//` says the rest as typed. A channel's command with nothing after it sets the field to that channel. One
   that is none says "There is no /x command. /help lists them." and keeps the line in the field.
-- **Whisper** and **Mute** in a player's interact menu ([[Interface]], "Players"): Whisper opens the field set to whisper
-  to them, and Mute mutes them (Unmute once muted). Settings lists the muted under the blocked, each with Unmute.
+- **Whisper** and **Mute** in a player's interact menu ([[Interface]], "Players"): Whisper opens the field set to
+  whisper to them, and Mute mutes them (Unmute once muted). Settings lists the muted under the blocked, each with
+  Unmute.
 
 ## Limits
 
