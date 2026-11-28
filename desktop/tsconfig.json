@@ -9,6 +9,7 @@
     "lib": ["ES2023", "DOM"],
     "types": ["node"],
     "strict": true,
+    "allowUnreachableCode": false,
     "noUnusedLocals": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
