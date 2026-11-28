@@ -11,9 +11,9 @@ import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
 import { TIERS } from './activityWords.ts';
-import { askDungeon, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
+import { askDungeon, askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
 import { cacheOf } from './dungeonChest.ts';
-import { DOOR_REACH_M, type Entrance, entranceAt, entrancesOf } from './entrances.ts';
+import { DOOR_REACH_M, type Entrance, entranceAt, type EntranceLook, entrancesOf } from './entrances.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
@@ -86,12 +86,13 @@ export function dungeonPlace(patrol: NodeInfo, layout: DungeonLayout): NodeInfo 
 }
 
 /** The place outside a sea island's dungeon, as a trip reads a patrol's: no place on land, its continent's climate. */
-export function seaPlace(continent: string, layout: DungeonLayout): NodeInfo {
+export function seaPlace(continent: string, layout: Pick<DungeonLayout, 'name'>): NodeInfo {
   return { id: 'sea-dungeon', kind: 'dungeon', name: layout.name, continent, ring: [], spawns: [], centre: [0, 0] };
 }
 
 /** Takes a run's word from a snapshot: an Abyss run's revives left, whether it told this player their company fell,
- *  an Elite Dungeon's encounters, the room's darkness and revives under way, and a Breach, in its run or at its gate. */
+ *  an Elite Dungeon's encounters, the room's darkness and revives under way, and a Breach, in its run or at its
+ *  gate. */
 export function heardRun(
   held: Pick<Held, 'revives' | 'wiped' | 'encounter' | 'darkness' | 'reviving' | 'breach'>,
   snapshot: Pick<Snapshot, 'revives' | 'events' | 'encounter' | 'darkness' | 'reviving'> & {
@@ -120,7 +121,7 @@ export function hearRoom(
       held.cache = cacheOf(snapshot.cache);
       heardRun(held, snapshot, own());
       held.plots = snapshot.outpost;
-      held.ships = snapshot.ships;
+      [held.ships, held.taken] = [snapshot.ships, new Set(snapshot.taken)];
       held.passage = snapshot.passage ?? null;
     },
     gear: (sent) => {
@@ -142,8 +143,8 @@ export function takeWipe(held: { wiped: boolean }, onFoot: boolean): boolean {
 }
 
 /** A dungeon's room played alone, in the rooms' worker: a patrol's shared dungeon from the patrol's node file at the
- *  voyage's `seas`, any other room (a run, a sea island's dungeon) from its name, which carries its tier, a patrol's run
- *  with the patrol's file too, as the servers open them (`runAsk`). */
+ *  voyage's `seas`, any other room (a run, a sea island's dungeon) from its name, which carries its tier, a patrol's
+ *  run with the patrol's file too, as the servers open them (`runAsk`). */
 export function openAlone(
   module: WebAssembly.Module,
   outsideText: string,
@@ -188,6 +189,7 @@ export function standInPassage(movement: MovementRules, combat: CombatRules, pas
 export class Entrances {
   private numbers: readonly number[] = [];
   private names = new Map<number, string>();
+  private looks = new Map<number, EntranceLook>();
   private namer: ((number: number) => void) | null = null;
   entrances: readonly Entrance[] = [];
 
@@ -205,14 +207,30 @@ export class Entrances {
     for (const number of this.entrances.keys()) this.namer?.(number);
   }
 
-  /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, or a patrol's dungeon's. */
+  /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, or a patrol's dungeon's. Its look
+   *  is kept for the facade: an Elite Dungeon's laid once for all its doors. */
   nameOf(module: WebAssembly.Module, patrol: NodeInfo, number: number): string {
-    if (patrol.kind === 'dungeon') return patrol.name;
+    if (patrol.kind === 'dungeon') {
+      const laid = this.looks.values().next().value ?? askLayout(module, { place: patrol.id, name: patrol.name });
+      this.looks.set(number, { style: laid.style, pictures: laid.pictures });
+      return patrol.name;
+    }
     const known = this.names.get(number);
     if (known) return known;
-    const named = askDungeon(module, patrol.id, patrol.name, number).name;
-    this.names.set(number, named);
-    return named;
+    const { name, style, pictures } = askDungeon(module, patrol.id, patrol.name, number);
+    this.names.set(number, name);
+    this.looks.set(number, { style, pictures });
+    return name;
+  }
+
+  /** The style and pictures of the dungeon behind entrance `number`, which its facade wears, once it is named. */
+  lookOf(number: number): EntranceLook | undefined {
+    return this.looks.get(number);
+  }
+
+  /** How many entrances' looks are known, so a drawer lays their facades again as more are. */
+  get looked(): number {
+    return this.looks.size;
   }
 }
 
@@ -282,4 +300,5 @@ export const unheard = () => ({
   passage: null as PassageSeenState | null,
   breach: null as BreachSeen | null,
   ships: [] as readonly SeenShip[],
+  taken: new Set() as ReadonlySet<number>,
 });

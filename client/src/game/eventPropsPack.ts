@@ -32,7 +32,11 @@ export const MATERIALS = [
   'water',
   'glass',
 ] as const;
-export type Material = (typeof MATERIALS)[number];
+/** The materials only the page's own modules wear (a boss ring's pylon, bossRingLook.ts), numbered after the kit's. */
+export const PAGE_MATERIALS = ['basalt', 'ghostlight'] as const;
+/** Every material the props' drawer draws, numbered as the shader knows them: the kit's, then the page's. */
+export const DRAWN_MATERIALS = [...MATERIALS, ...PAGE_MATERIALS] as const;
+export type Material = (typeof DRAWN_MATERIALS)[number];
 
 /** A vertex: its position (3 floats), its normal and glow (4 signed bytes) and its material (4 bytes, the first). */
 export const STRIDE = 20;
@@ -52,7 +56,7 @@ export function packModule(
   let base = 0;
   meshes.forEach((mesh, group) => {
     if (!mesh) return;
-    const material = Math.max(0, MATERIALS.indexOf(materials[group] as Material));
+    const material = Math.max(0, DRAWN_MATERIALS.indexOf(materials[group] as Material));
     const count = mesh.positions.length / 3;
     for (let vertex = 0; vertex < count; vertex++) {
       const start = (base + vertex) * STRIDE;
@@ -70,7 +74,8 @@ export function packModule(
   return { vertices, indices: Uint32Array.from([...plain, ...crystal]), crystalFrom: plain.length };
 }
 
-/** A module's lips as the shader reads them, station by station along its x: (x, the lower lip's y, the higher's, 0). */
+/** A module's lips as the shader reads them, station by station along its x: (x, the lower lip's y, the higher's,
+ *  0). */
 export function packLips(module: number): Float32Array | null {
   const [north, south] = moduleMouth(module) ?? [];
   if (!north || !south || north.length !== south.length || north.length < 2) return null;

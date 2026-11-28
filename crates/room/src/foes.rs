@@ -121,9 +121,16 @@ impl<'mesh> MeshRoutes<'mesh> {
     }
 
     /// The point to walk for along a path: a metre on square along the link the way crosses from `from`, if it stands
-    /// at one's start, else the corner ahead.
+    /// at one's start, else the corner ahead, each corner moved where a body stands clear of the solids beside it (a
+    /// dungeon's mesh keeps less than a body's radius off a rock), so none is a corner the foe never reaches.
     fn onward(&self, way: &Way, points: &[[f64; 3]], from: [f64; 3], to: [f64; 3]) -> [f64; 3] {
-        self.mesh.crossing(way, from).map_or_else(|| ahead(points, from, to), |link| link.ahead_of(from))
+        self.mesh.crossing(way, from).map_or_else(
+            || {
+                let clear: Vec<[f64; 3]> = points.iter().map(|&point| self.floor.standing_clear(point)).collect();
+                ahead(&clear, from, to)
+            },
+            |link| link.ahead_of(from),
+        )
     }
 
     fn placed(&self, goal: [f64; 3]) -> Option<[f64; 3]> {
@@ -160,8 +167,8 @@ impl ::foes::Routes for MeshRoutes<'_> {
             return Some(to);
         }
         let path = self.mesh.find_path_kept(way, from, reachable);
-        // With no way from where it stands, off the mesh, it makes back for the mesh, never straight through what stands
-        // between it and its goal.
+        // With no way from where it stands, off the mesh, it makes back for the mesh, never straight through what
+        // stands between it and its goal.
         let back = || {
             self.mesh
                 .nearest_point_within(from, BACK_TO_MESH)
@@ -341,7 +348,8 @@ impl Room {
             let out = CREW_BESIDE * f64::from(index / 2 + 1);
             let bearing = at.aim + side * FRAC_PI_2;
             let (sin, cos) = (libm::sin(bearing), libm::cos(bearing));
-            let beside = [from_x + sin * out, from_y - cos * out, at.body.z];
+            let beside =
+                self.on_callers_side([at.body.x, at.body.y], [from_x + sin * out, from_y - cos * out, at.body.z]);
             let spot = self.mesh_at(beside).nearest_point(beside).unwrap_or(beside);
             let id = self.stand_foe(called_type, call.rank, spot, at.aim, Some(caller));
             // It arrives where it stands, built as a player arriving is (`arrivals.rs`).

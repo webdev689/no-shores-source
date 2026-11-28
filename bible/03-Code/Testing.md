@@ -5,11 +5,14 @@ type: reference
 
 Tests say what the code does ([[Tests Check Behaviour]]). They run in `cargo xtask check`, which CI runs on every pull
 request's head, in three parts at once; before a push, the tests of what changed and `cargo xtask repo` run
-([[CI Is the Check Before a Merge]], [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]). But the asset pipelines' tests run in their own workflows, as their tools change:
-`tools/flora`'s, `tools/islands`', `tools/dungeon`'s, `tools/modules`', `tools/freesound`'s and the Lattice's
-(`tools/test_forge_lattice.py`, whose `MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py`
-([[Item Pictures]]) and `tools/freesound/test_root.py` run in no workflow. The build tools' own tests beside them
-(`tools/*.test.mjs`) run with the TypeScript tests.
+([[CI Is the Check Before a Merge]], [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]).
+But the asset pipelines' tests run in their own workflows, as their tools change: `tools/flora`'s, `tools/islands`',
+`tools/dungeon`'s, `tools/modules`', `tools/freesound`'s and the Lattice's (`tools/test_forge_lattice.py`, whose
+`MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py` ([[Item Pictures]]) and
+`tools/freesound/test_root.py` run in no workflow. The build tools' own tests beside them (`tools/*.test.mjs`) run with
+the TypeScript tests. `client/src/ships/shipTags.test.ts` reads the published ship meshes, fetched from R2 once into the
+machine's temporary folder (`overlook-ships`); CI keeps that folder between runs (`actions/cache`, keyed by
+`content/ships/ships.json`, which names each mesh by its content).
 
 ## Where tests live
 
@@ -77,9 +80,9 @@ request's head, in three parts at once; before a push, the tests of what changed
 
 ## Measuring
 
-- A long run measures whatever surrounds it. Run `cargo xtask check`, the picture driver and `webgpu-perf` on an
-  idle machine, with no cargo build, profiler or bake beside them, and rerun a timing failure idle before reading it
-  as a regression. A baseline runs before the first edit or in a worktree of its own, and no edit, merge or checkout
+- A long run measures whatever surrounds it. Run the tests, the picture driver and `webgpu-perf` on an idle machine,
+  with no cargo build, profiler or bake beside them, and rerun a timing failure idle before reading it as a
+  regression. A baseline runs before the first edit or in a worktree of its own, and no edit, merge or checkout
   touches a tree a background run reads. `cargo test --workspace --no-fail-fast` shows every failure, not the first.
 - A tuning claim, or a pin moved, sweeps the whole input domain over 10 or more seeds or minutes, measured on the full
   real data.

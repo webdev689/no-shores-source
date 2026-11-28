@@ -8,7 +8,7 @@ use crate::garrison::SPAWN_CLEAR;
 use crate::{PlayerId, Room};
 use combat::sight::{apart, bearing};
 use combat::tuning::BODY_HEIGHT;
-use movement::Body;
+use movement::{Body, Terrain};
 use reach::{distance_to_ring, inside, respawn_point};
 
 /// How far apart the points lie along a way, metres.
@@ -52,7 +52,8 @@ impl Room {
         self.stand(near.map_or(first, |[near_x, near_y]| (near_x, near_y)))
     }
 
-    /// Lays the points a patrol zone's or a world boss's fallen stand again at, from its ways; any other room lays none.
+    /// Lays the points a patrol zone's or a world boss's fallen stand again at, from its ways; any other room lays
+    /// none.
     pub(crate) fn lay_near(&mut self, ways: &[Vec<[f64; 2]>]) {
         let world_boss =
             self.clearing.as_ref().is_some_and(|clearing| clearing.clear == gear::rewards::Clear::WorldBoss);
@@ -69,7 +70,8 @@ impl Room {
     }
 
     /// A body standing near where a player fell at (x, y), facing there: at the point nearest it with no living foe
-    /// within FOES_CLEAR_M; none in a room that lays no points, or where a foe stands near every one.
+    /// within FOES_CLEAR_M and outside any boss's ring standing; none in a room that lays no points, or where a foe
+    /// stands near every one.
     pub(crate) fn near_where_fell(&self, x: f64, y: f64) -> Option<Body> {
         let foes: Vec<[f64; 2]> = self
             .foes
@@ -77,7 +79,9 @@ impl Room {
             .filter(|(id, foe)| !foe.fighter.dead() && !self.is_companion(**id))
             .map(|(_, foe)| [foe.fighter.body.x, foe.fighter.body.y])
             .collect();
-        let clear = |point: &&[f64; 2]| foes.iter().all(|&foe| apart(**point, foe) >= FOES_CLEAR_M);
+        // Nor inside a boss's ring while it stands: no one comes in.
+        let ringed = |[x, y]: [f64; 2]| self.floor.fence().is_some_and(|ring| ring.holds(x, y));
+        let clear = |point: &&[f64; 2]| foes.iter().all(|&foe| apart(**point, foe) >= FOES_CLEAR_M) && !ringed(**point);
         let fell = [x, y];
         let found = self
             .respawning

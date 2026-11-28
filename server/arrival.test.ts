@@ -4,14 +4,17 @@ import { SIDE, coastDistance } from '../client/src/overworld/islandView.ts';
 import { accounts } from './accounts/accountsForTests.ts';
 import { characters } from './accounts/characters.ts';
 import {
+  DOCK_AT_PORT,
   FIRST_ROOM,
   LANDFALL_M,
   NO_WAY_HERE,
+  PORT_REACH_M,
   type Reach,
   arrives,
   cameOutOf,
   crossingAsked,
   crossingsOf,
+  islandReach,
   reachOf,
   shipOf,
   toCoast,
@@ -28,12 +31,17 @@ const COAST: [number, number][] = [
   [1_100_000, 1_100_000],
   [1_000_000, 1_100_000],
 ];
-const reach = (gatedFrom: string[] = [], social = false): Reach => ({
-  social,
+/** A living port city's centre, on another island 1,000 km east, and a ship docked at its pier 3 km off it. */
+const [PORT, AT_PORT]: [number, number][] = [
+  [2_000_000, 1_000_000],
+  [2_000_000, 1_003_000],
+];
+const reach = (gatedFrom: string[] = []): Reach => ({
   continent: 'continent-1',
   coast: COAST,
   gatedFrom,
   locked: false,
+  ports: [PORT],
 });
 const [OFF_COAST, FAR_OFF]: [number, number][] = [
   [1_050_000, 1_120_000],
@@ -47,23 +55,26 @@ test('Overlook’s social space takes anyone, a room takes back whoever it held 
   assert.equal(arrives('node-tidewall', null, OFF_COAST, reach()), false, 'held nowhere before');
   for (const room of ['sea', 'sea--abyss', 'isle-7-00000000000000ff', 'fleet-a', 'course'])
     assert.equal(arrives(room, 'node-tidewall', null, null), true, room);
+  // A sea island's room and its dungeon's, at any tier, take whom the sea says is landed on the island, and their own
+  // gate turns away a level the tier's seas shut, as the voyage's card does (server/isle.test.ts).
+  for (const room of ['isle-7-00000000000000ff--elite', 'sea-dungeon-continent-1-crypt-0000002a--abyss--run-k3j4h5g6'])
+    assert.equal(arrives(room, 'sea', null, null), true, room);
 });
 
-test('a node is landed at from the sea at its seas, its ship lying off the node’s island', () => {
+test('a node is landed at from the sea at any tier the voyage set out at, its ship lying off the node’s island', () => {
   assert.equal(arrives('node-tidewall', 'sea', OFF_COAST, reach()), true);
-  assert.equal(arrives('node-tidewall--elite', 'sea--elite', OFF_COAST, reach()), true);
+  assert.equal(arrives('node-tidewall--elite', 'sea', OFF_COAST, reach()), true, 'the one sea sails at Normal');
+  assert.equal(arrives('node-tidewall--abyss', 'sea', OFF_COAST, reach()), true);
   assert.equal(arrives('node-tidewall', 'sea', FAR_OFF, reach()), false, 'a voyage skipped');
   assert.equal(arrives('node-tidewall', 'sea', null, reach()), false, 'no ship the sea kept');
   assert.equal(arrives('node-tidewall', 'sea', OFF_COAST, { ...reach(), locked: true }), false, 'an island not named');
-  assert.equal(arrives('node-tidewall', 'sea--abyss', OFF_COAST, reach()), false, 'at another tier');
-  assert.equal(arrives('node-tidewall--abyss', 'sea', OFF_COAST, reach()), false);
+  assert.equal(arrives('node-tidewall', 'sea--abyss', OFF_COAST, reach()), false, 'no sea sails at Abyss');
   assert.equal(arrives('node-tidewall', 'node-saltgrass-downs', OFF_COAST, reach()), false, 'not from the sea');
   assert.equal(arrives('node-tidewall', 'sea', OFF_COAST, null), false, 'a node the index does not list');
-  assert.equal(arrives('node-sunspire-social', 'sea--abyss', OFF_COAST, reach([], true)), true, 'one room each tier');
-  assert.equal(arrives('node-sunspire-social', 'sea', FAR_OFF, reach([], true)), false);
+  assert.equal(arrives('node-sunspire-social', 'sea', OFF_COAST, reach()), true, 'one room each tier');
+  assert.equal(arrives('node-sunspire-social', 'sea', FAR_OFF, reach()), false);
   const plot = 'node-gull-cove-outpost--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
-  for (const sea of ['sea--elite', 'sea--abyss'])
-    assert.equal(arrives(plot, sea, OFF_COAST, reach([], true)), true, sea);
+  assert.equal(arrives(plot, 'sea', OFF_COAST, reach()), true);
   // The page's own measure off a coast, and every landfall it offers within the room's reach.
   for (const ship of [OFF_COAST, FAR_OFF, [1_050_000, 1_050_000], [900_000, 1_250_000]] as const)
     assert.equal(toCoast(ship, COAST), coastDistance(ship, COAST), String(ship));
@@ -87,7 +98,10 @@ test('a dungeon or a run is entered from its node’s room, and left back into i
   assert.equal(arrives('node-gullwing-vale--dungeon-1', 'sea', OFF_COAST, reach()), false);
   const run = 'node-gullwing-vale--elite--dungeon-1--run-k3j4h5g6';
   assert.equal(arrives(run, 'node-gullwing-vale--elite', null, null), true);
-  assert.equal(arrives(run, 'node-gullwing-vale', null, null), false);
+  // A patrol's dungeon at a harder tier than its patrol, as its card draws one for the character; never an easier.
+  assert.equal(arrives(run, 'node-gullwing-vale', null, null), true, 'from Normal seas into its Elite run');
+  assert.equal(arrives(run, 'node-gullwing-vale--abyss', null, null), false, 'never under the seas');
+  assert.equal(arrives('node-gullwing-vale--dungeon-1', 'node-gullwing-vale--elite', null, null), false);
   // An Elite Dungeon's run, at Normal or the week's at its own tier, from its node at any seas: its tier is its own.
   assert.equal(arrives('node-krakens-grotto--run-k3j4h5g6', 'node-krakens-grotto--abyss', null, null), true);
   assert.equal(arrives('node-krakens-grotto--abyss--run-k3j4h5g6', 'node-krakens-grotto--abyss', null, null), true);
@@ -96,14 +110,15 @@ test('a dungeon or a run is entered from its node’s room, and left back into i
   // Out again, at the seas the dungeon was gone into at.
   assert.equal(arrives('node-gullwing-vale', 'node-gullwing-vale--dungeon-1', null, reach()), true);
   assert.equal(arrives('node-gullwing-vale--elite', run, null, reach()), true);
-  assert.equal(arrives('node-gullwing-vale', run, null, reach()), false);
+  assert.equal(arrives('node-gullwing-vale', run, null, reach()), true, 'to the easier seas it came from');
+  assert.equal(arrives('node-gullwing-vale--abyss', run, null, reach()), false, 'never to harder seas');
   assert.equal(arrives('node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6', null, reach()), true);
   assert.equal(arrives('node-tidewall', 'node-gullwing-vale--dungeon-1', null, reach(['gullwing-vale'])), false);
 });
 
 test('a playlist’s run is launched from the sea, from beside any port, and left back to it', () => {
   const run = 'node-krakens-grotto--elite--playlist-17--run-k3j4h5g6';
-  for (const sea of ['sea', 'sea--elite', 'sea--abyss']) assert.equal(arrives(run, sea, null, null), true, sea);
+  assert.equal(arrives(run, 'sea', null, null), true);
   assert.equal(arrives(run, 'node-krakens-grotto--elite', null, null), false, 'never through the dungeon’s door');
   assert.equal(arrives(run, 'node-overlook-social', null, null), false);
   assert.equal(arrives(run, null, null, null), false);
@@ -112,8 +127,8 @@ test('a playlist’s run is launched from the sea, from beside any port, and lef
   assert.equal(arrives('node-krakens-grotto--elite', run, null, null), false, 'nor onto its dungeon’s island');
   // The week's run started from the Playlist is marked so, and goes back to the sea as a playlist's does.
   const week = 'node-saltworm-warrens--abyss--sea--run-k3j4h5g6';
-  for (const sea of ['sea', 'sea--elite', 'sea--abyss']) assert.equal(arrives(week, sea, null, null), true, sea);
-  assert.equal(arrives(week, 'node-saltworm-warrens--abyss', null, null), false, 'not by its door');
+  assert.equal(arrives(week, 'sea', AT_PORT, reach()), true);
+  assert.equal(arrives(week, 'node-saltworm-warrens--abyss', AT_PORT, reach()), false, 'not by its door');
   assert.equal(arrives('node-saltworm-warrens--abyss', week, null, reach()), false, 'nor out onto its island');
   assert.equal(cameOutOf('node-saltworm-warrens--abyss', week, 0), false);
   // Unmarked, the week's run is its door's: it never takes a player from the sea onto the island it leaves to.
@@ -127,9 +142,24 @@ test('a playlist’s run is launched from the sea, from beside any port, and lef
   assert.equal(arrives('node-gullwing-vale--elite--dungeon-1--run-k3j4h5g6', 'sea', null, null), false);
 });
 
+test('the week’s run launched from the Playlist is entered only with the ship docked at a port', () => {
+  const week = 'node-krakens-grotto--elite--sea--run-k3j4h5g6';
+  assert.equal(arrives(week, 'sea', AT_PORT, reach()), true, 'docked at a port');
+  assert.equal(arrives(week, 'sea', [PORT[0], PORT[1] + PORT_REACH_M + 1], reach()), DOCK_AT_PORT, 'just past it');
+  assert.equal(arrives(week, 'sea', OFF_COAST, reach()), DOCK_AT_PORT, 'off a coast with no port');
+  assert.equal(arrives(week, 'sea', null, reach()), DOCK_AT_PORT, 'with no ship the sea kept');
+  assert.equal(arrives(week, 'sea', AT_PORT, { ...reach(), ports: [] }), DOCK_AT_PORT, 'no living port known');
+  assert.equal(arrives(week, 'sea', AT_PORT, null), DOCK_AT_PORT, 'nor where the node is unknown');
+  assert.equal(arrives(week, 'node-tidewall', OFF_COAST, reach()), DOCK_AT_PORT, 'by no way, even to a companion');
+  assert.equal(arrives(week, 'node-overlook-social', AT_PORT, reach()), false, 'docked: its company may bring one in');
+  assert.equal(arrives(week, week, null, null), true, 'a rejoin');
+  assert.equal(arrives('node-krakens-grotto--sea--run-k3j4h5g6', 'sea', OFF_COAST, reach()), true, 'one at Normal');
+  assert.equal(arrives('node-krakens-grotto--elite--playlist-17--run-k3j4h5g6', 'sea', OFF_COAST, null), true);
+});
+
 test('an Elite Dungeon’s run at Normal started at sea is entered from the sea off its island alone, and left back to it', () => {
   const run = 'node-krakens-grotto--sea--run-k3j4h5g6';
-  for (const sea of ['sea', 'sea--elite', 'sea--abyss']) assert.equal(arrives(run, sea, OFF_COAST, reach()), true, sea);
+  assert.equal(arrives(run, 'sea', OFF_COAST, reach()), true);
   assert.equal(arrives(run, 'sea', FAR_OFF, reach()), false, 'never from a ship far from its island');
   assert.equal(arrives(run, 'sea', null, reach()), false, 'nor from one the sea kept nowhere');
   assert.equal(arrives(run, 'sea', OFF_COAST, null), false, 'nor where its island is unknown');
@@ -146,7 +176,8 @@ test('a player stands out of an entrance only as they come out of its dungeon or
   const patrol = 'node-gullwing-vale--elite';
   assert.equal(cameOutOf(patrol, 'node-gullwing-vale--elite--dungeon-2--run-k3j4h5g6', 2), true);
   assert.equal(cameOutOf(patrol, 'node-gullwing-vale--elite--dungeon-2--run-k3j4h5g6', 1), false, 'another door');
-  assert.equal(cameOutOf(patrol, 'node-gullwing-vale--abyss--dungeon-2--run-k3j4h5g6', 2), false, 'another tier');
+  assert.equal(cameOutOf(patrol, 'node-gullwing-vale--abyss--dungeon-2--run-k3j4h5g6', 2), true, 'a harder tier');
+  assert.equal(cameOutOf(patrol, 'node-gullwing-vale--dungeon-2', 2), false, 'an easier one');
   assert.equal(cameOutOf('node-gullwing-vale', 'node-gullwing-vale--dungeon-0', 0), true);
   assert.equal(cameOutOf('node-gullwing-vale', 'node-gullwing-vale', 0), false, 'a rejoin is an ordinary join');
   assert.equal(cameOutOf('node-gullwing-vale', 'sea', 0), false);
@@ -162,12 +193,12 @@ test('a node’s reach reads from the bake’s index, and a ship’s place from 
     { id: 'overlook-social', kind: 'social', continent: 'continent-1' },
   ];
   const continents = [{ id: 'continent-1', outline: COAST }];
-  assert.deepEqual(reachOf(index, continents, 'tidewall'), {
-    social: false,
+  assert.deepEqual(reachOf(index, continents, 'tidewall', [PORT]), {
     continent: 'continent-1',
     coast: COAST,
     gatedFrom: ['gullwing-vale'],
     locked: false,
+    ports: [PORT],
   });
   const sunspire = reachOf(
     [{ id: 'sunspire-social', kind: 'social', continent: 'continent-4' }],
@@ -175,12 +206,6 @@ test('a node’s reach reads from the bake’s index, and a ship’s place from 
     'sunspire-social',
   );
   assert.equal(sunspire?.locked, true, 'an island not yet named has its sea locked');
-  assert.equal(reachOf(index, continents, 'overlook-social')?.social, true);
-  assert.equal(
-    reachOf([{ id: 'gull-cove', kind: 'outpost', continent: 'continent-1' }], continents, 'gull-cove')?.social,
-    true,
-    'an outpost site',
-  );
   assert.equal(reachOf(index, continents, 'nowhere'), null);
   assert.deepEqual(shipOf('{"xp":1,"ship_at":[5000,6000]}'), [5000, 6000]);
   for (const body of [null, '{"xp":1}', '{"ship_at":null}', '{"ship_at":["a",1]}', 'not a character'])
@@ -255,6 +280,45 @@ test('a node’s room lets go a character that came by no way leading there, unl
   await made.ask('POST', '/v1/social/company/accept', { name: 'Ada' }, tokens['Ben']);
   assert.equal(await tidewall.signIn(3, tokens['Ada'] ?? '', now, here), true, 'the Roster’s join');
   assert.equal(far.held.get(3), '{"start":1}', 'with her own character');
+});
+
+test('the week’s run turns away, saying why, one not docked at a port, though one of their company plays there', async () => {
+  const made = accounts();
+  const tokens: Record<string, string> = {};
+  for (const name of ['Ada', 'Ben']) {
+    tokens[name] = (await made.ask('POST', '/v1/guest')).body['token'] as string;
+    await made.ask('POST', '/v1/register', { username: name, password: 'long enough' }, tokens[name]);
+  }
+  await made.ask('POST', '/v1/social/company/invite', { name: 'Ben' }, tokens['Ada']);
+  await made.ask('POST', '/v1/social/company/accept', { name: 'Ada' }, tokens['Ben']);
+  const kept = characters(
+    made.deps.database,
+    () => made.clock.now,
+    () => Promise.resolve(),
+  );
+  const [now, here] = [() => made.clock.now, () => true];
+  // Ben docks at a port and Ada lies off a coast with none, each at sea.
+  const sea = roomOf();
+  const atSea = new Keeper(kept, sea, 'sea', () => undefined);
+  for (const [player, name, ship] of [
+    [1, 'Ben', AT_PORT],
+    [2, 'Ada', OFF_COAST],
+  ] as const) {
+    sea.held.set(player, '{}');
+    assert.equal(await atSea.signIn(player, tokens[name] ?? '', now, here), true);
+    sea.held.set(player, JSON.stringify({ ship_at: ship }));
+    await atSea.leave(player);
+  }
+  const name = 'node-krakens-grotto--elite--sea--run-k3j4h5g6';
+  const run = roomOf();
+  for (const player of [1, 2]) run.held.set(player, '{}');
+  const sent: [number, string | undefined][] = [];
+  const keeper = new Keeper(kept, run, name, (player, why) => sent.push([player, why])).judgingArrivals((from, body) =>
+    arrives(name, from, shipOf(body), reach()),
+  );
+  assert.equal(await keeper.signIn(1, tokens['Ben'] ?? '', now, here), true, 'docked at a port');
+  assert.equal(await keeper.signIn(2, tokens['Ada'] ?? '', now, here), false, 'not through Ben');
+  assert.deepEqual(sent, [[2, DOCK_AT_PORT]]);
 });
 
 test('a passage zone takes no one of a company playing there who is not on its dive', async () => {
@@ -395,7 +459,7 @@ test("from the sea a node a region lists is landed on only with the ship off tha
   assert.ok(vale && toCoast(beacon, vale.coast) <= LANDFALL_M, 'off the Beacon Shore, in reach of the island');
   assert.equal(arrives('node-gullwing-vale', 'sea', weirlands, vale), true, 'off the Weirlands');
   assert.equal(arrives('node-gullwing-vale', 'sea', beacon, vale), false, 'off the Beacon Shore');
-  assert.equal(arrives('node-gullwing-vale--elite', 'sea--elite', beacon, vale), false, 'at any tier');
+  assert.equal(arrives('node-gullwing-vale--elite', 'sea', beacon, vale), false, 'at any tier');
   assert.equal(
     arrives('node-gullwing-vale', 'node-saltgrass-downs', beacon, vale),
     true,
@@ -404,11 +468,29 @@ test("from the sea a node a region lists is landed on only with the ship off tha
   const mission = reachOfNode('shrine-tides', 'mission');
   assert.equal(arrives('node-shrine-tides', 'sea', beacon, mission), false, 'a mission of the Weirlands');
   assert.equal(arrives('node-shrine-tides', 'sea', weirlands, mission), true);
-  // An outpost, landed on from any seas as a social space is, still holds to the region that lists it.
+  // An outpost, landed on as a social space is, still holds to the region that lists it.
   const outpost = reachOfNode('tern-strand-outpost', 'outpost');
-  assert.equal(arrives('node-tern-strand-outpost', 'sea--elite', weirlands, outpost), false, 'off the Weirlands');
-  assert.equal(arrives('node-tern-strand-outpost', 'sea--elite', beacon, outpost), true, 'off the Beacon Shore');
+  assert.equal(arrives('node-tern-strand-outpost', 'sea', weirlands, outpost), false, 'off the Weirlands');
+  assert.equal(arrives('node-tern-strand-outpost', 'sea', beacon, outpost), true, 'off the Beacon Shore');
   // A city's social space no region lists is landed on from anywhere in reach of its island, as before.
   const social = reachOfNode('overlook-social', 'social');
   assert.equal(arrives('node-overlook-social', 'sea', weirlands, social), true);
+});
+
+test("a region's dungeon's run is entered from the sea alone, its ship off that region of its island", () => {
+  const anchorage = (name: string): [number, number] => {
+    const [x = 0, y = 0] = regions[0]?.regions.find((region) => region.name === name)?.anchorage ?? [];
+    return [x, y];
+  };
+  const [beacon, weirlands] = [anchorage('The Beacon Shore'), anchorage('The Weirlands')];
+  const island = islandReach(layout.continents, 'continent-1');
+  // The Beacon Shore is the island's first region, the Weirlands its second.
+  const run = 'region-dungeon-continent-1-r0-d20420-n1--elite--run-k3j4h5g6';
+  assert.equal(arrives(run, 'sea', beacon, island), true, 'off the Beacon Shore');
+  assert.equal(arrives(run, 'sea', weirlands, island), false, 'off another region');
+  assert.equal(arrives(run, 'sea', [beacon[0], beacon[1] - 200_000], island), false, 'out of reach of the island');
+  assert.equal(arrives(run, 'node-saltgrass-downs', beacon, island), false, 'from a node');
+  assert.equal(arrives(run, null, beacon, island), false, 'from nowhere');
+  assert.equal(arrives(run, run, null, island), true, 'back into it');
+  assert.equal(arrives(run, 'sea', beacon, { ...island, locked: true }), false, 'an island not yet named');
 });

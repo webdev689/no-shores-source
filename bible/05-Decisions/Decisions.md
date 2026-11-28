@@ -10,8 +10,13 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
+- [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
+- [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
+- [[Other Players' Weapons Glow in Their Element]]
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
 - [[The Music Repeats Less, Patrol Zones First]]
+- [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]
@@ -42,12 +47,14 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Come Sail Away's Sailing Comes Over]]
 - [[Ships' Lanterns Come Over From DFO]]
 - [[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]
+- [[The Wreck's Stern Windows Glow]]
 - [[Ship Models Live on R2]]
 - [[The Sloop's Trim]]
 - [[The Server Gets Its Own Rules]]
 - [[The Co-Dev's Toolkit, Whole]]
 - [[Readers of Our Own Formats Only]]
 - [[CLAUDE.md Points Into the Bible]]
+- [[The Kit Runs Only in Cloud Sessions]]
 - [[Which Made-for-DFO Mods Come Over]]
 - [[The World Map]]
 - [[The World Editor Paints in the Browser]]
@@ -302,6 +309,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Heal Is a Subtle Swirl]]
 - [[Heavy Renders Run on the Owner's PC, Not on Actions]]
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
+- [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
+- [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
+- [[Maces, Warhammers and Flails Are Worn When Put Away]]
+- [[The Crossbow Rests in the Right Hand]]
 
 - [[Overlook Is Our Own Game]]
 - [[The Owner Sets the Vision]]
@@ -405,6 +416,15 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[An Enclosed Light Hides Its Flame]]
 - [[The Passages' New Interface Says Less and Reads Better]]
 - [[The Islands and the Passages' Hollows Wear the Procedural Textures]]
+- [[The Prologue Shows the Chart That Disagrees, and the Grey Tithe Sail Under Their Colours]]
+- [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]
+- [[The Mystery Is Called the Axis, the Keepers Are Named, and Each Bounty Carries a Line of Its Tale]]
+- [[Bosses Stand Larger, Shields Regrow on More Foes, and Land Hides Plates]]
+- [[A Breach Run Follows Its Company From Checkpoint to Checkpoint, and Forged Weapons Climb]]
+- [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]
+- [[The Story's Mark Stays With the Character, the Page Plays Online, and a Join Reaches Any Landmass]]
+- [[Sign-In Is Rate-Limited, Two Checks Join the Repo, and Comments Stop Saying Who Chose]]
+- [[What the Owner Kept, Walking the Open Questions]]
 - [[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]
 - [[Home Waters Shelter Fully, Islands Keep Clear of the Lanes, and Travel Fades Out and In]]
 - [[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]]
@@ -413,13 +433,19 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]
 - [[Hostile Ships Come Out 1 km Off at the Helm, and Go Only Far Off]]
 - [[Pull Requests Merge Up to Date, and a Newer Merge Cancels an Older Check]]
+- [[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]
 - [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]
+- [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]
+- [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
+- [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
+- [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
 
 ## Claude's calls
 
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[The Open Questions' Answers as Claude Builds Them]], by the owner's answers to the Open Questions
 - [[The World as Claude Shapes It]]
 - [[The Enemies as Claude Builds Them]]
 - [[Gear as Claude Shapes It]]
@@ -461,10 +487,12 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Passages as Claude Builds Them]]
 - [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]
 - [[Lights as Claude Builds Them]]
+- [[Boss Rings as Claude Builds Them]]
 - [[Island Textures as Claude Builds Them]]
 - [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
-- [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
+- [[The Sea's Polish as Claude Builds It]]
+- [[The Dungeon Overhaul as Claude Builds It]]
 
 ## Replaced
 
@@ -475,15 +503,20 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
   [[Patrol Zones Stay as Built and Gain Linear Combat Areas]]
 - [[PostgreSQL]], by [[Accounts Start as Guests, on Cloudflare D1]]
 - [[New Ships Are Planned in the Sloop's Style, After the System]], by [[The Ships as Claude Shapes Them]]
-- [[The Vitals Keep Their Panel Under DFO's Compass]], by [[The Vitals Go Top Left and the Arts and Weapons Bottom Left]]
+- [[The Vitals Keep Their Panel Under DFO's Compass]], by
+  [[The Vitals Go Top Left and the Arts and Weapons Bottom Left]]
 - [[The Player's Display Takes DFO's Compass and Bar Layout]], by [[The Vitals Keep Their Panel Under DFO's Compass]]
 - [[The Rooms Deploy on Each Merge]], by [[The Rooms Deploy When Their Code Changes]]
 - [[The Seas Chosen Bring Their Weather, and a Storm Is the Mystery's]], by [[The Tiers Are Normal, Elite and Abyss]]
 - [[Pirates Must Be Met at Sea]], by [[Pirates Are Replaced by the Grey Tithe]]
 - [[Private Repo overlook-source]], by [[The Game Is Named No Shores]]
-- [[The Prologue's Elites Are as Hard to Bring Down as a Major]], by [[The Prologue Is Reworked With Real Armour, a Bow, the Storm and No Elites]]
-- [[Elder Maren Hale Welcomes the Player to Overlook]], by [[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]
+- [[The Prologue's Elites Are as Hard to Bring Down as a Major]], by
+  [[The Prologue Is Reworked With Real Armour, a Bow, the Storm and No Elites]]
+- [[Elder Maren Hale Welcomes the Player to Overlook]], by
+  [[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]
 - [[Elder Maren Hale Walks at Three Quarters of a Player's Pace]], by
   [[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]
-- [[The Asset Workflows Publish to R2 With a Token for R2 Alone]], by [[The Asset Workflows Publish to R2 With the Cloudflare Token]]
-- [[The Playlist Shows Over Its Island, Not Only at Sea]], by [[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]]
+- [[The Asset Workflows Publish to R2 With a Token for R2 Alone]], by
+  [[The Asset Workflows Publish to R2 With the Cloudflare Token]]
+- [[The Playlist Shows Over Its Island, Not Only at Sea]], by
+  [[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]]

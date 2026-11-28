@@ -1,6 +1,7 @@
 //! One tick of a fighter by its own hand: its stamina and poise resting, its statuses running down (a Charge holding it
 //! still), what it is doing carried on or ended, a new swing, guard, dodge, shot or telegraphed blow begun, its body
-//! moved by the movement rules as that allows (faster Hasted), and its aim turned. What it does to others is the host's: a blow that lands now is said, and the host judges it.
+//! moved by the movement rules as that allows (faster Hasted), and its aim turned. What it does to others is the
+//! host's: a blow that lands now is said, and the host judges it.
 
 use crate::arms::{Ranged, weapon};
 use crate::fighter::{Action, Attack, CombatInput, Fighter, Held, Intent, Kept, Swing};
@@ -550,7 +551,7 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
         Action::Drink { .. } => slowed(controls, 1.0),
         Action::Telegraph(telegraph) => {
             if let Some(body) = crate::shapes::travel(&next.body, &telegraph, around) {
-                next.body = body;
+                next.body = around.terrain.fence().map_or(body, |fence| fence.keep(&next.body, body));
                 return;
             }
             still(controls)

@@ -3,7 +3,7 @@
 //! over the ground it brings them to, lets each down in turn, built from the feet up as a player arriving is, and
 //! flies on. The Lattice's come under its crystal: a crown of it forms in the air, each foe forms under it, and it
 //! breaks. A Boss's called foes arrive where they stand. A foe arriving neither thinks, steps nor hears, no foe sees
-//! it, and no blow, shot or cast touches it, until it has landed: the owner's "some enemies are already on the
+//! it, and no blow, shot or cast touches it, until it has landed: "some enemies are already on the
 //! ground, while others come in from a dropship or spawn effect".
 
 use crate::{Floor, Room};
@@ -92,7 +92,7 @@ impl Room {
     /// Whether foes here come under the open sky, where an airship flies: a node's land or an island's, never a
     /// dungeon's halls, a Breach's dark or a deck.
     pub(crate) fn open_sky(&self) -> bool {
-        matches!(self.floor, Floor::Land(_) | Floor::Island(_))
+        matches!(self.floor, Floor::Land(..) | Floor::Island(_))
     }
 
     /// Whether a foe is still arriving: not yet landed whole.
@@ -137,8 +137,8 @@ impl Room {
             }
             let heading = self.heading_in(at, id);
             let abeam = ABREAST * nth.div_ceil(2) as f64 * if nth % 2 == 1 { 1.0 } else { -1.0 };
-            // shortcut: abeam of the first ship over, not of its own middle; middles tens of metres apart let their foes
-            // down on a longer slant. Place it from its own middle if that is seen.
+            // shortcut: abeam of the first ship over, not of its own middle; middles tens of metres apart let their
+            // foes down on a longer slant. Place it from its own middle if that is seen.
             let at = [first[0] + abeam * libm::cos(heading), first[1] + abeam * libm::sin(heading), at[2]];
             let leaves = last + LINGER;
             let seen = ArrivalSeen {

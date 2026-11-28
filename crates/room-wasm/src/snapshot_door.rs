@@ -49,6 +49,8 @@ struct SeaParts {
     /// Each parked ship seen, by the number it is sent under (`room::sea::parked`).
     parked: Vec<(PlayerId, room::sea::Ship)>,
     hostiles: Vec<room::hostiles::Hostile>,
+    /// Each captain's hulk waiting at its mooring for the sailing lesson, sent to that captain alone.
+    hulks: Vec<(PlayerId, room::hostiles::Hostile)>,
     fights: Vec<room::battle::FightSeen>,
     /// The players in each fight.
     crews: Vec<Vec<PlayerId>>,
@@ -63,6 +65,8 @@ struct SeaParts {
     lookouts: Vec<(PlayerId, f64)>,
     /// With the chart, each player's marks: every hostile ship and standing island in their ship's water.
     chart_marks: Vec<(PlayerId, Vec<ChartMark>)>,
+    /// Each passenger and the captain whose ship they travel aboard (`room::sea::passengers`).
+    captains: Vec<(PlayerId, PlayerId)>,
 }
 
 impl SeaParts {
@@ -82,7 +86,8 @@ impl SeaParts {
         protocol::sea_snapshot_bytes(self.tick, ships, hostiles, fights, &aboard, harbour)
     }
 
-    /// The ships and hostile ships `player` is sent: none but their own before their ship is at sea.
+    /// The ships and hostile ships `player` is sent: none but their own before their ship is at sea, and their hulk
+    /// while the sailing lesson waits on it.
     fn near(&self, player: PlayerId) -> (Vec<(PlayerId, room::sea::Ship)>, Vec<room::hostiles::Hostile>) {
         let own = self.own(player);
         let crew = self.crews.iter().find(|crew| crew.contains(&player));
@@ -101,8 +106,9 @@ impl SeaParts {
             .hostiles
             .iter()
             .map(|hostile| room::hostiles::Hostile { sight_m: hostile.sight_m * lookout, ..*hostile });
-        let hostiles = sighted.filter(|hostile| own.is_some_and(|at| hostile.kept_by(at))).collect();
-        (ships, hostiles)
+        let kept = sighted.filter(|hostile| own.is_some_and(|at| hostile.kept_by(at)));
+        let hulk = self.hulks.iter().filter(|(captain, _)| *captain == player).map(|(_, hulk)| *hulk);
+        (ships, kept.chain(hulk).collect())
     }
 
     /// Where `player`'s ship lies, once it is at sea.
@@ -193,6 +199,7 @@ pub fn prepare() {
                 ships: sea.ships().collect(),
                 parked: sea.parked().map(|parked| (parked.number, parked.ship)).collect(),
                 hostiles: sea.hostiles(),
+                hulks: sea.hulks_waiting(),
                 fights,
                 crews,
                 aboard,
@@ -213,6 +220,7 @@ pub fn prepare() {
                 islands,
                 lookouts: sea.ships().map(|(player, _)| (player, sea.lookout(player))).collect(),
                 chart_marks,
+                captains: sea.passengers().collect(),
             }))
         }
         Opened::Fleet(fleet) => {
@@ -238,7 +246,15 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
         Some(Prepared::Everyone(bytes)) => bytes.clone(),
         Some(Prepared::Sea(parts)) => {
             let all = &parts.harbour;
-            let (ships, hostiles) = parts.near(player);
+            // A passenger sees what their captain sees, the captain's ship sent as their own, so their page sails it.
+            let captain = parts.captains.iter().find(|(each, _)| *each == player).map(|(_, captain)| *captain);
+            let viewer = captain.unwrap_or(player);
+            let (mut ships, hostiles) = parts.near(viewer);
+            ships.iter_mut().filter(|(each, _)| Some(*each) == captain).for_each(|(each, _)| *each = player);
+            let mut looks = all.looks.clone();
+            let carried =
+                captain.and_then(|captain| looks.iter().find(|(each, _)| *each == captain).map(|(_, look)| *look));
+            looks.extend(carried.map(|look| (player, look)));
             // The plate over each other ship this player is sent: their own is never drawn.
             let sent = |other: &PlayerId| *other != player && ships.iter().any(|(each, _)| each == other);
             let harbour = protocol::SeaHarbour {
@@ -254,16 +270,16 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                         Some((aboard.clone(), *hull, bytes.clone(), *hold))
                     })
                     .collect(),
-                islands: parts.islands(player),
+                islands: parts.islands(viewer),
                 taken: all.taken.clone(),
-                friendlies: friendlies_seen(parts.own(player), &all.friendlies),
+                friendlies: friendlies_seen(parts.own(viewer), &all.friendlies),
                 plates: all.plates.iter().filter(|(other, _)| sent(other)).cloned().collect(),
-                looks: all.looks.clone(),
+                looks,
                 charted: all.charted.clone(),
                 chart_marks: parts
                     .chart_marks
                     .iter()
-                    .find(|(each, _)| *each == player)
+                    .find(|(each, _)| *each == viewer)
                     .map(|(_, marks)| marks.clone())
                     .unwrap_or_default(),
             };
@@ -344,17 +360,26 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
                 // A deck's boarders are its own: none arrives.
                 arrivals: &[],
                 ships: &[],
+                taken: &[],
                 passage: None,
+                boss_ring: None,
             };
             (at_sea, protocol::snapshot_bytes(&snapshot))
         })
         .collect()
 }
 
-/// The friendly ships the room keeps that a player's ship at `own` keeps in sight, as a hostile ship is kept; none before
-/// it is at sea.
+/// The friendly ships the room keeps that a player's ship at `own` keeps in sight, as a hostile ship is kept; none
+/// before it is at sea.
 fn friendlies_seen(own: Option<[f64; 2]>, all: &[room::friendlies::Friendly]) -> Vec<room::friendlies::Friendly> {
     all.iter().filter(|friend| own.is_some_and(|at| friend.kept_by(at))).copied().collect()
+}
+
+/// The room's word on how many messages it has taken from a player's socket (`protocol::taken_bytes`), packed as
+/// `hand_over` packs: its host counts them, and tells the page every so many.
+#[unsafe(no_mangle)]
+pub extern "C" fn room_taken(messages: u32) -> u64 {
+    crate::hand_over(protocol::taken_bytes(messages))
 }
 
 #[cfg(test)]

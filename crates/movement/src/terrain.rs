@@ -2,6 +2,7 @@
 //! take any land without depending on the crate that makes it.
 
 use crate::body::TUNING;
+use crate::fence::Fence;
 
 /// The height of the open ground at any point (x east, y south, metres), metres up.
 pub trait Terrain {
@@ -26,8 +27,8 @@ pub trait Terrain {
         None
     }
 
-    /// The ground a shot falls onto at (x, y): the terrain's height, but under the walls `wall_entry` answers, the floor
-    /// they stand on, so a shot meets a wall at its face and never a slope up to its top.
+    /// The ground a shot falls onto at (x, y): the terrain's height, but under the walls `wall_entry` answers, the
+    /// floor they stand on, so a shot meets a wall at its face and never a slope up to its top.
     fn floor_at(&self, x: f64, y: f64) -> f64 {
         self.height_at(x, y)
     }
@@ -54,6 +55,12 @@ pub trait Terrain {
     /// Ground of one floor answers `floor_at`.
     fn floor_under(&self, x: f64, y: f64, _z: f64) -> f64 {
         self.floor_at(x, y)
+    }
+
+    /// A boss's ring standing on this ground, which every body's step keeps to its side (`Fence::keep`): none on
+    /// ground with none.
+    fn fence(&self) -> Option<Fence> {
+        None
     }
 }
 

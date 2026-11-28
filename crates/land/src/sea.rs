@@ -80,9 +80,9 @@ impl Swell {
 
     /// The swell where the sea stands as `here` says: the sets about the two bearings nearest the wind's and the two
     /// lengths round its own, each weighted by how near, the whole as high as `here` makes it. A set's waves keep their
-    /// phases wherever and whenever they are summed, so the sea never jumps as the weather moves; only their weights do,
-    /// and those change over kilometres and hours. The weights' squares sum to 1, so a blend of two sets is as high as
-    /// one; the sideways carry takes the squares, so the crests never fold.
+    /// phases wherever and whenever they are summed, so the sea never jumps as the weather moves; only their weights
+    /// do, and those change over kilometres and hours. The weights' squares sum to 1, so a blend of two sets is as high
+    /// as one; the sideways carry takes the squares, so the crests never fold.
     #[must_use]
     pub fn under(seed: u32, here: &SeaHere) -> Self {
         let seed = seed_of(seed, "swell");
@@ -132,9 +132,10 @@ impl Swell {
         self.lagged_displacement(x, y, time, depth, 0.0)
     }
 
-    /// As `displacement`, the height as a hull of time constant `lag` seconds feels it: each wave answered as a first
-    /// order lag answers a sine, its height shrunk by 1 / √(1 + (frequency x lag)^2) and its crest come late, from
-    /// + - * / alone. A lag of 0 is the water itself, to the bit.
+    /// As `displacement`, the height as a hull of time constant `lag` seconds feels it: each wave shrunk as a first
+    /// order lag shrinks a sine, by 1 / √(1 + (frequency x lag)^2), its crest kept on time. A crest come late as well
+    /// would leave the hull low as the water rises round it, and a storm's would stand over its deck. A lag of 0 is
+    /// the water itself, to the bit.
     fn lagged_displacement(&self, x: f64, y: f64, time: f64, depth: f64, lag: f64) -> [f64; 3] {
         let share = reach(depth);
         let mut out = [0.0; 3];
@@ -148,7 +149,7 @@ impl Swell {
             out[1] += wave.shift * wave.direction[1] * cosine;
             if lag > 0.0 {
                 let slowness = wave.frequency * lag;
-                out[2] += wave.amplitude * (sine + slowness * cosine) / (1.0 + slowness * slowness);
+                out[2] += wave.amplitude * sine / (1.0 + slowness * slowness).sqrt();
             } else {
                 out[2] += wave.amplitude * sine;
             }

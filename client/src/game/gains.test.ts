@@ -334,3 +334,63 @@ test('an item found as itself is told as it is taken off the ground, never as it
     'taken, it comes in as every new item does',
   );
 });
+
+test('a bounty taken and a quest acquired are gains, named and under their pictures, with no count', () => {
+  const bounty = (place: number, held: boolean, faction = 0) => ({
+    words: 'Defeat 12 foes',
+    target: 12,
+    count: 0,
+    held,
+    paid: false,
+    pool: 0,
+    name: `Bounty ${place}`,
+    tier: 1,
+    place,
+    faction,
+    tale: '',
+  });
+  const road = (offered: number) => ({ quest: 1, task: 0, counts: [0], done: [0], choices: [], at: null, offered });
+  const before = state({ day: 4, bounties: [bounty(0, false), bounty(1, true), bounty(6, false, 2)], quest: road(3) });
+  const after = state({ day: 4, bounties: [bounty(0, true), bounty(1, true), bounty(6, true, 2)], quest: road(0) });
+  const gains = gainsOf(before, after);
+  assert.deepEqual(
+    gains.map((each) => [each.key, each.count, each.bare, each.bounty ?? each.banner]),
+    [
+      ['quest-house', 1, true, 'story-crown'],
+      ['bounty-0', 1, true, 0],
+      ['bounty-6', 1, true, 2],
+    ],
+    'the quest under its banner; each bounty newly held under its poster, the one held before not again',
+  );
+  assert.equal(gains[1]?.name, 'Bounty 0');
+  const newDay = gainsOf(
+    state({ day: 3, bounties: [bounty(0, false)] }),
+    state({ day: 4, bounties: [bounty(0, true)] }),
+  );
+  assert.deepEqual(newDay, [], "a new day's board is no bounty taken");
+  const boardHeard = gainsOf(state({ day: 4 }), state({ day: 4, bounties: [bounty(0, true)] }));
+  assert.deepEqual(boardHeard, [], 'nor the first word with a board');
+  const stillOffered = gainsOf(state({ quest: road(3) }), state({ quest: { ...road(3), task: 1 } }));
+  assert.deepEqual(stillOffered, [], 'a quest still waiting on its keeper is not acquired');
+});
+
+test('a word with an empty board, then the board, takes no bounty; an Atheric bounty held is one, under the lamp', () => {
+  const held = {
+    words: 'Defeat 12 foes',
+    ...{ target: 12, count: 0, held: true, paid: false, pool: 0, name: 'Bounty 0', tier: 1, place: 0, faction: 0 },
+    tale: '',
+  };
+  assert.deepEqual(gainsOf(state({ day: 4, bounties: [] }), state({ day: 4, bounties: [held] })), []);
+  const lantern = { id: 'lanternfall', step: 0, count: 0, finished: false };
+  const found = gainsOf(state({ athericBounties: [] }), state({ athericBounties: [lantern] }));
+  assert.deepEqual(
+    found.map((each) => [each.key, each.name, each.rarity, each.bare]),
+    [['atheric-lanternfall', 'Lanternfall', 4, true]],
+  );
+  assert.ok(found[0]?.icon?.includes('<svg'), "the passages' lamp");
+  const counted = gainsOf(
+    state({ athericBounties: [lantern] }),
+    state({ athericBounties: [{ ...lantern, count: 3 }] }),
+  );
+  assert.deepEqual(counted, [], 'a step counted is no bounty taken');
+});

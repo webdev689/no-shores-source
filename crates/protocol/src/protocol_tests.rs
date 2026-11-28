@@ -317,7 +317,9 @@ pub(crate) fn snapshot<'snapshot>(
         reviving: &[],
         arrivals: &[],
         ships: &[],
+        taken: &[],
         passage: None,
+        boss_ring: None,
     }
 }
 
@@ -576,6 +578,7 @@ fn the_bytes_for_the_clients_test_are_written() {
     std::fs::create_dir_all(folder).unwrap();
     let (players, foes, shots, lines, plates, public) = (players(), foes(), shots(), lines(), plates(), public());
     std::fs::write(format!("{folder}/joined.bin"), welcome()).unwrap();
+    std::fs::write(format!("{folder}/taken.bin"), taken_bytes(4_294_967_290)).unwrap();
     let snapshot = snapshot_bytes(&snapshot(&players, &foes, (&shots, &lines, &plates), &public));
     std::fs::write(format!("{folder}/snapshot.bin"), snapshot).unwrap();
     let friend = room::friendlies::Friendly {
@@ -686,6 +689,23 @@ fn a_rooms_darkness_and_each_revive_under_way_cross_in_its_snapshot_and_cost_not
     let seen = flatbuffers::root::<messages::FromRoom>(&bare).expect("a message").snapshot().expect("a snapshot");
     assert!(!seen.darkness() && seen.reviving().is_none(), "none sent");
     assert_eq!(bare.len(), snapshot_bytes(&Snapshot { darkness: false, reviving: &[], ..plain }).len());
+}
+
+#[test]
+fn a_boss_ring_standing_crosses_in_its_snapshot_and_none_is_sent_while_it_is_down() {
+    let none = crate::public_wire_tests::public();
+    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let bytes = snapshot_bytes(&Snapshot { boss_ring: Some([2_332_758.5, 1_815_885.25, 28.0]), ..plain });
+    // The client's test reads these bytes back (`messages.test.ts`).
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).unwrap();
+    std::fs::write(format!("{folder}/boss-ring.bin"), &bytes).unwrap();
+    let seen = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").snapshot().expect("a snapshot");
+    let ring: Vec<f64> = seen.boss_ring().iter().flatten().collect();
+    assert_eq!(ring, [2_332_758.5, 1_815_885.25, 28.0]);
+    let bare = snapshot_bytes(&plain);
+    let seen = flatbuffers::root::<messages::FromRoom>(&bare).expect("a message").snapshot().expect("a snapshot");
+    assert!(seen.boss_ring().is_none(), "none sent while it is down");
 }
 
 #[test]

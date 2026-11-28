@@ -11,8 +11,8 @@ use combat::fighter::{Action, FighterId, Side};
 use core::f64::consts::FRAC_PI_2;
 use gear::crew::{ASHORE_MOST, Duty, Officer, Post};
 use gear::power::{ATTACK_PER_LEVEL, DEFENSE_PER_LEVEL};
-use movement::Mode;
 use movement::blocks::ground_at;
+use movement::{Mode, Terrain};
 use std::collections::BTreeMap;
 
 /// How far behind their leader companions stand, and how far either side of that when two are ashore, metres.
@@ -75,8 +75,9 @@ pub fn type_of(post: Post) -> u8 {
     }
 }
 
-/// Where the `place`th of `count` companions stands behind a leader: BEHIND back along the way they look (a body standing
-/// still keeps the way it last walked), and with two, ASIDE to the left for the first and to the right for the second.
+/// Where the `place`th of `count` companions stands behind a leader: BEHIND back along the way they look (a body
+/// standing still keeps the way it last walked), and with two, ASIDE to the left for the first and to the right for the
+/// second.
 fn place_behind(leader: &Fighter, place: usize, count: usize) -> [f64; 3] {
     let body = &leader.body;
     let aside = if count < 2 {
@@ -158,8 +159,8 @@ impl Room {
         standing.find(|(_, companion)| companion.leader == leader && companion.officer == officer).map(|(id, _)| *id)
     }
 
-    /// An officer stands as a companion at their place behind their leader, facing the way the leader looks: their post's
-    /// type at Major, at the officer's level, with their perks.
+    /// An officer stands as a companion at their place behind their leader, facing the way the leader looks: their
+    /// post's type at Major, at the officer's level, with their perks.
     fn stand_companion(&mut self, leader: PlayerId, place: usize, count: usize, officer: &Officer) {
         let (Some(at), Some(foe_type)) = (self.fighter(leader).copied(), foe_type(type_of(officer.post))) else {
             return;
@@ -190,7 +191,8 @@ impl Room {
     }
 
     /// A companion's post moves to their place behind their leader, and their level keeps the officer's as kills raise
-    /// it; one who strayed STRAYED from the leader, or fell FALLEN below a leader on the ground, is stood there at once.
+    /// it; one who strayed STRAYED from the leader, or fell FALLEN below a leader on the ground, is stood there at
+    /// once.
     fn heel(&mut self, id: FighterId, leader: PlayerId, place: usize, count: usize, level: u8) {
         if let Some(companion) = self.ashore.standing.get_mut(&id) {
             companion.level = level;
@@ -205,7 +207,9 @@ impl Room {
         let body = foe.fighter.body;
         let strayed = combat::sight::apart([body.x, body.y], [at.body.x, at.body.y]) > STRAYED;
         let fallen = at.body.mode == Mode::Ground && body.z < at.body.z - FALLEN;
-        if strayed || fallen {
+        // Never across a boss's ring standing between them: it stays on its side.
+        let across = floor.fence().is_some_and(|ring| !ring.same_side([body.x, body.y], [spot[0], spot[1]]));
+        if (strayed || fallen) && !across {
             let mut stood = movement::standing(spot[0], spot[1]);
             stood.facing = at.aim;
             stood.z = ground_at(blocks, floor, spot[0], spot[1], spot[2]);

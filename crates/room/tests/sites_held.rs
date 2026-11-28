@@ -1,7 +1,7 @@
 //! A patrol zone's foes hold its territories and its runs: on Saltmere's zones as the bake makes them, every area but
-//! where players arrive or pass, where folk live, where events are fought, a Breach's hollow and a guild's plot, and
-//! its runs' beats; each foes' site stands its group as a player comes near it, and a player walked into a territory
-//! or along a run meets the group there.
+//! where players arrive or pass, where folk live and work the land, where events are fought, a Breach's hollow and a
+//! guild's plot, and its runs' beats; each foes' site stands its group as a player comes near it, and a player walked
+//! into a territory or along a run meets the group there.
 
 use combat::Intent;
 use layout::brief::AreaKind;
@@ -37,6 +37,8 @@ fn zones() -> Vec<(bake::NodeFile, Vec<layout::runs::Run>, Vec<[f64; 2]>)> {
                         | AreaKind::Entrance
                         | AreaKind::Gate
                         | AreaKind::Hamlet
+                        | AreaKind::Farm
+                        | AreaKind::Mill
                         | AreaKind::Wilds
                         | AreaKind::Breach
                         | AreaKind::Plot
@@ -142,7 +144,7 @@ fn a_player_walked_into_each_territory_and_along_each_run_of_saltmere_meets_the_
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
         let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
         let levels = gear::world::island_levels(&node.continent);
-        let floor = Floor::Land(Box::new(node.ground.clone()));
+        let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, levels));
         room.set_island(&node.continent);
         // Each territory and run walked by a player just joined, whole whatever the last one met.
@@ -220,5 +222,5 @@ fn a_player_walked_into_each_territory_and_along_each_run_of_saltmere_meets_the_
             assert!(met.iter().all(|met| *met), "{}: {} meets its beats' groups: {met:?}", node.id, run.name);
         }
     }
-    assert!(territories_met >= 15, "Saltmere's zones hold territories across them: {territories_met}");
+    assert!(territories_met >= 12, "Saltmere's zones hold territories across them: {territories_met}");
 }

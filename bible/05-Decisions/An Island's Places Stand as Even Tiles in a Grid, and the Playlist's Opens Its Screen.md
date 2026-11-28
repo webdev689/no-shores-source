@@ -16,7 +16,8 @@ status: in force
   between each.
 - **The Playlist's, clicked, opens the Playlist's screen as it is.**
 
-Its tiles' look and text, and what a patrol zone's tile does, are replaced by [[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]].
+Its tiles' look and text, and what a patrol zone's tile does, are replaced by
+[[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]].
 
 It replaces, in part, [[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]]: the
 island's nodes stand as these rectangles, not as one panel down the left of the view.
@@ -31,8 +32,8 @@ island's nodes stand as these rectangles, not as one panel down the left of the 
 | A click | Does the tile's press: lands at its place (choosing it first, as the flow lands only at the node chosen), opens an Elite Dungeon's card to go in from the sea, opens the Playlist's screen; a shut tile is dim, says why and does nothing | The owner's "when clicked"; each tile shows its details whole, so nothing is left to open first |
 | Enter | Does the press of the tile the keys or the pad focused (Tab, the arrows and the pad's cross walk them), else the one under the pointer, the first place's while none is | As the panel answered Enter |
 | The island's own tile | First in the grid: the island's name in brass, where the ship lies, its levels at Normal, a chart of it with its harbour and the ship, and Back to the sea (Esc) | The panel's header as one of the rectangles, so the grid starts where the panel did and three rows fit a 720-pixel view |
-| The order | The island's own, the port, the Playlist, then the patrol zones, Elite Dungeons, missions, world boss and outpost | As the panel listed them |
-| The details | Shortened so each holds its tile's width: a patrol zone's dungeons ("Three; today's is second"), the harder seas, today's modifier; an Elite Dungeon's blocks, seals, company, pay and its week; the Playlist's week and rewards; a mission's, world boss's and outpost's foes' sites and named places where it has them, an outpost what it is for | A tile of one size holds less than a list that grows |
+| The order | The island's own, the port, the Playlist, then the patrol zones, Elite Dungeons, missions, world boss and outpost | As the panel listed them (replaced in part: the missions, world boss and outposts taken off, the region's dungeons after the places, [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]) |
+| The details | Shortened so each holds its tile's width: a patrol zone's dungeons ("Three; today's is second"), the harder seas, today's modifier; an Elite Dungeon's blocks, seals, company, pay and its week; the Playlist's week and rewards; a mission's, world boss's and outpost's foes' sites and named places where it has them, an outpost what it is for | A tile of one size holds less than a list that grows (replaced in part: the missions, world boss and outposts have no tile, [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]) |
 
 Its tiles' 74% is replaced by [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]: 90%, and
 each region's own places.

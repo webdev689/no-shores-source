@@ -1,4 +1,4 @@
-//! A whole dungeon (laid by `forge.rs`): two to five blocks in a chain from the way in's, each one to three storeys
+//! A whole dungeon (laid by `forge.rs`): two to five blocks in a chain from the way in's, each one to five storeys
 //! deep, so the way runs from a beginning through a middle to an end; in about half of them the last block is laid in
 //! the style below the first. With it, what the rooms and the Game read: the way in's exit door, the return portal in
 //! the end room, each room's walk from the way in, purpose, name and ceiling, its landmarks, and what a body runs into
@@ -120,6 +120,8 @@ pub struct Dungeon {
     pub fixtures: Vec<Fixture>,
     /// The set pieces its rooms are remembered by (`landmarks`).
     pub landmarks: Vec<Placed>,
+    /// The block storeys laid as warrens, each its block's number and its storey (`warren.rs`).
+    pub warrens: Vec<(usize, usize)>,
 }
 
 impl Dungeon {
@@ -414,6 +416,16 @@ impl Dungeon {
             [min_x, min_y, max_x, max_y, crate::storey_floor(self.storey_under(top)), top]
         }));
         boxes
+    }
+
+    /// Which of `boxes` are the doorways' jambs, and which stand loose on the floor: the props' and the fixtures' (a
+    /// rock, rubble, a brazier). The rest, the pillars and the landmarks', are built into the dungeon.
+    #[must_use]
+    pub fn jamb_and_loose_boxes(&self) -> (core::ops::Range<usize>, core::ops::Range<usize>) {
+        let (jambs, first) = (self.frames.len() * 2, self.frames.len() * 2 + self.pillars.len());
+        let props = self.props.iter().filter(|prop| prop.solid.is_some()).count();
+        let fixtures = self.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
+        (0..jambs, first..first + props + fixtures)
     }
 
     /// The storey a point at a height is in, or a solid with that top stands on: the highest floor at or under it.

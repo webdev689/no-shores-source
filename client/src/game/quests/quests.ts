@@ -1,10 +1,11 @@
 // The houses' roads in the browser: once the story and the stranger's welcome are past, the tracker shows the
 // quest walked; its lines are said one scene after another (questWatch.ts), in the keeper's own screen where it is
 // open and the keeper says the scene alone, else in the dialogue box; a counter that a talk goal of the task names (or
-// whose keeper offers the quest) offers to speak with its keeper, whose screen it opens; the HUD marks where the task's next goal stands and the
-// held map the nodes its goals name; a varied step's figures and ward stand in the world (questFigures.ts); and what
-// a road gives is noticed at the foot of the screen (obtained.ts), and so is a house's horde: its Art unbounded as it
-// begins, and bound again as it ends. Each is the room's word read, never a judgement of the page's own.
+// whose keeper offers the quest) offers to speak with its keeper, whose screen it opens; the HUD marks where the task's
+// next goal stands and the held map the nodes its goals name; a varied step's figures and ward stand in the world
+// (questFigures.ts); and what a road gives is noticed at the foot of the screen (obtained.ts), and so is a house's
+// horde: its Art unbounded as it begins, and bound again as it ends. Each is the room's word read, never a judgement of
+// the page's own.
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
@@ -34,7 +35,8 @@ import type { Quest } from '../tasks.ts';
 import { worldOutput } from '../uiSounds.ts';
 import { BINDS } from '../../player/input.ts';
 import { type Notice, notify } from '../obtained.ts';
-import { buyAt, goalNodes, talkAt, trackedOf, walked } from './questBook.ts';
+import { buyAt, goalNodes, talkAt, trackedOf, underWay, walked } from './questBook.ts';
+import { activeOf } from './activeQuest.ts';
 import { lessonKeys } from './lessons.ts';
 import { artIcon } from './questNews.ts';
 import { FIGURE_MOVES, FigureGlides, questActors, wardPlate } from './questFigures.ts';
@@ -214,14 +216,18 @@ export class Quests {
     return this.riding;
   }
 
-  /** What the tracker shows: the quest walked, once the story and the welcome are past, each step with its way, and
-   *  a lesson's step its keys as bound now on the keys or the pad played last. */
+  /** What the tracker shows: the quest walked while it is the active one (`activeQuest.ts`), once the story and the
+   *  welcome are past, each step with its way, and a lesson's step its keys as bound now on the keys or the pad played
+   *  last. */
   get tracked(): Quest | null {
     const horsed = !this.gear || worn(this.gear, MOUNT_SLOT) !== undefined;
-    const tracked = this.past ? trackedOf(this.gear?.quest, (this.now() - this.heardAt) / 1000, horsed) : null;
+    const state = this.gear?.quest;
+    // The quest walked shows while it is the active one: the rules send only its steps.
+    const active = activeOf(underWay(state)) === walked(state)?.quest.id;
+    const tracked = this.past && active ? trackedOf(state, (this.now() - this.heardAt) / 1000, horsed) : null;
     if (!tracked) return null;
     const { notes } = this.guided;
-    const goals = walked(this.gear?.quest)?.task.goals ?? [];
+    const goals = walked(state)?.task.goals ?? [];
     return {
       ...tracked,
       steps: tracked.steps.map((step, index) => {

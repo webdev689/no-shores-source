@@ -5,7 +5,7 @@ code:
   - crates/dungeon/src/lib.rs#of_patrol
   - crates/room/src/playlist_run.rs#playlist_run
   - crates/dungeon/src/lib.rs#style_of
-  - crates/dungeon/src/lib.rs#name
+  - crates/dungeon/src/names.rs#named
   - crates/dungeon/src/styles.rs#STYLES
   - crates/dungeon/src/dungeon.rs#Dungeon
   - crates/dungeon/src/block.rs#BlockLayout
@@ -90,12 +90,21 @@ code:
   - client/src/game/encounterMesh.ts#layEncounters
   - client/src/game/encounterMesh.ts#waterMesh
   - client/src/game/encounterMesh.ts#ANCHOR_SLAB
+  - client/src/game/encounterMesh.ts#rite
+  - client/src/game/dungeonDread.ts#layDread
+  - client/src/game/dungeonDread.ts#coldRooms
+  - client/src/game/entranceFacades.ts#layFacade
+  - client/src/game/entranceView.ts#entrancesModel
+  - crates/dungeon/src/warren.rs#carve_warren
+  - crates/dungeon/src/descent.rs#roomy
+  - crates/movement/src/heights.rs#edged_height_at
 ---
 # Dungeons
 
 The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from a seed
-([[DFO's Dungeons 2.0 Comes Over, Within the Patrol Areas]], [[Pick - Dungeons 2.0]]). The choices are Claude's
-([[Dungeons as Claude Builds Them]]).
+([[DFO's Dungeons 2.0 Comes Over, Within the Patrol Areas]], [[Pick - Dungeons 2.0]]), gone deeper and darker
+([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The choices are Claude's
+([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude Builds It]]).
 
 ## How it works
 
@@ -104,8 +113,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   draw is made on a lane of its own: Mulberry32 over a seed
   that is the FNV-1a hash of the lane's name, as DFO's lanes draw ([[Agree to the Bit]]).
 - **A patrol's three.** `of_patrol` gives each its seed, from the patrol's id and its number, and its style; the
-  three take three different styles of the six, shuffled by the patrol's id. `name` names one for its first style
-  and its patrol: The Crypt of the Saltgrass Downs.
+  three take three different styles of the six, shuffled by the patrol's id. `named` names every dungeon but an Elite
+  Dungeon by its seed and its first style, on a lane of its own: "The Weeping Ossuary", "Gallowmere Crypt", "The
+  Catacombs of Ysolde" (`names.rs`). The page asks for the name alone with `nameOnly` (`dungeonName`).
 - **Laid where no patrol is.** A place that is no patrol, as a sea island, lays its dungeon by its own seed and a
   style by its key (`style_of`): `Room::dungeon_run` stands its room as a run of its own (`RunOf::Sea`), the room
   module answers its layout to an ask by seed and style, and the page reads it with `askLayout`. A patrol's dungeon is
@@ -116,12 +126,12 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 
 | Style (key) | Rooms a block | Its rooms' forms (sides in cells) | Ceilings (m) | Roof | Pictures | Below | Entrances |
 |---|---|---|---|---|---|---|---|
-| Crypt (`crypt`) | 3 to 5 | rectangles 2 to 6; octagons 4 to 5; alcoves 3 to 5 by 3 to 4 | 3.2 to 4.4 | arched | 123, 124 | Caverns | 43601, 43602 |
-| Halls (`halls`) | 2 to 4 | rectangles 3 to 10; Ls 4 to 10; crosses 6 to 10 by 4 to 10 | 4.0 to 5.6 | arched | 122, 124 | Crypt | 43601, 43602 |
-| Cells (`cells`) | 4 to 6 | rectangles 2 to 3; alcoves 3 to 5 by 3 | 3.2 to 3.6 | flat | 122, 123 | Mines | 43601, 43602 |
-| Sanctum (`sanctum`) | 2 to 4 | rectangles 3 to 10; Ls, octagons 4 to 10; crosses 6 to 10 by 4 to 10 | 4.4 to 5.6 | arched | 124, 122 | Crypt | 43601, 43602 |
-| Caverns (`caverns`) | 2 to 4 | caves 3 to 8, and a few rectangles 3 to 6 | 4.4 to 5.6 | rough | 120, 119 | Crypt | 43603, 43604 |
-| Mines (`mines`) | 2 to 4 | galleries 5 to 12 by 2; stopes (caves) 3 to 8; a few rectangles 2 to 5 | 3.2 to 4.4 | flat | 119, 120 | Caverns | 43603, 43604 |
+| Crypt (`crypt`) | 3 to 5 | rectangles 2 to 6; octagons 4 to 5; alcoves 3 to 5 by 3 to 4; round rooms 5 to 6; rings 5 to 6 | 3.2 to 4.4 | arched | 123, 124 | Caverns | 43601, 43602 |
+| Halls (`halls`) | 2 to 4 | rectangles 3 to 10; Ls 4 to 10; crosses 6 to 10 by 4 to 10; rings 6 to 10; Ts 6 to 10 by 5 to 10 | 4.0 to 5.6 | arched | 122, 124 | Crypt | 43601, 43602 |
+| Cells (`cells`) | 4 to 6 | rectangles 2 to 3; alcoves 3 to 5 by 3; rings 5 to 7; Ts 5 to 6 by 4 to 6 | 3.2 to 3.6 | flat | 122, 123 | Mines | 43601, 43602 |
+| Sanctum (`sanctum`) | 2 to 4 | rectangles 3 to 10; Ls, octagons 4 to 10; crosses 6 to 10 by 4 to 10; round rooms 5 to 10; diamonds and rings 6 to 10 | 4.4 to 5.6 | arched | 124, 122 | Crypt | 43601, 43602 |
+| Caverns (`caverns`) | 2 to 4 | caves 3 to 8, and a few rectangles 3 to 6 and round rooms 4 to 8 | 4.4 to 5.6 | rough | 120, 119 | Crypt | 43603, 43604 |
+| Mines (`mines`) | 2 to 4 | galleries 5 to 12 by 2; stopes (caves) 3 to 8; a few rectangles 2 to 5 and Ts 5 to 9 by 4 to 8 | 3.2 to 4.4 | flat | 119, 120 | Caverns | 43603, 43604 |
 | Chalk (`chalk`, in `PASSAGE_STYLES`: no patrol's or the sea's draw) | 3 to 5 | galleries 4 to 7 by 2; rectangles 3 to 5 by 3 to 4; Ls 4 to 6 | 3.2 to 4.0 | flat | 123, 120 | Barrow | 43603, 43604 |
 | Barrow (`barrow`, in `PASSAGE_STYLES`) | 3 to 5 | rectangles 2 to 4; alcoves 3 to 5 by 3 to 4; octagons 4 to 5 | 3.6 to 4.8 | arched | 124, 122 | Caverns | 43601, 43602 |
 
@@ -130,15 +140,16 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **A beginning, a middle and an end, with more ways** ([[DFO's Dungeons 2.0 Comes Over, Within the Patrol Areas]],
   [[Dungeons Go Deeper, With Storeys, Stairs, More Ways and DFO's 3D Map]]). A dungeon has a beginning, the way in's
   room on the top storey of the first block; a middle, the blocks between; and an end, on the deepest storey of the
-  last block a walk reaches, where the Reeve and the return portal stand. The main way (`main_way`) is the walk from the way in's
-  cell to the end room's nearest, each step back to the lowest-numbered cell one step nearer the way in; side ways,
-  loops, vaults and the storeys round it are found by looking round.
+  last block a walk reaches, where the Reeve and the return portal stand. The main way (`main_way`) is the walk from the
+  way in's cell to the end room's nearest, each step back to the lowest-numbered cell one step nearer the way in; side
+  ways, loops, vaults and the storeys round it are found by looking round.
 - **Its size.** A dungeon is two to five blocks of 51.2 m, each count as likely, drawn on its own lane
   (`size:<seed>`). An Elite Dungeon is four or five (`ELITE_BLOCKS`), each as likely, drawn on the same lane
   (`Dungeon::forge_within`), so a seed's other draws are as a patrol's dungeon's would be. The blocks stand in a
   chain: the way in's first, each next one beside the one before, drawn from the free squares round it.
 - **How deep** (`descent.rs`, on the lane `storeys:<seed>`): the way in's block holds one or two storeys, any other one
-  to three, each count as likely (`block_storeys`); the dungeon holds as many as its deepest block. A caller may ask
+  to five (`STOREYS_MOST`), each count as likely (`block_storeys`), and the last block as many as the deepest, so the
+  way down ends at the bottom; the dungeon holds as many as its deepest block. A caller may ask
   for no more than a number of storeys (`Dungeon::forge_storeys(seed, style, blocks, most)`; `forge_within` is
   `forge_storeys` with `STOREYS_MOST`): at 1, every block is one storey, as a passage under the ground wants.
 - **Doorways between blocks.** A block and the next in the chain share one doorway, the way on, on the deepest storey
@@ -147,9 +158,11 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **Flights first** (`BlockPlan::planned`, on the lane `stairs:<seed>:<block>`): before any room, a block lays a flight
   for each two of its storeys one over the other, on the first of every head cell and way down, shuffled, where its
   four cells and the rock beside them are clear of every storey's flights, landings and doorways, its cells and its
-  landings are inside the rim, and every storey's landings and the cells inside its doorways stay joined round it. A
-  flight's cells are rock on every storey of its block, so nothing stands over or under one. Its landings are ways
-  on their storeys.
+  landings are inside the rim, and every storey's landings and the cells inside its doorways stay joined round it with
+  room to spare: at least half the storey's open cells (`roomy`), so two flights' landings are never walled into a
+  pocket no room reaches. A flight's cells are rock on every storey of its block, so nothing stands over or under one;
+  the rock beside them only on its own two storeys, the rest free for rooms and ways. Its landings are ways on their
+  storeys.
 - **The way down.** On a lane of its own (`deeper:<seed>`), one dungeon in two lays its last block in the style below
   its first: the halls and the sanctum break into a crypt, the cells into mines, the crypt and the mines into
   caverns, the caverns into a crypt. The dungeon keeps its first style's name. Each part wears a look, its block's
@@ -163,38 +176,56 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   fit its part; then its sides within the form's and the part's, which way it lies, its outline, the first of eight
   drawn spots in its part whose cells are rock its plan keeps clear, and its ceiling (a whole number of 0.4 m).
 - **Great rooms** (`plan_great`, on the lane `great:<seed>:<block>`): in every style but the cells, a block storey is
-  one great room 12 times in 100: a rectangle (a cave in the caverns) of nine to twelve cells each way, drawn, inside
-  the rim with rock round it, on the first spot from a drawn one clear of its storey's flights and landings and, where
-  one is, of the landings of the storey over it; nine each way where its drawn sides find none. A hewn one stands its
-  pillars as any great room does. Over 2000 dungeons about one block storey in twenty is one.
+  one great room 20 times in 100 in the six styles, 12 in the passages' two: a rectangle (a cave in the caverns) of nine
+  to twelve cells each way, drawn, inside the rim with rock round it, on the first spot from a drawn one clear of its
+  storey's flights and landings and, where one is, of the landings of the storey over it; nine each way where its drawn
+  sides find none. A hewn one stands its pillars as any great room does. Over 2000 dungeons about one block storey in
+  twenty is one.
+- **Warrens** (`warren.rs`, on the lane `warren:<seed>:<block>`): in the six styles but the cells 18 storeys in 100 but
+  the way in's, a great room's and the last block's deepest (the end's) are warrens (the cells, all small rooms and no
+  great one, lay none, so an Elite Dungeon in them keeps rooms its seals fit), a maze to lose one's way in: two or three
+  small chambers (rectangles of 2 to 3 cells a side and round rooms of 3, which keep their whole square at that size;
+  caves of 3 to 4 in the caverns), then a maze of
+  one-cell ways through the rock round them, every second cell a crossing, grown by a drawn walk that turns back only
+  where it can go no further, and 65 of each 100 of its dead ends broken through into the way beside, so it loops.
+  Each chamber is reached from two sides, and its pieces of maze are joined to the storey's other nodes as any way is.
+  A warren's ways take a torch every ninth cell. The dungeon keeps which storeys are warrens (`warrens`). Over 2000
+  dungeons a warren holds about eight loops of its own.
 - **Galleries** (`plan_gallery`, on the lane `gallery:<seed>`): in a dungeon that holds a great room under another
-  storey (never under the way in's), the first whose storey over it has no landing over it rises through
+  storey (never under the way in's), the first (in the six styles, the first two) whose storey over it has no landing
+  over it, and is neither a great room nor keeps a gallery already, rises through
   that storey: two to four of its sides one after another round it (drawn) keep a gallery a cell wide, a way of the
   storey over, and the rest of its rectangle there is open air (`Cell::Void`, 3.2 m high) over the room's floor (over
   a cave's bitten edge or a stone the rock stays). The rock round the open air on its other sides is kept, so no room
   or way of that storey opens onto it, and that storey's landings and doorways stay joined round it. A balustrade
   (`balustrades`) stands along every edge where the gallery meets the air, inside the gallery, 0.25 m deep (as the
   pieces drawn there are) and 1 m high: a block a body climbs and drops from, a way down and never up. No pillar
-  stands under the open air. Over 2000 dungeons about six in ten of those with a great room on a lower storey have
-  one, where the gallery fits: one dungeon in 25.
+  stands under the open air. Over 2000 dungeons about half of those with a great room on a lower storey have one,
+  where the gallery fits.
 - **A room's shape** (`outline`) lies inside its rectangle, and is always one walk. A rectangle takes all of it; an L
   leaves a corner quarter rock; a cross leaves each corner block rock, a third of each side; an octagon leaves each
-  corner cell rock. Alcoves line one or both long walls of a hall with single cells cut one deep into the rock, every
-  second cell from the second, never at a wall's end: a crypt's burial niches and the cells' cells. A cave is bitten
-  from its rectangle as the Forge bites one: each cell kept where it lies inside the rectangle's ellipse, its edge
-  pushed in or out by a draw, and only the cells one walk from its middle kept. A great cave, 5 cells or more each
-  way, stands one stone (two from 24 cells) where all eight cells round it are the cave's.
+  corner cell rock; a round room keeps the cells inside its rectangle's ellipse (one under 5 cells across keeps them
+  all), a diamond those inside its rhombus;
+  a ring walks round a core of rock left standing as stones, the walk two cells wide (no purpose that lays rows
+  suits a ring, whose rows would cut its walk into lanes too narrow to pass); a T keeps a bar across its rectangle's
+  head or foot and a stem down the middle of the rest. Alcoves line one or both long walls of a hall with single cells
+  cut one deep into the rock, every second cell from the second, never at a wall's end: a crypt's burial niches and the
+  cells' cells. A cave is bitten from its rectangle as the Forge bites one: each cell kept where it lies inside the
+  rectangle's ellipse, its edge pushed in or out by a draw, and only the cells one walk from its middle kept. A great
+  cave, 5 cells or more each way, stands one stone (two from 24 cells) where all eight cells round it are the cave's.
 - **The ways** (`ways.rs`), as the Forge joins a storey: its nodes (each room's middle cell, its landings, its
   doorways onto the blocks beside and its gallery's first cell) are joined by Prim's tree from the first, each step
   the nearest pair of a joined node and one not yet joined by cells apart (east-west plus north-south), the first
   such pair on a tie; then each pair the tree left unjoined is joined one time in min(0.3, 2 / its nodes). Each join
   is the cheapest way: rock costs 3, a room 2, a corridor 1, so ways reuse ways. A way never crosses the rim but at a
   doorway, never cuts a stone, and never takes a cell its plan keeps (a flight, the rock beside it, a gallery's open
-  air and the rock round it). Over 2000 dungeons a dungeon holds 4.4 loops on average and 24 at most, counted over
-  its rooms and open cells, a flight's cell one on both its storeys. A storey that is not one walk, has two dead ends (rooms of one doorway) or more, has no
-  room and no gallery, or (the way in's) no room against rock for its exit door, tries again on the next of sixteen
-  seeds, and past them takes its simplest form, one room of 3 by 3: about one storey in a hundred. A dungeon is one
-  walk, since each storey is, each flight joins its two and the doorways join the blocks.
+  air and the rock round it). Over 2000 dungeons a dungeon holds 4.3 loops on average and 21 at most outside its
+  warrens, counted over its rooms and open cells, a flight's cell one on both its storeys. A storey that is not one
+  walk, has two dead ends (rooms of one doorway) or more, has no room and no gallery, or (the way in's) no room against
+  rock for its exit door, tries again on the next of sixteen seeds, and past them takes its simplest form, one room of 3
+  by 3: about one storey in ten thousand. A deep block's storeys hold fewer rooms, its flights taking their cells: about
+  2.6 a storey in a block one storey deep, 1.9 in one five deep. A dungeon is one walk, since each storey is, each
+  flight joins its two and the doorways join the blocks.
 - **Every side way leads somewhere.** A storey has one dead end at most, and each dead end holds the way in, the end,
   a vault, a landmark, or its storey's chest (`chest_rooms`, the rooms its chests stand in first). A way that ends
   does so at a landing and its flight, or at a doorway onto the next block. About a quarter of the rooms are dead ends.
@@ -211,15 +242,17 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   in five), else one that runs on or ends in the room's corner each way, else any. It takes a player back out to the
   dungeon's entrance once the Reeve has fallen ("In the Game").
 - **Ceilings** (`ceiling`): a room's form, only a look; it stands at its own height whatever its form. Under an
-  arched roof a square room or an octagon takes a dome, and a hall of alcoves or a rectangle whose longer side is at
-  least half again its shorter a vault along it; a cave and every cavern takes rough rock; any other room is flat.
-- **Torches**, 2.1 m up a wall over its own floor and 0.35 m off it, each lighting 8 m. Two flank the portal first, so the end of the
-  way is lit and marked before it opens: on its wall 1.55 m either side of its middle, past its arch (1.3 m) and a
-  sconce's reach (0.2 m), or, where its cell is the room's corner that way, in the middle of that side wall. Then on each room's quiet cells on every third
-  diagonal, one for every sixteen cells of its rectangle, and on any of its cells where none of those has a wall; at
-  each landing, so a flight is lit from both its ends, a landing two flights share once; and on every fourth corridor cell of a block storey, row by
-  row, but one already lit. Each of these stands in the middle of its cell's wall, none
-  over the exit door or the portal, and none within 2.4 m of another of its room's, which would read as a pair.
+  arched roof a square room, an octagon or a round room takes a dome, and a hall of alcoves or a rectangle whose
+  longer side is at least half again its shorter a vault along it; a cave and every cavern takes rough rock; any other
+  room, a T, a ring and a diamond among them, is flat.
+- **Torches**, 2.1 m up a wall over its own floor and 0.35 m off it, each lighting 8 m. Two flank the portal first, so
+  the end of the way is lit and marked before it opens: on its wall 1.55 m either side of its middle, past its arch (1.3
+  m) and a sconce's reach (0.2 m), or, where its cell is the room's corner that way, in the middle of that side wall.
+  Then on each room's quiet cells on every third diagonal, one for every sixteen cells of its rectangle, and on any of
+  its cells where none of those has a wall; at each landing, so a flight is lit from both its ends, a landing two
+  flights share once; and on every fourth corridor cell of a block storey (a warren's every ninth), row by row, but one
+  already lit. Each of these stands in the middle of its cell's wall, none over the exit door or the portal, and none
+  within 2.4 m of another of its room's, which would read as a pair.
 - **Doorways.** Where a room's cell meets a corridor, two jambs 0.3 m deep stand in the corridor and narrow the edge
   to 1.6 m, up to the lower of the two ceilings, under a lintel at 2.8 m. A hewn room (no cave) at least 4 cells each
   way stands a pillar 0.7 m square at every second inner corner whose four cells are its own.
@@ -229,7 +262,11 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   and every other room, along the walk from the way in, one drawn among those its shape suits that its look's other
   rooms have taken least, so none is taken twice while one is left. A mines' gallery is a rectangle and its stope a
   cave. Each purpose has a short key (`role`: `ossuary`, `war-room`) and a name, "the Ossuary"; a name taken again
-  takes a word before it, "the Old Ossuary", then "the Lower Ossuary", so every name in a dungeon is its own.
+  takes a word before it, "the Old Ossuary", then "the Lower Ossuary", and so on through ten words, then two ("the Old
+  Lower Ossuary"), so every name in a dungeon is its own. Each of the six styles' banks holds two rooms of dread among
+  its eight (open graves, a slaughter hall, a flaying room, a desecrated chapel, a nest, a sealed drift, ...), which
+  the page dresses in blood and bones ("In the Game"); the mines' and the caverns' fall in as rock and timber, never
+  masonry.
 - **Props** (`furnish`). A purpose lays its props from the forged models' families ([[Forged Models]]): some 250
   pieces that fit a cell and belong under the ground, from coffins, tombs and headstones to beds, shelves, racks,
   crates, hearths, posts, rocks and hangings. Each of its lays stands its pieces by a pattern: against the walls, one
@@ -244,14 +281,15 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   hangs over head height and fills nothing. None stands on a doorway's cell (one beside a corridor, so no frame is
   blocked), the way in's cell, the portal's or the Reeve's post, against a torch's wall, or within 0.5 m of a torch's
   flame; and no prop or fixture with a solid stands within 3.2 m of the Reeve's post, so his cache and the fight round
-  him find open floor (a doorway's jambs and a great room's pillars stand where the Forge lays them). A piece stands only where the room's free cells, those holding no solid, stay one
-  walk and number as many as its band of foes (`posts_for`: one for each ten cells, two to four).
+  him find open floor (a doorway's jambs and a great room's pillars stand where the Forge lays them). A piece stands
+  only where the room's free cells, those holding no solid, stay one walk and number as many as its band of foes
+  (`posts_for`: one for each ten cells, two to four).
 - **The way on** (`way_on`): the doorway the main way leaves a room by. Before its purpose furnishes a room on the
   main way (but the end), a pair of braziers flanks its way on: on the room's wall either side of it where both cells
   there are its quiet cells with rock on that wall, else in the corridor's cell past it (`flank_outside`), past the
   jambs either side of the opening, 0.05 m clear of them, where no room, flight or gallery's open air opens off
-  that cell across the way and no torch burns within 0.5 m. A room off the main way has no way on, and its side ways take none. Over 2000 dungeons
-  braziers flank 6 ways on in 10.
+  that cell across the way and no torch burns within 0.5 m. A room off the main way has no way on, and its side ways
+  take none. Over 2000 dungeons braziers flank 6 ways on in 10.
 - **Lights.** Beside its torches a purpose lights its room: braziers (a solid 0.6 m square and 1 m high) either side
   of the end's door or the way on, or nearest the middle; candles on its tables', lecterns', altars' and coffins'
   tops; crystals against the caverns' walls (a solid 0.6 m by 0.4 m, 0.9 m high), and glowing fungus in a Fungus
@@ -260,8 +298,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **Landmarks** (`place_landmarks`): set pieces a dungeon is remembered by, three a style, each with its solids and
   glows (`content/dungeon/landmarks.json`, which the crate's `build.rs` reads as it builds). A dungeon of
   two or three blocks stands one, of four or five two, none twice, each in a room of its look's style but never the
-  way in's, the end or a vault. Rooms are tried from the middle of the walk outward, each style's landmarks in an order drawn
-  on the lane `landmark:<seed>`.
+  way in's, the end or a vault. Rooms are tried from the middle of the walk outward, each style's landmarks in an order
+  drawn on the lane `landmark:<seed>`.
 - **A landmark's place.** It covers whole cells of its room. A free one stands nearest the room's middle at a drawn
   quarter turn, clear of the room's rim where any spot is, else with its edges on the rock. A wall one stands its
   back row on rock along its whole width, faces away from it with its other sides in the room, nearest that wall's
@@ -275,7 +313,7 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **The walk.** Each room's walk is the fewest cells crossed from the way in's cell, down and up the flights; open
   air is no floor, so the walk never crosses it (`walk_from`). The end is the farthest room by walk on the last
   block's deepest storey a walk reaches; every room of the way in's storey lies nearer.
-- **Storeys** (`storeys`): a dungeon holds one to three (`STOREYS_MOST`), stacked downward `STOREY_M` (8 m) apart from
+- **Storeys** (`storeys`): a dungeon holds one to five (`STOREYS_MOST`), stacked downward `STOREY_M` (8 m) apart from
   the way in's: storey k's floor is -8k m. `cells` and `ceilings` hold a plane of `columns` by `rows` for each storey,
   storey by storey, so a one-storey dungeon's cells and their numbers are its whole grid's. A cell's number
   names its storey (`storey_of`, `floor_of`); `centre` stays (x, y), `standing_point` adds its floor. A ceiling is
@@ -314,9 +352,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too (above, "Encounters"): each seal's
   kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z);
   the anchors; and
-  how near a piece a player stands on it. The room door's `dungeon` and `layout` ask it. Five dungeons' answers are pinned by
-  their hash, natively and through WebAssembly, so a dungeon is the same bytes on every machine: four patrols', one of
-  five blocks whose last is a style deeper, and one laid by a seed and a style.
+  how near a piece a player stands on it. The room door's `dungeon` and `layout` ask it. Five dungeons' answers are
+  pinned by their hash, natively and through WebAssembly, so a dungeon is the same bytes on every machine: four
+  patrols', one of five blocks whose last is a style deeper, and one laid by a seed and a style.
 
 ## In the rooms
 
@@ -325,10 +363,11 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   no patrol, and its garrison stands at the patrol's island band. Its first clear pays the day's while it is its
   island's dungeon of the day; set to a harder tier it would pay none, since it carries no day's modifier. At Elite
   or Abyss a patrol's dungeon is only a run, `node-<patrol id>--elite--dungeon-<number>--run-<instance>` or
-  `--abyss--`, as every Elite Dungeon is; a sea island's dungeon is shared at Normal and a run above it. A run opens
-  from its name alone (`runAsk`, `open_run`) and lets in one company; a patrol's dungeon's run reads its patrol's node
-  file too. While its patrol is locked ([[World Map]], "Seen whole, reached by nodes"), neither its shared room nor
-  any run of it takes a player, as the patrol's own room takes none, by an entrance or otherwise.
+  `--abyss--`, as every Elite Dungeon is; a sea island's dungeon is shared at Normal and a run at Elite or Abyss
+  (`sea-dungeon-...--elite--run-<instance>`), at the tier its island was landed at ([[Islands]], "The door"). A run
+  opens from its name alone (`runAsk`, `open_run`) and lets in one company; a patrol's dungeon's run reads its
+  patrol's node file too. While its patrol is locked ([[World Map]], "Seen whole, reached by nodes"), neither its shared
+  room nor any run of it takes a player, as the patrol's own room takes none, by an entrance or otherwise.
 - **A run's room** (`Room::dungeon_run`) stands any dungeon for a run at a tier, opened at a minute. The run is fixed
   as it opens; at Abyss it carries five revives the company shares, and a wipe starts it over ([[Activities]]).
 
@@ -353,9 +392,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   one at the Court, each at the doorway cell the walk from the way in enters its room by, facing in. One is won as its
   band falls, its seal breaks or the Court's Boss wakes (with no seal, once a living player has stood in the Court with
   it); a player who respawns stands at the one won farthest along by its room's walk, the Court's always last
-  (a seal's room may lie farther by walk than the end), before any at the arrival, and every player is told "Checkpoint reached" as it moves on. In a run a band whose fall
-  won its room's checkpoint does not stand again while anyone is in the room; in a shared dungeon it stands again as
-  any group does, and the checkpoint falls back to the one won before it.
+  (a seal's room may lie farther by walk than the end), before any at the arrival, and every player is told "Checkpoint
+  reached" as it moves on. In a run a band whose fall won its room's checkpoint does not stand again while anyone is in
+  the room; in a shared dungeon it stands again as any group does, and the checkpoint falls back to the one won before
+  it.
 - **What a body stands on** (`DungeonGround`): the dungeon's own ground, not [[Movement]]'s blocks. Under feet at z
   (`height_under`) it is the highest span floor or flight's slope at or below a step (0.5 m) over them, or a solid's
   top where the solid's bottom is; with none, a wall 10 m over the feet's storey. So a body walks down a flight and up
@@ -370,9 +410,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   to a body but on its own flight or on the landing at its end on that storey, as the page draws it (`open_from`), so a
   body beside a flight, past its foot or before its head stands its half-width off its side. Inside a solid, as a shove
   might leave it, its nearness is less than nothing by its depth, so it walks out and never deeper; its feet, lifted to
-  the solid's top, are held as on the floor under it, so a solid near a lower room's ceiling never holds it in. Movement climbs
-  blocks, never a ground's walls, so no solid is climbed; an Elite Dungeon's Ascents' pads are its room's blocks, and
-  are climbed, their tops kept under the ceiling. Each cell keeps the solids
+  the solid's top, are held as on the floor under it, so a solid near a lower room's ceiling never holds it in. Movement
+  climbs blocks, never a ground's walls, so no solid is climbed; an Elite Dungeon's Ascents' pads are its room's blocks,
+  and are climbed, their tops kept under the ceiling. Each cell keeps the solids
   within a half-width of it, so a move looks at a few. The browser predicts on the same ground (`fighter_dungeon`).
 - **What a line meets** (`line_walled`): rock at any height of its storey (each end's, as feet there are held, so a
   line high in a tall lower room meets that room's rock), rock or a slab between storeys wherever
@@ -389,9 +429,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   where it is one, rock a wall 10 m over the top storey) with the rock between each span and the one over it as a
   block with a bottom (`slabs`), and over a column's top span, unless it is the top storey's floor open as a line
   sees it, rock from its ceiling to 10 m over the top storey, as a rock column stands, so the firing spots of the top
-  storey see no lane over a lower room; every solid on its own floor as its colliders, each a body's height at least over
-  that floor, since the ground walls a solid however low, and an Ascent's pads with them, and kept to the floor joined to the arrival ([[Navmesh]]), so the rock's flat tops are left out. It lays no
-  links: no foe paths up a solid's or a pad's side or off its top.
+  storey see no lane over a lower room; every solid on its own floor as its colliders, each a body's height at least
+  over that floor, since the ground walls a solid however low, and an Ascent's pads with them, and kept to the floor
+  joined to the arrival ([[Navmesh]]), so the rock's flat tops are left out. It lays no links: no foe paths up a solid's
+  or a pad's side or off its top.
 - **Its garrison** ([[Enemies]]): the end foe (the Reeve, a Miniboss, or an Elite Dungeon's Boss, held back until its
   seals are broken: "Encounters") alone on the end room's cell nearest its middle; a band of
   two to four in each other room past the way in's, one foe for each ten of its cells (`posts_for`), on its free cells
@@ -422,14 +463,14 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   ([[Gear]], "A find"). Each player's gear counts the chests they have opened of all it stands, and the screen names
   them under the place's name ("Chests 2 of 5"). It makes one of its props of the holding families in four
   searchable, 16 at most, none in a seal's room nor one that rock and solids leave no body room to stand beside. All
-  are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each player opens each once, as a patrol's
-  ([[Server]], "Chests and containers").
+  are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each player opens each
+  once, as a patrol's ([[Server]], "Chests and containers").
 - **The entrances**: a patrol's room lays its three dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, drawn apart from its resource spots. Each is one of its style's entrances that its dungeon's seed
   draws (`model_of`): a mound with a door, 43601 or 43602, for a built dungeon, and a cave mouth, 43603 or 43604, for
   the Caverns and the Mines. An Elite Dungeon's node keeps its open-air approach and lays one entrance, to the
-  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). The six Daggerfall's blocks stand keep their numbers on the wire (0 to 5), raised as
-  those blocks raise them:
+  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). The six Daggerfall's blocks
+  stand keep their numbers on the wire (0 to 5), raised as those blocks raise them:
 
 | Model | Stood by | Raised (m) |
 |---|---|---|
@@ -449,26 +490,34 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 
 Every Elite Dungeon run, at Normal, as the week's two and from both playlists, is more than a run of fights: seals to
 break before its Boss stands, and a Court round the Boss
-([[Matchmade Dungeons Gain Encounters, Puzzles, Climbs and Raid Mechanics]]; Claude's calls in [[The Playlist and Its Dungeons as Claude Shapes Them]], "Encounters"). A room
-lays them where its end foe is a Boss (`laid_dungeon`); no patrol's or sea island's dungeon has any.
+([[Matchmade Dungeons Gain Encounters, Puzzles, Climbs and Raid Mechanics]]; Claude's calls in
+[[The Playlist and Its Dungeons as Claude Shapes Them]], "Encounters"). A room lays them where its end foe is a Boss
+(`laid_dungeon`); no patrol's or sea island's dungeon has any.
 
 - **The plan** (`plan_encounters`) is laid from the dungeon alone, so the room and the page lay the same: its draws on
   a lane of its own, named for the dungeon's cells, its way in and its portal (`encounters:<hash>:<way in>:<portal>`),
-  its maths + - * / and comparisons. A dungeon of four blocks holds two seals and one of five three, each in its own
-  room, never two of a kind. The rooms past the way in's, but the end, every landmark's and every vault's (which stands its gold chest), are taken in walk order
-  and split into as many stretches as there are seals. For each, while no Ascent is laid, an Ascent is tried first in
-  every room of its stretch (never the first room of the walk where there are four or more), nearest the stretch's
-  middle first; else each kind not yet laid, in an order drawn once, in the room nearest the middle, then outward, and
-  the first that fits is laid there. A room too small, too low or too cluttered for a kind is passed over. Every one
-  of the 18 lays its full count; nine lay an Ascent, and a test holds it to nine or more.
+  its maths + - * / and comparisons. A dungeon of four blocks holds two seals at the most and one of five three, each in
+  its own room, never two of a kind. The rooms past the way in's, but the end, every landmark's and every vault's (which
+  stands its gold chest), are taken in walk order and split into as many stretches as there are seals. A Holdfast, which
+  wants a great room, takes the stretch whose great room lies nearest its middle, and that room, so it stands wherever
+  the dungeon has one; no other stretch lays one. In each other stretch, while no Ascent is laid, an Ascent is tried
+  first in every room of the stretch (never the first room of the walk where there are four or more), nearest its middle
+  first; else each kind left, in an order drawn once, in the stretch's room nearest its middle that fits it; then in any
+  room of the walk but the first; then, but a climb, in the first. No kind is tried twice in a room. A room too small,
+  too low or too cluttered for a kind is passed over. Sixteen of the 18 lay their full count; `smugglers-labyrinth` and
+  `saltworm-warrens`, of five blocks, lay two, as no room of theirs is great enough for a Holdfast or tall enough for an
+  Ascent, and a test holds that no kind left fits a room of a dungeon a seal short. Nine lay an Ascent, and a test holds
+  it to nine or more; seven a Holdfast.
 - **Where pieces stand.** A piece stands on a spot of its room: a cell's middle or one of its four quarters' (0.8 m
-  each way toward a corner), never on the way in's or the portal's cell, nor a doorway's (but an anchor), each 0.9 m from
-  every solid and 1.4 m from every prop's and fixture's middle, so no brazier or candle stands on a piece. Only the
+  each way toward a corner), never on the way in's or the portal's cell, nor a doorway's (but an anchor), each 0.9 m
+  from every solid and 1.4 m from every prop's and fixture's middle, so no brazier or candle stands on a piece. Only the
   solids, props and fixtures of its room's storey count, for a piece, a plate's line of sight and an Ascent's pads and
-  leaps alike: another storey's stand over or under its floor. Runes stand 2 m apart at the least, plates 6.4 m (two cells).
+  leaps alike: another storey's stand over or under its floor. Runes stand 2 m apart at the least, plates 6.4 m (two
+  cells).
 - **Counted by the living in the room.** Every seal counts the living players standing in its room's cells: one down
   or away is not counted, for plates, waves or the stone.
-- **The Litany** (a puzzle): four to six runes, drawn, on its floor. While it runs they show in turn, each a second,
+- **The Litany** (a puzzle): four to six runes, drawn, on the floor of a room three cells or more each way
+  (`LITANY_ROOM_CELLS`), so its foes are fought off the runes. While it runs they show in turn, each a second,
   then a two second pause, and again, the show going on past the runes already lit, which show lit. A step is a living
   player's body on the ground within 0.9 m of a rune (a dodge or a jump across one is none). The next rune in order
   lights; a lit one stepped again is ignored; any rune further on is wrong: it shows red for a second, every rune goes
@@ -478,38 +527,45 @@ lays them where its end foe is a Boss (`laid_dungeon`); no patrol's or sea islan
 - **The Weighing** (split up): three plates as far apart as the room allows among the spots in plain view from the
   doorway its room is entered by (the one nearest the way in on the walk: no solid on the line from that doorway's
   middle, a body's width and a hand wide) and ahead of a body coming in by it, within about 70 degrees either side of
-  the way in from the open cell before it (`PLATES_AHEAD`, a cosine of 0.35), so the puzzle is seen on coming in; or the two farthest while fewer than
-  three living players stand in its room. A plate stood on by a living player within 1 m stays held 3 s after the last steps
-  off, and for a lone player the walk between its two plates besides (`plate_linger`), so a lone player walking, not
-  only sprinting, can hold both. It is held each tick every plate in play is, and broken once held 20 s in all; a wave
-  comes at its doorways 3 s after it starts, then every 12 s.
+  the way in from the open cell before it (`PLATES_AHEAD`, a cosine of 0.35), so the puzzle is seen on coming in; or the
+  two farthest while fewer than three living players stand in its room. A plate stood on by a living player within 1 m
+  stays held 3 s after the last steps off, and for a lone player the walk between its two plates besides
+  (`plate_linger`), so a lone player walking, not only sprinting, can hold both. It is held each tick every plate in
+  play is, and broken once held 20 s in all; a wave comes at its doorways 3 s after it starts, then every 12 s.
 - **The Ascent** (a climb): four to six pads, each 1.6 m square. The first stands on a cell beside the doorway a
   company comes in by, reaching back to that doorway's cell, 1.6 m high, mantled from the dry doorway. Each next stands
   a leap from the one before, 4.4 m to 5.2 m edge to edge along the line between their middles, through open air (no
   solid, and no cell but the room's own, within a body's width and a hand of that line, as the dungeon's solids and
-  rock are walls to a body however high it leaps: no leap crosses a cave's bitten corner), and every two pads stand 4.4 m apart edge to edge at the least: a run off the edge falls short and only a
-  running jump crosses. Each rises 0.4 m over the one before, at most to the room's lowest ceiling less a body's height
-  and 0.6 m (a jump's rise and a margin), the last 0.3 m; every pad after the first stands 1.9 m or more, over a
-  mantle's reach (1.8 m) from the floor, so a room whose ceiling is under 4.3 m lays none (ceilings come in 0.4 m
-  steps, so 4.4 m at the least). The pads' middles are searched on a
-  0.8 m grid over the room's cells but its doorways', torches', the way in's and the portal's, clear of every solid,
-  the longest run kept. Its pads are blocks a body stands on, jumps between and climbs ([[Movement]]), and walls on the
-  navmesh. Its floor (its room's cells but its doorways') is foul water while the seal holds: while it runs, once a
-  second it takes 12% of their health from every living player standing on it (`Drowned`, told to that player). Every
-  living player in its room standing on the seal stone, on the top pad's middle, together for 2 s in all breaks it.
-  Every Ascent of the 18 is proven: a body run by the movement crate from the doorway, taking its run at each leap from
-  the far side of its pad and jumping at the edge, reaches the stone without touching the foul floor; and from each pad
-  the next is reached by a running jump and never by a run with no jump without touching the floor.
-- **The Holdfast** (a defence): a relic over the spot nearest its room's middle whose ring, 3 m round, lies on the
-  room's floor all four ways. It is held each tick a living player stands in the ring, and broken once held 45 s in
-  all. A wave comes at its doorways 2 s after it starts, then every 12 s. Each living foe in the ring drains a twentieth
-  of the relic a second, and while none stands in it the relic regains a fortieth a second, to whole; a drained relic
-  halves what was held and stands whole again (`RelicDrained`).
+  rock are walls to a body however high it leaps: no leap crosses a cave's bitten corner), and every two pads stand
+  4.4 m apart edge to edge at the least: a run off the edge falls short and only a running jump crosses. Each rises
+  0.4 m over the one before, at most to the room's lowest ceiling less a body's height and 0.6 m (a jump's rise and a
+  margin), the last 0.3 m; every pad after the first stands 1.9 m or more, over a mantle's reach (1.8 m) from the floor,
+  so a room whose ceiling is under 4.3 m lays none (ceilings come in 0.4 m steps, so 4.4 m at the least). The pads'
+  middles are searched on a 0.8 m grid over the room's cells but its doorways', torches', the way in's and the portal's,
+  clear of every solid, the longest run kept. Its pads are blocks a body stands on, jumps between and climbs
+  ([[Movement]]), and walls on the navmesh. Its floor (its room's cells but its doorways') is foul water while the seal
+  holds: while it runs, once a second it takes 12% of their health from every living player standing on it (`Drowned`,
+  told to that player). Every living player in its room standing on the seal stone, on the top pad's middle, together
+  for 2 s in all breaks it. Every Ascent of the 18 is proven: a body run by the movement crate from the doorway, taking
+  its run at each leap from the far side of its pad and jumping at the edge, reaches the stone without touching the foul
+  floor; and from each pad the next is reached by a running jump and never by a run with no jump without touching the
+  floor.
+- **The Holdfast** (a defence), only in a room five cells or more each way (16 m, `HOLDFAST_ROOM_CELLS`): a relic over
+  the spot nearest its room's middle whose ring, 5 m round, lies whole on the room's floor (no cell it reaches is rock,
+  a corridor or another room: `ring_whole`), every doorway's middle a metre or more past it, so its waves come in
+  outside the ring and a company has floor to fight on round it. It is held each tick a living player stands in the
+  ring, and broken once held 45 s in all. A wave comes at its doorways 2 s after it starts, then every 12 s. Each living
+  foe in the ring drains a twentieth of the relic a second, and while none stands in it the relic regains a fortieth a
+  second, to whole; a drained relic halves what was held and stands whole again (`RelicDrained`).
 - **Seals' rules** (`seals.rs`): a seal waits until a living player stands in its room and no living foe of the
   garrison does (a wave's foes do not hold it), then runs until broken (`SealBroken`, told to every player with how
-  many are broken). A wave is one of the dungeon's own Major or Elite foes for each living player in its room, two to
-  four, drawn from its garrison's table at its foes' levels, standing at the room's doorways and hunting the nearest
-  living player on its storey (one on another is never near, `seals::near`); a seal's waves stand no more while eight of them live, nor past the room's most foes.
+  many are broken). A wave is one of the dungeon's own Majors for each living player in its room, two to four, drawn
+  from its garrison's table at its foes' levels, never its Elites, which stand in its garrison alone; standing at the
+  room's doorways 4 m or more from every piece of its seal (`WAVE_OFF_PIECES_M`; where none is, the farthest) and
+  hunting the nearest living player on its storey (one on another is never near, `seals::near`). A seal's waves, a
+  wrong rune's foes among them, stand no more while two for each living player in its room live, four at the fewest
+  and eight at the most (`wave_living_most`), nor past the room's most foes; a wave so refused is tried again a
+  second on (`WAVE_RETRY_TICKS`), not given up till the next.
 - **Spoilless.** Every foe an encounter stands (its waves, a wrong rune's, a ward's) drops nothing when killed, as a
   defence tried again stands foes that drop nothing (`quests.spoilless`): kills there pay their experience, and the
   seal's breaking and the cache stay the reward. An unfinished seal's waves keep coming, so they could otherwise be
@@ -517,15 +573,18 @@ lays them where its end foe is a Boss (`laid_dungeon`); no patrol's or sea islan
 - **The Court** (`court.rs`). The Boss is held back off its post, its post never counted cleared, until every seal is
   broken; then it stands (`BossWoke`), and its health is made a match for the living players then, half again for each
   beyond the first, as a public event's great foes are (`toughen`). At two thirds of its health, and again at one
-  third, a blow that would take it to that share or past is held there and the Boss is warded (`WardRaised`): a wave of the dungeon's
-  foes for each living player, two to four, stands at its anchors, and another 15 s on while the ward still stands.
-  While warded the Boss runs back to its post, by the navmesh from off its floor (a flight or another storey), and stands there (`hold_ward`), striking where it stands, and every 8 s
-  from the ward rising it slams: a ring 4 m round it shown 2 s, then 30% of their health from every living player
-  inside it (`BossSlammed`). Its three anchors stand in the end room 2.4 m or more from its post, each the spot
-  farthest from the post and those taken before. A living player within 1 m of an anchor fills it; each filled for
-  3 s, the ward breaks (`WardBroken`). With three or more living players, an anchor left empties 6 s after its last
-  player leaves unless all three are filled; with one or two it keeps what it holds. A fallen Boss never stands again
-  in its run, though the other posts do, so its Court is fought once a run (`stands_again`).
+  third, a blow that would take it to that share or past is held there and the Boss is warded (`WardRaised`): a wave of
+  the dungeon's Majors for each living player, two to four, comes in at the end room's doorways 4 m or more from every
+  anchor (the farthest where none is), and another 15 s on while the ward still stands, the Court's waves kept as a
+  seal's are, two for each living player, four to eight, and one refused tried again a second on (`WaveOf::Court`).
+  While warded the Boss runs back to its post, by the navmesh from off its floor (a flight or another storey), and
+  stands there (`hold_ward`), striking where it stands, and every 8 s from the ward rising it slams: a ring 4 m round it
+  shown 2 s, then 30% of their health from every living player inside it (`BossSlammed`). Its three anchors stand in the
+  end room 2.4 m or more from its post, each the spot farthest from the post and those taken before. A living player
+  within 1 m of an anchor fills it; each filled for 3 s, the ward breaks (`WardBroken`). With three or more living
+  players, an anchor left empties 6 s after its last player leaves unless all three are filled; with one or two it keeps
+  what it holds. A fallen Boss never stands again in its run, though the other posts do, so its Court is fought once a
+  run (`stands_again`).
 - **The Reckoning.** From the first ward broken, while the Boss stands, every 40 s: a ring of light 2.5 m wide at one
   anchor, in turn, shown 10 s, then 70% of their health from every living player it reaches outside it (one on
   another storey, however close across, is outside), a blow from
@@ -540,12 +599,12 @@ lays them where its end foe is a Boss (`laid_dungeon`); no patrol's or sea islan
 - **A wipe at Abyss** keeps every broken seal; the rest wait again, every wave is gone before the posts stand again
   (any dungeon's, as a wave never stands again), and the Court starts over, its Boss held back again unless every seal
   is broken. Leaving and coming back keeps everything: it is the room's.
-- **The Court's darkness.** While the Boss stands the Court's cells are a darkness zone ([[Revives]]): no one fallen
-  there respawns by their own ask, and only an ally stands them up; one fallen outside it may. A company all down
-  while the Boss stands, below Abyss, falls back to the Court's checkpoint once the last of them has lain four
-  seconds, every player whole at its door: its waves
-  are gone, its ward, anchors and Fury begin again, and its Boss stands again whole and awake; every seal stays
-  broken.
+- **The Court's darkness.** At Elite and Abyss, while the Boss stands, the Court's cells are a darkness zone
+  ([[Revives]]): no one fallen there respawns by their own ask, and only an ally stands them up; one fallen outside it
+  may. At Normal the Court is no darkness zone, and its fallen respawn by their own ask at its checkpoint. A company all
+  down in the dark at Elite falls back to the Court's checkpoint once the last of them has lain four seconds, every
+  player whole at its door: its waves are gone, its ward, anchors and Fury begin again, and its Boss stands again
+  whole and awake; every seal stays broken.
 - **On the wire.** Each snapshot carries the encounters whole (`EncounterSeen`, about 240 bytes): each seal's kind,
   state, progress, its pieces' marks (a Litany's runes dark, showing, lit or wrong; a Weighing's plates in play and a
   Holdfast's ring stood on; an Ascent's players on its stone and the living in its room) and its relic's strength;
@@ -565,12 +624,13 @@ as standing none (`readDungeon`).
 - **The ways in** (`dungeonTrips`): a patrol's dungeon from its entrance, its shared room at Normal and a run above it,
   the company's where a member is in one; an Elite Dungeon from its node's entrance, as the week's run where it is the
   week's at the node's tier (the week by the rooms' clock, `roomNow`), else its run at Normal; and a sea island's from
-  its door in the sea's room, by its name, laid by its seed and style and named "The <Style> of the Sea", left back to
-  the sea.
+  its door on the island, by its name at the island's tier, laid and named by its seed and style as every dungeon is
+  (`named`), left back to the sea.
 
 - **Its look** (`dungeonMesh`) is a port of DFO's Forge mesh for one floor, in the dungeon's own frame: floors,
   ceilings, walls with trim at foot and head, walls up from a lower ceiling, doorways' frames whose jambs are the
-  layout's `boxes`, trimmed pillars, torches' brackets, the exit door and the return portal. Each cell
+  layout's `boxes`, trimmed pillars, torches' brackets, the exit door and the return portal. Over a doorway between
+  two caves the edge over its frame is closed up to the rock (`frameTops`), so no gap shows under the roof. Each cell
   wears its look (`cellLooks`): the style of its floor of the dungeon, with that style's two sets of pictures by role.
 - **Its storeys** (`dungeonStoreyPlanes.ts`): each storey is cut out as a one-storey dungeon of its own, z from its
   floor: its plane of cells, and the torches, fixtures, glows, props, pillars, doorways and their jambs, solids,
@@ -602,9 +662,9 @@ as standing none (`readDungeon`).
   Where a pillar's, a torch's or the portal's kit pieces are laid (`kitsOf`), the mesh leaves out its own pillar,
   bracket or arch, and draws its own wherever they are not; the jambs, the portal's face and the exit door stay the
   mesh's.
-- **Its packs** (`dungeonModules.ts`, [[Dungeon Modules]]): the packs of every style its looks wear are fetched behind the veil before it
-  is first drawn (`stylePacks`). A style whose pack is not published, or fails to come within 15 s, is drawn as
-  above, with one warning; a pack that failed is asked for again when the next dungeon is entered.
+- **Its packs** (`dungeonModules.ts`, [[Dungeon Modules]]): the packs of every style its looks wear are fetched behind
+  the veil before it is first drawn (`stylePacks`). A style whose pack is not published, or fails to come within 15 s,
+  is drawn as above, with one warning; a pack that failed is asked for again when the next dungeon is entered.
 - **Its kits** (`dungeonKits.ts`) are placed from the layout alone, as `content/dungeon/kits.json` says: a door in
   every doorway, one taller than its frame (the lower of its two ceilings) squeezed above 2.4 m so its top meets the
   frame, what stands under 2.4 m as built and none stretched up; a pillar's base, its shaft stretched to its capital,
@@ -634,11 +694,11 @@ as standing none (`readDungeon`).
 - **Its ceilings** (`dungeonCeilings.ts`): a room's ceiling is flat, a barrel vault across its narrower side, a dome
   over its middle, or rough rock over a cave. A vault rises up to 1.6 m and a dome up to 2.2 m, each at most 0.6 of
   its half span; under a storey (a room on any storey but the top) at most to 0.4 m under that storey's floor, so a
-  room 5.6 m high rises 2.0 m at most. A cave's ceiling stands 0.25 m to 1.1 m over its walls, and its rock walls bulge up to 0.22 m
-  (`dungeonCaveWall.ts`). Behind what stands against a rock wall the rock is drawn flat, from the floor up to its
-  top and along its span and 0.15 m past either end, easing back to its bulge over a further 0.3 m: each kit piece,
-  and the portal's and the exit door's arches (±1.3 m of the wall's middle, 3.1 m high, the most an arch spans and
-  rises). The wall is cut at those edges, each piece within one of its lattice's triangles, so everywhere else the
+  room 5.6 m high rises 2.0 m at most. A cave's ceiling stands 0.25 m to 1.1 m over its walls, and its rock walls bulge
+  up to 0.22 m (`dungeonCaveWall.ts`). Behind what stands against a rock wall the rock is drawn flat, from the floor up
+  to its top and along its span and 0.15 m past either end, easing back to its bulge over a further 0.3 m: each kit
+  piece, and the portal's and the exit door's arches (±1.3 m of the wall's middle, 3.1 m high, the most an arch spans
+  and rises). The wall is cut at those edges, each piece within one of its lattice's triangles, so everywhere else the
   rock bulges exactly as its lattice lays it.
   Where two cells' ceilings differ along an edge, the higher one's side is closed up to it.
 - **Its light** (`dungeonLight.ts`): each torch, fixture and landmark's glow burns in its own colour and reach
@@ -658,10 +718,10 @@ as standing none (`readDungeon`).
   past the 23rd). A space is a mask: its storey's bit and its joins' bits. A surface's space is its storey's (the one
   its height lies on, as `storeyUnder` gives it) and the joins its cell lies in (`space_at` in the shader, from each
   cell's word: its look, `CELL_ROCK`, and its joins' bits from `JOINS_SHIFT`); a figure's the same (`lightAt`). A
-  light (`Light.space`, a u32 lane of its own, its bits as they are) reaches its storey and each join of its storey with a cell
-  within its reach. The shader skips a light whose mask shares no bit with the surface's, still water's gleams too.
-  The 32 lights are picked by distance among those that reach a space the eye may see (`seenFrom`): its storey's, and
-  within 16 m of a join the join's and the storey beside it. The clusters pick no light by storey, so the
+  light (`Light.space`, a u32 lane of its own, its bits as they are) reaches its storey and each join of its storey with
+  a cell within its reach. The shader skips a light whose mask shares no bit with the surface's, still water's gleams
+  too. The 32 lights are picked by distance among those that reach a space the eye may see (`seenFrom`): its storey's,
+  and within 16 m of a join the join's and the storey beside it. The clusters pick no light by storey, so the
   storeys cost a mask test a listed light.
 - **The camera on a flight** keeps under its sloped ceiling: the ceiling over a point of a flight is its slope there
   and 3.2 m (`ceilingAt`).
@@ -683,8 +743,8 @@ as standing none (`readDungeon`).
   brazier's embers, on each candle's wick, and along a hearth (`torchFlame`, `fixtureFlames`), each seeded by its
   light's number, so a flame and the light it casts flicker together ([[Lights as Claude Builds Them]]). A caged
   lantern (the hanging fixture, the passages' lamp and dead lamps) burns no fire: its glass glows and flickers with
-  its light ([[An Enclosed Light Hides Its Flame]]). The dungeon's scene draws the flames over the finished picture (`DUNGEON_FLAMES`), hidden by
-  whatever stands nearer; past where its tongues read, a flame is its glow alone.
+  its light ([[An Enclosed Light Hides Its Flame]]). The dungeon's scene draws the flames over the finished picture
+  (`DUNGEON_FLAMES`), hidden by whatever stands nearer; past where its tongues read, a flame is its glow alone.
 - **Glows and water** (`dungeonShaders.ts`): an ember, a lantern's glass, a kit piece's or a landmark's flame, a
   crystal, a fungus cap and the open portal move with the light nearest them its cluster lists, an ember and glass
   flickering with their light, the rest breathing (`nearest_seed`). A crystal's and a lantern's glass glow by each
@@ -696,6 +756,15 @@ as standing none (`readDungeon`).
   on, all of it edge on). A flame mirrored is as bright however far it burns and as small as it looks from there
   (`flame_image`), so a dark lake still shows the far torches, unless rock stands between: the line to each is
   walked cell by cell (`rock_between`). A slow ripple moves it all.
+- **The dread** (`dungeonDread.ts`), drawn by the page alone where no body meets it: blood pooled on floors and smeared
+  down corridors, more the deeper the storey; in the dread rooms bones scattered and marks on the walls (a handprint
+  or four scratches), the marks now and then in corridors too; from the ceiling as it is drawn over them, a vault's,
+  a dome's or a cave's but never a gallery's open air, chains and shrouded dead, their hooks never under 2.3 m; pools,
+  bones and chains up to 0.7 m off their cell's middle, so a hall's never stand in rows; and eyes low against a
+  wall that catch the light far off and are gone within 3.5 m, blinking now and then. A room's torches stand cold one
+  time in 25 at the top, one in three five storeys down, and seven times in ten in a dread room; never the way in's,
+  the end's or a seal's room, which must be lit to be read. A cold torch lights nothing and burns no flame, keeping its
+  number so every other light keeps its own (`coldRooms`), and never takes a lit light's place among the nearest.
 - **Its rooms' names**: the room the player stands in names the place on the screen, before the patrol's own
   (`roomNameAt`, `placeWords`), and its chests counted end the line ("Chests 2 of 5", `chestsCounted`).
 - **The cache** (`chestMesh`): the owner's chest from DFO ([[Pick - Chest]]) in wood and iron at the room's
@@ -712,7 +781,16 @@ as standing none (`readDungeon`).
   entrance's door picture (56 or 331, record 2), the climate's timber, the dressing set the pieces wear (1021, turned
   by the climate) and the props' own.
 - **The entrances** (`entrances.ts`, `EntranceView`): the model each entrance names of the six above, lifted as the
-  table says, turned by the room's yaw; E reaches a door within 2.5 m of its quad's middle.
+  table says, turned by the room's yaw; E reaches a door within 2.5 m of its quad's middle. Round each door stands its
+  dungeon's facade (`entranceFacades.ts`), once the page has forged the dungeon for its name (`Entrances.lookOf`; an
+  Elite Dungeon's once for all its doors), in
+  the dungeon's own stone and the climate's timber and iron: the crypt's mausoleum under a gable among graves, the
+  halls' gatehouse between crenellated towers with its portcullis drawn up, the cells' squat gaol beside a gibbet and
+  its cage, the sanctum's portico of columns on a stepped plinth cut by a paved way, one column fallen outward, the
+  caverns' mouth heaped with leaning slabs, and the mines' timbered adit with its rails and headframe; the passages'
+  chalk and barrow wear the cave mouth and the mausoleum. Drawn only: as the mound, a body passes through it. Its
+  doorway stays clear, and what lies before the door, where a body walks out, lies flush with the sill (rails 7 cm
+  over it), so no foot sinks in it; what stands on the ground goes on 1.2 m under it, so a slope leaves no gap.
 - **The ground inside**: the fight's door predicts on the dungeon's own ground (`fighter_dungeon`), as the room
   judges bodies; the jambs are drawn from the same `boxes`.
 - **The encounters** (`encounterMesh.ts`, `encounterLaw.ts`, `encounterCues.ts`), from the layout's plan and each
@@ -720,23 +798,28 @@ as standing none (`readDungeon`).
   the last with the seal stone glowing; the drowned floor as foul water over its cells while the seal holds, a sickly
   green over its bed whose glow breathes slowly (`FOUL_FLAG`), apart from the dungeon's plain still water, gone as it
   breaks, seething with bubbles of a brighter bile that swell and burst so it reads as the floor that harms; a stepped
-  slab of the end room's trim under each anchor, 8 cm high, and a crystal over each relic. On the floor, rings: runes
-  dim, lit gold under a beam while showing, green once stepped and red under a beam for a second when stepped wrong,
-  each with a glyph of its own (one, two or three strokes round a dot, then round a small ring, so no two of six read
-  alike however turned); plates in play under a beam, dim at rest and gold and filled while held; the seal stone's ring,
-  lighting as its players stand on it; the relic's ring coloured by its strength, held or not, and its strength as an
-  arc inside it; while an Ascent holds, each pad's top edge banded in the seal's blue with a glow fading down its faces
-  (0.6 m, or to its own floor where that is nearer),
-  brightening pad by pad from the first to the last in a slow wave, the last pad's in the stone's gold; each anchor
-  ringed dim under a short beam while the Boss stands (before it wakes too, so the company learns where they are) and,
-  while a ward stands, brighter under a beam and filling as it is stood on, a ring round the Boss and a dome of light
-  over it; the slam's ring 4 m round the Boss, filling as it comes; a red ring round the Boss through Fury; a
+  slab of the end room's trim under each anchor, 8 cm high, and a crystal over each relic. Each seal's room is laid as
+  a rite (`rite`): a ring of gilt inlaid in the floor just outside each rune's, plate's (clear of its corners) and
+  relic's mark, lit as a vault chest's gold is so it reads on dark stone, drawn in short of halfway to the next piece
+  and of the walls; where runes or plates stand too close for a ring each, one ring round them all. A Litany's and a
+  Weighing's are joined by gilt spokes to a hub amid them, the hub's ring left out where it would cross a mark;
+  iron rungs up the Ascent's pads, and the Holdfast's relic hung on two chains from the ceiling; all of it drawn only,
+  flush with the floor, on a pad's side or over every head. On the floor, rings: runes dim, lit gold under a beam while
+  showing, green once stepped and red under a beam for a second when stepped wrong, each with a glyph of its own (one,
+  two or three strokes round a dot, then round a small ring, so no two of six read alike however turned); plates in play
+  under a beam, dim at rest and gold and filled while held; the seal stone's ring, lighting as its players stand on it;
+  the relic's ring coloured by its strength, held or not, and its strength as an arc inside it; while an Ascent holds,
+  each pad's top edge banded in the seal's blue with a glow fading down its faces (0.6 m, or to its own floor where that
+  is nearer), brightening pad by pad from the first to the last in a slow wave, the last pad's in the stone's gold; each
+  anchor ringed dim under a short beam while the Boss stands (before it wakes too, so the company learns where they are)
+  and, while a ward stands, brighter under a beam and filling as it is stood on, a ring round the Boss and a dome of
+  light over it; the slam's ring 4 m round the Boss, filling as it comes; a red ring round the Boss through Fury; a
   Reckoning's ring of light under a
-  tall beam (12 m, or up to its anchor's ceiling where that is lower) while it is shown, and a flash from the light as it lands. Each beam fades as the camera's eye comes near
-  it along the ground, gone within 1.5 m and whole from 4 m, so one beside the camera never stands across the view;
-  the rings on the floor stay (`encounterMarks`' `eye`). Under the compass the public event's banner
-  shows the seals broken of how many and, away from every seal, the nearest unbroken one by its room's middle in the
-  banner's one line to the next; in a seal's room, that seal with its task in a line
+  tall beam (12 m, or up to its anchor's ceiling where that is lower) while it is shown, and a flash from the light as
+  it lands. Each beam fades as the camera's eye comes near it along the ground, gone within 1.5 m and whole from 4 m, so
+  one beside the camera never stands across the view; the rings on the floor stay (`encounterMarks`' `eye`). Under the
+  compass the public event's banner shows the seals broken of how many and, away from every seal, the nearest unbroken
+  one by its room's middle in the banner's one line to the next; in a seal's room, that seal with its task in a line
   ("Step on the runes in the order they light", "Hold all three plates together" or "Hold both plates together",
   "Climb to the seal stone together", "Hold the relic's ring") and its progress (an Ascent's "2 of 4" on the stone, a
   Holdfast's "Relic 40%", red under 30%; an Ascent's "Foul water harms" in red); once the Boss wakes, the Court
@@ -747,14 +830,14 @@ as standing none (`readDungeon`).
   middle of the view, large and brief, the Court calls "Get clear!" as its slam is shown and "Into the light!" as the
   Reckoning's warning starts, the light first where both are ([[Interface]], "A raid's call"). While an Ascent's foul
   water harms the player (from its harm told to them, held while their feet stay on its floor, at most 5 cm up), the
-  view's edge turns sick green, fading as they leave it. The compass marks each unbroken seal's room, then the end room once the Boss
-  wakes, until it falls. It slides in afresh as the Boss wakes, a seal breaks or a ward rises or breaks; the music
-  stings as a seal breaks or a ward is won and as the Boss wakes, its mood holds tense while a seal runs and at its peak
-  in the Court, and the Boss's score plays its part by the wards broken (its last stand still by its health). A ward
-  rising rings its own sound at the Boss; a Reckoning's last three seconds tick and it lands with thunder at its light;
-  the slam thuds at the Boss; the foul floor's harm sounds on the player it harms. A wrong rune, a drained relic and a
-  relic falling below three tenths (once each time, as the banner reddens) play the refused sound. The page's fighter predicts on the pads
-  (`fighter_dungeon`).
+  view's edge turns sick green, fading as they leave it. The compass marks each unbroken seal's room, then the end room
+  once the Boss wakes, until it falls. It slides in afresh as the Boss wakes, a seal breaks or a ward rises or breaks;
+  the music stings as a seal breaks or a ward is won and as the Boss wakes, its mood holds tense while a seal runs and
+  at its peak in the Court, and the Boss's score plays its part by the wards broken (its last stand still by its
+  health). A ward rising rings its own sound at the Boss; a Reckoning's last three seconds tick and it lands with
+  thunder at its light; the slam thuds at the Boss; the foul floor's harm sounds on the player it harms. A wrong rune, a
+  drained relic and a relic falling below three tenths (once each time, as the banner reddens) play the refused sound.
+  The page's fighter predicts on the pads (`fighter_dungeon`).
 - **The return portal** (`layout.portal`): an arch of the end room's trim round a face, dark while the cache is shut
   and glowing, lighting the room, while it is open; E "Leave" within 2.5 m while it is open. The room keeps, with the
   body a player leaves with, whether they left by a way out: within 3.5 m of the exit door or the open portal, and
@@ -770,7 +853,11 @@ as standing none (`readDungeon`).
 - A landmark's storey is its first solid's (the wire gives a landmark no height of its own).
 - What a dungeon costs (natively, in release, `load_of_opening_the_deepest_dungeons`): over the 18 Elite Dungeons,
   the slowest forge 6 ms (three storeys, 4,608 cells) and the slowest opening, ground, navmesh bake, garrison and
-  encounters, 172 ms (three storeys, 6,912 cells).
+  encounters, 172 ms (three storeys, 6,912 cells). A five-storey dungeon's cost is unmeasured.
+- The navmesh reads its ground between the cells' centres, but never blended across an edge higher than a body's
+  step (`edged_height_at`), so a path over a room standing on a room below keeps to its own floor.
+- The dread is drawn by cell, not round the props: a mark or eyes may stand on a wall behind a prop, and a pool under
+  one.
 - A flight that finds no spot clear of a block's other flights, landings and doorways is left out, and its storeys
   would not be joined; over 2000 dungeons none is (a test holds every dungeon one walk).
 - A dungeon's storeys over the deepest of a block are rock in that block: the grid holds as many storeys as the

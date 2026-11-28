@@ -17,7 +17,7 @@ import type { Foot } from './foot.ts';
 import { type Fallen, ReviveNotices } from './footRevive.ts';
 import { contextOf, interfaceKeys, withoutTaken } from './gameKeys.ts';
 import { gearScreenOpen } from './gearWindow.ts';
-import { stripOf, withFollow, withMapKey } from './hints.ts';
+import { stripOf, withFollow, withMapAndChat } from './hints.ts';
 import { runPlaceWords } from './breachWords.ts';
 import { chestsCounted } from './finds.ts';
 import { ofRun, releaseRunModules } from '../city/modules.ts';
@@ -52,6 +52,7 @@ import { HULLS } from '../water/hullMask.ts';
 import { chatAtSea, chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts';
+import { FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
 
 /** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
  *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
@@ -86,7 +87,7 @@ export interface Playing {
 export function startFrames(parts: FrameParts, playing: Playing): void {
   const { gpu, canvas, hud, input, scene, walker, firstPerson, footView, traffic, charting } = parts;
   const { ui, stack, drain } = parts;
-  let [last, clock] = [performance.now(), 0];
+  let [last, clock, late] = [performance.now(), 0, 0];
   let wasWalking = false;
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
@@ -115,9 +116,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
 
   const showStanding = (shown: Standing, fallen: Fallen | null = null) => {
     hud.reach(shown, fallen);
-    // Death's grey over the world is the one mark of it, once death is told (a fall plays out in colour first) or as
-    // the player falls in the fight: standing again, or leaving the place, takes it off. A fall in a fight keeps the
-    // pointer, to look round while an ally comes; Respawn's key works either way.
+    // Death's grey over the world is the one mark of it, the same for every death, from the moment the player dies:
+    // standing again, or leaving the place, takes it off. A fall in a fight keeps the pointer, to look round while an
+    // ally comes; Respawn's key works either way.
     const [dead, wasDead] = [greyed(shown) || fallen !== null, drain.dead];
     if (greyed(shown) && !wasDead) document.exitPointerLock();
     drain.toward(dead);
@@ -143,8 +144,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     if (parts.heed(here)) return true;
     const { flow, helmMap } = playing;
     const paused = flow.mode !== 'foot' || gearScreenOpen() || socialUp();
-    // Others see three dots over a player in a menu.
-    here.fight.menuOpen = gearScreenOpen() || socialUp();
+    // Others see three dots over a player in a menu; a slow frame's ticks are made up on foot (`lateTicks.ts`).
+    [here.fight.menuOpen, here.fight.late] = [gearScreenOpen() || socialUp(), late];
     const aspect = size.width / Math.max(1, size.height);
     // The land's held map is raised from the player's own eyes, and the view goes back as it was once it is lowered; a
     // dungeon's map covers the view and leaves the eyes as they are.
@@ -256,7 +257,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       parts.pieces.drawInto(...args)
     );
     const fight = { ...fought, under: { drawInto: under } };
-    // Use held on another player opens their menu, where it does nothing else (a deed or a gate) and no menu or map is up.
+    // Use held on another player opens their menu, where it does nothing else (a deed or a gate) and no menu or map is
+    // up.
     const offered = !paused && !looking && !here.fallen && !hud.usePrompt.showing && !playing.through;
     holdOnPlayer(footView.playerPlates, offered, heard.held('use'), clock, {
       width: size.width / interfaceScale(devicePixelRatio),
@@ -264,7 +266,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The fight's crosshair, plates and compass give way to the map while it is up.
     if (looking) footView.hideDisplay();
     const water = parts.waterHere();
-    const fleet = traffic.onFoot(shown.shot.eye, water, seconds, clock);
+    const fleet = traffic.onFoot(shown.shot.eye, water, seconds, clock, here.held.taken);
     // The story's last moment, on foot once the veil is gone: the stranger before the player, her welcome, and her
     // gift asked of this room.
     const met = playing.after.frame(shown.shot, viewport, seconds, clock, walker.you, flow.mode !== 'foot', {
@@ -324,7 +326,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
-    hud.strip(looking ? stripOf('landMap') : (placing ?? (mapless ? strip : withMapKey(strip))));
+    hud.strip(looking ? stripOf('landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))));
     // The leave held through takes the player to their ship: not under a window, the sheet, the held map or the chat,
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;
@@ -506,7 +508,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   };
   const step = (now: number) => {
     const elapsed = (now - last) / 1000;
-    const seconds = Math.min(0.1, elapsed);
+    const seconds = Math.min(FRAME_MOST_S, elapsed);
+    late = lateSeconds(elapsed);
     last = now;
     clock += seconds;
     drain.step(seconds);

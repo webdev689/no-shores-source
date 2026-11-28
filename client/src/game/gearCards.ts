@@ -26,7 +26,7 @@ import {
   wearAsks,
 } from '../player/gear.ts';
 import type { Press } from './gearScreen.ts';
-import { gearKindName, gearName } from './shipGear.ts';
+import { SHIP_MATERIALS, gearKindName, gearName } from './shipGear.ts';
 import type { ShipGlyph } from './shipGlyphs.ts';
 import { earnedFrom } from '../player/sourceLooks.ts';
 import { type StatSheet, givenTraits, intrinsicIdOf, sheetOf, statsOf } from './itemStats.ts';
@@ -71,7 +71,7 @@ export interface Trait {
   /** What a perk that gives and takes gives, and costs, apart; empty for any other. */
   readonly gives?: string;
   readonly takes?: string;
-  /** Its short line, and its cost's, as a card shows it beside its glyph (the owner's "a small perk description"). */
+  /** Its short line, and its cost's, as a card shows it beside its glyph. */
   readonly short?: string;
   readonly shortTakes?: string;
   /** A word on where it stands: an Atheric's intrinsic always on, its own node not yet chosen. */
@@ -128,7 +128,8 @@ export function traitsShown(
 export const FORGED_NOTE = 'Forged';
 
 /** An item's card; against `worn`, the piece it would replace, what changes. `nodesAside`, as Inspect sets another
- *  player's piece beside the player's own, whose nodes it never knows: neither's chosen nodes count in their numbers. */
+ *  player's piece beside the player's own, whose nodes it never knows: neither's chosen nodes count in their
+ *  numbers. */
 export function cardOf(item: GearItem, worn: GearItem | null = null, nodesAside = false): Card {
   const big = item.attack
     ? { label: 'Attack', value: item.attack }
@@ -237,6 +238,15 @@ const STOCK_WORDS = [
   "A Legendary or Atheric armour piece's upgrades are bought with it. Dismantling one gives some back.",
 ];
 
+/** What each of the ship's materials is for, in `SHIP_MATERIALS`' order (`materials::made_of`, `price_of`). */
+const SHIP_WORDS = [
+  "Upgrades your ship's guns, hull and sails. Found at sea; dismantling a hull module gives some back.",
+  "Upgrades your ship's sails and rigging. Found at sea; dismantling a sails or rigging module gives some back.",
+  "Upgrades your ship's guns, hull and rigging. Found at sea; dismantling a guns module gives some back.",
+  "Rare. A Legendary or Atheric module's upgrades and a Veteran officer's last upgrades are bought with it. Found " +
+    'at sea; dismantling a Legendary or Atheric module gives some back.',
+];
+
 const held = (each: Cell): boolean => (each.count ?? 0) > 0;
 
 const cell = (key: string, glyph: Glyph, name: string, fields: Partial<Cell> = {}): Cell => ({
@@ -253,7 +263,7 @@ const cell = (key: string, glyph: Glyph, name: string, fields: Partial<Cell> = {
   ...fields,
 });
 
-/** The inventory: Aurem its one currency, at the owner's word; every other thing a stack, shown only while held. */
+/** The inventory: Aurem its one currency; every other thing a stack, shown only while held. */
 export function inventoryPageOf(state: GearState): InventoryPage {
   const currencies = [{ glyph: 'aurem' as const, name: 'Aurem', count: state.aurem }];
   const stocks = STOCK_GLYPHS.map((glyph, index) =>
@@ -293,6 +303,9 @@ export function inventoryPageOf(state: GearState): InventoryPage {
       tint: index,
     }),
   );
+  const shipMaterials = SHIP_MATERIALS.map(({ name, glyph }, index) =>
+    cell(`ship-${index}`, glyph, name, { count: state.ship?.stocks[index] ?? 0, words: SHIP_WORDS[index] ?? '' }),
+  );
   const carried = state.vestiges
     .filter((each) => !each.vaulted)
     .map((each) =>
@@ -309,7 +322,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     vestiges: { held: carried.length, most: VESTIGES_MOST, cells: [...carried, ...empties] },
     tabs: [
       { id: 'consumables', name: 'Consumables', cells: [fruit, crate].filter(held) },
-      { id: 'materials', name: 'Materials', cells: [...stocks, ...materials].filter(held) },
+      { id: 'materials', name: 'Materials', cells: [...stocks, ...materials, ...shipMaterials].filter(held) },
     ],
   };
 }

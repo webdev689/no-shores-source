@@ -20,6 +20,10 @@ const built = (path: string, how: string) =>
   });
 const written = async (name: string) => new Uint8Array(await built(`protocol/${name}`, 'run `cargo test -p protocol`'));
 
+test("the room's word on how many messages it took reads back as the server wrote it", async () => {
+  assert.deepEqual(readFromRoom(await written('taken.bin')), { kind: 'taken', messages: 4_294_967_290 });
+});
+
 test('a welcome and a snapshot the server wrote read back to the bit', async () => {
   // protocol_tests.rs writes these messages: a welcome into Overlook's social space, in the protocol both were built
   // from; one player standing inside, one after half a second's walk, swinging and warned; and the first's dress.
@@ -309,6 +313,16 @@ test('a room’s darkness and a revive under way the server wrote read back, its
   assert.equal(read?.kind, 'snapshot');
   if (read?.kind !== 'snapshot') return;
   assert.deepEqual([read.darkness, read.reviving], [true, [{ fallen: 3, reviver: 7, progress: 0.425 }]]);
+});
+
+test('a boss’s ring the server wrote reads back, its middle and radius; none while it is down', async () => {
+  // protocol_tests.rs writes it: a ring of 28 m round the Maw of the Shallows' arena.
+  const read = readFromRoom(await written('boss-ring.bin'));
+  assert.equal(read?.kind, 'snapshot');
+  if (read?.kind !== 'snapshot') return;
+  assert.deepEqual(read.bossRing, [2332758.5, 1815885.25, 28]);
+  const plain = readFromRoom(await written('reviving.bin'));
+  assert.equal(plain?.kind === 'snapshot' ? plain.bossRing : 'not a snapshot', null);
 });
 
 test('every airship and crown the server wrote reads back whole', async () => {

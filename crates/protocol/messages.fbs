@@ -619,7 +619,7 @@ table BreachSeen {
 // and each deck boarded; and in a fleet room the world time its clock started at, seconds since the Unix epoch, which
 // sets its weather. Then, at sea, the islands the player sees or has found. Then, in a zone that holds them, its
 // public events, sent whole in each snapshot; in an Elite Dungeon, its encounters; on land, the darkness where the
-// player lies and each revive under way; and last, on land, what is bringing foes.
+// player lies and each revive under way; then, on land, what is bringing foes; and last, a boss's ring standing.
 table Snapshot {
   tick: ulong;
   players: [Seen];
@@ -659,7 +659,7 @@ table Snapshot {
   // of each other player's ship sent, every snapshot.
   plates: [Plate];
   // At sea, each traffic id the room has taken off its route, which the page draws no more, and those of its friendly
-  // ships the room keeps at sea.
+  // ships the room keeps at sea; on an island's own ground, each traffic id its seas have taken, as they told its room.
   taken: [ulong];
   friendlies: [Friendly];
   // In an Elite Dungeon's room, its encounters, sent whole in each snapshot; none in any other room.
@@ -683,6 +683,9 @@ table Snapshot {
   // At sea, with the chart: every hostile ship and standing island in the water the player's ship lies in, for the
   // held map.
   chart_marks: [ChartMark];
+  // On land, while a boss's ring stands round its fight: its middle's x and y and its radius, metres
+  // (crates/room/src/boss_ring.rs). Empty while it is down, and in any other room.
+  boss_ring: [double];
 }
 
 // A passage zone's deal for one player: its key (crates/passage's `Deal::key`), whether it is done, its dead lamps
@@ -704,11 +707,18 @@ table PassageSeen {
   holding_share: double;
 }
 
+// How many messages the room has taken from the socket it is sent on, told every 30th: the page holds what it sends
+// once too many it sent are not yet taken, as an upload held up builds no backlog past the room's budget.
+table Taken {
+  messages: uint;
+}
+
 // What a room sends: exactly one of these is present.
 table FromRoom {
   joined: Joined;
   snapshot: Snapshot;
   gear: Gear;
+  taken: Taken;
 }
 
 root_type FromRoom;

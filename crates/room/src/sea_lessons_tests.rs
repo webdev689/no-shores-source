@@ -161,11 +161,11 @@ fn a_ball_in_the_hulk_is_the_act_and_it_leaves_as_the_captain_sails_off() {
     let mooring = sea.mooring().expect("open water off Overlook");
     sail(&mut sea, player, &[[mooring[0], mooring[1] + 600.0]], 10);
     ticks(&mut sea, 1_200);
-    assert!(!met(&sea, player).contains(&"Put a ball in the hulk"));
+    assert!(!met(&sea, player).contains(&"Hit the hulk with your guns"));
     let own = own_ship(&mut sea, player);
     struck_by(&mut sea, player, own);
     sea.tick();
-    assert!(met(&sea, player).contains(&"Put a ball in the hulk"), "{:?}", met(&sea, player));
+    assert!(met(&sea, player).contains(&"Hit the hulk with your guns"), "{:?}", met(&sea, player));
     assert_eq!(sea.lesson_mark(player), None, "nothing more to mark");
     let (fought, crew) = sea.fights.of_mut(player).expect("still fighting");
     let own = fought.fight.ships.get_mut(&crew.ship).expect("their ship");
@@ -224,7 +224,7 @@ fn a_ball_of_another_ships_in_the_hulk_is_not_the_captains() {
     // A ship number no one in the fight holds: neither theirs nor the hulk's.
     struck_by(&mut sea, player, 99);
     sea.tick();
-    assert!(!met(&sea, player).contains(&"Put a ball in the hulk"), "another ship's ball");
+    assert!(!met(&sea, player).contains(&"Hit the hulk with your guns"), "another ship's ball");
 }
 
 #[test]
@@ -243,7 +243,7 @@ fn the_captains_own_broadside_into_the_hulk_is_the_act() {
     let aim = Some(Aim { bearing_deg: 90.0, range_m: 50.0, ray: None });
     sea.orders(player, Orders { aim, fire: true, ..orders }).expect("fighting");
     ticks(&mut sea, 120);
-    assert!(met(&sea, player).contains(&"Put a ball in the hulk"), "{:?}", met(&sea, player));
+    assert!(met(&sea, player).contains(&"Hit the hulk with your guns"), "{:?}", met(&sea, player));
 }
 
 #[test]
@@ -261,4 +261,42 @@ fn on_the_real_map_the_hulk_is_moored_in_open_water_off_overlook() {
     assert!(!crate::coast::on_land(&sea.coasts, point), "on the water");
     let from = crate::sea::whole(&roadstead).expect("in the world");
     assert!(!crate::coast::leg_meets_land(&sea.coasts, from, point), "reached from the roadstead over no land");
+}
+
+#[test]
+fn the_hulk_waits_at_its_mooring_for_its_captain_alone_until_its_fight_begins() {
+    let (mut sea, player) = aboard();
+    let other = sea.join();
+    sea.course(other, &[ROADSTEAD], 10).expect("held for the keeper");
+    sea.tick();
+    let mooring = sea.mooring().expect("open water off Overlook");
+    let waiting = sea.hulks_waiting();
+    assert_eq!(waiting.len(), 1, "one hulk, the captain's on the lesson: {waiting:?}");
+    let (captain, hulk) = waiting[0];
+    assert_eq!((captain, hulk.id, [hulk.x, hulk.y]), (player, hulk_of(player), mooring));
+    sail(&mut sea, player, &[[mooring[0], mooring[1] + HULK_NEAR_M - 200.0]], 10);
+    ticks(&mut sea, 1_200);
+    assert!(sea.fights().next().is_some_and(|(_, fought)| hulk_in(fought) == Some(player)), "its fight began");
+    assert!(sea.hulks_waiting().is_empty(), "in its fight, not waiting at its mooring as well");
+}
+
+#[test]
+fn on_the_real_map_a_captain_sailing_from_overlook_sees_the_hulk_and_meets_it_as_they_near_it() {
+    let (layout, ports) = crate::measure_tests::world();
+    let overlook: Vec<_> = ports.into_iter().filter(|port| port.id == "overlook").collect();
+    let mut sea = Sea::new(&layout, crate::deck::test_deck(), 7, &overlook);
+    sea.keep_characters();
+    let roadstead = sea.harbour.harbours.starting().expect("Overlook's roadstead");
+    let player = sea.join();
+    sea.course(player, &[roadstead], 10).expect("held for the keeper");
+    assert!(sea.restore_character(player, &captain().to_json()));
+    sea.tick();
+    let mooring = sea.mooring().expect("a mooring");
+    assert_eq!(sea.hulks_waiting().iter().map(|(captain, _)| *captain).collect::<Vec<_>>(), [player], "seen at once");
+    sail(&mut sea, player, &[mooring], 10);
+    let met = (0..10 * 60).any(|_| {
+        sea.tick();
+        sea.fights().next().is_some_and(|(_, fought)| hulk_in(fought) == Some(player))
+    });
+    assert!(met, "sailing at the mark from the roadstead, its fight begins within ten seconds");
 }

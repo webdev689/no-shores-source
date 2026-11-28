@@ -58,7 +58,9 @@ fn bare() -> Snapshot<'static> {
         reviving: &[],
         arrivals: &[],
         ships: &[],
+        taken: &[],
         passage: None,
+        boss_ring: None,
     }
 }
 

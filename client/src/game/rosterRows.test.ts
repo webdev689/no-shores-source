@@ -33,6 +33,11 @@ const labels = (from: Roster, name: string, place: string | null = 'node-overloo
 test('where a player is reads as its place: a node by name and its difficulty, the sea, or away', () => {
   assert.equal(placeWords('node-overlook-social'), 'Overlook');
   assert.equal(placeWords('passage-continent-1-w2900-z7--run-a1b2c3d4'), 'In the passages · Saltmere');
+  assert.equal(
+    placeWords('region-dungeon-continent-1-r2-d20420-n1--elite--run-zzzzzzzz'),
+    'Saltmere · Dungeon · Elite',
+  );
+  assert.equal(placeWords('region-dungeon-continent-1-r2-d20420-n1--run-zzzzzzzz'), 'Saltmere · Dungeon');
   assert.equal(placeWords('node-saltgrass-downs--elite'), 'Saltgrass Downs · Elite difficulty');
   assert.equal(placeWords('node-saltgrass-downs--abyss'), 'Saltgrass Downs · Abyss difficulty');
   assert.equal(placeWords('node-saltgrass-downs--rough'), 'Saltgrass Downs · Elite difficulty', 'an old name read');
@@ -137,6 +142,8 @@ test('each player offers what their place in the lists allows, and what cannot b
   assert.ok(!labels(full, 'Ben').includes('Go to them'), 'in the same room');
   assert.ok(labels(full, 'Cal', 'node-saltgrass-downs').includes('Go to them'), 'a member playing elsewhere');
   assert.ok(!labels(full, 'Cal', null).includes('Go to them'), 'a member away');
+  const atSea = roster({ me: person('Ada', 'sea'), company: { leader: 'Ada', members } });
+  assert.ok(labels(atSea, 'Cal', 'sea').includes('Go to them'), 'a member at sea is boarded from the sea too');
 });
 
 test('the Guild column ranks each member, playing first, then those invited', () => {

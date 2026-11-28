@@ -26,9 +26,9 @@ export interface Card {
   readonly glow?: { readonly texture: GPUTexture; readonly look: GlowElement };
 }
 
-/** One card to draw: where its feet stand (world metres), whether it is mirrored, its flash as it is struck (its
- *  stage, `FLASH` in cardLooks.ts, and colour), how many times life size it stands (1 unless said: a figure aboard a
- *  ship drawn larger than life is drawn as large as it is), its statuses that show (Veiled, Exposed, Charged), how
+/** One card to draw: where its feet stand (world metres), whether it is mirrored, its flash as it is struck (its stage,
+ *  `FLASH` in cardLooks.ts, and colour), how many times life size it stands (1 unless said: a figure aboard a ship
+ *  drawn larger than life is drawn as large as it is), its statuses that show (Veiled, Exposed, Charged, Hasted), how
  *  many pixels it is shaken across, how far it has dissolved as it dies and in which element, how much of it is still
  *  to come as it arrives (1 none to 0 whole, `arrivals.ts`), the smear its own swing leaves behind it (figure pixels
  *  across the eye's right and up, and its colour; only the Test Ground draws one), and how hard its weapon's glow
@@ -44,6 +44,7 @@ export interface CardAt {
   readonly veiled?: boolean;
   readonly exposed?: boolean;
   readonly charged?: boolean;
+  readonly hasted?: boolean;
   readonly jitter?: number;
   readonly dissolve?: { readonly share: number; readonly look: GlowLook };
   readonly arrival?: number | undefined;
@@ -115,6 +116,9 @@ const WARM_LOOKS = 32;
 /** Where the forge's large picture of a layer in hand lies (weaponart.py): a left hand's twin (`dagger_iron_l`) is its
  *  right hand's. */
 export const weaponArtPath = (layer: string): string => `@art/weapons/${layer.replace(/_l$/, '')}.png`;
+/** Where the forge's large picture of a worn look lies (armourart.py), drawn on its body: an armour set's slot
+ *  (`torso_steel`) or garments joined by `+` (`formal_cloak`, `shirt_long_round+short_tunic`). */
+export const armourArtPath = (body: string, look: string): string => `@art/armour/${body}/${look}.png`;
 
 /** Each figure's frames, composed from the forge's strips once and kept as textures; while a frame is being composed,
  *  the figure keeps showing the last one it had. */
@@ -225,10 +229,25 @@ export class Cards {
   }
 
   /** A layer in hand as the forge draws it large and alone (`weaponArtPath`), level with its business end to the
-   *  right: dyed as `dress` dyes the layer in a figure's frame, then, at `share` of its size, shrunk by an area average
-   *  and its cover cut at a half, and snapped to the palette as a frame is. Null where the forge publishes none. */
+   *  right, at `share` of its size (`largeArt`). Null where the forge publishes none. */
   async weaponArt(dress: Dress, layer: string, share = 1): Promise<Picture | null> {
-    const art = await this.store.strip(weaponArtPath(layer));
+    const art = await this.largeArt(dress, weaponArtPath(layer), layer, share);
+    return art && { ...art, level: true };
+  }
+
+  /** A worn look as the forge draws it large and alone, standing, seen from the front (`armourArtPath`), on `dress`'s
+   *  body: dyed as `dress` dyes `layer`, one of its layers, in a figure's frame (`largeArt`). Null where the forge
+   *  publishes none. */
+  async armourArt(dress: Dress, look: string, layer: string): Promise<Picture | null> {
+    const art = await this.largeArt(dress, armourArtPath(dress.body, look), layer);
+    return art && { ...art, upright: true };
+  }
+
+  /** The forge's large picture at `path` dyed as `dress` dyes `layer` in a figure's frame, then, at `share` of its
+   *  size, shrunk by an area average and its cover cut at a half, and snapped to the palette as a frame is. Null where
+   *  the forge publishes none. */
+  private async largeArt(dress: Dress, path: string, layer: string, share = 1): Promise<Picture | null> {
+    const art = await this.store.strip(path);
     if (!art) return null;
     const { ramps, whole, trimmed } = layerRamps([layer], dress.outfit, this.looks, this.dyes);
     const ramp = this.looks.dye?.includes(layer) ? (ramps[layer] ?? null) : null;
@@ -260,7 +279,7 @@ export class Cards {
     }
     this.snap?.snap(pixels);
     const { snap } = this;
-    return { width, height, pixels, level: true, ...(snap ? { snap: (shown) => snap.snap(shown) } : {}) };
+    return { width, height, pixels, ...(snap ? { snap: (shown) => snap.snap(shown) } : {}) };
   }
 
   /** A picture as a card the scene draws among the figures, standing on the middle of its foot unless it says where:
@@ -347,10 +366,10 @@ export class Cards {
   }
 
   /** A figure's frame in a move and a view, composed `haste` if it is not kept or under way, and hurried if it is
-   *  under way and now shown; the frame once composed, or 'coming' while it is composed. A move carries the props, instrument or spark the forge draws
-   *  in it; a weapon glowing in `glow` its outline, and a cast's spark recoloured to it. A frame shown before it is
-   *  composed has the rest of its move's frames in that view asked for with it, in the order they play, so its loop
-   *  plays through once the first comes. */
+   *  under way and now shown; the frame once composed, or 'coming' while it is composed. A move carries the props,
+   *  instrument or spark the forge draws in it; a weapon glowing in `glow` its outline, and a cast's spark recoloured
+   *  to it. A frame shown before it is composed has the rest of its move's frames in that view asked for with it, in
+   *  the order they play, so its loop plays through once the first comes. */
   private ask(
     dress: Dress,
     anim: string,

@@ -171,14 +171,19 @@ pub enum Flight {
 const GROUND_STEP: f64 = 1.0;
 const GROUND_PROBES: f64 = 256.0;
 
-/// How far along the segment (0 to 1) it goes into the ground, if it does: in the first stretch between probes where it
-/// sinks below the ground, sinking toward it, where it meets the ground's line across that stretch. On level ground
-/// that is where the segment crosses the ground's height.
+/// How far along the segment (0 to 1) it goes into the ground, if it does: at once when it starts inside it (loosed
+/// inside a cliff); else in the first stretch between probes where it sinks below the ground, sinking toward it, where
+/// it meets the ground's line across that stretch. On level ground that is where the segment crosses the ground's
+/// height.
 fn into_ground(terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -> Option<f64> {
     let (east, south) = (to[0] - from[0], to[1] - from[1]);
     let across = (east * east + south * south).sqrt();
     let probes = (across / GROUND_STEP).ceil().clamp(1.0, GROUND_PROBES) as u32;
     let ground = terrain.floor_under(from[0], from[1], from[2]);
+    // Below the ground from the first, the ground's line would meet it behind its start, or a level one never.
+    if from[2] < ground {
+        return Some(0.0);
+    }
     let mut before = (0.0, ground, from[2] - ground);
     for probe in 1..=probes {
         let share = f64::from(probe) / f64::from(probes);
@@ -201,6 +206,9 @@ fn into_ground(terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -> Option<f6
 /// left out. A player's ball crosses its whole reach in this one tick.
 #[must_use]
 pub fn fly(shot: &Shot, blocks: &[Block], terrain: &dyn Terrain, bodies: &[(FighterId, [f64; 3])]) -> Flight {
+    if let Some(at) = left_across(shot, terrain) {
+        return Flight::Stopped { at, struck: None };
+    }
     let falls = shot_numbers(shot.ranged).0 > 0.0;
     let fall = if falls { FALL * TICK_SECONDS } else { 0.0 };
     let velocity = [shot.velocity[0], shot.velocity[1], shot.velocity[2] - fall];
@@ -234,6 +242,18 @@ pub fn fly(shot: &Shot, blocks: &[Block], terrain: &dyn Terrain, bodies: &[(Figh
         _ if (!falls && ball_spent(shot)) || shot.age >= FLIGHT_TICKS => Flight::Stopped { at: to, struck: None },
         _ => Flight::Flying(Shot { at: to, velocity, age: shot.age + 1, ..*shot }),
     }
+}
+
+/// Where a shot just loosed meets a boss's ring between the chest it left and the point it starts at, 0.4 m ahead
+/// (`loose`): a body is held only its radius off the ring, so a shot from one at it starts across it.
+fn left_across(shot: &Shot, terrain: &dyn Terrain) -> Option<[f64; 3]> {
+    let fence = terrain.fence().filter(|_| shot.age == 0)?;
+    let [east, south, up] = shot.velocity;
+    let speed = (east * east + south * south + up * up).sqrt();
+    let back = |axis: usize| shot.at[axis] - shot.velocity[axis] / speed * 0.4;
+    let chest = [back(0), back(1), back(2)];
+    let share = fence.crossing([chest[0], chest[1]], [shot.at[0], shot.at[1]])?;
+    Some([0, 1, 2].map(|axis| chest[axis] + (shot.at[axis] - chest[axis]) * share))
 }
 
 /// How far along the segment (0 to 1) it enters a block's box, if it does.

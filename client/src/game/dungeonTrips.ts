@@ -2,7 +2,8 @@
 // door the player went in by, facing away from it; a sea island's from its door on the sea, back out onto the island;
 // and a run launched or found from the Playlist, from the sea and back out onto it where the ship lies. Every dungeon
 // at Elite or Abyss and every Elite Dungeon is a run: the company's where a member is in one.
-import { delveInstance, delveWeek, seaDungeonRoom } from '../../../server/roomNames.ts';
+import { delveInstance, delveWeek, regionDungeonRoom, seaDungeonRoom } from '../../../server/roomNames.ts';
+import { type RegionDungeon, regionDungeonBase, regionDungeons } from '../../../server/regionDungeons.ts';
 import { activitiesAt, eliteRun } from './activities.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import { askLayout, type DungeonAsk, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
@@ -12,6 +13,7 @@ import { delveBase, delveLaid } from './guild/delveRoom.ts';
 import { gateOut } from './guild/outpostHere.ts';
 import { weekOf } from './guild/guildLaw.ts';
 import { type InDungeon, type Trips, seaPlace } from './footTrips.ts';
+import type { Opened } from './companyJoin.ts';
 import type { Happening } from './flow.ts';
 import type { DungeonDoor } from './isleLaw.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
@@ -88,12 +90,18 @@ export function dungeonTrips(
   game: TripGame,
   chance: { readonly instance: () => string; readonly minute: () => number } = CHANCE,
 ): Omit<Trips, 'enter'> & {
-  /** In by entrance `number`, its dungeon named `name`; into `found`, a run Find a Company found, only where it is
-   *  one of this entrance's, else nowhere. */
-  enter(number: number, name: string, found?: string): void;
+  /** In by entrance `number`, its dungeon named `name`, a patrol's at `tier` where given (its card's draw) and else at
+   *  the room's seas; into `found`, a run Find a Company found, only where it is one of this entrance's, else
+   *  nowhere. */
+  enter(number: number, name: string, found?: string, tier?: Difficulty): void;
   /** Out by the way in, the veil saying the company fell: before the entrance, or back to the sea. */
   fell(): void;
-  join(node: NodeInfo, place: string): void;
+  /** Into a company member's dungeon or run by its room's name `place`, its node `node`; `opened` makes the work of
+   *  the node as its landmass lays it, once open (`companyJoin.ts`), the node as given where none is. */
+  join(node: NodeInfo, place: string, opened?: Opened): void;
+  /** Into a company member's run of a region's dungeon by its room's name, from wherever the player is; out onto
+   *  the sea. A name of no dungeon of that day goes nowhere. */
+  joinRegion(place: string): void;
   /** Into a sea island's dungeon by its door's room name (`sea-dungeon-...`, server/roomNames.ts), back out before
    *  the door; a name that is none goes nowhere. */
   enterSeaDungeon(door: DungeonDoor): void;
@@ -104,6 +112,9 @@ export function dungeonTrips(
   /** Into the Elite Dungeon `node` at Normal from the sea, from the island's panel: the company's run of it started at
    *  sea where one plays it, else a new one (`node-<id>--sea--run-<instance>`); out of it back onto the sea. */
   fromSea(node: NodeInfo): void;
+  /** Into a region's dungeon of the day at `tier` (0 Normal to 2 Abyss) from the sea, from the island's tiles: the
+   *  company's run of it where one plays it, else a new one; out of it back onto the sea. */
+  fromRegion(dungeon: RegionDungeon, tier: number): void;
   /** Into the guild dungeon behind an outpost's Delve Gate, for the guild of `key`, at `tier` (0 Normal to 2 Abyss):
    *  the company's run of it or a new one, laid by its week's seed and style; out before the gate at `gate`. */
   enterDelve(key: string, tier: number, gate: Omit<AtEntrance, 'number'>): void;
@@ -168,9 +179,20 @@ export function dungeonTrips(
       await game.drawers.show(layout, outside.node, entrance);
       out = { from: game.foot(), way: (fell) => away(layout, fell) };
     };
+  /** Into a region's dungeon at `tier` by its run, from the sea or by a company member's place; out back onto the
+   *  sea. */
+  const intoRegion = (dungeon: RegionDungeon, tier: number, room: () => Promise<string>, kind: 'enter' | 'join') => {
+    const ask = { seed: dungeon.seed, style: dungeon.style, name: '' };
+    void game.module.then((module) => {
+      const layout = askLayout(module, ask);
+      const outside = { node: seaPlace(dungeon.island, layout), text: '' };
+      const work = into(outside, { number: 0, ask }, DELVE_SEAS[tier] ?? 'normal', room, toSea);
+      game.travel({ kind, node: `${regionDungeonBase(dungeon, tier)}--dungeon`, name: layout.name }, work);
+    });
+  };
   return {
     props: () => game.drawers.props,
-    enter: (number, name, found) => {
+    enter: (number, name, found, tier) => {
       const from = game.foot();
       if (!from || from.dungeon) return;
       const { node, seas } = from;
@@ -181,11 +203,13 @@ export function dungeonTrips(
       const roomFor = (base: string, tier: Difficulty, always: boolean) =>
         found === undefined ? roomOf(base, tier, always) : async () => found;
       if (node.kind !== 'dungeon') {
+        // Gone into at its drawn tier, and out again to the patrol at the seas the player stands in.
+        const metAt = tier ?? seas;
         const ask = { patrol: node.id, name: node.name, number };
-        const base = dungeonRoom(node, seas, number);
+        const base = dungeonRoom(node, metAt, number);
         if (!fits(base)) return;
-        const room = roomFor(base, seas, false);
-        const work = into(outside, { number, ask }, seas, room, toNode(node, seas, number, entrance), entrance);
+        const room = roomFor(base, metAt, false);
+        const work = into(outside, { number, ask }, metAt, room, toNode(node, seas, number, entrance), entrance);
         game.travel({ kind: 'enter', node: `${node.id}--dungeon-${number}`, name }, work);
         return;
       }
@@ -206,16 +230,24 @@ export function dungeonTrips(
     leave: () => leave(false),
     fell: () => leave(true),
     // A company joins online only, where a dungeon's room never asks for its node's file.
-    join: (node, place) => {
+    joinRegion: (place) => {
+      const region = regionDungeonRoom(place);
+      const drawn = region && regionDungeons(region.island, region.region, region.day)[region.slot];
+      if (region && drawn) intoRegion(drawn, region.seas, async () => place, 'join');
+    },
+    join: (node, place, opened = (onIt) => () => onIt(node)) => {
       const where = nodeOfRoom(place);
       if (!where) return;
       // A member's guild dungeon is joined by its name; its way out is before its gate as the accounts keep the plot,
       // else the outpost's spawn.
       if (where.guild !== null && where.run !== null) {
-        const [key, [x = 0, y = 0]] = [where.guild, node.spawns[0] ?? node.centre];
-        const away = toGate(node, key, async () => (await gateOut(node, key)) ?? { x, y, facing: 0 });
+        const key = where.guild;
         const ask = delveAsk(key, node.name, place);
-        const work = into({ node, text: '' }, { number: 0, ask }, where.seas, async () => place, away);
+        const work = opened((laid) => {
+          const [x = 0, y = 0] = laid.spawns[0] ?? laid.centre;
+          const away = toGate(laid, key, async () => (await gateOut(laid, key)) ?? { x, y, facing: 0 });
+          return into({ node: laid, text: '' }, { number: 0, ask }, where.seas, async () => place, away)();
+        });
         game.travel({ kind: 'join', node: `${node.id}--delve`, name: node.name }, work);
         return;
       }
@@ -225,8 +257,10 @@ export function dungeonTrips(
       void game.module.then((module) => {
         const { name } = askLayout(module, ask);
         const inside = where.dungeon === null ? `${node.id}--dungeon` : `${node.id}--dungeon-${number}`;
-        const away = startedAtSea(place) ? toSea : toNode(node, where.seas, number);
-        const work = into({ node, text: '' }, { number, ask }, where.seas, async () => place, away);
+        const work = opened((laid) => {
+          const away = startedAtSea(place) ? toSea : toNode(laid, where.seas, number);
+          return into({ node: laid, text: '' }, { number, ask }, where.seas, async () => place, away)();
+        });
         game.travel({ kind: 'join', node: inside, name }, work);
       });
     },
@@ -257,6 +291,11 @@ export function dungeonTrips(
         const work = into({ node, text: '' }, { number: 0, ask }, 'normal', room, toSea);
         game.travel({ kind: 'enter', node: `${node.id}--dungeon`, name }, work);
       });
+    },
+    fromRegion: (dungeon, tier) => {
+      const base = regionDungeonBase(dungeon, tier);
+      const room = async () => sharedRun(base, await game.companyPlaces()) ?? runOf(base, chance.instance());
+      intoRegion(dungeon, tier, room, 'enter');
     },
     enterDelve: (key, tier, gate) => {
       const from = game.foot();

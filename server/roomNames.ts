@@ -89,7 +89,8 @@ export function nodeRoom(name: string): {
 }
 
 /** A test room's node by its name's parts (`testRoom`): a Breach's gate's zone copy, or a test run named as its real
- *  run is but for its last part. A run marked `--sea`, a patrol's dungeon's, a guild's and one at Normal have no test. */
+ *  run is but for its last part. A run marked `--sea`, a patrol's dungeon's, a guild's and one at Normal have no
+ *  test. */
 function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
   const instance = TEST.exec(parts.pop() ?? '')?.[1];
   const [id = ''] = parts;
@@ -143,9 +144,31 @@ export function seaDungeonRoom(name: string): {
   };
 }
 
+/** A region's dungeon's run (`regionDungeons.ts`): its island's layout id, its region's number on it, the day it is
+ *  drawn for, its slot, then at Elite or Abyss its tier, then its run's instance. Always a run. */
+const REGION_DUNGEON = new RegExp(
+  '^region-dungeon-(continent-[1-9])-r([0-2])-d([1-9][0-9]{0,5})-n([0-2])(?:--(elite|abyss))?--run-([a-z0-9]{8})$',
+);
+
+/** A region's dungeon's room by its whole name (`region-dungeon-...`); null for any other spelling. */
+export function regionDungeonRoom(name: string): {
+  readonly island: string;
+  readonly region: number;
+  readonly day: number;
+  readonly slot: number;
+  readonly seas: number;
+  readonly run: string;
+} | null {
+  const [, island = '', region = '', day = '', slot = '', tier, run = ''] = REGION_DUNGEON.exec(name) ?? [];
+  if (island === '') return null;
+  const seas = tier === undefined ? 0 : SEAS.indexOf(tier);
+  return { island, region: Number(region), day: Number(day), slot: Number(slot), seas, run };
+}
+
 /** The ask `open_run` opens a dungeon's room from, by its name and the Unix minute it opens: null for a name that is
- *  no run or sea island's dungeon (a patrol's shared Normal dungeon opens from its patrol's file), and for a guild
- *  dungeon's run, whose ask needs its outpost read first (`delveHost.ts`). */
+ *  no run or sea island's dungeon (a patrol's shared Normal dungeon opens from its patrol's file), for a guild
+ *  dungeon's run, whose ask needs its outpost read first (`delveHost.ts`), and for a region's dungeon's
+ *  (`regionDungeons.ts`). */
 export function runAsk(room: string, minute: number): string | null {
   const sea = seaDungeonRoom(room);
   if (sea) {
@@ -312,9 +335,9 @@ export function canonicalRoom(name: string): string {
   return own === undefined ? name : [node, own, ...rest].join('--');
 }
 
-/** A sea island's room by the name after `isle-`: `<its number>-<its seed, 16 hex digits>`, and `--elite` or
- *  `--abyss` after it for an island of that sea's room, so an island the sea rolls after a restart, whose number an
- *  older one held, never opens that older one's room. Null for any other spelling. */
+/** A sea island's room by the name after `isle-`: `<its number>-<its seed, 16 hex digits>`, so an island the sea
+ *  rolls after a restart, whose number an older one held, never opens that older one's room; and `--elite` or
+ *  `--abyss` after it for the tier the voyage landed at, as a node's room has. Null for any other spelling. */
 export function isleRoom(name: string): { readonly id: number; readonly seed: string; readonly seas: number } | null {
   const [island = '', seas, ...more] = name.split('--');
   const difficulty = seas === undefined ? 0 : SEAS.indexOf(seas);
@@ -329,11 +352,9 @@ export function seaRoomName(seas: number): string {
   return seas > 0 && seas < SEAS.length ? `sea--${SEAS[seas] ?? ''}` : 'sea';
 }
 
-/** The sea's room by its name: `sea` at Normal, `sea--elite` or `sea--abyss`, answering its difficulty; null for any
- *  other name. */
+/** The sea's room by its name, answering its difficulty: `sea`, at Normal, the one sea every voyage sails for now;
+ *  null for any other name, `sea--elite` and `sea--abyss` among them, so no room opens at the sea's other tiers. An
+ *  island landed at Elite or Abyss, and its dungeon, are the one sea's (`seaIsland.ts`). */
 export function seaRoom(name: string): number | null {
-  const [sea, seas, ...more] = name.split('--');
-  const difficulty = seas === undefined ? 0 : SEAS.indexOf(seas);
-  if (sea !== 'sea' || more.length > 0 || difficulty < 0 || seas === SEAS[0]) return null;
-  return difficulty;
+  return name === seaRoomName(0) ? 0 : null;
 }

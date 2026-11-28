@@ -42,7 +42,7 @@ const DRESS_LIMIT = 4096;
 /** The most shots and events kept for the next frame to show. */
 const QUEUED_MOST = 256;
 const STROKES = [1, 2, 3, 4, 5, 6] as const;
-/** The player's strokes in the order their swings chain, at the owner's word, each drawn differently: the side cut,
+/** The player's strokes in the order their swings chain, each drawn differently: the side cut,
  *  the overhead and the thrust (the combat crate's left, down and up). */
 export const CHAIN = [3, 1, 6] as const;
 /** Ticks without a swing (a second, at the room's 60 a second) after which the chain starts over at its first. */
@@ -154,6 +154,8 @@ export class Fighting {
   private ahead = 0;
   private breachSeals: number | null = null;
   private bearing = false;
+  /** A boss's ring as the room's last snapshot had it standing (its middle and radius), or none. */
+  bossRing: readonly [number, number, number] | null = null;
   private view: Glanced[] = [];
   private buttons: FightButtons = NO_BUTTONS;
   private readonly latches = {
@@ -175,6 +177,9 @@ export class Fighting {
   reviving = false;
   /** Whether a menu is open on the player's screen, sent with each input for others to see over their head. */
   menuOpen = false;
+  /** The seconds a slow frame ran past the page's cap, set each frame on foot: the player's own ticks and a room in
+   *  the page make them up (`lateTicks.ts`). */
+  late = 0;
   /** Where the player stands with a node's section, as the room last said: dead, by a fall or past its edge, the room
    *  takes their inputs without steering them, and their body falls under its own weight to lie where it lands. */
   standing: Standing = { kind: 'inside' };
@@ -473,6 +478,9 @@ export class Fighting {
     this.ahead = 0;
     const breach = snapshot.breach && !snapshot.breach.gate ? snapshot.breach : null;
     this.breachSeals = breach?.seals ?? null;
+    // A boss's ring as the room has it, so the inputs replayed on its word meet the wall the room's did.
+    this.bossRing = snapshot.bossRing ?? null;
+    this.rules.setRing(this.bossRing);
     this.bearing = breach !== null && breach.stone === 2 && breach.bearer === this.player;
     const view: Glanced[] = [];
     this.others.clear();

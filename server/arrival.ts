@@ -6,17 +6,18 @@
  * from its node's room, and a guild dungeon's run from its guild's outpost alone. A join to one of the company playing
  * in the room is the keeper's to judge (`keeping.ts`). A passage zone's room takes a character on the dive its kept
  * body holds, by the ways the dive allows (`intoPassage`), and an island's patrol zone one that lit a lamp in the zone
- * it comes from.
+ * it comes from. A region's dungeon's run takes one from the sea with its ship lying off that region of its island.
  */
 
 import islands from '../content/world/islands.json' with { type: 'json' };
 import regionsTable from '../content/world/regions.json' with { type: 'json' };
 import { nearestRegion, regionHolds } from '../client/src/overworld/regions.ts';
-import { nodeRoom, passageRoom, seaRoom, startedAtSea } from './roomNames.ts';
+import { nodeRoom, passageRoom, regionDungeonRoom, seaRoom, startedAtSea } from './roomNames.ts';
 
 type Point = readonly [number, number];
 
-/** Every island's regions (`content/world/regions.json`), their points as pairs, for the rule the island's tiles keep. */
+/** Every island's regions (`content/world/regions.json`), their points as pairs, for the rule the island's tiles
+ *  keep. */
 export const REGIONS = regionsTable.flatMap(({ island, regions }) =>
   regions.map(({ name, centre: [x = 0, y = 0], anchorage: [east = 0, south = 0], nodes }) => ({
     island,
@@ -46,16 +47,23 @@ export const NO_WAY_HERE = 'You cannot reach this place from where you were.';
  *  (`SIDE.coastReachM`), and the ship heaves to a moment after it does. */
 export const LANDFALL_M = 32_000;
 
-/** What a node's room knows of where its node lies and what leads into it: whether it is landed on from every tier's
- *  sea (a social space, or an outpost site, whose rooms are at Normal alone), its island (its continent's id) and that
- *  island's coast, and the nodes whose gates lead into it. */
+/** How near a living port city's centre a ship lies docked at its port, metres: its pier, and its roadstead about
+ *  3.7 km out, where a ship anchors once the pier's places are taken (`berths.ts`), lie within it. */
+export const PORT_REACH_M = 5_000;
+
+/** Why the week's run launched from the Playlist turns away one whose ship is not docked at a port. */
+export const DOCK_AT_PORT = 'Dock at a port to enter the dungeon of the week.';
+
+/** What a node's room knows of where its node lies and what leads into it: its island (its continent's id) and that
+ *  island's coast, the nodes whose gates lead into it, and where the living port cities stand. */
 export interface Reach {
-  readonly social: boolean;
   readonly continent: string;
   readonly coast: readonly Point[];
   readonly gatedFrom: readonly string[];
   /** Whether its island has no name yet, so its sea is locked: no one comes ashore there from the sea. */
   readonly locked: boolean;
+  /** The living port cities' centres (`world::ports::MAIN_PORTS`), not a ruin's. */
+  readonly ports: readonly Point[];
 }
 
 /** A node as the bake's index lists it (`generated/nodes/index.json`). */
@@ -66,11 +74,13 @@ export interface Listed {
   readonly gates?: readonly string[];
 }
 
-/** A node's reach from the bake's index and the world layout's continents; null for a node the index does not list. */
+/** A node's reach from the bake's index, the world layout's continents and the living port cities' centres; null for a
+ *  node the index does not list. */
 export function reachOf(
   index: readonly Listed[],
   continents: readonly { readonly id: string; readonly outline: readonly (readonly number[])[] }[],
   id: string,
+  ports: readonly Point[] = [],
 ): Reach | null {
   const node = index.find((each) => each.id === id);
   if (!node) return null;
@@ -79,11 +89,11 @@ export function reachOf(
   const gatedFrom = index.filter((each) => each.gates?.includes(id)).map((each) => each.id);
   const locked = !Object.hasOwn(islands, node.continent);
   return {
-    social: node.kind === 'social' || node.kind === 'outpost',
     continent: node.continent,
     coast,
     gatedFrom,
     locked,
+    ports,
   };
 }
 
@@ -105,25 +115,36 @@ const nodeOf = (room: string | null) => (room?.startsWith('node-') ? nodeRoom(ro
 /** Whether a node's room is a dungeon's or a run's. */
 const inside = (place: NonNullable<ReturnType<typeof nodeRoom>>) => place.dungeon !== null || place.run !== null;
 
+/** Whether `dungeon` is a patrol's dungeon at a harder tier than the patrol's room `patrol`. */
+const harder = (dungeon: NonNullable<ReturnType<typeof nodeRoom>>, patrol: NonNullable<ReturnType<typeof nodeRoom>>) =>
+  dungeon.dungeon !== null && dungeon.seas > patrol.seas;
+
 /** Whether a kept character may arrive in `room` by a way that needs no one there: from `from`, the room that held it
  *  before (null for none), its ship lying at `ship` as the sea kept it; `reach` is the node's, null where unknown. A
- *  room that is no node's is not judged here. */
+ *  room that is no node's is not judged here. Words instead turn the character away whatever way it came, one of its
+ *  company playing there or not. */
 export function arrives(
   room: string,
   from: string | null,
   ship: Point | null,
   reach: Reach | null,
   passages: Passages | null = null,
-): boolean {
+): boolean | string {
   if (passageRoom(room)) return passages !== null && intoPassage(room, from, passages);
+  const region = room === from ? null : regionDungeonRoom(room);
+  if (region) return offRegion(region, from, ship, reach);
   if (!room.startsWith('node-') || room === from || room === FIRST_ROOM) return true;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (!to) return false;
   const left = passageRoom(from);
   if (left) return passages !== null && !inside(to) && to.guild === null && litHome(left, to, passages);
   // A run started at sea (from the Playlist, beside any port, or an Elite Dungeon's at Normal) is entered from the
-  // sea alone; one at Normal, from its island's tile, with the ship off that island's coast.
+  // sea alone; one at Normal, from its island's tile, with the ship off that island's coast. The week's run, launched
+  // from the Playlist, only with the ship docked at a port, by any way.
   if (startedAtSea(room)) {
+    const docked =
+      !!ship && !!reach?.ports.some((port) => Math.hypot(ship[0] - port[0], ship[1] - port[1]) <= PORT_REACH_M);
+    if (to.seas > 0 && to.playlist === null && !docked) return DOCK_AT_PORT;
     if (from === null || seaRoom(from) === null) return false;
     const offIsland = !!ship && !!reach && !reach.locked && toCoast(ship, reach.coast) <= LANDFALL_M;
     return to.seas > 0 || to.playlist !== null || offIsland;
@@ -135,21 +156,46 @@ export function arrives(
     // An outpost site's wild ground and a guild's plot on it are one place at Normal: a player walks between them.
     const plot = to.guild !== null || was.guild !== null;
     if (plot && !inside(to) && !inside(was) && was.seas === to.seas) return true;
-    // Into a dungeon from its node's room at its seas, an Elite Dungeon's run (the week's at its own tier, or at
-    // Normal) from its node at any, as its tier is its own whatever the seas; out of the node's own dungeon or run at
-    // the seas it was gone into at.
-    if (inside(to)) return !inside(was) && (was.seas === to.seas || (to.dungeon === null && to.run !== null));
+    // Into a dungeon from its node's room at its seas or, a patrol's, at a harder tier drawn for the character; an
+    // Elite Dungeon's run (the week's at its own tier, or at Normal) from its node at any, as its tier is its own
+    // whatever the seas; out of the node's own dungeon or run at the seas it was gone into at, or a patrol's dungeon's
+    // to its patrol at the easier seas it was gone into from.
+    if (inside(to))
+      return !inside(was) && (was.seas === to.seas || harder(to, was) || (to.dungeon === null && to.run !== null));
     // A run started at sea is left back to the sea, never onto its dungeon's island.
-    if (inside(was)) return was.seas === to.seas && !startedAtSea(from ?? '');
+    if (inside(was)) return (was.seas === to.seas || harder(was, to)) && !startedAtSea(from ?? '');
   }
   if (inside(to)) return false;
   // Through a gate, from a node whose gate leads here, at the same seas.
   if (was && !inside(was) && was.seas === to.seas && reach?.gatedFrom.includes(was.id)) return true;
-  // Ashore from the sea at the node's seas (a social space's from any), the ship off its island's coast, and off the
-  // node's region where one lists it.
-  const seas = from ? seaRoom(from) : null;
-  if (seas === null || !reach || !ship || reach.locked || (!reach.social && seas !== to.seas)) return false;
+  // Ashore from the sea, which sails at Normal whatever tier the voyage set out at, the ship off its island's coast and
+  // off the node's region where one lists it.
+  if (from === null || seaRoom(from) === null || !reach || !ship || reach.locked) return false;
   return toCoast(ship, reach.coast) <= LANDFALL_M && offRegionOf(to.id, reach.continent, ship);
+}
+
+/** Whether a character comes into a region's dungeon from the sea, its ship lying off that region of its island: off
+ *  the island's coast (`reach`, its island's), and nearest that region's centre of the island's own. */
+function offRegion(
+  region: { readonly island: string; readonly region: number },
+  from: string | null,
+  ship: Point | null,
+  reach: Reach | null,
+): boolean {
+  if (from === null || seaRoom(from) === null || !ship || !reach || reach.locked) return false;
+  const own = REGIONS.filter((each) => each.island === region.island);
+  const lies = nearestRegion(own, ship);
+  return lies !== null && lies === own[region.region] && toCoast(ship, reach.coast) <= LANDFALL_M;
+}
+
+/** An island's reach for a room of no node there, a region's dungeon's: its coast and whether its sea is locked. */
+export function islandReach(
+  continents: readonly { readonly id: string; readonly outline: readonly (readonly number[])[] }[],
+  island: string,
+): Reach {
+  const outline = continents.find((each) => each.id === island)?.outline ?? [];
+  const coast = outline.map(([x = 0, y = 0]): Point => [x, y]);
+  return { continent: island, coast, gatedFrom: [], locked: !Object.hasOwn(islands, island), ports: [] };
 }
 
 /** How far a point lies from a ring's nearest edge, metres, as the page measures a ship off a coast. */
@@ -167,9 +213,9 @@ export function toCoast([x, y]: Point, ring: readonly Point[]): number {
 }
 
 /** Whether a character that came from `from` comes out of the dungeon behind entrance `number` of the node's room
- *  `room`: that patrol's dungeon of the number or a run of it, or by its one entrance an Elite Dungeon's run, at the
- *  room's seas; or by the Delve Gate, its guild dungeon's run at any tier. A crossing gate, named for the node it
- *  leads to, is come through from that node's own room at the room's seas. */
+ *  `room`: that patrol's dungeon of the number or a run of it (at the room's seas or a harder tier), or by its one
+ *  entrance an Elite Dungeon's run, at the room's seas; or by the Delve Gate, its guild dungeon's run at any tier. A
+ *  crossing gate, named for the node it leads to, is come through from that node's own room at the room's seas. */
 export function cameOutOf(room: string, from: string | null, number: number | string): boolean {
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (typeof number === 'string')
@@ -177,7 +223,7 @@ export function cameOutOf(room: string, from: string | null, number: number | st
   if (!to || !was || inside(to) || was.id !== to.id || startedAtSea(from ?? '')) return false;
   // Out of a guild dungeon's run, at any tier, before its outpost's Delve Gate, entrance 0.
   if (to.guild !== null || was.guild !== null) return was.guild === to.guild && was.run !== null && number === 0;
-  if (was.seas !== to.seas) return false;
+  if (was.seas !== to.seas && !harder(was, to)) return false;
   return was.dungeon === number || (was.dungeon === null && was.run !== null && number === 0);
 }
 

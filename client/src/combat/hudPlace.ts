@@ -1,6 +1,7 @@
 // Where the fight's display stands things on the view: a point projected through the camera, a spot kept clear of a
 // box, the veil over the display, the span a Boss's figure fills, and whether a line of sight is blocked.
 import type { FighterView } from '../rules/fighters.ts';
+import { BOSS_RANK, rankSize } from '../rules/roster.ts';
 import type { Block } from '../rules/movementRules.ts';
 import { rayHit } from '../player/playerCamera.ts';
 import { CALL_REACH } from './callout.ts';
@@ -10,8 +11,9 @@ import { SIGHT_SKIN_M } from './plateSight.ts';
 
 /** How long the dead lie before standing again or asking to, in ticks (crates/combat/src/tuning.rs RESPAWN). */
 export const RESPAWN_TICKS = 240;
-/** How tall a Boss's figure stands, metres, for the span of the view the call keeps clear of. */
-const BOSS_TALL_M = 2.6;
+/** How tall a Boss's figure stands, metres, a man-sized one's grown by its rank, for the span of the view the call
+ *  keeps clear of. */
+const BOSS_TALL_M = 2.6 * rankSize(BOSS_RANK);
 
 /** A point's clip coordinates through the camera: x, y up, and w (0 or less behind it). */
 export function clipOf(matrix: ArrayLike<number>, point: readonly [number, number, number]): [number, number, number] {
@@ -48,7 +50,8 @@ export function clearOf<Spot extends { readonly x: number; readonly y: number }>
 
 /** The veil over the display, by what holds the player: joining the room again, the room lost (and why), or their
  *  death in a room that stands them again unasked (the ticks they have lain); a link's veil is plain, death's is
- *  blood. Null while none of these holds, and for a death in a room that waits for the ask, whose own screen tells it. */
+ *  blood. Null while none of these holds, and for a death in a room that waits for the ask, whose own screen tells
+ *  it. */
 export function veilOf(
   frame: Pick<HudFrame, 'own' | 'lost' | 'rejoining' | 'asksToRespawn'>,
 ): { readonly words: string; readonly link: boolean } | null {
