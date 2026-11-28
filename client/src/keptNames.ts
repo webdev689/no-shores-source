@@ -1,6 +1,6 @@
 // What a browser kept for the game under the name it had before No Shores, moved once to the game's own before
 // anything reads it: each page's entry imports this first (main.ts, editorPage.ts, testground/testgroundMain.ts).
-// The pages' origin, lattymoy.github.io, is shared with other projects, so only the game's own keys move.
+// A GitHub Pages origin is shared with its account's other projects, so only the game's own keys move.
 
 const FORMER = 'overlook';
 const OWN = 'noshores';
