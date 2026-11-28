@@ -385,7 +385,7 @@ test('Reset checkpoints on the Breach asks once more, then the accounts, and say
   assert.deepEqual(asked, []);
   window.dispatchEvent(new FakeEvent('keydown', { key: 'r' }));
   await new Promise((done) => setTimeout(done, 0));
-  assert.deepEqual(asked, [['company/reset', { base: 'node-gullwing-vale--breach-normal' }]]);
+  assert.deepEqual(asked, [['company/reset', { base: 'node-saltgrass-downs--breach-normal' }]]);
   assert.ok(root.find(RESET_DONE));
   answer = "Only your company's leader can reset its checkpoints.";
   root.click('playlist-reset');
