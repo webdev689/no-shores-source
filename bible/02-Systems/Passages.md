@@ -390,7 +390,8 @@ The page says only what a choice or an act needs, in short words:
   at, and the way comes down to where the room stands the player, 2 m before the mouth the dive began at toward its
   run's end arena and facing away from the door (`stand_before_mouth`, `homeSpot` alone), once its first snapshot of
   the body has come.
-- **In a zone**: the deal stands in the tracker (`dealTracker`), keyed to the room's word: headed where the zone lies
+- **In a zone**: the deal stands in the tracker (`dealTracker`), fading as every task does ([[Interface]], "The task
+  tracker"), keyed to the room's word: headed where the zone lies
   ("Depth 7 · lamp 2 in 3"), its kind ("Kindle") over its steps, the zone's own name the place's; the deal's steps
   ("Light the dead lamps 1/3", a hold's clock; a vein's guard, then its six nodes counted; a reliquary's guard), all
   done once the player's mouths are open, whatever the round does after; a public round done before the player came,

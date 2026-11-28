@@ -686,8 +686,8 @@ below).
   any quest uses it with data alone. It reads what the player does, never a press of its own, so keys and touch tick it
   alike, and it writes the page only when its words change. At the larger step its words stand at 22 and it is 396 px
   wide (264 below). It stays 10 s and fades over a second (at once with motion reduced), keeping its place, and comes
-  back for its 10 s as a step is met or its count changes, a new task or quest comes, or the menu is left; a running
-  clock or a ward's health brings it back for none
+  back for its 10 s as a step is met or its count changes, a new task or quest comes, or the menu is left. A running
+  clock or a ward's health does not bring it back. The lessons' task and next step in the menu's foot do not fade
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
   before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
