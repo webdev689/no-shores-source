@@ -235,7 +235,7 @@ fn held_surface(points: &[(f64, f64)], height: impl Fn(f64, f64) -> f64) -> Vec<
 }
 
 impl Ground {
-    /// The ground of a landmass: its land (the 1 km grid with the owner's strokes), its lakes, the rivers the water
+    /// The ground of a landmass: its land (the 1 km grid with the brush strokes), its lakes, the rivers the water
     /// gathered into, and the places in its edits. `coast` holds each cell's distance from the painted coast.
     #[must_use]
     pub fn new(land: &Grid, coast: &Grid, lake_level: &[f64], rivers: &[River], edits: &Edits, seed: u32) -> Self {
@@ -479,7 +479,8 @@ impl Ground {
                 let across = 1.0 - (distance / half) * (distance / half);
                 return ground.min(river.level - river.depth * across * across);
             }
-            // From the channel's edge (its surface, or the land where that lies lower, as in a lake it crosses) to the land.
+            // From the channel's edge (its surface, or the land where that lies lower, as in a lake it crosses) to the
+            // land.
             let edge = ground.min(river.level);
             return edge + (ground - edge) * smooth(half, half + BANK_M, distance);
         }

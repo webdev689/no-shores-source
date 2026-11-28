@@ -45,4 +45,5 @@ like, the owner chose "Your call". Asked how a dungeon's tier is shown on its ti
 Builds on [[The Dungeons Are Perfect and Insanely Varied]],
 [[Dungeons Go Deeper, With Storeys, Stairs, More Ways and DFO's 3D Map]] and
 [[Matchmade Dungeons Gain Encounters, Puzzles, Climbs and Raid Mechanics]]. How it works:
-[[Dungeons]], [[Interface]] ("The island's tiles"), [[Activities]] ("A region's dungeons") and [[World Map]] ("Regions").
+[[Dungeons]], [[Interface]] ("The island's tiles"), [[Activities]] ("A region's dungeons") and [[World Map]]
+("Regions").

@@ -3,9 +3,9 @@
 // slabs of its room's trim; each Holdfast's relic a crystal hung on chains from the ceiling; and round each rune, plate
 // and relic a ring of gilt inlaid in the floor just outside its mark, a Litany's and a Weighing's joined by gilt spokes
 // to a hub amid them. A slab under each of the Court's anchors; and, while an
-// Ascent's seal holds, foul water over its drowned floor, tinted apart from the dungeon's plain still water as the floor
-// that harms. All drawn only: nothing a body meets but the pads, the blocks the room's bodies climb, laid where the room
-// lays them (`room_dungeon`).
+// Ascent's seal holds, foul water over its drowned floor, tinted apart from the dungeon's plain still water as the
+// floor that harms. All drawn only: nothing a body meets but the pads, the blocks the room's bodies climb, laid where
+// the room lays them (`room_dungeon`).
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { type EncounterSeen, SEAL_KIND, SEAL_STATE } from '../network/encounterMessages.ts';
 import { cellAt } from './dungeonCells.ts';

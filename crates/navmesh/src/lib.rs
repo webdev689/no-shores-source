@@ -180,7 +180,8 @@ impl NavMesh {
     }
 
     /// The mesh from its polys over a field's grid, each corner lifted onto the true surface nearest its own level
-    /// rather than its voxel's rounded top (within a step), with its firing spots, and its links laid (`Baking`'s last slice).
+    /// rather than its voxel's rounded top (within a step), with its firing spots, and its links laid (`Baking`'s last
+    /// slice).
     fn assembled(
         colliders: &[Collider],
         ground: Option<Heights>,

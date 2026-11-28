@@ -20,14 +20,16 @@ import { USERNAME, refusalOf, skeleton } from './names.ts';
 import { NO_ONES_PASSWORD, hashOf, hashPassword, passwordMatches, randomToken } from './secrets.ts';
 
 /** What the API runs on: the database, the clock, the Discord app if its keys are set, the pages (by origin and
- *  path) a Discord sign-in may come back to, the bot that says who is a developer (none: no one is), and the commit
- *  the deploy stamped, which the health answer names so the deploy can tell its own code is live. */
+ *  path) a Discord sign-in may come back to, the bot that says who is a developer (none: no one is), Cloudflare's
+ *  limit on sign-ins (none: only the database's limits hold), and the commit the deploy stamped, which the health
+ *  answer names so the deploy can tell its own code is live. */
 export interface Deps {
   readonly database: Db;
   readonly now: () => number;
   readonly discord: DiscordApp | null;
   readonly pages: readonly string[];
   readonly bot?: Developers | null;
+  readonly signIns?: { limit(options: { key: string }): Promise<{ success: boolean }> } | null;
   readonly commit?: string;
 }
 
@@ -36,7 +38,8 @@ const PASSWORD_MOST = 200;
 const MINUTE = 60_000;
 /** How many times one address may ask each of these within its window, and new guests be made from everywhere at
  *  once; one username be tried from one address, and from everywhere at once; and one account take a Discord ticket.
- *  Outpost asks count with the rooms' errands in `OUTPOST_LIMIT` (`outpostStores.ts`), plot reads apart in one alike. */
+ *  Outpost asks count with the rooms' errands in `OUTPOST_LIMIT` (`outpostStores.ts`), plot reads apart in one
+ *  alike. */
 const LIMITS = {
   guest: { most: 10, window: 60 * MINUTE },
   guests: { most: 500, window: 60 * MINUTE },
@@ -208,8 +211,8 @@ async function respond(request: Request, deps: Deps): Promise<Response> {
       const account = await sessionOf(request, database, now);
       if (account === LAPSED) return refused(401, LAPSED);
       if (!account) return refused(401, 'Not signed in.');
-      // Where its character logs back in, for the page to go after the title (`lastPlace.ts`), and its slot, so the page
-      // keeps what it keeps by character under the right one however it came in.
+      // Where its character logs back in, for the page to go after the title (`lastPlace.ts`), and its slot, so the
+      // page keeps what it keeps by character under the right one however it came in.
       const playing = await database
         .prepare('SELECT slot FROM characters WHERE account_id = ?1')
         .bind(account.id)
@@ -253,6 +256,10 @@ async function respond(request: Request, deps: Deps): Promise<Response> {
       return json({ account: shown({ ...account, username: given.username }) });
     }
     case 'POST /v1/login': {
+      // Cloudflare's count is kept outside the Worker, so a flood is refused here before it writes a limit's row or
+      // derives a hash; the database's limits below still hold a name against many addresses.
+      if (deps.signIns && !(await deps.signIns.limit({ key: address })).success)
+        return refused(429, 'Too many sign-ins from here. Wait a minute.');
       if (!(await within(database, `login:${address}`, LIMITS.login, now)))
         return refused(429, 'Too many tries. Wait a few minutes.');
       const given = await nameAndPassword(request);

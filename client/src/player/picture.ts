@@ -11,6 +11,9 @@ export interface Picture {
   readonly root?: readonly [number, number];
   /** Drawn level by the forge, its business end to the right (a weapon's large picture): never turned to lay it so. */
   readonly level?: boolean;
+  /** Drawn standing by the forge, from the front (an armour piece's, a cloak's or clothes' large picture): never laid
+   *  on a tile's diagonal, however tall. */
+  readonly upright?: boolean;
   /** The palette it keeps to (a weapon's large picture): shrunk to its box, it is cut at half cover and snapped to it
    *  again, so what shows is the palette's colours, as the figure's are. */
   readonly snap?: (pixels: Uint8ClampedArray) => void;
@@ -48,7 +51,8 @@ const SPECK = 0.03;
 
 /** The pixels `worn` shows that `bare` does not, the two lined up by their feet, on a clear ground and cropped round
  *  them, less any speck apart from the piece, and, for a piece in one (a weapon or a shield), any part standing away
- *  from its largest (a sheath at the hip beside a sword's blade and grip); null if none differ. A worn piece can widen a frame, so the two need not be the same size. */
+ *  from its largest (a sheath at the hip beside a sword's blade and grip); null if none differ. A worn piece can widen
+ *  a frame, so the two need not be the same size. */
 export function addedBy(worn: Picture, bare: Picture, onePiece = false): Picture | null {
   const { width, height } = worn;
   const [wornX, wornY] = worn.root ?? [0, 0];

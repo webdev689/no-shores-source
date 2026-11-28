@@ -36,7 +36,8 @@ const HUNG_ROLES: ReadonlySet<string> = new Set([
   'weeping-chamber',
   'bleeding-altar',
 ]);
-/** How likely a room's torches are cold, by its storey from the top; a dread room's, always but where it must be lit. */
+/** How likely a room's torches are cold, by its storey from the top; a dread room's, always but where it must be
+ *  lit. */
 const COLD_BY_STOREY = [0.04, 0.1, 0.18, 0.26, 0.34] as const;
 /** How likely a cell holds each thing: in a dread room, in any other room by its storey, in a corridor. */
 const CHANCE = {
@@ -251,7 +252,8 @@ function marks(mesh: MeshBuilder, layout: DungeonLayout, cell: number, side: num
   for (let scratch = 0; scratch < 4; scratch++) quad(scratch * 0.05, top - 0.55 - draw() * 0.2, top, 0.008);
 }
 
-/** Two eyes low against a wall, catching the light far off; the shader takes them back into the dark as the eye nears. */
+/** Two eyes low against a wall, catching the light far off; the shader takes them back into the dark as the eye
+ *  nears. */
 function eyes(mesh: MeshBuilder, layout: DungeonLayout, cell: number, side: number, draw: () => number): void {
   const [wallX, wallY] = wallPoint(layout, cell, side);
   const [east, south] = stepOf(side);

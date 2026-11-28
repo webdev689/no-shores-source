@@ -150,7 +150,8 @@ fn every_dead_end_holds_a_chest_a_vault_a_landmark_the_way_in_or_the_end_and_a_s
 }
 
 /// The loops a dungeon's cells hold, those of its warrens' storeys apart or alone: over a graph whose nodes are rooms
-/// and open cells but theirs, a flight's cell one node on both its storeys, its edges past a forest's, one tree a piece.
+/// and open cells but theirs, a flight's cell one node on both its storeys, its edges past a forest's, one tree a
+/// piece.
 fn loops(dungeon: &Dungeon, warren: bool) -> usize {
     let in_warren = |cell: usize| {
         let square = square_of(dungeon, cell);

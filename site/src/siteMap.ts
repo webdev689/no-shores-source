@@ -1,13 +1,14 @@
 // The website's pages and the addresses it sends people to, each named once. The build, the shell and the tests all
 // read this list, so adding a page is one entry here, its folder's `index.html` and its words.
 
-/** The site's own address, where it is served once the owner says so. */
+/** The site's own address, where it is served once it goes live. */
 export const SITE_ORIGIN = 'https://noshores.online';
 
 export interface SitePage {
   /** The page's name in code and in its words' keys (`world.title`). */
   readonly id: string;
-  /** Its folder under `site/`, `''` for the home page; the page is `<folder>/index.html` and is served at `/<folder>/`. */
+  /** Its folder under `site/`, `''` for the home page; the page is `<folder>/index.html` and is served at
+   *  `/<folder>/`. */
   readonly folder: string;
   /** Whether the top bar names it. */
   readonly inBar: boolean;

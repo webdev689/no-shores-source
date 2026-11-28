@@ -71,7 +71,7 @@ export interface Trait {
   /** What a perk that gives and takes gives, and costs, apart; empty for any other. */
   readonly gives?: string;
   readonly takes?: string;
-  /** Its short line, and its cost's, as a card shows it beside its glyph (the owner's "a small perk description"). */
+  /** Its short line, and its cost's, as a card shows it beside its glyph. */
   readonly short?: string;
   readonly shortTakes?: string;
   /** A word on where it stands: an Atheric's intrinsic always on, its own node not yet chosen. */
@@ -128,7 +128,8 @@ export function traitsShown(
 export const FORGED_NOTE = 'Forged';
 
 /** An item's card; against `worn`, the piece it would replace, what changes. `nodesAside`, as Inspect sets another
- *  player's piece beside the player's own, whose nodes it never knows: neither's chosen nodes count in their numbers. */
+ *  player's piece beside the player's own, whose nodes it never knows: neither's chosen nodes count in their
+ *  numbers. */
 export function cardOf(item: GearItem, worn: GearItem | null = null, nodesAside = false): Card {
   const big = item.attack
     ? { label: 'Attack', value: item.attack }
@@ -253,7 +254,7 @@ const cell = (key: string, glyph: Glyph, name: string, fields: Partial<Cell> = {
   ...fields,
 });
 
-/** The inventory: Aurem its one currency, at the owner's word; every other thing a stack, shown only while held. */
+/** The inventory: Aurem its one currency; every other thing a stack, shown only while held. */
 export function inventoryPageOf(state: GearState): InventoryPage {
   const currencies = [{ glyph: 'aurem' as const, name: 'Aurem', count: state.aurem }];
   const stocks = STOCK_GLYPHS.map((glyph, index) =>

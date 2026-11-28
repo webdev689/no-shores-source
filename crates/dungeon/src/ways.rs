@@ -1,6 +1,7 @@
 //! A block storey's ways, as the Forge joins them: its nodes (each room's middle cell, its landings, its doorways onto
-//! the blocks beside, its gallery and a warren's pieces of maze) joined by Prim's tree, nearest first by how many cells apart they lie, each pair
-//! the tree left unjoined joined now and then for a loop; each join the cheapest way through the rock.
+//! the blocks beside, its gallery and a warren's pieces of maze) joined by Prim's tree, nearest first by how many cells
+//! apart they lie, each pair the tree left unjoined joined now and then for a loop; each join the cheapest way through
+//! the rock.
 
 use crate::block::{AREA, BLOCK_CELLS, BlockLayout, at, beside, on_rim, opening_cell};
 use crate::descent::{At, StoreyPlan};

@@ -1,7 +1,7 @@
 // The activities' screens, wired by the game: what the menu's Journal reads for its timers, quests and bounties, the
-// card E opens at a dungeon's entrance and the Playlist a port's island's tile opens, drawn as a layer of the interface. It
-// keeps the last word of the character any room sent, so the screens read the same at sea as ashore, and builds their
-// words from the rules (`activityWords.ts`), never judging a rule itself.
+// card E opens at a dungeon's entrance and the Playlist a port's island's tile opens, drawn as a layer of the
+// interface. It keeps the last word of the character any room sent, so the screens read the same at sea as ashore, and
+// builds their words from the rules (`activityWords.ts`), never judging a rule itself.
 import type { Layer } from '../ui/stack.ts';
 import { enterAskedRun } from './runAsked.ts';
 import { enterTestRun } from './characters/testLaunch.ts';
@@ -17,6 +17,7 @@ import {
   regionCardOf,
   thisWeekOf,
 } from './activityWords.ts';
+import type { Opened } from './companyJoin.ts';
 import { type FinderSocket, type Finding, findCompany, findingWords } from './companyFinder.ts';
 import { askDungeon, dungeonName, type StyleKey } from './dungeonLayout.ts';
 import { countBy } from './npc/npcClock.ts';
@@ -96,7 +97,7 @@ export function startActivityScreens(
     fromRegion?(dungeon: RegionDungeon, tier: number): void;
     toBreach?(run: string): void;
   },
-  link: (Pick<AccountLink, 'token' | 'finderAt'> & Partial<Pick<AccountLink, 'roster'>>) | null,
+  link: (Pick<AccountLink, 'token' | 'finderAt'> & Partial<Pick<AccountLink, 'roster' | 'social'>>) | null,
   clock: ScreensClock = PAGE_CLOCK,
   atSea: () => GearState | null = () => null,
   onSea: () => boolean = () => true,
@@ -323,7 +324,8 @@ export function startActivities(
   const dungeons = dungeonTrips({ ...game, companyPlaces: () => companyPlaces(link) });
   const breaches = breachTrips({ ...game, nodes });
   // A company member in a Breach's run is joined in its run; in any other, as a dungeon's.
-  const join = (node: NodeInfo, place: string) => void (breaches.joinRun(place) || dungeons.join(node, place));
+  const join = (node: NodeInfo, place: string, opened?: Opened) =>
+    void (breaches.joinRun(place) || dungeons.join(node, place, opened));
   const trips = { ...dungeons, ...breaches, join, toBreach: breaches.toGate };
   const atSea = game.atSea;
   const screens = startActivityScreens(

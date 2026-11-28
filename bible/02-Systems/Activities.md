@@ -39,12 +39,14 @@ code:
 
 The days and the weeks of play, after Destiny 1's first year: what is on today and this week, how hard it is, what
 it pays once, and what opens it. The owner's decisions are
-[[Dailies and Weeklies Follow Destiny 1, With One Abyss Dungeon a Week]], [[The Story Opens Places, Levels Open Tiers, and the Campaign's End Opens the Week]],
+[[Dailies and Weeklies Follow Destiny 1, With One Abyss Dungeon a Week]],
+[[The Story Opens Places, Levels Open Tiers, and the Campaign's End Opens the Week]],
 [[The Story Is Nine Missions, With Side Quests Between Them]],
-[[Where You Go and the Seas You Choose Set the Difficulty]] and [[The Tiers Are Normal, Elite and Abyss]]. Everything else here is Claude's call, listed at the end,
-and the owner can change any of it. The owner approved it to be built in full, the story's missions apart
-([[The Activities Are Built in Full, Before the Story's Missions]]). All five steps are built: the core, the
-dungeons, the screens, companies with Find a Company, and the bounties, ships sunk at sea among them.
+[[Where You Go and the Seas You Choose Set the Difficulty]] and [[The Tiers Are Normal, Elite and Abyss]]. Everything
+else here is Claude's call, listed at the end, and the owner can change any of it. The owner approved it to be built in
+full, the story's missions apart ([[The Activities Are Built in Full, Before the Story's Missions]]). All five steps are
+built: the core, the dungeons, the screens, companies with Find a Company, and the bounties, ships sunk at sea among
+them.
 
 ## What it is for
 
@@ -67,17 +69,19 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 - `gear::clock` gives the day and the week from Unix minutes, which the room's host passes in, and the minutes to
   the next of each. The rules keep no clock of their own.
 - **Everything that turns reads it**: the smiths' wares, the Tailor's emblems and dyes, the Tack's pieces, the
-  Shipwright's modules and the officers at each muster ([[Ship Power]], [[Crew]]), each a day's; Shape's week, his place and his wares (he comes Friday 09:00 and goes Sunday 21:00 inside it); the
-  keepers' countdowns to the next stock and to Shape's leaving, which the page reads from the rules; and the
-  activities and the bounties.
+  Shipwright's modules and the officers at each muster ([[Ship Power]], [[Crew]]), each a day's; Shape's week, his place
+  and his wares (he comes Friday 09:00 and goes Sunday 21:00 inside it); the keepers' countdowns to the next stock and
+  to Shape's leaving, which the page reads from the rules; and the activities and the bounties.
 
 ## The tiers
 
 - **Normal, Elite and Abyss** are the tiers in code, in the rooms' names (`--elite`, `--abyss`) and on every screen,
   the voyage's card included. The Roster says "Elite difficulty", so a voyage's tier is not read as a foe's rank.
 - **The seas chosen set the tier**, as the owner decided: a voyage set out at Abyss makes the patrols it reaches, and
-  the dungeons in them, Abyss. Each tier adds 0, 2 or 3 levels over the area's band, never past 32, and pays 1, 1.5
-  or 2 times (`gear::world::Difficulty`).
+  the dungeons in them, Abyss. The sea itself, its ships and its islands sail at Normal whatever tier is chosen, as the
+  seas have lost their Elite and Abyss tiers for now
+  ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]). Each tier adds 0, 2 or
+  3 levels over the area's band, never past 32, and pays 1, 1.5 or 2 times (`gear::world::Difficulty`).
 - **The week's two dungeons have their own tier and level** (below), whatever the seas.
 
 ## What is on
@@ -171,9 +175,10 @@ Claude's, recorded in [[The Playlist and Its Dungeons as Claude Shapes Them]].
 
 - **Where.** The Playlist's banner stands among the island's tiles docked at each port city, Overlook, Sunspire and
   Rimeholt, open whether or not the city's social space is
-  ([[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]], [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]; [[Interface]], "The
-  island's tiles"); it is marked nowhere at sea or on the map. A click on it opens the Playlist screen for that port ([[Interface]],
-  "The Playlist"). The screen and its queues are the same from every port.
+  ([[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]],
+  [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]; [[Interface]], "The
+  island's tiles"); it is marked nowhere at sea or on the map. A click on it opens the Playlist screen for that port
+  ([[Interface]], "The Playlist"). The screen and its queues are the same from every port.
 - **What it holds.** The Elite Playlist and the Abyss Playlist, then the Elite Dungeon of the week and the Abyss
   Dungeon of the week. The Journal's lines for the week's two say they are queued from the Playlist beside any port.
 - **A playlist's run** (`gear::playlist`, `room::playlist_run`) is one of the 18 Elite Dungeons, laid as its run at
@@ -197,14 +202,16 @@ Claude's, recorded in [[The Playlist and Its Dungeons as Claude Shapes Them]].
   Company"); the server draws the Elite Dungeon as the company is found. Launch asks the same finder for a run at
   once, alone, which the player's company joins by the Roster; the server draws its Elite Dungeon too, as the owner
   chose ([[A Playlist's Launch Is Drawn by the Server]]), and a playlist's room lets in first only an account the server
-  drew it for, or one of its company ([[Server]], "A run keeps to its company"). The Elite Dungeon of the week is found or launched; the Abyss Dungeon
-  of the week is launched only, never matched, each the week's own dungeon, which the room checks. Offline, where
-  nothing is kept, the page draws a playlist's Launch.
+  drew it for, or one of its company ([[Server]], "A run keeps to its company"). The Elite Dungeon of the week is found
+  or launched; the Abyss Dungeon of the week is launched only, never matched, each the week's own dungeon, which the
+  room checks. Offline, where nothing is kept, the page draws a playlist's Launch.
 - **Going and coming back.** A run found or launched is gone into from the sea or over the island's side, through a
   voyage's veil; out of it by its door, its portal or a wipe, the player is back on the sea where the ship lies,
   beside the port it was launched from, as a sea island's dungeon leaves back to the sea. The rooms take a player
   into a playlist's run, or the week's run the Playlist names `--sea`, from the sea alone, and out of it only back to
-  the sea ([[Server]], "Where a character comes from").
+  the sea ([[Server]], "Where a character comes from"). The week's run takes one only with their ship docked at a
+  port, whichever way they come, a companion's join too, and says "Dock at a port to enter the dungeon of the week."
+  to any other.
 - **What it pays.** Every clear pays its kills, its cache and a dungeon's clear, as any run. Beside them:
   - **Daily:** each playlist's first clear each day, a Boss Captain's kill at the run's level and tier (as the dungeon
     of the day pays) and a sure Vestige in a Boss's colours, a Normal one coming as its item
@@ -247,19 +254,20 @@ the owner approved ([[Where You Go and the Seas You Choose Set the Difficulty]])
     shield and element, since the same roll is read at a higher bar ("Half of all foes carry shields.").
   - Trickle: an Art's recharge takes 1.5 times as long ("Arts take 50% longer to recharge.").
   - Juggler: no Ammo box and no crate drop ("No ammunition drops.").
-  - Exposure: a heal on a player gives half; foes heal in full ("Heals restore half as much.").
+  - Exposure: a heal on a player gives half, the healing drink's among them; foes heal in full ("Heals restore half
+    as much.").
 
 ## What it pays, once
 
 - **Each character keeps its day and its week** with the account (`Character.activity`): `today` holds the tiers of
   the dungeon of the day it has cleared, its bounties, each by its board place with its count, and the places it
-  turned in (`turned_in`), the town's eight (its six and the passages' two) under those keys and the factions' under keys of their own
-  (`faction_bounties`, `faction_turned_in`), so a room built before them carries them through a rollback; `this_week`
-  holds whether it cleared each of the week's two dungeons, whether it holds the Abyss boon, the playlists' clears
-  counted, and each Breach's finds paid at each tier (`breaches`, one bit each: its encounters in order, then its hidden
-  chests; [[Breaches]]). Each begins anew at its first touch in a later day or week, and never turns back, so a room whose
-  clock is behind cannot pay twice. `today` and `story` keep any key a later build wrote in them, so a rollback to
-  this build loses none.
+  turned in (`turned_in`), the town's eight (its six and the passages' two) under those keys and the factions' under
+  keys of their own (`faction_bounties`, `faction_turned_in`), so a room built before them carries them through a
+  rollback; `this_week` holds whether it cleared each of the week's two dungeons, whether it holds the Abyss boon, the
+  playlists' clears counted, and each Breach's finds paid at each tier (`breaches`, one bit each: its encounters in
+  order, then its hidden chests; [[Breaches]]). Each begins anew at its first touch in a later day or week, and never
+  turns back, so a room whose clock is behind cannot pay twice. `today` and `story` keep any key a later build wrote in
+  them, so a rollback to this build loses none.
 - **What a first clear pays** is `gear::clears`. Each writes the record, and none pays for a day or a week behind the
   one the record holds, so a room a few seconds behind 09:00 cannot write yesterday's clear into today.
 - **The dungeon of the day**, the first clear at each tier each day, on any island's: beside the cache's own pay
@@ -392,6 +400,10 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   Collector, A Cut Above, Bigger Fish and Deeper Still the second; Big Game, Sea Wolf and Deep Delver the third; of
   the passages', Down Below and Seam Worker the first, Errand Runner, Further In and Relic Hunter the second,
   Lamplighter the third (`Bounty.tier`, `bounty_pay`).
+- **A line of its tale.** Every bounty, the town's and the factions', carries one line of its tale (`Bounty.tale`,
+  80 characters at most, each its own), which its card shows under its task, as Destiny's bounties carry theirs
+  ([[The Mystery Is Called the Axis, the Keepers Are Named, and Each Bounty Carries a Line of Its Tale]]). The town's
+  are Overlook's and name no island; a faction's speak as its keeper does, the Veiled's without a contraction.
 - **A faction's three** (`faction_board`): each faction draws three a day from four of its own, the one left out by
   the day, at its own places after the town's six (the Stormcallers' 6 to 8, the Lamplighters' 9 to 11, the Veiled's
   12 to 14; `faction_places`). The Stormcallers': Storm Front (40 foes), Thunderhead (8 of Elite rank or higher),
@@ -406,7 +418,8 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   in, to the faction that posted it.
 - **On the wire** the gear message carries the town's eight (its six, then the passages' two at their places), then
   the pledged faction's three, then any other faction's held that day, each with its place and the faction that posts
-  it (none for the town), and a first tier's XP and Aurem; the card shows each one's own pay.
+  it (none for the town) and the line of its tale, and a first tier's XP and Aurem; the card shows each one's own
+  pay.
 - **Taking and turning in** happen at the board alone (`Ask::TakeBounty`, `Ask::TurnInBounty`), each by its place
   and the day of the board the page showed. The room refuses a day not its own, and a room whose day is behind the
   record refuses both, so a page or a room on either side of 09:00 cannot take or pay yesterday's bounty as today's.
@@ -444,16 +457,16 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   which reads a character's level and prologue into `shut_at`: a social space never shuts; a patrol, its dungeons
   and an Elite Dungeon (its node, its approach and its run at Normal) need the prologue; the week's two need it and
   then their own level, 24 or 28, whatever the seas; a Breach's run and its gate's company need its tier's level, 24
-  or 28, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A room asks it before it gives a player their kept character, with the story they already hold in the room
-  carried forward (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read
-  "This place opens after the prologue.", "This dungeon opens at level 24." (or 28), "A Breach at Normal opens at
-  level 25." (or Hard at 29), "A Breach at Hard opens once you have won it at Normal.", "Elite seas open at level 10."
-  and "Abyss seas open at level 20.". The sea's room, a sea island's room and a sea island's dungeon are gated by
-  their seas alone: the sea's tier is its room's name's (`sea--elite`, `sea--abyss`), and an island's is its sea's
-  (`Sea::shut`, an island's room `Place::Node`), so the server keeps a character below the tier's level off those
-  seas, and the voyage's card never sets sail at a tier it shuts. The screens show what is
-  shut and why: the Journal's timers, an entrance's card and the voyage's card. The page reads every gate's reason for a level
-  from the rules (`room_gates`), so it never judges a gate itself.
+  or 28, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A room asks it
+  before it gives a player their kept character, with the story they already hold in the room carried forward
+  (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "This place opens
+  after the prologue.", "This dungeon opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at
+  29), "A Breach at Hard opens once you have won it at Normal.", "Elite seas open at level 10." and "Abyss seas open at
+  level 20.". The sea's room, a sea island's room and a sea island's dungeon are gated by their seas alone (`Sea::shut`,
+  an island's room `Place::Node`), the one sea at Normal, and the voyage's card never sets out at a tier it shuts, whose
+  places a node's room keeps below the tier's level off. The screens show what is shut and why: the Journal's timers, an
+  entrance's card and the voyage's card. The page reads every gate's reason for a level from the rules (`room_gates`),
+  so it never judges a gate itself.
 
 ## The screen
 
@@ -472,12 +485,12 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
 - **At the bounty board**, E opens its screen in the menu ([[Interface]], "The social space's counters"), after
   Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "When
   Overlook needs a hand, it posts a bounty here. The factions post their own.", the player's Aurem and their faction's
-  rank; "Available bounties" with the town's eight in a row (the passages' two after its six) and the pledged faction's three under them (three locked
-  slots while pledged to none); and the time to the next board. Every town bounty wears one face and every faction's
-  its faction's emblem; each has a short name of its own, carried with the board to the page. The card of the tile
-  pointed at or holding the keys floats beside it (its name, its kind, its task, its count, what it pays, for a
-  faction's whether it counts now, and its press, Take or Turn in, with E). Arrows move between tiles; a click, Enter
-  or E takes or turns one in. Before the prologue the tiles are grey and their cards say why.
+  rank; "Available bounties" with the town's eight in a row (the passages' two after its six) and the pledged faction's
+  three under them (three locked slots while pledged to none); and the time to the next board. Every town bounty wears
+  one face and every faction's its faction's emblem; each has a short name of its own, carried with the board to the
+  page. The card of the tile pointed at or holding the keys floats beside it (its name, its kind, its task, its count,
+  what it pays, for a faction's whether it counts now, and its press, Take or Turn in, with E). Arrows move between
+  tiles; a click, Enter or E takes or turns one in. Before the prologue the tiles are grey and their cards say why.
 - **At a dungeon's entrance**, E opens a card ([[Interface]], "At a dungeon's entrance"): the run's tier and level,
   its rules and modifiers, what it pays or that it is taken, and why it is shut if it is, with Enter. A patrol's
   dungeon carries the day's modifier at Elite and Abyss seas while it is its island's dungeon of the day. An Elite
@@ -505,7 +518,7 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
   accounts do not answer for with 1013, to join again. A developer's second socket sends their first away.
 - **The test character**: everyone who joins a test room plays `Character::max_test`, made as they join and kept
   nowhere: level 30 by XP for 20 and Prestige 120 from the four Hard Breach armour pieces with every node bought, a
-  Forged weapon at 300 Attack in Melee and Ranged with its perks, every Art mastered, ammunition full, the prologue
+  Forged weapon at 315 Attack in Melee and Ranged with its perks, every Art mastered, ammunition full, the prologue
   played and the Breach won at Normal, the first ship given. Their plate carries their username.
 - **What differs, in test rooms alone** (`room::test_room`): a tester's blow on a foe weighs ten times
   (`TEST_HARM`); their health never falls below 1, so they never fall, and a fall into the dark lets them stand again
