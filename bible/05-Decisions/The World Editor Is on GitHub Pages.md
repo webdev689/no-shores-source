@@ -14,7 +14,7 @@ status: in force
 ## What it settles
 
 - The client, with the [[World Editor]], is published to GitHub Pages at
-  `https://lattymoy.github.io/overlook-source/editor/`. Nothing needs installing to use it.
+  `https://webdev689.github.io/overlook-source/editor/`. Nothing needs installing to use it.
 - The site is public to anyone with the link. Its pages ask search engines not to index them.
 - Each merge into `main` publishes the site again: the owner's yes to a merge covers its deploy
   ([[Ask Before Deploying]]).
