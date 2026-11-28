@@ -9,7 +9,7 @@ code:
   - client/src/game/seaScreen.ts#seaLayer
   - client/src/game/seaLandings.ts#landingAskNode
   - client/src/game/islandPanel.ts#islandPanelNode
-  - client/src/game/islandPanel.ts#outpostsNode
+  - client/src/game/islandFrame.ts#drawFrame
   - client/src/game/playlistParts.ts#crestOf
   - client/src/cinema/screen.ts#Screen
   - client/src/speech/dialogue.ts#DialogueBox
@@ -685,7 +685,12 @@ below).
   0.7 s, and a new task slides in from the right over 0.35 s. A quest hands it a name, a task and steps (`Quest`), so
   any quest uses it with data alone. It reads what the player does, never a press of its own, so keys and touch tick it
   alike, and it writes the page only when its words change. At the larger step its words stand at 22 and it is 396 px
-  wide (264 below).
+  wide (264 below). It stays 10 s and fades over a second (at once with motion reduced), keeping its place, and comes
+  back for its 10 s as a step is met or its count changes, a new task or quest comes, or the menu is left. A running
+  clock or a ward's health does not bring it back. Brought back, it fades in from what showed; the time it stands under
+  the loading veil or a dungeon's map is given back, so its 10 s are seen. The lessons' task and next step in the menu's
+  foot do not fade
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
   before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
   anything is carried; and the leave held adds "What you carry is lost" under its place. At a run's sealed door the
@@ -1015,8 +1020,10 @@ never while a press is held. Each press is an ask the room answers.
 - **Inventory.** Aurem and the Shapes held along the top, each named under its count; under it the Vestiges carried,
   "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand, an empty place a dark Vestige, a
   click opening one at the Mage; then shelves, each counting what it holds: Consumables, and Materials, the Weapon and
-  Armor Fragments and Essence first, then the islands' resources. Each shelf is a grid as Destiny's is: each thing a
-  stack in a cell with its count, shown only while one is held, then empty places to the end of its row of ten.
+  Armor Fragments and Essence first, then the islands' resources, then the ship's Timber, Canvas, Iron and Heartwood
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). Each shelf
+  is a grid as Destiny's is: each thing a stack in a cell with its count, shown only while one is held, then empty
+  places to the end of its row of ten, the Materials' to thirty at least.
   Consumables holds the Fruit of Dagon and the Ammo crate; a Fruit is held (its hint "Hold, Use", a plain verb as
   [[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]] has it) to grow every piece worn, and offers
   nothing while nothing worn can grow, when it says so
@@ -1043,7 +1050,11 @@ never while a press is held. Each press is an ask the room answers.
   vault's as "Vault chest", and a container searched as "Searched the" and its kind, under its mark and with no count,
   over the Aurem and the resource it gave (`gainsOf`; [[Chests and Searchable Containers as Claude Builds Them]]): told
   once the room names it as the last find it paid the player for (the gear's `opened`), so a chest that moved on is no
-  gain. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
+  gain. A bounty taken at the board shows its name under its poster, an Atheric bounty newly held its Atheric's
+  name in the Atheric colour under the passages' lamp, and a quest acquired from its keeper its name under its road's
+  banner, each with no count, as the Journal shows them
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
+  notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]) stand as short lines over the rows, as Destiny
   shows them: the count, its word where the icon alone is not enough, and its icon, with no band; five stand at most,
   apart from the rows' six, so a kill's lines never push its drops out. An Art's level, a fragment of its Core, the
@@ -1075,7 +1086,9 @@ never while a press is held. Each press is an ask the room answers.
     wear the same (a side quest's shield, its field stone, plum, sea, moss, ochre or slate, charged with a lozenge, a
     key, a fish, a sheaf of wheat, a hammer or a compass rose, is drawn for quests of other kinds). Then its name, the
     first line its opening scene says as a line of its tale, and its task's number in a brass badge with the task's
-    words, the last task with a brass tick once the road is done. The keys' focus edges a card white. A name too long
+    words, the last task with a brass tick once the road is done. A card under way is a press that makes its quest
+    the active quest, which the task tracker shows (`activeQuest.ts`); the active quest's card is edged in brass, with
+    none clicked the first under way, and a road done is no press. The keys' focus edges a card white. A name too long
     for its card is cut short there and read whole to a screen reader with the rest of its card. With
     none to show (before any room's word, or a word not on the player's own character), it says why, the two banners
     resting over the line.
@@ -1101,7 +1114,8 @@ never while a press is held. Each press is an ask the room answers.
     the day (the passages' lamp, gold once it has paid today, grey until then).
     Under This week: the Elite and the Abyss Dungeon of the week (their doors under a brass chevron and with a
     burning eye), each its level, its tick or padlock, a "Playlist" mark whose words say it is queued from the
-    Playlist beside any port, the Abyss's five revives (a heart) and its wipe (a skull), its
+    Playlist beside any port, the Abyss's five revives (a heart) and its wipe (the word, as one skull is a Normal
+    dungeon's tier), its
     modifiers each by its icon alone, its name and what it does said at the foot (Burn's flame in its Art's colours,
     Brawler's fist, Marksman's target, Lightswitch's claws, Ironclad's shield, Trickle's drop, Juggler's three balls on
     an arc, Exposure's broken heart) and its pay (the Vestige
@@ -1144,11 +1158,11 @@ never while a press is held. Each press is an ask the room answers.
     category's tile, and goes as the chapter is shown, which keeps it read ([[Lore]], "In the browser").
   - It reads the last word of the character a room sent, as the Journal does, so it reads the same at sea.
 - **Ship.** Two parts on the inventory's shelf tabs ([[Ship Power]], [[Crew]]). Manage: the ship's papers as Manage
-  shows them at sea (its hull, canvas, guns, loads and measure, its voyage while it is at sea), its materials and its
-  hands, beside its power (its level, a meter to the next, its numbers) and its modules fitted and carried, each a
-  press that opens its page (`shipTab`). Crew: each officer's panel, their duties (the one held lit in brass), their
-  Nodes, and Hold to pay off; an officer's own page shows their perks and their nodes, and Escape steps back from it.
-  With no gear it shows the papers alone.
+  shows them at sea (its hull, canvas, guns, loads and measure, its voyage while it is at sea) and its hands (its
+  materials are on the inventory's Materials shelf), beside its power (its level, a meter to the next, its numbers) and
+  its modules fitted and carried, each a press that opens its page (`shipTab`). Crew: each officer's panel, their duties
+  (the one held lit in brass), their Nodes, and Hold to pay off; an officer's own page shows their perks and their
+  nodes, and Escape steps back from it. With no gear it shows the papers alone.
 - **Social** is the Roster, after Destiny 1's ([[The Roster Follows Destiny 1, With Blocking]], [[Accounts]], "The
   Roster"): three columns, Game, Friends and Guild, each a page of fourteen rows, fewer where the screen is too short
   to show them without scrolling, with arrows between pages; its empty rows kept so each column keeps its length. Game
@@ -1271,7 +1285,9 @@ The Test Ground makes its own sound at full volume on the first click into its v
 
 E at a dungeon's entrance ([[Game]], "A dungeon") opens a card drawn in a window of the menu's kit, in the middle of
 the view (`EntranceCardView`, a layer of its own over the menu's), its words as large as the menu's on the same
-screen: the dungeon's name in its header; under it the run's tier and level ("Elite seas · Levels 3 to 6", "Elite
+screen: the dungeon's name in its header, a long one wrapping within the card, beside it the tier's skulls as the
+island's tiles draw them (one Normal,
+two Elite, three Abyss; `EntranceCard.rank`); under it the run's tier and level ("Elite seas · Levels 3 to 6", "Elite
 Dungeon · Levels 1 to 4", "Elite Dungeon of the week · Level 26"), its rules (an Abyss run's revives, and the Abyss
 Dungeon of the week's "Never matched. Bring your company."), its modifiers each led by its icon as the timers draw it,
 with what each does, and what it pays, "Taken today" or "Taken this week" once this character's record holds it; why
@@ -1396,17 +1412,19 @@ its question in brass at the face's larger size ("Dock at Overlook?"), what yes 
 ## The island's tiles
 
 Over an island docked at or gone ashore on, no node is marked on the map; the island's tiles hold them
-(`islandPanel.ts`, `islandWords.ts`, `islandArt.ts`, `islandScenes.ts`;
+(`islandPanel.ts`, `islandWords.ts`, `islandArt.ts`, `islandScenes.ts`, `islandDepths.ts`, `islandFrame.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]],
 [[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]],
-[[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]). On an island cut into regions
+[[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]],
+[[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
-those its nodes list, and any place no region lists; the port and the Playlist only where that region holds the living
-port. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name (104 px
-down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of 280), as
-many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each is even
-and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll as the
-Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
+those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
+only where that region holds the living port. The missions, the world boss and the outposts have no tile until they are
+integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
+(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
+280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
+is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
+as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
 another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
 
 Each is a pixel scene painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the
@@ -1430,44 +1448,43 @@ stand:
 - **An Elite Dungeon**: a stone gate in a hillside, braziers either side, steps down into the dark and its light within
   (blue, green or amber; violet for the week's Abyss), trees on its hill. A click opens its card to go in from the sea
   ([[Activities]], "The Elite Dungeons").
-- **A mission**: broken walls with their windows lit under a red banner, a shrine with its lantern between two pines,
-  or a windmill with its sails broken, in mist, at first light or at a fiery dusk; a lantern on a post. A click lands
-  there.
-- **The world boss**: a horned shadow rising from an ember sea, its edges facing the fire lit, its eyes and its maw
-  burning, tentacles breaking the water and a ship burning beside it.
-- **The Outposts tile**, one in a region's view for all the region's outpost sites, named for its region ("Outposts of
-  the Beacon Shore"), its levels the island's: an outpost's palisade and watchtower on a strand at dawn, a ship off
-  it. A click opens its sites (below).
+- **A region's dungeon of the day** ([[Activities]], "A region's dungeons"): the way down its style builds above ground,
+  set in a hillside under the sky its tier brings (dawn, night or mist at Normal; ember red at Elite; the Abyss's
+  violet), its light within: a crypt's mausoleum among leaning graves, the halls' gatehouse between two towers, the
+  cells' barred grate under a gibbet, the sanctum's broken portico, the caverns' jagged mouth hung with roots, the
+  mines' timbered adit under its headframe; at Elite and Abyss something looks back out of the dark. Its name is the
+  dungeon's own, and its kind its tier ("Elite dungeon"). A click opens its card to go in from the sea at that tier
+  ([[Activities]], "A region's dungeons").
 
 A tile's words are its name in brass at the larger size and under it its levels in short and its kind ("Lv 1–5 ·
-Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon, Mission, World boss and
-Outposts), the kind left out where the name says it already, as the Playlist's does; every other detail is a
-glyph at its head, each saying its words in the tile's label and, with the pointer on it, in a small dark card over
-it (a padlock "Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), in the Journal's
-icons (`journalIcons.ts`) and the tiles' own in their style (`islandIconMaps.ts`): the port's counters (a stall under
-its awning) and its moorings (an anchor); a patrol zone's dungeons (its door), its resources (a rock veined with ore),
-its foes (two blades crossed), its Elite and Abyss seas (dim while shut) and today's modifier; an Elite Dungeon's blocks
-(courses of stone), seals (a wax seal), company (two of it), pay (the cache's chest), its week, the Elite's or the
-Abyss's, and its modifiers; the Playlist's today, its week's two and its rewards; a mission's and a world boss's foes
-and named places (a pin); the Outposts tile's sites (a stake flying a grey pennant over a roped plot, one a site) and
-how many hold the player's guild's outposts (a palisade each, one dim at none); a padlock on a place that is shut. Nine
-fit a tile at its narrowest; more wrap onto a second row. Its label reads all of it out: its name, its line, every
-glyph's meaning and its details. The tile the keys or the pad have focused is lit, else the one under the pointer, else
-the first place's: a brass edge two pixels wide, raised 2 px, its chevron bright. Over the tiles the interface takes the
-keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one focused, the game's own
-Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still rising takes no click. A
-shut tile's name is dim and a click on it does nothing. A landing chooses its node before it lands, as the flow lands
-only at the node chosen. A desolate city's social space is listed nowhere.
-
-The Outposts tile's sites stand in the tiles' place as the Playlist's screen opens from its tile (`outpostsNode` in
-`islandPanel.ts`): a panel 104 px down, dark and nearly opaque, its region's name in brass, its levels and kind with
-"Choose a slot to land at", and a card for each site in a row that wraps, each 260 px wide: its name in brass, a small
-chart of the region (the coast round its sites, four times as wide as they lie apart, every site a dot, its own brass in
-a ring, one holding the player's guild's outpost green), and a palisade with "Your guild's outpost" or a stake with "No
-outpost of your guild's" (the guild read as the map's marks read it, [[Guilds]]); a shut one says why. The card the keys
-or the pad have focused is lit, else the one under the pointer, else the first open one, a brass edge raised 2 px. A
-click on a card, or Enter or A, lands at its site as a place's tile does; the arrows, Tab and the pad's cross walk the
-cards, the keys and the pad held to the panel while it stands. Back, Escape or the pad's B close it, back to the tiles.
+Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's tier),
+the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand its
+tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
+wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
+other
+detail is a glyph at its head, each saying its words in the tile's label; with the pointer or the focus on a tile one
+card stands beside it (toward the grid's middle: to its right in the grid's left half, else to its left), never
+clipped by the list: its name and skulls, its levels and kind, each glyph beside what it means at 24 px (a padlock
+"Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A"
+while the pad is in use, else "Click or Enter". The glyphs are the
+Journal's icons (`journalIcons.ts`) and the tiles' own in their style (`islandIconMaps.ts`): the port's counters (a
+stall under its awning) and its moorings (an anchor); a patrol zone's dungeons (its door), its resources (a rock veined
+with ore), its foes (two blades crossed), its Elite and Abyss seas (dim while shut) and today's modifier; an Elite
+Dungeon's blocks (courses of stone), seals (a wax seal), company (two of it), pay (the cache's chest), its week, the
+Elite's or the Abyss's, and its modifiers; the Playlist's today, its week's two and its rewards; a region's dungeon's
+kind, company, pay and day, and at Abyss its revives (its tier is its skulls, its tone and its kind, and no glyph); a
+padlock on a place that is shut. Nine fit a tile at its narrowest; more wrap onto a second row. Its label reads all of
+it out: its name, its line, every glyph's meaning and its details. Each tile stands in a carved frame
+(`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at
+each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a
+point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger
+hairline at rest (steel for Normal, gold for Elite, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
+darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
+its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
+the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
+focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
+rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
+lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
 
 ## The character screen
 

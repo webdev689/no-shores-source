@@ -53,6 +53,7 @@ code:
   - client/src/game/quests/questBook.ts#trackedOf
   - client/src/game/quests/questBook.ts#linesBetween
   - client/src/game/quests/questWatch.ts#QuestWatch
+  - client/src/game/quests/activeQuest.ts#activeOf
   - client/src/game/quests/quests.ts#Quests
   - client/src/player/factionNames.ts#earnedOn
   - client/src/combat/casting.ts#CastKeys
@@ -347,10 +348,13 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The Journal** shows the roads as story missions ([[Interface]], "Journal";
   [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]): a card for the quest walked,
   at its task, and one for each quest done, in the file's order, each its name, the first line its `begin` says, and
-  its task's number and words; nothing from a word not on the player's own character.
-- **The tracker** shows the quest walked, on foot and at sea, once the story and the stranger's welcome are past: its
-  name, its task and each goal's words with its count, under an unmet goal's words its way ("Marks"), and beside an
-  unmet lesson's step its keys ("The lessons").
+  its task's number and words; nothing from a word not on the player's own character. A quest under way is clicked to
+  make it the active quest (`activeOf`), which the tracker shows: with one road walked at a time it is that road
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
+- **The tracker** shows the quest walked while it is the active quest, on foot and at sea, once the story and the
+  stranger's welcome are past: its name, its task and each goal's words with its count, under an unmet goal's words its
+  way ("Marks"), and beside an unmet lesson's step its keys ("The lessons"). It stands 10 s, then fades, and comes back
+  with progress, a new task or quest, or the menu left ([[Interface]], "The task tracker").
 - **Lore**: a chapter the lore's file gives to a task is found as the task is done ([[Lore]]). Each house's road
   gives its house's book a chapter a task, the last as the road ends
   ([[Each House's Lore Book Tells Its Art's Origin]]).
@@ -367,7 +371,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   crest, its card, its boxes ticking, on the pointer, the keys or a tap, until it is done. The Journal's card of a quest
   shows the same card in its hover card, a quest done with every box of its last task ticked, one waiting saying whom it
   is acquired from (`bookCard`); the tracker's steps wear the card's box.
-- **What is noticed**: a quest acquired, each step done and a quest done, each gift and each Art, Tenet or fragment a
+- **What is noticed**: a quest acquired shows in the Acquired feed under its banner ([[Interface]], "Acquired"); it,
+  each step done and a quest done, each gift and each Art, Tenet or fragment a
   road gives, stand as notices at the foot of the screen (`stepsBetween`, `giftsBetween`).
 - **Marks**: every objective has a waypoint on the compass, on land and at sea, its distance under it, and on foot a
   mark on the screen where it points ([[Every Objective Has a Waypoint on the Compass, on Land and at Sea]];
@@ -420,8 +425,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   one".
 - **The varied steps**: the page draws the quest figures (`quest_figures`) as the cast's figures or the roster's, the
   ward (`quest_ward`) at its place with its health, and the puzzle's points (`quest_points`), each lit or not, with
-  "Use" and its name within reach; the tracker shows the running clock (`quest_clock`); and a goal's line is said as
-  it fails (`quest_fails`).
+  "Use" and its name within reach; the tracker shows the running clock (`quest_clock`) while it is up; and a goal's line
+  is said as it fails (`quest_fails`).
 - **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a Core fragment not earned locked, saying
   which road earns it; a fragment choice waiting is offered on the Art's screen, its unowned fragments to choose from.
 

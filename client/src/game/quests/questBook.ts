@@ -149,6 +149,12 @@ export function walked(
   return { quest, task, counts: task.goals.map((_goal, index) => (offered ? 0 : (state.counts[index] ?? 0))) };
 }
 
+/** The quests under way, by id: the quest walked, done or not, as the Journal shows it at its task. */
+export function underWay(state: QuestState | null | undefined): string[] {
+  const now = walked(state);
+  return now ? [now.quest.id] : [];
+}
+
 /** Whether the goal at `index` of the task now is met. */
 const met = (goal: Goal, count: number): boolean => count >= most(goal);
 
