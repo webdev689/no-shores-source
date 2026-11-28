@@ -217,7 +217,7 @@ fn a_charge_or_a_leap_from_inside_a_boss_ring_ends_inside_it_however_far_its_lan
             let around = combat::Surroundings { blocks: &[] as &[movement::Block], terrain: &Ringed, target_at: None };
             fighter = combat::step::step_fighter(&fighter, &intent, &around).0;
         }
-        let out = fighter.body.x.hypot(fighter.body.y);
+        let out = libm::hypot(fighter.body.x, fighter.body.y);
         assert!(out <= 10.0 - movement::TUNING.radius + 1e-9, "{shape:?} ends {out} m from the middle");
     }
 }
