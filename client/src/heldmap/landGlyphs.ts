@@ -21,7 +21,8 @@ export type KeeperGlyph =
   | 'lamplighters'
   | 'veiled';
 export type MissionGlyph = 'kindle' | 'hold' | 'hunt' | 'reckoning' | 'gauntlet' | 'ambush' | 'sever';
-export type SiteGlyph = 'landing' | 'event' | 'gate' | 'door' | 'objective' | 'foes' | 'beacon' | MissionGlyph;
+export type SiteGlyph =
+  'landing' | 'event' | 'gate' | 'door' | 'passage' | 'dungeon' | 'objective' | 'foes' | 'beacon' | MissionGlyph;
 export type ResourceGlyph = 'resource';
 export type LandGlyph = KeeperGlyph | SiteGlyph | ResourceGlyph;
 
@@ -43,6 +44,8 @@ export const GLYPHS: readonly LandGlyph[] = [
   'event',
   'gate',
   'door',
+  'passage',
+  'dungeon',
   'objective',
   'kindle',
   'hold',
@@ -311,7 +314,8 @@ const KEEPER_DEVICES: Readonly<Record<KeeperGlyph, (painter: Painter, coin: stri
   },
 };
 
-/** Each site's mark: where players land, a public event, a gate and a sealed door, an objective, foes and a beacon. */
+/** Each site's mark: where players land, a public event, a gate and a sealed door, a passage's mouth and a dungeon's
+ *  entrance, an objective, foes and a beacon. */
 const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   landing: (painter) => {
     painter.fillStyle = PARCHMENT;
@@ -357,6 +361,44 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
     painter.fill();
     painter.fillStyle = INK;
     painter.fillRect(-3.4, 0.6, 6.8, 1.3);
+  },
+  // A sealed door's arch, an arrow pointing down in it: the way down into the passages.
+  passage: (painter) => {
+    badge(painter, 'square', INK);
+    painter.fillStyle = PARCHMENT;
+    painter.beginPath();
+    painter.moveTo(-2.8, 4.4);
+    painter.lineTo(-2.8, -0.6);
+    painter.arc(0, -0.6, 2.8, Math.PI, 0);
+    painter.lineTo(2.8, 4.4);
+    painter.closePath();
+    painter.fill();
+    painter.strokeStyle = INK;
+    line(painter, 1.2, [0, -2], [0, 3]);
+    line(painter, 1.2, [-1.7, 1.2], [0, 3], [1.7, 1.2]);
+  },
+  // A bone skull, as the dungeons' tiers are counted in skulls.
+  dungeon: (painter) => {
+    painter.fillStyle = BONE;
+    painter.strokeStyle = INK;
+    painter.lineWidth = 1.3;
+    painter.beginPath();
+    painter.arc(0, -1.4, 5.4, Math.PI * 0.8, Math.PI * 0.2);
+    painter.lineTo(3, 2.6);
+    painter.lineTo(3, 5.6);
+    painter.lineTo(-3, 5.6);
+    painter.lineTo(-3, 2.6);
+    painter.closePath();
+    painter.fill();
+    painter.stroke();
+    painter.fillStyle = INK;
+    for (const side of [-1, 1]) disc(painter, [side * 2.1, -0.9], 1.5);
+    filled(painter, [
+      [0, 1.2],
+      [0.9, 2.6],
+      [-0.9, 2.6],
+    ]);
+    for (const x of [-1.3, 0, 1.3]) line(painter, 0.8, [x, 4], [x, 5.6]);
   },
   objective: (painter) => {
     painter.fillStyle = PARCHMENT;

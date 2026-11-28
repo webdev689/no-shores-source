@@ -47,6 +47,8 @@ const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | MissionGlyph 
   event: 'Public event',
   gate: 'Gate',
   door: 'Sealed door',
+  passage: 'Into the passages',
+  dungeon: 'Dungeon',
   objective: 'Objective',
   foes: 'Foes',
   beacon: 'Beacon',
@@ -65,11 +67,19 @@ type Piece = { readonly quad: Quad; readonly bottom: number; readonly top: numbe
 /** The ground a node's sheet takes in when its ring has no corners: this far round its middle, metres. */
 const BARE_REACH_M = 100;
 
+/** What the room says stands on the land beyond its layout: its dungeons' entrances, each where it stands and its
+ *  dungeon's name once heard, and the runs whose sealed doors are the passages' mouths. */
+export interface LandHeld {
+  readonly entrances?: readonly { readonly at: readonly [number, number]; readonly name?: string | undefined }[];
+  readonly mouths?: readonly string[];
+}
+
 /** The sheet of the land `node` stands on: its relief and the heights its pieces stand over read from `heightAt`. */
 export function landSheetOf(
   node: NodeInfo,
   landmass: Pick<Landmass, 'plan' | 'drawnPlan' | 'layouts' | 'view'>,
   heightAt: (x: number, y: number) => number | null,
+  held: LandHeld = {},
 ): LandSheet {
   const [west, north, east, south] = node.ring.length
     ? layoutBounds(node)
@@ -158,9 +168,13 @@ export function landSheetOf(
       marks: [...landing(), ...keepers],
     };
   }
-  const bare = { grounds: [], walks: [], paths: [], standing: [], low: [], overhead: [], plants: [], places: [] };
+  // Each dungeon's entrance, its name lettered beside it as a place's is once the room has named it.
+  const entrances = (held.entrances ?? []).map((door) => ({ ...door, at: local(door.at) }));
+  const doorMarks = entrances.map((door): LandMark => ({ glyph: 'dungeon', at: door.at, word: SITE_WORDS.dungeon }));
+  const doorNames = entrances.flatMap((door) => (door.name ? [{ name: door.name, at: door.at }] : []));
+  const bare = { grounds: [], walks: [], paths: [], standing: [], low: [], overhead: [], plants: [] };
   const layout = landmass.layouts.find((each) => each.id === node.id);
-  if (!layout) return { ...sheet, ...bare, marks: landing() };
+  if (!layout) return { ...sheet, ...bare, places: doorNames, marks: [...landing(), ...doorMarks] };
   const laid = sorted(piecesOf(layout.solids));
   // The landing zones past the landing (whose own site marks it), each fast travelled to from the map.
   const landings = (node.landings ?? []).map((zone) => ({ name: zone.name, at: local(zone.at) }));
@@ -187,10 +201,11 @@ export function landSheetOf(
     plants: (layout.plantings ?? []).flatMap((planting) =>
       planting.points.map((point) => ({ tree: !SHRUBS.has(planting.kind), at: local(point) })),
     ),
-    places: layout.areas.map((area) => ({ name: area.name, at: local(area.at) })),
+    places: [...layout.areas.map((area) => ({ name: area.name, at: local(area.at) })), ...doorNames],
     ...(landings.length > 1 && { landings }),
     marks: [
       ...zoneMarks,
+      ...doorMarks,
       ...layout.sites.flatMap((site): LandMark[] => {
         // A resource node is marked where it stands, named for the island's resource it gives.
         if (site.kind === 'resource') {
@@ -199,7 +214,9 @@ export function landSheetOf(
         }
         // A way's patrol walks its way: no mark holds it to one point (`layout::sites::WAY_PATROL`).
         if (site.kind === 'foes' && site.holds === 'patrol') return [];
-        const glyph = site.kind;
+        // A run's sealed door the passages lead down from is their mouth.
+        const mouth = site.kind === 'door' && site.holds !== undefined && held.mouths?.includes(site.holds);
+        const glyph = mouth ? 'passage' : site.kind;
         // Where its beacons give patrol tasks (`patrolTasks.ts`), the table says so.
         const patrols = glyph === 'beacon' && (node.beacons?.length ?? 0) > 0;
         const word = patrols ? 'Patrol beacon' : SITE_WORDS[glyph as keyof typeof SITE_WORDS];
