@@ -200,9 +200,10 @@ export function landSheetOf(
         // A way's patrol walks its way: no mark holds it to one point (`layout::sites::WAY_PATROL`).
         if (site.kind === 'foes' && site.holds === 'patrol') return [];
         const glyph = site.kind;
-        return isGlyph(glyph) && glyph in SITE_WORDS
-          ? [{ glyph, at: local(site.at), word: SITE_WORDS[glyph as keyof typeof SITE_WORDS] }]
-          : [];
+        // Where its beacons give patrol tasks (`patrolTasks.ts`), the table says so.
+        const patrols = glyph === 'beacon' && (node.beacons?.length ?? 0) > 0;
+        const word = patrols ? 'Patrol beacon' : SITE_WORDS[glyph as keyof typeof SITE_WORDS];
+        return isGlyph(glyph) && glyph in SITE_WORDS ? [{ glyph, at: local(site.at), word }] : [];
       }),
     ],
   };

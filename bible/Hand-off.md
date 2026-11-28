@@ -10,14 +10,11 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Open pull requests
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
-- #234 The owner's answers to the Open Questions, recorded and built
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #254 Sea polish: the aim swings between sides, lamps hold still, ships ride high waves, the map travels to every place
-- #257 Lines in the bible and code comments held to 120 characters, every longer one rewrapped (review 8)
-- #258 Armour, cloaks and clothes get large icons in the gear screens, as the weapons do
-- #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
+- #265 Saltmere: Saltgrass Downs fold-in
 - #266 Region dungeons, deeper and darker
+- #268 Cloaks hang from the neck, the guild armour follows the arm, and the crossbow rests in the right hand
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -176,11 +173,18 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
     held map's table keying its lines ("Track", "Path", "Walls and buildings"; pictured headless on the Downs). Not
     yet seen: the patrols on the roads, six entrances' places, a camp standing again round a player.
-  - #265 merges with `main` cleanly but does not take it in: `main` holds #259's wreck tools, so a merge pushed from
-    this branch would start the wreck's publishing run. CI runs on the merge as GitHub makes it; the full check
-    passed locally on that merge. Its two dungeon navmesh fixes (a path riding a slab to its edge, a gap a body fits
-    kept open, `dungeon_gaps.rs`) sit below #256's trim and do nothing without it. Lion-grasslands' dungeon 3 reaches
-    0.981 of the floor beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
+  - #265 took `main` in on the owner's yes to the wreck's publishing run its push started. The comprehensive audit
+    and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at the Downs' beacons are on
+    it, tested offline only: no patrol task, keyboard fast travel or fire's new place seen in a running game.
+  - Its two dungeon navmesh fixes (a waypoint riding a slab to its edge, the bake's own lookups exact; a gap a body
+    fits kept open, `dungeon_gaps.rs`) sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
+    beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
+  - The passage zone's fingerprint (`passage_room_door_tests.rs`) reads 1d8a1b18 in the whole workspace's tests, as
+    pinned and as CI runs them, and f711b19e with `room-wasm`'s alone; why is unchecked (perhaps the dependencies'
+    features, unified only in the workspace).
+  - The patrol tasks are Claude's calls ([[The Saltgrass Downs' Design Pass as Claude Builds It]]): their three
+    tasks, their pay (a third of a first tier bounty) and that they are held only while the player stays.
+  - A reconnect's join reuses its `?landing=`, so a socket blip stands the player at the zone they first landed at.
   - `tools/modules/breach_gate.py` and `catalogue.py` still say the gate is the Vale's: their next edit sets off the
     modules workflow's bake, so it waits for a modules change.
   - Gates still stand where no way may reach them (`areas::needs_a_way` leaves them out, as they sit at the claim's
