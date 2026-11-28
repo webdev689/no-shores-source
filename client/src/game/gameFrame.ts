@@ -192,7 +192,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
     const feet = walker.player.body;
     const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
-    parts.ambience.onFoot(here.node, playing.landmass, shown.shot, here.folk, underground, dungeonHeard);
+    // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
+    const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;
+    parts.ambience.onFoot(here.node, playing.landmass, ear, here.folk, underground, dungeonHeard);
     const { body } = walker.player;
     // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
     const bare = parts.passages.hollowAir();

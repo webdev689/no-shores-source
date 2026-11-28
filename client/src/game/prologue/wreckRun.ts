@@ -19,7 +19,7 @@ import { crosshairPoint, shotBodies } from '../../player/crosshair.ts';
 import { handsZoom } from '../../player/playerCamera.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { IDLE, type InputFrame } from '../../player/input.ts';
-import { cameraFollowed, newPlayer, playerCamera, shownBody } from '../../player/player.ts';
+import { cameraFollowed, headOf, newPlayer, playerCamera, shownBody } from '../../player/player.ts';
 import type { Walker } from '../../player/walker.ts';
 import { type CombatRules, startCombatRules } from '../../rules/combatRules.ts';
 import type { FighterView } from '../../rules/fighters.ts';
@@ -459,6 +459,7 @@ export class WreckRun {
     const sights = shown.aiming || (shown.rangedDrawn && firstPerson);
     const kicked = pushedIn(feel.camera(aimed(), fight.player, fight.own, firstPerson, sights), effects.anima.push);
     const shot = shotOfOrbit(kicked, LENS, groundAt, CAMERA_CLEARANCE_M);
+    const ear = headOf(walker.player, movement);
     // Every figure is placed for the eye the picture is drawn from: a cutscene's while one holds the camera.
     const eye = figuresEye(cutscene?.eye, shot.eye, firstPerson);
     const { x: eyeX, y: eyeY, nearest } = eye;
@@ -515,7 +516,7 @@ export class WreckRun {
       events,
       foreseen: effects.foreseen,
       shots: effects.shotsHeard,
-      eye: shot.eye,
+      eye: ear,
       yaw: shot.yaw,
       walker: {
         feet: [body.x, body.y, body.z],
@@ -565,16 +566,15 @@ export class WreckRun {
       ammoMost: null,
       crosshair: crosshairOf(shown.reticle, sights, ownView, fight.reach),
     };
-    // The room raises a fallen player at the last checkpoint by itself: there is no edge to stray past, nothing
-    // to press, and the story says what happens.
+    // The room raises a fallen player at its last checkpoint itself: no edge to stray past, nothing to press.
     const dead = ownView?.action.kind === 'dead';
-    // The story is not left, so its keys leave the leave's out. Frozen with the pointer free, the click that takes it
-    // is asked for too, as the parry's key does nothing until then.
+    // The story is not left: no leave key. Frozen with the pointer free, the click that takes it is asked for too.
     const free = !controls.locked && !paused && !held;
     const strip = withoutLeave(footStrip(onFoot(walker, shown, fight, free)));
     const hints = dead ? { ...strip, hints: [] } : strip;
     return {
       shot,
+      ear,
       figures,
       standing: { kind: 'inside' },
       marks,

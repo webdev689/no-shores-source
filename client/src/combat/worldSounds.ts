@@ -71,6 +71,7 @@ export interface WorldFrame {
   /** The player's own hits foreseen this frame, heard as they land (`feltNow`). */
   readonly foreseen?: readonly FightEvent[];
   readonly shots: { readonly fired: readonly Fired[]; readonly struck: readonly Struck[] };
+  /** Where the world is heard from (the head of the player viewed, in either view), facing `yaw`. */
   readonly eye: Point;
   readonly yaw: number;
   readonly walker: {
@@ -96,9 +97,19 @@ export interface WorldFrame {
 
 type Play = (audio: AudioContext, out: AudioNode, id: string, rate: number) => AudioBufferSourceNode | null;
 
-/** A sound is as loud as it is this close (metres), fading by distance beyond; none is played farther than the most. */
-const NEAR_M = 2;
+/** A sound is as loud as it is this close (metres), fading by distance beyond; none is played farther than the most.
+ *  Heard from the head in either view, a fight's sounds are whole within a blow's reach, and half as loud again as
+ *  recorded: the open world's fights were heard too low. */
+const NEAR_M = 4;
+const FIGHT_LEVEL = 1.5;
 const MOST_M = 40;
+/** A public event's cues as they were: whole within 2 m, as recorded. */
+const HEARD_NEAR_M = 2;
+/** Steps, a horse's too, as the third-person camera heard them, 2 m behind and 0.5 m over the head: whole within 2 m,
+ *  and two-thirds as loud as recorded, as the feet were 3 m from it. */
+const STEP_NEAR_M = 2;
+const STEP_LEVEL = 2 / 3;
+const STEPS = /^(step|horse\.[a-z]+)\./;
 /** A cue heard whole is heard this far, metres: a toll or a bell across a Breach's space. */
 export const WHOLE_MOST_M = 160;
 /** A cue heard where something else happened (a public event's) holds its voice this long at most (seconds), fading
@@ -420,17 +431,19 @@ export class WorldSounds {
     const most = whole ? WHOLE_MOST_M : MOST_M;
     if (distance > most || drop === 'new') return false;
     const { audio, out } = output;
+    const { near, level } = heardAs(cue, short || whole);
     const panner = audio.createPanner();
     Object.assign(panner, {
       panningModel: 'equalpower',
       distanceModel: 'inverse',
-      refDistance: NEAR_M,
+      refDistance: near,
       maxDistance: most,
     });
     // Placed in the listener's frame, whose origin the ambience may have moved to the player's ship.
     [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = audioPoint(audio, place);
     panner.connect(out);
-    const fade = short ? audio.createGain() : null;
+    const fade = short || level !== 1 ? audio.createGain() : null;
+    if (fade) fade.gain.value = level;
     fade?.connect(panner);
     const source = this.play(audio, fade ?? panner, cue, STRAYS.test(cue) ? 1 + (Math.random() - 0.5) * STRAY : rate);
     if (!source) {
@@ -438,9 +451,9 @@ export class WorldSounds {
       panner.disconnect();
       return false;
     }
-    if (fade) {
+    if (short && fade) {
       const end = audio.currentTime + HEARD_MOST_S;
-      fade.gain.setValueAtTime(1, end - HEARD_FADE_S);
+      fade.gain.setValueAtTime(level, end - HEARD_FADE_S);
       fade.gain.linearRampToValueAtTime(0, end);
       source.stop(end);
     }
@@ -458,6 +471,13 @@ export class WorldSounds {
     });
     return true;
   }
+}
+
+/** How near a cue is heard whole (metres) and how loud then, a share of its recording: a step as the third-person
+ *  camera heard it, a public event's cue (`heard`) as it was, and a fight's louder and whole within a blow's reach. */
+export function heardAs(cue: string, heard: boolean): { readonly near: number; readonly level: number } {
+  if (STEPS.test(cue)) return { near: STEP_NEAR_M, level: STEP_LEVEL };
+  return heard ? { near: HEARD_NEAR_M, level: 1 } : { near: NEAR_M, level: FIGHT_LEVEL };
 }
 
 /** A sound heard this frame, with whose it is (a fighter's number, null for none) and whether it is held short (a
