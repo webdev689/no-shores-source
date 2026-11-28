@@ -13,8 +13,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #234 The owner's answers to the Open Questions, recorded and built
 - #250 The kit runs only in cloud sessions
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
-- #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
+- #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #254 Sea polish: the aim swings between sides, lamps hold still, ships ride high waves, the map travels to every place
 - #256 Weapon glow fixes, a great-room Holdfast with lighter waves, and pathing round rocks
 - #257 Lines in the bible and code comments held to 120 characters, every longer one rewrapped (review 8)
