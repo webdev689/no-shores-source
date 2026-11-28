@@ -1,7 +1,7 @@
 // What stands on a scene's land, side on, at the few cells a patrol zone's picture gives it: the far land in two
 // ranges, trees, a windmill whose sails may be broken, standing stones, a fence along the ground, a watchtower with a
-// lit window, a shrine's posts and roof, and a small fire. Each stands on `ground`, a row, at `x`, its foot there; inks
-// come from the scene's own light.
+// lit window, and a small fire. Each stands on `ground`, a row, at `x`, its foot there; inks come from the scene's
+// own light.
 import { lantern, type Light, range } from './light.ts';
 import { box, dot, glow, line, patternOn, shape, type Ink, type Sheet } from './sheet.ts';
 
@@ -125,28 +125,6 @@ export function watchtower(
   box(sheet, x - 1, ground - Math.round(tall * 0.7), 2, 2, '#c0802c');
   glow(sheet, x, ground - Math.round(tall * 0.7), 4, '#7a4416', 0.5);
   lantern(sheet, x + wide / 2 + 1, ground - 4, 5);
-}
-
-/** A shrine: a stepped base, two posts, a roof sweeping up at its ends, and a lantern hung between its posts. */
-export function shrine(sheet: Sheet, [x, ground]: readonly [number, number], wide: number, ink: Ink): void {
-  box(sheet, x - wide / 2 - 2, ground - 2, wide + 4, 2, ink);
-  box(sheet, x - wide / 2, ground - 4, wide, 2, ink);
-  const tall = Math.round(wide * 0.9);
-  box(sheet, x - wide / 2 + 1, ground - tall, 2, tall - 4, ink);
-  box(sheet, x + wide / 2 - 3, ground - tall, 2, tall - 4, ink);
-  shape(
-    sheet,
-    [
-      [x - wide / 2 - 4, ground - tall - 1],
-      [x - wide / 2 - 2, ground - tall - 4],
-      [x + wide / 2 + 2, ground - tall - 4],
-      [x + wide / 2 + 4, ground - tall - 1],
-      [x + wide / 2, ground - tall + 1],
-      [x - wide / 2, ground - tall + 1],
-    ],
-    ink,
-  );
-  lantern(sheet, x, ground - tall + 5, 6);
 }
 
 /** A small fire, `high` rows tall at its tallest, standing on (x, y). */

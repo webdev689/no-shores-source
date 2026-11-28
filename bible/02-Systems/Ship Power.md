@@ -52,7 +52,8 @@ are in [[Crew]].
   nodes cost Aurem and its own two common materials (guns iron and timber, hull timber and iron, sails canvas and
   timber, rigging canvas and iron) where the gear asks for fragments and a resource, and Heartwood where it asks for
   Essence. Dismantled, a module gives back Aurem, twice the fragments the gear would in its first material, and its
-  Essence as Heartwood.
+  Essence as Heartwood. They stand on the inventory's Materials shelf, not the ship's panel ([[Interface]],
+  "Inventory"; [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **Infusion** (`ship::infuse`): a carried module of the same kind and a higher level fed into a kept one raises it
   to the fed one's level; the kept one keeps its rarity, nodes, choices and experience, the fed one is gone. Each
   level climbed costs 150 Aurem and 2 of the kept module's first material.

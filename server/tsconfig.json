@@ -8,6 +8,7 @@
     "lib": ["ES2023"],
     "types": ["@cloudflare/workers-types"],
     "strict": true,
+    "allowUnreachableCode": false,
     "noUnusedLocals": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,

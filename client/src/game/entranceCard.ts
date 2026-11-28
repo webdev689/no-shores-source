@@ -7,6 +7,7 @@ import type { Interface } from '../ui/ui.ts';
 import type { EntranceCard } from './activityWords.ts';
 import { INK, pressNode, sizesOf, words } from './gearNodes.ts';
 import { setGearScreenOpen } from './gearScreen.ts';
+import { skullsNode } from './journalIcons.ts';
 import { modifierNode } from './journalTimers.ts';
 import { play } from './uiSounds.ts';
 
@@ -153,10 +154,16 @@ export class EntranceCardView {
           children: [
             {
               width: 'grow',
-              height: 48,
+              minHeight: 48,
+              padding: [6, 16],
               alignX: 'center',
               alignY: 'center',
-              children: [words(card.name.toUpperCase(), size + 1, INK.brassLit, { tracking: 3 })],
+              gap: 10,
+              // A long name wraps within the card, its skulls kept beside it.
+              children: [
+                words(card.name.toUpperCase(), size + 1, INK.brassLit, { tracking: 3, wrap: true, balance: true }),
+                skullsNode(card.rank, 12 * (size + 1)),
+              ],
             },
             { width: 'grow', direction: 'column', gap: 10, padding: [10, 20, 14, 20], children: body },
             { width: 'grow', height: 1, fill: 'rgba(163,152,128,0.26)' },

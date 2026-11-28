@@ -34,7 +34,6 @@ import { islesDrawing } from './islesDrawing.ts';
 import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
 import { islandScreen } from './islandPanel.ts';
-import { guildLanded } from './guild/guildHeld.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
@@ -381,7 +380,15 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   /** Joins a company member where they play, on any landmass, at their seas, the ship staying; online, a member at
    *  sea aboard their ship (`companyJoin.ts`). */
   const joinAt = companyJoin({
-    ...{ landmass: () => playing.landmass, world, open: landOf, put: showLandmass, travel, intoDungeon: trips.join },
+    ...{
+      landmass: () => playing.landmass,
+      world,
+      open: landOf,
+      put: showLandmass,
+      travel,
+      intoDungeon: trips.join,
+      intoRegion: trips.joinRegion,
+    },
     now: () => {
       const { flow, sea, foot } = playing;
       return {
@@ -535,11 +542,11 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const island = islandScreen({
     ...{ landmass: () => playing.landmass, sea: () => playing.sea, facts: screens.facts },
     named: (id) => world.nodes.find((node) => node.id === id)?.name ?? id,
-    ours: () => guildLanded()?.sites ?? [],
+    dungeonName: screens.dungeonName,
     chosen: () => (playing.flow.mode === 'landing' ? playing.flow.chosen : null),
     choose: (node) => change({ kind: 'choose', node }),
     back: () => (playing.sea?.view.backToSea(), change({ kind: 'back' })),
-    does: { land: landAt, dungeon: screens.seaCard, playlist: screens.playlist },
+    does: { land: landAt, dungeon: screens.seaCard, depths: screens.regionCard, playlist: screens.playlist },
   });
   stack.add(
     seaLayer({
@@ -555,7 +562,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({
     ...{ playing, input, ui, hud, story, retry, change, respawn, landings, stopOrResume, openMap },
-    ...{ manage, leaveHelm, takeHelm, goThrough, landAt: island.act, islandBack: island.back },
+    ...{ manage, leaveHelm, takeHelm, goThrough, landAt: island.act },
   });
   listenForLook(canvas, input, ui, playing, story);
   seaPointer(canvas, input, {

@@ -14,6 +14,9 @@ import { motionReduced } from '../plus/kit.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import { emblemOf } from '../plus/emblemArt.ts';
+import { bannerSvg } from '../plus/journalArt.ts';
+import { bountyFaceNode } from './bountyFaces.ts';
+import { pixelNode } from './journalIcons.ts';
 import { type Gain, gainsOf, lootNotices } from './gains.ts';
 import { notify } from './obtained.ts';
 import { fineGlyph } from './gearGlyphs.ts';
@@ -44,9 +47,11 @@ const LINES_MOST = 5;
 /** How long after a room first gives the player's gear its changes are not gains: a room holds a starting character
  *  until the player's own is claimed, a claim waiting on another room for up to some seconds. */
 const SETTLE_MS = 10_000;
-/** A row's picture box and its well, in pixels. */
+/** A row's picture box and its well, in pixels; a bounty's poster at its 24 cells, a quest's banner at its 16 by 24. */
 const ICON_PX = 36;
 const WELL_PX = 44;
+const POSTER_PX = 24;
+const BANNER_PX: readonly [number, number] = [16, 24];
 /** A short line's icon, in pixels. */
 const LINE_ICON_PX = 20;
 
@@ -121,7 +126,8 @@ export class AcquiredFeed {
     for (const old of staying.slice(0, Math.max(0, staying.length - most))) old.leaves = Math.min(old.leaves, now);
   }
 
-  /** A gain's picture, `size` pixels: the item's own once drawn, an emblem's sign, a mark of its own, or its glyph. */
+  /** A gain's picture, `size` pixels: the item's own once drawn, a bounty's poster or a quest's banner as the Journal
+   *  shows them, an emblem's sign, a mark of its own, or its glyph. */
   private iconOf(gain: Gain, sizes: Sizes, size = 24): Node {
     const now = this.here();
     if (gain.item) {
@@ -129,6 +135,9 @@ export class AcquiredFeed {
       const picture = pictures && now?.dress ? pictures.pictureOf(gain.item, now.dress, () => undefined) : null;
       return itemIconNode(picture, gain.name, ICON_PX, sizes, gain.rarity ?? 0);
     }
+    if (gain.bounty !== undefined) return bountyFaceNode(gain.bounty, POSTER_PX);
+    if (gain.banner !== undefined)
+      return pixelNode(`banner ${gain.banner}`, bannerSvg(gain.banner), BANNER_PX, ...BANNER_PX);
     if (gain.icon !== null) return svgNode(`gain ${gain.key}`, gain.icon, size);
     if (gain.emblem !== null) return emblemNode(emblemOf(gain.emblem), 'sign', size, size, size);
     const glyph = gain.glyph === 'item' ? 'empty' : gain.glyph;

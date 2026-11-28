@@ -82,10 +82,12 @@ varied across the continent into other biomes. Which biome each continent is: [[
 ## Seen whole, reached by nodes
 
 The player reaches an island only at its nodes ([[Every Island Is Seen Whole and Reached by Nodes]]). From the
-Overworld's bird's-eye view of the side of an island, they choose a node (a mission, a dungeon, a social space, a
-patrol area, a world boss, an outpost site) and are taken there. A node is one section of the land, and its edge warns
-the player to go back. The rest of the island and of its city is the same ground the [[Land]] generates, drawn in less
-detail with distance, never reached. Each island has one major port city; Saltmere's is Overlook.
+Overworld's bird's-eye view of the side of an island, they choose a node (a dungeon, a social space, a patrol area)
+or a region's dungeon of the day and are taken there; the missions, the world boss and the outpost sites have no tile
+until they are integrated ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). A node is one
+section of the land, and its edge warns the player to go back. The rest of the island and of its city is the same ground
+the [[Land]] generates, drawn in less detail with distance, never reached. Each island has one major port city;
+Saltmere's is Overlook.
 
 Patrol areas and missions open as a pass is done on each ([[Patrol Zones and Missions Open as Their Pass Is Done]]).
 `content/world/open.json` lists the open ones by id. Every other patrol area and mission is locked; social spaces,

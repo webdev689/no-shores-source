@@ -12,15 +12,16 @@ owner has said "later" or "not now", the owner's words follow the question.
     hostile ships on the map keep to night sight too?
   - By night a hostile ship that comes for a player still meets them from 750 m. Should it keep to night sight?
   - By night a player still joins other players' fight from 750 m. Should that keep to night sight?
-  - By night a Grey Tithe ship runs dark: it can be marked, clicked and chased only within 220 m, yet it is drawn
-    farther out, where a moonlit sea may show it. Should a ship the player can see always be one they can click, or
-    should it not be drawn past night sight ([[The Sea's Polish as Claude Builds It]])?
 - **The lights' look** ([[Sky]], [[Hulls]]). Each is the owner's to judge:
   - The lanterns' glass and the stern windows burn a flat orange, by day too. Is that how they should look?
   - A dark ship's panes read pale. Is that how they should look?
   - Far town fronts seen from the sea read as a warm wash. Is that how they should look?
   - By day a burning ship's flames read weakly. How strong should they be?
   - A broadside's flashes read as a row of dots. Is that how they should look?
+- **A clock in the fading tracker**
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]): the quest
+  box fades 10 s after it comes up and comes back when progress is made, so a race's time left and a public event's
+  chest timer fade and stay gone. Should a running clock keep the box up?
 - **Being the pirate** ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
   - May a player attack merchant ships for their cargo?
   - What notoriety should it bring?
@@ -93,9 +94,6 @@ owner has said "later" or "not now", the owner's words follow the question.
     its own. Should they keep their places?
   - The view outside the aim: the owner says it "could still use some tweaking along with better design". What
     should it look like ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]])?
-  - Out of the aim the wheel still zooms the fight's camera, where the Oversea view's wheel keeps its height
-    ([[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]).
-    Should the fight's camera lose its zoom too?
 - **The sea map, travel and home waters**
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]):
   - The Lantern Sea's islands yield brineglass, Saltmere's own resource. Should they yield one of their own?

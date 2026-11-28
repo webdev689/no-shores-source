@@ -207,7 +207,9 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
 - **The tracker** (`tasks.ts`) holds the steps while one runs: the shards still to carry or the Warden; the wave and
   the stores still standing; the heroic task; the bonus while it holds. After, "Open your chest (1:48)" while a chest
   lies, over the two minutes it lies, its clock never read out. The page counts it, and the next event's last minute, on
-  the wall's seconds.
+  the wall's seconds. As every task, it stands 10 s and fades, and a clock brings it back for none ([[Interface]], "The
+  task tracker";
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **The boss bar** shows the climax's Miniboss, the Warden or Marrow, without the phase line; the music takes its
   boss part while one stands. On the ground of a running event the music holds at tension at least, at the peak in
   its last minute and once heroic is met.

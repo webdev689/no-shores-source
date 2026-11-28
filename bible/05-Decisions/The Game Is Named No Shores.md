@@ -17,7 +17,7 @@ change too, whether a player may take the name, and whether the premise shows in
 > "We can keep some like the server and such"
 
 Asked which then change, the owner chose "Repo and page link" (offered as `overlook-source` → `no-shores-source`,
-the page moving to `lattymoy.github.io/no-shores-source/`) and "Browser save keys". Then, sending the logo:
+the page moving to `webdev689.github.io/no-shores-source/`) and "Browser save keys". Then, sending the logo:
 
 > "Heres the replacement logo"
 
@@ -30,7 +30,7 @@ Shores, the owner chose "No, it's reserved".
   screens ([[Cinema]]).
 - Overlook stays the port city on Saltmere, where the story begins.
 - The repository is `no-shores-source`, still private and separate from DFO Online, and the page is at
-  `https://lattymoy.github.io/no-shores-source/`. It replaces [[Private Repo overlook-source]].
+  `https://webdev689.github.io/no-shores-source/`. It replaces [[Private Repo overlook-source]].
 - What the browser keeps for the game moves once to the game's own name (Claude's prefix: `noshores.`).
 - No player's name may claim No Shores, as none may claim Overlook ([[Names]]).
 - The servers, the accounts' database and the R2 bucket keep their names, as do the code's own names.

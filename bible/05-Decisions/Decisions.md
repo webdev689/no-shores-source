@@ -10,11 +10,13 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 - [[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
 - [[Other Players' Weapons Glow in Their Element]]
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
 - [[The Music Repeats Less, Patrol Zones First]]
+- [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]
@@ -429,6 +431,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Pull Requests Merge Up to Date, and a Newer Merge Cancels an Older Check]]
 - [[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]
 - [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]
+- [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
 - [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
@@ -486,6 +489,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Audit's Calls Are Claude's]]
 - [[The Sloop's Trim]]
 - [[The Continents' Biomes]]
+- [[The Dungeon Overhaul as Claude Builds It]]
 
 ## Replaced
 

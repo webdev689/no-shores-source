@@ -297,11 +297,11 @@ once that round is done. A company's room does not begin again, and a member who
   a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
   the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
   foe of depth 20, as a test holds it to the band and `power::gap`. Kept at a lamp, lit or gone
-  home from, the bounty is held and its first step done; then five Kindle missions finished on Saltmere, 100 foes
-  brought down there with a thunderlock, and the fourth lamp kindled: at its last step it stands cold for the holder
-  (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of the Tithe coming at its guard's fall and every 30 s
-  after while they have not lit it (`keep_cold_lamp`); the last step done, Lanternfall is kept as found. No Vestige or
-  Shape gives it.
+  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Interface]], "Acquired"); then
+  five Kindle missions finished on Saltmere, 100 foes brought down there with a thunderlock, and the fourth lamp
+  kindled: at its last step it stands cold for the holder (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of
+  the Tithe coming at its guard's fall and every 30 s after while they have not lit it (`keep_cold_lamp`); the last step
+  done, Lanternfall is kept as found. No Vestige or Shape gives it.
 
 ## On the wire
 
@@ -390,7 +390,8 @@ The page says only what a choice or an act needs, in short words:
   at, and the way comes down to where the room stands the player, 2 m before the mouth the dive began at toward its
   run's end arena and facing away from the door (`stand_before_mouth`, `homeSpot` alone), once its first snapshot of
   the body has come.
-- **In a zone**: the deal stands in the tracker (`dealTracker`), keyed to the room's word: headed where the zone lies
+- **In a zone**: the deal stands in the tracker (`dealTracker`), fading as every task does ([[Interface]], "The task
+  tracker"), keyed to the room's word: headed where the zone lies
   ("Depth 7 · lamp 2 in 3"), its kind ("Kindle") over its steps, the zone's own name the place's; the deal's steps
   ("Light the dead lamps 1/3", a hold's clock; a vein's guard, then its six nodes counted; a reliquary's guard), all
   done once the player's mouths are open, whatever the round does after; a public round done before the player came,
