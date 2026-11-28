@@ -424,12 +424,12 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   // Three to bring down: three heads.
   reckoning: (painter) =>
     mission(painter, () => {
-      for (const at of [
+      for (const head of [
         [0, -2.4],
         [-2.6, 2],
         [2.6, 2],
       ] as const)
-        disc(painter, at, 1.6);
+        disc(painter, head, 1.6);
     }),
   gauntlet: (painter) =>
     mission(painter, () =>
