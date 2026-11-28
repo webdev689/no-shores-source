@@ -181,7 +181,7 @@ impl NavMesh {
         };
         for corner in &mut corners {
             let (x, y) = (grid.min_x + corner.x * grid.cell, grid.min_y + corner.y * grid.cell);
-            corner.z = collider::surface_near(colliders, floor, x, y, Some(corner.z));
+            corner.z = collider::surface_near(colliders, floor, (x, y, 0.0), Some(corner.z));
         }
         let mesh = Mesh::new(corners, polys);
         let obstacles = Obstacles::new(mesh.polys.len());
@@ -344,9 +344,11 @@ impl NavMesh {
         self.mesh.locate(x, y, Some(point[2]))
     }
 
-    /// The height of the surface at (x, y) on a poly's level; the tallest top there with no poly.
+    /// The height of the surface at (x, y) on a poly's level; the tallest top there with no poly: a waypoint's, so a
+    /// footprint's edge counts to within a rounding (`collider::rounding`).
     fn height_on(&self, poly: Option<usize>, x: f64, y: f64) -> f64 {
-        collider::surface_near(&self.colliders, self.floor(), x, y, poly.map(|poly| self.mesh.levels[poly]))
+        let at = (x, y, collider::rounding(x, y));
+        collider::surface_near(&self.colliders, self.floor(), at, poly.map(|poly| self.mesh.levels[poly]))
     }
 
     /// Locate, A* and funnel.

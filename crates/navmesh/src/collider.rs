@@ -3,8 +3,17 @@
 
 use movement::{Block, Terrain};
 
-/// How far past a footprint's edge a point still stands on it, metres: far more than a rounding, far less than a cell.
-const EDGE_M: f64 = 1e-9;
+/// How far past a footprint's edge a path's waypoint still stands on it, as a share of the point's distance from the
+/// origin: far more than a rounding of a coordinate that large, far less than a cell.
+const EDGE_SHARE: f64 = 1e-12;
+
+/// How far past a footprint's edge a path's waypoint at (x, y) still stands on it, metres (`EDGE_SHARE`): a mesh's
+/// corner on a cell's edge, where a dungeon's slab ends, comes back from the grid a rounding's width either side of
+/// it. The bake's own lookups take edges exactly (0), so a lower floor's corner by a slab is never read as the slab.
+#[must_use]
+pub(crate) fn rounding(x: f64, y: f64) -> f64 {
+    EDGE_SHARE * x.abs().max(y.abs()).max(1.0)
+}
 
 /// The way a ramp rises: from its footprint's west edge to its east edge, or from its north edge to its south.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,24 +103,29 @@ impl Collider {
         }
     }
 
-    /// Whether (x, y) is on its footprint, edges included to within `EDGE_M`: a mesh's corner on a cell's edge, where
-    /// a dungeon's slab ends, comes back from the grid a rounding's width either side of it.
-    fn covers(&self, x: f64, y: f64) -> bool {
+    /// Whether (x, y) is on its footprint, edges included, to within `edge` past them.
+    fn covers(&self, x: f64, y: f64, edge: f64) -> bool {
         let [min_x, min_y, max_x, max_y] = self.footprint();
-        !(x < min_x - EDGE_M || x > max_x + EDGE_M || y < min_y - EDGE_M || y > max_y + EDGE_M)
+        !(x < min_x - edge || x > max_x + edge || y < min_y - edge || y > max_y + edge)
     }
 }
 
 /// The surface a body stands on at (x, y): of the tops over it and not under the ground, and the ground where nothing
 /// stands on it, the one nearest `near` (a poly's own level, so a floor under an overhang or a deck is not taken for
-/// the one above it); the tallest when `near` is none; the ground when no top is over it.
-pub(crate) fn surface_near(colliders: &[Collider], ground: &dyn Terrain, x: f64, y: f64, near: Option<f64>) -> f64 {
+/// the one above it); the tallest when `near` is none; the ground when no top is over it. A footprint is over (x, y)
+/// to within `edge` past its edges.
+pub(crate) fn surface_near(
+    colliders: &[Collider],
+    ground: &dyn Terrain,
+    (x, y, edge): (f64, f64, f64),
+    near: Option<f64>,
+) -> f64 {
     let floor = ground.height_at(x, y);
-    let Some(near) = near else { return surface_top(colliders, floor, x, y) };
+    let Some(near) = near else { return surface_top(colliders, floor, (x, y, edge)) };
     let mut found = None;
     let mut best = f64::INFINITY;
     let mut ground_open = true;
-    for collider in colliders.iter().filter(|collider| collider.covers(x, y)) {
+    for collider in colliders.iter().filter(|collider| collider.covers(x, y, edge)) {
         let top = collider.surface(x, y);
         if top < floor {
             continue;
@@ -130,10 +144,10 @@ pub(crate) fn surface_near(colliders: &[Collider], ground: &dyn Terrain, x: f64,
 }
 
 /// The tallest top over (x, y), never below the ground there, at `floor`.
-fn surface_top(colliders: &[Collider], floor: f64, x: f64, y: f64) -> f64 {
+fn surface_top(colliders: &[Collider], floor: f64, (x, y, edge): (f64, f64, f64)) -> f64 {
     let tallest = colliders
         .iter()
-        .filter(|collider| collider.covers(x, y))
+        .filter(|collider| collider.covers(x, y, edge))
         .fold(f64::NEG_INFINITY, |tallest, collider| tallest.max(collider.surface(x, y)));
     if tallest == f64::NEG_INFINITY { floor } else { tallest.max(floor) }
 }

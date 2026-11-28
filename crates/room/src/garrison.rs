@@ -344,8 +344,9 @@ impl Room {
             let pick = |open: &[(f64, f64)], draws: &mut Mulberry32| {
                 if group.farthest { farthest(open, &section) } else { index(draws, open.len()) }
             };
-            let stood =
-                |point, draws: &mut Mulberry32| self.post_at(&group, point, (&section, &lattice), (draws, &mut beats));
+            let stood = |point, draws: &mut Mulberry32| {
+                self.post_at(&group, point, (&section, &lattice, None), (draws, &mut beats))
+            };
             if let Some(post) = stands::first_post(&mut open, &mut draws, pick, stood) {
                 self.garrison.push(post);
             }
@@ -383,7 +384,7 @@ impl Room {
         &self,
         group: &Group,
         (x, y): (f64, f64),
-        (section, lattice): (&Section, &[(f64, f64)]),
+        (section, lattice, keep): (&Section, &[(f64, f64)], Option<&dyn Fn(f64, f64) -> bool>),
         (draws, beats): (&mut Mulberry32, &mut Mulberry32),
     ) -> Option<Post> {
         let mesh = self.mesh_at([x, y, 0.0]);
@@ -405,7 +406,7 @@ impl Room {
         }
         // A Boss's or a Miniboss's group, at the farthest post, holds it: the one fight a player seeks out there.
         let walks = !group.farthest && !group.holds;
-        let beat = walks.then(|| Beat::drawn((mesh, &self.floor), at, lattice, section, beats)).flatten();
+        let beat = walks.then(|| Beat::drawn((mesh, &self.floor), at, lattice, (section, keep), beats)).flatten();
         if let Some(beat) = &beat {
             let places = beat.places((mesh, &self.floor), members.len(), false);
             for (member, (place, facing)) in members.iter_mut().zip(places) {

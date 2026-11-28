@@ -126,9 +126,10 @@ it joins (step 3). Ramps are not blocks the rules know: no link is tried over on
 0.5 m), runs A* across the polys' neighbours and the links leaving them, each link at its cost, and pulls the line taut
 through the shared edges (the funnel), on either side of each link. A walker standing on a shared edge is already
 through it: the funnel opens past it, never back to the edge's far end. Its waypoints run from the start to the goal,
-both included, each on the surface walked there (a block's footprint its edges included to within a nanometre, so
-a waypoint on the cell's edge where a dungeon's slab ends rides the slab, never the ground sampled under that edge,
-halfway between the storeys), on the poly nearest the level of the waypoint before it, so a path
+both included, each on the surface walked there (a block's footprint its edges included to within a rounding of the
+waypoint's coordinates, a millionth of a millionth of them, so a waypoint on the cell's edge where a dungeon's slab
+ends rides the slab, never the ground sampled under that edge, halfway between the storeys; the bake's own lookups
+take the edge exactly), on the poly nearest the level of the waypoint before it, so a path
 that runs under a bridge and climbs onto it ends on its deck; a link's start and end stand in it, one after the other.
 There is no path when an end is off the mesh or nothing joins them. The bake numbers the islands of polys a walk or a
 link joins, so a goal on another island has no path without a search. A path's length, as a foe weighs a walk, counts
