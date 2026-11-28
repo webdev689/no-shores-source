@@ -12,9 +12,13 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #265 Saltmere: Saltgrass Downs fold-in
-- #266 Region dungeons, deeper and darker
-- #268 Cloaks hang from the neck, the guild armour follows the arm, and the crossbow rests in the right hand
+- #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
+- #266 Region dungeons, entrance facades, skulls by tier, and deeper, darker dungeons
+- #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
+- #270 A test holds the accounts' health answer to the deploy's commit
+- #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
+- #273 The armour icons are published, and the forge draws them when their tools change
+- #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
