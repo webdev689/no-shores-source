@@ -84,7 +84,7 @@ export class Sea {
   readonly view: SeaView;
   /** Its wake; and whether the sea room's link was lost. */
   private readonly wake = new Wake();
-  private roomLost = false;
+  roomLost = false;
   /** A travel by the held map under way, faded out and in, until the player has the ship again. */
   travelling: SeaTravel | null = null;
   private press: Press | null = null;
@@ -128,7 +128,7 @@ export class Sea {
     this.setLandmass(landmass);
   }
 
-  /** The player's gear at sea, for the feed to tell what they gain; the menu at sea keeps to the ship, asking nothing. */
+  /** The player's gear at sea, so the feed tells what they gain; the menu at sea keeps to the ship, asking nothing. */
   get gear(): GearHere | null {
     const { forge, walker } = this.context;
     return this.room ? { gear: this.room.gearSent, ask: () => undefined, forge, dress: walker.you.dress } : null;

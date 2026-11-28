@@ -1,7 +1,7 @@
-// A lit city's lights as the page draws them ([[Overlook's City Below Is Lit at Night, in Detail]]): each kind's post
-// and flame, the glowing points that make them read from afar (`glowPoints.ts`), and the pools of light they lay on
-// the paving and the walls round them, written once into a light map of the city when it is built and read by its
-// shaders at night, so thousands of lamps cost no loop a pixel and none of the sky's sixteen lamps.
+// A lit city's lights as the page draws them: each kind's post and flame, the glowing points that make them read from
+// afar (`glowPoints.ts`), and the pools of light they lay on the paving and the walls round them, written once into a
+// light map of the city when it is built and read by its shaders at night, so thousands of lamps cost no loop a pixel
+// and none of the sky's sixteen lamps.
 import type { GlowPoint } from '../sky/glowPoints.ts';
 import { seedAt } from '../sky/lamps.ts';
 import type { MeshData } from './mesh.ts';
@@ -23,7 +23,8 @@ export const LIGHT_KINDS = ['lamp', 'lantern', 'mouth'] as const;
 /** The sea's level, metres: what a lantern's light lies on under it. */
 const SEA_M = 0;
 
-/** The glowing point of each light, at its flame; a lantern's and the mouth's over the water with their column on it. */
+/** The glowing point of each light, at its flame; a lantern's and the mouth's over the water with their column on
+ *  it. */
 export function glowsOf(lights: readonly CityLight[]): GlowPoint[] {
   return lights.map((light) => {
     const look = LIGHT_LOOKS[light.kind];

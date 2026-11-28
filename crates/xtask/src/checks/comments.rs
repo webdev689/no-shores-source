@@ -231,6 +231,54 @@ fn words_of(body: &str) -> &str {
     body.trim_start().trim_start_matches(['/', '!', '*']).trim()
 }
 
+/// How wide a comment or note line may be, by the owner's choice: past it, the line wraps.
+pub const MAX_LINE_WIDTH: usize = 120;
+
+/// The width of a line past `MAX_LINE_WIDTH` that could wrap, or `None`. A line cannot wrap where the word that
+/// crosses the limit is a URL, or is the first word after the line's lead (`//`, `#`, `-`, `>`, `1.`): no break
+/// before it would help. A code span or wiki link counts as one word, since a wrap never splits one.
+pub fn overlong(line: &str) -> Option<usize> {
+    let width = line.chars().count();
+    if width <= MAX_LINE_WIDTH {
+        return None;
+    }
+    let chars: Vec<char> = line.chars().collect();
+    let mut index = 0;
+    let mut content_before = false;
+    while index < chars.len() {
+        if chars[index].is_whitespace() {
+            index += 1;
+            continue;
+        }
+        let start = index;
+        while index < chars.len() && !chars[index].is_whitespace() {
+            let closer = match (chars[index], chars.get(index + 1)) {
+                ('`', _) => Some("`"),
+                ('[', Some('[')) => Some("]]"),
+                _ => None,
+            };
+            index += 1;
+            if let Some(closer) = closer {
+                let rest: String = chars[index..].iter().collect();
+                index = rest.find(closer).map_or(chars.len(), |at| index + rest[..at].chars().count() + closer.len());
+            }
+        }
+        let word: String = chars[start..index].iter().collect();
+        if index > MAX_LINE_WIDTH {
+            return (content_before && !word.contains("://")).then_some(width);
+        }
+        let lead = word.chars().all(|ch| "/!*#->+|".contains(ch))
+            || (word.ends_with(['.', ')']) && word[..word.len() - 1].chars().all(|ch| ch.is_ascii_digit()));
+        content_before |= !lead;
+    }
+    None
+}
+
+/// The message for a line past `MAX_LINE_WIDTH`: the comments and vault checks say it the same way.
+pub fn too_wide(width: usize) -> String {
+    format!("a {width}-character line: wrap it at {MAX_LINE_WIDTH} (tools/rewrap does it without changing a word)")
+}
+
 /// History belongs in git and pull requests. These mark it in a comment.
 fn history_marker(words: &str) -> Option<&'static str> {
     if has_date(words) {
@@ -239,11 +287,43 @@ fn history_marker(words: &str) -> Option<&'static str> {
         Some("a pull request or issue number")
     } else if has_ticket_tag(words) {
         Some("a ticket tag")
-    } else if words.contains("bible/") {
+    } else if words.contains("bible/") || names_a_note(words) {
         Some("a pointer into the bible (pages move; the note links to the code, not the other way)")
     } else {
         None
     }
+}
+
+/// Markdown files named in capitals by custom, which are no notes of the bible.
+const SHOUTED: [&str; 4] = ["README", "CLAUDE", "AGENTS", "LICENSE"];
+/// Words that begin a sentence about a note of music or a written one, never a note of the bible's name.
+const NOT_NAMES: [&str; 8] = ["A", "An", "The", "One", "Each", "Every", "This", "Its"];
+
+/// A wiki link to a note outside inline code (a note's name starts with a capital, unlike a nested list's numbers),
+/// a note's file by its name (a markdown file whose name starts with a capital, but the readme's kin), or a note
+/// named in words outside inline code (`the Sailing note`, `the Code Map note`).
+fn names_a_note(words: &str) -> bool {
+    let linked = words.split('`').step_by(2).any(|outside| {
+        outside
+            .match_indices("[[")
+            .any(|(at, _)| outside[at + 2..].chars().next().is_some_and(|ch| ch.is_ascii_uppercase()))
+    });
+    let filed = words.match_indices(".md").any(|(at, _)| {
+        let after_clear = words[at + 3..].chars().next().is_none_or(|next| !next.is_ascii_alphanumeric());
+        let stem: String =
+            words[..at].chars().rev().take_while(|ch| ch.is_ascii_alphanumeric() || *ch == '-').collect();
+        let stem: String = stem.chars().rev().collect();
+        after_clear && stem.starts_with(|ch: char| ch.is_ascii_uppercase()) && !SHOUTED.contains(&stem.as_str())
+    });
+    let prose: String = words.split('`').step_by(2).collect::<Vec<_>>().join(" ");
+    let tokens: Vec<&str> =
+        prose.split_whitespace().map(|token| token.trim_matches(|ch: char| !ch.is_alphanumeric())).collect();
+    let said = tokens.iter().enumerate().any(|(at, token)| {
+        let capital = |word: &&&str| word.starts_with(|ch: char| ch.is_ascii_uppercase());
+        let first = tokens[..at].iter().rev().take_while(capital).last();
+        *token == "note" && first.is_some_and(|first| !NOT_NAMES.contains(first))
+    });
+    linked || filed || said
 }
 
 const MONTHS: [&str; 12] = [
@@ -343,6 +423,7 @@ pub fn check(sources: &[(String, String)]) -> Vec<Problem> {
         } else {
             rust_comments(text)
         };
+        let source_lines: Vec<&str> = text.lines().collect();
         for comment in comments {
             let mut in_example = false;
             let mut counted = 0;
@@ -360,6 +441,9 @@ pub fn check(sources: &[(String, String)]) -> Vec<Problem> {
                     example_lines += 1;
                 } else if !words.is_empty() {
                     counted += 1;
+                }
+                if let Some(width) = overlong(source_lines[line - 1]).filter(|_| !in_example) {
+                    problems.push(Problem::new("comments", path, Some(*line), too_wide(width)));
                 }
             }
             // A fence never closed is no example: its lines count like any other.

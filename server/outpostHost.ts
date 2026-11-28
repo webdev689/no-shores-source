@@ -17,7 +17,8 @@ import type { Stuff } from '../client/src/game/guild/outpostLaw.ts';
 import { gateOf, gateTier } from '../client/src/game/guild/delveRoom.ts';
 import type { Plot } from '../client/src/game/guild/outpostLaw.ts';
 import { type Box, type Ground, placeOf, plotBoxes, socketOf } from '../client/src/game/guild/outpostPlaces.ts';
-import type { Errand, RoomDoor } from './roomDoor.ts';
+import type { RoomDoor } from './roomDoor.ts';
+import type { Errand } from './accounts/errand.ts';
 
 /** What the host asks the accounts for an outpost. */
 export type OutpostAccounts = Pick<Characters, 'outpost' | 'deposit' | 'deliver' | 'takeStores' | 'soundHorn'>;
@@ -59,7 +60,8 @@ export function gateDoor(plot: Plot, ground: Ground, staff: string): readonly [n
 }
 
 /** What the accounts answer an errand that takes or gives, asked under its id, at the room its id begins with: how
- *  many they moved, used or gave, or `LIMITED`; they answer as they did each time. Throws when they cannot be reached. */
+ *  many they moved, used or gave, or `LIMITED`; they answer as they did each time. Throws when they cannot be
+ *  reached. */
 export async function askedAgain(
   accounts: Pick<OutpostAccounts, 'deposit' | 'deliver' | 'takeStores'>,
   errand: Taking,

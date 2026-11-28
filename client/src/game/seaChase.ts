@@ -85,7 +85,7 @@ export class Chase {
     if (!this.quarry) return null;
     const id = this.quarry.id;
     const hostile = hostiles.find((each) => each.id === id);
-    // Lost, no longer drawn, or met: within a captain's reach a bold one takes the ship on, and a wary one is caught up.
+    // No longer drawn, or met: within a captain's reach a bold one takes the ship on, and a wary one is caught up.
     // Lost, the room is told; met, the room meets it itself, so it is not told to let it go first.
     if (!hostile) this.stop();
     if (!hostile || Math.hypot(hostile.x - ship[0], hostile.y - ship[1]) <= this.metM) {

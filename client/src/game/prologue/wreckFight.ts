@@ -1,4 +1,4 @@
-// The owner's ninth and tenth beats, played: the player is taught on the wreck's quiet deck (tutorial.ts), the fight
+// The story's ninth and tenth beats, played: the player is taught on the wreck's quiet deck (tutorial.ts), the fight
 // frozen on a boarder's blows until they parry and dodge; the boarder's bow is taught, a wisp gives them the Storm
 // (wispScene.ts) and the next fight freezes to teach each of its abilities (stormTeaching.ts); then they fight through
 // the wreck's foes on foot, as on any node,
@@ -333,7 +333,8 @@ export class WreckFight implements Beat {
     // The lesson goes on as the menu is used (equip the bow), so its step stays in sight over the menu.
     hud.tasks.inMenu = true;
     hud.reach(shown.standing);
-    // Until the room's Thule is shown (asked of the rooms' worker, answered a moment later), the story's stands for him.
+    // Until the room's Thule is shown (asked of the rooms' worker, answered a moment later), the story's stands for
+    // him.
     const waiting = !coming && this.fought && !run.boss && !run.outcome;
     const thule = coming ? this.thuleActor(tick.clock - coming.since) : waiting ? this.thuleActor(tick.clock) : null;
     // A cutscene is watched from its own eye, never through the player's: no hands over it.
