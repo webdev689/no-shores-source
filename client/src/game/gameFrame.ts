@@ -326,7 +326,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
-    hud.strip(looking ? stripOf('landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))));
+    const zones = (here.node.landings?.length ?? 0) > 1;
+    hud.strip(
+      looking ? stripOf(zones ? 'landZones' : 'landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))),
+    );
     // The leave held through takes the player to their ship: not under a window, the sheet, the held map or the chat,
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;

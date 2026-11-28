@@ -38,3 +38,30 @@ test('a room in the page is told the world’s minute as it steps, so its day tu
     Date.now = realNow;
   }
 });
+
+test("a node's room in the page stands its player at the landing zone chosen, as the servers do", async () => {
+  const text = await readFile(new URL('../../../generated/nodes/saltgrass-downs.json', import.meta.url), 'utf8');
+  const node = JSON.parse(text) as {
+    readonly spawns: readonly (readonly number[])[];
+    readonly landings: readonly { readonly at: readonly number[] }[];
+  };
+  const zone = node.landings[2]?.at;
+  assert.ok(zone && node.landings.length === 3, 'the Downs have their three landing zones');
+  const seen: { x: number; y: number }[] = [];
+  const room = LocalRoom.openNode(
+    compiled,
+    text,
+    (snapshot) => {
+      const own = snapshot.players[0];
+      if (own) seen.push({ x: own.body.x, y: own.body.y });
+    },
+    false,
+    { at: [zone[0] ?? 0, zone[1] ?? 0] },
+  );
+  room.pump(2);
+  const stood = seen.at(-1);
+  assert.ok(
+    stood && Math.hypot(stood.x - (zone[0] ?? 0), stood.y - (zone[1] ?? 0)) < 2,
+    `at the zone: ${JSON.stringify(stood)}`,
+  );
+});

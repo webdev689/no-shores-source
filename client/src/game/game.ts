@@ -406,7 +406,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   };
 
   /** A fast travel to the landing zone `zone` picked on the land's map, behind the veil, or told why not. */
-  const zoneTravel = (zone: number) => void fastTravel(playing.foot, zone, (words) => hud.veil(words), tell);
+  const zoneTravel = (zone: number) =>
+    void fastTravel(playing.foot, zone, (words) => hud.veil(words), tell, { here: () => playing.foot });
 
   /** Moves the flow on for something that needs no veil. */
   const change = (happening: Happening) => void (playing.flow = next(playing.flow, happening));

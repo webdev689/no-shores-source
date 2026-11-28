@@ -33,6 +33,13 @@ export function litCoins(
 /** A landing zone picked on the land's map, and what fast travelling to it does. */
 export class LandTravel {
   picked: { readonly zone: number; readonly name: string } | null = null;
+
+  /** The land the map shows, whose zones are picked; none at sea. */
+  private readonly land: () => LandSheet | null;
+
+  constructor(land: () => LandSheet | null = () => null) {
+    this.land = land;
+  }
   travelled: (zone: number) => void = () => undefined;
 
   /** Picks the landing zone of `land` nearest a click at `under` (the sheet's metres, `scale` pixels a metre) within
@@ -45,10 +52,23 @@ export class LandTravel {
     this.picked = picked ? { zone: picked.number, name: picked.name } : null;
   }
 
-  /** Fast travels to the zone picked, the map lowered by `close` first; nothing with none picked. */
+  /** Picks the landing zone `step` on from the one picked (or the first or the last, with none picked), round the
+   *  land's zones: the arrows' or the right stick's way to pick one; none at sea or on land with one landing alone. */
+  step(step: number): void {
+    const zones = this.land()?.landings ?? [];
+    if (zones.length < 2) return;
+    const count = zones.length;
+    const number = this.picked ? (this.picked.zone + step + count) % count : step > 0 ? 0 : count - 1;
+    const zone = zones[number];
+    if (zone) this.picked = { zone: number, name: zone.name };
+  }
+
+  /** Fast travels to the zone picked, the map lowered by `close` first; nothing with none picked. The pick is let go
+   *  at once, so a second press while the map lowers sends no second ask. */
   travel(close: () => void): void {
     const picked = this.picked;
     if (!picked) return;
+    this.picked = null;
     close();
     this.travelled(picked.zone);
   }

@@ -32,7 +32,7 @@ test('a fast travel veils the picture while the room moves the player, and says 
     2,
     (words) => veils.push(words),
     (words) => notes.push(words),
-    yes.wait,
+    { wait: yes.wait, drawn: () => true },
   );
   assert.deepEqual(yes.asked, [{ kind: 97, node: 2 }], 'the zone by its number');
   assert.deepEqual(veils, ['Travelling to Hollow Coven', null]);
@@ -44,7 +44,7 @@ test('a fast travel veils the picture while the room moves the player, and says 
     1,
     (words) => veils.push(words),
     (words) => notes.push(words),
-    struck.wait,
+    { wait: struck.wait, drawn: () => true },
   );
   assert.deepEqual(veils, ['Travelling to The Sunken Gate', null], 'lifted at once on a refusal');
   assert.deepEqual(notes, ['You cannot fast travel while fighting.']);
@@ -64,4 +64,27 @@ test('a fast travel veils the picture while the room moves the player, and says 
     (words) => notes.push(words),
   );
   assert.equal(notes.length, before, 'a zone the node has not goes nowhere');
+});
+
+test('a fast travel waits for its own answer and the ground drawn, and leaves a trip begun meanwhile its veil', async () => {
+  // Another ask's 100 (a chest out of reach) answers first: no word of this one's, so it waits on for its own.
+  const other = room(100);
+  const veils: (string | null)[] = [];
+  let looks = 0;
+  const drawn = () => (looks += 1) > 3;
+  const answered = { ...other, wait: () => (looks > 0 ? Promise.resolve() : other.wait()) };
+  const travel = fastTravel(other.foot, 2, (words) => veils.push(words), assert.fail, { wait: answered.wait, drawn });
+  await Promise.resolve();
+  other.foot.gear = { ...other.foot.gear, gear: { ...other.foot.gear.gear, answer: TRAVELLED, answered: 99 } };
+  await travel;
+  assert.deepEqual(veils, ['Travelling to Hollow Coven', null], 'travelled on its own answer');
+  assert.ok(looks > 3, 'the veil waited for the ground there');
+  const yes = room(TRAVELLED);
+  veils.length = 0;
+  await fastTravel(yes.foot, 1, (words) => veils.push(words), assert.fail, {
+    wait: yes.wait,
+    drawn: () => true,
+    here: () => null,
+  });
+  assert.deepEqual(veils, ['Travelling to The Sunken Gate'], 'a gate walked through meanwhile keeps its veil');
 });

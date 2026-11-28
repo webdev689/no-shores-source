@@ -129,7 +129,7 @@ export class HeldMap {
   private clock = 0;
   private lowered: (sail: Point2 | null, travel: MapWater | null) => void = () => undefined;
   /** On foot, the landing zone picked on the land's map, and what fast travelling there does. */
-  readonly landTravel = new LandTravel();
+  readonly landTravel = new LandTravel(() => this.land);
   /** The water lit under the pointer, and the prompt a course into another water raises; and where the ship lay. */
   private readonly ask = new MapAsk();
   private shipAt: Point2 = [0, 0];
@@ -216,7 +216,7 @@ export class HeldMap {
   }
 
   /** Raises the map on foot, showing `sheet`, the land the player stands on, centred on them where they stand
-   *  (`standing`, the sheet's metres): only to look at, panned and zoomed, never clicked to go anywhere. */
+   *  (`standing`, the sheet's metres): panned and zoomed, and a landing zone on it picked to fast travel to. */
   openLand(
     viewport: { readonly width: number; readonly height: number },
     sheet: LandSheet,

@@ -134,13 +134,14 @@ export class HelmMap {
   }
 
   /** A key pressed: the map's own while it is up (on land its own key, `n` here, lowers it as Escape does; `legend`
-   *  hides or shows its legend); Escape turns back on the way down to the helm before it is raised, and on land
+   *  hides or shows its legend; `next` and `previous` pick a landing zone); Escape turns back on the way down to the helm before it is raised, and on land
    *  Escape or its key before it rises, every other key held meanwhile; answers whether the key was taken. */
   key(key: string): boolean {
     if (this.map?.shown) {
       if (key === 'escape' || (key === 'n' && this.onLand)) this.map.escape();
       else if (key === 'enter') this.map.setSail();
       else if (key === 'legend') this.map.legend.toggle();
+      else if (key === 'next' || key === 'previous') this.map.landTravel.step(key === 'next' ? 1 : -1);
       return true;
     }
     if (this.landWanted) {
