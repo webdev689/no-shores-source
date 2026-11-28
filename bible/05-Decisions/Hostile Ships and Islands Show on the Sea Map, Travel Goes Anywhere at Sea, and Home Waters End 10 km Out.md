@@ -70,3 +70,6 @@ to at least 30 s."
 
 The owner's answers after its audit:
 [[Home Waters Shelter Fully, Islands Keep Clear of the Lanes, and Travel Fades Out and In]].
+
+Replaced in part by [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]: a travel no
+longer holds the next hostile roll back.

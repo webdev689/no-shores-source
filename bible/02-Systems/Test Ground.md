@@ -258,18 +258,19 @@ the player's fight (`PlayerFight`), the foes' figures (`FoeFigures`), the fight'
   Crit, Slain, a foe's Feint), gold or green when it is good for the player and red when bad, those said together (a
   stroke over each foe it struck) each standing clear of the rest; in first person, words about the player under the
   crosshair; an arrow at the screen's edge toward a foe out of view that swings, winds up or draws at the player; round
-  the head of a foe at a blow at the player that can be parried (1.6 m over its feet), a ring closing from 90 px across
-  onto a fixed one 24 px across exactly as the blow lands, each 4 px wide over a dark edge, with a gold band on the
-  fixed ring out to where the parry window opens, gold once a press of the guard would parry it (no band, and never
-  gold, while the player's guard could open no window: a ranged weapon in hand, or hard on the heels of a parry missed)
-  ([[Foes Show a Closing Parry Ring]], [[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]),
-  and round one winding up an iron blow a red mark with no ring; the head as its figure is drawn, 1.5 m off at least
-  in first person; the band faint, edged by a hard 2 px gold line where the window opens; each kept on the screen,
-  its widest 6 px inside the edge, where the head stands beyond it or behind the eye, set at the edge the way it lies
-  as a threat's arrow is and clear of the vitals and the Arts; a figure a blow harms flashing
-  ([[Struck Figures Flash, and DFO's Blood Comes Over]]) as the [[Game]] has it; a red edge when the player is struck;
-  and, while the player lies dead, how long until they stand again at the start, or, with `?room=`, "Reconnecting…"
-  while the page joins its room again, or that the room sent the player away and why.
+  the head of a foe at a blow at the player that can be parried (1.6 m over a man-sized foe's feet, higher on a Miniboss
+  or a Boss), a ring closing from 90 px across onto a fixed one 24 px across exactly as the blow lands, each 4 px wide
+  over a dark edge, with a gold band on the fixed ring out to where the parry window opens, gold once a press of the
+  guard would parry it (no band, and never gold, while the player's guard could open no window: a ranged weapon in hand,
+  or hard on the heels of a parry missed) ([[Foes Show a Closing Parry Ring]],
+  [[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]), and round one winding up an iron blow
+  a red mark with no ring; the head as its figure is drawn, 1.5 m off at least in first person; the band faint, edged by
+  a hard 2 px gold line where the window opens; each kept on the screen, its widest 6 px inside the edge, where the head
+  stands beyond it or behind the eye, set at the edge the way it lies as a threat's arrow is and clear of the vitals and
+  the Arts; a figure a blow harms flashing ([[Struck Figures Flash, and DFO's Blood Comes Over]]) as the [[Game]] has
+  it; a red edge when the player is struck; and, while the player lies dead, how long until they stand again at the
+  start, or, with `?room=`, "Reconnecting…" while the page joins its room again, or that the room sent the player away
+  and why.
 - **Presses.** Every press of the swing, the guard or the dodge reaches the fight's rules, even one let go within a
   frame; a press of one guard key while the other is held is a fresh press, so it can parry. The swing's stroke is
   the chain's next that reaches the locked foe ([[Combat]], "Swings"). Alone, Escape pauses the fight.
@@ -328,11 +329,12 @@ letters, digits and hyphens, in any case, 59 at most, as the room judges
 `npm run server`, `?room=ws://127.0.0.1:8787/room/test-<name>`. The player plays as before, predicted here: each tick's
 controls and fight's buttons also go to the room, and the room's word on the player's fighter corrects it. Foes are the
 room's, the same for everyone in it, and fight whoever is near. Every other player in the room stands where the room
-last saw them, dressed as they dress themselves, showing the move and frame their own screen shows: their weapon drawn
-or worn, their swings, their casts, the moves played from the panel, and their horse. Where the forge does not draw that
-move for their figure, it plays the move their body is in. The status line says which player this is, the room's name,
-and the link's lag (how much it strays) and the share of snapshots lost, as the page measures them. A foe an older room
-sends with no type is drawn as the Grey Tithe's type in its role.
+last saw them, dressed as they dress themselves but in no armour, garment or arms their gear could not be drawn in
+([[Server]]), showing the move and frame their own screen shows: their weapon drawn or worn, their swings, their casts,
+the moves played from the panel, and their horse. Where the forge does not draw that move for their figure, it plays the
+move their body is in. The status line says which player this is, the room's name, and the link's lag (how much it
+strays) and the share of snapshots lost, as the page measures them. A foe an older room sends with no type is drawn as
+the Grey Tithe's type in its role.
 
 When the room's socket closes, for a deploy or a dropped network, the page joins the room again by itself ([[Server]],
 "The browser's side"): a new player there, standing where the room puts them, their dress and what their hands hold

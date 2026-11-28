@@ -26,6 +26,7 @@ mod deck_door;
 mod dungeon_door;
 mod snapshot_door;
 pub use snapshot_door::snapshot;
+mod aboard_door;
 mod dress_door;
 mod fighter_door;
 mod finds_door;
@@ -578,23 +579,16 @@ pub extern "C" fn room_story_wreck() {
 }
 
 #[cfg(test)]
-#[path = "climb_door_tests.rs"]
 mod climb_door_tests;
 #[cfg(test)]
-#[path = "course_door_tests.rs"]
 mod course_door_tests;
 #[cfg(test)]
-#[path = "door_tests.rs"]
 mod door_tests;
 #[cfg(test)]
-#[path = "fleet_door_tests.rs"]
 mod fleet_door_tests;
 #[cfg(test)]
-#[path = "garrison_door_tests.rs"]
 mod garrison_door_tests;
 #[cfg(test)]
-#[path = "load_tests.rs"]
 mod load_tests;
 #[cfg(test)]
-#[path = "public_door_tests.rs"]
 mod public_door_tests;
