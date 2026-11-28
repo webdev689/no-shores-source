@@ -418,11 +418,11 @@ test("a player lands at the landing zone they chose on the zone's map, and at th
   assert.equal(asked(''), null);
   // A gate crossed by is where a join stands before a landing zone; a dungeon's or a run's room has neither.
   const both = JSON.stringify({ ...JSON.parse(text), crossings: [{ name: 'tidewall', at: [5, 5], radius: 0 }] });
-  const at = (query: string, open = true) =>
+  const stood = (query: string, open = true) =>
     joinPlace(new Request(`https://rooms/room/node-saltgrass-downs${query}`), joinPlacesOf(both, open));
-  assert.deepEqual(at('?landing=2'), { at: [-250, 300], door: null }, 'through no door');
-  assert.deepEqual(at('?from=tidewall&landing=2'), { at: [5, 5], door: 'tidewall' }, 'the crossing first');
-  assert.equal(at('?landing=2', false), null, 'none in a dungeon');
+  assert.deepEqual(stood('?landing=2'), { at: [-250, 300], door: null }, 'through no door');
+  assert.deepEqual(stood('?from=tidewall&landing=2'), { at: [5, 5], door: 'tidewall' }, 'the crossing first');
+  assert.equal(stood('?landing=2', false), null, 'none in a dungeon');
 });
 
 test('a player crossing from a patrol zone joins the next at the gate toward the one left, once it keeps them so', () => {
