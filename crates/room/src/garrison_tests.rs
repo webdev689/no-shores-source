@@ -228,6 +228,22 @@ fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_around_a_player_
 }
 
 #[test]
+fn outside_a_patrol_zone_a_cleared_group_waits_for_no_player_within_40_m_before_it_stands_again() {
+    let mut room = node(NodeKind::Mission, "glade");
+    let player = room.join().unwrap();
+    stand_player(&mut room, player, [-150.0, -150.0]);
+    clear(&mut room, 0);
+    run(&mut room, 1);
+    let at = room.garrison[0].at;
+    stand_player(&mut room, player, [at[0] + CLEAR_AROUND - 1.0, at[1]]);
+    run(&mut room, STAND_AGAIN + 60);
+    assert!(room.garrison[0].cleared_at.is_some(), "a mission's band holds the ground a player won");
+    stand_player(&mut room, player, [at[0] + CLEAR_AROUND + 5.0, at[1]]);
+    run(&mut room, 2);
+    assert_eq!(room.garrison[0].cleared_at, None, "it stands again once none is near");
+}
+
+#[test]
 fn a_node_s_room_holds_more_foes_than_a_course_s_counting_only_the_living_when_a_group_stands_again() {
     assert_eq!(Room::new(Vec::new(), (0.0, 0.0)).foes_most, FOES_MOST);
     assert_eq!((node(NodeKind::Mission, "glade").foes_most, FOES_MOST, NODE_FOES_MOST), (NODE_FOES_MOST, 12, 24));

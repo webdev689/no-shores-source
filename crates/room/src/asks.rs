@@ -334,7 +334,8 @@ impl Room {
     /// (`OUT_OF_REACH` for a zone the node has not, `NOT_YET`, `FALLEN`, `FIGHTING`, as `to_ship` refuses).
     fn fast_travel(&mut self, player: PlayerId, zone: u8) -> u8 {
         let Some(&[x, y]) = self.landings.get(usize::from(zone)) else { return OUT_OF_REACH };
-        let body = self.stand((x, y));
+        // Stood as a join at the zone is (`put_player`), on the highest top there, its fall begun afresh.
+        let body = self.on_top(x, y);
         let clock = self.clock;
         let Some(found) = self.players.get_mut(&player) else { return OUT_OF_REACH };
         if !found.claimed {
@@ -346,7 +347,8 @@ impl Room {
         if found.struck_at.is_some_and(|struck| clock <= struck + TO_SHIP_AFTER_TICKS) {
             return FIGHTING;
         }
-        found.fighter.body = movement::Body { facing: found.fighter.body.facing, ..body };
+        let body = movement::Body { facing: found.fighter.body.facing, ..body };
+        (found.fighter.body, found.stood) = (body, body.z);
         TRAVELLED
     }
 
