@@ -286,6 +286,38 @@ mod tests {
     use city::solids::Solid;
 
     #[test]
+    fn a_ways_patrols_stand_every_200_m_along_it_off_places_sites_and_landings_eight_at_most() {
+        let way =
+            |points: Vec<[f64; 2]>| Path { tier: Tier::Track, points, crossings: Vec::new(), heights: Vec::new() };
+        let long = way((0..=400).map(|step| [f64::from(step) * 10.0, 0.0]).collect());
+        let place = Area {
+            kind: AreaKind::Camp,
+            name: "Camp".into(),
+            at: [1000.0, 0.0],
+            radius: 40.0,
+            leads_to: None,
+            crosses: false,
+        };
+        let held = Site { kind: SiteKind::Foes, at: [2000.0, 0.0], radius: 0.0, holds: None, node: None, facing: None };
+        let patrols = way_patrols(&[place], std::slice::from_ref(&long), &[held], &[[3000.0, 0.0]]);
+        assert_eq!(patrols.len(), WAY_PATROLS_MOST, "4 km of way holds more than eight: {patrols:?}");
+        for (patrol, next) in patrols.iter().zip(patrols.iter().skip(1)) {
+            assert!(next.at[0] - patrol.at[0] >= WAY_PATROL_EVERY_M, "200 m on at least");
+        }
+        for patrol in &patrols {
+            assert_eq!(patrol.holds.as_deref(), Some(WAY_PATROL));
+            assert!((patrol.at[0] - 1000.0).abs() >= 100.0, "60 m past the camp's reach: {:?}", patrol.at);
+            assert!((patrol.at[0] - 2000.0).abs() >= 150.0, "150 m off the camp's site: {:?}", patrol.at);
+            assert!((patrol.at[0] - 3000.0).abs() >= 80.0, "80 m off the landing: {:?}", patrol.at);
+        }
+        assert_eq!(
+            way_patrols(&[], &[long], &[], &[]),
+            way_patrols(&[], &[way((0..=400).map(|step| [f64::from(step) * 10.0, 0.0]).collect())], &[], &[]),
+            "the same every time"
+        );
+    }
+
+    #[test]
     fn hamlets_farms_and_mills_hold_folk_and_no_foes() {
         let field = Field::level(-300.0, -300.0, 75, 75);
         let area = |kind: AreaKind, x: f64| Area {

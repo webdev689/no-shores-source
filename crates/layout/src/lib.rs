@@ -84,7 +84,7 @@ pub struct Layout {
     pub ring: Vec<[f64; 2]>,
     pub spawns: Vec<[f64; 2]>,
     /// Where a body stands at each of its landing zones, where its brief asks for them: its landing's first spawn,
-    /// then the north's and the south's (`landings`).
+    /// then each zone found, the north's before the south's (`landings`; none in a half where no way serves).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub landings: Vec<[f64; 2]>,
     pub areas: Vec<Area>,
@@ -223,7 +223,7 @@ pub fn plan(
     marks::build(&mut kit, &sites);
     let zones = if patrol && brief.landing_zones {
         let landing = areas.first().map_or_else(|| middle_of(node), |area| area.at);
-        landings::zones(&field, &claim_of(node), &areas, &paths, landing)
+        landings::zones(&field, (&claim_of(node), &areas, &paths), kit.into, landing)
     } else {
         Vec::new()
     };
@@ -328,8 +328,17 @@ pub fn plan(
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
     // The works keep off the climbs' ways as off every other, though those are walked only once the works stand.
     let kept: Vec<paths::Path> = paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).collect();
-    let cuts: Vec<[f64; 5]> =
-        caverns.iter().flat_map(caverns::Cavern::floors).chain(ledges.iter().map(ledges::Ledge::cut)).collect();
+    // And each landing zone's fire, which stands before them.
+    let fires: Vec<[f64; 5]> = zones
+        .iter()
+        .map(|zone| [zone.fire[0], zone.fire[1], zone.fire[0], zone.fire[1], landings::FIRE_REACH_M])
+        .collect();
+    let cuts: Vec<[f64; 5]> = caverns
+        .iter()
+        .flat_map(caverns::Cavern::floors)
+        .chain(ledges.iter().map(ledges::Ledge::cut))
+        .chain(fires.iter().copied())
+        .collect();
     works::build(&mut kit, &areas, (&paths, works::Kept { ways: &kept, cuts: &cuts }), &sculpt.outcrops, &carved);
     for cavern in &caverns {
         caverns::build(&mut kit, cavern, &carved);
@@ -393,7 +402,7 @@ pub fn plan(
     }
     // What comes after keeps off the ways, a run's on past its end beat's middle to its door too.
     let ways = ways_of(&paths, &runs);
-    works::retaining_walls(&mut kit, &areas, &ways, &sculpt.outcrops, &carved);
+    works::retaining_walls(&mut kit, &areas, (&ways, &fires), &sculpt.outcrops, &carved);
     for run in &runs {
         run_kits::build(&mut kit, run, &carved);
     }

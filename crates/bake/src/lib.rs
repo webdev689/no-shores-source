@@ -80,7 +80,7 @@ pub struct NodeFile {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub crossings: Vec<Place>,
     /// In a patrol area with landing zones, each one named for the place nearest it, where a body lands: its landing's
-    /// first, then the north's and the south's.
+    /// first, then each zone found, the north's before the south's.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub landings: Vec<Place>,
     /// At an outpost site, the ground its guilds build on and gather at.

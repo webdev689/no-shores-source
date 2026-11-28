@@ -4,12 +4,16 @@
 use crate::areas::Area;
 use crate::field::{Field, distance};
 use crate::paths::Path;
+use crate::seat::Seating;
 
 /// How far a landing zone keeps off every place's reach, and how far inside the claim it lies, metres.
 const PLACE_CLEAR_M: f64 = 30.0;
 const INSIDE_M: f64 = 40.0;
-/// How far its fire stands off its way's edge, metres.
+/// How far its fire stands off its way's edge, how far its stones reach round its middle, and how far past them it
+/// keeps clear of anything standing, metres.
 const FIRE_OFF_M: f64 = 3.5;
+pub(crate) const FIRE_REACH_M: f64 = 1.2;
+const FIRE_CLEAR_M: f64 = 0.3;
 
 /// A landing zone: where a body stands on its way, and where its fire stands beside it.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -20,9 +24,15 @@ pub struct Zone {
 
 /// The zones past the landing (at `landing`), north then south of the claim's middle: for each half, of the ways'
 /// points on walkable ground well inside the claim and clear of every place, with room for its fire beside its way
-/// clear of every way, the one that leaves the half's farthest walkable ground nearest to it or to the landing, so
-/// any part of the claim is a short walk from one; none where no point serves.
-pub(crate) fn zones(field: &Field, claim: &[[f64; 2]], areas: &[Area], ways: &[Path], landing: [f64; 2]) -> Vec<Zone> {
+/// clear of every way and of all that stands (`seating`: a wall along the way, a building, a prop), the one that
+/// leaves the half's farthest walkable ground nearest to it or to the landing, so any part of the claim is a short walk
+/// from one; none where no point serves.
+pub(crate) fn zones(
+    field: &Field,
+    (claim, areas, ways): (&[[f64; 2]], &[Area], &[Path]),
+    seating: &Seating,
+    landing: [f64; 2],
+) -> Vec<Zone> {
     let (north, south) = claim
         .iter()
         .fold((f64::INFINITY, f64::NEG_INFINITY), |(north, south), point| (north.min(point[1]), south.max(point[1])));
@@ -43,8 +53,9 @@ pub(crate) fn zones(field: &Field, claim: &[[f64; 2]], areas: &[Area], ways: &[P
             .into_iter()
             .map(|side| [way.points[at][0] + across[0] * side * off, way.points[at][1] + across[1] * side * off])
             .find(|&fire| {
-                let print = [fire[0] - 1.2, fire[1] - 1.2, fire[0] + 1.2, fire[1] + 1.2];
-                open(fire) && crate::paths::clear_of(print, ways)
+                let reach = FIRE_REACH_M;
+                let print = [fire[0] - reach, fire[1] - reach, fire[0] + reach, fire[1] + reach];
+                open(fire) && crate::paths::clear_of(print, ways) && stands_clear(print, seating)
             })
     };
     let candidates: Vec<Zone> = ways
@@ -80,11 +91,29 @@ pub(crate) fn zones(field: &Field, claim: &[[f64; 2]], areas: &[Area], ways: &[P
         .collect()
 }
 
+/// Whether a print keeps FIRE_CLEAR_M off every solid, building and prop standing.
+fn stands_clear([west, north, east, south]: [f64; 4], seating: &Seating) -> bool {
+    let apart = |[other_west, other_north, other_east, other_south]: [f64; 4]| {
+        other_west > east + FIRE_CLEAR_M
+            || other_east < west - FIRE_CLEAR_M
+            || other_north > south + FIRE_CLEAR_M
+            || other_south < north - FIRE_CLEAR_M
+    };
+    let solids = seating.solids.iter().map(|solid| {
+        let [west, north, east, south, _, _] = solid.bounds();
+        [west, north, east, south]
+    });
+    let buildings = seating.buildings.iter().map(|building| building.footprint);
+    let props = seating.props.iter().map(|prop| prop.footprint);
+    solids.chain(buildings).chain(props).all(apart)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::brief::AreaKind;
     use crate::paths::Tier;
+    use city::solids::{Material, Shape, Solid};
 
     #[test]
     fn a_zone_stands_on_a_way_in_each_half_of_the_claim_clear_of_its_places_its_fire_off_the_way() {
@@ -105,17 +134,28 @@ mod tests {
             leads_to: None,
             crosses: false,
         };
-        let zones = zones(&field, &claim, &[place], std::slice::from_ref(&way), [300.0, 450.0]);
+        let ways = std::slice::from_ref(&way);
+        let zones = zones(&field, (&claim, std::slice::from_ref(&place), ways), &Seating::default(), [300.0, 450.0]);
         assert_eq!(zones.len(), 2, "{zones:?}");
         let [north, south] = [zones[0], zones[1]];
         assert!(distance(north.at, [300.0, 150.0]) >= 70.0 - 1e-9 && north.at[1] < 300.0, "{north:?}");
         assert!(south.at[1] > 600.0, "toward the far end of its half, away from the landing: {south:?}");
-        for zone in zones {
+        for zone in &zones {
             assert!((zone.at[0] - 300.0).abs() < 1e-9, "on the way");
             assert!(
                 ((zone.fire[0] - 300.0).abs() - (Tier::Track.width() / 2.0 + FIRE_OFF_M)).abs() < 1e-9,
                 "beside it"
             );
         }
+        // A wall along the way where the south zone's fire stood: the fire keeps clear of it, the other side or on.
+        let mut seating = Seating::default();
+        let wall = Solid::upright(Shape::Block, [south.fire[0], south.fire[1], 0.0], [0.8, 9.0, 1.4], Material::Rubble);
+        seating.solids.push(wall);
+        let walled = super::zones(&field, (&claim, std::slice::from_ref(&place), ways), &seating, [300.0, 450.0]);
+        let fire = walled[1].fire;
+        let [west, north, east, last] = [fire[0] - 1.2, fire[1] - 1.2, fire[0] + 1.2, fire[1] + 1.2];
+        let [wall_west, wall_north, wall_east, wall_south, ..] = wall.bounds();
+        let apart = wall_west > east || wall_east < west || wall_north > last || wall_south < north;
+        assert!(apart, "{fire:?} stands clear of the wall at {:?}", wall.at);
     }
 }

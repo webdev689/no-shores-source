@@ -83,7 +83,8 @@ pub(crate) fn round_rim(paths: &[Path], at: [f64; 2], rim: f64, field: &Field, s
     }
     let gap = |nth: usize| (bearing(ends[(nth + 1) % ends.len()]) - bearing(ends[nth])).rem_euclid(TAU);
     let widest = (0..ends.len()).max_by(|&one, &two| gap(one).total_cmp(&gap(two))).unwrap_or(0);
-    let nearest = ends.iter().map(|&end| distance(end, at)).fold(0.0, f64::max);
+    // The round clears every end's way, so it goes out as far as the farthest of them.
+    let farthest = ends.iter().map(|&end| distance(end, at)).fold(0.0, f64::max);
     let standing = standing_prints(seating);
     let clear = |point: [f64; 2]| open_ground(field, &standing, point, Tier::Footpath.width() / 2.0 + KEEP_OFF_M);
     let round = |from: [f64; 2], to: [f64; 2], turn: f64, out: f64| -> Vec<[f64; 2]> {
@@ -113,7 +114,7 @@ pub(crate) fn round_rim(paths: &[Path], at: [f64; 2], rim: f64, field: &Field, s
     };
     let joining = (0..ends.len()).filter(|&nth| nth != widest).filter_map(|nth| {
         let (from, to) = (ends[nth], ends[(nth + 1) % ends.len()]);
-        let outs = (0..=ROUND_WIDEST_M as usize / 2).map(|wider| nearest + 2.0 * wider as f64);
+        let outs = (0..=ROUND_WIDEST_M as usize / 2).map(|wider| farthest + 2.0 * wider as f64);
         let points = outs.map(|out| round(from, to, gap(nth), out)).find(|points| laid(points))?;
         Some(Path { tier: Tier::Footpath, points, crossings: Vec::new(), heights: Vec::new() })
     });

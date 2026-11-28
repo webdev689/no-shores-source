@@ -317,10 +317,12 @@ from the sea, fresh water and the claim's edge), then:
     landing (`landings`), one in each half of the claim north and south of its middle: of the ways' points on
     walkable ground 40 m or more inside the claim and 30 m or more off every place's reach, with room beside the way
     for its fire, the one that leaves the half's farthest walkable ground nearest to it or to the landing. Its beacon
-    fire (`marks::landing_fire`) stands 3.5 m off the way's edge on the side clear of every way: a low cairn of two
-    rubble courses, a stone fire basket and its flame. A body lands at each where the first spawn round it stands; the
-    layout's `landings` list the landing's own first spawn, then the north's and the south's, and the bake names
-    each for the place nearest it (`bake::landings_of`).
+    fire (`marks::landing_fire`) stands 3.5 m off the way's edge on the side clear of every way and 0.3 m clear of all
+    that stands by then (a drystone wall along the way, a building, a prop): a low cairn of two rubble courses, a stone
+    fire basket and its flame; the great works, the natural arch's fallen boulders and the retaining walls built after
+    it keep off it as they keep off a cut floor. A body lands at each where the first spawn round it stands; the
+    layout's `landings` list the landing's own first spawn, then each zone found, the north's before the south's, and
+    the bake names each for the place nearest it (`bake::landings_of`).
 11. **The plantings** (`plantings`), last, from the kinds the climate's nature already grows
     (`content/nature/flora.json`): its orchard tree and its shrub, the oak and the gorse on a temperate coast (no apple
     or pear grows anywhere). A farm with "orchard" as a whole word of its name is planted with the tree in rows along

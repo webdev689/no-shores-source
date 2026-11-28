@@ -56,8 +56,8 @@ fn longest_run(path: &Path, areas: &[Area]) -> Option<Run> {
 }
 
 /// What the works keep off: every way's walked width, and the floors cut into the rock before them (each cavern's
-/// tunnel and hollow, each ledge's slot onto its stair's top), as capsules from one point to another with a
-/// half-width.
+/// tunnel and hollow, each ledge's slot onto its stair's top) and each landing zone's fire, as capsules from one point
+/// to another with a half-width.
 #[derive(Debug, Clone, Copy)]
 pub struct Kept<'a> {
     pub ways: &'a [Path],
@@ -66,7 +66,7 @@ pub struct Kept<'a> {
 
 /// Whether every one of a work's pieces that stands lower than a head over the floor keeps clear of every way's
 /// walked width and every cut floor: its box, square to the world, as a body meets it.
-fn clear_of_ways(pieces: &[Solid], kept: Kept, floor: f64) -> bool {
+pub(crate) fn clear_of_ways(pieces: &[Solid], kept: Kept, floor: f64) -> bool {
     pieces.iter().filter(|piece| piece.at[2] < floor + 2.0).all(|piece| {
         let [west, north, east, south, ..] = piece.bounds();
         let print = [west, north, east, south];
@@ -141,16 +141,23 @@ pub fn build(kit: &mut Kit, areas: &[Area], (paths, kept): (&[Path], Kept), outc
     if let Some((_, (middle, way, _, half))) =
         runs.iter().find(|(_, run)| clear_of(wall, run.0) && clear_of(viaduct_at, run.0))
     {
-        crate::skyline::natural_arch(kit, (*middle, *way, *half), kept.ways, carved);
+        crate::skyline::natural_arch(kit, (*middle, *way, *half), kept, carved);
     }
 }
 
-/// The retaining walls along the wider basins' feet, clear of every way (the climbs' too) and every outcrop.
-pub fn retaining_walls(kit: &mut Kit, areas: &[Area], paths: &[Path], outcrops: &[Outcrop], carved: &Sculpts) {
+/// The retaining walls along the wider basins' feet, clear of every way (the climbs' too), every landing zone's fire
+/// (`fires`, capsules as `Kept`'s cuts) and every outcrop.
+pub fn retaining_walls(
+    kit: &mut Kit,
+    areas: &[Area],
+    (paths, fires): (&[Path], &[[f64; 5]]),
+    outcrops: &[Outcrop],
+    carved: &Sculpts,
+) {
     for area in
         areas.iter().filter(|area| area.radius >= 60.0 && !matches!(area.kind, AreaKind::Wilds | AreaKind::Arena))
     {
-        retaining(kit, area, (paths, outcrops), carved);
+        retaining(kit, area, (paths, fires, outcrops), carved);
     }
 }
 
@@ -299,7 +306,12 @@ fn viaduct(kit: &mut Kit, (middle, way, half): Place, tier: Tier, kept: Kept, ca
 /// Retaining walls along part of a basin's edge, where its floor meets the cliff: ashlar four metres high in lengths
 /// following the curve, each found by walking out from the basin's middle to the cliff's real foot, and broken where
 /// a way runs by or an outcrop stands at the rim, its foot not the cliff's.
-fn retaining(kit: &mut Kit, area: &Area, (paths, outcrops): (&[Path], &[Outcrop]), carved: &Sculpts) {
+fn retaining(
+    kit: &mut Kit,
+    area: &Area,
+    (paths, fires, outcrops): (&[Path], &[[f64; 5]], &[Outcrop]),
+    carved: &Sculpts,
+) {
     let edge = area.radius + 30.0;
     let start = kit.draw() * std::f64::consts::TAU;
     let arc = 1.2 + kit.draw() * 1.6;
@@ -337,7 +349,9 @@ fn retaining(kit: &mut Kit, area: &Area, (paths, outcrops): (&[Path], &[Outcrop]
             let ([first, last], reach) = outcrop.footprint();
             off_line(at, first, last) < reach + 4.0
         });
-        if on_path || in_rock {
+        // A length reaches 3.6 m along the edge either side of its middle.
+        let by_fire = fires.iter().any(|fire| off_line(at, [fire[0], fire[1]], [fire[2], fire[3]]) < fire[4] + 4.0);
+        if on_path || in_rock || by_fire {
             continue;
         }
         let base = carved_at(kit, carved, at) - 1.0;

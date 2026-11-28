@@ -342,8 +342,9 @@ through WebAssembly, so names, factions and weapons are read in one place.
   apart, and in a pocket too small for them all the last go on their ring regardless.
 - **The ways' patrols**: in a patrol zone whose brief asks for them (the Saltgrass Downs), a foes' site on a way
   ([[Layouts]], "How a layout is planned") stands its band as a territory's does as a player comes near, and walks
-  its beat along the way, over the points of the room's lattice within 4 m of it; the held map marks none, as it
-  walks ([[Held Map]], "On land").
+  its beat along the way, over the points of the room's lattice within 4 m of it, and each metre of its ways between
+  them within 4 m too, so it keeps to a bend the mesh's way would cut across; the held map marks none, as it walks
+  ([[Held Map]], "On land").
 - **Standing again**: a group whose last foe has fallen stands again by airship under the open sky ("Arrivals"),
   whole and idle at its places at its post and its beat begun again from there, 120 s later (a group with a Miniboss or
   a Boss, 10 minutes later, so neither is farmed:

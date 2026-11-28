@@ -118,3 +118,39 @@ fn nothing_in_saltmere_hangs_in_the_air() {
     let hung: Vec<String> = ZONES.iter().flat_map(|id| hanging(zone(id), ground)).collect();
     assert!(hung.is_empty(), "{} hang: {hung:#?}", hung.len());
 }
+
+#[test]
+fn each_landing_zones_beacon_fire_stands_clear_of_everything_else_on_the_downs() {
+    use city::solids::{Material, Shape};
+    let downs = zone("saltgrass-downs");
+    let solids = &downs.seating.solids;
+    // A fire's flame: its glowing frustum, as `marks::landing_fire` lays it, every part of it round one middle.
+    let fires: Vec<[f64; 2]> = solids
+        .iter()
+        .filter(|solid| solid.shape == Shape::Pyramid { top: 0.2 } && solid.material == Material::Glow)
+        .filter(|solid| (solid.size[0] - 0.7).abs() < 1e-9 && (solid.size[2] - 0.55).abs() < 1e-9)
+        .map(|solid| [solid.at[0], solid.at[1]])
+        // And its lower course of rubble, 2.2 m across, round the same middle.
+        .filter(|fire| {
+            solids.iter().any(|solid| {
+                solid.shape == Shape::Column { sides: 7, top: 0.8 }
+                    && (solid.size[0] - 2.2).abs() < 1e-9
+                    && (solid.at[0] - fire[0]).abs() < 1e-9
+                    && (solid.at[1] - fire[1]).abs() < 1e-9
+            })
+        })
+        .collect();
+    assert_eq!(fires.len(), 2, "the north's and the south's");
+    for fire in &fires {
+        let crossing: Vec<String> = solids
+            .iter()
+            .filter(|solid| (solid.at[0] - fire[0]).abs() > 1e-9 || (solid.at[1] - fire[1]).abs() > 1e-9)
+            .filter(|solid| {
+                let [west, north, east, south, ..] = solid.bounds();
+                west < fire[0] + 1.2 && east > fire[0] - 1.2 && north < fire[1] + 1.2 && south > fire[1] - 1.2
+            })
+            .map(|solid| format!("{:?} {:?} at {:?}", solid.shape, solid.material, solid.at))
+            .collect();
+        assert!(crossing.is_empty(), "the fire at {fire:?} stands in {crossing:?}");
+    }
+}

@@ -4,7 +4,8 @@
 //! to. A way holds the lower of its two places' levels and ramps up near the higher, so a place up high stands on its
 //! platform over the ways, a way between two places up high runs along a causeway, and one between two places down
 //! low keeps down; no stretch of any way climbs steeper than a track may but where two floors stand too near along it
-//! (then a ramp's steepest), and ways side by side stand at one level.
+//! (then a ramp's steepest; nearer still than a ramp's climb needs, a step is left at the lower floor's edge, carved as
+//! a step), and ways side by side stand at one level.
 
 use crate::areas::Area;
 use crate::brief::{AreaKind, Brief};
@@ -183,16 +184,19 @@ pub fn graded(
 
 /// The stretches of a graded way (its points and their levels, shares of a massif `rise` metres high) that climb
 /// steeper than `STEEPEST`, where two floors stand too near along it (`graded`), and the stretch either side where the
-/// climb eases into the way's own: each a ramp of a basin's, from one point to the next with its two levels.
+/// climb eases into the way's own: each a ramp of a basin's, from one point to the next with its two levels. A stretch
+/// steeper still than a ramp may climb is a step left at a floor's edge, and is none.
 #[must_use]
 pub fn ramps(points: &[[f64; 2]], levels: &[f64], rise: f64) -> Vec<[f64; 7]> {
-    let steepest = STEEPEST / rise.max(1.0) * 1.01;
-    let steep = |at: usize| {
+    let climbs = |at: usize, steepest: f64| {
         let (from, to) = (at, at + 1);
-        to < points.len() && (levels[to] - levels[from]).abs() > steepest * distance(points[from], points[to])
+        to < points.len()
+            && (levels[to] - levels[from]).abs() > steepest / rise.max(1.0) * 1.01 * distance(points[from], points[to])
     };
+    let steep = |at: usize| climbs(at, STEEPEST);
     (0..points.len().saturating_sub(1))
         .filter(|&at| steep(at) || (at > 0 && steep(at - 1)) || steep(at + 1))
+        .filter(|&at| !climbs(at, crate::basins::RAMP_STEEPEST))
         .map(|at| {
             let (from, to, half) = (points[at], points[at + 1], crate::basins::RAMP_HALF_M);
             [from[0], from[1], to[0], to[1], half, levels[at], levels[at + 1]]
@@ -451,6 +455,20 @@ mod tests {
         let ramps = ramps(&points, levels, 28.0);
         assert!(!ramps.is_empty(), "the stretch steeper than a track's is a ramp");
         assert!(ramps.iter().all(|ramp| ramp[0] >= 60.0), "the ramp runs up to the higher floor: {ramps:?}");
+    }
+
+    #[test]
+    fn floors_nearer_than_a_ramps_climb_keep_a_step_at_the_lower_edge_and_lay_no_ramp_up_it() {
+        // 0.7 of 40 m is 28 m: 112 m at a ramp's steepest, and the floors' edges stand 40 m apart.
+        let basins = [basin_at([0.0, 0.0]), basin_at([80.0, 0.0])];
+        let held = held_by(&basins, &[0.0, 0.7]);
+        let points: Vec<[f64; 2]> = (0..=8).map(|step| [f64::from(step) * 10.0, 0.0]).collect();
+        let graded = graded(&[way(&points)], &[[0, 1]], &held, (&[0.0, 0.7], 40.0));
+        let ramps = ramps(&points, &graded[0], 40.0);
+        for ramp in &ramps {
+            let grade = (ramp[6] - ramp[5]).abs() * 40.0 / distance([ramp[0], ramp[1]], [ramp[2], ramp[3]]);
+            assert!(grade <= crate::basins::RAMP_STEEPEST * 1.01 + 1e-9, "no ramp steeper than a ramp: {grade}");
+        }
     }
 
     #[test]
