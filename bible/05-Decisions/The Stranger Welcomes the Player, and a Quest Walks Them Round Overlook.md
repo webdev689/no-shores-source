@@ -35,5 +35,6 @@ Replaced in part by
 gives no Aurem, the camera no longer goes to each place she names, and the round gives the starting gear as each
 keeper's gift instead of having it bought.
 
-Replaces [[Elder Maren Hale Welcomes the Player to Overlook]] as the welcome. How it is built: [[Prologue]],
-[[Quests]], [[Gear]].
+Replaces [[Elder Maren Hale Welcomes the Player to Overlook]] and
+[[Elder Maren Hale Walks at Three Quarters of a Player's Pace]] as the welcome, and in part
+[[Factions and Vendors as Claude Shapes Them]], its welcome. How it is built: [[Prologue]], [[Quests]], [[Gear]].

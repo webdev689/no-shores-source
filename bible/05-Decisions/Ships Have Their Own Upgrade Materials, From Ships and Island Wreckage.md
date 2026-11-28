@@ -23,5 +23,5 @@ status: in force
 - **A destroyed or looted ship gives both**: ship materials and gear.
 - **Only the small islands' wreckage is scavenged**; the wrecks in the ruined cities' harbours stay as they lie
   ([[Three Port Cities Remain, and the Others Are Desolate and Destroyed]]).
-- **It is the plan, not built yet.** Until it is, a sunk or boarded ship gives gear alone
-  ([[The Sea's Fights, Waves and Close Views Get a Detailed Pass]]).
+- **It is built**: what floats where a ship went down, and an island's wreckage, hold the ship's materials
+  ([[Ship Power]], "Found").

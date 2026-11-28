@@ -432,8 +432,8 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   those who fought it. The page says washing up one way, in its notice and on the veil alike: "Your ship went down: you
   washed up at Sunspire; your ship lies at its roadstead."
 - **The sea's minute.** The sea holds the Unix minute its host sets (`Sea::minute`, through `set_minute` as a room on
-  land takes it). The bounties count the captains' ships sunk or taken in the sea room itself, once the activities
-  branch lands; until then a ship gone down is told to no host.
+  land takes it). The bounties count the captains' ships sunk or taken in the sea room itself, on the sea's day
+  ([[Activities]], "Bounties").
 - **Kept damage.** A player's ship's hull, canvas and men are kept as shares of whole, with their berth at sea and in
   their character (`ship`, in ten-thousandths), across sessions, until repaired; it starts every fight with them, and
   its voyage sails at its pace times the canvas it keeps (never under half), in the room and the page alike. Where
@@ -461,11 +461,10 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   captains of other factions. Each player sees the fight from their own ship: their view numbers it as the player's and
   the fight's first captain as its captain. A player whose ship goes down leaves it; when its last captain has left it,
   its players sail on from where it left them, each keeping their hurts. Everyone in it is told who joins.
-- **Wary captains** fall on a ship they outgun, by DFO's `takesPrize` (`navalAI.js`: "a wary one only a prize she
-  outguns WARY_ODDS to one, or one crippled or holed under GRAPPLE_HULL", `WARY_ODDS = 1.25`, `GRAPPLE_HULL = 0.35`):
-  in a fight by their own mind, and at sea a wary ship steers for a player not fighting in its sight whose Sloop it
-  would take as the Sloop's kept hull leaves it (`come_for`), and meets them within 750 m (`wary_takes`), never in
-  Overlook's home waters.
+- **Wary captains** fall only on a ship they outgun 1.25 to one by their fighting powers (`WARY_ODDS`), or one holed
+  under 35% of its hull (`GRAPPLE_HULL`), by DFO's `takesPrize`: in a fight by their own mind, and at sea a wary ship
+  steers for a player not fighting in its sight whose Sloop it would take as the Sloop's kept hull leaves it
+  (`come_for`), and meets them within 750 m (`wary_takes`), never in Overlook's home waters.
 - **What a player is told** goes to that player alone: the sea's snapshot is cut for each player, what floats, kept
   hurts, the sea's own messages and a deck's own snapshot reaching only those they are for.
 
@@ -622,11 +621,11 @@ left to beat.
   Sloop, the broadside warning stands directly under the card (under the compass while none shows), never over the sight
   or the ship aimed at, written over the sea with no panel and few words: BROADSIDE, the tell burning as a fuse, and the
   brace by its key ([[Interface]], "The broadside warning";
-  [[The Broadside Warning Is Written Over the Sea, Not a Panel]], and the compass's mark of every captain with a battery
-  run out at the Sloop is lit. At sea the panel's lines are not written over the world: each captain's hurts are its
-  plate and the card, the lay the sight's aim line and the broadside the warning, and DFO's messages ("The Tithe Sloop
-  surrenders!") stand as notices at the top right; the hints are the fight's keys alone. On a struck ship's deck it
-  gives way to the fight on foot's display.
+  [[The Broadside Warning Is Written Over the Sea, Not a Panel]]), and the compass's mark of every captain with a
+  battery run out at the Sloop is lit. At sea the panel's lines are not written over the world: each captain's hurts are
+  its plate and the card, the lay the sight's aim line and the broadside the warning, and DFO's messages ("The Tithe
+  Sloop surrenders!") stand as notices at the top right; the hints are the fight's keys alone. On a struck ship's deck
+  it gives way to the fight on foot's display.
 - **From above**: at the raised view, where the ships are drawn larger ([[Overworld]]), every puff, ball, hole and
   piece of flotsam is drawn as many times larger about the point it came from, as the wakes are, so the fight reads
   from there; close in, all are their true size. The sea's splashes push its ripples as wide.
@@ -637,10 +636,8 @@ The sea room ([[Server]]) sails hostile ships among the players' on the [[Overwo
 the Grey Tithe's ships alone ([[Pirates Are Replaced by the Grey Tithe]]). A ship lying parked while its player is
 ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chases or meets it.
 
-- **The Harbourmaster's hulk** (`sea_lessons.rs`): a captain on the opening's gunnery lesson who sails within 900 m of
-  the struck Tithe Sloop moored off Overlook is put into a fight of their own with it, as one met at sea is: it lies
-  hove to, fires nothing, is never scuttled nor boarded, leaves the fight once they are 1,500 m off it (900 m once
-  their ball is in), and lays and pays nothing as it goes down ([[Quests]], "The lessons").
+- **The Harbourmaster's hulk** (`sea_lessons.rs`): the struck Tithe Sloop moored off Overlook, fought alone on the
+  opening's gunnery lesson ([[Quests]], "The lessons").
 
 - **Who comes.** Each player at sea rolls half a minute after reaching the water and then every 30 to 70 s
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]); a

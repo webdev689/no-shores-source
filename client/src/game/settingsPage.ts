@@ -2,8 +2,8 @@
 // the interface's size, the grass and the shadows, and in the desktop app its graphics API and version), Audio (the
 // volumes, and the recorded sounds' credits behind a press of their own), Controls (how dialogue moves on, and every
 // control, bound anew there as in the sheet K opens) and Account (the account and the players blocked or muted), down a
-// rail with Switch character (online), Exit to Menu and Exit to Desktop at its foot, each held. The graphics, the
-// volumes and the dialogue's pace are kept in this browser, the binds with the account.
+// rail with Switch character (online), Exit to Menu and Exit to Desktop at its foot, each held. The graphics and the
+// volumes are kept in this browser, the binds and the dialogue's pace with the account.
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';

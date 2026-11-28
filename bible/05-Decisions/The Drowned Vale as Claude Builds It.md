@@ -170,6 +170,8 @@ Claude's calls building [[A Breach Run Follows Its Company From Checkpoint to Ch
 | What is not kept | The Waking under way and who stands in which run's company at the gate | Its foes and players are the room's; players are held again as they rejoin with their run |
 | Forged weapons' climb | Attack 263 to 315, Normal's 248 to 300: a level's Attack (15) further at each end | Hard's armour reaches the level past Normal's; a Forged weapon's blow reaches a level further |
 
+Replaces in part [[The Roster and Emblems as Claude Shapes Them]]: a company holds up to eight.
+
 The owner's answers on it:
 
 - [[A Breach Run Follows Its Company From Checkpoint to Checkpoint, and Forged Weapons Climb]]

@@ -1,10 +1,12 @@
-// The player's controls kept with their account (`/v1/binds`): read once the account is known (a guest is one from
-// the first visit) and bound, and again when another account signs in; each change kept after a short quiet. Nothing
-// is kept over controls never read: a save waits on a read that answers, and what the player bound before it is laid
-// over what the account kept. Where the accounts do not answer, the game plays on with the controls it has.
+// The player's controls kept with their account (`/v1/binds`), the dialogue's pace with them: read once the account is
+// known (a guest is one from the first visit) and bound, and again when another account signs in; each change kept
+// after a short quiet. Nothing is kept over controls never read: a save waits on a read that answers, and what the
+// player bound or chose before it is laid over what the account kept. Where the accounts do not answer, the game plays
+// on with the controls it has.
 import type { AccountLink } from '../network/accounts.ts';
 import { BIND_IDS, type Overrides, overridesOf, readOverrides, withOverrides } from '../player/binds.ts';
 import { BINDS, type LiveBinds } from '../player/input.ts';
+import { dialoguePace, onPaceChange, readPace, setDialoguePace } from '../speech/pace.ts';
 import { ACCOUNT_CHANGED } from './gearScreen.ts';
 
 /** How long the controls rest unchanged before they are kept, milliseconds: a few bound in a row are sent once. */
@@ -33,12 +35,14 @@ export function keepBinds(
     if (signedIn.id === account) return true;
     const answer = await link.binds();
     const kept = typeof answer === 'string' ? null : answer.binds === null ? {} : readOverrides(answer.binds);
-    if (kept === null) return false;
+    if (typeof answer === 'string' || kept === null) return false;
     const another = account !== null;
     account = signedIn.id;
     if (another || !unsaved) {
       unsaved = false;
       if (another || Object.keys(kept).length > 0) binds.set(withOverrides(kept), true);
+      const pace = readPace(answer.pace);
+      if (pace !== null) setDialoguePace(pace, undefined, true);
       return true;
     }
     const bound = overridesOf(binds.now);
@@ -63,15 +67,17 @@ export function keepBinds(
       return;
     }
     unsaved = false;
-    if ((await link.keepBinds(overridesOf(binds.now))) === null) return;
+    if ((await link.keepBinds(overridesOf(binds.now), dialoguePace())) === null) return;
     unsaved = true;
     if (waiting === null) later(KEEP_AGAIN_MS);
   };
-  binds.onChange((_binds, kept) => {
-    if (kept) return;
+  const changed = (fromAccount: boolean) => {
+    if (fromAccount) return;
     unsaved = true;
     later(KEEP_AFTER_MS);
-  });
+  };
+  binds.onChange((_binds, kept) => changed(kept));
+  onPaceChange((_pace, fromAccount) => changed(fromAccount));
   addEventListener(ACCOUNT_CHANGED, () => void read());
   return read().then(() => undefined);
 }

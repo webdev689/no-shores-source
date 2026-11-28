@@ -20,3 +20,6 @@ in CI on the PR's head'."
 - `main` still runs the whole check before it deploys ([[The Rooms Deploy When Their Code Changes]]). Replaced by
   [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]: `main` deploys code its pull
   request's check passed without checking it again.
+
+Replaces in part [[Review by the Owner and Claude]]: CI runs the whole check on the pull request, not Claude before
+the change is proposed.

@@ -180,7 +180,6 @@ deep. A diver's camera comes in close rather than sink into the bed.
 - A fight takes the swell and the wind where it began, and keeps them, calm by a port city's roadstead as the sea
   is; a fight among captains alone keeps its start's weather too.
 - The World Editor's sea is a moderate sea's; only its wind is the weather's.
-- A wake runs straight back along the ship's heading: a ship turning drags it round with it.
 - Spray is drawn on the water round its bow, not thrown into the air.
 - The walker has no body yet: the ripples and splashes come from the point the camera follows.
 - A fight's ships, drawn by the fight, keep the Sloop's line until the fight says each one's hull.

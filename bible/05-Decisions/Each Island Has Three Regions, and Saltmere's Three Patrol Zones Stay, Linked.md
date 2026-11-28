@@ -44,6 +44,6 @@ The owner's answers to the questions that followed:
   removed. A region need not hold a patrol zone: it holds its nodes.
 - **Claude names the regions.**
 
-It replaces in part [[Each Island Keeps One Patrol Zone, the One by Its Port City]]: Saltmere keeps its three patrol
-zones, and the houses' tasks stay where they were written. Claude's calls on it are in
-[[Passages as Claude Builds Them]].
+It replaces in part [[Each Island Keeps One Patrol Zone, the One by Its Port City]], [[The World as Claude Shapes It]]
+and [[Passages as Claude Builds Them]]: each island is cut into three regions, Saltmere keeps its three patrol zones,
+and the houses' tasks stay where they were written. Claude's calls on it are in [[Passages as Claude Builds Them]].

@@ -1,6 +1,6 @@
 ---
 type: pick
-area: Gameplay
+area: Gameplay Systems
 verdict: Cut and Can't, brought over by the owner's choice
 effort: M
 status: ported

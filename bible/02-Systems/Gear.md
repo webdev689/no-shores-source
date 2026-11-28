@@ -144,7 +144,7 @@ number is one of [[Gear as Claude Shapes It]].
   piece) 6 Essence each, an Atheric's 8 and a Breach's Legendary armour's 7; an Atheric's own, 2,500 Aurem, 4
   fragments, 10 of the resource and 1 Essence, so an Atheric never costs less of anything to finish than a Legendary
   ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
-  gathered at its island's nodes, each drawn as the resource itself
+  gathered at its island's nodes, each drawn as the forge's picture of the resource
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
   one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]).
@@ -210,7 +210,8 @@ number is one of [[Gear as Claude Shapes It]].
   kept as an item found as itself is: in its slot's nine, else the vault, else the mail ("Items as themselves", "The
   mail"); the page shows it in the loot feed as every new item, never as a crystal on the ground. A Vestige still
   opens below its colour as above, so a Magic one may open Normal. A Normal Vestige a save already holds is kept and
-  opens as before. A package is Rare or Legendary and a week's clear Legendary or Atheric, so neither ever rolls one.
+  opens, to Normal or now and then Magic. A package is Rare or Legendary and a week's clear Legendary or Atheric, so
+  neither ever rolls one.
 - **Names** ([[Everything Carries a Set Name, and Perks Roll by Pool]]). Every rolled armour piece and weapon is named
   by its set and its kind's word: "Portwatch Helm", "Wreckborn Sword and Shield" (`itemName`). Its set is the one its
   look is drawn in, before the forge's fallbacks: each look of each content carries its set's name in

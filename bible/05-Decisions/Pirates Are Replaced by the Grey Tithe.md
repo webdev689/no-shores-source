@@ -31,3 +31,14 @@ status: in force
 Which waters the Tithe holds now: [[The Ruined Cities' Waters Are the Lattice's, and Their Ruins Are Overtaken]].
 How it is built: [[Naval Combat]], [[Sailing]], [[Enemies]]; Claude's choices:
 [[The Grey Tithe's Sea, Travel and the Overtaken Ruins as Claude Builds Them]].
+
+Replaces [[Pirates Must Be Met at Sea]]: the Grey Tithe's ships are the ones met on the open sea.
+
+Replaces in part [[The Enemies as Claude Builds Them]], [[The Sea as Claude Shapes It]],
+[[The Ships as Claude Shapes Them]], [[The Ship's Power, Crew and Islands as Claude Shapes Them]],
+[[The Prologue as Claude Shapes It]], [[The Houses' Roads as Claude Shapes Them]],
+[[The Prologue's Elites Are as Hard to Bring Down as a Major]], [[The Sea Is a Patrol Zone, and the Ship Is Gear]],
+[[The Sloop Is Painted, Sails the Overworld and Meets Pirates]], [[The Wreck's Boarders Are One Side]],
+[[Ships Show Their People, and Captains' Gunners Misjudge]], [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]],
+[[The Waters Come From the Islands]] and [[Three Port Cities Remain, and the Others Are Desolate and Destroyed]]: each
+pirate there, at sea, ashore, aboard or in the prologue, is the Grey Tithe's, or gone.

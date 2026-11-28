@@ -13,7 +13,7 @@ renderer can key it as `archive_record`.
 | Folder / module | What it is (<=12 words) | Kind | Verdict | Lands as | Seam or reason (<=25 words) | Effort | Evidence |
 |---|---|---|---|---|---|---|---|
 | **src/render** | | | | | | | |
-| **Performance**: approved, [[Pick - Performance]] | | | | | | | |
+| **Performance**: ported, [[Pick - Performance]] | | | | | | | |
 | `render/renderer.js` | WebGL2 core: caches, mesh, character, billboard, terrain, water, decal draws | Engine | Cut | WebGPU rewrite | Material key is DF `archive_record`; tile arrays per DF ground archive; alpha-0 palette cutouts; `TextureFile.isSpectralArchive`. Needs its own material ids. | L | src/render/renderer.js:uploadTexture |
 | `render/glProgram, glRelease, renderTarget, bootPrograms, playPrograms, mountPrograms, warmPrograms, idleTurn, cloudsArrival` | Compile/link, async program start queues, FBOs, GL leak release | Engine | Clean | WebGPU rewrite | Pure GL plumbing. The rule (start at load, never stall a frame) maps to async pipeline creation. | M | src/render/glProgram.js:startPrograms |
 | `render/perfMeter, gpuTrail` | GPU timer readout; GPU trail kept beside a crash | Engine | Clean | WebGPU rewrite | Timer queries become WebGPU timestamp queries. | S | src/render/perfMeter.js |
@@ -36,7 +36,7 @@ renderer can key it as `archive_record`.
 | **Weather and Sky**: ported, [[Pick - Weather and Sky]] | | | | | | | |
 | `render/heatHaze, windfallParticles, windfallSway` | Heat Haze and Windfall mod passes | Engine | Can't | — | Ports of demifiend's shaders and particle systems (record open). | — | src/render/windfallSway.js |
 | `render/snowfallGlsl, snowfallSurface` | Snowfall's three snow tiers: meshes and shader | Engine | Cut | WebGPU rewrite | Shader is "our own"; its tiers come from systems/snowfallRuntime (Snowfall port, pinned to the author's C#). | S | src/render/snowfallGlsl.js |
-| **Meadow Grass**: approved in part, [[Pick - Meadow Grass]] | | | | | | | |
+| **Meadow Grass**: ported in part, [[Pick - Meadow Grass]] | | | | | | | |
 | `render/labGrass, grassMeadow, grassPixelArt, meadowArt` | GPU grass blades, meadow sprite blend, pixel grass | Engine | Cut | WebGPU rewrite | Ours. Placement reads DF ground tiles and climate; meadowArt is baked from the owner's PNGs. | M | src/render/labGrass.js |
 | `render/lowPolyTreesGlsl, lowPolyTreesRender` | Low Poly Trees' draw | Engine | Can't | — | Low Poly Trees' geometry, a mod's; atlases are the player's DF nature archives 500-511. No Shores builds its own trees ([[Which Made-for-DFO Mods Come Over]]). | — | src/render/lowPolyTreesRender.js |
 | `render/grahtOakArt, jungleFloorArt, landPropArt` | Code-painted pictures: graht-oaks, jungle floor, landmarks | Content | Clean | TS port | Every texel comes from a seed. Uploaded as pseudo-archives. | S | src/render/grahtOakArt.js |
@@ -57,6 +57,7 @@ renderer can key it as `archive_record`.
 | `gen2/canon` | The canon layer: provinces, ranges, rivers, relief, theatre lookup | Content | Cut | TS port | Reads tamrielGeography (lore), tamrielRelief (the owner's map), tamrielLand.PROVINCE_OF_ID. The only door from generators to canon. | S | src/world/gen2/canon.js:canonTheatre |
 | `gen2/tables, data/{rocks,soils,biomes,species,provinces,styles,settlementTypes,prefabs}.json` | Designer tables and the ten theatres' profiles | Content | Cut | TS port | Each biome names a DF climate byte (mapsTables CLIMATES); provinces.json = 10 lore theatres; prefabs allow an `arch3d` source. | S | src/world/gen2/data/biomes.json |
 | `gen2/bakeCodec, regionBake, regionSampler, gen2Ground, padLaw, manifest, worldManifest.json` | WG2B bake format, stage runner, sampler, the seam, pads, manifest | Engine | Cut | TS port + Rust rebuild | Answers DFU kernel units (`kernelUnits`, `BYTE_METRES`) and blends into the WOODS ground. Decides height, water and pads, so the server must agree. | M | src/world/gen2/gen2Ground.js |
+| **World 2.0 settlements**: ported, [[Pick - World 2.0 Settlements]] | | | | | | | |
 | `gen2/settle/settlementGen, settlementValidate, siteSelect, buildingRecord, data/townBooks.json` | Town generator stages A-G, validator, id and home-key ledger | Gameplay | Cut | TS port + Rust rebuild | Records carry DF building types (buildingNames), talkTopics.makeBuildingKey and homeLaw. Ids and home keys decide ownership. | M | src/world/gen2/settle/buildingRecord.js |
 | `gen2/settle/rmbAdapter` | A Daggerfall town's RMB buildings as building records | Engine | Can't | — | Exists to read RMB blocks (buildingSummaries). | — | src/world/gen2/settle/rmbAdapter.js |
 | `gen2/edit/` (6) | Editor model: layers, undo, revisions, property guard, packages, layouts | Tooling | Clean | TS port (+ Rust for guard) | Pure data. propertyGuard judges protected homes before publish (server side). canonicalJson comes from formats/worldData (generic). | S | src/world/gen2/edit/propertyGuard.js |
@@ -83,6 +84,7 @@ renderer can key it as `archive_record`.
 | `world/lands/` | Landmarks past the Bay: their placement rules and low-poly meshes | Content | Clean | TS port | Procedural meshes ours; reads only terrainSampler scale constants. | S | src/world/lands/landPropMesh.js |
 | `world/urban/` (6) | Town fabric: streets, yards, its model, own pictures | Engine | Cut | TS port | Laid over DF town blocks (mapsFile); styles per lore province. | M | src/world/urban/townFabric.js |
 | **src/world (top), DFU translations** | | | | | | | |
+| **RMB blocks** (`formats/blocksFile`, `world/rmbLayout`), brought over once as data: ported, [[Pick - RMB Blocks]] | | | | | | | |
 | `world/{rmbLayout, rmbFlats, rdbLayout, locationLayout, staticDoors, staticBuildings, buildingSummaries, meshReader, climateSwaps, emissiveTextures, exteriorGlass, billboardXml, smallerDungeons, locationEntrance, groundAlign, arch3dSeams, texRemap, wallModels, npcFlatArchives, natureArchives, buildingNames}` | DFU layout: blocks, flats, doors, mesh reader, climate swaps, names | Engine | Can't | — | 1:1 DFU RMBLayout, RDBLayout, MeshReader, TextureReader and FormulaHelper over BLOCKS/ARCH3D. The game server imports several. | — | src/world/rmbLayout.js |
 | `world/actionSystem` | Dungeon action doors and linked actions | Gameplay | Can't | — | 1:1 DaggerfallAction over RDB records; the game server imports it. | — | src/world/actionSystem.js |
 | `world/{streamingWorld, worldClock, weather}` | Floating-origin streamer, day clock, weather table | Engine | Can't | — | 1:1 DFU StreamingWorld, DaggerfallDateTime and WeatherManager. Keep the floating origin as an idea. | — | src/world/streamingWorld.js |
@@ -103,7 +105,7 @@ renderer can key it as `archive_record`.
 | `world/{prefabNode, prefabColliders, skinnedBake, unityAnimator, unityParticles, shipKit}` | Unity prefab tree, raycast, BakeMesh, Animator and particles, as CSA drives them | Engine | Cut | TS port | Our code, shaped to Mecanim/Shuriken semantics and CSA's serialized fields. Needs native animation and particles. | M | src/world/unityAnimator.js |
 | `world/{horseModel, horseRig, horseView, standingHorses, standFlats}` | 3D horse from the owner's rig; GL half; standing horses | Gameplay | Cut | TS port + WebGPU rewrite | The owner's FBX bake carries. Skinned through formats/morrowind/mwGpuSkin; stands in for DF horse flats (TEXTURE.201). | M | src/world/horseModel.js |
 | `world/{wagonArt, wagonModels, caravanRoomModel}` | Mac's three wagons with painted art; caravan room | Gameplay | Cut | TS port | Built as Horse Cart and Cargo's parts (mod port); art snapped through dfLook. | S | src/world/wagonModels.js |
-| `world/{chestModel (**approved**, "the chest should be ported from DFO", [[Pick - Chest]]), chairSeat, guildFurniture, guildFurnitureArt, signSolid, propBodies}` | Owner's chest, seats, guild furniture, prop colliders | Gameplay | Cut | TS port | The chest wears TEXTURE.067/.000 over ARCH3D chests; propBodies stand on DF flats. | S | src/world/propBodies.js |
+| `world/{chestModel (**ported**, "the chest should be ported from DFO", [[Pick - Chest]]), chairSeat, guildFurniture, guildFurnitureArt, signSolid, propBodies}` | Owner's chest, seats, guild furniture, prop colliders | Gameplay | Cut | TS port | The chest wears TEXTURE.067/.000 over ARCH3D chests; propBodies stand on DF flats. | S | src/world/propBodies.js |
 | `world/{travellerSprites, bandSprites, familyBodies}` | Billboards for road parties, bands, family bodies | Gameplay | Cut | TS port | DF class and monster sprites. | S | src/world/travellerSprites.js |
 | `world/{puddleMask, puddleDry, dryGround, ecotone, landView, flatDistance, naturePicture}` | Puddles, dry ground, biome blend, view distance, nature pick | Engine | Cut | TS port | Read DF tile and flat records. | S | src/world/puddleMask.js |
 | `world/{spawnedDungeons, campShared, raidShared, foeHandover}` | Shared rolls and claims: spawned dungeons, camps, raids | Gameplay | Cut | Rust rebuild | Decide who stands what. raidShared runs Raiding Parties, which comes over as design ([[Which Made-for-DFO Mods Come Over]]); spawnedDungeons reads mapsFile. | S | src/world/spawnedDungeons.js |
@@ -131,6 +133,7 @@ renderer can key it as `archive_record`.
 | `arena/{arenaFloor, arenaPlaques}` | Arena floor instance, champions' plaque wall | Gameplay | Cut | TS port | Ours, set in the Arena colosseum. | S | src/world/arena/arenaPlaques.js |
 | `world/worldOfDaggerfall/` (11) | World of Daggerfall: loader, objects, spawner, camps | Content | Can't | — | A DFU mod made for DFO, ported (LocationLoader.cs); layouts place ARCH3D models. wodMassif (our massif in place of the mod's spires) can be kept. It stays; we design our own elements ([[Which Made-for-DFO Mods Come Over]]). | — | src/world/worldOfDaggerfall/wodLocationLoader.js |
 | **src/ai, src/audio, src/art, src/poi** | | | | | | | |
+| **Enhanced AI** (`ai/nav/`, `ai/tactics` and the rows under it): ported, [[Pick - Enhanced AI]] | | | | | | | |
 | `ai/nav/` (4), `ai/triRaster` | In-house navmesh (Recast-like), collider bake, worker | Engine | Clean | TS port + Rust rebuild | Pure. Foes held on the server need paths there. | M | src/ai/nav/navmesh.js |
 | `ai/{tactics, tacticsClock, foeBlows, puppetBlows, blowShapes, cover, tells}` | Foe tactics brain, telegraphed blows, poise and stagger, cover | Gameplay | Cut | Rust rebuild (+ TS puppet) | Ours, over DFU's EnemyAI, ENEMY_BASICS, MOBILE_TYPES and SKILLS; the game server imports tactics and foeBlows. | M | src/ai/tactics.js |
 | `ai/enhancedMotor` | Wires the brain into the enemy motor | Gameplay | Cut | Rust rebuild | Wraps characters/enemy/enemyMotor.js (DFU's EnemyMotor). | S | src/ai/enhancedMotor.js |
@@ -172,7 +175,7 @@ renderer can key it as `archive_record`.
     arch3dSeams. Its place judge imports tamrielGround, tamrielCountry, tamrielDungeons, ethericSea and worldLanes.
   - (f) **The open country has no ground on the server.** `game-server/src/fieldBody.js` checks only the walking
     pace there.
-- **`ccr-cab30c1a-oddrwb`** (Dungeons 2.0, read at 648073ab): the Forge and the dungeon engine, approved as far as
+- **`ccr-cab30c1a-oddrwb`** (Dungeons 2.0, read at 648073ab): the Forge and the dungeon engine, ported as far as
   they fit ([[Pick - Dungeons 2.0]]).
   - The Forge (`world/forge/forgeGrid`, `forgeMesh`, `forgeBlock`, `forgeDungeon`, `forgePictures`): **Cut**, Rust
     rebuild. The grid, rooms, ways and mesh are ours; the blocks are served as Daggerfall RDB records with its
@@ -181,10 +184,13 @@ renderer can key it as `archive_record`.
     everywhere.
   - The engine's parts (`scenes/dungeon/`, `systems/dungeon/`): the heart **Cut**, Rust rebuild; traps and last fire
     **Cut**, left behind, as they lean on DFU's stats, rest and light table; the director **Clean**, left behind, as
-    the garrison does what it would. **Proposed, awaiting the owner**: moods and dressing **Cut**, their law rebuilt
-    (a style's own faint light, a room's dressing and lights by its purpose, the forged props in place of DFU's
-    sprites); landmarks **Clean**, their law rebuilt (each room named for its purpose, the name on the screen while
-    the player stands in it).
+    the garrison does what it would. **Kept by the owner and ported**
+    ([[What the Owner Kept, Walking the Open Questions]]): moods and dressing **Cut**, their law rebuilt (a style's own
+    faint light, a room's dressing and lights by its purpose, the forged props in place of DFU's sprites); landmarks
+    **Clean**, their law rebuilt (each room named for its purpose, the name on the screen while the player stands in
+    it).
+  - The forged world (`world/buildings/`, `world/props/`, `world/kit/`, `world/procTex/`): **Cut**, brought over whole
+    by the owner's choice and ported ([[Pick - Forged Models]], [[Pick - Procedural Textures]]).
 - **`pve-fixed-levels`**: no change in these paths.
 - **`ccr-d314ccd0-3nwvjt`**: field fixes to `interior/interiorLights` and `road/roadPainter`. Both files are Can't.
 

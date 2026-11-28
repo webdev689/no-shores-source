@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { DEFAULTS, type Overrides, rebind } from '../player/binds.ts';
 import { LiveBinds } from '../player/input.ts';
+import { dialoguePace, setDialoguePace } from '../speech/pace.ts';
 import { KEEP_AFTER_MS, KEEP_AGAIN_MS, keepBinds } from './bindsKept.ts';
 
 /** Accounts that keep `kept` for one signed-in player and answer only while `up`; each save they keep is counted. */
@@ -64,4 +65,29 @@ test('a save the accounts did not take is tried again later, so a bind is not lo
   assert.deepEqual(accounts.kept, { dodge: { keys: ['h', 'mouse4'] } });
   mock.timers.reset();
   delete (globalThis as Record<string, unknown>)['addEventListener'];
+});
+
+test("the dialogue's pace comes with the account, and a pace the player chooses is kept with it", async () => {
+  const stored = new Map<string, string>();
+  const localStorage = { getItem: (key: string) => stored.get(key) ?? null, setItem: stored.set.bind(stored) };
+  Object.assign(globalThis, { addEventListener: () => undefined, localStorage });
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const sent: unknown[] = [];
+  const link = {
+    session: () => Promise.resolve({ id: 'player' } as never),
+    binds: () => Promise.resolve({ binds: null, pace: 'auto' }),
+    keepBinds: (_binds: unknown, pace?: string) => {
+      sent.push(pace);
+      return Promise.resolve(null);
+    },
+  };
+  await keepBinds(link, new LiveBinds());
+  assert.equal(dialoguePace(), 'auto', "the account's pace");
+  await quiet();
+  assert.deepEqual(sent, [], 'nothing sent back for what the account answered');
+  setDialoguePace('click');
+  await quiet();
+  assert.deepEqual(sent, ['click']);
+  mock.timers.reset();
+  for (const name of ['addEventListener', 'localStorage']) delete (globalThis as Record<string, unknown>)[name];
 });

@@ -26,13 +26,13 @@ Only what the player has walked or seen is drawn, never the whole dungeon.
 
 ## How it works
 
-- **Opening.** In a dungeon the land map's key (N, `landMap`) opens it, where on land it raises the [[Held Map]];
-  N again or Escape shuts it. The key strip offers N for the map in a dungeon as on land. The player's eyes stay as
+- **Opening.** In a dungeon the land map's key (M, `landMap`) opens it, where on land it raises the [[Held Map]];
+  M again or Escape shuts it. The key strip offers M for the map in a dungeon as on land. The player's eyes stay as
   they were: the held map's rise into first person is the held map's alone. It covers the whole view at once: the game's
   own picture is drawn first and the map over it, and the interface shows nothing over the paper but the map's own words
   and marks and the controls' sheet. The player stands still while it is up, as with the held map (the frame takes it as
   `looking`), and the pointer is let go. While it is up every key is the map's, so nothing in the game behind it acts; a
-  key held goes on turning or panning it, but a held N never shuts it again.
+  key held goes on turning or panning it, but a held M never shuts it again.
 - **The view** (`mapCamera.ts`). The plan seen along one line, no perspective: a point (x east, y south, z up) lies at
   u = a cos(yaw) - b sin(yaw), v = (a sin(yaw) + b cos(yaw)) sin(pitch) - (z - z0) cos(pitch) from the paper's middle,
   times the scale, where (a, b) is the point less the view's middle and z0 the floor looked at; pitch a quarter turn

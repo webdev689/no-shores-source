@@ -227,18 +227,8 @@ on Cloudflare.
   slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at once, and before the
   snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room hands out gear to
   try the loop with.
-- **The dead** lie where they fell until an ally revives them, holding Use beside them 2 s, or until they ask to respawn
-  once they have lain four seconds; then they stand whole with all three healing charges, the foes leaving them be for
-  three more unless they strike first (a blow, a shot or a spell) ([[Revives]]). A respawn stands them at their
-  activity's checkpoint, near where they fell in a patrol zone or a world boss's node, else at the spawn nearest (in a
-  dungeon before any checkpoint, at its way in, facing into the room); a room with no section stands its fallen again
-  unasked. A body lying in an Elite Dungeon's Court while its Boss stands, or anywhere in an Abyss run with no revive
-  left, takes no ask to respawn; a company all down while the Court's Boss stands, below Abyss, falls back to its
-  checkpoint as the Court starts over, once the last of them has lain four seconds. A dead foe is gone after ten
-  seconds. In an Abyss run each stand takes one of the company's five revives, and the fallen stay down once none is
-  left; when every player in it is down at once and it was never won, the run starts over (`abyss.rs`). A Breach's
-  fallen keep its own times instead, unasked: 10 s at Normal in a running encounter, never at Hard there, where each
-  revive spends one of the attempt's five, and 6 s outside one ([[Breaches]]).
+- **The dead** lie where they fell until an ally revives them or they respawn, as [[Revives]] says, a Breach's by its
+  own times ([[Breaches]]). A dead foe is gone after ten seconds.
 - **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (a patrol's by its number, an Elite Dungeon
   by its place, or a sea island's by its seed, style and continent), its tier and the Unix minute it opens, as
   `Room::dungeon_run` stands it ([[Dungeons]]); an ask no rule lays opens nothing. A patrol's dungeon's run also takes
@@ -519,7 +509,8 @@ node whose gates lead there (`server/arrival.ts`, `gatedFrom`), so one of Saltme
 others. The index lists each node's id, kind, name,
 continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes no player, and
 so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's file. The bake
-takes about 14 s for the nine continents' 92 nodes, a few at a time, and writes about 35 MB in all, a patrol area's file
+takes about 16 s on a CI runner for the nine continents' 164 nodes (155 drawn, nine social spaces), a few at a time,
+and writes about 51 MB in all, a patrol area's file
 the largest at about 1.6 MB (the Gullwing Vale's, its boxes keeping to what is drawn, [[Layouts]], "Boxes"). `server`,
 `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share an id,
 when one is called `index`, or when an id is too long for its rooms' longest name,
@@ -1036,7 +1027,7 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
   [[Prologue]]'s wreck is played so.
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
   city's where any reach in, never its whole section; a foe that chases a player off it walks straight. A node's room
-  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the 90 garrisoned
+  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the garrisoned
   nodes (tested offline, on an idle machine); Saltmere's three zones, baking their public events' grounds too, in
   0.71 to 1.0 s ([[Public Events]]). Their foes' sites, its territories and its runs' beats, stand nothing as a room
   opens; a site's group stands once a player first comes within 150 m of it and its

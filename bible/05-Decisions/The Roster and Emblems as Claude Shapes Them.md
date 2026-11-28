@@ -46,6 +46,8 @@ Appearance button stands where the Emblem slot was, and they show in its corner 
 Replaced in part by [[Chat Comes From DFO With Local, World and Whisper]]: Overlook has text chat, Local, World and
 Whisper. By [[A Player May Mute Another]]: a player may mute another.
 
+Replaced in part by [[The Drowned Vale as Claude Builds It]]: a company holds up to eight, as a Breach's run is for.
+
 Links: [[Accounts]], [[Interface]], [[Gear]], [[Gear as Claude Shapes It]].
 
 Replaced in part by [[Guilds Gain Banners, Levels, Bounties and Outposts]]: the Guild tab is built, and founds a guild

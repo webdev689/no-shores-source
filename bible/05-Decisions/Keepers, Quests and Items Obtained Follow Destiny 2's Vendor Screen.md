@@ -38,3 +38,6 @@ than in their own place, the owner answered: "Yeah I love this"
 - **The keeper stands on a ground painted in their colour**, as built, not in their own place ([[Interface]]).
 - **The work is detailed and finished whole**; the rest is Claude's, the owner's to change:
   [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]].
+
+Replaces in part [[Overlook's Keepers Are the Mage, the Smiths, the Tailor, the Tack and Shape]]: the one screen
+follows Destiny 2's Gunsmith, and the keeper speaks in it.

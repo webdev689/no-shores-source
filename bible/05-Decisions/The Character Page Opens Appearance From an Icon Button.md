@@ -16,7 +16,8 @@ status: in force
   ([[Cosmetics Follow Destiny, Shown in Many Places]]).
 - **It opens a menu to equip emblems, armour dyes and the mount, with a display** of what is worn.
 - **The Art's screen shows the Arts' levels and what comes with them, in detail**
-  ([[Three Factions Keep the Arts, After Destiny 1]], [[Arts Are Overlook's Subclasses]]).
+  ([[Three Factions Keep the Arts, After Destiny 1]], [[Arts Are Overlook's Subclasses]]). Claude's reading, not the
+  owner's words: that its detail is the Arts' levels and what comes with them.
 - How it looks is Claude's: [[Factions and Vendors as Claude Shapes Them]].
 
 Replaced in part by [[Horses Are Items Worn in a Mount Slot]]: the menu equips emblems and dyes; the horse is an

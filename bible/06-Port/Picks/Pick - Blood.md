@@ -1,6 +1,6 @@
 ---
 type: pick
-area: Gameplay
+area: Presentation and Tooling
 verdict: Cut
 effort: M
 status: ported

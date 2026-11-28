@@ -28,4 +28,4 @@ status: in force
   later, as DFO's accounts do.
 - **Discord** is a way to sign in as well, and an account may be linked to Discord.
 - **Persistent state lives in Cloudflare D1**, not PostgreSQL: accounts, characters and their gear. This replaces
-  [[PostgreSQL]].
+  [[PostgreSQL]], and in part [[Server-Authoritative Multiplayer]], what it stores.

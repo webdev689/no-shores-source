@@ -21,6 +21,9 @@ the page moving to `lattymoy.github.io/no-shores-source/`) and "Browser save key
 
 > "Heres the replacement logo"
 
+Told the answer "2. Yes" had been read as reserving the name, and asked whether a player may name a character No
+Shores, the owner chose "No, it's reserved".
+
 ## What it settles
 
 - The game is No Shores: its title on the page, its name in the bible, and the owner's logo as the title on its

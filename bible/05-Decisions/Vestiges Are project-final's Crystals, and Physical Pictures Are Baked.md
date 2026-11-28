@@ -46,3 +46,7 @@ says, the owner chose the first: "#1, also should we stop using R2 or keep using
 - **Currencies, elements, statuses, nodes and the Arts' emblems stay drawn in code.**
 - **Only project-final's drop sprites come over**: not its cache chest, its Bits shard, its enemies, its projectiles
   or its first-person gun.
+
+Replaces in part [[Arts and Loadouts as Claude Shapes Them]] and [[Loot Drops Are Seen, and Ranged Weapons Carry Ammo]]
+(a Vestige is project-final's crystal, and drops move as its loot does) and [[The Audit's Calls Are Claude's]] (Magic
+green and Legendary red).

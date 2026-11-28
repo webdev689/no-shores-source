@@ -627,11 +627,11 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
 - Every ship is a Sloop by the naval rules, whatever is drawn: the Brig's guns and hull are the Sloop's in the fight.
 - Thule's ship is drawn as the Frigate, without the Tithe Ram's iron ram bow ([[Hulls]]): the Tithe Ram is not built.
 - The look and whether the story was played are kept with the character, and in the browser for a page with no
-  accounts. A character from before the four keeps only what its rooms wrote: a body kept before the story was is past
-  it, as the rules read it.
+  accounts. A character kept with no story keeps only what its rooms wrote, and the rules read it as past the
+  prologue.
 - The story's songs are written to its beats' lengths, not timed to their moments: a song begins on the director's
   bar line, so a moment can fall up to a bar from its music.
-- The decks are boxes half a metre across: a deck's camber and the slope of its sheer are steps of 5 cm, a mast or a
+- The decks are boxes laid in 0.3 m squares: a deck's camber and the slope of its sheer are steps of 5 cm, a mast or a
   gun inside its deck is walked through, and its hatches are walked over.
 - The heaps are not in the foes' navmesh: a foe that runs at one stops against it until it clears.
 - The sea fight has no touch controls.

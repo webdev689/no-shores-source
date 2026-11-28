@@ -22,4 +22,7 @@ force.
 
 Where the owner hands a system over ("take some autonomy"), Claude's choices in building it go in one note named for
 it ("Foe Arrivals as Claude Builds Them"), typed `claude-calls`, linking the owner's decision it builds on and listed
-under "Claude's calls" in [[Decisions]]. Each choice is the owner's to change.
+under "Claude's calls" in [[Decisions]]. The few choices Claude makes in building a single decision may instead sit in
+a short "Claude's calls" table at that decision's foot
+([[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]). Each choice is the owner's to
+change.

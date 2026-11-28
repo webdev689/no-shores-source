@@ -10,7 +10,8 @@ status: in force
 ## What it settles
 
 - Every other ship carries its crew on deck and its captain, seen as the player's own hands are.
-- Captains' ships hit less often: a Minor's balls 14 to 33 times in a hundred, a Boss's about 56.
+- Captains' ships hit less often. Claude's numbers, not the owner's: a Minor's balls 14 to 33 times in a hundred, a
+  Boss's about 56.
 
 ## Claude's calls
 

@@ -5,6 +5,7 @@ import { KEEP_AFTER_MS, keepBinds } from '../../client/src/game/bindsKept.ts';
 import { AccountLink, type Kept } from '../../client/src/network/accounts.ts';
 import { BIND_IDS, DEFAULTS, rebind } from '../../client/src/player/binds.ts';
 import { LiveBinds } from '../../client/src/player/input.ts';
+import { PACES } from '../../client/src/speech/pace.ts';
 import { handle } from './accounts.ts';
 import { accounts } from './accountsForTests.ts';
 import { BINDS_MOST } from './binds.ts';
@@ -14,17 +15,38 @@ test("a player's binds are kept with their account alone, and only binds the gam
   const { ask } = accounts();
   assert.equal((await ask('GET', '/v1/binds')).status, 401, 'signed in only');
   const token = (await ask('POST', '/v1/guest')).body['token'] as string;
-  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds: null }, 'none kept yet');
+  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds: null, pace: null }, 'none kept');
   const binds = { jump: { keys: ['c'], pad: ['B'] }, crouch: { keys: [' '] }, dodge: { pad: ['A'] } };
   assert.equal((await ask('PUT', '/v1/binds', { binds }, token)).status, 200);
-  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds });
+  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds, pace: null });
   const other = (await ask('POST', '/v1/guest')).body['token'] as string;
-  assert.deepEqual((await ask('GET', '/v1/binds', undefined, other)).body, { binds: null }, "another's are their own");
+  const none = { binds: null, pace: null };
+  assert.deepEqual((await ask('GET', '/v1/binds', undefined, other)).body, none, "another's are their own");
   for (const refused of ['jump', ['jump'], null])
     assert.equal((await ask('PUT', '/v1/binds', { binds: refused }, token)).status, 400, JSON.stringify(refused));
   const huge = { binds: { jump: { keys: ['a'] } }, padding: 'x'.repeat(BINDS_MOST) };
   assert.equal((await ask('PUT', '/v1/binds', huge, token)).status, 400, 'past its size');
-  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds }, 'what was kept stands');
+  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds, pace: null }, 'kept stands');
+});
+
+test("the dialogue's pace is kept beside the binds, and a body without one keeps the pace kept", async () => {
+  const { ask } = accounts();
+  const token = (await ask('POST', '/v1/guest')).body['token'] as string;
+  const binds = { jump: { keys: ['c'] } };
+  assert.equal((await ask('PUT', '/v1/binds', { binds, pace: 'auto' }, token)).status, 200);
+  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds, pace: 'auto' });
+  assert.equal((await ask('PUT', '/v1/binds', { binds: {} }, token)).status, 200);
+  assert.deepEqual(
+    (await ask('GET', '/v1/binds', undefined, token)).body,
+    { binds: {}, pace: 'auto' },
+    'an older page',
+  );
+  assert.equal((await ask('PUT', '/v1/binds', { binds, pace: 'fast' }, token)).status, 200);
+  assert.equal((await ask('GET', '/v1/binds', undefined, token)).body['pace'], 'auto', 'a pace the game lacks: kept');
+  for (const { value } of PACES) {
+    assert.equal((await ask('PUT', '/v1/binds', { binds, pace: value }, token)).status, 200);
+    assert.equal((await ask('GET', '/v1/binds', undefined, token)).body['pace'], value, 'every pace the page offers');
+  }
 });
 
 test('a page of another build keeps what this one knows of its binds, and the rest is left out', async () => {
@@ -41,7 +63,7 @@ test('a page of another build keeps what this one knows of its binds, and the re
   };
   assert.equal((await ask('PUT', '/v1/binds', { binds }, token)).status, 200);
   const kept = { jump: { pad: ['B'] }, ready: { keys: ['h'] } };
-  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds: kept });
+  assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds: kept, pace: null });
 });
 
 test('every control bound anew to the longest names fits the body with room to spare', async () => {

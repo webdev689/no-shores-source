@@ -169,7 +169,8 @@ The sea is split into nine waters, one an island ([[The Waters Come From the Isl
 ## Traffic
 
 Friendly ships sail between the port cities all the time, seen from land and sea (`traffic.rs`, `traffic_routes.rs`).
-The numbers are Claude's, under the owner's "Friendly ships should dynamically travel. Visible on land and sea".
+The numbers are Claude's ([[The Sea as Claude Shapes It]], "Friendly ships"), under
+[[The Waters Come From the Islands]].
 
 - **Main ports.** Three port cities remain: Overlook in home waters, Sunspire and Rimeholt in the Grey Tithe's
   ([[Three Port Cities Remain, and the Others Are Desolate and Destroyed]]). Sunspire's and Rimeholt's seas are locked

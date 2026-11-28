@@ -111,9 +111,10 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   once another is worn: its harm and healing (the Sunwell's healing each second by its caster's Divine level) by
   `levels.power`, and by `levels.lasting` how long the Sunwell, the Duskraven and Dusk Daggers last, the buffs the
   spells give (Quicken's Haste, Momentum's and Resolve's Crit, Vanish's veil), Arc Lash's Charge, the Expose of Dusk
-  Daggers, Searing, the Duskraven's bolts and Overload, the Sunwell's Linked linger and Dread's seconds; 0.6 at level 1
-  up to 1.0 at level 5, the spells as written ([[Arts]]). The Sunwell's Linked damage share is a buff: its time is
-  weighed, its 1.2 is not. A spell keeps its Art's level and Core from its cast.
+  Daggers, Searing, the Duskraven's bolts and Overload, the Sunwell's Linked linger and the seconds each fragment
+  adds, Dread's among them; 0.6 at level 1 up to 1.0 at level 5, the spells as written ([[Arts]]). The Sunwell's
+  Linked damage share is a buff: its time is weighed, its 1.3 is not. A spell keeps its Art's level and Core from its
+  cast.
 - **At the counters.** The room serves a faction's asks (pledge, wares, package) and its Art's (rise, fragment) only
   within reach of that faction's counter, as it serves a vendor's ([[Gear]], "In the rooms"); the Test Ground's stall
   serves them all.

@@ -38,13 +38,13 @@ DFO's Dungeons 2.0: the Forge, which lays every dungeon in blocks of DFO's own, 
 - **The heart**: the end room is held by its guardian, and a cache beside it opens when it falls; its stone that
   carried the player back to the way in becomes the return portal out of the dungeon.
 
-## Proposed, awaiting the owner
+## Kept by the owner
 
 - **Its scenery's law**: a room's dressing on its quiet cells, laid by the room's purpose with the forged props in
   place of Daggerfall's scenery sprites, and its lights by kind, each in its own colour; each style's own faint light
   (its mood); and each room named for its purpose, the name on the screen while the player stands in it (its
-  landmarks). The owner asked that props be laid; whether DFO's dressing, moods and landmarks come over is the
-  owner's call.
+  landmarks). The owner kept DFO's dressing, moods and landmarks
+  ([[What the Owner Kept, Walking the Open Questions]]).
 
 ## What stays behind
 

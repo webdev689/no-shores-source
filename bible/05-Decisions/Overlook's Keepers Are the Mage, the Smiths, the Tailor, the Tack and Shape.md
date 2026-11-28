@@ -36,7 +36,10 @@ time left, and the footer's keys.
 - **Shape**, a mysterious figure, comes on Friday and stays until Sunday evening, for now only in Overlook, at one
   place each week, chosen at random and kept all that week. Shape sells random Legendary and Atheric gear for
   **Shapes**, a new currency found only in Elite and Abyss content: the tiers the owner named for the seas a voyage
-  chooses ("The Tiers Are Normal, Elite and Abyss", on pull request #82), today Rough and Storm.
+  chooses ([[The Tiers Are Normal, Elite and Abyss]]).
+
+  Replaced in part by [[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]: Shapes
+  come only from the weekly Abyss content.
 - **One screen for every keeper**, after the references, and every keeper speaks lines of their own, true to the lore,
   under [[Dialogue]].
 

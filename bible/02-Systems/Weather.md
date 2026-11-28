@@ -93,5 +93,4 @@ the tundra's fall is snow by night and sleet by day.
 ## Limits
 
 - A place's weather is read in its own air: at a coast the sea's and the island's are two airs over one pattern.
-- Shelter is to the 2 m cell: past a roof's open edge (an eave, an arch's mouth) the ground stays dry up to a
-  metre and a half out.
+- Shelter is to the 2 m cell: past a roof's open edge (an eave, an arch's mouth) the ground stays dry up to 1.8 m out.

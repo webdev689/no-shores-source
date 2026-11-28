@@ -282,6 +282,9 @@ its kind and rank, and a dismantled Atheric gives 3 Essence ([[Gear]], "A kill's
 Replaced in part by [[The Perk Pass as Claude Shapes It]]: a named piece wears its own look, and a rolled one climbs the
 metals' and sets' ladders with its rarity and level, so every model the forge draws is worn.
 
+Replaced in part by [[Weapons Are a Melee and a Ranged Loadout]] and [[Arts and Loadouts as Claude Shapes Them]]: the
+hands give way to two weapon slots, Melee and Ranged.
+
 Replaced in part by [[Factions and Vendors as Claude Shapes Them]]: each faction's cape is a cloak that belongs to it
 ([[Factions]]).
 

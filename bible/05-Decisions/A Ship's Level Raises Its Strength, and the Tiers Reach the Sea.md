@@ -18,3 +18,6 @@ status: in force
   land ([[Naval Combat]], [[Foes]]).
 - At sea, the Elite and Abyss tiers raise the ships' levels and their drops as they do on land; they do not change
   which ranks come ([[Gear]]).
+
+Replaced in part by [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]: the seas lose
+their Elite and Abyss tiers for now, every sea sailing at Normal.

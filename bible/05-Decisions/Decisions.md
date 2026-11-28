@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
 - [[Other Players' Weapons Glow in Their Element]]
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
@@ -45,8 +46,6 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Ships' Lanterns Come Over From DFO]]
 - [[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]
 - [[The Wreck's Stern Windows Glow]]
-- [[Ship Models Live on R2]]
-- [[The Sloop's Trim]]
 - [[The Server Gets Its Own Rules]]
 - [[The Co-Dev's Toolkit, Whole]]
 - [[Readers of Our Own Formats Only]]
@@ -63,7 +62,6 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[First-Person Placement Is Our Own]]
 - [[Overlook Is a Shared World After Destiny 1]]
 - [[Each Continent Is One Biome]]
-- [[The Continents' Biomes]]
 - [[Gameplay Starts With the Shared Rules]]
 - [[Messages Are FlatBuffers]]
 - [[The Server's Shell Is in server]]
@@ -90,7 +88,6 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Gear Screens Follow Destiny, on Enhanced Plus]]
 - [[The Ship Is Managed and Walked From the Sea's Panel]]
 - [[The Sloop Is About 18 m Long]]
-- [[The Audit's Calls Are Claude's]]
 - [[The Water Is Stylised Realism]]
 - [[The Menu Follows Destiny, the Vault and Vendors in the Social Space]]
 - [[Pixelify Sans Is Overlook's Font]]
@@ -433,6 +430,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]
 - [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
+- [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
+- [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
 
 ## Claude's calls
 
@@ -482,9 +481,11 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]
 - [[Lights as Claude Builds Them]]
 - [[Island Textures as Claude Builds Them]]
-- [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
-- [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
 - [[The Sea's Polish as Claude Builds It]]
+- [[Ship Models Live on R2]]
+- [[The Audit's Calls Are Claude's]]
+- [[The Sloop's Trim]]
+- [[The Continents' Biomes]]
 
 ## Replaced
 

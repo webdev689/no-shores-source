@@ -243,7 +243,7 @@ fight's readout").
   3D view's 2 km close-up about 7 s in Node (3 s uncarved), so a node's carving fills in over a few seconds.
 - The layouts' streets and yards are not painted on the editor's ground, and nothing grows there: the game's
   ground paint and nature are the game's.
-- Building the layouts near the camera takes the page's thread about 0.25–0.6 s after each change (in Node, for the
+- Building the layouts near the camera takes the page's thread about 0.25 to 0.6 s after each change (in Node, for the
   Saltgrass Downs and its neighbours), on top of the worker's replanning, so the view stalls that long once.
 - All of a landmass's layouts are planned again after every change, not only those it touches.
 - A paragraph breaks only at spaces, never after a hyphen, and a control's words that reach the panel's edge run on

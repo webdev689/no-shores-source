@@ -154,7 +154,7 @@ the hilt, guard and trim the forge marks, laid across the trim's span of light i
 (`trimOf`). Bare hands take iron's.
 
 A dagger's or a sword's blade layers, right hand and left, reach the game from a `forge` run asked for by hand with
-`firstperson` ([[Sprite Forge]], "Running it"); until a metal's are published, its blade draws as it did.
+`firstperson` ([[Sprite Forge]], "Running it"); a metal with none draws its blade whole, hand and blade one picture.
 
 ### On the screen
 
@@ -250,4 +250,4 @@ and motes drift up its sides, drawn with the fight's display ([[Combat]], "Heali
 - The Wraith Mist barding draws nothing from the saddle, and about a tenth of the hide keeps the bay's colour under a
   coat ([[Gear]], "Limits"). There is no cart, bench wagon, petting or feeding.
 - A cast always shows both casting hands; no spell is held ready in a free hand beside a weapon.
-- The tools, the instruments and the held map are not drawn.
+- The tools and the instruments are not drawn.

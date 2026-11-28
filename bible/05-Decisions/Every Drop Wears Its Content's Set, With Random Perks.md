@@ -22,6 +22,8 @@ Asked what a Legendary or Atheric drop should be, the owner chose:
 - **A Legendary drop is never another content's named piece**; the Atherics stay the unique named pieces they are
   ([[Everything Carries a Set Name, and Perks Roll by Pool]]).
 
+Replaces in part [[Gear as Claude Shapes It]]: a Legendary Vestige opens to a rolled piece in its content's set look.
+
 How it works: [[Gear]].
 
 Replaced in part by [[Magic and Rare House Pieces Drop in the World, for the Pledged House]]: one in ten of the world's

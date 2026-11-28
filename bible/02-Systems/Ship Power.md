@@ -61,11 +61,11 @@ are in [[Crew]].
   gear by colour: [[Activities]], "The band"); its chest holds three (2 to 4 each), Heartwood 25% and 5% a rank (a
   chest is rolled at a Miniboss's or a Boss's) and a module always. An island's wreckage
   holds one (1 to 2), Heartwood 1.5% and a module 3%, so a cove's two or three wrecks together hold less than a Minor
-  ship's whole lot; an isle's three (3 to 6) and one in five. A sea Breach's hold always
-  holds a module, three materials of 4 to 8 and two Heartwood. Every Heartwood and module chance is raised by the
-  voyage's tier, as a kill's chances are. A module is coloured as a Vestige from a foe of its source's rank ([[Gear]],
-  "Vestiges"): a piece its ship's, a chest the rank it is rolled at, a cove's wreckage a Minor's, an isle's an
-  Elite's, a Breach's a Boss's; never past what its level could drop.
+  ship's whole lot; an isle's three (3 to 6) and one in five. The rules keep a sea Breach's hold too, a module always,
+  three materials of 4 to 8 and two Heartwood, but no sea Breach stands to roll it. Every Heartwood and module chance is
+  raised by the voyage's tier, as a kill's chances are. A module is coloured as a Vestige from a foe of its source's
+  rank ([[Gear]], "Vestiges"): a piece its ship's, a chest the rank it is rolled at, a cove's wreckage a Minor's, an
+  isle's an Elite's, a Breach's a Boss's; never past what its level could drop.
 - **The Shipwright** sells six modules a day (the clock's, from 09:00 UTC: [[Activities]]), three Rare and three Magic,
   at the buyer's ship's level, at the Harbourmaster's counter in a social space (`Vendor::Shipwright`, the vendors'
   third).

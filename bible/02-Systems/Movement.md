@@ -68,7 +68,7 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   its head stops at the lowest underside over it: its feet stay that far below and its upward speed ends. A crouched
   body under a ceiling too low to stand stays crouched, and a crouched jump there leaves it crouched; pressed into a
   wall there, it does not start a climb, since a climb stands it up. A lip is a
-  block's top, as before, and a slab overhead is never in the way, so it is never caught as a lip; a lip with no room
+  block's top, and a slab overhead is never in the way, so it is never caught as a lip; a lip with no room
   to stand over it, under a floor above, is not gone over.
 - **Terrain.** The blocks stand on a terrain: any ground known by its height at a point (`Terrain`), so the rules
   need nothing of the crate that makes it. A node's room stands its bodies on the [[Land]]'s window round its node,

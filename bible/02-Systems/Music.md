@@ -60,7 +60,7 @@ code:
 The game's music: DFO's own FM synthesiser playing scores written as notes in code, synthesised while the game runs
 ([[Music and Ambience Come From DFO's Synthesiser]], [[Pick - Music]]); the Drowned Vale's scores are written for
 instruments recorded on Freesound ([[The Drowned Vale Has Its Own Music and Ambience From Freesound]]), each played on
-its pick once the owner has picked it and on the synthesiser until then. Out of danger a calm piece comes now and then,
+the recording the owner picked, and on the synthesiser until it has come. Out of danger a calm piece comes now and then,
 at sea, in the social space and on the islands, with minutes of silence between pieces
 ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); music comes as danger nears, grows into the
 fight a layer at a time on the bar line, and falls back to silence when it ends. A fight's music never plays the same
@@ -274,9 +274,11 @@ on, and the sky over it.
     flute falling from the fifth over the marimba, the bassoon under it) and Peat (A Aeolian in 5/4 at 64, the oboe over
     a kalimba); cold, Floe (F Aeolian in 3/4 at 60, a flute over the harp's open fifths, the horn answering) and Polar
     Night (B flat Aeolian in 5/4 at 66, a fiddle over plucked strings, the cello under it). No two calm pieces anywhere
-    share their verse's chords or their opening, nor more bars of tune than the older pieces did, and none but an older
-    piece written so holds its tune or counter-line a half step from its pad; two pieces at home in one key share no
-    intro's bass, no first two notes and no closing bars, an octave apart or not (`variety.test.ts`).
+    share their verse's chords or their opening, nor more than three bars of tune at the same places in the bar or
+    four in any rhythm; none holds its tune or counter-line a half step from its pad but the nine written with that rub
+    as their colour (Moorlight, Cairn, Sunscorch, Mistwrack, Rime, Saltmere, Lamplight, the Tithe and Night Watch);
+    two pieces at home in one key share no intro's bass, no first two notes and no closing bars, an octave apart or not
+    (`variety.test.ts`).
   - The sea's, two to a sky: Open Water (D Dorian in 6/8, a horn over the harp's long swell) and the Long Swell (E
     Dorian at 76, a fiddle falling from the tonic over the harp); Still Water (A minor at 56, a low flute over the
     piano's quarters) and Glass (B Aeolian at 52, a low clarinet falling over the harp, a flute far over it); Night
@@ -285,7 +287,7 @@ on, and the sky over it.
 - **The sea's band**: three songs for fiddle, flute, whistle, harp and bodhran over strings, horns and timpani: the
   storm (D Aeolian), landfall (3/4 at 88, D Mixolydian: a homecoming, the fiddle's tune and the whistle's over held
   strings and horn, the harp rolling each chord, the harbour's bell; [[Landfall Is Kept as Made Again]]; its whistle
-  now an octave down, under the ceiling) and the sea fight (D minor). The storm (`seaFights.ts`) is twelve takes: the
+  set an octave down, under the ceiling) and the sea fight (D minor). The storm (`seaFights.ts`) is twelve takes: the
   drive growing in, the horn's theme (on the strings, with the brass, or answered over turned chords), the second
   harmony's unrest (bare, or with a line on the horn or the strings) and the breath of drive, choir and bass, each in
   one of three feels of the drive, the bass, the timpani and the choir's voicing. The sea fight is twelve: an intro of
@@ -414,12 +416,13 @@ story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as 
   heard. On those eighty, a family's fight hears no pairing of takes again for eight minutes; the first pairing heard
   again comes after 8.6 minutes or more in green's, 10.4 in dry's, 20.3 in wet's, 22 in cold's, 9.4 in a boss's phase
   and 11.7 in the sea's fights; past that a long fight hears its pairings again.
-- The islands' third and fourth pieces, the Ropewalk, the sea's second pieces, the families' added takes and their
-  second endings are checked by their notes (their lengths, metres, ranges, the ceiling, the leitmotif, their
-  variety), not yet heard by the owner.
+- The islands' third and fourth pieces, the Ropewalk, the sea's second pieces, the families' takes over turned
+  chords, their third breaks and breakdowns and their second endings are checked by their notes (their lengths,
+  metres, ranges, the ceiling, the leitmotif, their variety), not yet heard by the owner.
 - The arranger's memory lasts while the game runs; a new session's first fight may open as the last session's did.
-- **The Drowned Vale's music is not yet heard on its instruments.** None of its 21 `music.*` cues is picked, so it
-  plays on the FM bank; no pick has a `root` yet. Its levels against the FM songs, the sampled voices' gains and the
-  loudness of every Vale song are not measured, and no take has been heard by the owner.
+- **The Drowned Vale's music is not yet measured on its recordings.** All 21 of its `music.*` cues are picked, the
+  14 pitched ones with their `root`, so it plays on recordings once they have come. Its levels against the FM songs,
+  the sampled voices' gains and the loudness of every Vale song are not measured, and no take has been heard by the
+  owner.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

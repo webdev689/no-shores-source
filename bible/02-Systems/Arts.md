@@ -159,15 +159,12 @@ asks for a cast, and how each spell looks.
   fragments it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
   empty, one from before levels owns what its Cores held, and a broken one is made whole on reading ([[Gear]]).
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a fragment of the
-  player's choice owned at each rise; the faction also sells fragments ([[Factions]]). The level weighs every spell:
-  its harm and healing, and how long it and everything it gives lasts (the Sunwell, the Duskraven and Dusk Daggers;
-  Haste, the Crits and the veil; Arc Lash's Charge, the Expose that Dusk Daggers, Searing and the Duskraven's bolts
-  give, the Sunwell's Linked linger, Overload's Expose with a Charge, and the seconds each fragment adds), at 0.6 of
-  the numbers below at level 1 up to the numbers below at level 5. A spell keeps its Art's
-  shares and Core from its cast: a spell still out after a swap keeps the Core of the Art that cast it, and Linked
-  heals by the share of the Sunwell that gave it, even after its caster leaves. The cards show each number with the
-  worn Core folded in, and a fragment's words name its seconds at the level worn. A Test Ground player starts every
-  Art at level 5 owning every fragment.
+  player's choice owned at each rise; the faction also sells fragments ([[Factions]]). The level weighs every spell's
+  harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
+  below at level 5 ([[Factions]], "Power by level"). A spell keeps its Art's shares and Core from its cast: a spell
+  still out after a swap keeps the Core of the Art that cast it, and Linked heals by the share of the Sunwell that gave
+  it, even after its caster leaves. The cards show each number with the worn Core folded in, and a fragment's words
+  name its seconds at the level worn. A Test Ground player starts every Art at level 5 owning every fragment.
 - **A room without Arts.** A room told to forbid them (`Room::forbid_arts`), as the prologue's wreck's is
   (`Room::story_wreck`), takes no cast and charges nothing, a kill's share included; no fragment of a Core works; a blow
   in an Art's element is no more than another; and the player's gear says Art 0, its Anima and Tenets empty.

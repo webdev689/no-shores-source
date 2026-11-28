@@ -48,7 +48,8 @@ file is read.
   spar, canvas and iron painted on the same surface and finish. `flagPictures()` answers a flag a side (a player's, a
   friendly ship's and the Grey Tithe's), 64 texels square: the side's ground over a faint weave, and
   the faction's emblem the plates show in its middle, two texels a pixel across and three down, so it stands square
-  on a flag half again as long as it is deep.
+  on a flag half again as long as it is deep; then one each flag a player may dress their ship in, its ground and its
+  device in its ink, and one each emblem a player may wear, its sign on its own ground.
 - `pictureSize(archive, record)` gives a record's size and frames from the catalog; `climateArchive` moves an
   archive to a climate (desert, mountain, temperate, swamp) and season (summer, winter, rain); `PALETTE_RGB` holds
   the 256 colours; `DRESSING_ARCHIVE` names the dressing in the desert's numbering.

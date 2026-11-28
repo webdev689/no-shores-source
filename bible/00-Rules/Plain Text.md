@@ -8,7 +8,7 @@ words a newcomer would use. Nothing reads as AI text: no stock phrases, no flour
 say little. Nothing is bloat: a line that adds nothing goes. The owner's example: not saying XP everywhere, but
 showing an item's growth as a square filling round its locked nodes and a gauge on its icon.
 
-**Why.** The owner set it ([[Text Is Plain]]), the growth a square since
+**Why.** The owner set it ([[Text Is Plain]]), and the growth a square in
 [[A Hover Card's Perks Are Their Icon and a Short Line, and Plain Text's Growth Is a Square]].
 
 **Checked by.** The plain text check, on the content's strings but its lore books and the world's briefs and data:

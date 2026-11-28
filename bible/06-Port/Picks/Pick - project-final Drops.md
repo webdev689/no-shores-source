@@ -1,6 +1,6 @@
 ---
 type: pick
-area: Gameplay
+area: project-final
 verdict: Cut (the drop arc is named after Destiny's engrams)
 effort: M
 status: ported

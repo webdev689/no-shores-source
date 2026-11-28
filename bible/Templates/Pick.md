@@ -3,7 +3,7 @@ type: pick
 area:
 verdict:
 effort:
-status: proposed
+status: approved
 dfo_paths: []
 dfo_commit:
 ---

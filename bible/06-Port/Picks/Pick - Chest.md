@@ -1,6 +1,6 @@
 ---
 type: pick
-area: Gameplay
+area: Engine and World
 verdict: Cut (it wears Daggerfall's pictures)
 effort: S
 status: ported

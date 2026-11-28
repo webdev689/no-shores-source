@@ -98,8 +98,8 @@ small zones across the island, twenty deep ([[Passages Web Out From the Patrol Z
 - **Each zone** is drawn its ground (under ground, a style by depth, chalk and barrow among them, a Hold's never the
   cells, whose rooms are all too small for its ring and which lay no great room: one drawn there is laid in its depth's
   next style, `held_ground`; above ground, a
-  hollow of six forms), its size (small, medium or large, 40, 35 and 25 in a hundred to depth 10 and 15, 45 and 40
-  past it, a lamp's zone and a vault medium at least), its deal (a lamp at every fifth depth, else a skirmish, a
+  hollow of six forms), its size (small, medium or large: 40, 35 and 25 in a hundred to depth 10, and 15, 45 and
+  40 past it; a lamp's zone and a vault medium at least), its deal (a lamp at every fifth depth, else a skirmish, a
   mission of seven, a vault, a vein or a reliquary, by weight; a vault only under ground, its draw above ground a
   mission), its currents (none to three by depth, three in four a
   bane, each one its deal takes, none saying again what the week's two modifiers do: `Current::fits`,

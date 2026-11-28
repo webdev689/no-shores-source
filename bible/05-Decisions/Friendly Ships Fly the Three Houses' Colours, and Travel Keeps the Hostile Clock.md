@@ -71,11 +71,16 @@ Asked whether each hull's eye frames well in the sea fight's aim, the owner answ
   them ([[Revives, Respawns and Relogs as Claude Shapes Them]]), and so do a sea island and its dungeon: each stands at
   the tier the voyage set out at, as a node landed at does, and asks the one sea, at Normal, of its island
   ([[Islands]]).
+  Replaces in part [[A Ship's Level Raises Its Strength, and the Tiers Reach the Sea]]: the tiers do not reach the sea
+  for now.
 - **A player may travel aboard a company member's ship** ([[Shipyard]], "Limits").
 - **A Boss still wins against a lone Sloop, but a Sloop can outsail it and escape** ([[Naval Combat]]).
 - **The hit side's red outline stays off the ship's console.**
 - **Travel no longer resets the hostile roll**: its clock keeps counting through a travel, so one who keeps travelling
-  meets hostile ships as often as one who sails. Travel has no cooldown.
+  meets hostile ships as often as one who sails. Travel has no cooldown. Replaces in part
+  [[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]] and
+  [[Home Waters Shelter Fully, Islands Keep Clear of the Lanes, and Travel Fades Out and In]]: a travel does not hold
+  the next hostile roll back.
 - **Travel's three small faults are fixed.**
 - **The week's run is entered only with the ship docked at a port.**
 - **A parked ship's plate follows its player's username and guild tag** as they change while ashore, as it follows

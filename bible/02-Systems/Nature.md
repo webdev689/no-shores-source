@@ -171,18 +171,17 @@ Each frame a page calls `update` with the camera and the ground, then `drawInto`
 
 ## What it costs
 
-A frame in headless SwiftShader at 1280 x 720, every tile in reach scattered, the view held still once two frames in
-a row draw the same, on foot at the node's arrival and 60 m straight up from there: before the baked flora
-(code-made meshes, near to 700 m, far to 3 km) and with it now, measured one after the other. Triangles and draw
-calls are the whole frame's, shadows included; the time is SwiftShader's own GPU time a frame, which counts every
-pixel shaded on the CPU and swings with what else the machine runs, so only a pair measured together compares.
+A frame in headless SwiftShader at 1280 x 720, every tile in reach scattered, the view held still once two frames in a
+row draw the same, on foot at the node's arrival and 60 m straight up from there. Triangles and draw calls are the whole
+frame's, shadows included; the time is SwiftShader's own GPU time a frame, which counts every pixel shaded on the CPU
+and swings with what else the machine runs, so only figures measured together compare.
 
-| From | Before: triangles, draws, ms | Baked: triangles, draws, ms |
-|---|---|---|
-| The Elder Thicket (woodland), on foot | 4,899,256, 475, 8,049 | 3,499,493, 384, 10,807 |
-| The Elder Thicket, 60 m up | 4,857,852, 488, 8,106 | 3,620,747, 396, 10,405 |
-| The Emerald Tangle (rainforest), on foot | 5,360,198, 837, 7,292 | 3,304,028, 508, 11,548 |
-| The Emerald Tangle, 60 m up | 5,382,482, 856, 7,276 | 3,277,338, 563, 11,455 |
+| From | Triangles, draws, ms |
+|---|---|
+| The Elder Thicket (woodland), on foot | 3,499,493, 384, 10,807 |
+| The Elder Thicket, 60 m up | 3,620,747, 396, 10,405 |
+| The Emerald Tangle (rainforest), on foot | 3,304,028, 508, 11,548 |
+| The Emerald Tangle, 60 m up | 3,277,338, 563, 11,455 |
 
 Where the time goes, in the woodland on foot: with every near mesh's pixels cut at once, the frame takes about 60%
 of its time, so the near meshes' cards are most of the rest; their lighting and normal map are little of it, as
@@ -192,8 +191,7 @@ box their frames fill and read two frames, not four.
 
 ## Limits
 
-- On SwiftShader a forest's frame is still slower than the code-made meshes' was (see What it costs); a real GPU's
-  cost is unchecked.
+- Its cost is measured on SwiftShader alone (see What it costs); a real GPU's cost is unchecked.
 - The sprites' frames are blended, not morphed: between two azimuths a far plant shows a soft double image.
 
 - Only the near plants within the near shadow map's square cast; past it the contact shade stands in under each one.

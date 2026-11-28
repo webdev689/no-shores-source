@@ -129,8 +129,8 @@ strikes ([[Public Events]]).
   only once it has fought its target 5 s. A fighter that strikes it draws it at once, unless the one it fights stands
   within its reach and 0.3 m (as DFO's foes keep a target in sight within 2 m), or a blow drew it in the last 5 s.
   Backing off or running, no blow draws it; mid-blow, winding up or reeling, it turns once free. With one fighter in
-  sight a foe fights as it always did; turns, the beat, the line, the flanker, the chase and the leash stay each
-  target's own.
+  sight a foe fights that one; turns, the beat, the line, the flanker, the chase and the leash stay each target's
+  own.
 - **Moving.** A foe walks and runs at three quarters of a player's pace, 3.3 and 5.7 m/s
   ([[Foes Walk and Run at Three Quarters of a Player's Pace]]). It asks no more of itself (`FOE_PACE`), crossing a
   climb or a drop too: its slower moves
@@ -317,8 +317,9 @@ strikes ([[Public Events]]).
 A foe answers as a person would, no faster and no surer, at the fight's pace. Alert and seeing a swing begin at it (the
 striker within its reach and a metre, aiming at it, and in front of it: a blow from more than 110 degrees off its facing
 is not seen coming), it waits its reaction time (13 to 22 ticks by its role and rank, a person's 220 to 370 ms) at the
-swings' pace: every swing takes three quarters of its old time ([[Combat]]), and so does reading one, 10 to 17 ticks, so
-a foe answers a swing about as often as it did. Then it decides once, by its own shares and what it is doing. A parry
+swings' pace: a player's swing takes three quarters of the swing law's time ([[Combat]]), and so does reading one, 10
+to 17 ticks, so a foe answers a swing in time as often as at the law's own pace. Then it decides once, by its own
+shares and what it is doing. A parry
 presses the guard 2 to 14 ticks before the blow lands, by the dice, as a person's timing wanders: within 9 (a foe's
 parry window, shorter than a player's 15) the window spans the landing, earlier it has closed and the guard only
 blocks; never later than 2 ticks before. A block raises the guard only if its window will have closed before the blow
