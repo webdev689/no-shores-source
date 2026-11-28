@@ -174,7 +174,7 @@ export function waterNamer(rules: WatersRules, table: WatersTable): (point: Poin
 /** Each holder's word, as the held map's key names it. */
 const HOLDER_WORDS = new Map(MAP_HOLDER_WORDS);
 
-/** The water as the status line names it: "The Fen Deeps, levels 22-26, Grey Tithe"; home waters by their holder
+/** The water as the status line names it: "The Fen Deeps, levels 22-26, The Grey Tithe"; home waters by their holder
  *  alone. */
 export function waterWords(water: WaterNamed): string {
   const name = water.name ?? 'Open sea';

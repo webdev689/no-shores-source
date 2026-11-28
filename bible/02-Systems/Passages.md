@@ -465,7 +465,7 @@ back, to the patrol zone from a zone, or to the hub, told why (`wayOut`, `tripOr
 Held in a passage zone, under ground or above, the held map shows the web as a land sheet (`passageSheet`,
 [[Held Map]], "On land") in place of the land's: every zone a mark at its place by its deal's glyph, each deal by its
 kind's own on the passages' ringed disc (a Vault a strongbox, a Reliquary a casket under a peaked lid, a Reckoning
-three heads, an Ambush two waves, a Sever three tallies struck through), a Skirmish the land's crossed blades, a Vein
+three heads, an Ambush three waves, a Sever three tallies struck through), a Skirmish the land's crossed blades, a Vein
 its resource's mark, a lamp its lamp, burning gold once lit this week; the map's table saying each. Each zone is named
 beside its mark by its foes' levels as its sign says them ("Foes 15-18"; a lamp by its number too, "Lamp 2 lit · Foes
 7-10" once lit this week), in the loss's ink where they stand too strong for the player, the table keying that red

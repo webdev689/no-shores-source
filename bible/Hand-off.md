@@ -145,7 +145,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
   a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) wait for
-  #281, which rebuilds that map. The passages' E words say "Light" at a Kindle and "Kindle" at a lamp, the other way
+  #281, which rebuilds that map. The passages' E words say "Light" at a Kindle and "Kindle" at a cold lamp, the other way
   round from the deals' names.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run

@@ -1,6 +1,7 @@
-// The held map's key: one framed panel naming the waters' holders by their colours, and under them the difficulty
-// ramp, each group under its title. It stands in a corner of the map that covers no land, no word, no mark and no
-// hand (mapLayout.ts says what it yields to when no corner is clear).
+// The held map's key: one framed panel naming the waters' holders by their colours, under them the foes' levels'
+// ramp, and under that every mark the sea's chart draws beside its words, each group under its title. It stands in a
+// corner of the map that covers no land, no word, no mark and no hand (mapLayout.ts says what it yields to when no
+// corner is clear).
 import { CANVAS_FACE } from '../face.ts';
 import { type CoastField, NO_ISLAND } from './coastField.ts';
 import type { Rect } from './heldMapLaw.ts';

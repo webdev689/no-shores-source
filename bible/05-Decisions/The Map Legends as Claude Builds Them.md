@@ -30,7 +30,7 @@ after two audits of the maps' legends. Each is the owner's to change.
 | Call | Choice | Why |
 |---|---|---|
 | A Vault and a Reliquary | A strongbox and a casket under a peaked lid, on the passages' ringed disc | They wore a keeper's key coin and the sealed door's mark, each another thing |
-| A Reckoning, an Ambush and a Sever | Three heads (three collectors), two waves, three tallies struck through (tally posts broken) | Each was bars in a ring, and the tallies stood for the wrong deal |
+| A Reckoning, an Ambush and a Sever | Three heads (three collectors), three waves, three tallies struck through (tally posts broken) | Each was bars in a ring, and the tallies stood for the wrong deal |
 | A lamp | Its lamp on an inked ring; lit this week, its flame gold, "Lit lamp" | The Journal shows a lamp gold once lit |
 | A zone's levels | "Foes 15-18", as its sign says; the table keys the loss's red, "Foes too strong for you" | A bare "15-18" and an unexplained red |
 | The patrol zone | The passages' mouths' mark, "Way in", its name beside it | Its name was the table's row and nowhere on the map |
@@ -51,5 +51,5 @@ after two audits of the maps' legends. Each is the owner's to change.
   session owns it.
 - A keeper's device on the map (their stall sign's) differs from the mark over them in the world for most keepers;
   which set to keep is the owner's.
-- The passages' E words ("Light the dead lamp" at a Kindle, "Kindle the lamp" at a lamp) are the interface's, not the
-  legends'.
+- The passages' E words ("Light the dead lamp" at a Kindle, "Kindle the lamp" at a lamp still cold) are the interface's,
+  not the legends'.

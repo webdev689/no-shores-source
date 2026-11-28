@@ -442,12 +442,12 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
         [-0.4, 0],
       ]),
     ),
-  // Waves to beat: two of them.
+  // Waves to beat: three of them.
   ambush: (painter) =>
     mission(painter, () => {
       const wave = (y: number) =>
-        Array.from({ length: 9 }, (unused, step): Point2 => [-3.8 + step * 0.95, y - Math.sin(step * 0.785) * 1.1]);
-      for (const y of [-1.6, 1.8]) line(painter, 1.3, ...wave(y));
+        Array.from({ length: 9 }, (unused, step): Point2 => [-3.8 + step * 0.95, y - Math.sin(step * 0.785) * 0.8]);
+      for (const y of [-2.8, 0, 2.8]) line(painter, 1.1, ...wave(y));
     }),
   // Three tally posts, struck through: broken.
   sever: (painter) =>

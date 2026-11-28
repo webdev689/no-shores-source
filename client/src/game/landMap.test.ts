@@ -310,6 +310,17 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
     ],
     'each run named at its door, each dungeon beside its mark once named',
   );
+  const elite = landSheetOf(patrol, landmass([layout]), flat, {
+    entrances: [
+      { at: [1100, 2000], name: 'The Brine Catacombs' },
+      { at: [1000, 2000], name: 'The Brine Catacombs' },
+    ],
+  });
+  assert.deepEqual(
+    elite.places.filter((place) => place.name === 'The Brine Catacombs').map((place) => place.at),
+    [[140, 40]],
+    "an Elite Dungeon's doors, each its one dungeon's, named once beside the first",
+  );
   const town = landSheetOf({ ...SOCIAL, board: [1090, 2062] }, landmass(), flat);
   assert.deepEqual(town.marks.at(-1)?.glyph, 'board', "the town's bounty board marked, its sign's own mark");
   assert.equal(town.marks.at(-1)?.word, 'The Bounty Board');

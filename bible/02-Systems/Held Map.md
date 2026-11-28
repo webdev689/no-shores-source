@@ -157,9 +157,9 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   - *Sizes.* In the game's face, every word at least 13 px at a 1280 × 720 screen, a port's name 15 px; every size,
     mark and line grows with the map on a larger screen (`letterScale`: the map's height over its height at
     1280 × 720, never below 1), so at 1920 × 1080 the words are 20 px and 23 px.
-  - *Hierarchy.* Ports strongest: the larger size, the darkest ink and a filled ring. Waters' names in their rings in
-    their difficulty's colour. Ruins (a faded anchor) in a lighter brown, `#5c4631`; a node has no mark at sea but the
-    ring a step of the quest names. The place
+  - *Hierarchy.* Ports strongest: the larger size, the darkest ink and an anchor in its ring. Waters' names in their
+    rings in their difficulty's colour. Ruins (a faded anchor) in a lighter brown, `#5c4631`; a node has no mark at sea
+    but the ring a step of the quest names. The place
     chosen is named in the route's red-brown, and a place a step of the quest walked names is ringed in it. Every word
     is haloed in the parchment's colour, 3 px, so it reads at least 4.5 : 1 over the coasts' lines and the washes.
   - *Alignment.* A place's name stands right of its mark, its middle on the mark's, 5 px from it; where the right is

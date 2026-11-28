@@ -176,7 +176,13 @@ export function landSheetOf(
   // Each dungeon's entrance, its name lettered beside it as a place's is once the room has named it.
   const entrances = (held.entrances ?? []).map((door) => ({ ...door, at: local(door.at) }));
   const doorMarks = entrances.map((door): LandMark => ({ glyph: 'dungeon', at: door.at, word: SITE_WORDS.dungeon }));
-  const doorNames = entrances.flatMap((door) => (door.name ? [{ name: door.name, at: door.at, near: true }] : []));
+  // A dungeon is named once, beside its first door: an Elite Dungeon's every door is its one dungeon's.
+  const named = new Set<string>();
+  const doorNames = entrances.flatMap((door) => {
+    if (!door.name || named.has(door.name)) return [];
+    named.add(door.name);
+    return [{ name: door.name, at: door.at, near: true }];
+  });
   const bare = { grounds: [], walks: [], paths: [], standing: [], low: [], overhead: [], plants: [] };
   const layout = landmass.layouts.find((each) => each.id === node.id);
   if (!layout) return { ...sheet, ...bare, places: doorNames, marks: [...landing(), ...doorMarks] };

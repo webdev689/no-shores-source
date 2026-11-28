@@ -100,8 +100,8 @@ export function passageSheet(
     at: local(zone.at),
   }));
   if (patrol) marks.push({ glyph: 'passage', at: local(patrol.at), word: 'Way in' });
-  // Each zone named by its foes' levels alone, its glyph and the table saying its kind; a lamp by its number too, and
-  // lit this week said to be.
+  // Each zone named by its foes' levels as its sign says them, its glyph and the table saying its kind; a lamp by its
+  // number too, and lit this week said to be.
   const label = (zone: PassageZone): string[] => {
     const lamp = zone.lamp !== null ? [`${lampWords(zone.lamp)}${lit(zone) ? ' lit' : ''}`] : [];
     return [...lamp, ...(zone.levels ? [`Foes ${levelsWords(zone.levels)}`] : [])];
