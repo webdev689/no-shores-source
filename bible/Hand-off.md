@@ -193,8 +193,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     modules workflow's bake, so it waits for a modules change.
   - Gates still stand where no way may reach them (`areas::needs_a_way` leaves them out, as they sit at the claim's
     edge); `reached_from` is filled again for each area placed, where once a node would do.
-  - Unchecked: whether a Sunday Elite clear of the Downs' first dungeon keeps the day's Vestige as its item (a test
-    saw none laid or kept there, its record marked; every other day's clear paid one).
+  - A day's clear that rolls Normal pays the item a Normal Vestige opens to, not a Vestige (`Character::unsealed`):
+    so a test can see none laid or kept, its record marked. The tests of where the day's Vestige goes roll on a seed
+    of their own (`run_room_tests.rs`'s `DAYS_SEED`), as the room's default rolled Normal once #266 merged in.
   - The garrison pace figures in `gear::band` were measured on the three zones before the cut.
 - **The players' first asks** (#236), tested offline only: the mouse taken back as a window shuts is unchecked in a
   browser where the player freed it with Escape first (Chrome may refuse; the desktop app takes it); the interface at
