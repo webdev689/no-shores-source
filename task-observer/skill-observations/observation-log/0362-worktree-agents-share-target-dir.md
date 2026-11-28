@@ -1,5 +1,5 @@
 ---
-id: 357
+id: 362
 title: "Subagents in worktrees whose cargo builds land in the main checkout's target leave build scripts with a removed worktree's path baked in"
 status: open
 type: tool-clash
