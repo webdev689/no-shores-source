@@ -66,9 +66,9 @@ export function qaEye(eye: readonly number[] | null): boolean {
 
 /** Puts `__qaView(view)`, `__qaEye(eye)` and `__qaWhere()` on `target` for the picture driver, when the page plays
  *  alone (`offline`) and asks for a spawn, and on a development page (`dev`) `__qaLook(view)`, `__qaSea()`,
- *  `__qaSky(weather)`, `__qaShip(look)` and `__qaRing(ring)` too; a development page lends `__qaGame` whether it plays alone or in a
- *  live room. A view arrives again in the same node with its point as the spawn, as `&spawn=` does, then sets the
- *  camera. Each hook answers whether it did, and one that did nothing says why on the console. */
+ *  `__qaSky(weather)`, `__qaShip(look)` and `__qaRing(ring)` too; a development page lends `__qaGame` whether it plays
+ *  alone or in a live room. A view arrives again in the same node with its point as the spawn, as `&spawn=` does, then
+ *  sets the camera. Each hook answers whether it did, and one that did nothing says why on the console. */
 export function installQaViews(
   target: object,
   search: string,

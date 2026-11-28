@@ -52,7 +52,8 @@ pub fn set_ground(text: &[u8]) -> bool {
 }
 
 /// Raises a boss's ring round (x, y) at `radius` on the node's land predicted on, as the room's snapshot says it
-/// stands, or lets it fall for a radius of 0 or less. Answers whether that ground is a node's land, which alone takes one.
+/// stands, or lets it fall for a radius of 0 or less. Answers whether that ground is a node's land, which alone
+/// takes one.
 pub fn set_ring(x: f64, y: f64, radius: f64) -> bool {
     let stands = radius > 0.0 && x.is_finite() && y.is_finite() && radius.is_finite();
     FLOOR.with(|floor| match &mut *floor.borrow_mut() {

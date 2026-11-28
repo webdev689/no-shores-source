@@ -8,9 +8,9 @@ use movement::{Block, Body, Fence, Heights, Terrain, standing};
 
 /// The ground a room's fighters stand on: open ground at 0 m, the open sea under a course laid over it, held round the
 /// course's edge by its rim (`Heights::rim`: no body leaves the blocks for the sea, and no foe walks it), a node's
-/// window of the land with a boss's ring while one stands on it (`boss_ring.rs`), a ship's deck in its own frame (its grid of heights over its waterline, a wall off its planks),
-/// a sea island's fine ground in its own, or a dungeon's ground in its own frame, whose rock, jambs and pillars are
-/// walls no body passes (`dungeon_ground`).
+/// window of the land with a boss's ring while one stands on it (`boss_ring.rs`), a ship's deck in its own frame (its
+/// grid of heights over its waterline, a wall off its planks), a sea island's fine ground in its own, or a dungeon's
+/// ground in its own frame, whose rock, jambs and pillars are walls no body passes (`dungeon_ground`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Floor {
     Flat,

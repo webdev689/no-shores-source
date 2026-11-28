@@ -16,6 +16,7 @@ import { type HarbourPart, harbourOf } from './seaHarbour.ts';
 import { type PlayerPlate, platesOf } from './plateMessages.ts';
 import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './arrivalMessages.ts';
 import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
+import { ringOf } from './bossRingMessages.ts';
 
 /** What a player's figure shows on their own screen: the forge's move, its frame, and the way it faces. */
 export interface Look {
@@ -298,18 +299,11 @@ export type FromRoomMessage =
       readonly arrivals: readonly ArrivalSeen[];
       /** In a passage zone, its deal as it stands for the player; none in any other room. */
       readonly passage?: PassageSeenState | null;
-      /** On land, a boss's ring while it stands round its fight: its middle's x and y and its radius, metres; null
-       *  while it is down and in any other room. */
+      /** A boss's ring standing round its fight: its middle's x, y and radius; null while down and elsewhere. */
       readonly bossRing?: readonly [number, number, number] | null;
     } & FleetPart &
       HarbourPart)
   | ({ readonly kind: 'gear' } & GearState);
-
-/** A boss's ring as the snapshot sends it, its three numbers; none for any other count. */
-function ringOf(numbers: Float64Array | null): readonly [number, number, number] | null {
-  const [x, y, radius] = numbers ?? [];
-  return numbers?.length === 3 && x !== undefined && y !== undefined && radius !== undefined ? [x, y, radius] : null;
-}
 
 /** A fallen player an ally is reviving: the fallen player's number, the ally's, and the share of the hold done. */
 export interface Reviving {
