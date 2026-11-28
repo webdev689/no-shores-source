@@ -366,6 +366,22 @@ fn a_dungeon_is_named_by_its_seed_and_style_alike_every_time_and_seldom_twice() 
 }
 
 #[test]
+fn a_dungeons_name_never_says_a_word_twice() {
+    let stem = |word: &str| word.to_lowercase().trim_end_matches('s').to_owned();
+    for seed in 0..20_000_u32 {
+        for style in &STYLES {
+            let name = named(seed, style);
+            let words: Vec<String> = name.split([' ', '\'']).filter(|word| word.len() > 1).map(stem).collect();
+            let (made, noun) = words.split_last().map_or((&words[..], ""), |(last, rest)| (rest, last.as_str()));
+            // "Hollowmere Hollows" and "Saltdeep Deeps" say it twice inside a made place's name.
+            let doubled = made.iter().any(|word| word == noun || (word != "the" && word.ends_with(noun)))
+                || made.iter().any(|word| word != "the" && noun.starts_with(word.as_str()) && word.len() > 3);
+            assert!(!doubled, "{name}");
+        }
+    }
+}
+
+#[test]
 fn the_six_styles_keys_breaks_pictures_and_entrances() {
     let keys = STYLES.map(|style| style.key);
     assert_eq!(keys, ["crypt", "halls", "cells", "sanctum", "caverns", "mines"]);

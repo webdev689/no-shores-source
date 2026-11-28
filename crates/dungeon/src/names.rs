@@ -62,7 +62,8 @@ const PEOPLE: [&str; 20] = [
 ];
 
 /// A dungeon's name, by its seed and style: one form in three "The <word> <noun>", one in three a made place's
-/// "<place> <noun>", and the rest named for a person, "The <noun> of <person>" or "<person>'s <noun>".
+/// "<place> <noun>", and the rest named for a person, "The <noun> of <person>" or "<person>'s <noun>". A word, head
+/// or tail that says a word of the noun again is drawn afresh: never "The Hollow Hollows" or "Saltdeep Deeps".
 #[must_use]
 pub fn named(seed: u32, style: &Style) -> String {
     let mut lane = Lane::named(&format!("name:{seed}:{}", style.key));
@@ -70,10 +71,22 @@ pub fn named(seed: u32, style: &Style) -> String {
     let nouns = NOUNS.iter().find(|(key, _)| *key == style.key).map_or(&own[..], |(_, nouns)| nouns);
     let mut pick = |list: &[&'static str]| list[lane.below(list.len())];
     let noun = pick(nouns);
-    match pick(&["word", "word", "place", "place", "of", "own"]) {
-        "word" => format!("The {} {noun}", pick(&WORDS)),
-        "place" => format!("{}{} {noun}", pick(&HEADS), pick(&TAILS)),
-        "of" => format!("The {noun} of {}", pick(&PEOPLE)),
-        _ => format!("{}'s {noun}", pick(&PEOPLE)),
+    let mut fresh = |list: &[&'static str]| loop {
+        let part = pick(list);
+        if !says_again(part, noun) {
+            break part;
+        }
+    };
+    match fresh(&["word", "word", "place", "place", "of", "own"]) {
+        "word" => format!("The {} {noun}", fresh(&WORDS)),
+        "place" => format!("{}{} {noun}", fresh(&HEADS), fresh(&TAILS)),
+        "of" => format!("The {noun} of {}", fresh(&PEOPLE)),
+        _ => format!("{}'s {noun}", fresh(&PEOPLE)),
     }
+}
+
+/// Whether `part` is a word of `noun` again, but for a plural's s: "Hollow" of "Hollows", "deep" of "Deeps", "Bone"
+/// of "Bone Vaults".
+fn says_again(part: &str, noun: &str) -> bool {
+    noun.split(' ').any(|word| part.eq_ignore_ascii_case(word.trim_end_matches('s')) || part.eq_ignore_ascii_case(word))
 }
