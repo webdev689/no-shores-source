@@ -13,11 +13,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
-- #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
 - #270 A test holds the accounts' health answer to the deploy's commit
 - #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
-- #273 The armour icons are published, and the forge draws them when their tools change
-- #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
+- #277 The game's copy on GitHub Pages starts again at webdev689.github.io
+- #278 The bible matches the code, and dialogue's setting follows the account
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -134,11 +133,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   browser's console (F12) the next time a frame throws (`FrameGuard` logs each error once) or a public event is not
   drawn (it names the meshes that failed); when walking or sprinting fails to happen on demand.
 - **The DFO Pick rows** for heraldry and for halls, works and decor: `proposed` until the owner approves them.
+- **The R2 bucket's own domain**: `noshores.online` is on Cloudflare, and the forge's renders are to use a name under
+  `daggerfalljs.dev` ([[The Forge's Renders Will Use daggerfalljs.dev]]); which the bucket takes is the owner's to say
+  ([[The Network Is Made Smaller and Readied for WebTransport]]).
 - **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
   on hold, whose 48,000 renders publish with the repository's Cloudflare key.
 
 ## Next
 
+- **The bible's review (#278)**: dialogue's setting kept with the account is tested offline only, not on D1 or in a
+  deployed game; a pace kept only in a browser reaches the account at the player's next change. Unmeasured since the
+  bake grew: Server's 0.17 s median room opening and its patrol file's 1.6 MB. Left for want of a statement to link:
+  [[Attack Visuals Go Beyond the Limits]] from Arts and [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from
+  Lore. A session filed an owner's decision under Claude's calls twice in a day; check the index's sections when adding
+  to it.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
   draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
