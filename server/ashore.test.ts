@@ -17,12 +17,12 @@ test('every room on land names its players to the one sea, at Normal, at its isl
     island: { continent: 'continent-1' },
     draws: true,
   });
-  assert.deepEqual(placeOf('node-gullwing-vale--elite', reach(), null), {
+  assert.deepEqual(placeOf('node-saltgrass-downs--elite', reach(), null), {
     seas: SEAS,
     island: { continent: 'continent-1' },
     draws: true,
   });
-  assert.deepEqual(placeOf('node-gullwing-vale--elite--dungeon-1--run-a1b2c3d4', reach(), null)?.seas, SEAS);
+  assert.deepEqual(placeOf('node-saltgrass-downs--elite--dungeon-1--run-a1b2c3d4', reach(), null)?.seas, SEAS);
   assert.deepEqual(placeOf('node-krakens-grotto--sea--run-k3j4h5g6', null, null), {
     seas: SEAS,
     island: null,
@@ -43,9 +43,9 @@ test('every room on land names its players to the one sea, at Normal, at its isl
   });
   // Only an island's own ground draws the ships parked off it: a dungeon, a run or a passage zone names its players,
   // keeping their ships seen at sea, but is sent none.
-  assert.equal(placeOf('node-gullwing-vale--dungeon-1', reach(), null)?.draws, false);
+  assert.equal(placeOf('node-saltgrass-downs--dungeon-1', reach(), null)?.draws, false);
   assert.equal(placeOf('sea-dungeon-continent-1-crypt-0000002a', null, { id: 7, seed: '42' })?.draws, false);
-  assert.equal(placeOf('node-gullwing-vale', null, null), null, 'a node whose island is unknown');
+  assert.equal(placeOf('node-saltgrass-downs', null, null), null, 'a node whose island is unknown');
   assert.equal(placeOf('fleet-trial', null, null), null, 'a room on no island');
 });
 
