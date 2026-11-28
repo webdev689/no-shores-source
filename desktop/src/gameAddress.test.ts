@@ -10,8 +10,8 @@ test('the app plays the live game unless told otherwise', () => {
 test('run from the source, it plays any web address it is pointed at', () => {
   assert.equal(gameAddress('http://localhost:5173/', false), 'http://localhost:5173/');
   assert.equal(
-    gameAddress('https://lattymoy.github.io/no-shores-source/', false),
-    'https://lattymoy.github.io/no-shores-source/',
+    gameAddress('https://webdev689.github.io/no-shores-source/', false),
+    'https://webdev689.github.io/no-shores-source/',
   );
 });
 
