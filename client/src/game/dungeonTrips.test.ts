@@ -497,7 +497,7 @@ test("a region's dungeon of the day is gone into from the sea at its tier, the c
   await normal.settled();
   assert.equal(normal.ways[0]?.[2], 'region-dungeon-continent-1-r2-d20420-n1--run-k3j4h5g6', 'a run at Normal too');
   const member = recorded({ foot: null });
-  member.trips.join(patrol, `${base}--run-zzzzzzzz`);
+  member.trips.joinRegion(`${base}--run-zzzzzzzz`);
   await member.settled();
   assert.deepEqual(
     member.ways[0]?.slice(2),

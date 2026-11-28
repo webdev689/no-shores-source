@@ -380,7 +380,15 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   /** Joins a company member where they play, on any landmass, at their seas, the ship staying; online, a member at
    *  sea aboard their ship (`companyJoin.ts`). */
   const joinAt = companyJoin({
-    ...{ landmass: () => playing.landmass, world, open: landOf, put: showLandmass, travel, intoDungeon: trips.join },
+    ...{
+      landmass: () => playing.landmass,
+      world,
+      open: landOf,
+      put: showLandmass,
+      travel,
+      intoDungeon: trips.join,
+      intoRegion: trips.joinRegion,
+    },
     now: () => {
       const { flow, sea, foot } = playing;
       return {

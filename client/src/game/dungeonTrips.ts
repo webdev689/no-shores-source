@@ -99,6 +99,9 @@ export function dungeonTrips(
   /** Into a company member's dungeon or run by its room's name `place`, its node `node`; `opened` makes the work of
    *  the node as its landmass lays it, once open (`companyJoin.ts`), the node as given where none is. */
   join(node: NodeInfo, place: string, opened?: Opened): void;
+  /** Into a company member's run of a region's dungeon by its room's name, from wherever the player is; out onto
+   *  the sea. A name of no dungeon of that day goes nowhere. */
+  joinRegion(place: string): void;
   /** Into a sea island's dungeon by its door's room name (`sea-dungeon-...`, server/roomNames.ts), back out before
    *  the door; a name that is none goes nowhere. */
   enterSeaDungeon(door: DungeonDoor): void;
@@ -227,10 +230,12 @@ export function dungeonTrips(
     leave: () => leave(false),
     fell: () => leave(true),
     // A company joins online only, where a dungeon's room never asks for its node's file.
-    join: (node, place, opened = (onIt) => () => onIt(node)) => {
+    joinRegion: (place) => {
       const region = regionDungeonRoom(place);
       const drawn = region && regionDungeons(region.island, region.region, region.day)[region.slot];
-      if (region && drawn) return intoRegion(drawn, region.seas, async () => place, 'join');
+      if (region && drawn) intoRegion(drawn, region.seas, async () => place, 'join');
+    },
+    join: (node, place, opened = (onIt) => () => onIt(node)) => {
       const where = nodeOfRoom(place);
       if (!where) return;
       // A member's guild dungeon is joined by its name; its way out is before its gate as the accounts keep the plot,
