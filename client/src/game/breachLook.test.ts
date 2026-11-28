@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { BreachSeen } from '../network/breachMessages.ts';
-import { RUN_DARK_M, idleBells, runLightAt, runSky, shoresShown } from './breachLook.ts';
+import { RUN_DARK_M, idleBells, runAir, runLightAt, runSky, shoresShown } from './breachLook.ts';
+import { PROPS_SHADER } from './eventPropsShader.ts';
+import { SHADER as FIGURE_SHADER } from './figureView.ts';
+import { BREACH_SKY_WGSL } from './breachSky.ts';
 import { breachPlanOf, spaceSocket } from './breachPlan.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
@@ -45,4 +48,36 @@ test("the run's sky is underground: no key light, a low cool light from above, a
   );
   assert.ok((lit[0] ?? 0) > (dark[0] ?? 0) + 0.4, 'and warm by a fire');
   assert.ok(lit.every((part) => part <= 1.2));
+});
+
+const luminance = ([red, green, blue]: readonly number[]) =>
+  0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0);
+
+test("the run's sky is never black: its air's darkest share, overhead, stays over 0.025, and burns low all round", () => {
+  const sky = runSky(12);
+  const shares = Array.from({ length: 41 }, (_unused, step) => {
+    const up = -1 + step / 20;
+    return luminance(runAir(sky, [Math.sqrt(1 - up * up), 0, up]));
+  });
+  assert.ok(Math.min(...shares) > 0.025, `darkest ${Math.min(...shares)}`);
+  const level = runAir(sky, [0, -1, 0]);
+  assert.deepEqual(level, [...sky.horizon], 'level with the eye, the burning band');
+  assert.ok(luminance(level) > 4 * luminance(runAir(sky, [0, 0, 1])), 'brightest low, darkest overhead');
+  assert.ok((level[0] ?? 0) > 2 * (level[1] ?? 0), 'red, the fire far off');
+  assert.ok(luminance(runAir(sky, [0, 1, -1])) > 0.05, 'and under the horizon its glow from below');
+});
+
+test('the run fades at its far end into the colour its sky draws there, never to a single dark', () => {
+  // Past RUN_DARK_M a prop and a figure are wholly the run's air along their line, which the sky is drawn from.
+  assert.match(PROPS_SHADER, /mix\(colour\.rgb, run_air\(from_eye\), dark_share\(from_eye\)\)/);
+  assert.match(FIGURE_SHADER, /mix\(shown\.rgb, run_air\(in\.from_eye\), dark\)/);
+  assert.match(BREACH_SKY_WGSL, /var colour = run_air\(dir\);/);
+  assert.doesNotMatch(PROPS_SHADER + FIGURE_SHADER, /sky_state\.fog\.rgb, dark/);
+  const sky = runSky(0);
+  for (const toward of [
+    [1, 0, 0],
+    [0, 1, 0.2],
+    [0.3, -1, -0.4],
+  ] as const)
+    assert.ok(luminance(runAir(sky, toward)) > 0.05, `the far air toward ${toward} is not dark`);
 });

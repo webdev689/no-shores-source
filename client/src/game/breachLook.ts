@@ -1,19 +1,26 @@
 // How a Breach's run is lit and what of it is drawn: its own underground sky (no sun or moon, a low cool light from
-// nowhere, all lost in the dark past a reach), the shores drawn only while someone is in one or being taken there,
-// and the bells' sockets that stand empty of a bell foe, where a bell hangs dim and asleep.
+// nowhere, all lost in its burning air past a reach), the shores drawn only while someone is in one or being taken
+// there, and the bells' sockets that stand empty of a bell foe, where a bell hangs dim and asleep.
 import type { BreachSeen } from '../network/breachMessages.ts';
+import { smooth } from '../sky/skyLook.ts';
 import { AFTERNOON, type Lamp, type SkyLook } from '../sky/skyUniform.ts';
 import { moduleHasSocket, moduleNumber, moduleParts, moduleSocket, moduleSocketFacing } from '../city/modules.ts';
 import { type BreachPlan, socketAt, spaceAt } from './breachPlan.ts';
-import { DARK_RGB } from './dungeonScene.ts';
 
 type Point = readonly [number, number, number];
 
-/** How far off, metres, all of the run is lost in the dark: it fades from a third of the way. */
+/** How far off, metres, all of the run is lost in its air: it fades from a third of the way. */
 export const RUN_DARK_M = 120;
 
+/** The run's sky colours (display values): the smoke overhead, the burning band low all round, and the ember glow of
+ *  the fire far off below, under the horizon. */
+const RUN_ZENITH = [0.07, 0.018, 0.016] as const;
+const RUN_HORIZON = [0.55, 0.16, 0.05] as const;
+const RUN_BELOW = [0.3, 0.06, 0.02] as const;
+
 /** The run's sky at the world's second `seconds`: underground, no key light and no weather, a low cool ambient from
- *  above and a darker one from below, its fog and its horizon the dark the scene is cleared to. */
+ *  above and a darker one from below, the run's air (`runAir`) its sky's colours, which `BreachSky` draws and its far
+ *  pieces fade into. */
 export function runSky(seconds: number): SkyLook {
   return {
     ...AFTERNOON,
@@ -23,15 +30,27 @@ export function runSky(seconds: number): SkyLook {
     sun: [0, 0, -1],
     daylight: 0,
     moon: [0, 0, -1],
-    zenith: DARK_RGB,
-    horizon: DARK_RGB,
+    zenith: RUN_ZENITH,
+    horizon: RUN_HORIZON,
     cloud: 0,
     ambientSky: [0.23, 0.27, 0.35],
     ambientGround: [0.08, 0.09, 0.12],
-    fogColour: DARK_RGB,
+    fogColour: RUN_BELOW,
     worldS: seconds,
     darkM: RUN_DARK_M,
   };
+}
+
+/** The run's air toward `direction` (east, south, up) under `sky`: SKY_WGSL's `run_air`, the sky's colour under its
+ *  smoke and what the far pieces fade into. */
+export function runAir(sky: SkyLook, direction: Point): [number, number, number] {
+  const up = direction[2] / Math.hypot(...direction);
+  const toZenith = smooth(0, 0.85, up) ** 0.6;
+  const below = smooth(0, -0.35, up);
+  return [0, 1, 2].map((part) => {
+    const over = (sky.horizon[part] ?? 0) + ((sky.zenith[part] ?? 0) - (sky.horizon[part] ?? 0)) * toZenith;
+    return over + ((sky.fogColour[part] ?? 0) - over) * below;
+  }) as [number, number, number];
 }
 
 /** The light a figure's hands are lit by in the run at the eye: as the figures' shader lights a card standing there

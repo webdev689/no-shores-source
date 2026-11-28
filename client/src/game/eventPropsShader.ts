@@ -167,8 +167,8 @@ fn chasm_depth(in: Out) -> f32 {
   return clip.z / clip.w;
 }
 
-// How far a point is lost in the dark, 0 to 1: underground (key_light.w, where all is dark), fading from a third of
-// that way; none under the open sky.
+// How far a point is lost in the run's air, 0 to 1: underground (key_light.w, where all is lost in it), fading from a
+// third of that way; none under the open sky.
 fn dark_share(from_eye: vec3f) -> f32 {
   let far = sky_state.key_light.w;
   if far <= 0.0 { return 0.0; }
@@ -176,7 +176,7 @@ fn dark_share(from_eye: vec3f) -> f32 {
 }
 
 fn in_dark(colour: vec4f, from_eye: vec3f) -> vec4f {
-  return vec4f(mix(colour.rgb, sky_state.fog.rgb, dark_share(from_eye)), colour.a);
+  return vec4f(mix(colour.rgb, run_air(from_eye), dark_share(from_eye)), colour.a);
 }
 
 fn pane_hash(cell: vec2f) -> f32 {
