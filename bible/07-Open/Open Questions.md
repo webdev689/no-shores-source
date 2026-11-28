@@ -29,6 +29,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   "Covenant later".
   - How deep does the Covenant under the Grey Tithe go?
   - When does the player learn of it?
+- **The Lattice at sea** ([[The Lattice as Claude Shapes It]]). The owner: "Skip for now".
+  - Will Lattice ships sail the seas, beside the Grey Tithe's?
 - **The Lattice's armour and weapons** ([[The Lattice's Armour and Weapons Take Daedric's Place]], [[Gear]]). The
   owner: "Keep on hold".
   - How should its red and its purple crystal share the set?
@@ -71,8 +73,8 @@ owner has said "later" or "not now", the owner's words follow the question.
     room's own raid test and the page's two bots beside its player win it ([[Public Events]], "Limits"). The owner:
     "Judge once played".
 - **Claude's calls.** Each is the owner's to change: listed in [[Decisions]] under "Claude's calls", with
-  [[The Audit's Calls Are Claude's]] and [[Claude Makes the Four Points' Open Calls]]; older merged pull requests'
-  descriptions list the rest. The owner: "Review them later". Among them:
+  [[The Audit's Calls Are Claude's]] and [[Claude Makes the Four Points' Open Calls]], and in the Claude's calls
+  tables of the decisions. The owner: "Review them later". Among them:
   - A horse's card names no content it came from, as a ship's module's does not. Should it name one?
   - From one address, a room lets in at most eight players not yet signed in, in every room. Should that hold at sea
     alone?
@@ -91,7 +93,7 @@ owner has said "later" or "not now", the owner's words follow the question.
     its own. Should they keep their places?
   - The view outside the aim: the owner says it "could still use some tweaking along with better design". What
     should it look like ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]])?
-  - Out of the aim the wheel still zooms the fight's camera, as the Oversea view's wheel no longer does
+  - Out of the aim the wheel still zooms the fight's camera, where the Oversea view's wheel keeps its height
     ([[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]).
     Should the fight's camera lose its zoom too?
 - **The sea map, travel and home waters**
@@ -106,7 +108,7 @@ owner has said "later" or "not now", the owner's words follow the question.
   Options encounter does ([[Naval Combat]], "Limits")? The owner: "Not now".
 - **The Drowned Vale at Hard** ([[The Drowned Vale as Claude Builds It]]): the owner's "no respawn" is read as within a
   running encounter, so the fallen stand again between encounters. Is that the reading meant?
-- **Chests** ([[Pick - Chest]]): every chest is DFO's chest, recorded as the owner's own model. Is it the owner's?
+- **Chests** ([[Pick - Chest]]): the chest model from DFO is recorded as one the owner supplied. Is it?
 - **The first Breach's new mechanics**, proposed by the audits and not built
   ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
   - Should the Keepers be warded at Hard, so the crossing's rule binds?

@@ -44,6 +44,8 @@ Claude's choice of every ship type, for the sea the owner approved
   The Tithe Ram and the Fluyt wait on the owner, whose answer is "Not yet" ([[Open Questions]]); until then Thule
   sails the Frigate.
 
-It replaces [[New Ships Are Planned in the Sloop's Style, After the System]], building the hulls that note only planned.
+These build the hulls [[New Ships Are Planned in the Sloop's Style, After the System]] planned, each on the owner's
+yes quoted above.
+
 
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: no ship wears the pirates' colours.

@@ -877,10 +877,10 @@ goes; only its numbers wait for it. It opens with a short stepped rise; the worl
 the game's keys and the HUD under it rest, and the focus stays within it, marked in white. Its window is modal: Tab, the
 arrows and the pad walk only its presses, and Enter presses nothing under it; Escape or the pad's B steps back. A
 focused press that goes (dismantled, worn, sold, moved) gives the focus to the one beside it, else to the chosen tab. On
-a screen past 1440p the HUD's words stand at twice their size; the menu and its cards keep the 1280 by 720 layout's.
-Escape steps back: a page's own step first (the Roster's panel, a player's details), then an item's page, then a slot's
-flyout, then the Art's screen, then the menu; with the room lost none of those is shown, and it closes the menu. A tile
-the focus is given back to (an item's, the Art's diamond) is forgotten once it has it. Gear shows as the
+a screen past 1440p the HUD's words stand at twice their size; the menu and its cards keep the 1280 by 720 layout's
+sizes. Escape steps back: a page's own step first (the Roster's panel, a player's details), then an item's page, then a
+slot's flyout, then the Art's screen, then the menu; with the room lost none of those is shown, and it closes the menu.
+A tile the focus is given back to (an item's, the Art's diamond) is forgotten once it has it. Gear shows as the
 player's room last sent it ([[Gear]]), built again only when that is new or the player moves within the menu, and
 never while a press is held. Each press is an ask the room answers.
 

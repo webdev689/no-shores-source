@@ -28,4 +28,4 @@ status: in force
   ([[The Lattice Are the Ruined Ports' People, Overtaken]], [[Open Questions]]).
 - **Where its foes appear first and their skin's colour** are left to Claude, once it is built
   ([[Public Events as Claude Builds Them]]).
-- **#77 stays open**, not merged, at this answer. It is merged now.
+- **#77 stays open**, not merged.

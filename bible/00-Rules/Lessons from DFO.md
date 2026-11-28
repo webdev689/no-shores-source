@@ -24,7 +24,7 @@ merges).
 | The bible outgrew its readers | 263 pages, 355,000 words, 7 pages over 3,000 words | One note per system, how it works now; decisions kept apart |
 | The world had a fixed size, widened later | The Tamriel-wide baseline: map bounds hard-coded to the Bay, then unpicked | No fixed world size in the code's keys or bounds |
 | Other authors' work was ported, then replaced | The Own Work page's record of retired folders; a ship system ported off a mod's compiled code | [[Own Work]] |
-| Prototype pages piled up at the root | 26 HTML entry pages at the repository root | Each page has its own folder under `client/`, and the layout check holds the top level to a fixed list ([[Code Map]]) |
+| Prototype pages piled up at the root | 26 HTML entry pages at the repository root | The game's page is `client/index.html`, and each other page has a folder of its own under `client/`; the layout check holds the top level to a fixed list ([[Code Map]]) |
 | Formatting and types covered part of the code | ~349 format commits; a formatter list of owned folders; types only at "the seams" | Prettier, rustfmt, strict TypeScript and the Rust compiler cover everything ([[Toolchain]]) |
 
 ## What DFO got right, and we keep
