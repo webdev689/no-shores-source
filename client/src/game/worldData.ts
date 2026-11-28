@@ -57,6 +57,8 @@ export interface NodeInfo {
   readonly landings?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
   /** Landed at from the sea, the landing zone chosen on its map, by its number: its room stands the player there. */
   readonly landedAt?: number;
+  /** A patrol area's patrol beacons where its brief asks for patrol tasks, for a room played alone in the page. */
+  readonly beacons?: readonly Point[];
 }
 
 /** Where a node landed at from the sea stands the player: at the landing zone chosen on its map; none for none. */

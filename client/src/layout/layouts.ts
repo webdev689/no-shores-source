@@ -78,6 +78,8 @@ export interface NodeLayout {
   readonly spawns: readonly Point[];
   /** Where a body stands at each of its landing zones, its landing's first; none written when it has none. */
   readonly landings?: readonly Point[];
+  /** Where its brief asks for patrol tasks, its patrol beacons, a task taken at each; none written when it has none. */
+  readonly patrol_beacons?: readonly Point[];
   readonly areas: readonly LayoutArea[];
   readonly paths: readonly LaidPath[];
   readonly sites: readonly LaidSite[];
@@ -151,6 +153,7 @@ interface Placed {
   readonly places?: readonly NodePlace[];
   readonly doors?: readonly NodePlace[];
   readonly landings?: readonly NodePlace[];
+  readonly beacons?: readonly Point[];
   readonly paths?: readonly (readonly Point[])[];
   /** A patrol's chest places (x, y, facing) and its props (model, box across, origin's height), of which a room
    *  playing alone keeps those that hold things. */
@@ -190,6 +193,7 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
       places,
       doors,
       landings,
+      beacons: laid.patrol_beacons ?? [],
       paths,
       ...finds,
     };

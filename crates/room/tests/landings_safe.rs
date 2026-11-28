@@ -69,3 +69,16 @@ fn a_patrol_zone_s_dungeon_entrances_stand_clear_of_every_box_with_room_to_come_
         }
     }
 }
+
+#[test]
+fn only_the_downs_node_lists_patrol_beacons_two_at_most_of_its_places() {
+    for node in nodes() {
+        let wanted = node.id == "saltgrass-downs";
+        assert_eq!(!node.beacons.is_empty(), wanted, "{}: its brief asks for patrol tasks or not", node.id);
+        if wanted {
+            assert!(node.beacons.len() >= 8, "two at most places' rims: {}", node.beacons.len());
+            let text = serde_json::to_string(&node).expect("the node file");
+            assert!(text.contains("\"beacons\":["), "the node file carries them");
+        }
+    }
+}

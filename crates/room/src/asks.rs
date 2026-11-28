@@ -102,6 +102,10 @@ pub enum Asked {
     FastTravel {
         zone: u8,
     },
+    /// Takes a patrol task at one of the zone's patrol beacons by its number (`patrol_tasks.rs`).
+    TakePatrol {
+        beacon: u8,
+    },
 }
 
 /// Gear the Test Ground hands out, to try the loop without playing it through.
@@ -458,6 +462,7 @@ impl Room {
             }
             Asked::EnterBreach => self.ask_enter_breach(player),
             Asked::FastTravel { zone } => self.fast_travel(player, zone),
+            Asked::TakePatrol { beacon } => self.take_patrol(player, beacon),
         };
         if let Some(found) = self.players.get_mut(&player) {
             // An errand with the accounts is answered once they answer (`outpost_answered`).

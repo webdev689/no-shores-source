@@ -12,6 +12,8 @@ code:
   - crates/room/src/sea_ports.rs#count_down
   - crates/gear/src/bounties.rs#board
   - crates/gear/src/bounties.rs#faction_board
+  - crates/room/src/patrol_tasks.rs#TASKS
+  - client/src/game/patrolTasks.ts#beaconUse
   - client/src/game/journalPage.ts#Journal
   - crates/room/src/run.rs#modded_blow
   - crates/room/src/run_room.rs#dungeon_run
@@ -420,6 +422,19 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   story only. On a captain's deck their gear is the deck room's, which keeps the sea's minute too; stepping off, they
   are sent the sea's again. The Journal reads the sea's word while the player is on the sea or choosing where to land,
   so a count shows as the ship goes down, not when the player lands.
+
+## Patrol tasks
+
+In a patrol zone whose brief asks for `patrol_tasks` (the Saltgrass Downs), each patrol beacon gives a task, as
+Destiny 2's patrol beacons do ([[The Saltgrass Downs' Design Pass as Claude Builds It]]). The bake lists the zone's
+beacons in its node file (`beacons`), and the room sends them on the gear message with the task a player holds and
+how many they have done there. E within 3 m of one ("Take a patrol", "Take another patrol" with one held; the room
+takes it within 4 m, once it knows whose character it holds and while they stand) asks the room for a task (ask 98,
+the beacon's number in `node`, answered 111). The room draws one of its three, another than the one held: fell 12 foes,
+fell an Elite or stronger, or gather 2 resource nodes (`patrol_tasks::TASKS`). It is counted as a bounty is, by the
+feats the room sees (`Room::saw`), one at a time and held only while the player stays in the zone; done, it pays a
+third of a first tier bounty at their level, in XP and Aurem (`patrol_pay`), and is let go. The tracker shows it, its
+count beside it, where no public event's or passage's steps stand; a toast says each one done and what it paid.
 
 ## What opens when
 

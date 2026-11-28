@@ -384,7 +384,7 @@ impl Room {
         &self,
         group: &Group,
         (x, y): (f64, f64),
-        (section, lattice, keep): (&Section, &[(f64, f64)], Option<&dyn Fn(f64, f64) -> bool>),
+        (section, lattice, keep): beat::Laid,
         (draws, beats): (&mut Mulberry32, &mut Mulberry32),
     ) -> Option<Post> {
         let mesh = self.mesh_at([x, y, 0.0]);

@@ -54,6 +54,10 @@ pub(crate) fn near_on((nav, floor): (&NavMesh, &Floor), from: [f64; 3], (x, y): 
 /// patrol's: its way's).
 pub(crate) type Kept<'a> = (&'a Section, Option<&'a dyn Fn(f64, f64) -> bool>);
 
+/// Where a group's post is laid: its section, the lattice its beat is drawn from, and where it is given one, the ground
+/// its beat's ways keep to (`Kept`).
+pub(crate) type Laid<'a> = (&'a Section, &'a [(f64, f64)], Option<&'a dyn Fn(f64, f64) -> bool>);
+
 /// The navmesh's way from one point to another, if every metre of it keeps inside the section, SPREAD inside its edge,
 /// and SPAWN_CLEAR and SPREAD from every spawn, as a group walking it round its leader needs.
 fn clear_way(nav: &NavMesh, from: [f64; 3], to: [f64; 3], (section, keep): Kept) -> Option<Vec<[f64; 3]>> {

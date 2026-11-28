@@ -83,6 +83,9 @@ pub struct NodeFile {
     /// first, then each zone found, the north's before the south's.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub landings: Vec<Place>,
+    /// In a patrol area whose brief asks for patrol tasks, each patrol beacon a player takes one at.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub beacons: Vec<[f64; 2]>,
     /// At an outpost site, the ground its guilds build on and gather at.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outpost: Option<OutpostGround>,
@@ -219,6 +222,7 @@ pub fn nodes_of(
             doors: Vec::new(),
             crossings: Vec::new(),
             landings: Vec::new(),
+            beacons: Vec::new(),
             outpost: None,
             breach: None,
         }
@@ -248,6 +252,7 @@ pub fn nodes_of(
         let (doors, crossings) = (laid.map(doors_of).unwrap_or_default(), laid.map(crossings_of).unwrap_or_default());
         let breach = laid.and_then(breach_of);
         let landings = laid.map(landings_of).unwrap_or_default();
+        let beacons = laid.map(|layout| layout.patrol_beacons.clone()).unwrap_or_default();
         let cut = cut(node.id.clone(), node.kind, node.name.clone(), ring, spawns);
         let outpost =
             laid.filter(|_| node.kind == NodeKind::Outpost).and_then(|layout| outpost_of(layout, &cut.ground));
@@ -263,6 +268,7 @@ pub fn nodes_of(
             doors,
             crossings,
             landings,
+            beacons,
             outpost,
             breach,
             ..cut

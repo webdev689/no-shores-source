@@ -6,6 +6,7 @@
   "heights": true,
   "landing_zones": true,
   "way_patrols": true,
+  "patrol_tasks": true,
   "areas": [
    {
     "kind": "landing",

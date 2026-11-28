@@ -72,6 +72,7 @@ fn every_ask() -> Vec<Asked> {
         Asked::UsePoint { point: 3 },
         Asked::ToShip,
         Asked::FastTravel { zone: 2 },
+        Asked::TakePatrol { beacon: 5 },
         Asked::Gear(Ask::TakeLetter { letter: 41 }),
         Asked::Gear(Ask::TakeAllLetters),
         Asked::Gear(Ask::Ship(ShipAsk::Buy { hull: 2 })),

@@ -52,6 +52,9 @@ pub(crate) struct NodeFile {
     /// In a patrol area with landing zones, each where a body lands, fast travelled to.
     #[serde(default)]
     pub(crate) landings: Vec<gear::quests::Place>,
+    /// In a patrol area whose brief asks for patrol tasks, each patrol beacon a player takes one at.
+    #[serde(default)]
+    pub(crate) beacons: Vec<[f64; 2]>,
     /// In a patrol area with a Breach's gate, where its module stands and its quarter turns.
     #[serde(default)]
     pub(crate) breach: Option<([f64; 3], u8)>,
@@ -83,6 +86,7 @@ pub fn open_node(text: &[u8]) -> bool {
     room.set_foe_sites(&node.foes);
     room.set_paths(node.paths);
     room.set_landings(&node.landings.iter().map(|landing| landing.at).collect::<Vec<_>>());
+    room.set_beacons(node.beacons);
     if let Some(grounds) = node.grounds {
         room.open_public(&node.id, grounds.into(), levels);
     }

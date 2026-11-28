@@ -87,6 +87,9 @@ pub struct Layout {
     /// then each zone found, the north's before the south's (`landings`; none in a half where no way serves).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub landings: Vec<[f64; 2]>,
+    /// Where its brief asks for patrol tasks, each patrol beacon a player takes one at: the beacons' sites.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub patrol_beacons: Vec<[f64; 2]>,
     pub areas: Vec<Area>,
     pub paths: Vec<Path>,
     pub sites: Vec<sites::Site>,
@@ -480,6 +483,11 @@ pub fn plan(
         solids: &seating.solids,
     };
     let map = spaces::map(&drawn, &land);
+    let patrol_beacons = if patrol && brief.patrol_tasks {
+        sites.iter().filter(|site| site.kind == sites::SiteKind::Beacon).map(|site| site.at).collect()
+    } else {
+        Vec::new()
+    };
     Layout {
         id: node.id.clone(),
         kind: node.kind,
@@ -488,6 +496,7 @@ pub fn plan(
         ring,
         spawns,
         landings,
+        patrol_beacons,
         areas,
         paths,
         sites,

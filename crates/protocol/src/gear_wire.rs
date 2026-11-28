@@ -119,8 +119,7 @@ pub const OUTPOST_CHANGED: u8 = 80;
 pub const TAKE_LODESTONE: u8 = 82;
 pub const DROP_LODESTONE: u8 = 83;
 pub const ENTER_BREACH: u8 = 84;
-/// A fast travel to one of the node's landing zones, by its number in `node`.
-pub const FAST_TRAVEL: u8 = 97;
+pub use crate::field_wire::{FAST_TRAVEL, TAKE_PATROL};
 /// Shape's place on the gear message while he is away.
 pub const SHAPE_AWAY: u8 = 255;
 
@@ -232,8 +231,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TAKE_LODESTONE => Asked::TakeLodestone,
         DROP_LODESTONE => Asked::DropLodestone,
         ENTER_BREACH => Asked::EnterBreach,
-        FAST_TRAVEL => Asked::FastTravel { zone: node },
-        _ => return crate::passage_wire::asked_of(ask),
+        _ => return crate::field_wire::asked_of(ask.kind(), node).or_else(|| crate::passage_wire::asked_of(ask)),
     })
 }
 
@@ -345,7 +343,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::TakeLodestone => args = messages::AskArgs { kind: TAKE_LODESTONE, ..args },
         Asked::DropLodestone => args = messages::AskArgs { kind: DROP_LODESTONE, ..args },
         Asked::EnterBreach => args = messages::AskArgs { kind: ENTER_BREACH, ..args },
-        Asked::FastTravel { zone } => args = messages::AskArgs { kind: FAST_TRAVEL, node: *zone, ..args },
+        Asked::FastTravel { .. } | Asked::TakePatrol { .. } => args = crate::field_wire::ask_args(asked, args),
         Asked::Grant(Grant::Vestige { rarity, slot, level }) => {
             args = messages::AskArgs {
                 kind: GRANT_VESTIGE,
@@ -583,7 +581,9 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         atheric_bounties,
         chests_opened: u16::try_from(chests_opened).unwrap_or(u16::MAX),
         chests_total: u16::try_from(chests_total).unwrap_or(u16::MAX),
+        ..Default::default()
     };
+    let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
     let gear = messages::Gear::create(&mut builder, &args);
     let message =
         messages::FromRoom::create(&mut builder, &messages::FromRoomArgs { gear: Some(gear), ..Default::default() });

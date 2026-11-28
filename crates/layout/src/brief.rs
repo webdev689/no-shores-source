@@ -141,6 +141,9 @@ pub struct Brief {
     /// Whether a patrol area's foes patrol its ways as well as hold its places (`sites::way_patrols`).
     #[serde(default)]
     pub way_patrols: bool,
+    /// Whether a patrol area's patrol beacons give its players patrol tasks (`Layout::patrol_beacons`).
+    #[serde(default)]
+    pub patrol_tasks: bool,
     /// The region of its island it lies in (`content/world/regions.json`, read by `Briefs::regions`): an instance
     /// links only to a patrol area of its own region.
     #[serde(default)]
@@ -215,6 +218,7 @@ fn plain(kind: land::sites::NodeKind) -> Brief {
         heights: false,
         landing_zones: false,
         way_patrols: false,
+        patrol_tasks: false,
         region: None,
     }
 }
