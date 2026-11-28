@@ -496,9 +496,9 @@ shape.
 DFO's spoils ([[Pick - Loot Drops]]).
 
 - **What drops.** For each player who earned a kill: their Vestiges, if any dropped (by its rank, "Vestiges" above),
-  and their items as themselves ("Commons drop as themselves", "Items as themselves"); an Ammo box by the foe's rank (Minor one in five, Major 35 in 100, Elite 60 in 100, a Miniboss or a Boss always);
-  and from a Miniboss or a Boss an Ammo crate, straight into their crates while they carry fewer than five, else
-  lying with the rest (`room::drops`).
+  and their items as themselves ("Commons drop as themselves", "Items as themselves"); an Ammo box by the foe's rank
+  (Minor one in five, Major 35 in 100, Elite 60 in 100, a Miniboss or a Boss always); and from a Miniboss or a Boss an
+  Ammo crate, straight into their crates while they carry fewer than five, else lying with the rest (`room::drops`).
 - **At sea** ([[Naval Combat]], "How a fight ends"), what floats where a captain's ship sank is the same law's: a
   ship drops as one foe of its rank and level does, its Vestige, Ammo box and crate in the first piece laid for each
   player, and a boarded hold as one foe a rank higher, items from a Miniboss or a Boss kept as on land; every piece
@@ -567,9 +567,9 @@ DFO's spoils ([[Pick - Loot Drops]]).
     or bow far off still shows where it lies.
   - **Landing burst.** As it settles, a flash at it, a star of cells, and a ring spreading 1.5 m on the ground about
     it (ammunition's 0.8 m, pale and half as bright), both gone in 0.7 s; a drop told of already at rest does not
-    burst. It lands with a sound in its rarity's weight, from the game's own recordings: ammunition's thud alone (`drop.land`), and with it a glass bell's tap for
-    a Normal or a Magic (`amb.breach.crystal`), a tubular bell for a Rare (`music.bell`), a deep bell for a Legendary
-    or an Atheric (`breach.toll`) ([[Interface]], "The rest").
+    burst. It lands with a sound in its rarity's weight, from the game's own recordings: ammunition's thud alone
+    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a tubular bell for a
+    Rare (`music.bell`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The rest").
   - **Pillar.** Once settled, a pillar of light rises from its top over 0.4 s, a white heart in its colour's body
     with a dim edge, its light stepping down to its tip as a glint climbs it: Normal 1.4 m, Magic 2 m, Rare 3 m,
     Legendary and Atheric 4.5 m, pulsing; ammunition's 0.6 m, pale and half as bright. No end is flat: its foot fades
