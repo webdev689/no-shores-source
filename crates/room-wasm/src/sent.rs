@@ -233,6 +233,7 @@ impl Sent {
             ships: &ships,
             taken: &self.taken,
             passage: room.passage_seen(viewer),
+            boss_ring: room.boss_ring_seen(),
         })
     }
 }

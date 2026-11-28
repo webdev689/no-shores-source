@@ -70,6 +70,8 @@ shows what the room says.
   hold is taken up, and an Abyss wipe ends the run ([[Activities]], "Abyss's rules").
 - **Revived where they lay**: on the ground under the body, a ledge or a floor above as much as the terrain, facing as
   they fell.
+- **A boss's ring** ([[Boss Rings]]): inside one while it stands is a darkness zone too, so only an ally inside raises
+  a fallen player there; once no living player is left inside, it falls, and they may respawn.
 - **A Breach** stands its fallen by its own rules on top of these ([[Breaches]], `breach/fallen.rs`): of themselves,
   unasked, after its own times at its stage reached, its checkpoint; at Hard each revive spends one of the attempt's
   revives; at its gate, the Waking's company is revived only by its own.

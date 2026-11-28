@@ -11,8 +11,8 @@ use combat::fighter::{Action, FighterId, Side};
 use core::f64::consts::FRAC_PI_2;
 use gear::crew::{ASHORE_MOST, Duty, Officer, Post};
 use gear::power::{ATTACK_PER_LEVEL, DEFENSE_PER_LEVEL};
-use movement::Mode;
 use movement::blocks::ground_at;
+use movement::{Mode, Terrain};
 use std::collections::BTreeMap;
 
 /// How far behind their leader companions stand, and how far either side of that when two are ashore, metres.
@@ -207,7 +207,9 @@ impl Room {
         let body = foe.fighter.body;
         let strayed = combat::sight::apart([body.x, body.y], [at.body.x, at.body.y]) > STRAYED;
         let fallen = at.body.mode == Mode::Ground && body.z < at.body.z - FALLEN;
-        if strayed || fallen {
+        // Never across a boss's ring standing between them: it stays on its side.
+        let across = floor.fence().is_some_and(|ring| !ring.same_side([body.x, body.y], [spot[0], spot[1]]));
+        if (strayed || fallen) && !across {
             let mut stood = movement::standing(spot[0], spot[1]);
             stood.facing = at.aim;
             stood.z = ground_at(blocks, floor, spot[0], spot[1], spot[2]);

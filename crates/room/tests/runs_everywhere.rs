@@ -93,7 +93,7 @@ fn fails_on(only: &str) -> Vec<(String, &'static str, String)> {
                 failed.push((format!("{}: {}", continent.id, layout.id), FLOOR_RAISED, format!("{worst:.1} m")));
             }
         }
-        let floor = Floor::Land(Box::new(ground.clone()));
+        let floor = Floor::land(ground.clone());
         for layout in layouts.iter().filter(|layout| !layout.runs.is_empty()) {
             let blocks = Blocks::new(layout.boxes.iter().map(Block::from_floats).collect());
             for run in &layout.runs {

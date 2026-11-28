@@ -25,7 +25,7 @@ fn a_player_standing_where_they_land_in_a_patrol_zone_is_never_struck() {
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
         let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
         let levels = gear::world::island_levels(&node.continent);
-        let floor = Floor::Land(Box::new(node.ground.clone()));
+        let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, levels));
         room.set_island(&node.continent);
         // Its territories' and runs' groups too, any within reach of the landing standing as the player lands.
@@ -48,7 +48,7 @@ fn a_patrol_zone_s_dungeon_entrances_stand_clear_of_every_box_with_room_to_come_
     for node in nodes().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
         let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
-        let floor = Floor::Land(Box::new(node.ground.clone()));
+        let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks.clone(), section, node.kind, (&node.id, None));
         room.start_patrol(&node.id, 0, &node.resources);
         assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "{}: each dungeon its entrance", node.id);
