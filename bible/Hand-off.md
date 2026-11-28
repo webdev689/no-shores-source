@@ -174,6 +174,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   button until one is bound. Its audit's leftovers: the sea's summed tables (`CellSums`) take some 2.6 MB each, the
   land and each continent asked, kept for the page's life; Firefox's keeping of a side button from going back is
   unchecked.
+- **The pickups, the ship's materials, the active quest and the fading tracker** (#274,
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]): tested
+  offline only, not seen in a running game: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the
+  feed's 44 px well; thirty places on the Materials shelf at small views; the compass and the held map still follow the
+  quest walked, not the active quest; the active quest is kept for the page's life only. Whether a clock keeps the
+  tracker up is in [[Open Questions]].
 - **The deeper dungeons (#229) on a real GPU and by hand**: storeys, flights, galleries and light by storey, the
   third-person camera on a flight, the 3D map's ink and its frame cost, the published stair and balustrade pieces;
   a walk through a three-storey dungeon and its vault. Headless pictures of three (`dungeon-plan.ts`) were taken before

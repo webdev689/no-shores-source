@@ -287,3 +287,23 @@ test('plain clothes show no level, no source and no stats on their card', () => 
   assert.deepEqual([card.rows, card.big], [[], null]);
   assert.notDeepEqual(cardOf({ ...shirt, plain: false }).rows, [], 'beside a Normal piece of its kind, which has them');
 });
+
+test("the materials shelf holds the ship's Timber, Canvas, Iron and Heartwood after the islands' resources", () => {
+  const ship = { stocks: [140, 0, 31, 3] } as unknown as GearState['ship'];
+  const shelf = (gear: GearState) => inventoryPageOf(gear).tabs.find((tab) => tab.id === 'materials')?.cells ?? [];
+  const cells = shelf(state({ stocks: [2, 0, 0, 0, 0], resources: [5], ship }));
+  assert.deepEqual(
+    cells.map((cell) => [cell.name, cell.count]),
+    [
+      ['Weapon Fragments', 2],
+      ['Brineglass', 5],
+      ['Timber', 140],
+      ['Iron', 31],
+      ['Heartwood', 3],
+    ],
+    'a stack of none is not shown',
+  );
+  assert.match(cells[2]?.words ?? '', /ship's guns, hull and sails.*dismantling a hull module/);
+  assert.match(cells[4]?.words ?? '', /a Veteran officer's last upgrades/);
+  assert.deepEqual(shelf(state({ stocks: [2, 0, 0, 0, 0] })).length, 1, 'no ship heard, none of its materials');
+});

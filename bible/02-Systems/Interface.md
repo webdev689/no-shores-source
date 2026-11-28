@@ -685,7 +685,12 @@ below).
   0.7 s, and a new task slides in from the right over 0.35 s. A quest hands it a name, a task and steps (`Quest`), so
   any quest uses it with data alone. It reads what the player does, never a press of its own, so keys and touch tick it
   alike, and it writes the page only when its words change. At the larger step its words stand at 22 and it is 396 px
-  wide (264 below).
+  wide (264 below). It stays 10 s and fades over a second (at once with motion reduced), keeping its place, and comes
+  back for its 10 s as a step is met or its count changes, a new task or quest comes, or the menu is left. A running
+  clock or a ward's health does not bring it back. Brought back, it fades in from what showed; the time it stands under
+  the loading veil or a dungeon's map is given back, so its 10 s are seen. The lessons' task and next step in the menu's
+  foot do not fade
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
   before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
   anything is carried; and the leave held adds "What you carry is lost" under its place. At a run's sealed door the
@@ -1015,8 +1020,10 @@ never while a press is held. Each press is an ask the room answers.
 - **Inventory.** Aurem and the Shapes held along the top, each named under its count; under it the Vestiges carried,
   "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand, an empty place a dark Vestige, a
   click opening one at the Mage; then shelves, each counting what it holds: Consumables, and Materials, the Weapon and
-  Armor Fragments and Essence first, then the islands' resources. Each shelf is a grid as Destiny's is: each thing a
-  stack in a cell with its count, shown only while one is held, then empty places to the end of its row of ten.
+  Armor Fragments and Essence first, then the islands' resources, then the ship's Timber, Canvas, Iron and Heartwood
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). Each shelf
+  is a grid as Destiny's is: each thing a stack in a cell with its count, shown only while one is held, then empty
+  places to the end of its row of ten, the Materials' to thirty at least.
   Consumables holds the Fruit of Dagon and the Ammo crate; a Fruit is held (its hint "Hold, Use", a plain verb as
   [[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]] has it) to grow every piece worn, and offers
   nothing while nothing worn can grow, when it says so
@@ -1043,7 +1050,11 @@ never while a press is held. Each press is an ask the room answers.
   vault's as "Vault chest", and a container searched as "Searched the" and its kind, under its mark and with no count,
   over the Aurem and the resource it gave (`gainsOf`; [[Chests and Searchable Containers as Claude Builds Them]]): told
   once the room names it as the last find it paid the player for (the gear's `opened`), so a chest that moved on is no
-  gain. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
+  gain. A bounty taken at the board shows its name under its poster, an Atheric bounty newly held its Atheric's
+  name in the Atheric colour under the passages' lamp, and a quest acquired from its keeper its name under its road's
+  banner, each with no count, as the Journal shows them
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
+  notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]) stand as short lines over the rows, as Destiny
   shows them: the count, its word where the icon alone is not enough, and its icon, with no band; five stand at most,
   apart from the rows' six, so a kill's lines never push its drops out. An Art's level, a fragment of its Core, the
@@ -1075,7 +1086,9 @@ never while a press is held. Each press is an ask the room answers.
     wear the same (a side quest's shield, its field stone, plum, sea, moss, ochre or slate, charged with a lozenge, a
     key, a fish, a sheaf of wheat, a hammer or a compass rose, is drawn for quests of other kinds). Then its name, the
     first line its opening scene says as a line of its tale, and its task's number in a brass badge with the task's
-    words, the last task with a brass tick once the road is done. The keys' focus edges a card white. A name too long
+    words, the last task with a brass tick once the road is done. A card under way is a press that makes its quest
+    the active quest, which the task tracker shows (`activeQuest.ts`); the active quest's card is edged in brass, with
+    none clicked the first under way, and a road done is no press. The keys' focus edges a card white. A name too long
     for its card is cut short there and read whole to a screen reader with the rest of its card. With
     none to show (before any room's word, or a word not on the player's own character), it says why, the two banners
     resting over the line.
@@ -1144,11 +1157,11 @@ never while a press is held. Each press is an ask the room answers.
     category's tile, and goes as the chapter is shown, which keeps it read ([[Lore]], "In the browser").
   - It reads the last word of the character a room sent, as the Journal does, so it reads the same at sea.
 - **Ship.** Two parts on the inventory's shelf tabs ([[Ship Power]], [[Crew]]). Manage: the ship's papers as Manage
-  shows them at sea (its hull, canvas, guns, loads and measure, its voyage while it is at sea), its materials and its
-  hands, beside its power (its level, a meter to the next, its numbers) and its modules fitted and carried, each a
-  press that opens its page (`shipTab`). Crew: each officer's panel, their duties (the one held lit in brass), their
-  Nodes, and Hold to pay off; an officer's own page shows their perks and their nodes, and Escape steps back from it.
-  With no gear it shows the papers alone.
+  shows them at sea (its hull, canvas, guns, loads and measure, its voyage while it is at sea) and its hands (its
+  materials are on the inventory's Materials shelf), beside its power (its level, a meter to the next, its numbers) and
+  its modules fitted and carried, each a press that opens its page (`shipTab`). Crew: each officer's panel, their duties
+  (the one held lit in brass), their Nodes, and Hold to pay off; an officer's own page shows their perks and their
+  nodes, and Escape steps back from it. With no gear it shows the papers alone.
 - **Social** is the Roster, after Destiny 1's ([[The Roster Follows Destiny 1, With Blocking]], [[Accounts]], "The
   Roster"): three columns, Game, Friends and Guild, each a page of fourteen rows, fewer where the screen is too short
   to show them without scrolling, with arrows between pages; its empty rows kept so each column keeps its length. Game

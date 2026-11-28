@@ -288,5 +288,20 @@ test('the keys’ focus on a quest’s card edges it white, and no other card', 
   frame();
   assert.equal(ui.focusedId, first);
   assert.ok(byId(tree(), first)?.outline, 'edged');
-  assert.equal(byId(tree(), second)?.outline, undefined);
+  assert.notEqual(byId(tree(), second)?.outline?.colour, byId(tree(), first)?.outline?.colour, 'no other white');
+});
+
+test('the quest under way is the active quest, edged in brass; a press on it keeps it so, a quest done takes none', () => {
+  const { click, tree } = journalOf({ week: () => null, kept: () => geared(roads(2, 0, [1, 0, 0, 0])) });
+  const [done, walked] = QUESTS.map((quest) => byId(tree(), `quest-${quest.id}`));
+  assert.equal(done?.press, undefined, 'a quest done is no press');
+  assert.equal(walked?.press, true);
+  assert.equal(done?.outline, undefined);
+  assert.ok(walked?.outline, 'the active quest is edged');
+  assert.match(walked?.label ?? '', /Active$/);
+  click(`quest-${QUESTS[1]?.id ?? ''}`);
+  assert.ok(byId(tree(), `quest-${QUESTS[1]?.id ?? ''}`)?.outline, 'pressed, it stays the active quest');
+  click(`quest-${QUESTS[0]?.id ?? ''}`);
+  assert.equal(byId(tree(), `quest-${QUESTS[0]?.id ?? ''}`)?.outline, undefined, 'a quest done is never made active');
+  assert.ok(byId(tree(), `quest-${QUESTS[1]?.id ?? ''}`)?.outline);
 });

@@ -1,7 +1,8 @@
 // The task tracker: one window at the right of the view naming the quest the player is on, its task now, and the
 // steps of it, each ticked off as it is met or counting what is left. A quest hands it data alone (`Quest`), so any
 // quest after the prologue uses it as it is. It reads what the player does, never a press of its own, so it serves
-// keys and touch alike.
+// keys and touch alike. It stays a while and fades, and comes back as a step is met or counts, a new task or quest
+// comes, or the menu is left.
 import { TONES } from '../plus/tones.ts';
 import { announce } from '../ui/announce.ts';
 import { cubicBezier } from '../ui/ease.ts';
@@ -76,6 +77,11 @@ export function justMet(before: Quest | null, after: Quest | null): number[] {
   });
 }
 
+/** Whether a step's change from `was` brings the tracker back: met, or its count changed. A clock or a ward's health
+ *  is no progress. */
+const progressed = (was: Step | undefined, step: Step): boolean =>
+  !was || Boolean(was.done) !== Boolean(step.done) || was.count !== step.count;
+
 /** Whether two quests read alike, word for word: compared field by field, so a frame that changes nothing makes
  *  nothing. */
 export function sameQuest(one: Quest | null, other: Quest | null): boolean {
@@ -110,6 +116,12 @@ export class TaskTracker {
   private freshAt = Number.NEGATIVE_INFINITY;
   private metAt = Number.NEGATIVE_INFINITY;
   private met: number[] = [];
+  /** When the tracker last came up (seconds) and how much of it showed then, whether the menu was open last frame,
+   *  and since when it stands covered. */
+  private upAt = Number.NEGATIVE_INFINITY;
+  private upFrom = 1;
+  private menuWas = false;
+  private coveredAt: number | null = null;
   /** Whether the task and its next step stay in sight over the menu while it is open, in the middle of its foot:
    *  the story's lessons, which go on as the menu is used. */
   inMenu = false;
@@ -125,10 +137,19 @@ export class TaskTracker {
     this.shown = quest;
     if (met.length > 0) [this.met, this.metAt] = [met, now];
     if (fresh) {
-      this.freshAt = now;
+      [this.freshAt, this.upAt, this.upFrom] = [now, now, 1];
       this.met = [];
       announce(`${quest.name}: ${quest.task}`);
     } else if (quest && before) {
+      if (
+        quest.steps.some((step) =>
+          progressed(
+            before.steps.find((each) => each.text === step.text),
+            step,
+          ),
+        )
+      )
+        this.raise(now);
       // Each change worth telling is told: a step met, its count changed, its clock or its share at a told step.
       for (const step of quest.steps) {
         const was = before.steps.find((each) => each.text === step.text);
@@ -139,8 +160,39 @@ export class TaskTracker {
     }
   }
 
+  /** Brings the tracker up again for its while at `now` (seconds), fading in from what showed of it. */
+  private raise(now: number): void {
+    [this.upFrom, this.upAt] = [this.seen(now, false), now];
+  }
+
+  /** Hears each frame whether the menu is open at `now` (seconds): the tracker comes up as it is left. */
+  menu(open: boolean, now = performance.now() / 1000): void {
+    if (this.menuWas && !open) this.raise(now);
+    this.menuWas = open;
+  }
+
+  /** Hears each frame whether the tracker is covered at `now` (seconds), by the loading veil or a dungeon's map: the
+   *  time it stands covered is given back, so its while is one the player sees. */
+  covered(covered: boolean, now = performance.now() / 1000): void {
+    if (covered) this.coveredAt ??= now;
+    if (covered || this.coveredAt === null) return;
+    const seen = Math.max(0, this.coveredAt - this.upAt);
+    if (seen < STAY_S) this.upAt = now - seen;
+    this.coveredAt = null;
+  }
+
+  /** How much of the tracker shows at `now` (seconds), 0 to 1: coming back in over `FRESH_S` from what showed as it
+   *  came up, whole for `STAY_S` after, then fading over `FADE_S`; at once each way when `still`. */
+  seen(now: number, still: boolean): number {
+    const since = now - this.upAt;
+    if (still) return since < STAY_S ? 1 : 0;
+    const going = Math.min(1, Math.max(0, (since - STAY_S) / FADE_S));
+    return Math.min(1, this.upFrom + since / FRESH_S, 1 - going);
+  }
+
   /** The tracker in a view `width` by `height` CSS pixels at `now` (seconds): at the right, under the place's name,
-   *  its words a step larger where the view is 1500 by 900 or more; still when `still`. */
+   *  its words a step larger where the view is 1500 by 900 or more; still when `still`. Faded out, it keeps its place,
+   *  so the key strip under it keeps its size as it comes and goes. */
   node(
     view: { readonly width: number; readonly height: number },
     now: number,
@@ -164,7 +216,7 @@ export class TaskTracker {
       direction: 'column',
       through: true,
       width,
-      opacity: came,
+      opacity: came * this.seen(now, still),
       offset: [Math.round((1 - came) * 14), 0],
       float: { to: 'screen', at: [1, 0], anchor: [1, 0], x: -28, y: Math.round(top) },
       padding: 2,
@@ -192,9 +244,12 @@ export class TaskTracker {
   }
 }
 
-/** How long a new task slides in, and a step just met flashes, seconds. */
+/** How long a new task slides in, and a step just met flashes, seconds; how long the tracker stays once up, and how
+ *  long it takes to fade. */
 const FRESH_S = 0.35;
 const MET_S = 0.7;
+const STAY_S = 10;
+const FADE_S = 1;
 
 /** A step's row: its box as the quest card's, ticked once met, its words, its keys and what is left of it; lit by
  *  `flash`, 1 to 0. */
