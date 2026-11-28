@@ -3,8 +3,7 @@
 //! its first phase, it walks to its place healing so it is whole as it arrives, turns as it was posted and stands idle.
 //! Leashed, it heeds nothing it sees or hears on the way, so the one it gave up on cannot draw it out again at once;
 //! only a blow brings it back. After a search it heeds them as ever, and turns back to the fight only once they alert
-//! it. Falling back as its group gives ground, it runs to its new place, its target and its awareness kept. Inside a
-//! boss's ring while it stands, it neither gives up nor walks home, and fights no one across it.
+//! it. Falling back as its group gives ground, it runs to its new place, its target and its awareness kept.
 
 use crate::awareness::{Awareness, look};
 use crate::board::Board;
