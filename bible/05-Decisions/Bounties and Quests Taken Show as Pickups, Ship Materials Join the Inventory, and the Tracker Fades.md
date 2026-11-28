@@ -45,13 +45,15 @@ steps, a passage's deal or a sea fight take the box over, the owner answered:
 | Call | Chosen | Why |
 |---|---|---|
 | A bounty's row | Its name under its poster, as its Journal tile wears it (the town's writ, or a faction's emblem), with no count | The Journal is where it goes, as the inventory is an item's |
+| An Atheric bounty's row | Its Atheric's name in the Atheric colour under the passages' lamp, with no count, as it is first held | It is a bounty picked up, kept at a lamp |
 | A quest's row | Its name under its road's banner, as its Journal card wears it, with no count; the "Quest acquired" notice at the foot still shows | Nothing asked the notice gone |
 | The ship's materials on the shelf | After the islands' resources, each its card saying what it upgrades and where it is found | The shelf's order kept, the new stacks last |
 | More than thirty stacks | The shelf grows a row of ten at a time | As every shelf grew before |
 | The ship's panel | Its Crew's hands alone under the papers | Its materials moved |
 | The active quest | The one last clicked while under way, else the first under way; a quest done is no press; its card edged in brass and read as "Active" | With one road walked it is always that road; the choice is there for questlines to come |
 | What the box shows | The road walked only while it is the active quest; a public event's steps, a passage's deal and a sea fight's task take the box as before | The owner chose quests only and declined to say more of today's case |
-| The fade | Over a second; at once with motion reduced; faded, it keeps its place | The key strip under it keeps its size as it comes and goes |
+| The fade | Over a second; at once with motion reduced; faded, it keeps its place; brought back, it fades in from what showed | The key strip under it keeps its size as it comes and goes |
+| Covered | The time it stands under the loading veil or a dungeon's map is given back | Its 10 s are 10 s the player sees |
 | Progress | A step met or a count changed; a running clock or a ward's health is not | The owner's "Progress" named a step done or its count changing |
 | A bounty taken | Brings the box back only as the board's screen is left, as any menu is | The box shows quests alone |
 | The lessons over the menu | The prologue's task and next step in the menu's foot do not fade | They teach while the menu is used, and the menu's foot is not the box |

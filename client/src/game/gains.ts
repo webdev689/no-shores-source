@@ -27,6 +27,8 @@ import { SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { rarityNamed } from './npc/npcWares.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { pennantOf } from './journalWords.ts';
+import { athericCards } from './passages/athericBounty.ts';
+import { iconSvg } from './journalIcons.ts';
 
 /** One gain: what merges with the same gain shown already, its name, how many, and how it is drawn. */
 export interface Gain {
@@ -189,12 +191,13 @@ function findGains(before: GearState, after: GearState): Gain[] {
   return searched ? [gain(`find-${opened}`, searched, 1, { icon: SEARCH_SVG, bare: true })] : [];
 }
 
-/** Each bounty taken from the day's board between two words of it, under its poster, and the quest walked acquired
- *  from its keeper, under its banner: they go to the Journal as a piece goes to the inventory. */
+/** Each bounty taken from the day's board between two words of it, under its poster; each Atheric bounty newly held,
+ *  under the passages' lamp, in its rarity; and the quest walked acquired from its keeper, under its banner: they go
+ *  to the Journal as a piece goes to the inventory. */
 function takenGains(before: GearState, after: GearState): Gain[] {
   const held = new Set((before.bounties ?? []).filter((bounty) => bounty.held).map((bounty) => bounty.place));
-  // A word with no board, then one with it, or a new day's board, took nothing.
-  const sameBoard = before.bounties !== undefined && before.day === after.day;
+  // A word with an empty board, then one with it, or a new day's board, took nothing.
+  const sameBoard = (before.bounties?.length ?? 0) > 0 && before.day === after.day;
   const bounties = (sameBoard ? (after.bounties ?? []) : [])
     .filter((bounty) => bounty.held && !held.has(bounty.place))
     .map((bounty) => gain(`bounty-${bounty.place}`, bounty.name, 1, { bounty: bounty.faction, bare: true }));
@@ -204,9 +207,16 @@ function takenGains(before: GearState, after: GearState): Gain[] {
   const road = acquired && (was.offered ?? 0) > 0 && (now.offered ?? 0) === 0 ? now.quest - 1 : -1;
   const quest = QUESTS[road];
   const quests = quest ? [gain(`quest-${quest.id}`, quest.name, 1, { banner: pennantOf(road), bare: true })] : [];
-  return [...quests, ...bounties];
+  const kept = new Set((before.athericBounties ?? []).map((bounty) => bounty.id));
+  const atheric = athericCards(after.athericBounties)
+    .filter((card) => !kept.has(card.id))
+    .map((card) => gain(`atheric-${card.id}`, card.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true }));
+  return [...quests, ...bounties, ...atheric];
 }
 
+/** The Atheric rarity, and the passages' lamp an Atheric bounty is kept at. */
+const ATHERIC = 4;
+const LAMP_SVG = iconSvg('lamp');
 const CHEST_SVG = markSvg(CHEST_PICTURE.rows, CHEST_PICTURE.colours);
 const SEARCH_SVG = markSvg(SEARCH_PICTURE.rows, SEARCH_PICTURE.colours);
 

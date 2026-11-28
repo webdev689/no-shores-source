@@ -679,3 +679,12 @@ test('on a narrow screen the words stand under the nodes as wide as their column
   assert.ok(words && flavour);
   assert.ok(flavour.width > words.width * 0.8, `${flavour.width} of ${words.width}`);
 });
+
+test('the Materials shelf shows thirty places, three rows of ten, held stacks first', () => {
+  const { ui, click, open } = menu();
+  open('inventory');
+  click('shelf-materials');
+  const laid = (ui as unknown as { laid: readonly Laid[] }).laid;
+  const tiles = laid.filter((each) => each.node.width === 64 && each.node.height === 64);
+  assert.equal(tiles.length, 10 + 30, "the ten Vestige places, then the shelf's thirty");
+});

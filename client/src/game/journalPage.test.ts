@@ -299,6 +299,9 @@ test('the quest under way is the active quest, edged in brass; a press on it kee
   assert.equal(done?.outline, undefined);
   assert.ok(walked?.outline, 'the active quest is edged');
   assert.match(walked?.label ?? '', /Active$/);
+  click(`quest-${QUESTS[1]?.id ?? ''}`);
+  assert.ok(byId(tree(), `quest-${QUESTS[1]?.id ?? ''}`)?.outline, 'pressed, it stays the active quest');
   click(`quest-${QUESTS[0]?.id ?? ''}`);
-  assert.ok(byId(tree(), `quest-${QUESTS[1]?.id ?? ''}`)?.outline, 'a quest done is never made active');
+  assert.equal(byId(tree(), `quest-${QUESTS[0]?.id ?? ''}`)?.outline, undefined, 'a quest done is never made active');
+  assert.ok(byId(tree(), `quest-${QUESTS[1]?.id ?? ''}`)?.outline);
 });

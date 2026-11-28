@@ -687,7 +687,9 @@ below).
   alike, and it writes the page only when its words change. At the larger step its words stand at 22 and it is 396 px
   wide (264 below). It stays 10 s and fades over a second (at once with motion reduced), keeping its place, and comes
   back for its 10 s as a step is met or its count changes, a new task or quest comes, or the menu is left. A running
-  clock or a ward's health does not bring it back. The lessons' task and next step in the menu's foot do not fade
+  clock or a ward's health does not bring it back. Brought back, it fades in from what showed; the time it stands under
+  the loading veil or a dungeon's map is given back, so its 10 s are seen. The lessons' task and next step in the menu's
+  foot do not fade
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
   before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
@@ -1048,8 +1050,9 @@ never while a press is held. Each press is an ask the room answers.
   vault's as "Vault chest", and a container searched as "Searched the" and its kind, under its mark and with no count,
   over the Aurem and the resource it gave (`gainsOf`; [[Chests and Searchable Containers as Claude Builds Them]]): told
   once the room names it as the last find it paid the player for (the gear's `opened`), so a chest that moved on is no
-  gain. A bounty taken at the board shows its name under its poster, and a quest acquired from its keeper its name
-  under its road's banner, each with no count, as the Journal shows them
+  gain. A bounty taken at the board shows its name under its poster, an Atheric bounty newly held its Atheric's
+  name in the Atheric colour under the passages' lamp, and a quest acquired from its keeper its name under its road's
+  banner, each with no count, as the Journal shows them
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]) stand as short lines over the rows, as Destiny

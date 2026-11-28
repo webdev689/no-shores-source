@@ -322,6 +322,7 @@ export class Hud {
       seaFight: this.fightModel !== null,
     };
     // The dungeon's map covers the view, and only the controls' sheet stands over it.
+    this.tasks.covered(this.veilShown || PAPER.node !== null, clock);
     if (PAPER.node) return { width: 'grow', height: 'grow', children: [PAPER.node, this.controls.node(ui, view)] };
     const shade = this.shade.value(clock);
     const standing = this.standing;

@@ -141,7 +141,7 @@ function emptySlot(name: string, glyph: Parameters<typeof glyphNode>[0]): Node {
 }
 
 /** Its hands of its complement; its materials are in the inventory. */
-function storesOf(ship: NonNullable<MenuContext['gear']['ship']>): Child[] {
+function handsOf(ship: NonNullable<MenuContext['gear']['ship']>): Child[] {
   return [
     heading('Crew'),
     {
@@ -229,12 +229,11 @@ function managePart(context: MenuContext, panel: ShipPanel | null): Node {
   const { gear, sizes, room } = context;
   const left = Math.floor((room.width - MANAGE_GAP) * PAPERS_SHARE);
   const ship = gear.ship;
-  // The papers' panel leaves its own frame and padding round what it holds.
-  const stores = ship ? storesOf(ship) : [];
+  const hands = ship ? handsOf(ship) : [];
   return {
     width: 'grow',
     gap: MANAGE_GAP,
-    children: [{ width: left, children: [shipPage(panel, sizes, stores, true)] }, ship && powerPanel(context, ship)],
+    children: [{ width: left, children: [shipPage(panel, sizes, hands, true)] }, ship && powerPanel(context, ship)],
   };
 }
 

@@ -297,11 +297,11 @@ once that round is done. A company's room does not begin again, and a member who
   a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
   the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
   foe of depth 20, as a test holds it to the band and `power::gap`. Kept at a lamp, lit or gone
-  home from, the bounty is held and its first step done; then five Kindle missions finished on Saltmere, 100 foes
-  brought down there with a thunderlock, and the fourth lamp kindled: at its last step it stands cold for the holder
-  (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of the Tithe coming at its guard's fall and every 30 s
-  after while they have not lit it (`keep_cold_lamp`); the last step done, Lanternfall is kept as found. No Vestige or
-  Shape gives it.
+  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Interface]], "Acquired"); then
+  five Kindle missions finished on Saltmere, 100 foes brought down there with a thunderlock, and the fourth lamp
+  kindled: at its last step it stands cold for the holder (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of
+  the Tithe coming at its guard's fall and every 30 s after while they have not lit it (`keep_cold_lamp`); the last step
+  done, Lanternfall is kept as found. No Vestige or Shape gives it.
 
 ## On the wire
 

@@ -240,11 +240,11 @@ const STOCK_WORDS = [
 
 /** What each of the ship's materials is for, in `SHIP_MATERIALS`' order (`materials::made_of`, `price_of`). */
 const SHIP_WORDS = [
-  "Upgrades your ship's guns, hull and sails. Found where ships go down and in island wreckage.",
-  "Upgrades your ship's sails and rigging. Found where ships go down and in island wreckage.",
-  "Upgrades your ship's guns, hull and rigging. Found where ships go down and in island wreckage.",
-  "Rare. A Legendary or Atheric module's upgrades and an officer's training are bought with it. Found where ships go " +
-    'down and in island wreckage.',
+  "Upgrades your ship's guns, hull and sails. Found at sea; dismantling a hull module gives some back.",
+  "Upgrades your ship's sails and rigging. Found at sea; dismantling a sails or rigging module gives some back.",
+  "Upgrades your ship's guns, hull and rigging. Found at sea; dismantling a guns module gives some back.",
+  "Rare. A Legendary or Atheric module's upgrades and a Veteran officer's last upgrades are bought with it. Found " +
+    'at sea; dismantling a Legendary or Atheric module gives some back.',
 ];
 
 const held = (each: Cell): boolean => (each.count ?? 0) > 0;

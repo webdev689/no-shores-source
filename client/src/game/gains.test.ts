@@ -358,3 +358,24 @@ test('a bounty taken and a quest acquired are gains, named and under their pictu
   const stillOffered = gainsOf(state({ quest: road(3) }), state({ quest: { ...road(3), task: 1 } }));
   assert.deepEqual(stillOffered, [], 'a quest still waiting on its keeper is not acquired');
 });
+
+test('a word with an empty board, then the board, takes no bounty; an Atheric bounty held is one, under the lamp', () => {
+  const held = {
+    words: 'Defeat 12 foes',
+    ...{ target: 12, count: 0, held: true, paid: false, pool: 0, name: 'Bounty 0', tier: 1, place: 0, faction: 0 },
+    tale: '',
+  };
+  assert.deepEqual(gainsOf(state({ day: 4, bounties: [] }), state({ day: 4, bounties: [held] })), []);
+  const lantern = { id: 'lanternfall', step: 0, count: 0, finished: false };
+  const found = gainsOf(state({ athericBounties: [] }), state({ athericBounties: [lantern] }));
+  assert.deepEqual(
+    found.map((each) => [each.key, each.name, each.rarity, each.bare]),
+    [['atheric-lanternfall', 'Lanternfall', 4, true]],
+  );
+  assert.ok(found[0]?.icon?.includes('<svg'), "the passages' lamp");
+  const counted = gainsOf(
+    state({ athericBounties: [lantern] }),
+    state({ athericBounties: [{ ...lantern, count: 3 }] }),
+  );
+  assert.deepEqual(counted, [], 'a step counted is no bounty taken');
+});

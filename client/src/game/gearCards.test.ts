@@ -303,6 +303,7 @@ test("the materials shelf holds the ship's Timber, Canvas, Iron and Heartwood af
     ],
     'a stack of none is not shown',
   );
-  assert.match(cells[2]?.words ?? '', /ship's guns, hull and sails/);
+  assert.match(cells[2]?.words ?? '', /ship's guns, hull and sails.*dismantling a hull module/);
+  assert.match(cells[4]?.words ?? '', /a Veteran officer's last upgrades/);
   assert.deepEqual(shelf(state({ stocks: [2, 0, 0, 0, 0] })).length, 1, 'no ship heard, none of its materials');
 });
