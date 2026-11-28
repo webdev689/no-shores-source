@@ -13,10 +13,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
-- #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
 - #270 A test holds the accounts' health answer to the deploy's commit
-- #273 The armour icons are published, and the forge draws them when their tools change
-- #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -158,8 +155,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Court in a 2 by 2 end room stands its anchors inside the slam (an anchor keeps what it holds, so stepping out costs
   nothing); a passage Hold's ring can stand a mouth 5.5 m off under ground; a lamp's zone whose 64 seeds all miss
   lays its lamp unchecked; a vein's gathers each call a wave, never waiting.
-- **The sea's polish (#254, merged; #267)**: tested offline only, not yet seen on a real GPU or played by hand; the
-  owner's answers to its two questions are in #267.
+- **The sea's polish (#254, #267)**: tested offline only, not yet seen on a real GPU or played by hand.
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
