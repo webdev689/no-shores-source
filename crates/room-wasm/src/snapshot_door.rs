@@ -49,6 +49,8 @@ struct SeaParts {
     /// Each parked ship seen, by the number it is sent under (`room::sea::parked`).
     parked: Vec<(PlayerId, room::sea::Ship)>,
     hostiles: Vec<room::hostiles::Hostile>,
+    /// Each captain's hulk waiting at its mooring for the sailing lesson, sent to that captain alone.
+    hulks: Vec<(PlayerId, room::hostiles::Hostile)>,
     fights: Vec<room::battle::FightSeen>,
     /// The players in each fight.
     crews: Vec<Vec<PlayerId>>,
@@ -82,7 +84,8 @@ impl SeaParts {
         protocol::sea_snapshot_bytes(self.tick, ships, hostiles, fights, &aboard, harbour)
     }
 
-    /// The ships and hostile ships `player` is sent: none but their own before their ship is at sea.
+    /// The ships and hostile ships `player` is sent: none but their own before their ship is at sea, and their hulk
+    /// while the sailing lesson waits on it.
     fn near(&self, player: PlayerId) -> (Vec<(PlayerId, room::sea::Ship)>, Vec<room::hostiles::Hostile>) {
         let own = self.own(player);
         let crew = self.crews.iter().find(|crew| crew.contains(&player));
@@ -101,8 +104,9 @@ impl SeaParts {
             .hostiles
             .iter()
             .map(|hostile| room::hostiles::Hostile { sight_m: hostile.sight_m * lookout, ..*hostile });
-        let hostiles = sighted.filter(|hostile| own.is_some_and(|at| hostile.kept_by(at))).collect();
-        (ships, hostiles)
+        let kept = sighted.filter(|hostile| own.is_some_and(|at| hostile.kept_by(at)));
+        let hulk = self.hulks.iter().filter(|(captain, _)| *captain == player).map(|(_, hulk)| *hulk);
+        (ships, kept.chain(hulk).collect())
     }
 
     /// Where `player`'s ship lies, once it is at sea.
@@ -193,6 +197,7 @@ pub fn prepare() {
                 ships: sea.ships().collect(),
                 parked: sea.parked().map(|parked| (parked.number, parked.ship)).collect(),
                 hostiles: sea.hostiles(),
+                hulks: sea.hulks_waiting(),
                 fights,
                 crews,
                 aboard,

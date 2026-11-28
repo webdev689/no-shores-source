@@ -1,8 +1,9 @@
 //! The Harbourmaster's sailing lesson at sea: each tick, a captain whose task asks a sailing act is watched as the sea
 //! sails their ship (`gear::quests::SailAct`): aboard at sea, under way, turned off a heading, the pace dial moved under
 //! way, and the held map raised (the page's word, `charted`); and for the gunnery, a Tithe hulk struck and moored off
-//! Overlook's roadstead, which the sea puts into a fight of the captain's own as they come near: a ball of theirs that
-//! strikes it is the act. It lays nothing and pays nothing as it goes down, and no one boards it.
+//! Overlook's roadstead, seen by its captain alone where it lies (`hulks_waiting`), which the sea puts into a fight of
+//! the captain's own as they come near: a ball of theirs that strikes it is the act. It lays nothing and pays nothing as
+//! it goes down, and no one boards it.
 
 use super::Sea;
 use crate::PlayerId;
@@ -214,12 +215,27 @@ impl Sea {
         struck
     }
 
+    /// Each captain's hulk waiting at its mooring while their task asks the gunnery, their ship is at sea and they are
+    /// in no fight: a ship to sail at, sent to them alone among the hostile ships they see (`room-wasm`'s snapshot).
+    #[must_use]
+    pub fn hulks_waiting(&self) -> Vec<(PlayerId, Hostile)> {
+        let Some(mooring) = self.mooring() else { return Vec::new() };
+        let asks = |player: &PlayerId| {
+            let character = self.harbour.characters.get(player);
+            character.is_some_and(|character| asked(character).contains(&SailAct::Fire))
+        };
+        let waiting = self
+            .berths
+            .iter()
+            .filter(|(player, berth)| berth.sailing.is_some() && asks(player) && !self.fights.fighting(**player));
+        waiting.map(|(player, _)| (*player, hulk_at(*player, mooring))).collect()
+    }
+
     /// Puts the hulk into a fight of the captain's own where it is moored: a Grey Tithe Sloop of the lowest rank, its
     /// colours struck and its hull at the share it struck at, hove to, never scuttled; their own ship hove to.
     fn moor_hulk(&mut self, player: PlayerId) {
         let Some([x, y]) = self.mooring() else { return };
-        let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
-        let hostile = Hostile::standing(hulk_of(player), player, commission, [x, y], PI / 2.0, false);
+        let hostile = hulk_at(player, [x, y]);
         let time = self.clock as f64 * movement::TICK_SECONDS;
         let Some(own) = super::heave_to((&mut self.berths, &mut self.aboard, &mut self.harbour), player) else {
             return;
@@ -236,6 +252,12 @@ impl Sea {
             (command.struck_at, command.boarded) = (Some(clock), true);
         }
     }
+}
+
+/// A captain's hulk as it lies moored: a Grey Tithe Sloop of the lowest rank, hove to, heading east.
+fn hulk_at(player: PlayerId, mooring: [f64; 2]) -> Hostile {
+    let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
+    Hostile::standing(hulk_of(player), player, commission, mooring, PI / 2.0, false)
 }
 
 /// The captain a fight's hulk is moored for, if it holds one.

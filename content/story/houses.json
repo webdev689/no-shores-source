@@ -38,7 +38,7 @@
     ],
     "roundHarbour": [
       { "who": "harbourmaster", "say": "The sea gave you back, then. The Sloop at the quay is yours." },
-      { "who": "harbourmaster", "say": "There's a Tithe hulk moored offshore. Put a ball in it, then come home." }
+      { "who": "harbourmaster", "say": "There's a Tithe hulk moored offshore. Hit it with your guns, then come home." }
     ],
     "rideBegin": [
       { "who": "harbourmaster", "say": "When you've a horse under you, ride down to my stall. A ship's waiting." }
