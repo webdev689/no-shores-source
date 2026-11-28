@@ -12,7 +12,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
 - #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
 - #270 A test holds the accounts' health answer to the deploy's commit
 - #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
@@ -164,22 +163,23 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
-- **The Saltgrass fold-in** (#265; [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
-  [[The Saltgrass Fold-In as Claude Builds It]]). Built and tested offline, the Downs never seen in a running game;
-  the pull request says what changed. Not yet seen: the great wall's new canyon between the Old Beacon and the
-  Saltbreaker Hulks; the ways up to Moorhold climbing their last stretch as a ramp at 0.25, steeper than a track; the
-  Tithe Barns' corner turret. Left:
-  - The three landing zones, the zone's map to land at one and their fast travel from the held map are built on #265
+- **The Saltgrass fold-in** (#265, merged on the owner's yes;
+  [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
+  [[The Saltgrass Fold-In as Claude Builds It]]). Built and tested offline, the Downs never seen in a running game; the
+  pull request says what changed. Not yet seen: the great wall's new canyon between the Old Beacon and the Saltbreaker
+  Hulks; the ways up to Moorhold climbing their last stretch as a ramp at 0.25, steeper than a track; the Tithe Barns'
+  corner turret. Left:
+  - The three landing zones, the zone's map to land at one and their fast travel from the held map are built
     ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the map panel, the fires and the fade
     are not yet seen in a running game, nor a fast travel in a deployed room.
-  - The design pass, built on #265 under the owner's grant of autonomy
+  - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
     held map's table keying its lines ("Track", "Path", "Walls and buildings"; pictured headless on the Downs). Not
     yet seen: the patrols on the roads, six entrances' places, a camp standing again round a player.
-  - #265 took `main` in on the owner's yes to the wreck's publishing run its push started. The comprehensive audit
-    and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at the Downs' beacons are on
-    it, tested offline only: no patrol task, keyboard fast travel or fire's new place seen in a running game.
+  - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at
+    the Downs' beacons, tested offline only: no patrol task, keyboard fast travel or fire's new place seen in a
+    running game. #266's island screen (its Outposts slots gone) holds the Downs' zone map; Escape closes it first.
   - Its two dungeon navmesh fixes (a waypoint riding a slab to its edge, the bake's own lookups exact; a gap a body
     fits kept open, `dungeon_gaps.rs`) sit below #256's trim. Lion-grasslands' dungeon 3 reaches 0.981 of the floor
     beside its solids, just over the 0.98 bar: a prop-to-wall gap of 0.7 to 0.95 m stays shut.
