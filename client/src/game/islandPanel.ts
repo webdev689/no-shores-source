@@ -25,6 +25,7 @@ import {
   tagOf,
 } from './islandWords.ts';
 import { drawFrame, frameKey } from './islandFrame.ts';
+import { landingsNode, landsByMap } from './landingZones.ts';
 import { iconNode, skullsNode } from './journalIcons.ts';
 import { CREST_SPOTS, type Scene, sceneSheet, TEXEL } from './islandArt.ts';
 import { rgbaOf } from '../art/sheet.ts';
@@ -404,7 +405,8 @@ export interface IslandGame {
   readonly choose: (id: string) => void;
   readonly back: () => void;
   readonly does: {
-    readonly land: (id: string) => void;
+    /** Lands at a node, at its landing zone `zone` where its map chose one. */
+    readonly land: (id: string, zone?: number) => void;
     readonly dungeon: (node: NodeInfo) => void;
     readonly depths: (entry: DepthsEntry) => void;
     readonly playlist: (city: string) => void;
@@ -412,11 +414,16 @@ export interface IslandGame {
 }
 
 /** The island's tiles as the game shows them while a landing is chosen, and what Enter does: the lit tile's press,
- *  the first place's while none is lit. */
+ *  the first place's while none is lit. A patrol zone with landing zones opens its map in the tiles' place
+ *  (`landingZones.ts`), where Enter lands at the zone lit and Escape closes it back to the tiles. */
 export function islandScreen(game: IslandGame): {
   readonly node: (ui: Interface) => Node | null;
   readonly act: (id: string | null) => void;
+  readonly back: () => boolean;
 } {
+  /** The patrol zone whose map stands open to choose a landing zone on, by its id, and the zone lit for Enter. */
+  let zoning: string | null = null;
+  let zone = 0;
   const panelNow = (): IslandPanel | null => {
     const sea = game.sea();
     if (!sea) return null;
@@ -428,11 +435,22 @@ export function islandScreen(game: IslandGame): {
     return islandPanelOf(game.landmass(), sea.view.docked, read, sea.position);
   };
   // The flow lands only at the node chosen, so a landing chooses its node first.
-  const landAt = (id: string) => (game.choose(id), game.does.land(id));
+  const landAt = (id: string, chose?: number) => ((zoning = null), game.choose(id), game.does.land(id, chose));
+  // Closing the zone's map lights its tile again, so Enter on the tiles never holds an id no tile has.
+  const close = () => {
+    if (zoning !== null) game.choose(zoning);
+    zoning = null;
+  };
+  const zoned = () => (zoning === null ? undefined : game.landmass().nodes.find((node) => node.id === zoning));
   const act = (entry: IslandEntry) => {
     if (entry.shut !== null) return;
     const landmass = game.landmass();
-    if (entry.act.does === 'land') return landAt(entry.id);
+    if (entry.act.does === 'land') {
+      const node = landmass.nodes.find((each) => each.id === entry.id);
+      if (!landsByMap(node)) return landAt(entry.id);
+      [zoning, zone] = [entry.id, 0];
+      return;
+    }
     if (entry.act.does === 'depths') return game.does.depths(entry as DepthsEntry);
     if (entry.act.does === 'playlist') return landmass.plan && game.does.playlist(landmass.plan.id);
     const node = landmass.nodes.find((each) => each.id === entry.id);
@@ -442,17 +460,34 @@ export function islandScreen(game: IslandGame): {
     node: (ui) => {
       const [panel, sea] = [panelNow(), game.sea()];
       if (!panel || !sea) return null;
+      const node = zoned();
+      if (node) {
+        const acts = {
+          choose: (lit: number) => void (zone = lit),
+          land: (chose: number) => landAt(node.id, chose),
+          close,
+        };
+        return landingsNode(ui, node, zone, acts);
+      }
       const landmass = game.landmass();
       const harbour = landmass.plan && !landmass.plan.ruined ? landmass.plan.harbour : null;
       const chart = { id: landmass.id, outline: landmass.outline, harbour, ship: sea.position };
       return islandPanelNode(ui, panel, game.chosen(), chart, { choose: game.choose, act, back: game.back });
     },
     act: (id) => {
+      const node = zoned();
+      if (node) return landAt(node.id, zone);
       const panel = panelNow();
       const entries = panel ? entriesOf(panel) : [];
       const entry = entries.find((each) => each.id === id) ?? (id === null ? entries[0] : undefined);
       if (entry) act(entry);
     },
-    // Escape and the pad's B go back to the sea, as the island's own tile's Back does: nothing over the tiles to close.
+    // Escape and the pad's B close the zone's map first, back to the tiles; else they go back to the sea, as the
+    // island's own tile's Back does.
+    back: () => {
+      const open = zoned() !== undefined;
+      close();
+      return open;
+    },
   };
 }

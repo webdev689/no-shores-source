@@ -147,13 +147,25 @@ impl Room {
             let mesh = self.mesh_index(at);
             let mut lattice = open_points(&section, (at[0], at[1]));
             lattice.retain(|point| self.mesh_index([point.0, point.1]) == mesh);
+            // A site on a way is a patrol of the way: its beat runs along the way, over the lattice's points on it.
+            let on_way = |point: [f64; 2], reach: f64| {
+                self.quests.paths.iter().any(|path| path.windows(2).any(|pair| off_segment(point, pair) <= reach))
+            };
+            let way_patrol = on_way(at, WAY_SITE_M);
+            if way_patrol {
+                lattice.retain(|point| on_way([point.0, point.1], ON_WAY_M));
+            }
+            // And each metre of its ways between them keeps to the way too, where the mesh's would cut a bend.
+            let on_its_way = |x: f64, y: f64| on_way([x, y], ON_WAY_M);
+            let keep: Option<&dyn Fn(f64, f64) -> bool> = way_patrol.then_some(&on_its_way);
             let mut beats = draws_of(seed ^ BEAT_STREAM);
             let mut tries: Vec<(f64, f64)> =
                 lattice.iter().copied().filter(|&(x, y)| apart([x, y], at) <= POSTS_APART).collect();
             tries.sort_by(|one, two| apart([one.0, one.1], at).total_cmp(&apart([two.0, two.1], at)));
             tries.insert(0, (at[0], at[1]));
-            let stood =
-                |point, draws: &mut Mulberry32| self.post_at(&group, point, (&section, &lattice), (draws, &mut beats));
+            let stood = |point, draws: &mut Mulberry32| {
+                self.post_at(&group, point, (&section, &lattice, keep), (draws, &mut beats))
+            };
             let Some(mut post) = first_post(&mut tries, &mut draws, |_, _| 0, stood) else { continue };
             let (levels, chance) = (self.quests.levels, self.shield_chance());
             post.girds = (0..post.members.len()).map(|nth| gird_of(seed, nth as u32, levels, chance)).collect();
@@ -287,6 +299,21 @@ impl Room {
         self.foes.get_mut(&id)?.brain.posted_at(place, facing);
         Some(id)
     }
+}
+
+/// How near a way a foes' site stands to be a patrol of the way, and how near it its beat's points and ways stand,
+/// metres: the lattice's points are 5 m apart, so each stretch of way keeps one within reach.
+const WAY_SITE_M: f64 = 1.0;
+const ON_WAY_M: f64 = 4.0;
+
+/// How far a point lies from the segment between two points, metres.
+pub(super) fn off_segment(at: [f64; 2], pair: &[[f64; 2]]) -> f64 {
+    let [from, to] = [pair[0], pair[pair.len() - 1]];
+    let (east, south) = (to[0] - from[0], to[1] - from[1]);
+    let length = east * east + south * south;
+    let along = (at[0] - from[0]) * east + (at[1] - from[1]) * south;
+    let share = if length > 0.0 { (along / length).clamp(0.0, 1.0) } else { 0.0 };
+    apart(at, [from[0] + east * share, from[1] + south * share])
 }
 
 /// The open point farthest from the nearest spawn; the first of any as far.

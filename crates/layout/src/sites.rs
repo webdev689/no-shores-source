@@ -241,11 +241,81 @@ pub fn mark(
     sites
 }
 
+/// How far apart along a way its patrols stand, metres, and how far each keeps off every place's reach, every other
+/// foes' site and every landing zone; and how many a zone holds at most.
+const WAY_PATROL_EVERY_M: f64 = 200.0;
+const WAY_PATROL_CLEAR_M: [f64; 3] = [60.0, 150.0, 80.0];
+const WAY_PATROLS_MOST: usize = 8;
+
+/// What a way's patrol's foes' site holds, so the map leaves it unmarked, as it walks.
+pub const WAY_PATROL: &str = "patrol";
+
+/// The foes' sites of a patrol area's patrols on its ways, where its brief asks for them: a point of a way every
+/// `WAY_PATROL_EVERY_M` along it that keeps off every place, every foes' site in `sites` and every landing zone in
+/// `landings`, holding `WAY_PATROL`; the room stands each site's group to walk its beat along the way there.
+#[must_use]
+pub fn way_patrols(areas: &[Area], ways: &[Path], sites: &[Site], landings: &[[f64; 2]]) -> Vec<Site> {
+    let [place_clear, site_clear, landing_clear] = WAY_PATROL_CLEAR_M;
+    let mut found: Vec<[f64; 2]> =
+        sites.iter().filter(|site| site.kind == SiteKind::Foes).map(|site| site.at).collect();
+    let mut patrols = Vec::new();
+    for way in ways {
+        let mut travelled = 0.0;
+        for pair in way.points.windows(2) {
+            travelled += distance(pair[0], pair[1]);
+            let at = pair[1];
+            let clear = areas.iter().all(|area| distance(area.at, at) - area.radius >= place_clear)
+                && found.iter().all(|other| distance(*other, at) >= site_clear)
+                && landings.iter().all(|landing| distance(*landing, at) >= landing_clear);
+            if travelled < WAY_PATROL_EVERY_M || !clear || patrols.len() >= WAY_PATROLS_MOST {
+                continue;
+            }
+            travelled = 0.0;
+            found.push(at);
+            let holds = Some(WAY_PATROL.to_owned());
+            patrols.push(Site { kind: SiteKind::Foes, at, radius: 0.0, holds, node: None, facing: None });
+        }
+    }
+    patrols
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::paths::Tier;
     use city::solids::Solid;
+
+    #[test]
+    fn a_ways_patrols_stand_every_200_m_along_it_off_places_sites_and_landings_eight_at_most() {
+        let way =
+            |points: Vec<[f64; 2]>| Path { tier: Tier::Track, points, crossings: Vec::new(), heights: Vec::new() };
+        let long = way((0..=400).map(|step| [f64::from(step) * 10.0, 0.0]).collect());
+        let place = Area {
+            kind: AreaKind::Camp,
+            name: "Camp".into(),
+            at: [1000.0, 0.0],
+            radius: 40.0,
+            leads_to: None,
+            crosses: false,
+        };
+        let held = Site { kind: SiteKind::Foes, at: [2000.0, 0.0], radius: 0.0, holds: None, node: None, facing: None };
+        let patrols = way_patrols(&[place], std::slice::from_ref(&long), &[held], &[[3000.0, 0.0]]);
+        assert_eq!(patrols.len(), WAY_PATROLS_MOST, "4 km of way holds more than eight: {patrols:?}");
+        for (patrol, next) in patrols.iter().zip(patrols.iter().skip(1)) {
+            assert!(next.at[0] - patrol.at[0] >= WAY_PATROL_EVERY_M, "200 m on at least");
+        }
+        for patrol in &patrols {
+            assert_eq!(patrol.holds.as_deref(), Some(WAY_PATROL));
+            assert!((patrol.at[0] - 1000.0).abs() >= 100.0, "60 m past the camp's reach: {:?}", patrol.at);
+            assert!((patrol.at[0] - 2000.0).abs() >= 150.0, "150 m off the camp's site: {:?}", patrol.at);
+            assert!((patrol.at[0] - 3000.0).abs() >= 80.0, "80 m off the landing: {:?}", patrol.at);
+        }
+        assert_eq!(
+            way_patrols(&[], &[long], &[], &[]),
+            way_patrols(&[], &[way((0..=400).map(|step| [f64::from(step) * 10.0, 0.0]).collect())], &[], &[]),
+            "the same every time"
+        );
+    }
 
     #[test]
     fn hamlets_farms_and_mills_hold_folk_and_no_foes() {

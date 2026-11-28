@@ -83,8 +83,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   it is.
 - **The first Breach's new mechanics**, proposed by the audits and not built: Keepers warded at Hard (so the crossing
   rule binds), Hard's seams in a drawn order, the Steward taking into both shores, the Spire keeping each third, a pad
-  way to call the Steward's order without voice, a new danger sound; and sinking the Sunken Gate's area into the vale
-  ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
+  way to call the Steward's order without voice, a new danger sound; and sinking the Sunken Gate's area into the
+  Saltgrass Downs ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
 - **The dungeons**: #97's three, in its description (dungeon interiors and #102's encounters, the timers' borrowed row
   layout, and the fight director's heat with a run's modifiers) ([[Dungeons as Claude Builds Them]]). The owner:
   "Later".

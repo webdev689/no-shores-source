@@ -3,7 +3,7 @@
 //! Miniboss's, which holds its post. The room's world seed, mixed from the node's id, draws who stands where, each
 //! foe's level from its island's band and its shield, and each beat, so every machine stands the same; the seas raise
 //! the levels once the host sets them. A cleared group stands again STAND_AGAIN later (a Miniboss's or a Boss's,
-//! GREAT_STAND_AGAIN), once no player is within CLEAR_AROUND of its post and the living foes leave it room.
+//! GREAT_STAND_AGAIN) once the living foes leave it room; outside a patrol zone's open land, once no player is near.
 //! The baked square reaches inland from the spawn rather than round it, so it holds the garrison past the spawn's
 //! clear ground without growing: a bake's cost grows far faster than its area.
 
@@ -27,8 +27,8 @@ pub(crate) const NODE_AROUND: f64 = 35.0;
 const SPAWN_INSET: f64 = 15.0;
 /// No garrison foe stands nearer a player's spawn than this.
 pub(crate) const SPAWN_CLEAR: f64 = 25.0;
-/// A cleared group stands again this many ticks (120 s) after its last foe fell, once no player stands within
-/// CLEAR_AROUND metres of its post.
+/// A cleared group stands again this many ticks (120 s) after its last foe fell; but outside a patrol zone's open land,
+/// once no player stands within CLEAR_AROUND metres of its post.
 pub(crate) const STAND_AGAIN: u64 = 120 * 60;
 /// A group with a Miniboss or a Boss stands again only 10 minutes after it fell, so neither is farmed.
 pub(crate) const GREAT_STAND_AGAIN: u64 = 600 * 60;
@@ -353,6 +353,7 @@ impl Room {
         let first = self.spawn_points.first().copied().unwrap_or((0.0, 0.0));
         let mut open = open_points(&section, ground_middle(&section, first));
         let lattice = open.clone();
+        let laid: beat::Laid = (&section, &lattice, None);
         let mut beats = draws_of(self.world_seed ^ BEAT_STREAM);
         let bands = groups(kind, &mut draws);
         let smaller = smaller::beside_bands(kind, self.world_seed, bands.iter().map(|band| band.members.len()).sum());
@@ -360,8 +361,7 @@ impl Room {
             // A ringed boss's group holds the middle of its arena.
             let ring = self.ring.filter(|_| group.farthest);
             let arena = ring.map(|ring| (ring.centre[0], ring.centre[1]));
-            let at_arena =
-                arena.and_then(|at| self.post_at(&group, at, (&section, &lattice), (&mut draws, &mut beats)));
+            let at_arena = arena.and_then(|at| self.post_at(&group, at, laid, (&mut draws, &mut beats)));
             if let Some(post) = at_arena {
                 self.ring =
                     Some(crate::boss_ring::Ring { post: self.garrison.len(), centre: [post.at[0], post.at[1]] });
@@ -371,8 +371,7 @@ impl Room {
             let pick = |open: &[(f64, f64)], draws: &mut Mulberry32| {
                 if group.farthest { farthest(open, &section) } else { index(draws, open.len()) }
             };
-            let stood =
-                |point, draws: &mut Mulberry32| self.post_at(&group, point, (&section, &lattice), (draws, &mut beats));
+            let stood = |point, draws: &mut Mulberry32| self.post_at(&group, point, laid, (draws, &mut beats));
             if let Some(post) = stands::first_post(&mut open, &mut draws, pick, stood) {
                 self.garrison.push(post);
             }
@@ -410,7 +409,7 @@ impl Room {
         &self,
         group: &Group,
         (x, y): (f64, f64),
-        (section, lattice): (&Section, &[(f64, f64)]),
+        (section, lattice, keep): beat::Laid,
         (draws, beats): (&mut Mulberry32, &mut Mulberry32),
     ) -> Option<Post> {
         let mesh = self.mesh_at([x, y, 0.0]);
@@ -432,7 +431,7 @@ impl Room {
         }
         // A Boss's or a Miniboss's group, at the farthest post, holds it: the one fight a player seeks out there.
         let walks = !group.farthest && !group.holds;
-        let beat = walks.then(|| Beat::drawn((mesh, &self.floor), at, lattice, section, beats)).flatten();
+        let beat = walks.then(|| Beat::drawn((mesh, &self.floor), at, lattice, (section, keep), beats)).flatten();
         if let Some(beat) = &beat {
             let places = beat.places((mesh, &self.floor), members.len(), false);
             for (member, (place, facing)) in members.iter_mut().zip(places) {
@@ -510,8 +509,8 @@ impl Room {
 
     /// Each tick a patrol's foes' sites a player has come near stand their groups, each group walks its beat, and a
     /// half-fallen patrol group left alone is made whole (`stands.rs`); a group whose last foe has fallen is cleared
-    /// from that tick, and stands again once STAND_AGAIN has passed, no player stands within CLEAR_AROUND of its post,
-    /// and the living foes leave room for it.
+    /// from that tick, and stands again once STAND_AGAIN has passed and the living foes leave room for it: in a patrol
+    /// zone's open land around any players there, elsewhere once none stands within CLEAR_AROUND of its post.
     pub(crate) fn keep_garrison(&mut self) {
         self.stand_sites();
         self.lift_sites();
@@ -535,9 +534,11 @@ impl Room {
                 }
                 continue;
             };
-            let near = self.players.values().any(|player| {
-                apart([player.fighter.body.x, player.fighter.body.y], [found.at[0], found.at[1]]) <= CLEAR_AROUND
-            });
+            let open_land = self.place == Some(gear::gate::Place::Patrol);
+            let near = !open_land
+                && self.players.values().any(|player| {
+                    apart([player.fighter.body.x, player.fighter.body.y], [found.at[0], found.at[1]]) <= CLEAR_AROUND
+                });
             let room_for = self.living_foes() + found.members.len() <= self.others_most();
             let great = found.members.iter().any(|(_, rank, _, _)| matches!(rank, Rank::Miniboss | Rank::Boss));
             let again = if great { GREAT_STAND_AGAIN } else { STAND_AGAIN };

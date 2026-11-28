@@ -210,7 +210,8 @@ impl Room {
         let mut draws = draws_of(self.world_seed ^ BAND_STREAM ^ nth);
         let mut beats = draws_of(self.world_seed ^ BAND_STREAM ^ 1 ^ nth);
         let lattice: &[(f64, f64)] = if group.farthest { &[] } else { &spots };
-        let Some(mut post) = self.post_at(group, (at[0], at[1]), (&section, lattice), (&mut draws, &mut beats)) else {
+        let Some(mut post) = self.post_at(group, (at[0], at[1]), (&section, lattice, None), (&mut draws, &mut beats))
+        else {
             return false;
         };
         let (seed, shield_chance) = (self.world_seed, self.shield_chance());

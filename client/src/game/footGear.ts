@@ -19,6 +19,7 @@ import { KEEPERS } from './keepers.ts';
 import { goalOf, puzzlePoints } from './quests/questBook.ts';
 import { shapeSpot } from './townsfolk.ts';
 import { chapterAt } from './compendium/loreBook.ts';
+import { beaconUse } from './patrolTasks.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** How near a resource node a player stands to gather it, and a puzzle's point to use it; how long E is held to gather
@@ -102,6 +103,8 @@ export function useAt(
     const words = `Read ${chapterAt(lying.chapter)?.book.name ?? 'the lore'}`;
     return { words, run: () => ask({ kind: ASKS.findLore, item: lying.chapter }) };
   }
+  const beacon = beaconUse(x, y, gear, ask);
+  if (beacon) return beacon;
   const node = gear?.nodes.find((each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M);
   if (!node || mounted || (gear?.resources[node.resource] ?? 0) >= STOCK_MOST) return null;
   return {

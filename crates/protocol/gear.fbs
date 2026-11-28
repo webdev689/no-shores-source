@@ -294,6 +294,12 @@ table Gear {
   // elsewhere.
   chests_opened: ushort;
   chests_total: ushort;
+  // In a patrol zone whose brief asks for patrol tasks, its patrol beacons, two numbers each (x, y); the patrol task
+  // they hold, three numbers (its number among the room's tasks, its count and how many it asks), empty for none;
+  // and how many patrol tasks they have done in the room.
+  beacons: [double];
+  patrol: [ushort];
+  patrols_done: ushort;
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor
