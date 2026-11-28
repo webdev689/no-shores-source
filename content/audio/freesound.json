@@ -3344,7 +3344,8 @@
       "seconds": [
         20.0,
         300.0
-      ]
+      ],
+      "picked": 855641
     },
     {
       "id": "amb.dungeon.cells",
@@ -3353,7 +3354,8 @@
       "seconds": [
         20.0,
         300.0
-      ]
+      ],
+      "picked": 166187
     },
     {
       "id": "amb.dungeon.mine",
@@ -3365,7 +3367,8 @@
       ],
       "skip": [
         476318
-      ]
+      ],
+      "picked": 593511
     },
     {
       "id": "amb.dungeon.stream",
@@ -3374,7 +3377,8 @@
       "seconds": [
         20.0,
         300.0
-      ]
+      ],
+      "picked": 552485
     },
     {
       "id": "amb.dungeon.torch",
@@ -3389,7 +3393,8 @@
         244229,
         765135,
         426207
-      ]
+      ],
+      "picked": 637523
     },
     {
       "id": "amb.dungeon.rubble",
@@ -3398,7 +3403,8 @@
       "seconds": [
         0.5,
         5.0
-      ]
+      ],
+      "picked": 398698
     },
     {
       "id": "amb.dungeon.door",
@@ -3407,7 +3413,8 @@
       "seconds": [
         1.0,
         6.0
-      ]
+      ],
+      "picked": 338287
     },
     {
       "id": "amb.dungeon.rats",
@@ -3416,7 +3423,8 @@
       "seconds": [
         0.5,
         5.0
-      ]
+      ],
+      "picked": 536753
     },
     {
       "id": "amb.dungeon.bones",
@@ -3429,7 +3437,8 @@
       "skip": [
         865679,
         623701
-      ]
+      ],
+      "picked": 202091
     },
     {
       "id": "amb.dungeon.metal",
@@ -3438,7 +3447,8 @@
       "seconds": [
         0.3,
         4.0
-      ]
+      ],
+      "picked": 396634
     },
     {
       "id": "amb.dungeon.moan",
@@ -3447,7 +3457,8 @@
       "seconds": [
         1.0,
         8.0
-      ]
+      ],
+      "picked": 445995
     },
     {
       "id": "amb.dungeon.steps",
@@ -3456,7 +3467,8 @@
       "seconds": [
         1.0,
         8.0
-      ]
+      ],
+      "picked": 422856
     },
     {
       "id": "amb.dungeon.dust",
@@ -3465,7 +3477,8 @@
       "seconds": [
         0.5,
         6.0
-      ]
+      ],
+      "picked": 326304
     },
     {
       "id": "music.cello",
