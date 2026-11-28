@@ -126,8 +126,8 @@ test('E at an entrance opens its card: tier, level, modifiers and pay; Enter goe
   const screens = startActivityScreens(module, [downs], () => here, trips, null, still);
   const root = drawn(screens);
   await module;
-  // On Friday at nine the Downs' second dungeon is Saltmere's of the day, at Burn.
-  screens.card(1, 'The Mines of the Saltgrass Downs');
+  // On Friday at nine the Downs' third dungeon is Saltmere's of the day, at Burn.
+  screens.card(2, 'The Mines of the Saltgrass Downs');
   for (const words of [
     'THE MINES OF THE SALTGRASS DOWNS',
     'Elite seas · Levels 3 to 6',
@@ -137,16 +137,16 @@ test('E at an entrance opens its card: tier, level, modifiers and pay; Enter goe
     assert.ok(root.find(words), words);
   assert.equal(gearScreenOpen(), true, 'the game’s keys rest under it');
   root.press('card-enter')?.click();
-  assert.deepEqual(entered, [[1, 'The Mines of the Saltgrass Downs']]);
+  assert.deepEqual(entered, [[2, 'The Mines of the Saltgrass Downs', undefined, 'elite']], 'at the tier its card drew');
   assert.equal(gearScreenOpen(), false);
-  screens.card(1, 'The Mines of the Saltgrass Downs');
+  screens.card(2, 'The Mines of the Saltgrass Downs');
   assert.equal(gearScreenOpen(), true);
   window.dispatchEvent(new FakeEvent('keydown', { key: 'Escape' }));
   assert.equal(gearScreenOpen(), false);
   assert.equal(entered.length, 1, 'closed, not entered');
   screens.card(0, 'The Caverns of the Saltgrass Downs');
   window.dispatchEvent(new FakeEvent('keydown', { key: 'e' }));
-  assert.deepEqual(entered[1], [0, 'The Caverns of the Saltgrass Downs'], 'E again goes in');
+  assert.deepEqual(entered[1], [0, 'The Caverns of the Saltgrass Downs', undefined, 'elite'], 'E again goes in');
 });
 
 test('the card leads each modifier with its icon, its words as large as the menu’s on the same screen', async () => {
@@ -154,7 +154,7 @@ test('the card leads each modifier with its icon, its words as large as the menu
   const here = standing(gearAt(12, nothing));
   const screens = startActivityScreens(module, [downs], () => here, nowhere, null, still);
   await module;
-  screens.card(1, 'The Mines of the Saltgrass Downs');
+  screens.card(2, 'The Mines of the Saltgrass Downs');
   const burn = (tree: Child) =>
     nodesOf(tree).find((node) => node.children?.some((child) => child && child.text?.words === 'Burn (Shadow)'));
   const narrow = drawn(screens);

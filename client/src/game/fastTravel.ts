@@ -28,41 +28,41 @@ export function travelRefused(answer: number | null): string | null {
   return (answer !== null && words[answer]) || 'Your room did not answer. Try again.';
 }
 
-/** How a fast travel waits: a span (`wait`), whether the ground round the player is drawn whole (`drawn`, the
- *  frame's own word by default), and who
- *  stands on foot now (`here`): the veil is lifted only while it is still the player who set out, so a trip begun
- *  meanwhile (a gate walked through) keeps its own veil. */
+/** How a fast travel waits: a span (`wait`), and whether the ground round the player is drawn whole (`drawn`, the
+ *  frame's own word by default). */
 export interface TravelWaits {
   readonly wait?: (span: number) => Promise<void>;
   readonly drawn?: () => boolean;
-  readonly here?: () => unknown;
 }
 
-/** Fast travels the player on foot to their node's landing zone `zone`: the picture veiled (`veil`, words or none)
- *  while the room is asked, lifted on its answer, once moved when the ground there is drawn; refused, `note` says
- *  why. A fallen player is refused at once; a zone the node has not, or no player on foot, goes nowhere. */
+/** Fast travels the player on foot (`here`, who stands on foot now) to their node's landing zone `zone`: the picture
+ *  veiled (`screen`'s veil, words or none) while the room is asked, lifted on its answer, once moved when the ground
+ *  there is drawn; refused, `note` says why. The veil is lifted only while the player who set out still stands on foot,
+ *  so a trip begun meanwhile (a gate walked through) keeps its own veil. A fallen player is refused at once; a zone the
+ *  node has not, or no player on foot, goes nowhere. */
 export async function fastTravel(
-  foot: {
+  here: () => {
     readonly gear: ShipAsker | null;
     readonly fallen: boolean;
     readonly node: { readonly landings?: readonly { readonly name: string }[] };
   } | null,
   zone: number,
-  veil: (words: string | null) => void,
+  screen: { readonly veil: (words: string | null) => void },
   note: (words: string) => void,
   waits: TravelWaits = {},
 ): Promise<void> {
   const wait = waits.wait ?? ((span: number) => new Promise<void>((done) => setTimeout(done, span)));
   const drawn = waits.drawn ?? drawnWhole;
+  const foot = here();
   const name = foot?.node.landings?.[zone]?.name;
   if (!foot || name === undefined) return;
   if (foot.fallen) return note(travelRefused(FALLEN) ?? '');
-  veil(`Travelling to ${name}`);
+  screen.veil(`Travelling to ${name}`);
   const answer = await answerOf(() => foot.gear, { kind: ASKS.fastTravel, node: zone }, ANSWERS, wait);
   const why = travelRefused(answer);
   if (why === null) await wait(DARK_MS);
   for (let waited = 0; why === null && !drawn() && waited < DRAWN_WAIT_MS; waited += DRAWN_POLL_MS)
     await wait(DRAWN_POLL_MS);
-  if (!waits.here || waits.here() === foot) veil(null);
+  if (here() === foot) screen.veil(null);
   if (why !== null) note(why);
 }

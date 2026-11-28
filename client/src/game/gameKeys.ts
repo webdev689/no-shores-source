@@ -40,7 +40,8 @@ export interface Controlled {
   readonly goThrough: () => void;
   /** Does what the island's panel's chosen entry does (`islandPanel.ts`), its first's with none chosen. */
   readonly landAt: (id: string | null) => void;
-  /** Closes a panel standing in the island's tiles' place (an Outposts tile's slots); whether one stood. */
+  /** Closes a panel standing in the island's tiles' place (a patrol zone's map of its landing zones); whether one
+   *  stood. */
   readonly islandBack: () => boolean;
 }
 

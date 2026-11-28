@@ -60,6 +60,7 @@ function joining(failing: string | null = null) {
       said.push(`dungeon ${shown.id}`);
       works.push(opened(async (laid) => void said.push(`into ${laid.id} ${laid.spawns.length}`)));
     },
+    intoRegion: (place) => void said.push(`region ${place}`),
   };
   const run = async () => {
     const now = works;
@@ -93,6 +94,14 @@ test("a member in another landmass's dungeon is joined in it, out of it onto its
   assert.equal(join('node-frost-reach--elite--dungeon-1--run-m9n8b7v6'), null);
   await run();
   assert.deepEqual(said, ['dungeon frost-reach', 'open cairnwatch', 'into frost-reach 1']);
+});
+
+test("a member in a region's dungeon is joined in their run of it, nothing opened, from wherever the player is", async () => {
+  const { join, said, run } = joining();
+  const place = 'region-dungeon-continent-1-r2-d20420-n1--elite--run-zzzzzzzz';
+  assert.equal(join(place), null);
+  await run();
+  assert.deepEqual(said, [`region ${place}`]);
 });
 
 test('a join failing on another landmass puts back the one left; at sea or no landmass, it is said', async () => {

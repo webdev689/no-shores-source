@@ -14,6 +14,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Other Players' Weapons Glow in Their Element]]
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
 - [[The Music Repeats Less, Patrol Zones First]]
+- [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]
@@ -434,6 +435,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]
 - [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]
 - [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]
+- [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
 - [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 
@@ -491,6 +493,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
 - [[The Sea's Polish as Claude Builds It]]
+- [[The Dungeon Overhaul as Claude Builds It]]
 
 ## Replaced
 

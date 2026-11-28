@@ -76,7 +76,7 @@ code:
   - client/src/game/moorings.ts#shipsLying
   - client/src/game/shipConsole.ts#shipConsoleNode
   - client/src/game/islandWords.ts#islandPanelOf
-  - client/src/game/islandScreen.ts#islandScreen
+  - client/src/game/islandPanel.ts#islandScreen
   - client/src/game/aboard.ts#Aboard
   - client/src/game/crew.ts#Crew
   - client/src/game/shipPeople.ts#ShipPeople
@@ -414,9 +414,11 @@ node's entrances, and a sea island's from its door at sea, each through the Game
   is on at the minute), the veil saying "Entering Saltworm Warrens, the Abyss Dungeon of the week"; otherwise the Elite
   Dungeon's run at Normal. Alone, the shared room opens in the page from the patrol's node file with
   `room_open_dungeon`, and any other from its name with `room_open_run`, a patrol's run with the patrol's node file too.
-  The player stands at its way in, facing into its room. A trip in keeps the seas of the room the player stands in, and
-  every way out of a dungeon comes out at its room's own seas, so a company stays together at its seas: an Elite
-  Dungeon's run at Normal, gone into from Elite seas, comes out at Normal, as a member who came in by the Roster does.
+  The player stands at its way in, facing into its room. A trip in keeps the seas of the room the player stands in, but
+  for a patrol's dungeon, met at the tier drawn for the player at or past the patrol's seas ([[Activities]], "A
+  region's dungeons"), and every way out of a dungeon comes out at its room's own seas, a patrol's dungeon's at the
+  patrol's seas it was gone into from, so a company stays together at its seas: an Elite Dungeon's run at Normal, gone
+  into from Elite seas, comes out at Normal, as a member who came in by the Roster does.
   "Go to them" for a member in a dungeon goes into the very room they are in, at their seas, the veil saying "Joining
   your company at" its name. "Go to them" for a member at sea, online, boards their ship: the page joins the sea asking
   to travel aboard it (`?aboard=<username>`), the veil saying "Boarding Ann's ship", and is sent the captain's ship as
@@ -761,20 +763,21 @@ nodes of its side), the city's social space among them when docking, so each reg
 island's tiles hold them ([[Interface]], "The island's tiles", `islandPanel.ts`, `islandWords.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]), even rectangles in a grid
 with space between them. First the island's own, with its chart and Back to the sea; docked, the port's snapshot and the
-Playlist's banner (only where the region holds the port); then every patrol zone, Elite Dungeon, mission and world boss
-of that region, with any place no region lists, and one Outposts tile for the region's outpost sites; gone ashore, the
-places alone. The room a place lands in holds to the same rule: from the sea it takes only a player whose ship lies off
-the region that lists the place ([[Server]], "Arrivals"). A click on a
-tile does what it does: a place lands there (the player stands at its first spawn, facing inland from the ship, or at a
-social space out from its landmark over the city, as on arriving), choosing its node first; an Elite Dungeon opens its
-card to go in from the sea ([[Activities]], "The Elite Dungeons"); the Playlist's opens the Playlist; the Outposts tile
-opens the region's sites, choosing one landing there; a patrol zone with landing zones (the Saltgrass Downs) opens its
-map in the tiles' place (`landingZones.ts`), its section, ways and places with a beacon fire at each landing zone, the
-landing's lit first: a click on a fire, Enter on the one lit, or its Land press lands there, the room standing the
-player at it (`?landing=`, [[Server]], "Arrivals"). Tab, the arrows
+Playlist's banner (only where the region holds the port); then every patrol zone and Elite Dungeon of that region, with
+any place no region lists, and the region's three dungeons of the day ([[Activities]], "A region's dungeons"); gone
+ashore, the places alone. The missions, the world boss and the outposts have no tile until they are integrated
+([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The room a place lands in holds to the
+same rule: from the sea it takes only a player whose ship lies off the region that lists the place ([[Server]],
+"Arrivals"). A click on a tile does what it does: a place lands there (the player stands at its first spawn, facing
+inland from the ship, or at a social space out from its landmark over the city, as on arriving), choosing its node
+first; an Elite Dungeon opens its card to go in from the sea ([[Activities]], "The Elite Dungeons"); a region's dungeon
+opens its card to go in from the sea; the Playlist's opens the Playlist; a patrol zone with landing zones (the
+Saltgrass Downs) opens its map in the tiles' place (`landingZones.ts`), its section, ways and places with a beacon fire
+at each landing zone, the landing's lit first: a click on a fire, Enter on the one lit, or its Land press lands there,
+the room standing the player at it (`?landing=`, [[Server]], "Arrivals"). Tab, the arrows
 and the pad's cross walk the tiles, and Enter or the pad's A presses the one they reach; else Enter does what the lit
 tile does (the one under the pointer, else the first place's). Escape, the pad's B, or Back to the sea, flies back
-down; over the Outposts tile's sites or a zone's map, they close them first, back to the tiles.
+down; over a zone's map, they close it first, back to the tiles.
 
 On foot in a patrol zone with landing zones, each is fast travelled to from the land's held map ([[Held Map]], "On
 land"), as Destiny 2's are: the veil falls with "Travelling to" its name, the room is asked (`fastTravel.ts`, the

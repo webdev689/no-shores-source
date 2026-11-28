@@ -83,6 +83,17 @@ fn a_path_climbs_a_hill_to_its_top_and_its_firing_spots_stand_on_it() {
     }
 }
 
+#[test]
+fn every_point_of_a_hill_is_placed_on_the_hill() {
+    let navmesh = bake(&HILL, &[]);
+    for step in 0..13 * 13 {
+        let (x, y) = (f64::from(step % 13) - 6.0, f64::from(step / 13) - 6.0);
+        let under = HILL.height_at(x, y);
+        let placed = navmesh.nearest_point([x, y, under]).unwrap_or_else(|| panic!("({x}, {y}) is placed"));
+        assert!((placed[2] - under).abs() < 0.05, "({x}, {y}) is placed at {placed:?}, on the hill at {under}");
+    }
+}
+
 /// A seabed 6 m down in the west, rising east to 4 m down.
 const SEABED: Ground = Ground(|x, _| -5.0 + 0.1 * x);
 

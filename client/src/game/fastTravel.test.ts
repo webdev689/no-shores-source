@@ -28,9 +28,9 @@ test('a fast travel veils the picture while the room moves the player, and says 
   const veils: (string | null)[] = [];
   const notes: string[] = [];
   await fastTravel(
-    yes.foot,
+    () => yes.foot,
     2,
-    (words) => veils.push(words),
+    { veil: (words) => void veils.push(words) },
     (words) => notes.push(words),
     { wait: yes.wait, drawn: () => true },
   );
@@ -40,9 +40,9 @@ test('a fast travel veils the picture while the room moves the player, and says 
   const struck = room(FIGHTING);
   veils.length = 0;
   await fastTravel(
-    struck.foot,
+    () => struck.foot,
     1,
-    (words) => veils.push(words),
+    { veil: (words) => void veils.push(words) },
     (words) => notes.push(words),
     { wait: struck.wait, drawn: () => true },
   );
@@ -50,17 +50,17 @@ test('a fast travel veils the picture while the room moves the player, and says 
   assert.deepEqual(notes, ['You cannot fast travel while fighting.']);
   const fallen = { ...room(TRAVELLED).foot, fallen: true };
   await fastTravel(
-    fallen,
+    () => fallen,
     1,
-    () => assert.fail('no veil'),
+    { veil: () => assert.fail('no veil') },
     (words) => notes.push(words),
   );
   assert.equal(notes.at(-1), 'You cannot fast travel while fallen.', 'refused at once, as the room would');
   const before = notes.length;
   await fastTravel(
-    room(TRAVELLED).foot,
+    () => room(TRAVELLED).foot,
     3,
-    () => assert.fail('no veil'),
+    { veil: () => assert.fail('no veil') },
     (words) => notes.push(words),
   );
   assert.equal(notes.length, before, 'a zone the node has not goes nowhere');
@@ -73,7 +73,10 @@ test('a fast travel waits for its own answer and the ground drawn, and leaves a 
   let looks = 0;
   const drawn = () => (looks += 1) > 3;
   const answered = { ...other, wait: () => (looks > 0 ? Promise.resolve() : other.wait()) };
-  const travel = fastTravel(other.foot, 2, (words) => veils.push(words), assert.fail, { wait: answered.wait, drawn });
+  const travel = fastTravel(() => other.foot, 2, { veil: (words) => void veils.push(words) }, assert.fail, {
+    wait: answered.wait,
+    drawn,
+  });
   await Promise.resolve();
   other.foot.gear = { ...other.foot.gear, gear: { ...other.foot.gear.gear, answer: TRAVELLED, answered: 99 } };
   await travel;
@@ -81,10 +84,12 @@ test('a fast travel waits for its own answer and the ground drawn, and leaves a 
   assert.ok(looks > 3, 'the veil waited for the ground there');
   const yes = room(TRAVELLED);
   veils.length = 0;
-  await fastTravel(yes.foot, 1, (words) => veils.push(words), assert.fail, {
+  // Who stands on foot: the player setting out, then none, as a gate walked through meanwhile takes them.
+  let looked = 0;
+  const here = () => (looked++ === 0 ? yes.foot : null);
+  await fastTravel(here, 1, { veil: (words) => void veils.push(words) }, assert.fail, {
     wait: yes.wait,
     drawn: () => true,
-    here: () => null,
   });
   assert.deepEqual(veils, ['Travelling to The Sunken Gate'], 'a gate walked through meanwhile keeps its veil');
 });

@@ -124,7 +124,15 @@ test('a rune swells and fades slowly; a light that does not breathe is always fu
 });
 
 test("a landmark's glows burn beside the torches and the fixtures, each by its kind, numbered after them", () => {
+  // One room of one cell, its way in: a way in's torches never stand cold.
   const layout = {
+    columns: 1,
+    rows: 1,
+    cell: 10,
+    cells: [0],
+    rooms: [{ role: 'way-in', storey: 0 }],
+    wayIn: { room: 0 },
+    end: 0,
     torchReach: 8,
     torches: [[1, 2, 2.1, 0]],
     fixtures: [[3, 4, 1, 4]],
@@ -217,4 +225,12 @@ test('a frame is lit by the lights reaching farthest past the eye, the portal am
   const few = new NearestLights(burning.slice(0, 3), { ...portal, number: 3 });
   assert.equal(few.nearest([0, 0, 0], false, 32).length, 3, 'fewer lights than the most: all of them, no portal');
   assert.equal(few.nearest([0, 0, 0], true, 32).length, 4);
+  // A cold torch lights nothing, so it never takes a lit one's place, however near the eye it stands.
+  const cold: Light = { at: [0, 0, 2], number: 0, burning: { colour: [0, 0, 0], reach: 0, flicker: 0 } };
+  const lit = burning.slice(1, 4).map((light, index) => ({ ...light, number: index + 1 }));
+  const picked = new NearestLights([cold, ...lit], { ...portal, number: 4 }).nearest([0, 0, 1.6], false, 32);
+  assert.deepEqual(
+    numbers(picked),
+    numbers([...lit].sort((one, two) => past([0, 0, 1.6])(one) - past([0, 0, 1.6])(two))),
+  );
 });
