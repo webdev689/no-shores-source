@@ -2,10 +2,9 @@
 // dithered, each texel two of the screen's pixels across. Overlook's town stepping up its rock to its beacon, its
 // quay's lanterns and a ship at anchor; the Playlist's night, its four crests set over it as a constellation; a patrol
 // zone's hills under dawn, night or mist, a hamlet's windows and its three landing zones' lanterns; an Elite Dungeon's
-// gate in a hillside, braziers either side and its light within; a mission's broken walls in mist under a banner; a
-// world boss rising from a burning sea; an outpost's palisade and watchtower on its strand; and the island itself
-// charted with its shoals, its harbour's lantern and the ship. Each is seeded by its place, so no two are painted
-// alike.
+// gate in a hillside, braziers either side and its light within; a region's dungeon's entrance in its style by night
+// (`islandDepths.ts`); and the island itself charted with its shoals, its harbour's lantern and the ship. Each is
+// seeded by its place, so no two are painted alike.
 import { DARK } from '../art/landmarks.ts';
 import { clouds, lantern, LIGHTS, moon, range, sea, sky, stars } from '../art/light.ts';
 import { beacon, isle, quay, town } from '../art/places.ts';

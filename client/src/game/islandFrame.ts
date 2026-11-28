@@ -14,15 +14,20 @@ export function frameKey(size: { readonly width: number; readonly height: number
   return `island frame ${size.width}x${size.height} ${lit} ${tier ?? '-'}`;
 }
 
-/** Draws the frame over a tile `width` by `height`, lit or at rest, in its tier's tone. */
+/** Draws the frame over a tile `wide` across on the screen, lit or at rest, in its tier's tone: at the canvas's own
+ *  scale of the screen's pixels, so a frame on a screen of two pixels a point is as thick as on one of one. */
 export function drawFrame(
   lit: boolean,
   tier: number | null,
+  wide: number,
 ): (context: OffscreenCanvasRenderingContext2D, width: number, height: number) => void {
   const tone = tier === null ? BRASS.lit : (TONES[tier] ?? BRASS.lit);
   const brass = lit ? BRASS.lit : BRASS.rest;
-  return (context, width, height) => {
-    context.clearRect(0, 0, width, height);
+  return (context, canvasWidth, canvasHeight) => {
+    context.clearRect(0, 0, canvasWidth, canvasHeight);
+    const scale = Math.max(1, Math.round(canvasWidth / Math.max(1, wide)));
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    const [width, height] = [canvasWidth / scale, canvasHeight / scale];
     const rect = (x: number, y: number, wide: number, tall: number, colour: string) => {
       context.fillStyle = colour;
       context.fillRect(x, y, wide, tall);

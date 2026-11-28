@@ -154,12 +154,14 @@ export class EntranceCardView {
           children: [
             {
               width: 'grow',
-              height: 48,
+              minHeight: 48,
+              padding: [6, 16],
               alignX: 'center',
               alignY: 'center',
               gap: 10,
+              // A long name wraps within the card, its skulls kept beside it.
               children: [
-                words(card.name.toUpperCase(), size + 1, INK.brassLit, { tracking: 3 }),
+                words(card.name.toUpperCase(), size + 1, INK.brassLit, { tracking: 3, wrap: true, balance: true }),
                 skullsNode(card.rank, 12 * (size + 1)),
               ],
             },

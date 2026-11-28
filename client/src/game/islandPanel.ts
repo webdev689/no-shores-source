@@ -10,6 +10,7 @@ import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { noKey } from './controls.ts';
+import { BINDS } from '../player/input.ts';
 import { DIM } from './hudPieces.ts';
 import { hudPress, said } from './hudParts.ts';
 import {
@@ -104,13 +105,16 @@ const standing = ({ rise, lit }: TileState): Partial<Node> => ({
   ...((rise < 1 || lit) && { offset: [0, Math.round((1 - rise) * RISE.from) - (lit ? LIT_STEP : 0)] as const }),
 });
 
-/** A tile's carved frame over its scene, in its tier's tone, lit or at rest. */
+/** A tile's carved frame over its scene, in its tier's tone, lit or at rest; clipped by the list as its tile is. */
 const frameOver = (size: TileSize, lit: boolean, tier: number | null): Node => ({
   ...size,
   through: true,
-  float: { to: 'parent', at: [0, 0], anchor: [0, 0], z: 2 },
-  picture: { key: frameKey(size, lit, tier), source: { draw: drawFrame(lit, tier) } },
+  float: { to: 'parent', at: [0, 0], anchor: [0, 0], z: 2, clipped: true },
+  picture: { key: frameKey(size, lit, tier), source: { draw: drawFrame(lit, tier, size.width) } },
 });
+
+/** How a tile is pressed, as the card says it: the pad's A while the pad is in use, else a click or Enter. */
+const pressWords = () => (BINDS.device === 'pad' ? 'A' : 'Click or Enter');
 
 /** A tile's scene in pixels, `TEXEL` of the screen's to each, painted once at its size. */
 function sceneOf(scene: Scene, size: TileSize, look: string): Node['picture'] {
@@ -166,11 +170,12 @@ function glyphsNode(entry: IslandEntry): Node {
   };
 }
 
-/** An entry's name, and beside it a dungeon's tier as skulls where it has one. */
+/** An entry's name, and beside it a dungeon's tier as skulls where it has one: a long name wraps, the skulls kept
+ *  beside it. */
 function nameRow(entry: IslandEntry): Node {
   const name = said(entry.name, { size: 2, colour: entry.shut === null ? BRASS : DIM });
   if (entry.tier === undefined) return name;
-  return { width: 'grow', gap: 8, alignY: 'center', wrap: true, children: [name, skullsNode(entry.tier, 24)] };
+  return { width: 'grow', gap: 8, alignY: 'center', children: [name, skullsNode(entry.tier, 24)] };
 }
 
 /** The tile's card, beside the lit tile: its name, its kind and levels, each glyph with what it means, why it is shut
@@ -207,10 +212,10 @@ function detailsCard(entry: IslandEntry, side: 'left' | 'right'): Node {
       nameRow(entry),
       tag !== '' && said(tag, { colour: DIM }),
       { width: 'grow', height: 1, fill: 'rgba(192,138,62,0.35)' },
-      entry.shut !== null && row(iconNode('locked', 18), entry.shut),
-      ...entry.glyphs.map((each) => row(iconNode(each.icon, 18, each.tones), each.says, each.dim === true)),
+      entry.shut !== null && row(iconNode('locked', 24), entry.shut),
+      ...entry.glyphs.map((each) => row(iconNode(each.icon, 24, each.tones), each.says, each.dim === true)),
       { width: 'grow', height: 1, fill: 'rgba(192,138,62,0.35)' },
-      said(entry.shut === null ? `Click or Enter: ${entry.act.words}` : 'Shut', { colour: DIM }),
+      said(entry.shut === null ? `${pressWords()}: ${entry.act.words}` : 'Shut', { colour: DIM }),
     ],
   };
 }
@@ -252,7 +257,7 @@ function entryTile(
     ...standing(state),
     children: [
       ...(banner ? crestsOver(banner, size) : []),
-      frameOver(size, state.lit, entry.tier ?? null),
+      frameOver(size, state.lit, entry.tier ?? (entry.abyss === true ? 2 : null)),
       // Its card only where the pointer, the keys or the pad are on it, not for the first tile lit by default.
       state.lit &&
         state.rise >= 1 &&
@@ -411,7 +416,6 @@ export interface IslandGame {
 export function islandScreen(game: IslandGame): {
   readonly node: (ui: Interface) => Node | null;
   readonly act: (id: string | null) => void;
-  readonly back: () => boolean;
 } {
   const panelNow = (): IslandPanel | null => {
     const sea = game.sea();
@@ -450,6 +454,5 @@ export function islandScreen(game: IslandGame): {
       if (entry) act(entry);
     },
     // Escape and the pad's B go back to the sea, as the island's own tile's Back does: nothing over the tiles to close.
-    back: () => false,
   };
 }

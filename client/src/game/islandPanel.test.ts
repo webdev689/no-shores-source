@@ -6,6 +6,7 @@ import { byId, fakeInterface, wordsIn } from '../ui/uiForTests.ts';
 import { sidesOf } from '../ui/layout.ts';
 import type { Activities, Gates } from './activities.ts';
 import { TEXEL } from './islandArt.ts';
+import { drawFrame } from './islandFrame.ts';
 import { gridOf, islandPanelNode, islandScreen } from './islandPanel.ts';
 import { regionsOf } from '../overworld/regions.ts';
 import {
@@ -467,6 +468,7 @@ test('each tile stands in a carved frame, in its tier’s tone where it is met a
   for (const { node, parent } of frames) {
     assert.deepEqual([node.width, node.height], [parent?.box.width, parent?.box.height], 'over the whole tile');
     assert.equal(node.through, true, 'the pointer passes through it to the tile');
+    assert.equal(node.float?.clipped, true, 'clipped by the list as its tile is');
   }
   const depths = entriesOf(panelOf({ ...FACTS, gates: OPEN })).filter((entry) => entry.kind === 'depths');
   const keyOf = (id: string) =>
@@ -481,6 +483,49 @@ test('each tile stands in a carved frame, in its tier’s tone where it is met a
     ui.laid.find((each) => each.node.label?.endsWith('of 3 skulls') && within(each, `island:${id}`))?.node.label;
   depths.forEach((entry) => assert.equal(skullsOf(entry.id), `${(entry.tier ?? 0) + 1} of 3 skulls`));
   assert.equal(skullsOf('saltgrass-downs'), undefined);
+  // Beside the name however long it runs, on the narrowest tiles too: level with it, after it, never under it.
+  const narrow = fakeInterface(960, 540);
+  const acts = { choose: () => undefined, act: () => undefined, back: () => undefined };
+  narrow.step(() => islandPanelNode(narrow.ui, panelOf({ ...FACTS, gates: OPEN }), null, null, acts));
+  for (const [entry, laid] of [
+    ...depths.map((each) => [each, ui.laid] as const),
+    ...depths.map((each) => [each, narrow.ui.laid] as const),
+  ]) {
+    const inTile = laid.filter((each) => within(each, `island:${entry.id}`));
+    const skulls = inTile.find((each) => each.node.label?.endsWith('of 3 skulls'));
+    const name = inTile.find((each) => each.node.text?.words === entry.name);
+    assert.ok(skulls && name, entry.name);
+    const middle = skulls.box.y + skulls.box.height / 2;
+    assert.ok(middle > name.box.y && middle < name.box.y + name.box.height, `${entry.name}: level with its name`);
+    assert.ok(skulls.box.x >= name.box.x + name.box.width, `${entry.name}: after its name`);
+  }
+});
+
+test("a tile's frame is drawn as thick on a screen of two pixels a point as on one of one", () => {
+  const drawn = (scale: number) => {
+    const calls: string[] = [];
+    let transform = 1;
+    const context = {
+      clearRect: () => undefined,
+      setTransform: (a: number) => void (transform = a),
+      fillRect: (x: number, y: number, wide: number, tall: number) =>
+        calls.push([x, y, wide, tall].map((part) => part * transform).join(' ')),
+      strokeRect: (x: number, y: number, wide: number, tall: number) =>
+        calls.push(`line ${[x, y, wide, tall].map((part) => part * transform).join(' ')}`),
+      set fillStyle(_colour: string) {},
+      set strokeStyle(_colour: string) {},
+      set lineWidth(_width: number) {},
+      set globalAlpha(_alpha: number) {},
+    } as unknown as OffscreenCanvasRenderingContext2D;
+    drawFrame(true, 1, 240)(context, 240 * scale, 160 * scale);
+    return calls;
+  };
+  const [one, two] = [drawn(1), drawn(2)];
+  assert.equal(two.length, one.length);
+  two.forEach((call, nth) => {
+    const halved = call.replace(/-?[\d.]+/g, (part) => String(Number(part) / 2));
+    assert.equal(halved, one[nth], 'each part twice the pixels, the same in points');
+  });
 });
 
 test("a region's dungeons of the day are named as the rooms name them, met at a tier the character's level opens", () => {

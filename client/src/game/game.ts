@@ -562,7 +562,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({
     ...{ playing, input, ui, hud, story, retry, change, respawn, landings, stopOrResume, openMap },
-    ...{ manage, leaveHelm, takeHelm, goThrough, landAt: island.act, islandBack: island.back },
+    ...{ manage, leaveHelm, takeHelm, goThrough, landAt: island.act },
   });
   listenForLook(canvas, input, ui, playing, story);
   seaPointer(canvas, input, {

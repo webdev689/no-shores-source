@@ -249,7 +249,7 @@ function base(node: NodeInfo, kind: string, facts: IslandFacts, shut: string | n
   return { id: node.id, kind: node.kind, name: node.name, line, levels: levels ? shortBand(levels) : null, shut };
 }
 
-/** Why a node cannot be landed at: a patrol zone or mission no one may enter yet, or a social space still locked. */
+/** Why a node cannot be landed at: a patrol zone no one may enter yet, or a social space still locked. */
 const shutOf = (node: NodeInfo): string | null =>
   node.locked === true
     ? lockedWords(node.name)
