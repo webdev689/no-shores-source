@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  ARRIVAL_HUSH_S,
   FIGHT_HOLD_S,
+  FIGHT_REST_S,
   type HeardFoe,
   type HeardSea,
   type Hearing,
@@ -12,6 +14,7 @@ import {
   RESTS,
   type SongClock,
   TENSION_HOLD_S,
+  TENSION_MOST_S,
   type Verdict,
   bossPart,
   courtPart,
@@ -54,14 +57,51 @@ function run(frames: readonly Hearing[], memory: Memory = QUIET, seconds = 0.1) 
 }
 const times = (count: number, hearing: Hearing): Hearing[] => Array.from({ length: count }, () => hearing);
 
+/** Some seconds of quiet on the island, past the hush of arriving. */
+const settled = times(ARRIVAL_HUSH_S * 10 + 1, calm);
+
 test('arriving is silent, and a foe near turning alert brings in the tension of the island family fight score', () => {
   assert.equal(run([calm]).mood, 'silent');
   assert.deepEqual(run([calm]).cue, { kind: 'none' });
-  assert.equal(run([{ ...calm, foes: [foe({ alert: 1 })] }]).mood, 'silent', 'a stir is not yet danger');
-  assert.equal(run([{ ...calm, foes: [foe({ alert: 2, distance: NEAR_M + 1 })] }]).mood, 'silent', 'too far');
-  const near = run([{ ...calm, foes: [foe({ alert: 3 })] }]);
+  assert.equal(run([...settled, { ...calm, foes: [foe({ alert: 1 })] }]).mood, 'silent', 'a stir is not yet danger');
+  const far = { ...calm, foes: [foe({ alert: 2, distance: NEAR_M + 1 })] };
+  assert.equal(run([...settled, far]).mood, 'silent', 'too far');
+  const near = run([...settled, { ...calm, foes: [foe({ alert: 3 })] }]);
   assert.equal(near.mood, 'tension');
   assert.deepEqual(near.cue, { kind: 'family', family: 'wet' });
+});
+
+test('on arriving in a patrol zone or a dungeon, danger alone brings no music a moment; a blow brings the fight at once', () => {
+  const alert = { ...calm, foes: [foe({ alert: 3 })] };
+  assert.equal(run([alert]).mood, 'silent', 'loaded among foes already alert');
+  assert.equal(run(times(ARRIVAL_HUSH_S * 10 - 2, alert)).mood, 'silent');
+  assert.equal(run(times(ARRIVAL_HUSH_S * 10 + 2, alert)).mood, 'tension', 'once the place has settled');
+  assert.equal(run([{ ...calm, struck: true }]).mood, 'combat');
+  const below = { ...alert, below: true };
+  assert.equal(run([...settled, below]).mood, 'silent', 'going down into the dungeon is an arrival too');
+});
+
+test('danger alone plays a while, then leaves room for silence; after the fight music rests, only a fight wakes it', () => {
+  const alert = { ...calm, foes: [foe({ alert: 3 })] };
+  const stalked = run([...settled, ...times(TENSION_MOST_S * 10 + 5, alert)]);
+  assert.equal(stalked.mood, 'silent', 'a foe alert all along is not music all along');
+  const later = run(times(Math.floor(FIGHT_REST_S[0] * 10) - 5, alert), stalked.memory);
+  assert.equal(later.mood, 'silent', 'it rests');
+  assert.equal(run([{ ...alert, struck: true }], later.memory).mood, 'combat', 'a fight still brings it');
+  const fought = run([...settled, { ...calm, struck: true }, ...times((FIGHT_HOLD_S + TENSION_HOLD_S) * 10 + 5, calm)]);
+  assert.equal(fought.mood, 'silent');
+  assert.equal(run([alert], fought.memory).mood, 'silent', 'danger right after a fight is quiet');
+  const rested = run(times(Math.ceil(FIGHT_REST_S[1] * 10) + 5, calm), fought.memory);
+  assert.equal(run([alert], rested.memory).mood, 'tension', 'and comes again once it has rested');
+});
+
+test("a dungeon plays no calm piece: its ambience takes music's place out of a fight", () => {
+  const down = { ...calm, below: true };
+  const long = run(times(20 * 60 * 2, down), QUIET, 0.5);
+  assert.deepEqual(long.memory.lastPieces, {}, 'twenty minutes underground and no piece');
+  const playing = run(times(RESTS.island.least * 2 + 4, calm), QUIET, 0.5);
+  assert.ok(playing.memory.roaming, 'on the patrol a piece comes once its rest is over');
+  assert.equal(run([down], playing.memory).memory.roaming, null, 'and ends going down');
 });
 
 test('the player fighting brings the fight: a blow given or taken, or a foe engaging them', () => {
@@ -87,7 +127,7 @@ test('each mood outlives its cause: the peak falls to the fight, the fight to th
   assert.equal(after(FIGHT_HOLD_S + 0.5, alert).mood, 'tension', 'no foe engaged: the fight resolves');
   assert.equal(after(FIGHT_HOLD_S + 0.5, calm).mood, 'silent', 'no danger left: the fight resolves to silence');
   assert.equal(after(FIGHT_HOLD_S + TENSION_HOLD_S + 0.5, alert).mood, 'tension', 'while a foe stays alert');
-  const stirred = run([{ ...calm, foes: [foe({ alert: 2 })] }]);
+  const stirred = run([...settled, { ...calm, foes: [foe({ alert: 2 })] }]);
   assert.equal(run(times(Math.round((TENSION_HOLD_S - 0.5) / 0.1), calm), stirred.memory).mood, 'tension');
   assert.equal(run(times(Math.round((TENSION_HOLD_S + 0.5) / 0.1), calm), stirred.memory).mood, 'silent');
   const struck = { ...calm, struck: true };

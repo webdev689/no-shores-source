@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type Scores, MusicDirector, overlookScores, songOf, stingOf } from './director.ts';
-import type { HeardFoe, Hearing } from './directorLaw.ts';
+import { ARRIVAL_HUSH_S, type HeardFoe, type Hearing } from './directorLaw.ts';
 import type { BandHeard } from './band.ts';
 import { fmVoice, noteToHz } from './fmBank.ts';
 import { type Song, makeSong, midiNote } from './score.ts';
@@ -142,7 +142,7 @@ test('with no fight score for the family, a fight on an island is silent and the
 
 test('a family score leads into the fight: its tension quietly, its fight on the bar line, the ambience lowered', () => {
   const { frames, starts, ducks, clock } = directed();
-  frames(island, 1);
+  frames(island, ARRIVAL_HUSH_S + 1);
   assert.equal(starts.length, 0, 'roaming is silent');
   frames({ ...island, foes: [brute({})] }, 2);
   assert.ok(starts.length > 0, 'the tension plays');
