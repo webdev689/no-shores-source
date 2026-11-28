@@ -140,6 +140,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
+  seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
+  draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
+  change; some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
 - **After #234** ([[The Open Questions' Answers as Claude Builds Them]]): a friendly ship in a fight still flies
   Overlook's blue; travelling aboard another's ship has no getting off at will, no fight of the captain's shown, the
   helm's controls still offered, no going ashore together, and no way back for one keeping no ship let off far from
