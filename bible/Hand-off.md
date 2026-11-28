@@ -12,8 +12,12 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #265 Saltmere: Saltgrass Downs fold-in
-- #266 Region dungeons, entrance facades, skulls by tier, and deeper, darker dungeons
+- #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
+- #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
+- #270 The accounts name their deploy's commit on /v1/health again (the same fix as #271, merged)
+- #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
+- #273 The armour icons are published, and the forge draws them when their tools change
+- #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -107,9 +111,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
   default token; interaction limits to collaborators. A pattern scan of every branch's history found no key (tested
   offline, not exhaustive).
-- **The Pages address moved** to `webdev689.github.io/no-shores-source/`: `lattymoy.github.io` is still named by the
-  accounts' `PAGES` (`server/accounts/wrangler.jsonc`), `site.yml`'s `PAGE_ORIGIN`, tests and notes, so a sign-in
-  from the Pages copy is unchecked. Changing them changes a deploy: the owner's word first.
 - **Security and deploys found by the tooling audit** (each needs the owner's named approval, as a rule on keys,
   security or deploys does): any branch's push runs the asset workflows (`modules.yml`, flora, ships, wreck, freesound,
   dungeon-modules, island-modules; lattice on every branch but main) with `CLOUDFLARE_TOKEN`, which writes the bucket
