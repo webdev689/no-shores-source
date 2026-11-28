@@ -169,10 +169,10 @@ test('runes too close for a ring each are read within one gilt ring round them a
   assert.ok(gilt.length > 0, 'a ring round them');
   for (const [x, y] of pieces)
     assert.ok(
-      gilt.every(([gx, gy]) => Math.hypot(gx - x, gy - y) > rune),
+      gilt.every(([giltX, giltY]) => Math.hypot(giltX - x, giltY - y) > rune),
       'clear',
     );
-  const fromHub = gilt.map(([gx, gy]) => Math.hypot(gx - 4.85, gy - 4.8));
+  const fromHub = gilt.map(([giltX, giltY]) => Math.hypot(giltX - 4.85, giltY - 4.8));
   assert.ok(Math.min(...fromHub) > 1.05 + rune, 'round them all');
 });
 
