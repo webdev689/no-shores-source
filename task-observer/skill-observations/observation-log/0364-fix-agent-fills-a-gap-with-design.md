@@ -1,5 +1,5 @@
 ---
-id: 361
+id: 364
 title: "A fix worker told 'the code decides' filled a gap neither code nor decision settled with a choice of its own"
 status: open
 type: correction

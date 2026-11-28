@@ -1,5 +1,5 @@
 ---
-id: 360
+id: 363
 title: "Sessions file an owner's decision under \"Claude's calls\" in the decisions index; no check reads the index's sections"
 status: open
 type: slow-rule
