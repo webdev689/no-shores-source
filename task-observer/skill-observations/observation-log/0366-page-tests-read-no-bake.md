@@ -1,5 +1,5 @@
 ---
-id: 363
+id: 366
 title: A page test read the bake's node file, which CI's page check never builds
 date: 2026-11-28
 status: open
