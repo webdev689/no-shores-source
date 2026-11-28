@@ -10,14 +10,11 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Open pull requests
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
-- #234 The owner's answers to the Open Questions, recorded and built
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #254 Sea polish: the aim swings between sides, lamps hold still, ships ride high waves, the map travels to every place
-- #257 Lines in the bible and code comments held to 120 characters, every longer one rewrapped (review 8)
-- #258 Armour, cloaks and clothes get large icons in the gear screens, as the weapons do
 - #265 Saltmere: Saltgrass Downs fold-in
 - #266 Region dungeons, deeper and darker
+- #268 Cloaks hang from the neck, the guild armour follows the arm, and the crossbow rests in the right hand
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -142,6 +139,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
+  seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
+  draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
+  change; some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
 - **After #234** ([[The Open Questions' Answers as Claude Builds Them]]): a friendly ship in a fight still flies
   Overlook's blue; travelling aboard another's ship has no getting off at will, no fight of the captain's shown, the
   helm's controls still offered, no going ashore together, and no way back for one keeping no ship let off far from
