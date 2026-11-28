@@ -33,6 +33,19 @@ fn feet(room: &Room, player: PlayerId) -> [f64; 2] {
     [body.x, body.y]
 }
 
+/// The side of the ring's middle, west (-1) or east (1), whose line out to past the ring no solid stands on: a player
+/// walking in along it meets the boss, not the arena's standing stone.
+fn open_side(room: &Room) -> f64 {
+    let middle = centre(room);
+    let reach = RADIUS_M + 6.0;
+    let blocked = |side: f64| {
+        let (west, east) = if side < 0.0 { (middle[0] - reach, middle[0]) } else { (middle[0], middle[0] + reach) };
+        let across = |block: &&movement::Block| block.min_y <= middle[1] + 1.0 && block.max_y >= middle[1] - 1.0;
+        room.blocks.iter().filter(across).any(|block| block.min_x <= east && block.max_x >= west)
+    };
+    if blocked(-1.0) { 1.0 } else { -1.0 }
+}
+
 /// A player stood `out` metres east of the ring's middle, on the ground there.
 fn stand_east(room: &mut Room, player: PlayerId, out: f64) {
     let middle = centre(room);
@@ -140,7 +153,7 @@ fn a_player_down_inside_waits_on_an_ally_and_the_ring_falls_once_no_one_living_i
     let (first, second) = (room.join().unwrap(), room.join().unwrap());
     stand_east(&mut room, first, 10.0);
     stand_east(&mut room, second, 14.0);
-    provoke(&mut room, first, false);
+    provoke(&mut room, first, true);
     run(&mut room, 1, &[]);
     down(&mut room, first);
     run(&mut room, 1, &[]);
@@ -188,20 +201,22 @@ fn the_ring_falls_with_its_boss_and_never_rises_while_he_fights_from_past_its_li
 fn a_boss_fighting_one_outside_as_another_steps_in_lets_the_one_outside_go_and_fights_on_inside() {
     let mut room = maw();
     let (outside, inside) = (room.join().unwrap(), room.join().unwrap());
-    stand_east(&mut room, outside, RADIUS_M + 6.0);
-    stand_east(&mut room, inside, -(RADIUS_M + 6.0));
+    // The one inside walks in from the side, west or east, where the arena's standing stone is not in its way.
+    let side = open_side(&room);
+    stand_east(&mut room, outside, -side * (RADIUS_M + 6.0));
+    stand_east(&mut room, inside, side * (RADIUS_M + 6.0));
     provoke(&mut room, outside, true);
-    let boss = boss_of(&room);
-    // The one to the west walks in while the boss fights the one to the east: the ring rises between them.
+    let (boss, toward) = (boss_of(&room), -side * FRAC_PI_2);
+    // The one inside walks in while the boss fights the one outside: the ring rises between them.
     let rose = (0..600).any(|_| {
-        run(&mut room, 1, &[(inside, FRAC_PI_2)]);
+        run(&mut room, 1, &[(inside, toward)]);
         room.boss_ring_seen().is_some()
     });
     assert!(rose, "the ring rose as a living player stepped in");
     let phase = room.foes[&boss].brain.phase();
     // The one outside let go, the one inside walks on toward the boss until it takes them.
     let took = (0..900).any(|_| {
-        run(&mut room, 1, &[(inside, FRAC_PI_2)]);
+        run(&mut room, 1, &[(inside, toward)]);
         assert!(!room.foes[&boss].brain.returning(), "never home while the ring stands");
         assert_ne!(room.foes[&boss].brain.target(), Some(outside), "the one outside is let go");
         room.foes[&boss].brain.target() == Some(inside)

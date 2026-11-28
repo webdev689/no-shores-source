@@ -57,6 +57,8 @@ pub enum Purpose {
     /// Whether a world's or a dungeon's Vestige opens to a piece of the house pledged to, and which
     /// (`vestige::house_drop`).
     HouseDrop = 3_000,
+    /// Which task a patrol beacon gives (`room::patrol_tasks`).
+    PatrolTask = 3_100,
 }
 
 /// One player's dice for one tick of one room.

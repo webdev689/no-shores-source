@@ -200,7 +200,7 @@ impl NavMesh {
             let (x, y) = (grid.min_x + corner.x * grid.cell, grid.min_y + corner.y * grid.cell);
             // Where the cells round it straddle a step, at a storey's or a cliff's edge, a surface farther off than a
             // step is another floor's or rock's. Elsewhere a corner the slicer made lies on a chord and is lifted.
-            let surface = collider::surface_near(colliders, floor, x, y, Some(corner.z));
+            let surface = collider::surface_near(colliders, floor, (x, y, 0.0), Some(corner.z));
             let edge = ground.as_ref().is_some_and(|heights| heights.blended_height_at(x, y, TUNING.step).is_none());
             if !edge || (surface - corner.z).abs() <= TUNING.step {
                 corner.z = surface;
@@ -359,12 +359,13 @@ impl NavMesh {
         self.mesh.locate(x, y, Some(point[2]))
     }
 
-    /// The height of the surface at (x, y) on a poly's level; the tallest top there with no poly.
+    /// The height of the surface at (x, y) on a poly's level; the tallest top there with no poly: a waypoint's, so a
+    /// footprint's edge counts to within a rounding (`collider::rounding`).
     fn height_on(&self, poly: Option<usize>, x: f64, y: f64) -> f64 {
-        let level = poly.map(|poly| self.mesh.levels[poly]);
+        let (at, level) = ((x, y, collider::rounding(x, y)), poly.map(|poly| self.mesh.levels[poly]));
         match &self.ground {
-            Some(heights) => collider::surface_near(&self.colliders, &Edged(heights), x, y, level),
-            None => collider::surface_near(&self.colliders, &Flat, x, y, level),
+            Some(heights) => collider::surface_near(&self.colliders, &Edged(heights), at, level),
+            None => collider::surface_near(&self.colliders, &Flat, at, level),
         }
     }
 

@@ -30,6 +30,7 @@ import {
 import { askLines, MapAsk, type HoverSaid, type WaterJudge } from './heldMapAsk.ts';
 import { type Painted, SeaLettering } from './seaLettering.ts';
 import { heldCardNode } from './heldMapCard.ts';
+import { LandTravel, litCoins } from './landHeld.ts';
 import { Kept, layoutKey } from './heldMapKept.ts';
 import {
   HANDS_FRAMES,
@@ -39,16 +40,16 @@ import {
   type InsideSheet,
   ROUTE_POINTS,
 } from './heldMapView.ts';
-import { LandLettering, litCoins } from './landLetters.ts';
+import { LandLettering } from './landLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import type { Course, HeldMapScene, IsleMark, MapPlace } from './heldMapScene.ts';
 import { HeldMapWaters, onOwnSea, ruinedPlaces } from './heldMapWaters.ts';
-import { insideCells, MapRegions } from './mapRegions.ts';
+import { MapRegions } from './mapRegions.ts';
 import { type KeyPlace, keySize, landUnder } from './mapKey.ts';
 import { handsCover, layOut, type Lettering, letterScale, shipRoomLost } from './mapLayout.ts';
 import { dotInks, fontOf, HOSTILE_HALF, isleInks } from './mapLetters.ts';
 import { MapLegend } from './mapLegend.ts';
-import { type MapWater, type MapWaters, shutCells } from './watersWash.ts';
+import { type MapWater, type MapWaters } from './watersWash.ts';
 import type { MapRegion } from '../overworld/regions.ts';
 import { motionReduced } from '../plus/kit.ts';
 import type { Child } from '../ui/node.ts';
@@ -126,6 +127,8 @@ export class HeldMap {
   private gauntlets: string | null | undefined = undefined;
   private clock = 0;
   private lowered: (sail: Point2 | null, travel: MapWater | null) => void = () => undefined;
+  /** On foot, the landing zone picked on the land's map, and what fast travelling there does. */
+  readonly landTravel = new LandTravel(() => this.land);
   /** The water lit under the pointer, and the prompt a course into another water raises; and where the ship lay. */
   private readonly ask = new MapAsk();
   private shipAt: Point2 = [0, 0];
@@ -176,12 +179,7 @@ export class HeldMap {
   }
 
   private shade(): void {
-    if (!this.waters) return;
-    const map = this.waters.waters;
-    const locked = map.waters.filter((water) => !this.regions.names[water.id]);
-    const outlines = this.regions.all.filter((region) => locked.some((water) => water.id === region.island));
-    const lands = [...new Set(outlines.map((region) => region.outline))].map((outline) => insideCells(map, outline));
-    this.view.setShut(shutCells(map, this.field, new Set(locked.map((water) => water.continent)), lands));
+    if (this.waters) this.view.setShut(this.regions.shutCells(this.waters.waters, this.field));
   }
 
   /** The islands the map marks from now on, each where it lies: those found, and those standing in the ship's water. */
@@ -216,7 +214,7 @@ export class HeldMap {
   }
 
   /** Raises the map on foot, showing `sheet`, the land the player stands on, centred on them where they stand
-   *  (`standing`, the sheet's metres): only to look at, panned and zoomed, never clicked to go anywhere. */
+   *  (`standing`, the sheet's metres): panned and zoomed, and a landing zone on it picked to fast travel to. */
   openLand(
     viewport: { readonly width: number; readonly height: number },
     sheet: LandSheet,
@@ -229,8 +227,7 @@ export class HeldMap {
     this.raise(viewport, gauntlets, (ink) => viewOn(standing, ink, this.extent, sheet.span ?? LAND_SPAN_M));
   }
 
-  /** Raises the parchment bare in the player's gauntlets, nothing of its own on it: what is drawn on its map is
-   *  another's (a dungeon's, `draw`'s `inside`), which reads where it lies from `sheet`. */
+  /** Raises the parchment bare in the player's gauntlets: its map is another's to draw (`inside`, where `sheet`). */
   openBare(viewport: { readonly width: number; readonly height: number }, gauntlets: string | null): void {
     if (this.phase.kind !== 'closed') return;
     [this.land, this.extent] = [null, WORLD];
@@ -253,7 +250,7 @@ export class HeldMap {
     if (gauntlets !== this.gauntlets) this.load(gauntlets);
     this.ink = stageOf(viewport).ink;
     this.mapView = viewed(this.ink);
-    [this.choice, this.ask.asking] = [null, null];
+    [this.choice, this.ask.asking, this.landTravel.picked] = [null, null, null];
     this.phase = { kind: 'opening', t: 0 };
   }
 
@@ -298,9 +295,8 @@ export class HeldMap {
     this.press = null;
   }
 
-  /** A bare parchment is not panned: what is drawn on it hears the pointer itself. */
   pointerDown(x: number, y: number): void {
-    if (this.phase.kind === 'open' && !this.bare) this.press = { x, y, view: this.mapView, panning: false };
+    if (this.phase.kind === 'open') this.press = { x, y, view: this.mapView, panning: false };
   }
 
   pointerMove(x: number, y: number): void {
@@ -317,13 +313,15 @@ export class HeldMap {
     this.mapView = zoomAt(moved, 0, 0, 1, this.ink, this.extent);
   }
 
-  /** A press let go: a click picks the nearest place, or the point of the sea under it; on land, nothing. */
+  /** A press let go: a click picks the nearest place, or the point of the sea under it; on land, the landing zone
+   *  under it, if any, to fast travel to. */
   pointerUp(x: number, y: number): void {
     const press = this.press;
     this.press = null;
-    if (!press || press.panning || this.phase.kind !== 'open' || this.land) return;
+    if (!press || press.panning || this.phase.kind !== 'open') return;
     const [inkX, inkY] = [x - this.ink.x, y - this.ink.y];
     if (inkX < 0 || inkY < 0 || inkX > this.ink.width || inkY > this.ink.height) return;
+    if (this.land) return this.landTravel.pick(this.land, toWorld(this.mapView, inkX, inkY), this.mapView.scale);
     const mark = nearestMark(this.placed, inkX, inkY);
     // A region of the ship's island is sailed for at its anchorage, as a node is at its coast.
     const [world, ship] = [toWorld(this.mapView, inkX, inkY) as Point2, this.shipAt];
@@ -340,7 +338,7 @@ export class HeldMap {
 
   /** The wheel at a point on the screen: the map zooms about it. */
   wheel(x: number, y: number, deltaY: number, deltaMode: number): void {
-    if (this.phase.kind !== 'open' || this.bare) return;
+    if (this.phase.kind !== 'open') return;
     const factor = wheelFactor(deltaY, deltaMode, this.ink.height);
     this.mapView = zoomAt(this.mapView, x - this.ink.x, y - this.ink.y, factor, this.ink, this.extent);
   }
@@ -348,6 +346,7 @@ export class HeldMap {
   /** Sets sail for the destination chosen, if it has a course, at the hardest difficulty open up to the one picked: a
    *  shut one never sails, as the sea's room would refuse it. While the prompt asks, travels there: its yes. */
   setSail(): void {
+    if (this.land) return this.landTravel.travel(() => this.close());
     if (!this.choice?.course.ok) return;
     this.difficulty = seasChoices(this.picked, this.shut).picked;
     this.close(this.choice.at, this.ask.asking);
@@ -356,6 +355,7 @@ export class HeldMap {
   /** Escape: the prompt answered no first, its course kept; then the choice let go, with the seas picked on its
    *  card; then the map lowered. */
   escape(): void {
+    if (this.landTravel.picked) return void (this.landTravel.picked = null);
     if (this.ask.answerNo()) return;
     if (this.choice) {
       this.choice = null;
@@ -421,9 +421,12 @@ export class HeldMap {
     const letteringPainted = this.letter(reads, scene, stage.sprite, size, said);
     const land = this.land !== null || this.bare;
     const ink = scaled(stage.ink, drop);
-    const pulsing = { seconds: this.clock, held: motionReduced() };
     return {
-      pulses: { coins: litCoins(this.land, scene.lit, this.mapView, this.ink, ink, dpr), ...pulsing },
+      pulses: {
+        coins: litCoins(this.land, [this.mapView, ink], [letterScale(this.ink), dpr], scene.lit),
+        seconds: this.clock,
+        held: motionReduced(),
+      },
       parchment: picture,
       lettering: this.lettering,
       letteringPainted,
@@ -449,9 +452,8 @@ export class HeldMap {
   ): Painted {
     const { inkAt, dpr } = size;
     if (this.bare) {
-      // Nothing is lettered on a bare parchment: its picture is cleared once for what it is laid out at.
-      this.seaLettering.forget();
-      this.landLettering.forget();
+      // Nothing is lettered on a bare parchment: its picture is cleared once for each layout.
+      for (const lettering of [this.seaLettering, this.landLettering]) lettering.forget();
       if (reads === this.bareReads) return null;
       this.bareReads = reads;
       this.painter.clearRect(0, 0, size.width, size.height);
@@ -575,20 +577,19 @@ export class HeldMap {
    *  is set for, the seas to sail it in, and the press to sail. */
   node(ui: Interface): Child {
     const shown = this.shownAt;
+    const foot = shown && ([this.ink.x + this.ink.width / 2, this.ink.y + shown.drop - 12] as const);
+    if (shown && foot && this.landTravel.picked) {
+      const sail = ['Travel', this.sailKey()].filter(Boolean).join('  ');
+      return this.landTravel.node(ui, [foot, shown.lift], sail, () => this.setSail());
+    }
     const choice = this.choice;
-    if (!shown || !choice) return null;
+    if (!shown || !foot || !choice) return null;
     // A pick kept from an earlier voyage, or another character's, falls to the hardest tier open to this one.
     this.picked = seasChoices(this.picked, this.shut).picked;
     const ok = choice.course.ok;
-    const card = {
-      ...{ words: ok ? `Set a course for ${choice.name}` : choice.course.why, ok, picked: this.picked },
-      ...{
-        shut: this.shut,
-        lift: shown.lift,
-        sail: [this.ask.asking ? 'Travel' : 'Set sail', this.sailKey()].filter(Boolean).join('  '),
-      },
-      at: [this.ink.x + this.ink.width / 2, this.ink.y + shown.drop - 12] as const,
-    };
+    const words = ok ? `Set a course for ${choice.name}` : choice.course.why;
+    const sail = [this.ask.asking ? 'Travel' : 'Set sail', this.sailKey()].filter(Boolean).join('  ');
+    const card = { words, ok, picked: this.picked, shut: this.shut, lift: shown.lift, at: foot, sail };
     return heldCardNode(
       ui,
       card,

@@ -234,9 +234,16 @@ export interface Crossing {
 }
 
 /** A node file's crossing gates, read leniently: none for a file with none, or no file. */
-export function crossingsOf(text: string | null): readonly Crossing[] {
+export const crossingsOf = (text: string | null): readonly Crossing[] => namedPlaces(text, 'crossings');
+
+/** A patrol zone's landing zones, each named for the place nearest it, where a body lands (`bake::landings_of`):
+ *  its landing's first. Read leniently, as its crossings are. */
+export const landingsOf = (text: string | null): readonly Crossing[] => namedPlaces(text, 'landings');
+
+/** A node file's list of named places under `key`, read leniently: none for a file with none, or no file. */
+function namedPlaces(text: string | null, key: 'crossings' | 'landings'): readonly Crossing[] {
   try {
-    const read = (JSON.parse(text ?? 'null') as { crossings?: unknown } | null)?.crossings;
+    const read = (JSON.parse(text ?? 'null') as Record<string, unknown> | null)?.[key];
     const each = (Array.isArray(read) ? read : []) as { name?: unknown; at?: unknown }[];
     return each.flatMap(({ name, at }) => {
       const [x, y] = Array.isArray(at) ? (at as unknown[]) : [];
@@ -251,6 +258,34 @@ export function crossingsOf(text: string | null): readonly Crossing[] {
 export function crossingAsked(request: Request, crossings: readonly Crossing[]): Crossing | null {
   const from = new URL(request.url).searchParams.get('from');
   return crossings.find((each) => each.name === from) ?? null;
+}
+
+/** The landing zone a join asks to land at (`?landing=<number>`), or null for none of the room's. */
+export function landingAsked(request: Request, landings: readonly Crossing[]): Crossing | null {
+  const asked = new URL(request.url).searchParams.get('landing');
+  return asked !== null && /^[0-9]$/.test(asked) ? (landings[Number(asked)] ?? null) : null;
+}
+
+/** Where a node's room may stand a join: its gates' crossings to the others and its landing zones. */
+export interface JoinPlaces {
+  readonly crossings: readonly Crossing[];
+  readonly landings: readonly Crossing[];
+}
+
+/** A node file's crossings and landing zones, for its patrol zone's room; none for a dungeon's or a run's (`open`). */
+export const joinPlacesOf = (text: string | null, open: boolean): JoinPlaces =>
+  open ? { crossings: crossingsOf(text), landings: landingsOf(text) } : { crossings: [], landings: [] };
+
+/** Where a join is stood: at the gate it crossed by (`?from=`), named as the `door` it came through, else at the
+ *  landing zone it chose (`?landing=`), through no door; null for neither. */
+export function joinPlace(
+  request: Request,
+  places: JoinPlaces,
+): { readonly at: Point; readonly door: string | null } | null {
+  const across = crossingAsked(request, places.crossings);
+  if (across) return { at: across.at, door: across.name };
+  const landed = landingAsked(request, places.landings);
+  return landed && { at: landed.at, door: null };
 }
 
 /** What the arrivals read of an island's passages' web for a week (`web_json`): its patrol zone, the zone behind each

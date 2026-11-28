@@ -68,6 +68,7 @@ import { arrivalAt, type NodeInfo, portsOf } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
 import { returnToShip } from './toShip.ts';
+import { fastTravel } from './fastTravel.ts';
 import { dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { obtainedLayer } from './obtained.ts';
 
@@ -150,6 +151,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       ...{ gpu, store, stack, outlines: continents.map((each) => each.outline) },
       sea: () => playing.sea,
       sail: (to, travel) => sailFor(to, travel),
+      travel: (zone) => void fastTravel(() => playing.foot, zone, hud, tell),
       shut: () => screens.seasShut(),
       made: (map) => {
         if (opened) map.setWaters(opened);
@@ -359,13 +361,13 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     sea: () => travel({ kind: 'return-to-ship' }, goSea),
     ...{ walker, dead, game: playing, sky: scene.sky },
   });
-  const landAt = (id: string) => {
+  const landAt = (id: string, zone?: number) => {
     const landing = playing.sea?.view.landingOf(id);
     const node = playing.landmass.nodes.find((each) => each.id === id);
     if (!landing || !node || !playing.sea) return;
     const from = playing.sea.position;
     travel({ kind: 'land', node: id, name: landing.name }, () =>
-      goFoot(node, arrivalFacing(node, playing.landmass.plan, from)),
+      goFoot({ ...node, landedAt: zone }, arrivalFacing(node, playing.landmass.plan, from)),
     );
   };
 
@@ -562,7 +564,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({
     ...{ playing, input, ui, hud, story, retry, change, respawn, landings, stopOrResume, openMap },
-    ...{ manage, leaveHelm, takeHelm, goThrough, landAt: island.act },
+    ...{ manage, leaveHelm, takeHelm, goThrough, landAt: island.act, islandBack: island.back },
   });
   listenForLook(canvas, input, ui, playing, story);
   seaPointer(canvas, input, {

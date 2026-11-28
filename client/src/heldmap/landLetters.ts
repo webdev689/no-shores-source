@@ -8,9 +8,9 @@ import type { Point2 } from '../overworld/ground.ts';
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_HALF, paintGlyph } from './landGlyphs.ts';
 import type { GroundKind, LandSheet, MapMarks, Quad } from './landSheet.ts';
-import { barOf, paintTable, tablePlace, tableRows, tableSize } from './landTable.ts';
+import { barOf, CASING, FOOTPATH, paintTable, STANDING, tablePlace, TRACK, tableRows, tableSize } from './landTable.ts';
 import { FACE, INK, type KeyPlace } from './mapKey.ts';
-import { letterScale, PORT_PX } from './mapLayout.ts';
+import { PORT_PX } from './mapLayout.ts';
 import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE, word } from './mapLetters.ts';
 
 /** What a painting of the land asks: the sheet, the view of it (its metres), the map's size, how many times over its
@@ -30,8 +30,9 @@ export interface LandPainting {
   readonly legend?: boolean;
 }
 
-/** The washes and inks of the land, as a surveyor colours a plan: the sea, each ground, the walks, what stands and
- *  its shadow, the tracks' casing and their way, the footpaths, the relief and its index lines, the trees. */
+/** The washes and inks of the land, as a surveyor colours a plan: the sea, each ground, the walks, the shadow of what
+ *  stands, the relief and its index lines, the trees; what stands, the tracks and footpaths are inked as the table's
+ *  samples of them are (landTable.ts). */
 const SEA = 'rgba(96, 128, 140, 0.24)';
 const GROUNDS: Readonly<Record<GroundKind, string>> = {
   paving: 'rgba(58, 40, 22, 0.07)',
@@ -40,11 +41,7 @@ const GROUNDS: Readonly<Record<GroundKind, string>> = {
   water: 'rgba(80, 122, 142, 0.38)',
 };
 const WALK = 'rgba(92, 70, 49, 0.26)';
-const STANDING = 'rgba(58, 40, 22, 0.78)';
 const SHADOW = 'rgba(58, 40, 22, 0.22)';
-const CASING = 'rgba(58, 40, 22, 0.6)';
-const TRACK = 'rgb(226, 206, 164)';
-const FOOTPATH = 'rgba(92, 70, 49, 0.6)';
 const RELIEF = 'rgba(92, 70, 49, 0.28)';
 const INDEX = 'rgba(92, 70, 49, 0.5)';
 const TREE = 'rgba(84, 112, 56, 0.6)';
@@ -374,26 +371,4 @@ export class LandLettering {
     paintMarks(painter, inkAt, dpr, painting, { marks, table: this.table });
     return true;
   }
-}
-
-/** The keepers' coins on `land` that `lit` says are lit, as the map's view `view` rings them on its ink at `ink`
- *  (screen pixels; `device` the same in device pixels, `dpr` a CSS pixel): each one's middle and radius, device
- *  pixels; none at sea. */
-export function litCoins(
-  land: LandSheet | null,
-  lit: ((glyph: string) => boolean) | undefined,
-  view: View,
-  ink: Rect,
-  device: Rect,
-  dpr: number,
-): Float32Array {
-  const coins = land && lit ? land.marks.filter((mark) => lit(mark.glyph)) : [];
-  const radius = GLYPH_HALF * letterScale(ink) * dpr;
-  return new Float32Array(
-    coins.flatMap(({ at }) => [
-      device.x + (at[0] - view.left) * view.scale * dpr,
-      device.y + (at[1] - view.top) * view.scale * dpr,
-      radius,
-    ]),
-  );
 }

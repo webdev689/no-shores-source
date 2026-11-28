@@ -6,9 +6,8 @@ import { HeldMap } from './heldMap.ts';
 import { Kept, layoutKey } from './heldMapKept.ts';
 import type { HeldMapScene } from './heldMapScene.ts';
 import { MapAsk } from './heldMapAsk.ts';
+import { LandTravel, litCoins } from './landHeld.ts';
 import { GLYPH_HALF } from './landGlyphs.ts';
-import { litCoins } from './landLetters.ts';
-import type { LandSheet } from './landSheet.ts';
 import { letterScale } from './mapLayout.ts';
 
 const view = { left: 10, top: 20, scale: 0.5 };
@@ -75,6 +74,7 @@ function mapUp(shut: readonly (string | null)[] = []) {
     lowered: () => undefined,
     sailKey: () => 'Enter',
     ask: new MapAsk(),
+    landTravel: new LandTravel(),
   });
   const stack = new Stack();
   stack.add((ui) => map.node(ui));
@@ -154,15 +154,14 @@ test('no to the prompt keeps the course inked, to be sailed the long way, and th
 });
 
 test("on land, a lit keeper's coin is ringed where it is painted, as large; an unlit one and the sea's map ring none", () => {
-  const map = Object.create(HeldMap.prototype) as HeldMap;
   const marks = [
     { glyph: 'mail', at: [30, 40], word: 'The Postmaster' },
     { glyph: 'mage', at: [50, 60], word: 'The Mage' },
-  ];
-  Object.assign(map, { land: { marks }, ink: { x: 0, y: 0, width: 800, height: 450 }, mapView: view });
-  const ink = { x: 0, y: 0, width: 800, height: 450 };
+  ] as const;
+  let land: Parameters<typeof litCoins>[0] = { marks } as unknown as Parameters<typeof litCoins>[0];
+  const ink = { x: 100, y: 50, width: 1600, height: 900 };
   const coins = (lit: (glyph: string) => boolean, dpr = 2) => [
-    ...litCoins((map as unknown as { land: LandSheet | null }).land, lit, view, ink, { ...ink, x: 100, y: 50 }, dpr),
+    ...litCoins(land, [view, ink], [letterScale({ height: 450 }), dpr], lit),
   ];
   const [x, y, radius] = coins((glyph) => glyph === 'mail');
   // Where landLetters paints it: the sheet's metres less the view's corner, its pixels a metre, a device pixel apart.
@@ -174,7 +173,7 @@ test("on land, a lit keeper's coin is ringed where it is painted, as large; an u
     [],
     'none lit',
   );
-  Object.assign(map, { land: null });
+  land = null;
   assert.deepEqual(
     coins(() => true),
     [],
@@ -195,6 +194,7 @@ test('art that fails for gauntlets the map is no longer held in leaves the map r
     store: { strip },
     view: { ready: false },
     ask: new MapAsk(),
+    landTravel: new LandTravel(),
     shut: [],
     picked: 'normal',
     lowered: () => lowered.push('lowered'),
@@ -209,20 +209,4 @@ test('art that fails for gauntlets the map is no longer held in leaves the map r
   await new Promise((settled) => setImmediate(settled));
   map.frame(1, viewport, 1, scene);
   assert.deepEqual([map.shown, lowered], [true, []], 'still rising in the gold gauntlets');
-});
-
-test('a bare parchment is never panned or zoomed: what is drawn on it hears the pointer itself', () => {
-  const map = Object.create(HeldMap.prototype) as HeldMap;
-  const mapView = { left: 0, top: 0, scale: 1 };
-  const ink = { x: 0, y: 0, width: 800, height: 450 };
-  Object.assign(map, { phase: { kind: 'open' }, bare: true, mapView, ink, extent: { width: 1e4, height: 1e4 } });
-  Object.assign(map, { ask: new MapAsk() });
-  map.pointerDown(100, 100);
-  map.pointerMove(300, 200);
-  map.wheel(100, 100, -500, 0);
-  assert.equal((map as unknown as { mapView: unknown }).mapView, mapView);
-  Object.assign(map, { bare: false });
-  map.pointerDown(100, 100);
-  map.pointerMove(300, 200);
-  assert.notEqual((map as unknown as { mapView: unknown }).mapView, mapView, 'a sheet of its own is panned');
 });
