@@ -12,6 +12,10 @@ use std::collections::BTreeSet;
 /// A Friday's 09:00 UTC: day 20,778, in week 2,968.
 const FRIDAY_NINE: u64 = 29_919_420;
 
+/// A loot seed on which the day's clear of the Downs' third dungeon, Friday's, rolls finer than Normal, so it pays a
+/// Vestige where a Normal roll pays the item it would open to: for the tests of where the day's Vestige goes.
+const DAYS_SEED: u64 = 0;
+
 /// A character, kept in the room for an account.
 fn kept_in(room: &mut Room, character: &gear::Character) -> PlayerId {
     let player = room.join().expect("a room with space");
@@ -124,7 +128,9 @@ fn the_first_clear_of_a_tier_on_any_islands_dungeon_of_the_day_pays_once_and_a_c
     character.earn_xp(45_000, None); // level 10, which Elite asks
     let run = |patrol: &str, number, tier| {
         let of = RunOf::Patrol { patrol: patrol.into(), number };
-        Room::dungeon_run(&of, tier, FRIDAY_NINE).expect(patrol)
+        let mut room = Room::dungeon_run(&of, tier, FRIDAY_NINE).expect(patrol);
+        room.seed = DAYS_SEED;
+        room
     };
     let mut first = run("saltgrass-downs", 2, gear::Difficulty::Elite);
     let player = kept_in(&mut first, &character);
@@ -142,6 +148,7 @@ fn the_first_clear_of_a_tier_on_any_islands_dungeon_of_the_day_pays_once_and_a_c
     assert!(thrown <= 1 && kept_now == 1, "Elite is taken today on every island: its cache alone");
     let mut shared = Room::dungeon("saltgrass-downs", 2, Some((1, 4))).expect("the shared Normal room");
     shared.set_minute(FRIDAY_NINE);
+    shared.seed = DAYS_SEED;
     let plain = kept_in(&mut shared, &kept);
     clear_the_end(&mut shared);
     let (thrown, kept_plain) = vestiges_for(&shared, plain);
@@ -213,6 +220,7 @@ fn a_player_playing_unkept_finds_the_caches_vestige_alone_and_their_kept_charact
     let shared = || {
         let mut room = Room::dungeon("saltgrass-downs", 2, Some((1, 4))).expect("today's dungeon of the day, shared");
         room.set_minute(FRIDAY_NINE);
+        room.seed = DAYS_SEED;
         room
     };
     let mut first = shared();
@@ -275,6 +283,7 @@ fn a_first_clears_vestige_with_the_carried_ten_and_the_vault_full_goes_to_the_ma
     assert!(character.mail.is_empty(), "the ten and the vault filled first");
     let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 2 };
     let mut room = Room::dungeon_run(&of, gear::Difficulty::Elite, FRIDAY_NINE).expect("the day's dungeon");
+    room.seed = DAYS_SEED;
     let player = kept_in(&mut room, &character);
     clear_the_end(&mut room);
     let kept = &room.players[&player].character;
