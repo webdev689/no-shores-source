@@ -68,7 +68,7 @@ test('arriving is silent, and a foe near turning alert brings in the tension of 
   assert.equal(run([...settled, far]).mood, 'silent', 'too far');
   const near = run([...settled, { ...calm, foes: [foe({ alert: 3 })] }]);
   assert.equal(near.mood, 'tension');
-  assert.deepEqual(near.cue, { kind: 'family', family: 'wet' });
+  assert.deepEqual(near.cue, { kind: 'family', family: 'wet', tune: 0 });
 });
 
 test('on arriving in a patrol zone or a dungeon, danger alone brings no music a moment; a blow brings the fight at once', () => {
@@ -93,6 +93,19 @@ test('danger alone plays a while, then leaves room for silence; after the fight 
   assert.equal(run([alert], fought.memory).mood, 'silent', 'danger right after a fight is quiet');
   const rested = run(times(Math.ceil(FIGHT_REST_S[1] * 10) + 5, calm), fought.memory);
   assert.equal(run([alert], rested.memory).mood, 'tension', 'and comes again once it has rested');
+});
+
+test("a family's fights take its two tunes in turn, each kept while its music plays", () => {
+  const struck = { ...calm, struck: true };
+  const tuneOf = (verdict: ReturnType<typeof run>) => (verdict.cue.kind === 'family' ? verdict.cue.tune : null);
+  const ended = (memory: Memory) => run(times((FIGHT_HOLD_S + TENSION_HOLD_S) * 10 + 5, calm), memory).memory;
+  const first = run([...settled, struck]);
+  assert.equal(tuneOf(first), 0);
+  const held = run([...times(30, struck), ...times(30, { ...calm, foes: [foe({ alert: 3 })] })], first.memory);
+  assert.equal(tuneOf(held), 0, 'kept through the fight and its tension');
+  const second = run([struck], ended(held.memory));
+  assert.equal(tuneOf(second), 1, 'the next fight, the other');
+  assert.equal(tuneOf(run([struck], ended(second.memory))), 0, 'and back');
 });
 
 test("a dungeon plays no calm piece: its ambience takes music's place out of a fight", () => {
@@ -146,7 +159,7 @@ test('a fight won sounds its victory as it resolves; one that only parted, its c
 test('death is a moment: the defeat sting in the score that played, then silence until the player stands again', () => {
   const fighting = run([{ ...calm, struck: true }]);
   const dead = hear(fighting.memory, { ...calm, dead: true }, 0.1);
-  assert.deepEqual(dead.sting, { kind: 'defeat', cue: { kind: 'family', family: 'wet' } });
+  assert.deepEqual(dead.sting, { kind: 'defeat', cue: { kind: 'family', family: 'wet', tune: 0 } });
   assert.equal(dead.mood, 'silent');
   assert.equal(hear(dead.memory, { ...calm, dead: true }, 0.1).sting, null, 'once');
 });

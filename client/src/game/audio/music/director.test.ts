@@ -107,6 +107,14 @@ test("a cue's song: a family's fight, Saltmere's theme, a boss score's last phas
   assert.equal(songOf(scores, { kind: 'boss', boss: 'wrath', part: 'last' })?.name, 'wrath-3');
 });
 
+test("a family's cue plays its first tune or its second, each a song of its own", () => {
+  const green = scores.families.green;
+  assert.ok(green?.second && green.second !== green.song);
+  assert.equal(songOf(scores, { kind: 'family', family: 'green', tune: 0 }), green.song);
+  assert.equal(songOf(scores, { kind: 'family', family: 'green', tune: 1 }), green.second);
+  assert.equal(songOf(scores, { kind: 'family', family: 'green' }), green.song, 'no tune named: the first');
+});
+
 test("a sting's song: a boss's wake, fall and the player's end where its score has one, else silence", () => {
   assert.equal(stingOf(scores, { kind: 'wake', boss: 'boarding' })?.name, 'boarding-wake');
   assert.equal(stingOf(scores, { kind: 'wake', boss: 'reckoning' }), null);

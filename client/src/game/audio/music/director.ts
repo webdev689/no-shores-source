@@ -50,6 +50,8 @@ import { wrathScore } from './wrathScore.ts';
  *  moments: the cadence a fight ends on, a fight won, a fight lost. */
 export interface FightScore {
   readonly song: Song;
+  /** A second fight in a tempo and a tune of its own, heard in turn with the first by fight. */
+  readonly second?: Song;
   readonly cadence?: Song;
   readonly victory?: Song;
   readonly defeat?: Song;
@@ -116,8 +118,10 @@ export function songOf(scores: Scores, cue: Cue): Song | null {
       return null;
     case 'social':
       return scores.social[cue.piece] ?? null;
-    case 'family':
-      return scores.families[cue.family]?.song ?? null;
+    case 'family': {
+      const score = scores.families[cue.family];
+      return (cue.tune === 1 ? (score?.second ?? score?.song) : score?.song) ?? null;
+    }
     case 'roam':
       return scores.roaming[cue.family][cue.piece] ?? null;
     case 'breach':
