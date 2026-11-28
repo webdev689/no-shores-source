@@ -307,13 +307,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the ship (the trip takes the door's point already, `SeaBack`); pictures of the landfall offer, E's prompts and
   washing up, in the game itself.
 - **The sea**: the fleet room has no burst (`crates/protocol/src/fleet.rs` sends `boost: false`); no ship opens its
-  cabin yet, and the Tithe Ram has no ram bow ([[Hulls]]); quays, and the land a fight is fought over;
-  [[Pick - Sailing and Naval Combat]]'s step 3 still lists boarding and crew as waiting; merchantmen, bounties, public
-  events and fleets at sea ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). Before any gear has come a tier's
-  seas show open, the server still refusing them. Unexplained: one voyage in
-  contested water held a ship in sight 89 s; under a player's fire a Frigate lasts about 5% longer than a Sloop of its
-  rank. Ships start and stop at 60 m/s at once; a ship behind an island still wears its mark; a ship's aim moves with
-  the eye in uneven steps when the room's answers come unevenly.
+  cabin yet, and the Tithe Ram and the Fluyt wait on the owner's "Not yet" ([[Hulls]]); quays, and the land a fight is
+  fought over; merchantmen, bounties, public events and fleets at sea
+  ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). Before any gear has come a tier's seas show open, the server
+  still refusing them. Unexplained: one voyage in contested water held a ship in sight 89 s; under a player's fire a
+  Frigate lasts about 5% longer than a Sloop of its rank. Ships start and stop at 60 m/s at once; a ship behind an
+  island still wears its mark; a ship's aim moves with the eye in uneven steps when the room's answers come unevenly.
 - **The ships' manifest** (660 KB) is imported by the client and embedded whole by the room: load each deck on its own
   before more ships join. A change to the shared builder is checked by rebuilding each published ship and comparing
   its dry-run mesh hash with the manifest's.

@@ -24,6 +24,8 @@ export function keepBinds(
    *  not yet kept. */
   let account: string | null = null;
   let unsaved = false;
+  /** Whether the player chose a pace since the account's was last read: theirs then stands over the account's. */
+  let paceChosen = false;
   let reading: Promise<boolean> | null = null;
 
   /** Reads the signed-in account's controls, unless they were read already: answers whether they are. Another
@@ -38,11 +40,12 @@ export function keepBinds(
     if (typeof answer === 'string' || kept === null) return false;
     const another = account !== null;
     account = signedIn.id;
+    const pace = readPace(answer.pace);
+    if (pace !== null && (another || !paceChosen)) setDialoguePace(pace, undefined, true);
+    paceChosen = false;
     if (another || !unsaved) {
       unsaved = false;
       if (another || Object.keys(kept).length > 0) binds.set(withOverrides(kept), true);
-      const pace = readPace(answer.pace);
-      if (pace !== null) setDialoguePace(pace, undefined, true);
       return true;
     }
     const bound = overridesOf(binds.now);
@@ -77,7 +80,10 @@ export function keepBinds(
     later(KEEP_AFTER_MS);
   };
   binds.onChange((_binds, kept) => changed(kept));
-  onPaceChange((_pace, fromAccount) => changed(fromAccount));
+  onPaceChange((_pace, fromAccount) => {
+    paceChosen ||= !fromAccount;
+    changed(fromAccount);
+  });
   addEventListener(ACCOUNT_CHANGED, () => void read());
   return read().then(() => undefined);
 }

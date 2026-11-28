@@ -91,3 +91,29 @@ test("the dialogue's pace comes with the account, and a pace the player chooses 
   mock.timers.reset();
   for (const name of ['addEventListener', 'localStorage']) delete (globalThis as Record<string, unknown>)[name];
 });
+
+test("a control bound before the account answers keeps the account's pace; a pace chosen before it stands", async () => {
+  const stored = new Map<string, string>();
+  const localStorage = { getItem: (key: string) => stored.get(key) ?? null, setItem: stored.set.bind(stored) };
+  Object.assign(globalThis, { addEventListener: () => undefined, localStorage });
+  mock.timers.enable({ apis: ['setTimeout'] });
+  const accounts = { up: false, pace: 'auto' as unknown };
+  const link = {
+    session: () => Promise.resolve({ id: 'player' } as never),
+    binds: () => Promise.resolve(accounts.up ? { binds: null, pace: accounts.pace } : 'The accounts did not answer.'),
+    keepBinds: (_binds: unknown, pace?: string) => {
+      accounts.pace = pace;
+      return Promise.resolve(null);
+    },
+  };
+  setDialoguePace('click');
+  const page = new LiveBinds();
+  await keepBinds(link, page);
+  page.set(rebind(page.now, { id: 'heal', device: 'keys', place: 0 }, 'j').binds ?? DEFAULTS);
+  accounts.up = true;
+  await quiet();
+  await quiet();
+  assert.deepEqual([dialoguePace(), accounts.pace], ['auto', 'auto'], "the account's pace, kept");
+  mock.timers.reset();
+  for (const name of ['addEventListener', 'localStorage']) delete (globalThis as Record<string, unknown>)[name];
+});
