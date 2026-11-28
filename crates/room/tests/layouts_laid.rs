@@ -106,7 +106,7 @@ fn a_body_walks_through_the_saltgrass_downs_gate_and_out_along_its_gorge() {
         let out = (f64::from(step) * 25.0).min(length - 5.0);
         [gate.at[0] + way[0] * out, gate.at[1] + way[1] * out]
     }));
-    let floor = Floor::Land(Box::new(laid.ground.clone()));
+    let floor = Floor::land(laid.ground.clone());
     let blocks = Blocks::new(layout.boxes.iter().map(Block::from_floats).collect());
     for leg in [path.points.clone(), gorge_out.collect()] {
         let mut body = standing_on(&floor, &blocks, leg[0][0], leg[0][1]);

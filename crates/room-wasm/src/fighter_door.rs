@@ -43,15 +43,25 @@ pub fn set_course(bytes: &[u8]) -> bool {
 /// Keeps a node's window of the ground for predicting a fighter without a room, from its JSON as the land's worker cuts
 /// it; empty text keeps open ground. Answers whether the text was ground or empty.
 pub fn set_ground(text: &[u8]) -> bool {
-    let floor = if text.is_empty() {
-        Some(Floor::Flat)
-    } else {
-        serde_json::from_slice::<Ground>(text).ok().map(|ground| Floor::Land(Box::new(ground)))
-    };
+    let floor =
+        if text.is_empty() { Some(Floor::Flat) } else { serde_json::from_slice::<Ground>(text).ok().map(Floor::land) };
     let kept = floor.is_some();
     BREACH.with(|breach| breach.set(None));
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor.unwrap_or(Floor::Flat));
     kept
+}
+
+/// Raises a boss's ring round (x, y) at `radius` on the node's land predicted on, as the room's snapshot says it
+/// stands, or lets it fall for a radius of 0 or less. Answers whether that ground is a node's land, which alone takes one.
+pub fn set_ring(x: f64, y: f64, radius: f64) -> bool {
+    let stands = radius > 0.0 && x.is_finite() && y.is_finite() && radius.is_finite();
+    FLOOR.with(|floor| match &mut *floor.borrow_mut() {
+        Floor::Land(_, kept) => {
+            *kept = stands.then_some(movement::Fence { x, y, radius });
+            true
+        }
+        _ => false,
+    })
 }
 
 /// Keeps a dungeon's ground for predicting a fighter without a room, from the JSON ask `room_dungeon` takes (a
@@ -260,6 +270,12 @@ pub unsafe extern "C" fn fighter_rim(address: *const u8, length: usize) -> u32 {
 pub unsafe extern "C" fn fighter_ground(address: *const u8, length: usize) -> u32 {
     // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
     u32::from(set_ground(unsafe { std::slice::from_raw_parts(address, length) }))
+}
+
+/// Raises or lets fall a boss's ring on the ground predicted on (`set_ring`); 1 if that ground takes one.
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_ring(x: f64, y: f64, radius: f64) -> u32 {
+    u32::from(set_ring(x, y, radius))
 }
 
 /// Keeps the dungeon asked for by the JSON written at `address` for predicting (`set_dungeon`); 1 if it was one, 0 if

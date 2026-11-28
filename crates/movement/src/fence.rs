@@ -26,6 +26,29 @@ impl Fence {
         self.holds(a[0], a[1]) == self.holds(b[0], b[1])
     }
 
+    /// How far along the line across the map from `from` to `to` (0 to 1) it first meets the wall, if it does: going
+    /// out from inside, or in through it from outside, or grazing it. A line that stays inside never meets it.
+    #[must_use]
+    pub fn crossing(&self, from: [f64; 2], to: [f64; 2]) -> Option<f64> {
+        let inside = self.holds(from[0], from[1]);
+        if inside && self.holds(to[0], to[1]) {
+            return None;
+        }
+        let (along_x, along_y) = (to[0] - from[0], to[1] - from[1]);
+        let (east, south) = (from[0] - self.x, from[1] - self.y);
+        let square = along_x * along_x + along_y * along_y;
+        let half = east * along_x + south * along_y;
+        let past = east * east + south * south - self.radius * self.radius;
+        let reach = half * half - square * past;
+        if square == 0.0 || reach < 0.0 {
+            return None;
+        }
+        let root = reach.sqrt();
+        // From inside the far root is where it goes out; from outside the near one is where it comes in.
+        let share = if inside { (root - half) / square } else { (-half - root) / square };
+        (0.0..=1.0).contains(&share).then_some(share.max(0.0))
+    }
+
     /// The body after its step, `after`, kept on the side of the ring `before` stood on: pushed along the line from the
     /// centre back to the wall less its radius inside, or past it by its radius outside, and its speed toward the wall
     /// taken off so a fall or a leap does not press on through it.
@@ -65,7 +88,8 @@ mod tests {
     const RING: Fence = Fence { x: 100.0, y: 50.0, radius: 20.0 };
 
     fn apart(body: &Body) -> f64 {
-        ((body.x - RING.x).powi(2) + (body.y - RING.y).powi(2)).sqrt()
+        let (east, south) = (body.x - RING.x, body.y - RING.y);
+        (east * east + south * south).sqrt()
     }
 
     #[test]
@@ -99,8 +123,19 @@ mod tests {
         assert!((apart(&kept) - (20.0 - TUNING.radius)).abs() < 1e-9, "the line itself counts inside");
         let just_out = standing(120.1, 50.0);
         assert!(apart(&RING.keep(&just_out, just_out)) > 20.0 + TUNING.radius - 1e-9);
-        assert_eq!(RING.same_side([100.0, 50.0], [120.0, 50.0]), true);
-        assert_eq!(RING.same_side([100.0, 50.0], [120.1, 50.0]), false);
+        assert!(RING.same_side([100.0, 50.0], [120.0, 50.0]));
+        assert!(!RING.same_side([100.0, 50.0], [120.1, 50.0]));
+    }
+
+    #[test]
+    fn a_line_meets_the_wall_going_out_coming_in_and_across_but_never_within() {
+        assert_eq!(RING.crossing([100.0, 50.0], [130.0, 50.0]), Some(20.0 / 30.0), "out from the centre");
+        assert_eq!(RING.crossing([140.0, 50.0], [100.0, 50.0]), Some(0.5), "in from outside");
+        assert_eq!(RING.crossing([60.0, 50.0], [140.0, 50.0]), Some(0.25), "clear across, at its near side");
+        assert_eq!(RING.crossing([95.0, 45.0], [110.0, 60.0]), None, "both ends inside");
+        assert_eq!(RING.crossing([60.0, 80.0], [140.0, 80.0]), None, "passing it by");
+        assert_eq!(RING.crossing([140.0, 50.0], [160.0, 50.0]), None, "going away from it");
+        assert_eq!(RING.crossing([130.0, 50.0], [125.0, 50.0]), None, "stopping short of it");
     }
 
     #[test]

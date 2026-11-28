@@ -61,7 +61,7 @@ fn every_escorts_and_tails_way_runs_the_paths_inside_its_section_over_walkable_g
         let pace = if ridden { FIGURE_RIDE } else { FIGURE_PACE };
         let most = (length / pace * 1.5) as u32 * 60 + 600;
         let (mut ticks, mut was, mut ambushed) = (0, None::<f64>, false);
-        let floor = crate::Floor::Land(Box::new(node.ground.clone()));
+        let floor = crate::Floor::land(node.ground.clone());
         let boxes: Vec<movement::Block> = node.boxes.iter().map(movement::Block::from_floats).collect();
         while ticks < most && room.player(player).expect("in").character.quest_now() == Some((key[0], key[1])) {
             run_once(&mut room);
@@ -105,7 +105,7 @@ fn every_escorts_and_tails_way_runs_the_paths_inside_its_section_over_walkable_g
 /// within the reach of a place `past`, which the walk need not enter.
 fn walkable(node: &bake::NodeFile, way: &[[f64; 2]], text: &str, past: &[&Place]) -> f64 {
     let length = way_length(way);
-    let floor = crate::Floor::Land(Box::new(node.ground.clone()));
+    let floor = crate::Floor::land(node.ground.clone());
     let boxes: Vec<movement::Block> = node.boxes.iter().map(movement::Block::from_floats).collect();
     let tuning = movement::TUNING;
     let start = along_way(way, 0.0).0;
@@ -149,7 +149,7 @@ fn ground_walk(
     use core::cmp::Reverse;
     const CELL: f64 = 2.0;
     const ROUND: f64 = 300.0;
-    let (tuning, floor) = (movement::TUNING, crate::Floor::Land(Box::new(node.ground.clone())));
+    let (tuning, floor) = (movement::TUNING, crate::Floor::land(node.ground.clone()));
     let bounds = |axis: usize| {
         let along = around.iter().map(|point| point[axis]);
         (along.clone().fold(f64::INFINITY, f64::min) - ROUND, along.fold(f64::NEG_INFINITY, f64::max) + ROUND)

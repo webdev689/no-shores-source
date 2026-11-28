@@ -92,7 +92,7 @@ impl Room {
     /// Whether foes here come under the open sky, where an airship flies: a node's land or an island's, never a
     /// dungeon's halls, a Breach's dark or a deck.
     pub(crate) fn open_sky(&self) -> bool {
-        matches!(self.floor, Floor::Land(_) | Floor::Island(_))
+        matches!(self.floor, Floor::Land(..) | Floor::Island(_))
     }
 
     /// Whether a foe is still arriving: not yet landed whole.

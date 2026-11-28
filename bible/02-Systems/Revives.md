@@ -57,8 +57,8 @@ shows what the room says.
   (`holds_ground`) a band or group whose fall won a checkpoint holds its ground: it does not stand again while anyone is
   in the room. In a shared room it stands again as any group does, and its checkpoint falls back to the one won before
   it ([[Enemies]], "Standing again").
-- **Darkness zones** (`darkness_for`). A body lying on a cell of an Elite Dungeon's Court while its Boss stands, or
-  anywhere in an Abyss run with no revive left, takes no ask to respawn: only an ally stands them up. One fallen
+- **Darkness zones** (`darkness_for`). A body lying on a cell of an Elite Dungeon's Court while its Boss stands,
+  inside a boss's ring while it stands ([[Boss Rings]]), or anywhere in an Abyss run with no revive left, takes no ask to respawn: only an ally stands them up. One fallen
   outside the Court, come back down at the way in, may still respawn. When every player the room judges (those it
   keeps, where it keeps anyone) is down while the Court's Boss stands, below Abyss, the last of them for 4 s
   (`RESPAWN`) so the company sees itself fall, each is told `FellBack` (37), shots, blows waiting and spells are

@@ -106,7 +106,7 @@ fn on_saltmere_s_zones_the_fallen_stand_within_fifty_metres_of_where_they_fell_o
     for node in baked().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
         let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
-        let floor = Floor::Land(Box::new(node.ground.clone()));
+        let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section.clone(), node.kind, (&node.id, None));
         room.set_paths(node.paths.clone());
         room.send_foes_away();

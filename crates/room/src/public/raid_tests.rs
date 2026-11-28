@@ -205,7 +205,7 @@ pub(super) fn saltmeres_rooms() -> Vec<(&'static str, Room, super::RaidGround, s
             let fissure = super::FissureGround { at: fissure.at, radius: fissure.radius, growth: fissure.growth };
             let section = crate::Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
             let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
-            let floor = crate::Floor::Land(Box::new(node.ground.clone()));
+            let floor = crate::Floor::land(node.ground.clone());
             let levels = gear::world::island_levels(&node.continent);
             let mut room = Room::garrisoned(floor, blocks, section, node.kind, (zone, levels));
             let grounds = super::Grounds { fissure: Some(fissure.clone()), raid: Some(raid.clone()) };

@@ -245,9 +245,9 @@ impl Room {
 
     /// A spell's blow on a living foe from `from`, `damage` before power: its share by its Art's level at the cast, in
     /// its Art's element, by the caster's best weapon's Attack, judged against the foe as it stands and settled as a
-    /// weapon's blow is. Answers the health it took.
+    /// weapon's blow is; none on a foe across a boss's ring from its caster. Answers the health it took.
     fn spell_strikes(&mut self, spell: &Spell, foe: FighterId, from: [f64; 3], damage: f64) -> Option<f64> {
-        if self.arts_pass_by(foe) {
+        if self.arts_pass_by(foe) || self.ring_parts_fighters(spell.caster, foe) {
             return None;
         }
         let found = self.players.get(&spell.caster)?;

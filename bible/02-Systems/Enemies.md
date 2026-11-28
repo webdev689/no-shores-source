@@ -241,7 +241,8 @@ WebAssembly, so names, factions and weapons are read in one place.
   any foe's does ([[Gear]], "In the rooms").
 - **The posts** are on a 5 m lattice over the room's navmesh, 10 m inside the section's edge and 5 m inside the
   mesh's square, 20 m apart. Each group draws its post from those left; a Reeve alone and Corvane take the one
-  farthest from the nearest spawn. A point its group cannot stand at is passed over, and only a post that stands
+  farthest from the nearest spawn, but a ringed world boss's group, which holds the middle of its arena on a mesh baked
+  there ([[Boss Rings]]). A point its group cannot stand at is passed over, and only a post that stands
   clears the points within 20 m of it. Every foe stands at least 25 m from every spawn, inside the section, idle.
 - **A patrol zone's landing** is a safe place to arrive: no foe starts a fight with a player standing within 15 m of a
   spawn there, past its boardwalk, stores and signpost and short of every guard, until that player strikes from it; a

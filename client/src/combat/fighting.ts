@@ -154,6 +154,8 @@ export class Fighting {
   private ahead = 0;
   private breachSeals: number | null = null;
   private bearing = false;
+  /** A boss's ring as the room's last snapshot had it standing (its middle and radius), or none. */
+  bossRing: readonly [number, number, number] | null = null;
   private view: Glanced[] = [];
   private buttons: FightButtons = NO_BUTTONS;
   private readonly latches = {
@@ -476,6 +478,9 @@ export class Fighting {
     this.ahead = 0;
     const breach = snapshot.breach && !snapshot.breach.gate ? snapshot.breach : null;
     this.breachSeals = breach?.seals ?? null;
+    // A boss's ring as the room has it, so the inputs replayed on its word meet the wall the room's did.
+    this.bossRing = snapshot.bossRing ?? null;
+    this.rules.setRing(this.bossRing);
     this.bearing = breach !== null && breach.stone === 2 && breach.bearer === this.player;
     const view: Glanced[] = [];
     this.others.clear();

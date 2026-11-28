@@ -60,6 +60,8 @@ pub struct Snapshot<'snapshot> {
     pub ships: &'snapshot [(PlayerId, room::sea::Ship, room::sea::ShipLook)],
     /// In a passage zone, its deal as it stands for the player (`Room::passage_seen`); none in any other room.
     pub passage: Option<room::PassageSeen>,
+    /// A boss's ring standing round its fight (`Room::boss_ring_seen`): its middle and radius; none while it is down.
+    pub boss_ring: Option<[f64; 3]>,
 }
 
 /// How many numbers a foe crosses as, packed: its glance, then its role, type, rank, faction, phase, alertness and
@@ -218,6 +220,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
     let gone_foes = (!snapshot.gone_foes.is_empty()).then(|| builder.create_vector(snapshot.gone_foes));
     let middle = builder.create_vector(&snapshot.middle);
     let cache = (!snapshot.cache.is_empty()).then(|| builder.create_vector(snapshot.cache));
+    let boss_ring = snapshot.boss_ring.map(|ring| builder.create_vector(&ring));
     let revives = snapshot.revives.map_or(-1, |left| i8::try_from(left).unwrap_or(i8::MAX));
     let passage = snapshot.passage.as_ref().map(|seen| crate::passage_wire::seen_offset(&mut builder, seen));
     let public_event = snapshot.public.map(|seen| crate::public_wire::public_offset(&mut builder, seen));
@@ -262,6 +265,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         arrivals,
         ships,
         passage,
+        boss_ring,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)

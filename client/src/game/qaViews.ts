@@ -7,6 +7,8 @@ import { SKY_NOW, type ToldSky } from '../sky/skyDriver.ts';
 import { drawnWhole } from '../standIns.ts';
 import { QA_EYE } from './camera.ts';
 import { QA_SHIP } from './qaShip.ts';
+import type { Ring } from './bossRingLook.ts';
+import { QA_RING } from './bossRingView.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** East and south in metres, the bearing in degrees, and the camera: `first`, or `third,<m>[,<degrees looking
@@ -64,7 +66,7 @@ export function qaEye(eye: readonly number[] | null): boolean {
 
 /** Puts `__qaView(view)`, `__qaEye(eye)` and `__qaWhere()` on `target` for the picture driver, when the page plays
  *  alone (`offline`) and asks for a spawn, and on a development page (`dev`) `__qaLook(view)`, `__qaSea()`,
- *  `__qaSky(weather)` and `__qaShip(look)` too; a development page lends `__qaGame` whether it plays alone or in a
+ *  `__qaSky(weather)`, `__qaShip(look)` and `__qaRing(ring)` too; a development page lends `__qaGame` whether it plays alone or in a
  *  live room. A view arrives again in the same node with its point as the spawn, as `&spawn=` does, then sets the
  *  camera. Each hook answers whether it did, and one that did nothing says why on the console. */
 export function installQaViews(
@@ -126,5 +128,13 @@ export function installQaViews(
   };
   // The own ship's hull, dress and emblem (`{ hull: 2, dress: [2, 17, 25, 37], emblem: 4 }`); null lets it go.
   const dressShip = (look: (typeof QA_SHIP)['look']) => ((QA_SHIP.look = look), true);
-  Object.assign(target, { __qaLook: lookAt, __qaSea: toSea, __qaSky: tellSky, __qaShip: dressShip });
+  // A boss's ring stood round a point (`[east, south, radius]`), drawn as the room's would be; null lets it go.
+  const standRing = (ring: Ring | null) => ((QA_RING.ring = ring), true);
+  Object.assign(target, {
+    __qaLook: lookAt,
+    __qaSea: toSea,
+    __qaSky: tellSky,
+    __qaShip: dressShip,
+    __qaRing: standRing,
+  });
 }

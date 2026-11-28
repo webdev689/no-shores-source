@@ -195,6 +195,7 @@ function fightByHand() {
   const rules = {
     predict: (fighter: Float64Array) => ({ fighter, fired: control.firing ? shot : null, hits: [] }),
     strokeReach: () => 1,
+    setRing: () => false,
   } as unknown as CombatRules;
   const sent: Uint8Array[] = [];
   const link = { player: 1, dressed: [], joins: 1, rejoining: false, lost: null, quiet: false, sent, pump: () => {} };

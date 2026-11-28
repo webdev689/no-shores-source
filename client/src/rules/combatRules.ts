@@ -52,6 +52,9 @@ export interface CombatRules {
   /** Keeps a node's window of the ground (its JSON, as the land's worker cuts it) for every later prediction to stand
    *  on, or open ground with none; false if the text is not ground. */
   setGround(windowJson: string | null): boolean;
+  /** Raises a boss's ring (its middle's x and y and its radius) on the node's ground predicted on, as the room's
+   *  snapshot says it stands, or lets it fall with none; false where that ground is not a node's land. */
+  setRing(ring: readonly [number, number, number] | null): boolean;
   /** Keeps the dungeon an ask names (any ask `room_dungeon` reads: a patrol's by its number, an Elite Dungeon by its
    *  place, a seed and a style) as the ground every later prediction stands on, its jambs and pillars its own walls
    *  and the course empty, as the dungeon's room judges bodies; false if there is none. */
@@ -97,6 +100,7 @@ interface FightExports {
   release(address: number, length: number): void;
   fighter_course(address: number, length: number): number;
   fighter_ground(address: number, length: number): number;
+  fighter_ring(x: number, y: number, radius: number): number;
   fighter_dungeon(address: number, length: number): number;
   fighter_passage(address: number, length: number): number;
   fighter_heights(address: number, length: number): number;
@@ -159,6 +163,7 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
       const text = new TextEncoder().encode(windowJson ?? '');
       return lend(text, (address) => exports.fighter_ground(address, text.length)) === 1;
     },
+    setRing: (ring) => exports.fighter_ring(ring?.[0] ?? 0, ring?.[1] ?? 0, ring?.[2] ?? 0) === 1,
     setDungeon: (ask) => {
       const text = new TextEncoder().encode(JSON.stringify(ask));
       return lend(text, (address) => exports.fighter_dungeon(address, text.length)) === 1;

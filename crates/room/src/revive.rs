@@ -12,7 +12,7 @@ use crate::{EventKind, Input, PlayerId, Room};
 use combat::fighter::{Action, FighterId, player};
 use combat::tuning::{FOE_GONE, RESPAWN};
 use combat::{Fighter, player_tick};
-use movement::Body;
+use movement::{Body, Terrain};
 use reach::Standing;
 use std::collections::BTreeMap;
 
@@ -97,9 +97,13 @@ impl Room {
             .is_some_and(|found| self.dark_at([found.fighter.body.x, found.fighter.body.y, found.fighter.body.z]))
     }
 
-    /// Whether a body at (x, y, z) lies in a darkness zone: anywhere in an Abyss run with no revive left, or on a cell of an
-    /// Elite Dungeon's Court while its Boss stands, so one come back down at the way in may still respawn.
+    /// Whether a body at (x, y, z) lies in a darkness zone: anywhere in an Abyss run with no revive left, on a cell of an
+    /// Elite Dungeon's Court while its Boss stands, so one come back down at the way in may still respawn, or inside a
+    /// boss's ring while it stands (`boss_ring.rs`).
     fn dark_at(&self, at: [f64; 3]) -> bool {
+        if self.floor.fence().is_some_and(|ring| ring.holds(at[0], at[1])) {
+            return true;
+        }
         let in_court = self.encounters.as_ref().is_some_and(|encounters| {
             encounters.plan.cell_at(at).is_some_and(|cell| encounters.court_cells.contains(&cell))
         });
@@ -167,6 +171,7 @@ impl Room {
             libm::hypot(place[0] - from[0], place[1] - from[1]) <= REVIVE_REACH_M
                 && (place[2] - from[2]).abs() <= REVIVE_RISE_M
                 && self.breach_lets_revive(reviver, lying)
+                && !self.ring_parts([place[0], place[1]], [from[0], from[1]])
         };
         // Holds under way first, each its ally's while they stay in reach, so no newcomer takes one over.
         let mut revivals: BTreeMap<PlayerId, (PlayerId, u32)> = BTreeMap::new();

@@ -46,7 +46,7 @@ fn hub() -> &'static Hub {
         let node = nodes.into_iter().find(|node| node.id == "overlook-social").expect("Overlook's hub bakes");
         Hub {
             plan,
-            floor: Floor::Land(Box::new(node.ground.clone())),
+            floor: Floor::land(node.ground.clone()),
             blocks: Blocks::new(node.boxes.iter().map(Block::from_floats).collect()),
             boxes: node.boxes,
         }

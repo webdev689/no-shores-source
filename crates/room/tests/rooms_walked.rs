@@ -40,8 +40,7 @@ fn zones() -> Vec<(String, Downs)> {
                 let measure = builders.book.buildings[&building.model].clone();
                 (building.clone(), measure)
             });
-            let zone =
-                Downs { floor: Floor::Land(Box::new(node.ground.clone())), blocks, buildings: buildings.collect() };
+            let zone = Downs { floor: Floor::land(node.ground.clone()), blocks, buildings: buildings.collect() };
             (id.to_string(), zone)
         })
         .collect()

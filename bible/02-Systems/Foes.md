@@ -174,7 +174,9 @@ strikes ([[Public Events]]).
   by its distance alone, so a foe fights on at one on a wall or over a ledge. Seeing one past its leash on ground its
   routes reach stirs it (it searches toward them) but it takes them as no target; one on ground its routes do not reach
   from its place, a part of the navmesh with no way to it, stirs it not at all (`leash::reachable`), unless it stands
-  within those 14 m of the foe and within its leash.
+  within those 14 m of the foe and within its leash. While a boss's ring stands ([[Boss Rings]]), a foe fights no one
+  across it, and one inside it gives up no one inside however far or high, and walks home neither leashed nor after a
+  search: it looks about where it stands.
 - **Home after a search.** A garrison foe whose search finds no one (its look about ends, or its awareness bleeds back
   first) walks home the same way, healing (from 20 m, about 6 s). On this walk it heeds what it sees and hears as ever:
   they raise its awareness, and once it is alert it takes its target or searches again; short of that it walks on home,

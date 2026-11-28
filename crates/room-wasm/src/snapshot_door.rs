@@ -345,6 +345,7 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
                 arrivals: &[],
                 ships: &[],
                 passage: None,
+                boss_ring: None,
             };
             (at_sea, protocol::snapshot_bytes(&snapshot))
         })
