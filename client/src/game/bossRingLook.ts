@@ -236,7 +236,7 @@ export function ringGround([x, y, radius]: Ring, floor: (x: number, y: number) =
   return { curtain: read(columnsRound(radius), radius), pylons: read(pylonsRound(radius), radius + OUTSIDE_M) };
 }
 
-/** A ring's pylons as props, `rise` of the way out of the ground, each on the ground under it and turned to face out. */
+/** A ring's pylons as props, `rise` of the way out of the ground, each on the ground under it, turned to face out. */
 export function ringPylons([x, y, radius]: Ring, rise: number, ground: RingGround): EventProp[] {
   const count = ground.pylons.length;
   return Array.from({ length: count }, (unused, nth) => {

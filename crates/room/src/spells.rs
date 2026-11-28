@@ -206,8 +206,8 @@ impl Room {
         self.players.get(&player).filter(|_| self.arts).and_then(|found| found.character.fragment(key))
     }
 
-    /// The living foes within `radius` of `at` across the ground and `height` above or below it, on its side of a boss's
-    /// ring (`reaches`): a player's spell never touches an ally on their side.
+    /// The living foes within `radius` of `at` across the ground and `height` above or below it, on its side of a
+    /// boss's ring (`reaches`): a player's spell never touches an ally on their side.
     pub(crate) fn foes_near(&self, at: [f64; 3], radius: f64, height: f64) -> Vec<FighterId> {
         let near = |body: &Body| self.reaches(at, body, radius, height);
         let living = self.foes.iter().filter(|(id, foe)| enemy(&foe.fighter) && !self.arriving(**id));

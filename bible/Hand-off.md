@@ -155,14 +155,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
-- **Boss rings** ([[Boss Rings]], #272): the ring and Corvane in his arena are tested offline and pictured headless
-  only (staged with `__qaRing`, not raised by a real fight); not played by hand, on a real GPU or in a deployed room.
-  Its Limits: one strength of ghost-light by day and night, no sound as it rises or falls. The other eight islands'
-  world bosses have no ring, by the owner's "Only saltmire for noe"
-  ([[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]), and whether each stands far from its arena, as
-  Corvane did (68 m from the Strand, at the corner of the node's 70 m square), is unchecked. Merging `main` into its
-  branch is refused by the push guard (it would start six publishing workflows), so it is kept clear of conflicts by
-  hand instead (observation 352).
+- **Boss rings and the lesson's hulk** ([[Boss Rings]], #272): tested offline and the ring pictured headless only
+  (staged with `__qaRing`); not played by hand, on a real GPU or in a deployed room. The other islands' world bosses
+  have no ring, and whether each stands far from its arena is unchecked. The hulk waiting at its mooring is unseen on
+  the page.
 - **The players' first asks** (#236), tested offline only: the mouse taken back as a window shuts is unchecked in a
   browser where the player freed it with Escape first (Chrome may refuse; the desktop app takes it); the interface at
   2x and above is unseen; the sea map still lays its names out each frame a drag or the wheel moves its view (about

@@ -202,10 +202,10 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   read "Anywhere".
 - **Learn the helm**, at sea: Go aboard your Sloop (N held, its step reading "Hold N to return to your ship" ashore,
   named by the leave's key as bound), Set sail (W), Steer (A, D), Trim your sails (W sails on at ×60, M plans a voyage
-  at ×200), Open the held map (M), and Hit the hulk with your guns (the right button laid and let go, the pad's RT). The sea watches each captain on it each tick
-  (`Sea::keep_lessons`), keeping their heading and pace as last seen and how far they have turned under way. The page
-  asks the sea (ask 4) each time the held map is raised at the helm (`Sea::charted`); the sea takes it only for a
-  captain whose task asks it.
+  at ×200), Open the held map (M), and Hit the hulk with your guns (the right button laid and let go, the pad's RT). The
+  sea watches each captain on it each tick (`Sea::keep_lessons`), keeping their heading and pace as last seen and how
+  far they have turned under way. The page asks the sea (ask 4) each time the held map is raised at the helm
+  (`Sea::charted`); the sea takes it only for a captain whose task asks it.
 - **The hulk**: a Grey Tithe Sloop of the lowest rank, its colours struck, moored off Overlook's roadstead on the first
   bearing clockwise from north, 15 degrees apart, whose water lies clear 1,200 m out and is reached from the roadstead
   over no land (else 1,000 m; `Sea::mooring`). While a captain's task asks it, their ship at sea and in no fight,
