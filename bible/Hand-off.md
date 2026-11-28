@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #266 Region dungeons, deeper and darker
 - #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
 - #268 Cloaks hang from the neck, the guild armour follows the arm, and the crossbow rests in the right hand
+- #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -140,8 +141,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The pickups, the ship's materials, the active quest and the fading tracker**
-  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]), tested
+- **The pickups, the ship's materials, the active quest and the fading tracker** (#274,
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]), tested
   offline only, not seen in a running game: the bounty's poster at 24 px and the banner at 16 by 24 in the feed's 44 px
   well; thirty places on the Materials shelf at 960 x 540; a race's clock fades with the tracker (a clock is no
   progress, as the owner chose); the prologue's lessons fade too; the compass and the held map still follow the quest
