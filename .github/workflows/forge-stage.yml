@@ -18,13 +18,12 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  # Holds no secret: the stage the request names fetched, checked against its hash and handed on as an artifact.
+  fetch:
     runs-on: ubuntu-latest
-    # It publishes the same tables as the forge, figures and Lattice workflows: one publishes at a time.
-    concurrency:
-      group: forge
-      cancel-in-progress: false
-    timeout-minutes: 30
+    timeout-minutes: 15
+    outputs:
+      fetched: ${{ steps.fetch.outputs.fetched }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -49,6 +48,32 @@ jobs:
           python3 -I -c 'import sys, tarfile; tarfile.open(sys.argv[1]).extractall(sys.argv[2], filter="data")' \
             "$RUNNER_TEMP/stage.tar" "$RUNNER_TEMP/stage"
           echo "fetched=true" >> "$GITHUB_OUTPUT"
+      - if: steps.fetch.outputs.fetched == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: r2-stage
+          path: ${{ runner.temp }}/stage
+          retention-days: 1
+
+  # A fresh machine with nothing installed, and the only job that holds the token: tools/r2.py uploads the stage's
+  # files, each only if it is named by its own hash under a folder a publisher writes.
+  publish:
+    needs: fetch
+    if: needs.fetch.outputs.fetched == 'true'
+    runs-on: ubuntu-latest
+    # It publishes the same tables as the forge, figures and Lattice workflows: one publishes at a time.
+    concurrency:
+      group: forge
+      cancel-in-progress: false
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: r2-stage
+          path: ${{ runner.temp }}/stage
       - name: Check the token is set
         id: token
         env:
@@ -57,7 +82,7 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "set=true" >> "$GITHUB_OUTPUT"
           else echo "::warning::the repository has no CLOUDFLARE_TOKEN secret: nothing is published"; fi
       - name: Upload the stage
-        if: steps.token.outputs.set == 'true' && steps.fetch.outputs.fetched == 'true'
+        if: steps.token.outputs.set == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
         run: python3 -I tools/r2.py upload "$RUNNER_TEMP/stage"
