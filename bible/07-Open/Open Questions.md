@@ -15,6 +15,10 @@ owner has said "later" or "not now", the owner's words follow the question.
   weakly by day; a broadside's flashes read as a row of dots. Each is the owner's to judge ([[Sky]], [[Hulls]]).
 - **Where dialogue's pace is kept.** In the browser, as the volumes are, not with the account as the binds are
   ([[Dialogue Waits for a Click by Default, With Auto as a Setting]]).
+- **A clock in the fading tracker.** The quest box fades 10 s after it comes up and comes back with progress, which a
+  running clock is not, so a race's time left and a public event's "Open your chest (1:48)" fade and stay gone:
+  whether a running clock keeps the box up
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **Being the pirate.** Whether a player may attack merchantmen for their cargo, and what notoriety it brings
   ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
 - **The Covenant.** How deep the Covenant under the Grey Tithe goes, and when the player learns it
