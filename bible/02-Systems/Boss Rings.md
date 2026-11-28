@@ -48,8 +48,8 @@ building it are [[Boss Rings as Claude Builds Them]].
   foe of its group stand inside its line, and a living player stands inside it. A fight pulled from outside the line
   goes on as any fight does, leash and all, until a player steps in.
 - **Inside.** While it stands, a foe inside fights only fighters inside, never gives them up however far or high
-  they stand, and never walks home: a search that finds no one leaves it looking about where it stands. A foe outside
-  takes no one inside. Inside the ring is a darkness zone ([[Revives]]): no one fallen there respawns by their own
+  they stand, and never walks home: a target left outside as the ring rose it lets go, its fight and its phase kept,
+  and a search that finds no one leaves it looking about where it stands. A foe outside takes no one inside. Inside the ring is a darkness zone ([[Revives]]): no one fallen there respawns by their own
   ask, and only an ally inside raises them.
 - **Falling.** It falls in the tick its boss falls, or once no living player stands inside it: all of them down or
   gone. Then the darkness lifts, so the fallen may respawn, and the boss's fight runs down as any fight does: losing

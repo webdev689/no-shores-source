@@ -40,7 +40,7 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **The world**: three living port cities and six ruins overtaken by the Lattice, Overlook's hub, nodes walked a
   section at a time, the [[Overworld]] ([[Cities]], [[Reach]], [[Layouts]], [[Modules]], [[Islands]], [[Held Map]]).
 - **The fight**: [[Combat]], [[Foes]], [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by
-  airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]].
+  airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]]; on its branch, [[Boss Rings]].
 - **Gear**: [[Gear]], Vestiges and [[Item Pictures]], house pieces dropping in the world, the keepers' screens after
   Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]].
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
@@ -143,6 +143,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   on hold, whose 48,000 renders publish with the repository's Cloudflare key.
 
 ## Next
+
+- **Boss rings** ([[Boss Rings]], on its pull request): the ring and Corvane in his arena are tested offline and
+  pictured headless only (target/shots/ring_v1_*.png, staged with `__qaRing`, not a real fight); not played by hand,
+  on a real GPU or in a deployed room. Its Limits: one strength of ghost-light by day and night, no sound as it rises
+  or falls. The other eight islands' world bosses have no ring, by the owner's "Only saltmire for noe"
+  ([[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]), and whether each stands far from its arena, as
+  Corvane did (68 m from the Strand, at the corner of the node's 70 m square), is unchecked.
 
 - **#256's leftovers**: the outline's fix and other players' glow unseen on a real GPU and in a deployed room; the
   Holdfast, the waves' caps, the trimmed navmesh and foes placed clear of solids unplayed; a navmesh region kept from

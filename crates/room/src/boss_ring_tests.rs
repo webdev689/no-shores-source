@@ -183,3 +183,26 @@ fn the_ring_falls_with_its_boss_and_never_rises_while_he_fights_from_past_its_li
     let spot = [middle[0] + 40.0, middle[1], 3.0];
     assert_eq!(room.on_callers_side(middle, spot), spot, "with no ring, a call stands where it is put");
 }
+
+#[test]
+fn a_boss_fighting_one_outside_as_another_steps_in_lets_the_one_outside_go_and_fights_on_inside() {
+    let mut room = maw();
+    let (outside, inside) = (room.join().unwrap(), room.join().unwrap());
+    stand_east(&mut room, outside, RADIUS_M + 6.0);
+    stand_east(&mut room, inside, -(RADIUS_M + 6.0));
+    provoke(&mut room, outside, true);
+    let boss = boss_of(&room);
+    // The one to the west walks in while the boss fights the one to the east: the ring rises between them.
+    let rose = (0..600).any(|_| {
+        run(&mut room, 1, &[(inside, FRAC_PI_2)]);
+        room.boss_ring_seen().is_some()
+    });
+    assert!(rose, "the ring rose as a living player stepped in");
+    let phase = room.foes[&boss].brain.phase();
+    let took = (0..900).any(|_| {
+        run(&mut room, 1, &[]);
+        assert!(!room.foes[&boss].brain.returning(), "never home while the ring stands");
+        room.foes[&boss].brain.target() == Some(inside)
+    });
+    assert!(took && room.foes[&boss].brain.phase() >= phase, "it takes the one inside, its fight kept");
+}

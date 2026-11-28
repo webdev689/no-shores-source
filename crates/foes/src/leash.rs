@@ -21,6 +21,14 @@ use movement::TICK_SECONDS;
 /// What its leash asks this tick: its walk back, once it has given its fight up; none for a foe with no post, one
 /// whose target stands near enough its post, or one still winding up a blow (a roar's new phase begins in its wind-up).
 pub fn leash(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board) -> Option<Ask> {
+    // Inside a boss's ring a target across it is let go, the fight kept: no walk home, no phase lost.
+    let across = brain.target.and_then(|target| here.enemy(target)).is_some_and(|target| !within(brain, here, target));
+    if across && fenced_in(here) {
+        board.forget(here.me);
+        (brain.target, brain.last_seen, brain.plan) = (None, None, Plan::Wait);
+        (brain.ready_at, brain.slot) = (None, None);
+        return None;
+    }
     let home = brain.home?;
     if brain.returning == Some(Homeward::Falling) {
         return fall_back(brain, here, board, home);
