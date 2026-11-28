@@ -389,9 +389,25 @@ test("a room's response is built once for its room and sample rate, not again at
 });
 
 test('a bed recording shorter than two fades loops whole; a longer one fades into its next play', () => {
-  assert.deepEqual(bedPlayOf(5, 1, 10), { loop: true, endsAt: Infinity });
-  assert.deepEqual(bedPlayOf(5, 0.5, 10), { loop: false, endsAt: 20 }, 'played slower, it lasts ten seconds');
-  assert.deepEqual(bedPlayOf(30, 1, 10), { loop: false, endsAt: 40 });
+  assert.deepEqual(bedPlayOf(5, 1, 10), { loop: true, from: 0, endsAt: Infinity });
+  assert.deepEqual(bedPlayOf(5, 0.5, 10), { loop: false, from: 0, endsAt: 20 }, 'played slower, it lasts ten seconds');
+  assert.deepEqual(bedPlayOf(30, 1, 10), { loop: false, from: 0, endsAt: 40 });
+});
+
+test("a bed's play is a stretch from a point drawn anew, so a short rain is never heard coming round again", () => {
+  assert.deepEqual(bedPlayOf(38, 1, 10, 0.5, 20), { loop: false, from: 9, endsAt: 30 }, 'halfway along the 18 s left');
+  assert.deepEqual(
+    bedPlayOf(38, 1, 10, 1, 20),
+    { loop: false, from: 18, endsAt: 30 },
+    'it ends where the recording does',
+  );
+  assert.deepEqual(
+    bedPlayOf(38, 0.5, 10, 0.5, 20),
+    { loop: false, from: 14, endsAt: 30 },
+    'played slower, by its time',
+  );
+  assert.deepEqual(bedPlayOf(38, 1, 10, 0.5, 60), { loop: false, from: 0, endsAt: 48 }, 'never past its end');
+  assert.equal(bedPlayOf(38, 1, 10, 0.5, 2).endsAt, 18, 'never shorter than two fades');
 });
 
 test("a Breach's gate's hollow is let go with everything when the ambience may not sound", (context) => {

@@ -67,6 +67,9 @@ const STRIDE_M = 0.75;
 const STEPS_HEARD_M = 24;
 /** A bed's crossfade from one play of its recording into the next, seconds. */
 const BED_FADE_S = 4;
+/** How long a bed's play runs, seconds, from a point drawn anew each time, so a short recording is never heard coming
+ *  round again. */
+const BED_STRETCH_S: readonly [number, number] = [14, 30];
 /** A bed is as loud as its recording's whole length; a thunder, as its loudest 0.4 s. */
 const BED_MEASURED_S = Infinity;
 const THUNDER_MEASURED_S = 0.4;
@@ -123,11 +126,20 @@ function placePanner(panner: PannerNode, [x, y, z]: readonly [number, number, nu
 }
 
 /** How a bed's recording plays from `now`, `seconds` long at `rate`: one shorter than two of its fades loops whole
- *  on itself and never ends, since fading each play into the next would overlap copies of it; a longer one ends
- *  where it does, and the next play fades in over its last. */
-export function bedPlayOf(seconds: number, rate: number, now: number): { loop: boolean; endsAt: number } {
+ *  on itself and never ends, since fading each play into the next would overlap copies of it; a longer one plays
+ *  `stretch` seconds of it at most, from `share` of the way along what is left past that (`from`, seconds into the
+ *  recording), and the next play fades in over its last. */
+export function bedPlayOf(
+  seconds: number,
+  rate: number,
+  now: number,
+  share = 0,
+  stretch = Infinity,
+): { loop: boolean; from: number; endsAt: number } {
   const lasts = seconds / rate;
-  return lasts < 2 * BED_FADE_S ? { loop: true, endsAt: Infinity } : { loop: false, endsAt: now + lasts };
+  if (lasts < 2 * BED_FADE_S) return { loop: true, from: 0, endsAt: Infinity };
+  const heard = Math.min(lasts, Math.max(stretch, 2 * BED_FADE_S));
+  return { loop: false, from: (lasts - heard) * share * rate, endsAt: now + heard };
 }
 
 interface VoiceClock {
@@ -305,7 +317,13 @@ export class ScapePlayer {
     // A bed lies far under the mix's ceiling (BED_LEVEL), so its recording takes the bed's loudness, spiky or not.
     const loud = SOFTER_BEDS[layer.bed] ?? BED_LOUD;
     const like = { measured: { peak: 1, loud }, windowS: BED_MEASURED_S, most: Infinity };
-    const source = playSample(audio, gain, layer.recorded, between(this.random, [0.98, 1.02]), { like });
+    const [rate, share, stretch] = [
+      between(this.random, [0.98, 1.02]),
+      this.random(),
+      between(this.random, BED_STRETCH_S),
+    ];
+    const played = (seconds: number) => bedPlayOf(seconds, rate, now, share, stretch);
+    const source = playSample(audio, gain, layer.recorded, rate, { like, from: (seconds) => played(seconds).from });
     playing.waiting = source?.buffer ? null : gain;
     if (!source?.buffer) return;
     const standing = layer.at !== 'wide';
@@ -319,9 +337,10 @@ export class ScapePlayer {
     if (bed.play) {
       bed.play.gain.gain.cancelScheduledValues(now);
       bed.play.gain.gain.setValueCurveAtTime(FADE_OUT, now, BED_FADE_S);
+      bed.play.source.stop(now + BED_FADE_S);
     }
     source.addEventListener('ended', () => gain.disconnect());
-    const { loop, endsAt } = bedPlayOf(source.buffer.duration, source.playbackRate.value, now);
+    const { loop, endsAt } = played(source.buffer.duration);
     source.loop = loop;
     bed.play = { gain, source, endsAt };
     playing.chain = bed;
