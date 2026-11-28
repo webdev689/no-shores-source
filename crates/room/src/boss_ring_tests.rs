@@ -199,9 +199,11 @@ fn a_boss_fighting_one_outside_as_another_steps_in_lets_the_one_outside_go_and_f
     });
     assert!(rose, "the ring rose as a living player stepped in");
     let phase = room.foes[&boss].brain.phase();
+    // The one outside let go, the one inside walks on toward the boss until it takes them.
     let took = (0..900).any(|_| {
-        run(&mut room, 1, &[]);
+        run(&mut room, 1, &[(inside, FRAC_PI_2)]);
         assert!(!room.foes[&boss].brain.returning(), "never home while the ring stands");
+        assert_ne!(room.foes[&boss].brain.target(), Some(outside), "the one outside is let go");
         room.foes[&boss].brain.target() == Some(inside)
     });
     assert!(took && room.foes[&boss].brain.phase() >= phase, "it takes the one inside, its fight kept");

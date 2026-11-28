@@ -86,7 +86,7 @@ test('a ring of 28 m stands 15 pylons round it, each just outside its line, turn
   }
 });
 
-test('the curtain is drawn on the ring’s own line, gone at its foot and top, its light no more than its strongest', () => {
+test('the curtain is drawn on the ring’s own line, gone at its foot and top, never faint between, never past its strongest', () => {
   const marks: number[] = [];
   ringMarks(marks, RING, 1, 12.5, EYE, flat);
   assert.ok(marks.length > 0 && marks.length % 7 === 0);
@@ -94,11 +94,13 @@ test('the curtain is drawn on the ring’s own line, gone at its foot and top, i
   for (let corner = 0; corner < columns * 5 * 6; corner++) {
     const [x = 0, y = 0, z = 0, , , , alpha = 0] = marks.slice(corner * 7, corner * 7 + 7);
     assert.ok(Math.abs(Math.hypot(x - 100, y - 200) - 28) < 1e-9, 'on the line the room walls');
-    assert.ok(z >= 3 && z <= 3 + PYLON.curtain + 1e-9 && alpha >= 0 && alpha <= 0.55 + 1e-9);
+    assert.ok(z >= 3 && z <= 3 + PYLON.curtain + 1e-9 && alpha >= 0 && alpha <= 0.6 + 1e-9);
   }
   assert.equal(curtainLight(4, 0, 1), 0, 'none at its foot');
   assert.ok(Math.abs(curtainLight(4, 1, 1)) < 1e-12, 'none at its top');
-  assert.ok(curtainLight(4, 0.4, 1) > 0, 'some low on it');
+  for (let along = 0; along < 176; along += 0.5)
+    for (const seconds of [0, 3.7, 11])
+      assert.ok(curtainLight(along, 0.5, seconds) >= 0.3, `seen as a wall face on, ${along} m round at ${seconds} s`);
   const none: number[] = [];
   ringMarks(none, RING, 0, 12.5, EYE, flat);
   assert.equal(none.length, 0, 'nothing while it is down');

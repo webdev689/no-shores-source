@@ -64,8 +64,9 @@ building it are [[Boss Rings as Claude Builds Them]].
   at its middle, a flaring collar and four horns curling in over an orb. It is a module made on the page and drawn as
   the public events' props are ([[Public Events]]), lit by the sky and in its shadows: dark basalt laid in courses
   half a metre high with paler joints, and the orb pale green, giving its own light. Between the pylons, on the ring's
-  own line, a pale green curtain 5 m high, its light thickest low and gone at its foot and top, in strands that climb
-  it; and round each orb a halo turned to the eye. Both are see-through marks ([[Game]], "Drawing").
+  own line, a pale green curtain 5 m high, its light full from near its foot to near its top and gone at both, never
+  under about a third of its strongest so it reads as a wall face on, in strands that climb it; and round each orb a
+  halo turned to the eye. Both are see-through marks ([[Game]], "Drawing").
 - **Rising and sinking** (`BossRingView`): as the snapshot first sends the ring it rises out of the ground over 1.5 s,
   pylons, curtain and halos together; once the snapshot stops sending it, it sinks back where it stood over as long.
   With reduced motion it stands or is gone at once.

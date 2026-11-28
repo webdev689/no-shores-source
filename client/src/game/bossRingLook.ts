@@ -38,7 +38,7 @@ export const RISE_S = 1.5;
 /** The ghost-light's colour, the curtain's strongest, a halo's and its radius; the curtain's columns along the ring and
  *  its rows. */
 const GHOST = [0.5, 1, 0.82] as const;
-const CURTAIN_ALPHA = 0.55;
+const CURTAIN_ALPHA = 0.6;
 const HALO_ALPHA = 0.9;
 const HALO_M = 0.8;
 const COLUMN_M = 2;
@@ -236,14 +236,15 @@ const smooth = (low: number, high: number, value: number): number => {
   return share * share * (3 - 2 * share);
 };
 
-/** The curtain's light at a point `along` metres round it and `up` of its height, at `seconds`: thickest low, gone at
- *  its foot and its top, in strands climbing it (DFO's `curtainOf`, its flow drawn on the page). */
+/** The curtain's light at a point `along` metres round it and `up` of its height, at `seconds`: full from near its
+ *  foot to near its top and gone at both, never under about a third of its strongest so it is seen as a wall face on,
+ *  in strands climbing it (DFO's `curtainOf`, its flow drawn on the page). */
 export function curtainLight(along: number, up: number, seconds: number): number {
-  const body = smooth(0, 0.25, up) * (1 - smooth(0.7, 1, up));
+  const body = smooth(0, 0.15, up) * (1 - smooth(0.8, 1, up));
   const climb = up * 2.4 - seconds * 0.64;
   const flow = 0.5 + 0.25 * Math.sin(along * 0.24 + climb * 6) + 0.25 * Math.sin(along * 0.13 - climb * 3.1 + 1.3);
   const strands = 0.5 + 0.5 * Math.sin(along * 0.8 + flow * 6);
-  return body * (0.2 + 0.8 * smooth(0.3, 0.8, flow)) * (0.55 + 0.45 * strands);
+  return body * (0.45 + 0.55 * smooth(0.3, 0.8, flow)) * (0.7 + 0.3 * strands);
 }
 
 /** Lays a ring's curtain and its orbs' halos into `out` as see-through marks (seven numbers a corner: x, y, z, red,
