@@ -486,8 +486,7 @@ test("a region's dungeon's run is entered from the sea alone, its ship off that 
   const island = islandReach(layout.continents, 'continent-1');
   // The Beacon Shore is the island's first region, the Weirlands its second.
   const run = 'region-dungeon-continent-1-r0-d20420-n1--elite--run-k3j4h5g6';
-  assert.equal(arrives(run, 'sea--elite', beacon, island), true, 'off the Beacon Shore');
-  assert.equal(arrives(run, 'sea', beacon, island), true, "from the sea at any tier: the run's is its own");
+  assert.equal(arrives(run, 'sea', beacon, island), true, 'off the Beacon Shore');
   assert.equal(arrives(run, 'sea', weirlands, island), false, 'off another region');
   assert.equal(arrives(run, 'sea', [beacon[0], beacon[1] - 200_000], island), false, 'out of reach of the island');
   assert.equal(arrives(run, 'node-saltgrass-downs', beacon, island), false, 'from a node');

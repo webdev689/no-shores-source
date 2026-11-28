@@ -50,7 +50,8 @@ export function regionDungeons(island: string, region: number, day: number): Reg
  *  until the day turns or the character opens another tier. */
 export function drawnTier(key: string, day: number, open: number, least = 0): number {
   const tiers = Math.max(1, Math.min(TIERS.length, open));
-  return Math.min(TIERS.length - 1, Math.max(least, named(`tier:${key}:${day}:${tiers}`) % tiers));
+  if (least >= tiers) return Math.min(TIERS.length - 1, least);
+  return least + (named(`tier:${key}:${day}:${tiers}`) % (tiers - least));
 }
 
 /** A region's dungeon's room before its run's instance, at `tier`. */
@@ -64,13 +65,18 @@ export function openTiers(seas: readonly (string | null)[] | null | undefined): 
   return Math.max(1, (seas ?? [null]).filter((shut) => shut === null).length);
 }
 
+/** How far either side of the day's turn a run of the day before or after opens, in minutes: a run gone into just
+ *  before the turn, or from a page whose clock turned a little first. */
+const TURN_SLACK = 60;
+
 /** The ask `open_run` opens a region's dungeon's run from, by its name and the Unix minute it opens: a sea island's
- *  dungeon's, in its island's band. Null for a name that is none, and for one drawn for a day other than today,
- *  yesterday (a run opened before the turn) or tomorrow (a page whose clock turned a little first). */
+ *  dungeon's, in its island's band. Null for a name that is none, and for one drawn for a day other than today's
+ *  (within `TURN_SLACK` of the turn, the day's either side). */
 export function regionAsk(room: string, minute: number): string | null {
   const region = regionDungeonRoom(room);
   const drawn = region ? regionDungeons(region.island, region.region, region.day)[region.slot] : undefined;
-  if (!region || !drawn || Math.abs(region.day - dayOf(minute)) > 1) return null;
+  const days = [minute - TURN_SLACK, minute, minute + TURN_SLACK].map(dayOf);
+  if (!region || !drawn || !days.includes(region.day)) return null;
   const dungeon = { seed: drawn.seed, style: drawn.style, continent: region.island };
   return JSON.stringify({ dungeon, tier: region.seas, minute });
 }

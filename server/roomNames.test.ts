@@ -558,6 +558,11 @@ test("a region's dungeon is a run named by its island, region, day and slot, ope
   assert.equal(runAsk(name, minute), null, 'not a node run');
   assert.notEqual(regionAsk(name.replace(`-d${today}-`, `-d${today - 1}-`), minute), null, "yesterday's, opened late");
   assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today - 2}-`), minute), null, 'an older day');
+  const later = minute + 120;
+  assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today - 1}-`), later), null, "yesterday's, hours on");
+  assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today + 1}-`), later), null, "tomorrow's, hours early");
+  const tomorrow = name.replace(`-d${today}-`, `-d${today + 1}-`);
+  assert.notEqual(regionAsk(tomorrow, minute + 1440 - 30), null, "tomorrow's, a page's clock turned first");
   assert.ok(privateRun(name), 'kept to one company');
   for (const wrong of [
     `region-dungeon-continent-1-r2-d${today}-n1--abyss`,
