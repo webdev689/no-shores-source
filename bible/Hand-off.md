@@ -15,6 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #265 Saltmere: Saltgrass Downs fold-in
 - #266 Region dungeons, deeper and darker
 - #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
+- #270 The accounts name their deploy's commit on /v1/health again
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
