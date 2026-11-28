@@ -276,9 +276,17 @@ export interface JoinPlaces {
 export const joinPlacesOf = (text: string | null, open: boolean): JoinPlaces =>
   open ? { crossings: crossingsOf(text), landings: landingsOf(text) } : { crossings: [], landings: [] };
 
-/** Where a join is stood: at the gate it crossed by (`?from=`), else at the landing zone it chose (`?landing=`). */
-export const joinPlace = (request: Request, places: JoinPlaces): Crossing | null =>
-  crossingAsked(request, places.crossings) ?? landingAsked(request, places.landings);
+/** Where a join is stood: at the gate it crossed by (`?from=`), named as the `door` it came through, else at the
+ *  landing zone it chose (`?landing=`), through no door; null for neither. */
+export function joinPlace(
+  request: Request,
+  places: JoinPlaces,
+): { readonly at: Point; readonly door: string | null } | null {
+  const across = crossingAsked(request, places.crossings);
+  if (across) return { at: across.at, door: across.name };
+  const landed = landingAsked(request, places.landings);
+  return landed && { at: landed.at, door: null };
+}
 
 /** What the arrivals read of an island's passages' web for a week (`web_json`): its patrol zone, the zone behind each
  *  of its mouths, and each zone's number, the zones its ways on lead to and its lamp's number (null for none). */

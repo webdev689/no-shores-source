@@ -222,7 +222,7 @@ export class RoomHost extends DurableObject<Env> {
     }
     server.binaryType = 'arraybuffer';
     server.accept();
-    const door = atDoor ? entrance : (across?.name ?? null);
+    const door = atDoor ? entrance : (placed?.door ?? null);
     const relog = new URL(request.url).searchParams.get('relog') === '1';
     const held = { player, address, count: undefined, signed: false, spoke: false, token: null, door, relog };
     this.players.set(server, held);
