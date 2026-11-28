@@ -126,9 +126,7 @@ export default {
           }
         : null;
     const pages = env.PAGES.split(/\s+/).filter(Boolean);
-    const signIns = env.SIGN_INS ?? null;
-    return handle(request, { database: env.DB, now: Date.now, discord, pages, bot: env.BOT ?? null, signIns });
-    const commit = env.ACCOUNTS_COMMIT ?? '';
-    return handle(request, { database: env.DB, now: Date.now, discord, pages, bot: env.BOT ?? null, commit });
+    const [signIns, commit] = [env.SIGN_INS ?? null, env.ACCOUNTS_COMMIT ?? ''];
+    return handle(request, { database: env.DB, now: Date.now, discord, pages, bot: env.BOT ?? null, signIns, commit });
   },
 } satisfies ExportedHandler<Env>;
