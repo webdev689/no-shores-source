@@ -102,7 +102,7 @@ fn what_a_breach_keeps_reads_back_into_its_room_opened_afresh_and_no_other_room_
     assert!(breach_opened(b"run-a"), "open to its company again");
     assert!(!breach_restore(br#"{"stage":2}"#), "a gate takes no run's checkpoint");
     assert!(!breach_restore(b"no word"));
-    assert!(open_breach(&ask("gullwing-vale", 0)));
+    assert!(open_breach(&ask("saltgrass-downs", 0)));
     assert_eq!(read(), json!({ "stage": 0, "chests": [] }), "a run opened afresh at its start");
     let checkpoint = json!({ "stage": 3, "chests": [1] });
     assert!(breach_restore(checkpoint.to_string().as_bytes()));

@@ -281,7 +281,7 @@ mod tests {
         assert_eq!([&on["day"], &on["week"], &on["untilDay"], &on["untilWeek"]], [20_778, 2_968, 1_440, 5_760]);
         assert_eq!(on["untilShapeGoes"], 3_600, "Friday 09:00: Shape has come, till Sunday 21:00");
         assert_eq!(on["ofTheDay"].as_array().map(Vec::len), Some(9));
-        assert_eq!(on["ofTheDay"][0], json!({ "continent": "continent-1", "patrol": "saltgrass-downs", "number": 1 }));
+        assert_eq!(on["ofTheDay"][0], json!({ "continent": "continent-1", "patrol": "saltgrass-downs", "number": 2 }));
         assert_eq!(on["dayModifier"], "burn-shadow");
         let elite = json!({ "place": "forsaken-cistern", "modifiers": ["brawler"], "level": 26, "opens": 24 });
         assert_eq!(on["weekElite"], elite);

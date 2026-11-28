@@ -89,7 +89,7 @@ test("an island's room is named by its number and its whole seed, one spelling e
 
 test('a patrol’s dungeon is one shared room at Normal and a run at each harder difficulty, by its number', () => {
   for (const [seas, spelled] of ['', '--elite', '--abyss'].entries())
-    for (const dungeon of [0, 1, 2]) {
+    for (const dungeon of [0, 1, 2, 3, 4, 5]) {
       const [name, run] =
         seas === 0
           ? [`saltgrass-downs--dungeon-${dungeon}`, null]
@@ -105,7 +105,7 @@ test('a patrol’s dungeon is one shared room at Normal and a run at each harder
       });
     }
   for (const name of [
-    'saltgrass-downs--dungeon-3',
+    'saltgrass-downs--dungeon-6',
     'saltgrass-downs--dungeon-01',
     'saltgrass-downs--dungeon-',
     'saltgrass-downs--dungeon',

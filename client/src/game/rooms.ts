@@ -105,7 +105,7 @@ export function nodeOfRoom(room: string): {
   readonly test?: true;
 } | null {
   const found =
-    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-2]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
+    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
       room,
     );
   if (!found?.[1]) return null;

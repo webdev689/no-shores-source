@@ -140,6 +140,9 @@ test("a patrol's dungeon has one room at each difficulty, named for its patrol a
   assert.equal(dungeonRoom(patrol, 'normal', 0), 'node-saltgrass-downs--dungeon-0');
   assert.equal(dungeonRoom(patrol, 'elite', 2), 'node-saltgrass-downs--elite--dungeon-2');
   assert.equal(dungeonRoom(patrol, 'abyss', 1), 'node-saltgrass-downs--abyss--dungeon-1');
+  for (const dungeon of [3, 4, 5])
+    assert.equal(nodeOfRoom(dungeonRoom(patrol, 'elite', dungeon))?.dungeon, dungeon, 'each of its six reads back');
+  assert.equal(nodeOfRoom('node-saltgrass-downs--dungeon-6'), null, 'past its six');
 });
 
 test("a room's name reads back as its node, its difficulty and its dungeon; a dungeon only after `--`", () => {

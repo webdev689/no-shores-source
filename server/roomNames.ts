@@ -2,8 +2,8 @@ import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 
 /** The difficulties a voyage sets out at, by the gear crate's numbers. */
 const SEAS = ['normal', 'elite', 'abyss'];
-/** A patrol's dungeons, by their numbers: `dungeon-0` to `dungeon-2`. */
-const DUNGEON = /^dungeon-([0-2])$/;
+/** A patrol's six dungeons (the dungeon crate's `PER_PATROL`), by their numbers: `dungeon-0` to `dungeon-5`. */
+const DUNGEON = /^dungeon-([0-5])$/;
 /** A run's instance: eight lowercase letters or digits, after `--run-` at a room name's end. */
 export const RUN_ENDING = /--run-[a-z0-9]{8}$/;
 const RUN = /^run-([a-z0-9]{8})$/;

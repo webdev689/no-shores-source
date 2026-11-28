@@ -40,22 +40,27 @@ fn each_island_draws_one_of_its_patrols_dungeons_each_day_the_same_for_everyone(
     assert_eq!(
         drawn,
         [
-            ("saltgrass-downs", 1),
-            ("highwater-fells", 0),
-            ("elder-thicket", 0),
-            ("ochre-wastes", 1),
-            ("lion-grasslands", 2),
-            ("emerald-tangle", 0),
-            ("kurgan-plateau", 2),
-            ("bogmire-sloughs", 0),
+            ("saltgrass-downs", 2),
+            ("highwater-fells", 1),
+            ("elder-thicket", 1),
+            ("ochre-wastes", 3),
+            ("lion-grasslands", 5),
+            ("emerald-tangle", 1),
+            ("kurgan-plateau", 5),
+            ("bogmire-sloughs", 1),
             ("whitewind-tundra", 0),
         ]
     );
-    assert_eq!(dungeon_of_the_day(20_775, "continent-1"), Some(("saltgrass-downs", 0)), "Tuesday's");
+    assert_eq!(dungeon_of_the_day(20_775, "continent-1"), Some(("saltgrass-downs", 1)), "Tuesday's");
     assert_eq!(dungeon_of_the_day(20_778, "continent-0"), None);
     for island in &ISLAND_PLACES {
         let seen: BTreeSet<_> = (0..365).map(|day| dungeon_of_the_day(20_000 + day, island.continent)).collect();
-        assert_eq!(seen.len(), island.patrols.len() * 3, "{}: all its patrols' dungeons in a year", island.continent);
+        assert_eq!(
+            seen.len(),
+            island.patrols.len() * DUNGEONS_A_PATROL,
+            "{}: all its patrols' dungeons in a year",
+            island.continent
+        );
     }
 }
 

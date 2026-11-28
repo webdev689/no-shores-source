@@ -90,9 +90,9 @@ fn a_run_carries_its_days_or_weeks_modifiers_and_at_abyss_its_revives() {
     };
     let patrol = |patrol: &str, number| RunOf::Patrol { patrol: patrol.into(), number };
     use gear::Difficulty::{Abyss, Elite, Normal};
-    assert_eq!(rules(patrol("saltgrass-downs", 1), Elite), Some((vec![Modifier::Burn(3)], None)));
-    assert_eq!(rules(patrol("saltgrass-downs", 1), Abyss), Some((vec![Modifier::Burn(3)], Some(5))));
-    assert_eq!(rules(patrol("saltgrass-downs", 1), Normal), Some((vec![], None)));
+    assert_eq!(rules(patrol("saltgrass-downs", 2), Elite), Some((vec![Modifier::Burn(3)], None)));
+    assert_eq!(rules(patrol("saltgrass-downs", 2), Abyss), Some((vec![Modifier::Burn(3)], Some(5))));
+    assert_eq!(rules(patrol("saltgrass-downs", 2), Normal), Some((vec![], None)));
     assert_eq!(rules(patrol("saltgrass-downs", 0), Abyss), Some((vec![], Some(5))), "not today's");
     assert_eq!(
         rules(RunOf::Elite { place: "saltworm-warrens".into() }, Abyss),
@@ -110,6 +110,14 @@ fn a_run_carries_its_days_or_weeks_modifiers_and_at_abyss_its_revives() {
 }
 
 #[test]
+fn the_dungeon_of_the_day_is_drawn_among_every_dungeon_a_patrol_zone_has() {
+    assert_eq!(gear::activities::DUNGEONS_A_PATROL, dungeon::PER_PATROL);
+    let days = (20_000..20_400).filter_map(|day| gear::activities::dungeon_of_the_day(day, "continent-1"));
+    let numbers: std::collections::BTreeSet<usize> = days.map(|(_, number)| number).collect();
+    assert_eq!(numbers.len(), dungeon::PER_PATROL, "each of the Downs' dungeons in a year: {numbers:?}");
+}
+
+#[test]
 fn the_first_clear_of_a_tier_on_any_islands_dungeon_of_the_day_pays_once_and_a_clear_again_its_cache_alone() {
     let mut character = gear::Character::starting();
     character.story.prologue = true;
@@ -118,10 +126,12 @@ fn the_first_clear_of_a_tier_on_any_islands_dungeon_of_the_day_pays_once_and_a_c
         let of = RunOf::Patrol { patrol: patrol.into(), number };
         Room::dungeon_run(&of, tier, FRIDAY_NINE).expect(patrol)
     };
-    let mut first = run("saltgrass-downs", 1, gear::Difficulty::Elite);
+    let mut first = run("saltgrass-downs", 2, gear::Difficulty::Elite);
     let player = kept_in(&mut first, &character);
     clear_the_end(&mut first);
-    assert_eq!(vestiges_for(&first, player), (1, 1), "its cache's on the floor, the day's kept at once");
+    // The cache throws its own Vestige one time in three, by the room's rolls: the day's is the one kept.
+    let (thrown, kept_first) = vestiges_for(&first, player);
+    assert!(thrown <= 1 && kept_first == 1, "the day's kept at once");
     let kept = first.players[&player].character.clone();
     assert_eq!(kept.activity.today.cleared, BTreeSet::from([gear::Difficulty::Elite]));
     let mut other = run("highwater-fells", 2, gear::Difficulty::Elite);
@@ -130,11 +140,12 @@ fn the_first_clear_of_a_tier_on_any_islands_dungeon_of_the_day_pays_once_and_a_c
     // The cache throws its own Vestige one time in three, by the room's rolls.
     let (thrown, kept_now) = vestiges_for(&other, again);
     assert!(thrown <= 1 && kept_now == 1, "Elite is taken today on every island: its cache alone");
-    let mut shared = Room::dungeon("saltgrass-downs", 1, Some((1, 4))).expect("the shared Normal room");
+    let mut shared = Room::dungeon("saltgrass-downs", 2, Some((1, 4))).expect("the shared Normal room");
     shared.set_minute(FRIDAY_NINE);
     let plain = kept_in(&mut shared, &kept);
     clear_the_end(&mut shared);
-    assert_eq!(vestiges_for(&shared, plain), (1, 2), "Normal is its own tier");
+    let (thrown, kept_plain) = vestiges_for(&shared, plain);
+    assert!(thrown <= 1 && kept_plain == 2, "Normal is its own tier");
     let mut not_today = run("saltgrass-downs", 0, gear::Difficulty::Normal);
     let late = kept_in(&mut not_today, &shared.players[&plain].character.clone());
     clear_the_end(&mut not_today);
@@ -200,14 +211,15 @@ fn the_weeks_abyss_run_again_pays_four_fifths_of_a_kill_once_its_first_clear_is_
 #[test]
 fn a_player_playing_unkept_finds_the_caches_vestige_alone_and_their_kept_character_still_takes_the_days_clear() {
     let shared = || {
-        let mut room = Room::dungeon("saltgrass-downs", 1, Some((1, 4))).expect("today's dungeon of the day, shared");
+        let mut room = Room::dungeon("saltgrass-downs", 2, Some((1, 4))).expect("today's dungeon of the day, shared");
         room.set_minute(FRIDAY_NINE);
         room
     };
     let mut first = shared();
     let player = first.join().expect("in, unkept until its claim answers");
     clear_the_end(&mut first);
-    assert_eq!(vestiges_for(&first, player), (1, 0), "the cache's alone: a player playing unkept keeps nothing");
+    let (thrown, kept_unkept) = vestiges_for(&first, player);
+    assert!(thrown <= 1 && kept_unkept == 0, "a player playing unkept keeps nothing");
     assert!(first.restore_character(player, &past_the_prologue().to_json()));
     assert!(first.own(player, "an account"));
     let kept = first.players[&player].character.clone();
@@ -215,14 +227,14 @@ fn a_player_playing_unkept_finds_the_caches_vestige_alone_and_their_kept_charact
     let mut later = shared();
     let again = kept_in(&mut later, &kept);
     clear_the_end(&mut later);
-    assert_eq!(vestiges_for(&later, again), (1, 1), "its own clear takes the day's");
+    assert_eq!(vestiges_for(&later, again).1, 1, "its own clear takes the day's");
 }
 
 #[test]
 fn a_days_clear_pays_only_in_a_run_opened_as_that_days_dungeon_and_cleared_that_day_or_in_the_shared_room_at_normal() {
-    // A Wednesday, the day after a Tuesday that drew another of Saltmere's three.
+    // A Wednesday, the day after a Tuesday that drew another of the Downs' dungeons.
     let wednesday_nine = FRIDAY_NINE - 2 * gear::clock::DAY_MINUTES;
-    let mut shared = Room::dungeon("saltgrass-downs", 1, Some((1, 4))).expect("today's dungeon of the day, shared");
+    let mut shared = Room::dungeon("saltgrass-downs", 3, Some((1, 4))).expect("today's dungeon of the day, shared");
     shared.set_difficulty(gear::Difficulty::Elite);
     shared.set_minute(wednesday_nine);
     let player = kept_in(&mut shared, &past_the_prologue());
@@ -230,12 +242,12 @@ fn a_days_clear_pays_only_in_a_run_opened_as_that_days_dungeon_and_cleared_that_
     // The cache throws its own Vestige one time in three by the room's rolls: the day's clear is the second.
     assert_eq!(vestiges_for(&shared, player).1, 0, "the shared room carries no day's modifier, so pays no Elite clear");
     let run_at = |minute: u64| {
-        let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 1 };
+        let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 3 };
         Room::dungeon_run(&of, gear::Difficulty::Elite, minute).expect("a run of a patrol's dungeon")
     };
     let modifiers = |room: &Room| room.run.as_ref().map(|run| run.modifiers.clone());
     let tuesdays = gear::activities::dungeon_of_the_day(20_775, "continent-1");
-    assert_ne!(tuesdays, Some(("saltgrass-downs", 1)), "the day before, another is the dungeon of the day");
+    assert_ne!(tuesdays, Some(("saltgrass-downs", 3)), "the day before, another is the dungeon of the day");
     let mut early = run_at(wednesday_nine - 1);
     assert_eq!(modifiers(&early), Some(vec![]));
     let player = kept_in(&mut early, &past_the_prologue());
@@ -261,16 +273,14 @@ fn a_first_clears_vestige_with_the_carried_ten_and_the_vault_full_goes_to_the_ma
         character.keep_paid(gear::Vestige::new(0, gear::Rarity::Normal, gear::Slot::Legs, 1));
     }
     assert!(character.mail.is_empty(), "the ten and the vault filled first");
-    let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 1 };
+    let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 2 };
     let mut room = Room::dungeon_run(&of, gear::Difficulty::Elite, FRIDAY_NINE).expect("the day's dungeon");
     let player = kept_in(&mut room, &character);
     clear_the_end(&mut room);
     let kept = &room.players[&player].character;
-    assert_eq!(
-        vestiges_for(&room, player),
-        (1, gear::character::VESTIGES_MOST + gear::character::VAULT_MOST),
-        "the cache's alone on the floor"
-    );
+    let (thrown, kept_full) = vestiges_for(&room, player);
+    assert!(thrown <= 1, "the cache's alone on the floor");
+    assert_eq!(kept_full, gear::character::VESTIGES_MOST + gear::character::VAULT_MOST, "the day's is not laid down");
     assert_eq!(kept.mail.len(), 1, "the day's in the mail");
     assert!(kept.mail[0].vestige.is_some());
 }
