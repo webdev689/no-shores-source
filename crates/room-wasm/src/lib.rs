@@ -47,7 +47,7 @@ mod tables_door;
 mod waters_door;
 
 pub use dungeon_door::open_dungeon;
-pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights};
+pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights, set_ring};
 pub use gear_door::{character, furnish, gear, restore_character, set_difficulty, set_minute, shut};
 use node_door::NodeFile;
 pub use node_door::open_node;

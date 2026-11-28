@@ -318,11 +318,27 @@ impl Room {
         kind: NodeKind,
         (id, levels): (&str, Option<(u8, u8)>),
     ) -> Self {
+        Self::garrisoned_round(floor, blocks, section, kind, (id, levels), None)
+    }
+
+    /// A node's room as `garrisoned` opens it, and for a world boss that fights in a ring, its arena's middle
+    /// (`boss_ring::arena_of`): its group posts there, on a mesh baked round it.
+    pub fn garrisoned_round(
+        floor: Floor,
+        blocks: Vec<movement::Block>,
+        section: Section,
+        kind: NodeKind,
+        (id, levels): (&str, Option<(u8, u8)>),
+        arena: Option<[f64; 2]>,
+    ) -> Self {
         let mut room = Self::node(floor, blocks, section);
         (room.quests.node, room.quests.levels) = (Some(id.to_owned()), levels);
         let most = if matches!(kind, NodeKind::Patrol) { crate::PATROL_FOES_MOST } else { NODE_FOES_MOST };
         (room.world_seed, room.foes_most) = (node_seed(id), most);
         room.place = Some(place_of(kind));
+        if let Some(arena) = arena.filter(|_| kind == NodeKind::Boss) {
+            room.bake_arena(arena);
+        }
         room.stand_garrison(kind, levels);
         room.lay_post_checkpoints();
         room
@@ -337,16 +353,25 @@ impl Room {
         let first = self.spawn_points.first().copied().unwrap_or((0.0, 0.0));
         let mut open = open_points(&section, ground_middle(&section, first));
         let lattice = open.clone();
+        let laid: beat::Laid = (&section, &lattice, None);
         let mut beats = draws_of(self.world_seed ^ BEAT_STREAM);
         let bands = groups(kind, &mut draws);
         let smaller = smaller::beside_bands(kind, self.world_seed, bands.iter().map(|band| band.members.len()).sum());
         for group in bands.into_iter().chain(smaller) {
+            // A ringed boss's group holds the middle of its arena.
+            let ring = self.ring.filter(|_| group.farthest);
+            let arena = ring.map(|ring| (ring.centre[0], ring.centre[1]));
+            let at_arena = arena.and_then(|at| self.post_at(&group, at, laid, (&mut draws, &mut beats)));
+            if let Some(post) = at_arena {
+                self.ring =
+                    Some(crate::boss_ring::Ring { post: self.garrison.len(), centre: [post.at[0], post.at[1]] });
+                self.garrison.push(post);
+                continue;
+            }
             let pick = |open: &[(f64, f64)], draws: &mut Mulberry32| {
                 if group.farthest { farthest(open, &section) } else { index(draws, open.len()) }
             };
-            let stood = |point, draws: &mut Mulberry32| {
-                self.post_at(&group, point, (&section, &lattice, None), (draws, &mut beats))
-            };
+            let stood = |point, draws: &mut Mulberry32| self.post_at(&group, point, laid, (draws, &mut beats));
             if let Some(post) = stands::first_post(&mut open, &mut draws, pick, stood) {
                 self.garrison.push(post);
             }

@@ -149,7 +149,7 @@ fn a_player_walked_into_each_territory_and_along_each_run_of_saltmere_meets_the_
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
         let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
         let levels = gear::world::island_levels(&node.continent);
-        let floor = Floor::Land(Box::new(node.ground.clone()));
+        let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, levels));
         room.set_island(&node.continent);
         // Each territory and run walked by a player just joined, whole whatever the last one met.

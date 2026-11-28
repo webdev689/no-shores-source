@@ -242,8 +242,9 @@ through WebAssembly, so names, factions and weapons are read in one place.
   called foes fight at its level, with no shield. A kill pays every player whose blow landed in its last ten seconds, as
   any foe's does ([[Gear]], "In the rooms").
 - **The posts** are on a 5 m lattice over the room's navmesh, 10 m inside the section's edge and 5 m inside the
-  mesh's square, 20 m apart. Each group draws its post from those left; a Reeve alone and Corvane take the one
-  farthest from the nearest spawn. A point its group cannot stand at is passed over, and only a post that stands
+  mesh's square, 20 m apart. Each group draws its post from those left; a Reeve alone and a world boss take the one
+  farthest from the nearest spawn, but a ringed world boss's group holds the middle of its arena, on a mesh baked
+  there ([[Boss Rings]]). A point its group cannot stand at is passed over, and only a post that stands
   clears the points within 20 m of it. Every foe stands at least 25 m from every spawn, inside the section, idle.
 - **A patrol zone's landing** is a safe place to arrive: no foe starts a fight with a player standing within 15 m of a
   spawn there, past its boardwalk, stores and signpost and short of every guard, until that player strikes from it; a
@@ -296,7 +297,8 @@ through WebAssembly, so names, factions and weapons are read in one place.
   fit spread evenly along it; then each vault while foes remain; then the other rooms, the most that fit spread evenly
   along the walk ([[Dungeons]], "In the rooms"). A dungeon has no lattice to draw beats from, so its bands hold their
   posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band.
-- **The leash**: a garrison foe, Corvane and his escort too, gives its fight up once its target stands 50 m from its
+- **The leash**: a garrison foe, a world boss and its escort too, gives its fight up (never inside a boss's ring while
+  it stands, [[Boss Rings]]) once its target stands 50 m from its
   place in its group or, farther than 14 m from the foe, stands on the ground off the room's navmesh
   ([[A Foe Gives Up Only When the Player Is Far Away]]), and walks back there, healing as it goes, to stand idle again;
   one whose search finds no one walks back the same way ([[Foes]]). Its group halts where its fight began, so it walks
@@ -460,7 +462,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
 
 ## Limits
 
-- A garrison stands within its room's navmesh, a 70 m square by the first spawn, never across the whole section:
+- A garrison stands within its room's navmesh, a 70 m square by the first spawn (and a ringed boss's on its arena's),
+  never across the whole section:
   baking a section's whole ring costs more time and memory than a room has. A garrison foe gives up a player who
   leaves the mesh more than 14 m from it; a foe a player asked for, or one a Boss called, chases them off it and walks
   straight.

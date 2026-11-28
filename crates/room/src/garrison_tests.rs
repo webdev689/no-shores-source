@@ -20,7 +20,7 @@ pub(crate) fn land(rising: Vec<f64>) -> Floor {
     };
     let ground = json!({ "land": grid(rising), "lake_level": vec![0.0; 16], "rivers": [], "roads": [], "towns": [],
         "coast": grid(vec![5000.0; 16]), "across": grid(vec![-50.0; 16]), "pads": [], "seed": 7 });
-    Floor::Land(Box::new(serde_json::from_value(ground).unwrap()))
+    Floor::land(serde_json::from_value(ground).unwrap())
 }
 
 /// A section 400 m square round the origin, its two spawns near its southern edge.

@@ -37,7 +37,7 @@ fn land() -> Floor {
     let ground = json!({ "land": grid(10.0), "lake_level": vec![0.0; 16], "rivers": [], "roads": [], "towns": [],
         "coast": grid(5000.0), "across": grid(-50.0), "pads": [{ "bounds": [-10.0, -10.0, 10.0, 10.0], "level": 12.0 }],
         "seed": 7 });
-    Floor::Land(Box::new(serde_json::from_value(ground).unwrap()))
+    Floor::land(serde_json::from_value(ground).unwrap())
 }
 
 /// A player in a test, numbering their own inputs.
@@ -277,7 +277,7 @@ fn raised(high: f64) -> Floor {
     let ground = json!({ "land": grid(0.0), "lake_level": vec![-5000.0; 16], "rivers": [], "roads": [], "towns": [],
         "coast": grid(5000.0), "across": grid(-50.0), "pads": [{ "bounds": [-50.0, -50.0, 50.0, 10.0], "level": high }],
         "seed": 7 });
-    Floor::Land(Box::new(serde_json::from_value(ground).unwrap()))
+    Floor::land(serde_json::from_value(ground).unwrap())
 }
 
 /// A social space's room on a platform `high` metres up (`raised`) whose spawn is in its middle; or, for `social`
@@ -370,7 +370,7 @@ fn walking_down_stairs_and_down_a_long_slope_in_a_social_space_never_kills() {
     };
     let ground = json!({ "land": grid(&slope), "lake_level": vec![-5000.0; 16], "rivers": [], "roads": [],
         "towns": [], "coast": grid(&|_| 5000.0), "across": grid(&|_| -50.0), "pads": [], "seed": 7 });
-    let hill = Floor::Land(Box::new(serde_json::from_value(ground).unwrap()));
+    let hill = Floor::land(serde_json::from_value(ground).unwrap());
     let wide = Section { ring: vec![[-900.0, -900.0], [900.0, -900.0], [900.0, 900.0], [-900.0, 900.0]], ..social };
     let mut room = Room::node(hill, Vec::new(), Section { spawns: vec![[0.0, 0.0]], ..wide });
     let mut runner = Driver::join(&mut room);

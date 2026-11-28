@@ -350,8 +350,7 @@ export class Foot {
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
     const blocks = withBlocks(this.boxes, this.outpost?.walls, this.context.cameraBlocks);
-    // Fallen in a Breach, the camera follows a living member of the company (`followCamera.ts`), once the player's own
-    // fall has played.
+    // Fallen in a Breach, the camera follows a living member of the company (followCamera.ts) after the player's fall.
     const breach = { run: this.run !== null, seen: this.held.breach, player: fight.player };
     const company = followable(livingAmong(fight.others, this.otherPlayers.placed), breach);
     const down = this.fallen && fallPlayed(this.standing, fight.own?.action) && company !== null;
@@ -435,6 +434,7 @@ export class Foot {
       encounter: { layout: this.dungeon?.layout, seen: this.held.encounter },
       breach: { seen: this.held.breach, fight, others: this.otherPlayers },
       arrivals: fight,
+      ring: fight.bossRing,
     });
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
     const marks = effects.marks(fight, seconds, {

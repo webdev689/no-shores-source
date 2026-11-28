@@ -14,7 +14,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
 - #270 A test holds the accounts' health answer to the deploy's commit
-- #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
 - #273 The armour icons are published, and the forge draws them when their tools change
 - #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
@@ -197,6 +196,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     so a test can see none laid or kept, its record marked. The tests of where the day's Vestige goes roll on a seed
     of their own (`run_room_tests.rs`'s `DAYS_SEED`), as the room's default rolled Normal once #266 merged in.
   - The garrison pace figures in `gear::band` were measured on the three zones before the cut.
+- **Boss rings and the lesson's hulk** ([[Boss Rings]], #272, merged): tested offline and the ring pictured headless
+  only (staged with `__qaRing`); not played by hand, on a real GPU or in a deployed room. The other islands' world
+  bosses have no ring, and whether each stands far from its arena is unchecked. The hulk waiting at its mooring is
+  unseen on the page.
 - **The players' first asks** (#236), tested offline only: the mouse taken back as a window shuts is unchecked in a
   browser where the player freed it with Escape first (Chrome may refuse; the desktop app takes it); the interface at
   2x and above is unseen; the sea map still lays its names out each frame a drag or the wheel moves its view (about

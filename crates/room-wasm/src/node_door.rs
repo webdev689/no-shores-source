@@ -73,8 +73,9 @@ pub fn open_node(text: &[u8]) -> bool {
     // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; a
     // patrol keeps its island's resource nodes and lays its dungeons' entrances; an Elite Dungeon's node lays its one.
     let levels = gear::world::island_levels(&node.continent);
-    let floor = Floor::Land(Box::new(node.ground));
-    let mut room = Room::garrisoned(floor, blocks.collect(), section, node.kind, (&node.id, levels));
+    let floor = Floor::land(node.ground);
+    let arena = room::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
+    let mut room = Room::garrisoned_round(floor, blocks.collect(), section, node.kind, (&node.id, levels), arena);
     room.set_island(&node.continent);
     room.counters = (node.kind == NodeKind::Social).then(|| {
         let board = node.board.map(|at| Counter { kind: CounterKind::Board, at });

@@ -16,6 +16,7 @@ import { type HarbourPart, harbourOf } from './seaHarbour.ts';
 import { type PlayerPlate, platesOf } from './plateMessages.ts';
 import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './arrivalMessages.ts';
 import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
+import { ringOf } from './bossRingMessages.ts';
 
 /** What a player's figure shows on their own screen: the forge's move, its frame, and the way it faces. */
 export interface Look {
@@ -301,6 +302,8 @@ export type FromRoomMessage =
       readonly arrivals: readonly ArrivalSeen[];
       /** In a passage zone, its deal as it stands for the player; none in any other room. */
       readonly passage?: PassageSeenState | null;
+      /** A boss's ring standing round its fight: its middle's x, y and radius; null while down and elsewhere. */
+      readonly bossRing?: readonly [number, number, number] | null;
     } & FleetPart &
       HarbourPart)
   | ({ readonly kind: 'gear' } & GearState)
@@ -587,6 +590,7 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       ),
       arrivals: arrivalsOf(snapshot),
       passage: passageSeenOf(snapshot),
+      bossRing: ringOf(snapshot.bossRingArray()),
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
     };

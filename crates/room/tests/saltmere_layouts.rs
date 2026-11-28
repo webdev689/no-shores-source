@@ -158,7 +158,7 @@ fn walked_to(floor: &Floor, blocks: &Blocks, from: [f64; 2], points: &[[f64; 2]]
 
 #[test]
 fn a_building_run_is_walked_into_from_its_place_and_back_out_to_it() {
-    let floor = Floor::Land(Box::new(settled().1.clone()));
+    let floor = Floor::land(settled().1.clone());
     let mut walked = 0;
     for layout in zones() {
         let blocks = Blocks::new(layout.boxes.iter().map(Block::from_floats).collect());
