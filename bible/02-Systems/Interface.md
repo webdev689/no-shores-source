@@ -1273,12 +1273,15 @@ chosen by pure rules (`combat/worldCues.ts`):
 - **The rest.** A drop coming to rest, an Ammo crate used, a foe turning alert, and the player standing again. A
   drink's heal plays the same sound as standing again, as the health comes: there is no drinking sound.
 
-Each is heard through a panner (equal power, fading with distance past 2 m, none past 40 m), the listener at the eye
-facing its yaw. At most 16 play at once: the farthest gives way to a nearer one. One fighter's cue plays once in
-0.1 s, and a step, a swing, a blow and a horse's stray up to 4% in pitch. A figure first seen makes no sound for what it
-was already doing. In the game they play through the interface's engine at the World volume, beside the interface's in
-Settings (80% at first); nothing new plays while a menu is open on foot or the page is hidden, and nothing at sea
-but on a boarded deck.
+Each is heard through a panner (equal power, none past 40 m), the listener at the player's head in either view, facing
+the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A fight's sounds are
+whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too, whole within 2 m at
+two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World volume passes
+through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest gives way to a
+nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to 4% in pitch. A
+figure first seen makes no sound for what it was already doing. In the game they play through the interface's engine at
+the World volume, beside the interface's in Settings (80% at first); nothing new plays while a menu is open on foot or
+the page is hidden, and nothing at sea but on a boarded deck.
 The Test Ground makes its own sound at full volume on the first click into its view.
 
 ## At a dungeon's entrance
