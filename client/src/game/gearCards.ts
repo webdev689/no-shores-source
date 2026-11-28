@@ -26,7 +26,7 @@ import {
   wearAsks,
 } from '../player/gear.ts';
 import type { Press } from './gearScreen.ts';
-import { gearKindName, gearName } from './shipGear.ts';
+import { SHIP_MATERIALS, gearKindName, gearName } from './shipGear.ts';
 import type { ShipGlyph } from './shipGlyphs.ts';
 import { earnedFrom } from '../player/sourceLooks.ts';
 import { type StatSheet, givenTraits, intrinsicIdOf, sheetOf, statsOf } from './itemStats.ts';
@@ -238,6 +238,15 @@ const STOCK_WORDS = [
   "A Legendary or Atheric armour piece's upgrades are bought with it. Dismantling one gives some back.",
 ];
 
+/** What each of the ship's materials is for, in `SHIP_MATERIALS`' order (`materials::made_of`, `price_of`). */
+const SHIP_WORDS = [
+  "Upgrades your ship's guns, hull and sails. Found at sea; dismantling a hull module gives some back.",
+  "Upgrades your ship's sails and rigging. Found at sea; dismantling a sails or rigging module gives some back.",
+  "Upgrades your ship's guns, hull and rigging. Found at sea; dismantling a guns module gives some back.",
+  "Rare. A Legendary or Atheric module's upgrades and a Veteran officer's last upgrades are bought with it. Found " +
+    'at sea; dismantling a Legendary or Atheric module gives some back.',
+];
+
 const held = (each: Cell): boolean => (each.count ?? 0) > 0;
 
 const cell = (key: string, glyph: Glyph, name: string, fields: Partial<Cell> = {}): Cell => ({
@@ -294,6 +303,9 @@ export function inventoryPageOf(state: GearState): InventoryPage {
       tint: index,
     }),
   );
+  const shipMaterials = SHIP_MATERIALS.map(({ name, glyph }, index) =>
+    cell(`ship-${index}`, glyph, name, { count: state.ship?.stocks[index] ?? 0, words: SHIP_WORDS[index] ?? '' }),
+  );
   const carried = state.vestiges
     .filter((each) => !each.vaulted)
     .map((each) =>
@@ -310,7 +322,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     vestiges: { held: carried.length, most: VESTIGES_MOST, cells: [...carried, ...empties] },
     tabs: [
       { id: 'consumables', name: 'Consumables', cells: [fruit, crate].filter(held) },
-      { id: 'materials', name: 'Materials', cells: [...stocks, ...materials].filter(held) },
+      { id: 'materials', name: 'Materials', cells: [...stocks, ...materials, ...shipMaterials].filter(held) },
     ],
   };
 }

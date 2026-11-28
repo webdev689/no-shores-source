@@ -17,6 +17,7 @@ import { loadModuleOf, loadModules, moduleNumber, moduleShape } from '../city/mo
 import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
 import { STRIDE, packLips, packModule } from './eventPropsPack.ts';
 import { LOOK, PROPS_CAST_SHADER, PROPS_SHADER } from './eventPropsShader.ts';
+import { PYLON_MODULE, pylonModule } from './bossRingLook.ts';
 
 /** The most lip stations the drawer holds, over every module that opens. */
 const LIPS_MOST = 256;
@@ -40,6 +41,9 @@ const VERTEX_LAYOUT: GPUVertexBufferLayout = {
     { shaderLocation: 2, offset: 16, format: 'uint8x4' },
   ],
 };
+
+/** The modules made on the page rather than baked, by name: a boss ring's pylon. */
+const CODED: Readonly<Record<string, () => ReturnType<typeof pylonModule>>> = { [PYLON_MODULE]: pylonModule };
 
 /** A module's surfaces made ready to draw: its vertices and triangles (its crystal's last, from `crystalFrom`), its
  *  height and half its width across, and where its lips stand in the lips' list, if it opens the land. */
@@ -199,9 +203,10 @@ export class EventPropsDraw implements Drawer {
   private madeOf(name: EventProp['module']): Made | null {
     const known = this.made.get(name);
     if (known) return known;
-    if (!this.ready) return null;
+    if (!this.ready && !CODED[name]) return null;
     const number = moduleNumber(name);
-    const packed = number >= 0 ? packModule(number) : null;
+    const coded = CODED[name]?.() ?? null;
+    const packed = coded ?? (number >= 0 ? packModule(number) : null);
     if (!packed) {
       // A group of its that failed to come is asked for again, a while after it failed.
       if (number >= 0) void loadModuleOf(name);
@@ -228,8 +233,8 @@ export class EventPropsDraw implements Drawer {
       indices: buffer(packed.indices, BUFFER_USAGE.index),
       count: packed.indices.length,
       crystalFrom: packed.crystalFrom,
-      height: moduleShape(number).size[2] ?? 1,
-      reach: Math.hypot(moduleShape(number).size[0] ?? 1, moduleShape(number).size[1] ?? 1) / 2,
+      height: (coded?.size ?? moduleShape(number).size)[2] ?? 1,
+      reach: Math.hypot(...(coded?.size ?? moduleShape(number).size).slice(0, 2)) / 2,
       lips,
     };
     this.made.set(name, made);

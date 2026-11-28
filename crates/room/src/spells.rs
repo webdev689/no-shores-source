@@ -206,31 +206,30 @@ impl Room {
         self.players.get(&player).filter(|_| self.arts).and_then(|found| found.character.fragment(key))
     }
 
-    /// The living foes within `radius` of `at` across the ground and `height` above or below it: a player's spell never
-    /// touches an ally on their side.
+    /// The living foes within `radius` of `at` across the ground and `height` above or below it, on its side of a
+    /// boss's ring (`reaches`): a player's spell never touches an ally on their side.
     pub(crate) fn foes_near(&self, at: [f64; 3], radius: f64, height: f64) -> Vec<FighterId> {
-        let near =
-            |body: &Body| libm::hypot(body.x - at[0], body.y - at[1]) <= radius && (body.z - at[2]).abs() <= height;
+        let near = |body: &Body| self.reaches(at, body, radius, height);
         let living = self.foes.iter().filter(|(id, foe)| enemy(&foe.fighter) && !self.arriving(**id));
         living.filter(|(_, foe)| near(&foe.fighter.body)).map(|(id, _)| *id).collect()
     }
 
-    /// The living players within `radius` of `at`, across and up; one dead past the section's edge is not living.
+    /// The living players within `radius` of `at`, across and up, on its side of a boss's ring; one dead past the
+    /// section's edge is not living.
     pub(crate) fn players_near(&self, at: [f64; 3], radius: f64) -> Vec<PlayerId> {
-        let near =
-            |body: &Body| libm::hypot(body.x - at[0], body.y - at[1]) <= radius && (body.z - at[2]).abs() <= radius;
+        let near = |body: &Body| self.reaches(at, body, radius, radius);
         let fallen = |found: &crate::players::Player| matches!(found.standing, crate::Standing::Dead { .. });
         let living = self.players.iter().filter(|(_, found)| !found.fighter.dead() && !fallen(found));
         living.filter(|(_, found)| near(&found.fighter.body)).map(|(id, _)| *id).collect()
     }
 
     /// The living foe of a faction whose chest is nearest `at`, within `reach`, that a spell may seek: never one the
-    /// Arts pass by (`arts_pass_by`).
+    /// Arts pass by (`arts_pass_by`), nor one across a boss's ring.
     pub(crate) fn nearest_foe(&self, at: [f64; 3], reach: f64) -> Option<FighterId> {
-        let living = self
-            .foes
-            .iter()
-            .filter(|(id, foe)| enemy(&foe.fighter) && !self.arts_pass_by(**id) && !self.arriving(**id));
+        let sought = |id: FighterId, foe: &Fighter| enemy(foe) && !self.arts_pass_by(id) && !self.arriving(id);
+        let living = self.foes.iter().filter(|(id, foe)| {
+            sought(**id, &foe.fighter) && self.reaches(at, &foe.fighter.body, reach, f64::INFINITY)
+        });
         let measured = living.map(|(id, foe)| (*id, distance(at, foe.fighter.chest())));
         measured.filter(|(_, far)| *far <= reach).min_by(|first, second| first.1.total_cmp(&second.1)).map(|(id, _)| id)
     }
@@ -245,9 +244,9 @@ impl Room {
 
     /// A spell's blow on a living foe from `from`, `damage` before power: its share by its Art's level at the cast, in
     /// its Art's element, by the caster's best weapon's Attack, judged against the foe as it stands and settled as a
-    /// weapon's blow is. Answers the health it took.
+    /// weapon's blow is; none on a foe across a boss's ring from its caster. Answers the health it took.
     fn spell_strikes(&mut self, spell: &Spell, foe: FighterId, from: [f64; 3], damage: f64) -> Option<f64> {
-        if self.arts_pass_by(foe) {
+        if self.arts_pass_by(foe) || self.ring_parts_fighters(spell.caster, foe) {
             return None;
         }
         let found = self.players.get(&spell.caster)?;

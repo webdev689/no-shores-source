@@ -22,5 +22,7 @@ places shown. Told that a stack of none would be hidden, the owner added:
   materials, as Fruit of Dagon is among the consumables; a stack of none is not shown. This narrows the currencies of
   [[The Gear Screens Follow Destiny, on Enhanced Plus]].
 - Each shelf, the consumables and the materials alike, is a grid as Destiny's is: what is held, then empty places to
-  the end of its row.
+  the end of its row. Replaced in part by
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]: the
+  materials' shelf shows thirty places at least.
 - Vestiges stay as [[The Inventory Keeps Vestiges, Holds Charge, Gains Show and the Menu Sounds]] lays them.

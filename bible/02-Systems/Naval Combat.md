@@ -637,10 +637,11 @@ The sea room ([[Server]]) sails hostile ships among the players' on the [[Overwo
 the Grey Tithe's ships alone ([[Pirates Are Replaced by the Grey Tithe]]). A ship lying parked while its player is
 ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chases or meets it.
 
-- **The Harbourmaster's hulk** (`sea_lessons.rs`): a captain on the opening's gunnery lesson who sails within 900 m of
-  the struck Tithe Sloop moored off Overlook is put into a fight of their own with it, as one met at sea is: it lies
-  hove to, fires nothing, is never scuttled nor boarded, leaves the fight once they are 1,500 m off it (900 m once
-  their ball is in), and lays and pays nothing as it goes down ([[Quests]], "The lessons").
+- **The Harbourmaster's hulk** (`sea_lessons.rs`): a captain on the opening's gunnery lesson is sent the Tithe Sloop
+  moored off Overlook among the hostile ships they see, to them alone, while their ship is at sea and they are in no
+  fight (`hulks_waiting`); one who sails within 900 m of it is put into a fight of their own with it, as one met at sea
+  is: it lies hove to, fires nothing, is never scuttled nor boarded, leaves the fight once they are 1,500 m off it (900
+  m once their ball is in), and lays and pays nothing as it goes down ([[Quests]], "The lessons").
 
 - **Who comes.** Each player at sea rolls half a minute after reaching the water and then every 30 to 70 s
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]); a
@@ -717,10 +718,11 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   voyage's hold keeps its own law as it comes near along the way.
 - **The chase.** A player who chases a ship (the page tells the room whom, `Sea::chase`) and comes within 750 m of it
   begins the fight with it whatever its temper (outside home waters), as a bold ship that meets a player does; a wary
-  one runs as captains run. The room lets go of the chase once it has left the sea. A click on a sighted hostile
-  ship's hull or rig, its boxes as the view draws it (four times its size from the raised view), chases it as a click
-  on its mark does, where nothing nearer stands under the click (`hostileUnder`): close to, its mark stands high over
-  its masthead.
+  one runs as captains run. The room lets go of the chase once it has left the sea. A click on a hostile ship's hull or
+  rig, sighted or not (by night a dark one drawn past its 220 m,
+  [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]), its boxes as the view
+  draws it (four times its size from the raised view), chases it as a click on its mark does, where nothing nearer
+  stands under the click (`hostileUnder`): close to, its mark stands high over its masthead.
 - **Sailed into.** Any hostile ship a player's ship comes within 60 m of (`BUMP_M`, their hulls all but touching)
   meets them, whatever its temper, by day or night, outside home waters and out of a fight, so no ship is sailed
   through another

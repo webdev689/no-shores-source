@@ -15,6 +15,10 @@ owner has said "later" or "not now", the owner's words follow the question.
   weakly by day; a broadside's flashes read as a row of dots. Each is the owner's to judge ([[Sky]], [[Hulls]]).
 - **Where dialogue's pace is kept.** In the browser, as the volumes are, not with the account as the binds are
   ([[Dialogue Waits for a Click by Default, With Auto as a Setting]]).
+- **A clock in the fading tracker.** The quest box fades 10 s after it comes up and comes back with progress, which a
+  running clock is not, so a race's time left and a public event's "Open your chest (1:48)" fade and stay gone:
+  whether a running clock keeps the box up
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **Being the pirate.** Whether a player may attack merchantmen for their cargo, and what notoriety it brings
   ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
 - **The Covenant.** How deep the Covenant under the Grey Tithe goes, and when the player learns it
@@ -117,11 +121,3 @@ owner has said "later" or "not now", the owner's words follow the question.
   ([[A Ship Docks in Sight, Undocks as Its Player Leaves, and Lies Parked Where Others See It]]).
 - **A parked ship's plate.** It follows its player's level while they are ashore, but not a username or guild tag
   changed meanwhile, which come from the accounts and not the character: whether those should follow too.
-- **The sea's polish**
-  ([[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]), each
-  built on Claude's reading ([[The Sea's Polish as Claude Builds It]]):
-  - "Oceanview" was read as the Oversea view, whose wheel zoom is gone; the sea fight's camera still zooms with the
-    wheel out of the aim. Whether it should not.
-  - By night a Grey Tithe ship runs dark, so it is marked, clicked and chased only within 220 m, though it is drawn
-    farther out than that, where a moonlit sea may show it. Whether a ship that can be seen should always be one to
-    click, or not be drawn past its night sight.

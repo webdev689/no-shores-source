@@ -2,10 +2,10 @@
 // then the Vestiges carried, ten places in two rows of five as Destiny 2's engrams stand, an empty place a dark
 // Vestige; then shelves to switch between the consumables and the materials, each counting what it holds and dimmed
 // while it holds nothing. The gear itself is on the Character page. Each shelf is a grid as Destiny's is: what is held
-// first (the materials' fragments and Essence, then the islands' resources), a stack of none not shown, then empty
-// places to the end of its row of ten. A cell is its glyph in a well of its rarity, its count at its foot and its pips
-// beside it, as Enhanced Plus's cells are. Hovering or focusing a cell shows its card; a click does what it is for (a
-// Vestige opened at the Mage), a held one when held; a right press its other use.
+// first (the fragments and Essence, the islands' resources, the ship's materials), a stack of none not shown, then
+// empty places to the end of its row of ten, the materials' to thirty. A cell is its glyph in a well of its rarity,
+// its count and pips at its foot, as Enhanced Plus's are; hovered or focused it shows its card, a click does what it
+// is for (a Vestige opened at the Mage), a held one when held, a right press its other use.
 
 import { ASKS } from '../network/gearMessages.ts';
 import { RARITIES, dismantlable } from '../player/gear.ts';
@@ -30,10 +30,12 @@ import {
 import type { MenuContext } from './menuPage.ts';
 import { shapesSvg } from './npc/npcMarks.ts';
 
-/** A cell's tile and its picture box, in pixels, and a shelf's tiles a row. */
+/** A cell's tile and its picture box, in pixels, a shelf's tiles a row, and the places each shelf shows at least: the
+ *  materials' three rows. */
 const CELL_TILE = 64;
 const CELL_PX = 48;
 const SHELF_ROW = 10;
+const SHELF_PLACES: Readonly<Record<string, number>> = { materials: 30 };
 
 /** Whether a cell holds anything: an item, or a count above none. */
 const holds = (cell: Cell): boolean => cell.item !== null || cell.glyph === 'vestige' || (cell.count ?? 0) > 0;
@@ -104,7 +106,7 @@ export function cellNode(context: MenuContext, cell: Cell): Node {
   );
   const icon = item
     ? itemIconNode(context.picture(item), cell.name, CELL_PX, sizes, cell.rarity)
-    : glyphNode(cell.glyph === 'item' ? 'empty' : cell.glyph, 36, cell.rarity, cell.tint);
+    : glyphNode(cell.glyph === 'item' ? 'empty' : cell.glyph, undefined, cell.rarity, cell.tint);
   const shaken = quiver(charged);
   const { marks, gilded } = item ? itemMarks(item) : { marks: [], gilded: false };
   const pips = rarity !== null ? (RARITIES[rarity]?.pips ?? '') : '';
@@ -244,7 +246,7 @@ export function inventoryPage(context: MenuContext, shelf: string, choose: (shel
   const shelves = inventory.tabs.map((each) => ({ ...each, held: each.cells.filter(holds).length }));
   const tabs = shelvesNode(context, shelves, shelf, choose);
   const cells = shelves.find((each) => each.id === shelf)?.cells ?? [];
-  const places = Math.max(SHELF_ROW, Math.ceil(cells.length / SHELF_ROW) * SHELF_ROW);
+  const places = Math.max(SHELF_PLACES[shelf] ?? SHELF_ROW, Math.ceil(cells.length / SHELF_ROW) * SHELF_ROW);
   const shown = [
     ...cells.map((cell) => cellNode(context, cell)),
     ...Array.from({ length: places - cells.length }, () => vacantNode()),

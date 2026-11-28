@@ -129,6 +129,25 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
   comes from"). The card closes once the player leaves the sea.
 - **For four players**, matched together ([[Dungeons Live in Patrols, on the Sea's Islands and as Elite Dungeons]]).
 
+## A region's dungeons
+
+- **Three a region, each day** ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]];
+  `server/regionDungeons.ts`): each region of an island ([[World Map]], "Regions") offers three dungeons from the sea,
+  drawn afresh each day, each in a different one of the six styles and laid by its own seed in its island's band, as a
+  sea island's dungeon is ([[Dungeons]], "How it works"), named by its seed and style (`dungeon::named`).
+- **Its tier**: drawn each day, each tier as likely, among those the character's level opens (`drawnTier`): characters
+  whose levels open as many tiers meet a dungeon alike that day. A character whose level opens only Normal meets every
+  one at Normal. A patrol's dungeon at its entrance is met the same way among the tiers at or past the patrol's own
+  seas, each as likely, and leaving it returns to the patrol's.
+- **Gone into from the sea** while the ship lies off its region: its tile ([[Interface]], "The island's tiles") opens
+  its card (`regionCardOf`): its name and its tier's skulls, its tier and levels in its island's band, that it is drawn
+  for today, at Abyss its revives and that it is never matched, and what it pays. Enter starts or joins the company's
+  run, named `region-dungeon-<island>-r<region>-d<day>-n<slot>`, then `--elite` or `--abyss`, then `--run-<id>`
+  (`roomNames.ts`); the server lets it be entered only from the sea, the ship off that region (`arrival.ts`), and the
+  room keeps the characters as any run does (`worker.ts`). A company member joins it from the Roster's Go to them,
+  wherever they are, into the very run the member plays at the member's tier (`companyJoin.ts`); the Roster says where
+  they are ("Saltmere · Dungeon · Elite"). Leaving it returns to the sea.
+
 ## Runs and companies
 
 - **A company** holds up to eight, as a Breach's run does
@@ -409,7 +428,8 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   The refusals read "The bounty board opens after the prologue.", "That bounty is no longer on the board.", "You
   already hold that bounty.", "That bounty is not done yet." and "That bounty is turned in already."; they are
   numbered 80 to 84, apart from the rest. A faction's taken by one not pledged to it is refused "Pledge to them
-  first." (`NotPledged`).
+  first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster ([[Interface]], "Acquired";
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **At sea** the sea's room keeps its sailors' characters ([[Accounts]], "At sea") and counts each captain's ship
   that goes down, sunk or taken (a ship taken is scuttled once her boarders leave her), on the character it keeps for
   each player who fought her, once each however often they are listed, by the water she went down in (its

@@ -348,7 +348,8 @@ impl Room {
             let out = CREW_BESIDE * f64::from(index / 2 + 1);
             let bearing = at.aim + side * FRAC_PI_2;
             let (sin, cos) = (libm::sin(bearing), libm::cos(bearing));
-            let beside = [from_x + sin * out, from_y - cos * out, at.body.z];
+            let beside =
+                self.on_callers_side([at.body.x, at.body.y], [from_x + sin * out, from_y - cos * out, at.body.z]);
             let spot = self.mesh_at(beside).nearest_point(beside).unwrap_or(beside);
             let id = self.stand_foe(called_type, call.rank, spot, at.aim, Some(caller));
             // It arrives where it stands, built as a player arriving is (`arrivals.rs`).

@@ -21,6 +21,16 @@ use movement::TICK_SECONDS;
 /// What its leash asks this tick: its walk back, once it has given its fight up; none for a foe with no post, one
 /// whose target stands near enough its post, or one still winding up a blow (a roar's new phase begins in its wind-up).
 pub fn leash(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board) -> Option<Ask> {
+    // Inside a boss's ring a target across it is let go, the fight kept: no walk home, no phase lost.
+    let across = |brain: &Brain| {
+        brain.target.and_then(|target| here.enemy(target)).is_some_and(|enemy| !within(brain, here, enemy))
+    };
+    if fenced_in(here) && across(brain) {
+        board.forget(here.me);
+        (brain.target, brain.last_seen, brain.plan) = (None, None, Plan::Wait);
+        (brain.ready_at, brain.slot) = (None, None);
+        return None;
+    }
     let home = brain.home?;
     if brain.returning == Some(Homeward::Falling) {
         return fall_back(brain, here, board, home);
@@ -68,9 +78,18 @@ fn fall_back(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, home: Ho
 /// place, and, while that fighter stands on the ground, only on ground the room's routes cover from that place, unless
 /// it stands close to the foe itself, within the range it engages a target it sees and on its storey: a foe never gives
 /// up on one close by. A body in the air, on a wall or over a lip is judged by its distance alone: the navmesh lies on
-/// the floor, and its leap or climb lands back on it.
+/// the floor, and its leap or climb lands back on it. While a boss's ring stands, a foe fights no one across it, and
+/// one inside it any fighter inside, however far or high: it never gives up on them (`fenced_in`).
 pub fn within(brain: &Brain, here: &Here<'_, '_>, other: &combat::Fighter) -> bool {
     let feet = [other.body.x, other.body.y];
+    if let Some(fence) = here.world.terrain.fence() {
+        if !fence.same_side(here.at(), feet) {
+            return false;
+        }
+        if fenced_in(here) {
+            return true;
+        }
+    }
     let near = |home: Home| apart([home.at[0], home.at[1]], feet) <= brain.leash;
     let close = apart(here.at(), feet) <= ENGAGE_RANGE && !crate::senses::on_another_storey(here, other);
     brain.home.is_none_or(near) && (close || reachable(brain, here, other))
@@ -92,7 +111,8 @@ pub fn reachable(brain: &Brain, here: &Here<'_, '_>, other: &combat::Fighter) ->
 
 /// What a foe with no one to fight asks: a garrison foe whose search has just let go (it was alert before its senses
 /// this tick, `was_alert`) walks home, and goes on walking while nothing turns it alert; one with nothing stirring it
-/// keeps to its place, stepping back to it when an ally passing by has moved it; any other looks about.
+/// keeps to its place, stepping back to it when an ally passing by has moved it; any other looks about, and so does
+/// one held in a boss's ring, its search over.
 pub fn unoccupied(brain: &mut Brain, here: &Here<'_, '_>, was_alert: bool) -> Ask {
     let Some(home) = brain.home else { return look(brain, here) };
     if let Some(heel) = brain.heel {
@@ -104,6 +124,10 @@ pub fn unoccupied(brain: &mut Brain, here: &Here<'_, '_>, was_alert: bool) -> As
     }
     brain.returning = None;
     let ask = look(brain, here);
+    // Held in a boss's ring with the fight, it looks about where it stands: home would start its fight afresh.
+    if fenced_in(here) {
+        return ask;
+    }
     // Its search over, by its look about or by its awareness bleeding away first: it walks home either way.
     if was_alert && !brain.awareness.alert {
         start_home(brain, Homeward::Searched);
@@ -113,6 +137,12 @@ pub fn unoccupied(brain: &mut Brain, here: &Here<'_, '_>, was_alert: bool) -> As
         return walk_home(brain, here, home);
     }
     ask
+}
+
+/// Whether a foe stands inside a boss's ring standing on its ground.
+pub fn fenced_in(here: &Here<'_, '_>) -> bool {
+    let [x, y] = here.at();
+    here.world.terrain.fence().is_some_and(|fence| fence.holds(x, y))
 }
 
 /// Its fight given up: its turn and its post on the board, its target, where it last knew it, its awareness, the blow

@@ -315,6 +315,16 @@ test('a room’s darkness and a revive under way the server wrote read back, its
   assert.deepEqual([read.darkness, read.reviving], [true, [{ fallen: 3, reviver: 7, progress: 0.425 }]]);
 });
 
+test('a boss’s ring the server wrote reads back, its middle and radius; none while it is down', async () => {
+  // protocol_tests.rs writes it: a ring of 28 m round the Maw of the Shallows' arena.
+  const read = readFromRoom(await written('boss-ring.bin'));
+  assert.equal(read?.kind, 'snapshot');
+  if (read?.kind !== 'snapshot') return;
+  assert.deepEqual(read.bossRing, [2332758.5, 1815885.25, 28]);
+  const plain = readFromRoom(await written('reviving.bin'));
+  assert.equal(plain?.kind === 'snapshot' ? plain.bossRing : 'not a snapshot', null);
+});
+
 test('every airship and crown the server wrote reads back whole', async () => {
   // arrival_wire_tests.rs writes it: airship 3 and crown 4, over the same ground.
   const read = readFromRoom(await written('arrivals.bin'));

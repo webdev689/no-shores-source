@@ -53,6 +53,7 @@ code:
   - client/src/game/quests/questBook.ts#trackedOf
   - client/src/game/quests/questBook.ts#linesBetween
   - client/src/game/quests/questWatch.ts#QuestWatch
+  - client/src/game/quests/activeQuest.ts#activeOf
   - client/src/game/quests/quests.ts#Quests
   - client/src/player/factionNames.ts#earnedOn
   - client/src/combat/casting.ts#CastKeys
@@ -206,15 +207,16 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   read "Anywhere".
 - **Learn the helm**, at sea: Go aboard your Sloop (N held, its step reading "Hold N to return to your ship" ashore,
   named by the leave's key as bound), Set sail (W), Steer (A, D), Trim your sails (W sails on at ×60, M plans a voyage
-  at ×200), Open the held map (M), and Put a ball in the
-  hulk (the right button laid and let go, the pad's RT). The sea watches each captain on it each tick
-  (`Sea::keep_lessons`), keeping their heading and pace as last seen and how far they have turned under way. The page
-  asks the sea (ask 4) each time the held map is raised at the helm (`Sea::charted`); the sea takes it only for a
-  captain whose task asks it.
+  at ×200), Open the held map (M), and Hit the hulk with your guns (the right button laid and let go, the pad's RT). The
+  sea watches each captain on it each tick (`Sea::keep_lessons`), keeping their heading and pace as last seen and how
+  far they have turned under way. The page asks the sea (ask 4) each time the held map is raised at the helm
+  (`Sea::charted`); the sea takes it only for a captain whose task asks it.
 - **The hulk**: a Grey Tithe Sloop of the lowest rank, its colours struck, moored off Overlook's roadstead on the first
   bearing clockwise from north, 15 degrees apart, whose water lies clear 1,200 m out and is reached from the roadstead
-  over no land (else 1,000 m; `Sea::mooring`). A captain on its step who sails within 900 m of it, out of a
-  fight, is put into a fight of their own with it, their ship hove to (`moor_hulk`): it lies hove to with its hull at
+  over no land (else 1,000 m; `Sea::mooring`). While a captain's task asks it, their ship at sea and in no fight,
+  the sea sends it to them alone among the hostile ships they see, where it lies (`hulks_waiting`), so there is a ship
+  to sail at. A captain on its step who sails within 900 m of it, out of a fight, is put into a fight of their own
+  with it, their ship hove to (`moor_hulk`): it lies hove to with its hull at
   the share it struck at, is never scuttled and never boarded, and fires nothing. A ball of the captain's that strikes
   it is the step. Sailed more than 1,500 m from it while the step waits, or 900 m once the ball is in (short of the
   roadstead, so the way in is open), it leaves the fight, which ends; while the step waits it is put in again as
@@ -346,10 +348,13 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The Journal** shows the roads as story missions ([[Interface]], "Journal";
   [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]): a card for the quest walked,
   at its task, and one for each quest done, in the file's order, each its name, the first line its `begin` says, and
-  its task's number and words; nothing from a word not on the player's own character.
-- **The tracker** shows the quest walked, on foot and at sea, once the story and the stranger's welcome are past: its
-  name, its task and each goal's words with its count, under an unmet goal's words its way ("Marks"), and beside an
-  unmet lesson's step its keys ("The lessons").
+  its task's number and words; nothing from a word not on the player's own character. A quest under way is clicked to
+  make it the active quest (`activeOf`), which the tracker shows: with one road walked at a time it is that road
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
+- **The tracker** shows the quest walked while it is the active quest, on foot and at sea, once the story and the
+  stranger's welcome are past: its name, its task and each goal's words with its count, under an unmet goal's words its
+  way ("Marks"), and beside an unmet lesson's step its keys ("The lessons"). It stands 10 s, then fades, and comes back
+  with progress, a new task or quest, or the menu left ([[Interface]], "The task tracker").
 - **Lore**: a chapter the lore's file gives to a task is found as the task is done ([[Lore]]). Each house's road
   gives its house's book a chapter a task, the last as the road ends
   ([[Each House's Lore Book Tells Its Art's Origin]]).
@@ -366,7 +371,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   crest, its card, its boxes ticking, on the pointer, the keys or a tap, until it is done. The Journal's card of a quest
   shows the same card in its hover card, a quest done with every box of its last task ticked, one waiting saying whom it
   is acquired from (`bookCard`); the tracker's steps wear the card's box.
-- **What is noticed**: a quest acquired, each step done and a quest done, each gift and each Art, Tenet or fragment a
+- **What is noticed**: a quest acquired shows in the Acquired feed under its banner ([[Interface]], "Acquired"); it,
+  each step done and a quest done, each gift and each Art, Tenet or fragment a
   road gives, stand as notices at the foot of the screen (`stepsBetween`, `giftsBetween`).
 - **Marks**: every objective has a waypoint on the compass, on land and at sea, its distance under it, and on foot a
   mark on the screen where it points ([[Every Objective Has a Waypoint on the Compass, on Land and at Sea]];
@@ -419,8 +425,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   one".
 - **The varied steps**: the page draws the quest figures (`quest_figures`) as the cast's figures or the roster's, the
   ward (`quest_ward`) at its place with its health, and the puzzle's points (`quest_points`), each lit or not, with
-  "Use" and its name within reach; the tracker shows the running clock (`quest_clock`); and a goal's line is said as
-  it fails (`quest_fails`).
+  "Use" and its name within reach; the tracker shows the running clock (`quest_clock`) while it is up; and a goal's line
+  is said as it fails (`quest_fails`).
 - **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a Core fragment not earned locked, saying
   which road earns it; a fragment choice waiting is offered on the Art's screen, its unowned fragments to choose from.
 

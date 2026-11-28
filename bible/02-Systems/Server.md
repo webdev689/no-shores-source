@@ -123,6 +123,8 @@ on Cloudflare.
   exactly as the browser that predicted it did, so a prediction can only differ where the server knows more
   ([[Clients Predict With the Shared Rules]]). What the hands hold is taken up only at rest, never in the middle of a
   swing, a guard, a draw or a reload.
+- **A boss's ring** ([[Boss Rings]]): while one stands round a world boss's fight, the node's ground carries it, so
+  bodies, looks and shots meet it; each snapshot on land sends it (`boss_ring`: its middle and radius).
 - **Riding:** a player rides wherever they walk, in a node's room, a dungeon, a run or on an island, on the room's
   word: it takes a page's mounted input only from a character with a horse worn in the Mount slot (`may_ride`,
   [[Horses Are Items Worn in a Mount Slot]]); on a deck, the ship's own or one boarded, the
@@ -763,9 +765,13 @@ so every decision is Rust and the shell only carries bytes and time.
   with the ship off that region, the region of the island whose centre is nearest it, the rule the island's tiles keep
   (`arrival.ts` `offRegionOf`, over `overworld/regions.ts` `nearestRegion` and `regionHolds`); a social space and any
   node no region lists, anywhere in reach of the island; that comes through a gate from a node whose gate leads there,
-  at the same seas (the bake's `gates`); or that comes out of the node's own dungeon or run, at the seas it went in at.
-  A dungeon's room or a run takes one from its node's room at its seas, and an Elite Dungeon's run (at Normal, or the
-  week's at its own tier) from its node at any seas. A run started at sea (`startedAtSea`: a playlist's, or an Elite
+  at the same seas (the bake's `gates`); or that comes out of the node's own dungeon or run, at the seas it went in at
+  (a patrol's dungeon's, met at a harder tier, back to the patrol at any easier seas). A dungeon's room or a run takes
+  one from its node's room at its seas, a patrol's dungeon's at a harder tier too (`harder`), and an Elite Dungeon's
+  run (at Normal, or the week's at its own tier) from its node at any seas. A region's dungeon's run
+  (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its island's coast and off that region,
+  the region whose centre is nearest it (`offRegion`), and leads back out to the sea; it opens only for a day within an
+  hour of today's (`regionAsk`). A run started at sea (`startedAtSea`: a playlist's, or an Elite
   Dungeon's marked `--sea`, the week's or one at Normal) takes one from the sea alone, as the Playlist beside a port or
   the island's tile starts it (one at Normal only with the ship within 32 km of its island's coast, where its tile
   stands), and never leads out to its node or by its door, so no run carries a player across the sea onto an island. The

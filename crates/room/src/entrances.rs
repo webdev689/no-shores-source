@@ -126,7 +126,7 @@ fn named(name: &str) -> u64 {
 /// Whether a point of a room's floor is dry ground: out of the sea, and out of any river or lake the land tells.
 pub(crate) fn dry(floor: &Floor, x: f64, y: f64) -> bool {
     match floor {
-        Floor::Land(ground) => ground.water_at(x, y) == WaterAt::Dry,
+        Floor::Land(ground, _) => ground.water_at(x, y) == WaterAt::Dry,
         Floor::Flat | Floor::Dark | Floor::Deck(_) | Floor::Island(_) | Floor::Dungeon(_) => {
             floor.height_at(x, y) >= 0.0
         }

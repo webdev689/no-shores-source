@@ -58,6 +58,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # Every commit, so the armour's step can tell whether its tools changed in what was pushed.
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.13'
@@ -70,12 +72,20 @@ jobs:
       - name: Render the weapons drawn large
         working-directory: tools/forge
         run: python -I tools/sprite-forge/weaponart.py --out public/art/weapons
-      # Only when its own tools changed in what was pushed, or a run asks for it: it is the longest here, and what it
-      # drew before stays published beside what a run adds.
+      # Only when its own tools differ between what the push replaced and what it brought, or a run asks for it: it is
+      # the longest here, and what it drew before stays published beside what a run adds.
+      - name: Say whether the armour is drawn
+        id: armour
+        env:
+          ASKED: ${{ inputs.armour }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          tools='tools/forge/tools/sprite-forge/armourart.py tools/forge/tools/sprite-forge/specs/armour-art.json'
+          if [ "$ASKED" = true ] || { [ -n "$BEFORE" ] && ! git diff --quiet "$BEFORE" HEAD -- $tools; }; then
+            echo "draw=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Render the armour, cloaks and clothes drawn large
-        if: >-
-          inputs.armour || contains(toJSON(github.event.commits), 'tools/forge/tools/sprite-forge/armourart.py')
-          || contains(toJSON(github.event.commits), 'tools/forge/tools/sprite-forge/specs/armour-art.json')
+        if: steps.armour.outputs.draw == 'true'
         working-directory: tools/forge
         run: python -I tools/sprite-forge/armourart.py --out public/art/armour
       - name: Render the material nodes

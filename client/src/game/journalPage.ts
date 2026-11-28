@@ -17,6 +17,7 @@ import { timersNode } from './journalTimers.ts';
 import { CARDS_A_PAGE, type QuestCard, bountyColumnOf, questCardsOf } from './journalWords.ts';
 import type { QuestState } from '../network/questMessages.ts';
 import { bookCard, questCardNode } from './quests/questCard.ts';
+import { activeOf, makeActive } from './quests/activeQuest.ts';
 import type { PlainContext } from './menuPage.ts';
 
 /** What the Journal reads: the day's and the week's activities, and the last word of the character any room sent. */
@@ -41,16 +42,18 @@ const NO_PAY = { xp: 0, aurem: 0, reputation: 0 } as const;
 const NO_QUESTS = 'No quests held. Quests you take up are kept here.';
 
 /** A quest's card: its banner, its name, a line of its tale, and its task's number in a brass badge and its words,
- *  marked by a tick once the quest is done, and edged white while the keys' focus is on it; a name or tale it cuts
- *  short is read whole to a screen reader. */
-function questCard(ui: Interface, card: QuestCard, wide: boolean): Node {
+ *  marked by a tick once the quest is done; edged in brass while it is the active quest, and white while the keys'
+ *  focus is on it. One under way is pressed to make it the active quest; a name or tale it cuts short is read whole to
+ *  a screen reader. */
+function questCard(ui: Interface, card: QuestCard, wide: boolean, active: boolean): Node {
   const [bannerWidth, bannerHeight] = wide ? [80, 120] : [64, 96];
   const id = `quest-${card.id}`;
+  const edge = ui.focused(id) && ui.keyFocused ? FOCUS : active ? INK.brassLit : null;
   return {
     id,
-    focusable: true,
-    ...(ui.focused(id) && ui.keyFocused && { outline: { width: 2, colour: FOCUS } }),
-    label: `${card.name}. ${card.tale} Step ${card.step}: ${card.stepName}${card.done ? '. Done' : ''}`,
+    ...(card.done ? { focusable: true } : { press: true }),
+    ...(edge && { outline: { width: 2, colour: edge } }),
+    label: `${card.name}. ${card.tale} Step ${card.step}: ${card.stepName}${card.done ? '. Done' : ''}${active ? '. Active' : ''}`,
     role: 'panel',
     width: 'grow',
     gap: 12,
@@ -192,8 +195,9 @@ export class Journal {
 
   /** The quests: their head with how many are held and the page between its arrows, and the cards six a page, two
    *  columns of three where `twoColumns`, each showing the card its keeper offered it as (quests/questCard.ts), its
-   *  objectives ticked, beside it while it is pointed at or holds the keys; with none, the banners a quest wears
-   *  resting over the line saying why. */
+   *  objectives ticked, beside it while it is pointed at or holds the keys, the active quest's edged in brass and one
+   *  under way made the active quest by a press; with none, the banners a quest wears resting over the line saying
+   *  why. */
   private quests(
     plain: PlainContext,
     cards: readonly QuestCard[],
@@ -270,6 +274,8 @@ export class Journal {
         ],
       };
     const shown = cards.slice(this.pageAt * CARDS_A_PAGE, (this.pageAt + 1) * CARDS_A_PAGE);
+    for (const card of shown) if (!card.done && ui.clicked(`quest-${card.id}`)) makeActive(card.id);
+    const active = activeOf(cards.filter((card) => !card.done).map((card) => card.id));
     const perRow = twoColumns ? 2 : 1;
     const rows: Child[] = [];
     for (let first = 0; first < shown.length; first += perRow) {
@@ -282,7 +288,7 @@ export class Journal {
         return {
           width: `${100 / perRow}%`,
           padding: [0, nth < perRow - 1 ? 8 : 0, 0, nth > 0 ? 8 : 0],
-          children: [card && questCard(ui, card, wide)],
+          children: [card && questCard(ui, card, wide, card.id === active)],
         };
       });
       rows.push({ width: 'grow', children: cells });

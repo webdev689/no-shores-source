@@ -75,7 +75,7 @@ jobs:
       API: https://api.cloudflare.com/client/v4
       ZONE: noshores.online
       BUCKET: overlook-forge
-      PAGE_ORIGIN: https://lattymoy.github.io
+      PAGE_ORIGIN: https://webdev689.github.io
       SITE_ORIGINS: '["https://noshores.online", "https://www.noshores.online"]'
     steps:
       - id: head
@@ -146,8 +146,8 @@ jobs:
           gh api "repos/${{ github.repository }}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100" \
             | node site/patchNotes.ts > target/served/play/patch-notes.json
           echo "patch notes: $(jq '.notes | length' target/served/play/patch-notes.json)"
-      # Every rule of the bucket's that lets the page read it lets the domain too; the rest are left as they are. The
-      # call replaces the whole list, so it is read first and put back only when an origin was missing.
+      # Every rule of the bucket's that lets the page or the domain read it lets them all; the rest are left as they are.
+      # The call replaces the whole list, so it is read first and put back only when an origin was missing.
       - name: Let the game's bucket answer the domain
         if: steps.zone.outputs.served == 'yes'
         env:
@@ -161,7 +161,9 @@ jobs:
             exit 0
           fi
           wanted=$(jq --arg page "$PAGE_ORIGIN" --argjson site "$SITE_ORIGINS" \
-            'map(if (.allowed.origins | index($page)) then .allowed.origins = (.allowed.origins + $site | unique) else . end)' <<< "$rules")
+            '([$page] + $site) as $all
+             | map(if any(.allowed.origins[]; IN($all[])) then .allowed.origins = (.allowed.origins + $all | unique) else . end)' \
+            <<< "$rules")
           if ! jq -e --arg page "$PAGE_ORIGIN" 'any(.[]; .allowed.origins | index($page))' <<< "$wanted" > /dev/null; then
             echo "::error::no CORS rule of $BUCKET lets $PAGE_ORIGIN read it, so none was widened for the domain"
             exit 1

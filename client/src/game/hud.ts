@@ -307,6 +307,8 @@ export class Hud {
     const still = motionReduced();
     const { width, height } = ui.size;
     const besides = this.besides();
+    const menuOpen = gearScreenOpen();
+    this.tasks.menu(menuOpen, clock);
     if (this.fightModel) this.fight.lay(hudLayout(width, height));
     const fight = this.fight.node();
     const plates = this.platesNode(width, height, clock);
@@ -320,6 +322,7 @@ export class Hud {
       seaFight: this.fightModel !== null,
     };
     // The dungeon's map covers the view, and only the controls' sheet stands over it.
+    this.tasks.covered(this.veilShown || PAPER.node !== null, clock);
     if (PAPER.node) return { width: 'grow', height: 'grow', children: [PAPER.node, this.controls.node(ui, view)] };
     const shade = this.shade.value(clock);
     const standing = this.standing;
@@ -356,7 +359,7 @@ export class Hud {
       // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
       // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
       !(besides.banner && besides.banner !== 'next' && width < 1024) &&
-        this.tasks.node(view, clock, still, gearScreenOpen() ? ui.boxOf('gear-foot') : null),
+        this.tasks.node(view, clock, still, menuOpen ? ui.boxOf('gear-foot') : null),
       {
         width: 'grow',
         height: 'grow',

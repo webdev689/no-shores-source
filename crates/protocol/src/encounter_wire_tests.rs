@@ -60,6 +60,7 @@ fn bare() -> Snapshot<'static> {
         ships: &[],
         taken: &[],
         passage: None,
+        boss_ring: None,
     }
 }
 

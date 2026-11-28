@@ -159,7 +159,8 @@ function weekLines(dungeon: WeekDungeon): Mark[][] {
             words: `${dungeon.revives} revives for the company.`,
             boxed: true,
           },
-          { drawn: [icon('wipe')], words: 'A wipe starts the run over.', boxed: true },
+          // In words, as one skull is now a Normal dungeon's tier.
+          { drawn: [words('Wipe', 1, INK.faint)], words: 'A wipe starts the run over.', boxed: true },
         ];
   const queued: Mark = { drawn: [words('Playlist', 1, INK.faint)], words: dungeon.queued, boxed: true };
   return [
