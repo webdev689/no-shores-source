@@ -3358,10 +3358,13 @@
     {
       "id": "amb.dungeon.mine",
       "use": "A mine's tunnels, looped: close rock, timbers settling, a far rumble",
-      "query": "mine tunnel ambience",
+      "query": "mine ambience",
       "seconds": [
         20.0,
         300.0
+      ],
+      "skip": [
+        476318
       ]
     },
     {
@@ -3376,10 +3379,16 @@
     {
       "id": "amb.dungeon.torch",
       "use": "A torch burning on a wall close by, looped",
-      "query": "torch fire burning",
+      "query": "small fire crackling",
       "seconds": [
         5.0,
         120.0
+      ],
+      "skip": [
+        872960,
+        244229,
+        765135,
+        426207
       ]
     },
     {
@@ -3412,10 +3421,14 @@
     {
       "id": "amb.dungeon.bones",
       "use": "Bones knocking together, as if something stirred among them",
-      "query": "bones rattle",
+      "query": "skeleton bones",
       "seconds": [
         0.3,
-        3.0
+        4.0
+      ],
+      "skip": [
+        865679,
+        623701
       ]
     },
     {
@@ -3430,28 +3443,28 @@
     {
       "id": "amb.dungeon.moan",
       "use": "Something moaning far off in the dark, not quite a voice",
-      "query": "undead moan distant",
+      "query": "zombie moan",
       "seconds": [
         1.0,
-        6.0
+        8.0
       ]
     },
     {
       "id": "amb.dungeon.steps",
       "use": "Footsteps far off on stone, of no one in sight",
-      "query": "distant footsteps echo",
+      "query": "footsteps echo",
       "seconds": [
         1.0,
-        6.0
+        8.0
       ]
     },
     {
       "id": "amb.dungeon.dust",
       "use": "Dust and sand sifting down from a ceiling",
-      "query": "sand trickle",
+      "query": "dust falling",
       "seconds": [
         0.5,
-        4.0
+        6.0
       ]
     },
     {
