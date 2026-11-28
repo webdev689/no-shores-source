@@ -554,7 +554,7 @@ test("a region's dungeons of the day are named as the rooms name them, met at a 
   assert.equal(first.levels, band && `Lv ${band[0]}–${band[1]}`, "its levels at its tier, in the island's band");
   assert.deepEqual(first.act, { words: 'Go in from the sea', does: 'depths' });
   assert.equal(kindOf(first), `${['Normal', 'Elite', 'Abyss'][first.tier]} dungeon`, 'its tile says its tier');
-  assert.ok(first.glyphs.some((glyph) => glyph.icon === ['seas-normal', 'seas-elite', 'seas-abyss'][first.tier]));
+  assert.ok(!first.glyphs.some((glyph) => glyph.icon.startsWith('seas-')), 'its skulls say its tier, no glyph again');
 });
 
 test('a shut tile does nothing; the pointer on a tile lights it for Enter', () => {
@@ -734,7 +734,7 @@ test('every detail a tile reads out is also a glyph on it, each glyph saying its
   assert.deepEqual(icons('overlook-social'), ['counters', 'moorings']);
   assert.deepEqual(icons('krakens-grotto'), ['blocks', 'seals', 'company', 'cache', 'elite-dungeon', 'brawler']);
   assert.deepEqual(icons('overlook-playlist'), ['burn', 'elite-dungeon', 'abyss-dungeon', 'cache']);
-  assert.deepEqual(icons(DEPTHS[0] ?? '')?.slice(1), ['dungeon', 'company', 'cache', 'dawn']);
+  assert.deepEqual(icons(DEPTHS[0] ?? ''), ['dungeon', 'company', 'cache', 'dawn']);
 });
 
 test('a tile’s glyphs stand inside it at the narrowest a tile is laid', () => {

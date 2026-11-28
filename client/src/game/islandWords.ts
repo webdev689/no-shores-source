@@ -314,9 +314,8 @@ function playlistBanner(city: string, facts: IslandFacts): PlaylistBanner {
   };
 }
 
-/** The tiers' words and their seas' icons, by the gear crate's numbers. */
+/** The tiers' words, by the gear crate's numbers. */
 const TIER_WORDS = ['Normal', 'Elite', 'Abyss'] as const;
-const TIER_ICONS = ['seas-normal', 'seas-elite', 'seas-abyss'] as const;
 /** What each style is, in a few words. */
 const STYLE_WORDS: Readonly<Record<string, string>> = {
   crypt: 'A crypt of the dead',
@@ -338,16 +337,15 @@ function depthsEntries(island: string, region: number, facts: IslandFacts): Dept
     const id = `depths-${island}-r${region}-n${dungeon.slot}`;
     const tier = drawnTier(id, day, open);
     const band = drawn.bands[island]?.[tier];
+    // Its tier is its skulls, its frame's tone and its line ("Elite dungeon"), so no row or glyph says it again.
     const rows: [string, string][] = [
-      ['Tier', TIER_WORDS[tier] ?? 'Normal'],
       ['Kind', STYLE_WORDS[dungeon.style] ?? dungeon.style],
       ['Company', 'Alone or with your company'],
       ['Pays', 'Kills, chests and the cache'],
       ['Drawn', 'A new one each day'],
     ];
     const glyphs: IslandGlyph[] = [
-      { icon: TIER_ICONS[tier] ?? 'seas-normal', says: `Tier: ${rows[0]?.[1] ?? ''}` },
-      ...detailGlyphs(rows.slice(1)),
+      ...detailGlyphs(rows),
       ...(tier === 2 ? [{ icon: 'revive', says: 'Five revives shared; a wipe starts it over' } as const] : []),
     ];
     const name = facts.dungeonName?.(dungeon.seed, dungeon.style) ?? 'A dungeon';

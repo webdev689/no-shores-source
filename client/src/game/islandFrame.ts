@@ -21,7 +21,8 @@ export function drawFrame(
   tier: number | null,
   wide: number,
 ): (context: OffscreenCanvasRenderingContext2D, width: number, height: number) => void {
-  const tone = tier === null ? BRASS.lit : (TONES[tier] ?? BRASS.lit);
+  // A tile of no tier keeps to its brass, so a tier's tone stands apart from it lit or at rest.
+  const tone = tier === null ? BRASS.rest : (TONES[tier] ?? BRASS.rest);
   const brass = lit ? BRASS.lit : BRASS.rest;
   return (context, canvasWidth, canvasHeight) => {
     context.clearRect(0, 0, canvasWidth, canvasHeight);
@@ -41,7 +42,7 @@ export function drawFrame(
     rect(1, height - 2, width - 2, 1, BRASS.shade);
     rect(width - 2, 1, 1, height - 2, BRASS.shade);
     // The hairline in the tile's tone, inset, brighter lit.
-    context.globalAlpha = lit ? 0.9 : 0.45;
+    context.globalAlpha = lit ? 0.9 : tier === null ? 0.45 : 0.75;
     context.strokeStyle = tone;
     context.strokeRect(4.5, 4.5, width - 9, height - 9);
     context.globalAlpha = 1;
@@ -63,7 +64,7 @@ export function drawFrame(
     for (let row = 0; row < 7; row++) {
       const half = 3 - Math.abs(row - 3);
       rect(middle - half - 1, row, half * 2 + 2, 1, brass);
-      if (half > 0) rect(middle - half, row, half * 2, 1, lit ? tone : BRASS.dark);
+      if (half > 0) rect(middle - half, row, half * 2, 1, lit || tier !== null ? tone : BRASS.dark);
     }
     if (lit) rect(middle - 1, 2, 1, 1, '#ffffff');
   };
