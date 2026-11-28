@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #270 A test holds the accounts' health answer to the deploy's commit
 - #273 The armour icons are published, and the forge draws them when their tools change
 - #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
+- #282 Dungeons and the passages' mouths are marked on the map, and the maps' legends make sense
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -132,11 +133,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   browser's console (F12) the next time a frame throws (`FrameGuard` logs each error once) or a public event is not
   drawn (it names the meshes that failed); when walking or sprinting fails to happen on demand.
 - **The DFO Pick rows** for heraldry and for halls, works and decor: `proposed` until the owner approves them.
+- **The keepers' two devices** (#282's audit): on the map each keeper wears their stall sign's device (a star, an
+  anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
+  an anchor, a locked chest); which set both should wear is the owner's
+  ([[The Map Legends as Claude Builds Them]]).
 - **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
   on hold, whose 48,000 renders publish with the repository's Cloudflare key.
 
 ## Next
 
+- **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
+  a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
+  company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) wait for
+  #281, which rebuilds that map. The passages' E words say "Light" at a Kindle and "Kindle" at a lamp, the other way
+  round from the deals' names.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
   draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
