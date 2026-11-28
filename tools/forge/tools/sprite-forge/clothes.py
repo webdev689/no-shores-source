@@ -44,6 +44,10 @@ CREASE = 3   # the fewest pixels, touching, of a shadow kept black: a crease a p
 # cloak rendered `--ungraded` (raw brightness at each share, then Daggerfall's at the same share)
 CLOTH_GRADE = {'lum': [[0.0, 16.0, 22.0, 41.0, 82.0, 119.0, 154.0, 176.0, 190.0, 199.0, 204.0, 255.0],
                        [0.0, 19.0, 19.0, 31.0, 47.0, 65.9, 79.6, 106.0, 136.4, 174.4, 212.0, 220.0]]}
+# a cloak's lining (`lining`), as bright as its outside (the owner's): its light share for share onto the outside's,
+# then the cloth's grade. Measured on the casual cloak's run and thrust, raw, its lining and its outside apart
+LINING_GRADE = {'lum': [[0.0, 29.0, 36.0, 51.0, 108.0, 152.0, 180.0, 199.0, 255.0],
+                        [0.0, 30.4, 59.3, 78.8, 108.2, 144.8, 174.4, 212.0, 220.0]]}
 CLOTH = {'linen': ((0.62, 0.62, 0.62), 0.85), 'wool': ((0.55, 0.55, 0.55), 0.95), 'silk': ((0.7, 0.7, 0.7), 0.4),
          'velvet': ((0.5, 0.5, 0.5), 0.75)}
 
@@ -513,7 +517,10 @@ def cloak(body, mats, name, hem=0.42, hooded=False, fur=False, short=False):
     `fur`, a fur collar over its shoulders (a formal cloak's), or with its hood up a hood of fur and no collar, as
     Daggerfall's hooded formal cloak wears it."""
     import drape
-    c = drape.Cloak(name, mats, hem=HIP_Z + 0.05 if short else hem, fullness=1.15 if short else 1.4)
+    lined = list(mats)   # its lining its own cloth, graded as bright as the outside (LINING_GRADE), never the inside's
+    lined[SLOT['inside']] = mats[SLOT['cloth']].copy()
+    lined[SLOT['inside']].name = 'lining.' + mats[SLOT['cloth']].name.split('.', 1)[-1]
+    c = drape.Cloak(name, lined, hem=HIP_Z + 0.05 if short else hem, fullness=1.15 if short else 1.4)
     out = [c]
     if fur and hooded:
         furred = list(mats)

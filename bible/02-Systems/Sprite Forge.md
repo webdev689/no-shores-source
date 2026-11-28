@@ -48,6 +48,8 @@ The [[Test Ground]] shows them.
   clear of the body.
 - **A cloak** (`rigcape.py`, [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]): in a move of one key (a
   crouch, a sit, a guard) it falls until it rests, so a body bent far over shows it hanging, never caught mid-fall.
+  Its lining is its own cloth, graded as bright as its outside (`clothes.py` `LINING_GRADE`), so an inside turned to
+  the eye takes the dye, never black ([[A Cloak's Inside Is as Bright as Its Outside]]).
 - **The dodge roll**: drawn by DFO for No Shores, outside its own studio, on both adult bodies and what they wear, but
   no weapon, held or worn: a weapon is not seen through a roll
   ([[DFO's Next Forge Work Comes Over, With Its Dodge Roll]]).

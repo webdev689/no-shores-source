@@ -308,6 +308,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
 - [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
+- [[A Cloak's Inside Is as Bright as Its Outside]]
 - [[Maces, Warhammers and Flails Are Worn When Put Away]]
 - [[The Crossbow Rests in the Right Hand]]
 

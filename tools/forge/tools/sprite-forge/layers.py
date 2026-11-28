@@ -1131,7 +1131,7 @@ def render(layer, anim, frame, view, per, tmp, names):
     if layer.dye == 'hair':   # its grey on its steps, each a share of the hair's light the game colours
         work = dyeable(work, ids, names, hair.materials_(), band=None if RAW['cloth'] else (hair.BAND, 0))
     elif layer.dye:   # its cloth (or metal) exactly grey, which the game dyes; every other colour of it not quite grey
-        dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb',)
+        dyed = ('metal', 'mail', 'armourmail', 'bowmetal') if layer.dye == 'metal' else ('garb', 'lining')
         # a class graded in its set's own colours (armour.SET_GRADE `ramp`: elven gold, daedric black) is never laid
         # grey for the dye, however near grey it runs
         own = tuple(c for c in dyed if 'ramp' in (forge.GRADE.get(c) or {}))
@@ -1378,7 +1378,7 @@ def main():
     probe = forge.Fighter('naked', args.body, 'axe')   # the grade's material map: every palette name
     # the wardrobe's cloth, the armour's metal and a bow's, which the game dyes; a helmed face's paint, in its own colours;
     # the brotherhood's crimson leather, graded on its own
-    names = sorted({*probe.M, *props3p.materials_(), 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
+    names = sorted({*probe.M, *props3p.materials_(), 'garb', 'lining', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
                     'spark', 'staffwood', torch3p.MATERIAL,
                     'staffknob', 'crimson', *playing.materials(), *beastfolk.materials_(), *hair.materials_(),
                     *riding.horse.MATERIAL_OF.values()})
@@ -1393,6 +1393,7 @@ def main():
         RAW['cloth'] = args.ungraded
         if not args.ungraded:
             forge.GRADE.setdefault('garb', clothes.CLOTH_GRADE)     # its cloth onto Daggerfall's, shadow and all
+            forge.GRADE.setdefault('lining', clothes.LINING_GRADE)   # a cloak's lining as bright as its outside
             forge.GRADE.setdefault('accent', clothes.CLOTH_GRADE)   # an accent's light as the cloth's, in its own hue
             forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)   # its belts, shoes and boots as the armour's
     elif args.set == 'armour':
