@@ -251,8 +251,9 @@ third person, the forge's figure and the first person's hands, and the Test Grou
 - **The world goes on.** The body is stepped every frame, with the pointer locked or not; while a menu is open,
   with nothing pressed. Click the view to look round with the mouse; the last window over the game shut where the
   mouse looks round (on foot, walking a deck, a scene of the story that wants it) takes the mouse back at once, the
-  keys and mouse played last (`Input.onShut`). A browser may still refuse it where the player freed the mouse with
-  Escape first; the [[Desktop App]] takes it for the page.
+  keys and mouse played last (`Input.onShut`). A browser lets a page take it only a few seconds after a press, and
+  Escape is none, so a window shut with Escape after a while is refused it: the lock is then owed, and taken at the
+  player's next key but Escape with no window up (`lookRound.ts`); the [[Desktop App]] takes it for the page.
 - **The room.** The node's room is the authority, always. Alone, the room crate runs in the game's worker, ticked by its
   clock, on a node file made from the same window and boxes, as the sea's does ([[Server]]); online, the server's.
 - **The fight.** The player fights as on the Test Ground, by its keys and its modules ([[Combat]]): Z readies the
