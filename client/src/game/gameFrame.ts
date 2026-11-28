@@ -7,6 +7,7 @@ import { IDLE, type InputFrame, axis, handsFree, pressTakenBy } from '../player/
 import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
+import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { type Flow, next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -187,7 +188,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
-    parts.ambience.onFoot(here.node, playing.landmass, shown.shot, here.folk, underground);
+    const feet = walker.player.body;
+    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
+    parts.ambience.onFoot(here.node, playing.landmass, shown.shot, here.folk, underground, dungeonHeard);
     const { body } = walker.player;
     // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
     const bare = parts.passages.hollowAir();

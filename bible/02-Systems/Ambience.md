@@ -35,7 +35,20 @@ every sound a Freesound recording the owner picked
 - **Where the player is.** Each frame the game tells the ambience where the camera is: on foot in a node, or at sea
   aboard the ship. `placeOf` names the place; each place is one ambience. On foot the listener stands at the eye; at
   sea it stands on its deck and everything placed rides with it. In a dungeon ([[Dungeons]]) none of the open air is
-  heard, not its wind, birds, rain or thunder: the island's ambience fades out as behind a veil.
+  heard, not its wind, birds, rain or thunder: the island's ambience fades out as behind a veil, and the dungeon's
+  comes in.
+- **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
+  as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
+  great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air
+  with water running out of sight, the mines' close rock and settling timbers), the passages' chalk as the caverns
+  and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
+  longest. Its voices are placed round the listener: drops falling, stones trickling, dust sifting down, rubble far
+  off, the rock groaning, chains, timbers, metal and a heavy door far down the halls, rats, steps of no one seen and
+  a moan far off. Where the listener stands drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the
+  top to 1 five down) the louder the drone and the wind from below and the more often the rubble, the groaning, the
+  steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
+  (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
+  fit; the rest are Freesound's, each the owner's pick on the sound sheet, silent until picked.
 - **A Breach's run.** Underground too, but heard as its own: the space under the listener (its plan's `spaceAt`) is
   the place, so walking from one into the next crossfades as places do; between spaces the last stays. Every space
   has the cave's air and a low drone under its own bed, voices of the rock and the water placed round the listener

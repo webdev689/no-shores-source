@@ -16,6 +16,7 @@ import { type BreachPlan, spaceAt } from '../../breachPlan.ts';
 import type { NodeInfo } from '../../worldData.ts';
 import { type Place, placeOf } from '../place.ts';
 import { BREACH_HEARD } from './breachHeard.ts';
+import type { DungeonHeard } from './dungeonHeard.ts';
 import type { Random } from './dsp.ts';
 import { ambienceOf, fadeGain, nearness, phasesAt, stepLevel, underground, walkedOn, wayOf } from './law.ts';
 import { type Lay, type Point3, shoreOf } from './places.ts';
@@ -124,13 +125,22 @@ export class Ambience {
       });
   }
 
-  /** The player on foot in `node` of `land`, the camera at `ear`, a social space's people walking about. Underground,
-   *  in a dungeon, none of the open air is heard: its place fades out as behind a veil; in a Breach's run, the space
-   *  under the listener is heard instead (BREACH_HEARD). By a Breach's gate its hollow is heard over the vale. */
-  onFoot(node: NodeInfo, land: Landmass, ear: Ear, folk: Heard['folk'] = [], below = false): void {
+  /** The player on foot in `node` of `land`, the camera at `ear`, a social space's people walking about. Underground
+   *  none of the open air is heard: in a dungeon its style's ambience, as `dungeon` says where the listener stands
+   *  (`dungeonHeardAt`); in a Breach's run, the space under the listener (BREACH_HEARD). By a Breach's gate its hollow
+   *  is heard over the vale. */
+  onFoot(
+    node: NodeInfo,
+    land: Landmass,
+    ear: Ear,
+    folk: Heard['folk'] = [],
+    below = false,
+    dungeon: DungeonHeard | null = null,
+  ): void {
     const breach = BREACH_HEARD.current;
     if (below) {
       if (breach && 'run' in breach) this.hearRun(node, breach.run, ear);
+      else if (dungeon) this.hearDungeon(node, dungeon, ear);
       else this.space = null;
       return;
     }
@@ -142,6 +152,14 @@ export class Ambience {
       folk,
       gate: breach && 'gate' in breach ? breach : null,
     });
+  }
+
+  /** A dungeon's ambience where the listener stands in it. */
+  private hearDungeon(node: NodeInfo, dungeon: DungeonHeard, ear: Ear): void {
+    const place = placeOf(this.continents, node);
+    const climate = place.kind === 'sea' ? 'temperate-coast' : place.climate;
+    this.space = null;
+    this.hear({ kind: 'dungeon', climate, ...dungeon }, ear.eye, ear.yaw, [0, 0], NO_LAND, { coast: 0, folk: [] });
   }
 
   /** The space of a Breach's run under the ear, or the last while it stands between them; the Descent at first. */
@@ -305,6 +323,9 @@ export class Ambience {
         rain: rainLevel(weather.rain),
         sand: weather.sand,
         fill: gate?.hum ?? 0,
+        deep: place.kind === 'dungeon' ? place.deep : 0,
+        dread: place.kind === 'dungeon' ? place.dread : 0,
+        lit: place.kind === 'dungeon' ? place.lit : 0,
       },
       weather,
       shelter: shelterOf(weather, phases),

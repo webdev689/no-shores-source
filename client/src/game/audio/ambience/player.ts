@@ -20,7 +20,7 @@ import {
 } from './law.ts';
 import { type Lay, type Point3, cityPoint, placeCall, riverNear, shorePoints } from './places.ts';
 import { BED_LOUD, SOFTER_BEDS } from './recordings.ts';
-import { scapeOf } from './breachScapes.ts';
+import { scapeOf } from './scapeOf.ts';
 import type { BedLayer, Drive, Scape, Voice } from './scapes.ts';
 import { FIGHT_NEAR_M } from './seaFight.ts';
 import { type HeardWeather, SHELTERING, THUNDER_MOST, type Thunder, gustDepth, snowSoftening } from './weatherLaw.ts';

@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import listed from '../../../../../content/audio/freesound.json' with { type: 'json' };
+import { DREAD_ROLES, coldRooms } from '../../dungeonDread.ts';
+import { askLayout, storeysOf } from '../../dungeonLayout.ts';
+import { scapeOf } from './scapeOf.ts';
+import { dungeonHeardAt } from './dungeonHeard.ts';
+import { DUNGEON_SCAPES } from './dungeonScapes.ts';
+import { DUNGEON_AMBIENCES, ambienceOf, dungeonAmbienceOf, underground } from './law.ts';
+
+const roomModule = (() => {
+  try {
+    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
+  } catch {
+    return null;
+  }
+})();
+
+const scapes = Object.values(DUNGEON_SCAPES);
+const recordingsOf = (scape: (typeof scapes)[number]) => [
+  ...scape.beds.map((layer) => layer.recorded),
+  ...scape.voices.map((voice) => voice.recorded),
+];
+
+test("each style's ambience is detailed: its own air, the drone and the torch, many voices, its own room", () => {
+  for (const key of DUNGEON_AMBIENCES) {
+    const scape = DUNGEON_SCAPES[key];
+    assert.equal(scapeOf(key), scape);
+    assert.ok(underground(key), `${key}: no hour or weather reaches it`);
+    const beds = scape.beds.map((layer) => layer.recorded);
+    assert.ok(beds.length >= 5, `${key}: its beds`);
+    assert.ok(beds.includes('amb.breach.drone') && beds.includes('amb.dungeon.torch'), key);
+    assert.ok(scape.voices.length >= 10, `${key}: its voices`);
+    for (const voice of scape.voices) assert.equal(voice.at, 'cave', `${key}: ${voice.recorded}`);
+  }
+  assert.equal(new Set(scapes.map((scape) => JSON.stringify(scape.room))).size, scapes.length, 'no two rooms alike');
+  assert.equal(
+    DUNGEON_SCAPES['dungeon.sanctum'].room.seconds,
+    Math.max(...scapes.map((scape) => scape.room.seconds)),
+    "the temple's tail the longest",
+  );
+});
+
+test('every sound a dungeon plays is a Freesound cue, and every amb.dungeon cue is played', () => {
+  const cues = new Map(listed.cues.map((cue) => [cue.id, cue]));
+  const played = new Set(scapes.flatMap(recordingsOf));
+  for (const recorded of played) assert.ok(cues.has(recorded), `${recorded} is listed`);
+  for (const id of cues.keys()) if (id.startsWith('amb.dungeon.')) assert.ok(played.has(id), `${id} is played`);
+});
+
+test('the deep, the dread and the torch drive their layers alone: none drives the air of a style', () => {
+  for (const scape of scapes) {
+    const [air] = scape.beds;
+    assert.equal(air?.drive, undefined, `${scape.title}: its own air always`);
+    const driven = (drive: string) => scape.voices.filter((voice) => voice.drive === drive).length;
+    assert.ok(driven('dread') >= 3 && driven('deep') >= 2, scape.title);
+  }
+});
+
+test("a style's ambience: the passages' chalk as the caverns, their barrow as the crypt, an unknown style as the crypt", () => {
+  assert.equal(dungeonAmbienceOf('mines'), 'dungeon.mines');
+  assert.equal(dungeonAmbienceOf('chalk'), 'dungeon.caverns');
+  assert.equal(dungeonAmbienceOf('barrow'), 'dungeon.crypt');
+  assert.equal(dungeonAmbienceOf('nowhere'), 'dungeon.crypt');
+  const place = { kind: 'dungeon', climate: 'swamp', style: 'halls', deep: 0.2, dread: 0, lit: 1 } as const;
+  assert.equal(ambienceOf(place), 'dungeon.halls');
+});
+
+test('where the listener stands: its style, deeper by its storey, dread in a room of dread, unlit in a cold room', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  let [dreadSeen, coldSeen, deepest] = [false, false, 0];
+  for (const seed of [11, 23, 37, 41, 59, 61, 73, 89]) {
+    const layout = askLayout(roomModule, { seed, style: 'crypt', name: '' });
+    const cold = coldRooms(layout);
+    const plane = layout.columns * layout.rows;
+    layout.rooms.forEach((room, number) => {
+      // One of the room's own cells: a ring's middle is rock.
+      const index = layout.cells.indexOf(number);
+      const [storey, inPlane] = [Math.floor(index / plane), index % plane];
+      const z = -storey * (layout.storeyM ?? 8);
+      const [column, row] = [inPlane % layout.columns, Math.floor(inPlane / layout.columns)];
+      const point = [(column + 0.5) * layout.cell, (row + 0.5) * layout.cell, z] as const;
+      const heard = dungeonHeardAt(layout, point);
+      assert.equal(heard.dread, DREAD_ROLES.has(room.role) ? 1 : 0, `${room.name}`);
+      assert.equal(heard.lit, cold.has(number) ? 0 : 1, `${room.name}`);
+      assert.ok(Math.abs(heard.deep - (0.2 + 0.8 * Math.min(1, storey / 4))) < 1e-9, `${room.name}`);
+      [dreadSeen, coldSeen] = [dreadSeen || heard.dread === 1, coldSeen || heard.lit === 0];
+      deepest = Math.max(deepest, heard.deep);
+    });
+    assert.ok(storeysOf(layout) >= 1);
+  }
+  assert.ok(dreadSeen && coldSeen && deepest > 0.5, 'dread rooms, cold rooms and deep storeys are heard');
+});

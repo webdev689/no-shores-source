@@ -287,6 +287,28 @@ function heardKeys(context: { after: (done: () => void) => void }) {
   return { keys, last };
 }
 
+test("in a dungeon its style's ambience is heard, driven by where the listener stands; with none, silence", (context) => {
+  const { keys, last } = heardKeys(context);
+  const fake = fakeAudio();
+  const ambience = new Ambience(world, () => fake, { random: seeded(5) });
+  const ear = { eye: [10, 10, -16] as const, yaw: 0 };
+  const step = (seconds: number, dungeon: { style: string; deep: number; dread: number; lit: number } | null) => {
+    for (let time = 0; time < seconds; time += 0.1) {
+      keys.push([]);
+      ambience.onFoot(patrol, land, ear, [], true, dungeon);
+      ambience.frame(0.1);
+      (fake.audio as { currentTime: number }).currentTime += 0.1;
+    }
+  };
+  step(CROSSFADE_S + 1, { style: 'mines', deep: 0.6, dread: 1, lit: 0 });
+  assert.deepEqual(keys.at(-1), ['dungeon.mines']);
+  const drives = last.heard?.drives;
+  assert.deepEqual([drives?.deep, drives?.dread, drives?.lit, drives?.rain], [0.6, 1, 0, 0], 'its drives, no rain');
+  assert.deepEqual(last.heard?.phases, { dawn: 0, day: 1, dusk: 0, night: 0 }, 'no hour is told');
+  step(CROSSFADE_S + 1, { style: 'chalk', deep: 0.2, dread: 0, lit: 1 });
+  assert.deepEqual(keys.at(-1), ['dungeon.caverns'], "a passage's chalk sounds as the caverns");
+});
+
 test("in a Breach's run the space under the ear is heard, kept between spaces, and no strike thunders", (context) => {
   const thundered = mock.method(ScapePlayer.prototype, 'thunder', () => undefined);
   context.after(() => {
