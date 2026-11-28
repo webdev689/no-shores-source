@@ -17,9 +17,28 @@ const PANEL = 'rgba(238, 222, 190, 0.92)';
  *  its two columns of holders, and its inset from the map's corner. */
 const KEY = { padding: 7, line: 16, rowGap: 2, swatch: [20, 12], gap: 5, columnGap: 12, inset: 10 } as const;
 /** The groups' titles, and the difficulty ramp: its words either side and its steps across the levels. */
-const TITLES = { holders: 'Held by', levels: 'Levels' } as const;
+const TITLES = { holders: 'Waters', levels: 'Foe levels', marks: 'Marks' } as const;
 const RAMP = { from: '1', to: '30', steps: 9, step: 6 } as const;
 const RAMP_LEVELS = Array.from({ length: RAMP.steps }, (unused, step) => 1 + (step * 29) / (RAMP.steps - 1));
+
+/** Every mark the sea's chart draws, as its key says it, in two columns: where ships dock and what is no port now,
+ *  a sea locked, an island found and a cove, a quest's place, the player's ship, the company's and other players'
+ *  ships, and a hostile ship. */
+export const SEA_MARKS = [
+  ['port', 'Port'],
+  ['ruin', 'Ruined port'],
+  ['lock', 'Locked sea'],
+  ['isle', 'Island'],
+  ['cove', 'Cove'],
+  ['quest', 'Quest'],
+  ['ship', 'Your ship'],
+  ['company', 'Your company'],
+  ['player', 'Other ships'],
+  ['hostile', 'Hostile ship'],
+] as const;
+export type SeaMark = (typeof SEA_MARKS)[number][0];
+/** The marks' rows under their title. */
+const MARK_ROWS = Math.ceil(SEA_MARKS.length / 2);
 
 /** Where the key stands: the corner of the map, and its box in ink pixels. */
 export type Corner = 'lower-left' | 'lower-right' | 'upper-left' | 'upper-right';
@@ -45,9 +64,14 @@ export function keySize(painter: Measure): { width: number; height: number } {
   const ramp =
     width(TITLES.levels) + KEY.gap * 2 + width(RAMP.from) + KEY.gap * 2 + RAMP.steps * RAMP.step + width(RAMP.to);
   const holders = (columns[0] ?? 0) + KEY.columnGap + (columns[1] ?? 0);
+  const marks = [0, 1].map((column) =>
+    Math.max(...SEA_MARKS.filter((unused, index) => index % 2 === column).map(([, words]) => item(words))),
+  );
+  const marked = (marks[0] ?? 0) + KEY.columnGap + (marks[1] ?? 0);
+  const lines = 5 + MARK_ROWS;
   return {
-    width: KEY.padding * 2 + Math.max(width(TITLES.holders), holders, ramp),
-    height: KEY.padding * 2 + 4 * KEY.line + 3 * KEY.rowGap,
+    width: KEY.padding * 2 + Math.max(width(TITLES.holders), holders, ramp, marked),
+    height: KEY.padding * 2 + lines * KEY.line + (lines - 1) * KEY.rowGap,
   };
 }
 
@@ -233,9 +257,15 @@ function paintSwatch(painter: KeyPainter, holder: WaterHolder, x: number, y: num
   painter.restore();
 }
 
-/** The key's panel at `place`, `scale` times its units: framed by a double rule, the holders' title over their
- *  swatches and words in two columns, then the levels' title and the ramp, "1" to "30". */
-export function paintKey(painter: KeyPainter, place: KeyPlace, scale: number): void {
+/** The key's panel at `place`, `scale` times its units: framed by a double rule, the waters' title over their
+ *  swatches and words in two columns, the foes' levels' title and the ramp, "1" to "30", then the marks' title over
+ *  each mark (`sample` paints one about a point, units) and its words, in two columns. */
+export function paintKey(
+  painter: KeyPainter,
+  place: KeyPlace,
+  scale: number,
+  sample: (mark: SeaMark, x: number, y: number) => void,
+): void {
   const { box } = place;
   painter.save();
   painter.translate(box.x, box.y);
@@ -268,6 +298,19 @@ export function paintKey(painter: KeyPainter, place: KeyPlace, scale: number): v
     item(words, holder, x, line(1 + Math.floor(index / 2)));
   });
   paintRamp(painter, KEY.padding, line(3));
+  painter.fillStyle = INK;
+  painter.fillText(TITLES.marks, KEY.padding, line(4));
+  const marksFirst = Math.max(
+    ...SEA_MARKS.filter((unused, index) => index % 2 === 0).map(
+      ([, words]) => KEY.swatch[0] + KEY.gap + measure(words),
+    ),
+  );
+  SEA_MARKS.forEach(([mark, words], index) => {
+    const [x, y] = [KEY.padding + (index % 2 === 0 ? 0 : marksFirst + KEY.columnGap), line(5 + Math.floor(index / 2))];
+    sample(mark, x + KEY.swatch[0] / 2, y);
+    painter.fillStyle = INK;
+    painter.fillText(words, x + KEY.swatch[0] + KEY.gap, y);
+  });
   painter.restore();
 }
 

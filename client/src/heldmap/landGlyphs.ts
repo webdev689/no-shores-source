@@ -20,44 +20,37 @@ export type KeeperGlyph =
   | 'stormcallers'
   | 'lamplighters'
   | 'veiled';
-export type MissionGlyph = 'kindle' | 'hold' | 'hunt' | 'reckoning' | 'gauntlet' | 'ambush' | 'sever';
+export type MissionGlyph =
+  'kindle' | 'hold' | 'hunt' | 'reckoning' | 'gauntlet' | 'ambush' | 'sever' | 'strongbox' | 'reliquary';
 export type SiteGlyph =
-  'landing' | 'event' | 'gate' | 'door' | 'passage' | 'dungeon' | 'objective' | 'foes' | 'beacon' | MissionGlyph;
+  | 'board'
+  | 'landing'
+  | 'event'
+  | 'gate'
+  | 'door'
+  | 'passage'
+  | 'dungeon'
+  | 'objective'
+  | 'foes'
+  | 'beacon'
+  | 'lamp'
+  | 'litLamp'
+  | MissionGlyph;
 export type ResourceGlyph = 'resource';
 export type LandGlyph = KeeperGlyph | SiteGlyph | ResourceGlyph;
 
-/** Every glyph in the order the table lists them: the keepers, the sites, the resources. */
-export const GLYPHS: readonly LandGlyph[] = [
-  'mage',
-  'vault',
-  'weaponsmith',
-  'armorsmith',
-  'tailor',
-  'tack',
-  'stormcallers',
-  'lamplighters',
-  'veiled',
-  'harbourmaster',
-  'mail',
-  'chandler',
-  'landing',
-  'event',
-  'gate',
-  'door',
-  'passage',
-  'dungeon',
-  'objective',
-  'kindle',
-  'hold',
-  'hunt',
-  'reckoning',
-  'gauntlet',
-  'ambush',
-  'sever',
-  'foes',
-  'beacon',
-  'resource',
+/** The glyphs in the groups the table keys them by, each group in its order: the keepers and what else stands in a
+ *  town, the factions, the ways in and through (where players land, gates, doors, the passages' mouths, dungeons),
+ *  what is met on the land, and the passages' lamps and deals. */
+export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
+  ['mage', 'vault', 'weaponsmith', 'armorsmith', 'tailor', 'tack', 'harbourmaster', 'mail', 'chandler', 'board'],
+  ['stormcallers', 'lamplighters', 'veiled'],
+  ['landing', 'gate', 'door', 'passage', 'dungeon'],
+  ['event', 'beacon', 'foes', 'objective', 'resource'],
+  ['lamp', 'litLamp', 'kindle', 'hold', 'hunt', 'reckoning', 'gauntlet', 'ambush', 'sever', 'strongbox', 'reliquary'],
 ];
+/** Every glyph in the order the table lists them. */
+export const GLYPHS: readonly LandGlyph[] = GLYPH_GROUPS.flat();
 export const isGlyph = (name: string): name is LandGlyph => (GLYPHS as readonly string[]).includes(name);
 
 /** Units either side of a glyph's middle, and of a resource's smaller one. */
@@ -327,9 +320,10 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
     line(painter, 1.5, [-3.5, -3.2], [0, 0.2], [3.5, -3.2]);
     line(painter, 1.5, [-3.5, 0.6], [0, 4.0], [3.5, 0.6]);
   },
-  event: (painter) => {
-    badge(painter, 'diamond', ROUTE);
-    painter.fillStyle = PARCHMENT;
+  // The bounty board's own "!" on its gold diamond, as it stands over the board in the town.
+  board: (painter) => {
+    badge(painter, 'diamond', GOLD);
+    painter.fillStyle = INK;
     filled(painter, [
       [-0.9, -4.6],
       [0.9, -4.6],
@@ -337,6 +331,18 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
       [-0.5, 1.2],
     ]);
     disc(painter, [0, 3.2], 1.0);
+  },
+  // A pennant on its pole, in the route's red-brown diamond: where a public event is fought.
+  event: (painter) => {
+    badge(painter, 'diamond', ROUTE);
+    painter.strokeStyle = PARCHMENT;
+    painter.fillStyle = PARCHMENT;
+    line(painter, 1.2, [-2, 4.4], [-2, -4.4]);
+    filled(painter, [
+      [-2, -4.4],
+      [3.6, -2.5],
+      [-2, -0.6],
+    ]);
   },
   gate: (painter) => {
     badge(painter, 'square', INK);
@@ -362,21 +368,12 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
     painter.fillStyle = INK;
     painter.fillRect(-3.4, 0.6, 6.8, 1.3);
   },
-  // A sealed door's arch, an arrow pointing down in it: the way down into the passages.
-  passage: (painter) => {
-    badge(painter, 'square', INK);
-    painter.fillStyle = PARCHMENT;
-    painter.beginPath();
-    painter.moveTo(-2.8, 4.4);
-    painter.lineTo(-2.8, -0.6);
-    painter.arc(0, -0.6, 2.8, Math.PI, 0);
-    painter.lineTo(2.8, 4.4);
-    painter.closePath();
-    painter.fill();
-    painter.strokeStyle = INK;
-    line(painter, 1.2, [0, -2], [0, 3]);
-    line(painter, 1.2, [-1.7, 1.2], [0, 3], [1.7, 1.2]);
-  },
+  // Steps going down on the passages' ringed disc: the way down into them.
+  passage: (painter) =>
+    mission(painter, () => {
+      painter.strokeStyle = INK;
+      line(painter, 1.3, [-4, -2.6], [-1.4, -2.6], [-1.4, 0], [1.2, 0], [1.2, 2.6], [4, 2.6]);
+    }),
   // A bone skull, as the dungeons' tiers are counted in skulls.
   dungeon: (painter) => {
     painter.fillStyle = BONE;
@@ -400,6 +397,8 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
     ]);
     for (const x of [-1.3, 0, 1.3]) line(painter, 0.8, [x, 4], [x, 5.6]);
   },
+  lamp: (painter) => lamp(painter, false),
+  litLamp: (painter) => lamp(painter, true),
   objective: (painter) => {
     painter.fillStyle = PARCHMENT;
     disc(painter, [0, 0], GLYPH_HALF - 0.5);
@@ -430,9 +429,15 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
       ] as const)
         line(painter, 1.3, [x * 1.4, y * 1.4], [x * 4, y * 4]);
     }),
+  // Three to bring down: three heads.
   reckoning: (painter) =>
     mission(painter, () => {
-      for (const x of [-2.2, 0, 2.2]) line(painter, 1.2, [x, -3], [x, 3]);
+      for (const at of [
+        [0, -2.4],
+        [-2.6, 2],
+        [2.6, 2],
+      ] as const)
+        disc(painter, at, 1.6);
     }),
   gauntlet: (painter) =>
     mission(painter, () =>
@@ -445,14 +450,44 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
         [-0.4, 0],
       ]),
     ),
+  // Waves to beat: two of them.
   ambush: (painter) =>
     mission(painter, () => {
-      for (const y of [-1.6, 1.6]) line(painter, 1.4, [-3.6, y], [3.6, y]);
+      const wave = (y: number) =>
+        Array.from({ length: 9 }, (unused, step): Point2 => [-3.8 + step * 0.95, y - Math.sin(step * 0.785) * 1.1]);
+      for (const y of [-1.6, 1.8]) line(painter, 1.3, ...wave(y));
     }),
+  // Three tally posts, struck through: broken.
   sever: (painter) =>
     mission(painter, () => {
-      line(painter, 1.6, [-1, -3.8], [-1, -0.6]);
-      line(painter, 1.6, [1, 0.6], [1, 3.8]);
+      for (const x of [-2.2, 0, 2.2]) line(painter, 1.2, [x, -3], [x, 3]);
+      line(painter, 1.2, [-3.8, 2.4], [3.8, -2.4]);
+    }),
+  // A vault: a strongbox, its lid's seam and its lock.
+  strongbox: (painter) =>
+    mission(painter, () => {
+      painter.fillRect(-3.6, -2.2, 7.2, 5.4);
+      painter.fillStyle = PARCHMENT;
+      painter.fillRect(-3.6, -0.5, 7.2, 0.8);
+      disc(painter, [0, 1.7], 0.8);
+    }),
+  // A reliquary: a casket under a peaked lid, a gem on it.
+  reliquary: (painter) =>
+    mission(painter, () => {
+      filled(painter, [
+        [-3.4, 3.4],
+        [3.4, 3.4],
+        [3.4, -0.4],
+        [0, -3.8],
+        [-3.4, -0.4],
+      ]);
+      painter.fillStyle = PARCHMENT;
+      filled(painter, [
+        [0, -0.2],
+        [1.1, 1.1],
+        [0, 2.4],
+        [-1.1, 1.1],
+      ]);
     }),
   beacon: (painter) => {
     painter.fillStyle = PARCHMENT;
@@ -476,6 +511,19 @@ function mission(painter: Painter, device: () => void): void {
   painter.fillStyle = ROUTE;
   ring(painter, [0, 0], 6.2, 1.4);
   device();
+}
+
+/** A passage's lamp: its lamp in the ink on a parchment disc ringed in the ink; lit, its flame burns gold over it. */
+function lamp(painter: Painter, lit: boolean): void {
+  painter.fillStyle = PARCHMENT;
+  disc(painter, [0, 0], GLYPH_HALF - 0.5);
+  painter.strokeStyle = INK;
+  ring(painter, [0, 0], GLYPH_HALF - 0.5, 1.3);
+  painter.fillStyle = INK;
+  filled(painter, outline(LAMP, 9, [0, 1.6]));
+  if (!lit) return;
+  painter.fillStyle = GOLD;
+  filled(painter, outline(FLAME, 9, [0, 1.6]));
 }
 
 /** A resource node's device on its small ring: a cut stone, its facets in the parchment, whatever the island gives. */

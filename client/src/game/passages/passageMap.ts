@@ -24,7 +24,8 @@ export const DEAL_KINDS: Readonly<Record<Exclude<PassageDeal, 'lamp'>, string>> 
   reliquary: 'Reliquary',
 };
 
-/** Each deal's glyph and what the map's table calls it: a mission's its kind's own, the rest the land map's. */
+/** Each deal's glyph and what the map's table calls it: a mission's, a vault's and a reliquary's its kind's own on the
+ *  passages' ringed disc, a lamp's its lamp, a skirmish's and a vein's the land map's foes and resource. */
 export const DEAL_MARKS: Readonly<Record<PassageDeal, { readonly glyph: LandGlyph; readonly word: string }>> = {
   skirmish: { glyph: 'foes', word: 'Skirmish' },
   kindle: { glyph: 'kindle', word: 'Kindle' },
@@ -34,11 +35,14 @@ export const DEAL_MARKS: Readonly<Record<PassageDeal, { readonly glyph: LandGlyp
   gauntlet: { glyph: 'gauntlet', word: 'Gauntlet' },
   ambush: { glyph: 'ambush', word: 'Ambush' },
   sever: { glyph: 'sever', word: 'Sever' },
-  vault: { glyph: 'door', word: 'Vault' },
+  vault: { glyph: 'strongbox', word: 'Vault' },
   vein: { glyph: 'resource', word: 'Vein' },
-  reliquary: { glyph: 'vault', word: 'Reliquary' },
-  lamp: { glyph: 'beacon', word: 'A lamp' },
+  reliquary: { glyph: 'reliquary', word: 'Reliquary' },
+  lamp: { glyph: 'lamp', word: 'Lamp' },
 };
+
+/** The public way, as a sign, the mouths' card and the map's table say it. */
+export const PUBLIC_WAY = 'Public way';
 
 /** A lamp by its number, as the map, the mouths' choice and the tracker say it: "Lamp 2". */
 export const lampWords = (lamp: number): string => `Lamp ${lamp}`;
@@ -89,14 +93,18 @@ export function passageSheet(
   const margin = MARGIN * Math.max(east - west, south - north, 1);
   const origin: Point2 = [west - margin, north - margin];
   const local = (place: Point2): Point2 => [place[0] - origin[0], place[1] - origin[1]];
-  const marks: LandMark[] = web.zones.map((zone) => ({ ...DEAL_MARKS[zone.deal], at: local(zone.at) }));
-  if (patrol) marks.push({ glyph: 'gate', at: local(patrol.at), word: patrol.name });
+  // A lamp lit this week burns on the map; the patrol zone is the way in, its mouths' mark, named beside it.
+  const lit = (zone: PassageZone) => zone.lamp !== null && where.lit.includes(zone.lamp);
+  const marks: LandMark[] = web.zones.map((zone) => ({
+    ...(lit(zone) ? { glyph: 'litLamp' as const, word: 'Lit lamp' } : DEAL_MARKS[zone.deal]),
+    at: local(zone.at),
+  }));
+  if (patrol) marks.push({ glyph: 'passage', at: local(patrol.at), word: 'Way in' });
   // Each zone named by its foes' levels alone, its glyph and the table saying its kind; a lamp by its number too, and
   // lit this week said to be.
   const label = (zone: PassageZone): string[] => {
-    const lit = zone.lamp !== null && where.lit.includes(zone.lamp) ? ' lit' : '';
-    const lamp = zone.lamp !== null ? [`${lampWords(zone.lamp)}${lit}`] : [];
-    return [...lamp, ...(zone.levels ? [levelsWords(zone.levels)] : [])];
+    const lamp = zone.lamp !== null ? [`${lampWords(zone.lamp)}${lit(zone) ? ' lit' : ''}`] : [];
+    return [...lamp, ...(zone.levels ? [`Foes ${levelsWords(zone.levels)}`] : [])];
   };
   const hard = (zone: PassageZone) => tooHard(zone, where.level ?? null);
   const come = where.come.flatMap((number) => {
@@ -106,13 +114,14 @@ export function passageSheet(
   const path = [...(patrol ? [local(patrol.at)] : []), ...come, local(here.at)];
   const ways = here.onward.flatMap((number) => {
     const zone = byNumber.get(number);
-    return zone ? [{ track: false, width: WAY_M, points: [local(here.at), local(zone.at)] }] : [];
+    return zone ? [{ track: false, width: WAY_M, points: [local(here.at), local(zone.at)], word: 'Ways on' }] : [];
   });
   // Every way of the web, faint, so a route can be planned past the ways on from here.
   const webWays = web.zones.flatMap((zone) =>
     zone.onward.flatMap((number) => {
       const to = byNumber.get(number);
-      return to ? [{ track: false, faint: true, width: WAY_M, points: [local(zone.at), local(to.at)] }] : [];
+      const points = [local(zone.at), local(to?.at ?? zone.at)];
+      return to ? [{ track: false, faint: true, width: WAY_M, points, word: 'Other ways' }] : [];
     }),
   );
   // The week's public way, inked from zone to zone, so players in public rooms find where the others pass.
@@ -122,7 +131,7 @@ export function passageSheet(
       : zone.onward.flatMap((number) => {
           const to = byNumber.get(number);
           return to?.public
-            ? [{ track: false, inked: true, width: WAY_M, points: [local(zone.at), local(to.at)] }]
+            ? [{ track: false, inked: true, width: WAY_M, points: [local(zone.at), local(to.at)], word: PUBLIC_WAY }]
             : [];
         }),
   );
@@ -144,7 +153,7 @@ export function passageSheet(
     paths: [
       ...webWays,
       ...publicWay,
-      ...(path.length > 1 ? [{ track: true, width: WAY_M, points: path }] : []),
+      ...(path.length > 1 ? [{ track: true, width: WAY_M, points: path, word: 'The way you came' }] : []),
       ...ways,
     ],
     standing: [],
@@ -152,10 +161,13 @@ export function passageSheet(
     overhead: [],
     plants: [],
     ring: [],
-    places: web.zones.flatMap((zone) => {
-      const name = label(zone).join(' · ');
-      return name ? [{ name, at: local(zone.at), near: true, loss: hard(zone) }] : [];
-    }),
+    places: [
+      ...web.zones.flatMap((zone) => {
+        const name = label(zone).join(' · ');
+        return name ? [{ name, at: local(zone.at), near: true, loss: hard(zone) }] : [];
+      }),
+      ...(patrol ? [{ name: patrol.name, at: local(patrol.at), near: true }] : []),
+    ],
     marks,
   };
   return { sheet, you: local(here.at) };

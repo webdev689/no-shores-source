@@ -91,7 +91,10 @@ const water = (name: string, holder: WaterNamed['holder'], levels: [number, numb
 });
 
 test('the status line names the water, its band and its holder', () => {
-  assert.equal(waterWords(water('The Fen Deeps', 'grey-tithe', [22, 26])), 'The Fen Deeps, levels 22-26, Grey Tithe');
+  assert.equal(
+    waterWords(water('The Fen Deeps', 'grey-tithe', [22, 26])),
+    'The Fen Deeps, levels 22-26, The Grey Tithe',
+  );
   assert.equal(waterWords(water('The Lantern Sea', 'home', [1, 4])), 'The Lantern Sea, Overlook’s home waters');
   assert.equal(waterWords(water('The Mistwrack', 'lattice', [16, 19])), 'The Mistwrack, levels 16-19, The Lattice');
   for (const each of [
@@ -107,8 +110,8 @@ test('the voyage’s line says when a hostile ship is first sighted, and when th
   watch.step(0.1, [], ship, water('The Windward Levy', 'grey-tithe', [19, 22]));
   assert.equal(watch.words, null, 'the first water is the one it is in, not one entered');
   watch.step(0.1, [], ship, deeps);
-  assert.equal(watch.words, 'Entering The Fen Deeps, levels 22-26, Grey Tithe.');
-  assert.equal(watch.waterWords, 'The Fen Deeps, levels 22-26, Grey Tithe');
+  assert.equal(watch.words, 'Entering The Fen Deeps, levels 22-26, The Grey Tithe.');
+  assert.equal(watch.waterWords, 'The Fen Deeps, levels 22-26, The Grey Tithe');
   watch.step(0.1, [hostile(5, 12_000, { hull: 2 }), hostile(6, 20_000)], ship, deeps);
   assert.equal(watch.words, 'A Tithe Brig sighted, 12.0 km off.', 'the nearest first');
   watch.step(SAID_S, [hostile(5, 11_000, { hull: 2 }), hostile(6, 19_000)], ship, deeps);
