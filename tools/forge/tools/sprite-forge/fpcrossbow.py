@@ -162,8 +162,8 @@ def _toned(m, node, tone):
 
 
 def dress(m, metal='iron'):
-    """`m` dressed for the eye, its colours its own: its wood matte, its metal more lamp-lit than mirrored, each toned to
-    the owner's picture at rest (`metal`'s own tone for its metal)."""
+    """`m` dressed for the eye, its colours its own: its wood matte, its metal more lamp-lit than mirrored, each toned
+    to the owner's picture at rest (`metal`'s own tone for its metal)."""
     wood = m.name.lower().startswith('wood')
     look = WOOD_LOOK if wood else METAL_LOOK
     for node in list(m.node_tree.nodes) if m.node_tree else ():

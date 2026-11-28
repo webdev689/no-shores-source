@@ -72,7 +72,8 @@ async function withHands(
 
 /** Each gun's name among the forge's held layers. */
 const GUN_ARCHIVE = { thunderlock: 'THUNDERLOCK', pistolet: 'PISTOLET' } as const;
-/** A gun's sprint, its carry at a run, sits this far under the screen's foot so the stride's dip never shows its cut. */
+/** A gun's sprint, its carry at a run, sits this far under the screen's foot so the stride's dip never shows its
+ *  cut. */
 const CARRY_SUNK = 4;
 
 /** A gun's frame (`record` 0 its shot, 1 its carry at a run): the gun as drawn, plain or gilded, under the hands in the
@@ -110,7 +111,7 @@ export async function flaskPicture(source: FrameSource, hands: string | null, fr
   return laid && { ...laid, at: [DESIGN_WIDTH - laid.width, DESIGN_HEIGHT - laid.height] };
 }
 
-/** A crossbow's strip: seven cells side by side, each the owner's frame at its top left with the stock carried on past
+/** A crossbow's strip: seven cells side by side, each the frame at its top left with the stock carried on past
  *  its right and bottom edges. */
 const CROSSBOW = { cells: 7, cellWidth: 282, cellHeight: 204, frameWidth: 218, frameHeight: 156 } as const;
 /** The metals a crossbow is made in, each its own model and colours; any other metal is drawn as steel. */

@@ -1038,8 +1038,8 @@ def render(layer, anim, frame, view, per, tmp, names):
     """A layer's frame: its colour (graded as the forge grades) and its depth, cut to the box it fills, with that
     box's corner on the work frame; None where the layer draws nothing."""
     p, gear = pose(anim, frame, view, per, layer.weapon)
-    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place; at rest, by its stock in the right
-        W = p.world()                # fist, hanging at the side
+    if layer.weapon == 'crossbow':   # held where the bow is held, in the bow's place; at rest, by its stock in the
+        W = p.world()                # right fist, hanging at the side
         held = (crossbow_frame(*poses.xbow_in_right(p)) if anim in poses.AT_REST.values()
                 else crossbow_frame(*gear['xbow']) if 'xbow' in gear else crossbow_fallen(gear['axe']) if 'axe' in gear
                 else crossbow_at(gear['bow'], W['farm_L'].translation, W['hand_L'].translation))
