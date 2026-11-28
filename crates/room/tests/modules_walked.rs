@@ -47,7 +47,7 @@ fn zone(id: &str) -> Vale {
     let laid = layouts.iter().find(|laid| laid.id == id).expect("the zone lays out");
     let node = nodes.iter().find(|node| node.id == laid.id).expect("the node bakes");
     Vale {
-        floor: Floor::Land(Box::new(node.ground.clone())),
+        floor: Floor::land(node.ground.clone()),
         blocks: Blocks::new(node.boxes.iter().map(Block::from_floats).collect()),
         solids: laid.seating.solids.clone(),
         map: laid.map.clone(),

@@ -128,6 +128,26 @@ fn a_companion_40_m_from_their_leader_or_6_m_below_them_is_put_back_at_their_pla
 }
 
 #[test]
+fn a_companion_left_inside_a_boss_ring_is_not_put_back_beside_a_leader_across_it() {
+    let mut room = room();
+    let grid = |value: f64| {
+        serde_json::json!({ "width": 4, "height": 4, "left_m": -2000.0, "top_m": -2000.0, "cell_m": 1000.0,
+            "first_column": 0, "first_row": 0, "data": vec![value; 16] })
+    };
+    let ground = serde_json::json!({ "land": grid(0.0), "lake_level": vec![-50.0; 16], "rivers": [], "roads": [],
+        "towns": [], "coast": grid(5000.0), "across": grid(-50.0), "pads": [], "seed": 7 });
+    let ring = movement::Fence { x: 0.0, y: 0.0, radius: 20.0 };
+    room.floor = crate::Floor::Land(Box::new(serde_json::from_value(ground).unwrap()), Some(ring));
+    let (player, ids) = with_officers(&mut room, &[Post::Bosun], 3);
+    stand_player(&mut room, player, 0.0, 0.0, 0.0);
+    room.tick();
+    stand_player(&mut room, player, 0.0, -41.0, 0.0);
+    room.tick();
+    let (_, companion) = companions(&room)[&ids[0]];
+    assert!(ring.holds(companion.body.x, companion.body.y), "kept inside: {:?}", feet(&companion));
+}
+
+#[test]
 fn a_companion_fights_a_factions_foe_near_their_leader_and_their_kill_pays_the_leader_and_the_officers_ashore() {
     let mut room = room();
     let (player, ids) = with_officers(&mut room, &[Post::FirstMate], 1);

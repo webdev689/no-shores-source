@@ -49,7 +49,7 @@ fn overlook() -> &'static Overlook {
             .into_iter()
             .map(|[min_x, min_y, max_x, max_y, top, bottom]| Block { min_x, min_y, max_x, max_y, top, bottom })
             .collect();
-        Overlook { floor: Floor::Land(Box::new(landmass.surface.clone())), blocks, avenue, plan }
+        Overlook { floor: Floor::land(landmass.surface.clone()), blocks, avenue, plan }
     })
 }
 

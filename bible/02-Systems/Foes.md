@@ -190,6 +190,9 @@ strikes ([[Public Events]]).
   "Arrivals"). With nothing stirring it, a garrison foe keeps to its place: one a stir drew off, or an
   ally walking past moved, walks back to it once idle. While its group walks its beat it keeps up with its place,
   walking at the share of a walk that its distance behind is of 2 m, its own walk at most, and faces its way.
+- **In a boss's ring.** While a boss's ring stands ([[Boss Rings]]), a foe fights no one across it, and one inside it
+  gives up no one inside however far or high, lets a target across it go with its fight and its phase kept, and walks
+  home neither leashed nor after a search: it looks about where it stands.
 - **Its group.** A garrison foe does as its group asks ([[Enemies]], "A garrison";
   [[Foes Fight in Groups That Lead, Break and Give Ground, After Bungie]]; the numbers are Claude's,
   [[Foe Groups as Claude Builds Them]]):

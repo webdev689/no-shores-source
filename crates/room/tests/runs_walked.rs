@@ -130,7 +130,7 @@ fn zones_of(id: &str) -> Vec<Zone> {
             let node = nodes.iter().find(|node| node.id == laid.id).expect("the node bakes");
             Zone {
                 id: laid.id.clone(),
-                floor: Floor::Land(Box::new(node.ground.clone())),
+                floor: Floor::land(node.ground.clone()),
                 blocks: Blocks::new(node.boxes.iter().map(Block::from_floats).collect()),
                 runs: laid.runs.clone(),
                 terraces: laid.basins.iter().flat_map(|basin| basin.terraces.iter().copied()).collect(),

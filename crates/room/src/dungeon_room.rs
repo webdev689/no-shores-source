@@ -98,7 +98,7 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
             solids.extend(blocks.iter().map(|pad| Block { top: pad.top.max(pad.bottom + agent.height), ..*pad }));
             NavMesh::bake_anchored(&solids, &crate::dungeon_bake::Lowest(ground), bounds, &agent, anchor)
         }
-        Floor::Flat | Floor::Dark | Floor::Sea(_) | Floor::Land(_) | Floor::Deck(_) | Floor::Island(_) => {
+        Floor::Flat | Floor::Dark | Floor::Sea(_) | Floor::Land(..) | Floor::Deck(_) | Floor::Island(_) => {
             NavMesh::bake_anchored(&[], floor, bounds, &agent, anchor)
         }
     }

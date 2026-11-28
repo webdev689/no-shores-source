@@ -48,7 +48,7 @@ mod tables_door;
 mod waters_door;
 
 pub use dungeon_door::open_dungeon;
-pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights};
+pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights, set_ring};
 pub use gear_door::{character, furnish, gear, restore_character, set_difficulty, set_minute, shut};
 pub use passage_room_door::open_passage;
 pub use public_door::parting;
@@ -188,8 +188,9 @@ pub fn open_node(text: &[u8]) -> bool {
     // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; a
     // patrol keeps its island's resource nodes and lays its dungeons' entrances; an Elite Dungeon's node lays its one.
     let levels = gear::world::island_levels(&node.continent);
-    let floor = Floor::Land(Box::new(node.ground));
-    let mut room = Room::garrisoned(floor, blocks.collect(), section, node.kind, (&node.id, levels));
+    let floor = Floor::land(node.ground);
+    let arena = room::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
+    let mut room = Room::garrisoned_round(floor, blocks.collect(), section, node.kind, (&node.id, levels), arena);
     room.set_island(&node.continent);
     room.counters = (node.kind == NodeKind::Social).then(|| {
         let board = node.board.map(|at| Counter { kind: CounterKind::Board, at });

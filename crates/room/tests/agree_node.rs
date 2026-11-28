@@ -95,7 +95,7 @@ fn nodes_of(continent: &str) -> Vec<bake::NodeFile> {
 }
 
 fn run_over(node: &bake::NodeFile, run: &Run) -> Vec<Body> {
-    let floor = Floor::Land(Box::new(node.ground.clone()));
+    let floor = Floor::land(node.ground.clone());
     let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
     let [x, y] = run.from.unwrap_or(node.spawns[0]);
     let mut body = standing_on(&floor, &blocks, x, y);

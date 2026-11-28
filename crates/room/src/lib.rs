@@ -10,6 +10,7 @@ pub mod asks;
 mod atheric;
 pub mod battle;
 pub mod boarding_hands;
+pub mod boss_ring;
 mod bounties;
 pub mod breach;
 mod chain;
@@ -275,6 +276,8 @@ pub struct Room {
     pub(crate) arrivals: arrivals::Arrivals,
     /// A passage zone's deal and its dive's word, or a patrol zone's mouths into its passages (`passages.rs`).
     pub(crate) passage: Option<passages::Passage>,
+    /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
+    pub(crate) ring: Option<boss_ring::Ring>,
 }
 
 impl Room {
@@ -364,6 +367,7 @@ impl Room {
             respawning: revive::Respawning::default(),
             arrivals: arrivals::Arrivals::default(),
             passage: None,
+            ring: None,
         }
     }
 
@@ -501,6 +505,7 @@ impl Room {
         self.raise_the_dead();
         let checkpoint = self.checkpoint();
         self.keep_garrison();
+        self.keep_boss_ring();
         self.keep_outpost();
         self.keep_encounters();
         self.keep_breach();

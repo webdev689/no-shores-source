@@ -123,6 +123,8 @@ on Cloudflare.
   exactly as the browser that predicted it did, so a prediction can only differ where the server knows more
   ([[Clients Predict With the Shared Rules]]). What the hands hold is taken up only at rest, never in the middle of a
   swing, a guard, a draw or a reload.
+- **A boss's ring** ([[Boss Rings]]): while one stands round a world boss's fight, the node's ground carries it, so
+  bodies, looks and shots meet it; each snapshot on land sends it (`boss_ring`: its middle and radius).
 - **Riding:** a player rides wherever they walk, in a node's room, a dungeon, a run or on an island, on the room's
   word: it takes a page's mounted input only from a character with a horse worn in the Mount slot (`may_ride`,
   [[Horses Are Items Worn in a Mount Slot]]); on a deck, the ship's own or one boarded, the

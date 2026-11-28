@@ -12,6 +12,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 - [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 - [[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]
+- [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
+- [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
 - [[Other Players' Weapons Glow in Their Element]]
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
@@ -483,6 +485,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Passages as Claude Builds Them]]
 - [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]
 - [[Lights as Claude Builds Them]]
+- [[Boss Rings as Claude Builds Them]]
 - [[Island Textures as Claude Builds Them]]
 - [[The Sea's Polish as Claude Builds It]]
 - [[Ship Models Live on R2]]

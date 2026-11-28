@@ -208,15 +208,16 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   read "Anywhere".
 - **Learn the helm**, at sea: Go aboard your Sloop (N held, its step reading "Hold N to return to your ship" ashore,
   named by the leave's key as bound), Set sail (W), Steer (A, D), Trim your sails (W sails on at ×60, M plans a voyage
-  at ×200), Open the held map (M), and Put a ball in the
-  hulk (the right button laid and let go, the pad's RT). The sea watches each captain on it each tick
-  (`Sea::keep_lessons`), keeping their heading and pace as last seen and how far they have turned under way. The page
-  asks the sea (ask 4) each time the held map is raised at the helm (`Sea::charted`); the sea takes it only for a
-  captain whose task asks it.
+  at ×200), Open the held map (M), and Hit the hulk with your guns (the right button laid and let go, the pad's RT). The
+  sea watches each captain on it each tick (`Sea::keep_lessons`), keeping their heading and pace as last seen and how
+  far they have turned under way. The page asks the sea (ask 4) each time the held map is raised at the helm
+  (`Sea::charted`); the sea takes it only for a captain whose task asks it.
 - **The hulk**: a Grey Tithe Sloop of the lowest rank, its colours struck, moored off Overlook's roadstead on the first
   bearing clockwise from north, 15 degrees apart, whose water lies clear 1,200 m out and is reached from the roadstead
-  over no land (else 1,000 m; `Sea::mooring`). A captain on its step who sails within 900 m of it, out of a
-  fight, is put into a fight of their own with it, their ship hove to (`moor_hulk`): it lies hove to with its hull at
+  over no land (else 1,000 m; `Sea::mooring`). While a captain's task asks it, their ship at sea and in no fight,
+  the sea sends it to them alone among the hostile ships they see, where it lies (`hulks_waiting`), so there is a ship
+  to sail at. A captain on its step who sails within 900 m of it, out of a fight, is put into a fight of their own
+  with it, their ship hove to (`moor_hulk`): it lies hove to with its hull at
   the share it struck at, is never scuttled and never boarded, and fires nothing. A ball of the captain's that strikes
   it is the step. Sailed more than 1,500 m from it while the step waits, or 900 m once the ball is in (short of the
   roadstead, so the way in is open), it leaves the fight, which ends; while the step waits it is put in again as
