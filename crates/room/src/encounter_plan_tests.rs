@@ -174,13 +174,19 @@ fn every_plate_of_a_weighing_is_in_plain_view_ahead_of_the_doorway_its_room_is_e
             let door = seal.cells.iter().copied().filter(|cell| doorways.contains(cell));
             let door = laid.centre(door.min_by_key(|&cell| (walked[cell], cell)).expect("a doorway"));
             for plate in &seal.pieces {
-                // Every 5 cm along the line from the doorway's middle to the plate, no solid stands.
+                // Every 5 cm along the line from the doorway's middle to the plate, no solid stands, and no rock (a
+                // ring's core, an ell's corner).
                 let seen = (0..=200).all(|step| {
                     let share = f64::from(step) / 200.0;
                     let [x, y] = [door[0] + (plate[0] - door[0]) * share, door[1] + (plate[1] - door[1]) * share];
                     let storey = laid.rooms[seal.room].storey;
+                    let cell = storey * laid.columns * laid.rows
+                        + (y / dungeon::CELL_M) as usize * laid.columns
+                        + (x / dungeon::CELL_M) as usize;
                     let mut own = laid.boxes().into_iter().filter(|solid| laid.storey_under(solid[4]) == storey);
-                    own.all(|[min_x, min_y, max_x, max_y, _, _]| x < min_x || x > max_x || y < min_y || y > max_y)
+                    laid.cells[cell] != dungeon::Cell::Rock
+                        && own
+                            .all(|[min_x, min_y, max_x, max_y, _, _]| x < min_x || x > max_x || y < min_y || y > max_y)
                 });
                 assert!(seen, "{place}: a plate at {plate:?} hidden from the doorway at {door:?}");
                 // And ahead of a body coming in by the doorway from the open cell before it, within about 70 degrees

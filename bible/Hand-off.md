@@ -13,7 +13,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #265 Saltmere keeps only the Saltgrass Downs, everything folds into it, and its three landing zones
-- #266 Region dungeons, entrance facades, skulls by tier, and deeper, darker dungeons
 - #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
 - #270 A test holds the accounts' health answer to the deploy's commit
 - #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
@@ -188,6 +187,22 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   vault left no chest place are fixed on the branch (tested offline). Its notes' Limits name what is left (sight under
   a flight's slope, a landmark's storey by its first solid). Whether passages go deeper than one storey is the
   owner's call.
+- **The dungeon overhaul (#266)**, tested offline and pictured headless in part:
+  - **On a real GPU and by hand**: five-storey dungeons, warrens, ring, T, round and diamond rooms, the dread (blood,
+    bones, chains, eyes, cold torches), the gilt rite in each seal's room, the entrance facades, and the region
+    dungeons' tiles and cards with their skulls. The facades are tested offline only.
+  - **Facade pictures**: a plan standing 11 m before Saltgrass's first entrance showed no mound, on a build with and
+    without the facade wiring (observation 0350). Whether the entrances draw on an offline page is unchecked.
+  - **The server and the drawn tier**: the server accepts any harder tier a page asks for (within the level gates),
+    not the day's draw; a patrol dungeon's room name loses the patrol's own seas, so leaving one can go to any easier
+    patrol tier. Closing both needs the draw's inputs (the character's level, the day) on the server's arrival judge.
+  - **A region dungeon's run** does not stand its players' ship at sea while they are inside (`shore.stand` runs
+    for node and passage rooms alone).
+  - **Load**: a five-storey dungeon's forge and opening time is unmeasured (the [[Dungeons]] Limits' figures are
+    from three storeys).
+  - **After the audit**: the eyes in the dark fade by the camera's distance, not the character's, so zoomed out they
+    glow beside the character (the character's place must reach the dungeon's shader); a Holdfast's ring is cut by
+    walls in a small room; the island's hover card was not caught in a picture (the shot's pointer never lights it).
 - **The toolkit's barriers** (observations 0040, 0116, 0117, each seen a third time): a worker's run ending before the
   2-hour kill with its edits committed, its target/ deleted once merged, and no picture run driving another
   checkout's server.
