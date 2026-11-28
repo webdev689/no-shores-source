@@ -103,7 +103,7 @@ fn a_dungeons_room_stands_its_reeve_alone_in_the_end_room_and_its_bands_past_the
             assert!(levels.iter().all(|level| (10..=14).contains(level)), "{levels:?}");
         }
     }
-    assert!(Room::dungeon(PATROLS[0], dungeon::PER_PATROL, LEVELS).is_none(), "a patrol has three");
+    assert!(Room::dungeon(PATROLS[0], dungeon::PER_PATROL, LEVELS).is_none(), "a patrol has six");
 }
 
 #[test]

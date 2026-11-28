@@ -124,16 +124,21 @@ export class RoomThread implements RoomLink {
     return opened;
   }
 
-  /** A node's room from its file's text, as `LocalRoom.openNode`: joined before entrance `entrance`'s door if given,
-   *  the player's gear going to `gear`. */
+  /** A node's room from its file's text, as `LocalRoom.openNode`: joined before entrance `entrance`'s door, or at
+   *  `at`, if given, the player's gear going to `gear`. */
   static openNode(
     module: WebAssembly.Module,
     nodeText: string,
     snapshot: (snapshot: Snapshot) => void,
     foeAsks = false,
-    { gear, entrance, seas = 0 }: { gear?: (gear: GearMessage) => void; entrance?: number; seas?: number } = {},
+    {
+      gear,
+      entrance,
+      at,
+      seas = 0,
+    }: { gear?: (gear: GearMessage) => void; entrance?: number; at?: readonly [number, number]; seas?: number } = {},
   ): Promise<RoomThread> {
-    return RoomThread.open(module, { how: 'node', nodeText, foeAsks, entrance, seas }, snapshot, gear);
+    return RoomThread.open(module, { how: 'node', nodeText, foeAsks, entrance, at, seas }, snapshot, gear);
   }
 
   /** Dungeon `number` of a patrol from the patrol's node file's text, as `LocalRoom.openDungeon`. */

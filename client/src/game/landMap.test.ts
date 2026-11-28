@@ -227,6 +227,49 @@ test("a patrol area's sheet is its layout: paths, buildings, plantings, areas by
   );
 });
 
+test("a patrol area's sheet leaves off its ways' patrols, marks each landing zone, and names its patrol beacons", () => {
+  const layout = {
+    id: 'reach-1',
+    ring: RING,
+    paths: [],
+    buildings: [],
+    solids: [],
+    landings: [
+      [1100, 2090],
+      [1020, 2010],
+    ],
+    areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
+    sites: [
+      { kind: 'landing', at: [1100, 2090], radius: 20 },
+      { kind: 'foes', at: [1120, 2030], radius: 0, holds: 'patrol' },
+      { kind: 'beacon', at: [1060, 2050], radius: 3 },
+    ],
+  } as unknown as NodeLayout;
+  const patrol: NodeInfo = {
+    ...SOCIAL,
+    id: 'reach-1',
+    kind: 'patrol',
+    name: 'The Reach',
+    stations: [],
+    landings: [
+      { name: 'The Landing', at: [1100, 2090], radius: 0 },
+      { name: 'The Landing', at: [1020, 2010], radius: 0 },
+    ],
+    beacons: [[1060, 2050]],
+  };
+  const sheet = landSheetOf(patrol, landmass([layout]), flat);
+  assert.deepEqual(
+    sheet.marks.map((mark) => [mark.glyph, mark.at, mark.word]),
+    [
+      ['landing', [60, 50], 'Landing'],
+      ['landing', [140, 130], 'Landing'],
+      ['beacon', [100, 90], 'Patrol beacon'],
+    ],
+    "each landing zone marked as the landing is, a beacon giving patrols named so; no mark for a way's patrol",
+  );
+  assert.equal(sheet.landings?.length, 2, 'fast travelled to from the map');
+});
+
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {
   const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'patrol', name: 'A cove', stations: [] };
   const sheet = landSheetOf(isle, landmass(), (x) => (x < 1000 ? -1 : 3));
