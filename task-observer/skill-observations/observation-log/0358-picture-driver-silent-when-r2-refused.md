@@ -1,5 +1,5 @@
 ---
-id: 353
+id: 358
 title: "The picture driver says only 'Target page, context or browser has been closed' when the session's network refuses R2"
 status: open
 type: tool-clash

@@ -1,5 +1,5 @@
 ---
-id: 354
+id: 359
 title: "CLAUDE.local.md, where Toolkit puts a headroom lesson by hand, is not ignored by git"
 status: open
 type: tool-clash
