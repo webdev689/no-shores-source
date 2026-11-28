@@ -85,6 +85,16 @@ impl Heights {
     #[must_use]
     pub fn edged_height_at(&self, x: f64, y: f64, cliff: f64) -> f64 {
         let Some(own) = self.cell_at(x, y) else { return self.wall };
+        self.blended_height_at(x, y, cliff).unwrap_or(own)
+    }
+
+    /// The blend `edged_height_at` reads at (x, y), or none where the four cells round it differ by more than
+    /// `cliff`. A wall's off the grid or where no cell holds one.
+    #[must_use]
+    pub fn blended_height_at(&self, x: f64, y: f64, cliff: f64) -> Option<f64> {
+        if self.cell_at(x, y).is_none() {
+            return Some(self.wall);
+        }
         let across = (x - self.west) / self.cell - 0.5;
         let down = (y - self.north) / self.cell - 0.5;
         let (column, row) = (across.floor(), down.floor());
@@ -99,13 +109,13 @@ impl Heights {
         let held = corners.iter().filter_map(|&(height, _)| height);
         let (low, high) = held.fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), at| (low.min(at), high.max(at)));
         if high - low > cliff {
-            return own;
+            return None;
         }
         let (sum, weight) = corners
             .iter()
             .filter_map(|&(height, weight)| height.map(|height| (height * weight, weight)))
             .fold((0.0, 0.0), |(sum, total), (part, weight)| (sum + part, total + weight));
-        if weight > 0.0 { sum / weight } else { self.wall }
+        Some(if weight > 0.0 { sum / weight } else { self.wall })
     }
 
     /// The height of the cell (x, y) lies in, or none.

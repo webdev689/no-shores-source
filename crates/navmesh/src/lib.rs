@@ -180,8 +180,8 @@ impl NavMesh {
     }
 
     /// The mesh from its polys over a field's grid, each corner lifted onto the true surface nearest its own level
-    /// rather than its voxel's rounded top (within a step), with its firing spots, and its links laid (`Baking`'s last
-    /// slice).
+    /// rather than its voxel's rounded top (within a step where the ground's cells round it straddle a step), with its
+    /// firing spots, and its links laid (`Baking`'s last slice).
     fn assembled(
         colliders: &[Collider],
         ground: Option<Heights>,
@@ -198,9 +198,11 @@ impl NavMesh {
         };
         for corner in &mut corners {
             let (x, y) = (grid.min_x + corner.x * grid.cell, grid.min_y + corner.y * grid.cell);
-            // Lifted only within a step: a surface farther off is another floor's, or rock's, met at a cell's edge.
+            // Where the cells round it straddle a step, at a storey's or a cliff's edge, a surface farther off than a
+            // step is another floor's or rock's. Elsewhere a corner the slicer made lies on a chord and is lifted.
             let surface = collider::surface_near(colliders, floor, x, y, Some(corner.z));
-            if (surface - corner.z).abs() <= TUNING.step {
+            let edge = ground.as_ref().is_some_and(|heights| heights.blended_height_at(x, y, TUNING.step).is_none());
+            if !edge || (surface - corner.z).abs() <= TUNING.step {
                 corner.z = surface;
             }
         }
