@@ -215,6 +215,8 @@ pub struct Player {
     /// (`judged.rs`).
     pub(crate) judged: u64,
     pub(crate) judged_moved: bool,
+    /// Their patrol task, while they stay in the room (`patrol_tasks.rs`).
+    pub patrol: crate::patrol_tasks::Patrol,
 }
 
 impl Player {
@@ -271,6 +273,7 @@ impl Player {
             left_at: None,
             judged: crate::judged::mark(&character),
             judged_moved: false,
+            patrol: crate::patrol_tasks::Patrol::default(),
             character,
         }
     }

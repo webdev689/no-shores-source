@@ -121,7 +121,9 @@ impl Room {
         // An isle's guards hold their posts: with no lattice to draw a beat from, none walks one.
         let mut beats = draws_of(self.world_seed);
         for (group, post) in guards(&mut draws).iter().zip(posts) {
-            if let Some(found) = self.post_at(group, (post[0], post[1]), (&section, &[]), (&mut draws, &mut beats)) {
+            if let Some(found) =
+                self.post_at(group, (post[0], post[1]), (&section, &[], None), (&mut draws, &mut beats))
+            {
                 self.garrison.push(found);
             }
         }

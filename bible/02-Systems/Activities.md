@@ -12,6 +12,8 @@ code:
   - crates/room/src/sea_ports.rs#count_down
   - crates/gear/src/bounties.rs#board
   - crates/gear/src/bounties.rs#faction_board
+  - crates/room/src/patrol_tasks.rs#TASKS
+  - client/src/game/patrolTasks.ts#beaconUse
   - client/src/game/journalPage.ts#Journal
   - crates/room/src/run.rs#modded_blow
   - crates/room/src/run_room.rs#dungeon_run
@@ -97,8 +99,8 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 | Breaches | The Drowned Vale, launched to the Sunken Gate ([[Breaches]]) | Normal, foes at 26; Hard, at 30 | Campaign's end, level 25; Hard at 29, once Normal is won |
 
 - **Draws** are `gear::activities`, seeded by the clock's day or week number alone, so every room and page sees the
-  same. Each island's dungeon of the day is one of its patrol zones' dungeons (Saltmere's nine, three on every
-  other island), evenly; the day's modifier is one of the eight,
+  same. Each island's dungeon of the day is one of its patrol zone's six dungeons (on Saltmere the Saltgrass
+  Downs'), evenly; the day's modifier is one of the eight,
   and Burn's Art one of the three. The week's two are two of the 18 Elite Dungeons, never the same one; the Elite's
   has one modifier, the Abyss's three of different kinds.
 - **The dungeon of the day** carries one modifier of the day at Elite and Abyss.
@@ -440,6 +442,19 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   are sent the sea's again. The Journal reads the sea's word while the player is on the sea or choosing where to land,
   so a count shows as the ship goes down, not when the player lands.
 
+## Patrol tasks
+
+In a patrol zone whose brief asks for `patrol_tasks` (the Saltgrass Downs), each patrol beacon gives a task, as
+Destiny 2's patrol beacons do ([[The Saltgrass Downs' Design Pass as Claude Builds It]]). The bake lists the zone's
+beacons in its node file (`beacons`), and the room sends them on the gear message with the task a player holds and
+how many they have done there. E within 3 m of one ("Take a patrol", "Take another patrol" with one held; the room
+takes it within 4 m, once it knows whose character it holds and while they stand) asks the room for a task (ask 98,
+the beacon's number in `node`, answered 111). The room draws one of its three, another than the one held: fell 12 foes,
+fell an Elite or stronger, or gather 2 resource nodes (`patrol_tasks::TASKS`). It is counted as a bounty is, by the
+feats the room sees (`Room::saw`), one at a time and held only while the player stays in the zone; done, it pays a
+third of a first tier bounty at their level, in XP and Aurem (`patrol_pay`), and is let go. The tracker shows it, its
+count beside it, where no public event's or passage's steps stand; a toast says each one done and what it paid.
+
 ## What opens when
 
 - **The story's progress is kept with the account** (`Character.story`), not only in the browser: the prologue's
@@ -509,9 +524,10 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
   - a playlist's: `node-<Elite Dungeon>--elite--playlist-<foes' level>--test-<instance>`, or `--abyss--`, the foes'
     level one of the playlist's bands' (`Playlist::foes_at`, as the activities' playlists give it);
   - the week's Elite or Abyss Dungeon: `node-<Elite Dungeon>--elite--test-<instance>`, or `--abyss--`;
-  - the Breach's: `node-gullwing-vale--breach-normal--test-<instance>`, or `--breach-hard--`, with its gate in a copy
-    of the zone of its own, `node-gullwing-vale--test-<instance>`, the same instance. The page joins the zone copy with
-    `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's test").
+  - the Breach's: `node-saltgrass-downs--breach-normal--test-<instance>`, or `--breach-hard--`, with its gate in a
+    copy of the zone of its own, `node-saltgrass-downs--test-<instance>`, the same instance. The page joins the zone
+    copy with `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's
+    test").
   Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal, of a guild's, or of one marked
   `--sea`, and no zone copy of a zone with no Breach's gate. A test room is never a real run's room or a real zone's.
 - **Who may join**: developers alone ([[Accounts]], "How it works"). Each socket's token is asked of the accounts as it
