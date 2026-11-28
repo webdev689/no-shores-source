@@ -43,6 +43,11 @@ The [[Test Ground]] shows them.
   drawn again with the walk's hips and legs under the action's chest, which keeps the action's turn and half its lean
   (`onthemove.py`, named `over1hwalk`, `bowshotwalk`, `castwalk`, `quaffwalk` and so on). The sprint's fists close thumb
   up, the wrist straight.
+- **A gun at a sprint** (`gunplay.py`): carried on the chest as at the ready. The Thunderlock leans with the chest, so
+  its barrel stays as clear of it as at the walk; a Pistolet, alone or in a brace, is held up by its shoulder, out
+  clear of the body.
+- **A cloak** (`rigcape.py`, [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]): in a move of one key (a
+  crouch, a sit, a guard) it falls until it rests, so a body bent far over shows it hanging, never caught mid-fall.
 - **The dodge roll**: drawn by DFO for No Shores, outside its own studio, on both adult bodies and what they wear, but
   no weapon, held or worn: a weapon is not seen through a roll
   ([[DFO's Next Forge Work Comes Over, With Its Dodge Roll]]).

@@ -958,7 +958,7 @@ class Keys:
         held, fist = getattr(ly.fighter, 'key_gear', None), reads_fist(ly)
         return rendercache.digest(self.layer(ly), anim, [[self.pose(anim, f, v, ly.weapon, held, fist)
                                                           for f in range(ANIMS[anim])] for v in range(5)],
-                                  *laid_tag(ly, anim), *ride_tag(ly, anim))
+                                  *laid_tag(ly, anim), *ride_tag(ly, anim), *still_tag(ly, anim))
 
 
 def laid_tag(ly, anim):
@@ -1001,6 +1001,14 @@ def ride_tag(ly, anim):
     return (('ride', 'kept', drape.RIDE_KEEP, drape.RIDE_ABOVE),)
 
 
+def still_tag(ly, anim):
+    """What a rigged cloak in a still move (one key) adds to its strip's and its cloth's keys: how it falls to rest
+    there (rigcape.py `STILL_VERSION`); nothing elsewhere, so every other strip keeps its key."""
+    if ANIMS[anim] != 1 or not drape.RIG or not any(isinstance(d, drape.Cloak) for d in (ly.drapes or ())):
+        return ()
+    return (('still', rigcape.STILL_VERSION),)
+
+
 class ClothRows:
     """Each layer's cloth through a view of an animation: read back where it was hung before (rendercache.Cloth),
     else kept frame by frame as it is hung, and stored once the view is whole."""
@@ -1011,7 +1019,7 @@ class ClothRows:
     def _key(self, layer, anim, view):
         return rendercache.digest(self.keys.cloth(layer), anim, view,
                                   [self.keys.pose(anim, f, view, layer.weapon) for f in range(ANIMS[anim])],
-                                  *ride_tag(layer, anim))
+                                  *ride_tag(layer, anim), *still_tag(layer, anim))
 
     def row(self, layer, anim, view, per):
         if self.keys is None or rendercache.OFF:
