@@ -199,8 +199,15 @@ on, and the sky over it.
   brings it at once whatever the rest, and a fight's tail plays out. A fight's song begun from silence fades in, never
   cutting in whole: on danger over two bars, on a blow over one (`FADE_IN_BARS`).
 - **Fight scores.** Each island's climate is in a family: green (temperate coast, highland, woodland), dry (desert,
-  savanna, steppe), wet (rainforest, swamp) and cold (tundra). Each family's fight score is one song in layers,
-  written as takes, with two cadences, two victories and a defeat. A family with no score is silent.
+  savanna, steppe), wet (rainforest, swamp) and cold (tundra). Each family's fight score is two songs in layers, its
+  two tunes, each written as takes over the family's one band, grooves and fills, with two cadences, two victories and
+  a defeat. A family's fights take its tunes in turn, each kept while its music plays (`lastTunes`): green's jig and
+  its march at 138 (its theme climbing by step from the low B, its vamp rocking between E minor and D); dry's gallop
+  and its sandstorm's march at 132 about D minor; wet's darting tune and the mire's slow stalk at 92 in long notes on
+  the beat; cold's march and the blizzard's lament at 100, falling where the first leaps. Each second tune has its own
+  harmony, theme, counter-line, tune for its second section, break and lines, and keeps every rule the first does (its
+  own metre and tempo, every note in its instrument's range, no held note of its halves a half step from its chord or
+  the turned one). A family with no score is silent.
 - **Bosses.** Captain Brannoc Thule plays the Boarding; High Assessor Corvane plays the Reckoning; any other Boss
   plays the Wrath. The phase is the boss's health: a phase a third, the last stand in its last tenth (the Wrath, with
   none, keeps its third phase). An Elite Dungeon's Boss, whose wards hold its health at two thirds and one third,

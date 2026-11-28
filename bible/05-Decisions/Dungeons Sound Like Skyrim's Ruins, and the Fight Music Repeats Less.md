@@ -24,6 +24,16 @@ the dungeons' ambience may go ahead without asking each time, the owner chose "A
 - **The music no longer cuts in abruptly** on loading into a place.
 - **The Freesound workflow's pushes for the dungeons' ambience** go ahead without asking each time.
 
+## Claude's calls
+
+| Call | Chosen | Why |
+|---|---|---|
+| Room for silence | On a patrol zone or in a dungeon, danger alone brings no music for 8 s after arriving or going down, plays at most 45 s, and once silent rests 45 to 90 s before it may wake again; a fight brings it at once | "mixes in silence well": in a patrol zone a foe is nearly always alert near, so the fight music played nearly always |
+| No cutting in | A fight's song begun from silence fades in, over two bars on danger, one on a blow | "Cuts in abruptly": a place loaded among foes began the fight music whole |
+| More than one tune | Each family a second fight tune at its own tempo, sharing the family's band, grooves and fills, the fights taking the two in turn: green's march at 138, dry's sandstorm march at 132, wet's slow stalk at 92, cold's lament at 100 | "The fight music": one tune a family was heard in every fight |
+| A dungeon's ambience | Each style its own air and room, ten voices or more round the listener, driven by the storey's depth, a room of dread and a torch burning near; the Breach's underground sounds where they fit, thirteen more sought on Freesound | "Skyrim's ruins": a low room tone for each kind of place, creaks, dripping, distant rumbles, wind through cracks |
+| No calm piece in a dungeon | None begins underground but in a Breach's run, and one playing ends going down | "Instead of music for dungeons" |
+
 Builds on [[Sounds Come From Freesound, Judged on a Test Sheet]],
 [[Every Sound Comes From Freesound, and the Music Rests Between Pieces]] and
 [[The Music Repeats Less, Patrol Zones First]]. How it works: [[Ambience]] and [[Music]].
