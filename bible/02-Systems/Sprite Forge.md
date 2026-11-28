@@ -193,7 +193,8 @@ The weapons take under a minute on four cores; `weaponart.py --check` checks the
 
 The `figures` workflow draws figure strips for both bodies and publishes them, only when a run is asked for: by hand
 (`anims`, the moves, and `layers`, empty for every layer), or by a push to a branch other than `main` that changes
-`tools/forge/figures-request.txt`, its first line the moves and its second the layers; a push whose request file is
+`tools/forge/figures-request.txt`, its first line the moves, its second the layers and its third the sets (each
+empty for all); a push whose request file is
 `main`'s own, as a merge of `main` brings it in, asks for nothing. A cloud session holds no
 Cloudflare key, so this is how a figure strip reaches R2 from one. It runs a job for each set of layers
 (`layers.py --set`: classic, wardrobe, armour), body and move in parallel, and one for each body's hair and beasts'
