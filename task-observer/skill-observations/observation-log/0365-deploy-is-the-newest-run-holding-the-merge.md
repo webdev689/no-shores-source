@@ -1,5 +1,5 @@
 ---
-id: 360
+id: 365
 title: "A merge's own run on main can be cancelled by the next merge; its deploy is the newest run whose commit holds it"
 status: open
 type: workaround
