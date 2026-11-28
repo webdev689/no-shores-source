@@ -550,7 +550,7 @@ fn move_body<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &
         Action::Drink { .. } => slowed(controls, 1.0),
         Action::Telegraph(telegraph) => {
             if let Some(body) = crate::shapes::travel(&next.body, &telegraph, around) {
-                next.body = body;
+                next.body = around.terrain.fence().map_or(body, |fence| fence.keep(&next.body, body));
                 return;
             }
             still(controls)

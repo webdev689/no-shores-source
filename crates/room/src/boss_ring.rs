@@ -56,8 +56,8 @@ impl Room {
         self.floor.fence().map(|fence| [fence.x, fence.y, fence.radius])
     }
 
-    /// Each tick: raises the ring once its boss fights, it and its group inside the ring's line with a living player,
-    /// and lets it fall once the boss has fallen or no living player is left inside.
+    /// Each tick: raises the ring once its boss fights, it, its group and those they called inside its line with a
+    /// living player, and lets it fall once the boss has fallen or no living player is left inside.
     pub(crate) fn keep_boss_ring(&mut self) {
         let Some(ring) = self.ring.filter(|ring| ring.post < self.garrison.len()) else { return };
         let fence = Self::fence_of(ring);
@@ -67,7 +67,10 @@ impl Room {
         };
         let player_inside = self.players.values().filter(living).any(|found| holds(&found.fighter.body));
         let group: Vec<FighterId> = self.garrison[ring.post].standing.clone();
-        let foes = group.iter().filter_map(|id| self.foes.get(id)).filter(|foe| !foe.fighter.dead());
+        // The group as it stands, and every foe one of it called: none may be left outside as it rises.
+        let called = |foe: &&crate::foes::Foe| foe.caller.is_some_and(|caller| group.contains(&caller));
+        let posted = group.iter().filter_map(|id| self.foes.get(id));
+        let foes = posted.chain(self.foes.values().filter(called)).filter(|foe| !foe.fighter.dead());
         let mut boss = None;
         let mut all_inside = true;
         for foe in foes {
@@ -97,6 +100,13 @@ impl Room {
     /// Whether a ring standing parts two points: an ally on one side revives no one on the other.
     pub(crate) fn ring_parts(&self, one: [f64; 2], other: [f64; 2]) -> bool {
         self.floor.fence().is_some_and(|fence| !fence.same_side(one, other))
+    }
+
+    /// Whether a body stands within `radius` of `at` across the ground and `height` above or below it, and on its side
+    /// of a boss's ring standing: what a spell, a leap or a burst from there reaches.
+    pub(crate) fn reaches(&self, at: [f64; 3], body: &Body, radius: f64, height: f64) -> bool {
+        let near = libm::hypot(body.x - at[0], body.y - at[1]) <= radius && (body.z - at[2]).abs() <= height;
+        near && !self.ring_parts([at[0], at[1]], [body.x, body.y])
     }
 
     /// Whether a ring standing parts two fighters where they stand: a spell cast from one side strikes no foe on the

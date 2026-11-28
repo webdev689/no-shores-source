@@ -21,7 +21,7 @@ Asked how big it is, where a player who falls inside it respawns, and what happe
 ## What it settles
 
 - **A boss fought in the world fights inside a ring**: the quest bosses, and bosses made later. For now only
-  Saltmere's: High Assessor Corvane in the Maw of the Shallows, where the Stormcallers' road ends.
+  Saltmere's.
 - **The ring looks like DFO's Ghostfence**: its pylons, their orbs and the glowing curtain between them. Its look and
   its wall come over from DFO ([[Pick - Boss Rings]]); its name and Red Mountain do not.
 - **It rises when the fight starts.**
@@ -29,5 +29,5 @@ Asked how big it is, where a player who falls inside it respawns, and what happe
   outside.
 - **The boss does not reset to its post** while players fight it inside the ring.
 
-Its size, a fall inside it, a whole company down, and the rest are Claude's calls in
+Which of Saltmere's bosses, its size, a fall inside it, a whole company down, and the rest are Claude's calls in
 [[Boss Rings as Claude Builds Them]]. How it works: [[Boss Rings]].

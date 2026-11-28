@@ -11,6 +11,7 @@ import {
   curtainLight,
   pylonModule,
   pylonsRound,
+  ringGround,
   ringMarks,
   ringPylons,
 } from './bossRingLook.ts';
@@ -74,13 +75,17 @@ test('the pylon’s stone faces look away from its upright, and its orb’s from
   assert.ok(checked > 100, `${checked} faces checked`);
 });
 
-test('a ring of 28 m stands 15 pylons round it, each just outside its line, turned to face out, risen as it is', () => {
-  const pylons = ringPylons(RING, 0.5, flat);
+test('a ring of 28 m stands 15 pylons round it, their plinths clear of its line, turned to face out, risen as it is', () => {
+  const pylons = ringPylons(RING, 0.5, ringGround(RING, flat));
   assert.equal(pylons.length, pylonsRound(28));
   assert.equal(pylons.length, Math.round((2 * Math.PI * 28) / SPACING_M));
   for (const pylon of pylons) {
-    const out = Math.hypot(pylon.at[0] - 100, pylon.at[1] - 200);
-    assert.ok(out > 28 && out < 28 + PYLON.plinth[0], `${out} m out`);
+    const [east, south] = [pylon.at[0] - 100, pylon.at[1] - 200];
+    const out = Math.hypot(east, south);
+    // A body held inside stops 0.35 m short of the line: the plinth's inner face stands on the line or past it.
+    assert.ok(out - PYLON.plinth[0] >= 28 - 1e-9 && out < 29, `${out} m out`);
+    const facing = (Math.atan2(east, -south) + 2 * Math.PI) % (2 * Math.PI);
+    assert.ok(Math.abs(facing - pylon.turn) < 1e-9, `turned ${pylon.turn}, facing out ${facing}`);
     assert.equal(pylon.at[2], 3, 'on the ground under it');
     assert.deepEqual([pylon.module, pylon.rise, pylon.glow], [PYLON_MODULE, 0.5, 1]);
   }
@@ -88,7 +93,7 @@ test('a ring of 28 m stands 15 pylons round it, each just outside its line, turn
 
 test('the curtain is drawn on the ring’s own line, gone at its foot and top, never faint between, never past its strongest', () => {
   const marks: number[] = [];
-  ringMarks(marks, RING, 1, 12.5, EYE, flat);
+  ringMarks(marks, RING, 1, 12.5, EYE, ringGround(RING, flat));
   assert.ok(marks.length > 0 && marks.length % 7 === 0);
   const columns = Math.round((2 * Math.PI * 28) / 2);
   for (let corner = 0; corner < columns * 5 * 6; corner++) {
@@ -102,7 +107,7 @@ test('the curtain is drawn on the ring’s own line, gone at its foot and top, n
     for (const seconds of [0, 3.7, 11])
       assert.ok(curtainLight(along, 0.5, seconds) >= 0.3, `seen as a wall face on, ${along} m round at ${seconds} s`);
   const none: number[] = [];
-  ringMarks(none, RING, 0, 12.5, EYE, flat);
+  ringMarks(none, RING, 0, 12.5, EYE, ringGround(RING, flat));
   assert.equal(none.length, 0, 'nothing while it is down');
 });
 
@@ -120,8 +125,26 @@ test('the ring rises over RISE_S as the room raises it, and sinks where it stood
   assert.deepEqual(view.frame(null, 10 + RISE_S * 4, marks, EYE, flat), [], 'gone once sunk');
 });
 
+/** A node's window of land at 0 m, as the land's worker cuts one. */
+function land(): string {
+  const grid = (value: number) => ({
+    width: 4,
+    height: 4,
+    left_m: -2000,
+    top_m: -2000,
+    cell_m: 1000,
+    first_column: 0,
+    first_row: 0,
+    data: Array<number>(16).fill(value),
+  });
+  const ground = { land: grid(0), lake_level: Array<number>(16).fill(-5000), rivers: [], roads: [], towns: [] };
+  return JSON.stringify({ ...ground, coast: grid(5000), across: grid(-50), pads: [], seed: 7 });
+}
+
 test('the page’s rules take a ring on a node’s land, and none on open ground', () => {
+  assert.equal(combat.setGround(land()), true);
+  assert.equal(combat.setRing(RING), true, 'a node’s land takes one');
+  assert.equal(combat.setRing(null), true, 'and lets it fall');
   assert.equal(combat.setGround(null), true);
   assert.equal(combat.setRing(RING), false, 'open ground takes no ring');
-  assert.equal(combat.setRing(null), false);
 });

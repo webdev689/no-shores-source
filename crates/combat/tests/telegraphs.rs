@@ -194,3 +194,30 @@ fn a_charge_into_a_wall_still_strikes_the_body_pinned_before_it() {
     assert!(landed.strikes([4.0, 0.0, 0.0], &[wall], &Flat), "a body backed against the wall is struck");
     assert!(!landed.strikes([6.5, 0.0, 0.0], &[wall], &Flat), "never one behind the wall");
 }
+
+/// Open ground with a boss's ring of 10 m round the frame's middle standing on it.
+struct Ringed;
+
+impl movement::Terrain for Ringed {
+    fn height_at(&self, _x: f64, _y: f64) -> f64 {
+        0.0
+    }
+
+    fn fence(&self) -> Option<movement::Fence> {
+        Some(movement::Fence { x: 0.0, y: 0.0, radius: 10.0 })
+    }
+}
+
+#[test]
+fn a_charge_or_a_leap_from_inside_a_boss_ring_ends_inside_it_however_far_its_lane_runs() {
+    for (shape, windup, ahead) in [(Shape::Charge, 54, 0.0), (Shape::Leap, 60, 6.0)] {
+        let mut fighter = foe_at(5.0, 0.0, FRAC_PI_2);
+        let intent = telegraphing(order(shape, windup, FRAC_PI_2, ahead));
+        for _ in 0..windup + 30 {
+            let around = combat::Surroundings { blocks: &[] as &[movement::Block], terrain: &Ringed, target_at: None };
+            fighter = combat::step::step_fighter(&fighter, &intent, &around).0;
+        }
+        let out = fighter.body.x.hypot(fighter.body.y);
+        assert!(out <= 10.0 - movement::TUNING.radius + 1e-9, "{shape:?} ends {out} m from the middle");
+    }
+}

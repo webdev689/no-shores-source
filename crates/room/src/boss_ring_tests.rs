@@ -208,3 +208,41 @@ fn a_boss_fighting_one_outside_as_another_steps_in_lets_the_one_outside_go_and_f
     });
     assert!(took && room.foes[&boss].brain.phase() >= phase, "it takes the one inside, its fight kept");
 }
+
+#[test]
+fn no_spell_leap_burst_or_heal_reaches_across_a_standing_ring() {
+    let mut room = maw();
+    let (inside, outside) = (room.join().unwrap(), room.join().unwrap());
+    stand_east(&mut room, inside, 12.0);
+    stand_east(&mut room, outside, RADIUS_M + 3.0);
+    provoke(&mut room, inside, false);
+    run(&mut room, 1, &[]);
+    assert!(room.boss_ring_seen().is_some());
+    let middle = centre(&room);
+    let z = room.floor.height_at(middle[0], middle[1]);
+    let from_outside = [middle[0] + RADIUS_M + 3.0, middle[1], z];
+    let boss = boss_of(&room);
+    assert!(!room.foes_near(from_outside, 60.0, 20.0).contains(&boss), "a burst outside takes no foe inside");
+    assert_eq!(room.nearest_foe(from_outside, 60.0), None, "a seeking spell outside seeks none inside");
+    let from_inside = [middle[0], middle[1], z];
+    assert!(room.foes_near(from_inside, 60.0, 20.0).contains(&boss), "one inside takes the boss");
+    let healed = room.players_near(from_inside, 60.0);
+    assert!(healed.contains(&inside) && !healed.contains(&outside), "a heal inside reaches only those inside");
+}
+
+#[test]
+fn the_ring_waits_while_a_foe_the_boss_called_stands_outside_its_line() {
+    let mut room = maw();
+    let (outside, inside) = (room.join().unwrap(), room.join().unwrap());
+    stand_east(&mut room, outside, RADIUS_M + 6.0);
+    stand_east(&mut room, inside, -(RADIUS_M + 6.0));
+    provoke(&mut room, outside, true);
+    let boss = boss_of(&room);
+    let middle = centre(&room);
+    let spot = [middle[0] + RADIUS_M + 12.0, middle[1], room.floor.height_at(middle[0] + RADIUS_M + 12.0, middle[1])];
+    let called = room.stand_foe(::foes::foe_type(2).unwrap(), Rank::Minor, spot, 0.0, Some(boss));
+    room.foes.get_mut(&called).unwrap().caller = Some(boss);
+    stand_east(&mut room, inside, -10.0);
+    run(&mut room, 1, &[]);
+    assert_eq!(room.boss_ring_seen(), None, "not while one he called stands outside");
+}

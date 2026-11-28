@@ -54,6 +54,22 @@ fn a_patrol_s_fallen_stand_at_the_point_nearest_where_they_fell_facing_there_and
 }
 
 #[test]
+fn one_fallen_outside_a_standing_boss_ring_stands_again_outside_it_though_a_point_inside_lies_nearer() {
+    let mut room = patrol(Vec::new());
+    let grid = |value: f64| {
+        serde_json::json!({ "width": 4, "height": 4, "left_m": -2000.0, "top_m": -2000.0, "cell_m": 1000.0,
+            "first_column": 0, "first_row": 0, "data": vec![value; 16] })
+    };
+    let ground = serde_json::json!({ "land": grid(0.0), "lake_level": vec![-50.0; 16], "rivers": [], "roads": [],
+        "towns": [], "coast": grid(5000.0), "across": grid(-50.0), "pads": [], "seed": 7 });
+    let ring = movement::Fence { x: 100.0, y: 0.0, radius: 30.0 };
+    room.floor = Floor::Land(Box::new(serde_json::from_value(ground).unwrap()), Some(ring));
+    let player = room.join().expect("in");
+    let body = stands_again(&mut room, player, [104.0, 40.0]);
+    assert!(!ring.holds(body.x, body.y), "outside the ring: {:?}", [body.x, body.y]);
+}
+
+#[test]
 fn no_point_lies_under_a_block_and_one_with_a_foe_near_is_passed_over_for_the_next() {
     let shed = Block { min_x: 95.0, min_y: -5.0, max_x: 105.0, max_y: 5.0, top: 3.0, bottom: 1.0 };
     let mut room = patrol(vec![shed]);

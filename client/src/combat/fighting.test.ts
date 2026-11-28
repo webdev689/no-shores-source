@@ -191,11 +191,14 @@ test('a gun fired from the hip hands over its whole line, and no guard rises beh
  *  in by the test, each the room's word on the player's fighter after input `acknowledged`, with these shots. */
 function fightByHand() {
   const shot: Fired = { ranged: 3, at: [0, 0, 1], velocity: [0, -3600, 0] };
-  const control = { firing: false };
+  const [control, calls] = [{ firing: false }, [] as string[]];
   const rules = {
-    predict: (fighter: Float64Array) => ({ fighter, fired: control.firing ? shot : null, hits: [] }),
+    predict: (fighter: Float64Array) => (
+      calls.push('predict'),
+      { fighter, fired: control.firing ? shot : null, hits: [] }
+    ),
     strokeReach: () => 1,
-    setRing: () => false,
+    setRing: (ring: unknown) => (calls.push(`ring ${JSON.stringify(ring)}`), false),
   } as unknown as CombatRules;
   const sent: Uint8Array[] = [];
   const link = { player: 1, dressed: [], joins: 1, rejoining: false, lost: null, quiet: false, sent, pump: () => {} };
@@ -207,7 +210,7 @@ function fightByHand() {
     },
   });
   let tick = 0n;
-  const word = (acknowledged: number, shots: readonly FlyingShot[] = []) => {
+  const word = (acknowledged: number, shots: readonly FlyingShot[] = [], bossRing: number[] | null = null) => {
     tick += 1n;
     const fighter = new Float64Array(UNTRIMMED_FLOATS);
     const seen = { player: 1, acknowledged, fighter, standing: { kind: 'inside' } };
@@ -220,12 +223,23 @@ function fightByHand() {
       events: [],
       shots,
       spells: [],
+      bossRing,
     } as unknown as Snapshot);
   };
   const steps = fighting.steps(movement);
   const step = () => steps.step({} as Body, STILL);
-  return { fighting, control, word, step, link };
+  return { fighting, control, word, step, link, calls };
 }
+
+test('a snapshot hands the room’s boss ring to the rules before the inputs it has not taken are replayed', () => {
+  const { word, step, calls } = fightByHand();
+  word(0);
+  step();
+  step();
+  calls.length = 0;
+  word(0, [], [10, 20, 28]);
+  assert.deepEqual(calls.slice(0, 2), ['ring [10,20,28]', 'predict'], 'the wall the room’s steps met, first');
+});
 
 test('a link gone quiet is sent no input, and the player stands, until the room speaks', () => {
   const { link, word, step } = fightByHand();

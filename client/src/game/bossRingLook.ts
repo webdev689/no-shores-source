@@ -29,10 +29,10 @@ export const PYLON = {
   curtain: 5,
 } as const;
 
-/** How far apart the pylons stand round the ring, how far outside its line (so a body held at the wall stands clear of
- *  a plinth), and how long the ring takes to rise or sink, seconds. */
+/** How far apart the pylons stand round the ring, how far outside its line (a plinth's half-width, so a body held at
+ *  the wall stands clear of the stone), and how long the ring takes to rise or sink, seconds. */
 export const SPACING_M = 12;
-const OUTSIDE_M = 0.25;
+export const OUTSIDE_M = PYLON.plinth[0];
 export const RISE_S = 1.5;
 
 /** The ghost-light's colour, the curtain's strongest, a halo's and its radius; the curtain's columns along the ring and
@@ -216,18 +216,33 @@ export function pylonModule(): {
   };
 }
 
-/** How many pylons stand round a ring of `radius`. */
+/** How many pylons stand round a ring of `radius`, and how many columns its curtain is drawn in. */
 export const pylonsRound = (radius: number): number => Math.max(3, Math.round((2 * Math.PI * radius) / SPACING_M));
+const columnsRound = (radius: number): number => Math.max(8, Math.round((2 * Math.PI * radius) / COLUMN_M));
 
-/** A ring's pylons as props, `rise` of the way out of the ground, each on the ground `floor` gives under it and
- *  turned to face out. */
-export function ringPylons([x, y, radius]: Ring, rise: number, floor: (x: number, y: number) => number): EventProp[] {
-  const count = pylonsRound(radius);
+/** The point `share` of the way round a circle of `radius` about (x, y), clockwise from north. */
+const onRing = (x: number, y: number, radius: number, share: number): [number, number] => [
+  x + radius * Math.sin(share * 2 * Math.PI),
+  y - radius * Math.cos(share * 2 * Math.PI),
+];
+
+/** The ground's height under each column of a ring's curtain, on its line, and under each pylon. */
+export type RingGround = { readonly curtain: Float64Array; readonly pylons: Float64Array };
+
+/** The ground under a ring, read from `floor` once rather than each frame. */
+export function ringGround([x, y, radius]: Ring, floor: (x: number, y: number) => number): RingGround {
+  const read = (count: number, out: number) =>
+    Float64Array.from({ length: count }, (unused, nth) => floor(...onRing(x, y, out, nth / count)));
+  return { curtain: read(columnsRound(radius), radius), pylons: read(pylonsRound(radius), radius + OUTSIDE_M) };
+}
+
+/** A ring's pylons as props, `rise` of the way out of the ground, each on the ground under it and turned to face out. */
+export function ringPylons([x, y, radius]: Ring, rise: number, ground: RingGround): EventProp[] {
+  const count = ground.pylons.length;
   return Array.from({ length: count }, (unused, nth) => {
-    const turn = (nth / count) * 2 * Math.PI;
-    const [east, south] = [x + (radius + OUTSIDE_M) * Math.sin(turn), y - (radius + OUTSIDE_M) * Math.cos(turn)];
-    const foot: Point = [east, south, floor(east, south)];
-    return { module: PYLON_MODULE, at: foot, turn, scale: 1, rise, lid: 0, glow: 1 };
+    const [east, south] = onRing(x, y, radius + OUTSIDE_M, nth / count);
+    const foot: Point = [east, south, ground.pylons[nth] ?? 0];
+    return { module: PYLON_MODULE, at: foot, turn: (nth / count) * 2 * Math.PI, scale: 1, rise, lid: 0, glow: 1 };
   });
 }
 
@@ -248,40 +263,43 @@ export function curtainLight(along: number, up: number, seconds: number): number
 }
 
 /** Lays a ring's curtain and its orbs' halos into `out` as see-through marks (seven numbers a corner: x, y, z, red,
- *  green, blue and alpha), `rise` of the way up, the halos turned to face `eye`. */
+ *  green, blue and alpha), `rise` of the way up, on the ground under it, the halos turned to face `eye`. */
 export function ringMarks(
   out: number[],
   [x, y, radius]: Ring,
   rise: number,
   seconds: number,
   eye: Point,
-  floor: (x: number, y: number) => number,
+  ground: RingGround,
 ): void {
   if (rise <= 0) return;
-  const columns = Math.max(8, Math.round((2 * Math.PI * radius) / COLUMN_M));
+  const columns = ground.curtain.length;
   const height = PYLON.curtain * rise;
+  // Each corner's light once, column by column from its foot, before the triangles take each corner twice or more.
+  const light = new Float64Array(columns * (ROWS + 1));
+  for (let column = 0; column < columns; column++)
+    for (let row = 0; row <= ROWS; row++)
+      light[column * (ROWS + 1) + row] =
+        curtainLight((column / columns) * 2 * Math.PI * radius, row / ROWS, seconds) * CURTAIN_ALPHA * rise;
   const corner = (column: number, row: number) => {
-    const turn = (column / columns) * 2 * Math.PI;
-    const [east, south] = [x + radius * Math.sin(turn), y - radius * Math.cos(turn)];
-    const up = row / ROWS;
-    const alpha = curtainLight((column / columns) * 2 * Math.PI * radius, up, seconds) * CURTAIN_ALPHA * rise;
-    return [east, south, floor(east, south) + up * height, ...GHOST, alpha];
+    const [east, south] = onRing(x, y, radius, column / columns);
+    const wrapped = column % columns;
+    const foot = (ground.curtain[wrapped] ?? 0) + (row / ROWS) * height;
+    out.push(east, south, foot, GHOST[0], GHOST[1], GHOST[2], light[wrapped * (ROWS + 1) + row] ?? 0);
   };
   for (let column = 0; column < columns; column++)
     for (let row = 0; row < ROWS; row++) {
-      const [low, along, high, over] = [
-        corner(column, row),
-        corner(column + 1, row),
-        corner(column + 1, row + 1),
-        corner(column, row + 1),
-      ];
-      out.push(...low, ...along, ...high, ...low, ...high, ...over);
+      corner(column, row);
+      corner(column + 1, row);
+      corner(column + 1, row + 1);
+      corner(column, row);
+      corner(column + 1, row + 1);
+      corner(column, row + 1);
     }
-  const count = pylonsRound(radius);
+  const count = ground.pylons.length;
   for (let nth = 0; nth < count; nth++) {
-    const turn = (nth / count) * 2 * Math.PI;
-    const [east, south] = [x + (radius + OUTSIDE_M) * Math.sin(turn), y - (radius + OUTSIDE_M) * Math.cos(turn)];
-    const centre: Point = [east, south, floor(east, south) + PYLON.orb.at - (1 - rise) * PYLON.horns.tip[1]];
+    const [east, south] = onRing(x, y, radius + OUTSIDE_M, nth / count);
+    const centre: Point = [east, south, (ground.pylons[nth] ?? 0) + PYLON.orb.at - (1 - rise) * PYLON.horns.tip[1]];
     halo(out, centre, eye, HALO_ALPHA * rise);
   }
 }

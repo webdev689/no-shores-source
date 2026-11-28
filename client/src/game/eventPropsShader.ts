@@ -266,7 +266,7 @@ fn noise3(at: vec3f) -> f32 {
 // with grey flint in it, turf mottled green and dry, soil dark, timber weathered grey-brown along its grain, canvas
 // oiled tan with darker stains and dirtier toward the ground, iron dark with rust, gold, a heap of grain straw-pale;
 // plaster lime-pale, shingles dark in courses, bone yellowed, paving in setts, still water deep, a fire's glow; a
-// boss ring's basalt dark, laid in courses half a metre high with paler joints, each course's joints a metre round
+// boss ring's basalt dark, laid in courses half a metre high with darker joints, each course's joints a metre round
 // apart and staggered, as DFO painted its fence's stone; and the pale green of its orbs' ghost-light.
 fn material_colour(material: u32, local: vec3f, grey: bool) -> vec3f {
   let fine = noise3(local * 9.0);
