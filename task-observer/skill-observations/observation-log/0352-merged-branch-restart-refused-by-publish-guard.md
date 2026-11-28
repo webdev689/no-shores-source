@@ -19,3 +19,5 @@ commands_verified: "git merge-base --is-ancestor origin/<branch> HEAD (fast-forw
 A session pinned to one branch name loses the hand-off rewrite after its PR merges whenever main touched a publishing
 path in between. Proposal for the owner: the hand-off rewrite rides in the PR before its merge (as #256 did), or a
 merged branch may be deleted on origin and pushed anew, so the push's range starts at main.
+
+Seen again 2026-11-28 (#272): merging main into the branch to clear a conflict was refused for six publishing workflows; kept the branch clear of conflicts by placing its note lines beside main's rewrapped ones instead, checked with `git merge-tree --write-tree HEAD origin/main`.
