@@ -84,8 +84,8 @@ export function otherHand(dress: Dress): Dress | null {
 }
 
 /** Whether the figure and the hands hold the weapon out in a fight this frame. While the rules are busy they keep the
- *  weapon the frame before held (`kept`): they take up another only at rest. The drink's flask takes the hands, so it is
- *  put away while a drink lasts; and the frame after one (`drank`) it comes from the player's own dress (`worn`), as
+ *  weapon the frame before held (`kept`): they take up another only at rest. The drink's flask takes the hands, so it
+ *  is put away while a drink lasts; and the frame after one (`drank`) it comes from the player's own dress (`worn`), as
  *  the frame before had it put away only for the drink. */
 export function drawnInFight(hands: {
   readonly holding: boolean;
@@ -422,7 +422,8 @@ export class Walker {
     this.look = { anim: this.shown.anim, frame: index, facing: you.facing };
     this.dress = dress;
     this.worn = worn;
-    this.lookDress = JSON.stringify(dress);
+    // Sent with the element the weapon glows in, so other players' pages draw it glowing too.
+    this.lookDress = JSON.stringify(this.shownGlow.some(Boolean) ? { ...dress, glow: this.shownGlow } : dress);
   }
 
   /** The first person's weapon button: the swing's own while it may swing; in a fight, a swing as the rules begin one,

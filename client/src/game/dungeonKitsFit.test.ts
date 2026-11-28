@@ -172,7 +172,8 @@ function rocksOf(model: ForgedModel, layout: DungeonLayout): Map<number, number[
 }
 
 /** How far into the rock a cave cell's side stands at a spot as its lattice lays it, with nothing flat on it:
- *  `caveBulge` at its 5 × 5 points, flat across each quad's two triangles, cut from its first corner to its opposite. */
+ *  `caveBulge` at its 5 × 5 points, flat across each quad's two triangles, cut from its first corner to its
+ *  opposite. */
 function latticeRock(layout: DungeonLayout, cell: number, side: number, along: number, up: number): number {
   const [east = 0, south = 0] = SIDE_STEPS[side] ?? [];
   const half = layout.cell / 2;

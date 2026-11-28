@@ -1,4 +1,4 @@
-// What the player obtains, announced as Destiny 2's notice at the foot of the screen (the owner's reference): a band
+// What the player obtains, announced as Destiny 2's notice at the foot of the screen: a band
 // across the foot edged at its top by a thin cyan line, a round icon in a cyan ring, a title and a line (the key to
 // press on a keycap where there is one), and, dim at the far right, the key and what it opens. A keeper's gift, a
 // road's reward, a quest acquired, a step done, an Art, a Tenet or a fragment to choose, loot of the finest rarities
@@ -186,8 +186,8 @@ function lineNode(notice: Notice, size: number): Node | null {
 
 /** The band for `notice` across the foot of a view `view` pixels, `come` of the way in (it rises and brightens as
  *  it comes): its cyan edge, its icon, title and line in the middle, and at the far right the key and what it
- *  opens. On a phone (under 600 pixels) its words a step smaller; under 900 the right's hint left out. The hint stands in
- *  the row's flow, with an empty match at its left, so the middle stays centred while there is room for both and
+ *  opens. On a phone (under 600 pixels) its words a step smaller; under 900 the right's hint left out. The hint stands
+ *  in the row's flow, with an empty match at its left, so the middle stays centred while there is room for both and
  *  moves left of the hint, never under it, where there is not. */
 export function noticeNode(
   notice: Notice,
@@ -211,7 +211,8 @@ export function noticeNode(
             {
               gap: 8,
               alignY: 'center',
-              // The line's ink, not a dimmer one: over a white scene through the translucent band a dimmer reads under 4.5:1.
+              // The line's ink, not a dimmer one: over a white scene through the translucent band a dimmer reads under
+              // 4.5:1.
               children: [capNode(cap, 2), { text: { words: notice.opens, size: 2, colour: LINE_INK, wrap: false } }],
             },
           ],

@@ -1,11 +1,11 @@
 /**
- * Each player's character, kept by the accounts while they play in a room on land or at sea. A browser sends its session's
- * token once it has joined; the room claims the character with it, gives it to the player, saves it soon after it
- * changes and now and then besides (which keeps the room's hold), and lets it go with a last save when they leave. A
- * player who sends no token in time, or whose token is no session, is sent away, since one who never signs in would
- * hold a place in the room for good; one whose claim the accounts do not answer plays a character that is not kept.
- * Should another room take the character (the same player joined elsewhere), this room's next save learns it, and the
- * player is let go. A run's room is kept to one company of four accounts at most (`forCompany`), and keeps no one
+ * Each player's character, kept by the accounts while they play in a room on land or at sea. A browser sends its
+ * session's token once it has joined; the room claims the character with it, gives it to the player, saves it soon
+ * after it changes and now and then besides (which keeps the room's hold), and lets it go with a last save when they
+ * leave. A player who sends no token in time, or whose token is no session, is sent away, since one who never signs in
+ * would hold a place in the room for good; one whose claim the accounts do not answer plays a character that is not
+ * kept. Should another room take the character (the same player joined elsewhere), this room's next save learns it, and
+ * the player is let go. A run's room is kept to one company of four accounts at most (`forCompany`), and keeps no one
  * unkept. A node's room judges where each character comes from (`judgingArrivals`).
  */
 
@@ -38,7 +38,8 @@ export const ACCOUNTS_TROUBLE = 'Something went wrong. Try again.';
 export interface KeptRoom {
   /** A player's character as kept with the account's vault and Aurem apart (`RoomDoor.keptApart`). */
   keptApart(player: number): { body: string; vault: string } | null;
-  /** Whether what a player's arrival in the next room is judged by moved since this was last asked; asking clears it. */
+  /** Whether what a player's arrival in the next room is judged by moved since this was last asked; asking clears
+   *  it. */
   judgedMoved(player: number): boolean;
   /** Opens a leaving player's chests and posts what lies for them to their mail (`partFrom`). */
   mailLying(player: number): void;
@@ -128,7 +129,7 @@ export class Keeper {
   private company = false;
   /** Whether a character that came from a room, kept as it was claimed, may arrive here by a way that needs no one
    *  here (`arrival.ts`); null where the room judges no arrival. */
-  private arrives: ((from: string | null, body: string | null) => boolean) | null = null;
+  private arrives: ((from: string | null, body: string | null) => boolean | string) | null = null;
   /** Whether no one comes in by their company playing here alone, as a passage zone takes only its dives. */
   private alone = false;
   /** A gate the room keeps shut until another room says otherwise: why it is shut, '' once open. */
@@ -173,8 +174,8 @@ export class Keeper {
 
   /** Judges where each kept character comes from: one that came by no way leading here is let go untouched, its
    *  player sent away saying so, unless one of their company plays here (the Roster's join brings them in) and the
-   *  room is not `alone`. */
-  judgingArrivals(arrives: (from: string | null, body: string | null) => boolean, alone = false): this {
+   *  room is not `alone`; one the judge answers with words is sent away saying them, whoever plays here. */
+  judgingArrivals(arrives: (from: string | null, body: string | null) => boolean | string, alone = false): this {
     this.arrives = arrives;
     this.alone = alone;
     return this;
@@ -368,8 +369,8 @@ export class Keeper {
   }
 
   /** Why this room turns a character away ('' when it lets it in): its gate, in a run its four accounts and its
-   *  company, its gate, and where it came from; undefined when the accounts cannot say who the company is. Nothing waits
-   *  between this and keeping it. */
+   *  company, its gate, and where it came from; undefined when the accounts cannot say who the company is. Nothing
+   *  waits between this and keeping it. */
   private async judged(
     player: number,
     { account, body, from }: Claimed,
@@ -401,14 +402,15 @@ export class Keeper {
     if (shut !== '' || !characters || !this.arrives) return shut;
     // A judge that throws (the room's module failing to lay the web) cannot judge: refused for now, as accounts that
     // do not answer are, and said in the room's log.
-    let came: boolean;
+    let came: boolean | string;
     try {
       came = this.arrives(from, body);
     } catch (error) {
       console.error('arrival judge:', error);
       return undefined;
     }
-    if (came) return '';
+    if (came === true) return '';
+    if (came !== false) return came;
     if (this.alone) return NO_WAY_HERE;
     const launchedHere = this.launchedHere;
     const launched = launchedHere ? await this.tried(() => launchedHere(player, account), here) : false;

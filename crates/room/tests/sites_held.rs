@@ -1,7 +1,7 @@
 //! A patrol zone's foes hold its territories and its runs and patrol its ways: on Saltmere's zone as the bake makes
-//! it, every area but where players arrive or pass, where folk live, where events are fought, a Breach's hollow and a
-//! guild's plot, its runs' beats and its ways' patrols; each foes' site stands its group as a player comes near it,
-//! and a player walked into a territory, to a way's patrol or along a run meets the group there.
+//! it, every area but where players arrive or pass, where folk live and work the land, where events are fought, a
+//! Breach's hollow and a guild's plot, its runs' beats and its ways' patrols; each foes' site stands its group as a
+//! player comes near it, and a player walked into a territory, to a way's patrol or along a run meets the group there.
 
 use combat::Intent;
 use layout::brief::AreaKind;
@@ -37,6 +37,8 @@ fn zones() -> Vec<(bake::NodeFile, Vec<layout::runs::Run>, Vec<[f64; 2]>)> {
                         | AreaKind::Entrance
                         | AreaKind::Gate
                         | AreaKind::Hamlet
+                        | AreaKind::Farm
+                        | AreaKind::Mill
                         | AreaKind::Wilds
                         | AreaKind::Breach
                         | AreaKind::Plot

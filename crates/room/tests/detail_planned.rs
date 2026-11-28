@@ -1,11 +1,11 @@
 //! The detail of the Saltgrass Downs, Saltmere's patrol zone, as the bake plans it, and of the zones cut from Saltmere
 //! laid back in (support/cut_zones.rs): each zone's outcrops in the shape its brief names, no outcrop a spire the
-//! close-up would draw as a point or burying what stands, a whaleback's long ends clad in fallen rock, and every run its
-//! brief asks for still found; continent 1's basins shaped by their kinds, what stands on a terrace on its level; no
-//! claim holding a mass of rock that nothing reaches; the Gullwing Vale's river in its section, carried there by wings
-//! that touch no other node; the climates with no hint, the swamp's and the desert's, keeping their outcrops under
-//! their massif and off their ways; and what continent 1 plants standing on its floor, clear of every way, yard, run,
-//! building and solid.
+//! close-up would draw as a point or burying what stands, a whaleback's long ends clad in fallen rock, and every run
+//! its brief asks for still found; continent 1's basins shaped by their kinds, what stands on a terrace on its level;
+//! no claim holding a mass of rock that nothing reaches; the Gullwing Vale's river in its section, carried there by
+//! wings that touch no other node; the climates with no hint, the swamp's and the desert's, keeping their outcrops
+//! under their massif and off their ways; and what continent 1 plants standing on its floor, clear of every way, yard,
+//! run, building and solid.
 
 #[path = "support/cut_zones.rs"]
 mod cut_zones;

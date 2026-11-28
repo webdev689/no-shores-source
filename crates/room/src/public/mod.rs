@@ -1,10 +1,10 @@
 //! A zone's public events, run by its room on a clock as Destiny 1's are: each zone in ZONES (the Saltgrass Downs
 //! alone) runs one every PERIOD_MINUTES of wall time, the Fissure and the raid in turn; a zone added to ZONES runs
 //! ZONE_APART_MINUTES after the one before it, the other kind first. Each has COUNTDOWN_MINUTES to win; won or failed,
-//! its result shows for RESULT_TICKS, and the next is shown from then. The Fissure (`fissure.rs`) is sealed with shards its foes drop; the
-//! Grey Tithe's raid (`raid.rs`) is held at a hamlet's stores. Every player who took part in a win gets a chest of
-//! their own (`chest.rs`). The room knows only the node's grounds, its minute and its zone; it keeps no event across
-//! its closing, and one opened during an event starts it with the time its start minute leaves.
+//! its result shows for RESULT_TICKS, and the next is shown from then. The Fissure (`fissure.rs`) is sealed with shards
+//! its foes drop; the Grey Tithe's raid (`raid.rs`) is held at a hamlet's stores. Every player who took part in a win
+//! gets a chest of their own (`chest.rs`). The room knows only the node's grounds, its minute and its zone; it keeps no
+//! event across its closing, and one opened during an event starts it with the time its start minute leaves.
 
 use crate::{EventKind, Floor, PlayerId, Room};
 use ::foes::{Rank, foe_type};
@@ -374,8 +374,8 @@ impl Room {
     }
 
     /// A player's account told: the part they took under their number until then is their account's, and so is a chest
-    /// laid under it. Told while a won event's result shows, they are laid the chest their account earned if it was laid
-    /// none: a player back under a new number as it was won had none.
+    /// laid under it. Told while a won event's result shows, they are laid the chest their account earned if it was
+    /// laid none: a player back under a new number as it was won had none.
     pub(crate) fn own_part(&mut self, player: PlayerId) {
         let who = self.who(player);
         let Some(mut public) = self.public.take() else { return };

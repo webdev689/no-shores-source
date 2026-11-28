@@ -365,7 +365,8 @@ pub fn course_bytes(points: &[[f64; 2]], pace: u16) -> Vec<u8> {
     builder.finished_data().to_vec()
 }
 
-/// A course to travel by as its bytes: what a browser sends the sea room from the held map, written from Rust for tests.
+/// A course to travel by as its bytes: what a browser sends the sea room from the held map, written from Rust for
+/// tests.
 #[must_use]
 pub fn travel_bytes(points: &[[f64; 2]], pace: u16) -> Vec<u8> {
     let mut builder = flatbuffers::FlatBufferBuilder::new();
@@ -416,6 +417,17 @@ pub fn joined_bytes(player: u32, present: Present<'_>, node: Option<(&str, [f64;
         &mut builder,
         &messages::FromRoomArgs { joined: Some(joined), ..Default::default() },
     );
+    builder.finish(message, None);
+    builder.finished_data().to_vec()
+}
+
+/// The room's word on how many messages it has taken from the socket it is sent on.
+#[must_use]
+pub fn taken_bytes(messages: u32) -> Vec<u8> {
+    let mut builder = flatbuffers::FlatBufferBuilder::new();
+    let taken = messages::Taken::create(&mut builder, &messages::TakenArgs { messages });
+    let message =
+        messages::FromRoom::create(&mut builder, &messages::FromRoomArgs { taken: Some(taken), ..Default::default() });
     builder.finish(message, None);
     builder.finished_data().to_vec()
 }

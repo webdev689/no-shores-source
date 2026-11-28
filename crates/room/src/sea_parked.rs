@@ -105,12 +105,17 @@ impl Sea {
         self.parked.by_account.remove(account);
     }
 
-    /// A parked ship as its player's character has it now, as a place's room names them: the ship it sails as others
-    /// see it (one bought, dressed or renamed ashore) and their level on its plate. Nothing for an account with no
-    /// ship parked.
-    pub fn refit(&mut self, account: &str, look: ShipLook, level: u8) {
+    /// A parked ship as its player has it now, as a place's room names them: the ship their character sails as others
+    /// see it (one bought, dressed or renamed ashore), and on its plate their level and their username and guild tag,
+    /// which a room yet to learn the username, naming none, leaves as they were. Nothing for an account with no ship
+    /// parked.
+    pub fn refit(&mut self, account: &str, look: ShipLook, level: u8, (username, tag): (&str, &str)) {
         if let Some(parked) = self.parked.by_account.get_mut(account) {
             (parked.look, parked.plate.level) = (look, level);
+            if !username.is_empty() {
+                username.clone_into(&mut parked.plate.name);
+                tag.clone_into(&mut parked.plate.tag);
+            }
         }
     }
 
@@ -129,9 +134,9 @@ impl Sea {
     }
 
     /// A place's room names the accounts of the players it holds: each one's parked ship lying at its island (the
-    /// coast nearest it, `coast_at`; any parked ship for `Ashore::Anywhere`) is seen for `NAMED_S` more, and a sea island named is held as `hold_ashore`
-    /// holds it. The answer is every parked ship seen that lies at the island, by its account: none for a room at no
-    /// island, or at a sea island that does not stand.
+    /// coast nearest it, `coast_at`; any parked ship for `Ashore::Anywhere`) is seen for `NAMED_S` more, and a sea
+    /// island named is held as `hold_ashore` holds it. The answer is every parked ship seen that lies at the island, by
+    /// its account: none for a room at no island, or at a sea island that does not stand.
     pub fn ashore(&mut self, place: Ashore<'_>, accounts: &[&str]) -> Vec<(String, Parked)> {
         let now = self.host_seconds();
         self.let_go_unnamed();

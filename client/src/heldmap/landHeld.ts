@@ -1,5 +1,5 @@
 // What the held map does on land past what it does at sea: the keepers' coins it rings, and the landing zone a click
-// picks on it, fast travelled to from the card at its foot ([[Game]], "Landings").
+// picks on it, fast travelled to from the card at its foot.
 import type { Point2 } from '../overworld/ground.ts';
 import type { Child } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';

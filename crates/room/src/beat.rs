@@ -1,8 +1,8 @@
 //! A garrison group's beat: a round of points over its room's navmesh, drawn from the node's seed, that the group
 //! walks at a stroll, its leader on the way and the rest on a half ring behind it, pausing at each point and starting
 //! again from the first. The way between points is the navmesh's and keeps as clear of the spawns as the posts do,
-//! and SPREAD inside the section's edge. The group halts while any of its foes is stirred, fights or walks back to its place, and
-//! waits for one that has fallen behind.
+//! and SPREAD inside the section's edge. The group halts while any of its foes is stirred, fights or walks back to its
+//! place, and waits for one that has fallen behind.
 
 use super::{SPAWN_CLEAR, SPREAD};
 use crate::Floor;
@@ -44,10 +44,10 @@ pub(crate) struct Beat {
 /// The navmesh's point nearest (x, y), where a foe of a group keeps its place round `from`, its leader's point or its
 /// gathering's middle: on the ground's level under `from`, else on `from`'s, so beside a leader on a ledge or a ramp
 /// with no ground near it stands on that; `from` itself only where the mesh has neither, so it never shares its
-/// leader's point while the mesh holds one.
+/// leader's point while the mesh holds one. A dungeon's is moved a body's radius clear of its rock and solids.
 pub(crate) fn near_on((nav, floor): (&NavMesh, &Floor), from: [f64; 3], (x, y): (f64, f64)) -> [f64; 3] {
     let on = |z: f64| nav.nearest_point([x, y, z]);
-    on(floor.height_under(x, y, from[2])).or_else(|| on(from[2])).unwrap_or(from)
+    on(floor.height_under(x, y, from[2])).or_else(|| on(from[2])).map_or(from, |near| floor.standing_clear(near))
 }
 
 /// The navmesh's way from one point to another, if every metre of it keeps inside the section, SPREAD inside its edge,
@@ -214,7 +214,8 @@ impl crate::Room {
     /// and each of them is given its place: its leader the beat's, the rest round it in turn.
     pub(super) fn walk_beats(&mut self) {
         for post in 0..self.garrison.len() {
-            // A group gathered elsewhere, as its encounter gives ground or it defends, keeps to the places it has there.
+            // A group gathered elsewhere, as its encounter gives ground or it defends, keeps to the places it has
+            // there.
             if self.garrison[post].anchor.is_some() {
                 continue;
             }
