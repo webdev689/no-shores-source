@@ -191,6 +191,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     for node and passage rooms alone).
   - **Load**: a five-storey dungeon's forge and opening time is unmeasured (the [[Dungeons]] Limits' figures are
     from three storeys).
+  - **After the audit**: the eyes in the dark fade by the camera's distance, not the character's, so zoomed out they
+    glow beside the character (the character's place must reach the dungeon's shader); a Holdfast's ring is cut by
+    walls in a small room; the island's hover card was not caught in a picture (the shot's pointer never lights it).
 - **The toolkit's barriers** (observations 0040, 0116, 0117, each seen a third time): a worker's run ending before the
   2-hour kill with its edits committed, its target/ deleted once merged, and no picture run driving another
   checkout's server.
