@@ -307,6 +307,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Heavy Renders Run on the Owner's PC, Not on Actions]]
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
+- [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
+- [[Maces, Warhammers and Flails Are Worn When Put Away]]
+- [[The Crossbow Rests in the Right Hand]]
 
 - [[Overlook Is Our Own Game]]
 - [[The Owner Sets the Vision]]
@@ -432,6 +435,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]
 - [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
+- [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 
 ## Claude's calls
 

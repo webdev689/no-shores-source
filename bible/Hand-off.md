@@ -112,9 +112,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   vulnerability reporting and Dependabot alerts; Actions asking approval for outside contributors, with a read-only
   default token; interaction limits to collaborators. A pattern scan of every branch's history found no key (tested
   offline, not exhaustive).
-- **The Pages address moved** to `webdev689.github.io/no-shores-source/`: `lattymoy.github.io` is still named by the
-  accounts' `PAGES` (`server/accounts/wrangler.jsonc`), `site.yml`'s `PAGE_ORIGIN`, tests and notes, so a sign-in
-  from the Pages copy is unchecked. Changing them changes a deploy: the owner's word first.
 - **Security and deploys found by the tooling audit** (each needs the owner's named approval, as a rule on keys,
   security or deploys does): any branch's push runs the asset workflows (`modules.yml`, flora, ships, wreck, freesound,
   dungeon-modules, island-modules; lattice on every branch but main) with `CLOUDFLARE_TOKEN`, which writes the bucket
@@ -143,6 +140,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
+  seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
+  draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
+  change; some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
 - **After #234** ([[The Open Questions' Answers as Claude Builds Them]]): a friendly ship in a fight still flies
   Overlook's blue; travelling aboard another's ship has no getting off at will, no fight of the captain's shown, the
   helm's controls still offered, no going ashore together, and no way back for one keeping no ship let off far from
@@ -159,8 +160,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Court in a 2 by 2 end room stands its anchors inside the slam (an anchor keeps what it holds, so stepping out costs
   nothing); a passage Hold's ring can stand a mouth 5.5 m off under ground; a lamp's zone whose 64 seeds all miss
   lays its lamp unchecked; a vein's gathers each call a wave, never waiting.
-- **The sea's polish (#254)**: tested offline only, not yet seen on a real GPU or played by hand; its questions are in
-  [[Open Questions]].
+- **The sea's polish (#254, merged; #267)**: tested offline only, not yet seen on a real GPU or played by hand; the
+  owner's answers to its two questions are in #267.
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
