@@ -190,8 +190,7 @@ impl Room {
     }
 
     /// A companion's post moves to their place behind their leader, and their level keeps the officer's as kills raise
-    /// it; one who strayed STRAYED from the leader, or fell FALLEN below a leader on the ground, is stood there at once,
-    /// but never across a boss's ring.
+    /// it; one who strayed STRAYED from the leader, or fell FALLEN below a leader on the ground, is stood there at once.
     fn heel(&mut self, id: FighterId, leader: PlayerId, place: usize, count: usize, level: u8) {
         if let Some(companion) = self.ashore.standing.get_mut(&id) {
             companion.level = level;
