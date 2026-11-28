@@ -176,7 +176,8 @@ generated and shaped, before any city stands on it:
    ways are laid as flagstone walks, every corner where they meet curved, and its gardens' ground as lawn and the Forge
    Yard's as earth under them ([[The Hub's Paths Are Smooth and Rounded]]); each court is a scene of its own pieces
    ([[The Hub's Pieces Tell a Story, and Its Paths Are Paved Apart]]), its trees and bushes the land's own plants
-   ([[The Hub's Plants Are the World's Low-Poly Ones]], [[Nature]]). Its townsfolk walk its ways ([[Game]]), and in it
+   ([[The Hub's Plants Are the World's Low-Poly Ones]], [[Nature]]). Its townsfolk walk its ways ([[Game]],
+   [[The Hub Feels Lively, Its Ground Populated]]), and in it
    a fall of 6 m or more kills ([[Reach]]).
 10. **Ramps** (`ramps`): every avenue's terraces are joined by a ramp the road's width, and a switchback climbs at
    each avenue's head; Overlook's harbour way is laid down them to the quay, sealed at its head.

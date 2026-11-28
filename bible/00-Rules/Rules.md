@@ -5,7 +5,8 @@ type: index
 
 Twelve rules. Each is in force everywhere from the first commit: no baselines, no ratchets, no list of exceptions
 waiting to shrink. Most are checked by `cargo xtask check` ([[Checks]]); the rest are held in review. Each comes from
-something DFO Online taught us ([[Lessons from DFO]]). A new rule needs the owner's agreement.
+something DFO Online taught us ([[Lessons from DFO]]). A new rule needs the owner's agreement
+([[Organised and Tested Without Overburden]]).
 
 | Rule | In short | Checked by |
 |---|---|---|

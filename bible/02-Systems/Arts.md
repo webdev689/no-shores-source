@@ -157,7 +157,9 @@ asks for a cast, and how each spell looks.
 - **Worn and kept.** A character wears one Art, Storm from the start, and keeps for each Art a Core (three slots,
   each holding a fragment's place in its Art's list or nothing), a level from 1 to 5, XP toward the next and the
   fragments it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
-  empty, one from before levels owns what its Cores held, and a broken one is made whole on reading ([[Gear]]).
+  empty, one from before levels owns what its Cores held
+  ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
+  on reading ([[Gear]]).
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a fragment of the
   player's choice owned at each rise; the faction also sells fragments ([[Factions]]). The level weighs every spell's
   harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
@@ -351,7 +353,8 @@ The numbers are an Art's at level 5.
   second, edges it on alternate strikes and shakes it a pixel either way, and a foe throws 24 Volt sparks a second.
   Hasted lights the figure's edge in Volt, its light on the outline and its blue a pixel in, held still: no flicker,
   so it asks nothing of reduced motion. A figure both Charged and Hasted shows each.
-- **The birds** are drawn by the [[Sprite Forge]] in Blender (`artbirds.py`), each beat as light alone, which the
+- **The birds** are drawn by the [[Sprite Forge]] in Blender (`artbirds.py`,
+  [[The Arts' Birds Are Forged in Blender]]), each beat as light alone, which the
   page turns into its element's four steps, so a bird shows in whatever element its caster's Art is. Each is drawn in
   the forge's five views and turned to the eye as a figure is (eight directions, three of them mirrored), Dawnflare's
   by the way it flies and Duskraven's by its caster's aim; at its flight's end Dawnflare keeps the way it flew.

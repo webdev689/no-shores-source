@@ -75,7 +75,8 @@ next task begins, and its `reward`, given as it is done. Any goal may name a `sc
 may name the quests it comes `after` (by id); a house may have several. A quest may name the task a character kept
 before it held any place in it reads at (`kept`). The quest walked is the first in the file of the pledged house's (the
 opening's, unpledged) not done whose `after` are all done. A task may list the ids it had (`was`); a save at one reads
-as that task, its counts at nothing. A goal has its tracker words (`text`), a `count` (1 when left out) and its kind:
+as that task, its counts at nothing. A goal has its tracker words (`text`), a `count` (1 when left out) and its kind
+([[Missions Are Varied, Not Only Simple Tasks]]):
 
 | Kind | Met by | Its fields |
 |---|---|---|

@@ -166,7 +166,8 @@ off the view is left out, so no line runs out to it.
 
 The 3D view also draws the layouts' buildings, props and solids (plinths, set pieces, great works, rock) with the
 city layer, as the game draws them: the buildings walked into with their doorways open, near models dithering into
-masses and hulls further out. Only the layouts within 4 km of the camera are drawn, gathered again once it has moved
+masses and hulls further out ([[The World Editor Draws the Layouts' Buildings]]).
+Only the layouts within 4 km of the camera are drawn, gathered again once it has moved
 1.5 km or the layouts were planned again (after a stroke, a place change, an undo or a redo). The page asks the land
 worker for those layouts by name and parses only them, about 2 MB for the Saltgrass Downs and its two neighbours
 against about 8 MB for all of continent 1's, and builds them once a frame before any pass is recorded. Buildings (`K`)

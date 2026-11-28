@@ -107,7 +107,8 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   of it, and it stays hidden for the next map in this browser (`MapLegend`).
 - **The key** is one framed panel, a double rule of ink round a fill of the parchment's colour: "Held by" over the three
   holders' swatches (Home, Grey Tithe, The Lattice) and words in two columns, then "Levels" and the difficulty ramp from
-  "1" to "30". Each swatch is its wash as the map shows it, over the map's parchment (`washedOver`), with the Tithe's
+  "1" to "30" ([[The Held Map Colours Each Water's Name by Its Difficulty]]).
+  Each swatch is its wash as the map shows it, over the map's parchment (`washedOver`), with the Tithe's
   and the Lattice's hatching. It stands in a
   corner of the map whose box covers no land (the coast field asked every 4 px across it), no name, no mark
   and no hand: the corner it stands in while that stays clear, else the first clear one, lower left, lower right, upper

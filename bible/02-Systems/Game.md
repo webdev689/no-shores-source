@@ -824,7 +824,8 @@ where it will fit; without it a raise is tried.
 
 **Measuring.** Where the adapter offers timestamps, the GPU device is made with them (`gpu.ts`). The page's address
 asks for a readout with `?perf`: the interface draws it in the top left corner, laid out again every 120 frames from
-their means. It says the frame's mean and worst time between frames, the script's mean time a frame, the GPU's mean
+their means ([[DFO's Performance Work Comes Over, Measured First]]).
+It says the frame's mean and worst time between frames, the script's mean time a frame, the GPU's mean
 time a frame and each zone's, heaviest first, and the scene's size and share of the canvas. The zones are the passes
 between the scene's marks: shadows, main, depth, water, over water, weather, light, atmosphere, upscale, hands, blur
 and drain, and the interface's own; in a dungeon main, over, light, depth, upscale, hands and drain. Each pass begun

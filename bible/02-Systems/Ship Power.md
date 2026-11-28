@@ -56,7 +56,8 @@ are in [[Crew]].
 - **Infusion** (`ship::infuse`): a carried module of the same kind and a higher level fed into a kept one raises it
   to the fed one's level; the kept one keeps its rarity, nodes, choices and experience, the fed one is gone. Each
   level climbed costs 150 Aurem and 2 of the kept module's first material.
-- **Found** (`ship::found`): each piece of what floats where a ship went down holds one common material (1 to 3), a
+- **Found** (`ship::found`, [[Ships Have Their Own Upgrade Materials, From Ships and Island Wreckage]]): each piece of
+  what floats where a ship went down holds one common material (1 to 3), a
   chance of Heartwood (2% a rank) and of a module (36% and 12% a rank, so an hour at sea finds about a patrol zone's
   gear by colour: [[Activities]], "The band"); its chest holds three (2 to 4 each), Heartwood 25% and 5% a rank (a
   chest is rolled at a Miniboss's or a Boss's) and a module always. An island's wreckage

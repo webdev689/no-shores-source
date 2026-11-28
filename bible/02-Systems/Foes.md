@@ -89,7 +89,8 @@ strikes ([[Public Events]]).
   defends more than the one below, under the ranks' cap of 85% ([[The Balance and Economy Pass as Claude Shapes It]]).
   A brute that bears a shield, the Bulwark, blocks as a swordsman does (35% as a Major), until its change, its second
   phase or half its health, drops the shield for its maul (`roster::standing`); its guard is drawn as its stance, the
-  shield held across its front.
+  shield held across its front
+  ([[The Bulwark Blocks, Supers Are Powerful, the Sea's Gaps Close and Level 30 Takes Breach Gear]]).
 
   A foe may have a level: its health is its rank's times 1.07 for each, and its blows on a player and theirs on it
   are made with the power of [[Gear]], its rank's might and its phase's on top. A player's blows on it strike half
@@ -121,7 +122,8 @@ strikes ([[Public Events]]).
 - **The veil.** A Veiled fighter ([[Combat]], "Statuses") is not one a foe sees, takes as a target, answers or aims at:
   a foe fighting one lets it go at once and swings or winds up at it no more, though a wind-up already under way still
   lands. Its noises still stir a foe. Its own blow ends the veil, and the foe it strikes takes it as its target.
-- **Sharing out.** Foes that see several fighters of another side share themselves out among them. A foe goes for
+- **Sharing out.** Foes that see several fighters of another side share themselves out among them
+  ([[Foes Spread Across the Players They Fight]]). A foe goes for
   the one it could strike soonest: its run there, and a beat for each other foe already fighting that one, as blows
   at one target land a beat apart. It leaves the nearest, or the one it fights, only for one it would strike half a
   beat sooner, and only for one its leash lets it fight. Alert with no target, it weighs every fighter it sees.
@@ -318,7 +320,8 @@ A foe answers as a person would, no faster and no surer, at the fight's pace. Al
 striker within its reach and a metre, aiming at it, and in front of it: a blow from more than 110 degrees off its facing
 is not seen coming), it waits its reaction time (13 to 22 ticks by its role and rank, a person's 220 to 370 ms) at the
 swings' pace: a player's swing takes three quarters of the swing law's time ([[Combat]]), and so does reading one, 10
-to 17 ticks, so a foe answers a swing in time as often as at the law's own pace. Then it decides once, by its own
+to 17 ticks, so a foe answers a swing in time as often as at the law's own pace
+([[Foes Fight With Intelligence, Not by Rushing]]). Then it decides once, by its own
 shares and what it is doing. A parry
 presses the guard 2 to 14 ticks before the blow lands, by the dice, as a person's timing wanders: within 9 (a foe's
 parry window, shorter than a player's 15) the window spans the landing, earlier it has closed and the guard only

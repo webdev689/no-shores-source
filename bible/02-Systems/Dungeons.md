@@ -514,7 +514,8 @@ break before its Boss stands, and a Court round the Boss
   its run at each leap from the far side of its pad and jumping at the edge, reaches the stone without touching the foul
   floor; and from each pad the next is reached by a running jump and never by a run with no jump without touching the
   floor.
-- **The Holdfast** (a defence), only in a room five cells or more each way (16 m, `HOLDFAST_ROOM_CELLS`): a relic over
+- **The Holdfast** (a defence), only in a room five cells or more each way (16 m, `HOLDFAST_ROOM_CELLS`;
+  [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]): a relic over
   the spot nearest its room's middle whose ring, 5 m round, lies whole on the room's floor (no cell it reaches is rock,
   a corridor or another room: `ring_whole`), every doorway's middle a metre or more past it, so its waves come in
   outside the ring and a company has floor to fight on round it. It is held each tick a living player stands in the

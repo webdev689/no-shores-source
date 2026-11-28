@@ -11,7 +11,8 @@ code:
 # Toolkit
 
 How Claude uses the co-dev's toolkit in `tools/claude-toolkit/` ([[The Co-Dev's Toolkit, Whole]]). `CLAUDE.md` says
-when to install it and what each session does at its start and end; this note says how to use each tool.
+when to install it and what each session does at its start and end; this note says how to use each tool
+([[CLAUDE.md Points Into the Bible]]).
 
 ## Running the kit
 

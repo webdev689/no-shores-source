@@ -821,7 +821,8 @@ from DFO's `aimCamera.js`, `navalRender.js`, `navalHud.js`, `navalLoads.js` and 
   (`AIM_ZOOM`) in the sea's fights and the story's. Once it is there, no way round is looked for again, however the ship
   heels. A sinking ship's guns are silent: its eye never moves.
 - **Where it looks**: off the side, at the water its guns are laid on square off its battery's middle, so the crosshair
-  at the view's middle stands on the landing zone. A smaller drag across lays nothing while the aim is held; a drag up
+  at the view's middle stands on the landing zone ([[Aiming a Ship Looks Square Off Its Side, Clear of Its Rig]]).
+  A smaller drag across lays nothing while the aim is held; a drag up
   or down lays the guns farther or nearer, the range read from the drag as DFO's lookReach reads a look from the eye's
   height (where it meets the water, then on at 30 m a degree past the dip, up to 0.15 rad over the horizon), and the
   view pitched down to that point. The range is held between the guns' nearest (their lowest elevation, -10°, from their

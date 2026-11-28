@@ -68,12 +68,14 @@ Players and foes fight by the same rules, which the [[Server]] decides and each 
 A player's weapon reaches a tenth further than the table's reach; a foe's reaches as far as it says. Bare fists reach
 1.0 m for everyone ([[A Player's Melee Weapon Reaches a Tenth Further]]).
 
-- **Swings.** DFO's swing law times them, a player's swing taking three quarters of its time at the owner's word, a
+- **Swings.** DFO's swing law times them, a player's swing taking three quarters of its time at the owner's word
+  ([[Melee Swings a Quarter Faster, Strikes All in Reach, and the Lock Lets Go Past 70°]]), a
   foe's seven eighths (`FOE_SWING_PACE`), so a person has a little longer to see a foe's blow come and parry it
   ([[A Foe's Plain Swing Takes Seven Eighths of Its Time]]); a player's companions swing as players do: five strike
   frames, each 0.15 s for a sword, shorter or longer by the weapon's handling and a two-handed weight; the blow lands as
   the third frame begins. A player's pair comes round in four fifths of its lone weapon's time, each blow 0.9 of its
-damage (`PAIR_PACE`, `PAIR_DAMAGE`), about an eighth more a second for a left hand with no shield; a foe's pair swings
+damage (`PAIR_PACE`, `PAIR_DAMAGE`), about an eighth more a second for a left hand with no shield
+([[Pairs Swing Faster, Foes' Guns Strike Two Thirds and Faction Gear Has No Weekly Limit]]); a foe's pair swings
 as its lone weapon. Holding the button swings again as each blow ends. A swing costs its stamina, and while it is
   struck the fighter moves at a third of its pace. The player's swings chain the side cut (left), the overhead (down)
   and the thrust (up) in turn, starting over at the side cut after a second without a swing; a stroke that does not
@@ -299,10 +301,10 @@ A foe never drinks.
   else the standing quaff ([[Sprite Forge]]). The flask's red draught glows in the art. Where the forge draws no quaff,
   or the look wears a layer the quaff leaves out, the figure stands or walks with its weapon put away. Another
   player's figure shows the move their own page shows. As the room tells the heal, the drinker's light comes in the
-  healing charges' red, drawn in cells as Mend's is and gone in a second
-  (`combat/healLight.ts`): a faint ring glints at the feet for its first quarter, and six small motes and three small
-  crosses swirl up round the figure, each leaving the feet in its own time and turning round it once and a quarter to
-  just over the head, before the figure on the near side of the turn and behind it on the far, red, then pale red,
+  healing charges' red, drawn in cells as Mend's is and gone in a second (`combat/healLight.ts`,
+  [[The Heal Is a Subtle Swirl]]): a faint ring glints at the feet for its first quarter, and six small motes and three
+  small crosses swirl up round the figure, each leaving the feet in its own time and turning round it once and a quarter
+  to just over the head, before the figure on the near side of the turn and behind it on the far, red, then pale red,
   then a single cell of pale pink that goes out, never in the blood's dark. Through the drinker's own eyes the figure's
   light is not drawn: a faint red light comes in from the screen's edge in six held steps, warm red at the rim paling
   inward, with motes drifting up its sides in a gentle sway ([[First Person]], [[Interface]]). Reduced motion keeps only

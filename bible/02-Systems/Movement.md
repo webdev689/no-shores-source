@@ -118,7 +118,7 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
 
 | Mode | What moves it on |
 |---|---|
-| Ground | Walks, runs, crouches or rides where the controls point. A jump, once the feet have stood 0.1 s, lifts it into the air, or goes over a lip within reach (1.8 m). Pressed into a wall too high to grab, stopped across its face however it slides along it and looking within 45° of square, it takes hold square to the wall and climbs. Off an edge higher than a step, it falls |
+| Ground | Walks, runs, crouches or rides where the controls point. A jump, once the feet have stood 0.1 s, lifts it into the air, or goes over a lip within reach (1.8 m). Pressed into a wall too high to grab, stopped across its face however it slides along it and looking within 45° of square, it takes hold square to the wall and climbs ([[A Tall Wall Is Climbed Within 45° of Square]]). Off an edge higher than a step, it falls |
 | Air | Falls under gravity. Pressed into a wall with the lip within reach (1.95 m in the air), it hangs, facing the way it looked as it caught the lip, square or not, or goes over a low lip |
 | Hang | Hung as it was caught, never turned square. Sideways shimmies along the lip's face, only while the lip is still held both as caught and square to it, so a shimmy never rounds its end; forward goes over, square to the face, so it lands on the top as from a square hold; crouch lets go |
 | Climb | Forward climbs and sideways moves along the wall; a jump kicks off it; at 1.8 m below the lip, it hangs. The

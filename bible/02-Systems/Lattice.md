@@ -40,9 +40,10 @@ code:
 
 The Lattice's six foes drawn by the [[Sprite Forge]], each with its look and its own moves, as pictures the game will
 compose as it composes any figure ([[The Lattice Are the Ruined Ports' People, Overtaken]],
+[[The Lattice Is Drawn Whole Before It Comes Into the Game]],
 [[The Lattice as Claude Shapes It]]). The game draws them from their published pictures: the `lattice` workflow has
 rendered and published the five foes the [[Public Events]] use and the death wave; the Heart waits
-([[Public Events as Claude Builds Them]]).
+([[The Lattice Comes Into the Game Meaningfully, Talked Through First]], [[Public Events as Claude Builds Them]]).
 
 ## How it works
 
@@ -105,7 +106,8 @@ workflow renders every move of every foe and the wave this way, a job a move, an
   ashen grey-green of the dead, whatever tone is asked. 45 the Tithe-Taker, a Grey Tithe officer, wears the forge's own
   pieces.
 - **Moves.** `lattice.ts` `latticeMove` plays each foe's own moves in the man's place: the Husk lunges at a thrust
-  and gores at any other blow; the Flicker slashes left and right in turn and brings both blades down; the Idol
+  and gores at any other blow ([[The Husk Shambles, Strikes Its Own Way and Wears the Townsfolk's Clothes]]); the
+  Flicker slashes left and right in turn and brings both blades down; the Idol
   charges as it draws and fires its beam; the Ravager hurls its shards as it shoots and mauls up close; the Bulwark
   discharges its shield, and once changed (its second phase, or half its health; the change played once) sweeps and
   slams its maul; the Heart slams, sweeps, stomps and tears. A telegraphed blow holds in its tell (the first 0.35 of

@@ -371,7 +371,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   no station and has no keeper. It holds the town's eight bounties and each faction's three, every one drawn by the
   day and the same for everyone
   ([[Standard and Faction Bounties Each Wear One Design, on a Board After the Bounty Tracker]],
-  [[The Bounty Board as Claude Shapes It]]).
+  [[The Game's Loop Runs From Town to the Land and the Sea]], [[The Bounty Board as Claude Shapes It]]).
 - **The town's eight** (`gear::bounties::board`): places 0 and 1 on land, 2 and 3 at sea, 4 and 5 in dungeons, and
   15 and 16 in the passages ([[Passages]]), after the factions' so that no place kept before the passages changes
   meaning (`town_places`); each pair two different ones of its pool. None names an island or a water, since the

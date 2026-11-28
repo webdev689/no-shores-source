@@ -457,7 +457,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   only once they have struck him since. The throw overboard is framed so Thule and his crier stand on the view on any
   screen, a tall one from further back.
 - **Played** by `WreckRun` as `Foot` plays a node: the walker and the fight in a room of the game's own, in the rooms'
-  worker as alone a node's is ([[Game]], "The room for playing alone"), on the layout's blocks over open sea
+  worker as alone a node's is ([[Game]], "The room for playing alone";
+  [[The Wreck's Room Runs in the Rooms' Worker Too]]), on the layout's blocks over open sea
   (`RoomThread.openOverSea`: its foes' navmesh is the wreck's ground alone, so every wave fights and Thule strikes),
   its navmesh baked and its ticks run off the game's frame; the fight's marks drawn by the view on foot. What the run
   asks of the room (a wave's foes, the boarder, Thule, the crew, the arms, a checkpoint, a heap) is answered a moment
@@ -585,7 +586,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     of the menu's foot, over the menu and clear of its tiles and labels (`TaskTracker.inMenu`). The rest of the
     display stays under the menu, as on foot.
 - **The story's room.** Its room is told to play the story (`Room::story_wreck`): the player has no Art until the
-  wisp gives them the Storm (`Room::story_storm`), so until then no ability bar shows and no cast is taken; every
+  wisp gives them the Storm (`Room::story_storm`,
+  [[The Player Has No Art in the Prologue]]), so until then no ability bar shows and no cast is taken; every
   player wakes there, or joins, with no Melee weapon or armour carried or worn (the vault's kept), wearing the story's
   steel (torso, arms and legs, no helm), and at 55% of their health at most, the ram's harm (`WOKE_HEALTH`), once,
   however often the story is told; the story's sword and shield, a Normal Sword & Shield of level 1, and its bow, a

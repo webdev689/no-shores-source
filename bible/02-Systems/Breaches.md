@@ -35,7 +35,7 @@ The Breaches are the game's hardest content: a company of up to eight through a 
 Normal and Hard ([[The First Breach Follows the Vault of Glass, at Normal and Hard]]). The first is **the Drowned
 Vale**, opened at the Sunken Gate in the Gullwing Vale; its opening is fought in the patrol zone and the rest in its
 own run ([[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]]). What the owner did not decide is
-Claude's ([[The Drowned Vale as Claude Builds It]]).
+Claude's ([[The First Breach Is Built in Full, on Claude's Autonomy]], [[The Drowned Vale as Claude Builds It]]).
 
 ## How it works
 

@@ -695,7 +695,8 @@ so every decision is Rust and the shell only carries bytes and time.
 - The baked files are the Worker's static assets, bound as `NODES`, so a node's room reads only its own file and the
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
-- A WebSocket joins the room and is welcomed with the player's number; in a patrol's room, `?entrance=<number>` on
+- A WebSocket joins the room and is welcomed with the player's number
+  ([[WebSocket, Then WebTransport]]); in a patrol's room, `?entrance=<number>` on
   its address stands them before that entrance's door, and an entrance it does not have is an ordinary join. They
   stay there only once the room keeps their character as come out of that entrance's dungeon or its run: one whose
   character came from anywhere else, who sends no token within five seconds or who plays unkept is stood at the next
@@ -735,7 +736,8 @@ so every decision is Rust and the shell only carries bytes and time.
   look before it claims it, so one turned away stays with the room that plays it. A save keeps the keys a room does not
   know, at its top, in its materials, Arts, allegiance and cosmetics, in its day's activity and its story, and in each
   item and Vestige, so a room that knows fewer fields carries the newer ones through; a room built before this keeping
-  drops them, so a rollback to one loses them. A new value of a kind the room knows (a slot, a rarity) reads as a broken
+  drops them, so a rollback to one loses them ([[No Save-Keeping Lands on Main Before the Factions Round]]).
+  A new value of a kind the room knows (a slot, a rarity) reads as a broken
   save, which is left untouched, and a list longer than the room's Arts or factions is cut to them. At sea the room also
   tells the accounts the player is there and the water their ship is in (`room_water`, by the chart's waters,
   `sea_waters.rs`), again every 30 seconds and as soon as the water changes, and that they left, for the Roster and
@@ -902,7 +904,8 @@ so every decision is Rust and the shell only carries bytes and time.
   the one it names (players and foes changed, their changed numbers over theirs, those gone taken out) and hands on
   each event and stopped ball once; one older than the last, or built on one no longer held, is passed over. Each
   socket keeps its own, so a rejoin starts afresh.
-- **Inputs that survive a loss.** On a link that may lose a message, each input carries up to the 8 before it
+- **Inputs that survive a loss.** On a link that may lose a message
+  ([[The Network Is Made Smaller and Readied for WebTransport]]), each input carries up to the 8 before it
   (`RoomLink.resend`); a WebSocket loses none, so it carries none. An input carrying more is refused, and the server
   sends its socket away (1008). A browser's message is read under tight verifier limits (a few tables deep, the
   tables nine inputs need, twice a message's bytes), so one table pointed at again and again cannot stall a room.

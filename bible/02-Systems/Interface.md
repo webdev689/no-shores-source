@@ -222,6 +222,7 @@ code:
 # Interface
 
 The game's screens wear Enhanced Plus, DFO's own interface, brought over and adapted ([[Pick - Enhanced Plus UI]],
+[[The Gear Screens Follow Destiny, on Enhanced Plus]],
 [[The Ship Is Managed and Walked From the Sea's Panel]]): carved stone and brass, so every surface reads as one stone.
 Its words call a ship "it" ([[Ships Are It, Not Her]]), and the sea wears it too
 ([[The Sea's Screens Wear Enhanced Plus]]). The game draws every screen itself, and by the owner's word no HTML is laid
@@ -443,7 +444,8 @@ below).
   from the top left, an engraved line and a dark lip, with a brass fitting and its rivet at each corner. It reaches
   6 px outside its box, so it takes no room.
 - **The palette** names each tone for what it is: the stone from lit to dark, the brass from lit to dark, the grounds
-  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals.
+  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals
+  ([[The Bars and the Fight Wear the Plus Kit]]).
 - **Emblems and marks** are our own pictures, drawn pixel for pixel in the palette and shown at whole multiples: the
   Grey Tithe's balance in grey stone, by faction number (a friendly ship's plate bears none), on
   ships' plates (a foe's plate shows its level there instead); an Elite's brass chevron and a Miniboss's two.
@@ -931,7 +933,8 @@ never while a press is held. Each press is an ask the room answers.
   it may carry, toward the figure, upward from each side's two lowest slots, moved back inside the screen wherever it
   would run off it, at every size; a click there wears one, and F held over one dismantles it. A flyout closes once the
   mouse is off its slot and itself, a strip over the gap between them keeping it while the mouse crosses, or on a click
-  or Escape; a key's focus in it goes back to its slot.
+  or Escape ([[The Slot Grid Closes Off Hover, and the Inventory Shows Only Held Stacks]]);
+  a key's focus in it goes back to its slot.
 - **The Mount slot** ([[Horses Are Items Worn in a Mount Slot]]): the horse worn, its picture the horse in its coat
   from the side as the forge draws it, or a horse's head in grey while none is worn. Its flyout lists the horses
   carried, worn with a click and never dismantled (their cards offer no hold), and beside them BARDING, counting those
@@ -1013,7 +1016,8 @@ never while a press is held. Each press is an ask the room answers.
   take it out (at the vault's counter), and, held, dismantle it (never a horse, on its
   page, its vault cell or its flyout).
 - **Inventory.** Aurem and the Shapes held along the top, each named under its count; under it the Vestiges carried,
-  "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand, an empty place a dark Vestige, a
+  "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand
+  ([[The Inventory Keeps Vestiges, Holds Charge, Gains Show and the Menu Sounds]]), an empty place a dark Vestige, a
   click opening one at the Mage; then shelves, each counting what it holds: Consumables, and Materials, the Weapon and
   Armor Fragments and Essence first, then the islands' resources. Each shelf is a grid as Destiny's is: each thing a
   stack in a cell with its count, shown only while one is held, then empty places to the end of its row of ten.

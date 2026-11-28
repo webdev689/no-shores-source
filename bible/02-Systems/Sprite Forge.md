@@ -39,10 +39,10 @@ The [[Test Ground]] shows them.
   the overhead raised behind the shoulder and brought down across the body, the side cut a low lunge sweeping across
   the front, the thrust a crouched charge with the arm driven straight ahead. Both hands stay on a two-handed weapon;
   a pair's left blade holds at guard while the right strikes.
-- **Actions on the move**: each blow, the bow's shot, a gun's and the braced pistols' shots, the reloads and the cast
-  drawn again with the walk's hips and legs under the action's chest, which keeps the action's turn and half its lean
-  (`onthemove.py`, named `over1hwalk`, `bowshotwalk`, `castwalk`, `quaffwalk` and so on). The sprint's fists close thumb
-  up, the wrist straight.
+- **Actions on the move** ([[DFO's Blows on the Move Come Over Before the Merge]]): each blow, the bow's shot, a gun's
+  and the braced pistols' shots, the reloads and the cast drawn again with the walk's hips and legs under the action's
+  chest, which keeps the action's turn and half its lean (`onthemove.py`, named `over1hwalk`, `bowshotwalk`, `castwalk`,
+  `quaffwalk` and so on). The sprint's fists close thumb up, the wrist straight.
 - **The dodge roll**: drawn by DFO for No Shores, outside its own studio, on both adult bodies and what they wear, but
   no weapon, held or worn: a weapon is not seen through a roll
   ([[DFO's Next Forge Work Comes Over, With Its Dodge Roll]]).

@@ -21,7 +21,8 @@ what they have read.
 
 ## The mystery
 
-Behind the lore stands one mystery ([[Raum's Lore Is Adapted Into One Mystery]]): **the Axis**, a name given by the
+Behind the lore stands one mystery ([[Raum's Lore Is Adapted Into One Mystery]],
+[[The World Is Ageless, With Quiet Nods to DFO and Daggerfall]]): **the Axis**, a name given by the
 people who have witnessed it. A perfect black shape that should not exist, turning on axes it should not have, it
 changes whatever it touches: the crystal that overtakes the living, the islands rewritten, history garbled. Those it
 takes are placed in a sort of peaceful state, their consciousness intact. It is a benevolent force that does not
