@@ -467,6 +467,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Passages as Claude Builds Them]]
 - [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]
 - [[Lights as Claude Builds Them]]
+- [[Boss Rings as Claude Builds Them]]
 - [[Island Textures as Claude Builds Them]]
 - [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
@@ -492,4 +493,3 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
   [[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]
 - [[The Asset Workflows Publish to R2 With a Token for R2 Alone]], by [[The Asset Workflows Publish to R2 With the Cloudflare Token]]
 - [[The Playlist Shows Over Its Island, Not Only at Sea]], by [[The Sea Has Two Views, Docking Asks First, and an Island's Nodes Stand in a Panel]]
-- [[Boss Rings as Claude Builds Them]]

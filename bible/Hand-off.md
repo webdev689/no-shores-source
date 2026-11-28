@@ -14,6 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #250 The kit runs only in cloud sessions
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
+- #272 The Maw's boss fights in his arena inside a ring like DFO's Ghostfence
 - #254 Sea polish: the aim swings between sides, lamps hold still, ships ride high waves, the map travels to every place
 - #256 Weapon glow fixes, a great-room Holdfast with lighter waves, and pathing round rocks
 - #257 Lines in the bible and code comments held to 120 characters, every longer one rewrapped (review 8)
@@ -40,7 +41,7 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **The world**: three living port cities and six ruins overtaken by the Lattice, Overlook's hub, nodes walked a
   section at a time, the [[Overworld]] ([[Cities]], [[Reach]], [[Layouts]], [[Modules]], [[Islands]], [[Held Map]]).
 - **The fight**: [[Combat]], [[Foes]], [[Enemies]] (the Grey Tithe and the [[Lattice]], territories and arrivals by
-  airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]]; on its branch, [[Boss Rings]].
+  airship and crown), [[Navmesh]], [[Arts]], [[Factions]], [[Revives]].
 - **Gear**: [[Gear]], Vestiges and [[Item Pictures]], house pieces dropping in the world, the keepers' screens after
   Destiny 2's, the [[Shipyard]], [[Guilds]] and [[Outposts]].
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
@@ -144,13 +145,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **Boss rings** ([[Boss Rings]], on its pull request): the ring and Corvane in his arena are tested offline and
-  pictured headless only (target/shots/ring_v1_*.png, staged with `__qaRing`, not a real fight); not played by hand,
-  on a real GPU or in a deployed room. Its Limits: one strength of ghost-light by day and night, no sound as it rises
-  or falls. The other eight islands' world bosses have no ring, by the owner's "Only saltmire for noe"
-  ([[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]), and whether each stands far from its arena, as
-  Corvane did (68 m from the Strand, at the corner of the node's 70 m square), is unchecked.
-
 - **#256's leftovers**: the outline's fix and other players' glow unseen on a real GPU and in a deployed room; the
   Holdfast, the waves' caps, the trimmed navmesh and foes placed clear of solids unplayed; a navmesh region kept from
   meeting itself costs `partition` some 2 ms more on a 70 m square (release, a noisy machine), and two floors of one
@@ -161,6 +155,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
+- **Boss rings** ([[Boss Rings]], #272): the ring and Corvane in his arena are tested offline and pictured headless
+  only (staged with `__qaRing`, not raised by a real fight); not played by hand, on a real GPU or in a deployed room.
+  Its Limits: one strength of ghost-light by day and night, no sound as it rises or falls. The other eight islands'
+  world bosses have no ring, by the owner's "Only saltmire for noe"
+  ([[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]), and whether each stands far from its arena, as
+  Corvane did (68 m from the Strand, at the corner of the node's 70 m square), is unchecked. Merging `main` into its
+  branch is refused by the push guard (it would start six publishing workflows), so it is kept clear of conflicts by
+  hand instead (observation 352).
 - **The players' first asks** (#236), tested offline only: the mouse taken back as a window shuts is unchecked in a
   browser where the player freed it with Escape first (Chrome may refuse; the desktop app takes it); the interface at
   2x and above is unseen; the sea map still lays its names out each frame a drag or the wheel moves its view (about
