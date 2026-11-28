@@ -152,8 +152,11 @@ function keySample(painter: Painter, mark: SeaMark, x: number, y: number): void 
   painter.save();
   painter.translate(x, y);
   if (mark === 'port' || mark === 'ruin') paintAnchor(painter, mark === 'ruin');
-  else if (mark === 'lock') paintLock(painter);
-  else if (mark === 'isle' || mark === 'cove') paintIsle(painter, mark === 'isle');
+  else if (mark === 'lock') {
+    // Its ring is 28 units across on the chart: shrunk to the key's row.
+    painter.scale(0.5, 0.5);
+    paintLock(painter);
+  } else if (mark === 'isle' || mark === 'cove') paintIsle(painter, mark === 'isle');
   else if (mark === 'company' || mark === 'player') paintDot(painter, mark === 'company');
   else if (mark === 'ship') paintArrow(painter, Math.PI / 2);
   else if (mark === 'hostile') paintHostile(painter);

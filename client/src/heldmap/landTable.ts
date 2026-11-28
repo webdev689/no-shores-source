@@ -15,7 +15,7 @@ export interface TableRow {
   readonly word: string;
   readonly group: number;
 }
-type Line = 'track' | 'footpath' | 'inked' | 'faint' | 'standing' | 'overhead' | 'edge';
+type Line = 'track' | 'footpath' | 'inked' | 'faint' | 'standing' | 'low' | 'overhead' | 'edge';
 
 /** The inks of the lines the sheet draws (landLetters.ts), and the table's sample of each: a track's casing and its
  *  way, a footpath, and what stands. */
@@ -25,6 +25,7 @@ export const FOOTPATH = 'rgba(92, 70, 49, 0.6)';
 export const STANDING = 'rgba(58, 40, 22, 0.78)';
 /** What stands overhead, outlined, and the faint ways and the relief, as the sheet draws them (landLetters.ts). */
 export const OVERHEAD = 'rgba(58, 40, 22, 0.55)';
+export const LOW = 'rgba(58, 40, 22, 0.38)';
 export const FAINT = 'rgba(92, 70, 49, 0.28)';
 
 const PANEL = 'rgba(238, 222, 190, 0.94)';
@@ -43,7 +44,8 @@ const LINE_WORDS: Readonly<Partial<Record<Line, string>>> = { track: 'Track', fo
  *  called; the loss's red where a place is lettered in it; each kind of line it draws, a path by its word; then the
  *  player's arrow and the other players. */
 export function tableRows(
-  sheet: Pick<LandSheet, 'marks'> & Partial<Pick<LandSheet, 'paths' | 'standing' | 'overhead' | 'ring' | 'places'>>,
+  sheet: Pick<LandSheet, 'marks'> &
+    Partial<Pick<LandSheet, 'paths' | 'standing' | 'low' | 'overhead' | 'ring' | 'places'>>,
   others: MapMarks['others'] = [],
 ): TableRow[] {
   const groupOf = (glyph: LandGlyph) => GLYPH_GROUPS.findIndex((group) => group.includes(glyph));
@@ -66,6 +68,7 @@ export function tableRows(
   const lines: TableRow[] = [
     ...ways,
     ...(sheet.standing?.length ? [{ glyph: 'standing' as const, word: 'Walls and buildings', group: linesGroup }] : []),
+    ...(sheet.low?.length ? [{ glyph: 'low' as const, word: 'Low walls and benches', group: linesGroup }] : []),
     ...(sheet.overhead?.length
       ? [{ glyph: 'overhead' as const, word: 'Roof or arch overhead', group: linesGroup }]
       : []),
@@ -217,7 +220,16 @@ export function paintTable(
   painter.restore();
 }
 
-const LINES: ReadonlySet<string> = new Set(['track', 'footpath', 'inked', 'faint', 'standing', 'overhead', 'edge']);
+const LINES: ReadonlySet<string> = new Set([
+  'track',
+  'footpath',
+  'inked',
+  'faint',
+  'standing',
+  'low',
+  'overhead',
+  'edge',
+]);
 const isLine = (glyph: TableRow['glyph']): glyph is Line => LINES.has(glyph);
 
 /** A sample of a line the sheet draws, a glyph's width across its middle, as the sheet draws it. */
@@ -246,8 +258,8 @@ function paintLine(painter: Painter, line: Line): void {
     painter.strokeRect(-GLYPH_HALF + 1, -4, 2 * GLYPH_HALF - 2, 8);
     painter.setLineDash([]);
   } else {
-    painter.fillStyle = STANDING;
-    painter.fillRect(-GLYPH_HALF, -2, 2 * GLYPH_HALF, 4);
+    painter.fillStyle = line === 'low' ? LOW : STANDING;
+    painter.fillRect(-GLYPH_HALF, line === 'low' ? -1.5 : -2, 2 * GLYPH_HALF, line === 'low' ? 3 : 4);
   }
 }
 

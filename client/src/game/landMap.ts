@@ -50,7 +50,6 @@ const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | MissionGlyph 
   door: 'Sealed door',
   passage: 'Way into the passages',
   dungeon: 'Dungeon',
-  objective: 'Objective',
   foes: 'Foes',
   beacon: 'Beacon',
   lamp: 'Lamp',

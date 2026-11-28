@@ -96,3 +96,22 @@ test('the table names your company and other players after the arrow, each only 
     ],
   );
 });
+
+test('the table keys what stands low and overhead and the area’s edge, while the sheet draws them', () => {
+  const square = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ] as const;
+  const rows = tableRows({ marks: [], low: [square], overhead: [square], ring: [...square] });
+  assert.deepEqual(
+    rows.map((row) => row.word),
+    ['Low walls and benches', 'Roof or arch overhead', 'Edge of the area', 'You'],
+  );
+  assert.deepEqual(
+    tableRows({ marks: [] }).map((row) => row.word),
+    ['You'],
+    'none the sheet does not draw',
+  );
+});

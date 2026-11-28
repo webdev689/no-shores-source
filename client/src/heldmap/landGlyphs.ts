@@ -1,8 +1,10 @@
 // The land map's icon glyphs, in the game's own devices: each keeper's coin in their sign's board colour with the
 // device their sign carries (a star for the Mage, a key for the vaults, an anvil, a helm, open shears, a horseshoe, a
 // ship's wheel, candles: tools/modules/adorn.py), the Postmaster's a sealed letter on the slate of his vest, each
-// faction's with its banner's emblem, a mark for each kind of site a layout holds, and the passages' missions each by
-// its kind on an objective's ringed disc. Each is painted about the origin in units, `GLYPH_HALF` either side.
+// faction's with its banner's emblem, the bounty board's sign, a mark for each site the land's map shows (where players
+// land, gates, doors, the passages' mouths, dungeons, public events, foes, beacons, resources), and the passages'
+// lamps and deals, a deal by its kind on the passages' ringed disc. Each is painted about the origin in units,
+// `GLYPH_HALF` either side.
 import type { Point2 } from '../overworld/ground.ts';
 import { INK } from './mapKey.ts';
 import { LIGHT_INK, type Painter, PARCHMENT, ROUTE } from './mapLetters.ts';
@@ -30,7 +32,6 @@ export type SiteGlyph =
   | 'door'
   | 'passage'
   | 'dungeon'
-  | 'objective'
   | 'foes'
   | 'beacon'
   | 'lamp'
@@ -46,7 +47,7 @@ export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
   ['mage', 'vault', 'weaponsmith', 'armorsmith', 'tailor', 'tack', 'harbourmaster', 'mail', 'chandler', 'board'],
   ['stormcallers', 'lamplighters', 'veiled'],
   ['landing', 'gate', 'door', 'passage', 'dungeon'],
-  ['event', 'beacon', 'foes', 'objective', 'resource'],
+  ['event', 'beacon', 'foes', 'resource'],
   ['lamp', 'litLamp', 'kindle', 'hold', 'hunt', 'reckoning', 'gauntlet', 'ambush', 'sever', 'strongbox', 'reliquary'],
 ];
 /** Every glyph in the order the table lists them. */
@@ -308,7 +309,7 @@ const KEEPER_DEVICES: Readonly<Record<KeeperGlyph, (painter: Painter, coin: stri
 };
 
 /** Each site's mark: where players land, a public event, a gate and a sealed door, a passage's mouth and a dungeon's
- *  entrance, an objective, foes and a beacon. */
+ *  entrance, foes, a beacon, and a passage's lamps. */
 const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   landing: (painter) => {
     painter.fillStyle = PARCHMENT;
@@ -399,15 +400,6 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   },
   lamp: (painter) => lamp(painter, false),
   litLamp: (painter) => lamp(painter, true),
-  objective: (painter) => {
-    painter.fillStyle = PARCHMENT;
-    disc(painter, [0, 0], GLYPH_HALF - 0.5);
-    painter.strokeStyle = ROUTE;
-    painter.fillStyle = ROUTE;
-    ring(painter, [0, 0], 6.2, 1.4);
-    ring(painter, [0, 0], 3.4, 1.2);
-    disc(painter, [0, 0], 1.3);
-  },
   foes: (painter) => {
     for (const width of [3.2, 1.5]) {
       painter.strokeStyle = width > 2 ? PARCHMENT : ROUTE;
@@ -503,7 +495,7 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   },
 };
 
-/** A mission's mark: an objective's parchment disc ringed in the route's red-brown, its kind's device inside. */
+/** A passages' mark: a parchment disc ringed in the route's red-brown, its kind's device inside. */
 function mission(painter: Painter, device: () => void): void {
   painter.fillStyle = PARCHMENT;
   disc(painter, [0, 0], GLYPH_HALF - 0.5);

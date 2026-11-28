@@ -101,7 +101,10 @@ test('the marks, names and key are painted on the parchment’s picture, each at
   ]);
   assert.equal(seaLetters(calls), 'The Mistwrack', 'the sea’s name a letter at a time');
   const scales = calls.filter((call) => call.name === 'scale').map((call) => call.args);
-  assert.ok(scales.length >= 5 && scales.every(([x, y]) => x === 1.5 && y === 1.5), 'every mark, word and the key');
+  // The key's padlock alone is shrunk to its row, its ring as wide on the chart as a word is tall.
+  const lettered = scales.filter(([x]) => x !== 0.5);
+  assert.ok(scales.length - lettered.length === 1, 'the key’s padlock, halved');
+  assert.ok(lettered.length >= 5 && lettered.every(([x, y]) => x === 1.5 && y === 1.5), 'every mark, word and the key');
 });
 
 test('a port is an anchor in the darkest ink and a ruin a faded one, neither named; an island’s band in its colour', () => {

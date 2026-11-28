@@ -13,6 +13,7 @@ import {
   CASING,
   FAINT,
   FOOTPATH,
+  LOW,
   OVERHEAD,
   paintTable,
   STANDING,
@@ -59,7 +60,6 @@ const RELIEF = FAINT;
 const INDEX = 'rgba(92, 70, 49, 0.5)';
 const TREE = 'rgba(84, 112, 56, 0.6)';
 const RIVER = 'rgba(80, 122, 142, 0.55)';
-const LOW = 'rgba(58, 40, 22, 0.38)';
 /** A tree's crown and a bush's, metres across, and the least, units. */
 const CROWN_M = { tree: 5, bush: 2.4 } as const;
 const LEAST_CROWN = 1.4;
