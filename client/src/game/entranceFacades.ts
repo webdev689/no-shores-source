@@ -62,8 +62,18 @@ function face(frame: Frame, picture: Picture, corners: readonly Point[], inside:
   frame.mesh.quad(picture, wound, lit, mapping);
 }
 
-/** A block in the frame: `low` to `high` across, out and up; its top and four sides. */
+/** How high a floor a body walks over stands above the sill: a hair, so it shows over the ground and never swallows
+ *  a foot. */
+const WALKED = 0.03;
+
+/** How far under the sill a block standing on the ground goes on down, so it meets ground that falls away from the
+ *  door, or a sill raised over its ground, with no gap under it. */
+const FOOTING = 1.2;
+
+/** A block in the frame: `low` to `high` across, out and up; its top and four sides. One standing on the ground goes
+ *  on down `FOOTING` under it. */
 function block(frame: Frame, picture: Picture, low: Point, high: Point): void {
+  if (low[2] <= 0 && high[2] > 0) low = [low[0], low[1], Math.min(low[2], -FOOTING)];
   const corner = (across: number, out: number, up: number) =>
     frame.at(across ? high[0] : low[0], out ? high[1] : low[1], up ? high[2] : low[2]);
   const inside = frame.at((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2);
@@ -153,7 +163,8 @@ function column(
 /** A crypt's mausoleum: a stone house round the mound, its door's lintel and a portico of two columns before it, under
  *  a gabled roof, and headstones leaning round it. */
 function mausoleum(frame: Frame, look: FacadeLook): void {
-  block(frame, look.floor, [-3, -4.6, -0.3], [3, 1.6, 0.14]);
+  // Its floor flush with the sill, as a body walks on the ground.
+  block(frame, look.floor, [-3, -4.6, -0.3], [3, 1.6, WALKED]);
   block(frame, look.wall, [-2.5, -4.4, 0], [2.5, -4.1, 3.4]);
   for (const side of [-1, 1]) {
     block(frame, look.wall, side < 0 ? [-2.5, -4.4, 0] : [2.2, -4.4, 0], side < 0 ? [-2.2, 0.2, 3.4] : [2.5, 0.2, 3.4]);
@@ -163,7 +174,7 @@ function mausoleum(frame: Frame, look: FacadeLook): void {
       side < 0 ? [-2.5, -0.1, 0] : [0.85, -0.1, 0],
       side < 0 ? [-0.85, 0.2, 3.4] : [2.5, 0.2, 3.4],
     );
-    column(frame, look, [side * 1.45, 1.05], [0.14, 3.4], 0.2);
+    column(frame, look, [side * 1.45, 1.05], [WALKED, 3.4], 0.2);
   }
   block(frame, look.trim, [-0.85, -0.1, 2.45], [0.85, 0.2, 3.4]);
   block(frame, look.trim, [-2.7, -4.6, 3.4], [2.7, 1.45, 3.62]);
@@ -232,16 +243,18 @@ function gaol(frame: Frame, look: FacadeLook): void {
   block(frame, IRON, [hang - 0.33, 1.82, 2.27], [hang + 0.33, 2.48, 2.34]);
 }
 
-/** The sanctum's portico: a plinth of three steps, a temple's front round the mound under a gabled roof, and four
- *  columns before its door, one broken and its drum lying on the steps. */
+/** The sanctum's portico: a plinth of three steps cut by a paved way to the door, flush with the sill as a body
+ *  walks on the ground, a temple's front round the mound under a gabled roof, and four columns before its door, one
+ *  broken and its drum lying on the steps. */
 function portico(frame: Frame, look: FacadeLook): void {
-  for (let step = 0; step < 3; step++)
-    block(
-      frame,
-      look.floor,
-      [-3.6 + step * 0.3, -4.4, -0.3],
-      [3.6 - step * 0.3, 2.4 - step * 0.35, 0.05 + step * 0.13],
-    );
+  const way = 0.75;
+  for (let step = 0; step < 3; step++) {
+    const [wide, out, top] = [3.6 - step * 0.3, 2.4 - step * 0.35, 0.05 + step * 0.13];
+    block(frame, look.floor, [-wide, -4.4, -0.3], [-way, out, top]);
+    block(frame, look.floor, [way, -4.4, -0.3], [wide, out, top]);
+    block(frame, look.floor, [-way, -4.4, -0.3], [way, 0, top]);
+  }
+  block(frame, look.floor, [-way, 0, -0.3], [way, 2.6, WALKED]);
   const floor = 0.31;
   block(frame, look.wall, [-3, -4.2, floor], [-0.85, 0.1, 4.6]);
   block(frame, look.wall, [0.85, -4.2, floor], [3, 0.1, 4.6]);
@@ -253,8 +266,10 @@ function portico(frame: Frame, look: FacadeLook): void {
     const top = nth === broken ? 1.6 + frame.draw() : 4.6;
     column(frame, look, [across, 1.4], [floor, top], 0.24);
   });
+  // Its drum fallen outward, off the way to the door.
   const lying = [-2.6, -1.0, 1.0, 2.6][broken] ?? 0;
-  block(frame, look.wall, [lying + 0.5, 2.0, 0.05], [lying + 1.6, 2.45, 0.5]);
+  const [near, far] = [lying + Math.sign(lying) * 0.5, lying + Math.sign(lying) * 1.6];
+  block(frame, look.wall, [Math.min(near, far), 2.0, 0.05], [Math.max(near, far), 2.45, 0.5]);
 }
 
 /** The caverns' mouth: slabs of rock leaning in over the door from either side, a capstone across them, and rocks
@@ -294,8 +309,9 @@ function adit(frame: Frame, look: FacadeLook): void {
   }
   block(frame, look.timber, [-1.5, 0.0, 2.65], [1.5, 0.42, 3.0]);
   for (let sleeper = 0.5; sleeper < 7.5; sleeper += 0.6)
-    block(frame, look.timber, [-0.75, sleeper, -0.05], [0.75, sleeper + 0.22, 0.06]);
-  for (const rail of [-0.45, 0.45]) block(frame, IRON, [rail - 0.04, 0.4, 0.06], [rail + 0.04, 7.6, 0.14]);
+    block(frame, look.timber, [-0.75, sleeper, -0.05], [0.75, sleeper + 0.22, WALKED]);
+  // Rails a hand under a boot's height, so a body walking out along them never sinks in.
+  for (const rail of [-0.45, 0.45]) block(frame, IRON, [rail - 0.04, 0.4, WALKED], [rail + 0.04, 7.6, 0.07]);
   const cart = 3.5 + frame.draw() * 2.5;
   block(frame, look.timber, [-0.6, cart, 0.35], [0.6, cart + 1.3, 1.15]);
   for (const [across, along] of [

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { askDungeon, type DungeonLayout } from './dungeonLayout.ts';
+import { askDungeon, askLayout, type DungeonLayout } from './dungeonLayout.ts';
 import type { PropTable } from '../models/tables.ts';
 import { EVENT } from '../combat/cues.ts';
 import type { FightEvent, Reviving } from '../network/messages.ts';
@@ -96,6 +96,14 @@ test("a patrol's dungeons are named as their entrances are heard, not as a door 
   assert.deepEqual(entrances.lookOf(1), { style: laid.style, pictures: laid.pictures }, 'its facade’s look with it');
   assert.equal(entrances.looked, 2);
   assert.throws(() => new Entrances().nameOf(empty, patrol, 0), 'none is named before it is heard');
+  // An Elite Dungeon's doors wear its own look, laid once for them all.
+  const elite = { ...patrol, id: 'pearl-tomb', name: 'The Pearl Tomb', kind: 'dungeon' as const };
+  const doors = new Entrances();
+  doors.namesFrom(roomModule, elite);
+  doors.heard([100, 100, 0, 0, 0, 400, 100, 0, 0, 2]);
+  const tomb = askLayout(roomModule, { place: 'pearl-tomb', name: 'The Pearl Tomb' });
+  assert.equal(doors.nameOf(empty, elite, 1), 'The Pearl Tomb');
+  for (const door of [0, 1]) assert.deepEqual(doors.lookOf(door), { style: tomb.style, pictures: tomb.pictures });
 });
 
 test('a dungeon is played as a place named for itself, its one spawn its way in', () => {

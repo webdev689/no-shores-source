@@ -31,7 +31,7 @@ import { MATERIALS } from '../city/pictures.ts';
 const VIEW_BYTES = CITY_VIEW_BYTES;
 
 /** The facade an entrance's dungeon builds round its door, in its style's stone and the climate's timber. */
-function facadeLook(look: EntranceLook, climate: CityClimate): FacadeLook {
+export function facadeLook(look: EntranceLook, climate: CityClimate): FacadeLook {
   const [set] = look.pictures;
   const [timberArchive, timberRecord] = MATERIALS[climate.climate].timber;
   return {

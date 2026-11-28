@@ -8,7 +8,9 @@ import { MATERIALS } from '../city/pictures.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { StyleKey } from './dungeonLayout.ts';
 import { doorOf } from './entrances.ts';
-import { EntranceView, entrancesModel } from './entranceView.ts';
+import { layFacade } from './entranceFacades.ts';
+import { EntranceView, entrancesModel, facadeLook } from './entranceView.ts';
+import { meshBuilder } from '../models/model.ts';
 
 /** A pass that keeps the group last set at each index, and what was set when each draw was asked for. */
 function recordingPass() {
@@ -75,12 +77,18 @@ test("each style's facade stands round its entrance's door in its own stone, and
       model.parts.some((part) => part.archive === wears),
       `${style}: in its own stone or timber`,
     );
-    // Each facade triangle, sampled across its face, stays out of the doorway: within the door's width (less a
-    // hand), from its sill to under its lintel, from the door out a body's stride.
+    // Each facade triangle, laid alone and sampled across its face, stays out of the doorway (within the door's
+    // width less a hand, from a rail's height over its sill to under its lintel, from the door out past a body's stride), so a
+    // body walking on the ground there neither meets it nor sinks its feet in it.
+    const alone = meshBuilder();
+    const foot = [door.middle[0], door.middle[1], door.bottom] as const;
+    for (let seed = 1; seed < 40; seed++)
+      layFacade(alone, { middle: foot, out: door.out, seed: seed * 7919 }, facadeLook(look, climate), [100, 200]);
+    const facade = alone.model();
     const [outX, outY] = door.out;
-    const point = (vertex: number) => [0, 1, 2].map((axis) => model.positions[vertex * 3 + axis] ?? 0);
-    for (let index = bare.indices.length; index < model.indices.length; index += 3) {
-      const [one, two, three] = [0, 1, 2].map((corner) => point(model.indices[index + corner] ?? 0)) as [
+    const point = (vertex: number) => [0, 1, 2].map((axis) => facade.positions[vertex * 3 + axis] ?? 0);
+    for (let index = 0; index < facade.indices.length; index += 3) {
+      const [one, two, three] = [0, 1, 2].map((corner) => point(facade.indices[index + corner] ?? 0)) as [
         number[],
         number[],
         number[],
@@ -94,7 +102,7 @@ test("each style's facade stands round its entrance's door in its own stone, and
           const out = x * outX + y * outY;
           const across = x * -outY + y * outX;
           const inside =
-            Math.abs(across) < 0.5 && out > 0.05 && out < 1.5 && z > door.bottom + 0.2 && z < door.top - 0.3;
+            Math.abs(across) < 0.5 && out > 0.05 && out < 2.5 && z > door.bottom + 0.08 && z < door.top - 0.3;
           assert.ok(!inside, `${style}: the doorway is clear at ${[across, out, z].map((n) => n.toFixed(2))}`);
         }
     }
