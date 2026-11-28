@@ -10,7 +10,7 @@ import { GLYPH_HALF, paintGlyph } from './landGlyphs.ts';
 import type { GroundKind, LandSheet, MapMarks, Quad } from './landSheet.ts';
 import { barOf, paintTable, tablePlace, tableRows, tableSize } from './landTable.ts';
 import { FACE, INK, type KeyPlace } from './mapKey.ts';
-import { PORT_PX } from './mapLayout.ts';
+import { letterScale, PORT_PX } from './mapLayout.ts';
 import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE, word } from './mapLetters.ts';
 
 /** What a painting of the land asks: the sheet, the view of it (its metres), the map's size, how many times over its
@@ -374,4 +374,26 @@ export class LandLettering {
     paintMarks(painter, inkAt, dpr, painting, { marks, table: this.table });
     return true;
   }
+}
+
+/** The keepers' coins on `land` that `lit` says are lit, as the map's view `view` rings them on its ink at `ink`
+ *  (screen pixels; `device` the same in device pixels, `dpr` a CSS pixel): each one's middle and radius, device
+ *  pixels; none at sea. */
+export function litCoins(
+  land: LandSheet | null,
+  lit: ((glyph: string) => boolean) | undefined,
+  view: View,
+  ink: Rect,
+  device: Rect,
+  dpr: number,
+): Float32Array {
+  const coins = land && lit ? land.marks.filter((mark) => lit(mark.glyph)) : [];
+  const radius = GLYPH_HALF * letterScale(ink) * dpr;
+  return new Float32Array(
+    coins.flatMap(({ at }) => [
+      device.x + (at[0] - view.left) * view.scale * dpr,
+      device.y + (at[1] - view.top) * view.scale * dpr,
+      radius,
+    ]),
+  );
 }

@@ -2,7 +2,6 @@
 // zoomed and clicked to choose where to sail; lowered with or without a destination. The forge's art is the game's
 // own; its rules are DFO's held map's (heldMapLaw.ts).
 import type { Gpu } from '../gpu.ts';
-import { forgeName } from '../firstperson/fpFrames.ts';
 import { WORLD_FRAME } from '../overworld/worldFrame.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { ForgeStore } from '../forge/store.ts';
@@ -10,6 +9,7 @@ import { type CoastField } from './coastField.ts';
 import {
   CLOSE_S,
   type Extent,
+  fidgetFrame,
   nearestMark,
   OPEN_S,
   PAN_PX,
@@ -31,9 +31,15 @@ import { askLines, MapAsk, type HoverSaid, type WaterJudge } from './heldMapAsk.
 import { type Painted, SeaLettering } from './seaLettering.ts';
 import { heldCardNode } from './heldMapCard.ts';
 import { Kept, layoutKey } from './heldMapKept.ts';
-import { type HeldMapFrame, HeldMapView, ROUTE_POINTS } from './heldMapView.ts';
-import { GLYPH_HALF } from './landGlyphs.ts';
-import { LandLettering } from './landLetters.ts';
+import {
+  HANDS_FRAMES,
+  heldArt,
+  type HeldMapFrame,
+  HeldMapView,
+  type InsideSheet,
+  ROUTE_POINTS,
+} from './heldMapView.ts';
+import { LandLettering, litCoins } from './landLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import type { Course, HeldMapScene, IsleMark, MapPlace } from './heldMapScene.ts';
 import { HeldMapWaters, onOwnSea, ruinedPlaces } from './heldMapWaters.ts';
@@ -56,14 +62,6 @@ const LAND_SPAN_M = 400;
 export const LAND_SCALE_MOST = 8;
 /** On land the world's ink is turned off the sheet, which shows only what is painted on it. */
 const OFF_WORLD = { left: -1e7, top: -1e7, scale: 1 } as const;
-/** The forge's held-map art: the parchment, and the gauntlets' strips of 17 frames, one a set and one bare. */
-const SHEET_PATH = '@art/held-map-forge-sheet.png';
-const HANDS_FRAMES = 17;
-const handsPath = (gauntlets: string | null) =>
-  `@art/held-map-forge-hands${gauntlets ? `-${forgeName(gauntlets)}` : ''}.png`;
-/** The gauntlets' fidget: the fingers of each hand flex in turn, every few seconds, a frame each twelfth of a
- *  second. */
-const FIDGET = { every: 6, frameS: 1 / 12 } as const;
 
 type Phase =
   | { readonly kind: 'closed' }
@@ -139,6 +137,10 @@ export class HeldMap {
   /** The land the map shows while raised on foot (`openLand`), and what its view is held to: the world at sea. */
   private land: LandSheet | null = null;
   private extent: Extent = WORLD;
+  /** Raised bare (`openBare`); where its map lay as last drawn (`sheet`); what its blank lettering was cleared for. */
+  private bare = false;
+  private bareShown: { readonly ink: Rect; readonly covers: readonly Rect[] } | null = null;
+  private bareReads: string | null = null;
 
   constructor(gpu: Gpu, field: CoastField, store: ForgeStore, plan: (to: Point2) => Course, stack: Stack) {
     this.view = new HeldMapView(gpu, field);
@@ -227,12 +229,27 @@ export class HeldMap {
     this.raise(viewport, gauntlets, (ink) => viewOn(standing, ink, this.extent, sheet.span ?? LAND_SPAN_M));
   }
 
+  /** Raises the parchment bare in the player's gauntlets, nothing of its own on it: what is drawn on its map is
+   *  another's (a dungeon's, `draw`'s `inside`), which reads where it lies from `sheet`. */
+  openBare(viewport: { readonly width: number; readonly height: number }, gauntlets: string | null): void {
+    if (this.phase.kind !== 'closed') return;
+    [this.land, this.extent] = [null, WORLD];
+    this.raise(viewport, gauntlets, () => OFF_WORLD);
+    this.bare = true;
+  }
+
+  /** Where a bare parchment's map lies as last drawn (CSS px, the gauntlets' cover in ink px), null unless shown. */
+  get sheet(): { readonly ink: Rect; readonly covers: readonly Rect[] } | null {
+    return this.bareShown;
+  }
+
   /** Lifts the map from its foot in `gauntlets`, its view as `viewed` lays it on the screen's map. */
   private raise(
     viewport: { readonly width: number; readonly height: number },
     gauntlets: string | null,
     viewed: (ink: Rect) => View,
   ): void {
+    [this.bare, this.bareReads] = [false, null];
     if (gauntlets !== this.gauntlets) this.load(gauntlets);
     this.ink = stageOf(viewport).ink;
     this.mapView = viewed(this.ink);
@@ -267,12 +284,10 @@ export class HeldMap {
       this.gauntlets = undefined;
       this.close();
     };
-    void Promise.all([this.store.strip(SHEET_PATH), this.store.strip(handsPath(gauntlets))])
-      .then(async ([sheet, hands]) => {
-        // A set the forge drew no hands for holds the map in bare hands.
-        const held = hands ?? (gauntlets ? await this.store.strip(handsPath(null)) : null);
+    void heldArt(this.store, gauntlets)
+      .then((art) => {
         if (this.gauntlets !== gauntlets) return;
-        if (sheet && held) this.view.setPictures(sheet, held, HANDS_FRAMES);
+        if (art) this.view.setPictures(art.sheet, art.hands, HANDS_FRAMES);
         else failed('the forge has no held-map art');
       })
       .catch(failed);
@@ -283,8 +298,9 @@ export class HeldMap {
     this.press = null;
   }
 
+  /** A bare parchment is not panned: what is drawn on it hears the pointer itself. */
   pointerDown(x: number, y: number): void {
-    if (this.phase.kind === 'open') this.press = { x, y, view: this.mapView, panning: false };
+    if (this.phase.kind === 'open' && !this.bare) this.press = { x, y, view: this.mapView, panning: false };
   }
 
   pointerMove(x: number, y: number): void {
@@ -324,7 +340,7 @@ export class HeldMap {
 
   /** The wheel at a point on the screen: the map zooms about it. */
   wheel(x: number, y: number, deltaY: number, deltaMode: number): void {
-    if (this.phase.kind !== 'open') return;
+    if (this.phase.kind !== 'open' || this.bare) return;
     const factor = wheelFactor(deltaY, deltaMode, this.ink.height);
     this.mapView = zoomAt(this.mapView, x - this.ink.x, y - this.ink.y, factor, this.ink, this.extent);
   }
@@ -359,7 +375,7 @@ export class HeldMap {
     // The rise waits for the art the first time it is asked for; lowering never waits.
     const waiting = !this.view.ready && this.phase.kind === 'opening';
     const lift = this.advance(waiting ? 0 : dt);
-    this.shownAt = null;
+    [this.shownAt, this.bareShown] = [null, null];
     if (lift === null || !this.view.ready) return null;
     const stage = stageOf(viewport);
     if (stage.ink.width !== this.ink.width || stage.ink.height !== this.ink.height)
@@ -367,7 +383,7 @@ export class HeldMap {
     const drop = (1 - lift) * stage.sprite.height;
     this.ink = stage.ink;
     this.shipAt = scene.ship;
-    const waters = this.land || this.press?.panning ? null : this.waters;
+    const waters = this.land || this.bare || this.press?.panning ? null : this.waters;
     const hovered = waters && this.ask.hover(waters, this.mapView, this.ink, scene.ship);
     const lit = this.regions.hover(waters, scene.ship, this.mapView, this.ink, this.ask, hovered?.cells ?? null);
     if (lit) this.view.setLit(lit, this.regions.lit !== null);
@@ -390,6 +406,8 @@ export class HeldMap {
       [this.lettering.width, this.lettering.height] = [width, height];
     const inkAt = { x: stage.ink.x - parchment.x, y: stage.ink.y - parchment.y };
     this.shownAt = { lift, drop };
+    if (this.bare)
+      this.bareShown = { ink: { ...stage.ink, y: stage.ink.y + drop }, covers: handsCover(stage.sprite, stage.ink) };
     // Words are measured again once the face has loaded.
     const fonts = ((globalThis as { fonts?: FontFaceSet }).fonts ?? document.fonts).status;
     if (fonts !== this.measuredFonts) {
@@ -399,12 +417,13 @@ export class HeldMap {
     const reads = `${layoutKey(this.mapView, stage, fonts, this.chartings, scene, this.choice?.place ?? null)}|${this.legend.shown}`;
     // Painted and sent to the device only when what is lettered, where, or its face's loading has changed.
     const size = { width, height, inkAt, dpr };
-    const said = (waters && this.portUnder()) ?? this.regions.said() ?? hovered?.said ?? null;
+    const said = (waters && this.ask.portUnder(this.placed, this.ink)) ?? this.regions.said() ?? hovered?.said ?? null;
     const letteringPainted = this.letter(reads, scene, stage.sprite, size, said);
-    const land = this.land !== null;
+    const land = this.land !== null || this.bare;
     const ink = scaled(stage.ink, drop);
+    const pulsing = { seconds: this.clock, held: motionReduced() };
     return {
-      pulses: { coins: this.litCoins(scene, ink, dpr), seconds: this.clock, held: motionReduced() },
+      pulses: { coins: litCoins(this.land, scene.lit, this.mapView, this.ink, ink, dpr), ...pulsing },
       parchment: picture,
       lettering: this.lettering,
       letteringPainted,
@@ -412,32 +431,10 @@ export class HeldMap {
       sprite: scaled(stage.sprite, drop),
       ink,
       view: land ? OFF_WORLD : { left: this.mapView.left, top: this.mapView.top, scale: this.mapView.scale * dpr },
-      handsFrame: this.fidget(),
+      handsFrame: fidgetFrame(this.clock, HANDS_FRAMES),
       knownIslands: land ? 0 : scene.knownIslands,
       route: routeOf(this.choice?.course.ok ? this.choice.course.points : land ? [] : scene.course, ROUTE_POINTS),
     };
-  }
-
-  /** The port or ruin whose anchor the pointer is over (or a node the quest rings), its name for the card over it. */
-  private portUnder(): HoverSaid | null {
-    const pointer = this.ask.pointer;
-    const mark = pointer && nearestMark(this.placed, pointer.x - this.ink.x, pointer.y - this.ink.y);
-    return mark ? { line: mark.place.name, x: mark.x, y: mark.y, card: true } : null;
-  }
-
-  /** The lit keepers' coins on the land's sheet, `scene.lit` saying which, as the view rings them: each one's middle
-   *  and radius, screen pixels, the map's ink at `ink` (device pixels, `dpr` a CSS pixel); none at sea. */
-  private litCoins(scene: HeldMapScene, ink: Rect, dpr: number): Float32Array {
-    const { land, mapView } = this;
-    const lit = land && scene.lit ? land.marks.filter((mark) => scene.lit?.(mark.glyph)) : [];
-    const radius = GLYPH_HALF * letterScale(this.ink) * dpr;
-    return new Float32Array(
-      lit.flatMap(({ at }) => [
-        ink.x + (at[0] - mapView.left) * mapView.scale * dpr,
-        ink.y + (at[1] - mapView.top) * mapView.scale * dpr,
-        radius,
-      ]),
-    );
   }
 
   /** Paints the parchment's picture, `size` device pixels with the map's top-left at `inkAt` in it, if what `reads`
@@ -451,6 +448,15 @@ export class HeldMap {
     said: HoverSaid | null,
   ): Painted {
     const { inkAt, dpr } = size;
+    if (this.bare) {
+      // Nothing is lettered on a bare parchment: its picture is cleared once for what it is laid out at.
+      this.seaLettering.forget();
+      this.landLettering.forget();
+      if (reads === this.bareReads) return null;
+      this.bareReads = reads;
+      this.painter.clearRect(0, 0, size.width, size.height);
+      return 'all';
+    }
     const land = this.land;
     if (land) {
       // The sea's lettering is painted afresh once the land's has been.
@@ -484,9 +490,9 @@ export class HeldMap {
     return painted;
   }
 
-  /** Draws what `frame` worked out over the finished picture. */
-  draw(encoder: GPUCommandEncoder, target: GPUTextureView, frame: HeldMapFrame): void {
-    this.view.draw(encoder, target, frame);
+  /** Draws what `frame` worked out over the finished picture, with what `inside` draws on its map. */
+  draw(encoder: GPUCommandEncoder, target: GPUTextureView, frame: HeldMapFrame, inside?: InsideSheet): void {
+    this.view.draw(encoder, target, frame, inside);
   }
 
   /** Moves the rise on; answers how far up the map is, or null once it is down. */
@@ -507,13 +513,6 @@ export class HeldMap {
     }
     this.phase = { ...phase, t };
     return phase.from * raised(1 - t / CLOSE_S);
-  }
-
-  /** The gauntlets' frame now: at rest, but for a flex of each hand's fingers every few seconds. */
-  private fidget(): number {
-    const into = this.clock % FIDGET.every;
-    const frame = Math.floor(into / FIDGET.frameS);
-    return frame < HANDS_FRAMES ? frame : 0;
   }
 
   /** What is lettered on the map this frame (`layOut`): each place on it and each water named, the ship's

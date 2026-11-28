@@ -147,12 +147,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Others see three dots over a player in a menu; a slow frame's ticks are made up on foot (`lateTicks.ts`).
     [here.fight.menuOpen, here.fight.late] = [gearScreenOpen() || socialUp(), late];
     const aspect = size.width / Math.max(1, size.height);
-    // The land's held map is raised from the player's own eyes, and the view goes back as it was once it is lowered; a
-    // dungeon's map covers the view and leaves the eyes as they are.
+    // The held map is raised from the player's own eyes, a dungeon's as the land's, and the view goes back as it was
+    // once it is lowered.
     const looking = helmMap.looking || DUNGEON_MAP.open;
-    if (helmMap.looking !== (eyesBeforeMap !== null)) {
+    if (looking !== (eyesBeforeMap !== null)) {
       const firstPerson = eyesBeforeMap ?? true;
-      eyesBeforeMap = helmMap.looking ? walker.player.view.firstPerson : null;
+      eyesBeforeMap = looking ? walker.player.view.firstPerson : null;
       walker.player = { ...walker.player, view: { ...walker.player.view, firstPerson } };
     }
     // While the stranger speaks her welcome no key moves or acts (Space moves her words on, `gameKeys`), and the view
@@ -204,6 +204,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       heading: walker.player.yaw,
       lit: (glyph) => keeperLit(here.gear?.gear ?? null, glyph, (counter) => playing.quests.wants(counter)),
       map: own.map,
+      // In a dungeon the parchment is raised bare while its map is up, the dungeon inked on it.
+      sheet: here.dungeon
+        ? { up: DUNGEON_MAP.open, inside: (encoder, view, ink) => parts.dungeons.drawMap(encoder, view, ink) }
+        : null,
     });
     // The held map, or the player's own hands in first person, over the finished picture; while she speaks the view
     // is the tour's, never through the player's eyes.
@@ -303,7 +307,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // While she speaks, none but her and the player stands within reach of the tour's eye.
     const near = [...shown.figures, ...nodes, ...walking, ...crews];
     const cards = [...(eye ? clearOfEye(near, eye, here.ownFigure) : near), ...met];
-    const you = { feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds };
+    const you = {
+      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds },
+      sheet: helmMap.sheet,
+    };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
     if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);

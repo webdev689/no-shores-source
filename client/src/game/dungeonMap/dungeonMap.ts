@@ -1,7 +1,8 @@
-// The dungeon map as the player holds it: opened with the land map's key in a dungeon, it covers the view with the
-// dungeon inked on parchment. It keeps the dungeon's reveal as the player walks, opened or not, and each dungeon's view
-// and reveal in the browser's storage. Its keys turn and tilt it, lay the plan, zoom and pan, and step the storey it is
-// cut over or show them all; a drag pans and a right drag turns, and the wheel zooms at the pointer.
+// The dungeon map as the player holds it: opened with the land map's key in a dungeon, the dungeon is inked on the held
+// map's parchment, raised in the player's hands as on the land. It keeps the dungeon's reveal as the player walks,
+// opened or not, and each dungeon's view and reveal in the browser's storage. Its keys turn and tilt it, lay the plan,
+// zoom and pan, and step the storey it is cut over or show them all; a drag pans and a right drag turns, and the wheel
+// zooms at the pointer.
 import { placedLandmarks } from '../dungeonLandmarks.ts';
 import { type DungeonLayout, SIDE_STEPS } from '../dungeonLayout.ts';
 import { landmarkStoreys } from '../dungeonStoreyPlanes.ts';
@@ -23,7 +24,8 @@ import { Reveal } from './mapReveal.ts';
 import { cellIndex, kindAt, readStoreys, storeyOfFeet, type Storeys } from './mapStoreys.ts';
 
 type Point = readonly [number, number, number];
-type Size = { readonly width: number; readonly height: number };
+/** Where the paper lies on the screen, CSS px: the held parchment's map. */
+type Paper = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 
 /** How far an arrow key pans (CSS px), how often a changed reveal is kept (s), and how near a mark the pointer
  *  names it (CSS px). */
@@ -61,8 +63,8 @@ export interface MapShown {
   readonly count: number;
   readonly every: boolean;
   readonly marks: readonly PaperMark[];
-  /** The paper's width (CSS px). */
-  readonly paperWidth: number;
+  /** Where the paper lies on the screen (CSS px). */
+  readonly paper: Paper;
 }
 
 /** One dungeon's map, from going in to coming out. */
@@ -129,10 +131,10 @@ export class DungeonMap {
   private storey = 0;
   private every = false;
   private player: MapBody | null = null;
-  private paper: Size = { width: 1, height: 1 };
+  private paper: Paper = { x: 0, y: 0, width: 1, height: 1 };
   private pointer: { x: number; y: number; button: number | null } = { x: -1, y: -1, button: null };
 
-  /** Whether the map covers the view. */
+  /** Whether the map is up, on the held parchment: its keys and the pointer are its own. */
   get open(): boolean {
     return this.up && this.walked !== null;
   }
@@ -260,13 +262,14 @@ export class DungeonMap {
     return true;
   }
 
-  /** A button pressed on the paper at `x`, `y` (CSS px from its top left): 0 pans, 2 turns. */
+  /** A button pressed at `x`, `y` (CSS px on the screen): 0 pans, 2 turns. */
   pointerDown(x: number, y: number, button: number): void {
-    this.pointer = { x, y, button };
+    this.pointer = { x: x - this.paper.x, y: y - this.paper.y, button };
   }
 
-  /** The pointer at `x`, `y`: a held button pans or turns, from where it was. */
-  pointerMove(x: number, y: number): void {
+  /** The pointer at `x`, `y` (CSS px on the screen): a held button pans or turns, from where it was. */
+  pointerMove(screenX: number, screenY: number): void {
+    const [x, y] = [screenX - this.paper.x, screenY - this.paper.y];
     const { button } = this.pointer;
     const [right, down] = [x - this.pointer.x, y - this.pointer.y];
     this.pointer = { x, y, button };
@@ -279,18 +282,21 @@ export class DungeonMap {
     this.pointer = { ...this.pointer, button: null };
   }
 
-  /** The wheel turned by `factor` (over 1 nearer) with the pointer at `x`, `y`: zoomed about the pointer. */
+  /** The wheel turned by `factor` (over 1 nearer) with the pointer at `x`, `y` (CSS px on the screen): zoomed about
+   *  the pointer. */
   wheel(x: number, y: number, factor: number): void {
     if (!this.goal || !this.shown) return;
-    const pointer: readonly [number, number] = [x - this.paper.width / 2, y - this.paper.height / 2];
+    const { paper } = this;
+    const pointer: readonly [number, number] = [x - paper.x - paper.width / 2, y - paper.y - paper.height / 2];
     [this.goal, this.shown] = [zoomedAt(this.goal, factor, pointer), zoomedAt(this.shown, factor, pointer)];
   }
 
-  /** One frame of the map, `seconds` on, on paper `paper` (CSS px), the company at `company`; null while shut. */
-  frame(seconds: number, paper: Size, company: readonly MapBody[]): MapShown | null {
+  /** One frame of the map, `seconds` on, on the paper at `paper` (CSS px on the screen), the company at `company`;
+   *  null while shut, but while the parchment it was on is still `held` as it is lowered. */
+  frame(seconds: number, paper: Paper, company: readonly MapBody[], held = false): MapShown | null {
     this.paper = paper;
     const walked = this.walked;
-    if (!this.open || !walked || !this.goal || !this.shown) return null;
+    if (!(this.open || held) || !walked || !this.goal || !this.shown) return null;
     this.shown = eased(this.shown, this.goal, seconds);
     const view = this.shown;
     const { layout, storeys } = walked;
@@ -341,7 +347,7 @@ export class DungeonMap {
       name: mark === nearest && away(mark) <= NAME_PX ? mark.name : null,
     }));
     const { count } = storeys;
-    return { view, storey: this.storey, playerStorey, count, every: this.every, marks: named, paperWidth: paper.width };
+    return { view, storey: this.storey, playerStorey, count, every: this.every, marks: named, paper };
   }
 }
 
