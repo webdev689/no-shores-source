@@ -1,21 +1,24 @@
 // The Drowned Vale's calm pieces, for the run's quiet stretches (the Descent, the Broken Stair, after an encounter):
-// sparse, low, on felt piano, harp, cello, a singing bowl and the choir, each recording played once its pick has come.
-// The Descent states the raid's theme on the cello in D; the Broken Stair climbs in A on the piano over the harp; After
-// the Bells sets the theme on the choir in G. Each closes on the world's leitmotif in its key.
+// sparse, low, on felt piano, harp, cello, a singing bowl and the choir, each an instrument of the synthesiser's own
+// (voices.ts). The Descent states the raid's theme on the cello in D; the Broken Stair climbs in A on the piano over
+// the harp; After the Bells sets the theme on the choir in G. Each closes on the world's leitmotif in its key.
 
 import { type CalmKit, DRUMS, INSTRUMENTS, calmPiece, inRole } from './calm.ts';
-import type { Sample, Song, TrackSpec } from './score.ts';
+import type { Song, TrackSpec } from './score.ts';
 import { THEME_TEXT, TRACKS } from './valeParts.ts';
+import type { Instrument } from './voices.ts';
 
-const played = (track: TrackSpec, sample: Sample): TrackSpec => ({ ...track, sample });
-const pad = played(INSTRUMENTS.pad, { cue: 'music.bowl', attack: 1.2, release: 2.2, gain: 0.6 });
-const bass = played(INSTRUMENTS.bass, { cue: 'music.bass', attack: 0.05, release: 0.5 });
-const piano = played(INSTRUMENTS.piano, { cue: 'music.piano', attack: 0.003, release: 0.9 });
-const harp = played(INSTRUMENTS.harp, { cue: 'music.harp', attack: 0.003, release: 0.9 });
-const cello = played(INSTRUMENTS.cello, { cue: 'music.cello', attack: 0.12, release: 0.6 });
+const played = (track: TrackSpec, synth: Instrument): TrackSpec => ({ ...track, synth });
+const pad = played(INSTRUMENTS.pad, 'bowl');
+const bass = played(INSTRUMENTS.bass, 'bass');
+const piano = played(INSTRUMENTS.piano, 'piano');
+const harp = played(INSTRUMENTS.harp, 'harp');
+const cello = played(INSTRUMENTS.cello, 'cello');
 const choir = { ...TRACKS.choir, volume: 92 };
+/** As loud as Saltmere's theme on its instruments: about 3.7 dB under a fight. */
+const CALM_LEVEL = 3.2;
 /** One deep stroke, far off, where a section plays its drums. */
-const KIT: CalmKit<'deep'> = { keys: { deep: 41 }, drums: DRUMS, bar: [['deep', 0, 44]] };
+const KIT: CalmKit<'deep'> = { keys: { deep: 41 }, drums: DRUMS, synths: { deep: 'taiko' }, bar: [['deep', 0, 44]] };
 
 function descent(): Song {
   return calmPiece({
@@ -34,6 +37,7 @@ function descent(): Song {
     arp: { step: 1, order: [0, 2, 1, 3], velocity: [48, 30, 38, 30] },
     bass: { step: null, velocity: [62] },
     kit: KIT,
+    level: CALM_LEVEL,
     sections: [
       { bars: 'Dm | Eb | Dm | Eb', parts: ['pad', 'arp'], level: 0.7 },
       {
@@ -74,6 +78,7 @@ function stair(): Song {
     arp: { step: 0.5, order: [0, 1, 2, 3, 2, 1], velocity: [52, 30, 38, 34, 36, 28] },
     bass: { step: null, velocity: [60] },
     kit: KIT,
+    level: CALM_LEVEL,
     sections: [
       { bars: 'Am | Bb | Am | Bb', parts: ['pad', 'arp'], level: 0.6 },
       {
@@ -120,6 +125,7 @@ function afterBells(): Song {
     arp: { step: 1, order: [0, 1, 2, 1], velocity: [44, 28, 34, 28] },
     bass: { step: 2, velocity: [60, 40] },
     kit: KIT,
+    level: CALM_LEVEL,
     sections: [
       { bars: 'Gm | Ab | Gm | Ab', parts: ['pad', 'arp'], level: 0.6 },
       {

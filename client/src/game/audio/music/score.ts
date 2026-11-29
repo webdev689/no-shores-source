@@ -9,6 +9,7 @@
 
 import type { Drum, FmVoice } from './fmBank.ts';
 import { PERCUSSION_CHANNEL } from './fmBank.ts';
+import type { Instrument } from './voices.ts';
 
 /** The clock a score is written on: ticks a quarter note. */
 export const TICKS_PER_BEAT = 60;
@@ -45,25 +46,8 @@ export interface Voice extends Partial<FmVoice> {
 /** A song's own drum over the bank's for its key: any of its fields. */
 export type KitDrum = Partial<Omit<Drum, 'kind'>>;
 
-/** A voice played on a recording, a `music.*` cue picked from Freesound: rising in `attack` seconds, dying over
- *  `release` after its note, at `gain` of its levelled loudness. A pitched cue plays each note at its pick's measured
- *  root (its `root` in sounds.json); one written with a `home` (a percussive or textural cue, which has no root)
- *  plays at its own pitch on that note and transposed from it. A drum played on one sounds no longer than its kit
- *  drum, `shift` semitones off its own pitch. Until the recording has come, or while a pitched cue has no pick or no
- *  root, the track plays its program and the drum the kit's own. */
-export interface Sample {
-  readonly cue: `music.${string}`;
-  readonly attack?: number;
-  readonly release?: number;
-  readonly gain?: number;
-  readonly home?: number;
-  readonly shift?: number;
-  /** A swell's: the seconds after its hit it lands, as the kit's own drum does; its recording ends there. */
-  readonly lands?: number;
-}
-
-/** A track: its channel, General MIDI program, level and place (0 to 127, 64 the middle), layer, own voice and the
- *  recording it plays on where it has one. */
+/** A track: its channel, General MIDI program, level and place (0 to 127, 64 the middle), layer, own voice, and the
+ *  synthesiser's own instrument it plays on in place of its program where it names one (voices.ts). */
 export interface Track {
   readonly channel: number;
   readonly program: number;
@@ -71,7 +55,7 @@ export interface Track {
   readonly pan: number;
   readonly role: Role;
   readonly voice: Voice | null;
-  readonly sample?: Sample;
+  readonly synth?: Instrument;
 }
 
 /** A compressor a song plays through, and how far it is carried after it (`out`) into a soft ceiling `ceiling`
@@ -113,7 +97,8 @@ export interface Song {
   readonly kit: {
     readonly volume: number;
     readonly drums: ReadonlyMap<number, KitDrum>;
-    readonly samples?: ReadonlyMap<number, Sample>;
+    /** The drums played on an instrument of the synthesiser's own, shaped as their kit drum is. */
+    readonly synths?: ReadonlyMap<number, Instrument>;
   };
   readonly level: number;
   readonly press: Press | null;
@@ -127,17 +112,18 @@ export interface TrackSpec {
   readonly pan: number;
   readonly role: Role;
   readonly voice?: Voice;
-  readonly sample?: Sample;
+  readonly synth?: Instrument;
 }
 
-/** The score's drums: their level and layer, each name's key, and any drum with its own layer or its own sound. */
+/** The score's drums: their level and layer, each name's key, and any drum with its own layer, its own sound or an
+ *  instrument of the synthesiser's own. */
 export interface KitSpec<D extends string> {
   readonly volume: number;
   readonly role: Role;
   readonly keys: Readonly<Record<D, number>>;
   readonly roles?: Partial<Readonly<Record<D, Role>>>;
   readonly drums?: Partial<Readonly<Record<D, KitDrum>>>;
-  readonly samples?: Partial<Readonly<Record<D, Sample>>>;
+  readonly synths?: Partial<Readonly<Record<D, Instrument>>>;
 }
 
 /**
@@ -362,18 +348,18 @@ export function makeSong<T extends string, D extends string>(
   }
   heard.sort((one, other) => one.tick - other.tick);
   const tracks = named.map((track): Track => {
-    const { program, volume, pan, role, voice = null, sample } = spec.tracks[track];
-    return { channel: channels.get(track) ?? 0, program, volume, pan, role, voice, ...(sample && { sample }) };
+    const { program, volume, pan, role, voice = null, synth } = spec.tracks[track];
+    return { channel: channels.get(track) ?? 0, program, volume, pan, role, voice, ...(synth && { synth }) };
   });
   const drums = new Map<number, KitDrum>();
   for (const drum of Object.keys(kit.drums ?? {}) as D[]) {
     const own = kit.drums?.[drum];
     if (own) drums.set(kit.keys[drum], own);
   }
-  const samples = new Map<number, Sample>();
-  for (const drum of Object.keys(kit.samples ?? {}) as D[]) {
-    const own = kit.samples?.[drum];
-    if (own) samples.set(kit.keys[drum], own);
+  const synths = new Map<number, Instrument>();
+  for (const drum of Object.keys(kit.synths ?? {}) as D[]) {
+    const own = kit.synths?.[drum];
+    if (own) synths.set(kit.keys[drum], own);
   }
   return {
     name,
@@ -382,7 +368,7 @@ export function makeSong<T extends string, D extends string>(
     durationTicks: length,
     notes: heard,
     tracks,
-    kit: { volume: kit.volume, drums, ...(samples.size > 0 && { samples }) },
+    kit: { volume: kit.volume, drums, ...(synths.size > 0 && { synths }) },
     level,
     press,
   };

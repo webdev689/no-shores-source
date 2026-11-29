@@ -219,6 +219,9 @@ alone:
   Lodestone lay too long.", only when the stone ran out while it lay), and the company unwritten is told in words; the
   gate shutting a player out tells them alone, naming no tier (the room does not say which); a revive is told as the
   game tells it ([[Revives]]).
+- **Its music** is the run's own scores ([[Music]], "The Drowned Vale"), every instrument of them synthesised as the
+  game runs on the voice bank's own engine, no recording
+  ([[The Breach's Music Is Played on the Game's Own Sound]]); its moments' and its ambience's sounds are Freesound's.
 - **The Lodestone's bearer** is drawn bare handed with no crosshair; its key strip reads Strike, Hold True and Ground;
   any Art key Grounds it once charged. Use takes up the Lodestone before a revive while it lies counting down.
 - **Falling, reviving and following**: the game's death screen and revive prompt ([[Revives]], "On the page") say the

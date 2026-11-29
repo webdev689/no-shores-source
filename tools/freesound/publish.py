@@ -27,13 +27,8 @@ WANTED = os.path.join(REPO, 'content', 'audio', 'freesound.json')
 # plays at the game's own level. The sounds heard most vary a little in pitch each time (uiSounds.ts, play; the world's
 # steps, swings and blows in worldSounds.ts; every ambience recording in the ambience's player).
 CHANGES = 'Unchanged.'
-# A music cue's root as root.py writes it: a note ("C3", "F#2", "Bb1") and, where it is off it, its cents (the game's
-# rootNote reads it). Kept here, at the gate into sounds.json, so the publish needs none of root.py's numpy.
-ROOT = re.compile(r'[A-G](#|b)?-?\d([+-]\d{1,2})?')
 VARIED = re.compile(r'ui\.(hover|press|back)|(step|swing|hit|amb)\..+')
 VARIES = 'Its pitch varies a little each time it plays.'
-# The music's instruments (client/src/game/audio/music/sampled.ts) play a pick at many pitches.
-PLAYED = 'Played at many pitches as an instrument in the game\'s music.'
 # The licences allowed, each at its own address with its version.
 LICENCES = {
     'CC0': re.compile(r'https://creativecommons\.org/publicdomain/zero/\d\.\d/'),
@@ -121,18 +116,8 @@ def cut_of(entry):
 
 def changes_of(cue, entry):
     """Everything done to a pick on its way in and as it plays, as its credit says it."""
-    said = [cut_of(entry), VARIES if VARIED.fullmatch(cue) else '', PLAYED if cue.startswith('music.') else '']
+    said = [cut_of(entry), VARIES if VARIED.fullmatch(cue) else '']
     return ' '.join(part for part in said if part) or CHANGES
-
-
-def root_of(cue, entry):
-    """A music cue's measured root (root.py), carried onto its sound for the song player; nothing where it has none."""
-    root = entry.get('root')
-    if root is None:
-        return {}
-    if not cue.startswith('music.') or not isinstance(root, str) or not ROOT.fullmatch(root):
-        sys.exit(f'{cue}: its root {root!r} is not a music cue\'s note, as root.py writes it')
-    return {'root': root}
 
 
 def kept_key(before, cue, pick, entry):
@@ -189,12 +174,11 @@ def main():
         key = key or put(data, 'sounds', 'mp3', 'audio/mpeg')
         if isinstance(entry.get('picked'), list):
             # Several picks are one cue's variations: their files, and each one's credit, in the list's order.
-            sound = sounds.setdefault(cue, {'keys': [], 'credits': [], 'changes': changes_of(cue, entry),
-                                             **root_of(cue, entry)})
+            sound = sounds.setdefault(cue, {'keys': [], 'credits': [], 'changes': changes_of(cue, entry)})
             sound['keys'].append(key)
             sound['credits'].append(credit)
         else:
-            sounds[cue] = {'key': key, **credit, 'changes': changes_of(cue, entry), **root_of(cue, entry)}
+            sounds[cue] = {'key': key, **credit, 'changes': changes_of(cue, entry)}
     # A cue the download did not read keeps its sound as published, while the list picks the same: a cue neither read
     # nor published stops the publish, as an older download would drop it from the game unsaid.
     for cue, entry in cues_listed().items():

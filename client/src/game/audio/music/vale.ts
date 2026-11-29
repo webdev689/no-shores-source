@@ -1,8 +1,7 @@
 // The Drowned Vale's music, built once when it is first wanted: some 47,000 notes, about a tenth of a second, so no
 // game that never nears the Breach builds it, and one that does builds it as the Breach's plan loads (`warmVale`),
-// before the gate's fight can start; and the `music.*` cues a song's tracks and drums play (`cuesOf`).
+// before the gate's fight can start.
 
-import type { Song } from './score.ts';
 import { valeBosses } from './valeBosses.ts';
 import { valeCalm } from './valeCalm.ts';
 import { valeFights } from './valeScore.ts';
@@ -17,13 +16,3 @@ export const valeMusic = (): ReturnType<typeof build> => (built ??= build());
 export function warmVale(): void {
   if (!built) setTimeout(valeMusic, 0);
 }
-
-/** The recordings a song's tracks and drums play. */
-export const cuesOf = (songs: readonly Song[]): string[] => [
-  ...new Set(
-    songs.flatMap((song) => [
-      ...song.tracks.flatMap((track) => (track.sample ? [track.sample.cue] : [])),
-      ...[...(song.kit.samples?.values() ?? [])].map((sample) => sample.cue),
-    ]),
-  ),
-];
