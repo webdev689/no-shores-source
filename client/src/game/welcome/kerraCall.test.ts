@@ -36,11 +36,12 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
   const said: string[] = [];
   const finishes: (() => void)[] = [];
   const asks: string[] = [];
+  const voiced: [number, boolean][] = [];
   let lamps: readonly LampPlace[] = [];
   const voice = {
     say: (scene: string) => new Promise<void>((finish) => (said.push(scene), finishes.push(finish))),
     advance: () => undefined,
-    frame: () => undefined,
+    frame: (seconds: number, skip: boolean) => void voiced.push([seconds, skip]),
     after: undefined,
     follow: () => undefined,
     hush: () => undefined,
@@ -61,7 +62,8 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
     return cards;
   };
   const away = () => (drawn ? Math.hypot(drawn.x - YOU.x, drawn.y - YOU.y) : null);
-  return { call, said, asks, frame, here, away, finish: () => finishes.shift()?.(), lamps: () => lamps };
+  const finish = () => finishes.shift()?.();
+  return { call, said, asks, voiced, frame, here, away, finish, lamps: () => lamps };
 }
 
 test('Kerra walks out of the town to the player, seen coming, the keys held, and speaks only once before them', async () => {
@@ -119,6 +121,20 @@ test('she comes only in Overlook’s social space, with nothing else said, held 
   for (let again = 0; again < 30; again++) assert.deepEqual(frame(), [], 'her word said, she comes no more');
   call.leave();
   assert.equal(frame().length, 1, 'come again on return, the room not yet having heard her');
+});
+
+test('come while something else began to be said, she waits before them; a menu or map holds her words where they are', () => {
+  const { said, voiced, frame, away } = staged();
+  frame();
+  for (let frames = 0; frames < 300; frames++) frame({ quiet: false });
+  assert.ok(Math.abs((away() ?? 0) - SPOT_M) < 0.01, 'she stands before the player');
+  assert.deepEqual(said, [], 'and waits while another scene is said');
+  frame();
+  assert.deepEqual(said, ['kerraCheck'], 'her words once it is over');
+  frame({ held: true, skip: true });
+  assert.deepEqual(voiced.at(-1), [0, false], 'under a menu or the held map her words and reel stand still, unskipped');
+  frame({ skip: true });
+  assert.deepEqual(voiced.at(-1), [STEP_S, true], 'and go on as it closes');
 });
 
 test('her check says her greeting, then the reel, then her ask and the replies until carry on', async () => {

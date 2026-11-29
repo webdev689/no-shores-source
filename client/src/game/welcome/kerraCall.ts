@@ -126,7 +126,8 @@ export class KerraCall {
     here: CallHere,
   ): CardAt[] {
     this.you = you;
-    this.voice.frame(seconds, here.skip ?? false);
+    // A menu or map over the view holds her words and her reel where they stand.
+    this.voice.frame(here.held ? 0 : seconds, !here.held && (here.skip ?? false));
     if (this.phase === 'idle' && !veiled) this.begin(you, here);
     const her = this.her;
     if (!her) return [];
@@ -178,11 +179,12 @@ export class KerraCall {
   private come(her: Standing, seconds: number, here: CallHere): void {
     const spot = this.way?.spot;
     if (!spot) return;
-    if (!this.step(her, spot, seconds, here)) {
-      her.facing = bearing([her.x, her.y], [this.you.x, this.you.y]);
-      this.phase = 'speaking';
-      void this.welcome?.run();
-    }
+    if (this.step(her, spot, seconds, here)) return;
+    her.facing = bearing([her.x, her.y], [this.you.x, this.you.y]);
+    // Come while something else began to be said, she waits before them until it is.
+    if (here.quiet === false || here.held) return;
+    this.phase = 'speaking';
+    void this.welcome?.run();
   }
 
   /** A step of her way back into the town; true once she is let go: out of the player's sight, or walking too long. */

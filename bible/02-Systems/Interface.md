@@ -1892,8 +1892,10 @@ Appearance button's corner and screen, and the Tailor's wares.
 ## Kerra's call
 
 When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders) and the
-player stands in Overlook's social space with nothing else said, no menu open, no fight and no veil up, Kerra comes to
-them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]], "Kerra's call"). She sets out 11 m off, from the way
+player stands in Overlook's social space with nothing else said or waiting its turn, no menu or held map up, no fight
+and no veil up, Kerra comes to them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]], "Kerra's call"). The
+roads' scenes wait while she holds the view; one begun as she walks, she waits before the player until it ends; a menu
+opened mid-call holds her words and her reel where they stand. She sets out 11 m off, from the way
 to the town's middle (else the first way round of dry ground on the player's floor, every metre of it in clear sight of
 them), and walks at the stranger's pace to 2.2 m before them; the player is turned to see her come, never finding her
 beside them. From the moment she sets out the keys are held, as for the welcome after the shore: no key moves, looks or

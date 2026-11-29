@@ -260,7 +260,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const { quests } = playing;
     quests.hear(here.gear?.gear);
     playing.lore.hear(here.gear?.gear);
-    quests.frame(seconds, playing.after.past, paused, parts.music.fighting);
+    // While the stranger or Kerra holds the view, the roads' scenes wait their turn.
+    quests.frame(seconds, playing.after.past, paused || playing.after.holding, parts.music.fighting);
     for (const scene of quests.takeSaid()) playing.after.afterScene(scene);
     // The roads' waypoint on the compass, step by step from where the player stands, and the ward a step defends
     // among the plates, as a companion's.
@@ -318,12 +319,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       node: here.node,
       floor: here.floor,
       blocks: here.boxes,
-      held: paused,
+      held: paused || looking,
       gear: here.gear?.gear ?? null,
       ask: (asked) => here.gear?.ask(asked),
       ground: (x, y) => scene.groundAt(x, y),
       centre: here.node.centre,
-      quiet: !speaking() && !parts.music.fighting,
+      quiet: !speaking() && !quests.busy && !parts.music.fighting,
       light: (lamps) => void (scene.lamps = lamps),
       skip: controls.held('continue'),
     });

@@ -198,6 +198,11 @@ export class Quests {
     this.spoken?.frame(held ? 0 : seconds);
   }
 
+  /** Whether a scene of the roads is being said or waits its turn: Kerra's call waits for none. */
+  get busy(): boolean {
+    return this.saying !== null || this.waiting.length > 0;
+  }
+
   /** A moment's scene the place brings on itself (a boss waking as the player first sees it, or calling its own,
    *  `bossMoments.ts`): said once its turn comes, unless it is being said or waits already. */
   moment(scene: string): void {
