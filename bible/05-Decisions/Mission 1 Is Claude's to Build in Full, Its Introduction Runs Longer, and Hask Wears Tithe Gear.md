@@ -31,6 +31,18 @@ As the build went on, the owner added:
 
 > "Im really wanting this to be extremely detailed. No.exceptions. I want my mind to be blown"
 
+Shown the introduction's first plates, the owner wrote:
+
+> "I think this is really amazing. I just want to ensure the fade into it and out of it is appropriate timed. So when
+> you first speak to kerra, her dialouge should somehow branch into this for it to make sense instead of auto starting
+> and then once it does start, the screen should fade in appropriately. We also need to make sure this has detailed
+> ambience and music along with it"
+
+Asked how Kerra's first talk leads into the introduction, from a reply the player picks, her own line leading into
+it, or a reply she tells anyway if it is not asked, the owner chose:
+
+> "She leads into it"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -38,5 +50,9 @@ As the build went on, the owner added:
   [[Mission 1 as Claude Builds It]], each call the owner's to change.
 - **The introduction is AAA grade**, and the way it is shown is used again for later story beats.
 - **The introduction may run longer than 8 lines** ([[Dialogue]]).
+- **Kerra's talk leads into the introduction**, so it makes sense where it starts; it never starts on its own. After
+  her name, her own line sets it up, and the screen fades into it: every player sees it.
+- **The fades into the introduction and out of it are timed to it**: the screen fades in as it starts.
+- **The introduction has detailed ambience and music.**
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.
