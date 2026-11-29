@@ -303,8 +303,54 @@ def flail():
     return fpflails.main
 
 
+# ---- the bow --------------------------------------------------------------------------------------------------------
+
+def bow():
+    """The bow's forge (fpbowlayers.py) handed the Lattice's make: a look (bows.py) whose limb is a keeled crystal
+    stave laid along whatever line the bow's bend gives it, so it bends through every draw, blades rising off its back
+    toward the tip and a point broken off the tip; its grip leather; its crystal graded as the collars are."""
+    import bows
+    import fpbowlayers
+    import fpforge
+    from armourkit import solid, tube
+    look = {'metal': True, 'collars': False}
+    bows.LOOK = {**bows.LOOK, METAL: look}
+    limb, make_palette, wear = bows.limb, fpbowlayers.make_palette, fpbowlayers.wear
+
+    def stave(c, w, a, b, x):
+        m = arsenal.Mesh()
+        a, b = np.asarray(a, float)[:, None], np.asarray(b, float)[:, None]
+        back, belly = c + w * b * 1.3, c - w * b * 0.7
+        rings = np.stack([back, c + x * a, belly, c - x * a], axis=1)
+        solid(m, rings, 0.002, A.S_PLATE, closed=True, inward=lambda g: np.broadcast_to(c[:, None], g.shape))
+        tube(m, back, EDGE, A.S_GLOW, n=4)
+        along = np.gradient(c, axis=0)
+        along /= np.linalg.norm(along, axis=1, keepdims=True)
+        for share, length in ((0.12, 0.07), (0.26, 0.06), (0.4, 0.045)):   # points off its side, raked to the tip,
+            i = int(share * (len(c) - 1))   # where the archer's eye meets them: its back faces away
+            arsenal.crystal(m, c[i] - x * a[i, 0], along[i] * 0.8 - x, length, 0.011, sides=4, face=w[i])
+        arsenal.crystal(m, c[-1], along[-1] + w[-1] * 0.3, 0.04, float(a[-1, 0]) * 1.5, sides=4, face=x)
+        v, t, k = arrays(m, {A.S_PLATE: 0, A.S_GLOW: 1})
+        return [(v, t[k == 0], 'metal'), (v, t[k == 1], 'vein')]
+    bows.limb = lambda lk, c, w, a, b, x, *rest, **named: (stave(np.asarray(c, float), np.asarray(w, float), a, b,
+                                                                  np.asarray(x, float)) if lk is look
+                                                            else limb(lk, c, w, a, b, x, *rest, **named))
+    fpbowlayers.make_palette = lambda metal: stuffs({'collar': 'crystal', 'vein': 'glow', 'hammer_head': 'crystal',
+                                                     'hammer_accent': 'crystal', 'hammer_grip': 'leather',
+                                                     'wrap': 'leather'}) if metal == METAL else make_palette(metal)
+
+    def lattice_wear(metal):
+        if metal != METAL:
+            return wear(metal)
+        fpforge.GRADE.update(dict.fromkeys(('collar', 'hammer_head', 'hammer_accent'), CRYSTAL))
+        fpforge.CLASSES['wrap'] = 6   # its grip leather, graded as leather is, never dyed as metal
+    fpbowlayers.wear = lattice_wear
+    sys.argv[1:1] = ['--hands', '']
+    return fpbowlayers.main
+
+
 WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff, 'axe': axe, 'crossbow': crossbow, 'dagger': dagger,
-           'sword': sword, 'flail': flail}
+           'sword': sword, 'flail': flail, 'bow': bow}
 
 
 def main():
