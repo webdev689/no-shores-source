@@ -62,8 +62,16 @@ test('the landing map stands a press on each landing zone where the held map’s
   step(root, [{ kind: 'pointer', x, y }]);
   step(root);
   assert.equal(lit, 2);
-  const key = ui.laid.find((each) => each.node.picture?.key.startsWith('landing zones') === true)?.node.picture?.key;
-  assert.ok(key?.includes(' 2 '), 'the map is painted again with the third ringed');
+  // The third is ringed by a picture of its own over the map, which is not painted again.
+  const ring = ui.laid.find((each) => each.node.picture?.key.startsWith('landing zone ring') === true);
+  assert.ok(ring, 'the lit zone is ringed');
+  assert.ok(Math.abs(ring.box.x + ring.box.width / 2 - x) <= 1 && Math.abs(ring.box.y + ring.box.height / 2 - y) <= 1);
+  const maps = new Set(
+    ui.laid.flatMap((each) =>
+      each.node.picture?.key.startsWith('landing zones') === true ? [each.node.picture.key] : [],
+    ),
+  );
+  assert.deepEqual([...maps], [map.node.picture?.key], 'one painting of the map, whichever zone is lit');
   step(root, [
     { kind: 'down', x, y, button: 0 },
     { kind: 'up', x, y, button: 0 },

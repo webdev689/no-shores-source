@@ -275,8 +275,8 @@ fn a_patrol_with_ways_stands_each_entrance_beside_one_off_it_its_door_facing_it(
 }
 
 #[test]
-fn a_patrol_whose_ways_leave_no_room_beside_them_lays_its_entrances_in_the_ring_still_off_them() {
-    // One way along the ring's southern edge: nowhere beside it is 60 m inside the ring.
+fn a_patrol_whose_ways_leave_too_little_room_beside_them_lays_the_rest_in_the_ring_still_off_them() {
+    // One way along the ring's southern edge: beside it, 60 m inside the ring, only a strip 10 m deep, room for five.
     let edge = vec![vec![[-790.0, 790.0], [790.0, 790.0]]];
     let room = patrol_by(edge.clone());
     assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "each dungeon its entrance all the same");
@@ -288,21 +288,29 @@ fn a_patrol_whose_ways_leave_no_room_beside_them_lays_its_entrances_in_the_ring_
 }
 
 #[test]
-fn an_entrances_facade_stands_clear_of_every_box_round_its_door() {
+fn an_entrances_facade_stands_clear_of_every_box_round_its_door_up_to_its_height() {
     // Walls running out from each way every 24 m: between two, an entrance's point stands 8 m clear of both where its
-    // facade, 10 m round its door, does not.
-    let walls: Vec<Block> = (0..60)
-        .flat_map(|step| [-300.0, 325.0].map(|y| (-708.0 + f64::from(step) * 24.0, y)))
-        .map(|(x, y)| Block { min_x: x - 0.5, min_y: y - 70.0, max_x: x + 0.5, max_y: y + 70.0, top: 3.0, bottom: 0.0 })
-        .collect();
-    let mut room =
-        Room::node(Floor::Flat, walls.clone(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
-    room.set_paths(ways());
-    room.start_patrol("saltgrass-downs", 2, &PLACES);
-    assert!(!room.entrances().is_empty());
-    for entrance in room.entrances() {
-        let (door, _) = entrance.door();
-        assert!(clear_of(&walls, 0.0, door, 10.0), "{:?}'s facade stands in a wall", entrance.at);
+    // facade, 10 m round its door, does not. Then arches over a body's head, which a facade's towers would run into.
+    for (bottom, top) in [(0.0, 3.0), (3.0, 6.0)] {
+        let walls: Vec<Block> = (0..60)
+            .flat_map(|step| [-300.0, 325.0].map(|y| (-708.0 + f64::from(step) * 24.0, y)))
+            .map(|(x, y)| Block { min_x: x - 0.5, min_y: y - 70.0, max_x: x + 0.5, max_y: y + 70.0, top, bottom })
+            .collect();
+        let section = Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false };
+        let mut room = Room::node(Floor::Flat, walls.clone(), section);
+        room.set_paths(ways());
+        room.start_patrol("saltgrass-downs", 2, &PLACES);
+        assert!(!room.entrances().is_empty());
+        for entrance in room.entrances() {
+            let ([x, y], _) = entrance.door();
+            let from_wall = |wall: &Block| {
+                let east = (wall.min_x - x).max(x - wall.max_x).max(0.0);
+                let south = (wall.min_y - y).max(y - wall.max_y).max(0.0);
+                (east * east + south * south).sqrt()
+            };
+            let near = walls.iter().map(from_wall).fold(f64::MAX, f64::min);
+            assert!(near >= 10.0, "{:?}'s facade stands {near} m from a box {bottom} m up", entrance.at);
+        }
     }
 }
 
@@ -317,4 +325,9 @@ fn the_walk_from_a_door_to_its_way_crosses_no_box_and_no_water() {
     assert!(walked(&Floor::Flat, &dry, &[roof], [0.0, 0.0], [20.0, 0.0]), "a roof over it");
     let stream = |x: f64, _: f64| !(5.0..7.0).contains(&x);
     assert!(!walked(&Floor::Flat, &stream, &[], [0.0, 0.0], [20.0, 0.0]), "a stream across it");
+    // A fence and a brook narrower than a stride, standing between where a sampled walk would look.
+    let fence = Block { min_x: 10.5, max_x: 11.3, ..wall };
+    assert!(!walked(&Floor::Flat, &dry, &[fence], [0.0, 0.0], [20.0, 0.0]), "a fence across it");
+    let brook = |x: f64, _: f64| !(10.6..11.2).contains(&x);
+    assert!(!walked(&Floor::Flat, &brook, &[], [0.0, 0.0], [20.0, 0.0]), "a brook across it");
 }

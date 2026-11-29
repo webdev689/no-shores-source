@@ -9,6 +9,7 @@ import {
   PARCHMENT_WIDE,
   type ZonePainter,
   zoneInk,
+  zoneRing,
   zoneSheet,
   zoneView,
 } from './zoneMap.ts';
@@ -92,48 +93,59 @@ test('the map holds the zone’s ring whole inside the parchment’s torn edge, 
   assert.ok(across > 0.85 * ink.width || down > 0.85 * ink.height, 'and as large as it fits');
 });
 
-test('the landing map is painted as the held map paints the land, with no table, the lit zone ringed, the parchment under it', () => {
-  /** What was painted, and how each fill of the whole picture laid itself over what was there. */
-  const under: string[] = [];
+test('the landing map is painted as the held map paints the land, with no table, the parchment under it at its own pixels', () => {
+  /** How each fill of the whole picture laid itself over what was there, and the transform it was laid in. */
+  const under: { readonly mode: string; readonly transform: unknown }[] = [];
   const sheetOf = (parchment: OffscreenCanvas | null) => {
     const recorded = recorder();
     const size = { width: CSS.width * 2, height: CSS.height * 2 };
     const painter = recorded.painter as ZonePainter;
+    let transform: unknown = null;
     const heard = new Proxy(painter, {
-      get: (target, key) =>
-        key === 'drawImage' || key === 'fillRect'
-          ? (...args: unknown[]) => {
-              under.push(String(target.globalCompositeOperation));
-              (target[key] as (...given: unknown[]) => void)(...args);
-            }
-          : target[key as keyof ZonePainter],
+      get: (target, key) => {
+        if (key === 'setTransform')
+          return (...args: Parameters<ZonePainter['setTransform']>) => {
+            transform = args;
+            target.setTransform(...args);
+          };
+        if (key !== 'drawImage' && key !== 'fillRect') return target[key as keyof ZonePainter];
+        return (...args: unknown[]) => {
+          under.push({ mode: String(target.globalCompositeOperation), transform });
+          (target[key] as (...given: unknown[]) => void)(...args);
+        };
+      },
       set: (target, key, value) => Reflect.set(target, key, value),
     });
-    paintZoneMap(heard, size, CSS, [SHEET, ZONES], 1, parchment);
-    return recorded;
+    paintZoneMap(heard, size, CSS, [SHEET, ZONES], parchment);
+    return { ...recorded, size };
   };
-  const { calls, texts } = sheetOf(null);
+  const { calls, texts, size } = sheetOf(null);
   const words = texts();
   for (const zone of ZONES) assert.ok(words.includes(zone.name), `${zone.name} is lettered`);
   for (const word of ['Saltgrass Downs', 'Saltgrass', 'Moorhold', 'Landing zone', 'Track', 'Foes'])
     assert.ok(!words.includes(word), `no ${word}: no table and no other place`);
-  // The lit zone is ringed in the route's red-brown, at its place on the parchment.
-  const ink = zoneInk(CSS.width, CSS.height);
-  const [x, y] = onParchment(zoneView(SHEET, ink), ink, ZONES[1]?.at ?? [0, 0]);
-  const ring = calls.find(
-    (call) =>
-      call.name === 'arc' && Math.abs(Number(call.args[0]) - x) < 1e-6 && Math.abs(Number(call.args[1]) - y) < 1e-6,
-  );
-  assert.ok(ring, 'a ring at the lit zone');
-  const stroked = calls.slice(calls.indexOf(ring)).find((call) => call.name === 'stroke');
-  assert.equal(stroked?.strokeStyle, ROUTE);
-  // Under it all, its paper's tone before the parchment has come, and the parchment once it has.
+  // Under it all, its paper's tone before the parchment has come, and the parchment once it has, each over the whole
+  // picture at its own pixels.
   const last = calls.at(-1);
-  assert.equal(last?.name, 'fillRect');
-  assert.equal(last?.fillStyle, PARCHMENT);
+  assert.deepEqual([last?.name, last?.fillStyle, last?.args], ['fillRect', PARCHMENT, [0, 0, size.width, size.height]]);
   const parchment = {} as OffscreenCanvas;
   const laid = sheetOf(parchment).calls.at(-1);
-  assert.equal(laid?.name, 'drawImage');
-  assert.equal(laid?.args[0], parchment);
-  assert.deepEqual(under, ['destination-over', 'destination-over'], 'each laid under the ink, never over it');
+  assert.deepEqual([laid?.name, laid?.args], ['drawImage', [parchment, 0, 0, size.width, size.height]]);
+  const plain = [1, 0, 0, 1, 0, 0];
+  assert.deepEqual(under, [
+    { mode: 'destination-over', transform: plain },
+    { mode: 'destination-over', transform: plain },
+  ]);
+});
+
+test('the lit zone’s ring is a picture of its own, ringed in the route’s red-brown round its middle', () => {
+  const ink = zoneInk(CSS.width, CSS.height);
+  const ring = zoneRing(ink);
+  const { painter, calls } = recorder();
+  ring.paint(painter, ring.side * 2);
+  const [arc] = calls.filter((call) => call.name === 'arc');
+  assert.deepEqual(arc?.args.slice(0, 2), [ring.side / 2, ring.side / 2], 'at its middle');
+  assert.ok(Number(arc?.args[2]) < ring.side / 2, 'whole inside it');
+  assert.deepEqual(calls.find((call) => call.name === 'setTransform')?.args, [2, 0, 0, 2, 0, 0], 'at its own pixels');
+  assert.equal(calls.find((call) => call.name === 'stroke')?.strokeStyle, ROUTE);
 });

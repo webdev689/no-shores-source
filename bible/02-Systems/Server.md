@@ -159,13 +159,15 @@ on Cloudflare.
   entrances are laid out from the node's id, the same every time (`entrances::laid`): inside the ring and 60 m inside
   its edge, 60 m from every spawn and landing zone, 40 m from every resource place, foes' site and patrol beacon, and
   300 m from one another, on dry ground (above the sea, out of a river or a lake) whose height varies by 3 m at most
-  across the 12 m round it, 8 m from every box a body would run into and its door 10 m from every box (its facade
-  round it); the entrance and its door 15 m or more off the middle of every way, its ways, places, landing zones, foes'
-  sites and beacons set from the node's file first. Where the node has ways each is sought first beside one, within
-  60 m, its door turned to face the way's nearest point and the straight walk there open (dry, rising or falling
-  1.4 m at most each 2 m, through no box): 2000 points drawn along the ways and out to a side, in up to four orders;
-  the dungeons the fullest order leaves are laid from 2000 points drawn in the ring's bounds (or all six so, where that
-  lays more), each still off the ways, its door facing the middle of the ring unless it stands beside a way. Fewer
+  across the 12 m round it, 8 m from every box a body would run into, and its door 10 m from every box standing
+  within 9.5 m of the ground (its facade round it, a mine's headframe the tallest); the entrance and its door 15 m or
+  more off the middle of every way, its ways, places, landing zones, foes' sites and beacons set from the node's file
+  first. Where the node has ways each is sought first beside one, within 60 m, its door turned to face the way's
+  nearest point and the straight walk there open (across no box, however thin; dry and no steeper than 35 degrees,
+  looked at every 0.25 m): 2000 points drawn along the ways and out to a side, in up to four orders; the dungeons the
+  fullest order leaves are laid from 6000 points drawn in the ring's bounds, the next after the first 6000 (or all
+  six from those first 6000, where that lays more), each still off the ways, its door facing the middle of the ring
+  unless it stands beside a way. A node with no ways lays all of them from the first 6000 points in its bounds. Fewer
   when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the entrance model its
   dungeon's seed draws. A kill, in any node, pays by
   the room's seas ([[Gear]], "Where foes stand").

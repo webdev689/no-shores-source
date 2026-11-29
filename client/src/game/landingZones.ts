@@ -3,7 +3,15 @@
 // click on one, or Enter on the one lit, lands there (the decisions "The Saltgrass Downs Plays as Destiny 2's EDZ,
 // Its Three Landing Zones Spread Across It" and "The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a
 // Road").
-import { type SheetZone, onParchment, paintZoneMap, PARCHMENT_WIDE, zoneInk, zoneView } from '../heldmap/zoneMap.ts';
+import {
+  onParchment,
+  paintZoneMap,
+  PARCHMENT_WIDE,
+  type SheetZone,
+  zoneInk,
+  zoneRing,
+  zoneView,
+} from '../heldmap/zoneMap.ts';
 import type { LandSheet } from '../heldmap/landSheet.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
@@ -52,8 +60,8 @@ function parchmentSize(ui: Interface): { readonly width: number; readonly height
   return { width: Math.round(width), height: Math.round(width / PARCHMENT_WIDE) };
 }
 
-/** The zone's map over the view: its name, the held map's map of it with a press at each landing zone (`lit`
- *  ringed), and the presses to land there and to go back to the tiles. */
+/** The zone's map over the view: its name, the held map's map of it with a press at each landing zone and a ring
+ *  round the one `lit`, and the presses to land there and to go back to the tiles. */
 export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: number, acts: ZoneActs): Node {
   const { sheet, exact, parchment } = art;
   const zones: SheetZone[] = (node.landings ?? []).map((zone) => ({
@@ -80,9 +88,25 @@ export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: n
     };
   });
   const read = `${exact ? 'exact' : 'near'} ${parchment ? 'parchment' : 'paper'} ${fontsNow()}`;
-  const key = `landing zones ${node.id} ${lit} ${width}x${height} ${read}`;
+  const key = `landing zones ${node.id} ${width}x${height} ${read}`;
   const draw = (context: OffscreenCanvasRenderingContext2D, across: number, down: number) =>
-    paintZoneMap(context, { width: across, height: down }, { width, height }, [sheet, zones], lit, parchment);
+    paintZoneMap(context, { width: across, height: down }, { width, height }, [sheet, zones], parchment);
+  // The lit zone's ring, under the presses, so the map is painted once whichever zone is lit.
+  const ring = zoneRing(ink);
+  const litAt = zones[lit] && onParchment(view, ink, zones[lit].at);
+  const ringed: Node[] = litAt
+    ? [
+        {
+          width: ring.side,
+          height: ring.side,
+          float: { to: 'parent', x: Math.round(litAt[0] - ring.side / 2), y: Math.round(litAt[1] - ring.side / 2) },
+          picture: {
+            key: `landing zone ring ${ring.side}`,
+            source: { draw: (context, across) => ring.paint(context, across) },
+          },
+        },
+      ]
+    : [];
   return {
     id: 'landings-panel',
     solid: true,
@@ -97,7 +121,7 @@ export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: n
     children: [
       said(node.name, { size: 2, colour: TONES.brass }),
       said('Choose where to land', { colour: DIM }),
-      { width, height, children: [{ width, height, picture: { key, source: { draw } } }, ...presses] },
+      { width, height, children: [{ width, height, picture: { key, source: { draw } } }, ...ringed, ...presses] },
       {
         width: 'grow',
         gap: 14,

@@ -1,7 +1,7 @@
 // A patrol zone's map as its landing zones are chosen on it from the island's tiles: the held map on land, its sheet
 // (`landSheetOf`) painted as the gauntlets hold it (`paintLand`) on the same parchment, lying flat in the panel; with
 // no table and none of its marks but the landing zones, each named where it stands, the lit one ringed in the route's
-// red-brown as the held map rings what a quest asks of the player.
+// red-brown (`zoneRing`) as the held map rings what a quest asks of the player.
 import type { ForgeStore } from '../forge/store.ts';
 import type { Strip } from '../forge/compose.ts';
 import type { Point2 } from '../overworld/ground.ts';
@@ -108,33 +108,20 @@ export function onParchment(view: View, ink: Rect, [x, y]: Point2): Point2 {
 }
 
 /** Paints the zone's map, `size` pixels for a parchment `css` wide and high: `sheet` with only `zones`, as the held
- *  map paints the land with its table hidden, a ring round zone `lit`, and under it all the parchment (the tone of
- *  its paper before the forge's has come). */
+ *  map paints the land with its table hidden, and under it all the parchment (the tone of its paper before the forge's
+ *  has come). */
 export function paintZoneMap(
   painter: ZonePainter,
   size: { readonly width: number; readonly height: number },
   css: { readonly width: number; readonly height: number },
   [sheet, zones]: readonly [LandSheet, readonly SheetZone[]],
-  lit: number,
   parchment: OffscreenCanvas | null,
 ): void {
   const dpr = size.width / css.width;
   const ink = zoneInk(css.width, css.height);
   const view = zoneView(sheet, ink);
-  const scale = letterScale(ink);
-  const shown = zoneSheet(sheet, zones);
-  const painting = { sheet: shown, view, ink, scale, covers: [], table: null, player: null, legend: false };
-  paintLand(painter, size, ink, dpr, painting);
-  const zone = zones[lit];
-  painter.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (zone) {
-    const [x, y] = onParchment(view, ink, zone.at);
-    painter.beginPath();
-    painter.arc(x, y, LIT_RING * scale, 0, 2 * Math.PI);
-    painter.strokeStyle = ROUTE;
-    painter.lineWidth = LIT_LINE * scale;
-    painter.stroke();
-  }
+  const painting = { view, ink, scale: letterScale(ink), covers: [], table: null, player: null, legend: false };
+  paintLand(painter, size, ink, dpr, { ...painting, sheet: zoneSheet(sheet, zones) });
   // The parchment goes under the ink, as the held map lays its words over it.
   painter.setTransform(1, 0, 0, 1, 0, 0);
   painter.globalCompositeOperation = 'destination-over';
@@ -144,4 +131,25 @@ export function paintZoneMap(
     painter.fillRect(0, 0, size.width, size.height);
   }
   painter.globalCompositeOperation = 'source-over';
+}
+
+/** The ring round the lit zone on a map `ink` high, a picture of its own laid over the map so lighting another zone
+ *  paints the map no more: its side, pixels, and how to paint it on a picture `width` pixels across. */
+export function zoneRing(ink: { readonly height: number }): {
+  readonly side: number;
+  readonly paint: (painter: Painter, width: number) => void;
+} {
+  const scale = letterScale(ink);
+  const [radius, line] = [LIT_RING * scale, LIT_LINE * scale];
+  const side = Math.ceil(2 * (radius + line));
+  const paint = (painter: Painter, width: number) => {
+    const dpr = width / side;
+    painter.setTransform(dpr, 0, 0, dpr, 0, 0);
+    painter.beginPath();
+    painter.arc(side / 2, side / 2, radius, 0, 2 * Math.PI);
+    painter.strokeStyle = ROUTE;
+    painter.lineWidth = line;
+    painter.stroke();
+  };
+  return { side, paint };
 }

@@ -29,11 +29,16 @@ const CLEAR_OF_BOXES_M: f64 = 8.0;
 /// every way, the facade and half a track's 4.5 m clear of it, and a little over (m).
 const FACADE_M: f64 = 10.0;
 const OFF_WAYS_M: f64 = 15.0;
+/// How high over the ground a box stands in a body's way, and in a facade's: its tallest, a mine's headframe and its
+/// wheel, stands some 9.4 m (m).
+const BODY_UP_M: f64 = 2.5;
+const FACADE_UP_M: f64 = 9.5;
 /// How near a way an entrance stands, its door facing it and the walk to it open, so a player on the ways sees it
-/// (m); and that walk's steps, each rising or falling no more than a body climbs (35 degrees, under the 45 it can).
+/// (m); how far apart that walk's ground is looked at, so a brook narrower than a stride is seen (m); and how steeply
+/// it may rise or fall, less than a body climbs (35 degrees, under the 45 it can).
 const NEAR_WAY_M: f64 = 60.0;
-const WALK_STEP_M: f64 = 2.0;
-const WALK_RISE_M: f64 = 1.4;
+const WALK_LOOK_M: f64 = 0.25;
+const WALK_SLOPE: f64 = 0.7;
 /// How many places are tried for a patrol's entrances in each draw beside its ways, and how many such draws, their
 /// rolls begun past the ring's own; and how many in the ring's bounds, where a ring's shape leaves many outside it.
 const TRIES: u32 = 2000;
@@ -166,14 +171,34 @@ fn level(floor: &dyn Terrain, x: f64, y: f64) -> bool {
     high - low <= LEVEL_WITHIN_M
 }
 
-/// Whether no box a body would run into, standing on the ground at `ground`, comes within `reach` of (x, y).
-fn clear_of(blocks: &[Block], ground: f64, [x, y]: [f64; 2], reach: f64) -> bool {
+/// Whether no box standing in the way of what is `up` high on the ground at `ground` (a body, a facade) comes within
+/// `reach` of (x, y).
+fn clear_of(blocks: &[Block], [ground, up]: [f64; 2], [x, y]: [f64; 2], reach: f64) -> bool {
     blocks.iter().all(|block| {
         let east = (block.min_x - x).max(x - block.max_x).max(0.0);
         let south = (block.min_y - y).max(y - block.max_y).max(0.0);
-        let low_or_over = block.top <= ground + 0.5 || block.bottom >= ground + 2.5;
+        let low_or_over = block.top <= ground + 0.5 || block.bottom >= ground + up;
         east * east + south * south > reach * reach || low_or_over
     })
+}
+
+/// The shares of the walk from `from` to `to` where it enters and leaves a box's ground, if it crosses it.
+fn across_box(block: &Block, from: [f64; 2], to: [f64; 2]) -> Option<(f64, f64)> {
+    let (mut enter, mut leave) = (0.0_f64, 1.0_f64);
+    for (start, along, low, high) in
+        [(from[0], to[0] - from[0], block.min_x, block.max_x), (from[1], to[1] - from[1], block.min_y, block.max_y)]
+    {
+        if along == 0.0 {
+            if start < low || start > high {
+                return None;
+            }
+            continue;
+        }
+        let (first, second) = ((low - start) / along, (high - start) / along);
+        enter = enter.max(first.min(second));
+        leave = leave.min(first.max(second));
+    }
+    (enter <= leave).then_some((enter, leave))
 }
 
 /// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns and
@@ -200,30 +225,28 @@ fn nearest_way(ways: &[Vec<[f64; 2]>], at: [f64; 2]) -> Option<([f64; 2], f64)> 
     pairs.min_by(|one, other| one.1.total_cmp(&other.1))
 }
 
-/// Whether a body walks straight from `from` to `to`: every WALK_STEP_M on dry ground, rising or falling WALK_RISE_M at
-/// most from the last, and through no box it would run into.
+/// Whether a body walks straight from `from` to `to`: across no box it would run into, however thin, where the walk
+/// crosses it; and on dry ground every WALK_LOOK_M, rising or falling no more steeply than WALK_SLOPE.
 fn walked(floor: &dyn Terrain, dry: &dyn Fn(f64, f64) -> bool, blocks: &[Block], from: [f64; 2], to: [f64; 2]) -> bool {
-    // Only the boxes over the walk's own bounds are looked at each step.
-    let (west, east) = (from[0].min(to[0]), from[0].max(to[0]));
-    let (north, south) = (from[1].min(to[1]), from[1].max(to[1]));
-    let near: Vec<&Block> = blocks
-        .iter()
-        .filter(|block| block.max_x >= west && block.min_x <= east && block.max_y >= north && block.min_y <= south)
-        .collect();
-    let steps = (apart(from, to) / WALK_STEP_M).ceil().max(1.0) as u32;
+    let at = |share: f64| [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+    let blocked = blocks.iter().any(|block| {
+        across_box(block, from, to).is_some_and(|(enter, leave)| {
+            let [x, y] = at(f64::midpoint(enter, leave));
+            let ground = floor.height_at(x, y);
+            block.top > ground + 0.5 && block.bottom < ground + BODY_UP_M
+        })
+    });
+    let steps = (apart(from, to) / WALK_LOOK_M).ceil().max(1.0) as u32;
+    let rise = WALK_SLOPE * apart(from, to) / f64::from(steps);
     let mut last = floor.height_at(from[0], from[1]);
-    (1..=steps).all(|step| {
-        let share = f64::from(step) / f64::from(steps);
-        let (x, y) = (from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
-        let ground = floor.height_at(x, y);
-        let open = near.iter().all(|block| {
-            let inside = (block.min_x..=block.max_x).contains(&x) && (block.min_y..=block.max_y).contains(&y);
-            !inside || block.top <= ground + 0.5 || block.bottom >= ground + 2.5
-        });
-        let step_ok = dry(x, y) && (ground - last).abs() <= WALK_RISE_M && open;
-        last = ground;
-        step_ok
-    })
+    !blocked
+        && (1..=steps).all(|step| {
+            let [x, y] = at(f64::from(step) / f64::from(steps));
+            let ground = floor.height_at(x, y);
+            let open = dry(x, y) && (ground - last).abs() <= rise;
+            last = ground;
+            open
+        })
 }
 
 /// A point drawn beside one of `ways`, by `rolls` (each 0 to 1): a point along them all by their lengths, then out to
@@ -249,10 +272,11 @@ fn beside_ways(ways: &[Vec<[f64; 2]>], [along, side, out]: [f64; 3]) -> Option<[
 /// A node's entrances to `dungeons` (each its seed and style), in their order, from the node's id: places drawn until
 /// each dungeon has one or the tries run out, each FROM_EDGE_M inside the ring's edge, FROM_SPAWNS_M from where bodies
 /// land, FROM_SPOTS_M from every spot and APART_M from the others, OFF_WAYS_M off every way, on dry ground that is
-/// level, CLEAR_OF_BOXES_M from every box and its door FACADE_M from every box. Where the node has ways, each is first
-/// sought beside one (within NEAR_WAY_M, the walk from its door to it open), drawn along the ways in ORDERS orders; the
-/// dungeons the fullest leaves are laid from RING_TRIES places drawn in the ring's bounds, or all of them so where that
-/// lays more. Each door faces the way it stands beside, else the ring's middle (its corners' average).
+/// level, CLEAR_OF_BOXES_M from every box and its door FACADE_M from every box up to FACADE_UP_M. Where the node has
+/// ways, each is first sought beside one (within NEAR_WAY_M, the walk from its door to it open), drawn along the ways
+/// in ORDERS orders; the dungeons the fullest leaves are laid from RING_TRIES places drawn in the ring's bounds, or all
+/// of them so where that lays more. Each door faces the way it stands beside, else the ring's middle (its corners'
+/// average).
 pub(crate) fn laid(
     node: &str,
     dungeons: &[(u32, dungeon::Style)],
@@ -278,7 +302,7 @@ pub(crate) fn laid(
             && distance_to_ring(ring, x, y) >= FROM_EDGE_M
             && dry(x, y)
             && level(floor, x, y)
-            && clear_of(keeps.blocks, floor.height_at(x, y), [x, y], CLEAR_OF_BOXES_M);
+            && clear_of(keeps.blocks, [floor.height_at(x, y), BODY_UP_M], [x, y], CLEAR_OF_BOXES_M);
         let way = if clear { nearest_way(keeps.ways, [x, y]) } else { None };
         if !clear || way.is_some_and(|(_, off)| off < OFF_WAYS_M) {
             return None;
@@ -292,7 +316,7 @@ pub(crate) fn laid(
         let door_clear = |entrance: &Entrance| {
             let door = entrance.door().0;
             nearest_way(keeps.ways, door).is_none_or(|(_, off)| off >= OFF_WAYS_M)
-                && clear_of(keeps.blocks, floor.height_at(door[0], door[1]), door, FACADE_M)
+                && clear_of(keeps.blocks, [floor.height_at(door[0], door[1]), FACADE_UP_M], door, FACADE_M)
         };
         let by_way = way.filter(|&(_, off)| off <= NEAR_WAY_M).and_then(|(point, _)| {
             Some(turned(point))
