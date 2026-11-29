@@ -12,7 +12,7 @@ code:
   - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/plus/titles.ts#TITLES
   - client/src/game/compendium/titlesTab.ts#TitlesTab
-  - client/src/game/titleLine.ts#titleLine
+  - client/src/ui/titleBand.ts#titleBand
 ---
 # Titles
 

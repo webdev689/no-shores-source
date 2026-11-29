@@ -13,7 +13,7 @@ function wordsOf(node: unknown): string[] {
 }
 
 test("another player's details show their guild's description under its motto", () => {
-  const ui = { hovered: () => false, focused: () => false, keyFocused: false, clicked: () => false };
+  const ui = { hovered: () => false, focused: () => false, keyFocused: false, clicked: () => false, age: () => 1 };
   const found: Details = {
     name: 'Bo',
     tag: 'SALT',
@@ -39,7 +39,7 @@ test("another player's details show their guild's description under its motto", 
 });
 
 test("another player's details show the title they wear under their name", () => {
-  const ui = { hovered: () => false, focused: () => false, keyFocused: false, clicked: () => false };
+  const ui = { hovered: () => false, focused: () => false, keyFocused: false, clicked: () => false, age: () => 1 };
   const found: Details = {
     name: 'Bo',
     tag: null,

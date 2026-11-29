@@ -162,8 +162,8 @@ test('the screen asks for the four and shows the one in play chosen, its banners
     /LEVEL \| 27 \| PRESTIGE \| 85 \| DEFENSE \| 310 \| Stormcallers \| · \| At sea/,
     'the chosen plaque',
   );
-  assert.match(shows, /No house \| Overlook \| 27 \| Prestige 85/, 'the first slot: no house, never kept elsewhere');
-  assert.match(shows, /Stormcallers \| At sea \| 27 \| Prestige 85/, 'the second, in play');
+  assert.match(shows, /No house \| Overlook \| Prestige 85 \| 27/, 'the first slot: no house, never kept elsewhere');
+  assert.match(shows, /Stormcallers \| At sea \| Prestige 85 \| 27/, 'the second, in play');
   assert.equal((shows.match(/Create character/g) ?? []).length, 2, 'two empty slots');
   assert.match(shows, /PLAY/);
   assert.doesNotMatch(shows, /TEST ROOM/, 'not a developer');
@@ -443,6 +443,16 @@ test("a character's title stands under its name on its banner, in capitals; none
   };
   const screen = opened({ list: () => titled });
   await screen.settle();
-  assert.match(screen.shows(), /Stormcallers \| SALTWARDEN \| At sea \| 27/, 'under the name, over the place');
+  assert.match(
+    screen.shows(),
+    /Stormcallers \| SALTWARDEN \| At sea \| Prestige 85 \| 27/,
+    'under the name, over the place',
+  );
   assert.equal((screen.shows().match(/SALTWARDEN/g) ?? []).length, 1, 'the other wears none');
+  // The one in play wearing it: on its banner, and banded across its figure.
+  const chosen = opened({
+    list: () => ({ ...FOUR, slots: [slotAt(0), slotAt(1, { shown: { ...SHOWN, title: 'saltwarden' } }), null, null] }),
+  });
+  await chosen.settle();
+  assert.equal((chosen.shows().match(/SALTWARDEN/g) ?? []).length, 2, 'on its banner and across the figure');
 });

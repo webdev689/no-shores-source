@@ -2,18 +2,27 @@
 // (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials), each with how many of its things are found of
 // all, the chosen one lit, pressed with the pointer, the arrows or the pad as the menu's own tabs are; Destiny's
 // diamond on Lore while a chapter found waits unread, and on Titles while a title earned waits unseen. Under it the
-// tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books as they were (`loreTab.ts`), and every other tab's
+// tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books (`loreTab.ts`), and every other tab's
 // sections of icon tiles (`collection.ts`). Escape steps back a level (a seal, a lore category), then leaves.
-import type { GearAsk, GearItem } from '../../network/gearMessages.ts';
+import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import type { Picture } from '../../player/picture.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { INK, focusRing, words } from '../gearNodes.ts';
+import { INK, focusRing, svgNode, words } from '../gearNodes.ts';
 import { pixelNode } from '../journalIcons.ts';
 import type { PlainContext } from '../menuPage.ts';
-import { type CompendiumContext, type Section, countOf, sectionsNode } from './collection.ts';
+import {
+  type CompendiumContext,
+  type Entry,
+  type Section,
+  countOf,
+  recentNode,
+  recentOf,
+  sectionsNode,
+} from './collection.ts';
+import { tabIconSvg } from './tabIcons.ts';
 import { cosmeticSections } from './cosmeticsTab.ts';
 import { emblemSections } from './emblemsTab.ts';
 import { fleetSections } from './fleetTab.ts';
@@ -60,8 +69,15 @@ const SECTIONS: Readonly<Partial<Record<CompendiumTab, (context: CompendiumConte
 
 /** A tab's press. */
 export const compendiumTabId = (tab: CompendiumTab): string => `compendium-tab-${tab}`;
-/** A tab's height. */
-const TAB_HEIGHT = 44;
+/** A tab's height, and its icon's side (12 cells at twice their size). */
+const TAB_HEIGHT = 58;
+const TAB_ICON = 24;
+/** The tabs whose page stands mostly empty, and so keep the Recently found column beside it on a wide menu; and how
+ *  wide the menu must be for it. */
+const RECENT_TABS: ReadonlySet<CompendiumTab> = new Set(['titles', 'lore', 'armour']);
+const RECENT_FROM = 1100;
+/** The collection tabs whose things the Recently found column draws from. */
+const RECORDED: readonly CompendiumTab[] = ['weapons', 'armour', 'ship', 'materials'];
 
 /** What the menu gives the Compendium beyond its plain part, while a room holds the player. */
 export type CompendiumMore = Partial<{
@@ -80,6 +96,12 @@ export class Compendium {
   private readonly titles: TitlesTab;
   /** Where the focus goes once laid: to the tab reached with the arrows. */
   private focusing: string | null = null;
+  /** Each tab's count for the gear it was counted from. */
+  private counted: {
+    readonly gear: GearState | null;
+    readonly counts: Map<CompendiumTab, { readonly found: number; readonly total: number }>;
+    recent?: readonly Entry[];
+  } = { gear: null, counts: new Map() };
 
   constructor(source: CompendiumSource | null, lore: Lore | null) {
     [this.source, this.lore] = [source, lore];
@@ -152,19 +174,52 @@ export class Compendium {
         : this.tab === 'lore'
           ? this.lorePage.page(plain)
           : sectionsNode(context, `compendium-${this.tab}`, sections ?? []);
+    // A page standing mostly empty keeps Destiny's Recently found beside it, where the menu is wide.
+    const front = this.tab === 'titles' ? this.titles.open === null : this.tab !== 'lore' || this.lorePage.atFront;
+    const recent =
+      RECENT_TABS.has(this.tab) && front && context.room.width >= RECENT_FROM
+        ? recentNode(context, this.recent(context))
+        : null;
     const built: Node = {
       id: 'compendium',
       width: 'grow',
       direction: 'column',
       gap: 14,
-      children: [this.tabs(ui, context), body],
+      children: [
+        this.tabs(ui, context),
+        recent ? { width: 'grow', gap: 24, children: [{ width: 'grow', children: [body] }, recent] } : body,
+      ],
     };
     if (this.focusing && ui.boxOf(this.focusing)) [this.focusing] = [null, ui.focusOn(this.focusing)];
     return built;
   }
 
   /** How many of a tab's things are found, of all. */
+  /** How many of a tab's things are found, of all: counted again only as the gear changes, every tab's sections being
+   *  too much to build each frame for the row's numbers. */
   private count(tab: CompendiumTab, context: CompendiumContext): { readonly found: number; readonly total: number } {
+    if (this.counted.gear !== context.gear) this.counted = { gear: context.gear, counts: new Map() };
+    const known = this.counted.counts.get(tab);
+    if (known) return known;
+    const counted = this.countAfresh(tab, context);
+    this.counted.counts.set(tab, counted);
+    return counted;
+  }
+
+  /** The things last added to the character's record, newest first: found again only as the gear changes. */
+  private recent(context: CompendiumContext): readonly Entry[] {
+    if (this.counted.gear !== context.gear) this.counted = { gear: context.gear, counts: new Map() };
+    this.counted.recent ??= recentOf(
+      context.gear?.collected ?? [],
+      RECORDED.flatMap((tab) => SECTIONS[tab]?.(context) ?? []),
+    );
+    return this.counted.recent;
+  }
+
+  private countAfresh(
+    tab: CompendiumTab,
+    context: CompendiumContext,
+  ): { readonly found: number; readonly total: number } {
     if (tab === 'titles') return this.titles.count(context);
     if (tab === 'lore') {
       const shelf = this.lore?.shelf(context.gear?.lore ?? []) ?? [];
@@ -177,10 +232,11 @@ export class Compendium {
   }
 
   /** The row of tabs: each its name and its count found, the chosen one lit and underlined in brass. */
+  /** The row of tabs, sorted by icon as Destiny's are: each its icon over its name in small spaced capitals and its
+   *  count found, the chosen one lit and underlined in brass. */
   private tabs(ui: Interface, context: CompendiumContext): Node {
     const across = context.room.width;
     const each = Math.max(72, Math.floor((across - 6 * (COMPENDIUM_TABS.length - 1)) / COMPENDIUM_TABS.length));
-    const size = each >= 128 ? 2 : 1;
     return {
       id: 'compendium-tabs',
       width: 'grow',
@@ -206,9 +262,10 @@ export class Compendium {
           direction: 'column',
           alignX: 'center',
           alignY: 'center',
-          gap: 2,
+          gap: 3,
           children: [
-            words(NAMES[tab].toUpperCase(), size, lit ? INK.brassLit : INK.word, { tracking: 2 }),
+            { opacity: lit ? 1 : 0.7, children: [svgNode(`compendium tab ${tab}`, tabIconSvg(tab), TAB_ICON)] },
+            words(NAMES[tab].toUpperCase(), 1, lit ? INK.brassLit : INK.word, { tracking: 3 }),
             words(`${found}/${total}`, 1, found === total && total > 0 ? INK.brassLit : INK.faint),
             chosen && {
               width: 'grow',

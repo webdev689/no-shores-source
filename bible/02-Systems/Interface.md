@@ -56,7 +56,7 @@ code:
   - client/src/game/compendium/compendiumPage.ts#Compendium
   - client/src/game/compendium/titlesTab.ts#TitlesTab
   - client/src/game/compendium/collection.ts#sectionsNode
-  - client/src/game/titleLine.ts#titleLine
+  - client/src/ui/titleBand.ts#titleBand
   - client/src/game/compendium/loreArt.ts#coverPixels
   - client/src/game/entranceCard.ts#EntranceCardView
   - client/src/plus/barLayout.ts#BarLayout

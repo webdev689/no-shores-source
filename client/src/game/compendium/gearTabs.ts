@@ -3,14 +3,17 @@
 // collected once held (`named:<id>`). Each place holds every kind its Vestiges open to: the 18 weapons, or the four
 // armour pieces (a cloak is never rolled: the named cloaks stand in their own section). Then the houses' pieces, the
 // Atherics, and the named pieces no source gives yet. A tile shows the piece's picture where the forge draws one of
-// that place and kind, else its initials, as the inventory's cells do.
+// that place and kind, else its kind's drawn glyph (`kindGlyphs.ts`).
 import factions from '../../../../content/gear/factions.json' with { type: 'json' };
 import items from '../../../../content/gear/items.json' with { type: 'json' };
 import bounties from '../../../../content/gear/atheric_bounties.json' with { type: 'json' };
 import islands from '../../../../content/world/islands.json' with { type: 'json' };
 import type { GearItem, GearState } from '../../network/gearMessages.ts';
+import { called } from '../../player/factionNames.ts';
 import { KINDS, RARITIES, isWeapon, kindName, slotOf } from '../../player/gear.ts';
-import { itemIconNode } from '../gearNodes.ts';
+import type { Node } from '../../ui/node.ts';
+import { itemIconNode, svgNode } from '../gearNodes.ts';
+import { KIND_CELLS, kindSvg } from './kindGlyphs.ts';
 import { rarityNumber } from '../appearance/appearanceModel.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 
@@ -68,10 +71,20 @@ export const itemKey = (place: string, kind: number): string => `item:${place}:$
 
 /** What a kind's tile says while the forge has drawn nothing: one word's first two letters (Sword, Staff), or a
  *  longer name's initials, so no two of a place's kinds read the same. */
-const initialsOf = (name: string): string => (name.includes(' ') ? name : `${name.charAt(0)} ${name.charAt(1)}`);
 
 /** A stand-in piece the forge draws: a kind from a place at a rarity, or a named piece. */
 function pieceOf(kind: number, rarity: number, source: number, named: string | null = null): GearItem {
+  // One piece a look, kept: the forge's pictures are kept by the piece itself (`ItemPictures.looks`).
+  const key = `${kind} ${rarity} ${source} ${named ?? ''}`;
+  const kept = PIECES.get(key) ?? samplePiece(kind, rarity, source, named);
+  PIECES.set(key, kept);
+  return kept;
+}
+
+/** Every sample piece built, by its look. */
+const PIECES = new Map<string, GearItem>();
+
+function samplePiece(kind: number, rarity: number, source: number, named: string | null): GearItem {
   return {
     id: 0,
     kind,
@@ -102,8 +115,9 @@ function pieceOf(kind: number, rarity: number, source: number, named: string | n
  *  none yet. */
 export function namedSource(named: Named): string {
   if (named.faction) {
-    const house = factions.factions.find((each) => each.key === named.faction)?.name ?? 'its house';
-    if (named.kind === 'cloak') return `Sold by ${house} at their counter, to anyone pledged or not.`;
+    const house = called(factions.factions.find((each) => each.key === named.faction)?.name ?? 'its house');
+    // The rules sell a house's cape only to those pledged to it (`Refusal::NotPledged`).
+    if (named.kind === 'cloak') return `Sold by ${house} at their counter, to those pledged to them.`;
     return `Sold by ${house} at their counter; their Magic and Rare pieces drop for those pledged to them.`;
   }
   if (named.rarity === 'atheric') {
@@ -115,10 +129,21 @@ export function namedSource(named: Named): string {
     const where = ATHERIC_FROM[named.source ?? ''];
     return `Opened from an Atheric Vestige${where ? ` in ${where}` : ''}; Shape sells two Atherics each week.`;
   }
-  return 'Not yet found in the world.';
+  // No known place gives it: its card says only that it is not found yet.
+  return '';
 }
 
 /** Whether the character holds, or ever held, something: its key collected, or a piece held now that is it. */
+/** A piece's icon: the forge's picture of it where one is ready, else its kind's drawn glyph at the most whole size its
+ *  box holds. */
+function pieceIcon(context: CompendiumContext, piece: GearItem, size: number): Node {
+  const picture = context.picture?.(piece) ?? null;
+  if (picture) return itemIconNode(picture, '', size, context.sizes, piece.rarity);
+  const svg = kindSvg(piece.kind);
+  const side = Math.max(KIND_CELLS, Math.floor(size / KIND_CELLS) * KIND_CELLS);
+  return svg ? svgNode(`kind glyph ${piece.kind} ${side}`, svg, side) : { width: size, height: size };
+}
+
 function collected(gear: GearState | null, key: string, holds: (item: GearItem) => boolean): boolean {
   return (gear?.collected?.includes(key) ?? false) || (gear?.items.some(holds) ?? false);
 }
@@ -139,7 +164,8 @@ function placeEntry(context: CompendiumContext, place: (typeof PLACES)[number], 
     kind: `${place.heading}, ${RARITIES[rarity]?.name ?? ''} and above`,
     found,
     source: place.from,
-    icon: (size) => itemIconNode(context.picture?.(piece) ?? null, initialsOf(name), size, context.sizes, rarity),
+    record: itemKey(place.key, kind),
+    icon: (size) => pieceIcon(context, piece, size),
   };
 }
 
@@ -156,7 +182,8 @@ function namedEntry(context: CompendiumContext, named: Named): Entry {
     kind: kindName(kind),
     found,
     source: namedSource(named),
-    icon: (size) => itemIconNode(context.picture?.(piece) ?? null, named.name, size, context.sizes, rarity),
+    record: `named:${named.id}`,
+    icon: (size) => pieceIcon(context, piece, size),
   };
 }
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { item, state } from '../../network/gearForTests.ts';
-import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
+import { ASKS, type GearAsk, type GearItem, type GearState } from '../../network/gearMessages.ts';
 import { EMBLEMS } from '../../plus/emblemArt.ts';
 import { TITLES, TRIUMPHS } from '../../plus/titles.ts';
 import type { Node } from '../../ui/node.ts';
@@ -11,11 +11,12 @@ import { sizesOf } from '../gearNodes.ts';
 import { COMPENDIUM_TABS, Compendium, type CompendiumTab, compendiumTabId } from './compendiumPage.ts';
 import { Lore } from './lore.ts';
 import { SAMPLE_LORE, storage } from './loreForTests.ts';
+import { NOT_FOUND, UNFOUND_GROUND } from './collection.ts';
 import { SEAL_BACK, TITLE_WEAR, sealId } from './titlesTab.ts';
 
 /** The Compendium drawn frame by frame in the menu's window over `gear`: the last tree built, the asks it made, the
  *  cards it offered by their press, and steps of frames hearing events. */
-function compendiumOf(gear: GearState, width = 1280) {
+function compendiumOf(gear: GearState, width = 1280, asking = true, picture?: (item: GearItem) => null) {
   const { ui, step } = fakeInterface(width, 900);
   const read = new Lore(
     storage(),
@@ -38,7 +39,7 @@ function compendiumOf(gear: GearState, width = 1280) {
         holds: null as never,
         card: (id, content) => cards.set(id, content),
       },
-      { ask: (each) => asked.push(each) },
+      { ...(asking && { ask: (each: GearAsk) => asked.push(each) }), ...(picture && { picture }) },
     );
     return {
       width: 'grow',
@@ -137,11 +138,11 @@ test("a seal's page shows its title's progress bar and its triumphs, each its co
   assert.equal(byId(unworn.tree(), 'title-progress')?.label, `${vale.title}: 7 of 7 triumphs`);
   assert.equal(nodesOf(unworn.tree()).filter((node) => node.picture?.key === 'triumph tick').length, 7);
   unworn.click(TITLE_WEAR);
-  assert.deepEqual(unworn.asked, [{ kind: ASKS.wearTitle, item: 2 }], 'its number plus one');
+  assert.deepEqual(unworn.asked, [{ kind: 101, item: 2 }], 'the wear-title ask with its number plus one');
   const worn = compendiumOf(state({ titles: [1], title: 1, triumphs: progress([1]) }));
   worn.click(sealId(vale.id));
   worn.click(TITLE_WEAR);
-  assert.deepEqual(worn.asked, [{ kind: ASKS.wearTitle, item: 0 }], 'taken off');
+  assert.deepEqual(worn.asked, [{ kind: 101, item: 0 }], 'taken off');
   const along = compendiumOf(state({ triumphs: progress([], [[first + 6, 120]]) }));
   along.click(sealId(vale.id));
   said = wordsIn(along.tree());
@@ -193,18 +194,19 @@ test('weapons are found by kind and place once collected or held at Magic, and n
   assert.ok(!found('compendium-dungeon-sword'), 'its own place only');
   assert.ok(found('compendium-named-the_drowned_oath'));
   const said = wordsIn(tree());
-  assert.ok(said.includes('ELITE DUNGEONS') && said.includes('1 OF 18'), "a place's 18 kinds");
+  assert.ok(said.includes('ELITE DUNGEONS') && said.includes('1/18'), "a place's 18 kinds");
   assert.ok(
     cardOf('compendium-elite-sword').includes(
       'Dropped in Elite Dungeons at Normal and at Elite: the Elite Dungeon of the week and the Elite Playlist.',
     ),
   );
-  assert.ok(
-    cardOf('compendium-named-seawall').includes('Not yet found in the world.'),
-    'a named piece no source gives',
+  assert.deepEqual(
+    cardOf('compendium-named-seawall').filter((line) => /found/i.test(line)),
+    [NOT_FOUND],
+    'a named piece no source gives says it is not found, once',
   );
   assert.ok(cardOf('compendium-named-lanternfall').some((line) => line.includes('Cold Lantern in Saltmere')));
-  assert.ok(cardOf('compendium-named-squallbreak').some((line) => line.startsWith('Sold by Stormcallers')));
+  assert.ok(cardOf('compendium-named-squallbreak').some((line) => line.startsWith('Sold by the Stormcallers')));
 });
 
 test("armour holds each place's four pieces, then the houses', the Atherics and the named; ship, cosmetics and materials count what is kept", () => {
@@ -231,7 +233,11 @@ test("armour holds each place's four pieces, then the houses', the Atherics and 
   assert.match(byId(tree(), 'compendium-material-resource-0')?.label ?? '', /found$/, 'once held, though none now');
   assert.match(byId(tree(), 'compendium-material-resource-1')?.label ?? '', /not found$/);
   assert.match(byId(tree(), 'compendium-material-ship-0')?.label ?? '', /found$/);
-  assert.equal(byId(tree(), 'compendium-material-resource-1')?.opacity, 0.55, 'one never held stands dim');
+  // Unfound reads as unknown: a flat dark silhouette with no rarity's colour; found stands on its rarity's ground.
+  const unfound = byId(tree(), 'compendium-material-resource-1');
+  assert.equal(unfound?.fill, UNFOUND_GROUND, 'one never held stands as a silhouette');
+  assert.equal(unfound?.picture, undefined, 'no ground of a rarity');
+  assert.match(byId(tree(), 'compendium-material-aurem')?.picture?.key ?? '', /^compendium ground /, 'a found one');
 });
 
 test('an earned seal opens with the focus on its Wear press, so Enter wears it; without a Lore no title waits unseen', () => {
@@ -241,7 +247,109 @@ test('an earned seal opens with the focus on its Wear press, so Enter wears it; 
   click(sealId(vale.id));
   assert.ok(ui.focused(TITLE_WEAR), 'its Wear press');
   frame([{ kind: 'key', key: 'Enter' }]);
-  assert.deepEqual(asked, [{ kind: ASKS.wearTitle, item: 2 }]);
+  assert.deepEqual(asked, [{ kind: 101, item: 2 }], 'the wear-title ask, numbered as the rules read it');
   const kept = state({ titles: [1] });
   assert.equal(new Compendium({ kept: () => kept }, null).marked(), false);
+});
+
+test("with no room to ask (at sea), an earned seal offers no Wear press and a kept emblem's card no Click to wear", () => {
+  const vale = TITLES[1];
+  assert.ok(vale);
+  const level = EMBLEMS.findIndex((each) => each.id === 'deckhand');
+  const { tree, click, open, cardOf } = compendiumOf(
+    state({ titles: [1], triumphs: progress([1]), emblems: [level] }),
+    1280,
+    false,
+  );
+  click(sealId(vale.id));
+  assert.equal(byId(tree(), TITLE_WEAR), undefined, 'no Wear press');
+  open('emblems');
+  const card = cardOf('compendium-emblem-deckhand');
+  assert.ok(!card.some((line) => /Wear|Click/.test(line)), card.join(' | '));
+});
+
+test("an emblem's card says where it comes from once: its own words win where its source says the same", () => {
+  const level = EMBLEMS.findIndex((each) => each.id === 'deckhand');
+  const { open, cardOf } = compendiumOf(state({ emblems: [level] }));
+  open('emblems');
+  const card = cardOf('compendium-emblem-deckhand');
+  assert.equal(card.filter((line) => /level 10/i.test(line)).length, 1, card.join(' | '));
+});
+
+test("a module kind found once is found from the rules' record, though no longer held", () => {
+  const { tree, open } = compendiumOf(state({ collected: ['module:guns:rare'] }));
+  open('ship');
+  assert.match(byId(tree(), 'compendium-module-guns-2')?.label ?? '', /, found$/);
+  assert.match(byId(tree(), 'compendium-module-guns-3')?.label ?? '', /not found$/);
+});
+
+test('the tabs are sorted by icon, each its icon over its name at 1x, so all eight fit at 1280 and narrow', () => {
+  for (const width of [1280, 760]) {
+    const { tree } = compendiumOf(state({}), width);
+    for (const tab of COMPENDIUM_TABS) {
+      const node = byId(tree(), compendiumTabId(tab));
+      assert.ok(
+        node?.children?.some(
+          (child) => child && child.children?.some((icon) => icon && icon.picture?.key === `compendium tab ${tab}`),
+        ),
+        tab,
+      );
+      const named = nodesOf(node ?? {}).find((each) => each.text?.words === tab.toUpperCase());
+      assert.equal(named?.text?.size, 1, `${tab} at 1x`);
+    }
+  }
+});
+
+test('a piece with no forge picture shows its kind drawn, never its initials; the same sample piece is asked for each frame', () => {
+  const asked: GearItem[] = [];
+  const { tree, open, frame } = compendiumOf(state({}), 1280, true, (item) => {
+    asked.push(item);
+    return null;
+  });
+  open('weapons');
+  const sword = byId(tree(), 'compendium-elite-sword');
+  assert.ok(
+    nodesOf(sword ?? {}).some((node) => node.picture?.key.startsWith('kind glyph 2 ')),
+    'a drawn sword',
+  );
+  assert.ok(!wordsIn(sword ?? {}).includes('S'), 'no initials');
+  const before = asked.length;
+  frame();
+  const swords = asked.filter((item) => item.kind === 2 && item.source === 3);
+  assert.ok(before > 0 && swords.length >= 2 && swords.every((item) => item === swords[0]), 'one piece kept a look');
+});
+
+test('Recently found stands beside a mostly empty page on a wide menu, newest first, and not on a narrow one', () => {
+  const gear = state({ collected: ['item:elite:sword', 'named:the_drowned_oath', 'material:aurem'], aurem: 5 });
+  const wide = compendiumOf(gear);
+  const recent = byId(wide.tree(), 'compendium-recent');
+  assert.ok(recent, 'beside the Titles');
+  const tiles = nodesOf(recent).flatMap((node) => (node.id?.startsWith('recent-') ? [node.id] : []));
+  assert.deepEqual(tiles, [
+    'recent-compendium-material-aurem',
+    'recent-compendium-named-the_drowned_oath',
+    'recent-compendium-elite-sword',
+  ]);
+  assert.equal(byId(compendiumOf(gear, 900).tree(), 'compendium-recent'), undefined, 'narrow');
+});
+
+test('the seals stand as shields in a grid of Lore-sized tiles, the new diamond at the top middle of its seal', () => {
+  const { tree } = compendiumOf(state({ titles: [0], triumphs: progress([0]) }));
+  const deep = TITLES[0];
+  assert.ok(deep);
+  const tile = byId(tree(), sealId(deep.id));
+  assert.ok(
+    nodesOf(tile ?? {}).some((node) => node.picture?.key.startsWith(`seal shield ${deep.id} true`)),
+    'gold shield',
+  );
+  const vale = byId(tree(), sealId(TITLES[1]?.id ?? ''));
+  assert.ok(
+    nodesOf(vale ?? {}).some((node) => node.picture?.key.startsWith('seal shield valebreaker false')),
+    'gunmetal',
+  );
+  assert.equal(tile?.width, vale?.width);
+  const mark = nodesOf(tile ?? {}).find((node) =>
+    node.children?.some((child) => child && child.picture?.key === 'lore new'),
+  );
+  assert.deepEqual(mark?.float?.anchor, [0.5, 0], 'top middle');
 });

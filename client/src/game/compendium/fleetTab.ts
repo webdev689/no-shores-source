@@ -11,6 +11,9 @@ import { SHIPYARD } from '../harbour/harbourModel.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 
 /** Where a module's kind at a rarity comes from (`vestige::make`, the Shipwright's wares). */
+/** A module kind's key at a rarity in the rules' record of what the character has found. */
+export const moduleKey = (key: string, rarity: number): string =>
+  `module:${key}:${RARITIES[rarity]?.name.toLowerCase() ?? ''}`;
 const MODULE_FROM = "Opened from the ship's Vestiges won at sea; the Shipwright sells some each day.";
 
 /** The Ship tab's sections. */
@@ -43,8 +46,12 @@ export function fleetSections(context: CompendiumContext): Section[] {
       name: `${rarity.name} ${name}`,
       rarity: number,
       kind: `${name} module`,
-      found: held.some((item) => item.kind === kind && item.rarity === number && item.named === null),
+      // Found once ever held: the rules' record keeps `module:<kind>:<rarity>`, and one held now counts too.
+      found:
+        (gear?.collected?.includes(moduleKey(key, number)) ?? false) ||
+        held.some((item) => item.kind === kind && item.rarity === number && item.named === null),
       source: MODULE_FROM,
+      record: moduleKey(key, number),
       icon: (size) => glyphNode(key, size, number),
     })),
   );
@@ -61,6 +68,7 @@ export function fleetSections(context: CompendiumContext): Section[] {
         kind: `${MODULES.find((each) => each.key === item.kind)?.name ?? ''} module`,
         found: (gear?.collected?.includes(`named:${item.id}`) ?? false) || held.some((each) => each.named === item.id),
         source: `Opened from ${item.rarity === 'atheric' ? 'an Atheric' : 'a Legendary'} ship's Vestige won at sea.`,
+        record: `named:${item.id}`,
         icon: (size) => glyphNode(glyph, size, rarity),
       };
     });

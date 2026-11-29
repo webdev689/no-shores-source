@@ -9,7 +9,7 @@ import type { Node } from '../../ui/node.ts';
 import { emblemCard } from '../appearanceButton.ts';
 import { rarityNumber } from '../appearance/appearanceModel.ts';
 import { INK, emblemNode } from '../gearNodes.ts';
-import type { CompendiumContext, Entry, Section } from './collection.ts';
+import { type CompendiumContext, type Entry, NOT_FOUND, type Section } from './collection.ts';
 
 /** The sections, in Destiny's order of a collection, by the sources each holds. */
 const SECTIONS: readonly { readonly heading: string; readonly kinds: readonly string[] }[] = [
@@ -63,7 +63,11 @@ export function emblemSource(emblem: Emblem): string {
 }
 
 /** Every emblem as a thing found or not, by its sections. */
-export function emblemSections(context: Pick<CompendiumContext, 'gear' | 'sizes'>): Section[] {
+/** The kinds whose source tells more than the emblem's own words (where, how often, at which tier); every other
+ *  kind's words already say where it comes from. */
+const SAYS_MORE: ReadonlySet<string> = new Set(['island', 'breach', 'playlist']);
+
+export function emblemSections(context: Pick<CompendiumContext, 'gear' | 'sizes' | 'ask'>): Section[] {
   const kept = new Set(context.gear?.emblems ?? []);
   const worn = context.gear?.emblem ?? 0;
   const entries = EMBLEMS.map((emblem, number): Entry & { readonly from: string } => {
@@ -84,10 +88,12 @@ export function emblemSections(context: Pick<CompendiumContext, 'gear' | 'sizes'
       icon: (size) => emblemNode(emblem, 'sign', 24, size + 8, size + 8),
       bare: true,
       card: (): Node => {
-        const card = emblemCard(emblem, found, isWorn, context.sizes);
-        const said = found ? source : `Not found yet. ${source}`;
-        // Where it comes from, unless its words already say so; over the card's foot (Worn, or Click to wear).
-        if (found && source === emblem.words) return card;
+        // Click to wear only where a click can wear it: with no ask (at sea, no foot room) the card offers nothing.
+        const card = emblemCard(emblem, found && context.ask !== null, isWorn, context.sizes);
+        // Where it comes from, only where that says more than the card's own words do.
+        const more = SAYS_MORE.has(emblem.source.kind) ? ` ${source}` : '';
+        const said = found ? more.trim() : `${NOT_FOUND}${more}`;
+        if (said === '') return card;
         const line: Node = {
           width: 'grow',
           padding: [0, 12, 8, 12],
