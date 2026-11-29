@@ -16,7 +16,7 @@ import type { NodeInfo } from './worldData.ts';
  *  breach/gate.rs GATE_SHUT): let through, too far from its doorway, or shut to them. */
 export const INTO_BREACH = 108;
 export const OUT_OF_REACH = 100;
-export const GATE_SHUT = 112;
+export const GATE_SHUT = 118;
 /** What the page says of each refusal, the shut gate in the server's own words (server/breach.ts GATE_SHUT), and of
  *  a gate that gave no answer. */
 export const GATE_WORDS: Readonly<Record<number, string>> = {

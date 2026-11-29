@@ -317,7 +317,8 @@ each playlist, never the Abyss Dungeon of the week, whose company forms it.
   under the week's Elite Dungeon's level, on its bases, with "This dungeon opens at level 24." (`WEEK_ELITE_OPENS`).
 - **Launch** (`?launch` on a playlist's address, `opened(socket, alone)`): the seeker's run is started at the next look,
   alone, its Elite Dungeon drawn and kept for them as a found run is; no other seeker joins it, and it joins no group.
-  Only a playlist and a Breach launch: on an Elite Dungeon's base a launch waits as any search does. A Breach is only
+  Only a playlist and a Breach launch: on an Elite Dungeon's base a launch waits as any search does, held to the
+  searches' 64 (`admits`). A Breach is only
   launched ("A Breach is launched by its company from the Playlist."): at its tier's level (24, Hard 28) and, at Hard,
   once the character has won it at Normal (`story.breaches`); its run is named for its zone's gate, and its company may
   come to the gate from anywhere for half an hour after (`LAUNCH_ARRIVES_MS`). Launched again by the account or anyone

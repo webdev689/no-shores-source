@@ -138,9 +138,26 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   ([[The Map Legends as Claude Builds Them]]).
 - **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
   on hold, whose 48,000 renders publish with the repository's Cloudflare key.
+- **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
+  chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
+  runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
+  Find a Company lets its oldest silent socket go for each new one past 64, from any address, where the rooms and the
+  chat hold one address to a few (a number for the owner).
+- **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
+  as it stands; closing them is the owner's.
 
 ## Next
 
+- **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
+  not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
+  at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
+  giver (`combat::status::give`, whose `giver` only tests read); a captain never checks the lead's bearing against its
+  fire window before it presents (the check stood always true and is gone); the wash-up's wait while another landmass
+  opens has no test; the feed's ring, now grown in 4 px steps, is not pictured; Python imports left unused under the
+  publishing workflows' paths (ruff's F401 and F841 in flora, the forge, modules and the wreck), for the next change
+  there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
+  tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
+  wiring of its fixes has no test, as neither object has one.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
@@ -152,10 +169,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
   the map as #281 rebuilt it on the held map's parchment, now on `main`. The passages' E words say "Light" at a Kindle
   and "Kindle" at a cold lamp, the other way round from the deals' names.
-- **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
-  seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
-  draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
-  change; some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
+- **Cloaks and guns at a sprint (#268, #280)**: every cloak strip of both adult bodies drawn again with its lining as
+  bright as its outside ([[A Cloak's Inside Is as Bright as Its Outside]]), a still move's cloak hanging at rest, and
+  the Thunderlock and Pistolet held clear of the chest at a sprint; published by `figures` runs 46191655778 and
+  46199863074, laid over `main`'s tables by `publish-from`. Seen only in offline renders and the Test Ground headless.
+  Unchecked: the children's cloaks (the boy's and the girl's, 19 moves), which the figures workflow does not draw,
+  keep the dark lining; hair's cloaked styles against the narrower cloak; the gear screens' large cloaks, drawn again
+  by the merge's `forge` run (`armourart.py` changed), whose manifest a commit takes into `content/forge/renders.json`;
+  some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
 - **After #234** ([[The Open Questions' Answers as Claude Builds Them]]): a friendly ship in a fight still flies
   Overlook's blue; travelling aboard another's ship has no getting off at will, no fight of the captain's shown, the
   helm's controls still offered, no going ashore together, and no way back for one keeping no ship let off far from
@@ -175,9 +196,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The sea's polish (#254, #267)**: tested offline only, not yet seen on a real GPU or played by hand.
 - **The dungeon's map on the held parchment (#281)** and **the drops on the ground (#251)**: tested offline only, not
   yet seen on a real GPU or played by hand; no picture of the map raised yet, the parchment's art being on R2.
-- **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
-  and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
-  the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
 - **The Saltgrass fold-in** (#265, merged on the owner's yes;
   [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
   [[The Saltgrass Fold-In as Claude Builds It]]). Built and tested offline, the Downs never seen in a running game; the
@@ -365,9 +383,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `block` frame. It needs a `blockwalk` from the forge (the block's arms and shield over the shield march's legs, as
   `onthemove.py` lays an action over a walk, held for the stride's four frames) for every body and gear layer that
   draws the block, published to R2, then the figure's guard on the move playing it (`playerMoves.ts` `fightMove`).
-- **The Thunderlock's hold**: the forge holds it trigger to the front (`gunplay.PORT`), but its rest, walk and sprint
-  are not drawn again ("Blades only for now"), so the game holds it as before: about 27,000 frames a body, some 400
-  Actions minutes of the `forge` workflow's `figures`.
+- **The Thunderlock's hold**: the forge holds it trigger to the front (`gunplay.PORT`); its sprint is drawn again
+  (#280), but its rest and walk are not ("Blades only for now"), so the game holds it there as before.
 - **The garrison agreement run kills no foe** (`crates/room-wasm/src/garrison_door_tests.rs`,
   `server/garrison.test.ts`): its 13 foes stand all 1500 ticks, so nothing after a fall is checked natively against
   WebAssembly. Next: a scripted player that turns to its nearest foe and lands its blows, and a guard that needs a foe
@@ -468,18 +485,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The rooms: the host should send an older socket of the same unkept session away before `Sea::own`, which now
     refuses a second owner of one account, so a fast reload at sea while the accounts are down keeps its flotsam;
     `power::aimed` tells an aimed shot from a quick one by comparing damage, so a bow loosed on the draw's first tick
-    counts as quick (carry the flag from `combat::step::draw`); a stop pressed before the ship is at sea is
-    ignored, as the course held for the keeper's answer keeps no empty one (`hold_course`). Test-only public items
+    counts as quick (carry the flag from `combat::step::draw`). Test-only public items
     (`Room::set_lore`, `place_grounds`, `Sea::fight_mut`, `Brain::fights_for`, `seen_coming`, `Board::tokens_out`,
     `Web::ways_in`, the navmesh's `find_path_ignoring` and `reachable_from`) and most of `gear::band`, used by its tests
     alone: kept or cut is the owner's call.
-  - The server: room WebAssembly calls outside `guarded` in `RoomHost.openRoom` and `joined`, so a trap there leaves
-    the instance poisoned rather than the object reset.
-  - The client: three copies of keeping trim, arms and arts from a gear word (`roomConnection.ts`, `roomThread.ts`,
-    `localRoom.ts`); the console names a heading on sixteen winds and the ship's panel on eight, so 22 degrees reads
-    NNE on one and NE on the other.
-  - Repo checks: the vault check reads a call split over lines, or a struct literal's field, as a definition
-    (`checks/vault.rs`); the comments check loses track after a Python string assigned over several lines; the html
-    script check reads `.append(`'s receiver by its last name only; a bare package import that resolves to CSS
-    (`@fontsource-variable/pixelify-sans`) and `.pcss`, `.postcss`, `.sss`, `.stylus` pass as scripts.
+  - The client: the console names a heading on sixteen winds and the ship's panel on eight, so 22 degrees reads NNE
+    on one and NE on the other.
+  - Repo checks: the html script check reads `.append(`'s receiver by its last name only, and a bare package import
+    that resolves to CSS (`@fontsource-variable/pixelify-sans`) passes as a script.
 

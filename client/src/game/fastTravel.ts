@@ -9,7 +9,7 @@ import { answerOf, FALLEN, FIGHTING, NOT_YET, type ShipAsker } from './toShip.ts
 
 /** The room's answers (`room::asks`): its yes and its refusals. Its 100 for a zone the node has not is no word of
  *  this ask's, since some thirty other asks answer 100 too, and the page asks only for a zone its node has. */
-export const TRAVELLED = 110;
+export const TRAVELLED = 116;
 const ANSWERS: readonly number[] = [TRAVELLED, NOT_YET, FALLEN, FIGHTING];
 /** How long the picture stays dark at least once the room has moved the player, and how long at most it waits for
  *  the ground round them to be drawn whole, as a trip's veil waits (`READY_WAIT_S`), ms; how often it looks. */

@@ -220,13 +220,14 @@ export class Finder {
     this.deps = deps;
   }
 
-  /** Holds a new seeker's socket; `alone` for a playlist's Launch, whose run is drawn and kept here at once. */
+  /** Holds a new seeker's socket; `alone` for a playlist's Launch or a Breach's, whose run is drawn and kept here at
+   *  once. A Launch at a base that launches none is a search. */
   opened(socket: FinderSocket, alone = false): number {
     // Sockets that never sign in let their oldest go, so a flood of them never shuts out those that do.
     const silent = [...this.sockets].filter(([, held]) => !held.heard);
     if (silent.length >= FINDING_MOST && silent[0]) this.letGo(silent[0][0], 4003, 'Sign in to find a company.');
     const number = this.next++;
-    this.sockets.set(number, { socket, since: this.deps.now(), heard: false, alone });
+    this.sockets.set(number, { socket, since: this.deps.now(), heard: false, alone: alone && this.launches });
     return number;
   }
 
@@ -259,8 +260,14 @@ export class Finder {
     if (breach !== undefined && !held.alone) return this.letGo(socket, 4003, BREACH_LAUNCHED);
     // Only a playlist's run and a Breach's are launched alone: an Elite Dungeon's and the week's start from their
     // entrances, or from the sea (`--sea`).
-    const alone = held.alone && (playlist !== null || breach !== undefined);
-    const replaced = this.queue.join({ socket, account, band: band ?? 0, since: this.deps.now(), apart, alone });
+    const replaced = this.queue.join({
+      socket,
+      account,
+      band: band ?? 0,
+      since: this.deps.now(),
+      apart,
+      alone: held.alone,
+    });
     if (replaced !== null) this.letGo(replaced, 4003, ANOTHER_TAB);
   }
 
@@ -311,6 +318,17 @@ export class Finder {
 
   get open(): number {
     return this.sockets.size;
+  }
+
+  /** Whether its base launches a run alone: a playlist's or a Breach's. */
+  get launches(): boolean {
+    return playlistOf(this.base) !== null || BREACH_BASE.test(this.base);
+  }
+
+  /** Whether it takes another socket, a Launch (`launch`) or a search: a Launch at a base that launches none is held
+   *  to the searches' most, as it waits in their queue. */
+  admits(launch: boolean): boolean {
+    return !(launch && this.launches ? this.launchesFull : this.full);
   }
 
   /** Whether it holds as many sockets with a token as it takes: silent ones make room as new ones come. */

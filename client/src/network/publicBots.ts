@@ -1,7 +1,7 @@
 import type { RoomDoor } from '../../../server/roomDoor.ts';
 import type { RoomPlay } from './localRoom.ts';
 import { inputBytes } from './messages.ts';
-import { glanceView } from '../rules/fighters.ts';
+import { glanceView, intentOf } from '../rules/fighters.ts';
 import type { PublicEvent } from './publicMessages.ts';
 import type { Snapshot } from './roomConnection.ts';
 
@@ -80,7 +80,10 @@ function yawToward(east: number, south: number): number {
  *  tithe-taker alone. */
 export function decide(read: Read | null, player: number, tick: number, heroic = true): Float64Array {
   const intent = (forward: number, yaw: number, run: number, stroke: number, guard: number) =>
-    new Float64Array([forward, 0, yaw, run, 0, 0, 0, 0, stroke, guard, 0, 0, 0, 0, NaN, NaN, NaN, 0]);
+    intentOf(
+      { forward, sideways: 0, yaw, run: run === 1, jump: false, crouch: false, mounted: false },
+      { stroke, guard: guard === 1 },
+    );
   const still = intent(0, 0, 0, 0, 0);
   const feet = read?.players.find((each) => each.id === player)?.at;
   const event = read?.event;

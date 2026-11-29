@@ -71,6 +71,8 @@ pub fn python_comments(text: &str) -> Vec<Comment> {
     let mut comments: Vec<Comment> = Vec::new();
     let mut last_line = 0;
     let mut docstring: Option<(&str, Comment)> = None;
+    // The quotes of a string that is not a docstring, left open at the last line's end.
+    let mut string: Option<&'static str> = None;
     for (offset, raw) in text.lines().enumerate() {
         let line = offset + 1;
         if let Some((quotes, mut open)) = docstring.take() {
@@ -83,7 +85,7 @@ pub fn python_comments(text: &str) -> Vec<Comment> {
             }
             continue;
         }
-        if let Some((quotes, rest)) = docstring_opening(raw.trim_start()) {
+        if let Some((quotes, rest)) = docstring_opening(raw.trim_start()).filter(|_| string.is_none()) {
             let opened = Comment { lines: vec![(line, rest.split(quotes).next().unwrap_or_default().to_owned())] };
             if rest.contains(quotes) {
                 comments.push(opened)
@@ -92,7 +94,9 @@ pub fn python_comments(text: &str) -> Vec<Comment> {
             }
             continue;
         }
-        let Some(at) = python_comment_start(raw) else { continue };
+        let (start, open) = python_comment_start(raw, string);
+        string = open;
+        let Some(at) = start else { continue };
         let body = raw[at + 1..].to_owned();
         let standalone = raw[..at].trim().is_empty();
         match comments.last_mut() {
@@ -128,23 +132,39 @@ fn after_header(code: &str) -> Option<&str> {
     None
 }
 
-/// Where a Python line's `#` comment starts, outside its quotes.
-fn python_comment_start(line: &str) -> Option<usize> {
-    let mut quote: Option<char> = None;
+/// Where a Python line's `#` comment starts, outside its quotes, and the triple quotes of a string still open at its
+/// end. `open` is the triple quotes of a string the line starts inside, opened on a line before.
+fn python_comment_start(line: &str, open: Option<&'static str>) -> (Option<usize>, Option<&'static str>) {
+    let mut quote: Option<&'static str> = open;
     let mut escaped = false;
-    for (at, ch) in line.char_indices() {
+    let mut chars = line.char_indices().peekable();
+    while let Some((at, ch)) = chars.next() {
+        let rest = &line[at..];
+        let triple = ["\"\"\"", "'''"].into_iter().find(|quotes| rest.starts_with(quotes));
         match (quote, ch) {
-            (Some(_), '\\') if !escaped => escaped = true,
-            (Some(open), _) if ch == open && !escaped => quote = None,
-            (None, '\'' | '"') => quote = Some(ch),
-            (None, '#') => return Some(at),
-            _ => escaped = false,
+            (Some(_), '\\') if !escaped => {
+                escaped = true;
+                continue;
+            }
+            (Some(open), _) if rest.starts_with(open) && !escaped => {
+                quote = None;
+                if open.len() > 1 {
+                    chars.nth(open.len() - 2);
+                }
+            }
+            (None, '\'' | '"') if triple.is_some() => {
+                quote = triple;
+                chars.nth(1);
+            }
+            (None, '\'') => quote = Some("'"),
+            (None, '"') => quote = Some("\""),
+            (None, '#') => return (Some(at), None),
+            _ => {}
         }
-        if ch != '\\' {
-            escaped = false;
-        }
+        escaped = false;
     }
-    None
+    // A string in plain quotes ends with its line; one in triple quotes runs on.
+    (None, quote.filter(|quotes| quotes.len() == 3))
 }
 
 fn block_comment(chars: &[char], start: usize, start_line: usize) -> (Comment, usize, usize) {
