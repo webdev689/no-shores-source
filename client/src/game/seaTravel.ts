@@ -21,13 +21,13 @@ const ANSWER_WITHIN_S = 13;
 /** Why the room refused a travel, by its number, as the ship's line says it. */
 export function travelRefusal(refused: number): string {
   const words: Record<number, string> = {
-    1: 'No travel while fighting.',
-    2: 'No travel off the helm.',
-    3: 'No travel with a hostile ship giving chase.',
-    5: 'The way there crosses land.',
-    8: 'That sea is locked.',
+    1: 'Not while fighting.',
+    2: 'Not off the helm.',
+    3: 'Not while a hostile ship gives chase.',
+    5: 'Crosses land.',
+    8: 'Sea locked.',
   };
-  return words[refused] ?? 'The sea would not take that course.';
+  return words[refused] ?? 'Course refused.';
 }
 
 export class SeaTravel {
@@ -59,8 +59,8 @@ export class SeaTravel {
    *  wait for its answer runs from the first ask. */
   private ask(): void {
     if (!this.passage.sailing) {
-      this.passage.say('The voyage was stopped.');
-      this.fade.answer('The voyage was stopped.');
+      this.passage.say('Voyage stopped.');
+      this.fade.answer('Voyage stopped.');
       return;
     }
     this.asked ??= 0;
@@ -103,7 +103,7 @@ export class SeaTravel {
       this.passage.sailAlong([this.sentEnd], this.passage.pace);
       this.fade.answer(null);
     } else if (answer !== null || !waiting) {
-      const why = answer !== null && answer !== TAKEN ? travelRefusal(answer) : 'The sea did not answer.';
+      const why = answer !== null && answer !== TAKEN ? travelRefusal(answer) : 'No answer. Try again.';
       room?.forgetTravel();
       this.passage.stop();
       this.passage.say(why);

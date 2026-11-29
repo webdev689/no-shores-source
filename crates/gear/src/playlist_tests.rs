@@ -61,8 +61,8 @@ fn a_playlists_run_opens_after_the_prologue_at_its_level_to_its_band_alone() {
     let abyss = shut_at(19, true, Place::Playlist(Playlist::Abyss, 23), Difficulty::Abyss);
     assert_eq!(abyss, Some(Shut::Playlist(Playlist::Abyss)));
     assert_eq!(Shut::Playlist(Playlist::Abyss).reason(), "The Abyss Playlist opens at level 20.");
-    assert_eq!(Shut::Band(15, 19).reason(), "This run is for levels 15 to 19.");
-    assert_eq!(Shut::Band(30, 30).reason(), "This run is for level 30.");
+    assert_eq!(Shut::Band(15, 19).reason(), "Levels 15 to 19 only.");
+    assert_eq!(Shut::Band(30, 30).reason(), "Level 30 only.");
 }
 
 #[test]

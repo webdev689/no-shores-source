@@ -96,7 +96,7 @@ async function answer(database: Db, own: string, tag: unknown, accept: boolean, 
     )
     .bind(own, guild.id, MEMBER, now)
     .run();
-  if (joined.meta.changes !== 1) return said(409, 'That guild is full.');
+  if (joined.meta.changes !== 1) return said(409, 'Guild full.');
   await database.prepare('DELETE FROM guild_invites WHERE account_id = ?1').bind(own).run();
   await countFromJoining(database, own);
   return done;
@@ -113,7 +113,7 @@ export async function guildAsk(
   if (asked === 'found') return found(database, own, given, now);
   if (asked === 'accept' || asked === 'decline') return answer(database, own, given?.['tag'], asked === 'accept', now);
   const mine = await guildOf(database, own);
-  if (!mine) return said(404, 'You are in no guild.');
+  if (!mine) return said(404, 'Not in a guild.');
   const members = () =>
     database
       .prepare('SELECT COUNT(*) AS count FROM guild_members WHERE guild_id = ?1')
@@ -152,20 +152,21 @@ export async function guildAsk(
   if (face) return face;
   if (asked === 'motto') {
     const motto = given?.['motto'];
-    if (mine.rank > ADMIN) return said(403, 'Only the founder and admins can set the motto.');
+    if (mine.rank > ADMIN) return said(403, 'Founder and admins only.');
     const unfit = refusalOf('motto', motto);
     if (unfit) return said(400, unfit);
     const set = await guarded(
       `UPDATE guilds SET motto = ?3 WHERE id = ?2 AND ${asker(`<= ${ADMIN}`)}`,
       String(motto).trim(),
     );
-    return set === 1 ? done : said(403, 'Only the founder and admins can set the motto.');
+    return set === 1 ? done : said(403, 'Founder and admins only.');
   }
   const them = await accountNamed(database, given?.['name']);
-  if (!them || them.id === own) return said(404, 'No one by that name is there.');
+  if (!them) return said(404, 'No player by that name.');
+  if (them.id === own) return said(400, 'That is you.');
   if (asked === 'invite' || asked === 'uninvite') {
-    if (mine.rank > ADMIN) return said(403, 'Only the founder and admins can invite.');
-    const refused = said(403, 'Only the founder and admins can invite.');
+    if (mine.rank > ADMIN) return said(403, 'Founder and admins only.');
+    const refused = said(403, 'Founder and admins only.');
     if (asked === 'uninvite') {
       const taken = await guarded(
         `DELETE FROM guild_invites WHERE guild_id = ?2 AND account_id = ?3 AND ${asker(`<= ${ADMIN}`)}`,
@@ -174,8 +175,8 @@ export async function guildAsk(
       return taken === 1 ? done : refused;
     }
     if (await blocks(database, own, them.id)) return said(409, 'Unblock them first.');
-    if (await guildOf(database, them.id)) return said(409, 'They are in a guild already.');
-    if (((await members())?.count ?? 0) >= GUILD_MOST) return said(409, 'Your guild is full.');
+    if (await guildOf(database, them.id)) return said(409, 'In another guild.');
+    if (((await members())?.count ?? 0) >= GUILD_MOST) return said(409, 'Guild full.');
     // An invite to one who blocks the inviter is answered as sent, and never reaches them.
     if (await blocks(database, them.id, own)) return done;
     const [, sent] = await database.batch([
@@ -189,10 +190,10 @@ export async function guildAsk(
         .bind(own, mine.id, them.id, now),
     ]);
     if (sent?.meta.changes === 1) return done;
-    return ((await members())?.count ?? 0) >= GUILD_MOST ? said(409, 'Your guild is full.') : refused;
+    return ((await members())?.count ?? 0) >= GUILD_MOST ? said(409, 'Guild full.') : refused;
   }
   const theirs = await guildOf(database, them.id);
-  if (theirs?.id !== mine.id) return said(404, 'They are not in your guild.');
+  if (theirs?.id !== mine.id) return said(404, 'Not in your guild.');
   // Each write holds only while they are still in this guild at the rank read, and the asker still above them.
   const setRank = async (rank: number) =>
     (await guarded(

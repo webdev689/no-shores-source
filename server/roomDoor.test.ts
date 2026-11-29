@@ -16,6 +16,7 @@ import {
 import { courseBytes } from '../client/src/network/courseMessages.ts';
 import { type FleetOrders, ordersBytes } from '../client/src/network/fleetMessages.ts';
 import { ASKS } from '../client/src/network/gearMessages.ts';
+import { NO_SHIP_YET } from '../client/src/player/gear.ts';
 import { SnapshotKeeper } from '../client/src/network/snapshots.ts';
 import { fightViewOf } from '../client/src/network/seaFight.ts';
 import { startFleetRules } from '../client/src/rules/fleetRules.ts';
@@ -538,7 +539,7 @@ test('a node’s room says why its gate shuts to a character, and to a new one',
   assert.equal(room.shut(0, null), '', 'no room open shuts nothing');
   assert.equal(room.openNode(nodeFile().text), true);
   assert.equal(room.difficulty(2), true);
-  assert.equal(room.shut(0, null), 'This place opens after the prologue.');
+  assert.equal(room.shut(0, null), 'Opens after the prologue.');
   const player = room.join();
   const kept = JSON.parse(room.character(player) ?? '{}') as { story: { prologue: boolean } };
   kept.story.prologue = true;
@@ -586,11 +587,23 @@ test('a patrol’s dungeon’s run opens only with its patrol’s file, and take
   assert.notEqual(room.join(), 0);
 });
 
+test('the sea’s gate turns a character with no ship away in the page’s own words', () => {
+  const room = startRoomDoor(compiled);
+  const square = [
+    [100_000, 100_000],
+    [200_000, 100_000],
+    [200_000, 200_000],
+    [100_000, 200_000],
+  ];
+  assert.equal(room.openSea(JSON.stringify({ continents: [{ id: 'square', outline: square }], isles: [] }), 7), true);
+  assert.equal(room.shut(0, null), NO_SHIP_YET);
+});
+
 test('the gates read as the rules judge them for a level and a story', () => {
   const room = startRoomDoor(compiled);
   const gates = JSON.parse(room.gates(9, true)) as { day: unknown[]; weekElite: unknown };
   assert.deepEqual(gates.day, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
-  assert.equal(gates.weekElite, 'This dungeon opens at level 24.');
+  assert.equal(gates.weekElite, 'Opens at level 24.');
 });
 
 test('an input carrying those before it is taken whole after a loss, and what the room already had is passed over', () => {

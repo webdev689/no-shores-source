@@ -28,10 +28,10 @@ const FADE_S = 0.35;
 const PAD_X = 2;
 const PAD_Y = 3;
 
-export const STILL_LEAVING = 'Your character is still leaving its last room. Try again.';
-export const NOT_ANSWERED = 'The accounts did not answer.';
+export const STILL_LEAVING = 'Still leaving the last room. Try again.';
+export const NOT_ANSWERED = 'No answer. Try again.';
 /** Why Launch waits: a test run sets out from the character in play, which arriving would mark past the prologue. */
-export const PLAY_FIRST = 'A test run sets out from your character in play. Play it past the prologue first.';
+export const PLAY_FIRST = 'A test run starts from your character in play. Finish its prologue first.';
 
 /** How the screen ends: the story played from its storm, on past it, or back at the title. */
 /** How the screen ends: the story from its storm, onward past it, back to the title, or `unread`, the accounts not
@@ -156,7 +156,7 @@ export function openCharacters(
     const enter = async () => {
       if (busy !== null || typeof answer !== 'object' || !answer) return;
       const slot = chosen;
-      busy = answer.slots[slot] ? 'Entering the world...' : 'Making a new character...';
+      busy = answer.slots[slot] ? 'Entering the world…' : 'Making a new character…';
       said = null;
       // Another slot answered in play is the switch not made (a room took the character first): asked again.
       const heard = await persist(async () => {
@@ -173,7 +173,7 @@ export function openCharacters(
     const remove = async () => {
       if (busy !== null || typeof answer !== 'object' || !answer?.slots[chosen]) return;
       const slot = chosen;
-      busy = 'Deleting...';
+      busy = 'Deleting…';
       said = null;
       const heard = await persist(() => link.deleteCharacter(slot));
       busy = null;

@@ -223,7 +223,7 @@ test('a Whisper reaches one player and comes back to its speaker; one who blocks
   assert.deepEqual(ada.closed, []);
   clock.now += 1_000;
   await ada.say({ say: 'hello', channel: 'whisper', to: 'Ada' });
-  assert.equal(told(ada.sent), 'You cannot whisper to yourself.');
+  assert.equal(told(ada.sent), 'Not to yourself.');
 });
 
 test("two lines a second across an account's sockets, a guest's too; past that refused, and a flood let go", async () => {

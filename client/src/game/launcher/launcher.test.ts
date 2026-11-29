@@ -71,10 +71,10 @@ test('the launcher shows the notes newest first, new since last played marked, t
     assert.match(shows, /Sailing at night \| NEW \| 24 November 2026 \| • {2}Lanterns light the deck\./);
     assert.match(shows, /Quieter gulls \| 20 November 2026/);
     assert.doesNotMatch(shows, /Quieter gulls \| NEW/, 'one merged before the last Play is not new');
-    assert.match(shows, /SERVERS \| Rooms \| Online, 38 ms \| Accounts \| Not answering/);
+    assert.match(shows, /SERVERS \| Rooms \| Online, 38 ms \| Accounts \| Down/);
     assert.match(shows, /DISPLAY \| Resolution .*APP \| Graphics API/);
     assert.match(shows, /Version \| 2026\.1125\.1230/);
-    assert.match(shows, /A server is not answering, so Play may not get in\. Bugs go in #bug-reports\./);
+    assert.match(shows, /A server is down\. Play may fail\. Bugs go in #bug-reports\./);
     assert.equal(page.ui.focusedId, PLAY, 'Play has the focus');
   } finally {
     close();
@@ -106,7 +106,7 @@ test('with no notes to read, or only those kept, the launcher says so; a first l
   try {
     await settle();
     none.page.frame();
-    assert.match(none.page.shows(), /No patch notes could be read\./);
+    assert.match(none.page.shows(), /The patch notes could not be read\./);
   } finally {
     none.close();
   }
@@ -114,7 +114,7 @@ test('with no notes to read, or only those kept, the launcher says so; a first l
   try {
     await settle();
     kept.page.frame();
-    assert.match(kept.page.shows(), /The site did not answer: these are the notes last read\./);
+    assert.match(kept.page.shows(), /The site did not answer\. These are the last notes read\./);
     assert.doesNotMatch(kept.page.shows(), /\| NEW/);
   } finally {
     kept.close();
@@ -136,7 +136,7 @@ test('the servers are said together: checking, up, or one not answering', () => 
     ]),
     'The servers are up.',
   );
-  assert.match(serversWords([{ state: 'up', ms: 3 }, { state: 'down' }]), /not answering/);
+  assert.match(serversWords([{ state: 'up', ms: 3 }, { state: 'down' }]), /is down/);
 });
 
 test("the launcher's dropdowns open over it, and an option there is chosen", async () => {

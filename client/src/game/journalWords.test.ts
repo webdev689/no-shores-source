@@ -91,11 +91,11 @@ test('the bounties taken stand in the board’s order, each with its count, done
   assert.deepEqual([column.slots, column.said], [6, null]);
   const unheard = { taken: [], slots: 0, said: 'Posted each day on the board in Overlook’s plaza.' };
   assert.deepEqual(bountyColumnOf(null), unheard);
-  assert.equal(bountyColumnOf({ ...gear, prologueDone: false }).said, 'The bounty board opens after the prologue.');
+  assert.equal(bountyColumnOf({ ...gear, prologueDone: false }).said, 'Bounties open after the prologue.');
   const none = bountyColumnOf({ ...gear, bounties: BOARD.map((one) => ({ ...one, held: false, paid: false })) });
   assert.deepEqual(
     [none.taken.length, none.slots, none.said],
-    [0, 6, 'None taken yet. Take them at the bounty board in Overlook’s plaza.'],
+    [0, 6, 'None taken. Take them at the board in Overlook’s plaza.'],
   );
 });
 

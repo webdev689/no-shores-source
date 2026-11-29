@@ -128,7 +128,7 @@ function linkOf(guild: GuildFace | null): AccountLink {
     session: async () => ({ id: 'a', username: 'belghast', discord: false, guest: false }),
     guild: async () => ({ guild }),
     roster: async () => roster,
-    outposts: async () => (guild ? OUTPOSTS : 'You are in no guild.'),
+    outposts: async () => (guild ? OUTPOSTS : 'Not in a guild.'),
     social: async () => null,
   } as unknown as AccountLink;
 }

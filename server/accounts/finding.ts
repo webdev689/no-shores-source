@@ -33,7 +33,7 @@ export const BAND_LEVELS = 10;
  *  most. */
 export const FINDING_MOST = 64;
 /** Why a search ends whose account searches in another tab. */
-const ANOTHER_TAB = 'You are finding a company in another tab.';
+const ANOTHER_TAB = 'Already finding in another tab.';
 /** The longest base a run is found for, so its run's name (`--run-` and eight more) fits a room's 64. */
 const BASE_MOST = 50;
 /** An Elite Dungeon's base at Normal, the week's at Elite (either with `--sea` after it for a run started at sea), a
@@ -47,7 +47,7 @@ export const BREACH_OPENS = { normal: 25, hard: 29 } as const;
 /** Each Breach by the patrol zone its gate stands in (`gear::breach::BREACHES`): no other zone launches one. */
 export const BREACH_ZONES: Readonly<Record<string, string>> = { 'saltgrass-downs': 'drowned-vale' };
 /** Why Hard is shut to one who has not won the Breach at Normal (`gear::gate::Shut::BreachHard`). */
-export const BREACH_HARD_SHUT = 'A Breach at Hard opens once you have won it at Normal.';
+export const BREACH_HARD_SHUT = 'Win it at Normal to open Hard.';
 /** The Breach a base launches, by its zone; null for a base that is no Breach's. */
 const breachOf = (base: string) => BREACH_ZONES[/^node-(.+)--breach-/.exec(base)?.[1] ?? ''] ?? null;
 export const BREACH_LAUNCHED = 'A Breach is launched by its company from the Playlist.';
@@ -177,7 +177,7 @@ export interface Seeking {
 }
 
 /** Why one who has not played the prologue finds no company: the gate's own words (`gear::gate`). */
-export const AFTER_PROLOGUE = 'This place opens after the prologue.';
+export const AFTER_PROLOGUE = 'Opens after the prologue.';
 
 /** A seeker's socket, as the finder speaks to it. */
 export interface FinderSocket {

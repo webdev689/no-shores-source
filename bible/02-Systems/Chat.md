@@ -27,23 +27,23 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
   `/v1/chat` by WebSocket (`AccountLink.chatAt`). A socket's first message is its session's token, within five
   seconds (`TOKEN_WAIT_MS`), or it is closed with 4003 and "Sign in to chat."; then the hall welcomes it with the
   player's username. It holds 2,048 sockets signed in and 256 more waiting for a token, one address eight waiting at
-  most (`SILENT_FROM_ONE`, so no one page fills it), and one account four at most ("You are chatting in too many
-  tabs."). Each session is asked again once a minute, and a socket whose session has ended is let go. Each message after
-  the token is JSON: `{"say", "channel", "to"}`, a Whisper's `to` a username; anything else, or a message past 2,048
-  characters, closes the socket. A socket's messages are taken one after another, so a player's lines go out in the
-  order said.
+  most (`SILENT_FROM_ONE`, so no one page fills it), and one account four at most ("Chat is open in too many tabs.").
+  Each session is asked again once a minute, and a socket whose session has ended is let go. Each message after the
+  token is JSON: `{"say", "channel", "to"}`, a Whisper's `to` a username; anything else, or a message past
+  2,048 characters, closes the socket. A socket's messages are taken one after another, so a player's lines go out in
+  the order said.
 - **Who may speak.** A guest hears Local, Region and World but has no name to speak with, and is told "Add a username
   in Settings to chat.".
 - **Where a player is** comes from the accounts' presence: the room their character is in, and at sea the water their
   ship is in, which the room tells the accounts whenever it changes ([[Server]], [[Accounts]]). The hall asks for the
   speaker's place with each line, and for everyone else's at most every 5 s, keeping the last answer when an ask
-  fails. One with no place yet is told "You are not in a place to speak in yet.", and a line the accounts could not
+  fails. One with no place yet is told "Nowhere to speak yet.", and a line the accounts could not
   answer for "That line could not be sent. Try again." (`UNSENT`).
 - **Local** is for land: it goes to everyone in the same room, and the page keeps a line only from a player whose figure
   stands within 60 m across the ground, as far as a name over a head reads, and its own always; in a Breach's run from
   anyone in it, as its company calls across its spaces (the Steward's order to its taken, in shores far from its court:
   `heardLocally`). Said at sea, it is
-  refused ("Local is heard on land. At sea, say it to your water with /sea.").
+  refused ("Local is for land. At sea, use /sea.").
 - **Region** is for the sea: it goes to every ship in the same water of the same sea room, and each line is marked with
   the water's name. Said on land, it is refused ("Region is heard at sea.").
 - **World** goes to everyone signed in, at most 20 lines a second across the whole game; past that the speaker is told
@@ -65,15 +65,15 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
   single letters spell one out ("f u c k": "That line is not allowed."); whole words side by side ("go ok") are read
   apart.
 - **Two a second.** An account may say two lines a second, two in a burst, however many sockets it holds, guests too;
-  past that a line is refused ("You are sending lines too quickly."), and the twentieth refused in a row closes every
+  past that a line is refused ("Sending too fast. Slow down."), and the twentieth refused in a row closes every
   socket of the account. What an account may still say is kept a second past its last line, so closing a socket and
   opening another gives no fresh lines.
 - **The page** joins the hall once the game boots, with the session's token, and joins again when it closes or no
   session is there yet, after 2 s and twice as long each time up to 30 s, each wait a fifth longer or shorter at random,
   or afresh when the account changes; a close the hall gives a reason (4003) is said, and the page joins again only when
-  the player next says a line, kept in the field ("The chat is joining. Say it again in a moment."). An account changed
+  the player next says a line, kept in the field ("Chat is connecting. Try again in a moment."). An account changed
   starts the chat afresh: the lines kept, whom `/r` answers and the Whisper's name go. A page playing alone has no hall:
-  what it types is answered "You are playing alone: no one hears the chat.". Who is muted is the Roster's word alone,
+  what it types is answered "Playing alone: no one hears the chat.". Who is muted is the Roster's word alone,
   asked again as a mute or unmute is made.
 
 ## The panel
@@ -98,7 +98,7 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
 - **Commands**: `/l`, `/local`, `/s`, `/say` (Local); `/sea`, `/region` (Region); `/g`, `/world` (World); `/w`,
   `/whisper`, `/tell` and a name (a Whisper); `/r`, `/reply`; `/mute` and `/unmute` and a name; `/help` or `/?` lists
   them; `//` says the rest as typed. A channel's command with nothing after it sets the field to that channel. One
-  that is none says "There is no /x command. /help lists them." and keeps the line in the field.
+  that is none says "No /x command. See /help." and keeps the line in the field.
 - **Whisper** and **Mute** in a player's interact menu ([[Interface]], "Players"): Whisper opens the field set to
   whisper to them, and Mute mutes them (Unmute once muted). Settings lists the muted under the blocked, each with
   Unmute.

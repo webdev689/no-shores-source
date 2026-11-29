@@ -166,7 +166,7 @@ function flyoutNode(context: MenuContext, slot: number, end: boolean, low: boole
     },
     children: [
       label(`${name} · ${filled} of ${cells.length} carried`, context.sizes.label),
-      filled === 0 && words('Nothing carried for this slot yet.', 1, INK.faint),
+      filled === 0 && words('Nothing carried.', 1, INK.faint),
       {
         // The Mount's bardings stand beside its horses, so its flyout is no taller than a gear slot's.
         gap: 16,
@@ -379,7 +379,7 @@ function appearanceNode(context: MenuContext): Node {
         {
           width: 'grow',
           text: {
-            words: 'Your emblem and the dye on your armour. Your horse and its barding are worn in the Mount slot.',
+            words: 'Emblem and armour dye. Horse and barding go in the Mount slot.',
             size: sizes.label,
             colour: INK.faint,
           },

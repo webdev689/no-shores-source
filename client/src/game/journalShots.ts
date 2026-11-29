@@ -154,7 +154,7 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
     today: {
       day: BOARD_DAY,
       endsAt: now + untilDay,
-      pays: 'Once a day at each tier, on any island: a Vestige and a richer cache.',
+      pays: 'Daily at each tier, on any island: a Vestige and a richer cache.',
       rewards: ['vestige', 'cache'],
       modifier: BURN,
       tiers: [
@@ -176,7 +176,7 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
           revives: null,
           rules: [],
           modifiers: [BRAWLER],
-          pays: 'Once a week: a Legendary Vestige and Essence.',
+          pays: 'Weekly: a Legendary Vestige and Essence.',
           rewards: ['legendary-vestige', 'essence'],
           queued: QUEUED,
         },
@@ -187,7 +187,7 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
           revives: 5,
           rules: ['5 revives for the company. A wipe starts the run over.'],
           modifiers: [LIGHTSWITCH, BURN, JUGGLER],
-          pays: 'Once a week: a Legendary or Atheric Vestige, Essence, and the Abyss boon.',
+          pays: 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.',
           rewards: ['atheric-vestige', 'essence', 'boon'],
           queued: QUEUED,
         },
@@ -325,7 +325,7 @@ const ABYSS_CARD: EntranceCard = {
   rank: 2,
   rules: ['5 revives for the company. A wipe starts the run over.', 'Never matched. Bring your company.'],
   modifiers: [LIGHTSWITCH, BURN, JUGGLER],
-  pays: 'Once a week: a Legendary or Atheric Vestige, Essence, and the Abyss boon.',
+  pays: 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.',
   shut: null,
   finds: null,
 };
@@ -336,7 +336,7 @@ const ELITE_CARD: EntranceCard = {
   rank: 1,
   rules: [],
   modifiers: [BRAWLER],
-  pays: 'Once a week: a Legendary Vestige and Essence.',
+  pays: 'Weekly: a Legendary Vestige and Essence.',
   shut: null,
   finds: 'forsaken-cistern:elite',
 };

@@ -9,9 +9,9 @@ import type { Difficulty } from './heldMap.ts';
 import { seasChoices } from './heldMapLaw.ts';
 
 const DIFFICULTY_WORDS: readonly (readonly [Difficulty, string, string])[] = [
-  ['normal', 'Normal', 'The island’s foes as they are.'],
-  ['elite', 'Elite', 'Foes two levels higher; half again the XP, Aurem and Vestiges.'],
-  ['abyss', 'Abyss', 'Foes three levels higher; twice the XP, Aurem and Vestiges.'],
+  ['normal', 'Normal', 'Foes at their own level.'],
+  ['elite', 'Elite', 'Foes two levels higher; 1.5× XP, Aurem and Vestiges.'],
+  ['abyss', 'Abyss', 'Foes three levels higher; 2× XP, Aurem and Vestiges.'],
 ];
 
 /** The card's ground and its gold edge. */

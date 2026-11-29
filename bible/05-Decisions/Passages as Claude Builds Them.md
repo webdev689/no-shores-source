@@ -255,3 +255,6 @@ at depth 20. The two zones not done are each a foe that climbed a hollow's cliff
 | Its words | "Cold, and heavier than it looks. Something in it still wants to burn." |
 | Its steps | After Destiny 1's exotic bounties, in the Journal's bounties: bring it to a lamp; kindle five lamps gone out (Kindle missions on Saltmere); bring down 100 foes with a thunderlock in Saltmere's passages; kindle Saltmere's fourth lamp, which stands cold for the holder: once its guard is down the Tithe come in waves every 30 s while they hold E 3 s at it, as at a Kindle's dead lamp. The last step done, Lanternfall is kept as found |
 | Its lore | The passages' lore, "The First Lamp" in the book "Longer Than the Chart", is the first lamp lit's: a Grey Tithe reckoning of the ways that change each week, which the Tithe walk and did not make, and the lamps on the stone no quarry gives, the twentieth found cold since the lanterns went out over the bay |
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: a room reached by no way says "Unreachable from here.", and a
+full one "Passage full."

@@ -121,7 +121,7 @@ export function readTyped(typed: string, channel: Channel, to?: string): Typed {
 
 /** What a refused command tells the player. */
 export function refusedWords(typed: Extract<Typed, { kind: 'unknown' | 'empty' }>): string {
-  if (typed.kind === 'unknown') return `There is no /${typed.name} command. /help lists them.`;
+  if (typed.kind === 'unknown') return `No /${typed.name} command. See /help.`;
   return ['mute', 'unmute', 'w', 'whisper', 'tell'].includes(typed.name)
     ? `/${typed.name} needs a player's name.`
     : `/${typed.name} needs something to say.`;

@@ -59,8 +59,8 @@ function factionKeeper(faction: number, speaker: string, dress: Dress): Keeper {
 export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   mage: {
     title: 'The Mage',
-    role: 'Reader of Vestiges',
-    words: 'Reads what the sea gives up. Bring your Vestiges here to see what they hold.',
+    role: 'Vestiges',
+    words: 'Opens your Vestiges.',
     speaker: 'mage',
     dress: dressed('female', 'anole', 0.35, { style: 'long', colour: 'black' }, ['plain_robes_hooded', 'shoes'], {
       plain_robes_hooded: 'Purple',
@@ -69,8 +69,8 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   },
   vault: {
     title: 'Vault',
-    role: 'Keeper of the vault',
-    words: 'What you keep in Overlook stays in Overlook.',
+    role: 'Storage',
+    words: 'Stores your gear.',
     speaker: 'vaultkeeper',
     dress: dressed(
       'male',
@@ -83,8 +83,8 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   },
   armorsmith: {
     title: 'The Armorsmith',
-    role: 'Smith of armour',
-    words: 'Armour forged and fitted in Overlook. New pieces every day.',
+    role: 'Armour',
+    words: 'New armour every day.',
     speaker: 'armorsmith',
     dress: dressed(
       'female',
@@ -98,8 +98,8 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   },
   weaponsmith: {
     title: 'The Weaponsmith',
-    role: 'Smith of arms',
-    words: 'Blades, bows, guns and their shot. New every day.',
+    role: 'Weapons',
+    words: 'New weapons and ammo every day.',
     speaker: 'weaponsmith',
     dress: dressed(
       'male',
@@ -114,7 +114,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   tailor: {
     title: 'The Tailor',
     role: 'Dyes and emblems',
-    words: 'Dyes for your armour and emblems to carry your name. New ones every day.',
+    words: 'New dyes and emblems every day.',
     speaker: 'tailor',
     dress: dressed(
       'male',
@@ -128,7 +128,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   tack: {
     title: 'The Tack',
     role: 'Horses and barding',
-    words: 'Horses, and barding for them. New ones every day.',
+    words: 'New horses and barding every day.',
     speaker: 'tack',
     dress: dressed(
       'female',
@@ -172,8 +172,8 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   ),
   mail: {
     title: 'The Postmaster',
-    role: 'Letters kept',
-    words: 'What you leave behind, or have no room for, is kept here for you.',
+    role: 'Mail',
+    words: 'Holds what you left behind or had no room for.',
     speaker: 'postmaster',
     dress: dressed(
       'male',
@@ -186,8 +186,8 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   },
   shape: {
     title: 'Shape',
-    role: 'Trader in Shapes',
-    words: 'Here from Friday until Sunday evening. Trades in Shapes, and nothing else.',
+    role: 'Shapes',
+    words: 'Here Friday to Sunday evening. Trades only in Shapes.',
     speaker: 'shape',
     dress: dressed('male', 'anole', 0.9, { style: 'crop', colour: 'black' }, ['plain_robes_hooded', 'sandals'], {
       plain_robes_hooded: 'Grey',
@@ -201,8 +201,8 @@ export const HARBOURMASTER = 'The Harbourmaster';
 /** The Harbourmaster, who keeps the counter of ships (harbour/harbourPage.ts), dressed as the figure at it. */
 export const HARBOUR_KEEPER: Keeper = {
   title: HARBOURMASTER,
-  role: 'Ships and their dress',
-  words: "Ships bought, dressed and named here, and the Shipwright's modules of the day.",
+  role: 'Ships',
+  words: "Buy, dress and name ships. The day's modules.",
   speaker: 'harbourmaster',
   dress: dressed(
     'male',

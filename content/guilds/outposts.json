@@ -41,7 +41,7 @@
       ],
       "level": 1,
       "most": 1,
-      "words": "The outpost's heart. Its tier is the highest any other may reach, and it holds the decoration.",
+      "words": "The outpost's heart. No other may rise past its tier, and it holds the decoration.",
       "effect": {
         "kind": "hall"
       },
@@ -283,7 +283,7 @@
       ],
       "level": 4,
       "most": 1,
-      "words": "Opens the guild dungeon, laid afresh each week on its island, at Normal, Elite or Abyss by its tier.",
+      "words": "Opens the guild dungeon, new each week, at Normal, Elite or Abyss by its tier.",
       "effect": {
         "kind": "dungeon"
       },
@@ -374,7 +374,7 @@
       ],
       "level": 5,
       "most": 1,
-      "words": "Sounded once a week, it calls the guild boss to the muster ground, stronger by its tier.",
+      "words": "Once a week, it calls the guild boss to the muster ground, stronger by its tier.",
       "effect": {
         "kind": "boss"
       },

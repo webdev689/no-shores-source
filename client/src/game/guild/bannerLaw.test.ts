@@ -29,7 +29,7 @@ test('a plain device may share the cloth colour, as it shows none', () => {
 });
 
 test("a staff opens at its level, so a new guild's banner hangs on driftwood alone", () => {
-  assert.equal(bannerRefusal({ ...NAVY, staff: 'oak' }, 1), 'Your guild has not yet earned that staff.');
+  assert.equal(bannerRefusal({ ...NAVY, staff: 'oak' }, 1), 'Staff not earned yet.');
   assert.equal(bannerRefusal({ ...NAVY, staff: 'oak' }, 2), null);
   assert.equal(bannerRefusal({ ...NAVY, staff: 'gilded' }, 10), null);
 });

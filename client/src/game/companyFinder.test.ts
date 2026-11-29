@@ -56,7 +56,7 @@ test('a search sends its token once open, hears its own run found once, and says
     () => 0,
     () => elsewhere as never,
   );
-  elsewhere.fire('close', { code: 4003, reason: 'You are finding a company in another tab.' });
+  elsewhere.fire('close', { code: 4003, reason: 'Already finding in another tab.' });
   const lost = new FakeSocket();
   findCompany(
     address,
@@ -67,7 +67,7 @@ test('a search sends its token once open, hears its own run found once, and says
     () => lost as never,
   );
   lost.fire('close', { code: 1006, reason: '' });
-  assert.deepEqual(heard.slice(1), ['ended You are finding a company in another tab.', `ended ${SEARCH_LOST}`]);
+  assert.deepEqual(heard.slice(1), ['ended Already finding in another tab.', `ended ${SEARCH_LOST}`]);
   const stopped = new FakeSocket();
   findCompany(
     address,

@@ -37,5 +37,5 @@ test('a server that refuses, fails or says it is not well is not answering', asy
 test('a server is said in plain words', () => {
   assert.equal(serverWords({ state: 'checking' }), 'Checking');
   assert.equal(serverWords({ state: 'up', ms: 42 }), 'Online, 42 ms');
-  assert.equal(serverWords({ state: 'down' }), 'Not answering');
+  assert.equal(serverWords({ state: 'down' }), 'Down');
 });

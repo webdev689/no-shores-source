@@ -84,9 +84,9 @@ function notesNode(shown: Shown): Node {
     notes === null
       ? 'Reading the patch notes.'
       : notes.from === 'none'
-        ? 'No patch notes could be read. They show here once the site answers.'
+        ? 'The patch notes could not be read.'
         : notes.from === 'kept'
-          ? 'The site did not answer: these are the notes last read.'
+          ? 'The site did not answer. These are the last notes read.'
           : '';
   return {
     id: 'launcher-notes',
@@ -142,7 +142,7 @@ function sideNode(ui: Interface, shown: Shown, width: number | 'grow'): Node {
 
 /** What the servers say, for the foot. */
 export function serversWords(servers: readonly Server[]): string {
-  if (servers.some((server) => server.state === 'down')) return 'A server is not answering, so Play may not get in.';
+  if (servers.some((server) => server.state === 'down')) return 'A server is down. Play may fail.';
   if (servers.length < SERVERS.length || servers.some((server) => server.state === 'checking'))
     return 'Checking the servers.';
   return 'The servers are up.';

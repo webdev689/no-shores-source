@@ -156,7 +156,7 @@ test('a member is told only the founder and admins change the outpost, and a pla
   await standAt('Ben');
   assert.equal(
     (await ask('Ben', 'outpost/undecorate', { site: SITE, id: 1 })).body['error'],
-    'Only the founder and admins can change the outpost.',
+    'Founder and admins only.',
   );
   assert.equal(
     (await ask('Cyra', 'outpost/collect', { site: SITE })).body['error'],

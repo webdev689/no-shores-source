@@ -56,20 +56,20 @@ export async function faceAsk(
   guild: KeptGuild,
 ): Promise<Answer | null> {
   if (asked !== 'banner' && asked !== 'description') return null;
-  if (guild.rank > ADMIN) return said(403, `Only the founder and admins can set the ${asked}.`);
+  if (guild.rank > ADMIN) return said(403, 'Founder and admins only.');
   if (asked === 'banner') {
     const banner = bannerFrom(given?.['banner']);
     if (!banner) return said(400, 'That is not a banner.');
     const refusal = bannerRefusal(banner, levelOf(guild.xp));
     if (refusal) return said(400, refusal);
     const written = await byAdmin(database, 'banner', JSON.stringify(banner), own, guild.id);
-    return written.meta.changes === 1 ? done : said(403, 'Only the founder and admins can set the banner.');
+    return written.meta.changes === 1 ? done : said(403, 'Founder and admins only.');
   }
   const words = given?.['description'];
   const unfit = refusalOf('description', words);
   if (unfit) return said(400, unfit);
   const written = await byAdmin(database, 'description', String(words).trim(), own, guild.id);
-  return written.meta.changes === 1 ? done : said(403, 'Only the founder and admins can set the description.');
+  return written.meta.changes === 1 ? done : said(403, 'Founder and admins only.');
 }
 
 /** The Guild tab's own read of the player's guild: its face, its level and the XP to the next, the week, and the key

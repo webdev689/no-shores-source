@@ -38,3 +38,5 @@ Asked where it goes, the owner chose "In #221, then merge".
 | A port in a locked sea | No ship washes up, puts in or is repaired there; the nearest open port instead | "Locked with their seas" |
 | Coming ashore on a locked island | Refused from the sea | Its coast lies in its locked sea |
 | How the page plans round them | Every cell within 4.8 km of a locked sea is land to the planner; a course whose end lies in one is refused, "That sea is locked." | The page judges routes on a 4.8 km grid of the waters, so it keeps a cell clear of the room's exact edge |
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: a course into a locked sea is refused as "Sea locked."

@@ -178,3 +178,6 @@ The owner's answers on it:
 
 - [[Bosses Stand Larger, Shields Regrow on More Foes, and Land Hides Plates]]
 - [[What the Owner Kept, Walking the Open Questions]]
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: a shard carried says "Take the shard to the fissure"; a won
+chest, "Chest ready: heroic, with bonus"; a failed event's clock, "Time ran out".

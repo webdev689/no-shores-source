@@ -156,11 +156,20 @@ on Cloudflare.
   minutes of wall-clock time after, counted on the room's minute as the server tells it, so they pass while the room
   stands empty and does not tick (`patrol::RETURN_MINUTES`;
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). Its six dungeons'
-  entrances are laid out from the node's id, the same every time: inside the ring and 60 m inside its edge, 60 m from
-  every spawn, 40 m from every resource place and 300 m from one another (2000 places tried), on dry ground (above the
-  sea, out of a river or a lake) whose height varies by 3 m at most across the 12 m round it, 8 m from every box a body
-  would run into; fewer when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the
-  entrance model its dungeon's seed draws, turned so its door faces the middle of the ring. A kill, in any node, pays by
+  entrances are laid out from the node's id, the same every time (`entrances::laid`): inside the ring and 60 m inside
+  its edge, 60 m from every spawn and landing zone, 40 m from every resource place, foes' site and patrol beacon, and
+  300 m from one another, on dry ground (above the sea, out of a river or a lake) whose height varies by 3 m at most
+  across the 12 m round it, 8 m from every box a body would run into, and its door 10 m from every box standing
+  within 9.5 m of the ground (its facade round it, a mine's headframe the tallest); the entrance and its door 15 m or
+  more off the middle of every way, its ways, places, landing zones, foes' sites and beacons set from the node's file
+  first. Where the node has ways each is sought first beside one, within 60 m, its door turned to face the way's
+  nearest point and the straight walk there open (across no box, however thin; dry and no steeper than 35 degrees,
+  looked at every 0.25 m): 2000 points drawn along the ways and out to a side, in up to four orders; the dungeons the
+  fullest order leaves are laid from 6000 points drawn in the ring's bounds, the next after the first 6000 (or all
+  six from those first 6000, where that lays more), each still off the ways, its door facing the middle of the ring
+  unless it stands beside a way. A node with no ways lays all of them from the first 6000 points in its bounds. Fewer
+  when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the entrance model its
+  dungeon's seed draws. A kill, in any node, pays by
   the room's seas ([[Gear]], "Where foes stand").
 - **Chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], Claude's
   calls in [[Chests and Searchable Containers as Claude Builds Them]]): a patrol's room reads its node file's chest
@@ -692,7 +701,7 @@ so every decision is Rust and the shell only carries bytes and time.
   asked again after a claim's waits, closes with 1013 and "Something went wrong. Try again.", which the page joins again
   on; a kept character the room cannot read closes with 4003 and those words, since joining again would find it the
   same. A run holds four accounts (`RUN_MOST`; a Breach's run a company's most, eight, `runMost`), judged as each signs
-  in: a fifth account is sent away with 4003 and "This run is full.", so the page takes them back as from a shut gate,
+  in: a fifth account is sent away with 4003 and "Run full.", so the page takes them back as from a shut gate,
   saying why, while a member signing in again on a new socket is kept and their old socket let go. Its sockets are held
   to twice that, signed in or not (`socketsMost`), so those that never sign in are not without end in their five
   seconds. An emptied run's room stays as its company left it for `RUN_LINGER_MS`, a minute, through a dropped
@@ -786,7 +795,7 @@ so every decision is Rust and the shell only carries bytes and time.
   companion's join too, and sends any other away saying "Dock at a port to enter the dungeon of the week."
   (`DOCK_AT_PORT`); the port cities are the rules' (`room_main_ports`). A character that came by none of these ways may
   still join one of its company who plays in the room, as the Roster's "Go to them" does (`companions`). Any other is
-  let go untouched, and the socket closed with 4003 and "You cannot reach this place from where you were.", so the page
+  let go untouched, and the socket closed with 4003 and "Unreachable from here.", so the page
   takes the player back to their ship, saying so. A player unkept is not judged, as they keep nothing. The sea, its
   islands and their dungeons keep their own rules ("The sea").
 - Sockets are the object's own: the room lives only in its memory, so a socket never outlasts it, and a browser whose
@@ -828,9 +837,9 @@ so every decision is Rust and the shell only carries bytes and time.
   judged as each join comes (`refusal`).
 - **Who comes in**: it keeps characters as a node's room does. A public room holds eight accounts (`PASSAGE_MOST`),
   judged as each signs in and again as each is kept, so two signing in together never make nine, and a ninth is
-  closed with 4003 and "This passage is full.", for the page to join the next copy; nor is one judged full before its
+  closed with 4003 and "Passage full.", for the page to join the next copy; nor is one judged full before its
   character is given to it, so a ninth is never sent it as kept. Its sockets are held to sixteen, and a socket past
-  them is closed with "This passage is full." too (`roomFull`), so the page joins the next copy. A judge of arrivals
+  them is closed with "Passage full." too (`roomFull`), so the page joins the next copy. A judge of arrivals
   that throws (the module not laying the web) refuses for now, as accounts that do not answer do. As in a run, no one
   plays before the room keeps their character, and it keeps no one unkept. A route keeps to its company and its four
   accounts as a run does. A company's member taking its route joins the room of a member already in that zone's route,
@@ -885,7 +894,7 @@ so every decision is Rust and the shell only carries bytes and time.
   character first (a reload, a sailing off), the room that claimed it, whose keeper asks the accounts again under the id
   and writes the answer into the body before the room reads it (`Keeper.signIn`); not answered, it is carried on to the
   next. Past the account's limit on outpost asks every errand answers so (a deposit `limited`, the rest -3), given back
-  whole as "Too many asks. Wait a while." (166). The horn's answer is its tier, or 0 (sounded this week), -1 (not the
+  whole as "Too many tries. Wait a while." (166). The horn's answer is its tier, or 0 (sounded this week), -1 (not the
   founder or an admin), -2 (no horn at a tier), each its own refusal. A leaving player's last save waits for their
   errands in flight, 30 s at most, its timer armed only while one is, and the room is told they are leaving
   (`room_outpost_parting`): their account joining again meanwhile takes it over (`Room::own`) and is given each answer
@@ -916,9 +925,9 @@ so every decision is Rust and the shell only carries bytes and time.
   The [[Test Ground]], the [[Game]]'s node rooms and sea, and a fleet each follow it so; at sea, and in a fleet, the
   ship puts to sea again where it lies. A room that sends the player away for not keeping to the messages (1008, 1009),
   whose gate shuts to their character or whose node is locked (4003), or whose character another of their sockets took,
-  in that room or another (4001), is not joined again, and the page says why: on foot, "The room was lost: your
-  character joined another room". A 4001 on a socket the page already let go of, a rejoin's old socket the room had not
-  seen close, changes nothing.
+  in that room or another (4001), is not joined again, and the page says why: on foot, "Connection lost: your character
+  joined another room". A 4001 on a socket the page already let go of, a rejoin's old socket the room had not seen
+  close, changes nothing.
 - **Whole snapshots.** `SnapshotKeeper` holds four seconds of the snapshots it made whole, lays each new one over
   the one it names (players and foes changed, their changed numbers over theirs, those gone taken out) and hands on
   each event and stopped ball once; one older than the last, or built on one no longer held, is passed over. Each

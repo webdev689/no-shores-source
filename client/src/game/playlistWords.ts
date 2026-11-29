@@ -65,10 +65,10 @@ export interface PlaylistScreenState {
   readonly note: string;
 }
 
-const DRAWN_RULE = 'One of the 18 Elite Dungeons, drawn as each run starts.';
-const ABYSS_DRAWN_RULE = 'One of the 18 Elite Dungeons, at Abyss, drawn as each run starts.';
-const DAILY = "Daily, the first clear: a Boss's worth of XP and Aurem, and a Vestige in a Boss's colours.";
-const PLAIN = 'Every clear pays its kills and its cache, as any run does.';
+const DRAWN_RULE = 'A random Elite Dungeon each run.';
+const ABYSS_DRAWN_RULE = 'A random Elite Dungeon at Abyss each run.';
+const DAILY = "First clear each day: a Boss's XP and Aurem, and a Boss Vestige.";
+const PLAIN = 'Every clear pays its kills and cache.';
 
 /** What a tier's runs drop, by its content's name (`content/gear/looks.json`), never a metal's: "Drops Elite Dungeon
  *  gear". */
@@ -80,7 +80,7 @@ export function dropsWords(content: 'elite' | 'abyss' | 'breach'): string {
 /** A shut entry's reason at a glance: "Opens at level 24 · You are 15", from its gate's words; the gate's own words
  *  where it is shut for anything but a level. */
 export function lockWords(shut: string, level: number | null): string {
-  const opens = /opens at level (\d+)/.exec(shut)?.[1];
+  const opens = /opens at level (\d+)/i.exec(shut)?.[1];
   if (opens === undefined) return shut;
   return level === null ? `Opens at level ${opens}` : `Opens at level ${opens} · You are ${level}`;
 }
@@ -89,10 +89,10 @@ export function lockWords(shut: string, level: number | null): string {
 const bandOf = (playlist: PlaylistOn, level: number | null) =>
   level === null ? null : (playlist.bands.find(([first, last]) => level >= first && level <= last) ?? null);
 
-/** The weekly reward's words: "Weekly, at 3 clears: 2 Essence of each stock and a Vestige." */
+/** The weekly reward's words: "Weekly, at 3 clears: 2 Essence of each stock and a Boss Vestige." */
 function weeklyWords(given: PlaylistOn): string {
-  const vestiges = given.weekVestiges === 1 ? 'a Vestige' : `${given.weekVestiges} Vestiges`;
-  return `Weekly, at ${given.weekClears} clears: ${given.weekEssence} Essence of each stock and ${vestiges} in a Boss's colours.`;
+  const vestiges = given.weekVestiges === 1 ? 'a Boss Vestige' : `${given.weekVestiges} Boss Vestiges`;
+  return `Weekly, at ${given.weekClears} clears: ${given.weekEssence} Essence of each stock and ${vestiges}.`;
 }
 
 /** The Playlist screen opened beside `port`, at `now` (Unix milliseconds), for a character of `level`; the Breach's

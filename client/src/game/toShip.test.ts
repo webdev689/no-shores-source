@@ -25,27 +25,24 @@ test('a return to the ship goes on the room yes, and is refused in words while s
   assert.equal(await askToShip(yes.asker, false, never, yes.wait), null);
   assert.deepEqual(yes.asked, [{ kind: 73 }]);
   const struck = room(FIGHTING);
-  assert.equal(
-    await askToShip(struck.asker, false, never, struck.wait),
-    'You cannot return to your ship within ten seconds of being struck.',
-  );
+  assert.equal(await askToShip(struck.asker, false, never, struck.wait), 'Not within ten seconds of a hit.');
   const shipless = room(NO_SHIP);
   assert.equal(
     await askToShip(shipless.asker, false, never, shipless.wait),
-    "You have no ship yet. The Harbourmaster in Overlook's market has one for you.",
+    "No ship yet. The Harbourmaster in Overlook's market has one for you.",
     'a new player before the Harbourmaster hands over the Sloop',
   );
   const unclaimed = room(NOT_YET);
   assert.equal(
     await askToShip(unclaimed.asker, false, never, unclaimed.wait),
-    'Wait a moment before you try that again.',
+    'Wait a moment.',
     'before the accounts give the room its character',
   );
   const fallen = room(0);
-  assert.equal(await askToShip(fallen.asker, true, never, fallen.wait), 'You cannot return to your ship while fallen.');
+  assert.equal(await askToShip(fallen.asker, true, never, fallen.wait), 'Not while fallen.');
   assert.deepEqual(fallen.asked, [], 'refused at once, as the room would');
   assert.equal(await askToShip(() => null, false, never), null, 'no room to ask: offline, or lost and played alone');
-  const unheard = 'Your room did not answer. Try again.';
+  const unheard = 'No answer. Try again.';
   assert.equal(
     await askToShip(
       () => null,
@@ -63,7 +60,7 @@ test('a return to the ship goes on the room yes, and is refused in words while s
   const waitLosing = () => ((open = false), Promise.resolve());
   assert.equal(await askToShip(losing, false, never, waitLosing), unheard, 'nor once its room is lost mid-ask');
   const silent = room(0, Number.POSITIVE_INFINITY);
-  assert.equal(await askToShip(silent.asker, false, never, silent.wait), 'Your room did not answer. Try again.');
+  assert.equal(await askToShip(silent.asker, false, never, silent.wait), 'No answer. Try again.');
 });
 
 test("another ask's answer coming first is waited past, for the room's word on the return itself", async () => {
@@ -77,8 +74,5 @@ test("another ask's answer coming first is waited past, for the room's word on t
     if (waits === 3) gear = { ...gear, answer: FIGHTING, answered: 5 };
     return Promise.resolve();
   };
-  assert.equal(
-    await askToShip(asker, false, never, wait),
-    'You cannot return to your ship within ten seconds of being struck.',
-  );
+  assert.equal(await askToShip(asker, false, never, wait), 'Not within ten seconds of a hit.');
 });

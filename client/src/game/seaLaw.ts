@@ -248,7 +248,7 @@ export function followed(
 
 /** What the voyage's line adds while the room holds it under the pace it is sailed at: a hostile ship near. */
 export const heldNote = (sailed: SailedPace, room: RoomWord | null): string =>
-  room && room.pace > 0 && room.pace < sailed ? ` · Held to ×${room.pace}: a hostile ship near` : '';
+  room && room.pace > 0 && room.pace < sailed ? ` · Held to ×${room.pace}: a hostile ship is near` : '';
 
 /** The world's own time, a pace of 1 (crates/room/src/sea.rs `WORLD_PACE`): a ship is sailed at it while watched close,
  *  so it is seen at its true speed. */
@@ -284,12 +284,12 @@ export function paceToAskAgain(
 
 /** What the voyage's line adds while the pace is eased under the voyage's for the view. */
 export const easedNote = (sailed: SailedPace, set: Pace): string =>
-  sailed < set ? ' · Sailing at true speed while you watch close.' : '';
+  sailed < set ? ' · True speed while you watch close.' : '';
 
 /** What the sea's note says of its room: only a link lost, or a room being joined again; nothing while all is well. */
 export function roomWords(room: { readonly rejoining: boolean } | null, lost: boolean): string {
   if (room) return room.rejoining ? ' · Reconnecting…' : '';
-  return lost ? ' · The sea room was lost: sailing on alone' : '';
+  return lost ? ' · Connection lost: sailing on alone' : '';
 }
 
 /** The sea's status line, ending with the room's words (`roomWords`): fighting; the room's alone (its leading dot

@@ -46,7 +46,7 @@ function lampRows(week: ThisWeek, when: 'day' | 'week'): Timer[] {
         icon: 'lamp',
         name: `${name}’s lamp of the day`,
         lines: [[lampMark(held?.dayLamp ?? false, held?.dayLamp ? 'Lit today.' : 'Not lit today.')]],
-        words: `The first lamp lit today in ${name}’s passages pays a dungeon of the day’s clear and a sure Vestige.`,
+        words: `The first lamp lit today in ${name}’s passages pays a daily dungeon’s clear and a Vestige.`,
       };
     const lit = held?.lamps ?? [];
     return {
@@ -58,7 +58,7 @@ function lampRows(week: ThisWeek, when: 'day' | 'week'): Timer[] {
           lampMark(lit.includes(lamp), `${lampWords(lamp)}, ${lit.includes(lamp) ? 'lit' : 'not lit'} this week.`),
         ),
       ],
-      words: `The first time each week each lamp in ${name}’s passages is lit, it pays its week’s lamp.`,
+      words: 'Each lamp pays once a week, the first time it is lit.',
     };
   });
 }
@@ -238,7 +238,7 @@ function groupsOf(week: ThisWeek): readonly Group[] {
           name: 'Breaches',
           lines: [],
           words:
-            'The Drowned Vale, at Normal and Hard: each encounter pays once a week at each tier. A company launches it from the Playlist beside any port.',
+            'The Drowned Vale, Normal and Hard: each encounter pays once a week per tier. Launch it from the Playlist at any port.',
         },
       ],
     },

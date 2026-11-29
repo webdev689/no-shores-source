@@ -495,7 +495,7 @@ test('a player mutes another and unmutes them, kept with the account', async () 
   assert.equal((await ada.ask('unmute', { name: 'Ben' })).status, 200);
   assert.deepEqual((await ada.roster()).muted, []);
   assert.equal((await ada.ask('mute', { name: 'Nobody' })).status, 404);
-  assert.equal((await ada.ask('mute', { name: 'Ada' })).status, 404, 'not oneself');
+  assert.equal((await ada.ask('mute', { name: 'Ada' })).status, 400, 'not oneself');
 });
 
 test('a player mutes so many at most; muting one muted already still answers done', async () => {

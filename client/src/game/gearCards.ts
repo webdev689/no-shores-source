@@ -232,10 +232,10 @@ export interface InventoryPage {
 const STOCK_GLYPHS: readonly Glyph[] = ['weapon-fragments', 'armor-fragments', 'weapon-essence', 'armor-essence'];
 /** What each stock is for, from the gear crate's costs and dismantling. */
 const STOCK_WORDS = [
-  "A weapon's nodes are bought with them. Dismantling a weapon gives some back.",
-  "An armour piece's nodes are bought with them. Dismantling armour gives some back.",
-  "A Legendary or Atheric weapon's last upgrades are bought with it. Dismantling one gives some back.",
-  "A Legendary or Atheric armour piece's upgrades are bought with it. Dismantling one gives some back.",
+  'Buys weapon nodes. Dismantling a weapon gives some back.',
+  'Buys armour nodes. Dismantling armour gives some back.',
+  "Buys a Legendary or Atheric weapon's last upgrades. Dismantling one gives some back.",
+  "Buys a Legendary or Atheric armour piece's upgrades. Dismantling one gives some back.",
 ];
 
 /** What each of the ship's materials is for, in `SHIP_MATERIALS`' order (`materials::made_of`, `price_of`). */
@@ -243,8 +243,8 @@ const SHIP_WORDS = [
   "Upgrades your ship's guns, hull and sails. Found at sea; dismantling a hull module gives some back.",
   "Upgrades your ship's sails and rigging. Found at sea; dismantling a sails or rigging module gives some back.",
   "Upgrades your ship's guns, hull and rigging. Found at sea; dismantling a guns module gives some back.",
-  "Rare. A Legendary or Atheric module's upgrades and a Veteran officer's last upgrades are bought with it. Found " +
-    'at sea; dismantling a Legendary or Atheric module gives some back.',
+  "Rare. Buys a Legendary or Atheric module's upgrades and a Veteran officer's last ones. Found at sea; dismantling " +
+    'a Legendary or Atheric module gives some back.',
 ];
 
 const held = (each: Cell): boolean => (each.count ?? 0) > 0;
@@ -279,7 +279,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
   );
   const fruit = cell('fruit', 'fruit', 'Fruit of Dagon', {
     count: fruits,
-    words: `It grows every piece you wear.${growing ? '' : ' Nothing you wear can grow any more.'}`,
+    words: `It grows every piece you wear.${growing ? '' : ' Everything worn is fully grown.'}`,
     press:
       fruits > 0 && growing
         ? { label: 'Use', ask: { kind: ASKS.feed }, role: 'button', held: true, burst: 'pulse' }
@@ -310,7 +310,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     .filter((each) => !each.vaulted)
     .map((each) =>
       vestigeCell(each, vestigeHolds(each), {
-        words: state.atMage ? 'Click to open it.' : 'Open it at the Mage.',
+        words: state.atMage ? 'Click to open.' : 'Open at the Mage.',
         press: state.atMage ? { label: 'Open', ask: { kind: ASKS.identify, item: each.id }, role: 'primary' } : null,
       }),
     );
@@ -331,7 +331,7 @@ type Vestige = GearState['vestiges'][number];
 
 /** What a Vestige holds, as its cell says: its slot, its level and where it was earned. */
 const vestigeHolds = (each: Vestige) =>
-  `For the ${SLOTS[each.slot] ?? ''}, level ${each.level}, from ${earnedFrom(each)}.`;
+  `${capital(SLOTS[each.slot] ?? '')}, level ${each.level}, from ${earnedFrom(each)}.`;
 
 /** A Vestige's cell: its rarity's name, what it holds, and `fields`' words and presses. */
 function vestigeCell(each: Vestige, holds: string, fields: Partial<Cell>): Cell {

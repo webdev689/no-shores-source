@@ -42,9 +42,13 @@ fn a_social_space_is_open_to_everyone_at_any_seas() {
 
 #[test]
 fn each_shut_says_why_in_a_short_plain_line() {
-    assert_eq!(Shut::Prologue.reason(), "This place opens after the prologue.");
+    assert_eq!(Shut::Prologue.reason(), "Opens after the prologue.");
     assert_eq!(Shut::Seas(Difficulty::Elite).reason(), "Elite seas open at level 10.");
     assert_eq!(Shut::Seas(Difficulty::Abyss).reason(), "Abyss seas open at level 20.");
+    // The accounts' finder and the page say these in their own copies (`BREACH_HARD_SHUT`, `NO_SHIP_YET`), each
+    // test pinning the same words, so a change to one side alone fails.
+    assert_eq!(Shut::BreachHard.reason(), "Win it at Normal to open Hard.");
+    assert_eq!(Shut::NoShip.reason(), "No ship yet. The Harbourmaster in Overlook's market has one for you.");
 }
 
 #[test]
@@ -61,7 +65,7 @@ fn an_elite_dungeon_opens_after_the_prologue_and_the_weeks_two_at_24_and_28() {
         assert_eq!(shut_at(opens - 1, true, place, weekly.tier()), Some(Shut::Level(opens)));
         assert_eq!(shut_at(opens, true, place, weekly.tier()), None);
     }
-    assert_eq!(Shut::Level(24).reason(), "This dungeon opens at level 24.");
+    assert_eq!(Shut::Level(24).reason(), "Opens at level 24.");
     assert_eq!(
         shut(&at_level(9, true), Place::Patrol, Difficulty::Elite),
         shut_at(9, true, Place::Patrol, Difficulty::Elite)
