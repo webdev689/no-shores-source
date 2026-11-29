@@ -8,7 +8,7 @@ import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
-import { BossMoments } from './bossMoments.ts';
+import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { type Flow, next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -190,8 +190,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       feet: feetNow,
       foes: foesNow,
       fallen: here.held.cache?.open ?? false,
+      saying: playing.quests.sayingNow,
     };
-    for (const scene of bossMoments.frame({ ...bossHere, now: clock })) playing.quests.moment(scene);
+    for (const scene of bossMoments.frame({ ...bossHere, now: clock }))
+      playing.quests.moment(scene, bossMoments.turnOf(scene));
     const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
@@ -213,6 +215,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       fighting: parts.music.fighting,
       fallen: here.held.cache?.open ?? false,
       trip: here.dungeon ?? undefined,
+      cleared: clearedFights(here.gear?.gear?.story),
     };
     const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z], digNow);
     // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.

@@ -7,6 +7,9 @@ import { askLayout, storeysOf } from '../../dungeonLayout.ts';
 import { recorded } from '../../../soundSamples.ts';
 import { scapeOf } from './scapeOf.ts';
 import { dungeonHeardAt } from './dungeonHeard.ts';
+import type { QuestState } from '../../../network/questMessages.ts';
+import { clearedFights } from '../../bossMoments.ts';
+import { QUESTS } from '../../quests/questBook.ts';
 import { DUNGEON_SCAPES } from './dungeonScapes.ts';
 import { DUNGEON_AMBIENCES, ambienceOf, dungeonAmbienceOf, underground } from './law.ts';
 
@@ -129,4 +132,31 @@ test("a mission's dig: wind at its mouth, the next post's picks until it is come
     assert.ok(scape.beds.some((layer) => layer.at === 'pit' && layer.drive === 'hum'));
     assert.ok(scape.voices.filter((voice) => voice.at === 'picks').every((voice) => voice.drive === 'picks'));
   }
+});
+
+test("a post its company has cleared is heard no more, by the story's own catch-up, even before the listener comes", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const fights = layout.mission?.fights ?? [];
+  const storyAt = (id: string, counts = [0]): QuestState => {
+    const quest = QUESTS.findIndex((each) => each.tasks.some((task) => task.id === id));
+    const task = QUESTS[quest]?.tasks.findIndex((each) => each.id === id) ?? -1;
+    return { quest: quest + 1, task, counts, done: [], choices: [], at: null };
+  };
+  const centre = (room: number) => {
+    const found = layout.rooms[room]!;
+    return [(found.x + found.width / 2) * layout.cell, (found.y + found.depth / 2) * layout.cell] as const;
+  };
+  const mouth = [layout.arrival.x, layout.arrival.y, 0] as const;
+  const heardAt = (story: QuestState) =>
+    dungeonHeardAt(layout, mouth, { fighting: false, fallen: false, trip: {}, cleared: clearedFights(story) });
+  // The first post cleared by those ahead: a trailing player at the mouth hears the second post's diggers.
+  assert.deepEqual(heardAt(storyAt('the-second-post')).dig?.picks?.slice(0, 2), centre(fights[1]!.room));
+  // Its own clear met in the task at hand counts too.
+  assert.deepEqual(heardAt(storyAt('the-first-post', [1])).dig?.picks?.slice(0, 2), centre(fights[1]!.room));
+  // Every post cleared, as at Hask's fight: no picks anywhere, and never again that trip.
+  const trip = {};
+  const late = { fighting: false, fallen: false, trip, cleared: clearedFights(storyAt('bailiff-hask')) };
+  assert.equal(dungeonHeardAt(layout, mouth, late).dig?.picks, null);
+  assert.equal(dungeonHeardAt(layout, mouth, { fighting: false, fallen: false, trip }).dig?.picks, null, 'never again');
 });

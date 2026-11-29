@@ -197,10 +197,19 @@ export class Quests {
   }
 
   /** A moment's scene the place brings on itself (a boss waking as the player first sees it, or calling its own,
-   *  `bossMoments.ts`): said once its turn comes, unless it is being said or waits already. */
-  moment(scene: string): void {
+   *  `bossMoments.ts`), unless it is being said or waits already: said once its turn comes (`last`), ahead of every
+   *  scene still waiting (`first`), or next if nothing is being said and else never, so it is never heard late
+   *  (`now`, a bark of the moment). */
+  moment(scene: string, turn: 'last' | 'first' | 'now' = 'last'): void {
     if (!this.scenes[scene]) return console.error(`the moment's scene ${scene} is in no story file`);
-    if (scene !== this.saying && !this.waiting.includes(scene)) this.waiting.push(scene);
+    if (scene === this.saying || this.waiting.includes(scene)) return;
+    if (turn === 'last') this.waiting.push(scene);
+    else if (turn === 'first' || this.saying === null) this.waiting.unshift(scene);
+  }
+
+  /** The scene being said now, if one is. */
+  get sayingNow(): string | null {
+    return this.saying;
   }
 
   /** Says `scene`'s lines (in a keeper's screen where it took them, `onScreen`), the next waiting once they end; in the
