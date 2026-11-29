@@ -38,14 +38,19 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Should the Atheric gear wear it?
   - What should the horse's armour look like, since the set leaves the horse out?
 - **The Lattice's places and events**, to be talked through with the owner
-  ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]). The owner: "Talk it through later".
-  - What shape do the nine story missions take: three acts of three, one to a port, or one chain through the islands?
-  - When does the player first meet the Lattice?
+  ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]). The owner: "Talk it through later". The
+  story's shape, the act the Lattice is first met in and who gives the side quests are answered
+  ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]).
   - Where does the Heart fall?
   - How near does the ninth mission come to the Axis?
-  - Who gives the side quests between the missions?
   - Where do its corrupted areas lie?
   - Where do its props stand ([[The Lattice Has Props of Its Own, Made in Blender]])?
+- **The story's missions**, being talked through with the owner, not rushed
+  ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
+  - Where does the first act's second mission go beyond Saltmere?
+  - What is the first act's third mission?
+  - What happens in the second act?
+  - What happens in the third act?
 - **The public events** ([[Public Events as Claude Builds Them]]), each built on Claude's call:
   - The Lattice's Heart is not drawn yet, and no event holds it. Should it be drawn now?
   - An event's foes stand at the top of the island's levels (level 4 on Saltmere). Is that the level wanted?

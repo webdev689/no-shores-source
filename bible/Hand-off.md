@@ -67,6 +67,11 @@ yet played by hand or with other players in a deployed room.
 - **Heard**: the music, the ambience, the world's, sea's and menu's sounds and their levels; the prologue's music and
   voices; the seams between a long recording's chunks; whether a browser drops an MP3's 25 to 40 ms of padding, as
   ffmpeg does, so each hoofbeat plays to its cut.
+- **#279's**: heard, a dungeon of each style at each depth, in a room of dread and by a torch, with the owner's
+  thirteen Freesound picks; each family's second fight tune; the fight music's rests and its fade-in on arriving among
+  foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
+  the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
+  window shut with Escape.
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
   from the helm; a hostile ship coming out 1 km off at the helm (#235); a clash of a Tithe ship and a merchant, joined;
   the welcome's tour with its 400 Aurem and a starter
