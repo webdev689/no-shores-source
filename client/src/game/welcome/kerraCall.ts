@@ -148,7 +148,8 @@ export class KerraCall {
    *  in their sight: the player turned to see her come. */
   private begin(you: You, here: CallHere): void {
     const due = callDue(here.gear);
-    const quiet = here.quiet !== false && !here.held;
+    // A reel holding the view (Thule's orders, after Hask's fall said here) is something said too.
+    const quiet = here.quiet !== false && !here.held && !this.voice.reeling;
     if (!due || !quiet || this.asked.has(due.key) || here.node.id !== FIRST_NODE || here.node.kind !== 'social') return;
     const way = this.wayIn(you, here);
     if (!way) return;
@@ -182,7 +183,7 @@ export class KerraCall {
     if (this.step(her, spot, seconds, here)) return;
     her.facing = bearing([her.x, her.y], [this.you.x, this.you.y]);
     // Come while something else began to be said, she waits before them until it is.
-    if (here.quiet === false || here.held) return;
+    if (here.quiet === false || here.held || this.voice.reeling) return;
     this.phase = 'speaking';
     void this.welcome?.run();
   }

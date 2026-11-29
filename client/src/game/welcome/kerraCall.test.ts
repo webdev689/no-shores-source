@@ -47,6 +47,7 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
     hush: () => undefined,
     reeling: false,
   };
+  const reel = (playing: boolean) => void (voice.reeling = playing);
   let drawn: Actor | null = null;
   const call = new KerraCall(voice, (actor) => ((drawn = actor), [actor as unknown as CardAt]));
   const here = (fields: Partial<CallHere> = {}): CallHere => ({
@@ -63,7 +64,7 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
   };
   const away = () => (drawn ? Math.hypot(drawn.x - YOU.x, drawn.y - YOU.y) : null);
   const finish = () => finishes.shift()?.();
-  return { call, said, asks, voiced, frame, here, away, finish, lamps: () => lamps };
+  return { call, said, asks, voiced, frame, here, away, finish, reel, lamps: () => lamps };
 }
 
 test('Kerra walks out of the town to the player, seen coming, the keys held, and speaks only once before them', async () => {
@@ -124,11 +125,18 @@ test('she comes only in Overlook’s social space, with nothing else said, held 
 });
 
 test('come while something else began to be said, she waits before them; a menu or map holds her words where they are', () => {
-  const { said, voiced, frame, away } = staged();
+  const { said, voiced, frame, away, reel } = staged();
+  reel(true);
+  assert.deepEqual(frame(), [], 'not while a reel holds the view');
+  reel(false);
   frame();
   for (let frames = 0; frames < 300; frames++) frame({ quiet: false });
   assert.ok(Math.abs((away() ?? 0) - SPOT_M) < 0.01, 'she stands before the player');
   assert.deepEqual(said, [], 'and waits while another scene is said');
+  reel(true);
+  frame();
+  assert.deepEqual(said, [], 'or while a reel holds the view');
+  reel(false);
   frame();
   assert.deepEqual(said, ['kerraCheck'], 'her words once it is over');
   frame({ held: true, skip: true });
