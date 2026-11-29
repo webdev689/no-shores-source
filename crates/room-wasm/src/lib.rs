@@ -245,6 +245,8 @@ pub fn input(player: PlayerId, bytes: &[u8]) -> i32 {
                 };
             }
             let asked = match protocol::read_sea_input(bytes) {
+                // A deck's input still on its way as its boarder stepped off, sent before the page heard: dropped.
+                Err(_) if protocol::read_input(bytes).is_ok() => return REFUSED,
                 Err(_) => return NOT_AN_INPUT,
                 Ok(SeaInput::Course(points, pace)) => sea.course(player, &points, pace),
                 Ok(SeaInput::Face(heading)) => sea.face(player, heading),

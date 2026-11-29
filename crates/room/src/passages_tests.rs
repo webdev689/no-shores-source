@@ -327,6 +327,22 @@ fn a_cache_pays_only_those_who_took_part_and_a_late_gauntlet_pays_none() {
 }
 
 #[test]
+fn a_player_back_under_a_new_number_keeps_the_part_their_account_took() {
+    let (week, plan, mut room) = zone_room(Deal::Skirmish, None, Route::Public);
+    let fighter = diver(&mut room, week, &plan);
+    assert!(room.own(fighter, "a"));
+    room.zone_mut().expect("a zone").round.took_part.insert(fighter);
+    room.leave(fighter);
+    let back = diver(&mut room, week, &plan);
+    assert!(room.own(back, "a"));
+    for _ in 0..4 {
+        kill_all(&mut room);
+        room.tick();
+    }
+    assert!(dive(&room, back).is_some_and(|dive| dive.paid == [plan.zone.number]), "paid as they would have been");
+}
+
+#[test]
 fn a_company_all_down_in_a_gloomy_zone_falls_back_and_loses_its_haul() {
     let gloomy = (2_900..2_990).find_map(|week| {
         let web = web(week);

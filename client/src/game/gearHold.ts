@@ -47,6 +47,8 @@ const SHARDS = 14;
 const SHARD_REACH = 0.9;
 const SHATTER_MS = 460;
 const PULSE_MS = 520;
+/** The steps a feed's ring swells in, pixels. */
+const RING_STEP_PX = 4;
 
 export class Holds {
   private held: Held | null = null;
@@ -211,7 +213,8 @@ export class Holds {
       if (burst === 'pulse') {
         const share = age / PULSE_MS;
         const scale = 0.6 + 0.9 * (1 - (1 - share) ** 2);
-        const side = Math.round(Math.min(box.width, box.height) * scale);
+        // In steps of RING_STEP_PX: each side is a picture of its own in the atlas, so a few serve every feed.
+        const side = RING_STEP_PX * Math.round((Math.min(box.width, box.height) * scale) / RING_STEP_PX);
         return {
           width: box.width,
           height: box.height,

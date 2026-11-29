@@ -1,7 +1,7 @@
 import { type CourseBlock, type CourseNode, type RoomDoor, startRoomDoor } from '../../../server/roomDoor.ts';
 import type { ArtState } from './artMessages.ts';
 import { readFromRoom } from './messages.ts';
-import type { GearMessage, RoomLink, Snapshot } from './roomConnection.ts';
+import { type GearMessage, type RoomLink, type Snapshot, keepGear } from './roomConnection.ts';
 import { SnapshotKeeper } from './snapshots.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
 
@@ -56,6 +56,9 @@ export class LocalRoom implements RoomLink {
     player = door.join(),
     { minuteShift = 0, play = null }: { minuteShift?: number; play?: RoomPlay | null } = {},
   ) {
+    // A room that takes no player (a passage shifted, a locked node's, a full one) opens to none, as a server's
+    // closes on them.
+    if (player === 0) throw new Error(door.refusal() ?? 'the room is full');
     this.door = door;
     this.snapshot = snapshot;
     this.gear = gear;
@@ -333,9 +336,7 @@ export class LocalRoom implements RoomLink {
       // The player's gear before the snapshot, as the servers send it, so a change is predicted from the snapshot on.
       const gear = readFromRoom(this.door.gear(this.player));
       if (gear?.kind === 'gear') {
-        if (gear.trim) this.trim = gear.trim;
-        if (gear.arms) this.arms = gear.arms;
-        if (gear.arts) this.arts = gear.arts;
+        keepGear(this, gear);
         this.gear(gear);
       }
       const message = readFromRoom(this.door.snapshot(this.player));

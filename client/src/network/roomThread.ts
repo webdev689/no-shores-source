@@ -2,7 +2,7 @@
 // opening (a node's navmesh baked, a sea laid) and every tick off the game's thread, its snapshots handed on as they
 // come, as a server's are.
 import type { ArtState } from './artMessages.ts';
-import type { GearMessage, RoomLink, Snapshot } from './roomConnection.ts';
+import { type GearMessage, type RoomLink, type Snapshot, keepGear } from './roomConnection.ts';
 import type { CourseBlock } from '../../../server/roomDoor.ts';
 import type { FromRooms, Opening, StoryAsk, ToRooms } from './roomServe.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
@@ -225,9 +225,7 @@ export class RoomThread implements RoomLink {
 
   /** A word on the player's gear from the worker, kept as `LocalRoom` keeps it and handed on. */
   geared(gear: GearMessage): void {
-    if (gear.trim) this.trim = gear.trim;
-    if (gear.arms) this.arms = gear.arms;
-    if (gear.arts) this.arts = gear.arts;
+    keepGear(this, gear);
     this.gear(gear);
   }
 

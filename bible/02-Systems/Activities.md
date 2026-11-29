@@ -450,7 +450,7 @@ Destiny 2's patrol beacons do ([[The Saltgrass Downs' Design Pass as Claude Buil
 beacons in its node file (`beacons`), and the room sends them on the gear message with the task a player holds and
 how many they have done there. E within 3 m of one ("Take a patrol", "Take another patrol" with one held; the room
 takes it within 4 m, once it knows whose character it holds and while they stand) asks the room for a task (ask 98,
-the beacon's number in `node`, answered 111). The room draws one of its three, another than the one held: fell 12 foes,
+the beacon's number in `node`, answered 117). The room draws one of its three, another than the one held: fell 12 foes,
 fell an Elite or stronger, or gather 2 resource nodes (`patrol_tasks::TASKS`). It is counted as a bounty is, by the
 feats the room sees (`Room::saw`), one at a time and held only while the player stays in the zone; done, it pays a
 third of a first tier bounty at their level, in XP and Aurem (`patrol_pay`), and is let go. The tracker shows it, its

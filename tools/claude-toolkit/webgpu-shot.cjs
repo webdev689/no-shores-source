@@ -17,7 +17,8 @@
 // { "wait": seconds }, { "waitFor": "words shown" }, { "key": "Escape" }, { "click": [x, y] }, { "move": [x, y] }
 // (the pointer brought there, no button: a hover), { "down": [x, y, "right"] } and { "up": "right" } (a button pressed
 // there and let go after the steps between, a "move" between them a drag; "left" unless named),
-// { "wheel": [x, y, deltaY, notches] }, { "hold": ["ArrowLeft", seconds] }, { "clickText": "Return to ship" },
+// { "wheel": [x, y, deltaY, notches] }, { "hold": ["ArrowLeft", seconds] }, { "keyDown": "Shift" } and
+// { "keyUp": "Shift" } (a key held across the steps between, a picture mid-sprint), { "clickText": "Return to ship" },
 // { "press": "<node id>" }, { "ui": "out.json" }, { "eval": "js" }, { "shot": "out.png" }. The page has no HTML to
 // read, so `waitFor`, `clickText` and `press` read the game's own interface (`ui/seen.ts`: `__ui()`, in the worker or
 // on the page): the words match without case, the topmost node holding them is clicked at its middle, and each waits
@@ -342,6 +343,8 @@ async function main() {
     if (step.wait) await page.waitForTimeout(step.wait * 1000);
     else if (step.waitFor) await shown(holding(step.waitFor), `"${step.waitFor}"`, step.timeout);
     else if (step.key) await page.keyboard.press(step.key);
+    else if (step.keyDown) await page.keyboard.down(step.keyDown);
+    else if (step.keyUp) await page.keyboard.up(step.keyUp);
     else if (step.hold) {
       await page.keyboard.down(step.hold[0]);
       await page.waitForTimeout(step.hold[1] * 1000);

@@ -55,8 +55,11 @@ pub fn to_next(xp: u64, prestige: u32) -> (f64, u32) {
         let share = xp.saturating_sub(from) as f64 / (to - from) as f64;
         return (share.min(1.0), u32::try_from(to.saturating_sub(xp)).unwrap_or(u32::MAX));
     }
-    let Some(needed) = PRESTIGE_FOR.get(usize::from(reached - XP_LEVEL_MOST)) else { return (1.0, 0) };
-    (f64::from(prestige) / f64::from(*needed), needed.saturating_sub(prestige))
+    let step = usize::from(reached - XP_LEVEL_MOST);
+    let Some(&needed) = PRESTIGE_FOR.get(step) else { return (1.0, 0) };
+    let from = step.checked_sub(1).and_then(|last| PRESTIGE_FOR.get(last)).copied().unwrap_or(0);
+    let share = f64::from(prestige.saturating_sub(from)) / f64::from(needed - from);
+    (share.min(1.0), needed.saturating_sub(prestige))
 }
 
 /// What a foe's health is times at its level.

@@ -43,6 +43,13 @@ The [[Test Ground]] shows them.
   drawn again with the walk's hips and legs under the action's chest, which keeps the action's turn and half its lean
   (`onthemove.py`, named `over1hwalk`, `bowshotwalk`, `castwalk`, `quaffwalk` and so on). The sprint's fists close thumb
   up, the wrist straight.
+- **A gun at a sprint** (`gunplay.py`): carried on the chest as at the ready. The Thunderlock leans with the chest, so
+  its barrel stays as clear of it as at the walk; a Pistolet, alone or in a brace, is held up by its shoulder, out
+  clear of the body.
+- **A cloak** (`rigcape.py`, [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]): in a move of one key (a
+  crouch, a sit, a guard) it falls until it rests, so a body bent far over shows it hanging, never caught mid-fall.
+  Its lining is its own cloth, graded as bright as its outside (`clothes.py` `LINING_GRADE`), so an inside turned to
+  the eye takes the dye, never black ([[A Cloak's Inside Is as Bright as Its Outside]]).
 - **The dodge roll**: drawn by DFO for No Shores, outside its own studio, on both adult bodies and what they wear, but
   no weapon, held or worn: a weapon is not seen through a roll
   ([[DFO's Next Forge Work Comes Over, With Its Dodge Roll]]).
@@ -186,8 +193,11 @@ The weapons take under a minute on four cores; `weaponart.py --check` checks the
 
 The `figures` workflow draws figure strips for both bodies and publishes them, only when a run is asked for: by hand
 (`anims`, the moves, and `layers`, empty for every layer), or by a push to a branch other than `main` that changes
-`tools/forge/figures-request.txt`, its first line the moves and its second the layers; a push whose request file is
-`main`'s own, as a merge of `main` brings it in, asks for nothing. A cloud session holds no
+`tools/forge/figures-request.txt`, its first line the moves, its second the layers and its third the sets (each
+empty for all); a push whose request file is
+`main`'s own, as a merge of `main` brings it in, asks for nothing. A first line `publish-from <run ids>` draws
+nothing: it lays those earlier runs' strips in, in the order named, over the tables `main`'s manifest names, so runs
+drawn from an older manifest publish beside what `main` has published since. A cloud session holds no
 Cloudflare key, so this is how a figure strip reaches R2 from one. It runs a job for each set of layers
 (`layers.py --set`: classic, wardrobe, armour), body and move in parallel, and one for each body's hair and beasts'
 layers in every move (`forge_publish.py jobs`), each with up to 360 minutes and no secret. Each draws from an index

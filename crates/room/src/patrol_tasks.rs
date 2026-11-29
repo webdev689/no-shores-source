@@ -10,7 +10,7 @@ use gear::objectives::{ELITE_RANK, Feat, Objective};
 /// How near a beacon a player stands to take a task at it, metres: a metre past where the page offers it.
 pub const BEACON_REACH_M: f64 = 4.0;
 /// A task taken at a beacon: its own yes, as `TO_SHIP` is.
-pub const PATROL_TAKEN: u8 = 111;
+pub const PATROL_TAKEN: u8 = 117;
 
 /// The tasks a beacon gives, by their number: what each counts and how many. The page words them by number.
 pub const TASKS: [(Objective, u32); 3] = [

@@ -64,6 +64,9 @@ pub(crate) struct Round {
     pub took_part: BTreeSet<PlayerId>,
     /// A Gauntlet's runners who stood at the arrival in this round, whose reaching the far mouth counts.
     pub set_out: BTreeSet<PlayerId>,
+    /// What each player who left took of the round, by account (took part, set out, late), given back to the number
+    /// their account comes back as.
+    pub left: BTreeMap<String, [bool; 3]>,
     /// Whether a reliquary was opened, and a vein's nodes gathered, by their numbers.
     pub opened: bool,
     pub gathered: BTreeSet<u8>,

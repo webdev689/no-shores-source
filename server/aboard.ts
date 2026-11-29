@@ -16,6 +16,14 @@ export interface AboardRoom {
   goAboard(player: number, word: string): boolean;
 }
 
+/** The sea's boarding calls, each through the host's `guarded`, which starts the room's object over if one traps. */
+export function boardingOn(room: AboardRoom, guarded: <T>(call: () => T, fallback: T) => T): AboardRoom {
+  return {
+    askAboard: (player) => guarded(() => room.askAboard(player), false),
+    goAboard: (player, word) => guarded(() => room.goAboard(player, word), false),
+  };
+}
+
 /** The username of the member whose ship a join asks to travel aboard (`?aboard=`), or null for none. */
 export function aboardAsked(request: Request): string | null {
   const name = new URL(request.url).searchParams.get('aboard');

@@ -107,11 +107,9 @@ impl Captain {
         };
         let want = heading_for(Some(present), present.side);
         self.present = Some(Present { lays: bend(Some(present), present.side) == 0.0, ..present });
-        let window = fire_window(me, lead, Some(enemy.ship.heading), arms_of(enemy.hull), self.build.skill);
         let presented = vessel.guns.ready(present.side)
             && apart <= reach * PRESENT_WITHIN
-            && wrap(want - ship.heading).abs() < 30.0_f64.to_radians()
-            && window >= 0.0;
+            && wrap(want - ship.heading).abs() < 30.0_f64.to_radians();
         if !presented {
             return Plan { want, sails: 1.0, track: true };
         }
