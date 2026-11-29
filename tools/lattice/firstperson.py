@@ -134,7 +134,63 @@ def staff():
     return F.main
 
 
-WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff}
+# ---- the battleaxe --------------------------------------------------------------------------------------------------
+
+def axe():
+    """The battleaxe's forge (fpmetals.py) handed the Lattice's: its part as the third person's raised by the third
+    person's hold (gear.py `AXE_HOLD`), its crystal graded as the head over Daggerfall's axe grade."""
+    import fpforge
+    import fpmetals
+    import fpmodel
+    import fpsword
+    import gear
+    mats = ('axehead', 'haft', 'lattice_grip', 'lattice_glow')
+    roles = {A.S_PLATE: 0, A.S_TRIM: 0, A.S_DARK: 1, A.S_LEATHER: 2, A.S_STRAP: 2, A.S_GLOW: 3}
+    wield, own_load = fpmetals.wield, fpmetals.own_load
+
+    def lattice_wield(metal, weapon='sword'):
+        if metal != METAL:
+            return wield(metal, weapon)
+        base, palette, design = dict(fpmodel.WEAPONS[weapon]), fpmodel.palette, dict(fpsword.DESIGN)
+        lift = lambda v: (v + (0.0, 0.0, gear.AXE_HOLD), False)  # noqa: E731
+        fpmodel.WEAPONS[weapon] = {**base, 'parts': {'axe': lambda S: arrays(arsenal.axe(), roles, lift)},
+                                   'mats': mats}
+        fpmodel.palette = lambda: {**palette(), **stuffs({'axehead': 'crystal', 'haft': 'dark',
+                                                          'lattice_grip': 'leather', 'lattice_glow': 'glow'})}
+        return base, palette, design
+
+    def lattice_load(weapon, metal, load):
+        if metal != METAL:
+            return own_load(weapon, metal, load)
+
+        def graded(path):
+            spec = load(path)
+            for table in (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
+                table['axehead'] = CRYSTAL
+            return spec
+        return graded
+    fpmetals.wield, fpmetals.own_load = lattice_wield, lattice_load
+    sys.argv[1:1] = ['--weapon', 'battleaxe']
+    return fpmetals.main
+
+
+# ---- the crossbow ---------------------------------------------------------------------------------------------------
+
+def crossbow():
+    """The crossbow's forge (fpcrossbow.py, carried at a run) handed the Lattice's: its model is gear.py's, which
+    arsenal.py hands the Lattice's; its crystal graded by its own colours. Its forge draws every metal it lists, so the
+    list is the Lattice's alone."""
+    import fpcrossbow
+    import fpheldforge
+    crystal_ramp = {'ramp': [CRYSTAL['lum'][0], CRYSTAL['lum'][1], *armoury.CRYSTAL]}
+    fpcrossbow.METALS = ('lattice',)
+    fpcrossbow.variant_grade = lambda variant: {'xbow0': crystal_ramp, 'xbow1': crystal_ramp}
+    sys.argv[1:1] = ['--spec', os.path.join(os.path.dirname(fpheldforge.__file__), 'specs', 'CROSSBOW.json'),
+                     '--objects']
+    return fpheldforge.main
+
+
+WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff, 'axe': axe, 'crossbow': crossbow}
 
 
 def main():
@@ -143,8 +199,9 @@ def main():
     known, rest = asked.parse_known_args()
     arsenal.register()
     arsenal.EDGE = EDGE
-    run = WEAPONS[known.weapon]()
-    sys.argv[1:] = ['--metals', METAL, *rest]
+    sys.argv[1:] = [] if known.weapon == 'crossbow' else ['--metals', METAL]
+    sys.argv += rest
+    run = WEAPONS[known.weapon]()   # a kind's own forge may take arguments of its own
     run()
 
 

@@ -524,8 +524,13 @@ _MATERIALS = []
 
 
 def materials_():
-    """The body's palette (materials.py `palette`), made once in the scene the weapons are built in."""
+    """The body's palette (materials.py `palette`), made once in the scene the weapons are built in, and again after a
+    forge empties the scene (the first person's does before each run)."""
     import materials
+    try:
+        next(iter(_MATERIALS[0].values())).name if _MATERIALS else None
+    except ReferenceError:   # freed with the scene
+        _MATERIALS.clear()
     if not _MATERIALS:
         _MATERIALS.append(materials.palette())
     return _MATERIALS[0]
