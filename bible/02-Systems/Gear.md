@@ -160,7 +160,12 @@ number is one of [[Gear as Claude Shapes It]].
   worn (the loadouts, the armour and the cloak, never a ship's module or a horse) 5,000 XP each, up to its last column,
   and is refused while none of them can grow
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]).
-- **Level and Prestige.** XP alone reaches level 20. Past it, the Prestige of the four armour pieces worn sets the
+- **Level and Prestige.** XP alone reaches level 20: 1,000 times the level for each to 5 (10,000 XP), then more each
+  level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
+  ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
+  an officer's levels keep the old climb, 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save kept
+  before the slower climb is moved onto it as it is read, at its level and as far toward the next (`power::slowed`).
+  Past it, the Prestige of the four armour pieces worn sets the
   level, to 30. A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
   from Hard, [[Breaches]]), an Atheric 21 to 30, each climbing by equal steps over its upgrades, however many its
   grid holds (a ship's guns five, armour three).

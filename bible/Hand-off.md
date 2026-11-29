@@ -144,16 +144,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
-  not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
-  at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
-  giver (`combat::status::give`, whose `giver` only tests read); a captain never checks the lead's bearing against its
-  fire window before it presents (the check stood always true and is gone); the wash-up's wait while another landmass
-  opens has no test; the feed's ring, now grown in 4 px steps, is not pictured; Python imports left unused under the
-  publishing workflows' paths (ruff's F401 and F841 in flora, the forge, modules and the wreck), for the next change
-  there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
-  tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
-  wiring of its fixes has no test, as neither object has one.
+- **The codebase audit (#288)** (its pull request says each fix and its test): merged and deployed, tested offline only.
+  Left, each found and not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full
+  power, its ticks stopping at 60 before they are shared (no perk sets one yet); a status given again keeps the longer
+  time but names the latest giver (`combat::status::give`, whose `giver` only tests read); a captain never checks the
+  lead's bearing against its fire window before it presents (the check stood always true and is gone); the wash-up's
+  wait while another landmass opens has no test; the feed's ring, now grown in 4 px steps, is not pictured; Python
+  imports left unused under the publishing workflows' paths (ruff's F401 and F841 in flora, the forge, modules and the
+  wreck), for the next change there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers
+  (116 to 118) reach no tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and
+  `CompanyFinder`'s wiring of its fixes has no test, as neither object has one.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).

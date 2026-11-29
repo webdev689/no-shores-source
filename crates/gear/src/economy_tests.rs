@@ -88,12 +88,12 @@ fn every_piece_carries_its_raritys_prestige_whatever_its_grid_holds() {
 }
 
 #[test]
-fn a_player_reaches_level_twenty_between_a_factions_first_and_second_ranks() {
-    // Destiny 1's ranks fell at 1,500, 3,500 and 6,000 reputation, a bounty paying 50 for 2,500 XP: some 175,000 and
-    // 300,000 XP for the second and third ranks, so armour came about as a player reached level 20 and weapons later.
+fn a_player_reaches_level_twenty_some_six_faction_ranks_in() {
+    // The ranks keep their pace while the climb to 20 slowed (the owner's): reputation grows with the XP earned, so
+    // the 654,000 to level 20 earn six ranks and more of a faction pledged throughout.
     let per_rank = factions().reputation_per_rank;
     let to_twenty = xp_for_level(20);
-    assert!(per_rank <= to_twenty && to_twenty < 2 * per_rank, "{per_rank} a rank against {to_twenty} to level 20");
+    assert_eq!((per_rank, to_twenty / per_rank), (100_000, 6), "{per_rank} a rank against {to_twenty} to level 20");
     // A package every rank from the third: at level 20's patrol pay, a few hours apart.
     let major_at_twenty = u64::from(at_level(worth(Foe::Swordsman, 2).xp, 20));
     assert!(per_rank / major_at_twenty >= 300, "{} Major kills a rank", per_rank / major_at_twenty);

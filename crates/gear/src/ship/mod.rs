@@ -79,14 +79,14 @@ impl Character {
     /// Its level, 1 to 30: its experience's to 20, then its modules' Prestige.
     #[must_use]
     pub fn ship_level(&self) -> u8 {
-        power::level(self.ship_xp, self.ship_prestige())
+        power::crew_level(self.ship_xp, self.ship_prestige())
     }
 
     /// How far it is to its next level, 0 to 1, and what it still takes: experience below level 20, Prestige past it;
     /// at the highest, full and nothing.
     #[must_use]
     pub fn ship_to_next(&self) -> (f64, u32) {
-        power::to_next(self.ship_xp, self.ship_prestige())
+        power::crew_to_next(self.ship_xp, self.ship_prestige())
     }
 
     /// Its Attack: its guns'.

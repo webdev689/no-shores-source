@@ -212,7 +212,7 @@ fn a_plate_carries_its_players_name_level_and_menu_and_goes_once_each_time_it_ch
     );
     room.input(second, input(2, WALK)).unwrap();
     assert_eq!(room.take_plate_changes(), vec![(second, plate("", false))], "a menu closed shows at once");
-    room.players.get_mut(&first).unwrap().character.xp = 190_000;
+    room.players.get_mut(&first).unwrap().character.xp = gear::power::xp_for_level(20);
     let raised = room.take_plate_changes();
     assert_eq!(raised.iter().map(|(player, plate)| (*player, plate.level)).collect::<Vec<_>>(), vec![(first, 20)]);
 }

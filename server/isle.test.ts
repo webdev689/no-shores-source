@@ -60,7 +60,7 @@ test("an island's room opens only on a word that makes an island", () => {
 });
 
 /** XP reaching levels 9, 10, 19 and 20 (`gear::power::xp_for_level`). */
-const [LEVEL_9, LEVEL_10, LEVEL_19, LEVEL_20] = [36_000, 45_000, 171_000, 190_000];
+const [LEVEL_9, LEVEL_10, LEVEL_19, LEVEL_20] = [54_500, 75_500, 558_000, 654_000];
 
 /** Why a room's gate shuts to its new player's character raised to `earned` XP, '' where it opens. */
 function shutAt(door: ReturnType<typeof startRoomDoor>, earned: number): string {

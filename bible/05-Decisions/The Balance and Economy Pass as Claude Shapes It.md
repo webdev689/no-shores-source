@@ -62,11 +62,11 @@ What finishing a piece takes now, every node and one node a column (Aurem, fragm
 
 | Call | Chosen | Why |
 |---|---|---|
-| Reputation a rank | 100,000 (was 10,000) | Destiny 1's ranks fell at 3,500 and 6,000 reputation with a bounty paying 50 for 2,500 XP: some 175,000 and 300,000 XP. A player now nears rank 2, the armour's, as they reach level 20 (190,000 XP), and rank 3, the weapons', some hours after. At 10,000 a player held rank 19 by level 20 and drew a package every few minutes, ten times the Legendaries the patrol's kills gave |
+| Reputation a rank | 100,000 (was 10,000) | Destiny 1's ranks fell at 3,500 and 6,000 reputation with a bounty paying 50 for 2,500 XP: some 175,000 and 300,000 XP. A player nears rank 2, the armour's, at about level 11, rank 3, the weapons', at about 14, and holds six ranks at level 20, since the owner slowed the level's climb alone ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]). At 10,000 a player held rank 19 by level 20 and drew a package every few minutes, ten times the Legendaries the patrol's kills gave |
 | A package | 2,500 Aurem and a Vestige, Legendary one time in two from level 18, else Rare (was 1,000 and one in four) | Destiny 1's rank packages held a legendary or materials; with a rank some four hours of play apart, each is worth the climb |
 | The cape | 500 Aurem (was 2,500) | It is how reputation is earned, and a player pledges at about level 2 holding a few hundred Aurem. Destiny 1's pledge cost 2,500 Glimmer, as a switch here still does |
 | A faction's weapon | 12,000 Aurem (was 9,000) | Destiny 1's weapons cost about twice an armour piece's Marks (120 to 150 against 65), as the faction note says, and armour stays 6,000 |
-| Officers | As before, a faction's counter offers a Seasoned officer from rank 2 and a Veteran from rank 4, so now from about level 20 and some hours past it | A finer officer is a later reward, as Destiny 1's ranks opened finer wares |
+| Officers | As before, a faction's counter offers a Seasoned officer from rank 2 and a Veteran from rank 4, so from about level 11 and 17, the level's climb slowed alone | A finer officer is a later reward, as Destiny 1's ranks opened finer wares |
 | A weekly limit | None, the owner's yes | Destiny 1 capped Marks at 100 a week; Overlook has no Marks. The rank, the Aurem and the 18 Essence each piece's upgrades ask gate the set: a full faction set bought (48,000 Aurem) and finished (some 65,000 more) is over 40 hours of a patrol's Aurem at level 20 |
 
 ### Shape and the week
@@ -99,7 +99,7 @@ What finishing a piece takes now, every node and one node a column (Aurem, fragm
 | Bounties' tiers | Each bounty a tier by how big a task it is: once, half again or twice a first tier's pay (`bounty_pay`). Honest Work, Broadside and Into the Dark first; Tithe Collector, A Cut Above, Bigger Fish and Deeper Still second; Big Game, Sea Wolf and Deep Delver third | Destiny 1's 2,500, 3,750 and 5,000 XP. Before, sinking six ships paid as sinking three |
 | Where XP goes | Every XP a deed pays (a kill, a clear, a chest, a sinking, a bounty, the day's and the week's clears, a road's task) grows the worn Art and the faction pledged (its cape worn) as a kill's always did (`earn_play_xp`) | Destiny 1's strikes, bounties and Nightfall paid reputation beside their XP; before, a bounty or a day's clear paid the player alone |
 | A road's task | A task that sends the player out (anything but words with a keeper and the pledge) pays a mission's clear at their level: 400 XP and 30 Aurem at level 5, raised as a kill is | Destiny 1 paid every mission done. Before, the houses' eleven tasks paid no XP |
-| XP to level 20 | Unchanged, 190,000 | Destiny 1's own table is a datamine whose launch values are unchecked; at a patrol's pay level 20 takes some 12 hours of fighting alone, near Destiny 1's 15 to 20 hours with its story |
+| XP to level 20 | Replaced by the owner: 654,000, some 17.5 hours of a patrol's pay ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]) | Unchanged at 190,000 here, it took under 6 hours of the patrol zone as measured since (`band`) |
 
 ### The sea
 

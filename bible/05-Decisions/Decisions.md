@@ -445,6 +445,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
 - [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
+- [[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]
 
 ## Claude's calls
 

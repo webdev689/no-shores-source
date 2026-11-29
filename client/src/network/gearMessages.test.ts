@@ -94,7 +94,7 @@ test('a players own gear the server wrote reads back whole, every column spelled
     [undefined, undefined, [8, 0, 5]],
     'a Normal bow found as itself lies as the item, and nothing else holds one',
   );
-  assert.equal(gear.xp, 190_000n);
+  assert.equal(gear.xp, 654_000n, "level 20's XP, which the rules' test grants");
   assert.equal(gear.resources[4], 3, 'three of the node’s resource');
   // Each stock its own count there: Weapon and Armor Fragments, Weapon and Armor Essence, then Fruit of Dagon, the
   // order the inventory names them in (STOCK_NAMES).
