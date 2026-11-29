@@ -798,6 +798,9 @@ as standing none (`readDungeon`).
   on, all of it edge on). A flame mirrored is as bright however far it burns and as small as it looks from there
   (`flame_image`), so a dark lake still shows the far torches, unless rock stands between: the line to each is
   walked cell by cell (`rock_between`). A slow ripple moves it all.
+- **The plain pieces** (wax, a vault chest's gold, the dread's blood, bones and shrouds) are their colour times their
+  surface ([[Procedural Textures]], "The props' surfaces"), laid on the axis each face looks along most: wax, gilt,
+  earth, bone and the weave.
 - **The dread** (`dungeonDread.ts`), drawn by the page alone where no body meets it: blood pooled on floors and smeared
   down corridors, more the deeper the storey; in the dread rooms bones scattered and marks on the walls (a handprint
   or four scratches), the marks now and then in corridors too; from the ceiling as it is drawn over them, a vault's,

@@ -4,6 +4,7 @@
 // still water over its bed, mirroring the lit room and catching the lights. A lit surface sums only the lights its
 // cluster lists (`reaching`).
 import { COLOUR_LAYERS } from '../city/pictures.ts';
+import { surfaceLayer, surfaceWgsl } from '../city/surfaces.ts';
 import { DUNGEON_LAYERS, FOUL_FLAG, PORTAL_FLAG, WATER_FLAG } from './dungeonBook.ts';
 import { CAVE_BULGE_M } from './dungeonCeilings.ts';
 import { CLUSTER_WGSL } from './dungeonClusters.ts';
@@ -66,6 +67,7 @@ struct View {
 @group(0) @binding(4) var<storage, read> cell_looks: array<u32>;
 // Each cluster's word, then the lists of the lights that reach each.
 @group(0) @binding(5) var<storage, read> clusters: array<u32>;
+${surfaceWgsl(0, 6)}
 const CELL_ROCK = ${CELL_ROCK}u;
 const JOINS_SHIFT = ${JOINS_SHIFT}u;
 // Where a space's join bits start (dungeonSpaces.ts), and every space: a point off the grid.
@@ -95,6 +97,12 @@ const LANTERN_GLASS = ${DUNGEON_LAYERS.lanternGlass}u;
 const CRYSTAL = ${DUNGEON_LAYERS.crystal}u;
 const FUNGUS = ${DUNGEON_LAYERS.fungus}u;
 const DAYLIGHT = ${DUNGEON_LAYERS.daylight}u;
+// The surfaces the plain colours wear (surfaces.ts): wax, gilt, the blood's dried earth, bone and the shroud's weave.
+const WAX_SURFACE = ${surfaceLayer('wax')}u;
+const GILT_SURFACE = ${surfaceLayer('gilt')}u;
+const BLOOD_SURFACE = ${surfaceLayer('earth')}u;
+const BONE_SURFACE = ${surfaceLayer('bone')}u;
+const SHROUD_SURFACE = ${surfaceLayer('weave')}u;
 // A layer with this bit set is the portal's face, in the picture the rest of its number names.
 const PORTAL = ${PORTAL_FLAG}u;
 // A layer with this bit set is still water, over a bed in the picture the rest of its number names.
@@ -323,6 +331,8 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   let across = cross(dpdx(surface.point), dpdy(surface.point));
   let flat_normal = across / max(length(across), 1e-8);
   let face = flat_normal * select(-1.0, 1.0, dot(flat_normal, to_eye) >= 0.0);
+  let point_dx = dpdx(surface.point);
+  let point_dy = dpdy(surface.point);
   let time = view.eye.w;
   let span = reaching(surface.point);
   // Each glow moves with the light nearest it: a flame's embers and a lantern's glass flicker with their light, a
@@ -375,19 +385,19 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   let light = lights_at(surface.point, normal, time, mood, span);
   if layer == WAX_LAYER {
-    return vec4f(WAX * light, 1.0);
+    return vec4f(WAX * surface_cast(WAX_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
   }
   if layer == GOLD_LAYER {
-    return vec4f(GOLD * light, 1.0);
+    return vec4f(GOLD * surface_cast(GILT_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
   }
   if layer == BLOOD_LAYER {
-    return vec4f(BLOOD * light, 1.0);
+    return vec4f(BLOOD * surface_cast(BLOOD_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
   }
   if layer == BONE_LAYER {
-    return vec4f(BONE * light, 1.0);
+    return vec4f(BONE * surface_cast(BONE_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
   }
   if layer == SHROUD_LAYER {
-    return vec4f(SHROUD * light, 1.0);
+    return vec4f(SHROUD * surface_cast(SHROUD_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
   }
   if layer == SOOT_LAYER {
     return vec4f(SOOT * light, 1.0);

@@ -7,6 +7,7 @@ import { SHADOW_CAST_WGSL, SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { CRYSTAL_HOT, CRYSTAL_WGSL } from '../city/crystal.ts';
 import { CLOTH_COLOURS } from '../city/pictures.ts';
+import { type SurfaceName, surfaceLayer, surfaceWgsl } from '../city/surfaces.ts';
 import { LIGHT_MOTION_WGSL } from '../sky/flicker.ts';
 import { LAMPS_MOST } from '../sky/skyUniform.ts';
 import { DRAWN_MATERIALS, type Material } from './eventPropsPack.ts';
@@ -20,6 +21,31 @@ const rgb = ([red, green, blue]: readonly [number, number, number]): string =>
 const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
   .map(([cloth, dye]) => `case ${id(cloth as Material)}: { return mix(${rgb(dye)} * 0.82, ${rgb(dye)}, fine); }`)
   .join('\n    ');
+/** The surface each material wears (surfaces.ts), tinted its colour; one with none (the crystal, a flame, still water,
+ *  stained glass, the ghost-light) is its colour alone. Every cloth wears the one weave, under its dye. */
+export const PROP_SURFACES: Readonly<Partial<Record<Material, SurfaceName>>> = {
+  stone: 'stone',
+  trim: 'stone',
+  rubble: 'rubble',
+  chalk: 'rubble',
+  turf: 'grass',
+  timber: 'timber',
+  canvas: 'weave',
+  iron: 'iron',
+  plaster: 'plaster',
+  roof: 'shingles',
+  gold: 'gilt',
+  bone: 'bone',
+  ...Object.fromEntries(Object.keys(CLOTH_COLOURS).map((cloth) => [cloth, 'weave'])),
+  paving: 'paving',
+  lawn: 'grass',
+  basalt: 'rubble',
+};
+/** A material's surface's layer in WGSL, or NO_SURFACE. */
+const SURFACE_OF = DRAWN_MATERIALS.map((material) => {
+  const surface = PROP_SURFACES[material];
+  return surface ? `${surfaceLayer(surface)}u` : 'NO_SURFACE';
+}).join(', ');
 /** How far toward the eye a point of a chasm is drawn, as a share of its distance: enough to stand clear of the land
  *  round the mouth, too little to come in front of a rise or a house nearer the eye. */
 const CHASM_LEAD = 0.04;
@@ -107,6 +133,9 @@ const BOUNCE = 0.15;
 const CRYSTAL = ${id('crystal')};
 const WATER = ${id('water')};
 const CHASM_LEAD = ${CHASM_LEAD};
+const NO_SURFACE = 4294967295u;
+const SURFACE_OF = array<u32, ${DRAWN_MATERIALS.length}>(${SURFACE_OF});
+${surfaceWgsl(2, 2)}
 // Each opening module's lips, station by station along its x: (x, the low lip's y, the high lip's y, 0).
 @group(2) @binding(1) var<storage, read> lips: array<vec4f>;
 
@@ -119,6 +148,7 @@ struct Out {
   @location(4) below: f32,
   @location(5) local: vec3f,
   @location(6) @interpolate(flat) prop: u32,
+  @location(7) local_normal: vec3f,
 }
 
 @vertex fn prop_vertex(vertex: Vertex) -> Out {
@@ -132,6 +162,7 @@ struct Out {
   out.below = at.below;
   out.local = vertex.position;
   out.prop = vertex.prop;
+  out.local_normal = vertex.normal.xyz;
   return out;
 }
 
@@ -328,7 +359,16 @@ fn material_colour(material: u32, local: vec3f, grey: bool) -> vec3f {
   }
 }
 
-fn shade(in: Out) -> vec4f {
+// A material's surface at a point of its prop, by the module's own frame as the prop is scaled, so it turns and rises
+// with the prop: 1 for a material with none. 'at_dx', 'at_dy': the point's derivatives, taken before any branch.
+fn prop_surface(in: Out, at_dx: vec3f, at_dy: vec3f) -> vec3f {
+  let layer = SURFACE_OF[min(in.material, ${DRAWN_MATERIALS.length - 1}u)];
+  if layer == NO_SURFACE { return vec3f(1.0); }
+  let scale = props[in.prop].shape.x;
+  return surface_cast(layer, in.local * scale, at_dx * scale, at_dy * scale, in.local_normal);
+}
+
+fn shade(in: Out, at_dx: vec3f, at_dy: vec3f) -> vec4f {
   if in.below < -0.01 { discard; }
   var facing = normalize(in.normal);
   // Cloth is one sheet: its back is lit as its front.
@@ -372,7 +412,8 @@ fn shade(in: Out) -> vec4f {
   let ambient = AMBIENT + BOUNCE * (1.0 - abs(facing.z));
   let light = sky_ambient(facing) * (ambient / AMBIENT) + sky_direct(facing, sun) * ((1.0 - ambient) / 0.65);
   let grey = abs(look.x - ${LOOK.grey}.0) < 0.5;
-  var colour = material_colour(in.material, in.local, grey) * (light + lamps_on(in.from_eye, facing));
+  let albedo = material_colour(in.material, in.local, grey) * prop_surface(in, at_dx, at_dy);
+  var colour = albedo * (light + lamps_on(in.from_eye, facing));
   // Metal catches the sun.
   if in.material == ${id('iron')} || in.material == ${id('gold')} {
     let glint = pow(max(dot(reflect(normalize(in.from_eye), facing), sky_state.key.xyz), 0.0), 24.0) * sun;
@@ -388,15 +429,17 @@ fn shade(in: Out) -> vec4f {
 }
 
 @fragment fn prop_fragment(in: Out) -> @location(0) vec4f {
-  return in_dark(shade(in), in.from_eye);
+  return in_dark(shade(in, dpdx(in.local), dpdy(in.local)), in.from_eye);
 }
 
 // A module that opens: its chasm seen through its mouth (chasm_depth).
 struct Deep { @location(0) colour: vec4f, @builtin(frag_depth) depth: f32 }
 @fragment fn chasm_fragment(in: Out) -> Deep {
+  let at_dx = dpdx(in.local);
+  let at_dy = dpdy(in.local);
   let depth = chasm_depth(in);
   if depth < 0.0 { discard; }
-  return Deep(in_dark(shade(in), in.from_eye), depth);
+  return Deep(in_dark(shade(in, at_dx, at_dy), in.from_eye), depth);
 }
 
 // The crystal's light, where its core glows brightest (the crystal alone is drawn into it).

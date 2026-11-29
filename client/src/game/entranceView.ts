@@ -27,6 +27,7 @@ import { ROLE } from './dungeonMesh.ts';
 import { type FacadeLook, layFacade } from './entranceFacades.ts';
 import { doorOf, ENTRANCE_MODELS, type Entrance, type EntranceLook, layModel, standOf } from './entrances.ts';
 import { MATERIALS } from '../city/pictures.ts';
+import { surfaceBindings } from '../city/surfaces.ts';
 
 const VIEW_BYTES = CITY_VIEW_BYTES;
 
@@ -172,6 +173,7 @@ export class EntranceView implements Drawer {
         },
         { binding: 5, resource: tiles.createView() },
         ...poolBindings(device, dark),
+        ...surfaceBindings(this.gpu),
       ],
     });
     this.drawn = {

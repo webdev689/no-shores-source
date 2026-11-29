@@ -23,6 +23,7 @@ import {
   zoomOrbit,
 } from './orbit.ts';
 import { islePanel } from './islePanel.ts';
+import { surfacesOf } from '../city/surfaces.ts';
 
 export interface IsleEditor {
   activate(): void;
@@ -114,7 +115,7 @@ export async function startIsleEditor(editor: EditorFrame): Promise<IsleEditor> 
     const module = gpu.device.createShaderModule({ code: DEPTH_COPY });
     const left = plants ? GROWTH_ROLES : undefined;
     return {
-      isles: new IslesView(gpu, ISLE_MANIFEST, islePacksPrefix(location.search), redraw, left),
+      isles: new IslesView(gpu, ISLE_MANIFEST, islePacksPrefix(location.search), redraw, left, null, surfacesOf(gpu)),
       nature: plants?.(gpu) ?? null,
       shadow: new ShadowMap(gpu),
       water: new WaterView(gpu),

@@ -16,6 +16,9 @@ code:
   - client/src/textures/recipes/dungeons.ts#paintDungeon
   - client/src/textures/recipes/dungeonRock.ts#paintDungeonRock
   - client/src/textures/recipes/dressing.ts#paintDressing
+  - client/src/textures/recipes/surfaces.ts#paintSurface
+  - client/src/city/surfaces.ts#surfacesOf
+  - client/src/textures/surfaceList.ts#swatchPicture
   - client/src/textures/rock.ts#hewn
   - client/src/textures/recipes/ground.ts#paintTerrain
   - client/src/textures/shipPictures.ts#shipPictures
@@ -93,6 +96,26 @@ of ore. Record 5 is hammered gilt brass, tarnished in the hollows. Each climate 
 caverns' vein as its ore. The cloth takes a dye of its land that stands off its stone: indigo in the desert, madder red
 in the mountains, weld green in temperate lands, lichen purple in the swamp.
 
+## The props' surfaces
+
+Archive 1025 is the props' own: six pictures 64 by 64 that tile, for the materials no other archive paints. Record 0
+is wrought iron, hammered into facets, pitted, its pits weeping rust and rust bloomed in patches. Record 1 is bone,
+its grain running one way with fine pores, yellowed in patches. Record 2 is an undyed plain weave, each thread its own
+thickness, with slubs, faded in broad patches. Record 3 is wax, clouded, with runs of drips and a few dents. Record 4
+is fired clay, ringed by the wheel, flecked with grit and crazed. Record 5 is bark, ridges split by wandering furrows.
+
+The props' surfaces (`client/src/city/surfaces.ts`) are seventeen pictures in one small texture array every place
+shares, painted once by the city's workers: boards (171.3), wrought iron, gilt brass (the dressing's 1321.5), bone, the
+weave, wax, clay, bark, rope (1321.3), ashlar (109.1), rubble, grass and earth (the ground's 302.3, 302.2, 302.1),
+trowelled plaster (126.1), flagstones (324.2), shingles (369.3) and leaves (89.0). Each is painted as a detail: every
+channel over its own mean, laid about a middle grey, so a prop drawn in its own colour times the detail keeps that
+colour and gains the surface; one whose texels stray less than a fifth from its mean is lifted to a fifth (`asDetail`).
+Every cloth's dye wears the one weave. What wears them, and where a mesh has no uv how each is laid, is in [[Modules]],
+[[Island Drawing]], [[Cities]] and [[Dungeons]]. A forged prop's plain swatch (archive 0 or 1, one palette colour) is
+painted by the city's workers as the surface its colour reads as, a brown as boards, a light grey as ashlar, a dark
+grey as iron and any other hue as the weave, in that colour (`swatchPicture`); `paintPicture` itself still paints
+DFO's swatch one colour throughout.
+
 Daggerfall's archives 121 and 321 are arches, so No Shores files its own sets 1000 further on. The dressing is 1021 in
 the desert, 1121 in the mountains, 1321 in temperate lands and 1421 in the swamp, and `climateArchive` turns it as it
 turns a dungeon set.
@@ -101,8 +124,8 @@ turns a dungeon set.
 
 The maths is IEEE arithmetic only. Sine, cosine, exp, log, atan2, pow and hypot are written out (`portableMath.ts`)
 as V8 computes them, since ECMAScript lets each engine round its own. The pictures DFO Online also paints are the
-bytes its own painter gives: the tests pin 78 of them. The mines, the caverns and the dressing are the game's own: the
-tests pin all 64 of their pictures.
+bytes its own painter gives: the tests pin 78 of them. The mines, the caverns, the dressing and the props'
+surfaces are the game's own: the tests pin all 70 of their pictures.
 
 ## Limits
 

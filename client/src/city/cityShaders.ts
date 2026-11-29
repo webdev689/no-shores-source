@@ -14,6 +14,7 @@ import { MASS_BUILDING, MASS_RUIN } from './cityMasses.ts';
 import { SOLID_TEXELS_PER_METRE } from './solidMesh.ts';
 import { LAYER_BITS, PIECE_SHIFT } from './cityModels.ts';
 import { CITY_NIGHT_WGSL } from './cityNightShader.ts';
+import { PLAIN_SURFACE_WGSL } from './surfaces.ts';
 
 /** How much nearer in depth (not on screen) the city is drawn than it stands: a few centimetres, and a share of the
  *  distance, so its terraces win over the land's coarser rings and its pads' own ground. */
@@ -41,7 +42,8 @@ const JAG_M = 3;
 const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
   .map(([cloth, colour]) => {
     const layer = COLOUR_LAYERS[cloth as keyof typeof CLOTH_COLOURS];
-    return `    case ${layer}u: { return vec3f(${colour.map((channel) => channel.toFixed(3)).join(', ')}) * weave_of(texel, threads, fade); }`;
+    const dye = `vec3f(${colour.map((channel) => channel.toFixed(3)).join(', ')})`;
+    return `    case ${layer}u: { return ${dye} * weave_of(texel, threads, fade) * plain_surface(WEAVE); }`;
   })
   .join('\n');
 
@@ -69,6 +71,7 @@ struct View {
 const COMMON = /* wgsl */ `
 ${VIEW}
 ${SHADOW_WGSL}
+${PLAIN_SURFACE_WGSL}
 
 const AMBIENT = 0.35;
 const BOUNCE = 0.15;
@@ -154,23 +157,27 @@ fn colour_of(layer: u32, sampled: vec3f, uv: vec2f, place: vec3f, normal: vec3f)
   let threads = uv * 160.0;
   // the threads fade where they are finer than a pixel: their derivative is taken here, before any branch
   let fade = clamp(1.5 - 2.0 * max(length(fwidth(threads)), 0.0), 0.0, 1.0);
+  plain_uv = uv;
+  plain_dx = dpdx(uv);
+  plain_dy = dpdy(uv);
   switch layer {
     case GOLD: {
       let worn = smoothstep(0.62, 0.8, sky_noise(texel / 5.0));
       let glint = select(0.0, 0.16, texel_hash(cell + vec2i(31, 17)) > 0.93);
       let gilt = vec3f(0.86, 0.66, 0.26) * (1.0 + 0.18 * mark + glint);
-      return mix(gilt, vec3f(0.5, 0.33, 0.14) * (1.0 + 0.2 * mark), worn * 0.8);
+      return mix(gilt, vec3f(0.5, 0.33, 0.14) * (1.0 + 0.2 * mark), worn * 0.8) * plain_surface(GILT);
     }
     case IRON: {
       let pit = select(1.0, 0.55, texel_hash(cell + vec2i(7919, 1049)) > 0.94);
       let bloom = smoothstep(0.55, 0.85, sky_noise(texel / 6.0) + 0.25 * max(normal.z, 0.0));
       let iron = vec3f(0.24, 0.25, 0.27) * (1.0 + 0.22 * mark) * pit;
-      return mix(iron, vec3f(0.35, 0.19, 0.11) * (1.0 + 0.3 * mark), bloom * 0.7);
+      return mix(iron, vec3f(0.35, 0.19, 0.11) * (1.0 + 0.3 * mark), bloom * 0.7) * plain_surface(WROUGHT);
     }
     case BONE: {
       let grain = sin(texel.y * 0.9 + sky_noise(texel / 9.0) * 9.0) * 0.5 + 0.5;
       let aged = sky_noise(texel / 12.0);
-      return mix(vec3f(0.88, 0.86, 0.78), vec3f(0.8, 0.72, 0.55), aged * 0.6) * (0.94 + 0.08 * grain + 0.06 * mark);
+      let bone = mix(vec3f(0.88, 0.86, 0.78), vec3f(0.8, 0.72, 0.55), aged * 0.6) * (0.94 + 0.08 * grain + 0.06 * mark);
+      return bone * plain_surface(BONE_SURFACE);
     }
     case WATER: {
       // still water, deep green-blue, its face stirring slowly in light and shade

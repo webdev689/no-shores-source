@@ -98,6 +98,9 @@ export function cityPipelines(gpu: Gpu): CityPipelines {
       // a lit city's light map of its lamps' pools, and its smooth sampler
       { binding: 6, visibility: SHADER_STAGE.fragment, texture: { sampleType: 'float' } },
       { binding: 7, visibility: SHADER_STAGE.fragment, sampler: { type: 'filtering' } },
+      // the props' surfaces (surfaces.ts) the plain colours wear, and their sampler
+      { binding: 8, visibility: SHADER_STAGE.fragment, texture: { sampleType: 'float', viewDimension: '2d-array' } },
+      { binding: 9, visibility: SHADER_STAGE.fragment, sampler: { type: 'filtering' } },
     ],
   });
   const shadows = shadowLayouts(device);

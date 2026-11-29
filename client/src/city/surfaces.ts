@@ -1,0 +1,79 @@
+// The props' surfaces: one small texture array of the pictures a material wears where its mesh names no picture of its
+// own (the events' and outposts' props, the islands' modules, the city's and the dungeons' plain colours). Each is
+// painted as a detail about 1 (`asDetail`), its own colour taken out, so a prop keeps the colour it is drawn in and
+// gains its material's surface. One array serves every place, painted once, off the page's thread.
+import type { Gpu } from '../gpu.ts';
+import { pictureSize } from '../textures/picture.ts';
+import { CityPainter } from './painter.ts';
+import type { BookPicture } from './pictures.ts';
+import { DETAIL_MIDDLE, SURFACE_NAMES, SURFACES, surfaceLayer, surfaceWgsl } from '../textures/surfaceList.ts';
+
+export { type SurfaceName, SURFACE_NAMES, SURFACES, surfaceLayer, surfaceWgsl } from '../textures/surfaceList.ts';
+
+/** The array's pictures, a layer a surface, each grey until painted: a detail of 1, the prop's own colour. */
+export const SURFACE_PICTURES: readonly BookPicture[] = SURFACE_NAMES.map((name) => {
+  const [archive, record] = SURFACES[name];
+  const size = pictureSize(archive, record);
+  const middle = DETAIL_MIDDLE / 255;
+  return {
+    archive,
+    record,
+    width: size?.width ?? 64,
+    height: size?.height ?? 64,
+    uses: ['prop'],
+    tint: null,
+    guess: [middle, middle, middle],
+    detail: true,
+  };
+});
+
+/** The surfaces in the city's WGSL (cityShaders.ts), bound as `surfaceBindings` binds them: the layers its plain
+ *  colours wear, and `plain_surface`, a plain colour's surface at the uv `colour_of` sets. */
+export const PLAIN_SURFACE_WGSL = /* wgsl */ `
+${surfaceWgsl(0, 8)}
+const GILT = ${surfaceLayer('gilt')}u;
+const WROUGHT = ${surfaceLayer('iron')}u;
+const BONE_SURFACE = ${surfaceLayer('bone')}u;
+const WEAVE = ${surfaceLayer('weave')}u;
+// The uv a plain colour is drawn at, and its derivatives, for its surface (plain_surface): set by colour_of.
+var<private> plain_uv: vec2f;
+var<private> plain_dx: vec2f;
+var<private> plain_dy: vec2f;
+// A plain colour's surface at its uv, a picture over its texels as one of the forged models' would lie; cloth's
+// threads four times finer, as the props lay it (surfaceList.ts FINER).
+fn plain_surface(layer: u32) -> vec3f {
+  let finer = select(1.0, 4.0, layer == WEAVE);
+  return surface_at(layer, plain_uv * finer, plain_dx * finer, plain_dy * finer);
+}
+`;
+
+/** The surfaces as the city's group binds them (cityGpu.ts): the array at 8, its sampler at 9. */
+export function surfaceBindings(gpu: Gpu): GPUBindGroupEntry[] {
+  const { view, sampler } = surfacesOf(gpu);
+  return [
+    { binding: 8, resource: view },
+    { binding: 9, resource: sampler },
+  ];
+}
+
+/** Each device's surfaces: the array, painted once, and its sampler. */
+const made = new WeakMap<GPUDevice, { readonly view: GPUTextureView; readonly sampler: GPUSampler }>();
+
+/** The surfaces on `gpu`'s device, made and set painting the first time they are asked for. */
+export function surfacesOf(gpu: Gpu): { readonly view: GPUTextureView; readonly sampler: GPUSampler } {
+  const known = made.get(gpu.device);
+  if (known) return known;
+  // Where no worker can paint them (Node, under test), they stay grey: each prop its colour alone.
+  const pictures = typeof Worker === 'undefined' ? [] : SURFACE_PICTURES;
+  const painter = new CityPainter(gpu, { pictures }, () => undefined);
+  const sampler = gpu.device.createSampler({
+    addressModeU: 'repeat',
+    addressModeV: 'repeat',
+    magFilter: 'nearest',
+    minFilter: 'linear',
+    mipmapFilter: 'linear',
+  });
+  const surfaces = { view: painter.view, sampler };
+  made.set(gpu.device, surfaces);
+  return surfaces;
+}

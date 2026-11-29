@@ -1,0 +1,22 @@
+---
+type: claude-calls
+date: 2026-11-29
+status: in force
+---
+# Prop Textures as Claude Paints Them
+
+The owner decided [[Props Wear the Procedural Textures, Not Flat Colour]] and asked for everything built "to 100%",
+with the autonomy to make it detailed. Everything below is Claude's, and the owner may change any of it. How it works
+is in [[Procedural Textures]] ("The props' surfaces").
+
+| Call | Choice |
+|---|---|
+| What a prop keeps | Its colour. A surface is painted as a detail about its mean, so each prop keeps the hue it was drawn in and gains only its material's grain, boards, rust and weave |
+| One set of surfaces | Seventeen pictures every place shares: boards, wrought iron, gilt brass, bone, a plain weave, wax, fired clay, bark, rope, ashlar, rubble, grass, earth, plaster, flagstones, shingles and leaves. One weave under every cloth's dye, so no dye costs a picture |
+| New pictures | Six of the game's own, in archive 1025: wrought iron (hammered facets, pits weeping rust), bone (its grain and pores, yellowed in patches), an undyed plain weave, wax (clouded, with drip runs), fired clay (wheel rings, grit, crazing) and bark (ridges and forked furrows). The rest are pictures already painted: boards 171.3, the dressing's gilt and rope, ashlar 109.1, the ground's stone, grass and earth, trowelled plaster 126.1, flagstones 324.2, shingles 369.3 and leaves 89.0 |
+| How fine | As a forged prop wears its pictures, 40 texels a metre; cloth and rope four times finer, so a thread or a strand is a few millimetres, and wax, clay and gilt twice, the size of a candle, a pot or a trim |
+| Faint pictures | A surface fainter than a fifth of its mean is lifted to it, so the grass on a mound and a tent's sod read as grass |
+| Where a mesh has no uv | The events', outposts' and Breach's props, and the dungeons' plain pieces, lay the surface on the axis each face looks along most, in the prop's own frame, so it turns and grows with the prop |
+| What wears none | What is its own light or its own surface: the Lattice's crystal, a flame, still water, stained glass and the ghost-light; an island's rock, which wears the caverns' rock, and its ember |
+| DFO's plain swatches | A forged prop's one-colour swatch is painted as the material its colour reads as (a brown as boards, a light grey as ashlar, a dark grey as iron, any other hue as cloth) in that colour. DFO's swatch painter is left as it is |
+| The dungeons' dread | Its dried blood wears the ground's earth, its bones bone, its grave-cloth the weave; a candle wears wax, and a vault chest's gold and the gilt inlay wear gilt |
