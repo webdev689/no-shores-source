@@ -69,17 +69,29 @@ async function opened(name: string, kept: Awaited<ReturnType<typeof people>>['ke
     () => Promise.resolve(),
   );
   /** What the host's accounts do before keeping a change, and whether they fail. */
-  const asked = { before: async () => {}, failing: false, lostAnswer: false };
+  const asked = { before: async () => {}, failing: false, lostAnswer: false, late: false };
+  /** A change that fails at the room but lands at the accounts after the room asked whether it did. */
+  let landing: Parameters<typeof kept.settleDwelling>[0] | null = null;
   const reached: typeof kept = {
     ...kept,
     async settleDwelling(change) {
       await asked.before();
       if (asked.failing) throw new Error('accounts down');
+      if (asked.late) {
+        landing = change;
+        throw new Error('the call failed, its batch still under way');
+      }
       const answered = await kept.settleDwelling(change);
       if (asked.lostAnswer) throw new Error('answer lost');
       return answered;
     },
-    dwelling: (space) => (asked.failing ? Promise.reject(new Error('accounts down')) : kept.dwelling(space)),
+    async dwelling(space) {
+      if (asked.failing) throw new Error('accounts down');
+      const read = await kept.dwelling(space);
+      if (landing) await kept.settleDwelling(landing);
+      landing = null;
+      return read;
+    },
   };
   const send = (player: number, words: string) => told.set(player, [...(told.get(player) ?? []), JSON.parse(words)]);
   const saveWith = keeper.saveWith.bind(keeper);
@@ -230,14 +242,29 @@ test('a second tab that takes the character on while a sale is kept takes it as 
 test('accounts that never answer a change send its asker away unsaved, the change kept whole or not at all', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-6', ids['Ada'] ?? '');
-  const { room, host, asked, sent, join } = await opened('home-west-6', kept);
+  const { host, keeper, asked, sent, join } = await opened('home-west-6', kept);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
+  assert.ok(await keeper.saveNow(ada), 'saved holding 1,000');
   asked.failing = true;
   await host.heard(ada, JSON.stringify({ sell: true }));
   assert.deepEqual(sent, [[ada, ACCOUNTS_TROUBLE]], 'sent away, to come back as kept');
   assert.equal((await homeOf(database, 'west-6'))?.account, ids['Ada'], 'neither the home lost');
-  assert.notEqual(await savedAurem(database, ids['Ada'] ?? ''), 11_200, 'nor the refund saved');
-  assert.ok(room.dwellingPurse(ada), 'the room lets them go once sent away');
+  assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000, 'nor the refund saved');
+});
+
+test('a change whose call failed but whose batch lands after the room first looked is found kept, never undone', async () => {
+  const { database, ids, tokens, kept } = await people();
+  await owns(database, 'west-8', ids['Ada'] ?? '');
+  const { room, host, keeper, asked, sent, join, last } = await opened('home-west-8', kept);
+  const ada = await join(tokens['Ada'] ?? '', 1_000);
+  assert.ok(await keeper.saveNow(ada));
+  asked.late = true;
+  await host.heard(ada, JSON.stringify({ sell: true }));
+  assert.deepEqual(last(ada), { done: 'sell' }, 'a first look that misses it refuses nothing');
+  assert.deepEqual(sent, []);
+  assert.equal(await homeOf(database, 'west-8'), null, 'the batch landed');
+  assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 11_200, 'with its refund, once');
+  assert.equal(aurem(room, ada), 11_200, 'and the room holds what was saved');
 });
 
 test('a take-down whose answer was lost is found kept by its id: its refund paid once, its piece gone once', async () => {

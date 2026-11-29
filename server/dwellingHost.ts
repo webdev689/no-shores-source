@@ -169,11 +169,16 @@ export class DwellingHost {
     if ('refusal' in judged) return this.say(player, { said: judged.refusal });
     const settled = judged.settling ? room.dwellingSettle(player, judged.settling) : 0;
     if (settled !== 0) return this.say(player, { said: unsettledWords(settled) });
-    const rid = crypto.randomUUID();
-    const kept = await this.parts.saveWith(player, (holder, saved) => this.keep(rid, judged, account, holder, saved));
-    // Given back only when not kept. A player gone already took nothing with them: while a change is asked, another
-    // tab takes on the character as last saved (`Keeper.saveWith`). Unanswered, it is left paid (`stale`).
-    if (kept !== true && kept !== null && judged.settling) room.dwellingSettle(player, undone(judged.settling));
+    // Kept as judged: against the dwelling as it was read when judged.
+    const [rid, was] = [crypto.randomUUID(), this.txn];
+    const kept = await this.parts.saveWith(player, async (holder, saved) => {
+      const answered = await this.keep({ rid, was, judged, account, holder }, saved);
+      // Given back only when not kept, while the save is still asked, so no second tab takes the payment on
+      // (`Keeper.saveWith`); a player gone already took nothing with them, and one never answered is sent away.
+      if (answered !== true && answered !== null && judged.settling)
+        room.dwellingSettle(player, undone(judged.settling));
+      return answered;
+    });
     if (kept !== true) {
       if (kept === null) this.stale = true;
       else await this.read().catch(() => (this.stale = true));
@@ -191,18 +196,18 @@ export class DwellingHost {
   }
 
   /** Keeps a judged change at the accounts in one batch with its asker's character as saved (`Keep`). One whose
-   *  answer was lost is asked after by its id until the accounts answer: null if they never do. */
+   *  answer was lost is looked for by its id a while: kept once found, else null, as a failed call's batch may still
+   *  land; only the accounts' own answer refuses. */
   private async keep(
-    rid: string,
-    { done, after }: Exclude<Judged, { refusal: string }>,
-    account: string,
-    holder: string,
+    asked: { rid: string; was: string; judged: Exclude<Judged, { refusal: string }>; account: string; holder: string },
     { body, vault }: { body: string; vault: string },
   ): Promise<boolean | 'refused' | null> {
+    const { rid, was, account, holder } = asked;
+    const { done, after } = asked.judged;
     const { accounts, name } = this.parts;
     const deal = done === 'buy' || done === 'sell' ? done : 'own';
     const change: DwellingChange = {
-      ...{ account, holder, body, vault, space: name, rid, was: this.txn },
+      ...{ account, holder, body, vault, space: name, rid, was },
       ...{ pieces: JSON.stringify(after.pieces), entry: after.entry },
       home: this.kind === 'home' ? { key: this.key, deal, paid: after.paid } : null,
     };
@@ -214,7 +219,7 @@ export class DwellingHost {
         (kept) => kept?.txn ?? '',
         () => null,
       );
-      if (txn !== null) return txn === rid ? true : 'refused';
+      if (txn === rid) return true;
     }
     return null;
   }
