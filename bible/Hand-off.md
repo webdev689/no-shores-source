@@ -149,12 +149,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **Boarding after Black Flag (#295)**
-  ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
-  [[Boarded Decks as Claude Builds Them]]): tested offline only. Not seen in a running game, on a real GPU or in a
-  deployed room: the flag flying on a struck ship and coming down when cut, the hold at the mast, the captain coming
-  up behind the wheel, the crew drawn with no weapons once they give up, and the deck's goal line. Its Limits are in
-  [[Naval Combat]]. The owner chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
   not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
   at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
@@ -165,6 +159,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
   tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
   wiring of its fixes has no test, as neither object has one.
+- **Boarding after Black Flag (#295)**
+  ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
+  [[Boarded Decks as Claude Builds Them]]): tested offline only. Not seen in a running game, on a real GPU or in a
+  deployed room: the flag flying on a struck ship and coming down when cut, the hold at the mast, the captain coming
+  up behind the wheel, the crew drawn with no weapons once they give up, and the deck's goal line. Its Limits are in
+  [[Naval Combat]]. The owner chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
