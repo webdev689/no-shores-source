@@ -11,6 +11,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
+- #288 A codebase audit: a deck's exit no longer drops a boarder, rooms that trap start over, and twelve more fixes
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -143,9 +144,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The codebase audit** (its pull request says each fix and its test): tested offline only. Left, each found and not
-  changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping at
-  60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
+- **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
+  not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
+  at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
   giver (`combat::status::give`, whose `giver` only tests read); a captain never checks the lead's bearing against its
   fire window before it presents (the check stood always true and is gone); the wash-up's wait while another landmass
   opens has no test; the feed's ring, now grown in 4 px steps, is not pictured; Python imports left unused under the
