@@ -296,7 +296,9 @@ pub fn hold(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &S
     if distance > POST_LEAVE || !free(here.world.blocks, here.world.terrain, here.feet(), goal) {
         // Its way left there, counted afresh for a new post or a walk there begun again (after a kite, a knock, a
         // look); its look out and its hiding switching on the way, between two points of the one post, go on counting.
-        let left = here.world.routes.length(here.feet(), goal).unwrap_or(distance);
+        // Its way there first: the routes then measure the way left along the way they just walked.
+        let way = way_to(here, goal);
+        let left = here.world.routes.way_left(here.feet(), goal).unwrap_or(distance);
         let bow = &mut brain.bow;
         if bow.walking_to != post.spot || bow.walked_at + 1 < tick {
             (bow.walking_to, bow.nearest, bow.nearing_at) = (post.spot, left, tick);
@@ -311,7 +313,7 @@ pub fn hold(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &S
             return None;
         }
         let walk = |way: f64| Ask::walking(way, 1.0, distance > RUN_FROM);
-        return Some(way_to(here, goal).map_or_else(|| Ask::facing(sight.toward), walk));
+        return Some(way.map_or_else(|| Ask::facing(sight.toward), walk));
     }
     let shooting = if brain.bow.peeking {
         fire(brain, here, board, sight, has && !hurt, true, aim)
