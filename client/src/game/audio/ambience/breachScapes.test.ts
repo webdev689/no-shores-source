@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import vale from '../../../../../content/dungeon/breach-drowned-vale.json' with { type: 'json' };
 import listed from '../../../../../content/audio/freesound.json' with { type: 'json' };
-import { BREACH_SCAPES, GATE_SCAPE, bedLoudness, scapeOf } from './breachScapes.ts';
+import { BREACH_SCAPES, GATE_SCAPE, bedLoudness } from './breachScapes.ts';
+import { scapeOf } from './scapeOf.ts';
 import { BREACH_AMBIENCES, PHASES, ambienceOf, breachAmbienceOf, underground } from './law.ts';
 import { SCAPES } from './scapes.ts';
 

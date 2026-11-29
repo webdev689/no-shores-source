@@ -198,6 +198,11 @@ export class Input {
     if (shut) for (const listener of this.shutHeard) listener();
   }
 
+  /** Whether a window is up over the game (`window`). */
+  get covered(): boolean {
+    return this.windowUp !== null;
+  }
+
   /** Hears the last window over the game close. */
   onShut(listener: () => void): void {
     this.shutHeard.add(listener);

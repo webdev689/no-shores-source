@@ -10,6 +10,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
+- [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]

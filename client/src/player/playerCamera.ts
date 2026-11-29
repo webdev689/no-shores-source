@@ -1,5 +1,6 @@
 import { FIELD_OF_VIEW, type Orbit } from '../editor/orbit.ts';
 import type { Block } from '../rules/movementRules.ts';
+import { boxesNear } from '../boxesNear.ts';
 import { BOOM, boomEased, boomReach, roofShare } from './boom.ts';
 
 /** First or third person, how far behind the head the camera is meant to sit, and how far it sits now as it eases;
@@ -91,13 +92,13 @@ type Point = readonly [number, number, number];
 
 /** How far along a ray it first meets a block, as a share of its length (1 where it meets none). */
 export function rayHit(from: Point, to: Point, blocks: readonly Block[]): number {
-  // Asked for each foe's sight and the camera's boom every frame, over every block: a block whose box misses the
-  // ray's own box is passed over, and each axis is cut in place.
+  // Asked for each foe's sight every frame: only the blocks binned near the ray's own box are read, one whose box
+  // misses it is passed over, and each axis is cut in place.
   const [westmost, eastmost] = [Math.min(from[0], to[0]), Math.max(from[0], to[0])];
   const [northmost, southmost] = [Math.min(from[1], to[1]), Math.max(from[1], to[1])];
   const [lowest, highest] = [Math.min(from[2], to[2]), Math.max(from[2], to[2])];
   let nearest = 1;
-  for (const block of blocks) {
+  for (const block of boxesNear(blocks, westmost, northmost, eastmost, southmost)) {
     if (block.maxX < westmost || block.minX > eastmost || block.maxY < northmost || block.minY > southmost) continue;
     if (block.top < lowest || block.bottom > highest) continue;
     let enter = 0;

@@ -24,7 +24,16 @@ export type Place =
   | { readonly kind: 'social'; readonly climate: Climate }
   | { readonly kind: 'island'; readonly climate: Climate; readonly node: NodeKind }
   | { readonly kind: 'sea' }
-  | { readonly kind: 'breach'; readonly climate: Climate; readonly space: string };
+  | { readonly kind: 'breach'; readonly climate: Climate; readonly space: string }
+  | {
+      readonly kind: 'dungeon';
+      readonly climate: Climate;
+      /** The dungeon's style where the listener stands, and how its ambience is driven there (`DungeonHeard`). */
+      readonly style: string;
+      readonly deep: number;
+      readonly dread: number;
+      readonly lit: number;
+    };
 
 const isClimate = (name: string | null | undefined): name is Climate => CLIMATES.some((climate) => climate === name);
 

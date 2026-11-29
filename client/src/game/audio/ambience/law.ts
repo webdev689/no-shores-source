@@ -21,8 +21,26 @@ export const BREACH_AMBIENCES = [
   'breach.shore',
 ] as const;
 export type BreachKey = (typeof BREACH_AMBIENCES)[number];
-/** Every ambience: the world's, the run's spaces', and the gate's hollow heard over its zone's (`breach.gate`). */
-export type AmbienceKey = WorldKey | BreachKey | 'breach.gate';
+/** A dungeon's ambiences, one for each of its six styles. */
+export const DUNGEON_AMBIENCES = [
+  'dungeon.crypt',
+  'dungeon.halls',
+  'dungeon.cells',
+  'dungeon.sanctum',
+  'dungeon.caverns',
+  'dungeon.mines',
+] as const;
+export type DungeonKey = (typeof DUNGEON_AMBIENCES)[number];
+/** Every ambience: the world's, the run's spaces', the gate's hollow heard over its zone's (`breach.gate`), and a
+ *  dungeon's. */
+export type AmbienceKey = WorldKey | BreachKey | 'breach.gate' | DungeonKey;
+
+/** The ambience a dungeon's style sounds as: the passages' chalk as the caverns, their barrow as the crypt, as their
+ *  facades are built; an unknown style as the crypt. */
+export function dungeonAmbienceOf(style: string): DungeonKey {
+  const heardAs = style === 'chalk' ? 'caverns' : style === 'barrow' ? 'crypt' : style;
+  return DUNGEON_AMBIENCES.find((key) => key === `dungeon.${heardAs}`) ?? 'dungeon.crypt';
+}
 
 /** The ambience a space of a Breach's run sounds as, by its plan's key: each its own, the shores (`hall-was`,
  *  `court-is`, ...) as one; an unknown space as the Descent, where every run begins. */
@@ -32,7 +50,8 @@ export function breachAmbienceOf(space: string): BreachKey {
 }
 
 /** Whether an ambience is under the ground, where the sky's time and weather never reach. */
-export const underground = (key: AmbienceKey): boolean => key.startsWith('breach.') && key !== 'breach.gate';
+export const underground = (key: AmbienceKey): boolean =>
+  (key.startsWith('breach.') && key !== 'breach.gate') || key.startsWith('dungeon.');
 
 /** The ambience a place sounds as. */
 export const ambienceOf = (place: Place): AmbienceKey =>
@@ -42,7 +61,9 @@ export const ambienceOf = (place: Place): AmbienceKey =>
       ? 'social'
       : place.kind === 'breach'
         ? breachAmbienceOf(place.space)
-        : place.climate;
+        : place.kind === 'dungeon'
+          ? dungeonAmbienceOf(place.style)
+          : place.climate;
 
 /** The day's four phases. */
 export type Phase = 'dawn' | 'day' | 'dusk' | 'night';

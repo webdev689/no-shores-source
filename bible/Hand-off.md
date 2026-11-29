@@ -11,7 +11,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #282 Dungeons and the passages' mouths are marked on the map, and the maps' legends make sense
+- #286 Armour drops lie at their worn size, and a vault's end walls close up to its arch
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -137,6 +137,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
+  footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
+  read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
+  Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
+  own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
+  room that falls behind holds every player's snapshots back.
 - **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
   a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for

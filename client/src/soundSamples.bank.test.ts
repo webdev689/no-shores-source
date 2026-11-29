@@ -9,11 +9,13 @@ function fakeAudio() {
   const audio = {
     currentTime: 0,
     decoded: 0,
+    started: [] as (readonly number[])[],
     decodeAudioData: (bytes: ArrayBuffer) => {
       audio.decoded++;
       const samples = new Float32Array(bytes.byteLength).fill(0.1);
       return Promise.resolve({
         length: samples.length,
+        duration: samples.length / 1000,
         numberOfChannels: 1,
         sampleRate: 1000,
         getChannelData: () => samples,
@@ -23,7 +25,7 @@ function fakeAudio() {
       buffer: null,
       playbackRate: { value: 1 },
       connect: (next: unknown) => next,
-      start() {},
+      start: (...when: number[]) => void audio.started.push(when),
     }),
     createGain: () => ({ gain: { value: 1 }, connect: (next: unknown) => next }),
   };
@@ -265,4 +267,23 @@ test('a cue asked once another holds their shared recording takes the same sampl
   assert.equal(asked.length, 2, 'the failed fetch, then one for both');
   assert.equal(audio.decoded, 1, 'decoded once');
   assert.ok(samples.play(audio as unknown as AudioContext, {} as AudioNode, 'block.shield'), 'heard at once');
+});
+
+test('a play starts as far into its recording as asked, by how long the recording is; from its start unless asked', async () => {
+  const { read } = reading({});
+  const samples = new Samples(sounds, read);
+  const audio = fakeAudio();
+  samples.wake(audio as unknown as AudioContext);
+  samples.play(audio as unknown as AudioContext, {} as AudioNode, 'amb.land.breeze');
+  await settled();
+  const out = {} as AudioNode;
+  const asked: number[] = [];
+  const from = (seconds: number) => (asked.push(seconds), seconds / 4);
+  samples.play(audio as unknown as AudioContext, out, 'amb.land.breeze', 1, { when: 3, from });
+  samples.play(audio as unknown as AudioContext, out, 'hit.blade');
+  assert.deepEqual(asked, [0.1], "asked with the recording's length, 100 samples at 1000 a second");
+  assert.deepEqual(audio.started.slice(-2), [
+    [3, 0.025],
+    [0, 0],
+  ]);
 });

@@ -40,6 +40,12 @@ export const BED_RECORDINGS = {
   'breach.void': 'amb.breach.void',
   'breach.hall': 'amb.breach.hall',
   'breach.rift': 'amb.breach.rift',
+  // A dungeon's: its style's air, the stream of the caverns and a torch burning close by.
+  'dungeon.crypt': 'amb.dungeon.crypt',
+  'dungeon.cells': 'amb.dungeon.cells',
+  'dungeon.mine': 'amb.dungeon.mine',
+  'dungeon.stream': 'amb.dungeon.stream',
+  'dungeon.torch': 'amb.dungeon.torch',
 } as const;
 export type BedKey = keyof typeof BED_RECORDINGS;
 

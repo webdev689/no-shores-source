@@ -7,6 +7,7 @@ import { IDLE, type InputFrame, axis, handsFree, pressTakenBy } from '../player/
 import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
+import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { type Flow, next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -149,8 +150,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Others see three dots over a player in a menu; a slow frame's ticks are made up on foot (`lateTicks.ts`).
     [here.fight.menuOpen, here.fight.late] = [gearScreenOpen() || socialUp(), late];
     const aspect = size.width / Math.max(1, size.height);
-    // The held map is raised from the player's own eyes, a dungeon's as the land's, and the view goes back as it was
-    // once it is lowered.
+    // The held map, a dungeon's as the land's, is raised from the player's eyes; lowered, the view goes back as it was.
     const looking = helmMap.looking || DUNGEON_MAP.open;
     if (looking !== (eyesBeforeMap !== null)) {
       const firstPerson = eyesBeforeMap ?? true;
@@ -181,13 +181,19 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
-    parts.music.onFoot(parts.world, here.node, shown.fight, seconds, { musicians: musiciansOf(here.folk), listener });
+    const underground = !!here.dungeon || !!here.run;
+    const band = { musicians: musiciansOf(here.folk), listener };
+    parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
     // An outpost's structures and decoration are drawn as the events' props are.
     parts.eventProps.set(here.outpost?.props(shown.props, listener) ?? shown.props ?? []);
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
-    parts.ambience.onFoot(here.node, playing.landmass, shown.shot, here.folk, !!here.dungeon || !!here.run);
+    const feet = walker.player.body;
+    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
+    // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
+    const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;
+    parts.ambience.onFoot(here.node, playing.landmass, ear, here.folk, underground, dungeonHeard);
     const { body } = walker.player;
     // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
     const bare = parts.passages.hollowAir();
@@ -241,8 +247,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       spent: here.gear?.gear?.scavenged ?? [],
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
-    // In a passage zone the compass points at what its deal asks, not at the roads, as its tracker shows its deal.
-    // Read only while standing in a zone.
+    // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows.
     const inZone = () =>
       [...here.fight.foes.values()].map((foe) => {
         const standing = foe.view.health > 0 && foe.view.action.kind !== 'dead';
