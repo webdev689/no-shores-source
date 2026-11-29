@@ -14,7 +14,7 @@ import { hotbar } from './decorHotbar.ts';
 import { HUNG_AT_M, type Holding, mintId, nudgeStep, standAt } from './decorPlace.ts';
 import { type DwellingAsk, type DwellingBlock, type DwellingView, piecesOf, wallsOf } from './dwellingKeep.ts';
 import { dwellingIn } from './dwellings.ts';
-import { pieceProp, shellProp } from './dwellingLooks.ts';
+import { builtProps, pieceProp, shellProp } from './dwellingLooks.ts';
 import type { NodeInfo } from '../worldData.ts';
 
 /** How near its door a player stands for "Leave", and near a piece to move it, metres. */
@@ -252,7 +252,7 @@ export class DwellingHere {
     const moving = held?.site === this.into.room ? held.moving : undefined;
     const pieces = this.draft.pieces.filter((placed) => placed.id !== moving).map((placed) => pieceProp(placed));
     const ghost = this.ghost ? [pieceProp(this.ghost, this.refusal ? MAY_NOT : MAY)] : [];
-    return [shellProp(this.into.kind), ...pieces, ...ghost];
+    return [shellProp(this.into.kind), ...builtProps(this.into.kind), ...pieces, ...ghost];
   }
 }
 

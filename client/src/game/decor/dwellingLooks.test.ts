@@ -112,3 +112,27 @@ test("every ship's cabin's doors are stood before on her deck, forward of her he
     assert.ok(y < deck.helm[1] - 2, `${name}'s are forward of her helm`);
   });
 });
+
+test("the cabin's built furniture is drawn as forged pieces standing where it is built, kept clear of decorating", async () => {
+  const { CABIN_FURNISHED, builtProps } = await import('./dwellingLooks.ts');
+  const { footprintOf } = await import('./decorLaw.ts');
+  const [west, north, east, south] = CABIN.space.floor;
+  for (const placed of CABIN_FURNISHED) {
+    assert.ok(
+      CATALOGUE.some((piece) => piece.id === placed.piece && piece.forged !== undefined),
+      placed.piece,
+    );
+    const [pieceWest, pieceNorth, pieceEast, pieceSouth] = footprintOf(placed);
+    assert.ok(
+      pieceWest > west - 0.06 && pieceEast < east + 0.06 && pieceNorth > north - 0.06 && pieceSouth < south + 0.06,
+      `${placed.piece} on the floor`,
+    );
+    const [middleX, middleY] = [(pieceWest + pieceEast) / 2, (pieceNorth + pieceSouth) / 2];
+    const kept = CABIN.space.clear.some(
+      (rect) => middleX > rect[0] && middleX < rect[2] && middleY > rect[1] && middleY < rect[3],
+    );
+    assert.ok(kept, `${placed.piece} at ${placed.x}, ${placed.y} stands where the cabin is kept clear`);
+  }
+  assert.equal(builtProps('cabin').length, CABIN_FURNISHED.length);
+  assert.deepEqual(builtProps('home'), []);
+});
