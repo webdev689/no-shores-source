@@ -59,8 +59,10 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.ok(share[0]! > share[1]! && share[1]! > share[3]!, `fewer the deeper: ${share}`);
   assert.equal(lamps[4], 0, 'none on the way into the dig but its own post');
   const cold = coldRooms(layout);
-  const kept = [layout.wayIn.room, layout.end, ...(layout.mission?.fights ?? []).map((fight) => fight.room)];
-  for (const room of kept) assert.ok(!cold.has(room), `room ${room} must be lit to be read`);
+  const posts = (layout.mission?.fights ?? []).filter((fight) => !fight.boss).map((fight) => fight.room);
+  const kept = [layout.wayIn.room, layout.end, ...posts];
+  for (const room of [layout.wayIn.room, ...posts]) assert.ok(!cold.has(room), `room ${room} must be lit to be read`);
+  assert.ok(cold.has(layout.end), "the dig's torches stand cold: its pit's light is the strongest there");
   const coldIn = Array.from({ length: blocks }, () => [0, 0]);
   layout.rooms.forEach((_room, number) => {
     const cell = layout.cells.indexOf(number);

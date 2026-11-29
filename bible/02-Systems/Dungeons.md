@@ -806,7 +806,8 @@ as standing none (`readDungeon`).
   tells the Grey Tithe's dig by the place, block by block from the way in (0) to the dig (4):
   - *Its lamps thin out*: a set of timber hangs a lantern on its chain every time in the first block, then 0.55,
     0.3, 0.12 and none; a room's torches stand cold 0, 0.2, 0.45, 0.65 and 0.8 of the time by its block, never the
-    way in's, a fight's or the dig's, which must be lit to be read (`coldRooms` gives the dig's own).
+    way in's or a post's, which must be lit to be read (`coldRooms` gives the dig's own); the dig's own torches always
+    stand cold, so the pit's cold light and the Tithe's lantern by the ledgers light it.
   - *Ship's timber holds the roof*: on every third cell of a straight way of the caves (the mines' kit lays its own),
     a set of two posts at the walls, 0.4 m in from the rock's bulge, and a cap across, its foot 0.15 m under the
     rock's lowest there, from 2.3 to 3.4 m: a hull's doubled ribs, rising straight from the foot and turning in ever

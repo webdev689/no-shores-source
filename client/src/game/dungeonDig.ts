@@ -168,12 +168,14 @@ export const POST_LAMP_M = 2.1;
 /** How far out from the ledgers' post its arm holds the lantern (m). */
 export const POST_ARM_M = 0.45;
 
-/** The rooms whose torches stand cold, more the deeper the block; never the way in's, a fight's or the dig's, which
- *  must be lit to be read. */
+/** The rooms whose torches stand cold, more the deeper the block; never the way in's or a post's, which must be lit
+ *  to be read; and always the dig's, lit by the cold light from its pit and the Tithe's lantern by the ledgers, so the
+ *  pit's light is the strongest there. */
 function coldOf(layout: DungeonLayout): ReadonlySet<number> {
   const mission = layout.mission;
-  const kept = new Set([layout.wayIn.room, layout.end, ...(mission?.fights ?? []).map((fight) => fight.room)]);
-  const cold = new Set<number>();
+  const posts = (mission?.fights ?? []).filter((fight) => !fight.boss).map((fight) => fight.room);
+  const kept = new Set([layout.wayIn.room, layout.end, ...posts]);
+  const cold = new Set<number>(mission?.pit ? [layout.end] : []);
   const firstCell = new Map<number, number>();
   layout.cells.forEach((room, cell) => {
     if (room >= 0 && !firstCell.has(room)) firstCell.set(room, cell);

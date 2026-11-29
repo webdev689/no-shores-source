@@ -106,7 +106,7 @@ Everything below is Claude's, and the owner may change any of it.
 
 | Call | Choice |
 |---|---|
-| Its lamps | The Tithe's lanterns hang under the timber sets: every set in the first block, then about half, a third, one in eight and none on the way into the dig; a room's torches stand cold none of the time at the top, then a fifth, nearly half, two thirds and four in five, never the way in's, a fight's or the dig's |
+| Its lamps | The Tithe's lanterns hang under the timber sets: every set in the first block, then about half, a third, one in eight and none on the way into the dig; a room's torches stand cold none of the time at the top, then a fifth, nearly half, two thirds and four in five, never the way in's or a post's; the dig's always, so the pit's cold light is the strongest there |
 | Its timber | Ship's wood: a hull's doubled ribs bending in to the cap, or a mast cut down with its iron bands, every third cell of a straight cave way, boards laid over against the rock; the mines' own timber kit in the dig's block |
 | What lies about | Rails down every straight way; carts of spoil and heaps of it by the walls; picks, shovels and buckets where they fell, most in the posts' rooms, where the diggers were |
 | The fallen way | One side way caved in on each cave block's storeys: its frame broken, rubble heaped into it and spilling out |
