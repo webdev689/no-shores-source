@@ -32,6 +32,10 @@ asked what should change, the owner answered:
   the first rank's: "Replace"
 - The Drowned Vale's: "Two new ones" (Normal and Hard each a new emblem, the old retired); the Hard one's animation:
   "Drifting embers" (red sparks rise and drift across the banner)
+- Shown every banner drawn again, the owner wrote: "Definitely want to do a comprehensive audit and extreme design
+  pass". Asked how each banner's empty right side should get a scene tied to its icon: "You pick per emblem"; and how
+  strong, with the name and level written over it: "Subtle" (a faint scene in the background, the words and icon
+  standing out most)
 
 ## What it settles
 
@@ -49,6 +53,8 @@ asked what should change, the owner answered:
 - **Gilded, The Mage's Favour, Atheric Tide, Shieldbreaker, Stormborn and Gatherer's Knot are removed.**
 - **Every emblem's banner is drawn again in finer pixel art**: the same layout, far more detail, shading, texture and
   a richer icon.
+- **Each banner has a subtle scene across its right side, tied to its icon**, faint behind the words; which scene for
+  each emblem is Claude's.
 
 It replaces in part [[The Roster and Emblems as Claude Shapes Them]] (where emblems come from, the Tailor's six a day of
 twelve) and [[Factions and Vendors as Claude Shapes Them]] (rank 1 keeping the faction's emblem). Claude's calls in
