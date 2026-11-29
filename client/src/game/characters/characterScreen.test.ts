@@ -395,10 +395,9 @@ test("every slot's emblem banner is drawn at a whole multiple of its cells, the 
       const [across, down] = [box.width / pixel.width, box.height / pixel.height];
       assert.ok(Number.isInteger(down) && across === down, `${node.picture?.key}: ${across} by ${down}`);
     }
-    assert.ok(
-      banners.some(({ node }) => node.picture?.pixel?.height === 48),
-      'the chosen in the fine drawing',
-    );
+    // The tallest, the chosen one, shows the fine drawing.
+    const tallest = banners.reduce((most, each) => (each.box.height > most.box.height ? each : most));
+    assert.equal(tallest.node.picture?.pixel?.height, 48, 'the chosen in the fine drawing');
   }
 });
 

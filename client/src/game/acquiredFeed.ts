@@ -53,8 +53,8 @@ const ICON_PX = 36;
 const WELL_PX = 44;
 const POSTER_PX = 24;
 const BANNER_PX: readonly [number, number] = [16, 24];
-/** A short line's icon, in pixels. */
-const LINE_ICON_PX = 20;
+/** A short line's icon, in pixels: an emblem's small sign whole. */
+const LINE_ICON_PX = 24;
 
 /** A row shown: its gain, its count so far, when it came, when its count last grew, and when it leaves. */
 interface Row {

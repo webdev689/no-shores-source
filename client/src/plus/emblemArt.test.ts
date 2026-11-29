@@ -38,9 +38,9 @@ test('every emblem and seal names an icon drawn 32 cells square, a texture, and 
     );
     // Somewhere in a banner its texture marks the ground.
     assert.ok(
-      Array.from({ length: 48 * 96 }, (unused, cell) => textured(emblem.art.texture, cell % 96, cell >> 5, 2, 48)).some(
-        (mark) => mark !== 0,
-      ),
+      Array.from({ length: 48 * 96 }, (unused, cell) =>
+        textured(emblem.art.texture, cell % 96, Math.floor(cell / 96), 2, 48),
+      ).some((mark) => mark !== 0),
       `${emblem.id}'s texture shows`,
     );
     assert.equal(emblem.art.ground.length, 2, `${emblem.id} falls from one colour to another`);

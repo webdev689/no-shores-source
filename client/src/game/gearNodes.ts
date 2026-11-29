@@ -493,7 +493,7 @@ export function plateNode(
     width: 'grow',
     height,
     clip: true,
-    fill: plateEnd(emblem),
+    fill: plateEnd(emblem, height % FINE_CELLS === 0 ? FINE_CELLS : SIGN_CELLS),
     children: [
       emblemNode(emblem, 'band', BAND_CELLS, (BAND_CELLS * height) / SIGN_CELLS, height),
       {

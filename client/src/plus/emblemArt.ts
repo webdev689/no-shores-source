@@ -164,10 +164,11 @@ function framed(
   return colour;
 }
 
-/** The colour a band ends in, which a row longer than it is filled with. */
-export function plateEnd(emblem: Emblem): string {
-  const pixels = emblemPixels(emblem, 'band');
-  const end = (SIGN_CELLS / 2) * BAND_CELLS * 4 + (BAND_CELLS - 1) * 4;
+/** The colour a band ends in at its drawing's size, which a row longer than it is filled with. */
+export function plateEnd(emblem: Emblem, size: 24 | 48 = 24): string {
+  const width = BAND_CELLS * (size / SIGN_CELLS);
+  const pixels = emblemPixels(emblem, 'band', BAND_CELLS, size);
+  const end = (size / 2) * width * 4 + (width - 1) * 4;
   return `rgb(${pixels[end] ?? 0},${pixels[end + 1] ?? 0},${pixels[end + 2] ?? 0})`;
 }
 
