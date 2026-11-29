@@ -65,12 +65,14 @@ def lattice_cuirass(parts, fit, mat):
     torso = ['torso']
     for at, vee, foot in ((FRONT, 0.06, 0.05), (BACK, 0.02, 0.03)):
         g = fit.band(torso, np.linspace(1.5, 1.18, 7), gap, th=np.linspace(at - 1.45, at + 1.45, 15),
-                     keel_h=s['keel'] * 1.6, bulge=(lambda z, t: 0.012 * A._toward(t, FRONT, 1.1)) if at == FRONT else None,
+                     keel_h=s['keel'] * 1.6, bulge=lambda z, t, at=at: 0.012 * A._toward(t, at, 1.1),   # clear of the
+                     # shoulder blades too, which bulge between the band's columns
                      top=lambda t, at=at, vee=vee: -vee * A._toward(t, at, 0.5),
                      hem=lambda t, at=at, foot=foot: foot * A._toward(t, at, 0.6))
         solid(chest, g, thick, A.S_PLATE, closed=False)
         lit(chest, g)
-        g = fit.band(torso, np.linspace(1.17, 1.06, 3), gap * 0.8, th=np.linspace(at - 1.15, at + 1.15, 11),
+        g = fit.band(torso, np.linspace(1.17, 1.06, 3), gap * (0.8 if at == FRONT else 1.0),
+                     th=np.linspace(at - 1.15, at + 1.15, 11),
                      keel_h=s['keel'])
         solid(spine, g, thick, A.S_PLATE, closed=False)
         lit(spine, g)

@@ -28,6 +28,10 @@ status: in force
 > crossbows are the owner's own models in six metals, so a Breach crossbow shows as mithril, and asked whether the
 > Lattice gets its own: "Yes, make one"
 
+> Shown every weapon held at the game's size in the suit, and the suit on the woman: "Looks right". Asked whether the
+> dark gaps seen through the backplate are closed: "Close them". Asked where the full render runs, offered the public
+> forge mirror, the owner's PC, or not yet: "Nothing is private. You also need to do first person"
+
 ## What it settles
 
 - The hold on [[The Lattice's Armour and Weapons Take Daedric's Place]] is lifted: the work is done in full, every
@@ -39,3 +43,6 @@ status: in force
   given more care than the direction drawn (`tools/lattice/arsenal.py`): every kind of weapon and shield, and a
   crossbow of its own.
 - The horse's armour takes no Lattice look.
+- The suit's back is closed: no gaps show through its backplate.
+- The full render runs on the public forge mirror ([[Heavy Forge Renders May Run on the Public Forge Mirror]]).
+- First person draws the Lattice's weapons too.
