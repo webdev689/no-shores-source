@@ -10,9 +10,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
+- [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
 - [[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]]
 - [[The Breach's Music Is Played on the Game's Own Sound]]
-- [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 - [[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
@@ -441,6 +442,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
 - [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
+- [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
+- [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
+- [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
+- [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 
 ## Claude's calls
 
@@ -477,6 +482,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Saltgrass Fold-In as Claude Builds It]]
 - [[The Downs' Landing Zones as Claude Builds Them]]
 - [[The Saltgrass Downs' Design Pass as Claude Builds It]]
+- [[The Map Legends as Claude Builds Them]]
 - [[Guilds and Outposts as Claude Shapes Them]]
 - [[The Drowned Vale as Claude Builds It]]
 - [[The Balance and Economy Pass as Claude Shapes It]]

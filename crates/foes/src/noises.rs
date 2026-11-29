@@ -11,7 +11,7 @@ use combat::fighter::Side;
 use combat::sight::{apart, clear_line};
 use combat::tuning::CHEST;
 use combat::{Fighter, Ranged};
-use movement::{Block, Terrain};
+use movement::{Near, Terrain};
 
 /// A noise: where it was made and by which side, the awareness it adds there, and how far it carries.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -32,7 +32,7 @@ impl Noise {
     /// The awareness it adds to a foe whose feet stand at `at`: its loudness, falling away evenly to nothing at its
     /// reach; through a block or a wall of the terrain between their chests, half as loud and reaching half as far.
     #[must_use]
-    pub fn heard_at(&self, at: [f64; 3], blocks: &[Block], terrain: &dyn Terrain) -> f64 {
+    pub fn heard_at<B: Near + ?Sized>(&self, at: [f64; 3], blocks: &B, terrain: &dyn Terrain) -> f64 {
         let distance = apart([at[0], at[1]], [self.at[0], self.at[1]]);
         if distance >= self.reach {
             return 0.0;

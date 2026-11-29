@@ -383,8 +383,9 @@ below).
 - **The held map's** names, the ship's arrow and the card to set sail are a layer over the parchment the GPU draws,
   rising and falling with it; the card's presses take the pointer, so a click on them never picks a place.
 - **The dungeon's map** ([[Dungeon Map]]): its words (the dungeon's name, the storey looked at, the chests counted) and
-  its marks are nodes over the paper the GPU inks, laid where the map's view puts them, each letting the pointer
-  through to the map's own drag and wheel; while it is up they and the controls' sheet are all the display shows.
+  its marks are nodes over the paper the GPU inks on the held parchment, laid where the map's view puts them on it, none
+  where the gauntlets hold over it, each letting the pointer through to the map's own drag and wheel; while it is up
+  they and the controls' sheet are all the display shows.
 - **The Test Ground's panels** are drawn too: the page is one canvas, its two panels laid either side of the view as
   its grid laid them, each a scrolled column of the Test Ground's own dark surfaces, flat presses and dim hints, with
   the shared toggle, slider and choice (`panels`, `Panel`, `GearPanel`). The view between them is drawn into a
@@ -1274,16 +1275,20 @@ chosen by pure rules (`combat/worldCues.ts`):
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
   Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
-- **The rest.** A drop coming to rest, an Ammo crate used, a foe turning alert, and the player standing again. A
-  drink's heal plays the same sound as standing again, as the health comes: there is no drinking sound.
+- **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo crate used, a
+  foe turning alert, and the player standing again. A drink's heal plays the same sound as standing again, as the
+  health comes: there is no drinking sound.
 
-Each is heard through a panner (equal power, fading with distance past 2 m, none past 40 m; a cue heard whole, as a
-Breach's toll and bells or an encounter's gong, to 160 m and never cut short), the listener at the eye facing its yaw.
-At most 16 play at once: the farthest gives way to a nearer one. One fighter's cue plays once in
-0.1 s, and a step, a swing, a blow and a horse's stray up to 4% in pitch. A figure first seen makes no sound for what it
-was already doing. In the game they play through the interface's engine at the World volume, beside the interface's in
-Settings (80% at first); nothing new plays while a menu is open on foot or the page is hidden, and nothing at sea
-but on a boarded deck.
+Each is heard through a panner (equal power, none past 40 m; a cue heard whole, as a
+Breach's toll and bells or an encounter's gong, to 160 m and never cut short), the listener at the player's head in either view, facing
+the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A fight's sounds are
+whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too, whole within 2 m at
+two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World volume passes
+through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest gives way to a
+nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to 4% in pitch. A
+figure first seen makes no sound for what it was already doing. In the game they play through the interface's engine at
+the World volume, beside the interface's in Settings (80% at first); nothing new plays while a menu is open on foot or
+the page is hidden, and nothing at sea but on a boarded deck.
 The Test Ground makes its own sound at full volume on the first click into its view.
 
 ## At a dungeon's entrance

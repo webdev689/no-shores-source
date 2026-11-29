@@ -1,4 +1,5 @@
 import type { Block } from '../rules/movementRules.ts';
+import { boxesNear } from '../boxesNear.ts';
 
 type Point = readonly [number, number, number];
 
@@ -20,8 +21,7 @@ export function blockReach(from: Point, to: Point, blocks: readonly Block[], cle
   const [lowY, highY] = [Math.min(from[1], to[1]) - clearance, Math.max(from[1], to[1]) + clearance];
   const [lowZ, highZ] = [Math.min(from[2], to[2]) - clearance, Math.max(from[2], to[2]) + clearance];
   let nearest = 1;
-  for (const block of blocks) {
-    // Most of a node's thousands of boxes are nowhere near the boom.
+  for (const block of boxesNear(blocks, lowX, lowY, highX, highY)) {
     if (block.maxX < lowX || block.minX > highX || block.maxY < lowY || block.minY > highY) continue;
     if (block.top < lowZ || block.bottom > highZ) continue;
     const lows = [block.minX, block.minY, block.bottom] as const;

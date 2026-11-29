@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type Scores, MusicDirector, overlookScores, songOf, stingOf } from './director.ts';
-import type { HeardFoe, Hearing } from './directorLaw.ts';
+import { ARRIVAL_HUSH_S, type HeardFoe, type Hearing } from './directorLaw.ts';
 import type { BandHeard } from './band.ts';
 import { fmVoice, noteToHz } from './fmBank.ts';
 import { type Song, makeSong, midiNote } from './score.ts';
@@ -107,6 +107,14 @@ test("a cue's song: a family's fight, Saltmere's theme, a boss score's last phas
   assert.equal(songOf(scores, { kind: 'boss', boss: 'wrath', part: 'last' })?.name, 'wrath-3');
 });
 
+test("a family's cue plays its first tune or its second, each a song of its own", () => {
+  const green = scores.families.green;
+  assert.ok(green?.second && green.second !== green.song);
+  assert.equal(songOf(scores, { kind: 'family', family: 'green', tune: 0 }), green.song);
+  assert.equal(songOf(scores, { kind: 'family', family: 'green', tune: 1 }), green.second);
+  assert.equal(songOf(scores, { kind: 'family', family: 'green' }), green.song, 'no tune named: the first');
+});
+
 test("a sting's song: a boss's wake, fall and the player's end where its score has one, else silence", () => {
   assert.equal(stingOf(scores, { kind: 'wake', boss: 'boarding' })?.name, 'boarding-wake');
   assert.equal(stingOf(scores, { kind: 'wake', boss: 'reckoning' }), null);
@@ -142,7 +150,7 @@ test('with no fight score for the family, a fight on an island is silent and the
 
 test('a family score leads into the fight: its tension quietly, its fight on the bar line, the ambience lowered', () => {
   const { frames, starts, ducks, clock } = directed();
-  frames(island, 1);
+  frames(island, ARRIVAL_HUSH_S + 1);
   assert.equal(starts.length, 0, 'roaming is silent');
   frames({ ...island, foes: [brute({})] }, 2);
   assert.ok(starts.length > 0, 'the tension plays');

@@ -1,5 +1,7 @@
 // When the mouse looks round: a click on the view takes it where the player may look, and the last window over the
-// game shut there gives it back at once, as a player asked, with no click to take it again.
+// game shut there gives it back at once, as a player asked, with no click to take it again. A browser lets a page take
+// the lock only a few seconds after a press, and Escape is none, so a window read for a while and shut with Escape is
+// refused it: the lock is then owed, and taken at the player's next key.
 import { BINDS, type Input } from '../player/input.ts';
 import type { Playing } from './gameFrame.ts';
 import { clickedOnLine } from './gameKeys.ts';
@@ -28,8 +30,15 @@ export function listenForLook(
     if (ui.takesPointer || gearScreenOpen() || clickedOnLine(input.locked)) return;
     if (!input.locked && looksRound()) input.lock();
   });
-  // A pad's player, whose stick looks round, is left the pointer free.
+  // A pad's player, whose stick looks round, is left the pointer free until a key is pressed.
+  let owed = false;
   input.onShut(() => {
-    if (!input.locked && BINDS.device === 'keys' && looksRound()) input.lock();
+    owed = looksRound();
+    if (owed && !input.locked && BINDS.device === 'keys') input.lock();
+  });
+  addEventListener('keydown', (event) => {
+    if (!owed || event.key === 'Escape' || input.covered) return;
+    owed = false;
+    if (!input.locked && looksRound()) input.lock();
   });
 }

@@ -20,19 +20,22 @@ code:
 # Dungeon Map
 
 DFO's ink map of a dungeon, rebuilt for No Shores ([[Pick - Dungeon Map]], the calls' "The 3D map" in
-[[Dungeons as Claude Builds Them]]): the dungeon drawn in ink on parchment, turned and tilted, cut above the storey
+[[Dungeons as Claude Builds Them]]): the dungeon drawn in ink on the [[Held Map]]'s parchment, raised in the player's
+hands ([[The Dungeon's Map Is Held in the Hands, as the Land's Is]]), turned and tilted, cut above the storey
 looked at, storey by storey or all at once, with the player, the way in, the portal, the stairs and the company on it.
 Only what the player has walked or seen is drawn, never the whole dungeon.
 
 ## How it works
 
-- **Opening.** In a dungeon the land map's key (M, `landMap`) opens it, where on land it raises the [[Held Map]];
-  M again or Escape shuts it. The key strip offers M for the map in a dungeon as on land. The player's eyes stay as
-  they were: the held map's rise into first person is the held map's alone. It covers the whole view at once: the game's
-  own picture is drawn first and the map over it, and the interface shows nothing over the paper but the map's own words
-  and marks and the controls' sheet. The player stands still while it is up, as with the held map (the frame takes it as
-  `looking`), and the pointer is let go. While it is up every key is the map's, so nothing in the game behind it acts; a
-  key held goes on turning or panning it, but a held M never shuts it again.
+- **Opening.** In a dungeon the land map's key (M, `landMap`) opens it: the view goes into the player's eyes and the
+  [[Held Map]]'s parchment rises in their gauntlets as on the land, bare (`HeldMap.openBare`), and the dungeon is inked
+  on its map, under the gauntlets (`HelmMap.footFrame`'s `sheet`, `DungeonDrawers.drawMap`). M again or Escape shuts
+  it, and the parchment is lowered with the dungeon still inked on it; the eyes go back as they were. The key strip
+  offers M for the map in a dungeon as on land. The interface shows nothing but the map's own words and marks, on the
+  parchment, and the controls' sheet. The player stands still while it is up, as with the held map (the frame takes it
+  as `looking`), and the pointer is let go. While it is up every key is the map's, so nothing in the game behind it
+  acts; a key held goes on turning or panning it, but a held M never shuts it again. Its paper is the parchment's map:
+  the view, its rest and its zoom are laid out on it, and the pointer and the wheel are read where it lies.
 - **The view** (`mapCamera.ts`). The plan seen along one line, no perspective: a point (x east, y south, z up) lies at
   u = a cos(yaw) - b sin(yaw), v = (a sin(yaw) + b cos(yaw)) sin(pitch) - (z - z0) cos(pitch) from the paper's middle,
   times the scale, where (a, b) is the point less the view's middle and z0 the floor looked at; pitch a quarter turn
@@ -69,21 +72,22 @@ Only what the player has walked or seen is drawn, never the whole dungeon.
   each, so a great dungeon's are a few thousand letters, with the layout's print (its columns, rows and storeys and a
   sum of its cells): a map kept for another layout of the dungeon is dropped, and the map starts afresh.
 - **The ink** (`mapShaders.ts`, `mapInk.ts`). The map draws the dungeon's own mesh, the very buffers the dungeon's
-  view holds (`DungeonView.mesh`), with two pipelines of its own on the game's device, into targets of its own, then
-  over the finished picture. Each cell's word (walked or seen, a flight's, a landmark's) goes to the device only when
-  the reveal has grown. The first pass draws each face whose normal looks toward the eye, so a room's near wall
-  is never drawn and the room lies open from any side; only where its cell (read a little into the room it faces, on
-  the storey its height lies in, or the storey over where a landmark's cell there lies up to 3 m over it, so a pit or a
-  shaft sunk under its floor is its own storey's) is walked or seen, and only under the cut, 2.6 m over the floor looked
-  at. A face keeps its full ink down to 2 m under the cut and fades to 0.3 over the next 8 m. It writes a face's facing
-  and shade into one target and its strength, its pencil and its depth into a second: floors (facing up more than
-  cos 70) a graphite (74, 74, 80) wash with 1 m flagstones in running bond (joints 0.24, doubled where a stone would be
-  under 10 px), ceilings 0.18, walls washed by a light from the paper's upper left however it is turned with upright
-  hatching on the shaded side, and a flight's risers a faint 0.15 with no crease against their treads, so a stair does
-  not read as a black band. The second pass inks (58, 40, 22) where the drawing starts or stops, where neighbouring
-  facings' dot is under 0.8, and where the depth bends by over 0.3 m across a pixel, the pen trembling by noise (0.6 to
-  2.2 px) and the line max(1, round(min(2.5, 0.6 + 0.1 x scale))) px, all over parchment (238, 222, 190) with a faint
-  grain.
+  view holds (`DungeonView.mesh`), with two pipelines of its own on the game's device, into targets of its own the
+  size of the parchment's map, then inked onto the parchment there, after the held map's own ink and before its
+  gauntlets, cut to the screen while it rises. Each cell's word (walked or seen, a flight's, a landmark's) goes to the
+  device only when the reveal has grown. The first pass draws each face whose normal looks toward the eye, so a room's
+  near wall is never drawn and the room lies open from any side; only where its cell (read a little into the room it
+  faces, on the storey its height lies in, or the storey over where a landmark's cell there lies up to 3 m over it, so a
+  pit or a shaft sunk under its floor is its own storey's) is walked or seen, and only under the cut, 2.6 m over the
+  floor looked at. A face keeps its full ink down to 2 m under the cut and fades to 0.3 over the next 8 m. It writes a
+  face's facing and shade into one target and its strength, its pencil and its depth into a second: floors (facing up
+  more than cos 70) a graphite (74, 74, 80) wash with 1 m flagstones in running bond (joints 0.24, doubled where a stone
+  would be under 10 px), ceilings 0.18, walls washed by a light from the paper's upper left however it is turned with
+  upright hatching on the shaded side, and a flight's risers a faint 0.15 with no crease against their treads, so a
+  stair does not read as a black band. The second pass inks (58, 40, 22) where the drawing starts or stops, where
+  neighbouring facings' dot is under 0.8, and where the depth bends by over 0.3 m across a pixel, the pen trembling by
+  noise (0.6 to 2.2 px) and the line max(1, round(min(2.5, 0.6 + 0.1 x scale))) px, ink alone: the ink and the wash are
+  laid over the held map's parchment, which shows wherever neither covers it.
 - **The marks** (`mapPaper.ts`), laid by the interface over the ink: the player's caret, red, turned with the map;
   the company's carets, blue, each named under the pointer; the way in's staff, pulsing, once seen; the return portal
   once seen; each flight's steps, on the storey looked at, near its head from over and near its foot from under,

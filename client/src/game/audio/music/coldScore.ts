@@ -76,6 +76,79 @@ const BREAK_CALL = tune('B3:1 F#4:2 E4:1 D4:1 | r:5 | B3:1 F#4:2 A4:1 B4:1 | F#4
 const VAMP_LINE = tune('F#5:5 | D5:3 B4:2 | D5:3 B4:2 | C#5:5');
 const DOWN_LINE = tune('B3:1 F#4:4 | E4:2 D4:3 | D4:5 | r:5 | E4:3 G4:2 | B4:5 | r:5 | r:5');
 
+/** A fight's tune: its sections' harmonies and the lines laid over them, at its own tempo. The family's first and its
+ *  second share the band, the feels, the grooves and the fills. */
+interface FightTune {
+  readonly name: string;
+  readonly bpm: number;
+  readonly sections: typeof SECTIONS;
+  readonly theme: Phrase;
+  readonly counter: Phrase;
+  readonly fiddleTune: Phrase;
+  readonly hornUnder: Phrase;
+  readonly breakCall: Phrase;
+  readonly vampLine: Phrase;
+  readonly downLine: Phrase;
+}
+type Phrase = ReturnType<typeof tune>;
+const FIRST: FightTune = {
+  name: 'cold-fight',
+  bpm: BPM,
+  sections: SECTIONS,
+  theme: THEME,
+  counter: COUNTER,
+  fiddleTune: FIDDLE_TUNE,
+  hornUnder: HORN_UNDER,
+  breakCall: BREAK_CALL,
+  vampLine: VAMP_LINE,
+  downLine: DOWN_LINE,
+};
+
+/** The second tune: the blizzard's lament to the first's march, at 100, in long notes falling where the first's call
+ *  leaps: its theme sinks from F sharp to the low B and climbs the chords back; its halves turn through E minor and C;
+ *  its break's call reaches the high D and settles on C sharp. Every note held a beat or more keeps a tone of both its
+ *  own chord and the turned one under it. */
+const SECOND: FightTune = {
+  name: 'cold-fight-lament',
+  bpm: 100,
+  sections: {
+    vamp: { harmony: 'Bm | G | Bm | F#m | Bm | G | Em | F#m', next: ['a1', 'b'], opens: true },
+    a1: {
+      harmony: 'Bm | G | D | A | Bm | Em | G | F#m',
+      turn: 'Bm | Em | D | F#m | Bm | G | C | F#m',
+      next: ['a2', 'b'],
+    },
+    a2: {
+      harmony: 'Em | Bm | C | G | Em | D | C/F#m | Bm',
+      turn: 'G | D | Em | C | G | Bm | C/F#m | Bm',
+      next: ['b', 'break', 'down', 'a1'],
+    },
+    b: { harmony: 'D | A | Bm | G | D | A | C | F#m', next: ['a1', 'break', 'down'] },
+    break: { harmony: 'Bm | G | Bm | F#m | Bm | G | Bm | F#m', next: ['a1', 'b', 'vamp'], opens: true },
+    down: { harmony: 'Bm | Bm | Em | Em | G | G | C | F#m', next: ['a1', 'b', 'break', 'vamp'] },
+  },
+  theme: tune(
+    'F#4:2 D4:1 B3:2 | E4:2 G4:1 B4:2 | A4:3 F#4:2 | E4:2 C#4:1 A3:2' +
+      ' | B3:1 D4:1 F#4:1 A4:2 | G4:2 E4:1 D4:2 | E4:2 D4:1 G3:2 | C#4:3 F#4:2' +
+      ' | G4:2 B4:1 E4:2 | F#4:2 A4:1 D4:2 | E4:2 G4:1 A4:2 | D4:2 E4:1 G4:2' +
+      ' | B4:3 A4:2 | F#4:2 E4:1 D4:2 | E4:2 G4:1 C#4:2 | B3:5',
+  ),
+  counter: tune(
+    'r:1 B4:1 D5:1 F#5:2 | G5:3 E5:2 | D5:1 F#5:1 A5:1 F#5:2 | C#5:2 E5:1 A5:2' +
+      ' | r:1 F#5:1 E5:1 D5:2 | B4:2 D5:1 E5:2 | G5:3 D5:2 | A5:2 E5:1 C#5:2' +
+      ' | D5:2 E5:1 G5:2 | F#5:3 E5:2 | G5:2 E5:1 D5:2 | E5:2 A5:3' +
+      ' | G5:2 E5:1 B4:2 | A5:2 F#5:1 D5:2 | E5:2 C5:1 C#5:2 | D5:2 B4:3',
+  ),
+  fiddleTune: tune(
+    'A5:3 F#5:1 D5:1 | E5:3 C#5:2 | D5:2 F#5:1 B5:2 | G5:3 D5:2' +
+      ' | F#5:2 A5:1 D5:2 | C#5:3 E5:2 | E5:2 G5:1 C5:2 | C#5:5',
+  ),
+  hornUnder: tune('A3:3 F#3:2 | C#4:3 A3:2 | D4:3 B3:2 | B3:3 G3:2 | F#3:3 D4:2 | E4:3 C#4:2 | G3:3 E4:2 | F#3:3 A3:2'),
+  breakCall: tune('F#4:1 B4:2 A4:1 F#4:1 | r:5 | F#4:1 B4:2 D5:1 B4:1 | C#5:5'),
+  vampLine: tune('D5:5 | B4:3 D5:2 | E5:3 G5:2 | F#5:5'),
+  downLine: tune('D4:1 F#4:4 | B3:5 | E4:2 G4:3 | r:5 | D4:3 B3:2 | G3:5 | r:5 | r:5'),
+};
+
 /** A feel: how the strings shiver (held, bowed again on the bar's two, or the root in octaves), the gusts (the bars
  *  of four they blow in, and the beat), the wood's ticks, the heart, the low strings' ten eighths (which of the
  *  chord's ten, velocity), the bass's figure and the air's voicing. The drums' groove is the feel's too. */
@@ -229,7 +302,12 @@ interface Line {
 
 /** The bars under the tunes: the bed in the feel's bass and voicing, the shiver, the gusts, the ticks and the slow
  *  heart, the low strings, the drums and timpani, and the peak's choir and the swell into the next take. */
-function underneath(w: Write, bars: readonly Held<Chord>[][], { feel, drive, section, voice }: Line): void {
+function underneath(
+  w: Write,
+  bars: readonly Held<Chord>[][],
+  { feel, drive, section, voice }: Line,
+  bpm: number,
+): void {
   const { shiver, gusts, ticks, heart, ostinato, bass, voicing } = FEELS[feel] ?? FEELS[0]!;
   // A take voiced as another feel strikes its bed again each bar, so no bar of it sounds as its feel's other take.
   for (const { chord: name, bar, beat, beats } of runsOf(bars, BEATS, voice !== undefined)) {
@@ -275,7 +353,7 @@ function underneath(w: Write, bars: readonly Held<Chord>[][], { feel, drive, sec
     if (bar === 4 && driven > 0) w.hit('china', bar, 0, 80);
     if (bar % 4 === 3)
       roll((beat, velocity) => w.note('timpani', bar, beat, 0.22, chordOn(3).timp, velocity), 3, 2, 46, 96);
-    if (bar === bars.length - 1) w.hit('riser', bars.length, -(1.6 * BPM) / 60, 84);
+    if (bar === bars.length - 1) w.hit('riser', bars.length, -(1.6 * bpm) / 60, 84);
   });
 }
 
@@ -283,7 +361,9 @@ function underneath(w: Write, bars: readonly Held<Chord>[][], { feel, drive, sec
  *  the peak; or answered, the fiddle taking its second four bars an octave up while the horn takes the counter-line
  *  under; or on the turned chords with the fiddle held high. The fiddle's tune over the horns; or the horn taking it
  *  under the fiddle; or the two answering. The break's call, the horn's or the fiddle's; the breakdown's call. */
-function tunes(w: Write, bars: readonly Held<Chord>[][], { section, lead }: Line): void {
+function tunes(w: Write, bars: readonly Held<Chord>[][], { section, lead }: Line, tuned: FightTune): void {
+  const { theme: THEME, counter: COUNTER, fiddleTune: FIDDLE_TUNE, hornUnder: HORN_UNDER } = tuned;
+  const { breakCall: BREAK_CALL, vampLine: VAMP_LINE, downLine: DOWN_LINE } = tuned;
   const half = section === 'a2' ? 8 : 0;
   const part = { from: half, to: half + 8 };
   if (section === 'vamp') {
@@ -347,12 +427,12 @@ const TAKES: readonly Line[] = [
   { section: 'down', feel: 2, lead: 0, drive: 0 },
 ];
 
-/** The fight: every take, every layer in its role. */
-const fight = (): Song =>
+/** A fight in `tuned`: every take, every layer in its role. */
+const fight = (tuned: FightTune): Song =>
   makeForm(
-    { ...SONG, name: 'cold-fight', level: LEVEL },
+    { ...SONG, name: tuned.name, bpm: tuned.bpm, level: LEVEL },
     TAKES.map((line): TakeSpec<Track, Drum> => {
-      const { harmony: text, turn, next, opens } = SECTIONS[line.section];
+      const { harmony: text, turn, next, opens } = tuned.sections[line.section];
       const bars = harmony(line.turn && turn ? turn : text);
       return {
         section: line.section,
@@ -360,8 +440,8 @@ const fight = (): Song =>
         next,
         opens,
         write: (w) => {
-          underneath(w, bars, line);
-          tunes(w, bars, line);
+          underneath(w, bars, line, tuned.bpm);
+          tunes(w, bars, line, tuned);
         },
       };
     }),
@@ -435,7 +515,8 @@ const secondVictory = (): Song =>
 
 /** Cold's fight score: the fight, its two cadences and two victories, heard in turn, and its defeat. */
 export const coldScore = () => ({
-  song: fight(),
+  song: fight(FIRST),
+  second: fight(SECOND),
   cadence: cadence(),
   victory: victory(),
   defeat: defeat(),

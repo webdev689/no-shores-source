@@ -14,6 +14,7 @@ code:
   - client/src/combat/blood/view.ts#BloodView
   - client/src/combat/fightBlood.ts#FightBlood
   - client/src/combat/fightBlood.ts#surfacesOf
+  - client/src/boxesNear.ts#boxesNear
 ---
 # Blood
 
@@ -32,6 +33,10 @@ boxes, kept from the node's first spawn so its marks keep their centimetres far 
   block's top below it within 3 m, or, one drop in four, a ceiling above it within 4 m; one that finds none leaves
   nothing. The pool is laid at once; every other drop flies to its mark on an arc solved to end there and is drawn in
   flight. A drop that came down at a slant streaks along its travel; one on a wall runs down it.
+- **The boxes a drop meets.** A drop's ray reads only the boxes near it: a place's boxes are binned on 8 m squares
+  once their list has been asked about eight times (`boxesNear`), and a list made anew in place, a Breach's as its
+  slabs stand, is binned again. The plates' sight, the camera's boom, a footstep's ground and a shot's mark read them
+  the same way. Among 22,000 boxes a kill's blood takes under a millisecond (measured offline).
 - **The throw.** A player's swing leans every drop but the pool the way its blade went, as DFO's swing throw has it:
   DaggerBlood's push for the stroke, taken in the striker's frame along the way it struck, 0.08 m a unit. A cut to the
   left or the right, level or downward, throws it 0.6 m that way, an upward cut 0.4 m back at the striker, and a

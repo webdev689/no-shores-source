@@ -75,7 +75,8 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
   the first person's weapon keeps its size, zoomed by aiming alone (`handsZoom`)
   ([[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]). Where a block or the ground stands
   between the head and the boom's end, the boom comes in to stand 0.25 m short of it, eased in fast and let out slowly
-  so it never snaps (`boomFollowed`, `boom.ts`); however it eases it stands no nearer a block or the ground than 0.12 m,
+  so it never snaps (`boomFollowed`, `boom.ts`), reading only the blocks near the boom ([[Blood]], "The boxes a drop
+  meets"); however it eases it stands no nearer a block or the ground than 0.12 m,
   so the near plane never cuts through a wall, and indoors it shows the room from inside. A block the head stands in, as
   a room's volume, does not hold it. The page draws from it. An address asks for a camera to arrive with, as for a
   spawn: `&view=first` or `&view=third,<metres>`.

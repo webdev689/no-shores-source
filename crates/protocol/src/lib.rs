@@ -35,6 +35,7 @@ pub const PROTOCOL: u32 = include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../g
 
 mod bounty_wire;
 pub mod breach_wire;
+mod drops_wire;
 pub mod encounter_wire;
 mod field_wire;
 mod finds_wire;

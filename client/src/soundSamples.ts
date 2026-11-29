@@ -75,6 +75,8 @@ export function variantOf(count: number, last: number | undefined, roll = Math.r
  *  sound's own where not given): what the mix's ceiling leaves it. */
 export interface SamplePlay {
   readonly when?: number;
+  /** Where in its recording the play starts, seconds, from how long the recording is (its chunk, a long one's). */
+  readonly from?: (seconds: number) => number;
   readonly like?: { readonly measured: Loudness; readonly windowS: number; readonly most?: number };
 }
 
@@ -190,7 +192,7 @@ export class Samples {
       ? matchedLevel(measureOver(sound.measured, like.windowS), like.measured, like.most)
       : sound.measured.level;
     source.connect(gain).connect(out);
-    source.start(play.when ?? 0);
+    source.start(play.when ?? 0, play.from?.(sound.buffer.duration) ?? 0);
     return source;
   }
 

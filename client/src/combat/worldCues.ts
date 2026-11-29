@@ -5,6 +5,7 @@ import { SPELLS } from '../network/artMessages.ts';
 import type { FightEvent } from '../network/messages.ts';
 import type { Action, StatusName } from '../rules/fighters.ts';
 import type { Block, Mode } from '../rules/movementRules.ts';
+import { boxesNear } from '../boxesNear.ts';
 import { EVENT, HOW, landsAsSpell } from './cues.ts';
 import type { Surface } from './shotMarks.ts';
 
@@ -207,7 +208,7 @@ export function stepCue(
   const under = (block: Block) =>
     x >= block.minX && x <= block.maxX && y >= block.minY && y <= block.maxY && Math.abs(z - block.top) < ON_BLOCK_M;
   if (wooden.some(under)) return 'step.wood';
-  if (blocks.some(under)) return 'step.stone';
+  if (boxesNear(blocks, x, y, x, y).some(under)) return 'step.stone';
   return sea && (groundAt?.(x, y) ?? 0) < 0 ? 'step.water' : 'step.ground';
 }
 

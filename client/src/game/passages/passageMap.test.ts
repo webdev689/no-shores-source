@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { PassageWeb, PassageZone } from '../../rules/passageRules.ts';
+import { tableRows } from '../../heldmap/landTable.ts';
 import { lampWords, passageSheet } from './passageMap.ts';
 
 const zone = (
@@ -41,30 +42,33 @@ const web: PassageWeb = {
 };
 const patrol = { name: 'The Saltgrass Downs', at: [10_000, 1_000] as const };
 
-test('every zone of the week is a mark at its place, a mission by its kind’s glyph, the patrol zone its gate', () => {
+test('every zone of the week is a mark at its place, each deal by its kind’s own glyph, the patrol zone the way in', () => {
   const { sheet } = passageSheet(web, { here: 0, come: [], lit: [] }, 'The passages', patrol);
   assert.deepEqual(
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
-      ['vault', 'Reliquary'],
-      ['beacon', 'A lamp'],
+      ['reliquary', 'Reliquary'],
+      ['lamp', 'Lamp'],
       ['kindle', 'Kindle'],
-      ['gate', 'The Saltgrass Downs'],
+      ['passage', 'Way in'],
     ],
   );
+  const lit = passageSheet(web, { here: 0, come: [], lit: [1] }, 'The passages', patrol).sheet;
+  assert.deepEqual(lit.marks[1]?.glyph, 'litLamp', 'a lamp lit this week burns');
   const [first, , third] = sheet.marks;
   assert.ok(first && third);
   assert.equal(third.at[0] - first.at[0], 2_000, 'each at its place on the island');
 });
 
-test('each zone is named beside its mark by its foes’ levels alone, a lamp by its number, too strong in the loss’s ink', () => {
+test('each zone is named beside its mark by its foes’ levels, a lamp by its number, too strong in the loss’s ink', () => {
   const where = { here: 0, come: [], lit: [1], level: 11 };
   const { sheet } = passageSheet(web, where, 'The passages', patrol);
   assert.deepEqual(
     sheet.places.map((place) => [place.name, place.near, place.loss]),
     [
-      ['1-4', true, false],
-      ['Lamp 1 lit · 12-15', true, true],
+      ['Foes 1-4', true, false],
+      ['Lamp 1 lit · Foes 12-15', true, true],
+      ['The Saltgrass Downs', true, undefined],
     ],
     'a zone with no levels said is left unnamed, its glyph saying its kind',
   );
@@ -123,4 +127,13 @@ test('the week’s public way is inked from zone to zone along it, and no other 
   assert.deepEqual(inked[0]?.points, [sheet.marks[0]?.at, sheet.marks[2]?.at]);
   const { sheet: none } = passageSheet(web, { here: 0, come: [], lit: [] }, 'The passages', patrol);
   assert.equal(none.paths.filter((path) => path.inked).length, 0);
+});
+
+test('the table keys the web in its own words: the way in, its lamps and deals, then each kind of way, no bar', () => {
+  const { sheet } = passageSheet(web, { here: 2, come: [0], lit: [], level: 11 }, 'The passages', patrol);
+  assert.deepEqual(
+    tableRows(sheet).map((row) => row.word),
+    ['Way in', 'Lamp', 'Kindle', 'Reliquary', 'Foes too strong for you', 'The way you came', 'Other ways', 'You'],
+  );
+  assert.equal(sheet.span, Number.POSITIVE_INFINITY, 'opened whole, so no bar of lengths');
 });

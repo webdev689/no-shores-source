@@ -3,7 +3,7 @@
 // sea's padlock, the ship's arrow and the key (mapKey.ts). They are painted onto a picture of the
 // parchment that its ink pass lays down with the ink, so the gauntlets holding the map cover them as they cover the
 // parchment.
-import { FACE, INK, paintKey } from './mapKey.ts';
+import { FACE, INK, paintKey, type SeaMark } from './mapKey.ts';
 import { FILLS } from '../plus/tones.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import {
@@ -144,7 +144,30 @@ export function paintLettering(
   for (const hostile of hostiles) local(hostile.x, hostile.y, () => paintHostile(painter));
   const { ship } = lettering;
   if (ship) local(ship.x, ship.y, () => paintArrow(painter, ship.heading));
-  if (lettering.key) paintKey(painter, lettering.key, lettering.scale);
+  if (lettering.key) paintKey(painter, lettering.key, lettering.scale, (mark, x, y) => keySample(painter, mark, x, y));
+}
+
+/** A mark of the sea's chart as its key shows it, about (x, y), units: as the chart draws it, a ship pointing east. */
+function keySample(painter: Painter, mark: SeaMark, x: number, y: number): void {
+  painter.save();
+  painter.translate(x, y);
+  if (mark === 'port' || mark === 'ruin') paintAnchor(painter, mark === 'ruin');
+  else if (mark === 'lock') {
+    // Its ring is 28 units across on the chart: shrunk to the key's row.
+    painter.scale(0.5, 0.5);
+    paintLock(painter);
+  } else if (mark === 'isle' || mark === 'cove') paintIsle(painter, mark === 'isle');
+  else if (mark === 'company' || mark === 'player') paintDot(painter, mark === 'company');
+  else if (mark === 'ship') paintArrow(painter, Math.PI / 2);
+  else if (mark === 'hostile') paintHostile(painter);
+  else {
+    painter.lineWidth = 1.5;
+    painter.strokeStyle = ROUTE;
+    painter.beginPath();
+    painter.arc(0, 0, 5, 0, 2 * Math.PI);
+    painter.stroke();
+  }
+  painter.restore();
 }
 
 /** A word with its parchment halo, from `x` along `align`, its middle at `y`. */

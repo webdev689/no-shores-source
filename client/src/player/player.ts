@@ -168,8 +168,8 @@ export function shownBody(player: Player): Body {
   };
 }
 
-/** Where the player's eyes are, as drawn. */
-function headOf(player: Player, movement: MovementRules): readonly [number, number, number] {
+/** Where the player's eyes are, as drawn: where the world is heard from, in either view. */
+export function headOf(player: Player, movement: MovementRules): readonly [number, number, number] {
   const body = shownBody(player);
   return [body.x, body.y, body.z + movement.eyeHeight(body) + (player.mounted ? SADDLE : 0)];
 }

@@ -48,6 +48,8 @@ import { wrathScore } from './wrathScore.ts';
  *  moments: the cadence a fight ends on, a fight won, a fight lost. */
 export interface FightScore {
   readonly song: Song;
+  /** A second fight in a tempo and a tune of its own, heard in turn with the first by fight. */
+  readonly second?: Song;
   readonly cadence?: Song;
   readonly victory?: Song;
   readonly defeat?: Song;
@@ -114,8 +116,10 @@ export function songOf(scores: Scores, cue: Cue): Song | null {
       return null;
     case 'social':
       return scores.social[cue.piece] ?? null;
-    case 'family':
-      return scores.families[cue.family]?.song ?? null;
+    case 'family': {
+      const score = scores.families[cue.family];
+      return (cue.tune === 1 ? (score?.second ?? score?.song) : score?.song) ?? null;
+    }
     case 'roam':
       return scores.roaming[cue.family][cue.piece] ?? null;
     case 'breach':
@@ -165,6 +169,8 @@ export function askedSting(kind: 'cadence' | 'victory' | 'defeat', hearing: Hear
 /** A fight's end fades over two bars; a song giving way to another fades over a beat of its own from the bar line
  *  the next begins on, so two tempos never sound over each other for long. */
 const RESOLVE_BARS = 2;
+/** How many bars a fight's song fades in over, come out of silence on danger alone. */
+const FADE_IN_BARS = 2;
 /** The music's own ceiling, dBFS at the full volume: songs giving way to each other, and stings over them, sum
  *  under it. */
 const CEILING_DB = -1;
@@ -334,8 +340,9 @@ export class MusicDirector {
     fight: FootHeard,
     seconds: number,
     band: BandHeard | null = null,
+    below = false,
   ) {
-    this.frame(hearNode(world, node, fight), seconds, band);
+    this.frame({ ...hearNode(world, node, fight), below }, seconds, band);
   }
 
   /** A frame at sea, under the sky as the page last drew it. */
@@ -414,7 +421,9 @@ export class MusicDirector {
         : Math.max(now + START_LEAD_S, this.holdUntil);
     const player = waiting ?? this.free(now);
     if (playing && !waiting) playing.player.fade(0, when, beatOf(playing.song));
-    player.play(song, Math.max(when, this.holdUntil), { roles, level, loop });
+    // A fight's song come out of silence fades in, never cutting in whole: its danger over two bars, a blow's over one.
+    const fadeIn = loop && !leaving ? (roles.has('combat') ? 1 : FADE_IN_BARS) * barOf(song) : 0;
+    player.play(song, Math.max(when, this.holdUntil), { roles, level, loop, fadeIn });
     this.current = { player, song, roles, level };
   }
 

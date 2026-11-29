@@ -1,7 +1,9 @@
 // The held map drawn over the finished picture: the forge's parchment, the world inked on it, then the gauntlets
 // holding it. The ink is worked out a pixel at a time from the coast field, so its coasts are
 // sharp at any zoom.
+import { forgeName } from '../firstperson/fpFrames.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../firstperson/fpMotion.ts';
+import type { ForgeStore } from '../forge/store.ts';
 import { FirstPersonView } from '../firstperson/firstPersonView.ts';
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE, TEXTURE_USAGE } from '../gpu.ts';
 import type { CoastField } from './coastField.ts';
@@ -210,6 +212,24 @@ fn route_at(world: vec2f, at: vec2f) -> f32 {
 `;
 
 /** What one frame of the held map draws, screen pixels. */
+/** The forge's held-map art: the parchment, and the gauntlets' strips of 17 frames, one a set and one bare. */
+const SHEET_PATH = '@art/held-map-forge-sheet.png';
+export const HANDS_FRAMES = 17;
+const handsPath = (gauntlets: string | null) =>
+  `@art/held-map-forge-hands${gauntlets ? `-${forgeName(gauntlets)}` : ''}.png`;
+
+/** The parchment and the gauntlets' strip for a set of `gauntlets` (null bare hands), from `store`: a set the forge
+ *  drew no hands for holds the map in bare hands; null where the forge has no held-map art. */
+export async function heldArt(store: ForgeStore, gauntlets: string | null) {
+  const [sheet, hands] = await Promise.all([store.strip(SHEET_PATH), store.strip(handsPath(gauntlets))]);
+  const held = hands ?? (gauntlets ? await store.strip(handsPath(null)) : null);
+  return sheet && held ? { sheet, hands: held } : null;
+}
+
+/** What is drawn inside the parchment's map, over its ink and under the gauntlets: `ink`, device pixels, is the map's
+ *  place on `target` (a dungeon's map inked there). */
+export type InsideSheet = (encoder: GPUCommandEncoder, target: GPUTextureView, ink: Rect) => void;
+
 export interface HeldMapFrame {
   readonly screen: { readonly width: number; readonly height: number };
   /** The painting, where it is in its rise, and the map within its parchment. */
@@ -457,8 +477,8 @@ export class HeldMapView {
     return this.legs;
   }
 
-  /** Draws the held map over what `target` holds. */
-  draw(encoder: GPUCommandEncoder, target: GPUTextureView, frame: HeldMapFrame): void {
+  /** Draws the held map over what `target` holds, with what `inside` draws on its map under the gauntlets. */
+  draw(encoder: GPUCommandEncoder, target: GPUTextureView, frame: HeldMapFrame, inside?: InsideSheet): void {
     const pictures = this.pictures;
     if (!pictures) return;
     const { device } = this.gpu;
@@ -507,6 +527,7 @@ export class HeldMapView {
     pass.setBindGroup(2, legs.group);
     pass.draw(6);
     pass.end();
+    inside?.(encoder, target, ink);
     this.handsDrawer.draw(encoder, target, screen.width, screen.height, [handsQuad]);
   }
 }

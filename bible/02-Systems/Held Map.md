@@ -105,11 +105,16 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   map is up, at the helm too, where the map takes every key; the strip says "L Legend"), as a player asked
   ([[M Is the Map, N the Leave, and the Players' First Asks Are Built]]). Hidden, it is not painted, nothing keeps clear
   of it, and it stays hidden for the next map in this browser (`MapLegend`).
-- **The key** is one framed panel, a double rule of ink round a fill of the parchment's colour: "Held by" over the three
-  holders' swatches (Home, Grey Tithe, The Lattice) and words in two columns, then "Levels" and the difficulty ramp from
-  "1" to "30" ([[The Held Map Colours Each Water's Name by Its Difficulty]]).
-  Each swatch is its wash as the map shows it, over the map's parchment (`washedOver`), with the Tithe's
-  and the Lattice's hatching. It stands in a
+- **The key** is one framed panel, a double rule of ink round a fill of the parchment's colour: "Waters" over the three
+  holders' swatches ("Home waters", "The Grey Tithe", "The Lattice") and words in two columns, then "Foe levels" and the
+  difficulty ramp from "1" to "30"
+  ([[The Held Map Colours Each Water's Name by Its Difficulty]]), then "Marks" over every mark the chart draws, each beside its words in two columns
+  (`SEA_MARKS`): a port's anchor "Port", a ruin's faded one "Ruined port", the padlock "Locked sea" (halved to its row),
+  an island's ring with its tower "Island", a cove's small ring "Cove", the route's red-brown ring "Quest", the ship's
+  arrow "Your ship", the company's green dot "Your company", the players' blue "Other ships" and the hostile hull
+  "Hostile ship" ([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]).
+  Each swatch is its wash as the map shows it, over the map's parchment (`washedOver`), with the Tithe's and the
+  Lattice's hatching. It stands in a
   corner of the map whose box covers no land (the coast field asked every 4 px across it), no name, no mark
   and no hand: the corner it stands in while that stays clear, else the first clear one, lower left, lower right, upper
   left, upper right. With none clear it takes, of the place it stood, the corners and the places along the map's four
@@ -153,8 +158,9 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   - *Sizes.* In the game's face, every word at least 13 px at a 1280 × 720 screen, a port's name 15 px; every size,
     mark and line grows with the map on a larger screen (`letterScale`: the map's height over its height at
     1280 × 720, never below 1), so at 1920 × 1080 the words are 20 px and 23 px.
-  - *Hierarchy.* Ports strongest: the larger size, the darkest ink and a filled ring. Waters' names in their rings in
-    their difficulty's colour. Ruins (a dashed diamond) and nodes (a ring) in a lighter brown, `#5c4631`. The place
+  - *Hierarchy.* Ports strongest: the larger size, the darkest ink and an anchor in its ring. Waters' names in their
+    rings in their difficulty's colour. Ruins (a faded anchor) in a lighter brown, `#5c4631`; a node has no mark at sea
+    but the ring a step of the quest names. The place
     chosen is named in the route's red-brown, and a place a step of the quest walked names is ringed in it. Every word
     is haloed in the parchment's colour, 3 px, so it reads at least 4.5 : 1 over the coasts' lines and the washes.
   - *Alignment.* A place's name stands right of its mark, its middle on the mark's, 5 px from it; where the right is
@@ -245,7 +251,8 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
 The map on land speaks in icon glyphs, with little text, and a table on it says what each glyph is
 ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
 
-- **Raising.** On foot, M anywhere but in a dungeon (where it opens the [[Dungeon Map]]; a passage zone's under ground
+- **Raising.** On foot, M anywhere but in a dungeon (where it rises bare, the [[Dungeon Map]] inked on it:
+  [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]; a passage zone's under ground
   among the places it rises, the web its sheet: [[Passages]], "The passages' map"), under no land (with no menu or gear
   screen up): the view goes into the player's eyes (from third person too), and there the same painting rises in their
   gauntlets as it does at the helm. The pointer is let go to pan it. The world goes on: the player stands still and
@@ -279,10 +286,16 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     horseshoe for the Tack, a ship's wheel for the Harbourmaster, candles for the chandler, and the Postmaster, who
     keeps no stall, a sealed letter on a slate coin, the blue of his vest toward the ink; each faction's coin in its
     cloth with its banner's emblem (the Stormcallers' bolt, the Lamplighters' flame over a lamp, the Veiled's crescent
-    and star). Each site: a landing's chevrons (at each landing zone too), a public event's red-brown diamond, a gate's
-    open arch and a sealed door's barred one, an objective's target, foes' crossed blades (none for a way's patrol,
-    which walks), a beacon's tower, and a resource node's small ring with a cut stone, named in the table for the
-    island's resource ("Brineglass"; [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). The player's
+    and star); the bounty board its sign's own "!" on a gold diamond. Each site: a landing's chevrons, "Landing zone" in
+    the table where the node has several (at each landing zone too); a public event's pennant on the route's red-brown
+    diamond; a gate's open arch and a run's sealed door's barred one; where the passages lead down from a run's door,
+    steps going down on the passages' ringed disc, "Way into the passages"; each dungeon's entrance a bone skull,
+    "Dungeon", its dungeon's name lettered beside it once the room has named it (the room's word on the entrances,
+    `Entrances.named`); foes' crossed blades (none for a way's patrol, which walks); a beacon's tower, "Patrol beacon",
+    only where the beacons give patrol tasks; and a resource node's small ring with a cut stone, named in the table for
+    the island's resource ("Brineglass"; [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). Each run
+    is named beside its door; a run's end has no mark of its own
+    ([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). The player's
     red-brown arrow points where they look.
   - **What moves on it**
     ([[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]]): every
@@ -300,11 +313,16 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     rings are inked by the map's own pass each frame (`pulse_at`, at most 16 coins), so the parchment's picture is
     never painted again for them, and the gauntlets cover them as they cover the coin.
   - **The table**, framed as the sea's key is, in the corner clear of the gauntlets over the fewest glyphs and names
-    (keeping its corner while it can), the names then laid again clear of it: the land's name at its head; then each
-    glyph the land holds, once, beside what it is ("The Mage", "Public event"), in columns of at most seven; each line
-    the sheet draws, a sample of it beside its word ("Track", cased; "Path", dashed; "Walls and buildings", solid), a
-    faint or inked one (a passage web's) keyed by none; the player's arrow, "You", then "Your company" and "Other
-    players" while the map shows one; under them a bar of the ground's length at the map's zoom ("25 m").
+    (keeping its corner while it can), the names then laid again clear of it: the land's name at its head; then its
+    rows in groups (`GLYPH_GROUPS`): the keepers and the bounty board; the factions; the ways in and through (landing,
+    gate, sealed door, way into the passages, dungeon); what is met on the land (public event, patrol beacon, foes, the
+    resource); a passage web's lamps and deals; the loss's red ("Foes too strong for you") where a place is lettered in
+    it; each line the sheet draws, a sample of it beside its word ("Track", cased; "Path", dashed; a web's ways by their
+    own words; "Walls and buildings", solid; "Low walls and benches"; "Roof or arch overhead", dashed round; "Edge of
+    the area", dashed); then the player's arrow, "You", and "Your company" and "Other players" while the map shows one.
+    Each glyph is listed once, beside what it is ("The Mage", "Public event"), in columns of at most seven, a group
+    begun in a column of its own where it would not fit whole in the one before. Under them a bar of the ground's
+    length at the map's zoom ("25 m"), but on a sheet opened whole (a passage web's), which has none.
   - **Other land** (an island's): its ground, edge and landing.
 
 ## Limits

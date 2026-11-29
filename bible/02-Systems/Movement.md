@@ -63,7 +63,10 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   cell under the point it tests. Every rule still tests each of them itself, and those left out could not have held
   the point, so the answers are the whole list's to the bit, first block found included. A cell is at least 2 m a
   side, and a course has at most about 16,000 of them; building the Saltgrass Downs' grid takes a quarter of a
-  millisecond. A plain list still serves for a small course (the Test Ground's, a deck's).
+  millisecond. A plain list still serves for a small course (the Test Ground's, a deck's). A straight line between
+  two points, a look's or a noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads
+  every block a cell cannot hold (inside out, or not finite) besides, so a line is clear over the grid exactly as
+  over the whole list (`crates/combat/tests/sight.rs`).
 - **Head room.** The body is 1.8 m tall standing and 1.0 m crouched. Rising, by a jump, a climb or going over a lip,
   its head stops at the lowest underside over it: its feet stay that far below and its upward speed ends. A crouched
   body under a ceiling too low to stand stays crouched, and a crouched jump there leaves it crouched; pressed into a

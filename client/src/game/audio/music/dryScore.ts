@@ -90,6 +90,91 @@ const ANSWERS = tune(
 const VAMP_LINE = tune('E4:3.5 | F4:2 E4:1.5 | D4:3.5 | C#4:3.5');
 const DOWN_LINE = tune('A4:2 Bb4:1.5 | C#5:2 D5:1.5 | r:3.5 | r:3.5 | A4:2 Bb4:1.5 | A4:3.5 | r:3.5 | r:3.5');
 
+/** A fight's tune: its sections' harmonies and the lines laid over them, at its own tempo. The family's first and its
+ *  second share the band, the feels, the grooves and the fills. */
+interface FightTune {
+  readonly name: string;
+  readonly bpm: number;
+  readonly sections: typeof SECTIONS;
+  readonly theme: Phrase;
+  readonly counter: Phrase;
+  readonly gallop: Phrase;
+  readonly gallopUnder: Phrase;
+  readonly calls: Phrase;
+  readonly answers: Phrase;
+  readonly vampLine: Phrase;
+  readonly downLine: Phrase;
+}
+type Phrase = ReturnType<typeof tune>;
+const FIRST: FightTune = {
+  name: 'dry-fight',
+  bpm: BPM,
+  sections: SECTIONS,
+  theme: THEME,
+  counter: COUNTER,
+  gallop: GALLOP,
+  gallopUnder: GALLOP_UNDER,
+  calls: CALLS,
+  answers: ANSWERS,
+  vampLine: VAMP_LINE,
+  downLine: DOWN_LINE,
+};
+
+/** The second tune: the sandstorm's march to the first's gallop, slower (132), about D minor where the first leans
+ *  on A: its theme climbs the D minor chord and falls through C to the A, its gallop a dancer's line answering itself,
+ *  its break's call the chord's climb alone. Every note held a beat or more keeps a tone of both its own chord and the
+ *  turned one under it. */
+const SECOND: FightTune = {
+  name: 'dry-fight-sandstorm',
+  bpm: 132,
+  sections: {
+    vamp: { harmony: 'Dm | Dm | A | A | Dm | Dm | Bb | A', next: ['a1', 'b1'], opens: true },
+    a1: {
+      harmony: 'Dm | Bb | Gm | A | Dm | C | Bb | A',
+      turn: 'Dm | Gm | Bb | A | F | C | Gm | A',
+      next: ['a2'],
+    },
+    a2: {
+      harmony: 'F | C | Dm | Bb | Gm | Dm | Bb/A | A',
+      turn: 'Dm | C | F | Gm | Bb | Dm | Gm/A | A',
+      next: ['b1', 'break', 'down', 'a1'],
+    },
+    b1: { harmony: 'Gm | Dm | A | Dm | Bb | F | Gm/A | A', next: ['b2'] },
+    b2: { harmony: 'Gm | Dm | A | Dm | Bb | Gm | Bb/A | Dm', next: ['a1', 'break', 'down'] },
+    break: { harmony: 'Dm | A | Dm | A | Dm | Bb | Gm | A', next: ['a1', 'b1', 'vamp'], opens: true },
+    down: { harmony: 'Dm | Dm | Bb | Bb | Gm | Gm | A | A', next: ['a1', 'b1', 'break', 'vamp'] },
+  },
+  theme: tune(
+    'D5:1.5 F5:1 A5:1 | G5:1 F5:.5 D5:2 | Bb4:1 C5:.5 D5:.5 F5:1.5 | E5:2 C#5:.5 A4:1' +
+      ' | A4:1 C5:1 D5:1.5 | E5:1 G5:.5 E5:.5 C5:1.5 | D5:1 F5:1 G5:1.5 | E5:1 C#5:1 A4:1.5' +
+      ' | C5:1 D5:.5 F5:2 | G5:1.5 E5:1 D5:1 | F5:1 A5:1 D5:1.5 | C5:1 D5:1 G5:1.5' +
+      ' | F5:1 G5:.5 F5:.5 D5:1.5 | A5:1.5 F5:1 D5:1 | F5:1 D5:1 E5:1.5 | A4:3.5',
+  ),
+  counter: tune(
+    'A3:2 D4:1.5 | D4:2 Bb3:1.5 | G3:2 D4:1.5 | C#4:2 E4:1.5 | F4:2 C4:1.5 | E4:2 G4:1.5 | F4:2 D4:1.5 | E4:3.5' +
+      ' | A3:2 C4:1.5 | G3:2 E4:1.5 | D4:2 F4:1.5 | G4:2 F4:1.5 | D4:2 Bb3:1.5 | A3:2 D4:1.5 | G3:2 E4:1.5 | C#4:3.5',
+  ),
+  gallop: tune(
+    'G5:.5 F5:.5 D5:.5 G5:.5 F5:.5 D5:1 | A5:.5 G5:.5 F5:.5 A5:.5 G5:.5 F5:1 | E5:1 C#5:1 A4:1.5' +
+      ' | D5:.5 E5:.5 F5:.5 E5:.5 D5:.5 A4:1 | F5:.5 D5:.5 Bb4:.5 D5:.5 F5:.5 Bb5:1 | A5:1 F5:1 C5:1.5' +
+      ' | G5:.5 F5:.5 D5:1 E5:1.5 | A4:2 E5:1.5' +
+      ' | D5:.5 D5:.5 G5:.5 F5:.5 D5:.5 G5:1 | F5:.5 F5:.5 A5:.5 G5:.5 F5:.5 D5:1 | C#5:1 E5:1 A5:1.5' +
+      ' | F5:1 E5:.5 D5:.5 C5:.5 D5:1 | Bb4:.5 D5:.5 F5:.5 D5:.5 Bb4:.5 F5:1 | G5:1 Bb5:1 G5:1.5' +
+      ' | F5:.5 D5:.5 Bb4:1 C#5:1.5 | D5:3.5',
+  ),
+  gallopUnder: tune(
+    'D4:2 Bb3:1.5 | F4:2 A3:1.5 | E4:2 C#4:1.5 | F4:2 D4:1.5 | D4:2 F4:1.5 | C4:2 A3:1.5 | D4:2 E4:1.5 | C#4:3.5' +
+      ' | Bb3:2 D4:1.5 | A3:2 F4:1.5 | E4:2 A3:1.5 | D4:3.5 | F4:2 D4:1.5 | Bb3:2 D4:1.5 | D4:2 C#4:1.5 | D4:3.5',
+  ),
+  calls: tune(
+    'D5:1 F5:1 A5:1.5 | r:3.5 | F5:1 E5:.5 D5:.5 A4:1.5 | r:3.5' +
+      ' | D5:1 F5:1 A5:1.5 | r:3.5 | G5:1 F5:1 D5:.5 Bb4:1 | A4:3.5',
+  ),
+  answers: tune('r:3.5 | E5:1 C#5:1 A4:1.5 | r:3.5 | C#5:1 E5:1 A5:1.5 | r:3.5 | D5:1 F5:1 Bb5:1.5 | r:3.5 | r:3.5'),
+  vampLine: tune('A3:3.5 | F4:2 D4:1.5 | D4:3.5 | C#4:3.5'),
+  downLine: tune('D5:2 F5:1.5 | A5:2 F5:1.5 | r:3.5 | r:3.5 | G5:2 D5:1.5 | Bb4:3.5 | r:3.5 | r:3.5'),
+};
+
 /** A feel: the cellos' rub (beat, B flat or A, length), the heart and the sand under it, the oud's figure (beat, which
  *  of the chord's seven, velocity), the bass's figure and the pad's voicing. The drums' groove is the feel's too. */
 interface Feel {
@@ -258,7 +343,12 @@ interface Line {
 
 /** The bars under the tunes: the bed in the feel's bass and voicing, the rub with the heart and the sand, the oud,
  *  the drums and the timpani, and the peak's choir, stabs and the swell into the next take. */
-function underneath(w: Write, bars: readonly Held<Chord>[][], { section, feel, drive, voice }: Line): void {
+function underneath(
+  w: Write,
+  bars: readonly Held<Chord>[][],
+  { section, feel, drive, voice }: Line,
+  bpm: number,
+): void {
   const { rub, heart, sand, oud, bass, voicing } = FEELS[feel] ?? FEELS[0]!;
   // A take voiced as another feel strikes its bed again each bar, so no bar of it sounds as its feel's other take.
   for (const { chord: name, bar, beat, beats } of runsOf(bars, BEATS, voice !== undefined)) {
@@ -295,7 +385,7 @@ function underneath(w: Write, bars: readonly Held<Chord>[][], { section, feel, d
     if (bar === 0 && driven > 0) w.hit('crash', bar, 0, 100);
     if (bar === bars.length - 1) {
       roll((beat, velocity) => w.note('timpani', bar, beat, 0.22, chordOn(2).timp, velocity), 2, 1.5, 50, 96);
-      w.hit('riser', bars.length, -(1.6 * BPM) / 60, 84);
+      w.hit('riser', bars.length, -(1.6 * bpm) / 60, 84);
     }
     if (section !== 'vamp' && driven > 0)
       for (const beat of bar % 2 ? [2] : GROUPS)
@@ -308,7 +398,9 @@ function underneath(w: Write, bars: readonly Held<Chord>[][], { section, feel, d
  *  under it on the turned chords; the brass under it at the peak. The gallop on the reed over the strings; or on the
  *  strings, the reed over them; or traded two bars at a time. The break's calls, the reed's or the strings' answered;
  *  the breakdown's call alone; a vamp's entry. */
-function tunes(w: Write, { section, lead }: Line): void {
+function tunes(w: Write, { section, lead }: Line, tuned: FightTune): void {
+  const { theme: THEME, counter: COUNTER, gallop: GALLOP, gallopUnder: GALLOP_UNDER } = tuned;
+  const { calls: CALLS, answers: ANSWERS, vampLine: VAMP_LINE, downLine: DOWN_LINE } = tuned;
   const half = section === 'a2' || section === 'b2' ? 8 : 0;
   const part = { from: half, to: half + 8 };
   if (section === 'vamp') {
@@ -379,12 +471,12 @@ const TAKES: readonly Line[] = [
   { section: 'down', feel: 2, lead: 0, drive: 0 },
 ];
 
-/** The fight: every take, every layer in its role. */
-const fight = (): Song =>
+/** A fight in `tuned`: every take, every layer in its role. */
+const fight = (tuned: FightTune): Song =>
   makeForm(
-    { ...SONG, name: 'dry-fight', level: LEVEL },
+    { ...SONG, name: tuned.name, bpm: tuned.bpm, level: LEVEL },
     TAKES.map((line): TakeSpec<Track, Drum> => {
-      const { harmony: text, turn, next, opens } = SECTIONS[line.section];
+      const { harmony: text, turn, next, opens } = tuned.sections[line.section];
       const bars = harmony(line.turn && turn ? turn : text);
       return {
         section: line.section,
@@ -392,8 +484,8 @@ const fight = (): Song =>
         next,
         opens,
         write: (w) => {
-          underneath(w, bars, line);
-          tunes(w, line);
+          underneath(w, bars, line, tuned.bpm);
+          tunes(w, line, tuned);
         },
       };
     }),
@@ -469,7 +561,8 @@ const secondVictory = (): Song =>
 
 /** Dry's fight score: the fight, its two cadences and two victories, heard in turn, and its defeat. */
 export const dryScore = () => ({
-  song: fight(),
+  song: fight(FIRST),
+  second: fight(SECOND),
   cadence: cadence(),
   victory: victory(),
   defeat: defeat(),

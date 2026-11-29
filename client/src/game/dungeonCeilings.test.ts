@@ -31,6 +31,20 @@ test('a vault rises across the narrower side, from its walls to over the middle,
   assert.ok(Math.abs(height(4.0, 6.4) - height(12.0, 6.4)) < 1e-9, 'the same all along');
 });
 
+test("a vault meets its end walls in its arch, however long the room and however the wall's place is summed", () => {
+  const short: string[] = [];
+  for (let width = 2; width <= 12; width++) {
+    const layout = roomOf('vault');
+    const [room] = layout.rooms;
+    const long = { ...layout, rooms: [{ ...room, width }] } as DungeonLayout;
+    // The east end wall as the mesh places a cell's side: its middle and half a cell on.
+    const east = (width + 0.5) * long.cell + long.cell / 2;
+    const over = ceilingHeights(long)(6)(east, 6.4);
+    if (Math.abs(over - 5.6) > 1e-9) short.push(`${width} cells: ${over} m at x ${east}`);
+  }
+  assert.deepEqual(short, [], 'the arch 1.6 m over the walls at its end, as along its length');
+});
+
 test('a dome is highest over its middle and falls to its walls round it', () => {
   const height = ceilingHeights(roomOf('dome'))(7);
   const middle = height(8, 6.4);
