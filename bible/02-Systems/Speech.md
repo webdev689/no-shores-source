@@ -11,6 +11,9 @@ code:
   - client/src/speech/overheads.ts#Overheads
   - client/src/speech/place.ts#overheadPlace
   - client/src/speech/dialogue.ts#dialogueNode
+  - client/src/speech/talk.ts#playTalk
+  - client/src/speech/talk.ts#talksOf
+  - client/src/speech/replies.ts#repliesNode
   - client/src/speech/dialogue.ts#continueDialogue
   - client/src/speech/pace.ts#movesOnByItself
   - client/src/game/npc/npcSpeech.ts#sayInScreen
@@ -68,6 +71,26 @@ types each line as it is heard, and short barks over a speaker's head, their wor
   stand under every layer, the box among them. Words still to be typed are laid unseen, so the typed never reflow. A
   screen reader hears each line once, whole, with its speaker's name, once it is typed; while a named speaker's words
   are up the HUD gives way to the box.
+- **Talks and replies**, as the owner set them
+  ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]],
+  "Replies, new with it"). A story file may hold `talks`: each a scene that asks, 2 to 4 replies and, if wanted, a reel
+  played first (`talksOf`, `playTalk`). Once the asking scene's last line is typed, the replies are listed under it in
+  the box, as The Witcher 3's and Skyrim's are: a row each over a rule, its number dim at its left, the one chosen lit
+  in brass with a brass bar at its edge, one already asked faded (`repliesNode`). The arrows or W and S move the
+  choice, kept within the list, 1 to 4 pick one, and Continue picks the one chosen; the pad's D-pad walks them and its
+  A picks; a free pointer chooses what it moves over and picks what it clicks, and its click off them picks none
+  (a locked pointer's click is Continue's). The box
+  then takes the pointer, and a press of a key or button the replies use acts on nothing else (a 3 picks the third and
+  does not heal), though W or S held still walks; under a window the keys are the window's. The replies wait for a pick
+  under either pace, in a fight too. A reply is the player's choice, not a line, so it is never voiced; a screen
+  reader hears the line with the replies after it, each by its number, and each reply the keys move to. Its answer is a
+  scene of its own, and once it is said the replies are listed again under its last line, the choice on the first not
+  yet asked, until the player picks carry on, the last reply and the only one that ends the talk, whose scene is said
+  last. What the player picks changes only what is said. A talk's reel is played through the hook the talk is given,
+  which it waits on; until the story's pictures are drawn, the hook ends at once. A story file may hold `reels` too,
+  each told by one speaker over its plates (a picture, its seed, its seconds, the frame it pans from and to, and the
+  lines heard over it), whose lines the dialogue check holds to a line's words and marks but not to a scene's 8 or a
+  turn's 2 ([[Dialogue]]).
 - **Barks** stand over the speaker's head, typed and voiced as the box's lines are, held a second once typed, then
   faded. A new bark over a head replaces the last.
 
