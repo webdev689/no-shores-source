@@ -93,6 +93,7 @@ code:
   - client/src/combat/barDraw.ts#barFrame
   - client/src/plus/meter.ts#Meter
   - client/src/ui/stack.ts#Stack
+  - client/src/ui/windowMotion.ts#WindowMotion
   - client/src/plus/compass.ts#compassPlace
   - client/src/plus/compass.ts#markPlace
   - client/src/game/seaHud.ts#seaShipMarks
@@ -336,6 +337,15 @@ below).
 - **Modal.** A node marked `modal` (the menu, and each window that stands over the game while it is up) holds the
   keys and the pad while it is laid: focus walks only among what acts inside the topmost one, focus left outside it
   is let go, and Enter, Space and A press nothing outside it. Its scrim still takes the pointer.
+- **Windows unfold and fold** (`windowMotion.ts`, [[Windows Unfold and Fold as DFO's Do]], [[Pick - Window Motion]]).
+  Each window (a node marked `modal`, and the landing's question at sea, which `unfolds`) opens from a seam across its
+  middle in eight steps over 0.24 s, the band reaching 24 px past its box so its frame and shadow come with it, drawn
+  1.9 times as bright at first and as painted by its end; it and the world's dimming behind it (a solid fill that holds
+  it, or stands beside it over the screen) fade in over 0.18 s. Once it goes, its afterimage as last drawn folds back to
+  the seam in six steps over 0.18 s, brightening and fading, over what is laid there now; it is drawn but never laid,
+  so nothing in it takes the pointer or the keys, and the window itself takes both from its first frame. A window
+  inside another (the Journal's timers) moves on its own. With motion reduced it only fades, in over 0.12 s and out
+  over 0.1 s.
 - **Controls.** A press with words, a toggle, a slider (dragged, or stepped by its arrows or the pad's left and right,
   each step said to a screen reader) and a choice from a list that opens under it and shuts on Escape or a press
   anywhere else are built once, for every screen (`controls.ts`).
@@ -882,7 +892,7 @@ down; pressed, or T, it drops the timers from the Journal's top
 the menu, stands the player's banner ([[The Menu's Tabs Fill Its Top, Its Banner Under Them]]): their emblem drawn to
 the banner's width at three times its cells, so it is never cut off, their name, level, Prestige and Defense over it,
 and their Aurem at its end, left blank on the Inventory, which shows it. Once shown it stays, though the room's word
-goes; only its numbers wait for it. It opens with a short stepped rise; the world behind is dimmed, the pointer is free,
+goes; only its numbers wait for it. It unfolds as every window does; the world behind is dimmed, the pointer is free,
 the game's keys and the HUD under it rest, and the focus stays within it, marked in white. Its window is modal: Tab, the
 arrows and the pad walk only its presses, and Enter presses nothing under it; Escape or the pad's B steps back. A
 focused press that goes (dismantled, worn, sold, moved) gives the focus to the one beside it, else to the chosen tab. On

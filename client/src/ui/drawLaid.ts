@@ -10,6 +10,13 @@ import { type Box, type Colour, colourOf } from './quads.ts';
 import { type Laid as Glyph, layLine, lineHeight } from './text.ts';
 import type { UiRenderer } from './uiRenderer.ts';
 
+/** How an entry is drawn this frame in place of how it was laid. */
+export interface Moved {
+  readonly clip: Box;
+  readonly fade: number;
+  readonly bright: number;
+}
+
 /** What drawing needs of the interface's state. */
 export interface DrawState {
   readonly clock: number;
@@ -18,6 +25,8 @@ export interface DrawState {
   readonly state: (laid: Laid) => State;
   /** How far each field's words are scrolled to keep its caret in sight; kept between frames. */
   readonly fieldScroll: Map<string, number>;
+  /** How an entry is drawn in place of how it was laid, as a window unfolds (`windowMotion.ts`). */
+  readonly motion?: ((laid: Laid) => Moved | undefined) | undefined;
 }
 
 const SELECTION = 'rgba(243,207,106,0.35)';
@@ -127,19 +136,22 @@ export function drawLaid(ui: UiRenderer, laid: readonly Laid[], scale: number, s
   const inkOf = (each: Laid | null): string => (each ? (ink.get(each) ?? inkOf(each.parent)) : TONES.ink);
   const shiftOf = (each: Laid | null): number => (each ? (shift.get(each) ?? 0) + shiftOf(each.parent) : 0);
   for (const each of laid) {
-    const { node, fade } = each;
+    const { node } = each;
+    const motion = state.motion?.(each);
+    const fade = motion?.fade ?? each.fade;
     if (fade <= 0) continue;
+    ui.quads.bright = motion?.bright ?? 1;
     const moved = shiftOf(each.parent);
     const box = { ...each.box, x: each.box.x + moved, y: each.box.y + moved };
     // Out of its clip's sight (a list's rows scrolled away), its shadows and frame too, nothing of it is drawn; its
     // words' colour still passes on.
-    const seen = meet(grown(box, SHADE_REACH), each.clip);
+    const seen = meet(grown(box, SHADE_REACH), motion?.clip ?? each.clip);
     if (seen.width <= 0 || seen.height <= 0) {
       if (node.role) ink.set(each, LOOKS[node.role][node.state ?? state.state(each)].word);
       continue;
     }
     const device = scaled(box, scale);
-    const clip = scaled(each.clip, scale);
+    const clip = scaled(motion?.clip ?? each.clip, scale);
     if (node.fill) ui.quads.add(device, faded(node.fill, fade), clip);
     if (node.role) {
       const look = paint(
@@ -184,9 +196,10 @@ export function drawLaid(ui: UiRenderer, laid: readonly Laid[], scale: number, s
         drawLine(ui, line, glyphs, where, { colour, edge, edgeColour, edgeWidth, fade }, clip);
       });
     }
-    if (node.field && node.id) drawField(ui, each, inner, scale, clip, state, inkOf(each));
+    if (node.field && node.id) drawField(ui, each, inner, scale, clip, state, inkOf(each), fade);
     node.draw?.(ui, device, scale, clip, fade);
   }
+  ui.quads.bright = 1;
 }
 
 /** A field's words, or its placeholder dim while empty; its selection, and its caret blinking while it has focus. */
@@ -198,6 +211,7 @@ function drawField(
   clip: Box,
   state: DrawState,
   ink: string,
+  fade: number,
 ): void {
   const id = each.node.id ?? '';
   const field = each.node.field;
@@ -232,11 +246,11 @@ function drawField(
       [{ words }],
       layLine(ui.face, words, size).glyphs,
       { x, y: top, size, scale },
-      { colour, fade: each.fade },
+      { colour, fade },
       within,
     );
   if (shown) line(shown, left, ink);
   else if (field?.placeholder) line(field.placeholder, inner.x, TONES.wordDim);
   if (focused && Math.floor(state.clock * 2) % 2 === 0)
-    ui.quads.add(scaled({ x: left + caretX, y: top, width: 1, height: tall }, scale), faded(ink, each.fade), within);
+    ui.quads.add(scaled({ x: left + caretX, y: top, width: 1, height: tall }, scale), faded(ink, fade), within);
 }

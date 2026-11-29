@@ -221,6 +221,7 @@ export function landingAskNode(ui: Interface, asking: Asking, answer: (yes: bool
   return {
     id: 'sea:ask',
     role: 'window',
+    unfolds: true,
     direction: 'column',
     width: 420,
     padding: 2,

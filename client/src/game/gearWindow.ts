@@ -5,7 +5,6 @@ import type { Cards } from '../player/cards.ts';
 import type { Picture } from '../player/picture.ts';
 import { ItemPictures } from '../player/itemPictures.ts';
 import { BINDS, keyNameOf } from '../player/input.ts';
-import { motionReduced } from '../plus/kit.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
@@ -456,14 +455,7 @@ export function startGearWindow(
       padding: bleed ? 0 : [10, 20, 14, 20],
       children: [page, item?.page],
     };
-    const screen = screenNode(
-      frame,
-      layer,
-      head,
-      bodyNode,
-      footerNode(answer, colour, hints ?? [], actions, sizes),
-      motionReduced(),
-    );
+    const screen = screenNode(layer, head, bodyNode, footerNode(answer, colour, hints ?? [], actions, sizes));
     const shownCard: { beside: string; content: () => Node } | null = card;
     return [...screen, shownCard && cardFloat(frame, shownCard, sizes.card, layer)];
   };

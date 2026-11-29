@@ -1,6 +1,5 @@
 // The card E opens at a dungeon's entrance, drawn by the game in a window of the menu's kit: what the run it opens is,
 // and the way in.
-import { motionReduced } from '../plus/kit.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -149,7 +148,6 @@ export class EntranceCardView {
           direction: 'column',
           width: Math.min(WIDE * (size + 1), view.width - 32),
           padding: 2,
-          opacity: motionReduced() ? 1 : Math.min(1, 0.25 + ui.age('entrance-card') * 4),
           float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, 0.5], z: 20 },
           children: [
             {
