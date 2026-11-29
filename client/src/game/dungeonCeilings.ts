@@ -16,6 +16,9 @@ const CUTS = 4;
 /** The highest a vault or a dome rises over its walls, and how much of its half span it rises at most. */
 const RISE_M = { vault: 1.6, dome: 2.2 };
 const RISE_SHARE = 0.6;
+/** A point this near a room's side is on it, however the sum that placed it rounds (m): a vault's end walls are
+ *  closed up to its arch. */
+const ON_SIDE_M = 1e-6;
 /** The rock a room's vault or dome keeps under the floor over it (m). */
 const SLAB_M = 0.4;
 /** A cave's ceiling rises this far over its walls at least and at most; its walls bulge this far either way. */
@@ -64,7 +67,8 @@ export function ceilingHeights(layout: DungeonLayout): (cell: number) => Height 
     const [west, north] = [room.x * side, room.y * side];
     const [east, south] = [west + room.width * side, north + room.depth * side];
     const [middleX, middleY] = [(west + east) / 2, (north + south) / 2];
-    const inside = (x: number, y: number) => x >= west && x <= east && y >= north && y <= south;
+    const inside = (x: number, y: number) =>
+      x >= west - ON_SIDE_M && x <= east + ON_SIDE_M && y >= north - ON_SIDE_M && y <= south + ON_SIDE_M;
     const arc = (offset: number, half: number, rise: number) =>
       rise * Math.sqrt(Math.max(0, 1 - (offset / half) * (offset / half)));
     if (room.ceiling === 'vault') {

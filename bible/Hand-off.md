@@ -11,6 +11,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
+- #286 Armour drops lie at their worn size, and a vault's end walls close up to its arch
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built

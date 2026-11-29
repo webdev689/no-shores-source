@@ -2,6 +2,9 @@ import type { Dress } from './dressing.ts';
 
 /** The forge drew every picture at 62 pixels a metre. */
 export const PX_PER_M = 62;
+/** The forge draws its large pictures, a weapon's and a worn look's, at this many times a figure's pixels a metre
+ *  (weaponart.py `SIZE`). */
+export const LARGE_ART_SIZE = 4;
 /** Each of the 8 turns between a figure's facing and the eye, as the forge's five views: 0 the front, 4 the back. The
  *  turns past the back are the views on the other side, mirrored. */
 const VIEW_OF_TURN = [0, 1, 2, 3, 4, 3, 2, 1] as const;
