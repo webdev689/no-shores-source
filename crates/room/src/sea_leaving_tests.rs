@@ -107,6 +107,7 @@ fn everyone_who_fought_it_keeps_their_own_lot_and_its_boarders_take_its_hold_on_
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
         foe.fighter.action = combat::Action::Dead { elapsed: 0 };
     }
+    sea.decks.boarded[0].room.take_deck();
     let laid = laid_over(&mut sea, HOLD_TICKS as usize + 60 * 60);
     assert_eq!(laid.get(&one), Some(&9), "its boarder: their lot of three and its hold of six");
     assert_eq!(laid.get(&two), Some(&3), "who fought it and did not board: their own lot");

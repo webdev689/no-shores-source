@@ -21,6 +21,9 @@ test('struck, a ship keeps its hands and its captain leaves the wheel; going dow
   assert.deepEqual([handsShown(0, whole), captainStands(whole)], [3, 'wheel']);
   const struck = { ...whole, state: 'struck' as const };
   assert.deepEqual([handsShown(0, struck), captainStands(struck)], [3, 'aside']);
+  const boardable = { ...whole, below: true };
+  assert.equal(captainStands(boardable), 'wheel', 'one that may be boarded sails with its captain at the wheel');
+  assert.equal(captainStands({ ...boardable, state: 'struck' }), null, 'struck, it goes below to meet its boarders');
   for (const state of ['sinking', 'sunk'] as const)
     assert.deepEqual([handsShown(0, { ...whole, state }), captainStands({ ...whole, state })], [0, null]);
 });

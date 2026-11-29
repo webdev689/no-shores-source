@@ -105,6 +105,8 @@ pub const USE_POINT: u8 = 66;
 pub const ACQUIRE: u8 = 85;
 /// A return to the player's ship asked, which the room answers before the page leaves for the sea.
 pub const TO_SHIP: u8 = 73;
+/// A boarded deck's colours begun to be cut at their mast, E held; let go of by the gather's stop.
+pub const CUT_COLOURS: u8 = 100;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -219,6 +221,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
         OPEN_FIND => Asked::Find { number: item },
         TO_SHIP => Asked::ToShip,
+        CUT_COLOURS => Asked::CutColours,
         CLAIM_GUILD_BOUNTY => Asked::ClaimGuild { slot: column },
         OUTPOST_DEPOSIT => Asked::Outpost(OutpostAsk::Deposit { count: ask.count() }),
         OUTPOST_DELIVER => {
@@ -336,6 +339,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::UsePoint { point } => args = messages::AskArgs { kind: USE_POINT, column: *point, ..args },
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },
+        Asked::CutColours => args = messages::AskArgs { kind: CUT_COLOURS, ..args },
         Asked::Find { number } => args = messages::AskArgs { kind: OPEN_FIND, item: *number, ..args },
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),

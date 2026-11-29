@@ -24,6 +24,27 @@ struct Manifest {
 #[derive(Deserialize)]
 struct Entry {
     deck: DeckEntry,
+    #[serde(default)]
+    sails: Vec<BTreeMap<String, serde_json::Value>>,
+}
+
+/// Where the mast its colours fly from stands on its deck (x, y in its frame): the mast of its highest sail, each sail
+/// stood as the page's `mastsOf` stands it (a square sail by its head, a gaff by its luff, a staysail by its head),
+/// the manifest's x running to its bow.
+fn flag_mast_of(sails: &[BTreeMap<String, serde_json::Value>]) -> [f64; 2] {
+    let corner = |sail: &BTreeMap<String, serde_json::Value>, name: &str, axis: usize| {
+        sail.get(name).and_then(|point| point.get(axis)).and_then(serde_json::Value::as_f64)
+    };
+    let stood = |sail: &BTreeMap<String, serde_json::Value>| match sail.get("kind").and_then(|kind| kind.as_str()) {
+        Some("square") => Some((corner(sail, "head_port", 0)? + corner(sail, "head_starboard", 0)?) / 2.0),
+        Some("gaff") => corner(sail, "tack", 0),
+        _ => corner(sail, "head", 0),
+    };
+    let top = |sail: &BTreeMap<String, serde_json::Value>| {
+        sail.keys().filter_map(|name| corner(sail, name, 2)).fold(f64::MIN, f64::max)
+    };
+    let highest = sails.iter().max_by(|one, other| top(one).total_cmp(&top(other)));
+    [0.0, -highest.and_then(stood).unwrap_or(0.0)]
 }
 
 /// A deck as the manifest holds it: its grid's west and north edges and cell in metres, its columns and rows, each
@@ -39,6 +60,20 @@ struct DeckEntry {
     helm: [f64; 2],
 }
 
+/// The doorstep of each hull's companionway, where its captain comes up from below (x, y in its deck's frame): on its
+/// middle line just forward of the opening before its raised stern deck, measured off its deck's grid (the Sloop's
+/// opens down through its deck; the others' cabin entrance stands on it); behind its wheel for any other.
+fn companionway_of(name: &str) -> Option<[f64; 2]> {
+    let along = match name {
+        "sloop" => 3.6,
+        "schooner" => 4.4,
+        "brig" => 6.4,
+        "frigate" => 7.2,
+        _ => return None,
+    };
+    Some([0.0, along])
+}
+
 /// A ship's deck from the manifest's text, or why it does not read.
 pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let manifest: Manifest = serde_json::from_str(text).map_err(|error| error.to_string())?;
@@ -51,7 +86,8 @@ pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let heights = Heights::new(deck.west_m, deck.north_m, deck.cell_m, deck.columns, deck.rows, heights)
         .ok_or_else(|| format!("{name}'s deck grid does not hold its heights"))?;
     let east_south = [deck.west_m + deck.cell_m * deck.columns as f64, deck.north_m + deck.cell_m * deck.rows as f64];
-    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south] })
+    let (flag_mast, companionway) = (flag_mast_of(&entry.sails), companionway_of(name).unwrap_or(deck.helm));
+    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south], flag_mast, companionway })
 }
 
 /// The Sloop's deck, the first of the hulls' decks.
@@ -146,6 +182,38 @@ mod tests {
         let height = deck.heights.height_at(x, y);
         assert!(height > 1.5 && height < 3.6, "its planks stand over its waterline: {height}");
         assert!(!deck.heights.stands_at(5.0, 0.0), "off its side is no deck");
+    }
+
+    #[test]
+    fn each_hulls_colours_fly_from_a_mast_on_its_middle_line() {
+        for deck in hull_decks() {
+            let [x, y] = deck.flag_mast;
+            let near = (-10..=10).flat_map(|east| (-10..=10).map(move |south| (east, south)));
+            let mast = near.into_iter().any(|(east, south)| {
+                let (east, south) = (f64::from(east) * 0.1, f64::from(south) * 0.1);
+                east * east + south * south <= 1.0 && !deck.heights.stands_at(x + east, y + south)
+            });
+            assert!(x == 0.0 && mast, "a mast's solid within a metre of {y} along its keel");
+            assert!(deck.heights.stands_at(x, y - 1.5) || deck.heights.stands_at(x, y + 1.5), "deck beside it");
+        }
+    }
+
+    #[test]
+    fn each_hulls_companionway_opens_just_aft_of_its_doorstep_on_its_deck() {
+        for deck in hull_decks() {
+            let [x, y] = deck.companionway;
+            assert!(deck.heights.stands_at(x, y), "its doorstep is deck: {y}");
+            let floor = deck.heights.height_at(x, y);
+            for side in [-0.4, 0.4] {
+                let opening = !deck.heights.stands_at(x + side, y + 0.6)
+                    || deck.heights.height_at(x + side, y + 0.6) > floor + 1.0;
+                assert!(opening, "its companionway 0.6 m aft of {y}, open below or roofed over");
+            }
+            assert!(
+                !deck.heights.stands_at(x, y - 0.6) || deck.heights.height_at(x, y - 0.6) < floor + 0.3,
+                "open forward"
+            );
+        }
     }
 
     #[test]

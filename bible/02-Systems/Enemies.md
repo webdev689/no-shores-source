@@ -106,7 +106,7 @@ out among them ([[Foes]]).
 | 8 | Hookman | Swordsman | `axe_iron` (two hands) | | Minor, Major |
 | 9 | Pistoleer | Archer | `pistolet` | | Minor, Major |
 | 10 | Bosun | Brute | `warhammer_iron` | | Major, Elite |
-| 11 | Tithe-Mate | Captain | `sword_steel` | | Elite, Miniboss, Major (the prologue's wreck alone stands it so) |
+| 11 | Tithe-Mate | Captain | `sword_steel` | | Elite, Miniboss, Major (the prologue's wreck, and the captain below a Minor's or a Major's boarded deck) |
 | 12 | Captain Brannoc Thule | Captain | `sword_ebony` | | Boss |
 | 13 | Skirmisher (the crew's) | Skirmisher | `dagger_iron` | `dagger_iron_l` | Minor, Major |
 | 14 | Swordsman (the crew's) | Swordsman | `sword_steel` | `shield_kite_steel` | Minor, Major |
@@ -383,6 +383,7 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
   over 1.2 s; each foe begins forming 0.25 s after the one before and forms over 1.3 s; it holds 0.6 s after the last
   and breaks over 0.8 s.
 - **Called**: a Boss's called foes are built where they stand, over 0.6 s.
+- **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Naval Combat]], "Its goals").
 
 A foe arriving neither thinks, steps nor hears (no noise reaches its brain), breaks with no fallen leader, and holds
 its group's beat, is in no foe's sight, and no blow, shot, spell or telegraphed blow touches it until it lands; it
@@ -448,7 +449,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   aimed shot on the page, until it lands. A
   Grey Tithe foe is built from the feet up as a player arriving is, each 2 by 2 cell white as it lands and then a
   moment ember, in a beam from its airship's hatch, a ring of light at its feet and dust thrown up as it lands; a
-  Lattice foe forms from the head down, its cells landing in its crystal, a thread of its crown's light down to it.
+  Lattice foe forms from the head down, its cells landing in its crystal, a thread of its crown's light down to it. A
+  captain from below a deck rises through its planks from 1.8 m under, a step on wood heard as it begins.
   The airship and the crown are the [[Modules]] `tithe-airship` and `lattice-crown`, drawn by the event props' drawer
   as `arrivalsView.ts` flies and grows them (`airshipFlight.ts`, `crownLife.ts`): the ship banks, pitches and bobs, its
   thrusters burn and its stacks smoke as hard as it drives (`arrivalLooks.ts`), its fires light the ground round it at

@@ -203,6 +203,8 @@ export class Fighting {
   look: Look = { anim: 'idle', frame: 0, facing: 0 };
   dress = '';
   readonly foes = new Map<number, KeptFoe>();
+  /** The foes the room spares (a deck's crew who gave up), left out of what is foreseen as one arriving is. */
+  readonly spared = new Set<number>();
   readonly others = new Map<number, SeenPlayer>();
   events: FightEvent[] = [];
   /** The player's own hits foreseen, as the room would tell them. */
@@ -520,7 +522,7 @@ export class Fighting {
       const { glance, ...seen } = foe;
       this.foes.set(foe.id, { ...seen, view: glanceView(glance), before: kept?.view ?? null, ticks });
       // A foe arriving is in no one's way and takes no blow until it lands (crates/room/src/arrivals.rs).
-      if (!foe.arrival) view.push({ id: foe.id, glance: foe.glance });
+      if (!foe.arrival && !this.spared.has(foe.id)) view.push({ id: foe.id, glance: foe.glance });
     }
     for (const id of this.foes.keys()) if (!present.has(id)) this.foes.delete(id);
     this.view = view;

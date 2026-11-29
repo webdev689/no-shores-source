@@ -51,9 +51,11 @@ type Here = Pick<NodeInfo, 'stations' | 'visitorSpots'>;
 /** What E held does: a node gathered, or a chest opened or a container searched (`finds.ts`), by its number in the
  *  room, held so many seconds. */
 export interface HeldUse {
-  readonly kind: 'node' | 'find';
+  readonly kind: 'node' | 'find' | 'colours';
   readonly index: number;
   readonly seconds: number;
+  /** For a hold the gear does not list, whether what it does still stands for the player. */
+  readonly stands?: () => boolean;
 }
 
 /** What E does where a player stands: its deed in words, and the doing; what it does as E is held there, if anything,

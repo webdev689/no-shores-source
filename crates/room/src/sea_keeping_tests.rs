@@ -82,6 +82,7 @@ fn a_won_deck_holds_its_boarders_a_minute_then_sends_them_home_and_scuttles_it()
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
         foe.fighter.action = combat::Action::Dead { elapsed: 0 };
     }
+    sea.decks.boarded[0].room.take_deck();
     sea.tick();
     assert!(sea.on_deck(player));
     assert_eq!(sea.hold_left(&sea.decks()[0]), Some(HOLD_TICKS), "the boarders' minute, as the snapshot tells it");

@@ -566,12 +566,14 @@ sails out from its berth ("Landings").
   helmsman stands at the wheel and it sails on; at rest the player simply leaves it. At its wheel the offer Take the
   helm (E) takes it again, and once the room agrees the view pans back up. A fight that begins calls the player
   straight back to the helm.
-- **Boarding** ([[Naval Combat]], "The fight on a struck deck, on the page"). In a fight, a captain who struck alongside
-  (within 30 m, both under 2 m/s) is boarded with E. Once the sea room has the player on the captain's deck the view is
-  theirs on foot there, as on land, among the captain's crew and beside every other boarder, the deck riding the
-  captain's ship on the swell; the place line names the ship, and once its crew has fallen it shows its minute's seconds
-  left and its hold's take. E, or the minute's end, brings the view back to the fight at the player's own helm; beaten
-  aboard, they wash up.
+- **Boarding** ([[Naval Combat]], "The fight on a struck deck, on the page";
+  [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]). In a fight, a captain who struck
+  alongside (within 30 m, both under 2 m/s) is boarded with E. Once the sea room has the player on the captain's deck
+  the view is theirs on foot there, as on land, among the captain's crew and beside every other boarder, the deck riding
+  the captain's ship on the swell; the place line names the ship and its line its goals ("Crew 1 of 3 · Flag flying ·
+  Captain below"), and E held within 1.8 m of its mast cuts its flag; once its goals are met it shows its minute's
+  seconds left and its hold's take. E, or the minute's end, brings the view back to the fight at the player's own helm;
+  beaten aboard, they wash up.
 - **Its hands.** Three figures stand in for the ship's hands ([[Crew]]): a human, a felid and a human in plain dress,
   each walking between spots on the Sloop's deck at 1.3 m/s and standing at each 2 to 7 s, on a leg the deck leaves
   clear and away from its wheel; seeded, so they walk the same however the frames fall.
@@ -586,7 +588,7 @@ sails out from its berth ("Landings").
   walking and pausing about its deck as the Sloop's do, clear of the wheel. A hull carries its own number of hands:
   the Sloop 3, the Schooner 4, the Brig 5, the Frigate 6. On a Grey Tithe ship the Tithe-Mate stands at the
   wheel in the roster's dress, and on a Grey Tithe Boss's Captain Brannoc Thule; its hands wear the dress of the deck
-  crew its boarders meet ([[Naval Combat]], "Its deck"), its lead first unless the lead is at the wheel, then its plain
+  crew its boarders meet ([[Naval Combat]], "Its deck"), its lead (a Major's or an Elite's Bosun) first, then its plain
   hands in turn. Everyone aboard keeps their weapons sheathed. Another player's ship and a friendly ship, the room's
   too, carry a plain master and plain hands, as the player's own stand-ins look; seen from land, the friendly ships
   passing carry theirs too. A figure is drawn only while it would stand 4 pixels tall or more on the picture
@@ -625,7 +627,7 @@ sails out from its berth ("Landings").
   it sails on where the room has it, for its port.
 - **The sea's word** (`seaWord.ts`, [[Naval Combat]], "How a fight ends"). Each line stands as a notice (DFO's toast,
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
-  joined the fight.", its hull as the room tells it), a captain's colours struck ("The Tithe Brig’s colours are down.
+  joined the fight.", its hull as the room tells it), a captain striking ("The Tithe Brig gives up.
   …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
   what one held goes to the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire.
   Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship
