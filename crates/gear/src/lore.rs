@@ -179,13 +179,14 @@ impl Character {
         true
     }
 
-    /// Takes forward what `other` has come to that this has not, never putting any of it back: the story played, and
-    /// each chapter found, in the order `other` found them.
+    /// Takes forward what `other` has come to that this has not, never putting any of it back: the story played, each
+    /// chapter found, in the order `other` found them, and the triumphs, titles and Compendium record.
     pub fn carry_forward(&mut self, other: &Self) {
         self.story = std::mem::take(&mut self.story).merged(&other.story);
         for key in &other.lore {
             self.keep_lore(key);
         }
+        self.carry_records_forward(other);
     }
 
     /// Keeps every chapter of `defs` the player has come to without lying in the world: the story's once it is

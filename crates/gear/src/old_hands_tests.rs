@@ -142,6 +142,7 @@ fn a_character_kept_since_the_loadouts_reads_as_it_was() {
     let id = character.take_id();
     let item = crate::Item::new(id, Kind::DoublePistolet, Rarity::Rare, 1, Slot::Ranged);
     character.items.insert(id, (item, At::Worn(Slot::Ranged)));
+    character.collect_due();
     assert_eq!(Character::from_json(&character.to_json()), Some(character));
 }
 

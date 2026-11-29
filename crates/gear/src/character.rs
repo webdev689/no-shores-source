@@ -233,6 +233,16 @@ pub struct Character {
     /// The lore's chapters found, by their keys (`lore.rs`), in the order found; one the file no longer holds kept.
     #[serde(default)]
     pub lore: Vec<String>,
+    /// The titles earned, by id, the one worn (empty for none), each triumph's progress by its id, and the
+    /// Compendium's record of what has been held (`triumphs.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub titles: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub triumphs: BTreeMap<String, crate::triumphs::Progress>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub collected: std::collections::BTreeSet<String>,
     /// Their part in their guild's week (`guild.rs`).
     #[serde(default)]
     pub guild: crate::guild::GuildWeek,
@@ -355,6 +365,10 @@ impl Character {
             quests: crate::quests::QuestLog::begun(),
             mail: Vec::new(),
             lore: Vec::new(),
+            titles: Vec::new(),
+            title: String::new(),
+            triumphs: BTreeMap::new(),
+            collected: std::collections::BTreeSet::new(),
             guild: crate::guild::GuildWeek::default(),
             boons: crate::guild::Boons::default(),
             left: None,

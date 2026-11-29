@@ -625,3 +625,9 @@ fn a_kindles_next_wave_waits_for_the_last_to_be_down_and_a_zone_stands_nine_at_m
         assert!(room.living_foes() <= room.zone_foes_most(), "{deal:?}: {}", room.living_foes());
     }
 }
+
+#[test]
+fn a_lamp_lit_counts_once_a_week_toward_lighting_saltmeres_lamps() {
+    let (_, _, room, player) = lit_lamp();
+    assert_eq!(gear::triumphs::progress_of(&room.players[&player].character, "lamplit-ways"), 1);
+}

@@ -118,6 +118,9 @@ impl Room {
             RunOf::Elite { .. } | RunOf::Playlist { .. } => gear::Source::elite_at(tier),
             RunOf::Sea { .. } => gear::Source::Sea,
         };
+        if let (RunOf::Elite { place } | RunOf::Playlist { place, .. }, Some(run)) = (of, room.run.as_mut()) {
+            run.place = Some(place.clone());
+        }
         room.set_difficulty(tier);
         room.set_minute(minute);
         // A run keeps to one company: the ground its fallen bands won stays won while the company is in it.

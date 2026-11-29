@@ -3,15 +3,17 @@
 //! its foes higher, takes the fallen's own standing again away and leaves the company a few revives, and only its
 //! armour climbs to the most Prestige. Its opening is fought in its patrol zone and the rest in its own run.
 //! Each encounter's first clear in a week,
-//! at each tier, pays each character once; the Breach's own rewards (its banner, its dye and its horse) come from its
-//! last.
+//! at each tier, pays each character once; the Breach's own rewards (its dye and its horse) come from its last, and
+//! each tier's emblem from the last's first clear at it.
 
 use crate::character::{Character, Stuff, Vestige};
 use crate::dice::{Dice, Purpose};
+use crate::emblems::EmblemSource;
 use crate::kinds::{Slot, Stock};
 use crate::rarity::Rarity;
 use crate::rewards::{Foe, at_level, worth};
 use crate::source::Source;
+use crate::triumphs::Moment;
 
 /// The most a company and a Breach's run hold.
 pub const COMPANY_MOST: usize = 8;
@@ -113,8 +115,7 @@ pub struct Breach {
     pub area: &'static str,
     pub encounters: &'static [Encounter],
     pub chests: &'static [&'static str],
-    /// The emblem its last encounter's first clear keeps, its banner; its dye and its horse's barding.
-    pub banner: &'static str,
+    /// Its dye and its horse's barding; its emblems are the catalogue's (`EmblemSource::Breach`).
     pub dye: &'static str,
     pub horse: &'static str,
 }
@@ -134,7 +135,6 @@ pub const DROWNED_VALE: Breach = Breach {
         Encounter { key: "steward", name: "The Steward", outside: false },
     ],
     chests: &["descent", "page", "heart", "stair"],
-    banner: "drowned-vale",
     dye: "drowned-vale",
     horse: "drowned",
 };
@@ -180,17 +180,43 @@ impl Character {
         self.story.breaches.contains(&record_key(breach, tier))
     }
 
+    /// Keeps a Breach's emblem for `tier`, once: the emblem newly kept, if any.
+    fn keep_breach_emblem(&mut self, breach: &Breach, tier: Tier) -> Option<String> {
+        let of = |source: &EmblemSource| matches!(source, EmblemSource::Breach { breach: id, tier: at } if id == breach.id && at == tier.key());
+        self.keep_by_chance(of, 1.0, 0.0)
+    }
+
+    /// Keeps the emblem of every Breach tier the character has won, a win from before its emblem among them.
+    pub(crate) fn keep_breach_emblems_won(&mut self) {
+        for (breach, tier) in BREACHES.iter().flat_map(|breach| Tier::ALL.map(|tier| (breach, tier))) {
+            if self.breach_won(breach, tier) {
+                self.keep_breach_emblem(breach, tier);
+            }
+        }
+    }
+
+    /// A Breach's encounter won or hidden chest opened at `tier`, toward the triumphs, as `breach_cleared` is told of
+    /// it.
+    fn count_find(&mut self, breach: &Breach, tier: Tier, find: usize) {
+        if let Some(key) = find_key(breach, find) {
+            self.count(&Moment::new("breach", &[("breach", breach.id), ("tier", tier.key()), ("find", key)]));
+        }
+    }
+
     /// An encounter's clear at `tier` in `week` (`find` its place; past the encounters, a hidden chest's). Its first
     /// in the week pays: an encounter a Boss Captain's kill at the tier's level times its reward, Essence and a Breach
     /// Vestige (the last, two and more Essence, and a chance at the dye and the horse); a chest Essence alone. The
-    /// lore chapter of its find is kept the first time ever, and the banner at the last encounter's first fall.
+    /// lore chapter of its find is kept the first time ever, and the tier's emblem at the last encounter's first fall.
+    /// Each call counts as a triumph's moment, paid or not: the room tells it of every encounter won, and of a hidden
+    /// chest once a week.
     /// Nothing more for one paid this week, or a week behind the record's.
     pub fn breach_cleared(&mut self, breach: &Breach, tier: Tier, week: u64, find: usize, dice: &Dice) -> Paid {
         let mut paid = Paid::default();
         let last = breach.encounters.len().saturating_sub(1);
         let key = find_key(breach, find);
-        if find == last && self.story.breaches.insert(record_key(breach, tier)) && self.keep_emblem(breach.banner) {
-            paid.emblem = Some(breach.banner.to_owned());
+        self.count_find(breach, tier, find);
+        if find == last && self.story.breaches.insert(record_key(breach, tier)) {
+            paid.emblem = self.keep_breach_emblem(breach, tier);
         }
         let chapters: Vec<String> = crate::lore::lore()
             .chapters()

@@ -28,10 +28,11 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   // protocol_tests.rs writes these messages: a welcome into Overlook's social space, in the protocol both were built
   // from; one player standing inside, one after half a second's walk, swinging and warned; and the first's dress.
   const dressed = [{ player: 7, dress: '{"body":"male"}' }];
-  // Everyone's plate: a named player at level 20, their Prestige and a menu open, and a guest, nameless.
+  // Everyone's plate: a named player at level 20, their Prestige, a menu open and Saltwarden worn, and a guest,
+  // nameless.
   const plates = [
-    { player: 7, name: 'Wooden_Osprey', level: 24, menu: true, tag: 'SALT' },
-    { player: 9, name: '', level: 6, menu: false, tag: '' },
+    { player: 7, name: 'Wooden_Osprey', level: 24, menu: true, tag: 'SALT', title: 'saltwarden' },
+    { player: 9, name: '', level: 6, menu: false, tag: '', title: '' },
   ];
   const node = { id: 'overlook-social', bounds: [2_808_986, 1_201_139, 2_809_442, 1_201_455.5] };
   assert.deepEqual(readFromRoom(await written('joined.bin')), {

@@ -18,6 +18,8 @@ export interface Shown {
   readonly defense: number;
   readonly attack: number;
   readonly emblem: string;
+  /** The title worn, by its id; absent for none. */
+  readonly title?: string;
   readonly worn: readonly {
     readonly slot: number;
     readonly kind: number;

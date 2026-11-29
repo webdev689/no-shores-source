@@ -1,7 +1,7 @@
 /**
- * Players as the Roster shows them: their name, their guild's tag, the emblem they wear and their level (from what
- * their room kept of them), and where they play now: the room that holds their character, or the room that last said
- * they were there (the sea). And the blocks between two players.
+ * Players as the Roster shows them: their name, their guild's tag, the emblem and title they wear and their level
+ * (from what their room kept of them), and where they play now: the room that holds their character, or the room that
+ * last said they were there (the sea). And the blocks between two players.
  */
 
 import type { Db } from './database.ts';
@@ -16,6 +16,8 @@ export interface Person {
   readonly name: string;
   readonly tag: string | null;
   readonly emblem: string | null;
+  /** The title they wear, by its id (content/gear/triumphs.json); null for none. */
+  readonly title: string | null;
   readonly level: number | null;
   readonly place: string | null;
 }
@@ -27,7 +29,8 @@ export interface PersonRow extends Person {
 
 /** The columns and joins that show a player; `?2` is now. A held character's room is its holder's name before `:`. */
 export const PERSON = `SELECT accounts.id, accounts.username AS name, guilds.tag AS tag,
-  json_extract(characters.body, '$.shown.emblem') AS emblem, json_extract(characters.body, '$.shown.level') AS level,
+  json_extract(characters.body, '$.shown.emblem') AS emblem, json_extract(characters.body, '$.shown.title') AS title,
+  json_extract(characters.body, '$.shown.level') AS level,
   CASE WHEN characters.held_until > ?2 THEN substr(characters.holder, 1, instr(characters.holder, ':') - 1)
        WHEN presence.until > ?2 THEN presence.room END AS place
   FROM accounts
@@ -42,7 +45,14 @@ export const LAST_SEEN = `max(coalesce((SELECT saved_at FROM characters WHERE ac
   coalesce((SELECT held_until FROM characters WHERE account_id = accounts.id), 0))`;
 
 /** A person without their account's id. */
-export const shown = ({ name, tag, emblem, level, place }: PersonRow): Person => ({ name, tag, emblem, level, place });
+export const shown = ({ name, tag, emblem, title, level, place }: PersonRow): Person => ({
+  name,
+  tag,
+  emblem,
+  title,
+  level,
+  place,
+});
 
 /** The account holding a username, however it is typed; null for a name no account holds or none at all. */
 export async function accountNamed(database: Db, name: unknown): Promise<{ id: string; username: string } | null> {
