@@ -35,3 +35,18 @@ owner may change any of it. How it works: [[Interface]].
 | Whose | On land, under the ground and in the social spaces, the character's; at sea aboard, the ship's, in the same gold | One bar at a time, the one being earned |
 | What it fills toward | The character's next level to 20; past 20, where levels come from Prestige, the next Fruit of Dagon (every 20,000 XP). The ship's next level from its XP; past its XP levels, full and still | Past 20 XP buys a Fruit, as Destiny's bar runs on past its cap; a ship's XP past its levels buys no level |
 | Hidden | With the interface: menus, the map, cutscenes, the loading screens | Part of the play view |
+
+## As built
+
+Where a row above left a choice open, the build made these.
+
+| Call | Chosen | Why |
+|---|---|---|
+| A rise, read | Between two gear messages of the room the player plays in; a room's first message, and the messages while it reconnects and its first after, only set where the levels stand | A character chosen loads the page again, so a room's first message covers loading, a choice and a reconnect alike |
+| The last line's order | At the highest level risen: a sea, then a playlist, then the week's Elite or Abyss Dungeon, then a Breach's tier, then the emblem earned there; the gates' own words, their level left off ("ELITE SEAS OPEN", "THE ELITE PLAYLIST OPENS"), the week's dungeons named as their entrances name them ("THE ELITE DUNGEON OF THE WEEK OPENS"), a Breach's tier as its gate says it ("A BREACH AT NORMAL OPENS"), an emblem as "BOATSWAIN EMBLEM EARNED", a hull as "THE SHIPYARD SELLS THE SCHOONER" | The words the rules already show the player, each opened thing named once |
+| The light's sweep | A soft pale band crossing the emblem's square once, 0.8 s, after it has come | One pass across, as the reference's sheen |
+| The words | "LEVEL UP" three steps of the face tall in a view 900 px or taller (two below), the level and the line two steps (one below), each on a dark halo; their spacing closes from 16 to 8 22nds of their size | Large and wide as the reference's, the line quiet under it |
+| Held | A notice waiting under a window keeps its place in time: one standing as a window opens stops, hidden, and goes on as the view returns; its sound plays once, as it first shows | Never lost, never heard twice |
+| The bar under reduced motion | The passing light holds; the gain's ease and glow and the level's flash still play | They tell the gain; the passing light is only ornament |
+| The bar's leading point | Not shown once the bar stands full | A full bar has no edge to lead |
+
