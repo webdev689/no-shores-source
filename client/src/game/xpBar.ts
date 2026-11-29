@@ -36,22 +36,35 @@ const FILL: Picture = {
     },
   },
 };
-/** A soft light, bright in its middle, for the leading point and the passing light. */
-const softLight = (key: string, alpha: number): Picture => ({
-  key,
+/** The leading point: a soft light rising from the bar's foot at its leading edge, all of it on the screen. */
+const POINT: Picture = {
+  key: 'xp bar point',
   source: {
     draw: (pen, width, height) => {
-      const light = pen.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width / 2);
-      light.addColorStop(0, `rgba(255,248,224,${alpha})`);
+      const light = pen.createRadialGradient(width / 2, width, 0, width / 2, width, width / 2);
+      light.addColorStop(0, 'rgba(255,248,224,0.95)');
+      light.addColorStop(0.35, 'rgba(255,240,200,0.45)');
+      light.addColorStop(1, 'rgba(255,240,200,0)');
+      pen.setTransform(1, 0, 0, height / width, 0, 0);
+      pen.fillStyle = light;
+      pen.fillRect(0, 0, width, width);
+    },
+  },
+};
+/** The passing light: soft, bright in its middle. */
+const PASSING: Picture = {
+  key: 'xp bar passing',
+  source: {
+    draw: (pen, width, height) => {
+      const light = pen.createRadialGradient(width / 2, width / 2, 0, width / 2, width / 2, width / 2);
+      light.addColorStop(0, 'rgba(255,248,224,0.5)');
       light.addColorStop(1, 'rgba(255,248,224,0)');
       pen.setTransform(1, 0, 0, height / width, 0, 0);
       pen.fillStyle = light;
       pen.fillRect(0, 0, width, width);
     },
   },
-});
-const POINT = softLight('xp bar point', 0.9);
-const PASSING = softLight('xp bar passing', 0.5);
+};
 
 /** Where two boxes overlap; none where they do not. */
 function overlap(one: Box, other: Box): Box | null {
@@ -146,11 +159,11 @@ export class XpBar {
         if (tenth / 10 > from && tenth / 10 < to)
           paintBox(pen, { ...span(pen, tenth / 10, 1), width: Math.max(1, scale) }, css);
     };
-    notches('rgba(243,207,134,0.14)', share, 1);
+    notches('rgba(243,207,134,0.3)', share, 1);
     if (!filled) return;
     pen.ui.picture(FILL, box, filled, pen.fade);
     paintBox(pen, { ...filled, height: Math.max(1, Math.round(scale)) }, 'rgba(255,244,214,0.75)');
-    notches('rgba(40,26,8,0.45)', 0, share);
+    notches('rgba(40,26,8,0.6)', 0, share);
     const glowing = 1 - this.glow.age / GLOW_S;
     if (glowing > 0)
       paintBox(pen, span(pen, this.glow.from, Math.min(this.glow.to, share)), faded('#fff6dc', 0.85 * glowing));
@@ -164,12 +177,12 @@ export class XpBar {
         pen.ui.picture(PASSING, { x: spot - wide / 2, y: box.y, width: wide, height: box.height }, filled, pen.fade);
       }
     }
-    // The leading point, a soft light rising a little above the bar, unless it stands full.
+    // The leading point, a soft light rising from the bar's foot, unless it stands full.
     if (share < 1) {
-      const [wide, high] = [box.height * 10, box.height * 4];
+      const [wide, high] = [box.height * 14, box.height * 5];
       const spot = {
         x: box.x + box.width * share - wide / 2,
-        y: box.y + box.height / 2 - high / 2,
+        y: box.y + box.height - high,
         width: wide,
         height: high,
       };

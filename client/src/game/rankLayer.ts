@@ -102,7 +102,10 @@ export function rankLayer(parts: RankParts): Layer {
       width: 'grow',
       height: 'grow',
       through: true,
-      children: [gear && bar.node(ui.size, motionReduced()), standing && rankNoticeNode(standing, ui.size)],
+      children: [
+        gear && bar.node(ui.size, motionReduced()),
+        standing && rankNoticeNode(standing, ui.size, ui.renderer.face),
+      ],
     };
   };
 }

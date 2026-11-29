@@ -1896,12 +1896,15 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
 [[Rank-Ups and the XP Bar as Claude Builds Them]]):
 
 - **The notice** (`rankNotice.ts`): a large pale gold emblem, a third opaque and softly glowing, its middle 38% down
-  the view: for a character two rank chevrons pointing up inside a thin diamond, for a ship a ship's wheel of eight
-  spokes behind one chevron. Across it "LEVEL UP" ("SHIP LEVEL UP") in wide-spaced capitals, the new level in a small
-  framed box under it, and one line in smaller spaced capitals naming what the level opens. The emblem grows in from a
-  little larger as it fades in and a thin light sweeps across it once; the words follow, their spacing closing in; it
-  holds three seconds and fades. Under reduced motion it only fades. Each plays its own sound as it appears
-  (`ui.rankup`, `ui.rankup.ship`), silent until the owner's pick is published.
+  the view, a soft gold glow behind it: for a character a thin diamond with two rank chevrons pointing up in its upper
+  half, for a ship a ship's wheel of eight spokes behind one chevron. Across its middle "LEVEL UP" ("SHIP LEVEL UP")
+  in wide-spaced capitals, a hairline gold rule running out from both sides of it well past the emblem and fading to
+  nothing; the new level in a small framed box under it, and one line in smaller spaced capitals naming what the level
+  opens. The emblem is cleared across each row of the words, so none of its lines crosses a letter. The emblem grows in
+  from a little larger as it fades in and a thin light sweeps across it once; the words follow, their spacing closing
+  in; it holds three seconds and fades. The rule draws outward from the words as they come. Under reduced motion it only
+  fades. Each plays its own sound as it appears (`ui.rankup`, `ui.rankup.ship`), silent until the owner's pick is
+  published.
 - **The last line** (`rankUps.ts`) comes from the rules: a sea, a playlist or the week's dungeon the gates opened at
   the level (the room module's `room_gates`), a Breach's tier that opens there (its plan), else the emblem earned at
   it (`content/gear/emblems.json`); for a ship, the hull the shipyard sells from it (`content/gear/shipyard.json`);
@@ -1913,9 +1916,9 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
   no input.
 - **The bar** (`xpBar.ts`): very thin (3 px at 1080 pixels of view, never under 2), the whole width at the view's very
   foot, with no words. A near-black track a little seen through; a gold fill from brass to pale gold, a lighter line
-  along its top, faint notches at each tenth, a soft bright point at its leading edge and a light passing along it
-  every 8 s (held under reduced motion). A gain eases on over 0.6 s, its stretch glowing whiter and fading over a
-  second; a level runs the fill to its end, flashes and starts again from the new share. On land it is the
+  along its top, quiet notches at each tenth, a soft light rising from its foot at its leading edge and a light passing
+  along it every 8 s (held under reduced motion). A gain eases on over 0.6 s, its stretch glowing whiter and fading over
+  a second; a level runs the fill to its end, flashes and starts again from the new share. On land it is the
   character's, toward the next level to 20 and past it toward the next Fruit of Dagon; at sea the ship's, toward its
   next level, and past its XP levels full and still. It hides with the rest of the play view.
 - A development page playing alone stages the gear both read with `__qaRank` ([[Browser QA]]).

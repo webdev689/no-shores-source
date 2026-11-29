@@ -48,5 +48,8 @@ Where a row above left a choice open, the build made these.
 | The words | "LEVEL UP" three steps of the face tall in a view 900 px or taller (two below), the level and the line two steps (one below), each on a dark halo; their spacing closes from 16 to 8 22nds of their size | Large and wide as the reference's, the line quiet under it |
 | Held | A notice waiting under a window keeps its place in time: one standing as a window opens stops, hidden, and goes on as the view returns; its sound plays once, as it first shows | Never lost, never heard twice |
 | The bar under reduced motion | The passing light holds; the gain's ease and glow and the level's flash still play | They tell the gain; the passing light is only ornament |
-| The bar's leading point | Not shown once the bar stands full | A full bar has no edge to lead |
+| The bar's leading point | A soft light rising from the bar's foot at its leading edge, all of it on the screen, not shown once the bar stands full | A light half under the screen's edge reads as cut off; a full bar has no edge to lead |
+| The emblem and the words | The character's chevrons stand in the diamond's upper half, the ship's one chevron over its wheel's hub, both above "LEVEL UP"; the emblem is cleared, soft-edged, across each row of the words, so no line of it crosses a letter; a soft gold glow stands behind it, quiet over a bright sky | The reference's words read clear over its emblem |
+| The rule | A hairline of gold at the height of "LEVEL UP", running out from both sides of the words well past the emblem and fading to nothing at its ends, drawn outward from the words as they come; under reduced motion it fades in whole | The reference's line through its title |
+| The bar's notches | A little stronger over the fill and the track both | Readable but quiet |
 

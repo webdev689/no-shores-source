@@ -8,6 +8,8 @@ import { TONES } from '../plus/tones.ts';
 import { announce } from '../ui/announce.ts';
 import { cubicBezier } from '../ui/ease.ts';
 import type { Node } from '../ui/node.ts';
+import { colourOf } from '../ui/quads.ts';
+import { type Face, lineHeight, widthOf } from '../ui/text.ts';
 import type { Rise } from './rankUps.ts';
 import { type Cue, play } from './uiSounds.ts';
 
@@ -94,7 +96,36 @@ export class RankNotices {
 
 const eased = (share: number): number => cubicBezier(0.2, 0.8, 0.3, 1, Math.min(1, Math.max(0, share)));
 
-/** The character's emblem: two rank chevrons pointing up inside a thin diamond. */
+/** Where a row of the words stands across the emblem, kept clear of its lines: its middle, half its height and half
+ *  its width, as shares of the emblem's side from its middle. */
+interface Clear {
+  readonly middle: number;
+  readonly half: number;
+  readonly wide: number;
+}
+
+/** A chevron pointing up, its point at `top` and `wide` either side, `rise` to its arms' tops and `thick` deep, in
+ *  hundredths of the emblem's side. */
+function chevron(
+  pen: OffscreenCanvasRenderingContext2D,
+  unit: number,
+  top: number,
+  wide: number,
+  rise: number,
+  thick: number,
+): void {
+  pen.beginPath();
+  pen.moveTo((50 - wide) * unit, (top + rise) * unit);
+  pen.lineTo(50 * unit, top * unit);
+  pen.lineTo((50 + wide) * unit, (top + rise) * unit);
+  pen.lineTo((50 + wide) * unit, (top + rise + thick) * unit);
+  pen.lineTo(50 * unit, (top + thick) * unit);
+  pen.lineTo((50 - wide) * unit, (top + rise + thick) * unit);
+  pen.closePath();
+  pen.fill();
+}
+
+/** The character's emblem: a thin diamond, two rank chevrons pointing up in its upper half, over the words. */
 function chevrons(pen: OffscreenCanvasRenderingContext2D, size: number): void {
   const [mid, unit] = [size / 2, size / 100];
   pen.lineWidth = 1.6 * unit;
@@ -105,26 +136,17 @@ function chevrons(pen: OffscreenCanvasRenderingContext2D, size: number): void {
   pen.lineTo(6 * unit, mid);
   pen.closePath();
   pen.stroke();
-  for (const top of [30, 50]) {
-    pen.beginPath();
-    pen.moveTo(24 * unit, (top + 22) * unit);
-    pen.lineTo(mid, top * unit);
-    pen.lineTo(76 * unit, (top + 22) * unit);
-    pen.lineTo(76 * unit, (top + 31) * unit);
-    pen.lineTo(mid, (top + 9) * unit);
-    pen.lineTo(24 * unit, (top + 31) * unit);
-    pen.closePath();
-    pen.fill();
-  }
+  // Each inside the diamond's upper half: its arms' outer corners stand inside the diamond's sides.
+  for (const top of [12, 23]) chevron(pen, unit, top, 14, 10, 6);
 }
 
-/** The ship's emblem: a ship's wheel of eight spokes, its handles past the rim, behind one chevron. */
+/** The ship's emblem: a ship's wheel of eight spokes, its handles past the rim, behind one chevron over the words. */
 function wheel(pen: OffscreenCanvasRenderingContext2D, size: number): void {
   const [mid, unit] = [size / 2, size / 100];
   pen.save();
-  pen.globalAlpha *= 0.5;
-  pen.lineWidth = 3.2 * unit;
-  for (const radius of [30, 25]) {
+  pen.globalAlpha *= 0.55;
+  pen.lineWidth = 3 * unit;
+  for (const radius of [29, 24]) {
     pen.beginPath();
     pen.arc(mid, mid, radius * unit, 0, Math.PI * 2);
     pen.stroke();
@@ -133,51 +155,63 @@ function wheel(pen: OffscreenCanvasRenderingContext2D, size: number): void {
   for (let spoke = 0; spoke < 8; spoke += 1) {
     const turn = (spoke * Math.PI) / 4;
     const [across, down] = [Math.cos(turn), Math.sin(turn)];
-    pen.lineWidth = 2.6 * unit;
-    pen.beginPath();
-    pen.moveTo(mid + across * 8 * unit, mid + down * 8 * unit);
-    pen.lineTo(mid + across * 36 * unit, mid + down * 36 * unit);
-    pen.stroke();
-    // The handle, thicker past the rim.
-    pen.lineWidth = 5.4 * unit;
-    pen.beginPath();
-    pen.moveTo(mid + across * 37 * unit, mid + down * 37 * unit);
-    pen.lineTo(mid + across * 45 * unit, mid + down * 45 * unit);
-    pen.stroke();
+    const line = (from: number, to: number, width: number) => {
+      pen.lineWidth = width * unit;
+      pen.beginPath();
+      pen.moveTo(mid + across * from * unit, mid + down * from * unit);
+      pen.lineTo(mid + across * to * unit, mid + down * to * unit);
+      pen.stroke();
+    };
+    line(7, 35, 2.4);
+    // The handle, thicker past the rim, its round end and glow inside the emblem's square.
+    line(36, 41, 5);
   }
   pen.beginPath();
-  pen.arc(mid, mid, 8 * unit, 0, Math.PI * 2);
+  pen.arc(mid, mid, 7 * unit, 0, Math.PI * 2);
   pen.fill();
   pen.restore();
-  pen.beginPath();
-  pen.moveTo(20 * unit, 66 * unit);
-  pen.lineTo(mid, 30 * unit);
-  pen.lineTo(80 * unit, 66 * unit);
-  pen.lineTo(80 * unit, 78 * unit);
-  pen.lineTo(mid, 42 * unit);
-  pen.lineTo(20 * unit, 78 * unit);
-  pen.closePath();
-  pen.fill();
+  chevron(pen, unit, 15, 17, 12, 8);
 }
 
-/** The emblem of `kind`, `size` CSS pixels a side: pale gold, a third opaque, with a soft glow. */
-function emblemNode(kind: Rise['kind'], size: number): Node {
+/** The emblem of `kind`, `size` CSS pixels a side: pale gold, a third opaque, with a soft edge of glow; clear where
+ *  the words' rows stand (`clear`), so none of its lines crosses a letter. */
+function emblemNode(kind: Rise['kind'], size: number, clear: readonly Clear[]): Node {
   return {
     width: size,
     height: size,
     picture: {
-      key: `rank emblem ${kind}`,
+      key: `rank emblem ${kind} ${clear.map((band) => [band.middle, band.half, band.wide].map((share) => share.toFixed(4)).join(',')).join(' ')}`,
       source: {
         draw: (pen, width) => {
           pen.globalAlpha = EMBLEM_ALPHA;
           [pen.fillStyle, pen.strokeStyle] = [PALE, PALE];
-          [pen.shadowColor, pen.shadowBlur] = [GLOW, width / 30];
+          [pen.shadowColor, pen.shadowBlur] = [GLOW, width / 32];
           (kind === 'ship' ? wheel : chevrons)(pen, width);
+          // The words' rows cleared, their edges softened over a few pixels.
+          [pen.globalAlpha, pen.shadowBlur, pen.globalCompositeOperation] = [1, 0, 'destination-out'];
+          [pen.fillStyle, pen.filter] = ['#000', `blur(${Math.max(1, width / 160)}px)`];
+          for (const { middle, half, wide } of clear)
+            pen.fillRect((0.5 - wide) * width, (0.5 + middle - half) * width, 2 * wide * width, 2 * half * width);
         },
       },
     },
   };
 }
+
+/** The soft gold glow behind the emblem, brightest at its middle, quiet over a bright sky. */
+const GLOWING: Node['picture'] = {
+  key: 'rank glow',
+  source: {
+    draw: (pen, width, height) => {
+      const light = pen.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width / 2);
+      light.addColorStop(0, 'rgba(243,207,134,0.42)');
+      light.addColorStop(0.55, 'rgba(243,207,134,0.16)');
+      light.addColorStop(1, 'rgba(243,207,134,0)');
+      pen.fillStyle = light;
+      pen.fillRect(0, 0, width, height);
+    },
+  },
+};
 
 /** The light that sweeps across the emblem once: a thin pale band, soft at both sides. */
 const SWEEP: Node['picture'] = {
@@ -194,10 +228,37 @@ const SWEEP: Node['picture'] = {
   },
 };
 
+/** The hairline rule running out from one side of the title, `length` CSS pixels, brightest at the words and fading
+ *  to nothing at its far end, drawn in short steps of fading gold. */
+function ruleNode(length: number, outward: 'left' | 'right'): Node {
+  return {
+    width: length,
+    height: 1,
+    draw: (ui, box, scale, clip, fade) => {
+      const steps = 24;
+      for (let step = 0; step < steps; step += 1) {
+        // Bright by the words, falling away toward the far end.
+        const far = (step + 0.5) / steps;
+        const alpha = 0.75 * (1 - far) ** 1.6 * fade;
+        const from = outward === 'right' ? step / steps : 1 - (step + 1) / steps;
+        // Whole device pixels, each piece meeting the next, so no seam shows brighter.
+        const [left, right] = [
+          Math.round(box.x + from * box.width),
+          Math.round(box.x + (from + 1 / steps) * box.width),
+        ];
+        const piece = { x: left, y: Math.round(box.y), width: right - left, height: Math.max(1, Math.round(scale)) };
+        const [red, green, blue] = colourOf(TONES.brassHi);
+        ui.quads.add(piece, [red, green, blue, alpha], clip);
+      }
+    },
+  };
+}
+
 /** The notice standing over a view `view` CSS pixels, `age` seconds in. */
 export function rankNoticeNode(
   standing: RankStanding,
   view: { readonly width: number; readonly height: number },
+  face: Face,
 ): Node {
   const { notice, age } = standing;
   const still = motionReduced();
@@ -211,6 +272,31 @@ export function rankNoticeNode(
   const swept = (age - IN_S) / SWEEP_S;
   const sweepWide = Math.round(size * 0.16);
   const tracking = still ? TRACKING.to : TRACKING.to + (TRACKING.from - TRACKING.to) * (1 - words);
+  const [titleSize, levelSize, lineSize] = tall ? [3, 2, 2] : [2, 1, 1];
+  const gap = tall ? 14 : 10;
+  const boxPadding = tall ? [6, 16] : [4, 12];
+  // Each row's height, so the emblem is cleared where each stands: the title's middle on the emblem's.
+  const [titleTall, boxTall, lineTall] = [
+    lineHeight(titleSize),
+    lineHeight(levelSize) + 2 * (boxPadding[0] ?? 0) + 2,
+    lineHeight(lineSize),
+  ];
+  const boxMiddle = titleTall / 2 + gap + boxTall / 2;
+  const lineMiddle = boxMiddle + boxTall / 2 + gap + lineTall / 2;
+  const level = String(notice.level);
+  // The title's row, its rule running out both sides, is cleared across the emblem; the level and the line as wide
+  // as they stand, a little round them.
+  const clear: Clear[] = [
+    { middle: 0, half: titleTall / 2 + 4, wide: size },
+    {
+      middle: boxMiddle,
+      half: boxTall / 2 + 3,
+      wide: widthOf(face, level, levelSize, 2) / 2 + (boxPadding[1] ?? 0) + 5,
+    },
+    { middle: lineMiddle, half: lineTall / 2 + 3, wide: widthOf(face, notice.line, lineSize, 5) / 2 + 6 },
+  ].map((band) => ({ middle: band.middle / grown, half: band.half / grown, wide: band.wide / grown }));
+  // The rule runs out from both sides of the title, drawn outward as the words come.
+  const rule = Math.round(size * 0.85 * (still ? 1 : words));
   const text = (said: string, steps: number, colour: string, spacing: number): Node => ({
     text: {
       words: said,
@@ -223,6 +309,8 @@ export function rankNoticeNode(
       wrap: false,
     },
   });
+  const shown = (still ? Math.min(1, age / IN_S) : came) * going;
+  const centred = { to: 'screen', anchor: [0.5, 0.5], at: [0.5, MIDDLE] } as const;
   return {
     width: view.width,
     height: view.height,
@@ -231,11 +319,19 @@ export function rankNoticeNode(
     label: `${titleOf(notice.kind)}. Level ${notice.level}. ${notice.line}.`,
     children: [
       {
-        ...emblemNode(notice.kind, grown),
+        id: 'rank-glow',
+        width: Math.round(grown * 1.5),
+        height: Math.round(grown * 1.5),
+        picture: GLOWING,
+        opacity: shown,
+        float: centred,
+      },
+      {
+        ...emblemNode(notice.kind, grown, clear),
         id: 'rank-emblem',
         clip: true,
-        opacity: (still ? Math.min(1, age / IN_S) : came) * going,
-        float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, MIDDLE] },
+        opacity: shown,
+        float: centred,
         children: [
           !still &&
             swept > 0 &&
@@ -251,19 +347,28 @@ export function rankNoticeNode(
         id: 'rank-words',
         direction: 'column',
         alignX: 'center',
-        gap: tall ? 14 : 10,
+        gap,
         opacity: (still ? Math.min(1, Math.max(0, (age - WORDS_AFTER_S) / IN_S)) : words) * going,
         // "LEVEL UP" across the emblem's middle, the level and the line under it.
-        float: { to: 'screen', anchor: [0.5, 0], at: [0.5, MIDDLE], y: -Math.round((tall ? 3 : 2) * 11 * 0.6) },
+        float: { to: 'screen', anchor: [0.5, 0], at: [0.5, MIDDLE], y: -Math.round(titleTall / 2) },
         children: [
-          text(titleOf(notice.kind), tall ? 3 : 2, TONES.word, tracking),
           {
-            padding: tall ? [6, 16] : [4, 12],
+            height: titleTall,
+            alignY: 'center',
+            gap: tall ? 18 : 12,
+            children: [
+              ruleNode(rule, 'left'),
+              text(titleOf(notice.kind), titleSize, TONES.word, tracking),
+              ruleNode(rule, 'right'),
+            ],
+          },
+          {
+            padding: boxPadding as [number, number],
             fill: 'rgba(8,9,12,0.55)',
             outline: { width: 1, colour: TONES.brassHi },
-            children: [text(String(notice.level), tall ? 2 : 1, TONES.brassHi, 2)],
+            children: [text(level, levelSize, TONES.brassHi, 2)],
           },
-          text(notice.line, tall ? 2 : 1, TONES.wordDim, 5),
+          { height: lineTall, alignY: 'center', children: [text(notice.line, lineSize, TONES.wordDim, 5)] },
         ],
       },
     ],

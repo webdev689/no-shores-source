@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { GearState } from '../network/gearMessages.ts';
 import { readFromRoom } from '../network/messages.ts';
-import { byId, fakeInterface, wordsIn } from '../ui/uiForTests.ts';
+import { FAKE_FACE, byId, fakeInterface, laidOf, laidWith, wordsIn } from '../ui/uiForTests.ts';
 import { rankLayer } from './rankLayer.ts';
-import { NOTICE_S, RankNotices } from './rankNotice.ts';
+import { NOTICE_S, RankNotices, rankNoticeNode } from './rankNotice.ts';
 import type { Cue } from './uiSounds.ts';
 import { XpBar, barTall } from './xpBar.ts';
 
@@ -119,4 +119,57 @@ test('the bar eases to a gain, runs a level to its end and starts again, and sna
   assert.equal(barTall(1080), 3);
   assert.equal(barTall(540), 2);
   assert.equal(barTall(2160), 6);
+});
+
+test('no line of the emblem crosses a row of the words, and the rule runs out both sides of the title', () => {
+  for (const [width, height] of [
+    [1920, 1080],
+    [1280, 720],
+  ] as const)
+    for (const [kind, age] of [
+      ['character', 2],
+      ['ship', 2],
+      // Still growing in, its bands must stand where the rows do.
+      ['character', 0.25],
+    ] as const) {
+      const node = rankNoticeNode(
+        { notice: { kind, level: 10, line: 'ELITE SEAS OPEN' }, age },
+        { width, height },
+        FAKE_FACE,
+      );
+      const laid = laidOf(node, width, height);
+      const emblem = laidWith(laid, 'rank-emblem');
+      const words = laidWith(laid, 'rank-words');
+      if (!emblem || !words) return assert.fail('the emblem and the words laid');
+      // The emblem's cleared bands, as its picture is keyed: each band's middle and half, shares of its side.
+      const bands = (emblem.node.picture?.key ?? '')
+        .split(' ')
+        .slice(3)
+        .map((band) => band.split(',').map(Number));
+      const middle = emblem.box.y + emblem.box.height / 2;
+      const rows = laid.filter((each) => each.parent === words);
+      assert.equal(rows.length, 3, 'the title, the level and the line');
+      const across = emblem.box.x + emblem.box.width / 2;
+      // Each row's words (the title's own, not its rules) inside a cleared band.
+      const shown = rows.map((row) => laid.find((each) => each.parent === row && each.node.text) ?? row);
+      for (const row of shown) {
+        const side = emblem.box.height;
+        const inside = bands.some(
+          ([centre = 0, half = 0, wide = 0]) =>
+            row.box.y >= middle + (centre - half) * side - 0.5 &&
+            row.box.y + row.box.height <= middle + (centre + half) * side + 0.5 &&
+            row.box.x >= across - wide * side - 0.5 &&
+            row.box.x + row.box.width <= across + wide * side + 0.5,
+        );
+        assert.ok(inside, `${kind} at ${height}: a row at ${row.box.y} stands in a cleared band`);
+      }
+      const title = rows[0];
+      const rules = laid.filter((each) => each.parent === title && each.node.height === 1);
+      assert.equal(rules.length, 2, 'a rule each side');
+      // Drawn out from the words as they come, it runs well past the emblem once it stands.
+      assert.ok(
+        age < 1 || rules.every((rule) => rule.box.width > emblem.box.width * 0.5),
+        'running well past the emblem',
+      );
+    }
 });
