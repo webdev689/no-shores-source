@@ -67,7 +67,7 @@ def name_of(garments):
 def material_names(probe):
     """Every material a layer may be graded by, as layers.py `main` names them: the body's palette, the cloth, metal and
     paint the game dyes, and every outfit's own."""
-    return sorted({*probe.M, *props3p.materials_(), 'garb', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
+    return sorted({*probe.M, *props3p.materials_(), 'garb', 'lining', 'accent', 'metal', 'armourmail', 'bowmetal', 'paint',
                    'spark', 'staffwood', torch3p.MATERIAL, 'staffknob', 'crimson', *playing.materials(),
                    *beastfolk.materials_(), *hair.materials_(), *riding.horse.MATERIAL_OF.values()})
 
@@ -179,6 +179,7 @@ def draw(body, out, wanted, samples):
     forge.GRADE.setdefault('leather', armour.LEATHER_GRADE)
     forge.GRADE.setdefault('armourmail', armour.MAIL_GRADE)
     forge.GRADE.setdefault('garb', clothes.CLOTH_GRADE)
+    forge.GRADE.setdefault('lining', clothes.LINING_GRADE)
     forge.GRADE.setdefault('accent', clothes.CLOTH_GRADE)
     sets = [name for name in armour.SETS if not wanted or any(w.endswith(f'_{name.lower()}') for w in wanted)]
     garments = [look for look in garment_looks() if not wanted or name_of(look) in wanted]
