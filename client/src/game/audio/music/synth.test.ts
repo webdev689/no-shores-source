@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import listed from '../../../../../content/audio/freesound.json' with { type: 'json' };
 import bank from '../../../../../content/audio/sounds.json' with { type: 'json' };
-import { PERCUSSION_CHANNEL, RINGING_HZ, RINGING_S, drumOf, noteToHz } from './fmBank.ts';
+import { RINGING_HZ, RINGING_S } from './fmBank.ts';
 import { type Song, makeSong } from './score.ts';
 import { SongPlayer } from './songPlayer.ts';
-import { PARTIALS_HZ, type SynthVoice, planOf, synthNote } from './synth.ts';
-import { valeMusic } from './vale.ts';
+import { PARTIALS_HZ, type SynthVoice, planOf, synthNote, warmNote } from './synth.ts';
+import { notesOf, valeMusic, valeSongs } from './vale.ts';
 import { KIT } from './valeParts.ts';
 import { type Instrument, VOICES } from './voices.ts';
 
@@ -19,6 +19,7 @@ type Move = readonly [string, number, number];
 function fakeAudio() {
   const built = {
     waves: 0,
+    buffers: 0,
     oscillators: [] as { wave: boolean; start: number; stop: number; pitch: number }[],
     sources: [] as { start: number; stop: number }[],
     gains: [] as Move[][],
@@ -92,39 +93,12 @@ function fakeAudio() {
       node({ threshold: param('c'), knee: param('c'), ratio: param('c'), attack: param('c'), release: param('c') }),
     createWaveShaper: () => node({ curve: null, oversample: 'none' }),
     createBuffer: (_channels: number, length: number) => {
+      built.buffers++;
       const data = new Float32Array(length);
       return { getChannelData: () => data };
     },
   };
   return { audio: audio as unknown as BaseAudioContext, built };
-}
-
-/** Every Vale song: its fights and their endings, its calm pieces, its bosses' phases, wakes, falls and ends. */
-function valeSongs(): Song[] {
-  const music = valeMusic();
-  return [
-    ...Object.values(music.fights).flatMap((fight) => [fight.song, fight.cadence, fight.victory, fight.defeat]),
-    ...music.calm,
-    ...[music.scrivener, music.steward].flatMap((boss) => [...boss.phases, boss.last, boss.wake, boss.fallen]),
-    music.scrivener.defeat,
-    music.steward.defeat,
-  ];
-}
-
-/** Each note of `songs` as its instrument plays it: the voice, its pitch, how long it is held, a drum's shape. */
-function* notesOf(songs: readonly Song[]) {
-  for (const song of songs)
-    for (const note of song.notes) {
-      if (note.channel === PERCUSSION_CHANNEL) {
-        const name = song.kit.synths?.get(note.note);
-        const shape = { ...drumOf(note.note), ...song.kit.drums.get(note.note) };
-        const drum = { attack: shape.attack, decay: shape.decay };
-        yield { song, name, hz: shape.hz, held: drum.attack + drum.decay, drum };
-      } else {
-        const name = song.tracks.find((track) => track.channel === note.channel)?.synth;
-        yield { song, name, hz: noteToHz(note.note), held: note.duration * song.secondsPerTick, drum: undefined };
-      }
-    }
 }
 
 test("every Vale track and drum plays an instrument of the synthesiser's own, and no recording is named", () => {
@@ -157,6 +131,36 @@ test('the player builds a synthesised note on its engine, never on the FM bank',
   assert.equal(built.bent, 0, 'no oscillator bends another: none is an FM pair');
 });
 
+test('a fight whose notes were made ahead builds no wave or noise as it plays', () => {
+  const { audio, built } = fakeAudio();
+  const song = valeMusic().scrivener.phases[0] as Song;
+  for (const { name, hz } of notesOf([song])) if (name) warmNote(audio, VOICES[name as Instrument], hz);
+  const [waves, buffers] = [built.waves, built.buffers];
+  assert.ok(waves > 0 && buffers > 0, 'made ahead');
+  let now = 0;
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
+  player.play(song, 0);
+  for (now = 0; now < 30; now += 0.1) player.pump(now);
+  assert.deepEqual([built.waves, built.buffers], [waves, buffers], 'nothing more built while it plays');
+});
+
+test('a struck note let go early dies along its decay until then, and is damped from there', () => {
+  const { audio, built } = fakeAudio();
+  const bell = VOICES.bells;
+  const held = 0.43;
+  synthNote(audio, bell, { hz: 294, when: 1, held, amp: 1 }, (gain) => gain);
+  const envelope = built.gains[0] ?? [];
+  const plan = planOf(bell, 294, held);
+  const peak = envelope[1]?.[1] ?? 0;
+  const along = (held - bell.envelope.attack) / bell.envelope.decay;
+  const released = envelope.find(
+    (move) => Math.abs(move[2] - (1 + plan.releaseAt)) < 1e-9 && move[0] === 'exponential',
+  );
+  assert.ok(released, 'a move at its release');
+  assert.ok(Math.abs((released?.[1] ?? 0) - peak * (0.0001 / peak) ** along) < 1e-9, 'on its decay curve there');
+  assert.deepEqual(envelope.at(-1), ['exponential', 0.0001, 1 + plan.end], 'then damped to silence');
+});
+
 test("no Vale note's harmonics, partials or noise reach past the partials ceiling", () => {
   for (const { song, name, hz, held, drum } of notesOf(valeSongs())) {
     const voice: SynthVoice = VOICES[name as Instrument];
@@ -173,9 +177,16 @@ test("no Vale note's harmonics, partials or noise reach past the partials ceilin
 
 test('no pure tone over 1.5 kHz rings past a tenth of a second, and a drum lasts no longer than its kit drum', () => {
   for (const { song, name, hz, held, drum } of notesOf(valeSongs())) {
-    const plan = planOf(VOICES[name as Instrument], hz, held, drum);
-    for (const partial of plan.partials.filter((each) => each.hz > RINGING_HZ))
+    const voice: SynthVoice = VOICES[name as Instrument];
+    const plan = planOf(voice, hz, held, drum);
+    // Each pitch at its highest: its glide's top, its vibrato's and its copies' cents, a partial's warbling twin.
+    const reach =
+      Math.max(1, voice.glide?.from ?? 1, voice.glide?.to ?? 1) *
+      2 ** (((voice.vibrato?.cents ?? 0) + (voice.copies?.cents ?? 0)) / 1200);
+    for (const partial of plan.partials.filter((each) => each.hz * reach + (each.beat ?? 0) > RINGING_HZ))
       assert.ok((partial.ring ?? Infinity) <= RINGING_S, `${song.name} ${name}: ${partial.hz} Hz rings`);
+    if (plan.harmonics.length === 1 && hz * reach > RINGING_HZ)
+      assert.ok(plan.end <= RINGING_S, `${song.name} ${name}: a lone ${hz} Hz tone held`);
     if (drum) assert.ok(plan.end <= drum.attack + drum.decay + 1e-9, `${song.name} ${name} outlasts its drum`);
   }
 });

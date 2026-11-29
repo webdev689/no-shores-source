@@ -87,7 +87,7 @@ class Picks(unittest.TestCase):
         self.assertTrue(sounds['strides']['changes'].startswith('Cut to 0.5 s from 1 s in, made mono'))
 
 
-class RootsWithoutNumpy(unittest.TestCase):
+class PublishedBesideTheKept(unittest.TestCase):
     def test_a_download_of_some_cues_keeps_the_others_as_published_and_one_neither_read_nor_published_stops(self):
         cues = [{'id': 'one', 'picked': 11}, {'id': 'kept', 'picked': [21, 22]}]
         before = {'kept': {'keys': ['sounds/k21.mp3', 'sounds/k22.mp3'],

@@ -86,12 +86,12 @@ export const VALE_FIGHTS: Readonly<Record<BreachSong, ValeSong>> = {
     drums: true,
     drive: 2,
     // Its drive the hardest but the Mending's, a touch under the others' level so it sits as loud as they do.
-    level: LEVEL * 0.97,
+    level: LEVEL * 0.93,
     sections: fightSections('i | bII | i | bII | i | bII | bVII | bII', 'bII | i | bII | i | bVI | bVII | bII | i'),
   },
 };
 
-/** A sting: `bars` of chords on the organ, the bass and the choir, in the song's key and tempo. */
+/** A sting: `bars` of chords on the organ, the bass and the choir, in the song's key, tempo and level. */
 export function sting(song: ValeSong, kind: string, chords: string, write: (w: Write) => void): Song {
   const held = harmony(chords);
   return makeSong(
@@ -101,7 +101,7 @@ export function sting(song: ValeSong, kind: string, chords: string, write: (w: W
       bars: held.length,
       tracks: TRACKS,
       kit: KIT,
-      level: LEVEL,
+      level: song.level ?? LEVEL,
       press: PRESS,
       edge: ONCE,
     },

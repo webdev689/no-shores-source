@@ -40,6 +40,7 @@ function fakeAudio() {
       node({ threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }),
     createWaveShaper: () => node({ curve: null, oversample: 'none' }),
     createBuffer: (_channels: number, length: number) => ({ getChannelData: () => new Float32Array(length) }),
+    createPeriodicWave: () => ({}),
   };
   return { audio: audio as unknown as BaseAudioContext, starts, oscillators };
 }

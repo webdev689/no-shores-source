@@ -9,11 +9,15 @@ import { valeMusic } from '../../client/src/game/audio/music/vale.ts';
 import { MUSIC_GAIN } from '../../client/src/game/audio/music/songPlayer.ts';
 import type { Song } from '../../client/src/game/audio/music/score.ts';
 
-/** The code the figures come from: the engine, the player, the drums, and the render that measures them. */
+/** The code the figures come from: the engine, the player, the drums, the bank's pitches, kit and levels, the moods'
+ *  layers, the arranger's takes, and the render that measures them. */
 const CODE = [
   '../../client/src/game/audio/music/synth.ts',
   '../../client/src/game/audio/music/songPlayer.ts',
   '../../client/src/game/audio/music/drumVoice.ts',
+  '../../client/src/game/audio/music/fmBank.ts',
+  '../../client/src/game/audio/music/directorLaw.ts',
+  '../../client/src/game/audio/music/form.ts',
   './render.mjs',
 ];
 

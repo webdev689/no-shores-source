@@ -95,13 +95,17 @@ over B5, no note's partials reach past 6 kHz, no struck tone over
   slap, a cymbal's shimmer), each a second of noise filtered once for the page and looped, no filter of its own a note;
   a pitch moving at the start (a skin's fall, a lip's scoop), a vibrato, a tremolo, a lowpass opening or closing over
   the note, the louder the brighter; and a body its channel's notes all sound through, resonances in parallel (a
-  cello's wood, a choir's formants swaying between vowels). A sine over 1.5 kHz dies within a tenth of a second, a
-  partial or a harmonic over 6 kHz is never built, and each channel's instruments pass two lowpasses in a row at 5.6
-  kHz (24 dB an octave), so no noise passes the ceiling either. A struck instrument (no sustain) dies over its decay
-  whether held or not, its release only damping it; a held one sustains until its note ends and its release has run,
+  cello's wood, a choir's formants swaying between vowels). A pure tone over 1.5 kHz at its highest (its glide's top,
+  its vibrato, a warbling twin) dies within a tenth of a second, a partial or a harmonic over 6 kHz is never built,
+  and each channel's instruments pass two flat lowpasses in a row at 5.6 kHz (24 dB an octave), so 8 kHz is some 15 dB
+  down. A struck instrument (no sustain) dies along its decay whether held or not, its release only damping it from
+  where it has fallen to; a held one sustains until its note ends and its release has run,
   and nothing of a note sounds past that. A drum on one takes its kit drum's pitch, loudness, attack and decay: a swell
   rises over its attack to the beat it lands on and is cut a tenth of a second after. Each instrument's gain sets one
-  note of it as loud as the FM voice its track was written and balanced for, so the score's mix holds.
+  note of it as loud as the FM voice its track was written and balanced for, so the score's mix holds. A spread
+  unison's partials and noise sound at their own gain in all its places together. Once the Vale's scores are built (as
+  a Breach's plan loads), the director makes ahead every wave and band of noise their notes want, for at most 2 ms a
+  frame (`Director.warm`), so a fight's first notes build none on the frame it begins.
 - **The score format.** A score lays notes with `note(track, bar, beat, beats, pitch, velocity)` and drums with
   `hit(drum, bar, beat, velocity)`, beats in quarter notes. `tune` reads a line as text (`'A4:1.5 D5:.5 | r:1'`).
   Each track names its program, level, place and layer role, and may name its own voice. A drum may have a role of
@@ -431,10 +435,10 @@ rising to -16, peaks -4 to -8 dBFS under a soft ceiling at -3; the families' fig
 dBFS, peaks -2 to -6; a tension 4 to 6 dB under its fight; Saltmere's theme -21.7 dBFS, 3.7 dB under a fight; the
 story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells. The Drowned Vale's,
 measured offline through the song player in headless Chromium over 60 s of each (`tools/music/measure.mjs`, which
-reads green's fight 0.3 dB under the figure above): its fights -17.6 to -17.8 dBFS (the Unlit Ways -18.9), peaks -3.5 to
--3.8 (the Ways -6.2), their peak layers 0.7 to 0.9 dB over the fight and their tension 4.2 to 4.3 dB under it (the Ways
-3.3); the bosses' first phases -18 and -18.4, each later phase louder, to -15.5 and -16 at the last stand, peaks
--3.3 to -3.9; the calm pieces -21 to -22.1, peaks -5.3 to -8.4.
+reads green's fight 0.3 dB under the figure above): its fights -17.5 to -17.7 dBFS (the Unlit Ways -18.8), peaks -3.4
+to -3.8 (the Ways -6.2), their peak layers 0.6 to 0.7 dB over the fight and their tension 4.1 to 4.4 dB under it (the
+Ways 3.3); the bosses' first phases -18 and -18.3, each later phase louder, to -15.6 and -16.1 at the last stand,
+peaks -3.3 to -4; the calm pieces -20.8 to -22.1, peaks -5.7 to -8.4.
 
 ## Limits
 
@@ -460,9 +464,11 @@ reads green's fight 0.3 dB under the figure above): its fights -17.6 to -17.8 dB
   envelope and its silence after its note (`synth.test.ts`), and each Vale piece's loudness measured offline
   (`valeLoudness.test.ts` holds the figures `tools/music/measure.mjs` wrote, and fails once the music changes until
   they are measured again); the first 30 s of each piece is rendered as an MP3 for the owner, none heard yet.
-- The Vale measured on a busy machine: a fight's dense bars render 7 to 15 (5 to 10 with every layer in) times
-  faster than they play in headless Chromium, near an FM family's fight there (12, 9 with every layer); scheduling a
-  second of a fight takes 1 to 6 ms of the page's time, its slowest wake up to 44 ms, its first on a new audio context,
-  where each instrument's waves and noise are made; after it, a wake rarely passes 10 ms.
+- The Vale measured on a busy machine: a fight renders 7 to 19 (5 to 11 with every layer in) times faster than it
+  plays in headless Chromium, a boss's last stand with every layer 3.6 times, against an FM family's fight there at 13
+  (11 with every layer); scheduling a second of a fight takes 0.7 to 3.4 ms of the page's time, of a boss's up to 6
+  ms. Measured with nothing made ahead, a song's first wake took up to 91 ms there, its waves and noise made then;
+  the game makes them ahead once the Vale's scores are built (`Director.warm`), which no measure covers. Past a song's
+  first half second, a wake passed 10 ms 13 times in all the renders, the most 37 ms.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

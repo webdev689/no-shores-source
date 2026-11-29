@@ -198,6 +198,6 @@ export const PRESS: Press = { threshold: -20, knee: 12, ratio: 3, attack: 0.012,
 /** How loud the Vale's songs play over the music's own level: its fights and stings; a boss's phases at BOSS_LEVEL, so
  *  its first phase sits half a decibel under a fight and its later ones rise over it. */
 export const LEVEL = 2.55;
-export const BOSS_LEVEL = 1.58;
+export const BOSS_LEVEL = 1.56;
 /** A sting plays once: nothing wraps round, and a held note stops at its end. */
 export const ONCE: Edge = { wrap: false, clip: true, hold: true, restrike: true };

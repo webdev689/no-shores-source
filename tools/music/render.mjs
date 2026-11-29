@@ -47,7 +47,7 @@ function songs() {
   return named;
 }
 
-/** A 4096-point FFT's share of a channel's energy over `overHz`, over frames a quarter apart. */
+/** A 4096-point FFT's share of a channel's energy over `overHz`, frame after whole frame (the first channel's). */
 function shareOver(data, overHz) {
   const size = 4096;
   const [real, imag] = [new Float64Array(size), new Float64Array(size)];
@@ -178,7 +178,8 @@ async function voices() {
     const seconds = plan.end + 1;
     const audio = new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE);
     const into = lowpassInto(audio, audio.destination);
-    synthNote(audio, voice, struck, (gain) => gain.connect(into));
+    // Each note into a gain of its own, so the note's end lets go of that, never the shared lowpass.
+    synthNote(audio, voice, struck, (gain) => gain.connect(audio.createGain()).connect(into) && gain);
     const buffer = await audio.startRendering();
     const data = buffer.getChannelData(0);
     let after = 0;
@@ -208,7 +209,8 @@ async function costs(only = Object.keys(VOICES)) {
       const plan = planOf(voice, struck.hz, 1);
       sounding += plan.end;
       // Built a quarter second ahead of it, as the player builds it.
-      const build = () => synthNote(audio, voice, struck, (gain) => gain.connect(into));
+      const build = () =>
+        synthNote(audio, voice, struck, (gain) => gain.connect(audio.createGain()).connect(into) && gain);
       if (i < 2) build();
       else void audio.suspend(struck.when - 0.25).then(() => (build(), audio.resume()));
     }

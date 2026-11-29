@@ -66,7 +66,7 @@ function bossScore(boss: Boss, fallen: (song: ValeSong) => ReturnType<typeof sti
     song('2', two, boss.key, 2, fightSections(boss.march, boss.down), 1.25),
     song('3', three, boss.key + 1, 2, fightSections(boss.march, boss.down), 1.55),
   ];
-  const final = song('last', last, boss.key + 1, 2, LAST, 1.85);
+  const final = song('last', last, boss.key + 1, 2, LAST, 1.8);
   // The wake: the boom under a riser and the choir's swell on the tonic, two bars, straight into the first phase.
   const wake = sting({ ...(phases[0] ?? final), name: boss.name }, 'wake', 'i | i', (w) => {
     for (let i = 0; i < 8; i++) w.note('timpani', 0, i * 0.5, 0.45, CHORDS.i.timp + boss.key, 56 + i * 8);

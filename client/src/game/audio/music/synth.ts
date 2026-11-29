@@ -9,9 +9,11 @@ import { RINGING_HZ, RINGING_S } from './fmBank.ts';
 
 /** The highest a note's partials reach, hertz: a harmonic or partial over it is never built. */
 export const PARTIALS_HZ = 6000;
-/** Each synthesised voice's lowpass: two in a row (24 dB an octave) a little under PARTIALS_HZ, so 8 kHz is some 20 dB
- *  down and no noise passes the ceiling. */
+/** Each synthesised voice's lowpass: two in a row (24 dB an octave) a little under PARTIALS_HZ, flat below it, so 8 kHz
+ *  is some 15 dB down. */
 export const LOWPASS_HZ = 5600;
+/** A lowpass's Q for a Butterworth (flat, no peak at its corner): Web Audio reads a lowpass's Q in decibels. */
+export const BUTTERWORTH_DB = -3.0103;
 /** A gain's silence: -80 dB, where an exponential fade ends. */
 const SILENT = 0.0001;
 /** How many harmonics a tone's wave may hold, the most under the ceiling of these: a few sizes, so a page makes few
@@ -141,19 +143,20 @@ export function planOf(voice: SynthVoice, pitch: number, held: number, drum?: St
   const end = struck ? Math.min(decayEnd, releaseAt + envelope.release) : releaseAt + envelope.release;
   const top = pitch * reachOf(voice);
   const fits = Math.floor(PARTIALS_HZ / top);
-  // A note too high for even its first harmonic under the ceiling plays no tone.
-  const count = voice.tone ? (WAVE_SIZES.findLast((size) => size <= fits) ?? 0) : 0;
+  // A note too high for even its first harmonic under the ceiling plays no tone, nor one so high it would be a lone
+  // pure tone over the whine's line held past a tenth of a second.
+  const whines = fits < 2 && top > RINGING_HZ && end > RINGING_S;
+  const count = voice.tone && !whines ? (WAVE_SIZES.findLast((size) => size <= fits) ?? 0) : 0;
   const harmonics = voice.tone
     ? Array.from({ length: count }, (unused, i) => harmonicOf(voice.tone as Tone, i + 1))
     : [];
   const partials = (voice.partials ?? []).flatMap((partial) => {
     const sounds = pitch * partial.ratio;
-    if (sounds * reachOf(voice) + (partial.beat ?? 0) > PARTIALS_HZ) return [];
-    // A pure tone this high held is a whine: it dies within a tenth of a second.
-    const ring =
-      sounds * Math.max(1, voice.glide?.from ?? 1) > RINGING_HZ
-        ? Math.min(partial.ring ?? RINGING_S, RINGING_S)
-        : partial.ring;
+    const highest = sounds * reachOf(voice) + (partial.beat ?? 0);
+    if (highest > PARTIALS_HZ) return [];
+    // A pure tone this high held, at its glide's, vibrato's or twin's highest, is a whine: it dies within a tenth of a
+    // second.
+    const ring = highest > RINGING_HZ ? Math.min(partial.ring ?? RINGING_S, RINGING_S) : partial.ring;
     return [
       {
         hz: sounds,
@@ -215,6 +218,15 @@ export function bandOf(audio: BaseAudioContext, centreHz: number, narrow: number
   return buffer;
 }
 
+/** Makes ahead on `audio` the wave and the noise a note of `voice` at `pitch` hertz wants, so the note that first
+ *  sounds them builds neither on its frame. */
+export function warmNote(audio: BaseAudioContext, voice: SynthVoice, pitch: number): void {
+  const { harmonics } = planOf(voice, pitch, 1);
+  if (voice.tone && harmonics.length > 0) waveOf(audio, voice.tone, harmonics);
+  for (const band of voice.noise ?? [])
+    bandOf(audio, Math.min(PARTIALS_HZ, band.follow ? band.hz * pitch : band.hz), band.q);
+}
+
 /** A sine at `rate` hertz, `depth` deep, from `when` (rising over `delay` and a little more), into `param`. */
 function wobble(
   audio: BaseAudioContext,
@@ -274,6 +286,10 @@ export function synthNote(
     if (envelope.sustain > 0) {
       gain.gain.exponentialRampToValueAtTime(peak * envelope.sustain, when + envelope.attack + envelope.decay);
       gain.gain.setValueAtTime(peak * envelope.sustain, releaseAt);
+    } else if (releaseAt < end && envelope.decay > 0) {
+      // Struck and let go before its decay has run: it dies along its decay until then, and is damped from there.
+      const along = Math.min(1, (releaseAt - when - envelope.attack) / envelope.decay);
+      gain.gain.exponentialRampToValueAtTime(peak * (SILENT / peak) ** along, releaseAt);
     }
     gain.gain.exponentialRampToValueAtTime(SILENT, end);
     let last: AudioNode = gain;
@@ -291,7 +307,7 @@ export function synthNote(
       const most = audio.sampleRate / 2 - 100;
       const lowpass = audio.createBiquadFilter();
       lowpass.type = 'lowpass';
-      lowpass.Q.value = Math.SQRT1_2;
+      lowpass.Q.value = BUTTERWORTH_DB;
       lowpass.frequency.setValueAtTime(Math.min(most, Math.max(floor, hz * from * open)), when);
       lowpass.frequency.exponentialRampToValueAtTime(Math.min(most, Math.max(floor, hz * to * open)), when + seconds);
       last = last.connect(lowpass);
@@ -300,8 +316,9 @@ export function synthNote(
     return gain;
   });
   const into = (nth: number): GainNode => inputs[nth % inputs.length] as GainNode;
-  // Partials and noise sound in the middle of a spread unison: into each of its places, as loud in all as in one.
-  const share = 1 / Math.sqrt(inputs.length);
+  // Partials and noise sound in the middle of a spread unison: into each of its places, as loud in all as in one (the
+  // same signal in each adds in phase).
+  const share = 1 / inputs.length;
   const centred = (node: AudioNode) => inputs.forEach((input) => node.connect(input));
   const glide = (param: AudioParam, pitch: number) => {
     const moved = voice.glide;
@@ -400,7 +417,7 @@ export function lowpassInto(audio: BaseAudioContext, into: AudioNode): AudioNode
   for (const filter of [first, second]) {
     filter.type = 'lowpass';
     filter.frequency.value = LOWPASS_HZ;
-    filter.Q.value = Math.SQRT1_2;
+    filter.Q.value = BUTTERWORTH_DB;
   }
   first.connect(second).connect(into);
   return first;

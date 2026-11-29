@@ -41,8 +41,13 @@ import { socialPieces } from './socialPieces.ts';
 import { START_LEAD_S, SongPlayer, songTail } from './songPlayer.ts';
 import { type StorySong, storyScores } from './storyScore.ts';
 import { wetScore } from './wetScore.ts';
-import { valeMusic } from './vale.ts';
+import { warmNote } from './synth.ts';
+import { notesOf, valeBuilt, valeMusic, valeSongs } from './vale.ts';
+import { VOICES } from './voices.ts';
 import { wrathScore } from './wrathScore.ts';
+
+/** How long the Vale's instruments are made ahead each frame, milliseconds (`Director.warm`). */
+const WARM_MS = 2;
 
 /** A family's fight score: one song in layers for every mood, written as takes its players string together, and its
  *  moments: the cadence a fight ends on, a fight won, a fight lost. */
@@ -246,6 +251,9 @@ export class MusicDirector {
   /** How many of each ending each family has played (by `family:kind`), so its two cadences and its two victories
    *  come in its own turn. */
   private readonly endings = new Map<string, number>();
+  /** The Vale's notes still to make ahead on this audio context: its instruments' waves and noise, a little a frame,
+   *  so the first notes of a Breach's fight build none on the frame it begins. */
+  private warming: { audio: BaseAudioContext; notes: ReturnType<typeof notesOf>; made: Set<string> } | null = null;
 
   constructor({
     output = musicOutput,
@@ -276,6 +284,24 @@ export class MusicDirector {
       });
   }
 
+  /** Once the Vale's scores are built (as a Breach's plan loads), makes ahead for `audio` what their notes will want,
+   *  for at most WARM_MS a frame. */
+  private warm(audio: BaseAudioContext): void {
+    if (!valeBuilt()) return;
+    if (this.warming?.audio !== audio) this.warming = { audio, notes: notesOf(valeSongs()), made: new Set() };
+    const { notes, made } = this.warming;
+    const until = performance.now() + WARM_MS;
+    while (performance.now() < until) {
+      const next = notes.next();
+      if (next.done) return;
+      const { name, hz } = next.value;
+      const key = `${name}:${hz}`;
+      if (!name || made.has(key)) continue;
+      made.add(key);
+      warmNote(audio, VOICES[name], hz);
+    }
+  }
+
   /** One frame, `seconds` after the last, the plaza's band heard by `band` where it plays. */
   frame(hearing: Hearing, seconds: number, band: BandHeard | null = null): void {
     // A moment asked while the music is cut is let go, never played late.
@@ -287,6 +313,7 @@ export class MusicDirector {
     if (!bus || verdict.cut) return this.hush();
     if (bus.out !== this.bus?.out) this.wire(bus);
     const now = this.clockOf(bus.audio);
+    this.warm(bus.audio);
     const social = verdict.cue.kind === 'social';
     // The band plays where it stands in the social space, through its silences between pieces as through a piece.
     const calmHere = hearing.place.kind === 'social' && (social || verdict.cue.kind === 'none');
