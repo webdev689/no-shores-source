@@ -54,6 +54,9 @@ code:
   - client/src/game/bountyTiles.ts#bountyCardNode
   - client/src/game/journalIcons.ts#iconSvg
   - client/src/game/compendium/compendiumPage.ts#Compendium
+  - client/src/game/compendium/titlesTab.ts#TitlesTab
+  - client/src/game/compendium/collection.ts#sectionsNode
+  - client/src/game/titleLine.ts#titleLine
   - client/src/game/compendium/loreArt.ts#coverPixels
   - client/src/game/entranceCard.ts#EntranceCardView
   - client/src/plus/barLayout.ts#BarLayout
@@ -887,8 +890,8 @@ stands the piece's ghost a metre past its own reach before the player, green or 
 the use key, let go with Escape or the pad's B, which then does nothing else) and
 its Treasury page (the ledger in words in four columns, each as wide as its words), both headed and framed as the
 Journal is ([[Outposts]]). The chosen tab is a lit brass press; a tab with something new on it (the Compendium, while a
-chapter found waits unread) wears Destiny's small diamond at its top right, and its name is read with ", new"; the arrow
-keys move between tabs. At the top line's right stands the account's mark, after DFO's
+chapter found waits unread or a title earned waits unseen) wears Destiny's small diamond at its top right, and its name
+is read with ", new"; the arrow keys move between tabs. At the top line's right stands the account's mark, after DFO's
 ([[The HUD Drops Its Room Line, and the Account Mark Comes From DFO]]): a round well rimmed in brass with the player's
 face in it, a hooded silhouette until their figure is drawn, and a gem on its rim, filled for an account kept with a
 username or Discord and hollow for a guest's; pressed, it opens Settings at its Account tab. On the Journal its place is
@@ -896,7 +899,8 @@ DFO's timer hourglass in a sunk well, edged in brass under the pointer, which st
 down; pressed, or T, it drops the timers from the Journal's top
 ([[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]). Under them, the whole width of
 the menu, stands the player's banner ([[The Menu's Tabs Fill Its Top, Its Banner Under Them]]): their emblem drawn to
-the banner's width at three times its cells, so it is never cut off, their name, level, Prestige and Defense over it,
+the banner's width at three times its cells, so it is never cut off, their name, the title they wear under it
+([[Titles]]), and their level, Prestige and Defense over it,
 and their Aurem at its end, left blank on the Inventory, which shows it. Once shown it stays, though the room's word
 goes; only its numbers wait for it. It unfolds as every window does; the world behind is dimmed, the pointer is free,
 the game's keys and the HUD under it rest, and the focus stays within it, marked in white. Its window is modal: Tab, the
@@ -1152,14 +1156,54 @@ never while a press is held. Each press is an ask the room answers.
     takes it up, the focus going back to the hourglass, and it goes up as the Journal is left; the page under it rests,
     dimmed and out of the keys' and the pointer's reach.
   - It reads the rules and the last word of the character a room sent, so it reads the same at sea.
-- **Compendium** ([[Lore]], [[The Compendium Holds the Lore Books, After Destiny's]]): the lore books, laid as Destiny's
-  Collections and Lore screens.
-  - **Its front**: "LORE" with how many of its chapters are found of all ("3/6"), then a tile for each category, in rows
-    that fit the menu (176 by 168 px, 224 by 208 where the names are larger): its motif in brass, 64 px (80 px), dim
-    stone while nothing of it is found; its name; how many of its chapters are found, in lit brass once all are; and a
-    bar of that share in brass. Pressed, it opens the category. With no lore in the game it says "No lore found yet."
-    under three faint stone covers. `compendium/compendiumShots.ts` pictures it over sample lore (`loreForTests.ts`)
-    with `tools/uiShot.mjs`.
+- **Compendium** ([[The Compendium Becomes Destiny 2's Collections and Triumphs]],
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
+  Triumphs in one page (`compendium/`).
+  - **Its tabs**: a row across its top, Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics and Materials, each its
+    name in capitals and how many of its things are found of all ("8/30", in lit brass once all are), the one chosen a
+    lit brass press underlined in brass. A click chooses one, or the arrows (the pad's cross) from the tab focused, as
+    the menu's own tabs are. Lore wears Destiny's diamond while a chapter found waits unread, Titles while a title
+    earned waits unseen (kept in the browser beside the chapters read, `title:<id>`). It opens at the Titles; Escape
+    steps out of a seal's page or a lore category, then leaves the menu.
+  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each a
+    heading over its rule with how many of its things are found ("2 of 18"), then its tiles, 64 px (56 px on a short
+    screen), wrapped across the page. A thing found stands bright in its rarity's frame; one not found stands dimmed
+    under a dark shade, its shape still shown. Each wears its rarity's pips at its foot, a material its count at its
+    right. Hovered, or reached with the keys, a tile shows its card: its name on its rarity's band and its kind, its
+    words, "Found." (with how many are held) or "Not found yet.", and where it comes from.
+    - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
+      playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
+      words) with where it comes from; a kept one is worn with a click (`wearEmblem`), the one worn set in brass with a
+      brass corner.
+    - **Weapons**: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons and the Breach, each holding the
+      18 kinds, found once one from there was held at Magic or above (the rules' `collected`, `item:<source>:<kind>`, or
+      one held now), framed in the finest rarity of it held; then the houses' weapons, the Atheric weapons and the named
+      weapons, each found once held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind,
+      else two letters of its kind. Each place's card says where its pieces drop; a house's piece, its counter; an
+      Atheric, its Vestige and Shape's wares, or its bounty's find; a named piece no source gives yet, "Not yet found in
+      the world."
+    - **Armour**: the same places, each its four pieces (a cloak is never rolled from a place); then the houses' pieces
+      and capes, the Atheric armour, and the named armour and cloaks.
+    - **Ship**: the hulls (found once kept in the fleet, each drawn a step larger), the four modules' kinds at each
+      rarity (found while one is held), the named modules, and each part's dress (found once kept).
+    - **Cosmetics**: the dyes, the horses' coats (the horse over a strip of the coat's colours) and the bardings, found
+      once kept.
+    - **Materials**: Aurem and Shapes; the fragments, Essence, Fruit of Dagon and Ammo crates; the islands' resources;
+      the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
+      (`material:<name>` not collected and none held) dimmed.
+  - **Titles** (`titlesTab.ts`): each seal a large tile (208 by 264 px): its seal drawn from its art as an emblem's sign
+    at 112 px, its name, how many of its triumphs are done with a bar of that share in its accent, and once earned its
+    title in capitals in its accent, framed in it, with "Worn" while worn. Opened, its page as Destiny's: at the left
+    "‹ TITLES", the seal at 192 px, its name and words, "Title progress" and the count over a bar holding the title's
+    name, and once earned a press to wear the title or take it off (`wearTitle`); at the right its triumphs as cards
+    in an even grid of two columns, each its name, its words, and a bar of its count to its target, or a tick once
+    done. Narrow, the seal stands over its triumphs.
+  - **The Lore tab's front**: "LORE" with how many of its chapters are found of all ("3/6"), then a tile for each
+    category, in rows that fit the menu (176 by 168 px, 224 by 208 where the names are larger): its motif in brass,
+    64 px (80 px), dim stone while nothing of it is found; its name; how many of its chapters are found, in lit brass
+    once all are; and a bar of that share in brass. Pressed, it opens the category. With no lore in the game it says "No
+    lore found yet." under three faint stone covers. `compendium/compendiumShots.ts` pictures it over sample lore
+    (`loreForTests.ts`) with `tools/uiShot.mjs`.
   - **A category open**: "‹ LORE" (a press back to the front, as Escape steps), the category's name in capitals and how
     much of it is found; then, side by side: its books, covers in rows of three (48 px wide, 96 px larger), each found
     one a press edged in brass while chosen, one not found an empty slot outlined in dots that does nothing; the book
@@ -1194,15 +1238,16 @@ never while a press is held. Each press is an ask the room answers.
   their own), then those in the same room; over it the company's privacy. Friends holds those asking, then friends
   playing, those asked, and friends away; over it a press to add a friend. Guild holds its members playing, then away,
   each with their rank, then those invited; over it the guild's name, motto and presses, or, with none, a press to found
-  one and the invites. Each row is a player's emblem and its nameplate behind their name and tag, at twice the emblem's
-  cells; one away is grey and bare. A long name gives way before its tag. Choosing a row opens a panel beside it, or
-  over it near the page's foot: who and where, then all that may be done with them, what cannot be undone held and
-  saying so ("Hold to …"), blocking and reporting apart under a rule. A member of the company playing elsewhere can be
-  gone to. Details shows another player's nameplate, guild, power and worn pieces, each under its slot's name (a horse
-  under MOUNT, with its rarity and no power). A join goes to them on any landmass, on foot or in a dungeon or run, at
-  their seas (`companyJoin.ts`): one not open is opened behind the join's veil first, as a trip to the hub opens
-  Overlook's, and the one left put back should the join fail; the ship stays where it lies. In a fight at sea or fallen,
-  the player goes to them once it is over. The Roster is asked for again every 15 seconds while it is seen.
+  one and the invites. Each row is a player's emblem and its nameplate behind their name and tag and the title they
+  wear ([[Titles]]), at twice the emblem's cells; one away is grey and bare. A long name gives way before its tag.
+  Choosing a row opens a panel beside it, or over it near the page's foot: who and where, then all that may be done with
+  them, what cannot be undone held and saying so ("Hold to …"), blocking and reporting apart under a rule. A member of
+  the company playing elsewhere can be gone to. Details shows another player's nameplate, guild, power and worn pieces,
+  each under its slot's name (a horse under MOUNT, with its rarity and no power). A join goes to them on any landmass,
+  on foot or in a dungeon or run, at their seas (`companyJoin.ts`): one not open is opened behind the join's veil first,
+  as a trip to the hub opens Overlook's, and the one left put back should the join fail; the ship stays where it lies.
+  In a fight at sea or fallen, the player goes to them once it is over. The Roster is asked for again every 15 seconds
+  while it is seen.
 - **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
   and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
@@ -1539,11 +1584,12 @@ chosen (`TitleGate` in `intro.ts`). Its parts are drawn after Destiny 1's charac
   tone that reads on the dark; "No house" faint), where it last was ("Overlook", "At sea"), and "The prologue waits"
   for one not past it. An empty slot shows the first look in shadow on an unlit floor, and "A new character begins with
   the prologue."
-- **The banners**: the four slots down the right, each its emblem's banner (`emblemNode` 'banner') with the house and
-  place on its left and the level large on its right, Prestige under it; one not chosen sits back under a shade. The
-  chosen one is a step larger (12 px taller, its full width where the others stand 18 px in) with a brass edge; one
-  under the pointer is lit with a brass edge. An empty slot is a dim banner with "+" and "Create character". While the
-  four are asked for, four quiet wells stand in their place and "Loading characters…".
+- **The banners**: the four slots down the right, each its emblem's banner (`emblemNode` 'banner') with the house, the
+  title it wears under it ([[Titles]]) and the place on its left and the level large on its right, Prestige under it;
+  one not chosen sits back under a shade. The chosen one is a step larger (12 px taller, its full width where the others
+  stand 18 px in) with a brass edge; one under the pointer is lit with a brass edge. An empty slot is a dim banner with
+  "+" and "Create character". While the four are asked for, four quiet wells stand in their place and "Loading
+  characters…".
 - **The presses**, under the banners: Play (primary; "Create" on an empty slot), Delete on a filled slot (warn, held two
   seconds with its charge filling; while held, under it: "Its gear, ships, house and story are lost. The vault and
   Aurem stay with the account."), and Test Room for a developer. Along the foot, the keys as the player plays: "Up /
@@ -1843,7 +1889,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
 
 - **A plate over each other player's head** ([[Other Players Wear a Nameplate, Their Level or Prestige in a Square]],
   [[A Player's Square Shows Their Level, Gold Past 20]]): a square and their username beside it, after the owner's
-  pictures of Destiny's, and after it their guild's tag in brackets, a shade fainter ([[Guilds]]). The square shows
+  pictures of Destiny's, and after it their guild's tag in brackets, a shade fainter ([[Guilds]]); under it the title
+  they wear ([[Titles]]). The square shows
   their level, 21 to 30, the levels Prestige raises, in gold (`levelInk`, `TONES.brassHi`); while a menu is open on
   their screen (the menu's window, a player's menu or Inspect)
   a speech bubble's three dots stand in its place. Square and name are the company's green (`FILLS.green`,
@@ -1879,14 +1926,14 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   ([[A Player May Mute Another]]); Close or Escape shuts the menu. While it is up the player stands as in a menu, the
   pointer free and the keys the menu's alone.
 - **Inspect** ([[Inspect Opens the Character Tab]], [[Inspect Shows the Player's Emblem Banner]]) shows the player as
-  the menu shows the player's own: their emblem's banner across its head, their name and guild's tag, level, Prestige
-  and Defense over it, and under it the Character tab: their figure in the dress they wear here, each piece they wear in
-  its slot with its card, their level and Prestige, their power and the Art they wear, from what their room kept for
-  others to see. Each piece's card is set against the player's own in that slot (at sea, the sea's word on their
-  gear), "Against your" it, "not counting nodes": the room tells no one another player's nodes, so neither's chosen
-  nodes count in the rows. Each piece keeps its own id there, so its pictures make the look's choices its figure makes.
-  Nothing on it can be asked or changed: no hints, no XP meter and no Appearance. Back or Escape goes back to their
-  menu.
+  the menu shows the player's own: their emblem's banner across its head, their name and guild's tag, the title they
+  wear, level, Prestige and Defense over it, and under it the Character tab: their figure in the dress they wear here,
+  each piece they wear in its slot with its card, their level and Prestige, their power and the Art they wear, from what
+  their room kept for others to see. Each piece's card is set against the player's own in that slot (at sea, the sea's
+  word on their gear), "Against your" it, "not counting nodes": the room tells no one another player's nodes, so
+  neither's chosen nodes count in the rows. Each piece keeps its own id there, so its pictures make the look's choices
+  its figure makes. Nothing on it can be asked or changed: no hints, no XP meter and no Appearance. Back or Escape goes
+  back to their menu.
 - **Settings**' Account tab lists the muted under the blocked, each with Unmute.
 
 ## Emblems
@@ -1898,6 +1945,16 @@ multiples. Behind a row or a header, its band runs the nameplate on, unframed, a
 it; the menu's banner carries its pattern the whole way, as Destiny 2's heads its character screen. It shows on the
 Roster's rows, the menu's banner and Inspect's, another player's details, the company on the heads-up display, the
 Appearance button's corner and screen, and the Tailor's wares.
+
+
+## Titles
+
+A title worn shows as Destiny 2 shows one ([[Titles Are Earned Through Triumphs and Seen by Everyone]], [[Titles]]): its
+name in capitals, spaced wide, in its seal's accent lightened a third toward white so it reads on a banner or the dusk
+(`titleLine.ts`, `titleInk`). It stands under the name on the menu's banner and Inspect's, under the house on a slot's
+banner at character select, beside the name and tag on the Roster's rows, under the name in another player's details,
+and under the name on the plate over another player's head. None worn shows nothing. A title earned and a triumph done
+each toast in the feed at the right, under the seal's sign, as an emblem found does under its own.
 
 ## Limits
 
