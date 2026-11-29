@@ -1,300 +1,350 @@
-// A port burning at night, seen from the sea: its skyline black against the fire, roofs and towers and a spire, the
-// fire in a dull red-orange wash low along it, smoke rolling up and leaning in heavy strokes lit from under, embers
-// going up, and the fire's light broken across the dark water toward the eye.
-import {
-  between,
-  type Colour,
-  css,
-  dryBrush,
-  glow,
-  INK,
-  type Ink2D,
-  inkMass,
-  pen,
-  type Point,
-  randomOf,
-  type Random,
-  spatter,
-  trace,
-  wash,
-  WASH,
-} from '../inkKit.ts';
+// A great port burning at night, seen across its harbour over the rail of a ship standing off: its towers and roofs
+// in perspective along the far quay, fire in their windows and breaking out of their roofs, smoke rolling up from it
+// in great billows lit red from beneath; ships burning at the quay, their sails in rags of flame; the water black,
+// the fire's reflection laid on it in strokes broken by the swell; embers in the air. Near the eye, the rail with its
+// pins, the shrouds rising from it, a coil of rope, all black against the glow.
+import { between, darker, INK, type Ink2D, type Point, randomOf, type Random, spatter, wash } from '../inkKit.ts';
+import { follow, lay, lightPool, planks, rowsBetween, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
+import { ridge } from '../shapes.ts';
 import type { PlateLayers } from './layers.ts';
-import { box, mirrored, ridge, smoothed } from '../shapes.ts';
-import { inkedEdges } from './scenery.ts';
+import { inkedEdges, knockOut, nightOver } from './scenery.ts';
+import { person } from './figures.ts';
+import { drawShip } from './ships.ts';
+import { FIRE, FLAME, flames, smoke } from './fire.ts';
+import { building, tower } from './town.ts';
 
-/** A skyline from `left` to `right` standing on `base`: roofs, gables, towers and one spire, as one outline; and the
- *  points along its top where fire may stand. */
-export function skyline(
-  left: number,
-  right: number,
-  base: number,
-  tall: number,
-  random: Random,
-): { outline: Point[]; tops: Point[] } {
-  const outline: Point[] = [[left, base]];
-  const tops: Point[] = [];
-  let x = left;
-  const spireAt = between(random, 0.35, 0.65);
-  while (x < right) {
-    const wide = tall * between(random, 0.25, 0.6);
-    const high = tall * between(random, 0.35, 0.7);
-    const kind = random();
-    const share = (x - left) / (right - left);
-    if (Math.abs(share - spireAt) < 0.04) {
-      // The spire: a tower and its needle.
-      outline.push(
-        [x, base - tall * 0.9],
-        [x + wide * 0.1, base - tall * 0.9],
-        [x + wide * 0.25, base - tall * 1.7],
-        [x + wide * 0.4, base - tall * 0.9],
-        [x + wide * 0.5, base - tall * 0.9],
-      );
-      x += wide * 0.5;
-    } else if (kind < 0.45) {
-      outline.push([x, base - high], [x + wide / 2, base - high - wide * 0.45], [x + wide, base - high]);
-      tops.push([x + wide / 2, base - high - wide * 0.3]);
-      x += wide;
-    } else if (kind < 0.7) {
-      // A roof fallen in: its line broken and ragged.
-      outline.push(
-        [x, base - high],
-        [x + wide * 0.3, base - high * 0.8],
-        [x + wide * 0.45, base - high * 1.05],
-        [x + wide * 0.7, base - high * 0.7],
-        [x + wide, base - high * 0.85],
-      );
-      tops.push([x + wide * 0.5, base - high * 0.8]);
-      x += wide;
-    } else if (kind < 0.85) {
-      const tower = wide * 0.5;
-      outline.push(
-        [x, base - high * 1.4],
-        [x + tower * 0.15, base - high * 1.4],
-        [x + tower * 0.15, base - high * 1.48],
-        [x + tower * 0.4, base - high * 1.48],
-        [x + tower * 0.4, base - high * 1.4],
-        [x + tower * 0.65, base - high * 1.4],
-        [x + tower * 0.65, base - high * 1.48],
-        [x + tower * 0.9, base - high * 1.48],
-        [x + tower * 0.9, base - high * 1.4],
-        [x + tower, base - high * 1.4],
-        [x + tower, base - high * 0.6],
-      );
-      x += tower;
-    } else {
-      outline.push([x, base - high * 0.6], [x + wide, base - high * 0.6]);
-      tops.push([x + wide / 2, base - high * 0.6]);
-      x += wide;
+/** The fire's reflection under `x` on black water from `top` down, in level strokes broken by the swell. */
+function fireOnWater(context: Ink2D, x: number, top: number, wide: number, deep: number, random: Random): void {
+  const lines: Point[][] = [];
+  const hot: Point[][] = [];
+  for (let y = top; y < top + deep; y += Math.max(2, deep * 0.018) * between(random, 0.7, 1.4)) {
+    const fade = 1 - (y - top) / deep;
+    const spread = wide * (0.5 + (1 - fade) * 0.8);
+    for (let piece = 0; piece < 3; piece++) {
+      if (random() > fade + 0.15) continue;
+      const from = x + between(random, -1, 1) * spread;
+      const long = wide * between(random, 0.08, 0.4) * fade;
+      (random() < 0.3 ? hot : lines).push([
+        [from, y],
+        [from + long, y + between(random, -1, 1)],
+      ]);
     }
   }
-  outline.push([right, base]);
-  return { outline, tops };
-}
-
-/** A fire's flames at `foot`, `tall` high: tongues of the fire's colours, licking up and torn at their tips. */
-function flames(context: Ink2D, foot: Point, tall: number, random: Random): void {
-  context.save();
-  context.globalCompositeOperation = 'source-over';
-  for (const [colour, scale] of [
-    [[150, 56, 30] as Colour, 1],
-    [WASH.fire, 0.75],
-    [[204, 128, 70] as Colour, 0.4],
-  ] as const) {
-    const tongues = 3 + Math.floor(random() * 3);
-    for (let tongue = 0; tongue < tongues; tongue++) {
-      const x = foot[0] + between(random, -0.5, 0.5) * tall * 0.6 * scale;
-      const high = tall * scale * between(random, 0.6, 1.1);
-      const wide = tall * scale * between(random, 0.18, 0.3);
-      const lean = between(random, -0.3, 0.1) * high;
-      const shape: Point[] = [
-        [x - wide, foot[1]],
-        [x - wide * 0.7, foot[1] - high * 0.45],
-        [x - wide * 0.2 + lean * 0.5, foot[1] - high * 0.7],
-        [x + lean, foot[1] - high],
-        [x + wide * 0.3 + lean * 0.4, foot[1] - high * 0.6],
-        [x + wide * 0.8, foot[1] - high * 0.35],
-        [x + wide, foot[1]],
-      ];
-      context.fillStyle = css(colour, 0.72);
-      trace(context, shape, true);
-      context.fill();
-      context.strokeStyle = css([90, 30, 18], 0.5);
-      context.lineWidth = Math.max(1, tall * 0.02);
-      context.stroke();
-    }
-  }
-  context.restore();
-}
-
-/** Smoke rolling up from `foot` and leaning with the wind: heavy dry strokes one over another, the lowest lit. */
-function smoke(context: Ink2D, foot: Point, tall: number, lean: number, random: Random, unit: number): void {
-  // The column's body first, a wash widening as it climbs and bends.
-  const body: Point[] = [];
-  for (let step = 0; step <= 8; step++) {
-    const share = step / 8;
-    const middle = foot[0] + lean * tall * share * share;
-    body.push([middle - tall * (0.04 + Math.sin(share * 2.6) * 0.2), foot[1] - tall * share]);
-  }
-  for (let step = 8; step >= 0; step--) {
-    const share = step / 8;
-    const middle = foot[0] + lean * tall * share * share;
-    body.push([middle + tall * (0.04 + Math.sin(share * 2.6) * 0.16), foot[1] - tall * share]);
-  }
-  wash(context, smoothed(body, 2), [60, 40, 34], random, {
-    alpha: 0.6,
-    grains: 4,
-    edge: 0.4,
-    fade: [foot, [foot[0] + lean * tall, foot[1] - tall]],
-  });
-  for (let stroke = 0; stroke < 14; stroke++) {
-    const start: Point = [
-      foot[0] + between(random, -0.4, 0.4) * tall * 0.15,
-      foot[1] - tall * between(random, 0, 0.15),
-    ];
-    const rise = tall * between(random, 0.6, 1);
-    const line: Point[] = Array.from({ length: 7 }, (_none, step): Point => {
-      const share = step / 6;
-      const curl = Math.sin(share * 4 + stroke * 1.7) * tall * 0.08 * share;
-      return [
-        start[0] + lean * rise * share * share + curl + (stroke % 2 ? 1 : -1) * tall * 0.06 * share,
-        start[1] - rise * share,
-      ];
-    });
-    dryBrush(context, line, unit * between(random, 0.025, 0.06) * (0.6 + stroke / 14), random, {
-      colour: stroke < 4 ? [84, 44, 30] : INK,
-      alpha: between(random, 0.3, 0.6),
-      dryness: 0.6,
-      pressure: (along) => Math.sin(Math.PI * Math.min(1, along * 1.2 + 0.1)) * (1 + along * 0.8),
-    });
-  }
+  strokes(context, lines, Math.max(1, deep * 0.008), { colour: FIRE, alpha: 0.75, mode: 'screen' });
+  strokes(context, hot, Math.max(1, deep * 0.006), { colour: FLAME, alpha: 0.85, mode: 'screen' });
 }
 
 export function drawBurned(layers: PlateLayers, width: number, height: number, seed: number): void {
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  const base = height * 0.58;
-  paper(context, width, height, random, { age: 0.5 });
-  // The fire's light first, on the paper, low along the town; then the night over everything, thinning toward it.
-  wash(context, box(-unit * 0.02, base - height * 0.35, width + unit * 0.04, height * 0.45), WASH.fire, random, {
-    alpha: 0.75,
-    grains: 5,
-    edge: 0,
-    fade: [
-      [0, base],
-      [0, base - height * 0.35],
+  const horizon = height * 0.56;
+  const quay = height * 0.6;
+  const vanish: Point = [width * 0.52, horizon];
+  const light: Point = [width * 0.55, height * 0.42];
+  paper(context, width, height, random, { age: 0.8 });
+  // The night: ink laid over the whole sheet, deepest at the top; the glow of the burning along the horizon.
+  wash(
+    context,
+    [
+      [-9, -9],
+      [width + 9, -9],
+      [width + 9, height + 9],
+      [-9, height + 9],
     ],
-  });
-  const all = box(-unit * 0.02, -unit * 0.02, width + unit * 0.04, height + unit * 0.04);
-  wash(context, all, WASH.night, random, {
-    alpha: 0.85,
-    grains: 4,
-    edge: 0,
-    fade: [
-      [0, 0],
-      [0, base - height * 0.05],
-    ],
-  });
-  wash(context, all, INK, random, {
-    alpha: 0.6,
+    [22, 18, 20],
+    random,
+    { alpha: 0.92, layers: 1, grains: 2, edge: 0 },
+  );
+  lightPool(context, [width * 0.5, horizon], width * 0.6, FIRE, 0.75, 0.45);
+  lightPool(context, [width * 0.62, horizon - height * 0.05], width * 0.3, FLAME, 0.4, 0.5);
+  // Smoke rolling up over the whole town, in billows hatched round their curves, lit from below.
+  for (let column = 0; column < 7; column++) {
+    const x = width * (0.12 + column * 0.13) + between(random, -1, 1) * unit * 0.04;
+    smoke(
+      context,
+      [x, horizon - height * 0.12],
+      unit * between(random, 0.08, 0.14),
+      height * between(random, 0.35, 0.55),
+      width * between(random, 0.08, 0.2),
+      random,
+    );
+  }
+  // The far shore's hills beyond the town, black against the glow.
+  const hills = ridge([-9, horizon - height * 0.1], [width + 9, horizon - height * 0.06], 30, height * 0.04, seed);
+  wash(context, [...hills, [width + 9, horizon], [-9, horizon]], [20, 16, 16], random, {
+    alpha: 0.9,
+    layers: 1,
     grains: 0,
     edge: 0,
-    layers: 2,
-    fade: [
-      [0, 0],
-      [0, height * 0.3],
-    ],
   });
-  // The far hills behind the town, a shade darker than the lit smoke.
-  const hills = ridge([-10, base - height * 0.16], [width + 10, base - height * 0.12], 16, height * 0.05, seed + 3);
-  wash(context, [...hills, [width + 10, base], [-10, base]], WASH.umber, random, { alpha: 0.6, grains: 3 });
-  context = layers.middle;
-  const town = skyline(-unit * 0.02, width + unit * 0.02, base, height * 0.2, random);
-  const fires = town.tops.filter(() => random() < 0.5);
-  for (const fire of fires)
-    smoke(context, fire, fire[1] * between(random, 0.7, 0.92), between(random, -0.6, -0.2), random, unit);
-  for (const fire of fires) glow(context, fire, unit * between(random, 0.12, 0.22), WASH.ember, 0.5);
-  inkMass(context, town.outline, unit * 0.006, random);
-  // Windows lit from within by the fire, here and there along the town.
-  context.save();
-  context.globalCompositeOperation = 'source-over';
-  for (let window = 0; window < 40; window++) {
-    const x = random() * width;
-    const y = base - random() * height * 0.1;
-    context.fillStyle = css(random() < 0.5 ? WASH.fire : [196, 110, 54], between(random, 0.5, 0.85));
-    context.fillRect(x, y, unit * 0.006, unit * 0.01);
-  }
-  context.restore();
-  for (const fire of fires)
-    flames(context, [fire[0], fire[1] + unit * 0.02], unit * between(random, 0.05, 0.1), random);
-  // The quay's edge under the town, and the water: near black, the fire's light broken across it toward the eye.
-  const sea = box(-unit * 0.02, base, width + unit * 0.04, height - base + unit * 0.02);
-  wash(context, sea, WASH.night, random, { alpha: 0.9, grains: 4, edge: 0, layers: 1 });
-  wash(context, sea, INK, random, { alpha: 0.8, grains: 0, edge: 0, layers: 1 });
-  context.save();
-  context.globalCompositeOperation = 'source-over';
-  for (const fire of fires) {
-    for (let y = base + unit * 0.01; y < height; y += unit * between(random, 0.006, 0.014)) {
-      const away = (y - base) / (height - base);
-      if (random() < away * 0.6) continue;
-      const wide = unit * between(random, 0.01, 0.06) * (1 + away * 2);
-      const x = fire[0] + between(random, -1, 1) * unit * 0.03 * (1 + away * 3);
-      context.fillStyle = css(random() < 0.6 ? WASH.fire : WASH.ember, between(random, 0.35, 0.8) * (1 - away * 0.6));
-      context.fillRect(x - wide / 2, y, wide, unit * between(random, 0.002, 0.005));
-    }
-  }
-  context.restore();
-  // The town's dark mirrored in the water under it, a shadow its own length.
-  wash(context, mirrored(town.outline, base, 0.6), INK, random, { alpha: 0.3, grains: 0, edge: 0 });
-  context = layers.near;
-  // Embers going up.
-  context.save();
-  context.globalCompositeOperation = 'source-over';
-  for (let ember = 0; ember < 120; ember++) {
-    const fire = fires[Math.floor(random() * fires.length)];
-    if (!fire) break;
-    const [x, y] = [
-      fire[0] + between(random, -0.5, 0.3) * unit * 0.3,
-      fire[1] - Math.pow(random(), 0.6) * height * 0.4,
-    ];
-    context.fillStyle = css(WASH.ember, between(random, 0.5, 0.95));
-    const size = unit * between(random, 0.0015, 0.004);
-    context.fillRect(x, y, size, size);
-  }
-  context.restore();
-  // The gunwale of the boat the town is watched from, across the plate's foot, and an oar laid over it.
-  const gunwale: Point[] = [
-    [-unit * 0.03, height * 0.9],
-    [width * 0.35, height * 0.93],
-    [width * 0.7, height * 0.95],
-    [width + unit * 0.03, height * 0.92],
-    [width + unit * 0.03, height + unit * 0.03],
-    [-unit * 0.03, height + unit * 0.03],
-  ];
-  inkMass(context, smoothed(gunwale, 2), unit * 0.008, random);
-  dryBrush(
+  // The water: black, a few long swells catching the glow.
+  wash(
     context,
     [
-      [width * 0.12, height * 1.02],
-      [width * 0.42, height * 0.86],
+      [-9, quay],
+      [width + 9, quay],
+      [width + 9, height + 9],
+      [-9, height + 9],
     ],
-    unit * 0.016,
+    [16, 16, 20],
     random,
-    { dryness: 0.3, pressure: () => 0.9 },
+    { alpha: 0.95, layers: 1, grains: 2, edge: 0 },
   );
-  pen(
+  const swells: Point[][] = [];
+  for (let swell = 0; swell < 90; swell++) {
+    const depth = Math.pow(random(), 1.5);
+    const y = quay + depth * (height - quay);
+    const x = random() * width;
+    const long = unit * between(random, 0.03, 0.12) * (0.4 + depth);
+    swells.push([
+      [x, y],
+      [x + long * 0.5, y - unit * 0.002],
+      [x + long, y],
+    ]);
+  }
+  strokes(context, swells, unit * 0.0025, { colour: [90, 40, 24], alpha: 0.6, mode: 'screen' });
+  context = layers.middle;
+  // The town along the far quay: houses gable on, their sides running back, and towers over them, all burning.
+  const fires: Point[] = [];
+  for (let house = 0; house < 16; house++) {
+    const x = width * (-0.04 + house * 0.068) + between(random, -1, 1) * unit * 0.015;
+    const wide = unit * between(random, 0.07, 0.11);
+    const side = x + wide / 2 < vanish[0] ? 1 : -1;
+    const drawn = building(
+      context,
+      {
+        foot: [x, quay - height * between(random, 0, 0.02)],
+        wide,
+        tall: wide * between(random, 1.3, 2.4),
+        vanish: [vanish[0], vanish[1] - height * 0.02],
+        depth: 0.14,
+        side,
+        build: random() < 0.5 ? 'stone' : 'timber',
+        windows: 'burning',
+        roof: random() < 0.45 ? 'broken' : 'tile',
+        light,
+        chimneys: 1,
+        wall: [70, 56, 46],
+        ink: INK,
+      },
+      random,
+    );
+    if (random() < 0.7) fires.push(drawn.ridge[0]);
+  }
+  for (const [x, wide, tall, roof] of [
+    [0.2, 0.07, 0.3, 'cone'],
+    [0.45, 0.1, 0.34, 'battlement'],
+    [0.56, 0.055, 0.42, 'cone'],
+    [0.79, 0.08, 0.28, 'battlement'],
+  ] as const) {
+    const top = tower(context, [width * x, quay - height * 0.04], unit * wide, height * tall, light, random, {
+      roof,
+      wall: [58, 46, 40],
+      windows: 'burning',
+    });
+    if (roof === 'battlement') fires.push(top);
+  }
+  for (const fire of fires) {
+    flames(context, fire, unit * between(random, 0.05, 0.1), unit * between(random, 0.08, 0.18), random);
+    fireOnWater(context, fire[0], quay + height * 0.01, unit * 0.08, height * 0.3, random);
+  }
+  // The quay's edge, black, and the ships burning against it.
+  const lip: Point[] = [
+    [-9, quay - height * 0.01],
+    [width + 9, quay - height * 0.012],
+    [width + 9, quay + height * 0.025],
+    [-9, quay + height * 0.025],
+  ];
+  wash(context, lip, [24, 18, 16], random, { alpha: 1, layers: 1, grains: 0, edge: 0 });
+  strokes(
     context,
     [
-      [width * 0.02, height * 0.902],
-      [width * 0.35, height * 0.928],
-      [width * 0.7, height * 0.948],
+      [
+        [-9, quay - height * 0.01],
+        [width + 9, quay - height * 0.012],
+      ],
+    ],
+    unit * 0.003,
+    { colour: FIRE, alpha: 0.7, mode: 'screen' },
+  );
+  for (const [x, length, facing] of [
+    [0.3, 0.42, -1],
+    [0.68, 0.5, 1],
+  ] as const) {
+    const spot: Point = [width * x, quay + height * 0.06];
+    const ship = drawShip(
+      context,
+      {
+        at: spot,
+        length: unit * length,
+        facing,
+        masts: 3,
+        sails: 'torn',
+        ink: INK,
+        hull: [30, 22, 18],
+        canvas: [150, 92, 60],
+        light,
+        rise: 1.0,
+        unit,
+      },
+      random,
+    );
+    // Fire along her deck and climbing her rigging, her sails burning off their yards.
+    for (let blaze = 0; blaze < 6; blaze++)
+      flames(
+        context,
+        [spot[0] + between(random, -0.45, 0.45) * unit * length, spot[1] - unit * length * 0.15],
+        unit * 0.06,
+        unit * between(random, 0.08, 0.2),
+        random,
+      );
+    for (const yard of ship.yards)
+      if (random() < 0.5)
+        flames(
+          context,
+          [(yard[0][0] + yard[1][0]) / 2, yard[0][1]],
+          Math.abs(yard[1][0] - yard[0][0]) * 0.5,
+          unit * 0.06,
+          random,
+        );
+    fireOnWater(context, spot[0], spot[1] + height * 0.01, unit * length * 0.5, height * 0.3, random);
+  }
+  context = layers.near;
+  // The ship's rail the eye looks over: a heavy timber along the foot, its pins, the shrouds rising from its chains
+  // at the left to deadeyes, a coil of rope hung on a pin, all black with the glow along their tops.
+  const railTop = height * 0.86;
+  const rail: Point[] = [
+    [-9, railTop + height * 0.02],
+    [width * 0.5, railTop],
+    [width + 9, railTop + height * 0.03],
+    [width + 9, height + 9],
+    [-9, height + 9],
+  ];
+  knockOut(context, rail);
+  wash(context, rail, [26, 20, 18], random, { alpha: 1, layers: 1, grains: 3, edge: 0 });
+  planks(context, rail, unit * 0.03, 0.01, random, { colour: [70, 50, 36], alpha: 0.5 });
+  follow(
+    context,
+    rowsBetween(
+      [
+        [-9, railTop + height * 0.02],
+        [width * 0.5, railTop],
+        [width + 9, railTop + height * 0.03],
+      ],
+      [
+        [-9, height],
+        [width + 9, height],
+      ],
+      14,
+    ),
+    random,
+    { width: unit * 0.002, colour: [60, 44, 34], alpha: 0.5, mode: 'screen' },
+  );
+  strokes(
+    context,
+    [
+      [
+        [-9, railTop + height * 0.02 + 2],
+        [width * 0.5, railTop + 2],
+        [width + 9, railTop + height * 0.03 + 2],
+      ],
     ],
     unit * 0.004,
-    random,
-    { colour: WASH.ember, alpha: 0.85, mode: 'screen' },
+    { colour: [214, 110, 52], alpha: 0.8, mode: 'screen' },
   );
+  for (let pin = 0; pin < 7; pin++) {
+    const x = width * (0.3 + pin * 0.07);
+    const y = railTop + (x / width < 0.5 ? (0.5 - x / width) * 0.04 : (x / width - 0.5) * 0.06) * height;
+    const peg: Point[] = [
+      [x - unit * 0.006, y + unit * 0.01],
+      [x - unit * 0.004, y - unit * 0.045],
+      [x + unit * 0.004, y - unit * 0.045],
+      [x + unit * 0.006, y + unit * 0.01],
+    ];
+    wash(context, peg, [24, 18, 16], random, { alpha: 1, layers: 1, grains: 0, edge: 0 });
+    strokes(
+      context,
+      [
+        [
+          [x - unit * 0.004, y - unit * 0.044],
+          [x - unit * 0.002, y],
+        ],
+      ],
+      unit * 0.002,
+      { colour: [200, 100, 50], alpha: 0.6, mode: 'screen' },
+    );
+  }
+  // The shrouds, from the chains under the rail up out of the plate, the deadeyes, the ratlines across.
+  const shrouds: Point[][] = [];
+  const rungs: Point[][] = [];
+  for (let shroud = 0; shroud < 5; shroud++) {
+    const low: Point = [width * (0.02 + shroud * 0.035), railTop + height * 0.02];
+    const high: Point = [width * (0.13 + shroud * 0.012), -9];
+    shrouds.push([low, high]);
+    const eye: Point = [low[0] + (high[0] - low[0]) * 0.08, low[1] + (high[1] - low[1]) * 0.08];
+    wash(
+      context,
+      Array.from({ length: 12 }, (_none, step): Point => [
+        eye[0] + Math.cos(step * 0.52) * unit * 0.011,
+        eye[1] + Math.sin(step * 0.52) * unit * 0.014,
+      ]),
+      [26, 20, 18],
+      random,
+      { alpha: 1, layers: 1, grains: 0, edge: 0 },
+    );
+  }
+  for (let rung = 0.14; rung < 1; rung += 0.045) {
+    const points = shrouds.map(
+      ([low, high]) =>
+        [
+          (low as Point)[0] + ((high as Point)[0] - (low as Point)[0]) * rung,
+          (low as Point)[1] + ((high as Point)[1] - (low as Point)[1]) * rung,
+        ] as Point,
+    );
+    rungs.push(points);
+  }
+  strokes(context, shrouds, unit * 0.006, { colour: [22, 18, 16], alpha: 1, mode: 'source-over' });
+  strokes(context, rungs, unit * 0.0025, { colour: [22, 18, 16], alpha: 0.95, mode: 'source-over' });
+  strokes(
+    context,
+    shrouds.map(([low, high]) => [
+      [(low as Point)[0] + 2, (low as Point)[1]],
+      [(high as Point)[0] + 2, (high as Point)[1]],
+    ]),
+    unit * 0.0015,
+    { colour: [190, 96, 48], alpha: 0.5, mode: 'screen' },
+  );
+  // A man at the rail, his back to the eye, watching it burn, black against it, the glow along his edge.
+  person(
+    context,
+    {
+      foot: [width * 0.88, height * 1.12],
+      tall: height * 0.5,
+      facing: 'back',
+      dress: 'coat',
+      light,
+      cloth: [26, 20, 18],
+      ink: INK,
+      hat: true,
+      skin: [40, 28, 22],
+    },
+    random,
+  );
+  lay(context, rail, random, { angle: 0.3, spacing: unit * 0.006, alpha: 0.4 });
+  // Embers in the air, and ash.
+  const embers: Point[][] = [];
+  for (let ember = 0; ember < 140; ember++) {
+    const [x, y] = [random() * width, random() * height * 0.7];
+    const size = unit * between(random, 0.001, 0.004);
+    embers.push([
+      [x, y],
+      [x + size, y - size * 1.5],
+    ]);
+  }
+  strokes(context, embers, unit * 0.003, { colour: FLAME, alpha: 0.85, mode: 'screen' });
+  nightOver(layers, width, height, light, width * 0.75, 0.55);
   inkedEdges(context, width, height, random, 0.9);
-  spatter(context, width, height, random, 10);
+  spatter(context, width, height, random, 8, darker(INK, 0));
 }

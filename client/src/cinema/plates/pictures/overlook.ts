@@ -1,268 +1,487 @@
-// Overlook at night, from the water: the headland black against a sky washed deep, the citadel on it a round tower
-// on a stepped base, the lighthouse's fire burning at its top and its light laid across the water toward the eye in a
-// broken road, and one ship's silhouette coming in along it.
+// Overlook from the water at night, the end of the reel and its warmest picture: the headland rising out of a dark sea
+// on its cliffs, the town's lit windows climbing its slopes in terraces, and over it all on a stepped base of great
+// courses the round citadel with the fire in its crown, some three hundred metres over the sea. The fire's light is
+// laid across the water toward the eye in a road of gold; one ship comes in along it, black against it, to port.
+// Near the eye, wet rocks and the swell breaking on them.
 import {
   between,
-  type Colour,
-  css,
+  darker,
   dryBrush,
-  glow,
   INK,
   type Ink2D,
-  inkMass,
-  pen,
   type Point,
   randomOf,
+  type Random,
+  scrape,
   spatter,
-  trace,
   wash,
-  WASH,
 } from '../inkKit.ts';
-import type { PlateLayers } from './layers.ts';
+import { contour, courses, ellipseArc, follow, lay, lightPool, solid, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
-import { box, ridge, smoothed } from '../shapes.ts';
-import { inkedEdges, knockOut } from './scenery.ts';
+import { ridge, smoothed } from '../shapes.ts';
+import type { PlateLayers } from './layers.ts';
+import { cloudBank, inkedEdges, knockOut, lightOver, nightOver } from './scenery.ts';
 import { drawShip } from './ships.ts';
+import { flames } from './fire.ts';
+import { LIT_WINDOW, tower } from './town.ts';
 
-const FIRE_LIGHT: Colour = [232, 170, 92];
+const GOLD: [number, number, number] = [240, 190, 110];
+
+/** The headland's town: houses in terraces up its slope between `foot` and `top`, from the far rows down to the near,
+ *  each its own size, crowded or gapped, most windows lit; and the stair that zigzags up through them, lamplit. */
+function terraces(
+  context: Ink2D,
+  left: number,
+  right: number,
+  foot: number,
+  top: number,
+  light: Point,
+  unit: number,
+  random: Random,
+): void {
+  const rows = 8;
+  for (let row = rows - 1; row >= 0; row--) {
+    const y = foot - ((foot - top) * (row + 0.5)) / rows;
+    // The slope narrows toward the top, as the headland does.
+    const narrow = (row / rows) * 0.32;
+    const [from, to] = [left + (right - left) * narrow, right - (right - left) * narrow * 0.8];
+    const base = unit * (0.032 - row * 0.0018);
+    for (let x = from; x < to;) {
+      const size = base * between(random, 0.6, 1.5);
+      if (random() < 0.22) {
+        x += size * between(random, 0.6, 1.6);
+        continue;
+      }
+      const sink = between(random, -0.3, 0.3) * base;
+      const tall = size * between(random, 0.7, 1.5);
+      const roofHigh = size * between(random, 0.3, 0.6);
+      const ground = y + sink;
+      const house: Point[] = [
+        [x, ground],
+        [x, ground - tall],
+        [x + size * 0.5, ground - tall - roofHigh],
+        [x + size, ground - tall],
+        [x + size, ground],
+      ];
+      knockOut(context, house);
+      wash(context, house, random() < 0.5 ? [52, 46, 44] : [64, 56, 50], random, {
+        alpha: 1,
+        layers: 1,
+        grains: 0,
+        edge: 0.3,
+      });
+      lay(context, house, random, {
+        angle: 1.1,
+        spacing: Math.max(1.4, size * 0.09),
+        alpha: 0.6,
+        density: (pointX) => (pointX > x + size * 0.5 ? 0.9 : 0.25),
+      });
+      const glass: Point[][] = [];
+      const panes = Math.max(1, Math.round(size / (base * 0.5)));
+      for (let pane = 0; pane < panes; pane++)
+        if (random() < 0.6) {
+          const pointX = x + size * ((pane + 0.5) / panes);
+          const pointY = ground - tall * between(random, 0.35, 0.7);
+          glass.push([
+            [pointX, pointY],
+            [pointX, pointY + size * 0.22],
+          ]);
+        }
+      strokes(context, glass, Math.max(1, size * 0.13), {
+        colour: LIT_WINDOW,
+        alpha: 0.95,
+        mode: 'source-over',
+        cap: 'butt',
+      });
+      if (glass.length) lightPool(context, [x + size / 2, ground - tall * 0.5], size * 1.2, [220, 150, 70], 0.18);
+      contour(context, house, Math.max(0.6, size * 0.05), light, random);
+      if (random() < 0.15)
+        strokes(
+          context,
+          [
+            [
+              [x + size * 0.7, ground - tall - roofHigh * 0.5],
+              [x + size * 0.7, ground - tall - roofHigh * 1.4],
+            ],
+          ],
+          size * 0.12,
+          { alpha: 0.95 },
+        );
+      x += size * between(random, 0.85, 1.15);
+    }
+  }
+  // The stair up through the town, a lamp at every turn.
+  const stair: Point[] = [];
+  for (let turn = 0; turn <= 6; turn++)
+    stair.push([
+      left + (right - left) * (0.42 + (turn % 2 ? 0.08 : -0.06) + turn * 0.01),
+      foot - ((foot - top) * turn) / 6,
+    ]);
+  strokes(context, [stair], unit * 0.002, { colour: [110, 84, 52], alpha: 0.3, mode: 'screen' });
+  for (const lamp of stair) lightPool(context, lamp, unit * 0.025, [240, 190, 110], 0.6);
+}
 
 export function drawOverlook(layers: PlateLayers, width: number, height: number, seed: number): void {
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  const horizon = height * 0.64;
-  paper(context, width, height, random, { age: 0.5 });
-  const towerX = width * 0.62;
-  const fire: Point = [towerX, height * 0.13];
-  // The night: deep blue-grey, lighter round the fire.
-  const all = box(-unit * 0.02, -unit * 0.02, width + unit * 0.04, height + unit * 0.04);
-  wash(context, all, WASH.night, random, { alpha: 0.9, grains: 4, edge: 0, layers: 2 });
-  wash(context, all, INK, random, {
-    alpha: 0.55,
+  const sea = height * 0.7;
+  const fire: Point = [width * 0.62, height * 0.11];
+  paper(context, width, height, random, { age: 0.6 });
+  // The night sky, slate going to ink at the top, clouds lit from beneath near the fire.
+  wash(
+    context,
+    [
+      [-9, -9],
+      [width + 9, -9],
+      [width + 9, sea + 9],
+      [-9, sea + 9],
+    ],
+    [46, 50, 60],
+    random,
+    { alpha: 0.95, layers: 1, grains: 2, edge: 0 },
+  );
+  wash(
+    context,
+    [
+      [-9, -9],
+      [width + 9, -9],
+      [width + 9, sea],
+      [-9, sea],
+    ],
+    INK,
+    random,
+    {
+      alpha: 0.6,
+      layers: 1,
+      grains: 0,
+      edge: 0,
+      fade: [
+        [0, 0],
+        [0, sea * 0.8],
+      ],
+    },
+  );
+  lightPool(context, fire, unit * 0.9, GOLD, 0.45);
+  // Banks of night cloud, lit from beneath where the fire reaches them, long thin streaks of mist between.
+  for (let bank = 0; bank < 9; bank++) {
+    const y = between(random, 0.08, 0.42) * height;
+    const long = width * between(random, 0.16, 0.32);
+    const x = between(random, -0.1, 1.05 - long / width) * width;
+    cloudBank(context, [x, y], long, height * between(random, 0.03, 0.07), [30, 30, 36], fire, GOLD, random);
+  }
+  for (let streak = 0; streak < 10; streak++) {
+    const y = between(random, 0.1, 0.5) * height;
+    const x = between(random, -0.1, 0.9) * width;
+    const line: Point[] = Array.from({ length: 7 }, (_none, step): Point => [
+      Math.min(width * 1.1, x + step * width * 0.04),
+      y + Math.sin(step + streak) * height * 0.003,
+    ]);
+    dryBrush(context, line, height * 0.008, random, { colour: [24, 24, 30], alpha: 0.6, dryness: 0.7 });
+  }
+  const stars: Point[][] = [];
+  for (let star = 0; star < 70; star++) {
+    const [x, y] = [random() * width, random() * height * 0.4];
+    if (Math.hypot(x - fire[0], y - fire[1]) < unit * 0.4) continue;
+    stars.push([
+      [x, y],
+      [x + 0.5, y + 0.5],
+    ]);
+  }
+  strokes(context, stars, unit * 0.002, { colour: [220, 220, 210], alpha: 0.7, mode: 'screen' });
+  // The far coast either side, low and black.
+  const coast = ridge([-9, sea - height * 0.03], [width * 0.4, sea - height * 0.01], 18, height * 0.015, seed);
+  wash(context, [...coast, [width * 0.4, sea], [-9, sea]], [18, 18, 22], random, {
+    alpha: 1,
+    layers: 1,
     grains: 0,
     edge: 0,
-    layers: 1,
-    fade: [
-      [0, 0],
-      [0, horizon],
-    ],
   });
-  // Clouds lit from under by the fire, in long strokes.
-  for (let cloud = 0; cloud < 9; cloud++) {
-    const y = between(random, 0.05, 0.45) * height;
-    const x = between(random, -0.2, 0.9) * width;
-    dryBrush(
-      context,
-      [
-        [x, y],
-        [x + width * between(random, 0.15, 0.35), y + between(random, -1, 1) * unit * 0.02],
-      ],
-      unit * between(random, 0.02, 0.05),
-      random,
-      {
-        colour: [70, 72, 84],
-        alpha: 0.45,
-        dryness: 0.7,
-      },
-    );
-  }
-  glow(context, fire, unit * 0.55, FIRE_LIGHT, 0.35);
-  glow(context, fire, unit * 0.18, FIRE_LIGHT, 0.6);
-  context = layers.middle;
-  // The headland: rising from the left to the tower's rock, falling off steeply to the right.
-  const land = smoothed(
+  // The sea: black, swells catching starlight, and the road of gold laid from under the fire toward the eye.
+  wash(
+    context,
     [
-      [-unit * 0.03, horizon - height * 0.05],
-      [width * 0.2, horizon - height * 0.09],
-      [width * 0.4, horizon - height * 0.16],
-      [towerX - width * 0.14, height * 0.42],
-      [towerX + width * 0.12, height * 0.43],
-      [towerX + width * 0.2, horizon - height * 0.06],
-      [width * 0.9, horizon + height * 0.005],
-      [width * 0.9, horizon + height * 0.03],
-      [-unit * 0.03, horizon + height * 0.03],
+      [-9, sea],
+      [width + 9, sea],
+      [width + 9, height + 9],
+      [-9, height + 9],
     ],
-    1,
+    [16, 18, 24],
+    random,
+    { alpha: 1, layers: 1, grains: 2, edge: 0 },
   );
-  inkMass(context, land, unit * 0.007, random);
-  // The fire's light along the headland's crest and down its rock, laid as light over the ink.
-  const crest = land.filter(([x, y]) => y < horizon - height * 0.02 && x > width * 0.1);
-  pen(context, crest, unit * 0.003, random, { colour: FIRE_LIGHT, alpha: 0.35, mode: 'screen' });
-  // Ledges of rock catching the light, level and broken.
-  for (let ledge = 0; ledge < 30; ledge++) {
-    const x = towerX + between(random, -0.22, 0.2) * width;
-    const y = between(random, 0.47, 0.62) * height;
-    const long = unit * between(random, 0.02, 0.07);
-    pen(
+  const swells: Point[][] = [];
+  const gold: Point[][] = [];
+  for (let swell = 0; swell < 420; swell++) {
+    const depth = Math.pow(random(), 1.2);
+    const y = sea + depth * (height - sea);
+    const spread = width * (0.025 + depth * 0.2);
+    const onRoad = random() < 0.65;
+    const x = onRoad ? fire[0] + between(random, -1, 1) * spread : random() * width;
+    const long = unit * between(random, 0.008, 0.05) * (0.3 + depth);
+    (onRoad ? gold : swells).push([
+      [x, y],
+      [x + long * 0.5, y - unit * 0.0015],
+      [x + long, y],
+    ]);
+  }
+  strokes(context, swells, unit * 0.0022, { colour: [70, 76, 90], alpha: 0.6, mode: 'screen' });
+  strokes(context, gold, unit * 0.003, { colour: GOLD, alpha: 0.85, mode: 'screen' });
+  context = layers.middle;
+  // The headland: cliffs out of the sea, hatched down their faces, its slope stepping up to the citadel's base.
+  const headland: Point[] = smoothed(
+    [
+      [width * 0.28, sea + height * 0.01],
+      [width * 0.31, sea - height * 0.1],
+      [width * 0.34, sea - height * 0.11],
+      [width * 0.4, height * 0.5],
+      [width * 0.48, height * 0.45],
+      [width * 0.76, height * 0.45],
+      [width * 0.84, height * 0.52],
+      [width * 0.9, sea - height * 0.13],
+      [width * 0.94, sea - height * 0.12],
+      [width * 0.97, sea - height * 0.03],
+      [width + 9, sea - height * 0.03],
+      [width + 9, sea + height * 0.01],
+    ],
+    2,
+    true,
+  );
+  const land: Point[] = [...headland, [width * 0.3, sea + height * 0.01]];
+  solid(context, land, [30, 28, 30]);
+  wash(context, land, [60, 56, 56], random, { alpha: 0.4, layers: 1, grains: 4, edge: 0 });
+  // The cliff faces: hatching down them, crossed where they are deepest, a lit edge on the side toward the fire.
+  const drops: Point[][] = [];
+  for (let x = width * 0.3; x < width; x += unit * 0.006) {
+    const rim = headland.find((point) => point[0] >= x);
+    if (!rim) continue;
+    drops.push([
+      [x, rim[1] + height * 0.02],
+      [x + between(random, -1, 1) * unit * 0.01, sea],
+    ]);
+  }
+  follow(context, drops, random, { width: unit * 0.002, alpha: 0.8, density: () => 0.6 });
+  // The cliffs' ledges, lit along their tops where the fire reaches them.
+  for (let ledge = 0; ledge < 14; ledge++) {
+    const x = width * between(random, 0.3, 0.95);
+    const y = sea - height * between(random, 0.01, 0.1);
+    scrape(
       context,
       [
         [x, y],
-        [x + long, y + long * 0.15],
+        [x + unit * between(random, 0.02, 0.06), y + unit * 0.004],
       ],
-      unit * 0.0018,
+      unit * 0.002,
       random,
-      { colour: [110, 82, 58], alpha: 0.3, mode: 'screen' },
+      darker(GOLD, 0.45),
     );
   }
-  // The stepped base, three broad drums, and the round tower on it, all lit on their fire side.
-  const baseFoot = height * 0.44;
-  let drumWide = width * 0.2;
-  let drumFoot = baseFoot;
-  for (let drum = 0; drum < 3; drum++) {
-    const tall = height * 0.045;
-    const outline = box(towerX - drumWide / 2, drumFoot - tall, drumWide, tall);
-    inkMass(context, outline, unit * 0.005, random);
-    pen(
+  terraces(context, width * 0.34, width * 0.9, sea - height * 0.1, height * 0.47, fire, unit, random);
+  // The stepped base: three great courses, each narrower, each its masonry drawn, the face from the light dark.
+  const middle = fire[0];
+  for (const [step, wide, top, tall] of [
+    [0, 0.34, 0.43, 0.05],
+    [1, 0.27, 0.38, 0.05],
+    [2, 0.2, 0.33, 0.05],
+  ] as const) {
+    const block: Point[] = [
+      [middle - (width * wide) / 2, height * (top + tall)],
+      [middle - (width * wide) / 2, height * top],
+      [middle + (width * wide) / 2, height * top],
+      [middle + (width * wide) / 2, height * (top + tall)],
+    ];
+    // The course's top, seen a little from below as a thin lit band.
+    const ledge: Point[] = [
+      [middle - (width * wide) / 2, height * top],
+      [middle - (width * wide) / 2 + width * 0.01, height * (top - 0.008)],
+      [middle + (width * wide) / 2 - width * 0.01, height * (top - 0.008)],
+      [middle + (width * wide) / 2, height * top],
+    ];
+    knockOut(context, ledge);
+    wash(context, ledge, [120, 100, 74], random, { alpha: 1, layers: 1, grains: 0, edge: 0.3 });
+    knockOut(context, block);
+    wash(context, block, [74, 66, 58], random, { alpha: 1, layers: 1, grains: 3, edge: 0.3 });
+    courses(context, block, height * 0.012, random, { long: 2.4, alpha: 0.75 });
+    lay(context, block, random, {
+      angle: 1.2,
+      spacing: unit * 0.003,
+      alpha: 0.6,
+      density: (x) => Math.min(1, Math.abs(x - middle) / (width * wide * 0.5)) * 0.9,
+      cross: [2.4],
+    });
+    // The top of each course catching the fire.
+    scrape(
       context,
       [
-        [towerX - drumWide / 2, drumFoot - tall],
-        [towerX + drumWide / 2, drumFoot - tall],
+        [middle - (width * wide) / 2, height * top],
+        [middle + (width * wide) / 2, height * top],
       ],
       unit * 0.003,
       random,
-      { colour: [150, 110, 70], alpha: 0.6, mode: 'screen' },
+      GOLD,
     );
-    for (let window = 0; window < 6; window++) {
-      if (random() < 0.5) continue;
-      context.save();
-      context.globalCompositeOperation = 'source-over';
-      context.fillStyle = css(FIRE_LIGHT, 0.75);
-      context.fillRect(
-        towerX - drumWide * 0.4 + window * drumWide * 0.16,
-        drumFoot - tall * 0.65,
-        unit * 0.005,
-        unit * 0.009,
-      );
-      context.restore();
+    // Its gate and a stair on the lowest.
+    if (step === 0) {
+      const gate: Point[] = [
+        ...ellipseArc([middle, height * (top + 0.02)], width * 0.018, height * 0.02, Math.PI, Math.PI * 2, 10),
+        [middle + width * 0.018, height * (top + tall)],
+        [middle - width * 0.018, height * (top + tall)],
+      ];
+      wash(context, gate, [20, 16, 14], random, { alpha: 1, layers: 1, grains: 0, edge: 0 });
+      lightPool(context, [middle, height * (top + 0.035)], unit * 0.04, GOLD, 0.4);
     }
-    drumFoot -= tall;
-    drumWide *= 0.74;
+    contour(context, block, unit * 0.003, fire, random);
   }
-  const towerWide = drumWide * 0.75;
-  const towerTop = fire[1] + height * 0.04;
-  const tower = box(towerX - towerWide / 2, towerTop, towerWide, drumFoot - towerTop);
-  inkMass(context, tower, unit * 0.005, random);
-  // The round tower's turn shown by the fire's light down one side and curved bands of stone, laid as light.
-  for (let streak = 0; streak < 14; streak++) {
-    const x = towerX - towerWide * (0.42 - streak * 0.012);
-    pen(
-      context,
-      [
-        [x, towerTop + unit * 0.01],
-        [x, drumFoot - unit * 0.01],
-      ],
-      unit * 0.0022,
-      random,
-      { colour: [150, 110, 72], alpha: 0.35 - streak * 0.02, mode: 'screen' },
-    );
-  }
-  for (let band = towerTop + height * 0.04; band < drumFoot; band += height * 0.05)
-    pen(
-      context,
-      smoothed(
-        [
-          [towerX - towerWide / 2, band],
-          [towerX, band + unit * 0.01],
-          [towerX + towerWide / 2, band],
-        ],
-        2,
-        true,
-      ),
-      unit * 0.0018,
-      random,
-      { colour: [110, 84, 60], alpha: 0.5, mode: 'screen' },
-    );
-  context.save();
-  context.fillStyle = css(FIRE_LIGHT, 0.7);
-  for (let slit = 0; slit < 3; slit++)
-    context.fillRect(
-      towerX - unit * 0.003,
-      towerTop + (drumFoot - towerTop) * (0.25 + slit * 0.25),
-      unit * 0.006,
-      unit * 0.014,
-    );
-  context.restore();
-  // The lantern room at its top: a gallery, the fire within, a cap over.
-  const gallery = box(towerX - towerWide * 0.7, towerTop - unit * 0.012, towerWide * 1.4, unit * 0.012);
-  inkMass(context, gallery, unit * 0.003, random);
-  const room = box(towerX - towerWide * 0.42, towerTop - height * 0.07, towerWide * 0.84, height * 0.07 - unit * 0.012);
-  knockOut(context, room);
-  context.save();
-  context.fillStyle = css(FIRE_LIGHT);
-  trace(context, room, true);
-  context.fill();
-  context.restore();
-  wash(context, room, WASH.fire, random, {
-    alpha: 0.6,
-    grains: 2,
-    edge: 0.6,
-    fade: [
-      [towerX, room[2]?.[1] ?? 0],
-      [towerX, towerTop - height * 0.07],
-    ],
+  // The citadel: a round tower, massive, galleried, its windows lit, the fire in its crown.
+  const crown = tower(context, [middle, height * 0.33], width * 0.13, height * 0.19, fire, random, {
+    roof: 'battlement',
+    wall: [82, 72, 62],
+    windows: 'lit',
+    slits: 7,
   });
-  for (let bar = 0; bar <= 4; bar++) {
-    const x = towerX - towerWide * 0.42 + (bar * towerWide * 0.84) / 4;
-    pen(
-      context,
-      [
-        [x, towerTop - height * 0.07],
-        [x, towerTop - unit * 0.012],
-      ],
-      unit * 0.003,
-      random,
+  // The citadel's dress: buttresses up its round, a gallery of arches near its crown on a row of corbels, the light
+  // of the fire running down its lit edges.
+  const [towerWide, towerFoot] = [width * 0.13, height * 0.33];
+  const buttresses: Point[][] = [];
+  for (const share of [-0.78, -0.32, 0.32, 0.78]) {
+    const x = middle + share * towerWide * 0.5;
+    const sink = Math.sqrt(1 - share * share) * towerWide * 0.5 * 0.18;
+    buttresses.push([
+      [x, towerFoot + sink],
+      [x, crown[1] + height * 0.04 + sink],
+    ]);
+  }
+  strokes(context, buttresses, towerWide * 0.05, { colour: [40, 34, 30], alpha: 0.85 });
+  strokes(
+    context,
+    buttresses.map((line) => line.map(([x, y]): Point => [x - towerWide * 0.022, y])),
+    towerWide * 0.008,
+    { colour: GOLD, alpha: 0.55, mode: 'screen' },
+  );
+  const gallery = crown[1] + height * 0.025;
+  const corbels: Point[][] = [];
+  const arches: Point[][] = [];
+  for (let bay = 0; bay < 11; bay++) {
+    const angle = Math.PI - ((bay + 0.5) / 11) * Math.PI;
+    const x = middle + Math.cos(angle) * towerWide * 0.5;
+    const sink = Math.sin(angle) * towerWide * 0.5 * 0.18;
+    corbels.push([
+      [x, gallery + sink + height * 0.012],
+      [x, gallery + sink + height * 0.022],
+    ]);
+    arches.push(
+      ellipseArc([x, gallery + sink - height * 0.004], towerWide * 0.018, height * 0.012, Math.PI, Math.PI * 2, 6),
     );
   }
-  const cap: Point[] = [
-    [towerX - towerWide * 0.55, towerTop - height * 0.07],
-    [towerX, towerTop - height * 0.12],
-    [towerX + towerWide * 0.55, towerTop - height * 0.07],
+  strokes(
+    context,
+    [ellipseArc([middle, gallery + height * 0.012], towerWide * 0.53, towerWide * 0.1, 0, Math.PI, 24)],
+    height * 0.006,
+    { colour: [36, 30, 26], alpha: 0.95 },
+  );
+  strokes(context, corbels, towerWide * 0.02, { colour: [30, 26, 22], alpha: 0.95, cap: 'butt' });
+  strokes(context, arches, towerWide * 0.012, { colour: [250, 200, 120], alpha: 0.85, mode: 'screen' });
+  const lantern: Point[] = [
+    ...ellipseArc([middle, crown[1]], width * 0.042, height * 0.008, 0, Math.PI),
+    ...ellipseArc([middle, crown[1] - height * 0.04], width * 0.042, height * 0.008, Math.PI, 0),
   ];
-  inkMass(context, cap, unit * 0.004, random);
-  // The water, near black, and the light laid across it: a road of broken strokes widening toward the eye.
-  const sea = box(-unit * 0.02, horizon + height * 0.02, width + unit * 0.04, height - horizon);
-  wash(context, sea, INK, random, { alpha: 0.75, grains: 3, edge: 0, layers: 1 });
-  for (let row = 0; row < 120; row++) {
-    const away = Math.pow(row / 120, 1.4);
-    const y = horizon + height * 0.03 + away * (height - horizon);
-    const spread = unit * (0.02 + away * 0.3);
-    for (let stroke = 0; stroke < 2 + away * 4; stroke++) {
-      const x = towerX + between(random, -1, 1) * spread;
-      const long = unit * between(random, 0.01, 0.05) * (0.5 + away);
-      pen(
-        context,
-        [
-          [x, y],
-          [x + long, y],
-        ],
-        unit * (0.0015 + away * 0.003),
-        random,
-        {
-          colour: random() < 0.7 ? FIRE_LIGHT : WASH.ember,
-          alpha: (1 - away * 0.5) * between(random, 0.5, 0.9),
-          tremble: unit * 0.001,
-          mode: 'screen',
-        },
-      );
-    }
-  }
+  knockOut(context, lantern);
+  wash(context, lantern, [60, 44, 30], random, { alpha: 1, layers: 1, grains: 0, edge: 0 });
+  // The fire chamber's pillars, the flames between them.
+  const pillars: Point[][] = [];
+  for (let pillar = -3; pillar <= 3; pillar++)
+    pillars.push([
+      [middle + pillar * width * 0.012, crown[1]],
+      [middle + pillar * width * 0.012, crown[1] - height * 0.045],
+    ]);
+  lightPool(context, [fire[0], crown[1] - height * 0.03], unit * 0.05, [255, 244, 214], 0.9);
+  flames(context, [middle, crown[1] - height * 0.005], width * 0.08, height * 0.14, random, false);
+  strokes(context, pillars, width * 0.005, { colour: [24, 20, 18], alpha: 1, mode: 'source-over' });
+  strokes(
+    context,
+    [ellipseArc([middle, crown[1] - height * 0.047], width * 0.045, height * 0.008, 0, Math.PI * 2)],
+    width * 0.004,
+    { colour: [24, 20, 18], alpha: 1, mode: 'source-over' },
+  );
+  // The ship coming in along the road of gold, black against it, her lantern lit.
   context = layers.near;
-  // One ship coming in along the light, a silhouette.
   drawShip(
     context,
-    { at: [towerX + width * 0.01, horizon + height * 0.2], length: unit * 0.3, facing: 1, masts: 2, sails: 'dark' },
+    {
+      at: [width * 0.5, height * 0.85],
+      length: unit * 0.25,
+      facing: 1,
+      masts: 3,
+      sails: 'dark',
+      ink: [14, 12, 12],
+      hull: [14, 12, 12],
+      light: fire,
+      lantern: 'lit',
+      rise: 1.15,
+      unit,
+    },
     random,
-    unit,
   );
-  // Rocks at the plate's foot, the nearest things to the eye, black against the lit water.
-  for (const [from, to] of [
-    [-unit * 0.03, width * 0.2],
-    [width * 0.84, width + unit * 0.03],
-  ] as const) {
-    const rocks = ridge([from, height * 0.93], [to, height * 0.97], 6, height * 0.05, seed + Math.round(from));
-    inkMass(context, [...rocks, [to, height + unit * 0.03], [from, height + unit * 0.03]], unit * 0.006, random);
-    pen(context, rocks, unit * 0.0025, random, { colour: [120, 90, 64], alpha: 0.35, mode: 'screen' });
+  const glints: Point[][] = [];
+  for (let line = 0; line < 30; line++) {
+    const y = height * 0.855 + line * unit * 0.004;
+    const x = width * 0.5 + between(random, -1, 1) * unit * 0.12;
+    glints.push([
+      [x, y],
+      [x + unit * between(random, 0.01, 0.04), y],
+    ]);
   }
+  strokes(context, glints, unit * 0.003, { colour: [14, 12, 12], alpha: 0.85 });
+  // Rocks near the eye at the left: boulders heaped, each its own planes, wet, the fire caught on their tops.
+  const boulders: [number, number, number][] = [
+    [0.02, 0.86, 0.2],
+    [0.13, 0.95, 0.16],
+    [0.24, 1.0, 0.12],
+    [-0.04, 1.0, 0.22],
+  ];
+  for (const [x, y, size] of boulders) {
+    const spot: Point = [width * x, height * y];
+    const rim: Point[] = Array.from({ length: 7 }, (_none, corner): Point => {
+      const angle = Math.PI + (corner / 6) * Math.PI;
+      return [
+        spot[0] + Math.cos(angle) * unit * size * between(random, 0.8, 1.15),
+        spot[1] + Math.sin(angle) * unit * size * between(random, 0.5, 0.8),
+      ];
+    });
+    const rock: Point[] = [
+      ...rim,
+      [spot[0] + unit * size, spot[1] + unit * 0.15],
+      [spot[0] - unit * size, spot[1] + unit * 0.15],
+    ];
+    solid(context, rock, [20, 18, 20]);
+    // Its planes: the top toward the fire lit, the rest hatched down into the dark.
+    lay(context, rock, random, {
+      angle: 1.0,
+      spacing: unit * 0.004,
+      colour: [80, 72, 70],
+      alpha: 0.45,
+      density: (_px, pointY) => Math.max(0, 1 - (pointY - (spot[1] - unit * size * 0.6)) / (unit * size)),
+    });
+    strokes(context, [rim.slice(2, 6)], unit * 0.004, { colour: darker(GOLD, 0.35), alpha: 0.7, mode: 'screen' });
+    contour(context, rock, unit * 0.004, fire, random);
+  }
+  // The swell breaking along the rocks' foot: spray in fine dots.
+  context.save();
+  context.globalCompositeOperation = 'screen';
+  context.fillStyle = 'rgba(190,190,186,0.5)';
+  context.beginPath();
+  for (let fleck = 0; fleck < 260; fleck++) {
+    const along = random();
+    const x = width * (0.04 + along * 0.3);
+    const y = height * (0.8 + along * 0.18) + between(random, -1, 1) * unit * 0.03;
+    const size = unit * between(random, 0.0008, 0.003);
+    context.moveTo(x + size, y);
+    context.arc(x, y, size, 0, Math.PI * 2);
+  }
+  context.fill();
+  context.restore();
+  nightOver(layers, width, height, [fire[0], height * 0.45], width * 0.8, 0.7);
+  lightOver(layers, fire, unit * 0.5, GOLD, 0.5);
   inkedEdges(context, width, height, random, 0.9);
-  spatter(context, width, height, random, 7);
+  spatter(context, width, height, random, 7, INK);
 }

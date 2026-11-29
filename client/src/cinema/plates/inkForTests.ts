@@ -55,6 +55,14 @@ export function inkLog(width = Infinity, height = Infinity): InkLog {
     fillRect: (x: number, y: number, width: number, height: number) => {
       points.push(landed(x, y), landed(x + width, y + height));
     },
+    getTransform: () => ({
+      a: matrix[0] ?? 1,
+      b: matrix[1] ?? 0,
+      c: matrix[2] ?? 0,
+      d: matrix[3] ?? 1,
+      e: matrix[4] ?? 0,
+      f: matrix[5] ?? 0,
+    }),
     save: () => void saved.push([...matrix]),
     restore: () => void (matrix = saved.pop() ?? [1, 0, 0, 1, 0, 0]),
     translate: (x: number, y: number) => times(1, 0, 0, 1, x, y),

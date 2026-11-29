@@ -68,7 +68,11 @@ export function offshore(shape: readonly Point[], away: number, coasts: readonly
       Math.max(...yValues) + away * 2,
     ];
   };
-  const near = coasts.map((coast) => ({ coast, bounds: reach(coast) }));
+  // Measured against every third point of each coast: as near as the eye can tell, at a third of the cost.
+  const near = coasts.map((coast) => ({
+    coast: coast.length > 60 ? coast.filter((_point, index) => index % 3 === 0) : coast,
+    bounds: reach(coast),
+  }));
   const runs: Point[][] = [];
   let run: Point[] = [];
   for (let index = 0; index <= shape.length; index++) {

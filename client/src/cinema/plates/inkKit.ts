@@ -474,19 +474,3 @@ export function scrape(context: Ink2D, line: readonly Point[], width: number, ra
 }
 
 /** A soft glow of `colour` round `middle`, laid with screen, as firelight on wet ink. */
-export function glow(context: Ink2D, middle: Point, radius: number, colour: Colour, alpha: number): void {
-  context.save();
-  context.globalCompositeOperation = 'screen';
-  const gradient = context.createRadialGradient(middle[0], middle[1], 0, middle[0], middle[1], radius);
-  gradient.addColorStop(0, css(colour, alpha));
-  gradient.addColorStop(1, css(colour, 0));
-  context.fillStyle = gradient;
-  // Only as much as lies on the canvas.
-  // The canvas's own size in the drawing's measures, as a layer drawn smaller is scaled to them.
-  const scale = context.getTransform?.().a || 1;
-  const [width, height] = [(context.canvas?.width ?? Infinity) / scale, (context.canvas?.height ?? Infinity) / scale];
-  const [left, top] = [Math.max(0, middle[0] - radius), Math.max(0, middle[1] - radius)];
-  const [right, bottom] = [Math.min(width, middle[0] + radius), Math.min(height, middle[1] + radius)];
-  if (right > left && bottom > top) context.fillRect(left, top, right - left, bottom - top);
-  context.restore();
-}

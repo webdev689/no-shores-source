@@ -5,8 +5,6 @@
 import layout from '../../../../../content/world/layout.json' with { type: 'json' };
 import { chartLines } from '../../chartLines.ts';
 import {
-  between,
-  CHART_INK,
   type Colour,
   css,
   darker,
@@ -25,10 +23,15 @@ import {
   WASH,
 } from '../inkKit.ts';
 import type { PlateLayers } from './layers.ts';
-import { paper } from '../inkPaper.ts';
-import { box, offshore, smoothed } from '../shapes.ts';
+import { box, inside, offshore, smoothed } from '../shapes.ts';
+import { follow, lay, strokes } from '../inkForm.ts';
 import { compassRose, rhumbLines } from './chartParts.ts';
-import { inkedEdges } from './scenery.ts';
+import { inkpot, oilLamp, quill, table } from './desk.ts';
+import { inkedEdges, nightOver } from './scenery.ts';
+import { script } from './writing.ts';
+
+/** The ink the second hand drew its coast in: iron-gall gone slate. */
+const SECOND_INK: Colour = [52, 86, 128];
 
 /** Saltmere's coast, and the old chart's beside it, in world metres. */
 function saltmere(): { coast: Point[]; old: Point[] } {
@@ -166,62 +169,99 @@ export function dividers(
   );
 }
 
-/** The table under a plate's papers: dark timber, its grain running across. */
-export function table(context: Ink2D, width: number, height: number, random: Random, unit: number): void {
-  const top = box(-unit * 0.02, -unit * 0.02, width + unit * 0.04, height + unit * 0.04);
-  wash(context, top, WASH.umber, random, { alpha: 0.95, grains: 6, edge: 0 });
-  wash(context, top, INK, random, { alpha: 0.55, grains: 0, edge: 0 });
-  for (let grain = 0; grain < 70; grain++) {
-    const y = random() * height;
-    const line = smoothed(
-      [
-        [-10, y],
-        [width * 0.3, y + between(random, -1, 1) * unit * 0.02],
-        [width * 0.7, y + between(random, -1, 1) * unit * 0.02],
-        [width + 10, y],
-      ],
-      2,
-      true,
-    );
-    pen(context, line, unit * between(random, 0.001, 0.003), random, { colour: INK, alpha: 0.5 });
-  }
-}
-
 export function drawCharts(layers: PlateLayers, width: number, height: number, seed: number): void {
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  paper(context, width, height, random, { age: 0.4 });
+  // The lamp's flame, where its glow breathes (pictures.ts): the lamp stands under it on the table.
+  const lamp: Point = [width * 0.145, height * 0.347];
   table(context, width, height, random, unit);
   const { coast, old } = saltmere();
-  const [wide, tall] = [width * 0.56, height * 0.72];
-  const under: Point = [width * 0.44, height * 0.5];
-  const over: Point = [width * 0.58, height * 0.47];
+  const [wide, tall] = [width * 0.6, height * 0.76];
+  const under: Point = [width * 0.5, height * 0.52];
   context = layers.middle;
-  onSheet(context, under, -0.06, () => {
-    chartSheet(context, wide, tall, fitted(coast, coast, wide, tall, 0.72), INK, 1, random, unit);
-    compassRose(context, [-wide * 0.34, tall * 0.28], unit * 0.07, unit, random);
+  // A second chart under the first, its corner showing past it, an older hand's on browner paper.
+  onSheet(context, [width * 0.86, height * 0.2], 0.18, () => {
+    chartSheet(
+      context,
+      wide * 0.6,
+      tall * 0.55,
+      fitted(old, old, wide * 0.6, tall * 0.55, 0.7),
+      SECOND_INK,
+      1,
+      random,
+      unit,
+    );
   });
+  onSheet(context, under, -0.04, () => {
+    const placed = fitted(coast, coast, wide, tall, 0.72);
+    chartSheet(context, wide, tall, placed, INK, 1, random, unit);
+    compassRose(context, [-wide * 0.36, tall * 0.28], unit * 0.07, unit, random);
+    // The other coast, drawn over this one in another ink by another hand: where it runs short of the land, the
+    // water between hatched in that ink, and a note beside it with an arrow to the place.
+    const second = fitted(old, coast, wide, tall, 0.72);
+    context.save();
+    trace(context, box(-wide / 2, -tall / 2, wide, tall), true);
+    context.clip();
+    lay(context, placed, random, {
+      angle: -0.7,
+      spacing: unit * 0.005,
+      colour: SECOND_INK,
+      alpha: 0.6,
+      density: (x, y) => (inside(second, [x, y]) ? 0 : 0.9),
+    });
+    // The other hand draws its coast in short hard dashes, as a copyist's quick pen, not the first hand's brush.
+    follow(context, [[...second, second[0] as Point]], random, {
+      width: unit * 0.0035,
+      colour: SECOND_INK,
+      alpha: 0.95,
+      density: () => 0.72,
+      tremble: unit * 0.0012,
+    });
+    for (const run of offshore(second, unit * 0.008, [second]))
+      pen(context, run, unit * 0.0012, random, { colour: SECOND_INK, alpha: 0.55, tremble: unit * 0.0008 });
+    const note: Point = [wide * 0.12, -tall * 0.36];
+    strokes(context, script(note, wide * 0.24, unit * 0.012, random, true), unit * 0.0016, {
+      colour: SECOND_INK,
+      alpha: 0.9,
+    });
+    strokes(context, script([note[0], note[1] + unit * 0.03], wide * 0.18, unit * 0.01, random, false), unit * 0.0014, {
+      colour: SECOND_INK,
+      alpha: 0.9,
+    });
+    const target = second.reduce((west, point) => (point[0] < west[0] ? point : west), second[0] ?? [0, 0]);
+    const towards = (share: number): Point => [
+      note[0] + (target[0] - note[0]) * share,
+      note[1] + (target[1] - note[1]) * share,
+    ];
+    const arrow = smoothed([[note[0] - unit * 0.01, note[1] + unit * 0.012], towards(0.3), towards(0.55)], 2, true);
+    const head = towards(0.55);
+    strokes(
+      context,
+      [
+        arrow,
+        [[head[0] + unit * 0.018, head[1] - unit * 0.002], head, [head[0] + unit * 0.004, head[1] - unit * 0.018]],
+      ],
+      unit * 0.0018,
+      { colour: SECOND_INK, alpha: 0.9 },
+    );
+    context.restore();
+    blot(context, [wide * 0.3, -tall * 0.22], unit * 0.03, random);
+  });
+  oilLamp(context, [lamp[0], height * 0.62], unit * 0.42, random);
   context = layers.near;
-  onSheet(context, over, 0.05, () => {
-    // The vellum's coast is laid where the parchment's lies under it, so the two disagree only where the land does.
-    const turnBack = -0.11;
-    const offset: Point = [under[0] - over[0], under[1] - over[1]];
-    const placed = fitted(old, coast, wide, tall, 0.72).map(([x, y]): Point => [
-      x * Math.cos(turnBack) - y * Math.sin(turnBack) + offset[0] * 0.9,
-      x * Math.sin(turnBack) + y * Math.cos(turnBack) + offset[1] * 0.9,
-    ]);
-    chartSheet(context, wide * 0.9, tall * 0.92, placed, CHART_INK, 0.55, random, unit);
-    blot(context, [wide * 0.3, -tall * 0.25], unit * 0.035, random);
-  });
+  // The dividers open across both coasts, their shadow thrown from the lamp; the quill by its inkpot; the lamp.
   dividers(
     context,
-    [width * 0.72, height * 0.24],
-    [width * 0.46, height * 0.66],
-    [width * 0.6, height * 0.78],
+    [width * 0.72, height * 0.26],
+    [width * 0.44, height * 0.64],
+    [width * 0.58, height * 0.76],
     random,
     unit,
   );
+  inkpot(context, [width * 0.2, height * 0.9], unit * 0.12, lamp, random);
+  quill(context, [width * 0.8, height * 0.68], [width * 1.02, height * 0.35], lamp, random);
+  nightOver(layers, width, height, lamp, width * 0.95, 0.85);
   inkedEdges(context, width, height, random, 0.8);
   spatter(context, width, height, random, 6);
 }
