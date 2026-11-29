@@ -64,10 +64,7 @@ test("the gate's banner says the Waking, its Spire and moorings, and the compani
   assert.deepEqual(held.bar, { share: 0.4, label: 'Spire 40%' });
   assert.equal(held.elsewhere, 'Inside: Ada · Hard · The Choir');
   const open = gateBanner(plan, { ...waking, woken: true, openTo: [4] }, '', ['held', 'held', 'held'], true);
-  assert.deepEqual(
-    [open.tone, open.objective, open.bar],
-    ['won', 'The gate is open to your company: enter at the gate', null],
-  );
+  assert.deepEqual([open.tone, open.objective, open.bar], ['won', 'The gate is open to your company: enter it', null]);
   assert.equal(gateLine(plan, waking), 'The Drowned Vale: the Waking, Spire 40% · Inside: Ada · Hard · The Choir');
   assert.equal(gateLine(plan, GATE), '', 'nothing stirring, nothing said');
 });
@@ -320,7 +317,7 @@ test('the company is unwritten whole only as the rules unwrite it, whoever alrea
 });
 
 test('the gate shutting a member of its company out says why, as the room tells it', () => {
-  assert.equal(shutOutWords(plan, 1), 'The gate shut you out: your company holds eight already.');
+  assert.equal(shutOutWords(plan, 1), 'The gate shut you out: your company is full.');
   assert.equal(shutOutWords(plan, 2), 'The gate shut you out.', 'under the level, the tier untold');
-  assert.equal(shutOutWords(plan, 3), 'The gate shut you out: Hard opens once the Drowned Vale is won at Normal.');
+  assert.equal(shutOutWords(plan, 3), 'The gate shut you out: win the Drowned Vale at Normal to open Hard.');
 });

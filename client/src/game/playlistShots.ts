@@ -13,9 +13,9 @@ const BURN = {
 };
 const TRICKLE = { key: 'trickle', name: 'Trickle', words: 'Arts take 50% longer to recharge.' };
 const BRAWLER = { key: 'brawler', name: 'Brawler', words: 'Melee deals 50% more damage.' };
-const DAILY = "Daily, the first clear: a Boss's worth of XP and Aurem, and a Vestige in a Boss's colours.";
-const DRAWN = 'One of the 18 Elite Dungeons, drawn as each run starts.';
-const ABYSS_DRAWN = 'One of the 18 Elite Dungeons, at Abyss, drawn as each run starts.';
+const DAILY = "First clear each day: a Boss's XP and Aurem, and a Boss Vestige.";
+const DRAWN = 'A random Elite Dungeon each run.';
+const ABYSS_DRAWN = 'A random Elite Dungeon at Abyss each run.';
 const [ELITE_GEAR, ABYSS_GEAR] = ['Drops Elite Dungeon gear', 'Drops Abyss Dungeon gear'];
 const REVIVES = '5 revives for the company. A wipe starts the run over.';
 const [DAY, WEEK] = ['Resets in 14:02:11', 'Resets in 3d 14h'];
@@ -25,7 +25,7 @@ const [DAY, WEEK] = ['Resets in 14:02:11', 'Resets in 3d 14h'];
 export const SAMPLE_SCREEN: PlaylistScreenState = {
   title: 'Playlist',
   port: 'Beside Overlook',
-  note: 'Every clear pays its kills and its cache, as any run does.',
+  note: 'Every clear pays its kills and cache.',
   entries: [
     {
       kind: 'elite',
@@ -37,7 +37,7 @@ export const SAMPLE_SCREEN: PlaylistScreenState = {
       rewards: [
         { words: DAILY, taken: true, clears: null, resets: DAY },
         {
-          words: "Weekly, at 3 clears: 2 Essence of each stock and a Vestige in a Boss's colours.",
+          words: 'Weekly, at 3 clears: 2 Essence of each stock and a Boss Vestige.',
           taken: false,
           clears: [true, true, false],
           resets: WEEK,
@@ -57,7 +57,7 @@ export const SAMPLE_SCREEN: PlaylistScreenState = {
       rewards: [
         { words: DAILY, taken: false, clears: null, resets: DAY },
         {
-          words: "Weekly, at 3 clears: 3 Essence of each stock and 2 Vestiges in a Boss's colours.",
+          words: 'Weekly, at 3 clears: 3 Essence of each stock and 2 Boss Vestiges.',
           taken: false,
           clears: [false, false, false],
           resets: WEEK,
@@ -75,7 +75,7 @@ export const SAMPLE_SCREEN: PlaylistScreenState = {
       drops: ELITE_GEAR,
       modifiers: [BRAWLER],
       rewards: [{ words: 'Once a week: a Legendary Vestige and Essence.', taken: false, clears: null, resets: WEEK }],
-      shut: 'This dungeon opens at level 24.',
+      shut: 'Opens at level 24.',
       lock: 'Opens at level 24 · You are 22',
       launch: { place: 'forsaken-cistern', seas: 'elite', playlist: null, finds: null },
     },
@@ -94,7 +94,7 @@ export const SAMPLE_SCREEN: PlaylistScreenState = {
           resets: WEEK,
         },
       ],
-      shut: 'This dungeon opens at level 28.',
+      shut: 'Opens at level 28.',
       lock: 'Opens at level 28 · You are 22',
       launch: { place: 'saltworm-warrens', seas: 'abyss', playlist: null, finds: null },
     },
@@ -157,5 +157,5 @@ export const playlistFindingShot = screenShot({ finding: 'Finding a company · 0
 export const playlistAbyssShot = screenShot({ company: true }, 1);
 export const playlistShutShot = screenShot({}, 3);
 export const playlistLaunchingShot = screenShot({ finding: 'Launching…', launching: true, company: true });
-export const playlistRefusedShot = screenShot({ said: 'The accounts did not answer. Try again.' }, 1);
+export const playlistRefusedShot = screenShot({ said: 'No answer. Try again.' }, 1);
 export const playlistBreachShot = screenShot({}, 4, BREACH_SCREEN);

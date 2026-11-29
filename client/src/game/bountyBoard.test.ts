@@ -210,13 +210,7 @@ test('a tile’s card floats beside it while pointed at: its name, kind, task, c
   assert.ok(card().includes('BROADSIDE') && card().includes('Sea bounty') && card().includes('3/3'));
   assert.ok(card().includes('Turn in'));
   point('bounty-9');
-  for (const words of [
-    'LAMP OIL',
-    'Lamplighters bounty',
-    '3/8',
-    '+2,500 reputation',
-    'Counts while pledged to them and wearing their cape',
-  ])
+  for (const words of ['LAMP OIL', 'Lamplighters bounty', '3/8', '+2,500 reputation', 'Pledged and wearing their cape'])
     assert.ok(card().includes(words), words);
   click(ui, frame, 'bounty-0');
   // Pointed at after the click, Broadside's card shows, and E on the tile still focused turns in the card's bounty.
@@ -382,10 +376,7 @@ test('a tile reads to a screen reader what it pays and what pressing it does, an
   assert.match(label(PLEDGED, 'bounty-2'), /Press to turn it in\./);
   assert.match(label(PLEDGED, 'bounty-10'), /Pays 5,250 XP and 3,750 Lamplighters reputation\./);
   assert.match(label(PLEDGED, 'bounty-10'), /Counts now\./);
-  assert.match(
-    label({ ...PLEDGED, items: [] }, 'bounty-10'),
-    /Counts only while pledged to them and wearing their cape\./,
-  );
+  assert.match(label({ ...PLEDGED, items: [] }, 'bounty-10'), /Counts while pledged and wearing their cape\./);
   assert.match(label({ ...PLEDGED, prologueDone: false }, 'bounty-0'), /The bounty board opens after the prologue\./);
 });
 

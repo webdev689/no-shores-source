@@ -152,7 +152,7 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
   (`hornSounded`); `GET /v1/outposts/<room>` gives anyone signed in the plot and banner a room stands, or null where
   the guild raised none, so a member's company draws it too ([[Accounts]]). A player stands at an outpost only while
   its room holds their character. Outpost asks and the rooms' errands are 600 an hour an account, past which an errand
-  is given back as "Too many asks. Wait a while."; plot reads are 600 an hour of their own.
+  is given back as "Too many tries. Wait a while."; plot reads are 600 an hour of their own.
 
 ## Limits
 

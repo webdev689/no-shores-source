@@ -13,6 +13,7 @@ import {
   SLOTS,
   STOCK_NAMES,
   FIRST_HORSE,
+  capital,
   coatOfHorse,
   itemName,
   kindName,
@@ -247,7 +248,7 @@ function crateWare(gear: GearState): Ware {
     rarity: null,
     picture: { kind: 'crate' },
     about: `Consumable · ${carried} of ${CRATES_MOST} carried`,
-    words: "Fills your Ranged weapon's ammunition.",
+    words: 'Refills your ammo.',
     price: { amount: price, currency: 'aurem' },
     short,
     note: room ? '' : 'All five',
@@ -287,14 +288,14 @@ function mageRows(gear: GearState): Row[] {
       name: `${RARITIES[each.rarity]?.name ?? ''} Vestige`,
       rarity: each.rarity,
       picture: { kind: 'vestige', rarity: each.rarity },
-      about: `For the ${SLOTS[each.slot] ?? ''} · level ${each.level}`,
-      words: 'Hold to have the Mage open it.',
+      about: `${capital(SLOTS[each.slot] ?? '')} · level ${each.level}`,
+      words: 'Hold to open.',
       price: null,
       short: false,
       note: '',
       ask: { kind: ASKS.identify, item: each.id },
     }));
-  const rows: Row[] = [{ heading: 'Vestiges', wares, empty: 'Bring your Vestiges from the sea.' }];
+  const rows: Row[] = [{ heading: 'Vestiges', wares, empty: 'No Vestiges to open.' }];
   const opened = gear.items.find((each) => each.id === gear.identified);
   if (opened)
     rows.push({

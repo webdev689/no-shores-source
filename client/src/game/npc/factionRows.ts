@@ -85,9 +85,6 @@ function riseMore(gear: GearState, fragments: number, essence: number) {
   return { more: more.join(', '), held };
 }
 
-/** A faction as a sentence names it at its start: "The Veiled", "The Stormcallers". */
-const opening = (faction: { readonly name: string }) => `T${called(faction.name).slice(1)}`;
-
 /** What a faction's armour and weapons are drawn in: its own colour, by name. */
 function colourWords(id: number): string {
   const faction = factionOf(id)?.faction;
@@ -117,7 +114,7 @@ function gearRows(id: number, gear: GearState, rank: number, pledged: boolean): 
       ...ware,
       words: item.bucket === SLOT_CLOAK ? itemWords(item) : `${itemWords(item)} ${colourWords(id)}`,
       short: !low && gear.aurem < item.price,
-      note: low ? lowWords : full ? 'Its slot carries nine' : '',
+      note: low ? lowWords : full ? 'Slot full' : '',
       ask: low || full ? null : ask(item),
       dim: low,
     };
@@ -136,10 +133,10 @@ function gearRows(id: number, gear: GearState, rank: number, pledged: boolean): 
           key: 'cape',
           // Named cloaks are made at level 1, so any level may wear one.
           about: `${ware.about.split(' · ')[0] ?? ''} · any level`,
-          words: `${itemWords(kept ?? cape)} Earns their reputation while you wear it, pledged to them.`,
+          words: `${itemWords(kept ?? cape)} Wear it while pledged to earn their reputation.`,
           price: kept ? null : ware.price,
           short: !kept && ware.short,
-          note: kept ? 'Kept' : full ? 'Nine cloaks carried' : '',
+          note: kept ? 'Kept' : full ? 'Cloaks full' : '',
           ask: kept || full ? null : ask(cape),
         },
       ],
@@ -173,8 +170,8 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
     rarity: 2,
     picture: { kind: 'package' },
     about: `From ${called(faction.name)}`,
-    words: 'A Vestige and Aurem, left for you as your rank rose.',
-    note: room ? '' : 'Ten Vestiges carried',
+    words: 'A Vestige and Aurem for your new rank.',
+    note: room ? '' : 'Vestiges full',
     ask: room ? { kind: ASKS.collectPackage, column: id } : null,
   }));
   const pledged = standing.pledge === id;
@@ -194,7 +191,7 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
     ask: pledged ? null : { kind: ASKS.pledge, column: id },
   };
   const rows: Row[] = [
-    { heading: 'Reputation', wares: packages, empty: 'No packages wait for you.' },
+    { heading: 'Reputation', wares: packages, empty: 'No packages.' },
     { heading: 'Pledge', wares: [pledge] },
   ];
   // The cape stands with the pledge it is bought by.
@@ -240,9 +237,7 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
       name: `Rise to level ${level + 1}`,
       picture: { kind: 'art', art: art.id },
       about: none ? NO_FRAGMENT_LEFT : 'Choose a fragment to learn',
-      words: none
-        ? `${opening(faction)} raise your ${art.name} Art.`
-        : `${opening(faction)} raise your ${art.name} Art, and teach you a fragment of its Core.`,
+      words: none ? `Raises your ${art.name} Art.` : `Raises your ${art.name} Art and teaches a Core fragment.`,
       price: { amount: rise.aurem, currency: 'aurem', ...(more ? { more } : {}) },
       short,
       ...(none

@@ -246,3 +246,7 @@ The owner's answers on it:
 
 - [[The Mystery Is Called the Axis, the Keepers Are Named, and Each Bounty Carries a Line of Its Tale]]
 - [[The Story's Mark Stays With the Character, the Page Plays Online, and a Join Reaches Any Landmass]]
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: a refusal names only its reason ("No such fragment.", "Already
+pledged.", "Rank too low."); a full mailbox's letter says "Mailbox full: an old letter was let go."; the keepers' roles
+and words are one short line each.

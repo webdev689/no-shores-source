@@ -23,7 +23,7 @@ export const GATE_WORDS: Readonly<Record<number, string>> = {
   [OUT_OF_REACH]: 'Too far from the gate.',
   [GATE_SHUT]: 'The Sunken Gate has not opened to your company.',
 };
-export const GATE_UNANSWERED = 'The gate did not answer. Try again.';
+export const GATE_UNANSWERED = 'No answer. Try again.';
 /** How long the page waits on the gate's answer, and how often it looks. */
 const ANSWER_WAIT_MS = 3000;
 const POLL_MS = 100;

@@ -425,7 +425,7 @@ test('the gate shutting the player out of its company says why, though they are 
   await settled();
   const shut = { tick: 0n, kind: BREACH_EVENT.shutOut, how: 0, striker: 7, defender: 7, amount: 3, stroke: 0 };
   view.frame(word({ heldBy: true, holders: [9] }), [shut], [GATE_AT[0] + 200, GATE_AT[1], 3], () => null, 0, []);
-  assert.deepEqual(told, ['The gate shut you out: Hard opens once the Drowned Vale is won at Normal.']);
+  assert.deepEqual(told, ['The gate shut you out: win the Drowned Vale at Normal to open Hard.']);
   assert.deepEqual([sealed[0], inRun().sealed[0]], [1, 0], "the seal's mesh asked for in its gate's zone alone");
 });
 

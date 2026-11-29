@@ -254,10 +254,7 @@ export class Settings {
     if (this.tab === 'audio') return audioNode(context, () => toCredits(true));
     if (this.tab === 'controls') return controlsNode(context, this.rebinding);
     const panel = this.account();
-    return column([
-      headingNode('Account'),
-      ...(panel ? panel.nodes(context) : [hintNode('Playing offline: there is no account.')]),
-    ]);
+    return column([headingNode('Account'), ...(panel ? panel.nodes(context) : [hintNode('Offline: no account.')])]);
   }
 
   /** Switch character (online), Exit to Menu and Exit to Desktop, each held, as what cannot be undone is: across the
@@ -368,7 +365,7 @@ export function graphicsNode(ui: Interface): Node {
     keptRow(ui, 'Resolution', RESOLUTION_LIST, RESOLUTION),
     hintNode('Auto lowers the resolution while the game runs slow. The interface stays sharp.'),
     settingRow('Interface size', { ...sized.node, label: `Interface size, ${sizeSaid}` }),
-    hintNode('Each step draws the interface larger by a whole pixel, so it stays sharp.'),
+    hintNode('Each step adds a whole pixel, so it stays sharp.'),
     keptRow(ui, 'Grass', GRASS_LIST, GRASS),
     keptRow(ui, 'Shadows', SHADOWS_LIST, SHADOWS),
     ...desktopNodes(ui, settingRow),
@@ -434,7 +431,7 @@ function controlsNode({ ui, room, sizes }: PlainContext, rebinding: Rebinding): 
     [
       headingNode('Dialogue'),
       settingRow('Dialogue', { ...pace, label: `Dialogue, ${paceSaid}` }),
-      hintNode('Auto moves each line on by itself. Lines said in a fight always do.'),
+      hintNode('Auto moves lines on by themselves. Lines in a fight always do.'),
       { height: 14 },
       headingNode('Controls', reset),
       said === '' ? hintNode('Choose a key or button, then press its new one.') : answerNode(said),

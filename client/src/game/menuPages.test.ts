@@ -30,7 +30,7 @@ test('a page to come says so, and the Ship lists its papers or says it is loadin
 test('offline, Social says the Roster needs an account', () => {
   const social = drawn((context) => socialPage(context, null));
   social.frame();
-  assert.equal(social.shows(), 'The Roster needs an account. You are playing offline.');
+  assert.equal(social.shows(), 'The Roster needs an account.');
 });
 
 test('a row opens its panel beside it, focused on its first press; Escape closes it and gives the row the focus back', async () => {

@@ -95,7 +95,7 @@ test('the bounties taken stand in the board’s order, each with its count, done
   const none = bountyColumnOf({ ...gear, bounties: BOARD.map((one) => ({ ...one, held: false, paid: false })) });
   assert.deepEqual(
     [none.taken.length, none.slots, none.said],
-    [0, 6, 'None taken yet. Take them at the bounty board in Overlook’s plaza.'],
+    [0, 6, 'None taken. Take them at the board in Overlook’s plaza.'],
   );
 });
 

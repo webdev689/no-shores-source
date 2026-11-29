@@ -48,6 +48,10 @@ export function clearOf<Spot extends { readonly x: number; readonly y: number }>
   return { ...spot, y: below ? box.bottom + gap : box.top - gap };
 }
 
+/** A lost room's line: its reason after a colon, or after a full stop where the reason is a sentence of its own. */
+const lostWords = (why: string): string =>
+  /[.!?]$/.test(why) ? `Connection lost. ${why}` : `Connection lost: ${why}.`;
+
 /** The veil over the display, by what holds the player: joining the room again, the room lost (and why), or their
  *  death in a room that stands them again unasked (the ticks they have lain); a link's veil is plain, death's is
  *  blood. Null while none of these holds, and for a death in a room that waits for the ask, whose own screen tells
@@ -56,7 +60,7 @@ export function veilOf(
   frame: Pick<HudFrame, 'own' | 'lost' | 'rejoining' | 'asksToRespawn'>,
 ): { readonly words: string; readonly link: boolean } | null {
   if (frame.rejoining) return { words: 'Reconnecting…', link: true };
-  if (frame.lost !== null) return { words: `The link to the room was lost: ${frame.lost}.`, link: true };
+  if (frame.lost !== null) return { words: lostWords(frame.lost), link: true };
   const dead = frame.own?.action.kind === 'dead' ? frame.own.action : null;
   if (!dead || frame.asksToRespawn) return null;
   const seconds = Math.ceil(Math.max(0, RESPAWN_TICKS - dead.elapsed) / 60);

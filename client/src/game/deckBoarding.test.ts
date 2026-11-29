@@ -122,10 +122,7 @@ test('a struck captain alongside is boarded with E: the boarder stands on its de
   const lying = { x: 20, y: 0, heading: 0.5, scale: 1, heave: 0.2, pitch: 0.01, roll: -0.03 };
   assert.deepEqual(shown.shot.eye, deckToWorld(lying, 0, 3, 2), 'the eye rides the ship');
   assert.deepEqual([shown.figures[0]?.x, shown.figures[0]?.y], deckToWorld(lying, 0, -2, 0.9).slice(0, 2));
-  assert.deepEqual(
-    [boarding.words?.place, boarding.words?.line],
-    ['Tithe Sloop', 'Aboard: its crew stands to meet you'],
-  );
+  assert.deepEqual([boarding.words?.place, boarding.words?.line], ['Tithe Sloop', 'Defeat the crew']);
   assert.equal(fightAsk(atSea), null, 'E asks nothing while its crew fights');
   boarding.frame(sea, struck, INPUT);
   assert.equal(foot.arrived, 1, 'the boarder arrives on its deck once, as spawning into a place');
@@ -154,7 +151,7 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
   assert.equal(boarding.won, true);
   assert.equal(boarding.words?.place, 'Its deck is yours');
   assert.equal(boarding.words?.line, 'Its hold: 2 crates, a chest');
-  assert.deepEqual(boarding.words?.hints.hints[0], ['use', 'Back aboard your ship · 60 s left']);
+  assert.deepEqual(boarding.words?.hints.hints[0], ['use', 'Back to your ship · 60 s']);
   assert.ok(!boarding.words?.hints.hints.some(([names]) => names === 'leave'), 'nothing to leave at sea');
   // Fallen there, Use does nothing, so the way back is not offered until they stand again.
   Object.assign(FRAME, { standing: { kind: 'dead' } });

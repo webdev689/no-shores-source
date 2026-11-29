@@ -883,7 +883,7 @@ so every decision is Rust and the shell only carries bytes and time.
   character first (a reload, a sailing off), the room that claimed it, whose keeper asks the accounts again under the id
   and writes the answer into the body before the room reads it (`Keeper.signIn`); not answered, it is carried on to the
   next. Past the account's limit on outpost asks every errand answers so (a deposit `limited`, the rest -3), given back
-  whole as "Too many asks. Wait a while." (166). The horn's answer is its tier, or 0 (sounded this week), -1 (not the
+  whole as "Too many tries. Wait a while." (166). The horn's answer is its tier, or 0 (sounded this week), -1 (not the
   founder or an admin), -2 (no horn at a tier), each its own refusal. A leaving player's last save waits for their
   errands in flight, 30 s at most, its timer armed only while one is, and the room is told they are leaving
   (`room_outpost_parting`): their account joining again meanwhile takes it over (`Room::own`) and is given each answer
@@ -914,9 +914,9 @@ so every decision is Rust and the shell only carries bytes and time.
   The [[Test Ground]], the [[Game]]'s node rooms and sea, and a fleet each follow it so; at sea, and in a fleet, the
   ship puts to sea again where it lies. A room that sends the player away for not keeping to the messages (1008, 1009),
   whose gate shuts to their character or whose node is locked (4003), or whose character another of their sockets took,
-  in that room or another (4001), is not joined again, and the page says why: on foot, "The room was lost: your
-  character joined another room". A 4001 on a socket the page already let go of, a rejoin's old socket the room had not
-  seen close, changes nothing.
+  in that room or another (4001), is not joined again, and the page says why: on foot, "Connection lost: your character
+  joined another room". A 4001 on a socket the page already let go of, a rejoin's old socket the room had not seen
+  close, changes nothing.
 - **Whole snapshots.** `SnapshotKeeper` holds four seconds of the snapshots it made whole, lays each new one over
   the one it names (players and foes changed, their changed numbers over theirs, those gone taken out) and hands on
   each event and stopped ball once; one older than the last, or built on one no longer held, is passed over. Each

@@ -62,9 +62,14 @@ test('the veil is blood for a death, plain for a link joining again or lost, and
   // A room that waits for the ask: the game's own death screen tells it, so no veil does.
   assert.equal(veilOf({ own: dead, lost: null, asksToRespawn: true }), null);
   assert.deepEqual(veilOf({ own: standing, lost: 'the room closed' }), {
-    words: 'The link to the room was lost: the room closed.',
+    words: 'Connection lost: the room closed.',
     link: true,
   });
+  assert.deepEqual(
+    veilOf({ own: standing, lost: 'The game was updated. Load the page again.' })?.words,
+    'Connection lost. The game was updated. Load the page again.',
+    'a reason that is a sentence of its own follows a full stop',
+  );
   const veil = (frame: HudFrame) => {
     const hud = new Hud();
     hud.update(frame, 1 / 60);
@@ -484,7 +489,7 @@ test('in a short, narrow view (844 by 390) a running banner stands clear of the 
     title: 'The Fissure',
     place: 'Saltgrass Downs',
     clock: '4:12',
-    objective: 'Store under attack · Carry shards to the fissure to seal it',
+    objective: 'Store under attack · Carry shards to the fissure',
     bar: { share: 0.25, label: '3 / 12 shards' },
     heroic: { text: 'Break the growth', clock: '0:10', met: false },
     bonus: { text: 'Bonus: seal it before 4:00', state: 'holds' as const },

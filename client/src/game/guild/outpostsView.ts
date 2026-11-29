@@ -53,7 +53,7 @@ export const outpostTabId = (site: string) => `outpost-tab-${site}`;
 export const delveId = (tier: number) => `outpost-delve-${tier}`;
 export const deliverId = (stuff: Stuff) => `outpost-deliver-${stuff}`;
 /** What a member away from an outpost reads of what is done there. */
-export const AWAY_WORDS = 'Stand at the outpost to build, deliver, take from its stores, empty its strongbox or delve.';
+export const AWAY_WORDS = 'Stand at the outpost to build, deliver, use its stores and strongbox, or delve.';
 /** The width of the column beside the plan, and of the building column, at the first label step: as wide as their
  *  rows' words and presses need, so neither runs past the room nor changes with what is chosen. */
 const COLUMN_PX = 420;
@@ -125,7 +125,7 @@ export function outpostsNode(ui: Interface, holds: Holds, given: Given, acts: Ou
     padding: [6, 4, 0, 4],
     children: [
       headNode('Outposts', null, words(`${counted(outposts.treasury)} Aurem in the treasury`, size, INK.brassLit)),
-      words(`${outposts.outposts.length} of ${outposts.allowed} outposts your level allows`, size, INK.faint),
+      words(`${outposts.outposts.length} of ${outposts.allowed} outposts`, size, INK.faint),
       tabs.length > 0 && {
         gap: 8,
         wrap: true,
@@ -139,10 +139,7 @@ export function outpostsNode(ui: Interface, holds: Holds, given: Given, acts: Ou
         ? outpostNode(ui, holds, { ...given, outpost: shown }, acts)
         : state.shown === raisable && raisable
           ? raiseNode(ui, given, siteOf(raisable).name, raisable, acts)
-          : hintAt(
-              'Sail to any island and come ashore at one of its outpost sites, flags on the map, to raise an outpost.',
-              size,
-            ),
+          : hintAt('To raise an outpost, land at an outpost site: a flag on the map.', size),
     ],
   };
 }
@@ -159,15 +156,15 @@ function raiseNode(ui: Interface, given: Given, name: string, site: string, acts
   const why = !runs
     ? 'The founder or an admin raises an outpost.'
     : !room
-      ? 'Your guild holds as many outposts as its level allows.'
+      ? 'Outposts full for your guild level.'
       : !afford
         ? 'Put Aurem in on the Treasury page while you stand here.'
         : null;
   return partNode(
     [
-      words(`${name} is unclaimed by your guild.`, size, INK.word),
+      words(`${name} is unclaimed.`, size, INK.word),
       words(
-        `Raising an outpost here takes ${counted(RAISE_AUREM)} Aurem from the treasury, which holds ${counted(outposts.treasury)}. Its hall and its Banner Standard stand at once; the rest is built by members.`,
+        `Costs ${counted(RAISE_AUREM)} Aurem from the treasury (${counted(outposts.treasury)} held). The hall and Banner Standard stand at once; members build the rest.`,
         size,
         afford ? INK.faint : INK.loss,
         { wrap: true },
@@ -298,7 +295,7 @@ function structureNode(
   const rise = kind
     ? (riseRefusal(outpost.plot, standing, face.level) ??
       lacksWords(outposts.treasury, kind.tiers[next - 1]?.aurem ?? 0, 'that tier'))
-    : 'There is no such structure to build.';
+    : 'No such structure.';
   if (runs && rise === null && ui.clicked(RISE_ID))
     acts.social('outpost/rise', { site, id: standing.id }, 'The next tier is begun. Deliver its materials.', true);
   const back = backOf(outposts.treasury, standing.spent);

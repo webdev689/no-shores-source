@@ -37,7 +37,7 @@ test('what is on gives levels by tier, the week’s, the revives and the modifie
   const gates = gatesAt(await module, 9, true);
   assert.deepEqual(
     [gates.eliteDungeon, gates.weekElite, gates.weekAbyss],
-    [null, 'This dungeon opens at level 24.', 'This dungeon opens at level 28.'],
+    [null, 'Opens at level 24.', 'Opens at level 28.'],
   );
   assert.deepEqual(gatesAt(await module, 30, false).seas, [null, null, null]);
 });

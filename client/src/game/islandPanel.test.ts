@@ -211,7 +211,7 @@ test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources,
   const rows = Object.fromEntries(patrol?.rows ?? []);
   assert.equal(rows['Dungeons'], "Three; today's is second");
   assert.equal(rows['Resources'], '3 places: iron, herbs');
-  assert.equal(rows['Foes'], '2 sites of the Grey Tithe');
+  assert.equal(rows['Foes'], '2 Grey Tithe sites');
   assert.deepEqual([rows['Elite seas'], rows['Abyss seas']], ['Levels 10 to 14', 'Levels 20 to 24']);
   assert.equal(rows['Today'], 'Burn (Shadow)');
   assert.deepEqual(
@@ -219,7 +219,7 @@ test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources,
     [
       ['dungeon', "Dungeons: Three; today's is second"],
       ['resources', 'Resources: 3 places: iron, herbs'],
-      ['foes', 'Foes: 2 sites of the Grey Tithe'],
+      ['foes', 'Foes: 2 Grey Tithe sites'],
       ['seas-elite', 'Elite seas: Levels 10 to 14'],
       ['seas-abyss', 'Abyss seas: Levels 20 to 24'],
       ['burn', 'Today: Burn (Shadow)'],

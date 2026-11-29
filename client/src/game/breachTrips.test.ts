@@ -87,7 +87,7 @@ test('a gate shut to the player, too far from it or silent says so, as the serve
   };
   assert.deepEqual(await tried(GATE_SHUT), ['The Sunken Gate has not opened to your company.']);
   assert.deepEqual(await tried(OUT_OF_REACH), ['Too far from the gate.']);
-  assert.deepEqual(await tried(null), ['The gate did not answer. Try again.']);
+  assert.deepEqual(await tried(null), ['No answer. Try again.']);
 });
 
 test("a gate's answer is read only where it was asked: moved on meanwhile, another room's word goes unheard", async () => {

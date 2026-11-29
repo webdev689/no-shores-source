@@ -131,7 +131,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     releaseRunModules();
   };
   /** What the mount key says with no horse worn in the Mount slot. */
-  const NO_HORSE = 'You have no horse.';
+  const NO_HORSE = 'No horse.';
   /** The words that tell why the player is not where they went, or that the mount key found no horse, while they
    *  stand: said by the frame the key was pressed in, ashore or at sea. */
   const toldNow = () => {

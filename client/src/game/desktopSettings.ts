@@ -24,8 +24,8 @@ export function restartWords(graphics: DesktopInfo['graphics']): string {
   if (graphics.restart === null) return '';
   const name = API_NAMES[graphics.restart];
   return graphics.restart === graphics.launched
-    ? `Started again, the app reaches ${name} another way.`
-    : `Started again, the app draws with ${name}.`;
+    ? `Restart to reach ${name} another way.`
+    : `Restart to draw with ${name}.`;
 }
 
 /** The update in the player's words. */
@@ -36,7 +36,7 @@ export function updateWords(update: DesktopInfo['update']): string {
     case 'downloading':
       return `Downloading version ${update.version}: ${update.percent}%.`;
     case 'ready':
-      return `Version ${update.version} is ready. It installs when you close the app.`;
+      return `Version ${update.version} installs when you close the app.`;
     case 'manual':
       return `Version ${update.version} is out. Download it to update.`;
   }
@@ -57,9 +57,7 @@ export function desktopNodes(ui: Interface, row: (name: string, ...children: Chi
           return row('Graphics API', { ...node, label: `Graphics API, ${API_NAMES[chosen as GraphicsApi] ?? chosen}` });
         })()
       : null;
-  const held = graphics.held
-    ? `${API_NAMES[graphics.chosen]} could not start on this card, so the app draws with another.`
-    : '';
+  const held = graphics.held ? `${API_NAMES[graphics.chosen]} could not start on this card. Using another.` : '';
   const presses = [
     update.state === 'manual' &&
       button(ui, 'desktop-download', 'Download', () => askDesktop({ ask: 'download' }), { padding: PRESS_PADDING }),

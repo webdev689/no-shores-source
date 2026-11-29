@@ -114,12 +114,12 @@ test('with no road walked the Journal says so plainly, the bounties at its side,
   const open = BOARD.map((one) => ({ ...one, held: false, paid: false, count: 0 }));
   const { ui, tree } = journalOf({ week: () => null, kept: () => geared(roads(0, 0), open) });
   const said = wordsIn(tree());
-  assert.ok(said.includes('No quests held. Quests you take up are kept here.'));
+  assert.ok(said.includes('No quests yet.'));
   assert.ok(!keyed(ui, 'quests-back') && !keyed(ui, 'quests-next'), 'no pages to turn');
   assert.ok(said.includes('0/6'));
   const slots = nodesOf(byId(tree(), 'journal-bounties')).filter((node) => node.role === 'well');
   assert.equal(slots.length, 6, 'six empty frames');
-  assert.ok(said.includes('None taken yet. Take them at the bounty board in Overlook’s plaza.'));
+  assert.ok(said.includes('None taken. Take them at the board in Overlook’s plaza.'));
   assert.ok(!keyed(ui, 'journal-timers'), 'the timers wait above');
   assert.ok(!said.includes('This Week'));
 });
@@ -189,12 +189,7 @@ test('one pledged to a faction has a slot for each of its three, its bounty take
   assert.ok(keyed(ui, 'bounty-9') && !keyed(ui, 'bounty-10'));
   point('bounty-9');
   const card = wordsOf(tree(), 'bounty-card');
-  for (const words of [
-    'LAMP OIL',
-    'Lamplighters bounty',
-    '+2,500 reputation',
-    'Counts while pledged to them and wearing their cape',
-  ])
+  for (const words of ['LAMP OIL', 'Lamplighters bounty', '+2,500 reputation', 'Pledged and wearing their cape'])
     assert.ok(card.includes(words), words);
   assert.ok(!card.some((words) => words.includes('Aurem')), 'a faction pays reputation in the town’s Aurem’s place');
 });

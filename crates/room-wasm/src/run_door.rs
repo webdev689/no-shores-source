@@ -341,7 +341,7 @@ mod tests {
             json!(["The Elite Playlist opens at level 10.", "The Abyss Playlist opens at level 20."])
         );
         assert_eq!(gates(20, true)["playlists"], json!([null, null]));
-        assert_eq!(gates(20, false)["playlists"][0], json!("This place opens after the prologue."));
+        assert_eq!(gates(20, false)["playlists"][0], json!("Opens after the prologue."));
     }
 
     #[test]
@@ -352,10 +352,10 @@ mod tests {
         assert_eq!(young["seas"], young["day"]);
         assert_eq!(
             [&young["eliteDungeon"], &young["weekElite"], &young["weekAbyss"]],
-            [&json!(null), &json!("This dungeon opens at level 24."), &json!("This dungeon opens at level 28.")]
+            [&json!(null), &json!("Opens at level 24."), &json!("Opens at level 28.")]
         );
         let before = gates(30, false);
-        let prologue = "This place opens after the prologue.";
+        let prologue = "Opens after the prologue.";
         assert_eq!(before["day"], json!([prologue, prologue, prologue]));
         assert_eq!(before["eliteDungeon"], json!(prologue));
         assert_eq!(before["seas"], json!([null, null, null]), "the seas ask the level alone");

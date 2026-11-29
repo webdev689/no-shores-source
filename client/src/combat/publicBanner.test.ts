@@ -11,7 +11,7 @@ const shown: Banner = {
   title: 'The Fissure',
   place: 'The High Downs',
   clock: '1:00',
-  objective: 'Carry shards to the fissure to seal it',
+  objective: 'Carry shards to the fissure',
   bar: { share: 0.25, label: '3 / 12 shards' },
   heroic: { text: 'Break the growth', clock: '0:10', met: false },
   bonus: { text: 'Bonus: seal it with half the time left', state: 'lost' },
@@ -115,7 +115,7 @@ test('the banner reads out its beats, and never its ticking clocks', () => {
     delete page['document'];
   }
   assert.deepEqual(said, [
-    'Public event: The Fissure. Carry shards to the fissure to seal it',
+    'Public event: The Fissure. Carry shards to the fissure',
     'Public event: The Fissure. Break the growth',
   ]);
 });
@@ -186,6 +186,6 @@ test('a banner shown where none was, as the player steps onto the ground, is rea
   } finally {
     delete page['document'];
   }
-  const words = 'Public event: The Fissure. Carry shards to the fissure to seal it';
+  const words = 'Public event: The Fissure. Carry shards to the fissure';
   assert.deepEqual(said, [words, words], 'on stepping on, and on stepping on again');
 });

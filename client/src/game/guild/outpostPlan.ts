@@ -106,7 +106,7 @@ function gridOf(plot: KeptPlot): Grid {
 
 /** Why the treasury cannot pay `amount` for `what`, as the accounts say it; null when it can. */
 export function lacksWords(treasury: number, amount: number, what: string): string | null {
-  return treasury >= amount ? null : `The treasury lacks the ${counted(amount)} Aurem ${what} takes.`;
+  return treasury >= amount ? null : `The treasury needs ${counted(amount)} Aurem for ${what}.`;
 }
 
 /** A cell in words, as a screen reader hears it: its place and what stands on it. */

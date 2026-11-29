@@ -427,10 +427,10 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
 - **Taking and turning in** happen at the board alone (`Ask::TakeBounty`, `Ask::TurnInBounty`), each by its place
   and the day of the board the page showed. The room refuses a day not its own, and a room whose day is behind the
   record refuses both, so a page or a room on either side of 09:00 cannot take or pay yesterday's bounty as today's.
-  The refusals read "The bounty board opens after the prologue.", "That bounty is no longer on the board.", "You
-  already hold that bounty.", "That bounty is not done yet." and "That bounty is turned in already."; they are
-  numbered 80 to 84, apart from the rest. A faction's taken by one not pledged to it is refused "Pledge to them
-  first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster ([[Interface]], "Acquired";
+  The refusals read "The bounty board opens after the prologue.", "No longer on the board.", "Already taken.", "Not done
+  yet." and "Already turned in."; they are numbered 80 to 84, apart from the rest. A faction's taken by one not pledged
+  to it is refused "Pledge to them first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster
+  ([[Interface]], "Acquired";
   [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **At sea** the sea's room keeps its sailors' characters ([[Accounts]], "At sea") and counts each captain's ship
   that goes down, sunk or taken (a ship taken is scuttled once her boarders leave her), on the character it keeps for
@@ -477,14 +477,13 @@ count beside it, where no public event's or passage's steps stand; a toast says 
   then their own level, 24 or 28, whatever the seas; a Breach's run and its gate's company need its tier's level, 24
   or 28, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A room asks it
   before it gives a player their kept character, with the story they already hold in the room carried forward
-  (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "This place opens
-  after the prologue.", "This dungeon opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at
-  29), "A Breach at Hard opens once you have won it at Normal.", "Elite seas open at level 10." and "Abyss seas open at
-  level 20.". The sea's room, a sea island's room and a sea island's dungeon are gated by their seas alone (`Sea::shut`,
-  an island's room `Place::Node`), the one sea at Normal, and the voyage's card never sets out at a tier it shuts, whose
-  places a node's room keeps below the tier's level off. The screens show what is shut and why: the Journal's timers, an
-  entrance's card and the voyage's card. The page reads every gate's reason for a level from the rules (`room_gates`),
-  so it never judges a gate itself.
+  (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "Opens after the
+  prologue.", "Opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at 29), "Win it at Normal
+  to open Hard.", "Elite seas open at level 10." and "Abyss seas open at level 20.". The sea's room, a sea island's room
+  and a sea island's dungeon are gated by their seas alone (`Sea::shut`, an island's room `Place::Node`), the one sea at
+  Normal, and the voyage's card never sets out at a tier it shuts, whose places a node's room keeps below the tier's
+  level off. The screens show what is shut and why: the Journal's timers, an entrance's card and the voyage's card. The
+  page reads every gate's reason for a level from the rules (`room_gates`), so it never judges a gate itself.
 
 ## The screen
 

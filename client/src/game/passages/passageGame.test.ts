@@ -282,7 +282,7 @@ test('a way on is asked of the room only once the zone beyond is laid, and playe
   inside.door = { web: () => web, plan: () => null };
   inside.goOn(0, (asked) => void asks.push(asked));
   assert.equal(asks.length, 0);
-  assert.deepEqual(held.told, ['The zone beyond could not be laid, so the way on stays shut.']);
+  assert.deepEqual(held.told, ['The next zone failed to load. The way on stays shut.']);
   // Laid, the ask goes; once the room says yes the dive has moved, and the way is played with the zone laid before.
   let laid = 0;
   inside.door = {
@@ -310,7 +310,7 @@ test('a begin at a lamp the room refuses for its lamp says the player has not li
   inside.begin('public', 2);
   foot.held.gear = { ...foot.held.gear!, answered: 1, answer: 177 };
   passages.frame(false);
-  assert.deepEqual(held.told, ['You have not lit that lamp this week.']);
+  assert.deepEqual(held.told, ['Not lit this week.']);
 });
 
 test('Home in a dive already turned homeward goes home at once, with no ask left waiting on the room', async () => {

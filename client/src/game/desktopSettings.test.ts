@@ -34,7 +34,7 @@ test('an update is said by where it stands, and nothing where there is none', ()
   );
   assert.equal(
     updateWords({ state: 'ready', version: '2026.1201.930' }),
-    'Version 2026.1201.930 is ready. It installs when you close the app.',
+    'Version 2026.1201.930 installs when you close the app.',
   );
   assert.equal(
     updateWords({ state: 'manual', version: '2026.1201.930' }),
@@ -89,7 +89,7 @@ test('on Windows the App part offers the graphics API, says what it draws with, 
 test('a choice waiting on a restart, or an update ready, offers Restart now; one to download, Download', () => {
   const restart = graphicsWith({ ...windows, graphics: { ...windows.graphics, chosen: 'd3d11', restart: 'd3d11' } });
   try {
-    assert.match(restart.page.shows(), /Started again, the app draws with Direct3D 11\./);
+    assert.match(restart.page.shows(), /Restart to draw with Direct3D 11\./);
     restart.page.click('desktop-restart');
     assert.deepEqual(restart.asked, [{ ask: 'restart' }]);
     const ready = graphicsWith({ ...windows, update: { state: 'ready', version: '2026.1201.930' } });
@@ -127,7 +127,7 @@ test('on Linux and the Mac there is no choice to make, only what the app draws w
 test('a choice whose every way failed on this card says so', () => {
   const { page } = graphicsWith({ ...windows, graphics: { ...windows.graphics, chosen: 'd3d11', held: true } });
   try {
-    assert.match(page.shows(), /Direct3D 11 could not start on this card, so the app draws with another\./);
+    assert.match(page.shows(), /Direct3D 11 could not start on this card\. Using another\./);
   } finally {
     useDesktop(null, () => undefined);
   }
@@ -140,7 +140,7 @@ test('a restart reaching the same API another way says so', () => {
     graphics: { ...windows.graphics, choices: ['auto'], launched: 'vulkan', restart: 'vulkan' },
   });
   try {
-    assert.match(page.shows(), /Started again, the app reaches Vulkan another way\./);
+    assert.match(page.shows(), /Restart to reach Vulkan another way\./);
   } finally {
     useDesktop(null, () => undefined);
   }

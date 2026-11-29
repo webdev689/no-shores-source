@@ -35,13 +35,13 @@ const MESSAGE_MOST = 2_048;
 
 export const SIGN_IN = 'Sign in to chat.';
 export const NAME_FIRST = 'Add a username in Settings to chat.';
-export const TOO_FAST = 'You are sending lines too quickly.';
+export const TOO_FAST = 'Sending too fast. Slow down.';
 export const NOT_ALLOWED = 'That line is not allowed.';
-export const NOWHERE = 'You are not in a place to speak in yet.';
+export const NOWHERE = 'Nowhere to speak yet.';
 export const NOT_AT_SEA = 'Region is heard at sea.';
 export const ON_LAND = 'Local is heard on land. At sea, say it to your water with /sea.';
 export const BUSY = 'World is busy. Try again in a moment.';
-export const TOO_MANY = 'You are chatting in too many tabs.';
+export const TOO_MANY = 'Chat is open in too many tabs.';
 export const UNSENT = 'That line could not be sent. Try again.';
 
 /** A page's chat socket, as the hall speaks to it. */

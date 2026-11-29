@@ -161,7 +161,7 @@ export function onwardSign(
     foes: zone.levels ? foesWords(zone.levels) : null,
     hard: tooHard(zone, level),
     currents: zone.currents,
-    shut: open ? null : 'Shut until this place’s work is done.',
+    shut: open ? null : 'Shut until the work here is done.',
     goal: far ? FAR_MOUTH : null,
     public: zone.public,
   };

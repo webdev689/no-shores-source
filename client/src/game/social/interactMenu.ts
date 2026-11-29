@@ -76,7 +76,7 @@ function companyWhy(roster: Roster, person: Person): string {
 /** Why a player cannot be invited to the guild now. */
 function guildWhy(roster: Roster, person: Person): string {
   const guild = roster.guild;
-  if (!guild) return 'You are in no guild';
+  if (!guild) return 'Not in a guild';
   if (guild.members.some((member) => member.name === person.name)) return 'In your guild';
   if (guild.invited.some((member) => member.name === person.name)) return 'Invited already';
   if (guild.rank === 'Member') return 'Only the founder and admins invite';

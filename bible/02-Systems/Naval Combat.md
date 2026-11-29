@@ -372,10 +372,10 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   With no one aboard by then it is scuttled (`Sinking`) and lays what floats. A struck Tithe captain never sails off
   from the fight. A friendly ship holds no crew for boarders: one that strikes leaves its fight at once, afloat, and
   sails on for its port (`sailed_off`), never held struck nor scuttled. The page tells the player its
-  colours are down and to come alongside, naming it ("The Tithe Brig's colours are down: …"); E asks to board it
+  colours are down and to come alongside, naming it ("The Tithe Brig’s colours are down. …"); E asks to board it
   when the sea's snapshot says the player may (`may_board`, from `Fights::alongside`, the rule a boarding is taken by;
-  the fight's controls let E through), and the sea's line says "Boarders away: the Tithe Brig's crew stands to meet
-  them." as the boarder goes from their helm to its deck.
+  the fight's controls let E through), and the sea's line says "Boarders away." as the boarder goes from their helm to
+  its deck.
 - **Its deck** (`deck_fight.rs`, `sea_decks.rs`). The sea room holds the deck fight, so the one authority over the fight
   knows when the struck ship's deck is won and when the last boarder leaves, and no second room is trusted with it: a
   room on land built as a node's room is, its floor the deck's grid of heights from the ship's hull's manifest (in the
@@ -429,8 +429,8 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   city they would wash up at; one who leaves under a third of their ship's hull is kept as sunk (`LEFT_AS_SUNK`). Every
   boarder of a deck lost is let go of the fight, and the struck ship is scuttled with no one aboard; a captain going
   down or struck in a fight its last player left (gone, or gone down) goes down all the same, laying what floats for
-  those who fought it. The page says washing up one way, in its notice and on the veil alike: "Your ship went down: you
-  washed up at Sunspire; your ship lies at its roadstead."
+  those who fought it. The page says washing up one way, in its notice and on the veil alike: "Your ship went down.
+  Washed up at Sunspire. Your ship lies in its roadstead."
 - **The sea's minute.** The sea holds the Unix minute its host sets (`Sea::minute`, through `set_minute` as a room on
   land takes it). The bounties count the captains' ships sunk or taken in the sea room itself, once the activities
   branch lands; until then a ship gone down is told to no host.
@@ -447,7 +447,7 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   hurts, a repair done or stopped, washing up) is sent to the player as their gear, five times a second at most, and so
   saved within 2 s ([[Accounts]]).
 - **Repair** (`harbour.rs`). Within 3 km of a port city's roadstead, at rest and out of a fight, Manage offers
-  "Repair: free, lying at rest within 3 km of a port city" (R; the reach is the rules', from the waters' table): free,
+  "Repair: free, at rest within 3 km of a port city" (R; the reach is the rules', from the waters' table): free,
   the ship is made whole evenly over a second for each hundredth it is missing (the most of hull, canvas and men), 100 s
   at most. Setting a course, heaving to for a fight or leaving the sea stops it where it stood.
 - **Its weather.** Each fight at sea, and each fight among captains alone (`clash.rs`), takes the swell and the wind

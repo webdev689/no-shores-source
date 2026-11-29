@@ -182,7 +182,7 @@ test('a ship is named free the first time and for the yard’s price after, from
 test('with no ship kept yet the counter says so, and the shipyard offers the Sloop as given', () => {
   const shipless = gear({}, { fleet: [] });
   const paint = drawn(shipless, (context) => harbourPage(context, BUILDS, ['paint', null], () => undefined));
-  assert.match(paint.shows(), /Keep a ship first/);
+  assert.match(paint.shows(), /Own a ship first/);
   const yard = drawn(shipless, (context) => harbourPage(context, BUILDS, ['shipyard', null], () => undefined));
   assert.match(yard.shows(), /hands it over in the welcome/);
   assert.match(yard.shows(), /Take your first ship from the Harbourmaster/);

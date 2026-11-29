@@ -32,7 +32,7 @@ test('This Week says what is on, what each pays, and what this character has tak
   const board = thisWeekOf(drawn, gatesAt(await module, 26, true), record, named);
   const ends = [(FRIDAY_NINE + 1_440) * 60_000, (FRIDAY_NINE + 5_760) * 60_000];
   assert.deepEqual([board.today.day, board.today.endsAt, board.week.endsAt], [20_778, ...ends], 'when each resets');
-  assert.equal(board.today.pays, 'Once a day at each tier, on any island: a Vestige and a richer cache.');
+  assert.equal(board.today.pays, 'Daily at each tier, on any island: a Vestige and a richer cache.');
   assert.deepEqual(board.today.modifier, burn);
   assert.deepEqual(
     board.today.tiers.map((row) => [row.name, row.state]),
@@ -79,7 +79,7 @@ test('This Week says what is on, what each pays, and what this character has tak
     [abyss?.about, abyss?.state, abyss?.shut, abyss?.rules, abyss?.modifiers.map((one) => one.name)],
     [
       'Abyss Dungeon of the week · Level 30',
-      'This dungeon opens at level 28.',
+      'Opens at level 28.',
       true,
       [revives],
       ['Lightswitch', 'Burn (Divine)', 'Juggler'],
@@ -113,7 +113,7 @@ test('an earlier day’s or week’s record is not taken now, and a character no
   const before = thisWeekOf(drawn, gatesAt(await module, 9, false), null, named);
   assert.deepEqual(
     before.today.tiers.map((row) => row.state),
-    Array(3).fill('This place opens after the prologue.'),
+    Array(3).fill('Opens after the prologue.'),
   );
   assert.deepEqual(
     thisWeekOf(drawn, null, null, named).today.tiers.map((row) => row.state),
@@ -141,7 +141,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
     rank: 1,
     rules: [],
     modifiers: [burn],
-    pays: 'Taken today. It pays its kills and its cache.',
+    pays: 'Taken today. Pays its kills and cache.',
     shut: null,
     finds: null,
     seas: 'elite',
@@ -161,19 +161,19 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
   assert.equal(entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas, sameDay, 'kept all day');
   assert.equal(
     entranceCardOf(downs, drawn, twelve, { ...today, day: 20_777 }).pays,
-    'Once a day at each tier, on any island: a Vestige and a richer cache.',
+    'Daily at each tier, on any island: a Vestige and a richer cache.',
     'yesterday’s clear is not today’s',
   );
   const halls = entranceCardOf(entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'abyss'), drawn, gates, today);
   assert.equal(halls.seas, 'abyss', 'on Abyss seas, Abyss');
   assert.deepEqual(
     [halls.tier, halls.rules, halls.modifiers, halls.pays],
-    ['Abyss seas · Levels 4 to 7', [revives], [], 'It pays its kills and its cache.'],
+    ['Abyss seas · Levels 4 to 7', [revives], [], 'Pays its kills and cache.'],
   );
   const grotto = entranceCardOf(entranceAt('krakens-grotto', 'dungeon', 'continent-1', 'normal'), drawn, gates, today);
   assert.deepEqual(
     [grotto.tier, grotto.pays, grotto.finds],
-    ['Elite Dungeon · Levels 1 to 4', 'It pays its kills and its cache.', 'node-krakens-grotto'],
+    ['Elite Dungeon · Levels 1 to 4', 'Pays its kills and cache.', 'node-krakens-grotto'],
   );
   const cisternAt = entranceAt('forsaken-cistern', 'dungeon', 'continent-4', 'elite');
   const cistern = entranceCardOf(cisternAt, drawn, gates, today);
@@ -186,12 +186,9 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
       'node-forsaken-cistern--elite',
     ],
   );
-  assert.equal(
-    entranceCardOf(cisternAt, drawn, gates, record).pays,
-    'Taken this week. It pays its kills and its cache.',
-  );
+  assert.equal(entranceCardOf(cisternAt, drawn, gates, record).pays, 'Taken this week. Pays its kills and cache.');
   const early = entranceCardOf(cisternAt, drawn, gatesAt(await module, 23, true), today);
-  assert.deepEqual([early.shut, early.finds], ['This dungeon opens at level 24.', null]);
+  assert.deepEqual([early.shut, early.finds], ['Opens at level 24.', null]);
   const warrens = entranceCardOf(
     entranceAt('saltworm-warrens', 'dungeon', 'continent-7', 'abyss'),
     drawn,
@@ -204,7 +201,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
       2,
       'Abyss Dungeon of the week · Level 30',
       [revives, 'Never matched. Bring your company.'],
-      'This dungeon opens at level 28.',
+      'Opens at level 28.',
       null,
     ],
   );
@@ -224,9 +221,9 @@ test("a region's dungeon's card says its tier in its island's band, that it is t
     name: 'The Weeping Ossuary',
     tier: `Elite seas · ${levelWords(band)}`,
     rank: 1,
-    rules: ['Drawn for today: tomorrow the region offers others.'],
+    rules: ['Changes daily.'],
     modifiers: [],
-    pays: 'It pays its kills and its cache.',
+    pays: 'Pays its kills and cache.',
     shut: null,
     finds: null,
   });

@@ -66,12 +66,12 @@ test('with the accounts out of reach the player may go on without an account, as
 
 test('a signed-in account goes on as itself, by its username or, linked by Discord alone, in plain words', () => {
   assert.deepEqual(goingOn({ ...guest, username: 'Wren', guest: false }), {
-    words: 'You are signed in as Wren.',
+    words: 'Signed in as Wren.',
     press: 'Go on as Wren',
     outcome: { kind: 'account', username: 'Wren' },
   });
   assert.deepEqual(goingOn({ ...guest, discord: true, guest: false }), {
-    words: 'You are signed in with Discord.',
+    words: 'Signed in with Discord.',
     press: 'Go on',
     outcome: { kind: 'account', username: null },
   });

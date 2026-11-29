@@ -59,8 +59,8 @@ export function greyed(standing: Standing): boolean {
 /** The words under "You died": how the player died, and where the place stands them again itself (`waits`), when;
  *  else, while Respawn may not yet be pressed, the seconds left before it may (`respawnIn`). */
 export function deathWords(fell: boolean, waits = false, respawnIn = 0): string {
-  const how = fell ? 'You fell.' : 'You strayed too far from the area.';
-  if (waits) return `${how} You stand again once the encounter is won or your company falls.`;
+  const how = fell ? 'You fell.' : 'You strayed too far.';
+  if (waits) return `${how} You stand again when the encounter ends.`;
   return respawnIn > 0 ? `${how} Respawn in ${respawnIn} s` : how;
 }
 

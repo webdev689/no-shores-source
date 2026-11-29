@@ -556,5 +556,5 @@ function noteNode({ sizes }: PlainContext, said: string, presses: readonly Child
 
 /** The Social page: the Roster, or, playing offline, why there is none. */
 export function socialPage(context: PlainContext, roster: RosterPage | null): Node {
-  return roster ? roster.node(context) : noteNode(context, 'The Roster needs an account. You are playing offline.', []);
+  return roster ? roster.node(context) : noteNode(context, 'The Roster needs an account.', []);
 }

@@ -666,21 +666,20 @@ sails out from its berth ("Landings").
   it sails on where the room has it, for its port.
 - **The sea's word** (`seaWord.ts`, [[Naval Combat]], "How a fight ends"). Each line stands as a notice (DFO's toast,
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
-  joined the fight.", its hull as the room tells it), a captain's colours struck ("The Tithe Brig's colours are down:
-  …"), the boarding ("Boarders away: the Tithe Brig's crew stands to meet them."), a piece of what floats gathered that
-  gave nothing ("Gathered a chest: nothing you had room for."; what one held goes to the Acquired feed, [[Interface]]),
-  and washing up ("Your ship went down: you washed up at Sunspire; your ship lies at its roadstead.", or "Beaten aboard
-  the ship: …"). Washed up, the fight's view goes back up, the ship lies where the room moored it, and once the landmass
-  of that port city is open the player walks into its social space behind the veil, in the same words ("You washed up at
-  Sunspire; your ship lies at its roadstead."), standing there as on arriving (`flow.ts`, `wash-up`). Manage's panel
-  shows the ship's hull, canvas and men (men only once its build has a crew) as the sea keeps them, its voyage's state
-  under "Now", and a Repair part: R asks for its repair, which the panel shows with its seconds left ("Repairing it:
-  13 s left"), "The ship is whole", or where it is had ("Repair: free, lying at rest within 3 km of a port city", the
-  rules' own reach from the waters' table; out of the sea, "Repairs are made at sea, by a port city"). The chase's
-  meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every ship's name as well,
-  which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite or Abyss sails the one
-  sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The ship's
-  voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
+  joined the fight.", its hull as the room tells it), a captain's colours struck ("The Tithe Brig’s colours are down.
+  …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
+  what one held goes to the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire.
+  Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship
+  lies where the room moored it, and once the landmass of that port city is open the player walks into its social space
+  behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing there as on
+  arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its build has a
+  crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair, which the panel
+  shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair: free, at rest
+  within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port
+  city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every
+  ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite
+  or Abyss sails the one sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The
+  ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
   after a session, it lies where the room last kept it.
 - **Friendly ships** sail between the three port cities all the time ([[World Map]], "Traffic";
   `friendlyShips.ts`). The game asks the waters' rules where they are at world time, seconds since the Unix epoch by

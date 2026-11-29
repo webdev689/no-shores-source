@@ -365,7 +365,7 @@ The page says only what a choice or an act needs, in short words:
   a lamp's Home turned homeward, as the gear carries it); it plays the way between zones while the room gone to is
   joined. A passage refusal is said in a toast, as is no answer in 10 s; other asks answered meanwhile, done or not,
   are not taken for it. A hold asked (the lamp, a dead lamp, the reliquary) changes no dive: only its refusal is
-  said, as the room's next answer ("Not while foes are near.", "It is lit already.", "Come closer."), and nothing
+  said, as the room's next answer ("Not while foes are near.", "Already lit.", "Come closer."), and nothing
   waits on it.
 - **A zone's room**: the server's by its name (`passageRoomName`, spelled as the server spells it): the first public
   room, the next copy (`--2`, `--3`) when one says "This passage is full." (judged full, or at its most sockets), or a

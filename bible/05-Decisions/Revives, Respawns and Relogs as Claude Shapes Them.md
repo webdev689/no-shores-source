@@ -97,3 +97,6 @@ The owner's answers on it:
 - [[Bosses Stand Larger, Shields Regrow on More Foes, and Land Hides Plates]]
 - [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]
 - [[What the Owner Kept, Walking the Open Questions]]
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: with none left the line reads "No revives left. Down for the
+rest of the run."; where the place stands its fallen again itself, "You stand again when the encounter ends."

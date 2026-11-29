@@ -187,9 +187,9 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   course: 48 at most, those it can best do without left out, leaving room for its bends round the sea's islands
   (`COURSE_POINTS`); a way round most of Saltmere's coast would hold some 80. It is inked, and a card over the
   parchment offers Set sail (named with its key as bound, Enter or the pad's A), or says why no way leads there: one
-  that still holds more points, its bends and all, is none ("The way there winds too much to sail at once: choose a
-  nearer place."), and a voyage bent past them on the way by an island come into sight heaves to, its line saying
-  so. Escape lets the choice go, then lowers the map.
+  that still holds more points, its bends and all, is none ("Too winding to sail at once. Choose a nearer place."), and
+  a voyage bent past them on the way by an island come into sight heaves to, its line saying so. Escape lets the choice
+  go, then lowers the map.
 - **The regions** ([[World Map]], "Regions"). At sea, the land of the island whose waters the ship is in is lit by
   region as the pointer passes over it: the land's cells of the waters' grid whose middle lies inside the island's
   outline and nearest that region's centre of the island's own, its land brightened and lined as another water's sea

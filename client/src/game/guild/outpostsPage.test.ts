@@ -105,8 +105,8 @@ test('the Outposts page reads again every 15 s while it is seen, and on open; a 
   away.frame();
   assert.equal(away.reads(), 4, 'opening it reads');
   assert.notEqual(away.ui.boxOf(COLLECT_ID), null, 'the Counting House shows its own Empty press');
-  const failed = await page(['Too many asks. Wait a while.', held(true)]);
-  assert.ok(failed.shows().includes('Too many asks. Wait a while.'), failed.shows());
+  const failed = await page(['Too many tries. Wait a while.', held(true)]);
+  assert.ok(failed.shows().includes('Too many tries. Wait a while.'), failed.shows());
   failed.click(AGAIN_ID);
   await settle();
   failed.frame();
@@ -133,7 +133,7 @@ test("a structure's own panel holds its presses: Take at a Camp, Sound at a horn
 test('a strongbox left after its Counting House is taken down still shows and empties, saying what stays', async () => {
   const bare = { structures: PLOT.structures.slice(0, 2), decor: [] };
   const { shows, click, asked, frame } = await page([held(true, { treasury: TREASURY_MOST - 100 }, bare)]);
-  assert.ok(shows().includes('240 Aurem, with no Counting House to fill it more'), shows());
+  assert.ok(shows().includes('240 Aurem · no Counting House'), shows());
   click(COLLECT_ID);
   await settle();
   assert.deepEqual(asked, ['outpost/collect']);
@@ -147,11 +147,11 @@ test('the page weighs the treasury: a red ghost and no ask at 0 Aurem, a greyed 
   poor.click(cellId(0, 4));
   await settle();
   assert.deepEqual(poor.asked, []);
-  assert.ok(poor.shows().includes('The treasury lacks the 4,000 Aurem the War Table takes.'), poor.shows());
+  assert.ok(poor.shows().includes('The treasury needs 4,000 Aurem for the War Table.'), poor.shows());
   poor.click(kindId('war-table'));
   poor.click(cellId(6, 6));
   assert.equal(nodeOf(poor.ui, RISE_ID)?.disabled, true);
-  assert.ok(poor.shows().includes('The treasury lacks the 15,000 Aurem that tier takes.'), poor.shows());
+  assert.ok(poor.shows().includes('The treasury needs 15,000 Aurem for that tier.'), poor.shows());
   const full = await page([held(true, { treasury: TREASURY_MOST - 1000 })]);
   full.click(cellId(0, 0));
   assert.ok(full.shows().includes('Hold to take it down (1,000 Aurem back)'), full.shows());
@@ -221,7 +221,7 @@ test('after a click on the plan, the arrows move the ghost, and Enter places whe
 });
 
 test('a refused read again keeps the outposts last heard on the page', async () => {
-  const drawing = await page([held(true), 'Too many asks. Wait a while.']);
+  const drawing = await page([held(true), 'Too many tries. Wait a while.']);
   drawing.later(15_000);
   drawing.frame();
   await settle();
@@ -327,6 +327,14 @@ test("the ledger and the deposit speak in the world's words", async () => {
   frame();
   type(DEPOSIT_FIELD, '750');
   click(DEPOSIT_ID);
-  assert.ok(shows().includes('The treasury holds at most 1,000,000 Aurem: put in 500 or less.'), shows());
+  assert.ok(shows().includes('Only 500 Aurem more fits.'), shows());
   assert.deepEqual(asked, []);
+  const full = await page([held(true, { treasury: TREASURY_MOST })]);
+  full.guild.open('treasury');
+  await settle();
+  full.frame();
+  full.type(DEPOSIT_FIELD, '1');
+  full.click(DEPOSIT_ID);
+  assert.ok(full.shows().includes('The treasury is full.'), full.shows());
+  assert.deepEqual(full.asked, []);
 });

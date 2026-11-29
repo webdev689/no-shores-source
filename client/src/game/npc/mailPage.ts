@@ -6,7 +6,7 @@
 // rule: the room refuses what there is no room for, and the menu's footer says why.
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
 import type { GearLetter } from '../../network/mailMessages.ts';
-import { RARITIES, SLOTS } from '../../player/gear.ts';
+import { RARITIES, SLOTS, capital } from '../../player/gear.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import { cardFrame, cardName, cardNode, rarityTone } from '../gearCard.ts';
 import { cardOf, wornFor } from '../gearCards.ts';
@@ -38,22 +38,22 @@ const TAKE_HINTS: readonly Hint[] = [['Click / E', 'Take']];
 /** Each source's words, by its name in the gear crate's `mail::Source` and in its numbers' order: where what a letter
  *  holds came from. */
 export const FROM_WORDS = {
-  LeftLying: 'You left this lying where it fell. It was picked up before it was lost.',
-  LeftBehind: 'You left before you picked this up, so it was sent on.',
-  Clear: 'Your reward for a first clear. Your ten Vestiges and the vault were full, so it came here.',
-  Flotsam: 'Found in flotsam you gathered. You carried ten Vestiges, so it came here.',
-  Salvage: 'Salvage you took. Its slot carried nine, so it came here.',
-  Found: 'Something you found. Its slot carried nine and the vault was full, so it came here.',
-  Gift: "A welcome gift from Overlook's keepers. Take it, and the Mage will open it for you.",
+  LeftLying: 'Left where it fell, and picked up for you.',
+  LeftBehind: 'Left behind, so it was sent on.',
+  Clear: 'A first clear’s reward. Your Vestiges and the vault were full.',
+  Flotsam: 'From flotsam. Your Vestiges were full.',
+  Salvage: 'Salvage. Its slot was full.',
+  Found: 'A find. Its slot and the vault were full.',
+  Gift: "A welcome gift from Overlook's keepers. The Mage will open it.",
 } as const;
 const WORDS_BY_SOURCE: readonly string[] = Object.values(FROM_WORDS);
 /** What a letter that tells of a letter a full mailbox let go adds. */
-const CROWDED = 'Your mailbox was full, so the oldest letter holding the least was let go.';
+const CROWDED = 'Mailbox full: an old letter was let go.';
 
 /** A letter's words: where what it holds came from (a source a later room adds, in general words), and whether a
  *  full mailbox let a letter go as it came or after it. */
 export function letterWords(letter: GearLetter): string {
-  const words = WORDS_BY_SOURCE[letter.from] ?? 'This was sent on to you.';
+  const words = WORDS_BY_SOURCE[letter.from] ?? 'Sent on to you.';
   return letter.crowded ? `${words} ${CROWDED}` : words;
 }
 
@@ -115,7 +115,7 @@ function askOnce(context: MenuContext, letters: readonly number[], ask: GearAsk)
 /** A Vestige's card: its name, and the slot and level of what it holds. */
 function vestigeCard(context: MenuContext, row: LetterRow, slot: number, level: number): Node {
   const { sizes } = context;
-  const said = `For the ${SLOTS[slot] ?? ''}, level ${level}. Open it at the Mage.`;
+  const said = `${capital(SLOTS[slot] ?? '')}, level ${level}. Open at the Mage.`;
   return cardFrame(
     sizes,
     rarityTone(row.rarity),
@@ -233,7 +233,7 @@ export function mailPage(context: MenuContext, look: KeeperLook, width: number):
       },
       takeAll
         ? pressNode('npc-take-all', 'Take all', 'primary', '', look.text)
-        : words('No letters wait for you.', look.text, INK.faint),
+        : words('No mail.', look.text, INK.faint),
       ...rows.map((row, place) => letterNode(context, row, `${place + 1} of ${rows.length}`, look, width < NARROW)),
     ],
   };

@@ -93,7 +93,7 @@ export function bannerRefusal(banner: Banner, level: number): string | null {
   if (banner.ground !== 'none' && banner.signColour === banner.groundColour)
     return 'Give the sign a colour unlike its ground.';
   if (under.includes(banner.signColour)) return 'Give the sign a colour unlike the cloth behind it.';
-  if (!staffOpen(banner.staff, level)) return 'Your guild has not yet earned that staff.';
+  if (!staffOpen(banner.staff, level)) return 'Staff not earned yet.';
   return null;
 }
 

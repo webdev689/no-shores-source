@@ -47,10 +47,10 @@ export const BREACH_OPENS = { normal: 25, hard: 29 } as const;
 /** Each Breach by the patrol zone its gate stands in (`gear::breach::BREACHES`): no other zone launches one. */
 export const BREACH_ZONES: Readonly<Record<string, string>> = { 'saltgrass-downs': 'drowned-vale' };
 /** Why Hard is shut to one who has not won the Breach at Normal (`gear::gate::Shut::BreachHard`). */
-export const BREACH_HARD_SHUT = 'A Breach at Hard opens once you have won it at Normal.';
+export const BREACH_HARD_SHUT = 'Win it at Normal to open Hard.';
 /** The Breach a base launches, by its zone; null for a base that is no Breach's. */
 const breachOf = (base: string) => BREACH_ZONES[/^node-(.+)--breach-/.exec(base)?.[1] ?? ''] ?? null;
-export const BREACH_LAUNCHED = 'A Breach is launched by its company from the Playlist.';
+export const BREACH_LAUNCHED = 'Launch a Breach from the Playlist.';
 /** A Breach launched again by its company within its gate's day is the run it launched, so two members' Launches
  *  start one, and the company, a member who joined it since too, comes back to the checkpoint it reached; a run whose
  *  gate shut again is forgotten (`forgetRun`), and its company's checkpoints reset (`company/reset`), each to start
@@ -177,7 +177,7 @@ export interface Seeking {
 }
 
 /** Why one who has not played the prologue finds no company: the gate's own words (`gear::gate`). */
-export const AFTER_PROLOGUE = 'This place opens after the prologue.';
+export const AFTER_PROLOGUE = 'Opens after the prologue.';
 
 /** A seeker's socket, as the finder speaks to it. */
 export interface FinderSocket {

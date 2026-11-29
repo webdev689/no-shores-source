@@ -212,7 +212,7 @@ test('a seeker under the week’s Elite Dungeon’s level finds no company for i
   const { tokens, finderOf } = await world(['Ada', 'Ben'], 23);
   for (const base of ['node-forsaken-cistern--elite', 'node-forsaken-cistern--elite--sea']) {
     const finder = finderOf(base);
-    assert.deepEqual((await seeking(finder, tokens['Ada'] ?? '')).closed, [4003, 'This dungeon opens at level 24.']);
+    assert.deepEqual((await seeking(finder, tokens['Ada'] ?? '')).closed, [4003, 'Opens at level 24.']);
   }
   const { tokens: older, finderOf: at24 } = await world(['Cal'], 24);
   const finder = at24('node-forsaken-cistern--elite');
@@ -243,7 +243,7 @@ test('one who has not played the prologue finds no company, as no run a finder s
   for (const base of ['node-krakens-grotto', 'playlist-elite']) {
     const finder = finderOf(base);
     const socket = await seeking(finder, tokens['Ada'] ?? '');
-    assert.deepEqual(socket.closed, [4003, 'This place opens after the prologue.'], base);
+    assert.deepEqual(socket.closed, [4003, 'Opens after the prologue.'], base);
     assert.equal(finder.waiting, 0, 'in no queue');
   }
 });

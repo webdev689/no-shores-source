@@ -77,7 +77,7 @@ test('a look is kept with a PUT answered 204; accounts out of reach say so', asy
   const away = new AccountLink('https://accounts.test', { getItem: () => null, setItem() {}, removeItem() {} }, () =>
     Promise.reject(new Error('offline')),
   );
-  assert.equal(await away.characters(), 'The accounts could not be reached.');
+  assert.equal(await away.characters(), 'Accounts unreachable.');
 });
 
 test('an answer read defensively: unknown fields pass, broken slots are empty, a broken answer is none', () => {

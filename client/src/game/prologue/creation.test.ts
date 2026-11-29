@@ -88,8 +88,7 @@ test('a Discord sign-in that came back is said once, with the offer to go on, an
   frame();
   await settle();
   frame();
-  assert.ok(words().includes('You are signed in with Discord.'));
-  assert.ok(!words().includes('Signed in with Discord.'));
+  assert.equal(words().filter((each) => each === 'Signed in with Discord.').length, 1, 'said once, by the offer alone');
   assert.equal(ui.focusedId, 'creation-go-on', 'the way on takes the focus from an empty form');
 });
 
@@ -99,7 +98,7 @@ test('Discord linked to a named account is said with the offer, in one line', as
   running(accountStep(stack, accounts(account({ guest: false, username: 'Mack' }), 'Discord is linked.'), ending()));
   await settle();
   frame();
-  assert.ok(words().includes('Discord is linked. You are signed in as Mack.'));
+  assert.ok(words().includes('Discord is linked. Signed in as Mack.'));
 });
 
 test('a Discord sign-in that went nowhere is said under the form, as a refusal', async () => {
@@ -175,7 +174,7 @@ test('accounts that never answer are given up, and the way on without an account
   frame();
   assert.equal(node('creation-guest')?.disabled, false);
   assert.ok(words().includes('Go on without an account'));
-  assert.ok(words().includes('The accounts could not be reached.'));
+  assert.ok(words().includes('Accounts unreachable.'));
 });
 
 test('playing alone, the step says so and goes on', async () => {

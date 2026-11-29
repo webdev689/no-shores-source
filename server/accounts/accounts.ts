@@ -144,7 +144,7 @@ async function social(request: Request, deps: Deps, route: string, now: number):
     : asked?.startsWith('outpost/')
       ? outpostAllowed
       : null;
-  if (allowed && !(await allowed(database, account.id, now))) return refused(429, 'Too many asks. Wait a while.');
+  if (allowed && !(await allowed(database, account.id, now))) return refused(429, 'Too many tries. Wait a while.');
   if (read) {
     const answer = await socialRead(database, account.id, read, now);
     return json(answer.body, answer.status);
@@ -152,7 +152,7 @@ async function social(request: Request, deps: Deps, route: string, now: number):
   const limit = asked === 'report' ? LIMITS.report : LIMITS.social;
   const reaching = /^(friend\/ask|company\/invite|guild\/invite|guild\/found|report)$/.test(asked ?? '');
   if (reaching && !(await within(database, `${asked === 'report' ? 'report' : 'social'}:${account.id}`, limit, now)))
-    return refused(429, 'Too many asks. Wait a while.');
+    return refused(429, 'Too many tries. Wait a while.');
   const answer = await socialAsk(database, account.id, asked ?? '', await bodyOf(request), now);
   return json(answer.body, answer.status);
 }

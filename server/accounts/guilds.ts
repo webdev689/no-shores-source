@@ -113,7 +113,7 @@ export async function guildAsk(
   if (asked === 'found') return found(database, own, given, now);
   if (asked === 'accept' || asked === 'decline') return answer(database, own, given?.['tag'], asked === 'accept', now);
   const mine = await guildOf(database, own);
-  if (!mine) return said(404, 'You are in no guild.');
+  if (!mine) return said(404, 'Not in a guild.');
   const members = () =>
     database
       .prepare('SELECT COUNT(*) AS count FROM guild_members WHERE guild_id = ?1')
@@ -162,7 +162,7 @@ export async function guildAsk(
     return set === 1 ? done : said(403, 'Only the founder and admins can set the motto.');
   }
   const them = await accountNamed(database, given?.['name']);
-  if (!them || them.id === own) return said(404, 'No one by that name is there.');
+  if (!them || them.id === own) return said(404, 'No player by that name.');
   if (asked === 'invite' || asked === 'uninvite') {
     if (mine.rank > ADMIN) return said(403, 'Only the founder and admins can invite.');
     const refused = said(403, 'Only the founder and admins can invite.');
@@ -174,7 +174,7 @@ export async function guildAsk(
       return taken === 1 ? done : refused;
     }
     if (await blocks(database, own, them.id)) return said(409, 'Unblock them first.');
-    if (await guildOf(database, them.id)) return said(409, 'They are in a guild already.');
+    if (await guildOf(database, them.id)) return said(409, 'Already in a guild.');
     if (((await members())?.count ?? 0) >= GUILD_MOST) return said(409, 'Your guild is full.');
     // An invite to one who blocks the inviter is answered as sent, and never reaches them.
     if (await blocks(database, them.id, own)) return done;

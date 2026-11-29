@@ -117,7 +117,7 @@ function heard(gear: GearState, row: BountyRow, shut: boolean): string {
   const counts = faction
     ? serves(gear, row.faction)
       ? ' Counts now.'
-      : ' Counts only while pledged to them and wearing their cape.'
+      : ' Counts while pledged and wearing their cape.'
     : '';
   const press = row.press ? ` Press to ${row.press.label === 'Take' ? 'take it' : 'turn it in'}.` : '';
   return `Pays ${pay.xp.toLocaleString('en')} XP and ${earned}.${counts}${press}`;

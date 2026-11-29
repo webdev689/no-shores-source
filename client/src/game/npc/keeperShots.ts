@@ -77,7 +77,7 @@ function withNotice(view: string, gear: GearState, notice: Notice): (ui: Interfa
 
 export const acquiredNotice = withNotice('weaponsmith', ACQUIRED, {
   title: 'Quest acquired',
-  line: 'A House of Your Own. Follow its steps in the tracker.',
+  line: 'A House of Your Own',
   icon: { key: 'keeper weaponsmith', svg: keeperMarkSvg('weaponsmith') },
 });
 export const armourNotice = withNotice('armorsmith', ARRIVED, giftNotice('armour'));

@@ -576,9 +576,9 @@ DFO's spoils ([[Pick - Loot Drops]]).
   save far under what the [[Accounts]] keep.
 - **Taking.** At the mail counter in Overlook's plaza only ([[Interface]], "The social space's counters"), free: 71
   takes one letter by its number in `item`, its Vestige into the carried ten or its item into its slot's nine, each
-  numbered anew; refused while there is no room ("You already carry ten Vestiges.", "That slot already carries
-  nine."), and a letter not there is refused as "There is no such letter." 72 takes every letter there is room for,
-  oldest first, leaving the rest, and is refused only when it can take none.
+  numbered anew; refused while there is no room ("Vestiges full.", "Slot full."), and a letter not there is refused as
+  "No such letter." 72 takes every letter there is room for, oldest first, leaving the rest, and is refused only when it
+  can take none.
 - **Sent.** The gear message carries the letters, oldest first (`GearLetter`): each its number, its source, whether it
   tells of a letter a full mailbox let go, and its Vestige or its item with every column of its nodes, as a carried
   piece's.

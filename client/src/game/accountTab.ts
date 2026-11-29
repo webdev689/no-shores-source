@@ -15,8 +15,7 @@ import { PRESS_PADDING, RULE, answerNode, headingNode, hintNode, paragraph } fro
 
 /** Who the account is, in words. */
 export function accountWords(account: Account): string {
-  if (account.guest)
-    return 'You play as a guest: your character is kept for this browser. Add a username to keep it anywhere.';
+  if (account.guest) return 'Guest: your character is kept in this browser only. Add a username to keep it anywhere.';
   const discord = account.discord ? ' Discord is linked.' : '';
   return account.username ? `Signed in as ${account.username}.${discord}` : `Signed in with Discord.`;
 }
@@ -202,10 +201,10 @@ export class AccountPanel {
     });
     const who =
       account === undefined
-        ? 'Asking the accounts…'
+        ? 'Loading…'
         : account
           ? accountWords(account)
-          : 'The accounts cannot be reached: your character is not kept.';
+          : 'Accounts unreachable: your character is not saved.';
     return [
       {
         width: 'grow',
@@ -252,7 +251,7 @@ export class AccountPanel {
     const [heading, none, said] =
       ask === 'unblock'
         ? ['Blocked players', 'None. Block a player from the Roster.', 'Unblock']
-        : ['Muted players', 'None. Mute a player from their menu, or with /mute in the chat.', 'Unmute'];
+        : ['Muted players', 'None. Mute from a player’s menu or with /mute.', 'Unmute'];
     return {
       width: 'grow',
       direction: 'column',

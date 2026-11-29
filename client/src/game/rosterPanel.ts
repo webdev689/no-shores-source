@@ -141,7 +141,7 @@ export function panelParts(
   if (panel.kind === 'game') {
     const leading = !roster.company || roster.company.leader === roster.me?.name;
     return {
-      heading: 'Who may join your company',
+      heading: 'Who can join your company',
       parts: leading
         ? PRIVACIES.map((privacy, place) => {
             // The privacy that applies is pressed in, in brass, and says so.
@@ -150,12 +150,12 @@ export function panelParts(
             const role = chosen ? 'primary' : 'button';
             return panelPress(context, next(), privacy, run, role, false, chosen ? `${privacy}, chosen` : privacy);
           })
-        : [hintNode('Your company’s leader chooses this.')],
+        : [hintNode('Your company’s leader sets this.')],
     };
   }
   if (panel.kind === 'friends')
     return {
-      heading: 'Add a friend by their username',
+      heading: 'Add a friend',
       parts: [
         fieldRow(context, 'Username', next(), 'Ask', (name) =>
           acts.doing({ label: 'Ask', path: 'friend/ask', body: { name } }, null),

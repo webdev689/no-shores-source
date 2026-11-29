@@ -549,7 +549,7 @@ test('a node’s room says why its gate shuts to a character, and to a new one',
   assert.equal(room.shut(0, null), '', 'no room open shuts nothing');
   assert.equal(room.openNode(nodeFile().text), true);
   assert.equal(room.difficulty(2), true);
-  assert.equal(room.shut(0, null), 'This place opens after the prologue.');
+  assert.equal(room.shut(0, null), 'Opens after the prologue.');
   const player = room.join();
   const kept = JSON.parse(room.character(player) ?? '{}') as { story: { prologue: boolean } };
   kept.story.prologue = true;
@@ -601,7 +601,7 @@ test('the gates read as the rules judge them for a level and a story', () => {
   const room = startRoomDoor(compiled);
   const gates = JSON.parse(room.gates(9, true)) as { day: unknown[]; weekElite: unknown };
   assert.deepEqual(gates.day, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
-  assert.equal(gates.weekElite, 'This dungeon opens at level 24.');
+  assert.equal(gates.weekElite, 'Opens at level 24.');
 });
 
 test('an input carrying those before it is taken whole after a loss, and what the room already had is passed over', () => {

@@ -313,12 +313,12 @@ each playlist, never the Abyss Dungeon of the week, whose company forms it.
   seeker below it is closed with 4003 and "The Elite Playlist opens at level 10." (or the Abyss's at 20). Its levels
   and the 18 Elite Dungeons are the rules' own, which a test holds to the room module's word (`playlists.test.ts`).
   A seeker whose kept character has not played the prologue (`story.prologue`, none for one never kept) is closed
-  with 4003 and the gate's "This place opens after the prologue.", as every run a finder starts opens after it; one
-  under the week's Elite Dungeon's level, on its bases, with "This dungeon opens at level 24." (`WEEK_ELITE_OPENS`).
+  with 4003 and the gate's "Opens after the prologue.", as every run a finder starts opens after it; one
+  under the week's Elite Dungeon's level, on its bases, with "Opens at level 24." (`WEEK_ELITE_OPENS`).
 - **Launch** (`?launch` on a playlist's address, `opened(socket, alone)`): the seeker's run is started at the next look,
   alone, its Elite Dungeon drawn and kept for them as a found run is; no other seeker joins it, and it joins no group.
   Only a playlist and a Breach launch: on an Elite Dungeon's base a launch waits as any search does. A Breach is only
-  launched ("A Breach is launched by its company from the Playlist."): at its tier's level (24, Hard 28) and, at Hard,
+  launched ("Launch a Breach from the Playlist."): at its tier's level (24, Hard 28) and, at Hard,
   once the character has won it at Normal (`story.breaches`); its run is named for its zone's gate, and its company may
   come to the gate from anywhere for half an hour after (`LAUNCH_ARRIVES_MS`). Launched again by the account or anyone
   of its company as it is now within its gate's day (`BREACH_RELAUNCH_MS`), it is the company's newest run of that

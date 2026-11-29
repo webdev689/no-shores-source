@@ -46,7 +46,7 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
 - **Riding** ([[Horses Are Items Worn in a Mount Slot]]): the mount key mounts only with a horse worn in the Mount
   slot, as the room allows (`mountAsked`). The walker rides only once the gear the room sends says a horse is worn
   (`ridesIn`, on foot, in the prologue's wreck and on the Test Ground alike); one taken off under its rider sets them
-  on foot. With none, a press does nothing and the frame it was pressed in says "You have no horse." once for it,
+  on foot. With none, a press does nothing and the frame it was pressed in says "No horse." once for it,
   ashore or at sea; the story says nothing. Getting down is never refused. A new character's first horse is the
   Bay the Tack gives on the opening's round ([[Gear]]), and the opening's next task teaches riding it: getting up,
   a walk, a gallop, the boost, getting down, and riding up to the Harbourmaster's stall, each ticked by the room from

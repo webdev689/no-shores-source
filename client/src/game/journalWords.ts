@@ -104,6 +104,6 @@ export function bountyColumnOf(gear: GearState | null, day: number | null = null
     return { taken: [], slots: 0, said: 'Posted each day on the board in Overlook’s plaza.' };
   if (gear.prologueDone === false) return { taken: [], slots: 0, said: 'The bounty board opens after the prologue.' };
   const taken = bountyRows(gear).filter((row) => row.state !== 'open');
-  const said = taken.length > 0 ? null : 'None taken yet. Take them at the bounty board in Overlook’s plaza.';
+  const said = taken.length > 0 ? null : 'None taken. Take them at the board in Overlook’s plaza.';
   return { taken, slots: gear.bounties.length, said };
 }

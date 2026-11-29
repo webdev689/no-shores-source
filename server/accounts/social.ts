@@ -55,12 +55,12 @@ export async function socialAsk(
   if (group === 'guild') return guildAsk(database, own, asked, given, now);
   if (group === 'outpost') {
     const guild = await guildOf(database, own);
-    return guild ? outpostAsk(database, own, guild, asked, given ?? {}, now) : said(404, 'You are in no guild.');
+    return guild ? outpostAsk(database, own, guild, asked, given ?? {}, now) : said(404, 'Not in a guild.');
   }
   // Blocking, muting and reporting take nothing after them, so no other path escapes their limit.
   if (asked !== '') return said(404, 'No such page.');
   const them = await accountNamed(database, given?.['name']);
-  if (!them || them.id === own) return said(404, 'No one by that name is there.');
+  if (!them || them.id === own) return said(404, 'No player by that name.');
   switch (group) {
     case 'block':
       await block(database, own, them.id, now);
@@ -82,7 +82,7 @@ export async function socialAsk(
           .prepare('SELECT 1 AS yes FROM mutes WHERE muter_id = ?1 AND muted_id = ?2')
           .bind(own, them.id)
           .first<{ yes: number }>();
-        if (!muted) return said(409, `You mute ${MUTES_MOST} players already.`);
+        if (!muted) return said(409, `At most ${MUTES_MOST} muted players.`);
       }
       return done;
     }
@@ -110,7 +110,7 @@ export async function socialRead(database: Db, own: string, path: string, now: n
   if (path === 'guild') return { status: 200, body: await guildRead(database, own, now) };
   if (path === 'outposts') {
     const guild = await guildOf(database, own);
-    if (!guild) return said(404, 'You are in no guild.');
+    if (!guild) return said(404, 'Not in a guild.');
     return { status: 200, body: await outpostsRead(database, own, guild.id, outpostsAllowed(levelOf(guild.xp)), now) };
   }
   // An outpost's plot by its room, for anyone standing in it to draw: members and their company alike.
@@ -118,5 +118,5 @@ export async function socialRead(database: Db, own: string, path: string, now: n
   if (room) return { status: 200, body: { outpost: await outpostFor(database, room) } };
   const name = /^players\/([A-Za-z0-9_]{1,20})$/.exec(path)?.[1];
   const details = name ? await detailsOf(database, own, name, now) : null;
-  return details ? { status: 200, body: details } : said(404, 'No one by that name is there.');
+  return details ? { status: 200, body: details } : said(404, 'No player by that name.');
 }

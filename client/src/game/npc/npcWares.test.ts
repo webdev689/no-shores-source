@@ -22,7 +22,7 @@ test('the Mage holds each Vestige carried to open it, and shows what one opened 
   );
   assert.equal(shown?.heading, 'Opened');
   assert.deepEqual(shown?.wares[0]?.picture, { kind: 'item', item: opened });
-  assert.equal(rowsOf('mage', state({}))[0]?.empty, 'Bring your Vestiges from the sea.');
+  assert.equal(rowsOf('mage', state({}))[0]?.empty, 'No Vestiges to open.');
 });
 
 test('the smiths sell their starter stock under To start, then six of the day’s wares, red when short', () => {

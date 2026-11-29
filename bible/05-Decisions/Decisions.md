@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Game's Words Come Down to One Word or One Statement]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
@@ -497,6 +498,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
 - [[The Sea's Polish as Claude Builds It]]
 - [[The Dungeon Overhaul as Claude Builds It]]
+- [[The Text Pass as Claude Makes It]]
 
 ## Replaced
 

@@ -97,7 +97,8 @@ export function roomNote(link: RoomLink): string {
   if (!(link instanceof RoomConnection)) return '';
   if (link.rejoining) return 'Reconnecting…';
   if (link.open) return `In the room as player ${link.player}`;
-  return `The room was lost: ${link.lost ?? 'playing on alone'}`;
+  const why = link.lost ?? 'playing on alone';
+  return /[.!?]$/.test(why) ? `Connection lost. ${why}` : `Connection lost: ${why}`;
 }
 
 /** How a social space's people are placed among `folk`, the figures the page draws, and taken away again, the forge

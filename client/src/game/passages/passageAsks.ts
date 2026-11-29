@@ -8,11 +8,11 @@ import { answerHeard } from './passageHeard.ts';
 
 /** How long the page waits on the room's answer to an ask of the passages before saying it did not come. */
 const ANSWER_WAIT_S = 10;
-const UNANSWERED = 'Your room did not answer. Try again.';
+const UNANSWERED = 'No answer. Try again.';
 /** The room's refusal of an ask that needs a lamp (crates/gear `Refusal::NoLamp`, plus one), and what it means for a
  *  begin at a lamp: the player has not lit it this week. */
 const NO_LAMP = 177;
-const LAMP_NOT_LIT = 'You have not lit that lamp this week.';
+const LAMP_NOT_LIT = 'Not lit this week.';
 
 /** The player's gear as their room last said it, online or alone: a dive is played alone too. */
 export function gearOf(foot: Foot | null): GearState | null {

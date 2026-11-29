@@ -21,11 +21,11 @@ const DRAWN_POLL_MS = 100;
 export function travelRefused(answer: number | null): string | null {
   if (answer === TRAVELLED) return null;
   const words: Record<number, string> = {
-    [NOT_YET]: 'Your character has not reached the room yet. Try again.',
-    [FALLEN]: 'You cannot fast travel while fallen.',
-    [FIGHTING]: 'You cannot fast travel while fighting.',
+    [NOT_YET]: 'Not ready yet. Try again.',
+    [FALLEN]: 'Not while fallen.',
+    [FIGHTING]: 'Not while fighting.',
   };
-  return (answer !== null && words[answer]) || 'Your room did not answer. Try again.';
+  return (answer !== null && words[answer]) || 'No answer. Try again.';
 }
 
 /** How a fast travel waits: a span (`wait`), and whether the ground round the player is drawn whole (`drawn`, the

@@ -118,7 +118,7 @@ test('a Fruit of Dagon is held to use from the inventory while anything worn can
   assert.match(fruit?.words ?? '', /every piece you wear/);
   const full = fruitOf([{ ...growing, xp: 1_000 }]);
   assert.equal(full?.press, null, 'nothing worn can grow');
-  assert.match(full?.words ?? '', /Nothing you wear can grow/);
+  assert.match(full?.words ?? '', /Nothing worn can grow/);
   assert.equal(fruitOf([{ ...growing, at: 0 }])?.press, null, 'a carried piece is not grown');
 });
 
@@ -163,7 +163,7 @@ test('the inventory: Aurem its one currency, stacks shown only while held, and V
   assert.equal(vestiges.cells.length, 10, 'ten places');
   assert.deepEqual([vestiges.held, vestiges.most], [1, 10]);
   assert.equal(vestiges.cells[0]?.press, null, 'not identified away from a social space');
-  assert.match(vestiges.cells[0]?.words ?? '', /^For the .+, level 20, from the world\. /, 'where it was earned');
+  assert.match(vestiges.cells[0]?.words ?? '', /^[A-Z][a-z]+, level 20, from the world\. /, 'where it was earned');
   const abyssVestige = inventoryPageOf(state({ vestiges: [{ ...vestige, source: 4 }] })).vestiges.cells[0];
   assert.match(abyssVestige?.words ?? '', /, from an Abyss Dungeon\./);
   assert.deepEqual(

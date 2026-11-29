@@ -310,7 +310,7 @@ export function accountStep(stack: Stack, link: AccountLink | null, signal?: Abo
       const size = wideIn(ui) ? 2 : 1;
       if (link === null)
         return windowNode(ui, 'Your account', [
-          words('Accounts are kept when you play online.', size),
+          words('Accounts need online play.', size),
           press(ui, 'creation-go-on', 'Go on', () => done({ kind: 'alone' }), { role: 'primary', width: 'grow' }),
         ]);
       if (!keptAsked) {

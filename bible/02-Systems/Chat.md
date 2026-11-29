@@ -37,7 +37,7 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
 - **Where a player is** comes from the accounts' presence: the room their character is in, and at sea the water their
   ship is in, which the room tells the accounts whenever it changes ([[Server]], [[Accounts]]). The hall asks for the
   speaker's place with each line, and for everyone else's at most every 5 s, keeping the last answer when an ask
-  fails. One with no place yet is told "You are not in a place to speak in yet.", and a line the accounts could not
+  fails. One with no place yet is told "Nowhere to speak yet.", and a line the accounts could not
   answer for "That line could not be sent. Try again." (`UNSENT`).
 - **Local** is for land: it goes to everyone in the same room, and the page keeps a line only from a player whose figure
   stands within 60 m across the ground, as far as a name over a head reads, and its own always; in a Breach's run from
@@ -65,15 +65,15 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
   single letters spell one out ("f u c k": "That line is not allowed."); whole words side by side ("go ok") are read
   apart.
 - **Two a second.** An account may say two lines a second, two in a burst, however many sockets it holds, guests too;
-  past that a line is refused ("You are sending lines too quickly."), and the twentieth refused in a row closes every
+  past that a line is refused ("Sending too fast. Slow down."), and the twentieth refused in a row closes every
   socket of the account. What an account may still say is kept a second past its last line, so closing a socket and
   opening another gives no fresh lines.
 - **The page** joins the hall once the game boots, with the session's token, and joins again when it closes or no
   session is there yet, after 2 s and twice as long each time up to 30 s, each wait a fifth longer or shorter at random,
   or afresh when the account changes; a close the hall gives a reason (4003) is said, and the page joins again only when
-  the player next says a line, kept in the field ("The chat is joining. Say it again in a moment."). An account changed
+  the player next says a line, kept in the field ("Chat is connecting. Try again in a moment."). An account changed
   starts the chat afresh: the lines kept, whom `/r` answers and the Whisper's name go. A page playing alone has no hall:
-  what it types is answered "You are playing alone: no one hears the chat.". Who is muted is the Roster's word alone,
+  what it types is answered "Playing alone: no one hears the chat.". Who is muted is the Roster's word alone,
   asked again as a mute or unmute is made.
 
 ## The panel

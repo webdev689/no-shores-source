@@ -28,9 +28,8 @@ export interface CompendiumSource {
 }
 
 /** What the front says with no lore in the game, and a book's chapter not yet found. */
-export const NO_LORE =
-  'No lore has been found. The lore books you find in the world, on quests and in the story are kept here.';
-export const UNFOUND_CHAPTER = 'This chapter has not been found.';
+export const NO_LORE = 'No lore found yet.';
+export const UNFOUND_CHAPTER = 'Not found yet.';
 const UNFOUND_BOOK = 'Undiscovered';
 
 /** A category's tile, its motif, and a cover in the list and chosen, CSS pixels, on a narrow menu and a wide one: a

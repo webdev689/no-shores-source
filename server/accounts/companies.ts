@@ -299,7 +299,7 @@ export async function companyAsk(
     return done;
   }
   const them = await accountNamed(database, given?.['name']);
-  if (!them || them.id === own) return said(404, 'No one by that name is there.');
+  if (!them || them.id === own) return said(404, 'No player by that name.');
   const mine = await companyOf(database, own);
   const leading = !mine || mine.leader === own;
   switch (asked) {
@@ -307,7 +307,7 @@ export async function companyAsk(
       if (await blocks(database, own, them.id)) return said(409, 'Unblock them first.');
       if (!leading) return said(403, "Only your company's leader can invite.");
       if ((mine?.members.length ?? 1) >= COMPANY_MOST) return said(409, 'Your company is full.');
-      if (mine?.members.includes(them.id)) return said(409, 'They are in your company already.');
+      if (mine?.members.includes(them.id)) return said(409, 'Already in your company.');
       // An invite to one who blocks the inviter is answered as sent, and never reaches them.
       if (await blocks(database, them.id, own)) return done;
       await database

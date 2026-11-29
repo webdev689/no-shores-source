@@ -9,9 +9,9 @@ function accountsKeeping(kept: Overrides | null) {
   const accounts = { up: false, kept, saves: 0 };
   const link = {
     session: () => Promise.resolve({ id: 'player' } as never),
-    binds: () => Promise.resolve(accounts.up ? { binds: accounts.kept } : 'The accounts did not answer.'),
+    binds: () => Promise.resolve(accounts.up ? { binds: accounts.kept } : 'No answer. Try again.'),
     keepBinds: (binds: unknown) => {
-      if (!accounts.up) return Promise.resolve('The accounts did not answer.');
+      if (!accounts.up) return Promise.resolve('No answer. Try again.');
       [accounts.kept, accounts.saves] = [binds as Overrides, accounts.saves + 1];
       return Promise.resolve(null);
     },

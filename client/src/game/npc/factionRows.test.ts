@@ -41,7 +41,7 @@ test('a faction piece’s card says the colour it is drawn in, and the cape’s 
   };
   assert.match(cardWords('Armour'), /Drawn in Squall, a colour none but the Stormcallers wear\.$/);
   assert.match(cardWords('Weapons'), /Drawn in Squall/);
-  assert.match(cardWords('Cape'), /Earns their reputation while you wear it, pledged to them\.$/);
+  assert.match(cardWords('Cape'), /Wear it while pledged to earn their reputation\.$/);
 });
 
 test('unpledged, the first pledge is free and no cape is sold', () => {
@@ -93,7 +93,7 @@ test('rank and the meter to the next come of the reputation; each package waitin
   const packages = row(rows, 'Reputation')?.wares;
   assert.equal(packages?.length, 2);
   assert.deepEqual(packages?.[0]?.ask, { kind: ASKS.collectPackage, column: STORM });
-  assert.equal(row(factionRows(STORM, state({}), false), 'Reputation')?.empty, 'No packages wait for you.');
+  assert.equal(row(factionRows(STORM, state({}), false), 'Reputation')?.empty, 'No packages.');
 });
 
 test('the Art not ready shows its bar; ready, a Rise press opens a choice of the fragments not owned', () => {
@@ -182,14 +182,14 @@ test('no package is collected while ten Vestiges are carried', () => {
   }));
   const full = state({ vestiges, standing: standing({ packages: [1, 0, 0] }) });
   const parcel = row(factionRows(STORM, full, false), 'Reputation')?.wares[0];
-  assert.deepEqual([parcel?.note, parcel?.ask], ['Ten Vestiges carried', null]);
+  assert.deepEqual([parcel?.note, parcel?.ask], ['Vestiges full', null]);
 });
 
 test('no cape is sold while nine cloaks are carried', () => {
   const cloaks = Array.from({ length: 9 }, (unused, id) => item({ id, kind: 18, bucket: 6 }));
   const full = state({ standing: standing({ pledge: STORM }), aurem: 9_000, items: cloaks, factionWares: SOLD });
   const cape = row(factionRows(STORM, full, false), 'Cape')?.wares[0];
-  assert.deepEqual([cape?.note, cape?.ask], ['Nine cloaks carried', null]);
+  assert.deepEqual([cape?.note, cape?.ask], ['Cloaks full', null]);
 });
 
 test("a faction's armour waits for the second rank and its weapons for the third, pledged or not", () => {
@@ -242,7 +242,7 @@ test('a faction piece is not asked for while its slot carries nine', () => {
     factionWares: SOLD,
   });
   const helm = row(factionRows(STORM, full, false), 'Armour')?.wares[0];
-  assert.deepEqual([helm?.note, helm?.ask], ['Its slot carries nine', null]);
+  assert.deepEqual([helm?.note, helm?.ask], ['Slot full', null]);
 });
 
 test("away from a social space the room sends no faction's pieces, and no gear row shows", () => {

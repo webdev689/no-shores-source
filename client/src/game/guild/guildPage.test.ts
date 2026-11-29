@@ -88,7 +88,7 @@ function fakeLink(guild: GuildFace | null, rostered: Roster = roster(), outposts
   const link = {
     guild: async () => ({ guild }),
     roster: async () => rostered,
-    outposts: async () => outposts ?? 'You are in no guild.',
+    outposts: async () => outposts ?? 'Not in a guild.',
     social: async (path: string, body: Record<string, unknown>) => {
       asked.push(`${path} ${JSON.stringify(body)}`);
       return null;
@@ -253,7 +253,7 @@ test('the home names the part over the bounties and outposts for what it holds, 
   const waiting = new GuildPage({ link, now: () => 0 });
   const drawing = drawn((context) => guildPage(context, waiting));
   drawing.frame();
-  assert.ok(drawing.shows().includes('Asking for your guild…'), drawing.shows());
+  assert.ok(drawing.shows().includes('Loading…'), drawing.shows());
 });
 
 test("a successful invite clears only the invite's field; the guild's own words stay in theirs", async () => {
@@ -276,9 +276,9 @@ for (const failed of ['guild', 'roster'] as const)
   test(`a failed ${failed} read offers Try again, and the press reads again`, async () => {
     let reads = 0;
     const link = {
-      guild: async () => (reads++, failed === 'guild' ? 'The accounts could not be reached.' : { guild: null }),
-      roster: async () => (failed === 'roster' ? 'The accounts could not be reached.' : roster()),
-      outposts: async () => 'You are in no guild.',
+      guild: async () => (reads++, failed === 'guild' ? 'Accounts unreachable.' : { guild: null }),
+      roster: async () => (failed === 'roster' ? 'Accounts unreachable.' : roster()),
+      outposts: async () => 'Not in a guild.',
       social: async () => null,
     } as unknown as AccountLink;
     const page = new GuildPage({ link, here: () => null, now: () => 0 });

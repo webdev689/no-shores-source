@@ -204,7 +204,7 @@ function crestOf(context: MenuContext, kind: FigureKind, glow: string, width: nu
       sizes,
       { lit: INK.stoneHi, shade: INK.stoneLo, rgb: '154,144,121' },
       [{ width: 'grow', text: { words: 'Reputation', size: 2, colour: INK.word } }],
-      ['Earned in the world while pledged to them and wearing their cape.', rankRewards(faction)].map((said): Node => ({
+      ['Earned while pledged and wearing their cape.', rankRewards(faction)].map((said): Node => ({
         width: 'grow',
         text: { words: said, size: sizes.label, colour: INK.faint },
       })),

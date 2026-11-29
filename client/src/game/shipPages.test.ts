@@ -74,7 +74,7 @@ test('Manage shows its papers with its hands, its power and its modules; a modul
   assert.match(shown, /Your Sloop \| VESSEL \| Hull \| 96 \/ 120 \| CREW \| Hands aboard \| 18 \/ 24/);
   assert.doesNotMatch(shown, /MATERIALS|Timber/, 'its materials are in the inventory');
   assert.match(shown, /SHIP LEVEL \| 4 \| Attack \| 100 \| Defense \| 60 \| Prestige \| 9/);
-  assert.match(shown, /Sea fights carry your ship to level 5/);
+  assert.match(shown, /Sea fights raise it to level 5/);
   assert.match(shown, /FITTED .*Level 3 \| 48 Attack \| Hull \| None fitted/);
   assert.match(shown, /CARRIED .*Level 5 \| 6 Prestige/);
   page.click('item-20');

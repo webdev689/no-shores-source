@@ -1,0 +1,29 @@
+---
+type: claude-calls
+date: 2026-11-28
+status: in force
+---
+# The Text Pass as Claude Makes It
+
+> "Theres a lot of this and I want you to take autonomy and go deep."
+
+## What it settles
+
+Claude's choices for [[The Game's Words Come Down to One Word or One Statement]]. The owner can change any of them.
+
+| Call | Chosen | Why |
+|---|---|---|
+| What the pass covers | Every line the interface shows a player: refusals, notices, cards, rows, prompts, empty lines, the keepers' counters, the mail's letters, the gates' reasons, the Playlist, the Journal's timers, the quests' goals, the welcome quest's card; the accounts' and the finder's replies a player reads | The owner's "across the entire game" |
+| What it leaves | Dialogue, lore, the items' flavour text, the bounties' lines of their tale, the perks' words and short lines, names; the website and the Discord bot (outside the game); the Test Ground and the World Editor (pages for building, not playing) | Each was set by the owner on its own ([[Dialogue]], [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]], [[Weapons and Armour Carry Flavour Text]], [[The Mystery Is Called the Axis, the Keepers Are Named, and Each Bounty Carries a Line of Its Tale]], [[A Hover Card's Perks Are Their Icon and a Short Line, and Plain Text's Growth Is a Square]], [[The Website's Words and the Bot's Month Are Approved]]) |
+| A thing named, not explained | A Vestige reads "Arms, level 20, from the world."; a quest's goal "Head armour", not "Your head armour"; a keeper's role "Weapons", "Armour", "Mail", "Ships" | The owner's own example: "arms", not "for your arms" |
+| Full | "Vestiges full.", "Slot full.", "Vault full.", "Ammo crates full.", "Officers full", "Cloaks full" | As [[A Full Ammo Box Says Ammo Full]] |
+| A refusal | Its reason alone: "No such item.", "Already lit.", "Not while fallen.", "Level too low.", "Not enough." | The player knows what they pressed |
+| One wording for one case | "No answer. Try again." wherever a room, the accounts or the gate did not answer; "Connection lost: …" wherever a room was lost; "Loading…" wherever the page waits on the accounts | One case, said one way |
+| Why left out where it shows | "Go to them after the fight."; "Time ran out" for both events; "Boarders away." | The picture already says it |
+| Numbers | "1.5× XP, Aurem and Vestiges", "2× …" for the harder seas | Shorter than "half again" and "twice" |
+| A Boss's Vestige | "a Boss Vestige", for "a Vestige in a Boss's colours" | Says what it is |
+| The gate's reasons | "Opens after the prologue.", "Opens at level 24.", "Levels 15 to 19 only.", "Win it at Normal to open Hard." | The place is the one the player is at |
+| The welcome quest's card | "Meet Overlook's keepers and take their gifts. Learn to ride and to sail, put on your gear, and choose a house." | Its tasks list each step |
+| Spelling | "Colours struck", as the game spells colour everywhere else | One spelling |
+
+Links: [[Plain Text]], [[Interface]].

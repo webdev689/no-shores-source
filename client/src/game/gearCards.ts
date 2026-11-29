@@ -279,7 +279,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
   );
   const fruit = cell('fruit', 'fruit', 'Fruit of Dagon', {
     count: fruits,
-    words: `It grows every piece you wear.${growing ? '' : ' Nothing you wear can grow any more.'}`,
+    words: `It grows every piece you wear.${growing ? '' : ' Nothing worn can grow.'}`,
     press:
       fruits > 0 && growing
         ? { label: 'Use', ask: { kind: ASKS.feed }, role: 'button', held: true, burst: 'pulse' }
@@ -310,7 +310,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     .filter((each) => !each.vaulted)
     .map((each) =>
       vestigeCell(each, vestigeHolds(each), {
-        words: state.atMage ? 'Click to open it.' : 'Open it at the Mage.',
+        words: state.atMage ? 'Click to open.' : 'Open at the Mage.',
         press: state.atMage ? { label: 'Open', ask: { kind: ASKS.identify, item: each.id }, role: 'primary' } : null,
       }),
     );
@@ -331,7 +331,7 @@ type Vestige = GearState['vestiges'][number];
 
 /** What a Vestige holds, as its cell says: its slot, its level and where it was earned. */
 const vestigeHolds = (each: Vestige) =>
-  `For the ${SLOTS[each.slot] ?? ''}, level ${each.level}, from ${earnedFrom(each)}.`;
+  `${capital(SLOTS[each.slot] ?? '')}, level ${each.level}, from ${earnedFrom(each)}.`;
 
 /** A Vestige's cell: its rarity's name, what it holds, and `fields`' words and presses. */
 function vestigeCell(each: Vestige, holds: string, fields: Partial<Cell>): Cell {

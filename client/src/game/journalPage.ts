@@ -39,7 +39,7 @@ const TIMERS_Z = 25;
 const TILE_GAP = 6;
 const NO_PAY = { xp: 0, aurem: 0, reputation: 0 } as const;
 /** What the page says with no card: before any room's word, or with none of the roads walked or done. */
-const NO_QUESTS = 'No quests held. Quests you take up are kept here.';
+const NO_QUESTS = 'No quests yet.';
 
 /** A quest's card: its banner, its name, a line of its tale, and its task's number in a brass badge and its words,
  *  marked by a tick once the quest is done; edged in brass while it is the active quest, and white while the keys'
