@@ -36,6 +36,10 @@ const EASE_S = 0.05;
 const MADE_TAKES = 4;
 /** How long `stop` takes to fall silent. */
 const STOP_S = 0.1;
+/** The reel's sound falls quiet this long after its time last moved, so frames that stop (a hidden tab) leave it
+ *  falling; and how far the score may drift from the reel's time before it is begun again where the reel stands. */
+const STILL_S = 0.4;
+const OUT_OF_STEP_S = 0.3;
 
 export interface ReelSoundParts {
   /** Where the scapes play (the world's output) and where the score plays (the music's). */
@@ -118,6 +122,9 @@ export class ReelSound {
   } | null = null;
   private takes = 0;
   private fetched: string[] = [];
+  /** The music's clock at the last frame, and how far it has run ahead of the reel's time since the score began. */
+  private audioAt: number | null = null;
+  private drift = 0;
 
   constructor(parts: ReelSoundParts) {
     this.parts = {
@@ -159,6 +166,20 @@ export class ReelSound {
     const player = new SongPlayer(bus.audio, level, { recordings: this.parts.recordings });
     player.play(song, bus.audio.currentTime + START_LEAD_S - this.time, { loop: false });
     this.music = { audio: bus.audio, player, level };
+    [this.audioAt, this.drift] = [null, 0];
+  }
+
+  /** The score kept in step with the reel's time: once the music's clock has run apart from it (a menu held the reel,
+   *  a hidden tab stopped its frames, an audio clock came late) by more than OUT_OF_STEP_S, it is begun again where
+   *  the reel now stands, in the plate's own section, as soon as the reel moves. */
+  private keepStep(seconds: number): void {
+    const music = this.music;
+    if (!music) return;
+    const clock = music.audio.currentTime;
+    if (this.audioAt !== null) this.drift += clock - this.audioAt - seconds;
+    this.audioAt = clock;
+    if (seconds <= 0 || Math.abs(this.drift) < OUT_OF_STEP_S) return;
+    this.dropMusic(STOP_S);
   }
 
   /** Whether it still sounds. */
@@ -178,13 +199,16 @@ export class ReelSound {
       this.duckedAt = this.elapsed;
       this.parts.duck(WORLD_UNDER_REEL, Math.max(0.1, this.duckedBy - this.elapsed));
     }
+    if (!this.fell) this.keepStep(seconds);
     if (this.started && this.time < plan.end) this.wake();
     const engine = this.live();
     const now = engine?.audio.currentTime ?? 0;
+    // Only while the reel's time moves are the score and the beds heard.
+    const moving = seconds > 0;
     if (this.music && !this.fell)
-      this.music.level.gain.setTargetAtTime(musicLevelAt(plan, this.time), this.music.audio.currentTime, EASE_S);
+      heard(this.music.level.gain, moving ? musicLevelAt(plan, this.time) : 0, this.music.audio.currentTime);
     if (!engine) return;
-    if (!this.fell) engine.master.gain.setTargetAtTime(scapeLevelAt(plan, this.time), now, EASE_S);
+    if (!this.fell) heard(engine.master.gain, moving ? scapeLevelAt(plan, this.time) : 0, now);
     plan.plates.forEach((plate, nth) => {
       const level = plateLevelAt(plan, nth, this.time);
       const built = engine.plates.get(nth);
@@ -377,19 +401,30 @@ export class ReelSound {
     this.fetched = [];
   }
 
+  /** The score let go `after` seconds from now, faded there. */
+  private dropMusic(after = 0): void {
+    const music = this.music;
+    this.music = null;
+    if (!music) return;
+    const { audio } = music;
+    if (after > 0) music.player.fade(0, audio.currentTime, after);
+    else music.player.stop();
+    letGoAt(audio, audio.currentTime + after + 0.1, [music.level]);
+  }
+
   /** Everything let go `after` seconds from now, once it is silent. */
   private teardown(after = 0): void {
     this.dropScapes(after);
-    const music = this.music;
-    this.music = null;
-    if (music) {
-      const { audio } = music;
-      if (after > 0) music.player.fade(0, audio.currentTime, after);
-      else music.player.stop();
-      letGoAt(audio, audio.currentTime + after + 0.1, [music.level]);
-    }
+    this.dropMusic(after);
     [this.plan, this.song, this.started, this.silentAt, this.fell] = [null, null, false, null, false];
   }
+}
+
+/** `param` eased to `level` now, and falling to nothing STILL_S on unless the next frame sets it again. */
+function heard(param: AudioParam, level: number, now: number): void {
+  param.cancelScheduledValues(now);
+  param.setTargetAtTime(0, now + STILL_S, EASE_S * 2);
+  param.setTargetAtTime(level, now, EASE_S);
 }
 
 /** A stereo panner standing at `pan`, -1 left to 1 right. */

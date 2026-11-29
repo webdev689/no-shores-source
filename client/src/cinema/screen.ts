@@ -28,6 +28,8 @@ export const SCREEN_Z = 30;
 const SKIP_MARGIN = 33;
 const SKIP_GAP = 6;
 const SKIP_TRACKING = 2;
+/** How many screens hold each view's touches: the touches given back only once none does. */
+const touchHolders = new WeakMap<object, number>();
 const BLACK = '#020305';
 const WHITE = '#f4f1ea';
 const TITLE_RULE = ruleOf('cinema rule', [
@@ -63,12 +65,12 @@ export class Screen {
   private readonly touched: boolean;
   private skipKey = 'Space';
   private readonly removeLayer: () => void;
+  private holding = false;
 
   constructor(stack: Stack, canvas: HTMLCanvasElement, clock: () => number = pageClock) {
     this.canvas = canvas;
     this.clock = clock;
     this.touched = playedByTouch();
-    touchesHeld(canvas, true);
     const layer: Layer = (ui) => this.node(ui);
     this.removeLayer = stack.add(layer);
   }
@@ -171,10 +173,20 @@ export class Screen {
     this.showLoading(false);
   }
 
+  /** Holds the view's touches for the story while `held` (a cutscene skipped by a held touch), giving them back after
+   *  once no other screen on the same view holds them. */
+  holdTouches(held: boolean): void {
+    if (held === this.holding) return;
+    this.holding = held;
+    const holders = (touchHolders.get(this.canvas) ?? 0) + (held ? 1 : -1);
+    touchHolders.set(this.canvas, holders);
+    if (holders === (held ? 1 : 0)) touchesHeld(this.canvas, held);
+  }
+
   /** Takes the screen away, giving the canvas back its own touches. */
   remove(): void {
     this.blur(0);
-    touchesHeld(this.canvas, false);
+    this.holdTouches(false);
     this.removeLayer();
   }
 

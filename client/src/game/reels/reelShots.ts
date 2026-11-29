@@ -100,10 +100,13 @@ export async function reelShot(
   if (!shown) throw new Error(`no plate ${plate}`);
   const seconds =
     bleed < 0 || !following ? (shown.lines[line]?.end ?? shown.open + 3) + 0.4 : following.open + bleed * BLEED_S;
+  // On to that moment in the reel's own time, waiting as it waits on a plate still being drawn.
   const step = 1 / 30;
-  for (let played = 0; played < seconds; played += step) {
+  for (let frames = 0; player.reelTime < seconds - 1e-6 && frames < seconds / step + 600; frames++) {
+    const before = player.reelTime;
     now += step;
     player.frame(step, false);
+    if (player.reelTime === before) await new Promise((wake) => setTimeout(wake, 20));
   }
   for (let frame = 0; frame < 3; frame++) {
     now += 1 / 60;

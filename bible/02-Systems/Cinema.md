@@ -80,9 +80,9 @@ and the story's pictures, reels of ink-and-wash plates told over by one speaker.
   story sets frame by frame (`darken`; [[The Prologue Wakes by Darkening and Pulsing, Not Eyelids]]). The blur over the
   whole view (`BlurView`) is drawn into the scene's own picture, under the interface, as death's grey is, so the words
   over it stay sharp: a Gaussian whose deviation is the blur's CSS pixels, set each frame, so it follows each frame and
-  clears at once. While it stands a touch on the canvas is the story's (`touchesHeld`), so no drag pans the page or
-  pulls it to reload and a held touch is never cut short. Once the story's black has gone after its end, the screen is
-  taken away and the canvas has its own touches back.
+  clears at once. While a screen holds them (`holdTouches`: the prologue's from its start to its end, a reel's while
+  it plays) a touch on the canvas is the story's (`touchesHeld`), so no drag pans the page or pulls it to reload and a
+  held touch is never cut short; the canvas has its own touches back once no screen on it holds them.
 - **The logo** (`logo.ts`) is the owner's ([[The Game Is Named No Shores]]), as a pixel picture of 255 by 64 cells
   in 11 colours (`logoPicture.ts`), written from the owner's PNG by `python3 -I tools/logo/write.py <logo.png>`: each
   cell the mean of 8 by 8 of its pixels, kept where half covered, its colours cut by median cut. The PNG is not in
@@ -271,22 +271,27 @@ with no lines of its own is a picture held under someone's words.
   soundscape ([[Ambience]], "A reel's plates"). Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
   the plate's reds flicker as fire or pulse slowly as the Lattice's crystal.
-- **Drawing them** (`PlateView`). Behind the black and its loading screen every plate is drawn once, its layers at the
-  view's shape and 1.2 times past it (2048 pixels on its longest side at most, the far at half that), one plate a task
-  so the page keeps breathing. Two plates at a time are on the device: the one shown and the one bleeding into it, the
-  one after sent ahead; a plate's pictures are let go once sent.
+- **Drawing them** (`drawPlates`, `PlateView`). Each plate is drawn once, its layers at the view's shape and 1.2 times
+  past it (2048 pixels on its longest side at most, the far at half that), on a worker off the page's thread
+  (`plateWorker.ts`) and only a little ahead: the first two behind the black and its loading screen, each later one as
+  the plate two before it goes to the device, so no more than two plates' pictures are held. A reel ended or skipped
+  stops the drawing. Two plates at a time are on the device: the one shown and the one bleeding into it, the one after
+  sent ahead; a plate's pictures are let go once sent, and the pass's bind group is made once for each pair.
 - **The pass** (`PLATE_WGSL`), drawn over the finished picture through the scene's `after` hook: each layer of both
   plates through its own framing, the far panned and zoomed at 0.55 of the middle's way and the near at 1.45, so the
   picture has depth; each plate's life; the bleed, the next plate's own dark taking the paper first and a ragged front
   spreading through the rest, ringed darker; the paper's grain; the boil, the whole drawing shifting a fraction of a
   pixel eight times a second; a sepia vignette; the black. Under reduced motion neither the boil nor any life moves.
-- **The player** (`ReelPlayer`): the black and its loading while the plates are drawn, then the bars; the lines typed
+- **The player** (`ReelPlayer`): the black and its loading while the first plates are drawn, then the bars; a plate
+  not drawn yet as the reel comes to it holds the reel's time, and its sound, until it is; the lines typed
   as captions in the middle of the bottom bar in the dialogue's type, their lines evened, kept clear of the skip hint
   at every size (between it and its mirror, or on a view too narrow for that, across the view above it) and lifted so
   a caption of more lines than a short bar holds stays whole in the view, voiced in the teller's voice and told to a
   screen reader once typed whole; the reel's own score and each plate's soundscape under it (`ReelSound`: [[Music]],
   "The introduction's score", and [[Ambience]], "A reel's plates"), timed by `soundPlan` from the reel's own timing, the
-  music director hearing a silence meanwhile (`hearing()`); a second's hold of Space or a touch skips. At its end the
+  music director hearing a silence meanwhile (`hearing()`); the score and the beds heard only while the reel's time
+  moves (a menu over it, a hidden tab), and the score begun again where the reel stands once it moves on out of step
+  with it; a second's hold of Space or a touch skips. At its end the
   black holds, the bars go and the game's view comes back over 1.2 s.
 - **Pictures of it.** `plateShot` draws one plate whole and `reelShot` the whole player over a texture at a moment of
   a reel (`client/src/game/reels/reelShots.ts`, through `tools/uiShot.mjs`).
@@ -312,8 +317,6 @@ starts at any beat with `?prologue=<beat>` ([[Prologue]]), each in its own weath
 - Fire does not spread, die down or burn anything: a fire burns as it was lit until it is put out.
 - Ships are posed on the rules' swell, so in a storm's gained sea a hull may sit into a drawn crest.
 - A reel's plates are drawn for the view's shape when it begins; a view reshaped while it plays crops them.
-- Every plate of a reel is drawn before it starts and held until sent to the device: about 190 MB at the most for nine
-  plates, let go plate by plate as they are shown.
 - The plates draw their ships and people with their own pen, not the ships' meshes or the sprite forge's frames: the
   cinema may not import the ships or the game, and a drawer stays a pure, synchronous function a test can run.
 - The plates' handwriting and the chart's cartouche are a hand's shapes, not words: nothing on them can be read.

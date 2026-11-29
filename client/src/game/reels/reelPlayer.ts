@@ -5,7 +5,7 @@
 // fades. The talk's reel hook (`PlayReel`, speech/talk.ts) is `playReel`. The game hands it each frame (`frame`),
 // draws `after` over its finished picture while the plates show, and hands the music director `hearing()`.
 import { HoldToSkip } from '../../cinema/cues.ts';
-import { drawPlates, PlateView } from '../../cinema/plates/plateView.ts';
+import { drawPlates, type PlateSource, PlateView } from '../../cinema/plates/plateView.ts';
 import { LINE_GAP_S, type Reel, ReelClock, timeReel } from '../../cinema/plates/reel.ts';
 import { type Screen, SCREEN_Z } from '../../cinema/screen.ts';
 import type { Gpu } from '../../gpu.ts';
@@ -47,14 +47,13 @@ export const BLACK_OUT_S = 0.8;
 export const BACK_IN_S = 1.5;
 export const SKIP_FADE_S = 0.6;
 
-/** The plates of a reel drawn, as `drawPlates` gives them, and the view that draws them on the GPU. */
-type Plates = Awaited<ReturnType<typeof drawPlates>>;
+/** The view that draws a reel's plates on the GPU. */
 type View = Pick<PlateView, 'draw' | 'destroy'>;
 
 export interface ReelParts {
   readonly gpu: Gpu;
   readonly stack: Stack;
-  readonly screen: Pick<Screen, 'fade' | 'bars' | 'showLoading' | 'showSkip' | 'skipClear'>;
+  readonly screen: Pick<Screen, 'fade' | 'bars' | 'showLoading' | 'showSkip' | 'skipClear' | 'holdTouches'>;
   readonly cast: Cast;
   readonly reels: Readonly<Record<string, Reel>>;
   /** Where the teller's voice and the sea are heard; null while sound sleeps. */
@@ -62,8 +61,8 @@ export interface ReelParts {
   /** The view's size now, pixels. */
   readonly viewSize: () => { width: number; height: number };
   /** How the plates are drawn and shown: `drawPlates` and a `PlateView` unless a test's own. */
-  readonly draw?: (reel: Reel, width: number, height: number) => Promise<Plates>;
-  readonly view?: (gpu: Gpu, reel: Reel, plates: Plates) => View;
+  readonly draw?: (reel: Reel, width: number, height: number) => PlateSource;
+  readonly view?: (gpu: Gpu, reel: Reel, plates: PlateSource) => View;
   /** Where the reel's score plays, and how the world's own ambience is drawn back under it: the music's bus and
    *  the ambience's duck unless a test's own. */
   readonly musicOut?: () => MusicOut | null;
@@ -92,6 +91,7 @@ export type ReelStage = 'into' | 'black' | 'reel' | 'out' | 'back';
 interface Playing {
   readonly reel: Reel;
   readonly clock: ReelClock;
+  plates: PlateSource | null;
   view: View | null;
   typing: Typing | null;
   /** When the line typed began, and whether a screen reader has been told it. */
@@ -140,11 +140,13 @@ export class ReelPlayer {
     const scene = { hold, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
     this.sound.begin(soundPlan(reel, timed, scene), INTO_S + BLACK_IN_S);
     this.parts.screen.fade(1, INTO_S);
+    // The view's touches the reel's while it plays, so a held touch skips it; given back as it ends.
+    this.parts.screen.holdTouches(true);
     // Each reel's skip is its own: a hold that skipped the last skips nothing of this one.
     this.skipping = new HoldToSkip(1);
     return new Promise<void>((done) => {
       const playing: Playing = {
-        ...{ reel, clock: new ReelClock(timed), view: null, typing: null, typedStart: -1, told: false },
+        ...{ reel, clock: new ReelClock(timed), plates: null, view: null, typing: null, typedStart: -1, told: false },
         ...{ stage: 'into', inStage: 0, time: 0, skipped: false, fading: null, done },
         holdAt: last ? last.end + LINE_GAP_S : Number.POSITIVE_INFINITY,
         held: Math.max(0, LAST_HOLD_S - LINE_GAP_S),
@@ -153,21 +155,36 @@ export class ReelPlayer {
       const { width, height } = this.parts.viewSize();
       const { gpu } = this.parts;
       const view =
-        this.parts.view ?? ((device: Gpu, shown: Reel, plates: Plates) => new PlateView(device, shown, plates));
-      void (this.parts.draw ?? drawPlates)(reel, width, height)
-        .then((plates) => {
-          // Ended or skipped while they were drawn: the plates are let go unshown.
-          if (this.playing !== playing || (playing.stage !== 'into' && playing.stage !== 'black'))
-            return plates.forEach((plate) => plate.layers?.forEach((layer) => layer.close()));
-          playing.view = view(gpu, reel, plates);
-        })
-        .catch((error: unknown) => {
-          // A plate that cannot be drawn leaves the reel out rather than the player under the black.
-          console.error('the reel could not be drawn', error);
-          if (this.playing === playing) this.toOut(playing, true);
-        });
+        this.parts.view ?? ((device: Gpu, shown: Reel, plates: PlateSource) => new PlateView(device, shown, plates));
+      // Only a reel not yet on its way out goes out for plates that could not be drawn or shown.
+      const waiting = () => this.playing === playing && (playing.stage === 'into' || playing.stage === 'black');
+      try {
+        const plates = (this.parts.draw ?? drawPlates)(reel, width, height);
+        playing.plates = plates;
+        plates.ready
+          .then(() => {
+            // Ended or skipped while the first were drawn: the plates were let go on the way out.
+            if (!waiting()) return;
+            try {
+              playing.view = view(gpu, reel, plates);
+            } catch (error) {
+              plates.close();
+              throw error;
+            }
+          })
+          .catch((error: unknown) => this.undrawn(playing, waiting(), error));
+      } catch (error) {
+        this.undrawn(playing, waiting(), error);
+      }
     });
   };
+
+  /** A plate that cannot be drawn leaves the reel out rather than the player under the black, while it still waits on
+   *  its plates. */
+  private undrawn(playing: Playing, waiting: boolean, error: unknown): void {
+    console.error('the reel could not be drawn', error);
+    if (waiting) this.toOut(playing, true);
+  }
 
   /** Whether a reel holds the view. */
   get shown(): boolean {
@@ -188,8 +205,10 @@ export class ReelPlayer {
   /** Steps the scene by a frame: the fades and blacks round the reel, and the reel itself, its lines typed and voiced;
    *  held Space or a touch for a second skips it, keeping every fade. */
   frame(seconds: number, skipHeld: boolean): void {
-    this.sound.frame(seconds);
     const playing = this.playing;
+    // A plate not drawn yet as the reel comes to it (a slow device): the reel and its sound wait on it.
+    const moving = playing?.stage === 'reel' && !this.drawnFor(playing, seconds) ? 0 : seconds;
+    this.sound.frame(moving);
     if (!playing) return;
     const { screen } = this.parts;
     // Only the way in and the plates are skipped: the black after and the view coming back are already the way out.
@@ -214,7 +233,9 @@ export class ReelPlayer {
         this.sound.start();
         return this.enter(playing, 'reel');
       case 'reel':
-        this.reelFrame(playing, seconds);
+        // A later plate that could not be drawn ends the reel at once, into the black.
+        if (playing.plates?.failed) return this.toOut(playing, true);
+        this.reelFrame(playing, moving);
         if (playing.fading !== null) playing.fading -= seconds;
         if (playing.clock.done || (playing.fading !== null && playing.fading <= 0)) this.toOut(playing);
         return;
@@ -225,6 +246,18 @@ export class ReelPlayer {
       case 'back':
         if (playing.inStage >= fade(BACK_IN_S)) this.finish(playing);
     }
+  }
+
+  /** Whether the plates the reel shows `seconds` on are drawn. */
+  private drawnFor(playing: Playing, seconds: number): boolean {
+    const { plate, next } = playing.clock.ahead(seconds);
+    const plates = playing.plates;
+    return !plates || (plates.has(plate) && (next === null || plates.has(next)));
+  }
+
+  /** The reel's own time, seconds since its plates rose; 0 while none plays. */
+  get reelTime(): number {
+    return this.playing?.time ?? 0;
   }
 
   private enter(playing: Playing, stage: ReelStage): void {
@@ -299,14 +332,17 @@ export class ReelPlayer {
     screen.showLoading(false);
     // Played out, the score resolves into the black as it was laid; a reel that could not be drawn falls quickly.
     this.sound.end(BLACK_OUT_S + BACK_IN_S, now ? SKIP_FADE_S : undefined);
+    // The plates let go, and no more drawn.
     playing.view?.destroy();
-    [playing.view, playing.typing] = [null, null];
+    playing.plates?.close();
+    [playing.view, playing.plates, playing.typing] = [null, null, null];
     this.enter(playing, 'out');
   }
 
   /** The view is back: the scene over. */
   private finish(playing: Playing): void {
     this.parts.screen.showSkip(null);
+    this.parts.screen.holdTouches(false);
     this.playing = null;
     this.seconds = 0;
     playing.done();
