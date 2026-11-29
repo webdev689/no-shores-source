@@ -48,6 +48,10 @@ owner asked:
 
 > "Can you remove the hand and arms from the pages"
 
+Then, of the mission's lines:
+
+> "And can you please get the dialouge right. It just reads like AI wrote it"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -60,5 +64,6 @@ owner asked:
 - **The fades into the introduction and out of it are timed to it**: the screen fades in as it starts.
 - **The introduction has detailed ambience and music.**
 - **The pages show no hand or arm**: the ledger's plate and Thule's orders' plate draw the page alone.
+- **The mission's dialogue must not read as if AI wrote it**: its lines were rewritten for it.
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.
