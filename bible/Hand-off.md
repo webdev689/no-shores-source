@@ -162,9 +162,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Boarding after Black Flag (#295)**
   ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
   [[Boarded Decks as Claude Builds Them]]): tested offline only. Not seen in a running game, on a real GPU or in a
-  deployed room: the flag flying on a struck ship and coming down when cut, the hold at the mast, the captain coming
-  up behind the wheel, the crew drawn with no weapons once they give up, and the deck's goal line. Its Limits are in
-  [[Naval Combat]]. The owner chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
+  deployed room: the flag flying on a struck ship and coming down when cut (for a page that joins later too), the
+  hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands and no
+  plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner chose
+  "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
