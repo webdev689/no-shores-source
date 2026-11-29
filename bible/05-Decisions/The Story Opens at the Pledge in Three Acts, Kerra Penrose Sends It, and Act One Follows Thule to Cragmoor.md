@@ -182,6 +182,16 @@ own hand, the owner chose:
 
 > "Orders from Thule"
 
+Asked what the mission panel looks like, from a tile on the island screen, Destiny 1's Director, or another game's,
+the owner chose:
+
+> "A tile on the island screen"
+
+Asked where the player can open it, from docked at a port, anywhere on the island, or anywhere at all, the owner
+answered:
+
+> "How it currently works. Wherever region the mission takes place"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -212,6 +222,8 @@ own hand, the owner chose:
 - **Its boss is a new Grey Tithe officer, Bailiff Hask**, whose fight is like High Assessor Corvane's: three stages,
   each with attacks of its own, calling Tithe soldiers to his side as he weakens
   ([[The Enemies as Claude Builds Them]]). From him the player takes **orders from Thule**, which point toward him.
+- **The mission panel is a tile on the island screen**, opened as the island screen opens now, among the tiles of the
+  region the mission takes place in ([[Interface]], "The island's tiles").
 - **The first act's second mission takes place on Saltmere.**
 - **Replies, new with it.** In a talk, the player's replies are listed under the speaker's line: to ask for details,
   to seek information, or to carry on. What the player picks changes only what is said, never what happens.
