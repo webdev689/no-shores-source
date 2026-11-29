@@ -449,6 +449,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
+- [[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]
 
 ## Claude's calls
 
@@ -508,6 +509,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Sea's Polish as Claude Builds It]]
 - [[The Dungeon Overhaul as Claude Builds It]]
 - [[The Text Pass as Claude Makes It]]
+- [[Mission 1 as Claude Builds It]]
 
 ## Replaced
 
