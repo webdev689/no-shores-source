@@ -4,6 +4,7 @@ status: live
 code:
   - server/accounts/accounts.ts#handle
   - server/accounts/characters.ts#characters
+  - server/accounts/homes.ts#claimHome
   - server/accounts/companies.ts#companionsOf
   - server/accounts/discord.ts#callback
   - server/accounts/discord.ts#taken
@@ -285,6 +286,12 @@ username, as a player is found by theirs; a guest is told to add one in Settings
   character carries the errand, `forgetAnswers`), read before anything that may have changed since; past the limit each
   says so (a deposit `limited`, the rest -3). A take holds within the day's 20 across the guild's outposts inside its
   write.
+- **Homes** ([[Decorating]]): the `homes` table keeps each of Overlook's homes bought by its key (`west-1` to
+  `east-9`), its one owner (an account owns one home at most, `UNIQUE`), who else may come in (`private`, `company`,
+  `guild` or `open`), what it cost and when; deleting the account lets its home go. `GET /v1/homes` gives anyone signed
+  in every home owned, each with its owner's username, its entry and whether it is theirs. A home's room asks the rest
+  over its binding: `home`, `claimHome` (one insert guarded on the key and the account, so two claims at once give
+  one home), `releaseHome` (only by its owner, answering what it cost) and `homeEntry`.
 
 ## Find a Company
 

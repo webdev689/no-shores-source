@@ -10,6 +10,7 @@ import { type DwellingInto, dwellingNow } from './dwellingHere.ts';
 import { cabinRoom, homeRoom } from './dwellings.ts';
 import { homeUseAt, homesChanged } from './homeDoors.ts';
 import { accountsHeld } from '../guild/guildHeld.ts';
+import { openGearWindow } from '../gearScreen.ts';
 
 /** What going in and out of a dwelling asks of the game. */
 export interface DwellingGame {
@@ -29,6 +30,8 @@ const ALONE_ACCOUNT = '00000000-0000-0000-0000-000000000000';
 /** Into the player's own ship's cabin, once the trips are made. */
 let ownCabin: () => void = () => undefined;
 export const enterOwnCabin = (): void => ownCabin();
+/** Into a home bought at once, for the picture driver alone. */
+let qaHome: (node: NodeInfo, key: string) => void = () => undefined;
 
 /** The trips into and out of the dwellings, and what E does at a home's door and inside one. */
 export function dwellingTrips(game: DwellingGame) {
@@ -54,6 +57,10 @@ export function dwellingTrips(game: DwellingGame) {
       back: { sea: true },
     });
   ownCabin = () => enterCabin(accountsHeld()?.account?.id ?? ALONE_ACCOUNT);
+  qaHome = (node, key) => {
+    const door = node.homes?.find((each) => each.key === key);
+    if (door) enterHome(node, door, true, 'your new home');
+  };
   return {
     /** What E does at a home's door in a social space. */
     homeUse: (node: NodeInfo, x: number, y: number): Use | null =>
@@ -75,3 +82,12 @@ export function dwellingTrips(game: DwellingGame) {
     dwellingUse: (x: number, y: number): Use | null => dwellingNow()?.use(x, y) ?? null,
   };
 }
+
+// A development build lends the picture driver the dwelling stood in and the way into one's own cabin (Browser QA).
+if (import.meta.env?.DEV)
+  Object.assign(globalThis, {
+    __qaDwelling: () => dwellingNow(),
+    __qaCabin: () => ownCabin(),
+    __qaHome: (node: NodeInfo, key: string) => qaHome(node, key),
+    __qaDecorate: () => openGearWindow({ view: 'decorate' }),
+  });

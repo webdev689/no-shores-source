@@ -167,13 +167,13 @@ export function wallsOf(dwelling: Dwelling): DwellingBlock[] {
     wall([west - WALL_M, north, west, south]),
     wall([east, north, east + WALL_M, south]),
     ...dwelling.solids.map(([minX, minY, maxX, maxY, high]) => ({ minX, minY, maxX, maxY, top: high, bottom: -1 })),
-    // The ceiling, which the camera keeps under.
+    // The ceiling over the floor and the walls, which the camera keeps under and a climb up a wall ends at.
     {
-      minX: west,
-      minY: north,
-      maxX: east,
-      maxY: south,
-      top: dwelling.space.height + 0.5,
+      minX: west - WALL_M,
+      minY: north - WALL_M,
+      maxX: east + WALL_M,
+      maxY: south + WALL_M,
+      top: dwelling.space.height + 1,
       bottom: dwelling.space.height,
     },
   ];

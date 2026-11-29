@@ -178,7 +178,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
   showSight(hud, here, deck !== null);
   const build = aboard.managing ? state.build() : null;
   hud.shipPanel(onSea && aboard.managing && build ? shipPanelOf(build, state.waterline, here) : null);
-  // At rest (docked, or anchored off an island), her cabin is open below her deck.
+  // At rest, no voyage under way (docked, anchored or stopped), her cabin is open below her deck.
   const cabin = onSea && aboard.atCabin && !here.passage.sailing;
   hud.wheelOffer(onSea && aboard.atWheel ? 'Take the helm' : cabin ? 'Enter cabin' : null);
   hud.note(state.charting ? 'Charting the coast ahead…' : shown.note);
