@@ -194,7 +194,7 @@ impl Dungeon {
     /// the room, or, `backed`, a free piece's edges inside the room or on rock, never on two opposite sides; on no
     /// torch's cell; on and beside no
     /// doorway, the way in or the portal; and the room's other cells one walk and enough.
-    pub(crate) fn stands(&self, room: usize, spot: &Spot, backed: bool) -> bool {
+    fn stands(&self, room: usize, spot: &Spot, backed: bool) -> bool {
         let cells = self.covered(spot);
         let own = |cell: usize| self.room_at(cell) == Some(room);
         if !cells.iter().all(|&cell| own(cell)) {
