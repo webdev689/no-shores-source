@@ -39,15 +39,15 @@ function deckOf(roster: readonly FoeType[], faction: number): FactionDeck | null
   };
 }
 
-/** The deck crew of a captain of `faction` at `rank`, as its boarders meet it: its lead first where it has one, then
- *  its plain hands in turn. A Minor's three hands; a Major's heavy and three; an Elite's heavy and four; a Miniboss's
- *  mate and five; a Boss's own Boss and six. None for a faction with no deck, or a Boss with no Boss of its own. */
+/** The deck crew of a captain of `faction` at `rank`, as its boarders meet it on deck, its captain below
+ *  (crates/foes/src/crews.rs): its lead first where it has one, then its plain hands in turn. A Minor's three hands;
+ *  a Major's heavy and three; an Elite's heavy and four; a Miniboss's five; a Boss's six. None for a faction with no
+ *  deck, or a Boss with no Boss of its own. */
 export function deckCrew(roster: readonly FoeType[], faction: number, rank: number): FoeType[] {
   const deck = deckOf(roster, faction);
   if (!deck) return [];
-  const lead =
-    rank === MAJOR || rank === ELITE ? deck.heavy : rank === MINIBOSS ? deck.mate : rank >= BOSS ? deck.boss : null;
-  if (rank >= BOSS && !lead) return [];
+  const lead = rank === MAJOR || rank === ELITE ? deck.heavy : null;
+  if (rank >= BOSS && !deck.boss) return [];
   const hands = rank <= MAJOR ? 3 : rank === ELITE ? 4 : rank === MINIBOSS ? 5 : 6;
   const plain = Array.from({ length: hands }, (_unused, nth) => deck.plain[nth % deck.plain.length]);
   return [lead, ...plain].filter((type): type is FoeType => !!type);

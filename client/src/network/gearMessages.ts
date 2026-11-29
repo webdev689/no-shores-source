@@ -111,6 +111,8 @@ export const ASKS = {
   /** A return to the player's ship, which the room answers (107 yes, or 103 its character not yet given it, 105
    *  fallen, 106 struck in the last ten seconds, 109 no ship kept yet) before the page leaves for the sea. */
   toShip: 73,
+  /** A boarded deck's colours begun to be cut at their mast, E held; let go of by `stopGather`. */
+  cutColours: 100,
   /** A guild bounty claimed, by its slot among the week's four in `column` (`gear::guild`). */
   claimGuildBounty: 75,
   /** At an outpost (`crates/room/src/outpost*.rs`): Aurem put into the guild's treasury, `count` of it; a material

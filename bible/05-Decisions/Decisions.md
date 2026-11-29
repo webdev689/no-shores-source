@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]
 - [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
 - [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
@@ -487,6 +488,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Saltgrass Fold-In as Claude Builds It]]
 - [[The Downs' Landing Zones as Claude Builds Them]]
 - [[The Saltgrass Downs' Design Pass as Claude Builds It]]
+- [[Boarded Decks as Claude Builds Them]]
 - [[The Map Legends as Claude Builds Them]]
 - [[Guilds and Outposts as Claude Shapes Them]]
 - [[The Drowned Vale as Claude Builds It]]

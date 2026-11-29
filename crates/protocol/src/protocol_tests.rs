@@ -264,6 +264,7 @@ fn fights_seen() -> Vec<room::battle::FightSeen> {
         captain: TITHE_MINIBOSS,
         may_board,
         lesson: !may_board,
+        cut: if may_board { Vec::new() } else { vec![1] },
     };
     vec![seen(2, view(&captains), true), seen(5, view(&captains[..1]), false)]
 }

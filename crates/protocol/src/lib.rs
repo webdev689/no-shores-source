@@ -50,7 +50,7 @@ pub mod plates_wire;
 mod quest_wire;
 mod sea_snapshot;
 pub mod ship_wire;
-pub use sea_snapshot::{IsleSeen, SeaHarbour, sea_snapshot_bytes};
+pub use sea_snapshot::{DeckGoalsSeen, IsleSeen, SeaHarbour, sea_snapshot_bytes};
 pub mod passage_wire;
 mod public_wire;
 mod standing_wire;
@@ -236,7 +236,7 @@ pub enum SeaInput {
     Repair,
     /// To board a captain who struck.
     Board,
-    /// To leave its deck once its crew has fallen.
+    /// To leave its deck once its goals are met.
     LeaveDeck,
     /// The held map raised at the helm, which only the page sees.
     Chart,

@@ -126,8 +126,8 @@ export function roomSource(room: SeaRoom, first: FightView): FightSource {
 }
 
 export class SeaCombat {
-  /** The sea room, whose last word says whether a boarding would be taken now. */
-  private readonly room: Pick<SeaRoom, 'mayBoard'>;
+  /** The sea room (none for a story's fight), whose last word says whether a boarding would be taken now. */
+  private readonly room: Pick<SeaRoom, 'mayBoard' | 'boardable' | 'coloursFly'> | null;
   private readonly naval: Naval;
   private readonly fightLamps = new FightLamps();
   private readonly marks: MarkDrawer & Partial<Pick<MarkView, 'drawOver' | 'drawLight' | 'lights'>>;
@@ -192,7 +192,7 @@ export class SeaCombat {
     this.shown = shown;
     this.marks = marks;
     const own = 'source' in fought ? fought : null;
-    this.room = own ? { mayBoard: false } : (fought as SeaRoom);
+    this.room = own ? null : (fought as SeaRoom);
     // The room's fight sails the player's own hull, as its view says; the story's draws its own.
     this.ownHull = own?.hull ?? first.player.hull_kind ?? SLOOP_HULL;
     this.ownGuns = own ? SLOOP_HULL : this.ownHull;
@@ -438,12 +438,14 @@ export class SeaCombat {
   /** Every ship in the fight with its hull, side and the number its events name it by: the player's own (0), then
    *  each captain's by its own (`FightCaptain.id`). */
   private vessels(answer: FightView = this.last) {
-    const player = { vessel: answer.player, hull: this.shown(this.ownHull), side: 'player' as const, number: 0 };
+    const hull = this.shown(this.ownHull);
+    const player = { vessel: answer.player, hull, side: 'player' as const, number: 0, coloursFly: false };
     const captains = [answer.captain, ...(answer.others ?? [])].map((captain) => ({
       vessel: captain,
       hull: this.shown(hullOfCaptain(captain)),
       side: factionSide(captain.faction),
       number: captain.id,
+      coloursFly: this.room?.coloursFly(captain) ?? false,
     }));
     return [player, ...captains];
   }
@@ -451,13 +453,13 @@ export class SeaCombat {
   /** Every ship in the fight by its number, as its feel sees it: each with its rig, made for the hull it sails. */
   private feelShips(answer: FightView = this.last): Map<number, FeelShip> {
     return new Map(
-      this.vessels(answer).map(({ vessel, hull, side, number }) => {
+      this.vessels(answer).map(({ vessel, hull, side, number, coloursFly }) => {
         let rigged = this.rigs.get(number);
         if (!rigged || rigged.hull !== hull) {
           rigged = { hull, rig: new SailRig(hullSails(hull)) };
           this.rigs.set(number, rigged);
         }
-        return [number, { vessel, rig: rigged.rig, hull, side }];
+        return [number, { vessel, rig: rigged.rig, hull, side, coloursFly }];
       }),
     );
   }
@@ -484,7 +486,8 @@ export class SeaCombat {
       const wind = { offDeg: windOff(heading, windBearing), set: rung === SAILS_RUNG, way: ahead };
       ship.rig?.step(seconds, wind, time);
       const captain = number === boarded ? undefined : captains.get(number);
-      const crew = captain && number > 0 ? { crew: captainInFight(`fight-${number}`, captain) } : {};
+      const below = !!captain && !!this.room?.boardable(captain);
+      const crew = captain && number > 0 ? { crew: { ...captainInFight(`fight-${number}`, captain), below } } : {};
       // A friendly ship running from the fight puts her lanterns out.
       const fleeing = ship.side === 'friendly' && captains.get(number)?.mode === 'flee';
       const look = number === 0 ? this.ownLook : { side: ship.side, dark: fleeing };
@@ -581,7 +584,7 @@ export class SeaCombat {
    *  captain, E to board one struck alongside, and its last volley's tally; none once the fight is over. */
   display(now: number): SeaFightModel | null {
     const keys = { boardKey: boundWord('use'), braceKey: boundCap('brace'), keys: shipKeys() };
-    return this.naval.display(now, { boardable: this.room.mayBoard, ...keys });
+    return this.naval.display(now, { boardable: this.room?.mayBoard ?? false, ...keys });
   }
 
   /** The fight's messages standing at `now`, DFO's toasts. */

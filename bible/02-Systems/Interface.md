@@ -484,15 +484,16 @@ below).
   - sailing: the ship's console (window, rail), the status line (chip), the place line and the hints (the on-foot
     words, outlined), the landing's confirmation (window) and Take the helm (primary); a sighting's hostile marks wear
     its rank's colour and emblem; the status line keeps the state alone ("Under way", "Fighting"), and the sea's word (a
-    ship sighted, another water or the Lantern Sea's 10 km line crossed, who joins, colours struck, boarders away, what
-    floats gathered, washing up) stands as notices, DFO's toasts;
+    ship sighted, another water or the Lantern Sea's 10 km line crossed, who joins, a captain giving up, boarders away,
+    what floats gathered, washing up) stands as notices, DFO's toasts;
   - the fight: the player's plate (the vitals' thin bars), the ship's bar (the Arts' rings and keycaps) and the card
     (the target plate), the bars (track and meter), the tally and the broadside warning directly under the card at the
     top's middle (under the compass while no card shows), never over the sight or the ship aimed at, written over the
     sea with no panel as the game's other warnings are, each captain's plate over its masthead; DFO's messages are
     notices (`plus/notices.ts`: a panel at the top right, under the status line, its right edge 28 px in as the chip's,
     its edge in the toast's yellow, three at most, sliding in from the edge in steps), and the hints the fight's keys;
-  - the ship's deck: the place line (the ship's hold's take on its second line) and the hints, as on foot;
+  - the ship's deck: the place line (its goals, then once they are met its hold's take, on its second line) and the
+    hints, as on foot;
   - washing up: its notice, then the veil's own words; on land the sea's own pieces go (`seaHud.ts` `hideSeaHud`):
     the ships' plates and the sight, the readout, Manage's panel and the wheel's offer, and the sea's own layer with
     its console;
@@ -1675,8 +1676,8 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
 - **The card**, centred under the compass, is the target's plate (as `combat/foePlate.ts` builds it), light and never a
   box, on the ship the look is on (while the Sloop's guns are laid, the captain nearest where they fall; else the
   nearest captain): its faction's emblem framed, its name, one hull bar in its rank's colour (an ally's blue), and as
-  small words its class and how far ("Brig - 70 m") and its state: "Hostile", "Colours struck", "Colours struck - E:
-  board" once it can be boarded, or "Going down". The name keeps its first three letters, cut short after them, however
+  small words its class and how far ("Brig - 70 m") and its state: "Hostile", "Gave up", "Gave up - E: board" once
+  it can be boarded, or "Going down". The name keeps its first three letters, cut short after them, however
   long its class and state. The ships' plates keep under it while it shows, as under the compass.
 - **The broadside warning** stands under the card while a hostile captain afloat has a battery run out at the Sloop
   (the Sloop within 45° of that side's beam), written over the sea with no panel, as "Return to the area" is, in three

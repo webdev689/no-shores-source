@@ -40,6 +40,7 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gather { node: 2 },
         Asked::OpenChest { chest: 41 },
         Asked::StopGather,
+        Asked::CutColours,
         Asked::Scavenge { wreck: 3 },
         Asked::FindLore { chapter: 300 },
         Asked::Find { number: 70_001 },

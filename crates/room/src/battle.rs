@@ -123,6 +123,7 @@ pub struct FightSeen {
     pub captain: Commission,
     pub may_board: bool,
     pub lesson: bool,
+    pub cut: Vec<u32>,
 }
 
 /// The shares of hull, canvas and men a ship's hurts leave it.

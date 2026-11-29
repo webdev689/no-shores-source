@@ -17,10 +17,10 @@ const [FRIENDLY, TITHE] = [0, 1];
 const [MINOR, MAJOR, ELITE, MINIBOSS, BOSS] = [1, 2, 3, 4, 5];
 const named = (types: readonly { readonly name: string }[]) => types.map((type) => type.name);
 
-test("a captain's deck crew is the one its boarders meet: each rank's size, all its faction's deck types", () => {
+test("a captain's deck crew is the one its boarders meet, its captain below: each rank's size, its deck types", () => {
   for (const faction of [TITHE]) {
-    const sizes = [MINOR, MAJOR, ELITE, MINIBOSS].map((rank) => deckCrew(roster, faction, rank).length);
-    assert.deepEqual(sizes, [3, 4, 5, 6]);
+    const sizes = [MINOR, MAJOR, ELITE, MINIBOSS, BOSS].map((rank) => deckCrew(roster, faction, rank).length);
+    assert.deepEqual(sizes, [3, 4, 5, 5, 6]);
     for (const rank of [MINOR, MAJOR, ELITE, MINIBOSS, BOSS])
       for (const type of deckCrew(roster, faction, rank)) {
         assert.deepEqual([type.faction, type.domain], [faction, 'deck'], type.name);
@@ -28,9 +28,8 @@ test("a captain's deck crew is the one its boarders meet: each rank's size, all 
   }
   assert.deepEqual(named(deckCrew(roster, TITHE, MINOR)), ['Deckhand', 'Hookman', 'Pistoleer']);
   assert.equal(deckCrew(roster, TITHE, ELITE)[0]?.name, 'Bosun');
-  assert.equal(deckCrew(roster, TITHE, MINIBOSS)[0]?.name, 'Tithe-Mate');
-  const thule = deckCrew(roster, TITHE, BOSS);
-  assert.deepEqual([thule.length, thule[0]?.name], [7, 'Captain Brannoc Thule']);
+  const below = [MINIBOSS, BOSS].flatMap((rank) => named(deckCrew(roster, TITHE, rank)));
+  assert.ok(!below.includes('Tithe-Mate') && !below.includes('Captain Brannoc Thule'), 'each captain waits below');
   for (const faction of [FRIENDLY, 2, 3])
     assert.deepEqual(deckCrew(roster, faction, MAJOR), [], `faction ${faction}: only the Tithe's decks are met`);
 });
