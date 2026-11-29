@@ -6,7 +6,7 @@ import { EVENT_LAMPS, carriedLight, lampsRound } from '../sky/lamps.ts';
 import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
-import type { DungeonLayout } from './dungeonLayout.ts';
+import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
 import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
 import type { PassagePlan } from '../rules/passageRules.ts';
@@ -191,6 +191,7 @@ export class DungeonDrawers {
     const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
     this.view.setBreakables(breaks.shown);
     BREAK_DUST.shown = breaks.shown;
+    if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
     playCues(worldOutput(), breaks.broke, shown.shot.eye, shown.shot.yaw);
     const laid = this.piecesLaid();
     this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);

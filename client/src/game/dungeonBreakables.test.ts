@@ -11,7 +11,7 @@ import {
   CRUMBLE_S,
   doorwayOf,
 } from './dungeonBreakables.ts';
-import type { DungeonLayout } from './dungeonLayout.ts';
+import { type DungeonLayout, seenBlocks, standWallBlocks } from './dungeonLayout.ts';
 import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
 import { readStoreys } from './dungeonMap/mapStoreys.ts';
 import { box, COLOUR, lookAt } from './dungeonMesh.ts';
@@ -184,4 +184,18 @@ test('a dungeon walked into straight from another is heard afresh, its walls nev
   const first = seen.frame(other, [1], 1);
   assert.deepEqual(first.broke, [], 'nothing heard');
   assert.equal(first.shown[0]?.fallen, 1, 'lying as it was found');
+});
+
+test('the camera and the shots keep short of a standing cracked wall, and pass where it fell', () => {
+  const [, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
+  const blocks = seenBlocks(layout);
+  const block = blocks.find(
+    (each) => each.minX === wall[0] && each.minY === wall[1] && each.maxX === wall[2] && each.maxY === wall[3],
+  );
+  assert.ok(block && block.top === wall[5] && block.bottom === wall[4], 'standing, up to its frame');
+  standWallBlocks(layout, [1]);
+  assert.equal(block.top, block.bottom, 'laid flat once broken');
+  standWallBlocks(layout, [0]);
+  assert.equal(block.top, wall[5], 'standing again');
+  assert.ok(seenBlocks(layout).includes(block), 'the same wall every time it is asked');
 });
