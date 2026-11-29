@@ -44,7 +44,7 @@ export function fleetSections(context: CompendiumContext): Section[] {
         glyphNode('hull', Math.max(HULL_CELLS, Math.round(size / HULL_CELLS) * HULL_CELLS)),
         {
           float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 1, y: 1 },
-          children: [words(ROMAN[number] ?? '', 1, INK.faint)],
+          children: [words(ROMAN[number] ?? '', 1, INK.word, { edge: 'shadow', edgeColour: '#000' })],
         },
       ],
     }),
