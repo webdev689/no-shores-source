@@ -103,7 +103,7 @@ export class Compendium {
   /** Leaves every tab at its front and opens at the Titles, as the Compendium is left. */
   reset(): void {
     this.lorePage.reset();
-    this.titles.open = null;
+    this.titles.reset();
     [this.tab, this.focusing] = ['titles', null];
   }
 
@@ -117,7 +117,7 @@ export class Compendium {
   private choose(tab: CompendiumTab): void {
     if (tab === this.tab) return;
     this.lorePage.reset();
-    this.titles.open = null;
+    this.titles.reset();
     this.tab = tab;
   }
 

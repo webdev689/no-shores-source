@@ -62,7 +62,8 @@ const newMark = (): Node => ({
 export function titleUnseen(context: Pick<CompendiumContext, 'gear'>, lore: Lore | null): boolean {
   return (context.gear?.titles ?? []).some((number) => {
     const title = TITLES[number];
-    return title !== undefined && !(lore?.isRead(seenKey(title)) ?? false);
+    // With nowhere to keep what is seen, nothing waits unseen, as the lore marks nothing unread without it.
+    return title !== undefined && !(lore?.isRead(seenKey(title)) ?? true);
   });
 }
 
@@ -85,6 +86,11 @@ export class TitlesTab {
     return true;
   }
 
+  /** Leaves a seal for the seals, as the Compendium is left or another tab chosen. */
+  reset(): void {
+    [this.open, this.focusing] = [null, null];
+  }
+
   /** How many titles are earned, of all. */
   count(context: CompendiumContext): { readonly found: number; readonly total: number } {
     return { found: TITLES.filter((unused, number) => earned(context, number)).length, total: TITLES.length };
@@ -92,7 +98,12 @@ export class TitlesTab {
 
   page(context: CompendiumContext): Node {
     const { ui } = context;
-    for (const title of TITLES) if (ui.clicked(sealId(title.id))) [this.open, this.focusing] = [title.id, SEAL_BACK];
+    // A seal opens with the focus on its Wear press once earned, so Enter wears it as its keycap says; else on the way
+    // back.
+    TITLES.forEach((title, number) => {
+      if (ui.clicked(sealId(title.id)))
+        [this.open, this.focusing] = [title.id, earned(context, number) ? TITLE_WEAR : SEAL_BACK];
+    });
     if (ui.clicked(SEAL_BACK)) this.back();
     const number = TITLES.findIndex((title) => title.id === this.open);
     const title = TITLES[number];
@@ -110,7 +121,7 @@ export class TitlesTab {
       const progress = progressOf(number, context.gear?.triumphs);
       const done = progress.filter((each) => each.done).length;
       const has = earned(context, number);
-      const fresh = has && !(this.lore?.isRead(seenKey(title)) ?? false);
+      const fresh = has && !(this.lore?.isRead(seenKey(title)) ?? true);
       const lit = ui.hovered(id) || (ui.focused(id) && ui.keyFocused);
       return {
         id,

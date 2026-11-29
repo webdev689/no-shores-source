@@ -64,7 +64,7 @@ const WORN_CORNER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12"
 
 /** A thing's plain card: its name on its rarity's band with its kind, then its words, whether it is found (and how
  *  many are held), and where it comes from. */
-export function entryCard(context: Pick<PlainContext, 'sizes'>, entry: Entry): Node {
+export function entryCard(context: Pick<CompendiumContext, 'sizes' | 'ask'>, entry: Entry): Node {
   const { sizes } = context;
   const rarity = entry.found ? entry.rarity : null;
   const held = entry.held !== undefined ? ` ${entry.held.toLocaleString()} held.` : '';
@@ -82,7 +82,7 @@ export function entryCard(context: Pick<PlainContext, 'sizes'>, entry: Entry): N
       line(state, entry.found ? INK.brassLit : INK.faint),
       line(entry.source, INK.word),
     ],
-    entry.wear && !entry.worn ? [['Click', 'Wear']] : [],
+    entry.wear && !entry.worn && context.ask ? [['Click', 'Wear']] : [],
   );
 }
 

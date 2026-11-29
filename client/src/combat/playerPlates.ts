@@ -170,7 +170,8 @@ export class PlayerPlates {
       // The words are drawn whole at any distance: only the square shrinks. The title worn and a ship's name are
       // lines under the name.
       width: (SIDE + 6) * scale + Math.max(...plateLines(player).map((line) => line.length)) * LETTER_PX,
-      height: Math.max(SIDE * scale, plateLines(player).length * LINE_PX),
+      height:
+        plateLines(player).length > 1 ? Math.max(SIDE * scale, plateLines(player).length * LINE_PX) : SIDE * scale,
     }));
     const laid = this.layout.lay(spots, motionReduced() ? Infinity : seconds);
     this.drawn = shown.map(({ player, x, y, scale }) => {

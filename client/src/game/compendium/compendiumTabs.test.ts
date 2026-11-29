@@ -233,3 +233,15 @@ test("armour holds each place's four pieces, then the houses', the Atherics and 
   assert.match(byId(tree(), 'compendium-material-ship-0')?.label ?? '', /found$/);
   assert.equal(byId(tree(), 'compendium-material-resource-1')?.opacity, 0.55, 'one never held stands dim');
 });
+
+test('an earned seal opens with the focus on its Wear press, so Enter wears it; without a Lore no title waits unseen', () => {
+  const vale = TITLES[1];
+  assert.ok(vale);
+  const { ui, click, asked, frame } = compendiumOf(state({ titles: [1], triumphs: progress([1]) }));
+  click(sealId(vale.id));
+  assert.ok(ui.focused(TITLE_WEAR), 'its Wear press');
+  frame([{ kind: 'key', key: 'Enter' }]);
+  assert.deepEqual(asked, [{ kind: ASKS.wearTitle, item: 2 }]);
+  const kept = state({ titles: [1] });
+  assert.equal(new Compendium({ kept: () => kept }, null).marked(), false);
+});
