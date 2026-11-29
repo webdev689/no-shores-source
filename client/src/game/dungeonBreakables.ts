@@ -1,7 +1,7 @@
 // What a hit breaks in a dungeon, drawn as the room's snapshot says it stands (crates/room/src/breakables.rs): the
 // hidden vault's cracked walls, each in the style's own wall picture with dark jagged cracks from its foot to near its
 // lintel, plain once looked at, as Zelda's; one broken crumbles over CRUMBLE_S, its stones falling and settling at its
-// foot in a little dust, and lies there as rubble until it stands again. Each break is heard where it happens.
+// foot (its dust is breakDust.ts's), and lies there as rubble until it stands again. Each break is heard where it happens.
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
@@ -9,21 +9,22 @@ import { box, COLOUR, face, lookAt } from './dungeonMesh.ts';
 import { layModel } from './entrances.ts';
 
 /** What a breakable is, as the room numbers it. */
-export const BREAKABLE = { wall: 0, wood: 1 } as const;
+export const BREAKABLE = { wall: 0, wood: 1, clay: 2 } as const;
 /** How long a broken wall takes to fall and settle, seconds. */
 export const CRUMBLE_S = 1.5;
 /** Each break's sound by what broke, an existing recording each (content/audio/sounds.json). */
 export const BREAK_CUES: Readonly<Record<number, string>> = {
   [BREAKABLE.wall]: 'amb.rock.fall',
   [BREAKABLE.wood]: 'sea.ship.break',
+  [BREAKABLE.clay]: 'amb.dungeon.rubble',
 };
 
 /** A wall's stones as it falls: so many across and so many up. */
 const STONES_ACROSS = 4;
 const STONES_UP = 6;
 /** How far out to either side of the wall its stones come to rest, metres, and how low they lie at most. */
-const SPREAD_M = 0.9;
-const RUBBLE_M = 0.32;
+const SPREAD_M = 0.8;
+const RUBBLE_M = 0.2;
 /** The cracks on each face of a standing wall, how many bends each takes, how far each bend wanders across, their
  *  width at the foot and at the head, and how far proud of the face they lie (m). */
 const CRACKS = 3;
@@ -32,11 +33,9 @@ const WANDER_M = 0.22;
 const CRACK_FOOT_M = 0.04;
 const CRACK_HEAD_M = 0.01;
 const PROUD_M = 0.004;
-/** The dust a falling wall raises: how many puffs, and how far they drift out (m). */
-const PUFFS = 20;
-/** How many planks a wooden prop smashes into. */
+/** How many planks a wooden prop smashes into, and shards a clay one. */
 const PLANKS = 9;
-const DRIFT_M = 1.1;
+const SHARDS = 14;
 const GRAVITY = 9.8;
 
 type Point = readonly [number, number, number];
@@ -213,8 +212,47 @@ function standingWall(mesh: MeshBuilder, picture: Picture, solid: Box, index: nu
   }
 }
 
-/** A wall's stones falling at `fallen` of its crumble (1 settled as rubble), and its dust while it falls: each stone
- *  from its place in the wall, dropped from the top course down, coming to rest out to either side at its foot. */
+/** An irregular stone or shard at `middle`, `size` across, deep and high, turned `turn` about the upright: a box whose
+ *  every corner is pushed in or out a little, so no two read alike and none reads as a box. */
+function stone(
+  mesh: MeshBuilder,
+  picture: Picture,
+  middle: Point,
+  size: Point,
+  turn: number,
+  draw: () => number,
+): void {
+  const [cosine, sine] = [Math.cos(turn), Math.sin(turn)];
+  const corner = (east: number, south: number, up: number): Point => {
+    const [along, out, rise] = [east, south, up].map(
+      (sign, axis) => (sign * (size[axis] ?? 0) * (0.75 + draw() * 0.5)) / 2,
+    );
+    return [
+      middle[0] + (along ?? 0) * cosine - (out ?? 0) * sine,
+      middle[1] + (along ?? 0) * sine + (out ?? 0) * cosine,
+      middle[2] + (rise ?? 0),
+    ];
+  };
+  const [bottomOne, bottomTwo, bottomThree, bottomFour, topOne, topTwo, topThree, topFour] = [
+    corner(-1, -1, -1),
+    corner(1, -1, -1),
+    corner(1, 1, -1),
+    corner(-1, 1, -1),
+    corner(-1, -1, 1),
+    corner(1, -1, 1),
+    corner(1, 1, 1),
+    corner(-1, 1, 1),
+  ];
+  const side = (corners: readonly Point[], normal: Point) => face(mesh, picture, corners, normal, middle[2] + size[2]);
+  side([bottomOne, bottomTwo, topTwo, topOne], [-sine, -cosine, 0]);
+  side([bottomThree, bottomFour, topFour, topThree], [sine, cosine, 0]);
+  side([bottomFour, bottomOne, topOne, topFour], [-cosine, -sine, 0]);
+  side([bottomTwo, bottomThree, topThree, topTwo], [cosine, sine, 0]);
+  side([topOne, topTwo, topThree, topFour], [0, 0, 1]);
+}
+
+/** A wall's stones falling at `fallen` of its crumble (1 settled as rubble): each from its place in the wall,
+ *  dropped from the top course down, coming to rest low at its foot, within a metre to either side. */
 function fallingWall(
   mesh: MeshBuilder,
   picture: Picture,
@@ -229,103 +267,67 @@ function fallingWall(
   const [deepLow, deepHigh] = across === 0 ? [minY, maxY] : [minX, maxX];
   const draw = randomFromSeed(4_801 + index * 17).next;
   const [wide, tall] = [(high - low) / STONES_ACROSS, (top - bottom) / STONES_UP];
-  const deep = deepHigh - deepLow;
   const seconds = fallen * CRUMBLE_S;
+  const middleOut = (deepLow + deepHigh) / 2;
   const place = (along: number, outward: number, up: number): Point =>
     across === 0 ? [along, outward, up] : [outward, along, up];
   const outSign = across === 0 ? Math.sign(out[1]) || 1 : Math.sign(out[0]) || 1;
   for (let row = 0; row < STONES_UP; row += 1) {
     for (let column = 0; column < STONES_ACROSS; column += 1) {
-      const size = [
-        wide * (0.62 + draw() * 0.3),
-        deep * (0.8 + draw() * 0.4),
-        Math.min(RUBBLE_M, tall * (0.5 + draw() * 0.3)),
-      ];
+      const size: Point = [wide * (0.45 + draw() * 0.35), wide * (0.4 + draw() * 0.4), RUBBLE_M * (0.4 + draw() * 0.6)];
       const startAlong = low + (column + 0.5) * wide;
       const startUp = bottom + (row + 0.5) * tall;
-      // The top course falls first; each falls under gravity to rest, its way out drawn to either side, most outward.
+      // The top course falls first; each falls under gravity to rest, most of them out on the corridor's side.
       const delay = ((STONES_UP - 1 - row) / STONES_UP) * 0.35 + draw() * 0.1;
-      const restAlong = startAlong + (draw() - 0.5) * wide * 1.6;
+      const restAlong = startAlong + (draw() - 0.5) * wide;
       const side = draw() < 0.7 ? outSign : -outSign;
-      const restOut = (deepLow + deepHigh) / 2 + side * (0.15 + draw() * SPREAD_M) * (0.4 + row / STONES_UP);
-      const restUp = bottom + (size[2] ?? 0) / 2 + (draw() < 0.3 ? (size[2] ?? 0) * 0.6 : 0);
-      const drop = Math.max(0, startUp - restUp);
+      const restOut = middleOut + side * (0.1 + draw() * SPREAD_M);
+      const restUp = bottom + size[2] / 2;
       const falling = Math.max(0, seconds - delay);
-      const landS = Math.sqrt((2 * drop) / GRAVITY);
+      const landS = Math.sqrt((2 * Math.max(0, startUp - restUp)) / GRAVITY);
       const share = landS > 0 ? Math.min(1, falling / landS) : 1;
       const up = Math.max(restUp, startUp - 0.5 * GRAVITY * falling * falling);
       const along = startAlong + (restAlong - startAlong) * share;
-      const outward = (deepLow + deepHigh) / 2 + (restOut - (deepLow + deepHigh) / 2) * share;
-      const half = size.map((part) => part / 2);
-      const [sizeAlong = 0, sizeOut = 0, sizeUp = 0] = half;
-      const [near, far] = [
-        place(along - sizeAlong, outward - sizeOut, up - sizeUp),
-        place(along + sizeAlong, outward + sizeOut, up + sizeUp),
-      ];
-      box(
-        mesh,
-        picture,
-        [Math.min(near[0], far[0]), Math.min(near[1], far[1]), near[2]],
-        [Math.max(near[0], far[0]), Math.max(near[1], far[1]), far[2]],
-      );
+      const outward = middleOut + (restOut - middleOut) * share;
+      stone(mesh, picture, place(along, outward, up), size, draw() * Math.PI * share, draw);
     }
-  }
-  if (fallen >= 1) return;
-  // Dust: pale puffs blown out of the wall, rising a little and thinning to nothing as it settles.
-  const dust: Picture = [COLOUR.dust, 0];
-  for (let puff = 0; puff < PUFFS; puff += 1) {
-    const along = low + (high - low) * draw();
-    const side = draw() < 0.5 ? -1 : 1;
-    const outward = (deepLow + deepHigh) / 2 + side * DRIFT_M * fallen * (0.4 + draw() * 0.6);
-    const up = bottom + 0.2 + draw() * (top - bottom) * 0.6 + fallen * 0.4;
-    const half = 0.05 * (1 - fallen) * (0.6 + draw() * 0.8);
-    if (half <= 0.005) continue;
-    const middle = place(along, outward, up);
-    box(
-      mesh,
-      dust,
-      [middle[0] - half, middle[1] - half, middle[2] - half],
-      [middle[0] + half, middle[1] + half, middle[2] + half],
-    );
   }
 }
 
-/** A smashed prop at `fallen` of its smash (1 settled): its planks, in its own picture, thrown up and out
- *  from its box and falling to lie flat round its foot, in a little dust while they fly. */
-function smashedProp(mesh: MeshBuilder, picture: Picture, solid: Box, index: number, fallen: number): void {
+/** A smashed prop at `fallen` of its smash (1 settled): its planks (wood) or shards (clay), in its own picture, thrown
+ *  a little up and out of its box and falling to lie flat within about a metre of its foot. */
+function smashedProp(
+  mesh: MeshBuilder,
+  picture: Picture,
+  solid: Box,
+  index: number,
+  kind: number,
+  fallen: number,
+): void {
   const [minX, minY, maxX, maxY, bottom, top] = solid;
   const draw = randomFromSeed(7_919 + index * 13).next;
-  const middle = [(minX + maxX) / 2, (minY + maxY) / 2] as const;
   const seconds = fallen * CRUMBLE_S;
-  for (let piece = 0; piece < PLANKS; piece += 1) {
+  const clay = kind === BREAKABLE.clay;
+  for (let piece = 0; piece < (clay ? SHARDS : PLANKS); piece += 1) {
     const turn = draw() * Math.PI * 2;
-    const speed = 0.8 + draw() * 1.6;
-    const lift = 1 + draw() * 2.2;
-    const [startX, startY, startUp] = [
+    const speed = 0.3 + draw() * 0.6;
+    const lift = 0.6 + draw() * 1.0;
+    const start: Point = [
       minX + (maxX - minX) * draw(),
       minY + (maxY - minY) * draw(),
       bottom + (top - bottom) * draw(),
     ];
-    const size = [0.3 + draw() * 0.35, 0.07, 0.025];
-    const lies = bottom + (size[2] ?? 0) / 2;
-    // Up and down under gravity, to land where it first comes back to the floor.
-    const landS = (lift + Math.sqrt(lift * lift + 2 * GRAVITY * Math.max(0, startUp - lies))) / GRAVITY;
+    const size: Point = clay ? [0.07 + draw() * 0.09, 0.05 + draw() * 0.07, 0.025] : [0.3 + draw() * 0.3, 0.07, 0.025];
+    const lies = bottom + size[2] / 2;
+    // Up and down under gravity, to land where it first comes back to the floor, and lie there.
+    const landS = (lift + Math.sqrt(lift * lift + 2 * GRAVITY * Math.max(0, start[2] - lies))) / GRAVITY;
     const flying = Math.min(seconds, landS);
-    const x = startX + Math.sin(turn) * speed * flying + (startX - middle[0]) * 0.2;
-    const y = startY - Math.cos(turn) * speed * flying + (startY - middle[1]) * 0.2;
-    const up = Math.max(lies, startUp + lift * flying - 0.5 * GRAVITY * flying * flying);
-    const along = draw() < 0.5;
-    const [halfX, halfY] = along ? [(size[0] ?? 0) / 2, (size[1] ?? 0) / 2] : [(size[1] ?? 0) / 2, (size[0] ?? 0) / 2];
-    const halfUp = (size[2] ?? 0) / 2;
-    box(mesh, picture, [x - halfX, y - halfY, up - halfUp], [x + halfX, y + halfY, up + halfUp]);
-  }
-  if (fallen >= 1) return;
-  const dust: Picture = [COLOUR.dust, 0];
-  for (let puff = 0; puff < PUFFS / 2; puff += 1) {
-    const half = 0.04 * (1 - fallen) * (0.6 + draw() * 0.8);
-    const [x, y] = [middle[0] + (draw() - 0.5) * 1.6 * fallen, middle[1] + (draw() - 0.5) * 1.6 * fallen];
-    const up = bottom + 0.15 + draw() * 0.5;
-    if (half > 0.005) box(mesh, dust, [x - half, y - half, up - half], [x + half, y + half, up + half]);
+    const middle: Point = [
+      start[0] + Math.sin(turn) * speed * flying,
+      start[1] - Math.cos(turn) * speed * flying,
+      Math.max(lies, start[2] + lift * flying - 0.5 * GRAVITY * flying * flying),
+    ];
+    stone(mesh, picture, middle, size, turn + draw() * Math.PI * (flying / landS), draw);
   }
 }
 
@@ -345,7 +347,7 @@ export function breakablesMesh(
       const [, x, y, z, yaw] = placed;
       const part = model.parts[0];
       if (fallen === null) layModel(mesh, model, [x, y, z], yaw);
-      else if (part) smashedProp(mesh, [part.archive, part.record], solid, index, fallen);
+      else if (part) smashedProp(mesh, [part.archive, part.record], solid, index, kind, fallen);
       continue;
     }
     const { cell, out } = doorwayOf(layout, solid);

@@ -15,6 +15,7 @@ import type { DungeonLayout } from './dungeonLayout.ts';
 import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
 import { readStoreys } from './dungeonMap/mapStoreys.ts';
 import { box, COLOUR, lookAt } from './dungeonMesh.ts';
+import { layBreakDust } from './breakDust.ts';
 import { meshBuilder } from '../models/model.ts';
 import { EVENT } from '../combat/cues.ts';
 
@@ -79,13 +80,24 @@ test('a wall the snapshot says broke falls over its crumble, is heard, and lies 
   assert.equal(broke.shown[0]?.fallen, 0, 'it begins to fall');
   const [kind, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
   const falling = measured([{ kind, solid: wall, index: 0, fallen: 0.3 }]);
-  assert.ok(falling.archives.has(COLOUR.dust) && !falling.archives.has(COLOUR.soot), 'dust, its cracks gone');
+  assert.ok(!falling.archives.has(COLOUR.soot), 'its cracks gone');
+  const dust: number[] = [];
+  layBreakDust(dust, [wall[0] + 4, wall[1], wall[4] + 1.6], [{ kind, solid: wall, index: 0, fallen: 0.3 }]);
+  assert.ok(dust.length > 0, 'soft dust among the marks while it falls');
+  const settled: number[] = [];
+  layBreakDust(settled, [wall[0] + 4, wall[1], wall[4] + 1.6], [{ kind, solid: wall, index: 0, fallen: 1 }]);
+  assert.deepEqual(settled, [], 'none once it has settled');
   const later = seen.frame(laid, [1], 10 + CRUMBLE_S + 0.1);
   assert.equal(later.shown[0]?.fallen, 1, 'settled');
   assert.deepEqual(later.broke, [], 'heard once');
   const rubble = measured([{ kind, solid: wall, index: 0, fallen: 1 }]);
-  assert.ok(rubble.top <= wall[4] + 0.6, `low at its foot: ${rubble.top - wall[4]}`);
-  assert.ok(!rubble.archives.has(COLOUR.dust), 'the dust settled');
+  assert.ok(rubble.top <= wall[4] + 0.3, `low at its foot: ${rubble.top - wall[4]}`);
+  const rubbleModel = breakablesMesh(layout, [{ kind, solid: wall, index: 0, fallen: 1 }]);
+  for (let vertex = 0; vertex < rubbleModel.positions.length; vertex += 3) {
+    const [x, y] = [rubbleModel.positions[vertex] ?? 0, rubbleModel.positions[vertex + 1] ?? 0];
+    const off = Math.hypot(Math.max(wall[0] - x, x - wall[2], 0), Math.max(wall[1] - y, y - wall[3], 0));
+    assert.ok(off <= 1.2, `within about a metre of its foot: ${off}`);
+  }
   assert.equal(seen.frame(laid, [], 20).shown[0]?.fallen, null, 'standing again');
 });
 
@@ -138,18 +150,18 @@ test('a prop that smashes stands as its own model, and smashed flies apart into 
     standing.parts.every((part) => part.archive === 41),
     'its own model',
   );
-  const flying = breakablesMesh(layout, [shownAt(0.2)], models);
-  assert.ok(
-    flying.parts.some((part) => part.archive === COLOUR.dust),
-    'a little dust',
-  );
   const lying = breakablesMesh(layout, [shownAt(1)], models);
   let top = -Infinity;
   for (let vertex = 2; vertex < lying.positions.length; vertex += 3) top = Math.max(top, lying.positions[vertex] ?? 0);
   assert.ok(top <= solid[4] + 0.1, `its pieces lie flat: ${top - solid[4]}`);
+  for (let vertex = 0; vertex < lying.positions.length; vertex += 3) {
+    const [x, y] = [lying.positions[vertex] ?? 0, lying.positions[vertex + 1] ?? 0];
+    const off = Math.hypot(Math.max(solid[0] - x, x - solid[2], 0), Math.max(solid[1] - y, y - solid[3], 0));
+    assert.ok(off <= 1.1, `settled at its foot: ${off}`);
+  }
   assert.ok(
     lying.parts.every((part) => part.archive === 41),
-    'in its own picture, the dust settled',
+    'in its own picture',
   );
   const seen = new BreaksSeen();
   const laid = layout.breakables ?? [];

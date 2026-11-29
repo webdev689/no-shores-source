@@ -15,6 +15,7 @@ import type { Climate } from '../textures/climate.ts';
 import { DungeonScene } from './dungeonScene.ts';
 import { DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
+import { BREAK_DUST } from './breakDust.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { Gpu } from '../gpu.ts';
@@ -153,6 +154,7 @@ export class DungeonDrawers {
   forget(): void {
     DUNGEON_MAP.leave();
     this.breaks.forget();
+    BREAK_DUST.shown = [];
     [PAPER.node, this.inked] = [null, null];
     this.ink?.release();
     this.view.clear();
@@ -188,6 +190,7 @@ export class DungeonDrawers {
     this.view.setFinds(foot.finds.drawn);
     const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
     this.view.setBreakables(breaks.shown);
+    BREAK_DUST.shown = breaks.shown;
     playCues(worldOutput(), breaks.broke, shown.shot.eye, shown.shot.yaw);
     const laid = this.piecesLaid();
     this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);
