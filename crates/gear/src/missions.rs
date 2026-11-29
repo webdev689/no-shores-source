@@ -1,8 +1,9 @@
 //! What `content/quests/missions.json` says, built into the rules so the rooms and every browser read one file: each
 //! story mission's run, laid under a patrol zone behind a cave mouth of its own. A mission names its patrol's node, the
-//! quest place its mouth's door is, the dungeon it lays (its seed, the style of every block but the last, the last
-//! one's, and each block's storeys), its fights in the order the way meets them (each a quest place and the foes it
-//! stands, by the roster's names and ranks), its boss's place and type, and the notice its boss's fall gives.
+//! quest place its mouth's door is, the landing zone nearest that mouth, the dungeon it lays (its seed, the style of
+//! every block but the last, the last one's, and each block's storeys), its fights in the order the way meets them
+//! (each a quest place and the foes it stands, by the roster's names and ranks), its boss's place and type, and the
+//! notice its boss's fall gives.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -40,6 +41,8 @@ pub struct MissionDef {
     pub name: String,
     pub node: String,
     pub mouth: String,
+    /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
+    pub landing: String,
     pub seed: u32,
     pub style: String,
     pub last: String,

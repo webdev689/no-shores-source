@@ -4,6 +4,7 @@
 // the scenes each step of a road says. The rules judge every goal and give every reward; the page only shows.
 import book from '../../../../content/quests/quests.json' with { type: 'json' };
 import { FIGURE_STATES, type QuestState } from '../../network/questMessages.ts';
+import { missionOfGoal } from '../missions.ts';
 import type { Quest as Tracked, Step } from '../tasks.ts';
 
 /** A goal as the file writes it: its tracker words, its count (1 when left out), its kind, and what its kind names:
@@ -277,9 +278,11 @@ export function buyAt(state: QuestState | null | undefined, counter: string): bo
   return now?.task.goals.some(open) ?? false;
 }
 
-/** The nodes the task's goals name, each once, which the held map marks. */
+/** The nodes the task's goals name, each once, which the held map marks: a story mission's run as the patrol zone its
+ *  mouth stands in. */
 export function goalNodes(state: QuestState | null | undefined): string[] {
-  const named = walked(state)?.task.goals.flatMap((goal) => (goal.node === undefined ? [] : [goal.node])) ?? [];
+  const nodeOf = (goal: Goal) => missionOfGoal(goal)?.node ?? goal.node;
+  const named = walked(state)?.task.goals.flatMap((goal) => nodeOf(goal) ?? []) ?? [];
   return [...new Set(named)];
 }
 

@@ -1428,13 +1428,15 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
 those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
-only where that region holds the living port. The missions, the world boss and the outposts have no tile until they are
-integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
-(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
-280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
-is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
-as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
-another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
+only where that region holds the living port; and first of all, while the story's task leads to a mission (its way
+down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone. The
+world boss and the outposts have no tile until they are integrated. They are rectangles of one size in a grid with 16 px
+between them, across the view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px
+wide (narrower only on a view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit
+(176 to 220 px), their sides in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by
+720 view, four a row (`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over
+the island at their foot. They rise into place one after another as the view opens, each 0.04 s after the one before,
+over 0.35 s from 14 px below (none under reduced motion).
 
 Each is a pixel scene painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the
 tile's size, each texel two pixels across, dithered in one of the sheet's lights and seeded by its place, so no two
@@ -1464,6 +1466,13 @@ stand:
   mines' timbered adit under its headframe; at Elite and Abyss something looks back out of the dark. Its name is the
   dungeon's own, and its kind its tier ("Elite dungeon"). A click opens its card to go in from the sea at that tier
   ([[Activities]], "A region's dungeons").
+- **The story's mission** ([[Mission 1 as Claude Builds It]], "The tile"): the Downs at dusk and the Grey Tithe's works
+  over the cave mouth in a hillside, a timber head-frame and its winch wheel over the dark, lanterns on its legs, a cart
+  of spoil on its rails, spoil heaped, a tally board on its post, two guards black against the cold light within, and
+  the Tithe's grey banner with its balance. Its name is the mission's ("Under the Downs"), its kind "Story mission", its
+  details its caves (Caverns of raw rock, then worked-out mines), its company and its landing. A click lands at the
+  Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names
+  (`content/quests/missions.json` `landing`, `missionLanding`), with no map to choose on.
 
 A tile's words are its name in brass at the larger size and under it its levels in short and its kind ("Lv 1–5 ·
 Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's tier),

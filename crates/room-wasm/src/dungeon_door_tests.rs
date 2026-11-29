@@ -280,3 +280,28 @@ fn a_missions_run_reads_as_the_layout_its_room_plays_with_its_fights_where_the_r
     }
     assert!(crate::fighter_door::set_dungeon(br#"{"mission":"mission-1","name":""}"#), "a body predicts on it");
 }
+
+/// The landing a mission's tile lands at is its patrol zone's landing zone nearest its mouth, as the room lays the
+/// mouth on the bake's own ground. Run after `npm run bake`:
+/// `cargo test -p room-wasm --release landing_nearest -- --ignored`.
+#[test]
+#[ignore = "reads the bake's node files: run after `npm run bake`"]
+fn each_missions_landing_is_its_zones_landing_zone_nearest_its_mouth_as_the_room_lays_it() {
+    for def in &gear::missions::missions().missions {
+        let path = format!("{}/../../generated/nodes/{}.json", env!("CARGO_MANIFEST_DIR"), def.node);
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|_| panic!("{path}: run `npm run bake` first"));
+        assert!(crate::node_door::open_node(text.as_bytes()), "{} opens", def.node);
+        let mouth = crate::on_land(|room| room.place(&def.mouth).map(|place| place.at)).flatten();
+        let mouth = mouth.unwrap_or_else(|| panic!("{}: its mouth laid", def.id));
+        let node: Value = serde_json::from_str(&text).unwrap();
+        let landings = node["landings"].as_array().unwrap();
+        let far = |landing: &Value| {
+            let at = &landing["at"];
+            let (east, south) = (at[0].as_f64().unwrap() - mouth[0], at[1].as_f64().unwrap() - mouth[1]);
+            east * east + south * south
+        };
+        let nearest = landings.iter().min_by(|one, other| far(one).total_cmp(&far(other))).unwrap();
+        eprintln!("{}: mouth at {mouth:?}, nearest landing {} ({:.0} m² off)", def.id, nearest["name"], far(nearest));
+        assert_eq!(nearest["name"].as_str(), Some(def.landing.as_str()), "{}", def.id);
+    }
+}

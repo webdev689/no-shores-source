@@ -12,12 +12,12 @@ import { box, dot, glow, halo, line, makeSheet, patternOn, shape, type Sheet } f
 import { ship } from '../art/ships.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { seeded } from '../seeded.ts';
-import { depths } from './islandDepths.ts';
+import { depths, missionWorks } from './islandDepths.ts';
 import { dungeon, patrol } from './islandScenes.ts';
 
 /** A tile's scene: what kind of place it paints, its place's id (its seed), and its state. */
 export interface Scene {
-  readonly kind: 'island' | 'port' | 'playlist' | 'patrol' | 'dungeon' | 'depths';
+  readonly kind: 'island' | 'port' | 'playlist' | 'patrol' | 'dungeon' | 'depths' | 'mission';
   readonly id: string;
   /** An Elite Dungeon of the week's Abyss glows violet within. */
   readonly abyss?: boolean;
@@ -255,6 +255,7 @@ export function sceneSheet(scene: Scene, width: number, height: number): Sheet {
   else if (scene.kind === 'patrol') patrol(sheet, random);
   else if (scene.kind === 'dungeon') dungeon(sheet, random, scene.abyss ?? false);
   else if (scene.kind === 'depths') depths(sheet, random, scene.style ?? 'crypt', scene.tier ?? 0);
+  else if (scene.kind === 'mission') missionWorks(sheet, random);
   else island(sheet, random, scene.chart);
   foot(sheet);
   return sheet;
