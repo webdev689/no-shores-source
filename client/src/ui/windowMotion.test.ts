@@ -97,3 +97,69 @@ test('with motion reduced a window is never cut to a band: it fades in over 0.12
   step(screen(false), [], 0.05);
   assert.equal(quadsOf(ui).length, 0, 'gone after 0.1 s');
 });
+
+test('a window gone for a frame and back, as the menu is between two tabs, stands as far open as it was', () => {
+  const { ui, step } = fakeInterface(400, 300);
+  step(screen(true), [], 0);
+  step(screen(true), [], 1);
+  step(screen(false));
+  step(screen(true));
+  const [dimmed, shown] = quadsOf(ui);
+  near(dimmed?.alpha, 0.5, 'the dimming whole');
+  near(shown?.red, GREY, 'not lit again');
+  near(shown?.top, 0, 'not cut to a band again');
+  // Gone for a frame while half open, it opens on from there rather than from its seam.
+  step(screen(false), [], 1);
+  step(screen(true));
+  step(screen(true), [], 0.12);
+  step(screen(false));
+  step(screen(true));
+  assert.ok((quadsOf(ui)[1]?.top ?? 0) < 113, 'past half open');
+});
+
+test('a window shut as it unfolds folds from as far as it had come, never first standing whole', () => {
+  const { ui, step } = fakeInterface(400, 300);
+  step(screen(true), [], 0);
+  step(screen(true), [], 0.12);
+  const [scrim, half] = quadsOf(ui);
+  step(screen(false));
+  const [scrimGoing, going] = quadsOf(ui);
+  near(going?.top, half?.top ?? 0, 'the band top as it was');
+  near(going?.bottom, half?.bottom ?? 0, 'the band bottom as it was');
+  near(going?.alpha, half?.alpha ?? 0, 'as faded as it was');
+  near(scrimGoing?.alpha, scrim?.alpha ?? 0, 'its dimming as it was');
+});
+
+test("the dimming that holds its window, as a player's menu's does, fades in with it", () => {
+  const { ui, step } = fakeInterface(400, 300);
+  const held: Node = {
+    children: [
+      {
+        width: 400,
+        height: 300,
+        solid: true,
+        fill: 'rgba(0,0,0,0.5)',
+        float: { to: 'screen' },
+        children: [{ id: 'panel', modal: true, fill: '#808080', width: 200, height: 100 }],
+      },
+    ],
+  };
+  step(held, [], 0);
+  step(held, [], 0.06);
+  const [dimming] = quadsOf(ui);
+  assert.ok(dimming && dimming.alpha > 0 && dimming.alpha < 0.5, 'partway in');
+});
+
+test('a screen filling the view that says it does not unfold is drawn whole from its first frame', () => {
+  const { ui, step } = fakeInterface(400, 300);
+  const full: Node = {
+    children: [
+      { id: 'full', modal: true, unfolds: false, fill: '#808080', width: 400, height: 300, float: { to: 'screen' } },
+    ],
+  };
+  step(full, [], 0);
+  const [whole] = quadsOf(ui);
+  near(whole?.red, GREY, 'never lit');
+  near(whole?.alpha, 1, 'never faded');
+  near(whole?.top, 0, 'never cut to a band');
+});

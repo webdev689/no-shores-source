@@ -304,7 +304,7 @@ export class Interface {
     const laid = layout(shown, view, { face: this.renderer.face, scrollOf });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
-      field: (id) => (this.fields.has(id) ? this.fieldOf(id) : null),
+      field: (id) => this.fields.get(id) ?? null,
       focused: (id) => this.focus === id,
       state: (laid) => (laid.node.id ? this.stateOf(laid.node.id, laid.node.disabled) : 'rest'),
       fieldScroll: this.fieldScroll,

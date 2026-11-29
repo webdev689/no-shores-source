@@ -344,6 +344,8 @@ export class PlaylistView {
         },
         {
           id: 'playlist-screen',
+          // A screen filling the view does not unfold; only framed windows do.
+          unfolds: false,
           label: `${screen.title}, ${screen.port}`,
           solid: true,
           modal: true,

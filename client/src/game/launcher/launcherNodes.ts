@@ -165,6 +165,8 @@ export function launcherNode(ui: Interface, shown: Shown, does: Does): Child {
   });
   return {
     id: LAUNCHER,
+    // A screen filling the view does not unfold; only framed windows do.
+    unfolds: false,
     role: 'window',
     label: 'No Shores',
     solid: true,

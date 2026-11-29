@@ -38,5 +38,6 @@ skin, and names nothing of Daggerfall's ([[Own Work]]).
 ## Our version
 
 `client/src/ui/windowMotion.ts` draws each frame's laid tree, moving each window as it opens or goes, and keeps the
-windows gone as afterimages; the quads take a brightness (`QuadList.bright`). The [[Interface]] note says how it
+windows gone as afterimages; the quads take a brightness (`QuadList.bright`). A screen filling the view does not
+unfold, as DFO's front screen did not ([[Windows Unfold and Fold as DFO's Do]]). The [[Interface]] note says how it
 works.
