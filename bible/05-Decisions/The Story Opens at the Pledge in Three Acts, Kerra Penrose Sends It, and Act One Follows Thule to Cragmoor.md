@@ -207,6 +207,21 @@ story, the owner chose:
 
 > "Gear and Aurem"
 
+Asked what the four fights under the Downs are like, from straight fights, some of the roads' varied kinds, or the
+owner's own, the owner answered:
+
+> "Each fight progresses you deeper into the linear mission"
+
+Asked what the place under the Downs looks like, from natural caves, old workings, or fresh Tithe tunnels, the owner
+chose:
+
+> "Natural caves"
+
+Asked what the player does on the open Downs before going under, from heading straight there, one fight on top, or
+the owner's own, the owner chose:
+
+> "One fight on top"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -229,7 +244,9 @@ story, the owner chose:
 - **The first mission.** Kerra Penrose checks up on the player in Overlook and tells them what they might want to know.
   She describes the Grey Tithe's doings in the Saltgrass Downs, and the mission starts in the Downs, crosses part of it
   and goes on into a place of its own that the open zone cannot reach, as Destiny 1's missions do. That place lies
-  **under the Downs**, and the player reaches it from **a mission panel**.
+  **under the Downs**, in **natural caves** with the Tithe's dig worked into them, and the player reaches it from
+  **a mission panel**. On the open Downs the player fights **once, at the Tithe's guarded way down**. Below, the
+  mission is **linear**: each fight takes the player deeper.
 - **Under the Downs the Grey Tithe dig for a Lattice artifact**, unknown. The player sees only the digging, never
   the artifact, and what it is stays a mystery to them.
 - **The first mission's goal**, its own alone: the player goes after the Tithe's higher ranks for word that will lead
