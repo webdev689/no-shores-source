@@ -18,6 +18,8 @@ const LAYERS = ['far', 'middle', 'near'] as const;
 const UNIFORM_FLOATS = 8 + 2 * 40;
 /** How many plates past the last one sent to the device are drawn ahead of it. */
 const AHEAD = 2;
+/** The longest a plate may take to draw before it is taken as lost. */
+const PAINT_MOST_MS = 30_000;
 
 /** A reel's plates as they are drawn. */
 export interface PlateSource {
@@ -27,8 +29,8 @@ export interface PlateSource {
   readonly ready: Promise<void>;
   /** Whether a plate could not be drawn. */
   readonly failed: boolean;
-  /** Whether plate `index` has been drawn (and perhaps taken already); asking lets go of the plates before it and
-   *  asks for the one after it. */
+  /** Whether plate `index` has been drawn (and perhaps taken already); asking lets go of the plates before the one
+   *  before it and asks for the one after it. */
   has(index: number): boolean;
   /** Plate `index`'s three layers once drawn, handed over for the taker to let go; null until then. Taking a plate
    *  asks for the ones after it. */
@@ -77,14 +79,20 @@ function workerPainter(): PlatePainter {
     else asked?.reject(new Error(done.error));
   };
   worker.addEventListener('message', (event: MessageEvent<PlateDone>) => answer(event.data));
+  worker.addEventListener('messageerror', () => answer({ error: 'a plate could not be sent back' }));
   worker.addEventListener('error', (event) => {
     event.preventDefault();
     answer({ error: event.message || 'the plates worker failed' });
   });
   return {
+    // A plate never answered (a worker lost without an error) fails after PAINT_MOST_MS, so no reel waits forever.
     paint: (job) =>
       new Promise((resolve, reject) => {
-        waiting = { resolve, reject };
+        const timer = setTimeout(() => answer({ error: 'a plate took too long to draw' }), PAINT_MOST_MS);
+        waiting = {
+          resolve: (layers) => (clearTimeout(timer), resolve(layers)),
+          reject: (error) => (clearTimeout(timer), reject(error)),
+        };
         worker.postMessage(job);
       }),
     close: () => worker.terminate(),
@@ -150,10 +158,10 @@ class DrawnPlates implements PlateSource {
   }
 
   has(index: number): boolean {
-    // Asked by the reel as it comes to a plate: those before it are past and let go if never taken, and the next is
-    // drawn, so the drawing keeps up with the reel whether or not each plate has gone to the device yet.
+    // Asked by the reel as it comes to a plate: those before the one it bleeds out of are past and let go if never
+    // taken, and the next is drawn, so the drawing keeps up with the reel whether or not each plate went to the device.
     for (const [passed, layers] of this.held)
-      if (passed < index) {
+      if (passed < index - 1) {
         layers.forEach((layer) => layer.close());
         this.held.delete(passed);
       }

@@ -112,8 +112,6 @@ export function shard(
   );
 }
 
-/** A cluster of `count` shards rooted round `root`, fanning out `size` long about the direction `angle`, larger in
- *  its middle; laid back to front, so the near shards stand over the far. With its red light round it. */
 /** The crystal broken out in a row from `from` to `to`: shards side by side, all grown the one way (`angle`), longest
  *  in the row's middle and shorter toward its ends, a few `size` long. */
 export function row(

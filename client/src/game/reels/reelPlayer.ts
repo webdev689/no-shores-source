@@ -165,12 +165,8 @@ export class ReelPlayer {
           .then(() => {
             // Ended or skipped while the first were drawn: the plates were let go on the way out.
             if (!waiting()) return;
-            try {
-              playing.view = view(gpu, reel, plates);
-            } catch (error) {
-              plates.close();
-              throw error;
-            }
+            // A view that cannot be made goes out as a plate that cannot be drawn, its plates let go on the way.
+            playing.view = view(gpu, reel, plates);
           })
           .catch((error: unknown) => this.undrawn(playing, waiting(), error));
       } catch (error) {

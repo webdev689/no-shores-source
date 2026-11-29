@@ -513,7 +513,7 @@ export function drawChanged(layers: PlateLayers, width: number, height: number, 
     overgrown(context, drawn, tall, growth, light, random, nearest);
   }
   context = layers.near;
-  // A broken doorway at the left near the eye, its jamb and a fallen lintel; rubble and a cluster at the right.
+  // A broken doorway at the left near the eye, its jamb and a fallen lintel; rubble and a row of crystal at the right.
   const jamb: Point[] = [
     [-9, height + 9],
     [-9, -9],

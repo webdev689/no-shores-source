@@ -47,9 +47,11 @@ test('plates are drawn only a little ahead of being shown, and each picture is l
   await settled();
   assert.deepEqual(asked, [0, 1, 2], 'the next drawn as the first is taken');
   assert.equal(plates.take(0), null, 'a plate is handed over once');
-  // The reel come to plate 2 before plate 1 went to the device: plate 1 is past, and plate 3 is asked for.
-  assert.equal(plates.has(2), true);
+  // The reel come to plate 3 before plates 1 and 2 went to the device: plate 1 is past, plate 2 kept as the one 3
+  // bleeds out of, and plate 3 asked for.
+  assert.equal(plates.has(3), false, 'not drawn yet');
   await settled();
+  assert.equal(plates.has(3), true);
   assert.deepEqual(asked, [0, 1, 2, 3], 'the drawing keeps up with the reel');
   assert.deepEqual(closed, [1, 1, 1], 'a plate passed and never taken let go');
   plates.close();

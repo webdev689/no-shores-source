@@ -337,6 +337,20 @@ test("while the reel's time stands still its score and beds fall quiet, and come
   for (let frame = 0; frame < 10; frame++) step(1 / 20);
   assert.ok(music.nodes.filter((each) => each.kind === 'gain').length > gains, 'the score begun again, in step');
   assert.ok((lastTarget(master)?.value ?? 0) > 0, 'the beds back');
+  // A slow device: each frame's time capped short of the clock's, a little lag every frame, never begun again for it.
+  const steady = music.nodes.filter((each) => each.kind === 'gain').length;
+  for (let frame = 0; frame < 100; frame++) step(0.1, 0.125);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, steady, 'a slow lag is let be');
+  // A clock suspended (a phone's interruption): nothing begun again while it stands, once as it runs again.
+  Object.assign(music.audio, { state: 'suspended' });
+  for (let frame = 0; frame < 40; frame++) step(1 / 20, 0);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, steady, 'never while it stands');
+  Object.assign(music.audio, { state: 'running' });
+  step(1 / 20);
+  const resumed = music.nodes.filter((each) => each.kind === 'gain').length;
+  assert.ok(resumed > steady, 'begun again in step once it runs');
+  for (let frame = 0; frame < 40; frame++) step(1 / 20);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, resumed, 'and only once');
   sound.stop();
   // Past every fall, so each song player's own clock lets it go.
   music.audio.currentTime += 1;

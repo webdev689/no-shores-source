@@ -176,9 +176,16 @@ export class ReelSound {
     const music = this.music;
     if (!music) return;
     const clock = music.audio.currentTime;
-    if (this.audioAt !== null) this.drift += clock - this.audioAt - seconds;
+    const running = music.audio.state !== 'suspended' && music.audio.state !== 'closed';
+    if (this.audioAt !== null) {
+      const gap = clock - this.audioAt - seconds;
+      // Counted only while the reel or the clock stands, or across one frame's jump: a slow device's small lag each
+      // frame (its frames' time capped) is let be, so the score is never begun again over and over.
+      if (seconds <= 0 || !running || Math.abs(gap) > OUT_OF_STEP_S) this.drift += gap;
+    }
     this.audioAt = clock;
-    if (seconds <= 0 || Math.abs(this.drift) < OUT_OF_STEP_S) return;
+    // Begun again only on a running clock, once, as the reel moves on.
+    if (seconds <= 0 || !running || Math.abs(this.drift) < OUT_OF_STEP_S) return;
     this.dropMusic(STOP_S);
   }
 

@@ -108,6 +108,8 @@ export async function reelShot(
     player.frame(step, false);
     if (player.reelTime === before) await new Promise((wake) => setTimeout(wake, 20));
   }
+  if (player.reelTime < seconds - 1e-6 && seconds <= timed.total)
+    throw new Error(`the reel stood at ${player.reelTime.toFixed(2)} s, short of ${seconds.toFixed(2)} s`);
   for (let frame = 0; frame < 3; frame++) {
     now += 1 / 60;
     const encoder = device.createCommandEncoder();
