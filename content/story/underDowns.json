@@ -1,47 +1,151 @@
 {
   "scenes": {
     "kerraCheck": [
-      { "who": "kerra", "say": "Still on your feet. Good. I wondered." },
-      { "who": "kerra", "say": "I never gave you my name. It's Kerra. Kerra Penrose." }
+      {
+        "who": "kerra",
+        "say": "Still on your feet, I see. I'm Kerra. Kerra Penrose."
+      },
+      {
+        "who": "kerra",
+        "say": "You should know where you've landed."
+      }
     ],
     "kerraAsks": [
-      { "who": "kerra", "say": "Now. The Tithe have been busy out on the Downs." },
-      { "who": "kerra", "say": "They're digging. Day and night, under guard." }
+      {
+        "who": "kerra",
+        "say": "Now. The Tithe have been busy out on the Downs."
+      },
+      {
+        "who": "kerra",
+        "say": "They're digging. Day and night, under guard."
+      }
     ],
     "kerraDig": [
-      { "who": "kerra", "say": "Nobody knows. They've cut down into the caves under the turf." },
-      { "who": "kerra", "say": "That's not how anyone collects a tenth." }
+      {
+        "who": "kerra",
+        "say": "Nobody knows. They've cut down into the caves under the turf."
+      },
+      {
+        "who": "kerra",
+        "say": "That's not how anyone collects a tenth."
+      }
     ],
     "kerraHask": [
-      { "who": "kerra", "say": "A bailiff called Hask. He seizes ships for them." },
-      { "who": "kerra", "say": "Bailiffs answer to men who answer to Thule." }
+      {
+        "who": "kerra",
+        "say": "A bailiff called Hask. He seizes ships for them."
+      },
+      {
+        "who": "kerra",
+        "say": "Bailiffs answer to men who answer to Thule."
+      }
     ],
-    "kerraWhy": [{ "who": "kerra", "say": "Thule sank you. Men like Hask know where Thule sails." }],
+    "kerraWhy": [
+      {
+        "who": "kerra",
+        "say": "Thule sank you. Men like Hask know where Thule sails."
+      }
+    ],
     "kerraSends": [
-      { "who": "kerra", "say": "Their way down is out on the Downs. It's guarded." },
-      { "who": "kerra", "say": "Bring me whatever Hask carries. I'll be here." }
+      {
+        "who": "kerra",
+        "say": "Their way down is out on the Downs. It's guarded."
+      },
+      {
+        "who": "kerra",
+        "say": "Bring me whatever Hask carries. I'll be here."
+      }
     ],
-    "downsTop": [{ "who": "kerra", "say": "That's their way down. Count the guards before they count you." }],
-    "downsClear": [{ "who": "kerra", "say": "Quick, before they're missed. Down you go." }],
-    "caveFirst": [{ "who": "kerra", "say": "Mind your footing. The Tithe light nothing they can't tax." }],
-    "caveFirstWon": [{ "who": "kerra", "say": "Further down. Listen. Picks." }],
-    "caveSecondWon": [{ "who": "kerra", "say": "They've propped the roof with ship's timber. Stolen, I'd bet." }],
-    "caveThird": [{ "who": "kerra", "say": "Look at the spoil. They've moved half the hill." }],
-    "caveThirdWon": [{ "who": "kerra", "say": "Whatever they want, it's still down there." }],
-    "caveFourth": [{ "who": "kerra", "say": "The air's colder here. Don't touch anything that hums." }],
-    "caveFourthWon": [{ "who": "kerra", "say": "Hask is close. He'll have their orders on him." }],
+    "downsTop": [
+      {
+        "who": "kerra",
+        "say": "That's their way down. Count the guards before they count you."
+      }
+    ],
+    "downsClear": [
+      {
+        "who": "kerra",
+        "say": "Quick, before they're missed. Down you go."
+      }
+    ],
+    "caveFirst": [
+      {
+        "who": "kerra",
+        "say": "Mind your footing. The Tithe light nothing they can't tax."
+      }
+    ],
+    "caveFirstWon": [
+      {
+        "who": "kerra",
+        "say": "Further down. Listen. Picks."
+      }
+    ],
+    "caveSecondWon": [
+      {
+        "who": "kerra",
+        "say": "They've propped the roof with ship's timber. Stolen, I'd bet."
+      }
+    ],
+    "caveThird": [
+      {
+        "who": "kerra",
+        "say": "Look at the spoil. They've moved half the hill."
+      }
+    ],
+    "caveThirdWon": [
+      {
+        "who": "kerra",
+        "say": "Whatever they want, it's still down there."
+      }
+    ],
+    "caveFourth": [
+      {
+        "who": "kerra",
+        "say": "The air's colder here. Don't touch anything that hums."
+      }
+    ],
+    "caveFourthWon": [
+      {
+        "who": "kerra",
+        "say": "Hask is close. He'll have their orders on him."
+      }
+    ],
     "haskWakes": [
-      { "who": "hask", "say": "Another one who will not pay." },
-      { "who": "hask", "say": "Your name goes in my book." }
+      {
+        "who": "hask",
+        "say": "Another one who will not pay."
+      },
+      {
+        "who": "hask",
+        "say": "Your name goes in my book."
+      }
     ],
-    "haskCalls": [{ "who": "hask", "say": "Collectors, to me.", "kind": "bark" }],
+    "haskCalls": [
+      {
+        "who": "hask",
+        "say": "Collectors, to me.",
+        "kind": "bark"
+      }
+    ],
     "haskFalls": [
-      { "who": "hask", "say": "The tenth is owed." },
-      { "who": "kerra", "say": "That paper. Take it. Read it in the light." }
+      {
+        "who": "hask",
+        "say": "The tenth is owed."
+      },
+      {
+        "who": "kerra",
+        "say": "That paper. Take it. Read it in the light."
+      }
     ],
     "kerraOrders": [
-      { "who": "kerra", "say": "That's Thule's hand. It says where to look next." },
-      { "who": "kerra", "say": "It doesn't say why. Rest. I'll find you when it's time." }
+      {
+        "who": "kerra",
+        "say": "That's Thule's hand. It says where to look next."
+      },
+      {
+        "who": "kerra",
+        "say": "It doesn't say why. Rest. I'll find you when it's time."
+      }
     ]
   },
   "talks": {
@@ -49,10 +153,27 @@
       "reel": "expanse",
       "ask": "kerraAsks",
       "replies": [
-        { "kind": "details", "say": "Digging for what?", "scene": "kerraDig" },
-        { "kind": "seek", "say": "Who runs it?", "scene": "kerraHask" },
-        { "kind": "seek", "say": "Why tell me?", "scene": "kerraWhy" },
-        { "kind": "carry", "say": "I'll go.", "scene": "kerraSends", "ends": true }
+        {
+          "kind": "details",
+          "say": "Digging for what?",
+          "scene": "kerraDig"
+        },
+        {
+          "kind": "seek",
+          "say": "Who runs it?",
+          "scene": "kerraHask"
+        },
+        {
+          "kind": "seek",
+          "say": "Why tell me?",
+          "scene": "kerraWhy"
+        },
+        {
+          "kind": "carry",
+          "say": "I'll go.",
+          "scene": "kerraSends",
+          "ends": true
+        }
       ]
     }
   },
@@ -64,73 +185,172 @@
           "picture": "expanse",
           "seed": 1,
           "seconds": 11,
-          "from": [0.5, 0.5, 0.84],
-          "to": [0.47, 0.5, 1.14],
-          "lines": ["Nobody agrees how old this sea is. I stopped asking.", "They call it the Pale Expanse. Nine lands, and all this water."]
+          "from": [
+            0.5,
+            0.5,
+            0.84
+          ],
+          "to": [
+            0.47,
+            0.5,
+            1.14
+          ],
+          "lines": [
+            "Nobody agrees how old this sea is. I stopped asking.",
+            "They call it the Pale Expanse. Nine lands, and all this water."
+          ]
         },
         {
           "picture": "coast",
           "seed": 2,
           "seconds": 10,
-          "from": [0.42, 0.5, 1.12],
-          "to": [0.58, 0.5, 1.12],
-          "lines": ["People here have always kept to the coast.", "There were great ports once, on every shore. Trade, voyages, wars."]
+          "from": [
+            0.42,
+            0.5,
+            1.12
+          ],
+          "to": [
+            0.58,
+            0.5,
+            1.12
+          ],
+          "lines": [
+            "People here have always kept to the coast.",
+            "There were great ports once, on every shore. Trade, voyages, wars."
+          ]
         },
         {
           "picture": "burned",
           "seed": 3,
           "seconds": 9,
-          "from": [0.5, 0.5, 1.18],
-          "to": [0.5, 0.46, 1.0],
-          "lines": ["Three are left standing now.", "The rest burned, or emptied."]
+          "from": [
+            0.5,
+            0.5,
+            1.18
+          ],
+          "to": [
+            0.5,
+            0.46,
+            1.0
+          ],
+          "lines": [
+            "Three are left standing now.",
+            "The rest burned, or emptied."
+          ]
         },
         {
           "picture": "changed",
           "seed": 4,
           "seconds": 11,
-          "from": [0.5, 0.55, 1.0],
-          "to": [0.52, 0.48, 1.22],
-          "lines": ["And some didn't burn. They changed.", "Sailors call what walks there the Lattice. Don't go close."]
+          "from": [
+            0.5,
+            0.55,
+            1.0
+          ],
+          "to": [
+            0.52,
+            0.48,
+            1.22
+          ],
+          "lines": [
+            "And some didn't burn. They changed.",
+            "Sailors call what walks there the Lattice. Don't go close."
+          ]
         },
         {
           "picture": "charts",
           "seed": 5,
           "seconds": 11,
-          "from": [0.46, 0.5, 1.1],
-          "to": [0.54, 0.52, 1.02],
-          "lines": ["Old charts draw coasts that aren't there. Towns are older than their records.", "Ask three people what happened. You'll hear three stories, all sworn true."]
+          "from": [
+            0.46,
+            0.5,
+            1.1
+          ],
+          "to": [
+            0.54,
+            0.52,
+            1.02
+          ],
+          "lines": [
+            "Old charts draw coasts that aren't there. Towns are older than their records.",
+            "Ask three people what happened. You'll hear three stories, all sworn true."
+          ]
         },
         {
           "picture": "tithe",
           "seed": 6,
           "seconds": 12,
-          "from": [0.56, 0.45, 1.0],
-          "to": [0.5, 0.44, 1.12],
-          "lines": ["Then there's the Grey Tithe. Grey canvas, a balance on the flag.", "They take a tenth of every hold on the water.", "Refuse, and they take the ship."]
+          "from": [
+            0.56,
+            0.45,
+            1.0
+          ],
+          "to": [
+            0.5,
+            0.44,
+            1.12
+          ],
+          "lines": [
+            "Then there's the Grey Tithe. Grey canvas, a balance on the flag.",
+            "They take a tenth of every hold on the water.",
+            "Refuse, and they take the ship."
+          ]
         },
         {
           "picture": "ledger",
           "seed": 7,
           "seconds": 8,
-          "from": [0.5, 0.5, 1.2],
-          "to": [0.5, 0.54, 1.05],
-          "lines": ["They write it all down. Every ship, every cargo, every name."]
+          "from": [
+            0.5,
+            0.5,
+            1.2
+          ],
+          "to": [
+            0.5,
+            0.54,
+            1.05
+          ],
+          "lines": [
+            "They write it all down. Every ship, every cargo, every name."
+          ]
         },
         {
           "picture": "ports",
           "seed": 8,
           "seconds": 10,
-          "from": [0.4, 0.5, 1.08],
-          "to": [0.6, 0.5, 1.08],
-          "lines": ["Sunspire still stands, out past the sands. Rimeholt, in the cold.", "Rimeholt is the Tithe's own seat."]
+          "from": [
+            0.4,
+            0.5,
+            1.08
+          ],
+          "to": [
+            0.6,
+            0.5,
+            1.08
+          ],
+          "lines": [
+            "Sunspire still stands, out past the sands. Rimeholt, in the cold.",
+            "Rimeholt is the Tithe's own seat."
+          ]
         },
         {
           "picture": "overlook",
           "seed": 9,
           "seconds": 12,
-          "from": [0.5, 0.45, 1.0],
-          "to": [0.56, 0.4, 1.15],
-          "lines": ["And Overlook. The one port that gives them nothing.", "That's why your ship never made port."]
+          "from": [
+            0.5,
+            0.45,
+            1.0
+          ],
+          "to": [
+            0.56,
+            0.4,
+            1.15
+          ],
+          "lines": [
+            "And Overlook. The one port that gives them nothing.",
+            "That's why your ship never made port."
+          ]
         }
       ]
     }
