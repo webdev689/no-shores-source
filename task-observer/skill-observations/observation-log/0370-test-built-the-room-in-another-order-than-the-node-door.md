@@ -1,5 +1,5 @@
 ---
-id: 367
+id: 370
 title: "A real-node test stood a patrol's room in an order the node's file never does, so a placement rule on ways had nothing to read"
 status: open
 type: open-source
