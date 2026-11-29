@@ -404,6 +404,10 @@ fn vaulted() -> (Room, usize, PlayerId) {
         found.fighter.health = 0.0;
         found.fighter.action = combat::fighter::Action::Dead { elapsed: 0 };
     }
+    // Its hidden vault's walls broken, so its chest opens.
+    for each in &mut room.finds.breakables.list {
+        each.standing = false;
+    }
     room.tick();
     (room, vault, player)
 }
@@ -437,7 +441,9 @@ fn a_vaults_chest_stands_in_its_room_beside_a_chest_for_each_block_and_pays_the_
     let (plain_paid, vault_paid) = (open(&mut room, player, plain), open(&mut room, player, vaults_chest));
     assert!(plain_paid > gear::finds::CHEST.aurem, "a dungeon's chest pays more than a patrol's: {plain_paid}");
     // 60 and 150 Aurem at level 5, grown alike with the level, each rounded.
-    assert!((vault_paid * 2).abs_diff(plain_paid * 5) <= 5, "{plain_paid} and {vault_paid}");
+    // A hidden vault's chest pays twice a vault's.
+    let want = if room.hidden_chest(vaults_chest) { 300 } else { 150 };
+    assert!((vault_paid * 60).abs_diff(plain_paid * want) <= 150, "{plain_paid} and {vault_paid}");
 }
 
 #[test]

@@ -64,6 +64,12 @@ pub fn dungeon_json(text: &[u8]) -> String {
     }
     let laid = Dungeon::forge_within(seed, style, blocks);
     let mut layout = layout_json(&laid, &name);
+    // What a hit breaks there, as its room stands it: each its kind (0 a cracked wall, 1 wood, 2 clay, 3 cloth) and
+    // its box, in the order the snapshot's bits name them.
+    let ground = room::dungeon_ground::DungeonGround::of_room(&laid);
+    let breakables: Vec<Value> =
+        ground.iter().flat_map(|ground| ground.breakables()).map(|(kind, at)| json!([kind as u8, at])).collect();
+    layout["breakables"] = Value::Array(breakables);
     // An Elite Dungeon's encounters, laid by the room's own rules from the same dungeon.
     if found.place.is_some() {
         layout["encounters"] = encounters_json(&room::encounter_plan::plan_encounters(&laid));
@@ -418,6 +424,7 @@ mod tests {
                     "arrival",
                     "balustrades",
                     "boxes",
+                    "breakables",
                     "cell",
                     "cellLooks",
                     "ceilings",
@@ -483,6 +490,13 @@ mod tests {
                     assert!((0.0..=5.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the six");
                 }
                 assert_eq!(laid["boxes"].as_array().unwrap().len(), native.boxes().len());
+                // The hidden vault's walls first, a cracked wall each, as the room's breakables are listed.
+                let walls = native.hidden_walls();
+                let breakables = laid["breakables"].as_array().unwrap();
+                for (read, wall) in breakables.iter().zip(&walls) {
+                    assert_eq!(*read, serde_json::json!([0, wall]), "a cracked wall and its box");
+                }
+                assert!(breakables.len() >= walls.len() && !walls.is_empty());
                 assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
                 let landmarks = laid["landmarks"].as_array().unwrap();
                 assert_eq!(landmarks.len(), native.landmarks.len());

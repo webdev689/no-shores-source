@@ -119,6 +119,7 @@ export function hearRoom(
     snapshot: (snapshot) => {
       received(snapshot);
       held.cache = cacheOf(snapshot.cache);
+      held.broken = snapshot.broken ?? [];
       heardRun(held, snapshot, own());
       held.plots = snapshot.outpost;
       [held.ships, held.taken] = [snapshot.ships, new Set(snapshot.taken)];
@@ -302,6 +303,7 @@ export const unheard = () => ({
   darkness: false,
   reviving: [] as readonly Reviving[],
   encounter: null as EncounterSeen | null,
+  broken: [] as readonly number[],
   plots: 0,
   passage: null as PassageSeenState | null,
   breach: null as BreachSeen | null,

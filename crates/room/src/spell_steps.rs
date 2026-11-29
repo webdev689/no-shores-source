@@ -72,6 +72,7 @@ impl Room {
                 }
             }
             "duskDaggers" if spell.age.is_multiple_of(ticks(def.every_s).max(1)) => {
+                self.break_near(spell.caster, spell.at, (spell.radius, SPELL_HEIGHT), None);
                 for foe in self.foes_near(spell.at, spell.radius, SPELL_HEIGHT) {
                     if self.spell_strikes(&spell, foe, spell.at, def.damage).is_some() {
                         self.give(foe, Status::Expose, Some(spell.last(Status::Expose.ticks())), Some(spell.caster));
@@ -103,6 +104,9 @@ impl Room {
             orb.velocity = way.map(|part| part * def.speed);
         }
         orb.at = moved(orb.at, orb.velocity);
+        if self.break_at(orb.caster, orb.at, STRIKE_REACH) {
+            return None;
+        }
         let struck = self
             .foes
             .iter()
@@ -120,6 +124,7 @@ impl Room {
     fn step_flare(&mut self, flare: &mut Spell) {
         let def = flare.def;
         flare.at = moved(flare.at, flare.velocity);
+        self.break_near(flare.caster, flare.at, (def.width, SPELL_HEIGHT), None);
         for foe in self.foes_near(flare.at, def.width, SPELL_HEIGHT) {
             if flare.struck.contains(&foe) {
                 continue;
@@ -154,6 +159,9 @@ impl Room {
         }
         bolt.velocity = toward(bolt.at, chest).map(|part| part * def.speed);
         bolt.at = moved(bolt.at, bolt.velocity);
+        if self.break_at(bolt.caster, bolt.at, STRIKE_REACH) {
+            return None;
+        }
         bolt.age += 1;
         (bolt.age < bolt.life).then_some(bolt)
     }

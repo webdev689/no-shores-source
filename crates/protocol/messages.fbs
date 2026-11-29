@@ -686,6 +686,9 @@ table Snapshot {
   // On land, while a boss's ring stands round its fight: its middle's x and y and its radius, metres
   // (crates/room/src/boss_ring.rs). Empty while it is down, and in any other room.
   boss_ring: [double];
+  // In a dungeon's room, what a hit breaks there broken (crates/room/src/breakables.rs): a bit each in the room's order,
+  // the hidden vault's walls first, eight to a byte, lowest bit first; sent whole in each snapshot. Empty with none.
+  broken: [ubyte];
 }
 
 // A passage zone's deal for one player: its key (crates/passage's `Deal::key`), whether it is done, its dead lamps

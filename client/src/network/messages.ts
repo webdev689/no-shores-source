@@ -295,6 +295,9 @@ export type FromRoomMessage =
       readonly passage?: PassageSeenState | null;
       /** A boss's ring standing round its fight: its middle's x, y and radius; null while down and elsewhere. */
       readonly bossRing?: readonly [number, number, number] | null;
+      /** In a dungeon's room, what a hit breaks there broken: a bit each in the room's order, eight to a byte, lowest
+       *  bit first (crates/room/src/breakables.rs); empty in any other. */
+      readonly broken?: readonly number[];
     } & FleetPart &
       HarbourPart)
   | ({ readonly kind: 'gear' } & GearState)
@@ -490,6 +493,7 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       arrivals: arrivalsOf(snapshot),
       passage: passageSeenOf(snapshot),
       bossRing: ringOf(snapshot.bossRingArray()),
+      broken: Array.from(snapshot.brokenArray() ?? []),
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
     };

@@ -7,12 +7,15 @@ import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts'
 export const FIND_ASKS = { openFind: 81 } as const;
 
 /** A chest standing for the player: its number, the middle of its foot (x, y, z), the way its front faces (radians
- *  clockwise from north), and whether it is a dungeon's vault's, the finer chest in gold. */
+ *  clockwise from north), whether it is a dungeon's vault's, the finer chest in gold, whether that vault is the
+ *  hidden one's, and whether it is shut behind its walls, every one standing. */
 export interface GearChest {
   readonly number: number;
   readonly at: readonly [number, number, number];
   readonly facing: number;
   readonly vault: boolean;
+  readonly hidden?: boolean;
+  readonly shut?: boolean;
 }
 
 /** A container searchable for the player: its number, its box across (west, north, east, south), its foot and its
@@ -41,14 +44,17 @@ const runs = (numbers: readonly number[], size: number): number[][] =>
     numbers.slice(place * size, place * size + size),
   );
 
-/** The finds a gear message carries: six numbers a chest, eight a container. */
+/** The finds a gear message carries: six numbers a chest (its last 0 plain, 1 a vault's, 2 the hidden vault's, 3 that
+ *  one shut behind its walls), eight a container. */
 export function findsOf(gear: Gear): Required<FindState> {
   const chests = runs(Array.from(gear.chestsArray() ?? []), 6).map(
     ([number = 0, x = 0, y = 0, z = 0, facing = 0, vault = 0]) => ({
       number,
       at: [x, y, z] as const,
       facing,
-      vault: vault === 1,
+      vault: vault >= 1,
+      hidden: vault >= 2,
+      shut: vault === 3,
     }),
   );
   const held = Array.from(gear.searchablesArray() ?? []);

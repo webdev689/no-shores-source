@@ -61,6 +61,7 @@ fn bare() -> Snapshot<'static> {
         taken: &[],
         passage: None,
         boss_ring: None,
+        broken: &[],
     }
 }
 

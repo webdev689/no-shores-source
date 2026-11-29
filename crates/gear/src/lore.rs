@@ -30,6 +30,9 @@ pub enum Found {
     /// As a Breach's encounter is first won, or its hidden chest first opened: the Breach's id and the find's key
     /// (`crate::breach`).
     Breach { breach: String, find: String },
+    /// As a dungeon's hidden vault's chest is opened: the first chapter of its kind the character does not hold, in
+    /// reading order.
+    HiddenVault,
 }
 
 /// A chapter as the rules read it: its id within its book, and where it is found.
@@ -125,7 +128,7 @@ impl LoreDef {
             }
             for chapter in &book.chapters {
                 let said = match &chapter.found {
-                    Found::Story | Found::Lamp => None,
+                    Found::Story | Found::Lamp | Found::HiddenVault => None,
                     Found::Quest { quest, task } => {
                         let def = quests().quests.iter().find(|def| def.id == *quest);
                         let there = def.is_some_and(|def| def.tasks.iter().any(|it| it.id == *task));
@@ -198,13 +201,24 @@ impl Character {
                 Found::Story => self.story.prologue,
                 Found::Quest { quest, task } => self.task_done(quest, task),
                 Found::Lamp => !self.activity.this_week.passage_lamps.is_empty(),
-                Found::Place { .. } | Found::Breach { .. } => false,
+                Found::Place { .. } | Found::Breach { .. } | Found::HiddenVault => false,
             })
             .map(|(key, _)| key)
             .collect();
         for key in due {
             self.keep_lore(&key);
         }
+    }
+
+    /// Opening a hidden vault's chest: keeps the first chapter found so the character does not hold, in the file's
+    /// reading order, and answers it; none once they hold them all.
+    pub fn find_hidden_lore(&mut self, defs: &LoreDef) -> Option<String> {
+        let next = defs
+            .chapters()
+            .find(|(key, found)| **found == Found::HiddenVault && !self.finds_lore(key))
+            .map(|(key, _)| key)?;
+        self.keep_lore(&next);
+        Some(next)
     }
 
     /// Whether a quest's task, by their ids, is done: its road is done, or walked past it.

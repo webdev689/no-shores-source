@@ -390,6 +390,7 @@ impl Room {
         let (def, feet) = (lash.def, feet_of(caster));
         let half = def.cone_degrees.to_radians() / 2.0;
         let longer = lash.fragment("conduction").map_or(1.0, |conduction| conduction.charge_times);
+        self.break_near(lash.caster, feet, (def.reach, SPELL_HEIGHT), Some((caster.aim, half)));
         for foe in self.foes_near(feet, def.reach, SPELL_HEIGHT) {
             let Some(body) = self.foes.get(&foe).map(|found| found.fighter.body) else { continue };
             if off(caster.aim, bearing([feet[0], feet[1]], [body.x, body.y])) > half {

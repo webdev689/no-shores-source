@@ -84,7 +84,9 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
             };
             let standing = |(number, &[min_x, min_y, max_x, max_y, bottom, top]): (usize, &[f64; 6])| {
                 let small = max_x - min_x <= FREE_MOST_M && max_y - min_y <= FREE_MOST_M;
-                let free = ground.loose.contains(&number) || (small && !ground.jambs.contains(&number));
+                // The hidden vault's walls are kept whole, as the jambs are, so no path cuts past their ends.
+                let walled = ground.jambs.contains(&number) || number >= ground.forged;
+                let free = ground.loose.contains(&number) || (small && !walled);
                 let ((min_x, max_x), (min_y, max_y)) = if free {
                     (trimmed(min_x, max_x), trimmed(min_y, max_y))
                 } else {
@@ -134,13 +136,15 @@ fn spread(dungeon: &Dungeon, rooms: &[usize], most: usize) -> Vec<usize> {
     Vec::new()
 }
 
-/// The rooms that stand a band, by walk from the way in: every room past the way in's but the end. When their bands
-/// and the Reeve would pass `most`, the rooms of the main way first, the most that fit spread evenly along it; then
-/// each vault while foes remain, so its room is guarded; then the others, spread evenly along the walk.
+/// The rooms that stand a band, by walk from the way in: every room past the way in's but the end and the hidden vault.
+/// When their bands and the Reeve would pass `most`, the rooms of the main way first, the most that fit spread evenly
+/// along it; then each vault while foes remain, so its room is guarded; then the others, spread evenly along the walk.
 fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
     let end = dungeon.end();
     let mut rooms: Vec<usize> =
         (0..dungeon.rooms.len()).filter(|&room| room != end && room != dungeon.way_in.room).collect();
+    // Nothing waits in the hidden vault: its walls keep every foe out.
+    rooms.retain(|&room| Some(room) != dungeon.hidden);
     rooms.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
     let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
     let on_way = |room: &usize| dungeon.rooms[*room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
@@ -189,7 +193,7 @@ impl Room {
         end: (u8, Rank),
         run: Option<Run>,
     ) -> Option<Self> {
-        let floor = Floor::of_dungeon(dungeon)?;
+        let floor = Floor::of_dungeon_room(dungeon)?;
         // An Elite Dungeon, whose end is its Boss, lays its encounters: an Ascent's pads are the blocks a body climbs.
         let plan = (end.1 == Rank::Boss).then(|| crate::encounter_plan::plan_encounters(dungeon));
         let mut pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
@@ -214,6 +218,7 @@ impl Room {
         let kept: Vec<usize> = plan.iter().flat_map(|plan| plan.seals.iter().map(|seal| seal.room)).collect();
         if let Floor::Dungeon(ground) = &room.floor {
             room.finds = crate::finds::Finds::of_dungeon(dungeon, ground, &kept);
+            room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(dungeon, ground);
         }
         if let Some(plan) = plan {
             room.lay_encounters(plan, levels);

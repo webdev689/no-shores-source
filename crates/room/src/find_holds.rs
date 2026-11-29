@@ -49,7 +49,7 @@ impl Room {
     }
 
     /// Why `player` may not open a find now, as its answer's code: it stands not, or not for them (opened already),
-    /// they are down, out of its reach, or on horseback.
+    /// it is the hidden vault's and every wall of its room stands, they are down, out of its reach, or on horseback.
     pub(crate) fn find_refused(&self, player: PlayerId, number: u32) -> Option<u8> {
         let Some(standing) = self.finds.standing(number) else { return Some(OUT_OF_REACH) };
         let (Some(fighter), Some(found)) = (self.fighter(player), self.players.get(&player)) else {
@@ -62,7 +62,9 @@ impl Room {
             Standing::Holder(holder) => (off_box(&holder, body), holder[4], SEARCH_REACH),
         };
         let far = across > reach || (fighter.body.z - foot).abs() > FIND_HEIGHT;
-        if dead || far || self.opened_by(player).contains(&number) {
+        // The hidden vault's chest opens only once a wall of its room is broken.
+        let walled = self.finds.chest_find(number) == Find::HiddenChest && self.finds.breakables.hidden_shut();
+        if dead || far || walled || self.opened_by(player).contains(&number) {
             Some(OUT_OF_REACH)
         } else if found.mounted {
             Some(MOUNTED)
@@ -105,7 +107,7 @@ impl Room {
         let Some(standing) = self.finds.standing(number) else { return };
         let (level, resource, difficulty, source) =
             (self.find_level(), self.resource_here(), self.difficulty, self.source);
-        let dice = self.dice(player);
+        let (dice, lore) = (self.dice(player), self.lore());
         let Some(found) = self.players.get_mut(&player) else { return };
         self.finds.by_player.entry(player).or_default().push(number);
         self.finds.last_paid.insert(player, number);
@@ -119,6 +121,10 @@ impl Room {
         let spoils = crate::drops::laid(&mut found.character, |character| {
             character.find(kind, (level, difficulty), resource, source, &dice).vestiges
         });
+        // A hidden vault's chest holds a chapter of the walls' book too.
+        if kind == Find::HiddenChest {
+            found.character.find_hidden_lore(lore);
+        }
         found.gear_changed = true;
         let body = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
         match standing {

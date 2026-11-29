@@ -34,6 +34,12 @@ pub struct DungeonGround {
     pub(crate) loose: core::ops::Range<usize>,
     solid_storeys: Vec<usize>,
     pub(crate) near: Vec<Vec<usize>>,
+    /// How many of the solids the Forge's boxes are: those after them are the hidden vault's walls, which the bake
+    /// keeps whole. And each solid broken down, which nothing meets (`breakables.rs`).
+    pub(crate) forged: usize,
+    pub(crate) down: Vec<bool>,
+    /// The solids a hit breaks, each its number and what it is, in the order the snapshot's bits name them.
+    pub(crate) breakable: Vec<(usize, breakables::Kind)>,
 }
 
 /// How far a point stands from a rectangle: outside, the distance to it; inside, less than nothing by the distance to
@@ -86,6 +92,7 @@ impl DungeonGround {
         let spans = (0..plane).map(|at| dungeon.spans(at)).collect();
         let (storeys, stairs) = (dungeon.storeys, dungeon.stairs.clone());
         let (jambs, loose) = dungeon.jamb_and_loose_boxes();
+        let (forged, down) = (solids.len(), vec![false; solids.len()]);
         Some(Self {
             planes,
             cell,
@@ -100,7 +107,74 @@ impl DungeonGround {
             loose,
             solid_storeys,
             near,
+            forged,
+            down,
+            breakable: Vec::new(),
         })
+    }
+
+    /// The ground of a dungeon as its room stands it: the Forge's, with the hidden vault's walls standing in its
+    /// doorways after its boxes.
+    #[must_use]
+    pub fn of_room(dungeon: &Dungeon) -> Option<Self> {
+        let mut ground = Self::of(dungeon)?;
+        for wall in dungeon.hidden_walls() {
+            ground.breakable.push((ground.solids.len(), breakables::Kind::Wall));
+            ground.add_solid(wall, dungeon.storey_at(wall[4]));
+        }
+        Some(ground)
+    }
+
+    /// Adds a solid standing on a storey, met as every other.
+    fn add_solid(&mut self, solid: [f64; 6], storey: usize) {
+        let number = self.solids.len();
+        let reach = TUNING.radius;
+        let first = |low: f64| ((low - reach) / self.cell).floor().max(0.0) as usize;
+        let last = |high: f64, count: usize| (((high + reach) / self.cell).floor().max(0.0) as usize).min(count - 1);
+        for row in first(solid[1])..=last(solid[3], self.rows) {
+            for column in first(solid[0])..=last(solid[2], self.columns) {
+                self.near[row * self.columns + column].push(number);
+            }
+        }
+        self.solids.push(solid);
+        self.solid_storeys.push(storey);
+        self.down.push(false);
+    }
+
+    /// What a hit breaks here, each what it is and its box, in the order the snapshot's bits name them.
+    pub fn breakables(&self) -> impl Iterator<Item = (breakables::Kind, [f64; 6])> + '_ {
+        self.breakable.iter().map(|&(solid, kind)| (kind, self.solids[solid]))
+    }
+
+    /// Breaks down each breakable a bit says is broken and stands each other, a bit each in their order, eight to a
+    /// byte, lowest bit first, as the snapshot carries them: how a page's prediction keeps the room's solids.
+    pub fn set_broken(&mut self, bits: &[u8]) {
+        for nth in 0..self.breakable.len() {
+            let broken = bits.get(nth / 8).is_some_and(|byte| byte & (1 << (nth % 8)) != 0);
+            self.set_down(self.breakable[nth].0, broken);
+        }
+    }
+
+    /// Breaks a solid down, or stands it again: one down is met by nothing, neither a body, a line nor a shot.
+    pub(crate) fn set_down(&mut self, number: usize, down: bool) {
+        if let Some(kept) = self.down.get_mut(number) {
+            *kept = down;
+        }
+    }
+
+    /// The room feet stand in, if they stand in one.
+    pub(crate) fn room_at_feet(&self, at: [f64; 3]) -> Option<usize> {
+        let column = self.column_at(at[0], at[1])?;
+        let storey = self.storey_of_feet(at[0], at[1], at[2]);
+        match self.cells.get(storey * self.columns * self.rows + column) {
+            Some(&Cell::Room(number)) => Some(usize::from(number)),
+            _ => None,
+        }
+    }
+
+    /// The solids near a column that stand.
+    pub(crate) fn standing_near(&self, column: usize) -> impl Iterator<Item = usize> + '_ {
+        self.near[column].iter().copied().filter(|&number| !self.down[number])
     }
 
     /// The solids, each (min x, min y, max x, max y, bottom, top).
@@ -211,7 +285,7 @@ impl DungeonGround {
                 nearest = nearest.min(apart_from(x, y, west, north, west + self.cell, north + self.cell));
             }
         }
-        for &number in self.near[at].iter().filter(|&&number| self.on_storey(number, storey)) {
+        for number in self.standing_near(at).filter(|&number| self.on_storey(number, storey)) {
             let [min_x, min_y, max_x, max_y, _, _] = self.solids[number];
             nearest = nearest.min(apart_from(x, y, min_x, min_y, max_x, max_y));
         }
@@ -293,7 +367,7 @@ impl DungeonGround {
                 .solids
                 .iter()
                 .enumerate()
-                .filter(|(number, _)| self.on_storey(*number, storey) && !skipped(*number))
+                .filter(|(number, _)| self.on_storey(*number, storey) && !skipped(*number) && !self.down[*number])
                 .all(|(_, solid)| {
                     crate::dungeon_lines::clear_of([solid[0], solid[1], solid[2], solid[3]], from, to, keep)
                 })
@@ -303,9 +377,9 @@ impl DungeonGround {
     fn ground_below(&self, x: f64, y: f64, reach: f64, solids: bool) -> Option<f64> {
         let column = self.column_at(x, y)?;
         let floors = self.spans[column].iter().map(|span| self.span_floor(span, x, y));
-        let tops = self.near[column]
-            .iter()
-            .map(|&number| self.solids[number])
+        let tops = self
+            .standing_near(column)
+            .map(|number| self.solids[number])
             .filter(|&[min_x, min_y, max_x, max_y, bottom, _]| {
                 solids && bottom <= reach && x >= min_x && x <= max_x && y >= min_y && y <= max_y
             })
@@ -381,6 +455,10 @@ impl Terrain for DungeonGround {
         self.first_entry(from, to)
     }
 }
+
+/// What a hit breaks, the hidden vault's walls among them: a module of the ground, whose solids they are.
+#[path = "breakables.rs"]
+pub mod breakables;
 
 #[cfg(test)]
 #[path = "dungeon_ground_tests.rs"]

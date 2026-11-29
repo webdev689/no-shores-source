@@ -320,6 +320,7 @@ pub(crate) fn snapshot<'snapshot>(
         taken: &[],
         passage: None,
         boss_ring: None,
+        broken: &[],
     }
 }
 
@@ -655,6 +656,19 @@ fn a_dungeons_cache_crosses_in_its_snapshot_and_no_other_room_sends_one() {
     };
     assert_eq!(read(&plain), None);
     assert_eq!(read(&Snapshot { cache: &cache, ..plain }), Some(cache.to_vec()));
+}
+
+#[test]
+fn what_a_hit_broke_crosses_whole_in_each_snapshot_and_a_room_with_nothing_to_break_sends_none() {
+    let none = crate::public_wire_tests::public();
+    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let read = |snapshot: &Snapshot<'_>| {
+        let bytes = snapshot_bytes(snapshot);
+        let message = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message");
+        message.snapshot().expect("a snapshot").broken().map(|bits| bits.iter().collect::<Vec<u8>>())
+    };
+    assert_eq!(read(&plain), None);
+    assert_eq!(read(&Snapshot { broken: &[0b101, 0b1], ..plain }), Some(vec![0b101, 0b1]));
 }
 
 #[test]

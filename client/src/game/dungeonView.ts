@@ -17,6 +17,7 @@ import { dungeonBook, type SmallBook } from './dungeonBook.ts';
 import { propPlans } from './dungeonCells.ts';
 import { CLUSTER_COUNT, LightClusters, MOST_LISTED } from './dungeonClusters.ts';
 import { type Cache, chestMesh, chestsMesh, foundChest } from './dungeonChest.ts';
+import { type BreakableShown, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
 import type { ChestDrawn } from './finds.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type StyleKey } from './dungeonLayout.ts';
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
@@ -80,6 +81,9 @@ type Drawn = {
   /** The chests the dungeon stands for the player to find, and what they were last built from. */
   finds: Buffers | null;
   findsShown: string;
+  /** What a hit breaks, standing, falling or broken, and what it was last built from. */
+  breaks: Buffers | null;
+  breaksShown: string;
   /** The still water over the Ascents' floors whose seals hold, and which those are, as last built. */
   water: Buffers | null;
   drowned: string;
@@ -276,6 +280,8 @@ export class DungeonView {
       shown: null,
       finds: null,
       findsShown: '',
+      breaks: null,
+      breaksShown: '',
       water: null,
       drowned: '',
       nearest: null,
@@ -320,11 +326,24 @@ export class DungeonView {
     const drawn = this.drawn;
     if (!drawn) return;
     const shown = chests.map(foundChest);
-    const key = shown.map((chest) => `${chest.x},${chest.y},${(chest.lid ?? 0).toFixed(2)},${chest.vault}`).join(';');
+    const key = shown
+      .map((chest) => `${chest.x},${chest.y},${(chest.lid ?? 0).toFixed(2)},${chest.vault},${chest.hidden}`)
+      .join(';');
     if (key === drawn.findsShown) return;
     drawn.findsShown = key;
     for (const buffer of [drawn.finds?.vertices, drawn.finds?.indices]) buffer?.destroy();
     drawn.finds = shown.length > 0 ? this.buffersOf(chestsMesh(shown, drawn.wood), drawn.book) : null;
+  }
+
+  /** What a hit breaks as drawn now (dungeonBreakables.ts), built again only as one stands, breaks or falls. */
+  setBreakables(shown: readonly BreakableShown[]): void {
+    const drawn = this.drawn;
+    if (!drawn) return;
+    const key = breakablesKey(shown);
+    if (key === drawn.breaksShown) return;
+    drawn.breaksShown = key;
+    for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
+    drawn.breaks = shown.length > 0 ? this.buffersOf(breakablesMesh(drawn.layout, shown), drawn.book) : null;
   }
 
   /** An Elite Dungeon's encounters as the room last said: its drowned floors' water built again only as a seal over
@@ -404,10 +423,10 @@ export class DungeonView {
     this.drawMeshes(pass, drawn);
   }
 
-  /** Draws the floor, the cache's chest, the chests to find, the drowned floors' water and a passage's pieces with the
-   *  pipeline set. */
+  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water and a
+   *  passage's pieces with the pipeline set. */
   private drawMeshes(pass: GPURenderPassEncoder, drawn: Drawn): void {
-    for (const buffers of [drawn.floor, drawn.chest, drawn.finds, drawn.water, drawn.pieces]) {
+    for (const buffers of [drawn.floor, drawn.chest, drawn.finds, drawn.breaks, drawn.water, drawn.pieces]) {
       if (!buffers) continue;
       pass.setVertexBuffer(0, buffers.vertices);
       pass.setIndexBuffer(buffers.indices, 'uint32');
@@ -433,6 +452,8 @@ export class DungeonView {
       drawn.chest?.indices,
       drawn.finds?.vertices,
       drawn.finds?.indices,
+      drawn.breaks?.vertices,
+      drawn.breaks?.indices,
       drawn.water?.vertices,
       drawn.water?.indices,
       drawn.pieces?.vertices,

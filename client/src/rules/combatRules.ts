@@ -69,6 +69,9 @@ export interface CombatRules {
   /** Keeps a Breach's run for every later prediction: open ground under its blocks as its room stands them at room tick
    *  `tick` with the seals `open` (a bit each), made anew only as a seal or a slab changes; true if it was. */
   setBreach(open: number, tick: number): boolean;
+  /** Breaks down in the dungeon predicted on what the snapshot's bits say a hit broke there, and stands the rest
+   *  again (crates/room/src/breakables.rs); false where the ground is no dungeon's. */
+  setBroken(bits: readonly number[]): boolean;
   /** Stands every later prediction on the rim round a course laid over the sea, as the sea room holds its bodies
    *  (`Floor::Sea`), made from these blocks by the rules; false if they are not blocks. */
   setRim(blocks: readonly Block[]): boolean;
@@ -105,6 +108,7 @@ interface FightExports {
   fighter_passage(address: number, length: number): number;
   fighter_heights(address: number, length: number): number;
   fighter_breach(open: number, tick: number): number;
+  fighter_broken(address: number, length: number): number;
   fighter_rim(address: number, length: number): number;
   fighter_predict(address: number, length: number): bigint;
   fighter_arms(address: number, length: number): number;
@@ -177,6 +181,10 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
       return lend(floatBytes(floats), (address) => exports.fighter_heights(address, floats.byteLength)) === 1;
     },
     setBreach: (open, tick) => exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1,
+    setBroken: (bits) => {
+      const bytes = Uint8Array.from(bits);
+      return lend(bytes, (address) => exports.fighter_broken(address, bytes.length)) === 1;
+    },
     predict: (fighter, intent, id, arms, view) => {
       const floats = new Float64Array(sizes.fighter + sizes.intent + 2 + view.length * (sizes.glance + 1));
       floats.set(fighter, 0);

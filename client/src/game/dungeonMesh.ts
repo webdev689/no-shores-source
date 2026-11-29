@@ -20,7 +20,8 @@ export const HEAD_M = 0.3;
 export const ROLE = { wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 } as const;
 /** Archives that stand for no picture of their own: a flame's glow, drawn as a colour; the portal's face, which wears
  *  the end room's wall; candle wax; an ember's, a lantern's glass a crystal's and a fungus cap's glow; still water,
- *  dark and catching the lights; the daylight down an open mouth; and a vault chest's gold. */
+ *  dark and catching the lights; the daylight down an open mouth; a vault chest's gold and the hidden vault's chest's
+ *  silver; and a cracked wall's soot and dust. */
 export const COLOUR = {
   glow: -2,
   portal: -3,
@@ -37,6 +38,9 @@ export const COLOUR = {
   bone: -14,
   shroud: -15,
   eyes: -16,
+  soot: -17,
+  dust: -18,
+  silver: -19,
 } as const;
 /** The textures' ironwork (archive 93), for the torches' brackets and the cache's bands. */
 export const IRON: Picture = [93, 0];

@@ -15,6 +15,7 @@ pub enum Find {
     Chest,
     DungeonChest,
     VaultChest,
+    HiddenChest,
     Search,
 }
 
@@ -42,6 +43,11 @@ pub const DUNGEON_CHEST: Holds =
 /// one time in four, still under a Boss's drop (a sure Vestige and a sure item in a Boss's colours).
 pub const VAULT_CHEST: Holds =
     Holds { aurem: 150, resource: [4, 6], resource_chance: 1.0, vestige: 1.0, item: 0.25, rank: 4 };
+/// The hidden vault's chest, behind cracked walls: the best a dungeon holds, twice a vault's Aurem and its chance of an
+/// item, its Vestige sure and coloured as a Boss's, a rank above a vault's, its resource one more each way; still
+/// under a Boss's own drop, which gives a sure item.
+pub const HIDDEN_CHEST: Holds =
+    Holds { aurem: 300, resource: [5, 7], resource_chance: 1.0, vestige: 1.0, item: 0.5, rank: 5 };
 /// A container searched: a Major kill's Aurem, one of the resource one time in two, and a Vestige one time in twenty,
 /// coloured as a Minor's.
 pub const SEARCH: Holds = Holds { aurem: 8, resource: [1, 1], resource_chance: 0.5, vestige: 0.05, item: 0.0, rank: 1 };
@@ -53,6 +59,7 @@ impl Find {
             Find::Chest => CHEST,
             Find::DungeonChest => DUNGEON_CHEST,
             Find::VaultChest => VAULT_CHEST,
+            Find::HiddenChest => HIDDEN_CHEST,
             Find::Search => SEARCH,
         }
     }

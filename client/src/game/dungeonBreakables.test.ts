@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { startRoomDoor } from '../../../server/roomDoor.ts';
+import {
+  BREAK_CUES,
+  BREAKABLE,
+  BreaksSeen,
+  breakablesMesh,
+  brokenAt,
+  CRUMBLE_S,
+  doorwayOf,
+} from './dungeonBreakables.ts';
+import type { DungeonLayout } from './dungeonLayout.ts';
+import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
+import { readStoreys } from './dungeonMap/mapStoreys.ts';
+import { COLOUR, lookAt } from './dungeonMesh.ts';
+import { findMarks, findUse } from './finds.ts';
+import { EVENT } from '../combat/cues.ts';
+import type { GearState } from '../network/gearMessages.ts';
+
+const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const compiled = new WebAssembly.Module(
+  await readFile(MODULE).catch(() => {
+    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
+  }),
+);
+
+/** A patrol's first dungeon as the room-wasm door lays it, its breakables with it. */
+const layout = JSON.parse(
+  startRoomDoor(compiled).dungeon('saltgrass-downs', 'The Saltgrass Downs', 0),
+) as DungeonLayout;
+const walls = (layout.breakables ?? []).filter(([kind]) => kind === BREAKABLE.wall);
+
+/** The highest point and the pictures a mesh's parts wear. */
+function measured(shown: Parameters<typeof breakablesMesh>[1]) {
+  const model = breakablesMesh(layout, shown);
+  let top = -Infinity;
+  for (let vertex = 2; vertex < model.positions.length; vertex += 3) top = Math.max(top, model.positions[vertex] ?? 0);
+  return { top, archives: new Set(model.parts.map((part) => part.archive)), parts: model.parts };
+}
+
+test("every dungeon's hidden vault stands its cracked walls, which the layout names first", () => {
+  assert.ok(walls.length > 0, 'a wall at least');
+  assert.deepEqual(
+    (layout.breakables ?? []).slice(0, walls.length).map(([kind]) => kind),
+    walls.map(() => BREAKABLE.wall),
+    'the walls first',
+  );
+});
+
+test("a standing wall is drawn in its room's own wall picture, cracked dark from its foot to near its lintel", () => {
+  const seen = new BreaksSeen();
+  const { shown, broke } = seen.frame(layout.breakables ?? [], [], 0);
+  assert.deepEqual(broke, [], 'nothing heard');
+  const [kind, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
+  const drawn = measured([{ kind, solid: wall, index: 0, fallen: null }]);
+  assert.ok(Math.abs(drawn.top - wall[5]) < 1e-6, 'up to its frame');
+  assert.ok(drawn.archives.has(COLOUR.soot), 'its cracks');
+  const stone = drawn.parts.filter((part) => part.archive >= 0);
+  assert.ok(stone.length > 0, 'its stone');
+  // The stone is the one the doorway's room wears, from the book the dungeon is drawn from.
+  const looks = new Set(layout.frames.map(([cell]) => `${lookAt(layout, cell).set}.${lookAt(layout, cell).wall}`));
+  assert.ok(
+    stone.every((part) => looks.has(`${part.archive}.${part.record}`)),
+    "a doorway's own wall",
+  );
+  assert.equal(shown[0]?.fallen, null, 'it stands');
+});
+
+test('a wall the snapshot says broke falls over its crumble, is heard, and lies as low rubble until it stands again', () => {
+  const seen = new BreaksSeen();
+  const laid = layout.breakables ?? [];
+  seen.frame(laid, [], 0);
+  const broke = seen.frame(laid, [1], 10);
+  assert.deepEqual(
+    broke.broke.map((each) => each.cue),
+    [BREAK_CUES[BREAKABLE.wall]],
+  );
+  assert.equal(broke.shown[0]?.fallen, 0, 'it begins to fall');
+  const [kind, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
+  const falling = measured([{ kind, solid: wall, index: 0, fallen: 0.3 }]);
+  assert.ok(falling.archives.has(COLOUR.dust) && !falling.archives.has(COLOUR.soot), 'dust, its cracks gone');
+  const later = seen.frame(laid, [1], 10 + CRUMBLE_S + 0.1);
+  assert.equal(later.shown[0]?.fallen, 1, 'settled');
+  assert.deepEqual(later.broke, [], 'heard once');
+  const rubble = measured([{ kind, solid: wall, index: 0, fallen: 1 }]);
+  assert.ok(rubble.top <= wall[4] + 0.6, `low at its foot: ${rubble.top - wall[4]}`);
+  assert.ok(!rubble.archives.has(COLOUR.dust), 'the dust settled');
+  assert.equal(seen.frame(laid, [], 20).shown[0]?.fallen, null, 'standing again');
+});
+
+test('a wall already broken as the dungeon is first heard lies as rubble at once, unheard', () => {
+  const seen = new BreaksSeen();
+  const first = seen.frame(layout.breakables ?? [], [1], 0);
+  assert.equal(first.shown[0]?.fallen, 1);
+  assert.deepEqual(first.broke, []);
+  assert.ok(brokenAt([0b100, 1], 2) && brokenAt([0, 1], 8) && !brokenAt([1], 1));
+});
+
+test("the hidden vault's chest wears no mark and opens to no E while its walls stand, and once one is broken does", () => {
+  const chest = { number: 4, at: [1, 1, 0] as const, facing: 0, vault: true, hidden: true };
+  const shut = { chests: [{ ...chest, shut: true }] } as unknown as GearState;
+  assert.deepEqual(findMarks(shut), []);
+  assert.equal(
+    findUse([1, 1, 0], shut, () => undefined, false),
+    null,
+  );
+  const open = { chests: [chest] } as unknown as GearState;
+  assert.equal(findMarks(open).length, 1);
+  assert.equal(findUse([1, 1, 0], open, () => undefined, false)?.words, 'Hold to open the chest');
+});
+
+test("the page's break event and a shot's reach on a breakable are the room's", async () => {
+  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const room = JSON.parse(written) as { broke: number };
+  assert.equal(EVENT.broke, room.broke);
+});
+
+test('the held map shows nothing of the hidden vault seen from before its walls, as it would with none standing', () => {
+  const [, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
+  const { cell, out } = doorwayOf(layout, wall);
+  const column = cell % layout.columns;
+  const row = Math.floor(cell / layout.columns) % layout.rows;
+  const room = layout.cells[cell] ?? -1;
+  const vault = layout.cells.flatMap((each, index) => (each === room ? [index] : []));
+  const [east, south] = out;
+  const [x, y] = [(column + 0.5 + east / 2) * layout.cell, (row + 0.5 + south / 2) * layout.cell];
+  const before: [number, number, number] = [x + east * 1.5, y + south * 1.5, wall[4]];
+  const seen = (shown: DungeonLayout) => {
+    const reveal = new Reveal(shown, readStoreys(shown));
+    reveal.tick(before, REVEAL.everyS);
+    return vault.filter((cell) => reveal.cells.has(cell)).length;
+  };
+  assert.ok(seen({ ...layout, breakables: [] }) > 0, 'with no wall, sight reaches in');
+  assert.equal(seen(layout), 0, 'its walls keep it off the map');
+});

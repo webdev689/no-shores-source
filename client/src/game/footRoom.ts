@@ -64,6 +64,8 @@ export function hearing(forge: Cards) {
   const heard: { fight: Fighting | null } = { fight: null };
   const received = (snapshot: Snapshot) => {
     players.take(snapshot);
+    // What a hit broke in a dungeon, so the inputs replayed on the room's word pass where its bodies pass.
+    heard.fight?.rules.setBroken(snapshot.broken ?? []);
     heard.fight?.receive(snapshot);
     if (heard.fight) players.seen(snapshot.players, heard.fight.player, forge);
   };

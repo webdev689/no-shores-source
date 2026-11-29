@@ -85,6 +85,9 @@ const GOLD_LAYER = ${DUNGEON_LAYERS.gold}u;
 const BLOOD_LAYER = ${DUNGEON_LAYERS.blood}u;
 const BONE_LAYER = ${DUNGEON_LAYERS.bone}u;
 const SHROUD_LAYER = ${DUNGEON_LAYERS.shroud}u;
+const SOOT_LAYER = ${DUNGEON_LAYERS.soot}u;
+const DUST_LAYER = ${DUNGEON_LAYERS.dust}u;
+const SILVER_LAYER = ${DUNGEON_LAYERS.silver}u;
 const EYES_LAYER = ${DUNGEON_LAYERS.eyes}u;
 const EMBER = ${DUNGEON_LAYERS.ember}u;
 const LANTERN_GLASS = ${DUNGEON_LAYERS.lanternGlass}u;
@@ -384,6 +387,15 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   if layer == SHROUD_LAYER {
     return vec4f(SHROUD * light, 1.0);
+  }
+  if layer == SOOT_LAYER {
+    return vec4f(SOOT * light, 1.0);
+  }
+  if layer == DUST_LAYER {
+    return vec4f(DUST * light, 1.0);
+  }
+  if layer == SILVER_LAYER {
+    return vec4f(SILVER * light + SILVER_SHEEN, 1.0);
   }
   // Shut, the portal's face is sealed stone, sunk in shadow so its arch stands out round it.
   let albedo = sampled * select(1.0, 0.12, portal);

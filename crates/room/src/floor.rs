@@ -37,6 +37,12 @@ impl Floor {
         DungeonGround::of(dungeon).map(|ground| Floor::Dungeon(Box::new(ground)))
     }
 
+    /// A dungeon's floor as its room stands it, the hidden vault's walls standing (`DungeonGround::of_room`).
+    #[must_use]
+    pub fn of_dungeon_room(dungeon: &dungeon::Dungeon) -> Option<Self> {
+        DungeonGround::of_room(dungeon).map(|ground| Floor::Dungeon(Box::new(ground)))
+    }
+
     /// Where a body nearest feet at `at` stands clear of a dungeon's rock and solids (`DungeonGround::standing_clear`);
     /// `at` itself on any other floor.
     pub(crate) fn standing_clear(&self, at: [f64; 3]) -> [f64; 3] {

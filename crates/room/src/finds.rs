@@ -44,14 +44,15 @@ pub type ChestPlace = [f64; 4];
 /// A prop that holds things: its box across (west, north, east, south), its foot and its top, metres, and its model.
 pub type Holder = [f64; 7];
 
-/// A chest standing: its place among the room's, its number, the tick it moves on (never, in a dungeon), and whether
-/// it is a vault's, the finer chest in gold, rather than a plain one.
+/// A chest standing: its place among the room's, its number, the tick it moves on (never, in a dungeon), whether it is
+/// a vault's, the finer chest in gold, rather than a plain one, and whether that vault is the hidden one's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Chest {
     pub place: usize,
     pub number: u32,
     pub until: u64,
     pub vault: bool,
+    pub hidden: bool,
 }
 
 /// How many plain chests a dungeon stands: one for each storey of each block. Its vaults' chests stand besides
@@ -72,6 +73,8 @@ pub(crate) struct Finds {
     /// rooms a dungeon's vaults' chests stand in, one each.
     pub count: usize,
     pub vaults: Vec<usize>,
+    /// The vault hidden behind cracked walls, whose chest is the best a dungeon holds.
+    pub hidden: Option<usize>,
     /// The rooms a dungeon's plain chests stand in first: its dead ends that hold nothing else.
     pub firsts: Vec<usize>,
     pub chests: Vec<Chest>,
@@ -89,6 +92,8 @@ pub(crate) struct Finds {
     pub opening: BTreeMap<PlayerId, crate::find_holds::Opening>,
     /// The last find each player was paid for, which their page tells them of.
     pub last_paid: BTreeMap<PlayerId, u32>,
+    /// What a hit breaks here, drawn again with the rest (`breakables.rs`).
+    pub breakables: crate::dungeon_ground::breakables::Breakables,
 }
 
 impl Finds {
@@ -138,7 +143,8 @@ impl Finds {
             .collect();
         let count = dungeon_chests(dungeon).min(places.len());
         let firsts = dungeon.chest_rooms.iter().copied().filter(|room| groups.contains(room)).collect();
-        let mut finds = Finds { places, groups, holders, patrol: false, count, firsts, ..Finds::default() };
+        let hidden = dungeon.hidden.filter(|hidden| !kept.contains(hidden));
+        let mut finds = Finds { places, groups, holders, patrol: false, count, firsts, hidden, ..Finds::default() };
         for &vault in dungeon.vaults.iter().filter(|vault| !kept.contains(vault)) {
             finds.stand_vault(vault);
         }
@@ -153,13 +159,15 @@ impl Finds {
         }
     }
 
-    /// What opening a chest by its number pays: a patrol's chest, a dungeon's, or a dungeon's vault's.
+    /// What opening a chest by its number pays: a patrol's chest, a dungeon's, a dungeon's vault's, or its hidden
+    /// vault's.
     pub(crate) fn chest_find(&self, number: u32) -> Find {
-        let vault = self.chests.iter().any(|chest| chest.number == number && chest.vault);
-        match (self.patrol, vault) {
+        let chest = self.chests.iter().find(|chest| chest.number == number);
+        match (self.patrol, chest.map(|chest| (chest.vault, chest.hidden))) {
             (true, _) => Find::Chest,
-            (false, false) => Find::DungeonChest,
-            (false, true) => Find::VaultChest,
+            (false, Some((_, true))) => Find::HiddenChest,
+            (false, Some((true, false))) => Find::VaultChest,
+            (false, _) => Find::DungeonChest,
         }
     }
 
@@ -252,6 +260,7 @@ impl Room {
     /// Each tick: the finds drawn at the first; in a patrol, each chest whose turn is up moved on, and the containers
     /// drawn again once theirs is.
     pub(crate) fn keep_finds(&mut self) {
+        self.keep_breakables();
         if self.finds.places.is_empty() && self.finds.holders.is_empty() {
             return;
         }
@@ -304,6 +313,7 @@ impl Room {
     /// CHEST_TURN_TICKS over their count; in a dungeon by `draw_dungeon_chests`; and the searchable containers.
     pub(crate) fn draw_finds(&mut self) {
         self.finds.drawn = true;
+        self.mend_breakables();
         self.finds.chests.clear();
         let count = self.finds.count;
         if self.finds.patrol {
@@ -312,7 +322,7 @@ impl Room {
                 let place = self.free_place(None);
                 if let Some(place) = place {
                     let number = self.take_number();
-                    self.finds.chests.push(Chest { place, number, until, vault: false });
+                    self.finds.chests.push(Chest { place, number, until, vault: false, hidden: false });
                 }
             }
         } else {
@@ -335,7 +345,8 @@ impl Room {
             let places = in_room(&self.finds, room);
             let Some(&place) = places.get(dice.pick(Purpose::Find, VAULT_LANE + nth, places.len())) else { continue };
             let number = self.take_number();
-            self.finds.chests.push(Chest { place, number, until: u64::MAX, vault: true });
+            let hidden = self.finds.hidden == Some(room);
+            self.finds.chests.push(Chest { place, number, until: u64::MAX, vault: true, hidden });
         }
         let mut rooms: Vec<usize> = Vec::new();
         for &room in &self.finds.groups {
@@ -363,7 +374,7 @@ impl Room {
                 places[dice.pick(Purpose::Find, PLACE_LANE + nth, places.len())]
             };
             let number = self.take_number();
-            self.finds.chests.push(Chest { place, number, until: u64::MAX, vault: false });
+            self.finds.chests.push(Chest { place, number, until: u64::MAX, vault: false, hidden: false });
         }
     }
 
@@ -384,7 +395,8 @@ impl Room {
         let leaving = self.finds.chests[slot].place;
         let place = self.free_place(Some(leaving)).unwrap_or(leaving);
         let number = self.take_number();
-        self.finds.chests[slot] = Chest { place, number, until: self.clock + CHEST_TURN_TICKS, vault: false };
+        self.finds.chests[slot] =
+            Chest { place, number, until: self.clock + CHEST_TURN_TICKS, vault: false, hidden: false };
     }
 
     /// Draws which containers are searchable: one in its share of them, at least one where any stands, at most
@@ -418,7 +430,8 @@ impl Room {
         }
     }
 
-    /// The chests standing that a player has not opened: each its number and its place.
+    /// The chests standing that a player has not opened: each its number and its place, the hidden vault's among
+    /// them (the page marks it only once its walls are broken).
     #[must_use]
     pub fn chests_for(&self, player: PlayerId) -> Vec<(u32, ChestPlace)> {
         let opened = self.opened_by(player);
@@ -426,10 +439,16 @@ impl Room {
         unopened.filter_map(|chest| self.finds.places.get(chest.place).map(|&place| (chest.number, place))).collect()
     }
 
-    /// Whether the chest of this number is a vault's, the finer chest in gold.
+    /// Whether the chest of this number is a vault's, the finer chest in gold (the hidden vault's among them).
     #[must_use]
     pub fn vault_chest(&self, number: u32) -> bool {
-        self.finds.chest_find(number) == Find::VaultChest
+        matches!(self.finds.chest_find(number), Find::VaultChest | Find::HiddenChest)
+    }
+
+    /// Whether the chest of this number is the hidden vault's.
+    #[must_use]
+    pub fn hidden_chest(&self, number: u32) -> bool {
+        self.finds.chest_find(number) == Find::HiddenChest
     }
 
     /// A dungeon's chests a player has opened and how many it stands, vaults' among them; none of none in a patrol,

@@ -7,8 +7,9 @@ use room::{PlayerId, Room};
 /// A chest or a container begun to be opened, E held, by its number in `item`; let go of by the gather's stop.
 pub const OPEN_FIND: u8 = 81;
 
-/// The chests standing that a player has not opened: each its number, x, y, z, the way its front faces, and 1 for a
-/// vault's chest, else 0.
+/// The chests standing that a player has not opened: each its number, x, y, z, the way its front faces, and 3 for the
+/// hidden vault's chest while every wall of its room stands, 2 for it once one is broken, 1 for another vault's,
+/// else 0.
 pub(crate) fn chests_of<'built>(
     builder: &mut FlatBufferBuilder<'built>,
     room: &Room,
@@ -17,7 +18,12 @@ pub(crate) fn chests_of<'built>(
     let chests = room.chests_for(player).into_iter();
     let numbers: Vec<f64> = chests
         .flat_map(|(number, [x, y, z, facing])| {
-            let vault = if room.vault_chest(number) { 1.0 } else { 0.0 };
+            let vault = match (room.hidden_chest(number), room.vault_chest(number)) {
+                (true, _) if room.hidden_shut() => 3.0,
+                (true, _) => 2.0,
+                (false, true) => 1.0,
+                (false, false) => 0.0,
+            };
             [f64::from(number), x, y, z, facing, vault]
         })
         .collect();

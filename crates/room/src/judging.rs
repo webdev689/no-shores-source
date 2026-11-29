@@ -109,6 +109,8 @@ pub enum EventKind {
     /// A player the gate's company would not hold, told to them alone: the amount why (`breach::gate::SHUT_FULL`,
     /// `SHUT_LEVEL`, `SHUT_HARD`).
     ShutOut = 69,
+    /// A player's hit broke something (`breakables.rs`), told to every player: the amount its number among the room's.
+    Broke = 70,
 }
 
 /// How a blow was struck, for the words a client shows: an Atheric's leap from one foe to the next, its burst round
@@ -487,7 +489,9 @@ impl Room {
                     }
                     self.shot_loosed = None;
                 }
-                Flight::Stopped { struck: None, .. } => {}
+                Flight::Stopped { struck: None, at } => {
+                    self.break_at(shot.owner, at, crate::dungeon_ground::breakables::SHOT_REACH_M);
+                }
             }
         }
     }
@@ -515,6 +519,8 @@ impl Room {
             let blow = held.map_or(blow, |held| Self::at_range(blow, covered, &held.trim));
             let blow = self.vigil(blow, covered);
             self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
+        } else if struck.is_none() {
+            self.break_at(shot.owner, stop, crate::dungeon_ground::breakables::SHOT_REACH_M);
         }
         stop
     }
