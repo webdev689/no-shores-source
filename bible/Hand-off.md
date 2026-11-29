@@ -12,8 +12,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #270 A test holds the accounts' health answer to the deploy's commit
 - #281 The dungeon's map is held in the hands on the held map's parchment, still in 3D
+- #285 The landing zones' map is the held map's, and dungeon entrances stand beside the ways, off them
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -166,13 +166,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Hulks; the ways up to Moorhold climbing their last stretch as a ramp at 0.25, steeper than a track; the Tithe Barns'
   corner turret. Left:
   - The three landing zones, the zone's map to land at one and their fast travel from the held map are built
-    ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the map panel, the fires and the fade
-    are not yet seen in a running game, nor a fast travel in a deployed room.
+    ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the fires and the fade are not yet seen
+    in a running game, nor a fast travel in a deployed room.
+  - #285 ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]], its calls in
+    [[The Saltgrass Downs' Design Pass as Claude Builds It]]): the zone's map is the held map's sheet on its parchment,
+    the landing zones alone marked, read off the exact ground as it opens; every dungeon entrance stands 15 to 60 m
+    off a way, facing it, its facade clear of boxes. Tested offline and the map pictured headless (real layout, exact
+    ground, R2's parchment); not seen in a running game. Each opening asks the land's worker for the zone's whole
+    ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
   - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
     held map's table keying its lines ("Track", "Path", "Walls and buildings"; pictured headless on the Downs). Not
-    yet seen: the patrols on the roads, six entrances' places, a camp standing again round a player.
+    yet seen: the patrols on the roads, the six entrances beside the ways (#285), a camp standing again round a
+    player.
   - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at
     the Downs' beacons, tested offline only: no patrol task, keyboard fast travel or fire's new place seen in a
     running game. #266's island screen (its Outposts slots gone) holds the Downs' zone map; Escape closes it first.
@@ -272,11 +279,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
 - **The cloud environment.** A cloud session runs on the `no-shores-source` environment (personal, set up with the
-  owner's approval): its network allows R2's public bucket (`ships.base`), which `client/src/ships/shipTags.test.ts`
-  fetches meshes from, and its setup script runs `npm ci` (unproven until a fresh session starts on it). Run the check
-  there as `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. On the Default
-  environment those four tests fail with "fetch failed" and xtask stops before the build, the bundle and the repo
-  checks; run `cargo xtask repo` beside it. The Context7 and SkillsMP keys are on neither environment.
+  owner's approval; a session begun on the Default, which allows no R2 host, moves there with `switch_environment`): its
+  network allows R2's public bucket (`ships.base`), which `client/src/ships/shipTags.test.ts` fetches meshes from, and
+  its setup script runs `npm ci` (unproven until a fresh session starts on it). Run the check there as
+  `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. On the Default environment
+  those four tests fail with "fetch failed" and xtask stops before the build, the bundle and the repo checks; run
+  `cargo xtask repo` beside it. The Context7 and SkillsMP keys are on neither environment.
 - **Workflows**: `tools/install-flatc.sh` joins `CODE` in `.github/workflows/rooms.yml` (a deploy change, the owner's
   yes); the `modules` workflow bakes with the four Blender chests taken out of the manifest by hand; the forge's
   renders leave `r2.dev`, which limits its rate, once `daggerfalljs.dev`'s DNS moves to Cloudflare
