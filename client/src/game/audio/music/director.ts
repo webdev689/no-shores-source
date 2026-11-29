@@ -190,7 +190,7 @@ const beatOf = (song: Song): number => TICKS_PER_BEAT * song.secondsPerTick;
 
 /** A soft ceiling into `out`: c tanh(x / c), as good as untouched under -6 dBFS, never past c; it reads inputs to
  *  +6 dBFS (halved into the shaper's -1 to 1), oversampled so its rounding folds nothing back into the band. */
-function ceilingOn(audio: BaseAudioContext, out: AudioNode): AudioNode {
+export function ceilingOn(audio: BaseAudioContext, out: AudioNode): AudioNode {
   const top = 10 ** (CEILING_DB / 20);
   const half = audio.createGain();
   half.gain.value = 0.5;

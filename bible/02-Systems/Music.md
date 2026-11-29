@@ -38,6 +38,9 @@ code:
   - client/src/game/audio/music/score.ts#CEILING_NOTE
   - client/src/game/audio/music/songPlayer.ts#depthOf
   - client/src/game/audio/music/storyScore.ts#storyScores
+  - client/src/game/audio/music/reelScore.ts#reelScore
+  - client/src/game/reels/reelSound.ts#ReelSound
+  - client/src/game/reels/reelSoundPlan.ts#musicLevelAt
   - client/src/game/audio/music/storyStorm.ts#stormSong
   - client/src/game/audio/music/storyBand.ts#THEME
   - client/src/game/audio/music/sampled.ts#sampledNote
@@ -254,7 +257,8 @@ on, and the sky over it.
   Boarding plays on. Its
   tension, heard for minutes on the wreck, changes take by take: the taiko's heartbeat, the bass's strikes, the
   strings' voicing, the bell, a soft shriek, the organ swelling into a rising take, the chords turned. The story's
-  songs leave the ambience at 0.8.
+  songs leave the ambience at 0.8. While a reel of the story's pictures plays ([[Cinema]], "Story pictures"), the
+  director hears a silence, the song it was playing let ring out, and the reel plays its own score (below).
 - **A cut sting lets in what waits.** A new fight cuts a sting short on its bar line, and a song already waiting
   behind the sting comes in there, where the sting now ends, not where it would have.
 - **A wake holds what follows it.** A boss's wake is never heard over the song it leads into, even when that song was
@@ -384,6 +388,27 @@ on, and the sky over it.
   - The deep, 54: the theme slowed on voices, a celesta glinting its first notes high.
   - The shore, 76: the theme raised to D major, its sixth a B natural, ending on D, which leads into Saltmere's G.
 
+- **The introduction's score** (`reelScore.ts`; [[Mission 1 as Claude Builds It]], "The introduction"), after
+  Darkest Dungeon's: slow, dark and grand, a low drone under a bowed line, sparse at first, played once on the Drowned
+  Vale's band (its recordings where they have come, the FM bank until then) and a harp. It is laid against the reel's
+  own times, a beat a second, so a note's beat is its second in the reel: each plate's picture has a section, its held
+  notes from the moment its plate begins to bleed in to the moment it has bled away, its lines once the plate has come
+  and none begun once it begins to go, so each section hands over to the next under the bleed and none is cut. The
+  chart: the drone on D alone, a far bell, then the cello's head of the theme (D, A, B flat, A) and a harp's two drops.
+  The harbour: warmer, F major and B flat over an F drone, the harp rolling, the horn answering the theme. The burning
+  port: harsh and low, the low strings driving D against E flat in sixteenths, a taiko's heartbeat, timpani, a boom as
+  it comes, the choir's cluster held. The changed ruin: no beat at all, the harmony gone wrong (the glass's E flat over
+  the drone's D, the high voices' G sharp, the organ's D, E flat, A flat), the cello falling a half step. Saltmere's
+  chart: quiet again, the theme's answer on the cello over D minor, the harp picking. The Grey Tithe: its own motif,
+  cold and measured (D, D, E flat, D, C, D in quarters), on the horns low, a timpani each bar, the choir's open fifth,
+  one bell. The ledger: the motif kept on the cello over a clock of two woods a second apart and plucked low strings.
+  The two ports: grand and far, the choir's wide chords moving (B flat, F, G minor, A), the high voices over them, the
+  horn's theme soft. Overlook: the one warm resolution, the theme whole and raised to D major on the horn with the
+  cello under it, its pace set so it lands home on D as the last fall into the black begins, the choir's D major
+  chord ringing on. Its level (`musicLevelAt`): rising from the black over the first plate's 2.5 s rise; falling 14 dB
+  under each of the teller's lines from just before its first letter to its last, rising again over a second after
+  it; from the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). A skip falls to nothing over
+  1.2 s, through the fade to black and the black, never cut; a reel stopped falls in a tenth of a second.
 - **The Drowned Vale** (`valeParts.ts`, `valeTakes.ts`, `valeScore.ts`, `valeBosses.ts`, `valeCalm.ts`;
   [[The Drowned Vale as Claude Builds It]], "Its music"). One theme for the whole raid in D Phrygian, low (D, E
   flat, F, G and home; then up to B flat and down through the mode), carried by the choir and the organ, its second
@@ -410,7 +435,12 @@ Loudness at the full Music volume, measured: the boss scores' first phases -18 t
 rising to -16, peaks -4 to -8 dBFS under a soft ceiling at -3; the families' fights -17.5 to -18 dBFS, peaks about
 -5 dBFS under a soft ceiling at -3, their peak layers half a decibel over the fight; the sea's fights -20 to -22
 dBFS, peaks -2 to -6; a tension 4 to 6 dB under its fight; Saltmere's theme -21.7 dBFS, 3.7 dB under a fight; the
-story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells.
+story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells. The introduction's score, on
+the FM bank at the first Music volume (0.7) with its levels applied, measured offline in headless Chromium over the
+real reel's timing: between the lines the burning port, the ports and Overlook some -28.6 to -29.3 dBFS, the chart,
+the ruin and the ledger -34 to -36, its whole -34.3 and its peak -14.3; under the lines -41.9 to -51.9, where
+Kerra's voice measures -33 to -34.7 at the first world volume (0.8), so she stands 7 to 18 dB over the music and,
+with the plates' sounds under her (reelSound.ts), at least 5 dB over both.
 
 ## Limits
 
@@ -435,5 +465,9 @@ story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as 
 - **The Drowned Vale's music is not yet heard on its instruments.** None of its 21 `music.*` cues is picked, so it
   plays on the FM bank; no pick has a `root` yet. Its levels against the FM songs, the sampled voices' gains and the
   loudness of every Vale song are not measured, and no take has been heard by the owner.
+- **The introduction's score has not been heard**, by the owner or by Claude: its levels are measured on the FM
+  bank alone (the Drowned Vale's recordings are on R2, which answers no other port), so on the recordings each
+  section may sit some decibels apart from those numbers. The score follows the reel by the frames' clock, so a page
+  that stalls for long may put a section's notes a stall behind its plate.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.
