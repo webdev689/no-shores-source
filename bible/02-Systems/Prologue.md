@@ -12,7 +12,7 @@ code:
   - client/src/game/prologue/intro.ts#Intro
   - client/src/game/prologue/introShots.ts#islandFrame
   - client/src/game/prologue/storm.ts#StormDive
-  - client/src/game/prologue/chart.ts#chartLines
+  - client/src/cinema/chartLines.ts#chartLines
   - client/src/game/prologue/making.ts#Making
   - client/src/game/characters/characterMark.ts#inPlayPlayed
   - client/src/game/prologue/helm.ts#openingTurn

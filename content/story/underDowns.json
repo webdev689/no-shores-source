@@ -64,7 +64,7 @@
           "picture": "expanse",
           "seed": 1,
           "seconds": 11,
-          "from": [0.5, 0.52, 1.0],
+          "from": [0.5, 0.5, 0.84],
           "to": [0.47, 0.5, 1.14],
           "lines": ["Nobody agrees how old this sea is. I stopped asking.", "They call it the Pale Expanse. Nine lands, and all this water."]
         },
@@ -104,8 +104,8 @@
           "picture": "tithe",
           "seed": 6,
           "seconds": 12,
-          "from": [0.56, 0.5, 1.0],
-          "to": [0.48, 0.5, 1.16],
+          "from": [0.56, 0.45, 1.0],
+          "to": [0.5, 0.44, 1.12],
           "lines": ["Then there's the Grey Tithe. Grey canvas, a balance on the flag.", "They take a tenth of every hold on the water.", "Refuse, and they take the ship."]
         },
         {
@@ -128,8 +128,8 @@
           "picture": "overlook",
           "seed": 9,
           "seconds": 12,
-          "from": [0.5, 0.56, 1.0],
-          "to": [0.5, 0.5, 1.2],
+          "from": [0.5, 0.45, 1.0],
+          "to": [0.56, 0.4, 1.15],
           "lines": ["And Overlook. The one port that gives them nothing.", "That's why your ship never made port."]
         }
       ]
