@@ -150,12 +150,13 @@ strikes ([[Public Events]]).
   pushed at up to 0.7 of a walk, and the part of a foe's move that walks into an ally turns aside round it, all of it
   within 0.8 m, so a foe going in slips past an ally rather than through it. Each ally turns the move as asked, not as
   another already turned it, so a foe between two is held back rather than tossed from one to the other. A step the
-  [[Movement]] rules would leave where it stands for the ground's walls (they slide a body along a wall an axis at a
-  time, so one square into a dungeon's rock, grazing a solid's corner beside its way, or pushed into one by an ally at
-  the same narrow gap makes no way) lets the allies' push go: it steps its own way, or that way bent by the least of up
-  to a quarter turn either way, by fifteen degrees, that makes half its step or more and walks off no edge, so it slips
-  round the corner or through the gap. A block in its way is left to the climbing rules below. Nothing is moved but by
-  its own controls.
+  [[Movement]] rules would cut short (they slide a body along a wall an axis at a time, so one square into a wall,
+  grazing a corner beside its way, a dungeon's rock or solid or a Breach's block, or pushed into one by an ally at the
+  same narrow gap makes under nearly half of it: 0.45) lets the allies' push go, unless the foe is still turning to
+  face its way: it steps its own way, or that way bent by the least of up to a quarter turn, by fifteen degrees, that
+  makes 0.45 of its step or more and walks off no edge. Of two turns alike it takes the side where half a metre's slide
+  frees its own way; bent in the last half second, it bends that side first while that side has any way, so along a
+  wall it keeps on round rather than turning back. Nothing is moved but by its own controls.
 - **Climbing.** A foe climbs and drops by the [[Movement]] rules, as a player does, where its way crosses one of the
   [[Navmesh]]'s links. At the link's start it turns square to the block's side, then walks on, neither running nor
   steered apart, pressing jump where the link goes over: the rules vault it, mantle it, catch the lip it jumps for, or
@@ -321,7 +322,9 @@ strikes ([[Public Events]]).
   on the line and falls back after; hurt, it hides as it backs off. It picks again when its target moves 4 m from
   where it picked, when the line from its firing point closes or its hiding point opens; looking out and finding no one,
   it picks once more where it believes its target is, and failing again, hunts. Walking to its post and coming no 0.5 m
-  nearer in 2 s, its way there is blocked: it gives the post up, fights where it stands, and seeks none for 2 s. Out of
+  nearer by its way left there (its route's length) in 2 s, its way there is blocked: it gives the post up, fights where
+  it stands, and seeks none for 2 s. The 2 s count afresh whenever it begins to walk there again (after a kite, a knock
+  or a look out) or it takes another post. Out of
   sight behind its own cover, it keeps its post. With no cover near it fights in the open: without a turn it stands off
   and holds its fire, never circling. A target inside 6 m it walks away from at a full walk, one burst of at most 3 s,
   out to 7 m (a Marksman's 9 and 10.5), then shoots; out of time short of that, it shoots from there. Caught (its target

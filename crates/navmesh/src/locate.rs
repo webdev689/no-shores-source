@@ -119,40 +119,79 @@ impl Mesh {
         candidates
     }
 
-    /// The locate's kernel over a list of candidate polys, taken in the list's order. Whether a poly holds the point
-    /// is a few products; the distances to the polys that do not are measured only when none does, or when the one
-    /// that does lies a body's height or more off the point's level: a point in the eroded margin by a wall, just off
-    /// its own floor's polys, stands on that floor, not on one over or under it that holds it, so a poly within the
-    /// snap whose level is a body's height nearer the point's is taken instead.
+    /// The locate's kernel over a list of candidate polys, taken in the list's order: of those holding the point, the
+    /// nearest by mean level; where that one's surface at the point lies a body's height or more off, or none holds it,
+    /// the nearest within the snap whose surface there is within a body's height first, so a point in the margin by a
+    /// wall is not set on a floor over or under it. Distances are measured only when needed.
     pub fn scan(&self, x: f64, y: f64, candidates: &[usize], height: Option<f64>) -> Option<usize> {
         let mut on_level = None;
-        let mut level_off = f64::INFINITY;
-        let off = |poly: usize| height.map_or(0.0, |height| (self.levels[poly] - height).abs());
+        let mut mean_off = f64::INFINITY;
+        let off = |poly: usize| height.map_or(0.0, |height| (self.surface(poly, x, y) - height).abs());
+        // Of the polys that hold it, the one whose mean level is nearest; how far its surface there lies off it.
         for &poly in candidates.iter().filter(|&&poly| self.holds(poly, x, y)) {
-            if height.is_none() {
-                return Some(poly);
-            }
-            if off(poly) < level_off {
-                level_off = off(poly);
+            let Some(height) = height else { return Some(poly) };
+            if (self.levels[poly] - height).abs() < mean_off {
+                mean_off = (self.levels[poly] - height).abs();
                 on_level = Some(poly);
             }
         }
+        let level_off = on_level.map_or(f64::INFINITY, off);
         if on_level.is_some() && level_off < crate::AGENT.height {
             return on_level;
         }
-        let mut nearest = None;
-        let mut nearest_dist = f64::INFINITY;
+        // The nearest within the snap, those within a body's height of the level first: (near the level, distance).
+        let mut nearest: Option<(bool, f64, usize)> = None;
         for &poly in candidates.iter().filter(|&&poly| !self.holds(poly, x, y)) {
             if on_level.is_some() && off(poly) + crate::AGENT.height > level_off {
                 continue;
             }
             let dist = self.distance(poly, x, y);
-            if dist < nearest_dist {
-                nearest_dist = dist;
-                nearest = Some(poly);
+            if dist > SNAP {
+                continue;
+            }
+            let near = off(poly) < crate::AGENT.height;
+            if nearest.is_none_or(|(was_near, was, _)| (near && !was_near) || (near == was_near && dist < was)) {
+                nearest = Some((near, dist, poly));
             }
         }
-        if nearest_dist <= SNAP { nearest } else { on_level }
+        nearest.map(|(_, _, poly)| poly).or(on_level)
+    }
+
+    /// The height of a poly's surface over a grid point: on it, on the triangle of its corners' fan from the first
+    /// that holds the point; off it, at the nearest point of its rim.
+    fn surface(&self, poly: usize, x: f64, y: f64) -> f64 {
+        let ids = &self.polys[poly].corners;
+        let at = |nth: usize| self.corners[ids[nth % ids.len()]];
+        if self.holds(poly, x, y) {
+            let first = at(0);
+            for nth in 1..ids.len().saturating_sub(1) {
+                let (second, third) = (at(nth), at(nth + 1));
+                let det = (second.y - third.y) * (first.x - third.x) + (third.x - second.x) * (first.y - third.y);
+                if det.abs() < 1e-12 {
+                    continue;
+                }
+                let one = ((second.y - third.y) * (x - third.x) + (third.x - second.x) * (y - third.y)) / det;
+                let two = ((third.y - first.y) * (x - third.x) + (first.x - third.x) * (y - third.y)) / det;
+                let three = 1.0 - one - two;
+                if one >= -1e-9 && two >= -1e-9 && three >= -1e-9 {
+                    return one * first.z + two * second.z + three * third.z;
+                }
+            }
+            return self.levels[poly];
+        }
+        let mut best = (f64::INFINITY, self.levels[poly]);
+        for nth in 0..ids.len() {
+            let (start, end) = (at(nth), at(nth + 1));
+            let (dx, dy) = (end.x - start.x, end.y - start.y);
+            let length_sq = dx * dx + dy * dy;
+            let t = if length_sq > 0.0 { ((x - start.x) * dx + (y - start.y) * dy) / length_sq } else { 0.0 };
+            let t = t.clamp(0.0, 1.0);
+            let dist = libm::hypot(x - (start.x + t * dx), y - (start.y + t * dy));
+            if dist < best.0 {
+                best = (dist, start.z + t * (end.z - start.z));
+            }
+        }
+        best.1
     }
 
     /// Whether a poly holds a grid point, its rim included.

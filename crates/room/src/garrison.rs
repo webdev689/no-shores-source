@@ -220,7 +220,7 @@ pub(crate) fn square_of(blocks: &[Block], middle: (f64, f64)) -> (navmesh::Bound
 }
 
 /// A navmesh's bake over `bounds`: on open ground, over the sea, or on the floor's own ground.
-fn over(floor: &Floor, walked: &[Block], bounds: navmesh::Bounds) -> navmesh::Baking {
+pub(crate) fn over(floor: &Floor, walked: &[Block], bounds: navmesh::Bounds) -> navmesh::Baking {
     match floor {
         Floor::Flat => navmesh::Baking::flat(walked, bounds, &navmesh::AGENT),
         Floor::Sea(_) => navmesh::Baking::over_sea(walked, bounds, &navmesh::AGENT),

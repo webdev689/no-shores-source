@@ -40,11 +40,12 @@ it for paths, many times a second. It is DFO's own navmesh, Recast and Detour in
 steps and numbers, which were project-final's ([[Pick - project-final AI]]). A course's room bakes one over its
 course and 30 m of ground about it (a course laid over open sea, its blocks' tops alone); a node's room over a 70 m
 square of its own land by its first spawn, where its garrison stands ([[Enemies]]), one more 70 m square round each
-place a house's road stands a group at ([[Quests]]), and one round a Breach's gate where its patrol zone stands one
-([[Breaches]]), each among the boxes of its layout inside it, which its node file holds; a dungeon's room over the whole
-dungeon ([[Dungeons]]). Each foe finds its way on the mesh that holds its post, or with none the one whose square holds
-where it stands, and on the node's own otherwise. Its [[Foes]] find their way and their firing spots by it, and climb
-and drop where its links say.
+place a house's road stands a group at ([[Quests]]), and one round a Breach's gate's hollow, 47 m each way of its
+middle, where its patrol zone stands one ([[Breaches]]), each among the boxes of its layout inside it, which its node
+file holds; a dungeon's room over the whole dungeon ([[Dungeons]]). Each foe finds its way on the mesh that holds its
+post, or with none the one whose square holds where it stands, and on the node's own otherwise; a gate's foe on its
+gate's, once it is baked. Its [[Foes]] find their way and their firing spots by it, and climb and drop where its links
+say.
 
 ## How it works
 
@@ -128,9 +129,11 @@ It costs the metres a walk covers in the time crossing took: a mantle onto the T
 mantle onto its ledge 3.6 m, the climb of its tall wall 12.9 m, a drop off that wall 2.9 m. The regions keep the floors
 it joins (step 3). Ramps are not blocks the rules know: no link is tried over one.
 
-**A path** finds the poly under each end (by its height, where floors stand over each other, or the nearest within
-0.5 m; a point by a wall in the margin its floor's polys keep off it, under a floor a body's height or more over it
-that holds it, is on the nearest poly of its own floor within that 0.5 m, not on the one over it), runs A* across the
+**A path** finds the poly under each end: of the polys that hold it, the one whose mean level is nearest its height,
+where floors stand over each other; with that one's surface there (between its corners' heights) a body's height or
+more off it, or none holding it, the nearest within two cells (0.5 m, a dungeon's 0.8 m), one whose surface is within a
+body's height of the point before any other, so a point by a wall in the margin its floor's polys keep off it is on its
+own floor, not on one over it, and a long ramp's ends are on the ramp; runs A* across the
 polys' neighbours and the links leaving them, each link at its cost, and pulls the line taut through the shared edges
 (the funnel), on either side of each link. A walker standing on a shared edge is already through it: the funnel opens
 past it, never back to the edge's far end. Its waypoints run from the start to the goal, both included, each on the
@@ -189,8 +192,9 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
 ## Limits
 
 - A node's room bakes a 70 m square of its [[Land]] (its first spawn 15 m inside the edge toward the middle of its
-  section), a 70 m square round each place a kill goal stands a group at, and one round a Breach's gate (its Waking's
-  foes walk it, and its Ravagers climb down off their perches by it, from the room's first ticks), each with only the
+  section), a 70 m square round each place a kill goal stands a group at, and a square 47 m each way round a Breach's
+  gate (its Waking's foes stand and think on it, and its Ravagers climb down off their perches by it, baked from the
+  room's first ticks), each with only the
   boxes that reach into it. Elsewhere a node has no mesh, so a foe leashed there gives up a fight with one more than
   14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's, a defence's,
   a puzzle's, an unseen step's watch, an escort's ambush, a foes' site's, a territory's among them: [[Enemies]],

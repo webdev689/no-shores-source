@@ -147,6 +147,8 @@ pub struct Brain {
     /// Since when, defending, it has held its ground before a target near its place.
     pub(crate) held_since: Option<u64>,
     pub(crate) struck_at: Option<(FighterId, u64)>,
+    /// The side a stalled step last bent to (1 clockwise, -1 not), and until when it bends that side first.
+    pub(crate) bent: Option<(f64, u64)>,
 }
 
 impl Brain {
@@ -196,6 +198,7 @@ impl Brain {
             raging: false,
             held_since: None,
             struck_at: None,
+            bent: None,
         }
     }
 
