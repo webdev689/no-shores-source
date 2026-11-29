@@ -74,15 +74,17 @@ function overlap(one: Box, other: Box): Box | null {
   return right > left && bottom > top ? { x: left, y: top, width: right - left, height: bottom - top } : null;
 }
 
-/** The bar kept across frames: whose it is, the share drawn and the one it eases to, the stretch glowing, a level's
- *  flash and the share it starts again from. */
+/** The bar kept across frames: whose it is, the share drawn and the one it eases to, the stretch glowing, and a
+ *  level's run: the fill runs to its end, flashes there across the whole bar, then starts again from the share after
+ *  (none for a bar that then stands full). */
 export class XpBar {
   private kind: string | null = null;
   private target = 0;
   private ease = { from: 0, to: 0, age: EASE_S };
   private glow = { from: 0, to: 0, age: GLOW_S };
   private flashAge = FLASH_S;
-  private after: number | null = null;
+  private run: 'none' | 'running' | 'flashing' = 'none';
+  private after = 0;
   private still = false;
   private time = 0;
 
@@ -97,15 +99,17 @@ export class XpBar {
   set(kind: string, share: number, still: boolean, rose: boolean): void {
     this.still = still;
     if (kind !== this.kind) {
-      [this.kind, this.target, this.after] = [kind, share, null];
+      [this.kind, this.target, this.run] = [kind, share, 'none'];
       this.ease = { from: share, to: share, age: EASE_S };
       this.glow = { from: 0, to: 0, age: GLOW_S };
       return;
     }
     if (rose) {
-      this.towards(1);
+      if (this.run === 'none') this.towards(1);
       [this.target, this.after] = [share, share];
-    } else if (share !== this.target && this.after === null) {
+      this.run = this.run === 'flashing' ? 'flashing' : 'running';
+    } else if (this.run !== 'none') [this.target, this.after] = [share, share];
+    else if (share !== this.target) {
       if (share > this.target) this.towards(share);
       else this.ease = { from: share, to: share, age: EASE_S };
       this.target = share;
@@ -120,11 +124,15 @@ export class XpBar {
       this.glow.age + seconds,
       this.flashAge + seconds,
     ];
-    if (this.after !== null && this.ease.age >= EASE_S) {
-      this.flashAge = 0;
-      this.ease = { from: 0, to: 0, age: EASE_S };
-      this.towards(this.after);
-      this.after = null;
+    if (this.run === 'running' && this.ease.age >= EASE_S) [this.run, this.flashAge] = ['flashing', 0];
+    else if (this.run === 'flashing' && this.flashAge >= FLASH_S) {
+      this.run = 'none';
+      // A bar that then stands full (a ship come to its last XP level) stays full; any other starts from nothing.
+      if (this.after >= 1) this.ease = { from: 1, to: 1, age: EASE_S };
+      else {
+        this.ease = { from: 0, to: 0, age: EASE_S };
+        this.towards(this.after);
+      }
     }
   }
 
@@ -160,6 +168,8 @@ export class XpBar {
           paintBox(pen, { ...span(pen, tenth / 10, 1), width: Math.max(1, scale) }, css);
     };
     notches('rgba(243,207,134,0.3)', share, 1);
+    // A level's flash, across the whole bar, the fill standing at its end.
+    const flashing = this.run === 'flashing' ? 1 - this.flashAge / FLASH_S : 0;
     if (!filled) return;
     pen.ui.picture(FILL, box, filled, pen.fade);
     paintBox(pen, { ...filled, height: Math.max(1, Math.round(scale)) }, 'rgba(255,244,214,0.75)');
@@ -167,8 +177,7 @@ export class XpBar {
     const glowing = 1 - this.glow.age / GLOW_S;
     if (glowing > 0)
       paintBox(pen, span(pen, this.glow.from, Math.min(this.glow.to, share)), faded('#fff6dc', 0.85 * glowing));
-    const flashing = 1 - this.flashAge / FLASH_S;
-    if (flashing > 0) paintBox(pen, filled, faded('#fffaf0', 0.7 * flashing));
+    if (flashing > 0) paintBox(pen, box, faded('#fffaf0', 0.7 * flashing));
     if (!motionHeld && !this.still) {
       const passed = (this.time % PASS_EVERY_S) / PASS_S;
       const wide = PASS_WIDE * scale;

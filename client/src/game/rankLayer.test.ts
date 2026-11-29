@@ -3,11 +3,20 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { GearState } from '../network/gearMessages.ts';
 import { readFromRoom } from '../network/messages.ts';
-import { FAKE_FACE, byId, fakeInterface, laidOf, laidWith, wordsIn } from '../ui/uiForTests.ts';
-import { rankLayer } from './rankLayer.ts';
-import { NOTICE_S, RankNotices, rankNoticeNode } from './rankNotice.ts';
+import { speaking } from '../speech/dialogue.ts';
+import type { Picture } from '../ui/node.ts';
+import type { Box } from '../ui/quads.ts';
+import { byId, fakeInterface, wordsIn } from '../ui/uiForTests.ts';
+import type { UiRenderer } from '../ui/uiRenderer.ts';
+import { charactersOpen } from './characters/characterScreen.ts';
+import { PAPER } from './dungeonMap/mapPaper.ts';
+import { gearScreenOpen, setGearScreenOpen } from './gearScreen.ts';
+import { keeperSpeaking } from './npc/npcSpeech.ts';
+import { creationOpen } from './prologue/creation.ts';
+import { type RankGame, WINDOWS, rankLayer, rankParts } from './rankLayer.ts';
+import { NOTICE_S } from './rankNotice.ts';
+import { socialUp } from './social/social.ts';
 import type { Cue } from './uiSounds.ts';
-import { XpBar, barTall } from './xpBar.ts';
 
 const module = readFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))
   .catch(() => {
@@ -21,41 +30,85 @@ if (written?.kind !== 'gear') throw new Error('gear.bin holds no gear message');
 const ship = written.ship;
 if (!ship) throw new Error('gear.bin holds no ship');
 
-/** The game's parts as the layer reads them: one room on foot or at sea sending `gear`, the view free or covered. */
-function game(atSea = false) {
-  const state = { gear: null as GearState | null, covered: false, time: 0 };
-  const heard: Cue[] = [];
-  const foot = {
-    rejoining: false,
-    get gear() {
-      return { gear: state.gear, ask: () => undefined, forge: null, dress: null };
-    },
+/** The game as the layer reads it through `rankParts`: the mode played, one room each on foot, at sea and in the story
+ *  sending `state.gear`, and each of the game's windows over the view. */
+function game(mode = 'foot') {
+  const state = {
+    mode,
+    gear: null as GearState | null,
+    time: 0,
+    veiled: false,
+    controls: false,
+    map: false,
+    travelling: false,
+    aboard: null as string | null,
   };
-  const sea = {
+  const heard: Cue[] = [];
+  const here = () => ({ gear: state.gear, ask: () => undefined, forge: null, dress: null });
+  const sighted = {
     rejoining: false,
     get gearSent() {
       return state.gear;
     },
   };
-  const layer = rankLayer({
-    foot: () => foot,
-    sea: () => sea,
-    atSea: () => atSea,
-    covered: () => state.covered,
+  const played: RankGame = {
+    playing: {
+      flow: {
+        get mode() {
+          return state.mode;
+        },
+      },
+      foot: {
+        rejoining: false,
+        get gear() {
+          return here();
+        },
+      },
+      sea: {
+        sighted,
+        get travelling() {
+          return state.travelling;
+        },
+      },
+      helmMap: {
+        get shown() {
+          return state.map;
+        },
+      },
+    },
+    hud: {
+      get veiled() {
+        return state.veiled;
+      },
+      controls: {
+        get open() {
+          return state.controls;
+        },
+      },
+    },
+    story: {
+      get gear() {
+        return here();
+      },
+    },
+    aboard: () => state.aboard,
     module,
-    clock: () => state.time,
-    sound: (cue) => heard.push(cue),
-  });
+  };
+  const layer = rankLayer({ ...rankParts(played), clock: () => state.time, sound: (cue) => heard.push(cue) });
   const { ui } = fakeInterface(1920, 1080);
   const frame = (seconds = 1 / 60) => {
     state.time += seconds;
     return layer(ui);
   };
-  return { state, heard, frame };
+  /** Frames enough for a notice standing to have gone. */
+  const past = () => {
+    for (let age = 0; age <= NOTICE_S + 0.2; age += 0.1) frame(0.1);
+  };
+  return { state, heard, frame, past };
 }
 
 test('a character reaching level 10 is told so over the emblem, its sound played, with what the rules open', async () => {
-  const { state, heard, frame } = game();
+  const { state, heard, frame, past } = game();
   await module; // after the layer's own wait on it, so its rules are read
   state.gear = { ...written, level: 9, prologueDone: true };
   frame();
@@ -65,111 +118,136 @@ test('a character reaching level 10 is told so over the emblem, its sound played
   assert.deepEqual(wordsIn(shown), ['LEVEL UP', '10', 'ELITE SEAS OPEN']);
   assert.deepEqual(heard, ['rankUp']);
   assert.ok(byId(shown, 'xp-bar'), 'the bar stands under it');
-  for (let second = 0; second < NOTICE_S; second += 0.5) frame(0.5);
+  past();
   assert.equal(byId(frame(), 'rank-emblem'), undefined, 'gone once it has stood');
   assert.deepEqual(heard, ['rankUp'], 'played once');
 });
 
 test('a rise under a window waits and shows when the play view returns, a ship’s after a character’s', async () => {
-  const { state, heard, frame } = game(true);
+  const { state, heard, frame, past } = game('sea');
   await module;
   state.gear = { ...written, level: 6, ship: { ...ship, level: 6 } };
   frame();
-  state.covered = true;
+  state.map = true;
   state.gear = { ...written, level: 7, ship: { ...ship, level: 7 } };
   for (let second = 0; second < 10; second += 1) assert.equal(frame(1), null, 'nothing over the window');
   assert.deepEqual(heard, []);
-  state.covered = false;
+  state.map = false;
   assert.deepEqual(wordsIn(frame()), ['LEVEL UP', '7', 'ATTACK AND DEFENCE RISE']);
-  for (let second = 0; second <= NOTICE_S; second += 0.5) frame(0.5);
+  past();
   assert.deepEqual(wordsIn(frame()), ['SHIP LEVEL UP', '7', 'THE SHIPYARD SELLS THE SCHOONER']);
   assert.deepEqual(heard, ['rankUp', 'shipRankUp']);
 });
 
-test('levels gained before a notice shows show once, at the last, its line the highest thing opened', () => {
-  const said: string[] = [];
-  const notices = new RankNotices(
-    (rise) => `${rise.from}-${rise.to}`,
-    () => undefined,
-    (words) => said.push(words),
-  );
-  notices.hear([{ kind: 'character', from: 3, to: 4 }]);
-  notices.hear([{ kind: 'character', from: 4, to: 6 }]);
-  assert.deepEqual(notices.frame(0, true), null, 'held');
-  assert.deepEqual(notices.frame(0, false)?.notice, { kind: 'character', level: 6, line: '3-6' });
-  assert.deepEqual(said, ['LEVEL UP. Level 6. 3-6.']);
+test('each of the game’s windows hides the bar and holds a notice: the loading veil, the controls, the map, a voyage', async () => {
+  for (const window of ['veiled', 'controls', 'map', 'travelling'] as const) {
+    const { state, heard, frame } = game('sea');
+    await module;
+    state.gear = { ...written, level: 6, ship: { ...ship, level: 6 } };
+    assert.ok(byId(frame(), 'xp-bar'), 'the bar in the play view');
+    state[window] = true;
+    state.gear = { ...written, level: 7, ship: { ...ship, level: 6 } };
+    assert.equal(frame(), null, `${window}: hidden`);
+    assert.deepEqual(heard, [], `${window}: the notice held`);
+    state[window] = false;
+    assert.ok(byId(frame(), 'rank-emblem'), `${window}: shown once it is gone`);
+  }
 });
 
-test('the bar eases to a gain, runs a level to its end and starts again, and snaps to another’s bar', () => {
-  const bar = new XpBar();
-  bar.set('character', 0.2, false, false);
-  assert.equal(bar.share, 0.2, 'the first share at once');
-  bar.set('character', 0.5, false, false);
-  bar.frame(0.3);
-  assert.ok(bar.share > 0.2 && bar.share < 0.5, 'easing');
-  bar.frame(0.3);
-  assert.equal(bar.share, 0.5);
-  bar.set('character', 0.1, false, true);
-  bar.frame(0.6);
-  assert.equal(bar.share, 0, 'run to its end, then from nothing');
-  bar.frame(0.6);
-  assert.equal(bar.share, 0.1, 'to the new level’s share');
-  bar.set('ship', 1, true, false);
-  assert.equal(bar.share, 1, 'the ship’s, at once');
-  assert.equal(barTall(1080), 3);
-  assert.equal(barTall(540), 2);
-  assert.equal(barTall(2160), 6);
+test('the interface’s own windows hide it: the menu, the social screen, the characters, creation, a map, speech', async () => {
+  assert.deepEqual(WINDOWS, [
+    gearScreenOpen,
+    socialUp,
+    charactersOpen,
+    creationOpen,
+    WINDOWS[4],
+    speaking,
+    keeperSpeaking,
+  ]);
+  const { state, frame } = game();
+  await module;
+  state.gear = { ...written, level: 6 };
+  assert.ok(byId(frame(), 'xp-bar'));
+  setGearScreenOpen(true);
+  assert.equal(frame(), null, 'under the menu');
+  setGearScreenOpen(false);
+  PAPER.node = { width: 'grow' };
+  assert.equal(frame(), null, 'under a dungeon’s map');
+  PAPER.node = null;
+  assert.ok(byId(frame(), 'xp-bar'));
 });
 
-test('no line of the emblem crosses a row of the words, and the rule runs out both sides of the title', () => {
-  for (const [width, height] of [
-    [1920, 1080],
-    [1280, 720],
-  ] as const)
-    for (const [kind, age] of [
-      ['character', 2],
-      ['ship', 2],
-      // Still growing in, its bands must stand where the rows do.
-      ['character', 0.25],
-    ] as const) {
-      const node = rankNoticeNode(
-        { notice: { kind, level: 10, line: 'ELITE SEAS OPEN' }, age },
-        { width, height },
-        FAKE_FACE,
-      );
-      const laid = laidOf(node, width, height);
-      const emblem = laidWith(laid, 'rank-emblem');
-      const words = laidWith(laid, 'rank-words');
-      if (!emblem || !words) return assert.fail('the emblem and the words laid');
-      // The emblem's cleared bands, as its picture is keyed: each band's middle and half, shares of its side.
-      const bands = (emblem.node.picture?.key ?? '')
-        .split(' ')
-        .slice(3)
-        .map((band) => band.split(',').map(Number));
-      const middle = emblem.box.y + emblem.box.height / 2;
-      const rows = laid.filter((each) => each.parent === words);
-      assert.equal(rows.length, 3, 'the title, the level and the line');
-      const across = emblem.box.x + emblem.box.width / 2;
-      // Each row's words (the title's own, not its rules) inside a cleared band.
-      const shown = rows.map((row) => laid.find((each) => each.parent === row && each.node.text) ?? row);
-      for (const row of shown) {
-        const side = emblem.box.height;
-        const inside = bands.some(
-          ([centre = 0, half = 0, wide = 0]) =>
-            row.box.y >= middle + (centre - half) * side - 0.5 &&
-            row.box.y + row.box.height <= middle + (centre + half) * side + 0.5 &&
-            row.box.x >= across - wide * side - 0.5 &&
-            row.box.x + row.box.width <= across + wide * side + 0.5,
-        );
-        assert.ok(inside, `${kind} at ${height}: a row at ${row.box.y} stands in a cleared band`);
-      }
-      const title = rows[0];
-      const rules = laid.filter((each) => each.parent === title && each.node.height === 1);
-      assert.equal(rules.length, 2, 'a rule each side');
-      // Drawn out from the words as they come, it runs well past the emblem once it stands.
-      assert.ok(
-        age < 1 || rules.every((rule) => rule.box.width > emblem.box.width * 0.5),
-        'running well past the emblem',
-      );
-    }
+test('a level the story’s room gives on the wreck shows once the play view returns', async () => {
+  const { state, heard, frame } = game('story');
+  await module;
+  state.gear = { ...written, level: 1 };
+  frame();
+  state.gear = { ...written, level: 2 };
+  assert.equal(frame(), null, 'nothing over the story');
+  assert.deepEqual(heard, []);
+  state.mode = 'foot';
+  state.gear = { ...written, level: 2 };
+  assert.deepEqual(wordsIn(frame()), ['LEVEL UP', '2', 'ATTACK AND DEFENCE RISE']);
+});
+
+test('a page hidden a while holds a standing notice: the first frame back steps a little', async () => {
+  const { state, frame } = game();
+  await module;
+  state.gear = { ...written, level: 6 };
+  frame();
+  state.gear = { ...written, level: 7 };
+  frame();
+  assert.ok(byId(frame(60), 'rank-emblem'), 'a minute hidden, still standing');
+});
+
+test('at sea the bar is the ship’s only aboard the player’s own', () => {
+  const { state } = game('sea');
+  const parts = rankParts({
+    playing: { flow: { mode: 'sea' }, foot: null, sea: null, helmMap: { shown: false } },
+    hud: { veiled: false, controls: { open: false } },
+    story: null,
+    aboard: () => state.aboard,
+    module,
+  });
+  assert.equal(parts.ownShip(), true);
+  state.aboard = 'Ines';
+  assert.equal(parts.ownShip(), false);
+});
+
+/** How far the bar a frame laid stands filled, in pixels of a 1920 wide view. */
+function filledOf(shown: ReturnType<ReturnType<typeof game>['frame']>): number {
+  const pictures: { key: string; clip: Box }[] = [];
+  const ui = {
+    quads: { add: () => undefined },
+    picture: (picture: Picture, _box: Box, clip: Box) => pictures.push({ key: picture.key, clip }),
+  } as unknown as UiRenderer;
+  const screen = { x: 0, y: 0, width: 1920, height: 1080 };
+  byId(shown, 'xp-bar')?.draw?.(ui, { x: 0, y: 1077, width: 1920, height: 3 }, 1, screen, 1);
+  return pictures.find((each) => each.key === 'xp bar fill')?.clip.width ?? 0;
+}
+
+test('a level gained under a window runs the bar only once the play view returns', async () => {
+  const { state, frame } = game();
+  await module;
+  state.gear = { ...written, level: 6, toNext: 0.2, fruitGrowing: null };
+  frame();
+  frame();
+  state.controls = true;
+  state.gear = { ...written, level: 7, toNext: 0.3, fruitGrowing: null };
+  for (let second = 0; second < 30; second += 1) frame(0.1);
+  state.controls = false;
+  frame();
+  frame(0.1);
+  frame(0.1);
+  const filled = filledOf(frame(0.1));
+  assert.ok(filled > 1500, `running to its end as the view returns, not over already: ${filled}`);
+});
+
+test('at sea aboard a company member’s ship the bar is the character’s, aboard the player’s own the ship’s', async () => {
+  const { state, frame } = game('sea');
+  await module;
+  state.gear = { ...written, level: 7, toNext: 0.6, fruitGrowing: null, ship: { ...ship, level: 6, toNext: 0.25 } };
+  assert.equal(filledOf(frame()), 480, 'the ship’s');
+  state.aboard = 'Ines';
+  assert.equal(filledOf(frame()), 1152, 'the character’s');
 });

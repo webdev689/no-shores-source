@@ -7,7 +7,7 @@ import type { GearShip } from '../network/shipMessages.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { readFromRoom } from '../network/messages.ts';
 import { RECORDED } from './uiSounds.ts';
-import { RankWatch, characterLine, characterShare, levelRules, shipLine, shipShare } from './rankUps.ts';
+import { RankWatch, barOf, characterLine, characterShare, levelRules, shipLine, shipShare } from './rankUps.ts';
 
 const bytes = await readFile(
   new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
@@ -84,6 +84,101 @@ test('the last line names what the rules open at the level, else an emblem earne
   assert.equal(shipLine(6, 7), 'THE SHIPYARD SELLS THE SCHOONER');
   assert.equal(shipLine(6, 14), 'THE SHIPYARD SELLS THE BRIG');
   assert.equal(shipLine(7, 8), 'SHIP POWER RISES');
+  assert.equal(shipLine(19, 20), 'THE SHIPYARD SELLS THE FRIGATE');
+  // Hard opens at 29 only once Normal is won, which the page is not told: it is never named.
+  assert.equal(characterLine(27, 28, rules), 'THE ABYSS DUNGEON OF THE WEEK OPENS');
+  assert.equal(characterLine(28, 29, rules), 'ATTACK AND DEFENCE RISE');
+  assert.equal(characterLine(29, 30, rules), 'ADMIRAL EMBLEM EARNED');
+});
+
+test('a character who has not played the prologue is told only of what they may enter: the seas, never a Breach', () => {
+  const rules = levelRules(module, false);
+  assert.equal(characterLine(9, 10, rules), 'ELITE SEAS OPEN', 'the seas ask no prologue');
+  assert.equal(characterLine(23, 24, rules), 'ATTACK AND DEFENCE RISE', 'the week’s dungeon still shut');
+  assert.equal(characterLine(24, 25, rules), 'COMMODORE EMBLEM EARNED', 'no Breach before the prologue');
+});
+
+/** A message of the room's stand-in character (`claimed` false), or of the player's own. */
+const ofStandIn = (level: number): GearState => ({
+  ...message(level),
+  quest: { ...(gear.quest as NonNullable<GearState['quest']>), claimed: false },
+});
+const ofOwn = (level: number, shipLevel = 1): GearState => ({
+  ...message(level, shipLevel),
+  quest: { ...(gear.quest as NonNullable<GearState['quest']>), claimed: true },
+});
+
+test('the stand-in a land room joins with, then the player’s own character, is no rise, on a reconnect too', () => {
+  const watch = new RankWatch();
+  const room = {};
+  assert.deepEqual(watch.look(room, ofStandIn(1), false), [], 'the stand-in first');
+  assert.deepEqual(watch.look(room, ofOwn(25), false), [], 'the own character after it');
+  assert.deepEqual(watch.look(room, ofOwn(26), false), [{ kind: 'character', from: 25, to: 26 }]);
+  // The connection drops and comes back: its welcome clears `rejoining`, then the stand-in, then the own again.
+  const held = ofOwn(26);
+  watch.look(room, held, false);
+  watch.look(room, held, true);
+  assert.deepEqual(watch.look(room, held, false), []);
+  assert.deepEqual(watch.look(room, ofStandIn(1), false), []);
+  assert.deepEqual(watch.look(room, ofOwn(26), false), [], 'the claimed word after the stand-in');
+  // On a fresh page too (no level heard before), the stand-in's level 1 is no level to rise from.
+  const fresh = new RankWatch();
+  fresh.look(room, ofStandIn(1), false);
+  assert.deepEqual(fresh.look(room, ofOwn(25), false), []);
+});
+
+test('a player the accounts never answer stays the stand-in, and rises from its levels as any', () => {
+  const watch = new RankWatch();
+  const room = {};
+  watch.look(room, ofStandIn(1), false);
+  assert.deepEqual(watch.look(room, ofStandIn(2), false), [{ kind: 'character', from: 1, to: 2 }]);
+});
+
+test('a level past 20 lost with the armour and had again is no rise; only one past the highest heard', () => {
+  const watch = new RankWatch();
+  const room = {};
+  watch.look(room, ofOwn(25, 25), false);
+  assert.deepEqual(watch.look(room, ofOwn(22, 22), false), [], 'the armour and the modules taken off');
+  assert.deepEqual(watch.look(room, ofOwn(25, 25), false), [], 'put back: levels already had');
+  assert.deepEqual(watch.look(room, ofOwn(22, 22), false), []);
+  assert.deepEqual(watch.look(room, ofOwn(26, 26), false), [
+    { kind: 'character', from: 25, to: 26 },
+    { kind: 'ship', from: 25, to: 26 },
+  ]);
+  // Another room keeps what was heard: the page's highest.
+  assert.deepEqual(watch.look({}, ofOwn(22), false), []);
+  // Another hull sailed is a ship of its own: no rise from the last hull's level.
+  const other = (level: number): GearState => ({ ...ofOwn(26), ship: { ...ship, sailed: ship.sailed + 1, level } });
+  assert.deepEqual(watch.look({}, ofOwn(26, 22), false), []);
+  assert.deepEqual(watch.look({}, other(25), false), [], 'a hull not heard of before');
+  assert.equal(barOf(other(25), ofOwn(26, 22), true).rose, false);
+});
+
+test('the bar runs to its end for a level by XP, past 20 for a Fruit grown, and never for a level from armour', () => {
+  const heard = (level: number, earned: bigint, fruit: number | null): GearState => ({
+    ...message(level),
+    xp: earned,
+    fruitGrowing: fruit,
+    toNext: 0.5,
+  });
+  assert.equal(barOf(heard(8, 9_000n, null), heard(7, 8_000n, null), false).rose, true, 'a level by XP');
+  assert.equal(barOf(heard(20, 200_000n, 0), heard(19, 199_000n, null), false).rose, true, 'to 20');
+  assert.equal(barOf(heard(25, 230_000n, 0.5), heard(24, 230_000n, 0.5), false).rose, false, 'a level from the armour');
+  const grown = barOf(heard(24, 251_000n, 0.02), heard(24, 249_000n, 0.95), false);
+  assert.deepEqual(grown, { kind: 'character', share: 0.02, still: false, rose: true }, 'a Fruit grown');
+  assert.equal(barOf(heard(24, 249_500n, 0.97), heard(24, 249_000n, 0.95), false).rose, false, 'growing');
+  assert.equal(barOf(heard(8, 9_000n, null), null, false).rose, false, 'no message before');
+  // At sea, the own ship's bar: a level from its XP runs it; past its XP levels it stands still, full.
+  const sail = (level: number): GearState => ({ ...message(5), ship: { ...ship, level, toNext: 0.3 } });
+  assert.deepEqual(barOf(sail(8), sail(7), true), { kind: 'ship', share: 0.3, still: false, rose: true });
+  assert.deepEqual(barOf(sail(21), sail(20), true), { kind: 'ship', share: 1, still: true, rose: false });
+  assert.deepEqual(
+    barOf(sail(20), sail(19), true),
+    { kind: 'ship', share: 1, still: true, rose: true },
+    'its last XP level',
+  );
+  // Aboard a company member's ship: the character's bar.
+  assert.equal(barOf(sail(8), sail(7), false).kind, 'character');
 });
 
 test('the bar fills toward the next level to 20, then the next Fruit; a ship past its XP levels stands full', () => {

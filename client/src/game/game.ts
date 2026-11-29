@@ -70,7 +70,7 @@ import { returnToShip } from './toShip.ts';
 import { fastTravel } from './fastTravel.ts';
 import { dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { obtainedLayer } from './obtained.ts';
-import { rankLayer } from './rankLayer.ts';
+import { rankLayer, rankParts } from './rankLayer.ts';
 
 /**
  * The game: the player arrives in Overlook's social space, plays on foot, returns to their ship, sails the sea, views
@@ -543,13 +543,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       island: island.node,
     }),
   );
-  stack.add(
-    rankLayer({
-      ...{ foot: () => (playing.flow.mode === 'foot' ? playing.foot : null), sea: () => playing.sea?.sighted ?? null },
-      ...{ atSea: () => playing.flow.mode === 'sea', module: roomModule },
-      covered: () => hud.controls.open || playing.helmMap.shown || Boolean(playing.sea?.travelling),
-    }),
-  );
+  stack.add(rankLayer(rankParts({ playing, hud, story: story ?? null, aboard: () => aboard, module: roomModule })));
   stack.add(startGearWindow(fighting, link, gearHere, shipNow, joinAt, resting, fed, screens, playing.lore, hulls));
   inspectAgainst({ roomModule }, () => fed()?.gear ?? null); // at sea the sea's word on the player's own pieces
   for (const layer of [screens.layer, passages.layer, obtainedLayer()]) stack.add(layer); // card, passages, notices
