@@ -1,5 +1,5 @@
 ---
-id: 372
+id: 376
 title: "A worker-event test passed on the buggy code: Node's EventTarget keeps a stop across two dispatches of one event, where Chromium forgets it"
 status: open
 type: open-source

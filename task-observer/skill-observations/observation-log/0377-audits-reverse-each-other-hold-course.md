@@ -1,5 +1,5 @@
 ---
-id: 373
+id: 377
 title: "Two audits pinned opposite behaviours for one rule (a stop before the keeper answers): the second's finding sat in the hand-off beside the first's test"
 status: open
 type: open-source
