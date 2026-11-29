@@ -15,7 +15,8 @@ pub const RETURN_MINUTES: u64 = 9;
 impl Room {
     /// Makes this node's room a patrol: `resource`'s nodes where its layout stands them (`places`, each on its
     /// section's floor), numbered in the layout's order as the page numbers them; and its dungeons' entrances, laid
-    /// out from the node's id apart from them.
+    /// out from the node's id apart from them, and from the ways, landing zones, foes' sites and beacons the node's
+    /// file set first (`entrances::Keeps`).
     pub fn start_patrol(&mut self, node: &str, resource: u8, places: &[[f64; 2]]) {
         self.resource_nodes = places.iter().map(|&[x, y]| ResourceNode { x, y, resource }).collect();
         self.patrol = true;
@@ -23,8 +24,8 @@ impl Room {
         let dry = |x: f64, y: f64| crate::entrances::dry(&self.floor, x, y);
         let dungeons: Vec<(u32, dungeon::Style)> =
             (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol(node, number)).collect();
-        let (ring, spawns) = (&section.ring, &section.spawns);
-        self.entrances = crate::entrances::laid(node, &dungeons, &self.floor, &dry, &self.blocks, ring, spawns, places);
+        let keeps = self.keeps(&section.ring, &section.spawns, places);
+        self.entrances = crate::entrances::laid(node, &dungeons, &self.floor, &dry, &keeps);
     }
 
     /// Sets the difficulty the room's voyage set out at, and raises the garrison standing to it. Only Normal seas stand

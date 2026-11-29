@@ -9,6 +9,7 @@ code:
   - client/src/game/seaScreen.ts#seaLayer
   - client/src/game/seaLandings.ts#landingAskNode
   - client/src/game/islandPanel.ts#islandPanelNode
+  - client/src/game/landingZones.ts#landingsNode
   - client/src/game/islandFrame.ts#drawFrame
   - client/src/game/playlistParts.ts#crestOf
   - client/src/cinema/screen.ts#Screen
@@ -1493,10 +1494,11 @@ lands, as the flow lands only at the node chosen. A desolate city's social space
 
 A patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles' place as the Outposts tile opens
 its sites (`landingsNode` in `landingZones.ts`): a panel 104 px down, its name in brass and "Choose where to land", the
-zone's map as large as fits up to 720 px wide (its section's land, its ways faint, each place a dot) with a beacon
-fire, a small cairn under a flame, at each landing zone, the lit one ringed in brass, and under it the lit zone's
-name, Land and Back. The landing's zone is lit first, then the one the keys or the pad have focused, else the one
-under the pointer. A click on a fire, Enter or A, or Land lands there; Back, Escape or the pad's B close it.
+held map's own map of the zone on its parchment as large as fits up to 960 px wide ([[Held Map]], "The landing zones'
+map"), and under it Land and Back. The landing's zone is lit first, then the one the keys or the pad have focused,
+else the one under the pointer, and the map is painted again with it ringed. A click within 15 px of a zone's mark,
+Enter or A, or Land lands there; Back, Escape or the pad's B close it. The zone's sheet is read once each time the map
+opens and again once the exact ground under it has come (`zoneMapOf`).
 
 ## The character screen
 

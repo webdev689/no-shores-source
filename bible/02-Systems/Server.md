@@ -156,11 +156,20 @@ on Cloudflare.
   minutes of wall-clock time after, counted on the room's minute as the server tells it, so they pass while the room
   stands empty and does not tick (`patrol::RETURN_MINUTES`;
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). Its six dungeons'
-  entrances are laid out from the node's id, the same every time: inside the ring and 60 m inside its edge, 60 m from
-  every spawn, 40 m from every resource place and 300 m from one another (2000 places tried), on dry ground (above the
-  sea, out of a river or a lake) whose height varies by 3 m at most across the 12 m round it, 8 m from every box a body
-  would run into; fewer when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the
-  entrance model its dungeon's seed draws, turned so its door faces the middle of the ring. A kill, in any node, pays by
+  entrances are laid out from the node's id, the same every time (`entrances::laid`): inside the ring and 60 m inside
+  its edge, 60 m from every spawn and landing zone, 40 m from every resource place, foes' site and patrol beacon, and
+  300 m from one another, on dry ground (above the sea, out of a river or a lake) whose height varies by 3 m at most
+  across the 12 m round it, 8 m from every box a body would run into, and its door 10 m from every box standing
+  within 9.5 m of the ground (its facade round it, a mine's headframe the tallest); the entrance and its door 15 m or
+  more off the middle of every way, its ways, places, landing zones, foes' sites and beacons set from the node's file
+  first. Where the node has ways each is sought first beside one, within 60 m, its door turned to face the way's
+  nearest point and the straight walk there open (across no box, however thin; dry and no steeper than 35 degrees,
+  looked at every 0.25 m): 2000 points drawn along the ways and out to a side, in up to four orders; the dungeons the
+  fullest order leaves are laid from 6000 points drawn in the ring's bounds, the next after the first 6000 (or all
+  six from those first 6000, where that lays more), each still off the ways, its door facing the middle of the ring
+  unless it stands beside a way. A node with no ways lays all of them from the first 6000 points in its bounds. Fewer
+  when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the entrance model its
+  dungeon's seed draws. A kill, in any node, pays by
   the room's seas ([[Gear]], "Where foes stand").
 - **Chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], Claude's
   calls in [[Chests and Searchable Containers as Claude Builds Them]]): a patrol's room reads its node file's chest
