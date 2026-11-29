@@ -1493,7 +1493,7 @@ held map's own map of the zone on its parchment as large as fits up to 960 px wi
 map"), and under it Land and Back. The landing's zone is lit first, then the one the keys or the pad have focused,
 else the one under the pointer, and the map is painted again with it ringed. A click within 15 px of a zone's mark,
 Enter or A, or Land lands there; Back, Escape or the pad's B close it. The zone's sheet is read once each time the map
-opens (`zoneMapOf`).
+opens and again once the exact ground under it has come (`zoneMapOf`).
 
 ## The character screen
 

@@ -314,8 +314,10 @@ A patrol zone's tile on the island's screen opens its landing zones' map
 ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]; [[Interface]], "The island's tiles"):
 the map on land as above, lying flat in the panel rather than held (`zoneMap.ts`).
 
-- **The same sheet**, read by `landSheetOf` off the ground as the game keeps it as the map opens (from the sea, the
-  land's grid, so its relief reads softer than on foot), painted by `paintLand` in the same inks, its table hidden.
+- **The same sheet**, read by `landSheetOf` (`zoneMapOf`) as the map opens off the ground the game keeps, then again
+  once the land's worker has read the exact ground under the whole sheet, at most 200 heights across (some 8 m apart
+  on the Downs): from the sea the game keeps only the land's 1 km grid, which reads the Downs flat, with no relief and
+  no shore. Painted by `paintLand` in the same inks, its table hidden.
 - **On the same parchment**: the forge's painting cut at its sheet, laid under the ink as the held map lays its words
   over it; the paper's tone until it has come.
 - **The whole zone**: the view holds the ring whole within the map, a twentieth of the map left round it each way,

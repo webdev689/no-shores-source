@@ -544,7 +544,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const island = islandScreen({
     ...{ landmass: () => playing.landmass, sea: () => playing.sea, facts: screens.facts },
     named: (id) => world.nodes.find((node) => node.id === id)?.name ?? id,
-    ...{ dungeonName: screens.dungeonName, zoneMap: zoneMapOf(store, () => playing.landmass, groundAt) },
+    ...{ dungeonName: screens.dungeonName, zoneMap: zoneMapOf(store, () => playing.landmass, groundAt, land) },
     chosen: () => (playing.flow.mode === 'landing' ? playing.flow.chosen : null),
     choose: (node) => change({ kind: 'choose', node }),
     back: () => (playing.sea?.view.backToSea(), change({ kind: 'back' })),

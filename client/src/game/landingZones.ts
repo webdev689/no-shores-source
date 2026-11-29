@@ -26,10 +26,11 @@ export interface ZoneActs {
   readonly close: () => void;
 }
 
-/** What the zone's map is painted from: the land's sheet of the zone, as the held map reads it, and the held map's
- *  parchment once it has come. */
+/** What the zone's map is painted from: the land's sheet of the zone, as the held map reads it, whether off the
+ *  land's exact ground yet, and the held map's parchment once it has come. */
 export interface ZoneArt {
   readonly sheet: LandSheet;
+  readonly exact: boolean;
   readonly parchment: OffscreenCanvas | null;
 }
 
@@ -54,7 +55,7 @@ function parchmentSize(ui: Interface): { readonly width: number; readonly height
 /** The zone's map over the view: its name, the held map's map of it with a press at each landing zone (`lit`
  *  ringed), and the presses to land there and to go back to the tiles. */
 export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: number, acts: ZoneActs): Node {
-  const { sheet, parchment } = art;
+  const { sheet, exact, parchment } = art;
   const zones: SheetZone[] = (node.landings ?? []).map((zone) => ({
     name: zone.name,
     at: [zone.at[0] - sheet.origin[0], zone.at[1] - sheet.origin[1]],
@@ -78,7 +79,8 @@ export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: n
       float: { to: 'parent', x: Math.round(x - MARK_PX / 2), y: Math.round(y - MARK_PX / 2) },
     };
   });
-  const key = `landing zones ${node.id} ${lit} ${width}x${height} ${parchment ? 'parchment' : 'paper'} ${fontsNow()}`;
+  const read = `${exact ? 'exact' : 'near'} ${parchment ? 'parchment' : 'paper'} ${fontsNow()}`;
+  const key = `landing zones ${node.id} ${lit} ${width}x${height} ${read}`;
   const draw = (context: OffscreenCanvasRenderingContext2D, across: number, down: number) =>
     paintZoneMap(context, { width: across, height: down }, { width, height }, [sheet, zones], lit, parchment);
   return {
