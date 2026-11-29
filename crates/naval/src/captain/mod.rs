@@ -17,7 +17,7 @@ use crate::gunnery::{Guns, lay};
 use crate::random::Mulberry32;
 use crate::ranks::Commission;
 use crate::shots::ShipId;
-use aim::{Aboard, Battery, Mark, RunOut, captain_guns, fire_window};
+use aim::{Aboard, Battery, Mark, RunOut, captain_guns};
 use course::{
     Traffic, distance, flee_course, heading_to, intercept, lead_point, pass_reach, traffic_course, velocity_of, wrap,
 };
