@@ -136,7 +136,13 @@ export function cluster(
       root[0] + between(random, -0.2, 0.2) * size * 0.4,
       root[1] + between(random, -0.1, 0.1) * size * 0.3,
     ];
-    return { at: spot, spread, long, wide: long * between(random, 0.3, 0.48), purple: random() < 0.07 };
+    return {
+      at: spot,
+      spread,
+      long,
+      wide: long * between(random, 0.3, 0.48),
+      purple: random() < 0.07 && long < size * 0.6,
+    };
   }).sort((a, b) => Math.abs(b.spread) - Math.abs(a.spread));
   for (const { at: spot, spread, long, wide, purple } of shards) {
     const direction = angle + spread * 0.8;

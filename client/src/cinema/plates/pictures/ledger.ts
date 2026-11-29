@@ -268,7 +268,7 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
     );
   for (let stacked = 0; stacked < 7; stacked++)
     coin(context, [width * 0.08, height * 0.72 - stacked * unit * 0.01], unit * 0.032, flame, random);
-  inkpot(context, [width * 0.93, height * 0.66], unit * 0.11, flame, random);
+  inkpot(context, [width * 0.15, height * 0.66], unit * 0.1, flame, random);
   writingHand(context, onPage(rightPage, 0.36, 0.55, 0, unit * 0.03), unit * 0.2, flame, random);
   candle(context, [width * 0.12, height * 0.48], unit * 0.3, random);
   nightOver(layers, width, height, flame, width * 0.9, 0.7);

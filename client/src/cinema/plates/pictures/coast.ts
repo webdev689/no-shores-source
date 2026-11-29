@@ -485,8 +485,8 @@ export function drawCoast(layers: PlateLayers, width: number, height: number, se
   });
   birds(context, [width * 0.3, height * 0.05, width * 0.95, height * 0.35], 22, unit * 0.014, random);
   nightOver(layers, width, height, [opening[0], height * 0.36], width * 0.66, 0.9);
-  lightOver(layers, opening, unit * 0.45, [255, 238, 204], 0.5);
-  lightOver(layers, [opening[0], height * 0.6], width * 0.28, [240, 226, 192], 0.45, 0.3);
+  lightOver(layers, opening, unit * 0.4, [255, 238, 204], 0.32);
+  lightOver(layers, [opening[0], height * 0.6], width * 0.28, [240, 226, 192], 0.3, 0.3);
   inkedEdges(context, width, height, random, 0.8);
   spatter(context, width, height, random, 10);
 }

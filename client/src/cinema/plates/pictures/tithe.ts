@@ -195,6 +195,13 @@ export function drawTithe(layers: PlateLayers, width: number, height: number, se
     );
     if (rank % 2 === 0) balanceFlag(context, drawn.top, length * 0.12, length * 0.08, 1, random);
     reflection(context, drawn.hull, spot[1], random, unit, hazed(0.5), 0.35);
+    // The fog laid over all drawn so far: the ranks behind take it once for every rank before them, so the farthest
+    // are no more than shapes in it and the nearest stand out of it hard.
+    context.save();
+    context.globalCompositeOperation = 'source-atop';
+    context.fillStyle = css(FOG, 0.13);
+    context.fillRect(0, 0, width, height);
+    context.restore();
   }
   // Fog drifting in front of the far ranks' hulls.
   wash(
@@ -232,7 +239,7 @@ export function drawTithe(layers: PlateLayers, width: number, height: number, se
       sails: 'set',
       ink: INK,
       hull: [24, 22, 22],
-      canvas: [112, 112, 110],
+      canvas: [96, 96, 94],
       light: sun,
       lantern: 'dark',
       rise: 0.92,

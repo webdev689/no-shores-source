@@ -16,7 +16,19 @@ import {
   spatter,
   wash,
 } from '../inkKit.ts';
-import { birds, contour, courses, ellipseArc, follow, lay, lightPool, planks, strokes } from '../inkForm.ts';
+import {
+  birds,
+  contour,
+  courses,
+  ellipseArc,
+  follow,
+  lay,
+  lightPool,
+  planks,
+  rim,
+  solid,
+  strokes,
+} from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
 import { cluster, CRYSTAL_DARK, crust } from './crystal.ts';
 import { type DrawnPerson, type Facing, person } from './figures.ts';
@@ -102,8 +114,8 @@ function arch(context: Ink2D, left: Point, right: Point, tall: number, light: Po
       [foot[0] + pier, spring],
       [foot[0] + pier, foot[1]],
     ];
-    knockOut(context, block);
-    wash(context, block, [72, 70, 66], random, { alpha: 0.97, layers: 1, grains: 3, edge: 0.4 });
+    solid(context, block, [50, 48, 46]);
+    wash(context, block, [72, 70, 66], random, { alpha: 0.5, layers: 1, grains: 3, edge: 0.4 });
     courses(context, block, pier * 0.22, random, { long: 1.6 });
     lay(context, block, random, {
       angle: 1.2,
@@ -128,9 +140,10 @@ function arch(context: Ink2D, left: Point, right: Point, tall: number, light: Po
       [middle[0] + Math.cos(to) * outer, middle[1] + Math.sin(to) * outer],
       [middle[0] + Math.cos(to) * inner, middle[1] + Math.sin(to) * inner],
     ];
-    knockOut(context, wedge);
-    wash(context, wedge, [78, 74, 70], random, { alpha: 0.97, layers: 1, grains: 2, edge: 0.4 });
-    lay(context, wedge, random, { angle: from + Math.PI / 2, spacing: Math.max(1.5, pier * 0.05), alpha: 0.55 });
+    solid(context, wedge, [56, 54, 50]);
+    wash(context, wedge, [78, 74, 70], random, { alpha: 0.5, layers: 1, grains: 2, edge: 0.4 });
+    lay(context, wedge, random, { angle: from + Math.PI / 2, spacing: Math.max(1.5, pier * 0.05), alpha: 0.6 });
+    rim(context, wedge, Math.max(0.8, pier * 0.03), light, [200, 196, 184], 0.7);
     contour(context, wedge, Math.max(0.8, pier * 0.03), light, random);
   }
 }

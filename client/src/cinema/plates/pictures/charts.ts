@@ -24,14 +24,14 @@ import {
 } from '../inkKit.ts';
 import type { PlateLayers } from './layers.ts';
 import { box, inside, offshore, smoothed } from '../shapes.ts';
-import { lay, strokes } from '../inkForm.ts';
+import { follow, lay, strokes } from '../inkForm.ts';
 import { compassRose, rhumbLines } from './chartParts.ts';
 import { inkpot, oilLamp, quill, table } from './desk.ts';
 import { inkedEdges, nightOver } from './scenery.ts';
 import { script } from './writing.ts';
 
 /** The ink the second hand drew its coast in: iron-gall gone slate. */
-const SECOND_INK: Colour = [54, 80, 112];
+const SECOND_INK: Colour = [52, 86, 128];
 
 /** Saltmere's coast, and the old chart's beside it, in world metres. */
 function saltmere(): { coast: Point[]; old: Point[] } {
@@ -209,10 +209,13 @@ export function drawCharts(layers: PlateLayers, width: number, height: number, s
       alpha: 0.6,
       density: (x, y) => (inside(second, [x, y]) ? 0 : 0.9),
     });
-    dryBrush(context, [...second, second[0] as Point], unit * 0.0045, random, {
+    // The other hand draws its coast in short hard dashes, as a copyist's quick pen, not the first hand's brush.
+    follow(context, [[...second, second[0] as Point]], random, {
+      width: unit * 0.0035,
       colour: SECOND_INK,
-      dryness: 0.45,
-      pressure: () => 0.8,
+      alpha: 0.95,
+      density: () => 0.72,
+      tremble: unit * 0.0012,
     });
     for (const run of offshore(second, unit * 0.008, [second]))
       pen(context, run, unit * 0.0012, random, { colour: SECOND_INK, alpha: 0.55, tremble: unit * 0.0008 });

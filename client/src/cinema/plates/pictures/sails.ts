@@ -1,7 +1,7 @@
 // A ship's canvas as the plates draw it: a sail furled on its yard, a square sail set and bellied and shaded in curves
 // down its cloths, what is left of one burned, and the triangles of the jibs.
 import { between, type Colour, darker, type Ink2D, type Point, type Random, wash } from '../inkKit.ts';
-import { contour, follow, lay, rowsBetween, strokes } from '../inkForm.ts';
+import { contour, follow, lay, rowsBetween, solid, strokes } from '../inkForm.ts';
 import { smoothed } from '../shapes.ts';
 import { knockOut } from './scenery.ts';
 import type { SailState } from './ships.ts';
@@ -27,8 +27,8 @@ export function furled(
     bottom.push([x + between(random, -0.3, 0.3) * thick, y + swell]);
   }
   const roll = smoothed([...top, ...[...bottom].reverse()], 1);
-  knockOut(context, roll);
-  wash(context, roll, canvas, random, { alpha: 0.85, layers: 2, grains: 2, edge: 0.6 });
+  solid(context, roll, darker(canvas, 0.25));
+  wash(context, roll, canvas, random, { alpha: 0.5, layers: 1, grains: 2, edge: 0.6 });
   follow(context, rowsBetween(top, bottom, 5).slice(2), random, {
     width: Math.max(0.5, thick * 0.16),
     colour: ink,

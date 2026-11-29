@@ -33,6 +33,14 @@ code:
   - client/src/cinema/plates/inkKit.ts#hatch
   - client/src/cinema/plates/inkKit.ts#wash
   - client/src/cinema/plates/inkPaper.ts#paper
+  - client/src/cinema/plates/inkForm.ts#lay
+  - client/src/cinema/plates/inkForm.ts#follow
+  - client/src/cinema/plates/inkForm.ts#contour
+  - client/src/cinema/plates/pictures/scenery.ts#nightOver
+  - client/src/cinema/plates/pictures/ships.ts#drawShip
+  - client/src/cinema/plates/pictures/town.ts#building
+  - client/src/cinema/plates/pictures/figures.ts#person
+  - client/src/cinema/plates/pictures/crystal.ts#cluster
   - client/src/cinema/plates/pictures/pictures.ts#PICTURES
   - client/src/cinema/plates/pictures/layers.ts#PlateLayers
   - client/src/cinema/plates/plateShader.ts#PLATE_WGSL
@@ -211,6 +219,23 @@ introduction"). A talk plays one before its first line through its reel hook (`R
   ink. Marks are laid with multiply, as ink darkens paper. The chart of the Pale Expanse inks the nine lands' own
   coasts from `content/world/layout.json`, and the two charts lay Saltmere's coast under the old chart's
   (`chartLines`, [[Prologue]]).
+- **How a plate is lit.** Darkness first: each plate has one light (a fire, the beacon, a candle, a lamp, a break in
+  the cloud), the night laid over all three layers deepening away from it (`nightOver`: multiplied into the far, laid
+  only over what is drawn on the middle and the near) and its glow laid back over them (`lightOver`). The second
+  drawer (`inkForm.ts`) gives the form: hatching laid fast in rows and crossed where the shadow deepens (`lay`),
+  hatching run between two edges so it follows a hull's planks, a tower's round or a sail's cloths (`follow`,
+  `rowsBetween`), a contour heavier on the side from the light and broken where it falls full (`contour`), the
+  light's rim on what stands against it (`rim`), stipple, and the stuff surfaces are made of: stone in courses,
+  planks, roof tiles. Light pools and fills are laid only within the canvas.
+- **What the plates are drawn from.** Kits shared between them: a ship broadside on, planked, with wales, ports,
+  channels and deadeyes, a beak and a quarter gallery, three-piece masts with their yards, shrouds and ratlines, and
+  sails furled, set and shaded down their cloths, burned to rags or black against a light (`ships.ts`, `sails.ts`);
+  buildings gable on with their long sides running to the plate's vanishing point, in stone, timber framing or
+  planks, with tiled or broken roofs, windows dark, shuttered, lit or burning, chimneys, signs and hoists, and round
+  towers coursed round their curve (`town.ts`); fire as brush tongues laid as light and smoke in billows lit from
+  below (`fire.ts`); people with heads, hands and clothes, turned any way (`figures.ts`); the Lattice's crystal in
+  faceted shards and clusters that cast their red (`crystal.ts`); the desk's table, candle, lamp, quill, inkpot and a
+  hand holding a pen (`desk.ts`); and a clerk's hand and figures (`writing.ts`).
 - **Each plate's life** (`PlateLife`): what moves in it while it shows, and what is heard under it. Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
   the plate's reds flicker as fire or pulse slowly as the Lattice's crystal; each plate sets the sea's and the storm's
@@ -256,5 +281,8 @@ starts at any beat with `?prologue=<beat>` ([[Prologue]]), each in its own weath
 - A reel's sounds are the cinema's beds alone (sea, wind, fire, gulls, timbers, the deep): no quill or coin of its own.
 - Every plate of a reel is drawn before it starts and held until sent to the device: about 190 MB at the most for nine
   plates, let go plate by plate as they are shown.
+- The plates draw their ships and people with their own pen, not the ships' meshes or the sprite forge's frames: the
+  cinema may not import the ships or the game, and a drawer stays a pure, synchronous function a test can run.
+- The plates' handwriting and the chart's cartouche are a hand's shapes, not words: nothing on them can be read.
 - Past the picture's edge the blur takes the edge's own pixels, so a blurred view keeps its brightness to the edge. The
   prompt's soft dark glow is not drawn, only its hard shadow under it.
