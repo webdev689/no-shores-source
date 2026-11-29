@@ -251,7 +251,7 @@ test('pledged to none, the faction’s row is three locked slots whose card says
   assert.ok(!wordsIn(tree()).includes('Rank 1'), 'no faction’s rank to show');
   point('bounty-locked-0');
   const card = wordsIn(byId(tree(), 'bounty-card'));
-  assert.ok(card.includes('Pledge to a faction at its counter in Overlook to take its bounties.'));
+  assert.ok(card.includes('Pledge at a faction’s counter to take its bounties.'));
   click(ui, frame, 'bounty-locked-1');
   assert.deepEqual(asked, [], 'nothing asked');
 });
@@ -259,7 +259,7 @@ test('pledged to none, the faction’s row is three locked slots whose card says
 test('before the prologue the tiles rest grey, their cards say why, and nothing is asked', () => {
   const { ui, asked, frame, point, tree } = boardOf({ ...PLEDGED, prologueDone: false });
   point('bounty-0');
-  assert.ok(wordsIn(byId(tree(), 'bounty-card')).includes('The bounty board opens after the prologue.'));
+  assert.ok(wordsIn(byId(tree(), 'bounty-card')).includes('Opens after the prologue.'));
   const tint = nodesOf(byId(tree(), 'bounty-0')).find((node) => node.picture)?.picture?.tint;
   assert.equal(tint, 'rgb(110,110,110)', 'greyed');
   click(ui, frame, 'bounty-0');

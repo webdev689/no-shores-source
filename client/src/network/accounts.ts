@@ -4,7 +4,7 @@ import { type Characters, type Held, SLOTS, charactersOf, keptFor } from './char
 /** Where the deployed accounts are (`server/accounts`). */
 export const LIVE_ACCOUNTS = 'https://overlook-accounts.mackcothran.workers.dev';
 /** What an ask says when the accounts cannot be reached. */
-export const OUT_OF_REACH = 'Accounts unreachable.';
+export const OUT_OF_REACH = 'No answer. Try again.';
 
 /** An account as its player sees it: a guest until it has a username or Discord. */
 export interface Account {

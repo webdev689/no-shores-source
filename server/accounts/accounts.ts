@@ -107,7 +107,7 @@ async function finish(request: Request, deps: Deps, now: number): Promise<Respon
       .bind(came.discord, came.account)
       .run()
       .catch(() => ({ meta: { changes: 0 } }));
-    if (linked.meta.changes !== 1) return refused(409, 'That Discord account or this account is already linked.');
+    if (linked.meta.changes !== 1) return refused(409, 'Already linked.');
     return json({ linked: true, account: shown({ ...account, discord_id: came.discord }) });
   }
   // A Discord account linked since its code was made signs in to its account, never a second one.
@@ -226,7 +226,7 @@ async function respond(request: Request, deps: Deps): Promise<Response> {
     case 'POST /v1/register': {
       const account = await signedIn(request, database, now);
       if (!account) return refused(401, 'Not signed in.');
-      if (account.username !== null) return refused(409, 'This account already has a username.');
+      if (account.username !== null) return refused(409, 'Username already set.');
       if (!(await within(database, `register:${address}`, LIMITS.register, now)))
         return refused(429, 'Too many tries.');
       const given = await nameAndPassword(request);
@@ -265,7 +265,7 @@ async function respond(request: Request, deps: Deps): Promise<Response> {
       const given = await nameAndPassword(request);
       if (!given) return refused(400, 'Give a username and a password.');
       // No account holds a name that is not a username, so it is refused before it is kept or hashed.
-      if (!USERNAME.test(given.username)) return refused(401, 'That username and password do not match.');
+      if (!USERNAME.test(given.username)) return refused(401, 'Wrong username or password.');
       const key = given.username.toLowerCase();
       const allowed =
         (await within(database, `name:${key}:${address}`, LIMITS.name, now)) &&
@@ -276,7 +276,7 @@ async function respond(request: Request, deps: Deps): Promise<Response> {
         .bind(key)
         .first<AccountRow & { password: string | null }>();
       const matches = await passwordMatches(given.password.slice(0, PASSWORD_MOST), row?.password ?? NO_ONES_PASSWORD);
-      if (!row || !matches) return refused(401, 'That username and password do not match.');
+      if (!row || !matches) return refused(401, 'Wrong username or password.');
       return json({ token: await newSession(database, row.id, now), account: shown(row) });
     }
     case 'POST /v1/logout': {

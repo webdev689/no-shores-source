@@ -150,7 +150,7 @@ export function placeRefusal(plot: Plot, kind: string, spot: { x: number; y: num
 export function riseRefusal(plot: Plot, standing: Standing, level: number): string | null {
   const kind = kindOf(standing.kind);
   const next = standing.tier + 1;
-  if (!kind || next > kind.tiers.length) return 'It stands at its highest tier.';
+  if (!kind || next > kind.tiers.length) return 'Already at its highest tier.';
   if (standing.building > 0) return 'Finish building it first.';
   if (next > tierAllowed(level)) return `Tier ${next} opens at guild level ${numbers.tierLevels[next - 1]}.`;
   if (kind.id !== 'hall' && next > hallTier(plot)) return `Raise the hall to tier ${next} first.`;
@@ -190,7 +190,7 @@ export function decorPrice(piece: string): number {
 export function decorRefusal(plot: Plot, decor: Omit<Decor, 'id'>): string | null {
   const piece = pieceOf(decor.piece);
   if (!piece) return 'No such decoration.';
-  if (plot.decor.length >= decorCap(hallTier(plot))) return 'Raise the hall to hold more decoration.';
+  if (plot.decor.length >= decorCap(hallTier(plot))) return 'Decoration full. Raise the hall.';
   if (!Number.isInteger(decor.turn) || decor.turn < 0 || decor.turn >= DECOR_TURNS) return 'Turn it in steps.';
   const quarter = (value: number) => Number.isInteger(value * 4);
   if (!quarter(decor.x) || !quarter(decor.y)) return 'Place it on the plot.';

@@ -1305,10 +1305,10 @@ Where the run is matched (an Elite Dungeon at Normal, or the Elite Dungeon of th
 signed in to the accounts, Find a Company (F) stands on the footer beside Enter. While it finds, the card shows
 "Finding a company · 0:23", counting up, and "A run starts with four, or with fewer after a minute.", and the press
 is Stop finding (F). A run found closes the card and goes into it. Enter goes in alone and Close or Escape leaves,
-each stopping the search. A search that ended unasked says why on the card ("You are finding a company in another
-tab.", or "The search stopped. Try again."). A search for a run the card no longer opens ends, as when the week
-turns while it finds; a run found just as the week turned, for a run the card built again no longer opens, is not
-gone into, and the card says "The week turned. Try again.".
+each stopping the search. A search that ended unasked says why on the card ("Already finding in another tab.", or "The
+search stopped. Try again."). A search for a run the card no longer opens ends, as when the week turns while it finds; a
+run found just as the week turned, for a run the card built again no longer opens, is not gone into, and the card says
+"The week turned. Try again.".
 
 ## The Playlist
 
@@ -1753,8 +1753,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   makes them, each card naming the colour it is drawn in; dim with "From rank 2" or "From rank 3" until the rank, then
   "From level 20" below the level they are made at, "Slot full" while its slot is full). The rows scroll
   under a thin bar of the menu's.
-- **Shape's**: WARES, his six of the week priced in Shapes, held to buy; while he is away, "Shape is away. He comes on
-  Fridays."
+- **Shape's**: WARES, his six of the week priced in Shapes, held to buy; while he is away, "Away until Friday."
 - **The Postmaster's** (`mailPage`), in Overlook's plaza alone ([[Gear]], "The mail"): no currencies, as he sells
   nothing; LETTERS with how many of the 50 wait at the heading's right, then Take all (a primary press) while any
   waits, or "No mail."; then each letter oldest first, a sunk well holding the tile of what it holds
@@ -1806,13 +1805,13 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
     XP by its letters, and the town's Aurem by its coin or the faction's reputation by its emblem), resting once turned
     in; for a faction's, "Pledged and wearing their cape", ticked while it is met (`serves`); and
     along its foot "Click / E" with its press, Take on one not held or Turn in on one done, or "Turned in". A locked
-    well's card says "Pledge to a faction at its counter in Overlook to take its bounties."
+    well's card says "Pledge at a faction’s counter to take its bounties."
   - **Its keys**: a click, Enter or E on a tile takes or turns it in; E, heard on any tile, padlock or coin holding the
     focus, the one whose card shows, and none while no bounty's card shows; nothing takes the focus for the player,
     so the pad's A or Enter never takes a bounty unseen. Each is asked by its place with the day of the board shown;
     the arrows move between tiles and rows. The footer reads "Click / E
     Take or turn in", the Character key "Open Character" and "Esc Dismiss". Before the prologue every tile rests grey,
-    its card holds the padlock and "The bounty board opens after the prologue.", and nothing is asked.
+    its card holds the padlock and "Opens after the prologue.", and nothing is asked.
 
 ## Players
 

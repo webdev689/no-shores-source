@@ -154,7 +154,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 
 - **A company** holds up to eight, as a Breach's run does
   ([[Breaches Drop the Best, at Sea Too, for a Fleet of Eight]]); every other run holds four: a fifth is sent away
-  saying "This run is full.".
+  saying "Run full.".
 - **A run** is a private room for the company that enters: every dungeon at Elite or Abyss, every Elite Dungeon and
   both of the week's. A dungeon at Normal in a patrol stays in the patrol's shared room, as does a sea island's.
 - **A run's room** is named by an instance after its dungeon's name (`--run-` and eight lowercase letters or digits,
@@ -201,7 +201,7 @@ Claude's, recorded in [[The Playlist and Its Dungeons as Claude Shapes Them]].
 
 - **Its gate** (`Place::Playlist`): the prologue first, then the playlist's level ("The Elite Playlist opens at
   level 10.", "The Abyss Playlist opens at level 20."), then the character's band: a run takes no one below its
-  band's first level or above its last ("This run is for levels 15 to 19.", "This run is for level 30.").
+  band's first level or above its last ("Levels 15 to 19 only.", "Level 30 only.").
 - **Starting one.** Find a Company searches the playlist's one queue for the whole game ([[Accounts]], "Find a
   Company"); the server draws the Elite Dungeon as the company is found. Launch asks the same finder for a run at
   once, alone, which the player's company joins by the Roster; the server draws its Elite Dungeon too, as the owner
@@ -427,7 +427,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
 - **Taking and turning in** happen at the board alone (`Ask::TakeBounty`, `Ask::TurnInBounty`), each by its place
   and the day of the board the page showed. The room refuses a day not its own, and a room whose day is behind the
   record refuses both, so a page or a room on either side of 09:00 cannot take or pay yesterday's bounty as today's.
-  The refusals read "The bounty board opens after the prologue.", "No longer on the board.", "Already taken.", "Not done
+  The refusals read "Opens after the prologue.", "No longer on the board.", "Already taken.", "Not done
   yet." and "Already turned in."; they are numbered 80 to 84, apart from the rest. A faction's taken by one not pledged
   to it is refused "Pledge to them first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster
   ([[Interface]], "Acquired";
@@ -500,14 +500,14 @@ count beside it, where no public event's or passage's steps stand; a toast says 
   bounty, only "Posted each day on the board in Overlook’s plaza.", as before any room sent one. Its middle holds the
   houses' roads as story missions: the one the player walks at its task, and each done.
 - **At the bounty board**, E opens its screen in the menu ([[Interface]], "The social space's counters"), after
-  Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "When
-  Overlook needs a hand, it posts a bounty here. The factions post their own.", the player's Aurem and their faction's
-  rank; "Available bounties" with the town's eight in a row (the passages' two after its six) and the pledged faction's
-  three under them (three locked slots while pledged to none); and the time to the next board. Every town bounty wears
-  one face and every faction's its faction's emblem; each has a short name of its own, carried with the board to the
-  page. The card of the tile pointed at or holding the keys floats beside it (its name, its kind, its task, its count,
-  what it pays, for a faction's whether it counts now, and its press, Take or Turn in, with E). Arrows move between
-  tiles; a click, Enter or E takes or turns one in. Before the prologue the tiles are grey and their cards say why.
+  Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "Bounties
+  from Overlook and its factions.", the player's Aurem and their faction's rank; "Available bounties" with the town's
+  eight in a row (the passages' two after its six) and the pledged faction's three under them (three locked slots while
+  pledged to none); and the time to the next board. Every town bounty wears one face and every faction's its faction's
+  emblem; each has a short name of its own, carried with the board to the page. The card of the tile pointed at or
+  holding the keys floats beside it (its name, its kind, its task, its count, what it pays, for a faction's whether it
+  counts now, and its press, Take or Turn in, with E). Arrows move between tiles; a click, Enter or E takes or turns one
+  in. Before the prologue the tiles are grey and their cards say why.
 - **At a dungeon's entrance**, E opens a card ([[Interface]], "At a dungeon's entrance"): the run's tier and level,
   its rules and modifiers, what it pays or that it is taken, and why it is shut if it is, with Enter. A patrol's
   dungeon carries the day's modifier at Elite and Abyss seas while it is its island's dungeon of the day. An Elite

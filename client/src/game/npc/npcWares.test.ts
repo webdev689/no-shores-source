@@ -22,7 +22,7 @@ test('the Mage holds each Vestige carried to open it, and shows what one opened 
   );
   assert.equal(shown?.heading, 'Opened');
   assert.deepEqual(shown?.wares[0]?.picture, { kind: 'item', item: opened });
-  assert.equal(rowsOf('mage', state({}))[0]?.empty, 'No Vestiges to open.');
+  assert.equal(rowsOf('mage', state({}))[0]?.empty, 'No Vestiges carried.');
 });
 
 test('the smiths sell their starter stock under To start, then six of the day’s wares, red when short', () => {
@@ -122,7 +122,7 @@ test('Shape sells his week’s wares for Shapes while here, each asked for by th
   assert.deepEqual(row?.wares[1]?.price, { amount: 23, currency: 'shapes' });
   assert.equal(row?.wares[1]?.short, true);
   assert.deepEqual(rowsOf('shape', state({ shape: null })), [
-    { heading: 'Wares', wares: [], empty: 'Shape is away. He comes on Fridays.' },
+    { heading: 'Wares', wares: [], empty: 'Away until Friday.' },
   ]);
   assert.deepEqual(purseOf('shape', here), [{ glyph: 'shapes', amount: 10, name: 'Shapes' }]);
 });

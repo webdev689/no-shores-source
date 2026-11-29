@@ -66,8 +66,8 @@ test('the veil is blood for a death, plain for a link joining again or lost, and
     link: true,
   });
   assert.deepEqual(
-    veilOf({ own: standing, lost: 'The game was updated. Load the page again.' })?.words,
-    'Connection lost. The game was updated. Load the page again.',
+    veilOf({ own: standing, lost: 'Game updated. Reload the page.' })?.words,
+    'Connection lost. Game updated. Reload the page.',
     'a reason that is a sentence of its own follows a full stop',
   );
   const veil = (frame: HudFrame) => {

@@ -160,7 +160,7 @@ export class Boarding {
     // The take on one line under its name, as the place's line holds it; the minute left with the key that ends it,
     // which a fallen boarder cannot press.
     const line = take ? `Its hold: ${holdWords(take)}` : 'Its hold is open';
-    const back: StripHint = ['use', `Back to your ship · ${left} s`];
+    const back: StripHint = ['use', `Back to your ship · ${left} s left`];
     const fallen = frame.standing.kind === 'dead';
     return { place: 'Its deck is yours', line, hints: fallen ? hints : { ...hints, hints: [back, ...hints.hints] } };
   }

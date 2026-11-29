@@ -106,7 +106,7 @@ export function priceWord(ware: Ware): { readonly words: string; readonly short:
   return { words: short ? 'Not enough' : ware.note, short };
 }
 
-const SHAPE_AWAY_WORDS = 'Shape is away. He comes on Fridays.';
+const SHAPE_AWAY_WORDS = 'Away until Friday.';
 
 export const rarityNamed = (name: string): number =>
   Math.max(
@@ -251,7 +251,7 @@ function crateWare(gear: GearState): Ware {
     words: 'Refills your ammo.',
     price: { amount: price, currency: 'aurem' },
     short,
-    note: room ? '' : 'All five',
+    note: room ? '' : 'Ammo crates full',
     ask: room ? { kind: ASKS.buyCrate } : null,
   };
 }
@@ -295,7 +295,7 @@ function mageRows(gear: GearState): Row[] {
       note: '',
       ask: { kind: ASKS.identify, item: each.id },
     }));
-  const rows: Row[] = [{ heading: 'Vestiges', wares, empty: 'No Vestiges to open.' }];
+  const rows: Row[] = [{ heading: 'Vestiges', wares, empty: 'No Vestiges carried.' }];
   const opened = gear.items.find((each) => each.id === gear.identified);
   if (opened)
     rows.push({

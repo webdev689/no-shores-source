@@ -177,7 +177,7 @@ export function hornNodes(
   if (sounds && ui.clicked(HORN_ID)) acts.room({ kind: ASKS.outpostHorn });
   return [
     label('War Horn', size),
-    words(`Tier ${horn.tier}. Sound it once a week to call the guild boss.`, size, INK.faint, {
+    words(`Tier ${horn.tier}: once a week, it calls the guild boss to the muster ground.`, size, INK.faint, {
       wrap: true,
     }),
     sounded

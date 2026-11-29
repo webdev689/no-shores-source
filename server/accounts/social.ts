@@ -60,7 +60,8 @@ export async function socialAsk(
   // Blocking, muting and reporting take nothing after them, so no other path escapes their limit.
   if (asked !== '') return said(404, 'No such page.');
   const them = await accountNamed(database, given?.['name']);
-  if (!them || them.id === own) return said(404, 'No player by that name.');
+  if (!them) return said(404, 'No player by that name.');
+  if (them.id === own) return said(400, 'That is you.');
   switch (group) {
     case 'block':
       await block(database, own, them.id, now);

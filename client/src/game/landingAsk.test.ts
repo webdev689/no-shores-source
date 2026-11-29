@@ -80,10 +80,7 @@ test('the confirmation says what yes does: lands at once within reach, else make
   assert.match(askWords(DOCK, true).line, /lies off Overlook's harbour/);
   const ashore: LandingAim = { kind: 'ashore', coast: 'Cairnwatch', toward: [0, 0] };
   assert.equal(askWords(ashore, false).title, 'Go ashore on Cairnwatch?');
-  assert.equal(
-    askWords(ashore, false).line,
-    'No port stands on this coast. Your ship will make for it and you will go ashore.',
-  );
+  assert.equal(askWords(ashore, false).line, 'No port here. Your ship sails in and you go ashore.');
   assert.equal(askWords({ kind: 'isle', id: 7, words: 'the cove' }, false).yes, 'Go ashore');
 });
 

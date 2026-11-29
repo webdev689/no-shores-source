@@ -220,7 +220,7 @@ test('a Delve Gate on the plan offers each tier it opens, and a member there goe
 });
 
 test('every outpost ask that moves Aurem carries its own request id, kept while the same ask goes unanswered', async () => {
-  const unreached = 'Accounts unreachable.';
+  const unreached = 'No answer. Try again.';
   const { click, rids } = await opened(2, outposts(), 'outposts', [unreached, null, null]);
   for (let press = 0; press < 3; press++) {
     click(COLLECT_ID);

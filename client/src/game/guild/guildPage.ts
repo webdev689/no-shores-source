@@ -353,7 +353,7 @@ export class GuildPage {
       busy: this.busy,
       back: () => this.back(),
       keep: (banner) => {
-        if (face) return this.ask('guild/banner', { banner }, 'The banner is kept.');
+        if (face) return this.ask('guild/banner', { banner }, 'Banner saved.');
         this.founding = banner;
         this.back();
       },

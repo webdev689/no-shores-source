@@ -438,7 +438,7 @@ export function kindsNode(
     gap: 6,
     children: [
       label('Build', size),
-      ...(presses.length > 0 ? presses : [words('Everything open to your guild stands here.', size, INK.faint)]),
+      ...(presses.length > 0 ? presses : [words('Everything open to your guild is built.', size, INK.faint)]),
       state.choosing !== null && {
         gap: 10,
         alignY: 'center',

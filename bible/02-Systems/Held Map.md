@@ -98,7 +98,7 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   edge (`shutCells` on the waters' grid, the land by its outline and its coast's island), and a padlock stands out at
   its label point, while it stands whole inside the map: the lock in the ink on a disc of the parchment ringed in the
   ink (`paintLock`). A lock is never dropped for a name, and names keep clear of it. A locked sea is not sailed or
-  travelled into: a course whose end lies in one is refused ("That sea is locked."), and the route planner keeps a
+  travelled into: a course whose end lies in one is refused ("Sea locked."), and the route planner keeps a
   4.8 km cell clear of every one (`SeaLock`, `lockedOut`;
   [[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]]).
 - **The legend** (the sea's key, the land's table) hides and shows again with its key (`legend`, L, heard while any

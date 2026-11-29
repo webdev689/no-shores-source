@@ -31,7 +31,7 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
   );
   assert.deepEqual(lines, [
     'The Tithe Brig’s colours are down. Come alongside and press E to board.',
-    'Boarders away.',
+    'Boarders away to the Tithe Brig.',
     'Your ship went down. Washed up at Sunspire. Your ship lies in its roadstead.',
     'No room for the chest.',
     'The Tithe Schooner joined the fight.',

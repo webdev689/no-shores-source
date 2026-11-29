@@ -165,7 +165,7 @@ export function dressPart(context: MenuContext, hull: number, choose: (hull: num
     children: [
       shipChips(context, hull, choose, 'dress'),
       ...(rows.length === 0
-        ? [words('Own a ship first.', size, INK.faint)]
+        ? [words('Take your first ship from the Harbourmaster.', size, INK.faint)]
         : rows.map(({ part, tiles }): Node => ({
             role: 'panel',
             width: 'grow',

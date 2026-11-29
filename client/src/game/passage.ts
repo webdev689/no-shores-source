@@ -36,12 +36,12 @@ const FRAME = { leftM: 0, topM: 0, ...WORLD_FRAME } as const;
 
 const REFUSED: Record<RouteRefusal, string> = {
   outside: 'Beyond the charts.',
-  aground: 'The ship is aground.',
+  aground: 'Aground.',
   inland: 'Too far inland.',
   'no way': 'No water leads there.',
 };
 /** Why a voyage into a locked sea, an unnamed island's, is not planned. */
-const LOCKED = 'That sea is locked.';
+const LOCKED = 'Sea locked.';
 /** Why a voyage whose course, bends round the islands and all, holds more points than the sea room takes is not set:
  *  the room would refuse the whole of it. */
 const TOO_WINDING = 'Too winding to sail at once. Choose a nearer place.';

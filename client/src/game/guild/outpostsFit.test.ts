@@ -235,7 +235,7 @@ test('the Delve Gate, the raise panel and the heading each say a thing once', as
   const { page } = await opened({ width: 1180, height: 470 }, [1280, 720], outposts);
   page.click(cellId(10, 10));
   const count = (said: string) => page.shows().split(said).length - 1;
-  assert.equal(count('laid afresh each week'), 1, page.shows());
+  assert.equal(count('new each week'), 1, page.shows());
   assert.ok(!page.shows().includes('| 1/3 |'), 'no count chip repeating the line under the heading');
   const poor = await opened({ width: 1180, height: 470 }, [1280, 720], {
     ...OUTPOSTS(),

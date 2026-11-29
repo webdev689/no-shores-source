@@ -160,7 +160,7 @@ test('a shut entry says why in neutral ink with a padlock, on its crest and besi
     'its crest, a part a line',
   );
   assert.ok(words.includes('Opens at level 24.'), 'its card, in its gate’s words');
-  assert.ok(words.includes('Once a week: a Legendary Vestige and Essence.'), 'its reward kept on its card');
+  assert.ok(words.includes('Weekly: a Legendary Vestige and Essence.'), 'its reward kept on its card');
   assert.equal(byId(screen.built(), 'playlist-launch')?.disabled, true);
   const padlocks = nodesOf(screen.built()).filter((node) => node.picture?.key.includes('locked'));
   assert.equal(padlocks.length, 4, 'a padlock on each shut crest, on its card and in the footer');

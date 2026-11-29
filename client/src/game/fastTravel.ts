@@ -21,7 +21,7 @@ const DRAWN_POLL_MS = 100;
 export function travelRefused(answer: number | null): string | null {
   if (answer === TRAVELLED) return null;
   const words: Record<number, string> = {
-    [NOT_YET]: 'Not ready yet. Try again.',
+    [NOT_YET]: 'Wait a moment.',
     [FALLEN]: 'Not while fallen.',
     [FIGHTING]: 'Not while fighting.',
   };

@@ -71,7 +71,7 @@ test('the launcher shows the notes newest first, new since last played marked, t
     assert.match(shows, /Sailing at night \| NEW \| 24 November 2026 \| • {2}Lanterns light the deck\./);
     assert.match(shows, /Quieter gulls \| 20 November 2026/);
     assert.doesNotMatch(shows, /Quieter gulls \| NEW/, 'one merged before the last Play is not new');
-    assert.match(shows, /SERVERS \| Rooms \| Online, 38 ms \| Accounts \| Not answering/);
+    assert.match(shows, /SERVERS \| Rooms \| Online, 38 ms \| Accounts \| Down/);
     assert.match(shows, /DISPLAY \| Resolution .*APP \| Graphics API/);
     assert.match(shows, /Version \| 2026\.1125\.1230/);
     assert.match(shows, /A server is down\. Play may fail\. Bugs go in #bug-reports\./);

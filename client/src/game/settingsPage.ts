@@ -267,7 +267,7 @@ export class Settings {
       // A browser's tab the player opened is theirs to close: still here, the page says so.
       setTimeout(() => {
         if (this.shownTimes !== asked) return;
-        this.said = 'Your browser keeps this tab open. Close it to leave the game.';
+        this.said = 'Close this tab to leave the game.';
         announce(this.said);
       }, CLOSE_WAIT_MS);
     };

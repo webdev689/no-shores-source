@@ -64,9 +64,9 @@ const rankOf = (pieces: readonly Kept[], id: number) =>
 export function rankRewards(id: number): string {
   const [emblem, dye] = [rankOf(emblems.emblems, id), rankOf(cosmetics.cosmetics, id)];
   return [
-    emblem === null ? '' : `Rank ${emblem} keeps their emblem.`,
-    dye === null ? '' : `Rank ${dye} keeps their dye.`,
-    `Every rank from ${factions.packagesFromRank} leaves a package here.`,
+    emblem === null ? '' : `Rank ${emblem}: their emblem.`,
+    dye === null ? '' : `Rank ${dye}: their dye.`,
+    `A package at every rank from ${factions.packagesFromRank}.`,
   ]
     .filter(Boolean)
     .join(' ');
@@ -272,7 +272,7 @@ export function factionRows(id: number, gear: GearState, choosing: boolean): Row
         name: fragment.name,
         rarity: 3,
         picture: { kind: 'fragment', art: art.id, fragment: place },
-        about: `A fragment of the ${art.name} Art`,
+        about: `${art.name} fragment`,
         words: fragmentWords(fragment, level),
         price: mine || !ranked ? null : { amount: factions.fragmentAurem, currency: 'aurem' },
         short: !mine && ranked && short,

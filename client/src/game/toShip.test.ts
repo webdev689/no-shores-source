@@ -29,7 +29,7 @@ test('a return to the ship goes on the room yes, and is refused in words while s
   const shipless = room(NO_SHIP);
   assert.equal(
     await askToShip(shipless.asker, false, never, shipless.wait),
-    'No ship yet. The Harbourmaster in Overlook has one for you.',
+    "No ship yet. The Harbourmaster in Overlook's market has one for you.",
     'a new player before the Harbourmaster hands over the Sloop',
   );
   const unclaimed = room(NOT_YET);

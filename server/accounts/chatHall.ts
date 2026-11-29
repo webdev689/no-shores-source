@@ -39,7 +39,7 @@ export const TOO_FAST = 'Sending too fast. Slow down.';
 export const NOT_ALLOWED = 'That line is not allowed.';
 export const NOWHERE = 'Nowhere to speak yet.';
 export const NOT_AT_SEA = 'Region is heard at sea.';
-export const ON_LAND = 'Local is heard on land. At sea, say it to your water with /sea.';
+export const ON_LAND = 'Local is for land. At sea, use /sea.';
 export const BUSY = 'World is busy. Try again in a moment.';
 export const TOO_MANY = 'Chat is open in too many tabs.';
 export const UNSENT = 'That line could not be sent. Try again.';
@@ -241,7 +241,7 @@ export class Hall {
   private async whisper(held: Held, from: { account: string; name: string }, to: string, text: string): Promise<void> {
     const found = to.length > NAME_MOST ? null : await this.deps.named(to).catch(() => null);
     if (!found || !this.holds(found.account)) return this.tell(held, { told: `${found?.name ?? to} is not online.` });
-    if (found.account === from.account) return this.tell(held, { told: 'You cannot whisper to yourself.' });
+    if (found.account === from.account) return this.tell(held, { told: 'Not to yourself.' });
     const blocks = await this.deps.blocks(from.account, found.account).catch(() => null);
     if (blocks === null) return this.tell(held, { told: UNSENT });
     if (blocks) return this.tell(held, { told: `You blocked ${found.name}. Unblock them in Settings to whisper.` });

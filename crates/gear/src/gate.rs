@@ -75,7 +75,7 @@ impl Shut {
 }
 
 /// What a player who keeps no ship is told when they would go to sea.
-pub const NO_SHIP: &str = "No ship yet. The Harbourmaster in Overlook has one for you.";
+pub const NO_SHIP: &str = "No ship yet. The Harbourmaster in Overlook's market has one for you.";
 
 /// Whether a character may enter a place at these seas, and if not why (`shut_at`).
 #[must_use]

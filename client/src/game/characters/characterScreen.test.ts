@@ -244,7 +244,7 @@ test('a character still held by a room is asked for again, then the screen says 
 
 test('the accounts not answering are said, with Try again', async () => {
   let answering = false;
-  const screen = opened({ list: () => (answering ? FOUR : 'Accounts unreachable.') });
+  const screen = opened({ list: () => (answering ? FOUR : 'No answer. Try again.') });
   await screen.settle();
   assert.match(screen.shows(), new RegExp(NOT_ANSWERED.replace('.', '\\.')));
   assert.equal(screen.ui.boxOf(PLAY), null, 'no Play while the four are unread');
@@ -266,7 +266,7 @@ test("a new visitor's four are asked for once the page has made their session", 
 });
 
 test('the accounts not answering, Play without saving goes on as this browser keeps the story', async () => {
-  const screen = opened({ list: () => 'Accounts unreachable.' });
+  const screen = opened({ list: () => 'No answer. Try again.' });
   await screen.settle();
   screen.click(UNREAD);
   await screen.settle();

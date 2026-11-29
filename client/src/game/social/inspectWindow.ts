@@ -130,7 +130,7 @@ export class InspectWindow {
    *  has kept nothing yet. */
   private why(details: Details | string | null): string {
     if (details === null) return 'Loading…';
-    return typeof details === 'string' ? details : 'They have not played online yet.';
+    return typeof details === 'string' ? details : 'Not played online yet.';
   }
 
   /** The Character page's context for another player: their gear, their pictures, and nothing that asks or opens. */

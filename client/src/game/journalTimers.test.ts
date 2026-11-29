@@ -88,7 +88,7 @@ test('what each row stands for is drawn, not written: the seas and how they stan
   assert.ok(said.includes('26') && said.includes('30') && said.includes('Lv'), 'each level as its number');
   for (const sentence of [
     'Daily at each tier, on any island: a Vestige and a richer cache.',
-    'Once a week: a Legendary Vestige and Essence.',
+    'Weekly: a Legendary Vestige and Essence.',
     '5 revives for the company. A wipe starts the run over.',
     'Burn (Shadow)',
     burn,

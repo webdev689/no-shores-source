@@ -238,7 +238,7 @@ const GIFT_NOTICES: Readonly<Record<string, Omit<Notice, 'icon'> & { readonly ke
   weapons: {
     keeper: 'weaponsmith',
     title: "The Weaponsmith's gift",
-    line: 'A Melee and a Ranged weapon of your choice.',
+    line: 'A Melee and a Ranged weapon of your choice, free at her counter.',
   },
   armour: {
     keeper: 'armorsmith',

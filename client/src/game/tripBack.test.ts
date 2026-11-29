@@ -68,13 +68,13 @@ test('should going back fail too, the player is taken to the hub, told both', as
 
 test('a reason that ends its own sentence is told with one full stop', async () => {
   const { fallback } = fallbackOf(null, null);
-  const refused = new Error('You cannot reach this place from where you were.');
+  const refused = new Error('Unreachable from here.');
   const instead = await tripOrBack(
     () => Promise.reject(refused),
     fallback,
     () => undefined,
   );
-  assert.equal(instead?.told, 'You could not reach Tidewall: You cannot reach this place from where you were.');
+  assert.equal(instead?.told, 'Could not reach Tidewall: Unreachable from here.');
 });
 
 test('with no way back, a failed trip goes straight to the hub', async () => {

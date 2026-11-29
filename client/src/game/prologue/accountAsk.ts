@@ -15,7 +15,7 @@ export type Accounts = Pick<AccountLink, 'session' | 'register' | 'login'>;
 export type AccountAsk = 'create' | 'sign in' | 'guest';
 
 /** The accounts' own words when they cannot be reached, as the account link says them. */
-export const OUT_OF_REACH = 'Accounts unreachable.';
+export const OUT_OF_REACH = 'No answer. Try again.';
 
 /** What the accounts answer to a press: how the step ends, or their words for why it cannot yet. */
 export async function askAccounts(

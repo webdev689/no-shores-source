@@ -274,7 +274,7 @@ const eastLocked = { at: ([x]: readonly [number, number]) => x >= 60_000, cell: 
 test('a course into a locked sea is refused, and one in the open sea keeps out of it and off its edge', () => {
   const passage = new Passage([], () => openWater, [10_000, 10_000], 0);
   passage.locked = eastLocked;
-  assert.deepEqual(passage.planTo([70_000, 10_000]), { ok: false, why: 'That sea is locked.' });
+  assert.deepEqual(passage.planTo([70_000, 10_000]), { ok: false, why: 'Sea locked.' });
   const course = passage.planTo([54_000, 10_000]);
   assert.ok(course.ok && course.points.every(([x]) => x < 60_000), 'within the open sea');
   passage.sailTo([70_000, 10_000]);

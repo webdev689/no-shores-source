@@ -125,13 +125,13 @@ export function outpostsNode(ui: Interface, holds: Holds, given: Given, acts: Ou
     padding: [6, 4, 0, 4],
     children: [
       headNode('Outposts', null, words(`${counted(outposts.treasury)} Aurem in the treasury`, size, INK.brassLit)),
-      words(`${outposts.outposts.length} of ${outposts.allowed} outposts`, size, INK.faint),
+      words(`${outposts.outposts.length} of ${outposts.allowed} allowed`, size, INK.faint),
       tabs.length > 0 && {
         gap: 8,
         wrap: true,
         children: tabs.map((site) => {
           const here = site === outposts.at;
-          const said = `${siteOf(site).name}${here ? ' · here' : ''}${site === raisable ? ' · unclaimed' : ''}`;
+          const said = `${siteOf(site).name}${here ? ' · here' : ''}${site === raisable ? ' · not raised' : ''}`;
           return pressNode(outpostTabId(site), said, site === state.shown ? 'primary' : 'button', '', size);
         }),
       },
@@ -156,13 +156,13 @@ function raiseNode(ui: Interface, given: Given, name: string, site: string, acts
   const why = !runs
     ? 'The founder or an admin raises an outpost.'
     : !room
-      ? 'Outposts full for your guild level.'
+      ? `Your guild level allows ${outposts.allowed} ${outposts.allowed === 1 ? 'outpost' : 'outposts'}.`
       : !afford
         ? 'Put Aurem in on the Treasury page while you stand here.'
         : null;
   return partNode(
     [
-      words(`${name} is unclaimed.`, size, INK.word),
+      words(`Your guild has no outpost at ${name}.`, size, INK.word),
       words(
         `Costs ${counted(RAISE_AUREM)} Aurem from the treasury (${counted(outposts.treasury)} held). The hall and Banner Standard stand at once; members build the rest.`,
         size,
@@ -201,7 +201,7 @@ function outpostNode(ui: Interface, holds: Holds, given: Given & { readonly outp
     const kind = kindOf(plan.placing.kind);
     const named = kind ? `The ${kind.name}` : 'It';
     const stands = kind && Object.keys(kind.tiers[0]?.materials ?? {}).length === 0;
-    const said = stands ? `${named} stands.` : `${named} is placed. Deliver its materials to build it.`;
+    const said = stands ? `${named} stands.` : `${named} placed. Deliver its materials.`;
     acts.social('outpost/place', { site, ...plan.placing }, said, true);
     state.plan.choosing = null;
   }
@@ -297,13 +297,13 @@ function structureNode(
       lacksWords(outposts.treasury, kind.tiers[next - 1]?.aurem ?? 0, 'that tier'))
     : 'No such structure.';
   if (runs && rise === null && ui.clicked(RISE_ID))
-    acts.social('outpost/rise', { site, id: standing.id }, 'The next tier is begun. Deliver its materials.', true);
+    acts.social('outpost/rise', { site, id: standing.id }, 'Next tier begun. Deliver its materials.', true);
   const back = backOf(outposts.treasury, standing.spent);
   const removing = holds.press(ui, REMOVE_ID, () =>
     acts.social(
       'outpost/remove',
       { site, id: standing.id },
-      (answer) => `It is taken down, ${counted(backHeard(answer, back))} Aurem back.`,
+      (answer) => `Taken down: ${counted(backHeard(answer, back))} Aurem back.`,
       true,
     ),
   );
@@ -407,7 +407,7 @@ function overviewNode(
     acts.social(
       'outpost/abandon',
       { site: outpost.site },
-      (answer) => `The outpost is abandoned, ${counted(backHeard(answer, back))} Aurem back.`,
+      (answer) => `Abandoned: ${counted(backHeard(answer, back))} Aurem back.`,
       true,
     ),
   );

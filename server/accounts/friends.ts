@@ -67,7 +67,7 @@ export async function friendAsk(
       : null;
   if (!them || them.id === own) {
     if (asked !== 'ask') return asked === 'remove' ? done : notAsked;
-    return them ? said(400, 'That is you.') : said(404, 'No one has that username.');
+    return them ? said(400, 'That is you.') : said(404, 'No player by that name.');
   }
   // An ask of one who blocks the asker is answered as made, and never reaches them; one blocked must be unblocked.
   if (asked === 'ask' && (await blocks(database, own, them.id))) return said(409, 'Unblock them first.');

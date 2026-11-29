@@ -59,7 +59,7 @@ function factionKeeper(faction: number, speaker: string, dress: Dress): Keeper {
 export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   mage: {
     title: 'The Mage',
-    role: 'Reader of Vestiges',
+    role: 'Vestiges',
     words: 'Opens your Vestiges.',
     speaker: 'mage',
     dress: dressed('female', 'anole', 0.35, { style: 'long', colour: 'black' }, ['plain_robes_hooded', 'shoes'], {
@@ -69,7 +69,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   },
   vault: {
     title: 'Vault',
-    role: 'Keeper of the vault',
+    role: 'Storage',
     words: 'Stores your gear.',
     speaker: 'vaultkeeper',
     dress: dressed(
@@ -186,7 +186,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   },
   shape: {
     title: 'Shape',
-    role: 'Trader in Shapes',
+    role: 'Shapes',
     words: 'Here Friday to Sunday evening. Trades only in Shapes.',
     speaker: 'shape',
     dress: dressed('male', 'anole', 0.9, { style: 'crop', colour: 'black' }, ['plain_robes_hooded', 'sandals'], {

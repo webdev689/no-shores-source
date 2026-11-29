@@ -78,7 +78,7 @@ test('accounts that cannot be reached leave the player signed out', async () => 
     Promise.reject(new TypeError('offline')),
   );
   assert.equal(await link.session(), null);
-  assert.equal(await link.login('someone', 'long enough'), 'Accounts unreachable.');
+  assert.equal(await link.login('someone', 'long enough'), 'No answer. Try again.');
 });
 
 test('a page told its sign-in lapsed says so and plays on as a guest; one may sign out everywhere', async () => {

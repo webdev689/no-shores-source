@@ -74,7 +74,7 @@ export const SAMPLE_SCREEN: PlaylistScreenState = {
       rules: [],
       drops: ELITE_GEAR,
       modifiers: [BRAWLER],
-      rewards: [{ words: 'Once a week: a Legendary Vestige and Essence.', taken: false, clears: null, resets: WEEK }],
+      rewards: [{ words: 'Weekly: a Legendary Vestige and Essence.', taken: false, clears: null, resets: WEEK }],
       shut: 'Opens at level 24.',
       lock: 'Opens at level 24 · You are 22',
       launch: { place: 'forsaken-cistern', seas: 'elite', playlist: null, finds: null },
@@ -88,7 +88,7 @@ export const SAMPLE_SCREEN: PlaylistScreenState = {
       modifiers: [TRICKLE, BRAWLER, BURN],
       rewards: [
         {
-          words: 'Once a week: a Legendary or Atheric Vestige, Essence, and the Abyss boon.',
+          words: 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.',
           taken: false,
           clears: null,
           resets: WEEK,

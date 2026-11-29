@@ -70,7 +70,10 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
       lines.push(
         capital(`${whose(event.ship)} colours are down. Come alongside and press ${boundWord('use')} to board.`),
       );
-    if (event.kind === 'Boarding') lines.push('Boarders away.');
+    if (event.kind === 'Boarding') {
+      const name = words.nameOf(event.ship);
+      lines.push(name ? `Boarders away to the ${name}.` : 'Boarders away.');
+    }
   }
   for (const numbers of told) {
     const [code, , first = 0, second = 0, , fourth = 0] = numbers;
@@ -82,7 +85,7 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
       lines.push(`${why}. ${washedUpWords(place, isle)}`);
     } else if (code === TOLD.HELD && numbers.slice(3).every((held) => held === 0)) {
       // What a piece held the feed tells, from the gear; one that gave nothing is said here.
-      lines.push(`No room for the ${words.kinds.get(first) ?? 'crate'}.`);
+      lines.push(`Gathered a ${words.kinds.get(first) ?? 'crate'}: nothing fit.`);
     } else if (code === TOLD.JOINED) {
       lines.push(first > 0 ? `Player ${first} joined the fight.` : `The ${shipName(second, fourth)} joined the fight.`);
     }

@@ -24,10 +24,10 @@ export function travelRefusal(refused: number): string {
     1: 'Not while fighting.',
     2: 'Not off the helm.',
     3: 'Not while a hostile ship gives chase.',
-    5: 'The way there crosses land.',
-    8: 'That sea is locked.',
+    5: 'Crosses land.',
+    8: 'Sea locked.',
   };
-  return words[refused] ?? 'The sea would not take that course.';
+  return words[refused] ?? 'Course refused.';
 }
 
 export class SeaTravel {
@@ -59,8 +59,8 @@ export class SeaTravel {
    *  wait for its answer runs from the first ask. */
   private ask(): void {
     if (!this.passage.sailing) {
-      this.passage.say('The voyage was stopped.');
-      this.fade.answer('The voyage was stopped.');
+      this.passage.say('Voyage stopped.');
+      this.fade.answer('Voyage stopped.');
       return;
     }
     this.asked ??= 0;

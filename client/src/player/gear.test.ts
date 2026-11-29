@@ -143,7 +143,7 @@ test('an item is named as the catalogue names it', () => {
   for (let code = 151; code <= 166; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the guilds' refusal ${code} has words`);
   assert.equal(answerText(163), 'Wait for your last ask.');
-  assert.equal(answerText(164), 'Only the founder or an admin sounds the War Horn.');
+  assert.equal(answerText(164), 'Founder or admins only.');
   assert.equal(answerText(165), 'No War Horn here yet.');
   assert.equal(answerText(166), 'Too many tries. Wait a while.', 'past the limit, the accounts own words');
 });

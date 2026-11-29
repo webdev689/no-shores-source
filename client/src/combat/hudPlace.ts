@@ -49,7 +49,7 @@ export function clearOf<Spot extends { readonly x: number; readonly y: number }>
 }
 
 /** A lost room's line: its reason after a colon, or after a full stop where the reason is a sentence of its own. */
-const lostWords = (why: string): string =>
+export const lostWords = (why: string): string =>
   /[.!?]$/.test(why) ? `Connection lost. ${why}` : `Connection lost: ${why}.`;
 
 /** The veil over the display, by what holds the player: joining the room again, the room lost (and why), or their

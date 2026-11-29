@@ -345,7 +345,7 @@ function officerRow(context: MenuContext, officer: GearOfficer, open: (id: numbe
           heldPress(context, `dismiss-${officer.id}`, 'Hold to pay off', () => context.ask(shown.dismiss), {
             role: 'warn',
             width: 'grow',
-            label: `Hold to pay off ${shown.name}: they leave for good`,
+            label: `Hold to pay off ${shown.name}: they leave, and nothing is given back`,
           }),
         ],
       },

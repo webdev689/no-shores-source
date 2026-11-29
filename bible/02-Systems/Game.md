@@ -220,7 +220,7 @@ and the city's name ([[Cities]], "Ruins"), on the veil too (the game waits for t
 ports, `mainPortsOf`), and on foot the line under its name says "Ruins" (`placeWords`). Online, a node's room lets a
 kept character in only by a way that leads there ([[Server]], "Where a character comes from";
 [[The Server Is the Authority Over Everything]]), so any other room than Overlook's sends it back to its ship, the veil
-saying "You cannot reach this place from where you were.". With `&spawn=<east>,<south>[,<bearing in degrees>]` too, the
+saying "Unreachable from here.". With `&spawn=<east>,<south>[,<bearing in degrees>]` too, the
 player stands at that point instead of the node's spawn, offline (`&offline`): a way to look at one place.
 
 ## On foot
@@ -422,8 +422,8 @@ node's entrances, and a sea island's from its door at sea, each through the Game
   "Go to them" for a member in a dungeon goes into the very room they are in, at their seas, the veil saying "Joining
   your company at" its name. "Go to them" for a member at sea, online, boards their ship: the page joins the sea asking
   to travel aboard it (`?aboard=<username>`), the veil saying "Boarding Ann's ship", and is sent the captain's ship as
-  its own ([[Shipyard]], "Limits"). Let off as the captain leaves the sea (`SeaRoom.letOff`), the page says "Your
-  company member left the sea." and goes back to the player's own ship, or, keeping none, to Overlook (`getOff`).
+  its own ([[Shipyard]], "Limits"). Let off as the captain leaves the sea (`SeaRoom.letOff`), the page says "They left
+  the sea." and goes back to the player's own ship, or, keeping none, to Overlook (`getOff`).
 - **A sea island's dungeon** is entered by E at its door on the island ([[Islands]], "The door") by its room's name
   (`enterSeaDungeon(room, back)`, `sea-dungeon-<continent>-<style>-<seed>`) at its island's tier, the one the voyage
   set out at, as a node's dungeon is entered at its node's, though every sea sails at Normal

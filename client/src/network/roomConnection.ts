@@ -107,7 +107,7 @@ function hear(socket: WebSocket, heard: Heard): void {
 }
 
 /** The words a join fails with when the room speaks another protocol than the page. */
-const UPDATED = 'The game was updated. Load the page again.';
+const UPDATED = 'Game updated. Reload the page.';
 /** Why a room was not joined, as the player is told it. */
 const UNREACHED = 'the room could not be reached';
 

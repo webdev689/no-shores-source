@@ -112,7 +112,7 @@ test('modules are named by their kind and rarity, and the new refusals are said 
   assert.equal(gearName(item({ kind: 24, rarity: 3, named: 'the_long_nines' })), 'The Long Nines');
   assert.equal(gearKindName(27), 'Rigging');
   assert.equal(gearKindName(2), 'Sword');
-  assert.equal(answerSaid(132), 'Officers sign on through your faction.');
+  assert.equal(answerSaid(132), 'Pledge to a faction to sign on officers.');
   assert.equal(answerSaid(134), 'Two officers are ashore already.');
   assert.equal(answerSaid(135), 'Already in your crew.');
   assert.equal(answerSaid(15), 'Not enough.');

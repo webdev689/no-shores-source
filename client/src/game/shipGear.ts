@@ -70,7 +70,7 @@ export const gearKindName = (kind: number): string => moduleOf(kind)?.name ?? ki
 /** Why the room refused an ask of its crew, past the gear's own refusals: answered one past each refusal's number. */
 const SHIP_REFUSALS: Readonly<Record<number, string>> = {
   131: 'No such officer.',
-  132: 'Officers sign on through your faction.',
+  132: 'Pledge to a faction to sign on officers.',
   133: 'Officers full.',
   134: 'Two officers are ashore already.',
   135: 'Already in your crew.',
@@ -310,4 +310,4 @@ export const musterOf = (state: GearState, pledge: number): readonly Offered[] =
   }));
 
 /** What the muster says with no officer offered: they sign on only through a faction pledged to. */
-export const NO_OFFERS = 'Officers sign on through your faction.';
+export const NO_OFFERS = 'Pledge to a faction to sign on officers.';

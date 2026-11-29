@@ -368,20 +368,20 @@ The page says only what a choice or an act needs, in short words:
   said, as the room's next answer ("Not while foes are near.", "Already lit.", "Come closer."), and nothing
   waits on it.
 - **A zone's room**: the server's by its name (`passageRoomName`, spelled as the server spells it): the first public
-  room, the next copy (`--2`, `--3`) when one says "This passage is full." (judged full, or at its most sockets), or a
+  room, the next copy (`--2`, `--3`) when one says "Passage full." (judged full, or at its most sockets), or a
   company's route's own, a member's room found as runs are. A room is joined once the gear's dive names its zone: a room
   holds a player it has not judged and sends its snapshots meanwhile, and says it is full only after the judge. A zone
   gone on to that refuses the dive as come by no way there (the room left shut before the move was saved) sends the page
-  back into the zone it left, where the accounts still keep the dive, saying "You cannot reach this place from where you
-  were."; should the zone left refuse it in turn (its move saved meanwhile), the zone gone on to is joined once more;
-  or, playing alone, the same room in the rooms' worker opened from its ask (`open_passage`'s JSON), the character the
-  last room let go of given to it so the dive goes on. Under ground the zone is a dungeon to the page, its layout drawn
-  by the dungeon's renderer; above ground its hollow is an island to the islands' layer (`zoneIsle`, by an id no sea
-  island has), stood on as a sea island's beach, and drawn alone: no land or sea of the island round it and none of the
-  sea's islands, under its own climate's sky read where its zone lies on the island (`hollowAir`). Its floor is its
-  form's ground (`hollowGround`): a hollow the land's own grass or, named so, chalk; a ravine stony earth; shelves turf,
-  or bare rock; a court paved; a strand sand, or a shell bed's dry sea floor; a grove leaf litter; a chalk hollow's
-  walls chalk; each wearing the land's ground tile for its ground and the walls the caverns' rock ([[Island Drawing]],
+  back into the zone it left, where the accounts still keep the dive, saying "Unreachable from here."; should the zone
+  left refuse it in turn (its move saved meanwhile), the zone gone on to is joined once more; or, playing alone, the
+  same room in the rooms' worker opened from its ask (`open_passage`'s JSON), the character the last room let go of
+  given to it so the dive goes on. Under ground the zone is a dungeon to the page, its layout drawn by the dungeon's
+  renderer; above ground its hollow is an island to the islands' layer (`zoneIsle`, by an id no sea island has), stood
+  on as a sea island's beach, and drawn alone: no land or sea of the island round it and none of the sea's islands,
+  under its own climate's sky read where its zone lies on the island (`hollowAir`). Its floor is its form's ground
+  (`hollowGround`): a hollow the land's own grass or, named so, chalk; a ravine stony earth; shelves turf, or bare rock;
+  a court paved; a strand sand, or a shell bed's dry sea floor; a grove leaf litter; a chalk hollow's walls chalk; each
+  wearing the land's ground tile for its ground and the walls the caverns' rock ([[Island Drawing]],
   [[The Islands and the Passages' Hollows Wear the Procedural Textures]]); and the page grows the islands' kit's grass
   and shrubs over it by its form (`meadow`), which stand nothing solid, so the room's ground is as it lays it. Under
   ground its way in offers no Leave. Either way the body is predicted on the zone's own ground from the same ask

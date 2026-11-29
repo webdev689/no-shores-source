@@ -33,7 +33,7 @@ export const BAND_LEVELS = 10;
  *  most. */
 export const FINDING_MOST = 64;
 /** Why a search ends whose account searches in another tab. */
-const ANOTHER_TAB = 'You are finding a company in another tab.';
+const ANOTHER_TAB = 'Already finding in another tab.';
 /** The longest base a run is found for, so its run's name (`--run-` and eight more) fits a room's 64. */
 const BASE_MOST = 50;
 /** An Elite Dungeon's base at Normal, the week's at Elite (either with `--sea` after it for a run started at sea), a

@@ -281,7 +281,7 @@ test('a socket with no session, or anything but its token, is let go, and a seco
   await finder.heard(twice, tokens['Ada'] ?? '');
   assert.deepEqual(again.closed, [1008, 'not a token'], 'a second message');
   const second = await seeking(finder, tokens['Ada'] ?? '');
-  assert.deepEqual(first.closed, [4003, 'You are finding a company in another tab.']);
+  assert.deepEqual(first.closed, [4003, 'Already finding in another tab.']);
   assert.deepEqual([second.closed, finder.waiting], [[], 1]);
 });
 
@@ -377,7 +377,7 @@ test('a second tab that searches while its account’s run is being started join
   for (const name of names) all.push(await seeking(finder, tokens[name] ?? ''));
   const ticking = finder.tick();
   const again = await seeking(finder, tokens['Ada'] ?? '');
-  assert.deepEqual(again.closed, [4003, 'You are finding a company in another tab.']);
+  assert.deepEqual(again.closed, [4003, 'Already finding in another tab.']);
   assert.equal(finder.waiting, 0, 'in no queue');
   keep(true);
   await ticking;
@@ -418,7 +418,7 @@ test('of two searches of one account looked up at once, the newer socket is kept
   const asked = finder.heard(first, tokens['Ada'] ?? '');
   await finder.heard(second, tokens['Ada'] ?? '');
   await asked;
-  assert.deepEqual([older.closed, newer.closed], [[4003, 'You are finding a company in another tab.'], []]);
+  assert.deepEqual([older.closed, newer.closed], [[4003, 'Already finding in another tab.'], []]);
 });
 
 test('whom a run was found for admits them for a day after it was found, and no one after', async () => {
@@ -506,6 +506,7 @@ test('a Breach is launched from its own zone at its tier’s level, Hard once No
   const hard = new FakeSocket();
   await unwon.heard(unwon.opened(hard, true), hardy['Eve'] ?? '');
   assert.deepEqual(hard.closed, [4003, BREACH_HARD_SHUT], 'Normal never won');
+  assert.equal(BREACH_HARD_SHUT, 'Win it at Normal to open Hard.', 'the gate’s own words (gate_tests.rs)');
   const launched = new FakeSocket();
   await unwon.heard(unwon.opened(launched, true), hardy['Cal'] ?? '');
   await unwon.tick();

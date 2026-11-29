@@ -140,7 +140,7 @@ test('a voyage stopped before the fade asks no travel and is answered at once, n
     [],
     'nothing sent',
   );
-  assert.equal(travel.fade.refused, 'The voyage was stopped.');
+  assert.equal(travel.fade.refused, 'Voyage stopped.');
 });
 
 test('a fight met ends the travel at any time: the room forgets it, and the picture is open with control back', () => {
@@ -266,9 +266,9 @@ test('the deck is heard close at the helm, aboard, and while a travel holds the 
 test('the room’s refusals of a travel are said in plain words, a locked sea’s among them', () => {
   assert.deepEqual([3, 5, 8, 7].map(travelRefusal), [
     'Not while a hostile ship gives chase.',
-    'The way there crosses land.',
-    'That sea is locked.',
-    'The sea would not take that course.',
+    'Crosses land.',
+    'Sea locked.',
+    'Course refused.',
   ]);
 });
 

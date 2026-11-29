@@ -319,7 +319,7 @@ test("the ledger and the deposit speak in the world's words", async () => {
   assert.equal(ledgerWords('decorate well'), 'Placed the Well');
   assert.equal(ledgerWords('take down well'), 'Took up the Well');
   assert.equal(ledgerWords('raise hall'), "Began the Hall's next tier");
-  assert.equal(answerText(157), 'The treasury cannot hold that much.');
+  assert.equal(answerText(157), 'Treasury full.');
   assert.equal(answerText(156), "Do that at your guild's outpost.");
   const { type, click, shows, asked, guild, frame } = await page([held(true, { treasury: TREASURY_MOST - 500 })]);
   guild.open('treasury');

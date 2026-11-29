@@ -16,6 +16,7 @@ import {
 import { courseBytes } from '../client/src/network/courseMessages.ts';
 import { type FleetOrders, ordersBytes } from '../client/src/network/fleetMessages.ts';
 import { ASKS } from '../client/src/network/gearMessages.ts';
+import { NO_SHIP_YET } from '../client/src/player/gear.ts';
 import { SnapshotKeeper } from '../client/src/network/snapshots.ts';
 import { fightViewOf } from '../client/src/network/seaFight.ts';
 import { startFleetRules } from '../client/src/rules/fleetRules.ts';
@@ -595,6 +596,18 @@ test('a patrol’s dungeon’s run opens only with its patrol’s file, and take
   assert.deepEqual([room.join(), room.refusal()], [0, 'The Saltgrass Downs is locked']);
   assert.equal(room.openRun(ask, patrol(false)), true);
   assert.notEqual(room.join(), 0);
+});
+
+test('the sea’s gate turns a character with no ship away in the page’s own words', () => {
+  const room = startRoomDoor(compiled);
+  const square = [
+    [100_000, 100_000],
+    [200_000, 100_000],
+    [200_000, 200_000],
+    [100_000, 200_000],
+  ];
+  assert.equal(room.openSea(JSON.stringify({ continents: [{ id: 'square', outline: square }], isles: [] }), 7), true);
+  assert.equal(room.shut(0, null), NO_SHIP_YET);
 });
 
 test('the gates read as the rules judge them for a level and a story', () => {

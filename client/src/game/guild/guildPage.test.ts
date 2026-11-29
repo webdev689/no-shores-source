@@ -276,8 +276,8 @@ for (const failed of ['guild', 'roster'] as const)
   test(`a failed ${failed} read offers Try again, and the press reads again`, async () => {
     let reads = 0;
     const link = {
-      guild: async () => (reads++, failed === 'guild' ? 'Accounts unreachable.' : { guild: null }),
-      roster: async () => (failed === 'roster' ? 'Accounts unreachable.' : roster()),
+      guild: async () => (reads++, failed === 'guild' ? 'No answer. Try again.' : { guild: null }),
+      roster: async () => (failed === 'roster' ? 'No answer. Try again.' : roster()),
       outposts: async () => 'Not in a guild.',
       social: async () => null,
     } as unknown as AccountLink;

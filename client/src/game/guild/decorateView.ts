@@ -50,7 +50,7 @@ export function decorateNode(ui: Interface, outpost: OutpostFace, treasury: numb
       },
       hintAt(
         full
-          ? 'Raise the hall to hold more decoration.'
+          ? 'Decoration full. Raise the hall.'
           : PIECES.some((piece) => dear(piece.piece))
             ? `Treasury: ${counted(treasury)} Aurem. Greyed pieces cost more.`
             : 'Choose a piece, then place it in front of you.',

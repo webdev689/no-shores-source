@@ -44,7 +44,7 @@ export const FROM_WORDS = {
   Flotsam: 'From flotsam. Your Vestiges were full.',
   Salvage: 'Salvage. Its slot was full.',
   Found: 'A find. Its slot and the vault were full.',
-  Gift: "A welcome gift from Overlook's keepers. The Mage will open it.",
+  Gift: 'A gift for you.',
 } as const;
 const WORDS_BY_SOURCE: readonly string[] = Object.values(FROM_WORDS);
 /** What a letter that tells of a letter a full mailbox let go adds. */

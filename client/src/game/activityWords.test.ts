@@ -72,7 +72,7 @@ test('This Week says what is on, what each pays, and what this character has tak
       'Elite Dungeon of the week · Level 26',
       'Taken',
       ['Brawler'],
-      'Once a week: a Legendary Vestige and Essence.',
+      'Weekly: a Legendary Vestige and Essence.',
     ],
   );
   assert.deepEqual(
@@ -85,7 +85,7 @@ test('This Week says what is on, what each pays, and what this character has tak
       ['Lightswitch', 'Burn (Divine)', 'Juggler'],
     ],
   );
-  assert.equal(abyss?.pays, 'Once a week: a Legendary or Atheric Vestige, Essence, and the Abyss boon.');
+  assert.equal(abyss?.pays, 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.');
   assert.deepEqual(
     [elite?.kind, elite?.level, elite?.revives, elite?.standing, elite?.rewards],
     ['elite', 26, null, 'taken', ['legendary-vestige', 'essence']],
@@ -182,7 +182,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
     [
       'Elite Dungeon of the week · Level 26',
       ['Brawler'],
-      'Once a week: a Legendary Vestige and Essence.',
+      'Weekly: a Legendary Vestige and Essence.',
       'node-forsaken-cistern--elite',
     ],
   );

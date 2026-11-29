@@ -30,9 +30,9 @@ test('a public zone full joins its next copy, letting go of the one that turned 
 
 test('a company’s route is its own room alone: full, it is not copied, and every copy full says so', async () => {
   const route = joins(1);
-  await assert.rejects(joinPassage('passage-continent-1-w9-z3--run-a1b2c3d4', route.join), /This passage is full/);
+  await assert.rejects(joinPassage('passage-continent-1-w9-z3--run-a1b2c3d4', route.join), /Passage full/);
   assert.equal(route.joined.length, 1);
-  await assert.rejects(joinPassage('passage-continent-1-w9-z3', joins(99).join), /This passage is full/);
+  await assert.rejects(joinPassage('passage-continent-1-w9-z3', joins(99).join), /Passage full/);
 });
 
 test('a ninth account, held a moment and then turned away as full, is moved on to the next copy', async () => {

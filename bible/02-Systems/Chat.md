@@ -27,11 +27,11 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
   `/v1/chat` by WebSocket (`AccountLink.chatAt`). A socket's first message is its session's token, within five
   seconds (`TOKEN_WAIT_MS`), or it is closed with 4003 and "Sign in to chat."; then the hall welcomes it with the
   player's username. It holds 2,048 sockets signed in and 256 more waiting for a token, one address eight waiting at
-  most (`SILENT_FROM_ONE`, so no one page fills it), and one account four at most ("You are chatting in too many
-  tabs."). Each session is asked again once a minute, and a socket whose session has ended is let go. Each message after
-  the token is JSON: `{"say", "channel", "to"}`, a Whisper's `to` a username; anything else, or a message past 2,048
-  characters, closes the socket. A socket's messages are taken one after another, so a player's lines go out in the
-  order said.
+  most (`SILENT_FROM_ONE`, so no one page fills it), and one account four at most ("Chat is open in too many tabs.").
+  Each session is asked again once a minute, and a socket whose session has ended is let go. Each message after the
+  token is JSON: `{"say", "channel", "to"}`, a Whisper's `to` a username; anything else, or a message past
+  2,048 characters, closes the socket. A socket's messages are taken one after another, so a player's lines go out in
+  the order said.
 - **Who may speak.** A guest hears Local, Region and World but has no name to speak with, and is told "Add a username
   in Settings to chat.".
 - **Where a player is** comes from the accounts' presence: the room their character is in, and at sea the water their
@@ -43,7 +43,7 @@ one player alone. There is no list of who is in a channel. Claude's calls are in
   stands within 60 m across the ground, as far as a name over a head reads, and its own always; in a Breach's run from
   anyone in it, as its company calls across its spaces (the Steward's order to its taken, in shores far from its court:
   `heardLocally`). Said at sea, it is
-  refused ("Local is heard on land. At sea, say it to your water with /sea.").
+  refused ("Local is for land. At sea, use /sea.").
 - **Region** is for the sea: it goes to every ship in the same water of the same sea room, and each line is marked with
   the water's name. Said on land, it is refused ("Region is heard at sea.").
 - **World** goes to everyone signed in, at most 20 lines a second across the whole game; past that the speaker is told
