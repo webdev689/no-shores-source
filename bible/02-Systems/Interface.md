@@ -3,6 +3,10 @@ type: system
 status: live
 code:
   - client/src/ui/paint.ts#PaintedRole
+  - client/src/game/rankLayer.ts#rankLayer
+  - client/src/game/rankUps.ts#RankWatch
+  - client/src/game/rankNotice.ts#rankNoticeNode
+  - client/src/game/xpBar.ts#XpBar
   - client/src/game/playlistScreen.ts#PlaylistView
   - client/src/game/playlistCrest.ts#drawCrest
   - client/src/game/shipConsole.ts#shipConsoleNode
@@ -1884,6 +1888,40 @@ multiples. Behind a row or a header, its band runs the nameplate on, unframed, a
 it; the menu's banner carries its pattern the whole way, as Destiny 2's heads its character screen. It shows on the
 Roster's rows, the menu's banner and Inspect's, another player's details, the company on the heads-up display, the
 Appearance button's corner and screen, and the Tailor's wares.
+
+## Rank-ups and the XP bar
+
+A character's level rising, or their ship's, shows a notice after Destiny 2's level-up
+([[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]], built as
+[[Rank-Ups and the XP Bar as Claude Builds Them]]):
+
+- **The notice** (`rankNotice.ts`): a large pale gold emblem, a third opaque and softly glowing, its middle 38% down
+  the view, a soft gold glow behind it: for a character a thin diamond with two rank chevrons pointing up in its upper
+  half, for a ship a ship's wheel of eight spokes behind one chevron. Across its middle "LEVEL UP" ("SHIP LEVEL UP")
+  in wide-spaced capitals, a hairline gold rule running out from both sides of it well past the emblem and fading to
+  nothing; the new level in a small framed box under it, and one line in smaller spaced capitals naming what the level
+  opens. The emblem is cleared across each row of the words, so none of its lines crosses a letter. The emblem grows in
+  from a little larger as it fades in and a thin light sweeps across it once; the words follow, their spacing closing
+  in; it holds three seconds and fades. The rule draws outward from the words as they come. Under reduced motion it only
+  fades. Each plays its own sound as it appears (`ui.rankup`, `ui.rankup.ship`), silent until the owner's pick is
+  published.
+- **The last line** (`rankUps.ts`) comes from the rules: a sea, a playlist or the week's dungeon the gates opened at
+  the level (the room module's `room_gates`), a Breach's tier that opens there (its plan), else the emblem earned at
+  it (`content/gear/emblems.json`); for a ship, the hull the shipyard sells from it (`content/gear/shipyard.json`);
+  else "ATTACK AND DEFENCE RISE" or "SHIP POWER RISES".
+- **When** (`RankWatch`): the level is read from two gear messages of one room, so none shows for a room's first
+  message, after a reconnect, or on loading (a character chosen loads the page again). Levels gained before a notice
+  shows show once, at the last; a character's and a ship's show one after the other, the character's first. Under the
+  menu, the map, a cutscene, the dialogue or a loading screen it waits, and shows when the play view returns. It takes
+  no input.
+- **The bar** (`xpBar.ts`): very thin (3 px at 1080 pixels of view, never under 2), the whole width at the view's very
+  foot, with no words. A near-black track a little seen through; a gold fill from brass to pale gold, a lighter line
+  along its top, quiet notches at each tenth, a soft light rising from its foot at its leading edge and a light passing
+  along it every 8 s (held under reduced motion). A gain eases on over 0.6 s, its stretch glowing whiter and fading over
+  a second; a level runs the fill to its end, flashes and starts again from the new share. On land it is the
+  character's, toward the next level to 20 and past it toward the next Fruit of Dagon; at sea the ship's, toward its
+  next level, and past its XP levels full and still. It hides with the rest of the play view.
+- A development page playing alone stages the gear both read with `__qaRank` ([[Browser QA]]).
 
 ## Limits
 
