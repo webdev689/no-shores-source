@@ -1,5 +1,5 @@
 ---
-id: 362
+id: 373
 title: "Each Actions artifact download came from a different blob host, so each needed its own allowlist approval"
 status: open
 type: internal
