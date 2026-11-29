@@ -8,6 +8,7 @@ code:
   - crates/room/src/breach/mod.rs#breach_run
   - crates/room/src/breach/plan.rs#drowned_vale
   - crates/room/src/breach/gate.rs#open_breach_gate
+  - crates/room/src/breach/gate.rs#keep_breach_gate
   - crates/room/src/breach/kept.rs#Kept
   - crates/room/src/breach/fallen.rs#stands_after
   - crates/room/src/breach/fallen.rs#breach_lets_revive
@@ -84,7 +85,9 @@ owner did not decide is Claude's ([[The Drowned Vale as Claude Builds It]]).
   a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two and one
   more for every two of the company's living holders, six at most, each growth's foes forming under a crown of the
   Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
-  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). The Spire woken, the gate opens to that
+  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a navmesh
+  baked round the gate as the zone's room first keeps it ([[Navmesh]]), so each comes from its growth to any mooring
+  and the Ravagers climb down off their perches to the company. The Spire woken, the gate opens to that
   company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the gate again (a
   run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut outlive an
   eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened opens the

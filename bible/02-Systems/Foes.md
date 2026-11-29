@@ -42,6 +42,7 @@ code:
   - crates/foes/src/lib.rs#NoSpots
   - crates/foes/src/steer.rs#controls
   - crates/foes/src/steer.rs#across
+  - crates/foes/src/steer.rs#unstalled
   - crates/foes/src/tuning.rs#OFF_FLOOR_NEAR
   - crates/foes/src/tuning.rs#MELEE_TOKENS
   - crates/foes/src/tuning.rs#POST_SEEK
@@ -144,8 +145,13 @@ strikes ([[Public Events]]).
   by its distance to the target, never to a route's corner. Foes of one side steer apart inside 1.2 m of each other,
   pushed at up to 0.7 of a walk, and the part of a foe's move that walks into an ally turns aside round it, all of it
   within 0.8 m, so a foe going in slips past an ally rather than through it. Each ally turns the move as asked, not as
-  another already turned it, so a foe between two is held back rather than tossed from one to the other. Nothing is
-  moved but by its own controls.
+  another already turned it, so a foe between two is held back rather than tossed from one to the other. A step the
+  [[Movement]] rules would leave where it stands for the ground's walls (they slide a body along a wall an axis at a
+  time, so one square into a dungeon's rock, grazing a solid's corner beside its way, or pushed into one by an ally at
+  the same narrow gap makes no way) lets the allies' push go: it steps its own way, or that way bent by the least of up
+  to a quarter turn either way, by fifteen degrees, that makes half its step or more and walks off no edge, so it slips
+  round the corner or through the gap. A block in its way is left to the climbing rules below. Nothing is moved but by
+  its own controls.
 - **Climbing.** A foe climbs and drops by the [[Movement]] rules, as a player does, where its way crosses one of the
   [[Navmesh]]'s links. At the link's start it turns square to the block's side, then walks on, neither running nor
   steered apart, pressing jump where the link goes over: the rules vault it, mantle it, catch the lip it jumps for, or

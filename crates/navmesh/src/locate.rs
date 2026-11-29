@@ -120,31 +120,39 @@ impl Mesh {
     }
 
     /// The locate's kernel over a list of candidate polys, taken in the list's order. Whether a poly holds the point
-    /// is a few products; the distances to the polys that do not are measured only when none does.
+    /// is a few products; the distances to the polys that do not are measured only when none does, or when the one
+    /// that does lies a body's height or more off the point's level: a point in the eroded margin by a wall, just off
+    /// its own floor's polys, stands on that floor, not on one over or under it that holds it, so a poly within the
+    /// snap whose level is a body's height nearer the point's is taken instead.
     pub fn scan(&self, x: f64, y: f64, candidates: &[usize], height: Option<f64>) -> Option<usize> {
         let mut on_level = None;
         let mut level_off = f64::INFINITY;
+        let off = |poly: usize| height.map_or(0.0, |height| (self.levels[poly] - height).abs());
         for &poly in candidates.iter().filter(|&&poly| self.holds(poly, x, y)) {
-            let Some(height) = height else { return Some(poly) };
-            let off = (self.levels[poly] - height).abs();
-            if off < level_off {
-                level_off = off;
+            if height.is_none() {
+                return Some(poly);
+            }
+            if off(poly) < level_off {
+                level_off = off(poly);
                 on_level = Some(poly);
             }
         }
-        if on_level.is_some() {
+        if on_level.is_some() && level_off < crate::AGENT.height {
             return on_level;
         }
         let mut nearest = None;
         let mut nearest_dist = f64::INFINITY;
         for &poly in candidates.iter().filter(|&&poly| !self.holds(poly, x, y)) {
+            if on_level.is_some() && off(poly) + crate::AGENT.height > level_off {
+                continue;
+            }
             let dist = self.distance(poly, x, y);
             if dist < nearest_dist {
                 nearest_dist = dist;
                 nearest = Some(poly);
             }
         }
-        if nearest_dist <= SNAP { nearest } else { None }
+        if nearest_dist <= SNAP { nearest } else { on_level }
     }
 
     /// Whether a poly holds a grid point, its rim included.

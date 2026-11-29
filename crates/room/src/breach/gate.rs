@@ -46,6 +46,9 @@ pub const SHUT_HARD: f64 = 3.0;
 /// its living players before the gate is let go, ticks.
 pub const HOLLOW_M: f64 = 45.0;
 pub const LEFT_TICKS: u64 = 30 * 60;
+/// How far each way of the gate's middle the ground its foes walk reaches at least, metres: its module's, mouth to
+/// mouth and perch to perch.
+const GATE_GROUND_M: f64 = 30.0;
 /// How long the Spire may stand empty before the Waking is lost, ticks: a minute, so one who cannot fill it never holds
 /// the gate from the rest.
 pub const EMPTY_TICKS: u64 = 60 * 60;
@@ -213,6 +216,9 @@ impl Room {
     /// Each tick in a room with a Breach's gate: the Waking, its foes, its fallen, and the word from runs gone stale.
     pub(crate) fn keep_breach_gate(&mut self) {
         let Some(mut gate) = self.breach_gate.take() else { return };
+        // The ground its foes walk: the node's own navmesh where its square holds the gate, else one baked round it.
+        let hollow = gear::quests::Place { name: "breach gate".to_owned(), at: [gate.at[0], gate.at[1]], radius: 0.0 };
+        self.ground_of(&hollow, GATE_GROUND_M);
         let clock = self.clock;
         let past: Vec<(String, u64)> = gate
             .opened
@@ -457,7 +463,7 @@ impl Room {
         }
         let tier = gate.held_by.as_ref().and_then(|run| gate.companies.get(run)).and_then(|company| company.tier);
         let level = tier.unwrap_or(Tier::Normal).foes_at();
-        let place = self.nav.nearest_point(at).unwrap_or(at);
+        let place = self.mesh_by(self.mesh_index([at[0], at[1]])).nearest_point(at).unwrap_or(at);
         let id = self.stand_foe(::foes::foe_type(number)?, rank, place, 0.0, None);
         self.gird(id, level, self.breach_shield(id, (number, rank)));
         self.quests.spoilless.insert(id);

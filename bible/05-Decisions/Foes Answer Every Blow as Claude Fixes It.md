@@ -1,0 +1,21 @@
+---
+type: claude-calls
+date: 2026-11-29
+status: in force
+---
+# Foes Answer Every Blow as Claude Fixes It
+
+The owner: "The enemy ai in dungeons tend to get stuck? Where you can attack them and they dont respond", "The enemy AI
+in the first encounter of the breach also gets stuck", and "Take care of everything and dont come back until this is
+100%. No questions". [[Foes]] already says a struck foe answers its striker, within its leash
+([[A Foe Gives Up Only When the Player Is Far Away]]); everything below is Claude's, made under that word, and the owner
+may change any of it.
+
+| Call | Choice |
+|---|---|
+| A step that makes no way | When the ground's walls (a dungeon's rock and solids) would leave a foe where it stands under the [[Movement]] rules, it lets its allies' push go and steps its own way, or that way bent by the least turn, in steps of 15 degrees up to 90 either way, that makes half its step or more and walks off no edge; a block in its way is left to the climbing rules |
+| A point by a wall under another floor | Placed on its own floor's nearest poly within the snap when the poly over it that holds it lies a body's height (1.8 m) or more off its level |
+| The Waking's ground | A navmesh square baked round the gate as the zone's room first keeps it, held whole where it reaches 30 m each way of the gate's middle (the gate's module, growth to growth and perch to perch), its foes stood on it |
+| What answering is, as the sweep checks it | Within 6 s of the blow, holding the striker as its target, it strikes, draws, shoots, stands within 5 m across of them (its reach and its ring, or beneath a top it cannot climb to), or is 1 m nearer by its way there |
+| Where a player strikes from, as the sweep checks it | 1.6 m off on the foe's floor, 9 m off on it, and 4 to 12 m off on a floor 1 to 9 m over or under it, with nothing between their chests and never on a dungeon's solid, which no body climbs |
+| The Mending's Penitents | Left out of the sweep: the room walks them to their seam, and by its rules they answer no one ([[Breaches]]) |

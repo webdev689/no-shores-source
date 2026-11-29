@@ -331,3 +331,15 @@ fn a_slab_thinner_than_a_voxel_at_a_body_s_chest_is_no_way_under() {
     let over = path(&bake(&[slab]), [-5.0, 0.0, 0.0], [5.0, 0.0, 0.0]);
     assert!(over.iter().any(|point| point[2] == slab.top), "a body's chest meets it: {over:?}");
 }
+
+#[test]
+fn a_goal_by_a_wall_under_an_upper_floor_is_found_on_its_own_floor_not_the_one_over_it() {
+    // A floor 3 m up over the ground west of a wall it rests on: the ground's mesh keeps a body's radius off the wall,
+    // the floor over it holds a point in that margin.
+    let wall = block(0.0, -10.0, 0.5, 10.0, 2.5);
+    let floor = Block { bottom: 2.5, ..block(-6.0, -4.0, 2.0, 4.0, 3.0) };
+    let goal = [-0.2, 0.0, 0.0];
+    let route = path(&bake(&[wall, floor]), [-8.0, 0.0, 0.0], goal);
+    assert!(route.iter().all(|point| point[2].abs() < 1e-9), "along the ground beneath the floor: {route:?}");
+    assert!((route.last().expect("a way")[0] - goal[0]).abs() < 0.5, "to the wall: {route:?}");
+}
