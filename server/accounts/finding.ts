@@ -50,7 +50,7 @@ export const BREACH_ZONES: Readonly<Record<string, string>> = { 'saltgrass-downs
 export const BREACH_HARD_SHUT = 'Win it at Normal to open Hard.';
 /** The Breach a base launches, by its zone; null for a base that is no Breach's. */
 const breachOf = (base: string) => BREACH_ZONES[/^node-(.+)--breach-/.exec(base)?.[1] ?? ''] ?? null;
-export const BREACH_LAUNCHED = 'Launch a Breach from the Playlist.';
+export const BREACH_LAUNCHED = 'A Breach is launched by its company from the Playlist.';
 /** A Breach launched again by its company within its gate's day is the run it launched, so two members' Launches
  *  start one, and the company, a member who joined it since too, comes back to the checkpoint it reached; a run whose
  *  gate shut again is forgotten (`forgetRun`), and its company's checkpoints reset (`company/reset`), each to start
