@@ -16,6 +16,7 @@ import {
   wash,
   WASH,
 } from '../inkKit.ts';
+import type { PlateLayers } from './layers.ts';
 import { paper } from '../inkPaper.ts';
 import { box } from '../shapes.ts';
 import { hazed } from './coast.ts';
@@ -149,7 +150,8 @@ function darkLantern(context: Ink2D, spot: Point, size: number, random: Random, 
   );
 }
 
-export function drawTithe(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawTithe(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   const horizon = height * 0.6;
@@ -185,6 +187,7 @@ export function drawTithe(context: Ink2D, width: number, height: number, seed: n
     unit,
   );
   fogBank(context, width, horizon - height * 0.08, height * 0.4, 0.55, random);
+  context = layers.middle;
   const second: Point = [width * 0.42, horizon + height * 0.05];
   drawShip(
     context,
@@ -203,6 +206,7 @@ export function drawTithe(context: Ink2D, width: number, height: number, seed: n
     unit,
   );
   fogBank(context, width, horizon - height * 0.05, height * 0.5, 0.45, random);
+  context = layers.near;
   const near: Point = [width * 0.64, horizon + height * 0.17];
   const nearLength = unit * 0.62;
   reflection(

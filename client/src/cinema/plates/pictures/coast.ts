@@ -19,8 +19,9 @@ import {
   WASH,
 } from '../inkKit.ts';
 import { paper } from '../inkPaper.ts';
-import { box, ridge } from '../shapes.ts';
-import { house, inkedEdges, reflection, sky, water } from './scenery.ts';
+import type { PlateLayers } from './layers.ts';
+import { box, ridge, smoothed } from '../shapes.ts';
+import { house, inkedEdges, knockOut, reflection, sky, water } from './scenery.ts';
 import { drawShip } from './ships.ts';
 
 /** The ink of something `far` into the haze, 0 near to 1 at the horizon. */
@@ -80,6 +81,63 @@ function crane(context: Ink2D, foot: Point, tall: number, random: Random, unit: 
   }
 }
 
+/** What stands on the quay waiting to be loaded: barrels on their ends and on their sides, crates roped shut, and a
+ *  coil of hawser. */
+function cargo(context: Ink2D, edge: number, top: number, random: Random, unit: number): void {
+  for (let piece = 0; piece < 9; piece++) {
+    const x = between(random, 0.05, 0.9) * edge;
+    const foot = top - unit * between(random, 0.008, 0.02);
+    const size = unit * between(random, 0.022, 0.034);
+    if (piece % 3 === 0) {
+      const crate = box(x, foot - size, size * 1.2, size);
+      knockOut(context, crate);
+      wash(context, crate, WASH.sepia, random, { alpha: 0.7, grains: 3 });
+      hatch(context, crate, random, { angle: 0.8, spacing: unit * 0.004, alpha: 0.5 });
+      pen(context, [...crate, crate[0] as Point], unit * 0.002, random);
+      pen(
+        context,
+        [
+          [x, foot - size],
+          [x + size * 1.2, foot],
+        ],
+        unit * 0.0016,
+        random,
+        { alpha: 0.7 },
+      );
+    } else {
+      const barrel = smoothed(box(x, foot - size * 1.3, size, size * 1.3), 2);
+      knockOut(context, barrel);
+      wash(context, barrel, WASH.umber, random, { alpha: 0.75, grains: 3 });
+      hatch(context, box(x + size * 0.6, foot - size * 1.3, size * 0.4, size * 1.3), random, {
+        angle: 1.4,
+        spacing: unit * 0.003,
+        alpha: 0.6,
+      });
+      for (const hoop of [0.2, 0.8])
+        pen(
+          context,
+          [
+            [x, foot - size * 1.3 * hoop],
+            [x + size, foot - size * 1.3 * hoop],
+          ],
+          unit * 0.002,
+          random,
+        );
+      pen(context, [...barrel, barrel[0] as Point], unit * 0.002, random);
+    }
+  }
+  // The coil: rings of rope, one inside the next.
+  const coil: Point = [edge * 0.7, top - unit * 0.01];
+  for (let turn = 0; turn < 5; turn++) {
+    const reach = unit * (0.006 + turn * 0.004);
+    const ring = Array.from({ length: 25 }, (_none, step): Point => [
+      coil[0] + Math.cos((step / 24) * Math.PI * 2) * reach,
+      coil[1] + Math.sin((step / 24) * Math.PI * 2) * reach * 0.35,
+    ]);
+    pen(context, ring, unit * 0.0022, random, { alpha: 0.8 });
+  }
+}
+
 /** The quay: dressed stone from the left to `edge`, its face coursed and in shadow, bollards along its lip. */
 function quay(context: Ink2D, edge: number, top: number, waterline: number, random: Random, unit: number): void {
   const face = box(0, top, edge, waterline - top);
@@ -115,7 +173,8 @@ function quay(context: Ink2D, edge: number, top: number, waterline: number, rand
     inkMass(context, box(x, top - unit * 0.012, unit * 0.009, unit * 0.012), unit * 0.002, random);
 }
 
-export function drawCoast(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawCoast(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   const horizon = height * 0.5;
@@ -147,6 +206,7 @@ export function drawCoast(context: Ink2D, width: number, height: number, seed: n
       unit,
     );
   }
+  context = layers.middle;
   // The middle anchorage, nearer and darker, then the ships moored along the quay, darkest.
   for (let middle = 0; middle < 6; middle++) {
     const x = width * (0.5 + middle * 0.1) + between(random, -1, 1) * unit * 0.02;
@@ -180,6 +240,8 @@ export function drawCoast(context: Ink2D, width: number, height: number, seed: n
     left += wide * between(random, 0.98, 1.05);
   }
   crane(context, [quayEdge - unit * 0.05, quayTop - unit * 0.02], height * 0.3, random, unit);
+  cargo(context, quayEdge, quayTop, random, unit);
+  context = layers.near;
   // The ships moored at the quay, bows out, their hulls hard against each other and the stone.
   for (let near = 0; near < 4; near++) {
     const x = quayEdge + width * (0.06 + near * 0.12) + between(random, -1, 1) * unit * 0.02;

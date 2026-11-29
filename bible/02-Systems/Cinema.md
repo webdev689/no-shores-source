@@ -34,6 +34,7 @@ code:
   - client/src/cinema/plates/inkKit.ts#wash
   - client/src/cinema/plates/inkPaper.ts#paper
   - client/src/cinema/plates/pictures/pictures.ts#PICTURES
+  - client/src/cinema/plates/pictures/layers.ts#PlateLayers
   - client/src/cinema/plates/plateShader.ts#PLATE_WGSL
   - client/src/cinema/plates/plateView.ts#PlateView
   - client/src/game/reels/reelPlayer.ts#ReelPlayer
@@ -201,25 +202,33 @@ introduction"). A talk plays one before its first line through its reel hook (`R
   each typed at the dialogue's pace with its stops held, then standing 1.3 s; a plate is held until its last line has
   stood and its own seconds are past, and the last falls into the black over 2 s. Each plate pans and zooms from its
   first framing to its last across all the time it shows, eased at both ends (`viewRect` keeps the view inside it).
-- **The plates** (`PICTURES`): one drawer a picture, each a pure function of a 2D canvas, its size and its seed, drawn
-  with the pen box (`inkKit.ts`, `inkPaper.ts`): parchment mottled, browned at its edges, foxed, ringed by a cup, its
-  fibres and tooth; a dry brush that swells with its pressure and breaks into bristle marks as it dries; a trembling
-  pen; hatching inside a shape, thicker where its shadow deepens; washes laid in layers that granulate and dry darker
-  at their rims; blots, spatter and light scraped back out of the ink. Marks are laid with multiply, as ink darkens
-  paper. The chart of the Pale Expanse inks the nine lands' own coasts from `content/world/layout.json`, and the two
-  charts lay Saltmere's coast under the old chart's (`chartLines`, [[Prologue]]).
-- **Drawing them** (`PlateView`). Behind the black and its loading screen every plate is drawn once, at the view's
-  shape and 1.2 times past it (2304 pixels on its longest side at most), one plate a task so the page keeps
-  breathing. Two at a time are on the device: the one shown and the one bleeding into it, the one after sent ahead.
-- **The pass** (`PLATE_WGSL`), drawn over the finished picture through the scene's `after` hook: both plates through
-  their framings; the bleed, the next plate's own dark taking the paper first and a ragged front spreading through the
-  rest, ringed darker; the paper's grain; the boil, the whole drawing shifting a fraction of a pixel eight times a
-  second (none under reduced motion); a sepia vignette; the black.
+- **The plates** (`PICTURES`): one drawer a picture, each a pure function of a plate's three layers, its size and its
+  seed: the far (the paper, the sky, what lies far off), the middle (what the plate is of) and the near (what stands
+  nearest the eye, and the spatter). Each is drawn with the pen box (`inkKit.ts`, `inkPaper.ts`): parchment mottled,
+  browned at its edges, foxed, ringed by a cup, its fibres and tooth; a dry brush that swells with its pressure and
+  breaks into bristle marks as it dries; a trembling pen; hatching inside a shape, thicker where its shadow deepens;
+  washes laid in layers that granulate and dry darker at their rims; blots, spatter and light scraped back out of the
+  ink. Marks are laid with multiply, as ink darkens paper. The chart of the Pale Expanse inks the nine lands' own
+  coasts from `content/world/layout.json`, and the two charts lay Saltmere's coast under the old chart's
+  (`chartLines`, [[Prologue]]).
+- **Each plate's life** (`PlateLife`): what moves in it while it shows, and what is heard under it. Water's ripples
+  crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
+  the plate's reds flicker as fire or pulse slowly as the Lattice's crystal; each plate sets the sea's and the storm's
+  beds as it comes (`Ambience`: the harbour's gulls and timbers, the fire, the deep's hum under the crystal).
+- **Drawing them** (`PlateView`). Behind the black and its loading screen every plate is drawn once, its layers at the
+  view's shape and 1.2 times past it (2048 pixels on its longest side at most, the far at half that), one plate a task
+  so the page keeps breathing. Two plates at a time are on the device: the one shown and the one bleeding into it, the
+  one after sent ahead; a plate's pictures are let go once sent.
+- **The pass** (`PLATE_WGSL`), drawn over the finished picture through the scene's `after` hook: each layer of both
+  plates through its own framing, the far panned and zoomed at 0.55 of the middle's way and the near at 1.45, so the
+  picture has depth; each plate's life; the bleed, the next plate's own dark taking the paper first and a ragged front
+  spreading through the rest, ringed darker; the paper's grain; the boil, the whole drawing shifting a fraction of a
+  pixel eight times a second; a sepia vignette; the black. Under reduced motion neither the boil nor any life moves.
 - **The player** (`ReelPlayer`): the black and its loading while the plates are drawn, then the bars; the lines typed
   as captions in the middle of the bottom bar in the dialogue's type, voiced in the teller's voice and told to a screen
-  reader once typed whole; the sea's swell and wind low under it (`Ambience`) and the story's theme in its quiet layers
-  (`hearing()`, for the music director); a second's hold of Space or a touch skips. At its end the black holds, the
-  bars go and the game's view comes back over 1.2 s.
+  reader once typed whole; each plate's sounds under it and the story's theme in its quiet layers (`hearing()`, for the
+  music director); a second's hold of Space or a touch skips. At its end the black holds, the bars go and the game's
+  view comes back over 1.2 s.
 - **Pictures of it.** `plateShot` draws one plate whole and `reelShot` the whole player over a texture at a moment of
   a reel (`client/src/game/reels/reelShots.ts`, through `tools/uiShot.mjs`).
 
@@ -244,6 +253,8 @@ starts at any beat with `?prologue=<beat>` ([[Prologue]]), each in its own weath
 - Fire does not spread, die down or burn anything: a fire burns as it was lit until it is put out.
 - Ships are posed on the rules' swell, so in a storm's gained sea a hull may sit into a drawn crest.
 - A reel's plates are drawn for the view's shape when it begins; a view reshaped while it plays crops them.
-- A reel plays its plates and lines only: no sound of its own beyond the sea, the voice and the song.
+- A reel's sounds are the cinema's beds alone (sea, wind, fire, gulls, timbers, the deep): no quill or coin of its own.
+- Every plate of a reel is drawn before it starts and held until sent to the device: about 190 MB at the most for nine
+  plates, let go plate by plate as they are shown.
 - Past the picture's edge the blur takes the edge's own pixels, so a blurred view keeps its brightness to the edge. The
   prompt's soft dark glow is not drawn, only its hard shadow under it.

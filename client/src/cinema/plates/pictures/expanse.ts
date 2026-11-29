@@ -19,9 +19,11 @@ import {
   wash,
   WASH,
 } from '../inkKit.ts';
+import type { PlateLayers } from './layers.ts';
 import { paper, tornEdge } from '../inkPaper.ts';
 import { box, distanceTo, inside as pointInsideTest, offshore, pointInside, smoothed } from '../shapes.ts';
 import { compassRose, rhumbLines } from './chartParts.ts';
+import { dividers, table } from './charts.ts';
 
 /** The table the sheet lies on, beyond its torn edge. */
 export const TABLE: readonly [number, number, number] = [16, 12, 8];
@@ -161,10 +163,14 @@ function scaleBar(context: Ink2D, spot: Point, length: number, unit: number, ran
   }
 }
 
-export function drawExpanse(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawExpanse(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
+  // The table under the sheet, its timber dark.
+  table(context, width, height, random, unit);
   const inset = unit * 0.07;
+  context = layers.middle;
   paper(context, width, height, random, { age: 0.85, rings: 1 });
   const coasts = landsOn(width, height, inset + unit * 0.06);
   // The sea, washed pale and cold, deeper toward the sheet's foot.
@@ -216,7 +222,17 @@ export function drawExpanse(context: Ink2D, width: number, height: number, seed:
   compassRose(context, rose, unit * 0.11, unit, random);
   scaleBar(context, [width - inset - unit * 0.32, height - inset - unit * 0.07], unit * 0.24, unit, random);
   border(context, width, height, inset + unit * 0.012, unit, random);
-  // Spatter from a flicked nib, then the tear.
+  // The sheet torn at its edges, the table showing past the tear; then over it, nearest, spatter from a flicked nib
+  // and a pair of dividers laid across its corner.
+  tornEdge(context, width, height, random, inset * 0.55, null);
+  context = layers.near;
   spatter(context, width, height, random, 7, darker(CHART_INK, 0.3));
-  tornEdge(context, width, height, random, inset * 0.55, TABLE);
+  dividers(
+    context,
+    [width * 0.83, height * 0.62],
+    [width * 0.66, height * 0.9],
+    [width * 0.76, height * 0.95],
+    random,
+    unit,
+  );
 }

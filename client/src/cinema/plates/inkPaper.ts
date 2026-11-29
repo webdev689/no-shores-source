@@ -116,7 +116,10 @@ export function paper(context: Ink2D, width: number, height: number, random: Ran
 
 /** The paper's tooth: each pixel a little lighter or darker, so a flat wash shows the grain under it. */
 function tooth(context: Ink2D, width: number, height: number, random: Random): void {
-  const [wide, tall] = [Math.max(1, Math.floor(width)), Math.max(1, Math.floor(height))];
+  // Its own pixels, which a canvas drawn at a smaller scale has fewer of than the plate.
+  const [canvasWide, canvasTall] = [context.canvas?.width ?? Infinity, context.canvas?.height ?? Infinity];
+  const wide = Math.max(1, Math.floor(Math.min(width, canvasWide)));
+  const tall = Math.max(1, Math.floor(Math.min(height, canvasTall)));
   const image = context.getImageData(0, 0, wide, tall);
   const { data } = image;
   let state = Math.floor(random() * 4_294_967_296) >>> 0;
@@ -130,9 +133,16 @@ function tooth(context: Ink2D, width: number, height: number, random: Random): v
   context.putImageData(image, 0, 0);
 }
 
-/** The sheet torn `inset` of the plate in from its edges: past the tear, `beyond` (the dark it lies on); along it, the
- *  torn fibres, paler, then a browned rim. */
-export function tornEdge(context: Ink2D, width: number, height: number, random: Random, inset: number, beyond: Colour) {
+/** The sheet torn `inset` of the plate in from its edges: past the tear, `beyond` (the dark it lies on), or nothing
+ *  where it is null, so what lies under the sheet shows; along it, the torn fibres, paler, then a browned rim. */
+export function tornEdge(
+  context: Ink2D,
+  width: number,
+  height: number,
+  random: Random,
+  inset: number,
+  beyond: Colour | null,
+) {
   const seed = Math.floor(random() * 1e6);
   const step = Math.max(3, Math.min(width, height) * 0.004);
   const rim: Point[] = [];
@@ -165,7 +175,8 @@ export function tornEdge(context: Ink2D, width: number, height: number, random: 
   context.rect(0, 0, width, height);
   for (const [index, point] of [...rim].reverse().entries()) context[index ? 'lineTo' : 'moveTo'](point[0], point[1]);
   context.closePath();
-  context.fillStyle = css(beyond);
+  if (!beyond) context.globalCompositeOperation = 'destination-out';
+  context.fillStyle = css(beyond ?? [0, 0, 0]);
   context.fill('evenodd');
   context.restore();
 }

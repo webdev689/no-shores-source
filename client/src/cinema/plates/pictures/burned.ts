@@ -10,6 +10,7 @@ import {
   INK,
   type Ink2D,
   inkMass,
+  pen,
   type Point,
   randomOf,
   type Random,
@@ -19,6 +20,7 @@ import {
   WASH,
 } from '../inkKit.ts';
 import { paper } from '../inkPaper.ts';
+import type { PlateLayers } from './layers.ts';
 import { box, mirrored, ridge, smoothed } from '../shapes.ts';
 import { inkedEdges } from './scenery.ts';
 
@@ -169,7 +171,8 @@ function smoke(context: Ink2D, foot: Point, tall: number, lean: number, random: 
   }
 }
 
-export function drawBurned(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawBurned(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   const base = height * 0.58;
@@ -207,6 +210,7 @@ export function drawBurned(context: Ink2D, width: number, height: number, seed: 
   // The far hills behind the town, a shade darker than the lit smoke.
   const hills = ridge([-10, base - height * 0.16], [width + 10, base - height * 0.12], 16, height * 0.05, seed + 3);
   wash(context, [...hills, [width + 10, base], [-10, base]], WASH.umber, random, { alpha: 0.6, grains: 3 });
+  context = layers.middle;
   const town = skyline(-unit * 0.02, width + unit * 0.02, base, height * 0.2, random);
   const fires = town.tops.filter(() => random() < 0.5);
   for (const fire of fires)
@@ -244,6 +248,7 @@ export function drawBurned(context: Ink2D, width: number, height: number, seed: 
   context.restore();
   // The town's dark mirrored in the water under it, a shadow its own length.
   wash(context, mirrored(town.outline, base, 0.6), INK, random, { alpha: 0.3, grains: 0, edge: 0 });
+  context = layers.near;
   // Embers going up.
   context.save();
   context.globalCompositeOperation = 'source-over';
@@ -259,6 +264,37 @@ export function drawBurned(context: Ink2D, width: number, height: number, seed: 
     context.fillRect(x, y, size, size);
   }
   context.restore();
+  // The gunwale of the boat the town is watched from, across the plate's foot, and an oar laid over it.
+  const gunwale: Point[] = [
+    [-unit * 0.03, height * 0.9],
+    [width * 0.35, height * 0.93],
+    [width * 0.7, height * 0.95],
+    [width + unit * 0.03, height * 0.92],
+    [width + unit * 0.03, height + unit * 0.03],
+    [-unit * 0.03, height + unit * 0.03],
+  ];
+  inkMass(context, smoothed(gunwale, 2), unit * 0.008, random);
+  dryBrush(
+    context,
+    [
+      [width * 0.12, height * 1.02],
+      [width * 0.42, height * 0.86],
+    ],
+    unit * 0.016,
+    random,
+    { dryness: 0.3, pressure: () => 0.9 },
+  );
+  pen(
+    context,
+    [
+      [width * 0.02, height * 0.902],
+      [width * 0.35, height * 0.928],
+      [width * 0.7, height * 0.948],
+    ],
+    unit * 0.004,
+    random,
+    { colour: WASH.ember, alpha: 0.85, mode: 'screen' },
+  );
   inkedEdges(context, width, height, random, 0.9);
   spatter(context, width, height, random, 10);
 }

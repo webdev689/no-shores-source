@@ -51,6 +51,9 @@ Everything below is Claude's, and the owner may change any of it.
 | Holding for the words | A plate's lines wait 0.7 seconds once it has come; each typed line stands 1.3 seconds, one breath, before the next; a plate is held until its last line has stood, however short its seconds |
 | The captions | Kerra's lines in the middle of the bottom bar, centred, in the dialogue's type, typed as she is heard; no name over them |
 | The pen's boil | The whole drawing shifts a fraction of a pixel eight times a second, as lines traced again frame by frame; none under reduced motion |
-| Under it | The sea's swell and wind low, gulls far off; the story's theme in its quiet layers |
+| Under it | Each plate's own sounds from the cinema's beds: the chart's wind and sea; the harbour's gulls, timbers and water; the burning port's fire; a hush and the deep's low hum at the Lattice; creaking hulls in the Tithe's fog; the ledger's candle; wind at the two ports; Overlook's fire and sea; the story's theme in its quiet layers over all |
+| Depth | Each plate drawn as three layers, far, middle and near, the far moving at a little over half the middle's pace and the near half again as fast, as a moving comic does |
+| Life | The harbour's and the ports' water crawls; fog drifts over the Tithe's ships and the ruin's floor; embers rise over the burning port and snow falls on Rimeholt; Overlook's fire, the ledger's candle and the charts' lamp breathe; fire's reds flicker, and the crystal's pulse slowly |
+| Small things | Barrels, crates and a coil of hawser on the quay; sailcloth seams and hull planking; a pair of dividers on the old chart; the gunwale and oar of the boat the burning port is watched from; rocks at Overlook's foot |
 | Skipping | Space or a touch held for a second, as every cutscene |
 | Coming and going | It rises from the black over 2 seconds and falls back into it over 2; while its plates are drawn the black shows the loading screen |

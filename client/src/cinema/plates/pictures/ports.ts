@@ -21,6 +21,7 @@ import {
   wash,
   WASH,
 } from '../inkKit.ts';
+import type { PlateLayers } from './layers.ts';
 import { paper } from '../inkPaper.ts';
 import { box, ridge, smoothed } from '../shapes.ts';
 import { knockOut, sky, water } from './scenery.ts';
@@ -279,7 +280,8 @@ function rimeholt(context: Ink2D, panel: Panel, random: Random, unit: number, se
   context.restore();
 }
 
-export function drawPorts(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawPorts(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   paper(context, width, height, random, { age: 0.6 });
@@ -290,6 +292,7 @@ export function drawPorts(context: Ink2D, width: number, height: number, seed: n
     [margin, margin, panelWide, height - margin * 2],
     [margin + panelWide + gutter, margin, panelWide, height - margin * 2],
   ];
+  context = layers.middle;
   within(context, panels[0], () => sunspire(context, panels[0], random, unit, seed));
   within(context, panels[1], () => rimeholt(context, panels[1], random, unit, seed + 11));
   for (const panel of panels) {
@@ -300,5 +303,6 @@ export function drawPorts(context: Ink2D, width: number, height: number, seed: n
       colour: INK,
     });
   }
+  context = layers.near;
   spatter(context, width, height, random, 9);
 }

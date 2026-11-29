@@ -24,6 +24,7 @@ import {
   wash,
   WASH,
 } from '../inkKit.ts';
+import type { PlateLayers } from './layers.ts';
 import { paper } from '../inkPaper.ts';
 import { box, offshore, smoothed } from '../shapes.ts';
 import { compassRose, rhumbLines } from './chartParts.ts';
@@ -109,7 +110,14 @@ function chartSheet(
 }
 
 /** A pair of dividers lying open from `hinge`, its legs to `first` and `second`: brass, inked, its shadow under. */
-function dividers(context: Ink2D, hinge: Point, first: Point, second: Point, random: Random, unit: number): void {
+export function dividers(
+  context: Ink2D,
+  hinge: Point,
+  first: Point,
+  second: Point,
+  random: Random,
+  unit: number,
+): void {
   const leg = (tip: Point): Point[] => {
     const [stepX, stepY] = [tip[0] - hinge[0], tip[1] - hinge[1]];
     const length = Math.hypot(stepX, stepY);
@@ -179,7 +187,8 @@ export function table(context: Ink2D, width: number, height: number, random: Ran
   }
 }
 
-export function drawCharts(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawCharts(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   paper(context, width, height, random, { age: 0.4 });
@@ -188,10 +197,12 @@ export function drawCharts(context: Ink2D, width: number, height: number, seed: 
   const [wide, tall] = [width * 0.56, height * 0.72];
   const under: Point = [width * 0.44, height * 0.5];
   const over: Point = [width * 0.58, height * 0.47];
+  context = layers.middle;
   onSheet(context, under, -0.06, () => {
     chartSheet(context, wide, tall, fitted(coast, coast, wide, tall, 0.72), INK, 1, random, unit);
     compassRose(context, [-wide * 0.34, tall * 0.28], unit * 0.07, unit, random);
   });
+  context = layers.near;
   onSheet(context, over, 0.05, () => {
     // The vellum's coast is laid where the parchment's lies under it, so the two disagree only where the land does.
     const turnBack = -0.11;

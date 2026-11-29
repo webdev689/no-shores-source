@@ -22,6 +22,7 @@ import {
   WASH,
 } from '../inkKit.ts';
 import { paper } from '../inkPaper.ts';
+import type { PlateLayers } from './layers.ts';
 import { box, ridge, smoothed } from '../shapes.ts';
 import { inkedEdges, knockOut, sky } from './scenery.ts';
 
@@ -208,7 +209,8 @@ function wall(
   return top;
 }
 
-export function drawChanged(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawChanged(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   const ground = height * 0.8;
@@ -230,6 +232,7 @@ export function drawChanged(context: Ink2D, width: number, height: number, seed:
   knockOut(context, window);
   wash(context, window, WASH.greyGreen, random, { alpha: 0.3, grains: 2 });
   dryBrush(context, [...window, window[0] as Point], unit * 0.008, random, { dryness: 0.2, pressure: () => 0.9 });
+  context = layers.middle;
   // The crystal over the far wall, climbing it and through its window.
   cluster(context, [width * 0.3, ground - height * 0.05], -Math.PI / 2 - 0.2, height * 0.34, 7, random, unit);
   cluster(context, [width * 0.62, ground - height * 0.05], -Math.PI / 2 + 0.25, height * 0.28, 6, random, unit);
@@ -285,6 +288,7 @@ export function drawChanged(context: Ink2D, width: number, height: number, seed:
     cluster(context, side, -Math.PI / 2 + (index % 2 ? 0.6 : -0.6), tall * 0.3, 3, random, unit);
     cluster(context, [foot[0], foot[1] - tall * 0.05], -Math.PI / 2, tall * 0.42, 6, random, unit);
   }
+  context = layers.near;
   // Near shards at the plate's foot, nearest and largest, and the near wall's broken end at the right.
   cluster(context, [width * 0.06, height * 1.02], -Math.PI / 2 + 0.35, height * 0.42, 6, random, unit);
   const near = wall(context, width * 0.86, width * 1.04, height * 1.02, height * 0.85, random, unit, seed + 2);

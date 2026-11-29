@@ -21,6 +21,7 @@ import {
   wash,
   WASH,
 } from '../inkKit.ts';
+import type { PlateLayers } from './layers.ts';
 import { paper } from '../inkPaper.ts';
 import { box, smoothed } from '../shapes.ts';
 import { inkedEdges } from './scenery.ts';
@@ -321,11 +322,13 @@ function candle(context: Ink2D, foot: Point, tall: number, random: Random, unit:
   );
 }
 
-export function drawLedger(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawLedger(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   paper(context, width, height, random, { age: 0.4 });
   table(context, width, height, random, unit);
+  context = layers.middle;
   // The book: its board under the pages, then the two pages, the gutter dark between them.
   const [wide, tall] = [width * 0.33, height * 0.78];
   const middle = width * 0.47;
@@ -357,6 +360,7 @@ export function drawLedger(context: Ink2D, width: number, height: number, seed: 
     { dryness: 0.1, pressure: () => 0.9 },
   );
   seal(context, [middle + wide * 0.62, top + tall * 0.78], unit * 0.07, random);
+  context = layers.near;
   // Coins spilled at the book's foot and a stack of them.
   for (let one = 0; one < 9; one++)
     coin(

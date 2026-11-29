@@ -1,10 +1,11 @@
 // Plays a reel full screen: the black and its "loading" while the plates are drawn, then the plates under the
 // cinema's bars, the teller's lines typed as captions low in the view in the dialogue's own type and voiced in the
-// teller's voice, the sea's sounds under it and the story's song; held Space (or a held touch) skips. The talk's reel
-// hook (`PlayReel`, speech/talk.ts) is `playReel`. The game hands it each frame (`frame`), draws `after` over its
+// teller's voice, each plate's own sounds under it and the story's song; held Space (or a held touch) skips. The talk's
+// reel hook (`PlayReel`, speech/talk.ts) is `playReel`. The game hands it each frame (`frame`), draws `after` over its
 // finished picture while it plays, and hands the music director `hearing()`.
 import { Ambience } from '../../cinema/ambience.ts';
 import { HoldToSkip } from '../../cinema/cues.ts';
+import { PICTURES } from '../../cinema/plates/pictures/pictures.ts';
 import { drawPlates, PlateView } from '../../cinema/plates/plateView.ts';
 import { type Reel, ReelClock, timeReel } from '../../cinema/plates/reel.ts';
 import { type Screen, SCREEN_Z } from '../../cinema/screen.ts';
@@ -22,8 +23,6 @@ import type { Interface } from '../../ui/ui.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
 import { sung } from '../prologue/music.ts';
 
-/** The sea under a reel: a low swell and wind, gulls far off. */
-const SEA_UNDER = { waves: 0.45, wind: 0.3, gulls: 0.12, creak: 0.1, rain: 0, fire: 0, deep: 0 };
 const QUIET = { waves: 0, wind: 0, gulls: 0, creak: 0, rain: 0, fire: 0, deep: 0 };
 /** How long the game's view takes to come back from the black once a reel has ended. */
 const BACK_S = 1.2;
@@ -60,6 +59,8 @@ interface Playing {
   view: PlateView | null;
   typing: Typing | null;
   told: string;
+  /** The plate whose sound is heard under it now. */
+  heard: number;
   readonly done: () => void;
 }
 
@@ -91,6 +92,7 @@ export class ReelPlayer {
         view: null,
         typing: null,
         told: '',
+        heard: -1,
         done,
       };
       this.playing = playing;
@@ -103,7 +105,6 @@ export class ReelPlayer {
           // The reel rises from its own black, so the screen's gives way at once.
           screen.fade(0, 0);
           screen.bars(true);
-          this.ambience.set(SEA_UNDER, 2.5);
         })
         .catch((error: unknown) => {
           // A plate that cannot be drawn leaves the reel out rather than the player under the black.
@@ -132,7 +133,13 @@ export class ReelPlayer {
     if (this.skipping.step(seconds, skipHeld)) playing.clock.skip();
     this.parts.screen.showSkip(this.skipping.share);
     playing.clock.step(seconds);
-    const { line } = playing.clock.now;
+    const { line, plate } = playing.clock.now;
+    // Each plate's own sounds glide in under it as it comes.
+    if (plate !== playing.heard) {
+      playing.heard = plate;
+      const picture = PICTURES[playing.reel.plates[plate]?.picture ?? ''];
+      this.ambience.set({ ...QUIET, ...picture?.life.sound }, 2.5);
+    }
     if (line?.text !== playing.typing?.text) {
       const voice = this.voice(playing.reel);
       playing.typing = line ? new Typing(line.text, voice?.syllableS ?? 0.1) : null;

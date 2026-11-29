@@ -22,16 +22,22 @@ async function dataUrl(canvas: OffscreenCanvas): Promise<string> {
   });
 }
 
-/** The plate `picture` drawn from `seed`, `width` by `height`, and how long it took on the console. */
+/** The plate `picture` drawn from `seed`, `width` by `height`, its three layers laid one over another as the reel
+ *  lays them when still, and how long it took on the console. */
 export async function plateShot(picture: string, seed: number, width: number, height: number): Promise<string> {
-  const drawer = PICTURES[picture];
-  if (!drawer) throw new Error(`no picture "${picture}"`);
+  const drawn = PICTURES[picture];
+  if (!drawn) throw new Error(`no picture "${picture}"`);
+  const layers = [0.5, 1, 1].map((scale) => new OffscreenCanvas(Math.round(width * scale), Math.round(height * scale)));
+  const [far, middle, near] = layers.map((canvas) => canvas.getContext('2d'));
+  if (!far || !middle || !near) throw new Error('no 2D canvas');
+  const started = performance.now();
+  far.scale(0.5, 0.5);
+  drawn.draw({ far, middle, near }, width, height, seed);
+  console.warn(`${picture} drawn in ${Math.round(performance.now() - started)} ms`);
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext('2d');
   if (!context) throw new Error('no 2D canvas');
-  const started = performance.now();
-  drawer(context, width, height, seed);
-  console.warn(`${picture} drawn in ${Math.round(performance.now() - started)} ms`);
+  for (const layer of layers) context.drawImage(layer, 0, 0, width, height);
   return dataUrl(canvas);
 }
 

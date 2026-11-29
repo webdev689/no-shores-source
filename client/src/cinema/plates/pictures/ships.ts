@@ -109,6 +109,23 @@ function setSail(
   if (!canvas) return inkMass(context, shape, Math.max(1, unit * 0.002), random, ink);
   knockOut(context, shape);
   wash(context, shape, canvas, random, { alpha: 0.85, grains: 5, edge: 0.7 });
+  // The cloths it is sewn from: seams running down it, following its belly.
+  for (let seam = 1; seam < 6; seam++) {
+    const share = seam / 6;
+    const from: Point = [top[0][0] + (top[1][0] - top[0][0]) * share, top[0][1] + (top[1][1] - top[0][1]) * share];
+    const to: Point = [foot[0][0] + (foot[1][0] - foot[0][0]) * share, foot[0][1] + (foot[1][1] - foot[0][1]) * share];
+    const bulge = belly * Math.sin(share * Math.PI) * 0.8;
+    pen(
+      context,
+      [from, [(from[0] + to[0]) / 2 + bulge, (from[1] + to[1]) / 2], to],
+      Math.max(0.5, unit * 0.0008),
+      random,
+      {
+        colour: ink,
+        alpha: 0.3,
+      },
+    );
+  }
   // The leech in shadow: a crescent along the bellied side.
   const shadow = [...curve(top[1], foot[1], belly), ...curve(foot[1], top[1], belly * 0.25)];
   hatch(context, shadow, random, { angle: 1.35, spacing: Math.max(2, unit * 0.004), colour: ink, alpha: 0.5 });
@@ -179,6 +196,18 @@ export function drawShip(context: Ink2D, asked: ShipAsked, random: Random, unit:
       }
   }
   inkMass(context, hull, Math.max(1.5, length * 0.012), random, ink);
+  // Its planking, the seams catching a little light along the sheer, on a ship near enough to see them.
+  if (length > unit * 0.2)
+    for (let strake = 1; strake < 6; strake++) {
+      const drop = deep * (0.25 + strake * 0.2);
+      const strakeLine = hull.filter(([, y]) => y < waterline[1] - deep * 1.2).map(([x, y]): Point => [x, y + drop]);
+      if (strakeLine.length > 2)
+        pen(context, strakeLine.slice(1, -1), Math.max(0.5, unit * 0.0009), random, {
+          colour: [110, 92, 70],
+          alpha: 0.35,
+          mode: 'screen',
+        });
+    }
   // A row of ports along the hull and the stern's windows, light caught on them, on a ship near enough to see.
   if (length > unit * 0.25) {
     context.save();

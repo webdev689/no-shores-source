@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { inkLog } from './inkForTests.ts';
+import { type InkLog, inkLog } from './inkForTests.ts';
 import { PICTURE_KEYS, PICTURES } from './pictures/pictures.ts';
 import { reelsOf } from './reel.ts';
 
@@ -21,12 +21,15 @@ test('every plate the story names has a drawer, and the introduction names all n
   );
 });
 
-for (const [key, drawer] of Object.entries(PICTURES))
+/** A plate's three layers drawn into one log, as one picture. */
+const layered = (log: InkLog) => ({ far: log.context, middle: log.context, near: log.context });
+
+for (const [key, { draw }] of Object.entries(PICTURES))
   test(`the ${key} plate is the same for a seed, finite, and on its canvas`, () => {
     const [first, again, other] = [inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT)];
-    drawer(first.context, WIDTH, HEIGHT, 4);
-    drawer(again.context, WIDTH, HEIGHT, 4);
-    drawer(other.context, WIDTH, HEIGHT, 5);
+    draw(layered(first), WIDTH, HEIGHT, 4);
+    draw(layered(again), WIDTH, HEIGHT, 4);
+    draw(layered(other), WIDTH, HEIGHT, 5);
     assert.deepEqual(first.numbers, again.numbers, 'a seed draws the same plate');
     assert.notDeepEqual(first.numbers, other.numbers, 'another seed another');
     assert.ok(first.calls() > 300, `${key} is drawn in many marks`);
@@ -36,4 +39,16 @@ for (const [key, drawer] of Object.entries(PICTURES))
     const [left, right, top, bottom] = [-WIDTH * 0.2, WIDTH * 1.2, -HEIGHT * 0.2, HEIGHT * 1.2];
     for (const [x, y] of first.points)
       assert.ok(x >= left && x <= right && y >= top && y <= bottom, `${key}: ${x}, ${y}`);
+  });
+
+for (const [key, { draw, life }] of Object.entries(PICTURES))
+  test(`the ${key} plate is drawn in depth, far, middle and near, and is heard`, () => {
+    const [far, middle, near] = [inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT)];
+    draw({ far: far.context, middle: middle.context, near: near.context }, WIDTH, HEIGHT, 4);
+    for (const [layer, log] of Object.entries({ far, middle, near }))
+      assert.ok(log.points.length > 0, `${key} draws something on its ${layer} layer`);
+    assert.ok(
+      Object.values(life.sound).some((level) => (level ?? 0) > 0),
+      `${key} has a sound under it`,
+    );
   });

@@ -18,14 +18,16 @@ import {
   wash,
   WASH,
 } from '../inkKit.ts';
+import type { PlateLayers } from './layers.ts';
 import { paper } from '../inkPaper.ts';
-import { box, smoothed } from '../shapes.ts';
+import { box, ridge, smoothed } from '../shapes.ts';
 import { inkedEdges, knockOut } from './scenery.ts';
 import { drawShip } from './ships.ts';
 
 const FIRE_LIGHT: Colour = [232, 170, 92];
 
-export function drawOverlook(context: Ink2D, width: number, height: number, seed: number): void {
+export function drawOverlook(layers: PlateLayers, width: number, height: number, seed: number): void {
+  let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   const horizon = height * 0.64;
@@ -66,6 +68,7 @@ export function drawOverlook(context: Ink2D, width: number, height: number, seed
   }
   glow(context, fire, unit * 0.55, FIRE_LIGHT, 0.35);
   glow(context, fire, unit * 0.18, FIRE_LIGHT, 0.6);
+  context = layers.middle;
   // The headland: rising from the left to the tower's rock, falling off steeply to the right.
   const land = smoothed(
     [
@@ -243,6 +246,7 @@ export function drawOverlook(context: Ink2D, width: number, height: number, seed
       );
     }
   }
+  context = layers.near;
   // One ship coming in along the light, a silhouette.
   drawShip(
     context,
@@ -250,6 +254,15 @@ export function drawOverlook(context: Ink2D, width: number, height: number, seed
     random,
     unit,
   );
+  // Rocks at the plate's foot, the nearest things to the eye, black against the lit water.
+  for (const [from, to] of [
+    [-unit * 0.03, width * 0.2],
+    [width * 0.84, width + unit * 0.03],
+  ] as const) {
+    const rocks = ridge([from, height * 0.93], [to, height * 0.97], 6, height * 0.05, seed + Math.round(from));
+    inkMass(context, [...rocks, [to, height + unit * 0.03], [from, height + unit * 0.03]], unit * 0.006, random);
+    pen(context, rocks, unit * 0.0025, random, { colour: [120, 90, 64], alpha: 0.35, mode: 'screen' });
+  }
   inkedEdges(context, width, height, random, 0.9);
   spatter(context, width, height, random, 7);
 }
