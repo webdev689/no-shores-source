@@ -1,4 +1,4 @@
-import { titleLine } from './titleLine.ts';
+import { titleBand } from '../ui/titleBand.ts';
 import type { Details } from '../network/accounts.ts';
 import { RARITIES, itemName, slotName, statless } from '../player/gear.ts';
 import type { Node } from '../ui/node.ts';
@@ -127,7 +127,7 @@ export function detailsNode(
                   words(`[${found.tag}]`, 3, 'rgba(242,239,230,0.7)', { edge: 'shadow', edgeColour: '#000' }),
               ],
             },
-            titleLine(found.shown?.title ?? found.title, 1, { edge: 'shadow', edgeColour: '#000' }),
+            titleBand(found.shown?.title ?? found.title, 1, { id: 'details-title', ui }),
             words(level === null ? emblem.name : `Level ${level} · ${emblem.name}`, 1, INK.word, {
               edge: 'shadow',
               edgeColour: '#000',

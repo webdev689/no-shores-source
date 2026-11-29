@@ -30,7 +30,7 @@ const STOCKS: readonly { readonly glyph: Exclude<Glyph, 'item'>; readonly rule: 
   {
     glyph: 'fruit',
     rule: 'fruit',
-    from: 'Grows from the XP you earn past level 20; eaten, it grows every piece you wear.',
+    from: 'Grows as you play past level 20; eaten, it grows every piece you wear.',
   },
 ];
 
@@ -46,7 +46,17 @@ function material(
 ): Entry {
   const kept = gear?.collected ?? [];
   const found = held > 0 || kept.includes(`material:${rule}`);
-  return { id: `compendium-material-${key}`, name, rarity: 0, kind: 'Material', found, held, source, icon };
+  return {
+    id: `compendium-material-${key}`,
+    name,
+    rarity: 0,
+    kind: 'Material',
+    found,
+    held,
+    source,
+    icon,
+    record: `material:${rule}`,
+  };
 }
 
 /** The Materials tab's sections: the currencies, the stocks, the islands' resources and the ship's materials. */

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ARTS } from './artsCards.ts';
-import { DROPPED, type GearItem, type GearShip, type GearState } from '../network/gearMessages.ts';
+import { DROPPED, type GearItem, type GearShip, type GearState, gearOf } from '../network/gearMessages.ts';
 import { gainsOf, lootNotices } from './gains.ts';
 import { TRIUMPHS } from '../plus/titles.ts';
+import * as flatbuffers from 'flatbuffers';
+import { Gear } from '../../../generated/messages/ts/overlook/wire.ts';
 
 const item = (id: number, rarity: number, place = 0): GearItem => ({
   id,
@@ -398,9 +400,11 @@ test('a word with an empty board, then the board, takes no bounty; an Atheric bo
 
 test('a triumph done and a title earned are each told once, under their seal, and nothing done before is', () => {
   const first = TRIUMPHS.findIndex((each) => each.title === 1);
-  const counts = (done: number) => TRIUMPHS.map((each, place) => (place === first ? done : 0));
+  // The Vale's triumphs all done but the first, which is then done and earns its title.
+  const counts = (done: number) =>
+    TRIUMPHS.map((each, place) => (place === first ? done : each.title === 1 ? each.triumph.target : 0));
   const before = state({ triumphs: counts(0), titles: [] });
-  const after = state({ triumphs: counts(1), titles: [1] });
+  const after = state({ triumphs: counts(TRIUMPHS[first]?.triumph.target ?? 1), titles: [1] });
   const told = gainsOf(before, after).map((each) => [each.key, each.name, each.seal]);
   assert.deepEqual(told, [
     [`triumph-${first}`, `Triumph: ${TRIUMPHS[first]?.triumph.name}`, 1],
@@ -408,4 +412,47 @@ test('a triumph done and a title earned are each told once, under their seal, an
   ]);
   assert.deepEqual(gainsOf(after, after), [], 'nothing new');
   assert.deepEqual(gainsOf(state({}), after), [], 'a first word with none before tells nothing');
+});
+
+/** A gear word as the room sends it, holding only the triumphs' progress and the titles earned. */
+function wireGear(triumphs: readonly number[], titles: readonly number[]): GearState {
+  const builder = new flatbuffers.Builder(64);
+  const counts = Gear.createTriumphsVector(builder, [...triumphs]);
+  const earned = Gear.createTitlesVector(builder, [...titles]);
+  Gear.startGear(builder);
+  Gear.addTriumphs(builder, counts);
+  Gear.addTitles(builder, earned);
+  builder.finish(Gear.endGear(builder));
+  return gearOf(Gear.getRootAsGear(new flatbuffers.ByteBuffer(builder.asUint8Array())));
+}
+
+test("a claimed character's record landing after a starting one's blank record tells nothing, a step of play does", () => {
+  const blank = wireGear(
+    TRIUMPHS.map(() => 0),
+    [],
+  );
+  const whole = TRIUMPHS.map(({ title, triumph }) => (title === 0 ? triumph.target : 0));
+  const landed = wireGear(whole, [0]);
+  assert.deepEqual(gainsOf(blank, landed), [], 'a record that lands whole is no gain');
+  const first = TRIUMPHS.findIndex((each) => each.title === 2);
+  const step = wireGear(
+    TRIUMPHS.map((each, place) => (place === first ? each.triumph.target : 0)),
+    [],
+  );
+  assert.deepEqual(
+    gainsOf(blank, step).map((each) => each.key),
+    [`triumph-${first}`],
+    "a new character's first triumph is told",
+  );
+  // An Elite playlist run at Elite moves three counts at once and finishes one: told.
+  const run = ['below-the-waterline', 'many-doors', 'regular-hand'];
+  const played = wireGear(
+    TRIUMPHS.map(({ triumph }) => (run.includes(triumph.id) ? 1 : 0)),
+    [],
+  );
+  assert.deepEqual(
+    gainsOf(blank, played).map((each) => each.key),
+    [`triumph-${TRIUMPHS.findIndex((each) => each.triumph.id === 'below-the-waterline')}`],
+    'a first run moving several counts tells the one it finished',
+  );
 });

@@ -5,11 +5,17 @@ import items from '../../../../content/gear/items.json' with { type: 'json' };
 import { MODULES, RARITIES } from '../../player/gear.ts';
 import { DRESS_PARTS, SHIP_DRESSES } from '../../ships/fleetDress.ts';
 import { rarityNumber } from '../appearance/appearanceModel.ts';
-import { glyphNode } from '../gearNodes.ts';
+import { INK, glyphNode, words } from '../gearNodes.ts';
 import { PART_NAMES, swatchOf } from '../harbour/dressPart.ts';
 import { SHIPYARD } from '../harbour/harbourModel.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 
+/** A module kind's key at a rarity in the rules' record of what the character has found. */
+const moduleKey = (key: string, rarity: number): string =>
+  `module:${key}:${RARITIES[rarity]?.name.toLowerCase() ?? ''}`;
+/** A ship glyph's cells, and the hulls' places in the yard's order. */
+const HULL_CELLS = 24;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 /** Where a module's kind at a rarity comes from (`vestige::make`, the Shipwright's wares). */
 const MODULE_FROM = "Opened from the ship's Vestiges won at sea; the Shipwright sells some each day.";
 
@@ -27,24 +33,35 @@ export function fleetSections(context: CompendiumContext): Section[] {
     source: hull.given
       ? "Handed over by the Harbourmaster as the house's welcome."
       : `Sold at the Harbourmaster's counter from ship level ${hull.level}, for ${hull.aurem.toLocaleString()} Aurem.`,
-    // Each hull drawn a step larger than the one before, so the four do not read the same.
+    // Each hull drawn whole at the nearest multiple of its cells (twice them in a tile), its place in the yard's order
+    // under it, so the four read apart.
     icon: (size) => ({
       width: size,
       height: size,
       alignX: 'center',
       alignY: 'center',
-      children: [glyphNode('hull', Math.round(size * (0.55 + number * 0.15)))],
+      children: [
+        glyphNode('hull', Math.max(HULL_CELLS, Math.round(size / HULL_CELLS) * HULL_CELLS)),
+        {
+          float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 1, y: 1 },
+          children: [words(ROMAN[number] ?? '', 1, INK.word, { edge: 'shadow', edgeColour: '#000' })],
+        },
+      ],
     }),
   }));
   const held = gear?.items ?? [];
-  const modules = MODULES.flatMap(({ kind, key, name }) =>
+  const modules = MODULES.map(({ kind, key, name }) =>
     RARITIES.map((rarity, number): Entry => ({
       id: `compendium-module-${key}-${number}`,
       name: `${rarity.name} ${name}`,
       rarity: number,
       kind: `${name} module`,
-      found: held.some((item) => item.kind === kind && item.rarity === number && item.named === null),
+      // Found once ever held: the rules' record keeps `module:<kind>:<rarity>`, and one held now counts too.
+      found:
+        (gear?.collected?.includes(moduleKey(key, number)) ?? false) ||
+        held.some((item) => item.kind === kind && item.rarity === number && item.named === null),
       source: MODULE_FROM,
+      record: moduleKey(key, number),
       icon: (size) => glyphNode(key, size, number),
     })),
   );
@@ -61,6 +78,7 @@ export function fleetSections(context: CompendiumContext): Section[] {
         kind: `${MODULES.find((each) => each.key === item.kind)?.name ?? ''} module`,
         found: (gear?.collected?.includes(`named:${item.id}`) ?? false) || held.some((each) => each.named === item.id),
         source: `Opened from ${item.rarity === 'atheric' ? 'an Atheric' : 'a Legendary'} ship's Vestige won at sea.`,
+        record: `named:${item.id}`,
         icon: (size) => glyphNode(glyph, size, rarity),
       };
     });
@@ -90,7 +108,8 @@ export function fleetSections(context: CompendiumContext): Section[] {
   }));
   return [
     { heading: 'Hulls', entries: hulls },
-    { heading: 'Modules', entries: modules },
+    // A section a kind, its five rarities side by side, as no row then ends on one tile alone.
+    ...MODULES.map((each, place) => ({ heading: `Modules: ${each.name}`, entries: modules[place] ?? [] })),
     { heading: 'Named modules', entries: named },
     ...dress,
   ];

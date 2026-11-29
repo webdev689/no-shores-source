@@ -60,7 +60,7 @@ code:
   - client/src/game/compendium/compendiumPage.ts#Compendium
   - client/src/game/compendium/titlesTab.ts#TitlesTab
   - client/src/game/compendium/collection.ts#sectionsNode
-  - client/src/game/titleLine.ts#titleLine
+  - client/src/ui/titleBand.ts#titleBand
   - client/src/game/compendium/loreArt.ts#coverPixels
   - client/src/game/entranceCard.ts#EntranceCardView
   - client/src/plus/barLayout.ts#BarLayout
@@ -1163,51 +1163,72 @@ never while a press is held. Each press is an ask the room answers.
 - **Compendium** ([[The Compendium Becomes Destiny 2's Collections and Triumphs]],
   [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
   Triumphs in one page (`compendium/`).
-  - **Its tabs**: a row across its top, Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics and Materials, each its
-    name in capitals and how many of its things are found of all ("8/30", in lit brass once all are), the one chosen a
-    lit brass press underlined in brass. A click chooses one, or the arrows (the pad's cross) from the tab focused, as
-    the menu's own tabs are. Lore wears Destiny's diamond while a chapter found waits unread, Titles while a title
-    earned waits unseen (kept in the browser beside the chapters read, `title:<id>`). It opens at the Titles; Escape
-    steps out of a seal's page or a lore category, then leaves the menu.
-  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each a
-    heading over its rule with how many of its things are found ("2 of 18"), then its tiles, 64 px (56 px on a short
-    screen), wrapped across the page. A thing found stands bright in its rarity's frame; one not found stands dimmed
-    under a dark shade, its shape still shown. Each wears its rarity's pips at its foot, a material its count at its
-    right. Hovered, or reached with the keys, a tile shows its card: its name on its rarity's band and its kind, its
-    words, "Found." (with how many are held) or "Not found yet.", and where it comes from.
+  - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
+    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot) and Materials
+    (a fragment), each its icon (12 cells at twice their size) over its name in small capitals, spaced wide where the
+    tab holds it so and closer where it would not, and how many of its things are found of all ("8/30", in lit brass
+    once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or the arrows (the pad's
+    cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a chapter found waits
+    unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read, `title:<id>`). It
+    opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu. The counts are
+    made again only as the character's gear changes.
+  - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
+    Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
+    last added to the character's record (`collected`, in the order found), newest first.
+  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each its
+    heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"), then its
+    tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's ground (its
+    hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at its foot; one
+    not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A tile hovered
+    or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark strip at its
+    foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else under or
+    over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are held) or
+    "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
       playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
-      words) with where it comes from; a kept one is worn with a click (`wearEmblem`), the one worn set in brass with a
-      brass corner.
+      words), with where it comes from only where that says more than its words (an island's, the Breach's and the
+      playlists'); a kept one is worn with a click (`wearEmblem`) where the room can be asked, its card then saying
+      Click to wear, the one worn set in brass with a brass corner.
     - **Weapons**: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons and the Breach, each holding the
       18 kinds, found once one from there was held at Magic or above (the rules' `collected`, `item:<source>:<kind>`, or
-      one held now), framed in the finest rarity of it held; then the houses' weapons, the Atheric weapons and the named
-      weapons, each found once held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind,
-      else two letters of its kind. Each place's card says where its pieces drop; a house's piece, its counter; an
-      Atheric, its Vestige and Shape's wares, or its bounty's find; a named piece no source gives yet, "Not yet found in
-      the world."
-    - **Armour**: the same places, each its four pieces (a cloak is never rolled from a place); then the houses' pieces
-      and capes, the Atheric armour, and the named armour and cloaks.
-    - **Ship**: the hulls (found once kept in the fleet, each drawn a step larger), the four modules' kinds at each
-      rarity (found while one is held), the named modules, and each part's dress (found once kept).
-    - **Cosmetics**: the dyes, the horses' coats (the horse over a strip of the coat's colours) and the bardings, found
-      once kept.
+      one held now), on the finest rarity of it held; then the houses' weapons, the Atheric weapons and the named
+      weapons, each found once held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind
+      where one is ready, else its kind drawn (`kindGlyphs.ts`: a blade, a haft and head, a bow, a gun, two crossed for
+      a pair, a shield at the foot of one with a shield). Each place's card says where its pieces drop; a house's piece,
+      its counter; an Atheric, its Vestige and Shape's wares, or its bounty's find; a named piece no source gives yet
+      says only "Not found yet."
+    - **Armour**: the same places, each its four pieces (a cloak is never rolled from a place), drawn as a helm, a
+      cuirass, a gauntlet and greaves; then the houses' pieces and capes, the Atheric armour, and the named armour and
+      cloaks.
+    - **Ship**: the hulls (found once kept in the fleet, each drawn at twice its cells with its number in the yard's
+      order), a section for each module kind (Guns, Hull, Sails, Rigging) holding its five rarities (found once held:
+      the rules' `module:<kind>:<rarity>`, or one held now), the named modules, and each part's dress (found once
+      kept).
+    - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
+      head plated over brow and nose until the forge draws the barding), found once kept.
     - **Materials**: Aurem and Shapes; the fragments, Essence, Fruit of Dagon and Ammo crates; the islands' resources;
       the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
-      (`material:<name>` not collected and none held) dimmed.
-  - **Titles** (`titlesTab.ts`): each seal a large tile (208 by 264 px): its seal drawn from its art as an emblem's sign
-    at 112 px, its name, how many of its triumphs are done with a bar of that share in its accent, and once earned its
-    title in capitals in its accent, framed in it, with "Worn" while worn. Opened, its page as Destiny's: at the left
-    "‹ TITLES", the seal at 192 px, its name and words, "Title progress" and the count over a bar holding the title's
-    name, and once earned a press to wear the title or take it off (`wearTitle`); at the right its triumphs as cards
-    in an even grid of two columns, each its name, its words, and a bar of its count to its target, or a tick once
-    done. Narrow, the seal stands over its triumphs.
-  - **The Lore tab's front**: "LORE" with how many of its chapters are found of all ("3/6"), then a tile for each
-    category, in rows that fit the menu (176 by 168 px, 224 by 208 where the names are larger): its motif in brass,
-    64 px (80 px), dim stone while nothing of it is found; its name; how many of its chapters are found, in lit brass
-    once all are; and a bar of that share in brass. Pressed, it opens the category. With no lore in the game it says "No
-    lore found yet." under three faint stone covers. `compendium/compendiumShots.ts` pictures it over sample lore
-    (`loreForTests.ts`) with `tools/uiShot.mjs`.
+      (`material:<name>` not collected and none held) a silhouette.
+  - **Titles** (`titlesTab.ts`): the seals in a grid of the Lore's tiles (176 by 168 px, 224 by 208 where the names are
+    larger), each its seal as a shield (`sealShield.ts`, 36 by 44 cells at twice their size): flat across its top, its
+    sides straight then curving to a point, a two-cell rim lit at its top left and shaded at its foot and right, an
+    inner bevel sunk inside it, and the seal's sign embossed in three tones; earned, a gold rim on the seal's own
+    ground, catching a glint (a band of light crossing it every four seconds, none under reduced motion); not earned, a
+    gunmetal rim on grey. Under it its name, a thin line of its triumphs done in its accent with the count, and once
+    earned its title in its band ("Not yet earned" before), "WORN" at its top right while worn, and Destiny's diamond
+    at its top middle while the title waits unseen, pulsing between two frames (still under reduced motion). Opened,
+    its page as Destiny's: at the left "‹ TITLES", the shield at four times its cells (three on a narrow menu), its name
+    and words, "Title progress" and the count over a bar 32 px tall under a lit line, holding the title's name in pale
+    capitals, and once earned a press to wear the title or take it off (`wearTitle`) where the room can be asked; at
+    the right, centred beside it, its triumphs as cards 76 px tall in two columns of one width, each a small diamond
+    in the accent (filled once done), its name, its words, and a bar of its count to its target, or a tick on a lit
+    ground once done. Narrow, the shield stands over its triumphs.
+  - **The Lore tab's front**: a heading "CATEGORIES" with how many categories are whole, then a tile for each
+    category, in rows that fit the menu (176 by 168 px, 224 by 208 where the names are larger, a hovered one lifted a
+    pixel): its motif in brass, 64 px (80 px), dim stone while nothing of it is found; its name; how many of its
+    chapters are found, in lit brass once all are; and a bar of that share in brass. Pressed, it opens the category.
+    With no lore in the game it says "No lore found yet." under three faint stone covers.
+    `compendium/compendiumShots.ts` pictures it over sample lore (`loreForTests.ts`) with `tools/uiShot.mjs`.
   - **A category open**: "‹ LORE" (a press back to the front, as Escape steps), the category's name in capitals and how
     much of it is found; then, side by side: its books, covers in rows of three (48 px wide, 96 px larger), each found
     one a press edged in brass while chosen, one not found an empty slot outlined in dots that does nothing; the book
@@ -1583,14 +1604,17 @@ chosen (`TitleGate` in `intro.ts`). Its parts are drawn after Destiny 1's charac
   the account's Aurem with its glyph and "Vault and Aurem shared by all four".
 - **The figure**: the chosen slot's character standing large, about 60% of the view's height, on a pool of light,
   drawn by the forge in its look and the pieces its room kept to show, as Inspect draws another player
-  (`slotFigures.ts`: one picture a slot, drawn one at a time, drawn again only as what it shows changes). Under it a
+  (`slotFigures.ts`: one picture a slot, drawn one at a time, drawn again only as what it shows changes). The title it
+  wears is banded across the figure at four fifths of its height, as Destiny 2's character select lays it: 240 px wide
+  (320 where the names are larger, 160 narrow), wider than its words ([[Titles]]). Under it a
   plaque: the level large in brass, Prestige in its pale steel, Defense, the house in its own colour (its dye's lighter
   tone that reads on the dark; "No house" faint), where it last was ("Overlook", "At sea"), and "The prologue waits"
   for one not past it. An empty slot shows the first look in shadow on an unlit floor, and "A new character begins with
   the prologue."
 - **The banners**: the four slots down the right, each its emblem's banner (`emblemNode` 'banner') with the house, the
-  title it wears under it ([[Titles]]) and the place on its left and the level large on its right, Prestige under it;
-  one not chosen sits back under a shade. The chosen one is a step larger (12 px taller, its full width where the others
+  title it wears under it in its band ([[Titles]]) and the place on its left, and the level large on its right with
+  Prestige on its line before it; one not chosen sits back under a shade. Each stands 72 px high (48 on a short or
+  narrow view), the chosen one a step larger (96 px high where the others stand 72, its full width where the others
   stand 18 px in) with a brass edge; one under the pointer is lit with a brass edge. An empty slot is a dim banner with
   "+" and "Create character". While the four are asked for, four quiet wells stand in their place and "Loading
   characters…".
@@ -1977,14 +2001,17 @@ and two down) and the Tailor's wares.
 
 ## Titles
 
-A title worn shows as Destiny 2 shows one ([[Titles Are Earned Through Triumphs and Seen by Everyone]], [[Titles]]): its
-name in capitals, spaced wide, in its seal's accent lightened a third toward white so it reads on a banner or the dusk
-(`titleLine.ts`, `titleInk`). On the menu's banner and Inspect's it stands under the name as a band of its seal's
-ground edged in that accent, its name in pale capitals (`titleBand`), and the same band heads the chosen character's
-plaque under the figure at character select, as Destiny 2's does; plain, it stands under the house on a slot's
-banner at character select, beside the name and tag on the Roster's rows, under the name in another player's details,
-and under the name on the plate over another player's head. None worn shows nothing. A title earned and a triumph done
-each toast in the feed at the right, under the seal's sign, as an emblem found does under its own.
+A title worn shows as Destiny 2 shows one ([[Titles Are Earned Through Triumphs and Seen by Everyone]], [[Titles]]), the
+same band everywhere it stands (`titleBand`, `ui/titleBand.ts`): its name in pale capitals, spaced wide, with a dark
+shadow, on its seal's ground lifted a little toward its accent so the words read at 4.5 to 1 or better, between two
+lines of the accent lightened a third toward white (`titleInk`), the band's ends fading out over 8 px (16 at twice the
+size) in three dithered steps. Laid afresh it wipes in from the left over 150 ms (at once under reduced motion). It
+stands under the name on the menu's banner and Inspect's, across the figure at character select and under the house
+on each slot's banner there, beside the name and tag on the Roster's rows (the name giving way to it), and under the
+name on the plate over another player's head, which is laid wide and tall enough to hold it. None worn shows nothing.
+A title earned and a triumph done each toast in the feed at the right, under the seal's sign, as an emblem found does
+under its own; a character's record landing whole (a blank record, then more than one triumph finished at once or a
+title) is no gain and toasts nothing.
 
 ## Rank-ups and the XP bar
 

@@ -9,6 +9,7 @@ import { AcquiredFeed } from './acquiredFeed.ts';
 import { companyNode } from './companyHud.ts';
 import { sizesOf } from './gearNodes.ts';
 import { sampleGear } from './gearShots.ts';
+import { TRIUMPHS } from '../plus/titles.ts';
 
 const face: Face = { glyph: () => glyphDrawn({ rows: ['#'], advance: 600 }) };
 const VIEW = { width: 1280, height: 720 };
@@ -158,10 +159,12 @@ test("a title earned, a triumph done and an emblem found each toast as a row, un
   const { set, wait, shown } = feed();
   shown.node(sizes, VIEW, false);
   wait(11_000);
-  const base = { ...sampleGear(), titles: [], triumphs: [0], emblems: [] };
+  // The Deep's triumphs all done but its first, which is then done and earns its title.
+  const deep = TRIUMPHS.map(({ title, triumph }, place) => (title === 0 && place > 0 ? triumph.target : 0));
+  const base = { ...sampleGear(), titles: [], triumphs: deep, emblems: [] };
   set(base);
   shown.node(sizes, VIEW, false);
-  set({ ...base, titles: [0], triumphs: [1], emblems: [3] });
+  set({ ...base, titles: [0], triumphs: deep.map((count, place) => (place === 0 ? 1 : count)), emblems: [3] });
   const pictures = (node: Child): string[] =>
     node ? [node.picture?.key ?? '', ...(node.children ?? []).flatMap(pictures)].filter(Boolean) : [];
   const drawn = pictures(shown.node(sizes, VIEW, false));

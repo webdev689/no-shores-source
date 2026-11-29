@@ -9,6 +9,7 @@ import type { Interface } from '../../ui/ui.ts';
 import { FOCUS, INK, type Sizes, words } from '../gearNodes.ts';
 import { pixelNode } from '../journalIcons.ts';
 import type { PlainContext } from '../menuPage.ts';
+import { headingNode, lift } from './collection.ts';
 import type { Lore } from './lore.ts';
 import { COVER, MOTIF_PIXELS, NEW_PIXELS, NEW_SVG, coverGrid, coverPixels, motifSvg, slotPixels } from './loreArt.ts';
 import {
@@ -35,6 +36,8 @@ const UNFOUND_BOOK = 'Undiscovered';
 /** A category's tile, its motif, and a cover in the list and chosen, CSS pixels, on a narrow menu and a wide one: a
  *  cover a whole multiple of its pixels, so each stands as square as the next. */
 const TILE = { narrow: [176, 168], wide: [224, 208] } as const;
+/** The same tile for every kind of large tile the Compendium lays: the lore's categories and the titles' seals. */
+export const LORE_TILE = TILE;
 const TILE_MOTIF = { narrow: 64, wide: 80 } as const;
 const LIST_COVER = { narrow: 48, wide: 96 } as const;
 const BIG_COVER = { narrow: 144, wide: 192 } as const;
@@ -117,6 +120,11 @@ export class LoreTab {
   }
 
   /** Escape's step back: from a category to the front. Answers whether it stepped. */
+  /** Whether the front shows, no category open. */
+  get atFront(): boolean {
+    return this.open === null;
+  }
+
   back(): boolean {
     if (this.open === null) return false;
     this.focusing = categoryId(this.open);
@@ -158,22 +166,12 @@ export class LoreTab {
   /** The front: "LORE" with how much of it is found, and a tile for each category; with no lore, why. */
   private front(ui: Interface, shelf: readonly CategoryShown[], sizes: Sizes): Node {
     const wide = sizes.name > 1;
-    const [found, total] = shelf.reduce(([one, two], category) => [one + category.found, two + category.total], [0, 0]);
-    const head: Node = {
-      width: 'grow',
-      gap: 10,
-      alignY: 'center',
-      padding: [0, 0, 8, 0],
-      children: [
-        words('LORE', 2, INK.word, { tracking: 3 }),
-        total > 0 && {
-          role: 'chip',
-          padding: [1, 8],
-          label: `${found} of ${total} found`,
-          children: [words(`${found}/${total}`)],
-        },
-      ],
-    };
+    // The tab above already counts the chapters found: the heading counts the categories whole.
+    const head = headingNode(
+      'Categories',
+      shelf.filter((category) => category.total > 0 && category.found === category.total).length,
+      shelf.length,
+    );
     if (shelf.length === 0)
       return {
         id: 'lore',
@@ -215,6 +213,7 @@ export class LoreTab {
         gap: 8,
         padding: [16, 12, 12, 12],
         ...edge(ui, id, false),
+        ...lift(ui.hovered(id) || (ui.focused(id) && ui.keyFocused)),
         children: [
           motif !== null &&
             pixelNode(`lore motif ${category.def.motif} ${category.found === 0}`, motif, MOTIF_PIXELS, size),

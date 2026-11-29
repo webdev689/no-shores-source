@@ -489,13 +489,28 @@ export function plateNode(
   children: readonly Child[],
   more: Partial<Node> = {},
 ): Node {
+  const size = height % FINE_CELLS === 0 ? FINE_CELLS : SIGN_CELLS;
+  // The band's end, drawn once an emblem and size: drawing it is the whole band's work, every row every frame.
+  const key = `${emblem.id} ${size}`;
+  const end = PLATE_ENDS.get(key) ?? plateEnd(emblem, size);
+  PLATE_ENDS.set(key, end);
   return {
     width: 'grow',
     height,
     clip: true,
-    fill: plateEnd(emblem, height % FINE_CELLS === 0 ? FINE_CELLS : SIGN_CELLS),
+    fill: end,
     children: [
       emblemNode(emblem, 'band', BAND_CELLS, (BAND_CELLS * height) / SIGN_CELLS, height),
+      // Past the band, its last column drawn on across the rest, so its fall from top to foot runs on with no seam.
+      {
+        width: 'grow',
+        height,
+        picture: {
+          key: `plate end ${key}`,
+          source: { pixels: () => lastColumn(emblem, size) },
+          pixel: { width: 1, height: size },
+        },
+      },
       {
         width: 'grow',
         height: 'grow',
@@ -510,6 +525,19 @@ export function plateNode(
     ],
   };
 }
+
+/** A band's last column of pixels, `size` high, still (its first frame). */
+function lastColumn(emblem: Emblem, size: 24 | 48): Uint8Array {
+  const width = (BAND_CELLS * size) / SIGN_CELLS;
+  const pixels = emblemPixels(emblem, 'band', BAND_CELLS, size);
+  const column = new Uint8Array(size * 4);
+  for (let y = 0; y < size; y++)
+    column.set(pixels.subarray((y * width + width - 1) * 4, (y * width + width) * 4), y * 4);
+  return column;
+}
+
+/** Each emblem's plate end at each drawing size, as `plateNode` first drew it. */
+const PLATE_ENDS = new Map<string, string>();
 
 /** The keys' focus: white. */
 export const FOCUS = '#f2efe6';

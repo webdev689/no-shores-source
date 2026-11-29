@@ -227,15 +227,21 @@ const SEARCH_SVG = markSvg(SEARCH_PICTURE.rows, SEARCH_PICTURE.colours);
 function triumphGains(before: GearState, after: GearState): Gain[] {
   const gains: Gain[] = [];
   const [done, now] = [before.triumphs ?? [], after.triumphs ?? []];
-  // A room that sent no progress before says nothing done since: what it holds was done before.
-  if (before.triumphs)
-    for (const { title, place, triumph } of TRIUMPHS)
-      if ((done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target)
-        gains.push(gain(`triumph-${place}`, `Triumph: ${triumph.name}`, 1, { seal: title, bare: true }));
+  // A character's record landing whole (the claimed character's after a starting one's blank record) is what they
+  // held before, not a gain: a blank record followed by more than one triumph done at once, or a title. Play finishes
+  // one at a time, though one run may move several counts.
+  const blank = done.every((count) => count === 0) && (before.titles ?? []).length === 0;
+  const finished = TRIUMPHS.filter(
+    ({ place, triumph }) => (done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target,
+  ).length;
+  if (blank && (finished > 1 || (after.titles ?? []).length > 0)) return gains;
+  for (const { title, place, triumph } of TRIUMPHS)
+    if ((done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target)
+      gains.push(gain(`triumph-${place}`, `Triumph: ${triumph.name}`, 1, { seal: title, bare: true }));
   const earned = new Set(before.titles ?? []);
   for (const number of after.titles ?? []) {
     const title = TITLES[number];
-    if (title && before.titles && !earned.has(number))
+    if (title && !earned.has(number))
       gains.push(gain(`title-${number}`, `Title earned: ${title.title}`, 1, { seal: number, bare: true }));
   }
   return gains;
