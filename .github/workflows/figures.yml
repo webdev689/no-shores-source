@@ -2,12 +2,16 @@ name: figures
 
 # Draws the forge's figure strips for both bodies and publishes them to R2 beside what is published, only when a run
 # is asked for: by hand, or by a push that changes tools/forge/figures-request.txt on a branch other than main (its
-# first line the moves, its second the layers, empty for all), as a workflow not yet on main cannot be run by hand. A
+# first line the moves, its second the layers, empty for all, its third the sets, empty for all), as a workflow not yet
+# on main cannot be run by hand. A
 # job for each set of layers (layers.py --set), body and move draws in parallel, holding no secret, each from an index
 # begun empty, so its move's cell is reckoned from its own layers; the hair's and the beasts' few layers draw every
 # move in one job. One job lays them all into the tables (forge_publish.py `figures`) and publishes,
 # and its log ends with the forge's manifest on one line, which a commit then takes into content/forge/renders.json.
 # A push whose request file is main's own asks for nothing: a branch that merges main in brings main's request along.
+# A first line `publish-from <run ids>` (or the moves asked by hand so) draws nothing: the publish job lays in those
+# earlier runs' strips, in the order named, over the tables main's manifest names, so runs drawn from an older manifest
+# are published beside whatever main has published since.
 on:
   push:
     # Never on main, where it runs only by hand: merging a branch that asked for a run must not start one there.
@@ -24,6 +28,10 @@ on:
         description: 'Only these layers, comma-separated; empty for every layer of every set'
         required: false
         default: ''
+      sets:
+        description: 'Only these sets (classic, wardrobe, armour, hair, beast), comma-separated; empty for all'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -36,6 +44,7 @@ jobs:
       jobs: ${{ steps.plan.outputs.jobs }}
       layers: ${{ steps.plan.outputs.layers }}
       skip: ${{ steps.plan.outputs.skip }}
+      from: ${{ steps.plan.outputs.from }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -47,6 +56,7 @@ jobs:
         env:
           ANIMS: ${{ inputs.anims }}
           LAYERS: ${{ inputs.layers }}
+          SETS: ${{ inputs.sets }}
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = push ]; then
@@ -58,16 +68,23 @@ jobs:
               exit 0
             fi
             ANIMS=$(sed -n 1p tools/forge/figures-request.txt); LAYERS=$(sed -n 2p tools/forge/figures-request.txt)
+            SETS=$(sed -n 3p tools/forge/figures-request.txt)
           fi
           [[ "$LAYERS" =~ ^[a-z0-9_,]*$ ]] || { echo "::error::layers by their names, comma-separated"; exit 1; }
           echo "layers=$LAYERS" >> "$GITHUB_OUTPUT"
-          echo "jobs=$(python3 -I tools/forge_publish.py jobs "$ANIMS")" >> "$GITHUB_OUTPUT"
+          case "$ANIMS" in
+            publish-from\ *)
+              from=${ANIMS#publish-from }
+              [[ "$from" =~ ^[0-9]+( [0-9]+)*$ ]] || { echo "::error::publish-from wants runs' numbers, not '$from'"; exit 1; }
+              echo "from=$from" >> "$GITHUB_OUTPUT" ;;
+            *) echo "jobs=$(python3 -I tools/forge_publish.py jobs "$ANIMS" ${SETS:+"$SETS"})" >> "$GITHUB_OUTPUT" ;;
+          esac
 
   # No token here: the strips read only the forge's public tables. On four cores a strip's frame takes about 1.3 s,
   # and a set's layers in one move both bodies' are a few thousand frames, so a job has the hosted runner's most.
   render:
     needs: plan
-    if: needs.plan.outputs.skip != 'true'
+    if: needs.plan.outputs.skip != 'true' && needs.plan.outputs.from == ''
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -108,9 +125,14 @@ jobs:
 
   publish:
     needs: [plan, render]
-    # Only once every job has drawn: a move laid in from some sets alone would show a figure missing its clothes.
-    if: ${{ !cancelled() && needs.render.result == 'success' }}
+    # Only once every job has drawn: a move laid in from some sets alone would show a figure missing its clothes. With
+    # none when it publishes earlier runs'.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.skip != 'true' && (needs.render.result == 'success' || needs.plan.outputs.from != '') }}
     runs-on: ubuntu-latest
+    # Reading another run's artifacts needs the run's own token to read the repository's actions.
+    permissions:
+      contents: read
+      actions: read
     # It publishes the same tables as the forge and Lattice workflows: one publishes at a time.
     concurrency:
       group: forge
@@ -137,17 +159,40 @@ jobs:
         run: |
           pip install --require-hashes --only-binary=:all: -r tools/forge/tools/sprite-forge/artbirds-requirements.txt
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        if: steps.token.outputs.set == 'true'
+        if: steps.token.outputs.set == 'true' && needs.plan.outputs.from == ''
         with:
           pattern: figures-*
-          path: ${{ runner.temp }}/figures
-      # The tables as this branch's manifest names them, then the strips laid in, then beside what is published.
+          path: ${{ runner.temp }}/figures/drawn
+      # Any workflow run in the repository can upload `figures-*` artifacts, a fork's pull request's among them: only
+      # this workflow's own, run here by a push or by hand, are laid in. The tables then start from main's manifest.
+      - name: Fetch the earlier runs' strips
+        if: steps.token.outputs.set == 'true' && needs.plan.outputs.from != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ needs.plan.outputs.from }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          for id in $FROM; do
+            run=$(gh api "repos/$REPOSITORY/actions/runs/$id" --jq '[.path, .event, .head_repository.full_name] | join(" ")')
+            case "$run" in
+              ".github/workflows/figures.yml push $REPOSITORY" | ".github/workflows/figures.yml workflow_dispatch $REPOSITORY") ;;
+              *) echo "::error::run $id is not this repository's figures workflow ($run)"; exit 1 ;;
+            esac
+            gh run download "$id" -R "$REPOSITORY" -p 'figures-*' -D "$RUNNER_TEMP/figures/$id"
+          done
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$REPOSITORY/contents/content/forge/renders.json?ref=main" \
+            > content/forge/renders.json
+      # The tables as this branch's manifest names them (main's, for earlier runs'), then the strips laid in, each run's
+      # in the order named, then beside what is published.
       - name: Publish them
         if: steps.token.outputs.set == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
+          FROM: ${{ needs.plan.outputs.from }}
         run: |
           python -I tools/forge_publish.py pull
-          python -I tools/forge_publish.py figures "$RUNNER_TEMP"/figures/figures-*
+          folders=()
+          for id in ${FROM:-drawn}; do folders+=("$RUNNER_TEMP"/figures/"$id"/figures-*); done
+          python -I tools/forge_publish.py figures "${folders[@]}"
           python -I tools/forge_publish.py add
           node -p "JSON.stringify(require('./content/forge/renders.json'))"

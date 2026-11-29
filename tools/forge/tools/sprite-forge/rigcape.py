@@ -32,6 +32,11 @@ SLIM_FROM = 6          # the row it is drawn in from `TOP` below, on the shoulde
 TAPER = 0.3            # the share of the way down from there over which it draws in to `SLIM`
 DAMP = 4.0             # its own swing lost this share a second
 SETTLE = 1.0           # seconds it hangs at the first key before the move begins
+# a still move (one key) is let fall until it rests: a body bent far over (a crouch) leaves its hem a long way to
+# fall from where the cut lay on the back, more than `SETTLE` brings down
+STILL = 12.0           # the most seconds it falls
+RESTS = 1e-5           # metres a step: no point moving further than this, it is at rest
+STILL_VERSION = 1      # raised whenever a still move's cloak hangs differently: those strips alone drawn again
 REST = 0.25            # seconds it comes to rest at each key, so a frame shows it hanging, never thrown
 CYCLES = 2             # a move that goes round is carried round this many times, the last drawn
 ITERS = 8              # the passes a step puts its lengths and its capsules right
@@ -334,8 +339,10 @@ class Rig:
         at0 = self._at(keys[0], extras[0])
         X = self.P0 + (at0[0] - self.P0[:, 0])[:, None]
         Xp = X.copy()
-        for _ in range(int(SETTLE / STEP)):
+        for i in range(int((STILL if n == 1 else SETTLE) / STEP)):
             X, Xp = self._step(X, Xp, at0, DAMP * 3)
+            if n == 1 and i >= SETTLE / STEP and np.abs(X - Xp).max() < RESTS:
+                break
         out = [None] * n
         out[0] = X.copy()
         poses = [_Pose(K) for K in keys]

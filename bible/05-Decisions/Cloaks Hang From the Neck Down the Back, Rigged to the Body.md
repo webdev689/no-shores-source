@@ -32,4 +32,4 @@ The owner, on the cloaks the forge draws:
   from under it, and no clasp crosses the throat.
 - Its top rides the shoulders as they move, so the body does not show through it.
 
-Links: [[Sprite Forge]], [[Gear]].
+Links: [[Sprite Forge]], [[Gear]], [[A Cloak's Inside Is as Bright as Its Outside]].

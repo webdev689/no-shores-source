@@ -148,10 +148,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
   the map as #281 rebuilt it on the held map's parchment, now on `main`. The passages' E words say "Light" at a Kindle
   and "Kindle" at a cold lamp, the other way round from the deals' names.
-- **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
-  seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
-  draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
-  change; some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
+- **Cloaks and guns at a sprint (#268, #280)**: every cloak strip of both adult bodies drawn again with its lining as
+  bright as its outside ([[A Cloak's Inside Is as Bright as Its Outside]]), a still move's cloak hanging at rest, and
+  the Thunderlock and Pistolet held clear of the chest at a sprint; published by `figures` runs 46191655778 and
+  46199863074, laid over `main`'s tables by `publish-from`. Seen only in offline renders and the Test Ground headless.
+  Unchecked: the children's cloaks (the boy's and the girl's, 19 moves), which the figures workflow does not draw,
+  keep the dark lining; hair's cloaked styles against the narrower cloak; the gear screens' large cloaks, drawn again
+  by the merge's `forge` run (`armourart.py` changed), whose manifest a commit takes into `content/forge/renders.json`;
+  some 56,000 strips the forge's plan counts stale, their keys from before #224, left as published.
 - **After #234** ([[The Open Questions' Answers as Claude Builds Them]]): a friendly ship in a fight still flies
   Overlook's blue; travelling aboard another's ship has no getting off at will, no fight of the captain's shown, the
   helm's controls still offered, no going ashore together, and no way back for one keeping no ship let off far from
@@ -361,9 +365,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `block` frame. It needs a `blockwalk` from the forge (the block's arms and shield over the shield march's legs, as
   `onthemove.py` lays an action over a walk, held for the stride's four frames) for every body and gear layer that
   draws the block, published to R2, then the figure's guard on the move playing it (`playerMoves.ts` `fightMove`).
-- **The Thunderlock's hold**: the forge holds it trigger to the front (`gunplay.PORT`), but its rest, walk and sprint
-  are not drawn again ("Blades only for now"), so the game holds it as before: about 27,000 frames a body, some 400
-  Actions minutes of the `forge` workflow's `figures`.
+- **The Thunderlock's hold**: the forge holds it trigger to the front (`gunplay.PORT`); its sprint is drawn again
+  (#280), but its rest and walk are not ("Blades only for now"), so the game holds it there as before.
 - **The garrison agreement run kills no foe** (`crates/room-wasm/src/garrison_door_tests.rs`,
   `server/garrison.test.ts`): its 13 foes stand all 1500 ticks, so nothing after a fall is checked natively against
   WebAssembly. Next: a scripted player that turns to its nearest foe and lands its blows, and a guard that needs a foe

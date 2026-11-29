@@ -315,15 +315,18 @@ WHOLE_SETS = ('hair', 'beast')
 FIGURE_BODIES = ('male', 'female')
 
 
-def jobs(moves):
+def jobs(moves, sets=''):
     """The figures workflow's render jobs for `moves`: one for each set, body and move, and one for each of the few
-    sets' and body's every move, as GitHub Actions' `include` list."""
+    sets' and body's every move, as GitHub Actions' `include` list; only the `sets` named, where any are."""
     named = list(dict.fromkeys(move for move in moves.split(',') if move))
     bad = [move for move in named if not re.fullmatch(r'[a-z0-9_]+', move)]
     if bad or not named:
         sys.exit(f'figures wants moves by their names, comma-separated: {moves!r}')
+    kinds = [kind for kind in sets.split(',') if kind]
+    if any(kind not in SETS for kind in kinds):
+        sys.exit(f'figures wants sets among {SETS}, comma-separated: {sets!r}')
     out = []
-    for kind in SETS:
+    for kind in kinds or SETS:
         for body in FIGURE_BODIES:
             for run in ([','.join(named)] if kind in WHOLE_SETS else named):
                 out.append({'set': kind, 'body': body, 'anims': run, 'name': f'{kind}-{body}-{run.replace(",", "-")}'})
@@ -409,7 +412,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('command', choices=['publish', 'add', 'pull', 'roll', 'lattice', 'jobs', 'figures'])
     parser.add_argument('folder', nargs='*', help="roll: the folder DFO's forge drew the roll into; lattice: the "
-                                                  "Lattice's render folders; jobs: the moves; figures: its folders")
+                                                  "Lattice's render folders; jobs: the moves, then the sets (all "
+                                                  "if none); figures: its folders")
     parser.add_argument('--strips', action='store_true', help='pull: unpack every strip as PNG too')
     args = parser.parse_args()
     if args.command == 'publish':
@@ -421,9 +425,9 @@ def main():
             parser.error("roll needs the folder DFO's forge drew the roll into")
         roll(args.folder[0])
     elif args.command == 'jobs':
-        if len(args.folder) != 1:
-            parser.error('jobs needs the moves, comma-separated')
-        print(json.dumps(jobs(args.folder[0]), separators=(',', ':')))
+        if len(args.folder) not in (1, 2):
+            parser.error('jobs needs the moves, comma-separated, and may name the sets')
+        print(json.dumps(jobs(*args.folder), separators=(',', ':')))
     elif args.command == 'figures':
         if not args.folder:
             parser.error("figures needs the figures jobs' folders")
