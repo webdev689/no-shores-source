@@ -801,8 +801,8 @@ so every decision is Rust and the shell only carries bytes and time.
   sea's guard, or a run's eight: the socket is taken only to be closed, since a page never reads a refused upgrade's
   status. A locked node's room takes no one, at any seas: the room answers every join with none and says why
   (`refusal`), and the host closes the socket with 4003 and those words, "<name> is locked". A landing, a gate and a
-  company's join all come in as a join, so none gets in. Should the room's WebAssembly ever trap, every socket is
-  closed and the object starts over.
+  company's join all come in as a join, so none gets in. Should the room's WebAssembly ever trap, as the room opens
+  or after, every socket is closed and the object starts over.
 - While anyone is in, a timer ticks the room in step with the clock, catching up whole ticks it was late for, and
   sends every player their own snapshot after each tick (taken once, `room_snapshot_prepare`, then cut for each,
   `room_snapshot_for`), and their own gear when it changed; a socket closing as it is sent to is passed over, so the

@@ -333,6 +333,21 @@ test('a room opens once, its Breach restored; one that did not open is asked aga
   assert.deepEqual([restoredBy, again], [['restored'], 2]);
 });
 
+test('a room whose WebAssembly trapped as it opened lets its object go; one that failed otherwise is asked again', async () => {
+  const breach = { restore: () => Promise.resolve() } as unknown as Breach;
+  const told: string[] = [];
+  const open = (failure: Error) =>
+    restoring(
+      Promise.reject(failure),
+      () => breach,
+      () => told.push('again'),
+      () => told.push('trapped'),
+    );
+  assert.equal(await open(new WebAssembly.RuntimeError('unreachable')), false);
+  assert.equal(await open(new Error('no file')), false);
+  assert.deepEqual(told, ['trapped', 'again', 'again']);
+});
+
 test('the room module keeps a run’s checkpoint and gives it back to a run opened afresh, never a gate’s runs', async () => {
   const compiled = new WebAssembly.Module(
     await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),

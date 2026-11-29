@@ -363,6 +363,23 @@ test('signed Launch sockets fill their own room: a full search queue never shuts
   assert.equal(finder.launchesFull, true, 'as many signed Launches as a finder takes fill it to more');
 });
 
+test('a Launch at a base that launches no run is held to the searches’ most, as it waits in their queue', async () => {
+  const finderAt = (base: string) =>
+    new Finder(base, {
+      seeker: (token) => Promise.resolve({ account: token, level: 30, prologue: true, apart: [] }),
+      found: () => Promise.resolve(true),
+      now: () => 0,
+      instance: () => 'k3j4h5g6',
+    });
+  const tokenOf = (number: number) => number.toString(16).padStart(64, '0');
+  const [elite, playlist] = [finderAt('node-krakens-grotto'), finderAt('playlist-elite')];
+  for (const finder of [elite, playlist])
+    for (let number = 0; number < FINDING_MOST; number++)
+      await finder.heard(finder.opened(new FakeSocket()), tokenOf(number));
+  assert.deepEqual([elite.admits(false), elite.admits(true)], [false, false], 'an Elite Dungeon launches none');
+  assert.deepEqual([playlist.admits(false), playlist.admits(true)], [false, true], 'a playlist’s Launch has room');
+});
+
 test('a second tab that searches while its account’s run is being started joins no second group', async () => {
   const names = ['Ada', 'Ben', 'Cal', 'Dee'];
   const { made, tokens } = await world(names);

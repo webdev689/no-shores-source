@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Aboard, NOT_ABOARD, aboardAsked } from './aboard.ts';
+import { Aboard, NOT_ABOARD, aboardAsked, boardingOn } from './aboard.ts';
 
 const join = (query: string) => new Request(`https://rooms/room/sea${query}`);
 
@@ -35,4 +35,29 @@ test('a passenger asks the sea as they join and boards on their company’s word
   assert.deepEqual(sent, [[2, NOT_ABOARD]], 'sent away where no such ship of their company sails');
   await aboard.owned(1, 'bea');
   assert.equal(boarded.length, 2, 'boarded once');
+});
+
+test('a boarding whose room traps goes through the host’s guard, which lets the room go', async () => {
+  const trapped: string[] = [];
+  const guarded = <T>(call: () => T, fallback: T): T => {
+    try {
+      return call();
+    } catch {
+      trapped.push('trapped');
+      return fallback;
+    }
+  };
+  const trap = (): boolean => {
+    throw new WebAssembly.RuntimeError('unreachable');
+  };
+  const room = boardingOn({ askAboard: () => true, goAboard: trap }, guarded);
+  const sent: number[] = [];
+  const aboard = new Aboard(
+    room,
+    () => Promise.resolve(['ann']),
+    (player) => void sent.push(player),
+  );
+  aboard.joined(2, join('?aboard=Ann_1'));
+  await aboard.owned(2, 'bea');
+  assert.deepEqual([trapped, sent], [['trapped'], [2]], 'trapped after the accounts answered, never thrown');
 });
