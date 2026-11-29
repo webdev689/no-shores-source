@@ -207,6 +207,17 @@ export class RoomThread implements RoomLink {
     return RoomThread.open(module, { how: 'island', word, seas }, snapshot);
   }
 
+  /** A home's or a cabin's room on its flat floor walled in by `blocks`, as `LocalRoom.open`. */
+  static openFlat(
+    module: WebAssembly.Module,
+    spawn: { readonly x: number; readonly y: number },
+    blocks: readonly CourseBlock[],
+    snapshot: (snapshot: Snapshot) => void,
+    gear: (gear: GearMessage) => void,
+  ): Promise<RoomThread> {
+    return RoomThread.open(module, { how: 'flat', spawn, blocks }, snapshot, gear);
+  }
+
   /** A wreck's room on its course over the open sea, as `LocalRoom.openOverSea`, the player standing at `spawn`. */
   static openOverSea(
     module: WebAssembly.Module,

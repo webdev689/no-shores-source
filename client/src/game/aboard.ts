@@ -27,6 +27,8 @@ const MIDDLE = [0, 1.2, 3] as const;
 /** How near the spot behind its wheel the player stands to take the helm, metres: the sea room's own reach
  *  (crates/room/src/deck.rs `WHEEL_REACH_M`), which judges it. */
 export const WHEEL_REACH_M = 0.8;
+/** How near the cabin's doors a player opens them, metres. */
+export const CABIN_REACH_M = 1.2;
 /** How long the room has to say the player is off the helm before the leave is taken back, seconds. */
 const LEAVING_S = 2;
 /** A stand-in's moves loop at this many frames a second. */
@@ -126,6 +128,14 @@ export class Aboard {
     const { body } = this.context.walker.player;
     const [helmX, helmY] = this.deck.helm;
     return body.mode === 'ground' && Math.hypot(body.x - helmX, body.y - helmY) <= WHEEL_REACH_M;
+  }
+
+  /** Whether the player stands at the doors of their ship's cabin, near enough to open them. */
+  get atCabin(): boolean {
+    if (!this.walking || !this.view || this.view.at < 1) return false;
+    const { body } = this.context.walker.player;
+    const [doorX, doorY] = this.deck.cabin;
+    return body.mode === 'ground' && Math.hypot(body.x - doorX, body.y - doorY) <= CABIN_REACH_M;
   }
 
   /** Whether the walk is seen through the player's own eyes, the hands drawn and the figure not. */

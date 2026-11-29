@@ -188,7 +188,7 @@ test("on land the sea's own pieces go: the ships' plates, the sight, the readout
   assert.deepEqual(said['seaPlayers']?.[0], [], "no other player's ship's mark either");
   assert.equal(said['seaFight']?.[0], null);
   assert.equal(said['shipPanel']?.[0], null);
-  assert.equal(said['wheelOffer']?.[0], false);
+  assert.equal(said['wheelOffer']?.[0], null);
   assert.equal(said['sight']?.[0], false, 'no sight on land');
 });
 

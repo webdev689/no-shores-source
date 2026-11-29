@@ -35,6 +35,7 @@ import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
 import { islandScreen, zoneMapOf } from './islandPanel.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
+import { enterDwelling } from './decor/dwellingTrip.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
 import { bootGame, SEA_SHIPS } from './gameBoot.ts';
@@ -102,6 +103,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const intoDungeon: TripGame['intoDungeon'] = (...into) => goInto(() => enterDungeon(footContext, ...into));
   const intoBreach = (into: InBreach) => goInto(() => enterBreachRun(footContext, into));
   const ontoPatrol: TripGame['ontoPatrol'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
+  const ways = { tell: (words: string) => tell(words), leave: () => onFoot.leaveDwelling?.() };
+  const intoDwelling = (into: Parameters<typeof enterDwelling>[1]) =>
+    goInto(() => enterDwelling(footContext, into, ways));
   // The activities: the dungeons' ways in and out, their screens, and the sea's word of gear.
   const { trips, screens, onFoot, heed } = startActivities(world.nodes, link, {
     foot: () => playing.foot,
@@ -109,7 +113,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     travel: (happening, work) => travel(happening, work),
     tell: (words) => tell(words),
     module: roomModule,
-    ...{ intoDungeon, intoBreach, ontoPatrol },
+    ...{ intoDungeon, intoBreach, ontoPatrol, intoDwelling },
     ontoSea: () => goSea(), // out of a sea island's dungeon, back at the ship, not before the island's door
     drawers: dungeons,
   });

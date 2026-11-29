@@ -14,6 +14,15 @@ export interface Account {
   readonly guest: boolean;
 }
 
+/** A home in Overlook as the accounts show its door: its key, its owner's name, who may come in, and whether it is
+ *  the player's. */
+export interface HomeSeen {
+  readonly key: string;
+  readonly owner: string | null;
+  readonly entry: 'private' | 'company' | 'guild' | 'open';
+  readonly mine: boolean;
+}
+
 /** A player as the Roster shows them: their name, their guild's tag, the emblem they wear (by id), their level, and
  *  the room they play in (null while they do not, or where they are is not for this player to know). */
 export interface Person {
@@ -496,6 +505,12 @@ export class AccountLink {
   async outpost(room: string): Promise<{ readonly outpost: OutpostSeen | null } | string> {
     const answer = await this.call('GET', `/v1/outposts/${encodeURIComponent(room)}`);
     return typeof answer === 'string' ? answer : { outpost: (answer['outpost'] ?? null) as OutpostSeen | null };
+  }
+
+  /** Overlook's homes owned, each with its owner's name, who may come in and whether it is the player's; or why not. */
+  async homes(): Promise<{ readonly homes: readonly HomeSeen[] } | string> {
+    const answer = await this.call('GET', '/v1/homes');
+    return typeof answer === 'string' ? answer : { homes: (answer['homes'] ?? []) as HomeSeen[] };
   }
 
   /** Another player's details, or why not. */

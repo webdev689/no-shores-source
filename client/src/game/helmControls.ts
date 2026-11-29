@@ -1,5 +1,6 @@
 // What the helm's and the map's controls do, from the HUD's presses and the keys: the map raised at the helm or over
 // the land, Manage, the helm left and taken again, the voyage stopped or resumed, and a mark chosen at sea.
+import { enterOwnCabin } from './decor/dwellingTrips.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { Playing } from './gameFrame.ts';
 import { gearScreenOpen } from './gearWindow.ts';
@@ -56,9 +57,12 @@ export function helmControls(playing: Playing, input: { lock(): void }, game: He
     if (playing.flow.mode === 'sea' && playing.sea?.leaveHelm()) input.lock();
   };
 
-  /** Takes the helm again, at its wheel. */
+  /** Takes the helm again, at its wheel; or, at rest, goes down into the cabin at its doors. */
   const takeHelm = () => {
-    if (playing.flow.mode === 'sea') playing.sea?.takeHelm();
+    if (playing.flow.mode !== 'sea') return;
+    const sea = playing.sea;
+    if (sea?.aboard.atCabin && !sea.passage.sailing) enterOwnCabin();
+    else sea?.takeHelm();
   };
 
   /** Stops the voyage under way, or resumes the one stopped. */

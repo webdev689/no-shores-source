@@ -51,6 +51,12 @@ export interface Trips {
   leaveBreach?(): void;
   /** Says a word of the Breach's to the player: a refusal, a moment. */
   tell?(words: string): void;
+  /** What E does at a home's door in a social space, and inside a home or a cabin (`decor/dwellingTrips.ts`). */
+  homeUse?(node: NodeInfo, x: number, y: number): Use | null;
+  dwellingUse?(x: number, y: number): Use | null;
+  /** Out of the home or the cabin the player stands in, and into the player's own ship's cabin, by their account. */
+  leaveDwelling?(): void;
+  enterCabin?(account: string): void;
 }
 
 /** The name of the room a point stands in, on the storey nearest its height (the top one without one), or null in a
@@ -266,6 +272,8 @@ export function tripAt(
     const out = reaches(exitDoor) || (here.portalOpen && reaches(portal));
     return out ? { words: 'Leave', run: () => trips.leave() } : null;
   }
+  if (here.patrol.dwelling) return trips.dwellingUse?.(x, y) ?? null;
+  if (here.patrol.homes) return trips.homeUse?.(here.patrol, x, y) ?? null;
   const props = trips.props();
   if ((here.patrol.kind !== 'patrol' && here.patrol.kind !== 'dungeon') || !props) return null;
   const number = entranceAt(here.entrances.entrances, props, x, y);

@@ -398,6 +398,10 @@ def publish(name, blend_path, mesh, size, armed, struck, rigged, walked, lit):
     if os.path.exists(MANIFEST):
         with open(MANIFEST) as file:
             manifest = json.load(file)
+    # A model with no cabin's entrance of its own (the Sloop's) keeps the one set for it.
+    kept = manifest['ships'].get(name, {}).get('deck', {}).get('cabin')
+    if kept is not None and 'cabin' not in walked:
+        walked['cabin'] = kept
     manifest['ships'][name] = {
         'mesh': shape, 'source': source, 'waterline': size, 'guns': armed, 'boxes': struck, 'sails': rigged,
         'deck': walked,
@@ -440,8 +444,22 @@ def main():
             file.write(mesh)
         return
     # Her deck from the mesh as published, so this and tools/ships/deck.py measure the same numbers.
-    publish(args.name, args.blend, mesh, size, armed, struck, rigged,
-            deck_of(mesh_triangles(mesh), helm_aft(bpy.data.objects, offset)), lit)
+    walked = deck_of(mesh_triangles(mesh), helm_aft(bpy.data.objects, offset))
+    entrance = cabin_entrance(bpy.data.objects, offset)
+    if entrance is not None:
+        walked['cabin'] = entrance
+    publish(args.name, args.blend, mesh, size, armed, struck, rigged, walked, lit)
+
+
+def cabin_entrance(objects, offset):
+    """Where a player stands to open her cabin's doors, in her deck's walk frame (x to her starboard, y to her stern,
+    as tools/ships/deck.py lays it): the empty named `Cabin.Entrance` (tools/ships/ship_fittings.py), or none for a
+    model without one."""
+    entrance = objects.get('Cabin.Entrance')
+    if entrance is None:
+        return None
+    at = entrance.matrix_world.translation
+    return [round(-at.y + offset[1], 4), round(-(at.x + offset[0]), 4)]
 
 
 def helm_aft(objects, offset):

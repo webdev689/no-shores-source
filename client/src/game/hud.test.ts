@@ -292,7 +292,7 @@ test('the key strip stands over the offers and the Arts and weapons where they w
   hud.veil(null);
   hud.strip(footStrip(REST));
   hud.passageOffer('Enter the Burned Mill  E');
-  hud.wheelOffer(true);
+  hud.wheelOffer('Take the helm');
   for (const [width, height] of [
     [1280, 720],
     [480, 800],

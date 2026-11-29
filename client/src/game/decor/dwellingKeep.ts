@@ -149,7 +149,7 @@ export interface DwellingBlock {
 /** How thick a dwelling's walls stand outside its floor, metres. */
 const WALL_M = 0.4;
 
-/** The walls round a dwelling's floor and what is built in it, which no one walks through. */
+/** The walls round a dwelling's floor, its ceiling and what is built in it, which no one walks through. */
 export function wallsOf(dwelling: Dwelling): DwellingBlock[] {
   const [west, north, east, south] = dwelling.space.floor;
   const top = dwelling.space.height + 1;
@@ -167,6 +167,15 @@ export function wallsOf(dwelling: Dwelling): DwellingBlock[] {
     wall([west - WALL_M, north, west, south]),
     wall([east, north, east + WALL_M, south]),
     ...dwelling.solids.map(([minX, minY, maxX, maxY, high]) => ({ minX, minY, maxX, maxY, top: high, bottom: -1 })),
+    // The ceiling, which the camera keeps under.
+    {
+      minX: west,
+      minY: north,
+      maxX: east,
+      maxY: south,
+      top: dwelling.space.height + 0.5,
+      bottom: dwelling.space.height,
+    },
   ];
 }
 
