@@ -74,7 +74,7 @@ code:
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
   - crates/room/src/asks.rs#answer
-  - crates/protocol/src/gear_wire.rs#gear_bytes
+  - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/player/gear.ts#gearHands
   - client/src/player/gearLooks.ts#gearOutfit
   - client/src/testground/gearPanel.ts#GearPanel

@@ -1,7 +1,7 @@
 use super::*;
 use gear::Vestige;
 use gear::mail::{Posted, Source};
-use room::{Dropped, Input, ResourceNode};
+use room::{Dropped, Input, PlayerId, ResourceNode, Room};
 
 /// The gear message a player of a node's room is sent, its character the one given.
 fn quest_gear(character: &gear::Character) -> Vec<u8> {

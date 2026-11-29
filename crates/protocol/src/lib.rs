@@ -40,6 +40,7 @@ pub mod encounter_wire;
 mod field_wire;
 mod finds_wire;
 pub mod fleet;
+mod gear_state_wire;
 pub mod gear_wire;
 mod item_wire;
 pub mod land;
