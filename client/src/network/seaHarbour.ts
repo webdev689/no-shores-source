@@ -36,6 +36,20 @@ export interface SeenDeck {
   readonly hull: number;
   readonly snapshot: Uint8Array;
   readonly holdLeft: number | null;
+  readonly goals: DeckGoals;
+}
+
+/** Where a deck's captain is (crates/room/src/deck_goals.rs `CAPTAIN_BELOW`, `CAPTAIN_UP`, `CAPTAIN_FALLEN`). */
+export const CAPTAIN_AT = ['below', 'up', 'fallen'] as const;
+
+/** A deck's goals as the sea tells its boarders: its crew fallen of those that must fall, where its captain is,
+ *  whether its colours are cut, and where their mast stands on its deck (x, y in its frame). */
+export interface DeckGoals {
+  readonly fallen: number;
+  readonly needed: number;
+  readonly captain: (typeof CAPTAIN_AT)[number];
+  readonly cut: boolean;
+  readonly colours: readonly [number, number];
 }
 
 /** The isles' kinds by their number on the wire (isle crate's `Kind::number`). */
@@ -123,7 +137,14 @@ export function harbourOf(snapshot: Snapshot): HarbourPart {
     const [players, boarders] = [Array.from(deck.playersArray() ?? []), Array.from(deck.boardersArray() ?? [])];
     const aboard = players.map((player, index) => [player, boarders[index] ?? 0] as const);
     const holdLeft = deck.holdLeft() < 0 ? null : deck.holdLeft();
-    return { aboard, hull: deck.hull(), snapshot: deck.snapshotArray() ?? new Uint8Array(), holdLeft };
+    const goals: DeckGoals = {
+      fallen: deck.crewFallen(),
+      needed: deck.crewNeeded(),
+      captain: CAPTAIN_AT[deck.captain()] ?? 'fallen',
+      cut: deck.coloursCut(),
+      colours: [deck.coloursX(), deck.coloursY()],
+    };
+    return { aboard, hull: deck.hull(), snapshot: deck.snapshotArray() ?? new Uint8Array(), holdLeft, goals };
   });
   const islands = Array.from({ length: snapshot.islandsLength() }, (unused, index): SeenIsle => {
     const isle = snapshot.islands(index);

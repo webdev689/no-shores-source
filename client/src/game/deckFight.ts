@@ -2,8 +2,9 @@
 // controls, views, display and fight, `Foot`), its deck room reached through the sea's link, which hands it the land
 // inputs and its deck room's snapshots (crates/room/src/sea_decks.rs). Everything on its deck is in its own frame and
 // laid into the world as its ship lies on the swell, as walking the player's own deck is (aboard.ts).
+import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
-import type { SeenDeck, SeenFlotsam } from '../network/seaHarbour.ts';
+import type { DeckGoals, SeenDeck, SeenFlotsam } from '../network/seaHarbour.ts';
 import type { CardAt } from '../player/cards.ts';
 import type { InputFrame } from '../player/input.ts';
 import type { FightCaptain, FightView } from '../rules/fightRules.ts';
@@ -12,7 +13,35 @@ import { deckCameraBlocks } from '../ships/spars.ts';
 import { shipAxes } from '../ships/shipAxes.ts';
 import type { Shot } from './camera.ts';
 import type { Foot, FootContext, FootFrame } from './foot.ts';
+import type { Use } from './footGear.ts';
 import type { NodeInfo } from './worldData.ts';
+import { GREY_TITHE } from '../rules/roster.ts';
+
+/** How long E is held at its mast to cut its colours, seconds, and how near their mast, metres
+ *  (crates/room/src/deck_goals.rs `CUT_TICKS`, `CUT_REACH_M`). */
+export const CUT_S = 3;
+export const CUT_REACH_M = 2;
+
+/** What E does at (x, y) on a deck whose `goals` say its colours still fly: within reach of their mast, held, cuts
+ *  them down, for as long as `flying` says they still fly. */
+export function coloursUse(
+  goals: DeckGoals | null | undefined,
+  [x, y]: readonly [number, number],
+  ask: (asked: GearAsk) => void,
+  flying: () => boolean,
+): Use | null {
+  if (!goals || goals.cut || Math.hypot(x - goals.colours[0], y - goals.colours[1]) > CUT_REACH_M) return null;
+  const hold = { kind: 'colours', index: 0, seconds: CUT_S, stands: flying } as const;
+  return { words: 'Hold to cut their flag', run: () => ask({ kind: ASKS.cutColours }), hold };
+}
+
+/** A deck's goals in words, on the place's line: its crew cut down of those that must be, its flag and its captain. */
+export function goalsWords(goals: DeckGoals | null | undefined): string {
+  if (!goals) return 'Defeat the crew';
+  const captain = { below: 'Captain below', up: 'Captain on deck', fallen: 'Captain down' }[goals.captain];
+  const crew = `Crew ${Math.min(goals.fallen, goals.needed)} of ${goals.needed}`;
+  return [crew, goals.cut ? 'Flag cut' : 'Flag flying', captain].join(' · ');
+}
 
 /** How the player is stood on foot on its deck: `Foot.onDeck`, handed in, so tests of the deck run without the land's
  *  scene on foot. */
@@ -197,10 +226,14 @@ export class DeckFight {
     // What floats for the player as they board, so a hold won while the fight stands up is told apart from it.
     const before = new Set(sea.flotsam.map((piece) => piece.id));
     let heard: DeckSea['hearDeck'] = null;
-    const foot = await stand(onBoarded, deckNode(hullDeck, 'The deck', side), deckFloats(hullDeck), (received) => {
+    const flying = () => sea.deck?.goals.cut === false;
+    const uses = (x: number, y: number, ask: (asked: GearAsk) => void) =>
+      coloursUse(sea.deck?.goals, [x, y], ask, flying);
+    const link = (received: (snapshot: Snapshot) => void) => {
       [sea.hearDeck, heard] = [received, received];
       return deckLink(sea, boarder);
-    });
+    };
+    const foot = await stand(onBoarded, deckNode(hullDeck, 'The deck', side), deckFloats(hullDeck), link, { uses });
     const fight = new DeckFight(foot, boarder, hullDeck, sea, near);
     [fight.before, fight.heard, fight.tickSeconds] = [before, heard, context.movement.tickSeconds];
     return fight;
@@ -219,6 +252,11 @@ export class DeckFight {
     return ticks === null || ticks === undefined ? null : Math.ceil(ticks * this.tickSeconds);
   }
 
+  /** Its goals, as the sea last told them; none before it has. */
+  get goals(): DeckGoals | null {
+    return this.sea.deck?.goals ?? null;
+  }
+
   /** What its hold laid for the player once its crew fell, as the room gave it; null before. */
   get take(): readonly SeenFlotsam[] | null {
     return this.taken;
@@ -234,6 +272,10 @@ export class DeckFight {
     // Its hold lays its pieces the tick its crew falls: those new since then are its take.
     if (this.holdLeft === null) this.before = new Set(this.sea.flotsam.map((piece) => piece.id));
     else this.taken ??= this.sea.flotsam.filter((piece) => !this.before.has(piece.id));
+    // Its deck won, the crew left gave up: their weapons dropped.
+    if (this.holdLeft !== null)
+      for (const kept of this.foot.fight.foes.values())
+        if (kept.faction === GREY_TITHE) this.foot.foes.disarm(kept.id, kept.type);
     return this.foot.frame(controls, seconds, clock, how);
   }
 

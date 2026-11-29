@@ -215,6 +215,8 @@ fn naval_parts(event: &Event) -> Option<NavalParts> {
         Event::Boarding { ship } => (BOARDING, ship, 0, 0, 0, none, none, 0.0),
         // A ball's splash is told with its shot's.
         Event::Splash { .. } => return None,
+        // A fleet room holds no deck to cut colours on.
+        Event::ColoursCut { .. } => return None,
     })
 }
 

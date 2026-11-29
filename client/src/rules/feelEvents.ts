@@ -9,7 +9,8 @@ export const PIECES = ['crate', 'barrel', 'chest'] as const;
 /** What the sea's fights tell beside the World Editor's events, each on the fight's tick it happened on: a ball's
  *  splash (x, y), a ball that struck a ship (where, in its own frame), a sail torn away (its sail index, as its
  *  manifest lists them), a mast fallen (0 fore to aft), its colours struck, its going down, a piece of what floats laid
- *  (by its number) or gathered (by a player's number), and players gone aboard it. Ships go by the view's numbers. */
+ *  (by its number) or gathered (by a player's number), players gone aboard it, and its colours cut down by a boarder.
+ *  Ships go by the view's numbers. */
 export type NavalEvent =
   | { kind: 'Splash'; tick: number; at: [number, number] }
   | { kind: 'Hit'; tick: number; ship: number; at: Point; part: (typeof PARTS)[number] }
@@ -19,7 +20,8 @@ export type NavalEvent =
   | { kind: 'Sinking'; tick: number; ship: number }
   | { kind: 'Flotsam'; tick: number; id: number; at: [number, number]; kind_of: (typeof PIECES)[number] }
   | { kind: 'Gathered'; tick: number; id: number; by: number }
-  | { kind: 'Boarding'; tick: number; ship: number };
+  | { kind: 'Boarding'; tick: number; ship: number }
+  | { kind: 'ColoursCut'; tick: number; ship: number };
 
 /** The room's own events the feel reads, by the room's names: a ball's splash and hit come with its shot's events. */
 export type RoomEvent = Exclude<NavalEvent, { kind: 'Splash' | 'Hit' }>;

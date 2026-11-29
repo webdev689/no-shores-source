@@ -610,9 +610,10 @@ sails out from its berth ("Landings").
 - **Boarding** ([[Naval Combat]], "The fight on a struck deck, on the page"). In a fight, a captain who struck alongside
   (within 30 m, both under 2 m/s) is boarded with E. Once the sea room has the player on the captain's deck the view is
   theirs on foot there, as on land, among the captain's crew and beside every other boarder, the deck riding the
-  captain's ship on the swell; the place line names the ship, and once its crew has fallen it shows its minute's seconds
-  left and its hold's take. E, or the minute's end, brings the view back to the fight at the player's own helm; beaten
-  aboard, they wash up.
+  captain's ship on the swell; the place line names the ship and its line its goals ("Crew 1 of 3 · Flag flying ·
+  Captain below"), and E held within 2 m of its mast cuts its flag; once its goals are met it shows its minute's
+  seconds left and its hold's take. E, or the minute's end, brings the view back to the fight at the player's own helm;
+  beaten aboard, they wash up.
 - **Its hands.** Three figures stand in for the ship's hands ([[Crew]]): a human, a felid and a human in plain dress,
   each walking between spots on the Sloop's deck at 1.3 m/s and standing at each 2 to 7 s, on a leg the deck leaves
   clear and away from its wheel; seeded, so they walk the same however the frames fall.
@@ -666,21 +667,21 @@ sails out from its berth ("Landings").
   it sails on where the room has it, for its port.
 - **The sea's word** (`seaWord.ts`, [[Naval Combat]], "How a fight ends"). Each line stands as a notice (DFO's toast,
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
-  joined the fight.", its hull as the room tells it), a captain's colours struck ("The Tithe Brig’s colours are down.
-  …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
-  what one held goes to the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire.
-  Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship
-  lies where the room moored it, and once the landmass of that port city is open the player walks into its social space
-  behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing there as on
-  arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its build has a
-  crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair, which the panel
-  shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair: free, at rest
-  within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port
-  city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every
-  ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite
-  or Abyss sails the one sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The
-  ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
-  after a session, it lies where the room last kept it.
+  joined the fight.", its hull as the room tells it), a captain striking ("The Tithe Brig gives up. …"), the boarding
+  ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest."; what one held goes to
+  the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire. Your ship lies in its
+  roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship lies where the room
+  moored it, and once the landmass of that port city is open the player walks into its social space behind the veil, in
+  the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing there as on arriving (`flow.ts`,
+  `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its build has a crew) as the sea keeps
+  them, its voyage's state under "Now", and a Repair part: R asks for its repair, which the panel shows with its seconds
+  left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair: free, at rest within 3 km of a port
+  city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port city"). The chase's
+  meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every ship's name as well,
+  which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite or Abyss sails the one
+  sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The ship's voyage sails at
+  the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea after a session, it lies
+  where the room last kept it.
 - **Friendly ships** sail between the three port cities all the time ([[World Map]], "Traffic";
   `friendlyShips.ts`). The game asks the waters' rules where they are at world time, seconds since the Unix epoch by
   the browser's clock (the sea room sends none), four times a second within the sea view's reach of the ship (its far

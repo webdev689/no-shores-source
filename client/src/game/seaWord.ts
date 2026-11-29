@@ -30,16 +30,17 @@ export function fightAsk(sea: {
 }
 
 /** A control pressed on a struck ship's deck (`pressed` says which; `escape` for Escape): Use asks the sea (to leave
- *  the won deck), Respawn respawns, and Escape is the game's; every other is the fight's on foot, so the sea's own (a
- *  voyage, the pace, the map) wait. Answers whether it was taken here. */
+ *  the won deck), else does what E does on foot there (its colours cut at their mast); Respawn respawns, and Escape is
+ *  the game's; every other is the fight's on foot, so the sea's own (a voyage, the pace, the map) wait. Answers
+ *  whether it was taken here. */
 export function deckKey(
   pressed: (id: 'use' | 'respawn') => boolean,
   escape: boolean,
-  sea: Parameters<typeof fightAsk>[0] | null,
+  sea: (Parameters<typeof fightAsk>[0] & { readonly boarding: { readonly foot?: { use(): void } | null } }) | null,
   respawn: () => void,
 ): boolean {
   if (!sea?.boarding.onDeck || escape) return false;
-  if (pressed('use')) fightAsk(sea);
+  if (pressed('use') && !fightAsk(sea)) sea.boarding.foot?.use();
   else if (pressed('respawn')) respawn();
   return true;
 }
@@ -61,15 +62,13 @@ export interface WordsOf {
 /** The lines the sea's word since it was last taken says to the player. */
 export function linesOf(told: readonly (readonly number[])[], naval: readonly NavalEvent[], words: WordsOf): string[] {
   const lines: string[] = [];
-  const whose = (ship: number) => {
+  const gaveUp = (ship: number) => {
     const name = words.nameOf(ship);
-    return name ? `the ${name}’s` : 'its';
+    return name ? `the ${name} gives up` : 'it gives up';
   };
   for (const event of naval) {
     if (event.kind === 'Struck')
-      lines.push(
-        capital(`${whose(event.ship)} colours are down. Come alongside and press ${boundWord('use')} to board.`),
-      );
+      lines.push(capital(`${gaveUp(event.ship)}. Come alongside and press ${boundWord('use')} to board.`));
     if (event.kind === 'Boarding') {
       const name = words.nameOf(event.ship);
       lines.push(name ? `Boarders away to the ${name}.` : 'Boarders away.');

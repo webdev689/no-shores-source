@@ -24,6 +24,7 @@ interface Held {
 
 /** Whether the room still stands what a hold does for the player: its node, or its chest or container. */
 function stands(gear: GearState, use: HeldUse): boolean {
+  if (use.stands) return use.stands();
   if (use.kind === 'node') return gear.nodes.some((node) => node.index === use.index);
   const finds = [...(gear.chests ?? []), ...(gear.searchables ?? [])];
   return finds.some((find) => find.number === use.index);

@@ -1,8 +1,8 @@
 //! The decks players board: each captain who struck and was boarded holds a deck room (`deck_fight`), stepped by the
-//! sea, where its boarders fight its crew on foot. Clearing its deck opens its hold: what floats, twice over, every
-//! chest a rank higher still, for each boarder. It is scuttled once the last of them has left its deck; boarders all
-//! beaten there wash up at the nearest port city, their ships moored there with their hurts, and it is scuttled
-//! with no one aboard.
+//! sea, where its boarders fight its crew on foot. Its goals met (`deck_goals`), its hold opens: what floats, twice
+//! over, every chest a rank higher still, for each boarder. It is scuttled once the last of them has left its deck;
+//! boarders all beaten there wash up at the nearest port city, their ships moored there with their hurts, and it is
+//! scuttled with no one aboard.
 
 use super::Sea;
 use crate::battle::Sank;
@@ -209,8 +209,9 @@ impl Sea {
         }
     }
 
-    /// Each deck's tick: its room steps; a crew all fallen opens its hold for its boarders, once, each boarder's quest
-    /// log told its deck was taken; boarders all down wash up at the nearest port city and leave their fight.
+    /// Each deck's tick: its room steps, its colours cut are told to its fight, and its goals met open its hold for its
+    /// boarders, once, each boarder's quest log told its deck was taken; boarders all down wash up at the nearest port
+    /// city and leave their fight.
     pub(super) fn tick_decks(&mut self) {
         let mut index = 0;
         while index < self.decks.boarded.len() {
@@ -224,7 +225,12 @@ impl Sea {
             // Its day is the sea's, so a boarder's gear carries the day's bounties and is sent again as it turns.
             deck.room.set_minute(self.minute);
             deck.room.tick();
-            if deck.won_at.is_none() && deck.room.cleared() {
+            if deck.room.take_colours_cut() {
+                let hostile = deck.hostile.id;
+                self.fights.cut_colours(hostile);
+            }
+            let deck = &mut self.decks.boarded[index];
+            if deck.won_at.is_none() && deck.room.goals_met() {
                 deck.won_at = Some(self.clock);
                 // Its hold is its boarders', on top of the lot each who fought it takes when it goes down.
                 let players: Vec<PlayerId> = deck.aboard.keys().copied().collect();
@@ -332,6 +338,15 @@ impl Sea {
     /// Each deck boarded, to take its room's happenings for its snapshot.
     pub fn decks_mut(&mut self) -> &mut [Boarded] {
         &mut self.decks.boarded
+    }
+}
+
+impl crate::battle::Fights {
+    /// The colours of the captain who sailed at sea as `hostile` were cut down on its deck: its fight is told.
+    pub(crate) fn cut_colours(&mut self, hostile: u32) {
+        if let Some((fought, ship)) = self.holding(hostile) {
+            fought.pending.push(naval::fight::Event::ColoursCut { ship });
+        }
     }
 }
 

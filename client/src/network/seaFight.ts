@@ -66,7 +66,7 @@ export { type NavalEvent, PARTS, PIECES } from '../rules/feelEvents.ts';
 /** A sea fight's view: the World Editor's fight view, and what the sea's fights tell beside it. */
 export type SeaFightView = FightView & { naval: NavalEvent[] };
 
-/** One of the sea's own events from its numbers (its kind, 11 to 19, read already), reading on with `next`; none for a
+/** One of the sea's own events from its numbers (its kind, 11 to 20, read already), reading on with `next`; none for a
  *  kind that is not one of them. */
 export function navalEventOf(kind: number, next: () => number): NavalEvent | null {
   const named = <T>(names: readonly T[]): T => {
@@ -93,6 +93,8 @@ export function navalEventOf(kind: number, next: () => number): NavalEvent | nul
       return { kind: 'Gathered', tick: next(), id: next(), by: next() };
     case 19:
       return { kind: 'Boarding', tick: next(), ship: next() };
+    case 20:
+      return { kind: 'ColoursCut', tick: next(), ship: next() };
     default:
       return null;
   }

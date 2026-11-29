@@ -30,7 +30,7 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
     { kinds, ports: ['Overlook', 'Sunspire', 'Rimeholt'], nameOf: (ship) => names.get(ship) ?? null },
   );
   assert.deepEqual(lines, [
-    'The Tithe Brig’s colours are down. Come alongside and press E to board.',
+    'The Tithe Brig gives up. Come alongside and press E to board.',
     'Boarders away to the Tithe Brig.',
     'Your ship went down. Washed up at Sunspire. Your ship lies in its roadstead.',
     'Gathered a chest: nothing fit.',

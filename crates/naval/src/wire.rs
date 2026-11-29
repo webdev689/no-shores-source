@@ -158,6 +158,7 @@ fn event_numbers(event: &Event, tick: f64, seen: &impl Fn(ShipId) -> f64) -> Opt
         Event::Flotsam { id, at: [x, y], kind } => vec![17.0, tick, f64::from(id), x, y, piece(kind)],
         Event::Gathered { id, by } => vec![18.0, tick, f64::from(id), f64::from(by)],
         Event::Boarding { ship } => vec![19.0, tick, seen(ship)],
+        Event::ColoursCut { ship } => vec![20.0, tick, seen(ship)],
     })
 }
 

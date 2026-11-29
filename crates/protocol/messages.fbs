@@ -126,6 +126,14 @@ table Deck {
   hull: ubyte;
   snapshot: [ubyte];
   hold_left: short = -1;
+  // Its goals: how many of its crew have fallen of those that must, its captain (0 below deck, 1 up, 2 fallen),
+  // whether its colours are cut, and where their mast stands on its deck (x, y in its frame).
+  crew_fallen: ubyte;
+  crew_needed: ubyte;
+  captain: ubyte;
+  colours_cut: bool;
+  colours_x: double;
+  colours_y: double;
 }
 
 // What the sea tells one player this tick beside their fight's view: one event in the naval crate's numbers

@@ -1,9 +1,11 @@
 //! A captain's deck as a room, for the players who board it to fight its crew on foot by the land combat's own rules:
 //! a node's room whose floor is its deck's grid of heights (in its own frame, a wall off its planks), its ring the
 //! deck's bounds, its spawns at its rails amidships where boarders come over its side (clear of its masts, which stand
-//! on its middle line), and its faction's deck crew for its rank standing along its deck at its level (`foes::crews`).
+//! on its middle line), its faction's deck crew for its rank standing along its deck at its level (`foes::crews`), and
+//! its captain below deck until its goals bring it up (`deck_goals`).
 
 use crate::deck::Deck;
+use crate::deck_goals::{Captain, Goals};
 use crate::floor::Floor;
 use crate::{PlayerId, Room};
 use ::foes::Rank;
@@ -41,7 +43,9 @@ impl Room {
         let section = Section { ring, spawns: vec![rail_spot(deck, 1.0), rail_spot(deck, -1.0)], falls_kill: false };
         let mut room = Room::node(Floor::Deck(Box::new(deck.heights.clone())), Vec::new(), section);
         let crew = ::foes::crews::deck_crew(faction, rank);
-        room.foes_most = crew.len();
+        let captain = ::foes::crews::deck_captain(faction, rank);
+        room.foes_most = crew.len() + usize::from(captain.is_some());
+        let mut stood = Vec::new();
         for (nth, (number, rank)) in crew.into_iter().enumerate() {
             let Some(foe_type) = ::foes::foe_type(number) else { continue };
             let along = -CREW_FROM_M - CREW_APART_M * (nth / 2) as f64;
@@ -51,7 +55,10 @@ impl Room {
             // Each faces aft, toward the boarders.
             let id = room.stand_foe(foe_type, rank, spot, core::f64::consts::PI, None);
             room.gird(id, level, None);
+            stood.push(id);
         }
+        let below = captain.map(|(foe_type, rank)| Captain::Below { foe_type, rank, level, at: deck.helm });
+        room.goals = Some(Goals::new(stood, below, deck.colours));
         room
     }
 

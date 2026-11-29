@@ -108,13 +108,27 @@ pub fn sea_snapshot_bytes(
     let each: Vec<_> = harbour
         .decks
         .iter()
-        .map(|(aboard, hull, snapshot, hold_left)| {
+        .map(|(aboard, hull, snapshot, hold_left, goals)| {
             let players: Vec<PlayerId> = aboard.iter().map(|(player, _)| *player).collect();
             let boarders: Vec<PlayerId> = aboard.iter().map(|(_, boarder)| *boarder).collect();
             let (players, boarders) = (Some(builder.create_vector(&players)), Some(builder.create_vector(&boarders)));
             let snapshot = Some(builder.create_vector(snapshot));
             let hold_left = hold_left.map_or(-1, |ticks| i16::try_from(ticks).unwrap_or(i16::MAX));
-            let args = messages::DeckArgs { players, boarders, hull: *hull, snapshot, hold_left };
+            let DeckGoalsSeen { fallen: crew_fallen, needed: crew_needed, captain, cut: colours_cut, colours } = *goals;
+            let [colours_x, colours_y] = colours;
+            let args = messages::DeckArgs {
+                players,
+                boarders,
+                hull: *hull,
+                snapshot,
+                hold_left,
+                crew_fallen,
+                crew_needed,
+                captain,
+                colours_cut,
+                colours_x,
+                colours_y,
+            };
             messages::Deck::create(&mut builder, &args)
         })
         .collect();
@@ -230,5 +244,30 @@ pub struct IsleSeen {
 }
 
 /// A deck boarded as the snapshot carries it: each boarder's number at sea with theirs on its deck, its hull, its deck
-/// room's snapshot, and the sea's ticks its won deck holds its boarders yet (none while its crew still fights).
-pub type SeaDeck = (Vec<(PlayerId, PlayerId)>, u8, Vec<u8>, Option<u64>);
+/// room's snapshot, the sea's ticks its won deck holds its boarders yet (none while its crew still fights), and its
+/// goals.
+pub type SeaDeck = (Vec<(PlayerId, PlayerId)>, u8, Vec<u8>, Option<u64>, DeckGoalsSeen);
+
+/// A deck's goals as its boarders are told them (`room::deck_goals`): its crew fallen of those that must fall, its
+/// captain (below, up or fallen), whether its colours are cut, and where their mast stands on its deck.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct DeckGoalsSeen {
+    pub fallen: u8,
+    pub needed: u8,
+    pub captain: u8,
+    pub cut: bool,
+    pub colours: [f64; 2],
+}
+
+impl DeckGoalsSeen {
+    /// The goals of a deck's room as its boarders are told them; all met in a room with no goals.
+    #[must_use]
+    pub fn of(room: &room::Room) -> Self {
+        let Some(goals) = room.deck_goals() else {
+            return Self { captain: room::deck_goals::CAPTAIN_FALLEN, cut: true, ..Self::default() };
+        };
+        let small = |count: usize| u8::try_from(count).unwrap_or(u8::MAX);
+        let (fallen, needed) = (small(room.crew_fallen()), small(goals.needed));
+        Self { fallen, needed, captain: room.captain_state(), cut: goals.cut, colours: goals.colours }
+    }
+}

@@ -94,6 +94,10 @@ pub enum Event {
     Boarding {
         ship: ShipId,
     },
+    /// Its colours were cut down on its deck by a boarder.
+    ColoursCut {
+        ship: ShipId,
+    },
 }
 
 /// The part of a ship a ball struck: its hull, a sail still set, or its rig where its sail is gone.

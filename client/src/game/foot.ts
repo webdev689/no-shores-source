@@ -96,7 +96,7 @@ export class Foot {
   readonly otherPlayers: OtherPlayers;
   private readonly otherGlides = new Glides();
   private readonly folkLoops = new WeakMap<Placed, PlacedLoop>();
-  private readonly foes: FoeFigures;
+  readonly foes: FoeFigures;
   private readonly effects = new FightEffects();
   /** The attack feel as made: the blows' arcs, hit-stops, the camera's kick and the lunge. */
   private readonly feel: AttackFeel;

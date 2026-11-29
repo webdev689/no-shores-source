@@ -57,6 +57,8 @@ export interface FeelShip {
   readonly rig: SailRig | null;
   readonly hull: number;
   readonly side: ShipSide;
+  /** Whether its colours keep flying while it lies struck, until a boarder cuts them down (a boardable ship at sea). */
+  readonly coloursFly?: boolean;
 }
 
 /** A sound the fight calls for, where (window metres), and how loud of its own level; or, with `kick`, a jar of the
@@ -192,7 +194,7 @@ export class FightFeel {
       const harm = rig?.harm;
       // What the view says before an event does: its canvas's hurt, its colours struck, its going down.
       harm?.wear(vessel.max_sail > 0 ? 1 - vessel.sail / vessel.max_sail : 0);
-      if (vessel.state === 'struck') harm?.strike(now);
+      if (vessel.state === 'struck' && !ship.coloursFly) harm?.strike(now);
       if (vessel.state === 'sinking') harm?.sink(now);
       const { middle, heading } = lying(vessel);
       const anchor = toWindow(middle);
@@ -275,7 +277,12 @@ export class FightFeel {
         ship?.rig?.harm.fellMast(event.mast, now, leeward(ship, windBearing));
         return [];
       }
-      case 'Struck':
+      case 'Struck': {
+        const ship = shipOf(event.ship);
+        if (!ship?.coloursFly) ship?.rig?.harm.strike(now);
+        return [];
+      }
+      case 'ColoursCut':
         shipOf(event.ship)?.rig?.harm.strike(now);
         return [];
       case 'Sinking':

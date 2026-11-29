@@ -9,6 +9,8 @@ import { Boarding } from './deckBoarding.ts';
 import type { DeckSea } from './deckFight.ts';
 import type { Foot, FootContext, FootFrame } from './foot.ts';
 import type { StandOnDeck } from './deckFight.ts';
+import type { Uses } from './footPlace.ts';
+import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import { type BindId, DEFAULTS } from '../player/binds.ts';
 import { deckKey, fightAsk } from './seaWord.ts';
 
@@ -70,13 +72,25 @@ function standOnFoot() {
     grid: 0,
     camera: 0,
     hands: false,
+    used: 0,
+    disarmed: [] as number[],
+    uses: null as Uses | null,
     stand: null as unknown as StandOnDeck,
   };
-  kept.stand = (context, _node, grid, open) => {
+  kept.stand = (context, _node, grid, open, place) => {
     kept.grid = grid.length;
     kept.camera = context.cameraBlocks?.length ?? 0;
+    kept.uses = place?.uses ?? null;
     open(() => undefined);
+    // A Tithe crewman (faction 1) and a hand of the boarder's.
+    const crew = new Map([
+      [7, { id: 7, type: 8, faction: 1 }],
+      [9, { id: 9, type: 18, faction: 0 }],
+    ]);
     const foot = {
+      fight: { foes: crew },
+      foes: { disarm: (id: number) => void kept.disarmed.push(id) },
+      use: () => void (kept.used += 1),
       frame: (_controls: unknown, _seconds: number, _time: number, how: { hands: boolean }) => (
         (kept.frames += 1),
         (kept.hands = how.hands),
@@ -99,6 +113,7 @@ const INPUT = {
 };
 const CONTEXT = { walker: { inFirstPerson: false }, movement: { tickSeconds: 1 / 60 } } as unknown as FootContext;
 const settle = () => new Promise((done) => setTimeout(done, 0));
+const GOALS: SeenDeck['goals'] = { fallen: 0, needed: 2, captain: 'below', cut: false, colours: [0, 0.2] };
 
 test('a struck captain alongside is boarded with E: the boarder stands on its deck, which rides its ship', async () => {
   const foot = standOnFoot();
@@ -112,7 +127,7 @@ test('a struck captain alongside is boarded with E: the boarder stands on its de
   assert.equal(fightAsk(atSea), 'board');
   assert.deepEqual(asked, ['board']);
   assert.equal(boarding.frame(sea, struck, INPUT), null, 'the sea has not said it is boarded yet');
-  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null };
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
   boarding.frame(sea, struck, INPUT);
   await settle();
   assert.ok(foot.grid > 5 && sea.hearDeck, 'its deck’s grid stood on, its deck room heard');
@@ -122,7 +137,15 @@ test('a struck captain alongside is boarded with E: the boarder stands on its de
   const lying = { x: 20, y: 0, heading: 0.5, scale: 1, heave: 0.2, pitch: 0.01, roll: -0.03 };
   assert.deepEqual(shown.shot.eye, deckToWorld(lying, 0, 3, 2), 'the eye rides the ship');
   assert.deepEqual([shown.figures[0]?.x, shown.figures[0]?.y], deckToWorld(lying, 0, -2, 0.9).slice(0, 2));
-  assert.deepEqual([boarding.words?.place, boarding.words?.line], ['Tithe Sloop', 'Defeat the crew']);
+  assert.deepEqual(
+    [boarding.words?.place, boarding.words?.line],
+    ['Tithe Sloop', 'Crew 0 of 2 · Flag flying · Captain below'],
+    'its goals on the place’s line',
+  );
+  sea.deck = { ...sea.deck, goals: { ...GOALS, fallen: 2, captain: 'up', cut: true } };
+  boarding.frame(sea, struck, INPUT);
+  assert.equal(boarding.words?.line, 'Crew 2 of 2 · Flag cut · Captain on deck');
+  sea.deck = { ...sea.deck, goals: GOALS };
   assert.equal(fightAsk(atSea), null, 'E asks nothing while its crew fights');
   boarding.frame(sea, struck, INPUT);
   assert.equal(foot.arrived, 1, 'the boarder arrives on its deck once, as spawning into a place');
@@ -135,7 +158,7 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
   const boarding = new Boarding(CONTEXT, foot.stand);
   const view = fight('struck');
   sea.flotsam = [{ player: 1, id: 1, at: [0, 0], kind: 'barrel' }];
-  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null };
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
   boarding.frame(sea, view, INPUT);
   await settle();
   boarding.frame(sea, view, INPUT);
@@ -147,8 +170,10 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
     { player: 1, id: 3, at: [20, 0], kind: 'crate' },
     { player: 1, id: 4, at: [20, 0], kind: 'chest' },
   );
+  assert.deepEqual(foot.disarmed, [], 'its crew fight on');
   boarding.frame(sea, view, INPUT);
   assert.equal(boarding.won, true);
+  assert.ok(foot.disarmed.includes(7) && !foot.disarmed.includes(9), 'the crew left gave up, their weapons dropped');
   assert.equal(boarding.words?.place, 'Its deck is yours');
   assert.equal(boarding.words?.line, 'Its hold: 2 crates, a chest');
   assert.deepEqual(boarding.words?.hints.hints[0], ['use', 'Back to your ship · 60 s left']);
@@ -175,7 +200,7 @@ test('beaten aboard it, the boarder is let go of its deck as they wash up, and n
   const { sea } = seaRoom();
   const boarding = new Boarding(CONTEXT, foot.stand);
   const view = fight('struck');
-  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null };
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
   boarding.frame(sea, view, INPUT);
   await settle();
   assert.ok(boarding.frame(sea, view, INPUT));
@@ -198,6 +223,7 @@ test('two boarders of one deck each fight there as themselves: the page’s own 
     hull: 0,
     snapshot: new Uint8Array(),
     holdLeft: null,
+    goals: GOALS,
   };
   boarding.frame(sea, fight('struck'), INPUT);
   await settle();
@@ -221,7 +247,7 @@ test('on its deck the sea’s own controls wait: Use asks, Respawn respawns, Esc
     false,
     'off its deck the sea has its keys',
   );
-  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null };
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
   boarding.frame(sea, fight('struck'), INPUT);
   await settle();
   boarding.frame(sea, fight('struck'), INPUT);
@@ -251,13 +277,38 @@ test('on its deck the sea’s own controls wait: Use asks, Respawn respawns, Esc
     false,
     'Escape',
   );
+  assert.equal(
+    deckKey(keyed('e'), false, atSea, () => undefined),
+    true,
+  );
+  assert.deepEqual([asked, foot.used], [[], 1], 'while its crew fights, E does what it does on foot there');
   sea.deck = { ...sea.deck, holdLeft: 600 };
   boarding.frame(sea, fight('struck'), INPUT);
   assert.equal(
     deckKey(keyed('e'), false, atSea, () => undefined),
     true,
   );
-  assert.deepEqual(asked, ['leave-deck']);
+  assert.deepEqual([asked, foot.used], [['leave-deck'], 1]);
+});
+
+test('within 2 m of its mast, E held cuts its colours while they fly, and only then', async () => {
+  const foot = standOnFoot();
+  const { sea } = seaRoom();
+  const boarding = new Boarding(CONTEXT, foot.stand);
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
+  boarding.frame(sea, fight('struck'), INPUT);
+  await settle();
+  const asks: GearAsk[] = [];
+  const useAt = (x: number, y: number) => foot.uses?.(x, y, (asked) => asks.push(asked)) ?? null;
+  const use = useAt(1, 1.5);
+  assert.equal(use?.words, 'Hold to cut their flag');
+  assert.deepEqual([use?.hold?.kind, use?.hold?.seconds, use?.hold?.stands?.()], ['colours', 3, true]);
+  use?.run();
+  assert.deepEqual(asks, [{ kind: ASKS.cutColours }]);
+  assert.equal(useAt(0, 2.4), null, 'farther than 2 m from its mast');
+  sea.deck = { ...sea.deck, goals: { ...GOALS, cut: true } };
+  assert.equal(use?.hold?.stands?.(), false, 'a hold under way ends once they are cut');
+  assert.equal(useAt(1, 1.5), null, 'cut, nothing to hold');
 });
 
 test('a hold won while its deck stands up is still told apart from what floated for the player before', async () => {
@@ -265,7 +316,7 @@ test('a hold won while its deck stands up is still told apart from what floated 
   const { sea } = seaRoom();
   const boarding = new Boarding(CONTEXT, foot.stand);
   sea.flotsam = [{ player: 1, id: 1, at: [0, 0], kind: 'barrel' }];
-  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null };
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
   boarding.frame(sea, fight('struck'), INPUT);
   sea.deck = { ...sea.deck, holdLeft: 3_000 };
   sea.flotsam.push({ player: 1, id: 2, at: [20, 0], kind: 'chest' });
@@ -279,7 +330,7 @@ test('with the pad played last, the boarder fights on its deck with the pointer 
   const { sea } = seaRoom();
   const boarding = new Boarding(CONTEXT, foot.stand);
   const struck = fight('struck');
-  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null };
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
   const free = { ...INPUT, controls: { ...IDLE, locked: false } };
   boarding.frame(sea, struck, free);
   await settle();

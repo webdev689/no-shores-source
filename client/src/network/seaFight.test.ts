@@ -15,5 +15,7 @@ test('the sea’s own events reach the fight’s feel by its kinds; a ball’s s
   const hit = navalEventOf(12, read([40, 1, 4, -1, 2, 1]));
   assert.deepEqual(hit, { kind: 'Hit', tick: 40, ship: 1, at: [4, -1, 2], part: 'sail' });
   assert.equal(hit && feelOf(hit), null);
+  const cut = navalEventOf(20, read([40, 3]));
+  assert.deepEqual(cut && feelOf(cut), { kind: 'ColoursCut', tick: 40, ship: 3 });
   assert.equal(navalEventOf(99, read([])), null);
 });

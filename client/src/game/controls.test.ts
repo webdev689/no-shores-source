@@ -115,7 +115,7 @@ test("a press names its control's key as bound now, on the keys or the pad playe
     ports: [],
     nameOf: () => null,
   });
-  assert.deepEqual(lines, ['Its colours are down. Come alongside and press X to board.']);
+  assert.deepEqual(lines, ['It gives up. Come alongside and press X to board.']);
   BINDS.device = 'keys';
   BINDS.set(DEFAULTS);
 });

@@ -308,7 +308,7 @@ impl Fights {
     }
 
     /// The fight and number of the captain who sailed at sea as `hostile`, a ship of the sea's own numbering.
-    fn holding(&mut self, hostile: u32) -> Option<(&mut SeaFight, ShipId)> {
+    pub(crate) fn holding(&mut self, hostile: u32) -> Option<(&mut SeaFight, ShipId)> {
         self.list.iter_mut().find_map(|fought| {
             let id = fought.hostiles.iter().find(|(_, held)| held.id == hostile).map(|(id, _)| *id)?;
             Some((fought, id))

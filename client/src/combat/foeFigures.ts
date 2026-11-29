@@ -164,6 +164,13 @@ export class FoeFigures {
     });
   }
 
+  /** Draws the foe the room numbers `id`, of roster type `type`, with no weapon in hand or at its side: a deck's crew
+   *  that gave up, their weapons dropped. */
+  disarm(id: number, type: number): void {
+    const dress = this.dresses.get(type);
+    if (dress) this.dressed.set(id, { ...dress, outfit: { ...dress.outfit, right: null, left: null, drawn: false } });
+  }
+
   /** Every foe's card as an eye at `eye` sees it: gliding toward where the room last saw it (`frameTicks` the frame's
    *  share of ticks, each `tickSeconds` long), showing the move its fight holds it to, its loops played on from where
    *  the page's `clock` first had them, flashing as `flashes` say, edged while Exposed, and drawn as a page's attack

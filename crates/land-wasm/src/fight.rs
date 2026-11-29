@@ -157,6 +157,7 @@ fn event_json(event: &Event) -> Option<Value> {
         Event::Struck { ship } => json!({ "kind": "Struck", "ship": ship }),
         Event::Sinking { ship } => json!({ "kind": "Sinking", "ship": ship }),
         Event::Boarding { ship } => json!({ "kind": "Boarding", "ship": ship }),
+        Event::ColoursCut { ship } => json!({ "kind": "ColoursCut", "ship": ship }),
         Event::Flotsam { id, at, kind } => {
             json!({ "kind": "Flotsam", "id": id, "at": at, "kind_of": piece_name(kind) })
         }

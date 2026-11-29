@@ -41,9 +41,9 @@ Other ships show their hands and captain on deck ([[Ships Show Their People, and
   hull's class sends (two from a Sloop or a Schooner, three from a Brig, four from a Frigate) and as many more as the
   player's First Mate and perks lead aboard, never more than their ship has left. They fight the struck ship's crew on
   the players' side with a foe's own brain, as swordsmen of the deck roster at their ship's level, by gear's power as a
-  matched player's; a kill they have a hand in is their player's, and the deck is won once that crew is down whoever of
-  them stands. Each who falls is a man the player's ship has lost once the player is back aboard, or once they leave the
-  sea from that deck.
+  matched player's; a kill they have a hand in is their player's, and counts toward its deck's goals whoever of them
+  stands ([[Naval Combat]], "Its goals"). Each who falls is a man the player's ship has lost once the player is back
+  aboard, or once they leave the sea from that deck.
 
 ## Officers
 
