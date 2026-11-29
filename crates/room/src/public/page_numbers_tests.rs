@@ -82,6 +82,8 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "rechargeS": naval::boost::RECHARGE_S,
         "runOutS": naval::captain::aim::RUN_OUT_S,
         "runInDeg": naval::captain::aim::RUN_IN_DEG,
+        "broke": EventKind::Broke as u8,
+        "shotBreaksM": crate::dungeon_ground::breakables::SHOT_REACH_M,
     });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");

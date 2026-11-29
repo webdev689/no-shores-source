@@ -1,0 +1,277 @@
+//! What a player's hit breaks, as in Zelda and Diablo: the hidden vault's cracked walls, and the crates, light
+//! furniture, pots, urns and barrels a room stands. Each is a solid of the room's ground while it stands; any player's
+//! hit that reaches it, a swing, a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the
+//! room's chests are drawn again, each only once no living body stands where it stands. Foes' blows never break one.
+
+use crate::drops::Dropped;
+use crate::judging::EventKind;
+use crate::{Floor, Room};
+use combat::fighter::{Attack, FighterId};
+use combat::sight::{bearing, off};
+use combat::{Fighter, strike};
+use gear::finds::Smashed;
+use movement::TUNING;
+
+/// How near a shot's stop a breakable is broken by it, metres: an arrow stops at its face.
+pub const SHOT_REACH_M: f64 = 0.15;
+/// How far back from the point it is aimed at a swing's line is measured, so the line ends just short of the face it
+/// strikes (m).
+const SHORT_M: f64 = 0.05;
+
+/// What a breakable is: a cracked wall of the hidden vault, a wooden prop, a pot or an urn, or a barrel; numbered for
+/// the page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Wall = 0,
+    Wood = 1,
+    Clay = 2,
+    Barrel = 3,
+}
+
+/// A breakable: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's number among its ground's,
+/// whether it stands, and whether it waits to stand again.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Breakable {
+    pub kind: Kind,
+    pub at: [f64; 6],
+    pub solid: usize,
+    pub standing: bool,
+    pub waits: bool,
+}
+
+/// A room's breakables, its hidden vault's walls first, and the room whose walls they are.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Breakables {
+    pub list: Vec<Breakable>,
+    pub hidden: Option<usize>,
+}
+
+impl Breakables {
+    /// A dungeon room's: the solids its ground breaks, the hidden vault's walls first.
+    #[must_use]
+    pub fn of_dungeon(dungeon: &dungeon::Dungeon, ground: &crate::dungeon_ground::DungeonGround) -> Self {
+        let standing = |&(solid, kind, _): &(usize, Kind, Option<usize>)| Breakable {
+            kind,
+            at: ground.solids()[solid],
+            solid,
+            standing: true,
+            waits: false,
+        };
+        Breakables { list: ground.breakable.iter().map(standing).collect(), hidden: dungeon.hidden }
+    }
+
+    /// Whether the hidden vault is shut: it has walls, and every one stands.
+    #[must_use]
+    pub fn hidden_shut(&self) -> bool {
+        let mut walls = self.list.iter().filter(|each| each.kind == Kind::Wall).peekable();
+        walls.peek().is_some() && walls.all(|wall| wall.standing)
+    }
+
+    /// Each breakable broken, a bit each in the list's order, eight to a byte, lowest bit first: what the snapshot
+    /// carries. Empty with none.
+    #[must_use]
+    pub fn broken_bits(&self) -> Vec<u8> {
+        let mut bits = vec![0_u8; self.list.len().div_ceil(8)];
+        for (number, _) in self.list.iter().enumerate().filter(|(_, each)| !each.standing) {
+            bits[number / 8] |= 1 << (number % 8);
+        }
+        bits
+    }
+}
+
+/// How far a point lies from a box, across and up, 0 inside it.
+fn off_box(at: [f64; 3], [min_x, min_y, max_x, max_y, bottom, top]: [f64; 6]) -> [f64; 2] {
+    let gap = |value: f64, low: f64, high: f64| (low - value).max(value - high).max(0.0);
+    [libm::hypot(gap(at[0], min_x, max_x), gap(at[1], min_y, max_y)), gap(at[2], bottom, top)]
+}
+
+/// The point of a box's foot nearest a point across, on its bottom.
+fn nearest_foot(at: [f64; 3], [min_x, min_y, max_x, max_y, bottom, _]: [f64; 6]) -> [f64; 3] {
+    [at[0].clamp(min_x, max_x), at[1].clamp(min_y, max_y), bottom]
+}
+
+impl Room {
+    /// A player's swing: breaks each standing breakable its stroke reaches as it would reach a fighter standing at the
+    /// box's foot nearest the striker, its line clear to just short of that face.
+    pub(crate) fn break_by_swing(&mut self, striker: FighterId, fighter: &Fighter, attack: &Attack) {
+        if !self.players.contains_key(&striker) {
+            return;
+        }
+        let body = [fighter.body.x, fighter.body.y, fighter.body.z];
+        let reached: Vec<usize> = self
+            .standing_breakables()
+            .filter(|&(_, each)| {
+                let foot = nearest_foot(body, each.at);
+                let across = libm::hypot(foot[0] - body[0], foot[1] - body[1]);
+                let short = (across - SHORT_M).max(0.0) / across.max(1e-9);
+                let aimed = [body[0] + (foot[0] - body[0]) * short, body[1] + (foot[1] - body[1]) * short, foot[2]];
+                strike::reaches(fighter, attack, aimed, &self.blocks, &self.floor)
+            })
+            .map(|(number, _)| number)
+            .collect();
+        for number in reached {
+            self.break_one(number, striker);
+        }
+    }
+
+    /// A player's shot, orb or bolt at `at`: breaks each standing breakable within `reach` of it. Answers whether one
+    /// broke.
+    pub(crate) fn break_at(&mut self, owner: FighterId, at: [f64; 3], reach: f64) -> bool {
+        if !self.players.contains_key(&owner) {
+            return false;
+        }
+        let near = |each: &Breakable| {
+            let [across, up] = off_box(at, each.at);
+            libm::hypot(across, up) <= reach
+        };
+        let reached: Vec<usize> =
+            self.standing_breakables().filter(|(_, each)| near(each)).map(|(number, _)| number).collect();
+        for &number in &reached {
+            self.break_one(number, owner);
+        }
+        !reached.is_empty()
+    }
+
+    /// A player's Art over an area: breaks each standing breakable within `radius` of `at` across and `height` up or
+    /// down, and within `half` radians of `aim` where a cone is given.
+    pub(crate) fn break_near(
+        &mut self,
+        caster: FighterId,
+        at: [f64; 3],
+        (radius, height): (f64, f64),
+        cone: Option<(f64, f64)>,
+    ) {
+        if !self.players.contains_key(&caster) {
+            return;
+        }
+        let inside = |each: &Breakable| {
+            let [across, up] = off_box(at, each.at);
+            let foot = nearest_foot(at, each.at);
+            let ahead = cone.is_none_or(|(aim, half)| {
+                across < 1e-6 || off(aim, bearing([at[0], at[1]], [foot[0], foot[1]])) <= half
+            });
+            across <= radius && up <= height && ahead
+        };
+        let reached: Vec<usize> =
+            self.standing_breakables().filter(|(_, each)| inside(each)).map(|(number, _)| number).collect();
+        for number in reached {
+            self.break_one(number, caster);
+        }
+    }
+
+    fn standing_breakables(&self) -> impl Iterator<Item = (usize, Breakable)> + '_ {
+        self.finds.breakables.list.iter().copied().enumerate().filter(|(_, each)| each.standing)
+    }
+
+    /// Breaks one: its solid down, and every player told who broke which.
+    fn break_one(&mut self, number: usize, by: FighterId) {
+        let Some(each) = self.finds.breakables.list.get_mut(number) else { return };
+        each.standing = false;
+        let (solid, kind, at) = (each.solid, each.kind, each.at);
+        if let Floor::Dungeon(ground) = &mut self.floor {
+            ground.set_down(solid, true);
+        }
+        self.tell(EventKind::Broke, None, by, by, number as f64);
+        if kind == Kind::Wall {
+            self.walls_changed();
+        } else {
+            self.smashed(by, at);
+        }
+    }
+
+    /// A prop a player smashed: a container searchable for them pays its search as if searched, once, and is
+    /// searchable no more; and one time in five something more for them (`Character::smash`), thrown out of it as a
+    /// search's Vestige is, an Ammo box among the drops, a healing drink kept as a charge.
+    fn smashed(&mut self, by: FighterId, at: [f64; 6]) {
+        let same = |held: &crate::finds::Holder| held.iter().zip(at).all(|(one, other)| (one - other).abs() < 1e-6);
+        if let Some(holder) = self.finds.holders.iter().position(same) {
+            let searchable = self.finds.searchable.iter().find(|&&(each, _)| each == holder).map(|&(_, number)| number);
+            if let Some(number) = searchable.filter(|number| !self.opened_by(by).contains(number)) {
+                self.pay_find(by, number);
+            }
+            self.finds.searchable.retain(|&(each, _)| each != holder);
+        }
+        let (level, source, dice) = ((self.find_level(), self.difficulty), self.source, self.dice(by));
+        let Some(found) = self.players.get_mut(&by) else { return };
+        let smashed = found.character.smash(level, source, &dice);
+        found.gear_changed = true;
+        let body = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
+        let from = [f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3]), at[5]];
+        match smashed {
+            Smashed::Nothing | Smashed::Aurem(_) => {}
+            Smashed::Drink => found.fighter.charges = (found.fighter.charges + 1).min(combat::tuning::CHARGES),
+            Smashed::Ammo => self.lay(by, Dropped::AmmoBox, body, from),
+            Smashed::Vestiges(vestiges) => {
+                for what in crate::drops::spoils(vestiges, Vec::new()) {
+                    self.lay(by, what, body, from);
+                }
+            }
+        }
+    }
+
+    /// As the room's chests are drawn again: every broken breakable waits to stand again.
+    pub(crate) fn mend_breakables(&mut self) {
+        for each in self.finds.breakables.list.iter_mut().filter(|each| !each.standing) {
+            each.waits = true;
+        }
+    }
+
+    /// Each tick: each breakable waiting stands again once no living body reaches into its box, and, for the hidden
+    /// vault's walls, no living player stands in the vault.
+    pub(crate) fn keep_breakables(&mut self) {
+        if !self.finds.breakables.list.iter().any(|each| each.waits) {
+            return;
+        }
+        let feet = |fighter: &Fighter| [fighter.body.x, fighter.body.y, fighter.body.z];
+        let players: Vec<[f64; 3]> =
+            self.players.values().filter(|found| !found.fighter.dead()).map(|found| feet(&found.fighter)).collect();
+        let in_vault = self.finds.breakables.hidden.is_some_and(|hidden| {
+            let Floor::Dungeon(ground) = &self.floor else { return false };
+            players.iter().any(|body| ground.room_at_feet(*body) == Some(hidden))
+        });
+        // A foe in a smashed prop's place keeps it down too, so no solid stands up round a body.
+        let foes = self.foes.values().filter(|foe| !foe.fighter.dead()).map(|foe| feet(&foe.fighter));
+        let bodies: Vec<[f64; 3]> = players.iter().copied().chain(foes).collect();
+        let height = TUNING.height;
+        for number in 0..self.finds.breakables.list.len() {
+            let each = self.finds.breakables.list[number];
+            let held = bodies.iter().any(|&body| {
+                let [across, _] = off_box(body, each.at);
+                across < TUNING.radius && body[2] + height >= each.at[4] && body[2] <= each.at[5]
+            });
+            if !each.waits || held || (each.kind == Kind::Wall && in_vault) {
+                continue;
+            }
+            self.finds.breakables.list[number] = Breakable { standing: true, waits: false, ..each };
+            if let Floor::Dungeon(ground) = &mut self.floor {
+                ground.set_down(each.solid, false);
+            }
+            if each.kind == Kind::Wall {
+                self.walls_changed();
+            }
+        }
+    }
+
+    /// Whether the hidden vault is shut, every wall of its room standing.
+    #[must_use]
+    pub fn hidden_shut(&self) -> bool {
+        self.finds.breakables.hidden_shut()
+    }
+
+    /// A wall broken or stood again: every player's gear is sent again, its hidden chest shut or open.
+    fn walls_changed(&mut self) {
+        for found in self.players.values_mut() {
+            found.gear_changed = true;
+        }
+    }
+
+    /// The room's breakables, broken or standing, as the snapshot carries them (`Breakables::broken_bits`).
+    #[must_use]
+    pub fn broken_bits(&self) -> Vec<u8> {
+        self.finds.breakables.broken_bits()
+    }
+}
+
+#[cfg(test)]
+#[path = "breakables_tests.rs"]
+mod breakables_tests;

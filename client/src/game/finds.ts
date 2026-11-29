@@ -86,14 +86,15 @@ function nearest<Find>(finds: readonly Find[], off: (find: Find) => number): { f
   return best;
 }
 
-/** A chest as drawn: where it stands, the way it faces, the seconds since the player opened it (null shut), and
- *  whether it is a vault's. */
+/** A chest as drawn: where it stands, the way it faces, the seconds since the player opened it (null shut), whether
+ *  it is a vault's, and whether that vault is the hidden one's. */
 export interface ChestDrawn {
   readonly number: number;
   readonly at: readonly [number, number, number];
   readonly facing: number;
   readonly opened: number | null;
   readonly vault: boolean;
+  readonly hidden?: boolean;
 }
 
 /** How many of a dungeon's chests the player has opened of all it stands, as the place's words say it:
@@ -134,7 +135,8 @@ const CHEST_TOP_M = 0.66;
 const OVER_TOP_M = 0.15;
 
 /** The marks over the finds standing for a player (overheadMarks.ts draws them): a chest over each chest's lid, on
- *  its own ground; a glass over each container's top, over its box's middle. */
+ *  its own ground; a glass over each container's top, over its box's
+ *  middle. */
 export function findMarks(gear: GearState | null): Marked[] {
   const chests = (gear?.chests ?? []).map(({ at }): Marked => ({
     picture: CHEST_PICTURE,

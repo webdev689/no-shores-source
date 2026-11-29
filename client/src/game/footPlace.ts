@@ -176,6 +176,8 @@ export interface Held {
   reviving: readonly Reviving[];
   /** An Elite Dungeon's encounters as its room last said; null in any other room. */
   encounter: EncounterSeen | null;
+  /** In a dungeon, what a hit broke there, a bit each as its room last said (dungeonBreakables.ts). */
+  broken: readonly number[];
   /** At a guild's outpost, how many plots its room has stood (0 in any other room): its plot is read again on a
    *  change. */
   plots: number;

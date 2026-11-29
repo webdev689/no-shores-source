@@ -72,11 +72,24 @@ pub fn set_ring(x: f64, y: f64, radius: f64) -> bool {
 pub fn set_dungeon(text: &[u8]) -> bool {
     let Some((seed, style, blocks)) = crate::dungeon_door::asked(text) else { return false };
     let laid = dungeon::Dungeon::forge_within(seed, style, blocks);
-    let Some(floor) = Floor::of_dungeon(&laid) else { return false };
+    let unbroken = crate::dungeon_door::unbroken_of(text, &laid);
+    let Some(floor) = Floor::of_dungeon_room(&laid, &unbroken) else { return false };
     let pads = crate::dungeon_door::pads_of(text, &laid);
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
     keep_course(movement::Blocks::new(pads));
     true
+}
+
+/// Breaks down and stands again what a hit breaks in the dungeon predicted on, as the room's snapshot's bits say
+/// (`DungeonGround::set_broken`). Answers whether that ground is a dungeon's.
+pub fn set_broken(bits: &[u8]) -> bool {
+    FLOOR.with(|floor| match &mut *floor.borrow_mut() {
+        Floor::Dungeon(ground) => {
+            ground.set_broken(bits);
+            true
+        }
+        _ => false,
+    })
 }
 
 /// Keeps a Breach's run for predicting a fighter without a room: the dark (`Floor::Dark`, never climbed) under its
@@ -290,6 +303,17 @@ pub unsafe extern "C" fn fighter_dungeon(address: *const u8, length: usize) -> u
     u32::from(set_dungeon(unsafe { std::slice::from_raw_parts(address, length) }))
 }
 
+/// Breaks down what the snapshot's bits written at `address` say is broken in the dungeon predicted on
+/// (`set_broken`); 1 if that ground is a dungeon's.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes, as `reserve` gives.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fighter_broken(address: *const u8, length: usize) -> u32 {
+    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
+    u32::from(set_broken(unsafe { std::slice::from_raw_parts(address, length) }))
+}
+
 /// Keeps the passage zone asked for by the JSON written at `address` for predicting (`set_passage`); 1 if it was one,
 /// 0 if not.
 ///
@@ -391,3 +415,7 @@ pub extern "C" fn fighter_sizes() -> u32 {
     let byte = |size: usize| u32::try_from(size).unwrap_or_default() & 0xff;
     byte(FIGHTER_FLOATS) | byte(INTENT_FLOATS) << 8 | byte(GLANCE_FLOATS) << 16
 }
+
+#[cfg(test)]
+#[path = "breakables_door_tests.rs"]
+mod breakables_door_tests;

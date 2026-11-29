@@ -13,7 +13,7 @@ impl Room {
         self.quests.lore = Some(lore);
     }
 
-    fn lore(&self) -> &'static LoreDef {
+    pub(crate) fn lore(&self) -> &'static LoreDef {
         self.quests.lore.unwrap_or_else(gear::lore::lore)
     }
 

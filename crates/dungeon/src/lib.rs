@@ -14,6 +14,7 @@ mod fixtures;
 mod forge;
 mod furnish;
 pub mod hand_made;
+mod hidden;
 mod landmarks;
 pub mod lane;
 pub mod models;
@@ -161,6 +162,8 @@ mod descent_tests;
 mod dungeon_tests;
 #[cfg(test)]
 mod fixtures_tests;
+#[cfg(test)]
+mod hidden_tests;
 #[cfg(test)]
 mod landmarks_tests;
 #[cfg(test)]

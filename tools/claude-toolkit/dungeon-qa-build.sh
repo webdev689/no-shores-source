@@ -25,10 +25,21 @@ import os, pathlib
 # Reckoning with b ticks left; 8 starts Fury's clock with b ticks left (b <= 0: Fury b ticks in), the room's clock run
 # on first where it is too young for that, every stamp of the encounters moved on with it; 9 sets Litany a's show b
 # ticks in (30: its first rune half shown); 10 makes every player's health twenty times as deep and holds it whole
-# each tick while a is not 0, so a headless body outlives the awake Boss's blows; 11 stands the Boss and its post at (a, b), where a ward holds it.
+# each tick while a is not 0, so a headless body outlives the awake Boss's blows; 11 stands the Boss and its post at (a, b), where a ward holds it;
+# 12 breaks every breakable of a dungeon (its hidden vault's walls, its props), as a hit would, for a picture.
 QA_ENCOUNTER = '''    pub fn qa_encounter(&mut self, what: u32, a: f64, b: f64) {
         use crate::encounters::court::{ANCHOR_TICKS, FURY_FROM, RECKONING_WARNING, SLAM_EVERY, WARDS};
         let ticks = |left: f64| left.max(0.0) as u64;
+        if what == 12 {
+            for nth in 0..self.finds.breakables.list.len() {
+                let solid = self.finds.breakables.list[nth].solid;
+                self.finds.breakables.list[nth].standing = false;
+                if let crate::Floor::Dungeon(ground) = &mut self.floor { ground.set_down(solid, true); }
+            }
+            // The hidden vault's chest is sent again, now that its walls are down.
+            for found in self.players.values_mut() { found.gear_changed = true; }
+            return;
+        }
         if what == 10 {
             crate::QA_HEALTH.store(a != 0.0, core::sync::atomic::Ordering::Relaxed);
             for found in self.players.values_mut().filter(|_| a != 0.0) {
@@ -191,8 +202,8 @@ if os.environ.get('QA_NOFOES') == '1':
          '        let gone: Vec<_> = room.garrison.iter().skip(1).flat_map(|post| post.standing.clone()).collect();\n'
          '        room.send_away(&gone);\n'
          '        room.garrison.truncate(1);')
-    edit('crates/room/src/encounters.rs', '        count: usize,\n    ) -> usize {\n',
-         '        count: usize,\n    ) -> usize {\n        if count < usize::MAX {\n            let _ = (encounters, seal, spots);\n            return 0;\n        }\n')
+    edit('crates/room/src/encounters.rs', '        count: usize,\n        living: usize,\n    ) -> usize {\n',
+         '        count: usize,\n        living: usize,\n    ) -> usize {\n        if count < usize::MAX {\n            let _ = (encounters, of, spots, living);\n            return 0;\n        }\n')
 PY
 CARGO_TARGET_DIR="$out/target" cargo build -q -p room-wasm --target wasm32-unknown-unknown --release
 cp "$out/target/wasm32-unknown-unknown/release/room_wasm.wasm" "$out/room-qa.wasm"

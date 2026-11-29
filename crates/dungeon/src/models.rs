@@ -110,6 +110,20 @@ pub const HOLDERS: &[&[PropModel]] = &[
     GREAT_TOMBS,
 ];
 
+/// The families whose light pieces smash when hit, as Zelda's and Diablo's do: benches, chairs, small and side tables,
+/// low cabinets, shelves, racks and crates; a piece of them only up to `SMASHED_MOST` across and high.
+pub const SMASHED: &[&[PropModel]] =
+    &[BENCHES, CHAIRS, TABLES, SIDE_TABLES, CABINETS, SHELVES, STEP_SHELVES, WALL_RACKS, RACKS, CRATES, SMALL_CRATES];
+pub const SMASHED_MOST: [f64; 2] = [2.0, 1.6];
+
+/// Whether a piece by its model id smashes when hit.
+#[must_use]
+pub fn smashed(id: u32) -> bool {
+    let light =
+        |model: &&PropModel| model.width().max(model.depth()) <= SMASHED_MOST[0] && model.height() <= SMASHED_MOST[1];
+    SMASHED.iter().flat_map(|family| family.iter()).filter(light).any(|model| model.id == id)
+}
+
 /// The model with this id, if a family that holds things holds it.
 #[must_use]
 pub fn holder(id: u32) -> Option<PropModel> {

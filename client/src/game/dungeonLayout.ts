@@ -102,6 +102,10 @@ export interface DungeonLayout {
   readonly glows: readonly (readonly [number, number, number, number])[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
+  /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
+   *  barrel), its box and a prop's number among `props`, in the order the snapshot's bits name them; none in a passage
+   *  zone. */
+  readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
 }
 
 /** A solid: min x, min y, max x, max y, bottom and top. */
@@ -379,11 +383,34 @@ export function courseOf(layout: DungeonLayout): Block[] {
   ];
 }
 
+/** Each layout's hidden vault's walls as blocks, one object each, kept so a break lays its own flat. */
+const WALL_BLOCKS = new WeakMap<DungeonLayout, { -readonly [Key in keyof Block]: Block[Key] }[]>();
+
+/** The hidden vault's walls as blocks (the layout's breakables of kind 0), the same objects every time it is asked. */
+function wallBlocksOf(layout: DungeonLayout) {
+  const kept = WALL_BLOCKS.get(layout);
+  if (kept) return kept;
+  const walls = (layout.breakables ?? []).filter(([kind]) => kind === 0);
+  const made = walls.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
+  WALL_BLOCKS.set(layout, made);
+  return made;
+}
+
+/** Stands each of the hidden vault's walls as the snapshot's bits say (a bit each, the walls first): a broken one laid
+ *  flat at its foot, so the camera and the shots pass where its stones fell. */
+export function standWallBlocks(layout: DungeonLayout, bits: readonly number[]): void {
+  const walls = (layout.breakables ?? []).filter(([kind]) => kind === 0);
+  wallBlocksOf(layout).forEach((block, index) => {
+    const broken = (((bits[index >> 3] ?? 0) >> (index & 7)) & 1) === 1;
+    block.top = broken ? block.bottom : (walls[index]?.[1][5] ?? block.top);
+  });
+}
+
 /** The course, every cell of rock beside an open one on its storey (on the top storey standing over the ceilings,
- *  on any other up to the floor over it), and the slabs between storeys: what the camera keeps short of and the shots
- *  stop on. */
+ *  on any other up to the floor over it), the slabs between storeys, and the hidden vault's walls while they stand:
+ *  what the camera keeps short of and the shots stop on. */
 export function seenBlocks(layout: DungeonLayout): Block[] {
-  const blocks = courseOf(layout);
+  const blocks = [...courseOf(layout), ...wallBlocksOf(layout)];
   for (let storey = 0; storey < storeysOf(layout); storey++) {
     const bottom = floorOf(layout, storey);
     const top = storey === 0 ? ROCK_TOP_M : floorOf(layout, storey - 1);

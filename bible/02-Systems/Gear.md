@@ -273,7 +273,11 @@ number is one of [[Gear as Claude Shapes It]].
   resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 3 to 5 of the
   resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's vault's chest 150
   Aurem, 4 to 6 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
-  (`VAULT_CHEST`), under a Boss's drop; a container searched 8 Aurem, one of the resource one time in two and a
+  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 5 to 7 of the resource, a sure Vestige
+  coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
+  smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
+  a Minor's Vestige; a
+  container searched 8 Aurem, one of the resource one time in two and a
   Vestige one time in twenty, coloured as a Minor's. A harder voyage raises the Aurem and the chances of a Vestige and
   an item by its reward, as a kill's. None pays XP or Essence. It is of the island's band's middle, raised by
   the room's seas, and a full stock takes none of the resource while the rest is paid

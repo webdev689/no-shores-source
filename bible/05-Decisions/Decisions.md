@@ -520,6 +520,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[The Text Pass as Claude Makes It]]
 - [[Decorating and Homes as Claude Builds Them]]
+- [[The Hidden Vaults and Breakables as Claude Builds Them]]
 
 ## Replaced
 

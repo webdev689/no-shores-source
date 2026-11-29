@@ -138,7 +138,7 @@ interface Asked {
  * and the foes, other players, shots and events of its snapshots kept for drawing.
  */
 export class Fighting {
-  private readonly rules: CombatRules;
+  readonly rules: CombatRules;
   private readonly link: RoomLink;
   private prediction = new Prediction<Asked>();
   /** The link's welcomes the page has followed: one more means the player joined the room again. */

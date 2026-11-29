@@ -92,6 +92,7 @@ impl Dungeon {
             main_way: Vec::new(),
             vaults: Vec::new(),
             chest_rooms: Vec::new(),
+            hidden: None,
             torches: Vec::new(),
             frames: Vec::new(),
             pillars: Vec::new(),
@@ -142,7 +143,7 @@ impl Dungeon {
             let cell = dungeon.cell_of(squares[0], 0, x, y);
             dungeon.way_in = WallDoor { cell, side, room: dungeon.room_at(cell).unwrap_or(0) };
         }
-        let steps = dungeon.walk();
+        let mut steps = dungeon.walk();
         // The end: the last block's farthest walked room on its deepest storey a walk reaches.
         let last_block = owned.last().map_or(&[][..], Vec::as_slice);
         dungeon.end = last_block
@@ -157,6 +158,11 @@ impl Dungeon {
             .unwrap_or(0);
         debug_assert!(last_block.iter().any(|rooms| rooms.contains(&dungeon.end)), "the end lies in the last block");
         dungeon.main_way = dungeon.main_way_of(&steps);
+        // A dungeon with no room off its way that can be walled off gets one carved, walked to before it is lit.
+        let carved = dungeon.carve_vault();
+        if carved.is_some() {
+            steps = dungeon.walk();
+        }
         dungeon.portal = dungeon.portal_spot(&steps);
         // The portal's torches first: the rooms' keep clear of them.
         dungeon.flank_portal();
@@ -165,7 +171,11 @@ impl Dungeon {
                 dungeon.light(squares[number], storey, layout);
             }
         }
+        if let Some(room) = carved {
+            dungeon.light_carved(room);
+        }
         dungeon.vaults = dungeon.vaults_of();
+        dungeon.hide_vault();
         dungeon.name_rooms(seed);
         dungeon.place_landmarks(seed);
         dungeon.give_names();
@@ -273,15 +283,7 @@ impl Dungeon {
     /// but the way in's and the end, on the deepest storey it can, a dead end first, then the farthest along the walk.
     fn vaults_of(&self) -> Vec<usize> {
         let want = if self.squares.len() > VAULT_BLOCKS { 2 } else { 1 };
-        let on_way = |room: usize| self.rooms[room].cells.iter().any(|cell| self.main_way.contains(cell));
-        let mut off: Vec<usize> = (0..self.rooms.len())
-            .filter(|&room| room != self.way_in.room && room != self.end && !on_way(room))
-            .filter(|&room| self.rooms[room].walk != u32::MAX)
-            .collect();
-        off.sort_by_key(|&room| {
-            let found = &self.rooms[room];
-            (core::cmp::Reverse(found.storey), !self.dead_end(room), core::cmp::Reverse(found.walk), room)
-        });
+        let mut off = self.off_way_rooms();
         off.truncate(want);
         off
     }

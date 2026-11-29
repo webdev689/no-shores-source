@@ -15,6 +15,11 @@
       "id": "passages",
       "name": "The Passages",
       "motif": "lantern"
+    },
+    {
+      "id": "under-the-islands",
+      "name": "Under the Islands",
+      "motif": "key"
     }
   ],
   "books": [
@@ -537,6 +542,113 @@
           "text": "*Found pressed under the plinth of a lamp, its pages swollen with damp.*\n\n> GREY TITHE. RECKONING OF THE WAYS.\n> Saltmere, under the Saltgrass Downs.\n> Door at the end of the run: opened. Door found again: no.\n> Ways counted this week: forty one.\n> Ways counted last week: forty one.\n> The same ways: none.\n\nThe ground under Saltmere is longer than the chart. The Tithe have known it a long time, and they have written it down the way they write everything down, in columns, and never said it aloud. Their book has pages for places that are not on any chart. Every week someone tears the old pages out, because the places on them are no longer where the pages say.\n\nThe Tithe did not make the ways. The reckoner says so twice, plainly, as though someone had asked. They walk them, and count them, and stand guard wherever the counting is worth guarding. Who made them the book does not say. The column for it is ruled and left empty.\n\nWhat the book does say is this. About every fifth way down there is a lamp on a plinth of grey-green stone, in a ring of five standing stones. No quarry on Saltmere gives that stone. The lamps burn on nothing: no oil, no wick, no smell of either. Cold, they are grey. Touched, they go gold, and gold is for home.\n\n> Lamp lit at the fifth way. Not by us.\n> Reckoner stood in the ring. Reckoner was home.\n> Home is two hours' walk from the ring. Reckoner was home at once.\n> Twentieth way: lamp found cold. Not lit since the lanterns went out over the bay.\n> Under review.\n\nIn the margin, in a hand that is not the Tithe's, someone has written one line and pressed hard enough to tear the page.\n\n*Somebody is still keeping them.*\n\nYou lit one. The gold went down into the stone and stayed there, and for a moment the ground under the ground was quiet, as if it had been waiting to be counted by someone who was not the Tithe.",
           "found": {
             "kind": "lamp"
+          }
+        }
+      ]
+    },
+    {
+      "id": "what-the-walls-kept",
+      "category": "under-the-islands",
+      "name": "What the Walls Kept",
+      "cover": {
+        "colour": "#6b5a44",
+        "motif": "key"
+      },
+      "chapters": [
+        {
+          "id": "the-masons-mark",
+          "title": "The Mason's Mark",
+          "text": "*Cut small and deep into the back of a cracked wall, at the height of a kneeling man's eyes.*\n\nThree lines and a hook. The same mark stands behind every cracked wall under the islands, always at that height, always facing in. Whoever cut it meant it to be read by someone already inside.\n\nThe stone round it is dressed as finely as any hall above, and then broken on purpose. The cracks were not made by the years. They were made with a point and a mallet, one blow at a time, along lines drawn first in chalk. A little of the chalk is still there, in the deepest of them.\n\nSomeone built these rooms to be found. Not by everyone. By someone who would look twice at a wall.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "tithe-inventory",
+          "title": "An Inventory, Unfinished",
+          "text": "*A Grey Tithe ledger page, folded into a square and wedged under the chest's foot to keep it level.*\n\n> GREY TITHE. INVENTORY OF CHAMBERS NOT ON THE CHART.\n> Chamber behind the cracked wall, lower ways: one.\n> Contents: chest, one. Gold, not counted. Seal on the chest: not ours.\n> Wall: broken by the reckoner's own hand to enter. Wall found again next morning: whole.\n> Wall broken again. Wall found again: whole.\n> Reckoner to sleep in the chamber and watch the wall.\n> Reckoner slept. Wall whole.\n> Under review.\n\nThe last line is in another hand, smaller, pressed lightly as if the writer did not want to be heard.\n\n> Do not count the chests. They count back.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "mortar-and-salt",
+          "title": "Mortar and Salt",
+          "text": "The mortar between the stones is not lime. Scraped and put on the tongue it tastes of salt, and under the salt, of iron, the way a cut lip tastes.\n\nThe masons who laid it mixed sea water into it. Nobody on the islands builds that way; salt eats a wall from inside in a lifetime. These walls are older than any lifetime anyone can count, and the salt has not eaten them. It has grown into them, in fine white threads, like roots looking for something behind the stone.\n\nWhere a wall has been broken, the threads hang loose from the edges. Leave it a while and they reach for each other across the gap.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "the-girl-who-knocked",
+          "title": "The Girl Who Knocked",
+          "text": "*Scratched along the floor of the chamber with something sharp, the letters crowding toward the wall.*\n\ni knocked on every wall all the way down because Ma said the old places have rooms in them that hum. this one hummed. i hit it with the poker till the crack opened and i came in and it was dark and warm like the bread oven.\n\nthere is a box. i did not open it. it is not mine.\n\ni am writing this so the next one knows i was here first and i was good and did not take anything.\n\n~\n\nUnder it, cut much later and much deeper, in a grown hand:\n\n*She came back for it. She was right not to open it the first time.*",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "what-the-chests-are-for",
+          "title": "What the Chests Are For",
+          "text": "The chests behind the walls hold what any chest holds: coin, a weapon, a thing worth carrying home. They are always full. No one has ever seen who fills them.\n\nA smith on the Downs swore she would find out. She broke a wall, took everything, and sealed the doorway herself with good island stone and good island lime, and sat outside it for nine days with a lamp and a knife.\n\nOn the tenth morning her stone was gone, and the old cracked wall stood in its place, and through the cracks she could see the chest shine.\n\nShe did not break it again. She went home and told no one for thirty years, and when she told it at last she said the strange part was not the wall. The strange part was that she had been glad.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "the-lintel-verse",
+          "title": "The Lintel Verse",
+          "text": "*Carved along the underside of a lintel, so that it can only be read lying on the floor and looking up.*\n\n> What is kept is not hidden.\n> What is hidden is not lost.\n> Strike once for the ones who sealed it.\n> Strike twice and you are one of them.\n\nNo one agrees what the third line means. The Tithe have it copied in four places with four different marks of review beside it. A scholar of the Veiled says the masons were not keeping treasure in. They were keeping a habit alive: the habit of breaking a thing open to see what is inside, and putting it back for the next one.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "the-tally-on-the-door",
+          "title": "The Tally on the Door",
+          "text": "Inside one chamber the back of the cracked wall is covered in tallies, five strokes bound by a sixth, row under row, from the floor to as high as an arm can reach.\n\nEach row is cut by a different hand. Some are neat. Some go crooked, as if the one cutting them was laughing, or shaking. The newest are still pale.\n\nCount them and there are more than there are people on any island. Count them again the next run and there is one more row than there was, and one more than that, and none of the cuts is yours.\n\nRun your thumb along the last stroke. It is warm.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "red-in-the-cracks",
+          "title": "Red in the Cracks",
+          "text": "In the deepest vaults the cracks are not empty.\n\nHold a torch close and there is a colour at the back of them, a dull red, like a coal at the bottom of a grate. It does not flicker with the flame. It is not in the stone. It is behind the stone, a long way behind it, much farther than the wall is thick.\n\nThose who have seen the crystal take the living say it is the same red. Those who have not say it is the same red too, once they have looked at it long enough.\n\nThe masons knew. Every vault where the red shows has a second mark cut beside the first: three lines, a hook, and a circle round them all.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "the-keepers-reply",
+          "title": "The Keeper's Reply",
+          "text": "*A letter, folded small and tucked into the chest's hinge. The paper is new; the hand is very old.*\n\nYou keep asking who seals the rooms again after you break them. You leave notes. You leave chalk on the stones to see if they move. One of you left a bell on a string across the doorway, which was clever, and which we enjoyed.\n\nWe are not hiding from you. We are not anyone you would know. We are the ones who mend things in the dark because someone should, and we have done it so long that the mending does itself now, mostly, and we only watch.\n\nTake what is in the chest. It was put there for you. It was put there before you were born, and it will be put there again after.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "no-two-alike",
+          "title": "No Two Alike",
+          "text": "Every cracked wall is cracked differently. A Tithe copyist spent a year drawing them, one chamber after another, until her book was full of nothing but lines.\n\nAt the end of the year she laid the drawings out on the floor of the counting house, side by side, and stood on a chair to look down at them, and called for her clerk.\n\nThe cracks went on from one drawing to the next. Laid together in the order she had found them, every line met another line, and the lines made a shape. She did not say what shape. She burned the drawings before her clerk reached the top of the stair.\n\nThe Tithe have her book still. Every page in it is blank, and on every page, faintly, there is a fold where a drawing used to be.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "the-last-mason",
+          "title": "The Last Mason",
+          "text": "*Cut into the floor of a vault, each word spaced out, as if the one cutting it had all the time there was.*\n\n> I am the last who learned it from a hand and not from the stone.\n> When I am gone the walls will keep on mending.\n> They do not need me. They never did.\n> I stayed because I liked the sound a wall makes when it is opened by someone who was not sure it would open.\n> If you are reading this, you made that sound.\n> Thank you.\n\nBeside it lie a mallet and a point, the iron worn thin, the handles worn smooth in two places where two hands held them for a very long time. They are not there the next time the wall is broken. Something else is.",
+          "found": {
+            "kind": "hidden_vault"
+          }
+        },
+        {
+          "id": "what-the-walls-kept",
+          "title": "What the Walls Kept",
+          "text": "The walls kept rooms. The rooms kept chests. The chests kept coin and iron and the odd good thing, and that is what most people who break a wall go home with, and it is enough.\n\nBut the walls kept something else, and the masons wrote it down in every vault for anyone who reads the whole of it.\n\nThey kept the reason to look twice. Above the islands everything has been charted and counted and reviewed. Under them, the stone still keeps a door you are not shown, and it keeps it for anyone who stops, and looks, and strikes.\n\nYou struck. The crack ran. The wall came down and there was light behind it.\n\nIt will stand again. It always does. Next time, it is your mark the next one finds.",
+          "found": {
+            "kind": "hidden_vault"
           }
         }
       ]
