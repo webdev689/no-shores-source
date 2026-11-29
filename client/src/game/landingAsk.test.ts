@@ -74,10 +74,10 @@ test('a click that meets a sea island’s own ground asks to go ashore on it, ne
 test('the confirmation says what yes does: lands at once within reach, else makes for it, at no pace a view eases', () => {
   assert.deepEqual(askWords(DOCK, false), {
     title: 'Dock at Overlook?',
-    line: "Your ship will make for Overlook's harbour and dock there.",
+    line: "Your ship sails into Overlook's harbour and docks.",
     yes: 'Dock',
   });
-  assert.match(askWords(DOCK, true).line, /lies off Overlook's harbour/);
+  assert.match(askWords(DOCK, true).line, /lies off Overlook. It docks at once/);
   const ashore: LandingAim = { kind: 'ashore', coast: 'Cairnwatch', toward: [0, 0] };
   assert.equal(askWords(ashore, false).title, 'Go ashore on Cairnwatch?');
   assert.equal(askWords(ashore, false).line, 'No port here. Your ship sails in and you go ashore.');

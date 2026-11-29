@@ -249,4 +249,5 @@ The owner's answers on it:
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a refusal names only its reason ("No such fragment.", "Already
 pledged.", "Rank too low."); a full mailbox's letter says "Mailbox full: an old letter was let go."; the keepers' roles
-and words are one short line each.
+and words are one short line each. Shape away reads "Away until Friday."; a piece not kept or kept already, "Not owned."
+and "Already owned."

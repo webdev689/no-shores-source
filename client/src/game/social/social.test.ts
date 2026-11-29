@@ -41,7 +41,7 @@ test('what is typed is answered: the commands listed, one that is none, /r with 
   assert.ok(shown().includes(HELP[0] ?? ''), 'the commands, listed');
   assert.equal(open(), true, 'the field stays open');
   say('/dance');
-  assert.match(shown(), /There is no \/dance command/);
+  assert.match(shown(), /No \/dance command/);
   say('/r hello');
   assert.match(shown(), /No whispers yet\./);
   say('/w two words');

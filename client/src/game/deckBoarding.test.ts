@@ -151,7 +151,7 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
   assert.equal(boarding.won, true);
   assert.equal(boarding.words?.place, 'Its deck is yours');
   assert.equal(boarding.words?.line, 'Its hold: 2 crates, a chest');
-  assert.deepEqual(boarding.words?.hints.hints[0], ['use', 'Back to your ship · 60 s']);
+  assert.deepEqual(boarding.words?.hints.hints[0], ['use', 'Back to your ship · 60 s left']);
   assert.ok(!boarding.words?.hints.hints.some(([names]) => names === 'leave'), 'nothing to leave at sea');
   // Fallen there, Use does nothing, so the way back is not offered until they stand again.
   Object.assign(FRAME, { standing: { kind: 'dead' } });

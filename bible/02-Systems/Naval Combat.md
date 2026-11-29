@@ -417,7 +417,7 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   so a foe in a melee never fills the view (`cardStand`'s `nearest`, on land too). While the deck holds the player the
   fight's keys and pointer are the foot's.
   Won, the display says "Its deck is yours" over its hold's take as the room laid it ("Its hold: 2 crates, a chest"),
-  and the keys begin "E back aboard your ship · 45 s left"; E or the minute's end, the room has the boarder
+  and the keys begin "E back to your ship · 45 s left"; E or the minute's end, the room has the boarder
   back at their own ship's helm and the view is the sea's fight's again. Beaten, they wash up (below). On its deck
   every key but E, Enter (respawn), the menu's and Escape is the fight's on foot.
 - **Losing.** A player whose ship goes down, or who is beaten on a deck with no boarder left standing there, washes

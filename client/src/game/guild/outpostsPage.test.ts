@@ -175,7 +175,7 @@ test('abandoning from away asks only the accounts, never the room the player sta
   await settle();
   assert.deepEqual(asked, ['outpost/abandon']);
   frame();
-  assert.ok(shows().includes('The outpost is abandoned, 4,321 Aurem back.'), 'the amount the accounts answer');
+  assert.ok(shows().includes('Abandoned: 4,321 Aurem back.'), 'the amount the accounts answer');
 });
 
 test('by keys the plan is one Tab stop, its arrows move a cursor that shows the ghost and the law, and Enter places', async () => {

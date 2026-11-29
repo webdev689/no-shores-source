@@ -212,7 +212,7 @@ test('the confirmation asks in brass; its yesâ€™s press answers yes, and Cancelâ
   const card = root();
   assert.equal(card.id, 'sea:ask');
   assert.ok(byId(card, 'sea:ask-yes') && byId(card, 'sea:ask-no'));
-  assert.match(card.label ?? '', /^Dock at Overlook\? Your ship will make for/);
+  assert.match(card.label ?? '', /^Dock at Overlook\? Your ship sails into/);
   const press = (id: string) => {
     const box = ui.boxOf(id);
     assert.ok(box, id);

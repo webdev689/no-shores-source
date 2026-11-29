@@ -183,7 +183,7 @@ test('Exit to Menu and Exit to Desktop act only once held; the menu is the title
   assert.deepEqual(done.at(-1), 'close');
   await new Promise((wait) => setTimeout(wait, 600));
   page.frame();
-  assert.match(page.shows(), /Your browser keeps this tab open\. Close it to leave the game\./);
+  assert.match(page.shows(), /Close this tab to leave the game\./);
   page.settings.show('audio');
   page.frame();
   assert.ok(!page.shows().includes('Your browser keeps'), 'said once, until another tab is shown');
@@ -256,7 +256,7 @@ test('the accounts out of reach say so, with a press to ask them again', async (
   const settings = settingsAt('account', new AccountPanel(link, fakePage().page));
   await settle();
   settings.frame();
-  assert.match(settings.shows(), /Accounts unreachable: your character is not saved\. \| Try again/);
+  assert.match(settings.shows(), /No answer: your character is not saved\. \| Try again/);
   assert.equal(settings.ui.boxOf('account-name'), null, 'no fields with nothing to sign in to');
 });
 

@@ -165,10 +165,7 @@ test('fragments owned or sold are lit; the rest are sold from rank 1', () => {
 });
 
 test('what the ranks keep is read from the emblem’s and the dye’s own sources', () => {
-  assert.equal(
-    rankRewards(STORM),
-    'Rank 1 keeps their emblem. Rank 2 keeps their dye. Every rank from 3 leaves a package here.',
-  );
+  assert.equal(rankRewards(STORM), 'Rank 1: their emblem. Rank 2: their dye. A package at every rank from 3.');
 });
 
 test('no package is collected while ten Vestiges are carried', () => {

@@ -652,7 +652,7 @@ the factions' counters are in [[Factions]].
   dyes, the Tack's pieces and, while he is here, Shape's place and his wares (none twice in a week) with a player's gear
   while they stand in a social space, sends them again as the day turns or Shape comes, goes or moves, and a purchase is
   an ask like any other: 12 a smith's ware (its place in `node` and the day it was shown, which the gear message
-  carries, so one shown before the day turned is refused as "It is not sold here today"), 16 an Ammo crate, 56 a
+  carries, so one shown before the day turned is refused as "Not sold here today."), 16 an Ammo crate, 56 a
   cosmetic (its number in `item`), 57 a piece of Shape's (its place in `node` and in `item` the number the room sent
   with it as its `id`, `gear::shape::shown`: an Atheric's place in the catalogue's items, a rolled Legendary's a hash of
   the piece, so a page shown another piece than his week now draws there, another week's or one drawn again as the
@@ -789,8 +789,7 @@ Every item and Vestige keeps the content it came from (`gear::Source`), as the o
 [[The Playlist and Its Dungeons as Claude Shapes Them]]): the world, a faction, a dungeon, an Elite Dungeon, an Abyss
 Dungeon, a sea dungeon or a Breach. Its looks follow it ("Looks", below), and its card and its page name it ("From",
 capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a ship's
-module's, which keeps no look of a content. A Vestige's line says it too ("For the head, level 20, from an Abyss
-Dungeon.").
+module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss Dungeon.").
 
 - **The room's content** (`Room.source`): a patrol's dungeon, shared or a run at any tier, is a dungeon's; an Elite
   Dungeon's run at Normal or Elite an Elite Dungeon's, and at Abyss an Abyss Dungeon's; a sea island's dungeon a sea

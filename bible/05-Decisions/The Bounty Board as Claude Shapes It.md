@@ -54,4 +54,6 @@ The owner's answers on it:
 - [[What the Owner Kept, Walking the Open Questions]]
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a faction's condition reads "Pledged and wearing their cape";
-the board's refusals name only their reason ("Already taken.", "Not done yet.", "Already turned in.").
+the board's refusals name only their reason ("Already taken.", "Not done yet.", "Already turned in."). The board's own
+words read "Bounties from Overlook and its factions."; a faction's locked well, "Pledge at a faction’s counter to take
+its bounties."; before the prologue, "Opens after the prologue."

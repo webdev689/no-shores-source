@@ -18,7 +18,7 @@ status: in force
 
 ## What it settles
 
-- **A text pass over the whole game**: every line it shows a player.
+- **A comprehensive text pass across the entire game.**
 - **What can be one word or one statement is.** A Vestige names its slot ("Arms"), never "for your arms".
 - **How is Claude's**, under the owner's grant of autonomy: [[The Text Pass as Claude Makes It]].
 

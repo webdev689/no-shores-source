@@ -44,7 +44,7 @@ test('a trip to a full room puts the player back where they stood, told why', as
     fallback,
     (words) => said.push(words),
   );
-  const told = 'You could not reach Tidewall: the room is full.';
+  const told = 'Could not reach Tidewall: the room is full.';
   assert.deepEqual(instead, { flow: stood, told });
   assert.deepEqual(went, ['back'], 'never the hub');
   assert.deepEqual(said, [told], 'the veil says why while they go back');
@@ -61,8 +61,8 @@ test('should going back fail too, the player is taken to the hub, told both', as
   assert.deepEqual(instead, {
     flow: atHub,
     told:
-      'You could not reach Tidewall: the room is full. You could not go back either: the room could not be reached. ' +
-      'You are taken to Overlook.',
+      'Could not reach Tidewall: the room is full. Could not go back either: the room could not be reached. ' +
+      'Taken to Overlook.',
   });
 });
 
@@ -85,7 +85,7 @@ test('with no way back, a failed trip goes straight to the hub', async () => {
     () => undefined,
   );
   assert.deepEqual(went, ['hub']);
-  assert.equal(instead?.told, 'You could not reach Tidewall: the room is full. You are taken to Overlook.');
+  assert.equal(instead?.told, 'Could not reach Tidewall: the room is full. Taken to Overlook.');
 });
 
 test('only when the hub fails too does the trip fail, with its own error, for the veil to try again', async () => {

@@ -237,7 +237,7 @@ test('the muster offers the officers of the day for their wage, or says why ther
     ],
   );
   assert.deepEqual(musterOf(state({ ship: ship({}) }), 3), []);
-  assert.match(NO_OFFERS, /your faction/);
+  assert.match(NO_OFFERS, /Pledge to a faction/);
 });
 
 test("an officer's page names the perks they give, as a module's page does", () => {

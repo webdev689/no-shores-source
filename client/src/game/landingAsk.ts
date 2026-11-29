@@ -75,7 +75,9 @@ export function askWords(
   if (aim.kind === 'dock')
     return {
       title: `Dock at ${aim.port}?`,
-      line: near ? 'Docking shows what its island holds.' : `Your ship sails into ${aim.port}'s harbour and docks.`,
+      line: near
+        ? `Your ship lies off ${aim.port}. It docks at once.`
+        : `Your ship sails into ${aim.port}'s harbour and docks.`,
       yes: 'Dock',
     };
   if (aim.kind === 'isle')

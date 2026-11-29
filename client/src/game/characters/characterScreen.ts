@@ -156,7 +156,7 @@ export function openCharacters(
     const enter = async () => {
       if (busy !== null || typeof answer !== 'object' || !answer) return;
       const slot = chosen;
-      busy = answer.slots[slot] ? 'Entering the world...' : 'Making a new character...';
+      busy = answer.slots[slot] ? 'Entering the world…' : 'Making a new character…';
       said = null;
       // Another slot answered in play is the switch not made (a room took the character first): asked again.
       const heard = await persist(async () => {
@@ -173,7 +173,7 @@ export function openCharacters(
     const remove = async () => {
       if (busy !== null || typeof answer !== 'object' || !answer?.slots[chosen]) return;
       const slot = chosen;
-      busy = 'Deleting...';
+      busy = 'Deleting…';
       said = null;
       const heard = await persist(() => link.deleteCharacter(slot));
       busy = null;

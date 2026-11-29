@@ -58,7 +58,11 @@ test('a zone gone on to that refuses the dive as come by no way there sends the 
   const refused = () => Promise.reject(new Error(NO_WAY_HERE));
   assert.equal(await onwardOrBack(refused, async () => void went.push('back')), false);
   assert.deepEqual(went, ['back']);
-  await assert.rejects(onwardOrBack(refused, null), /cannot reach/, 'from the patrol zone, nowhere to go back to');
+  await assert.rejects(
+    onwardOrBack(refused, null),
+    /Unreachable from here/,
+    'from the patrol zone, nowhere to go back to',
+  );
   const full = () => Promise.reject(new Error(PASSAGE_FULL));
   await assert.rejects(
     onwardOrBack(full, async () => void went.push('back')),
@@ -71,7 +75,7 @@ test('a zone gone on to that refuses the dive as come by no way there sends the 
 test('a copy that shuts on the player for any other reason than full is not joined, and says why', async () => {
   const join = (name: string) =>
     Promise.resolve({ link: { shut: NO_WAY_HERE, close: () => undefined } as unknown as RoomLink, full: false, name });
-  await assert.rejects(joinPassage('passage-continent-1-w9-z3', join), /cannot reach/);
+  await assert.rejects(joinPassage('passage-continent-1-w9-z3', join), /Unreachable from here/);
 });
 
 test('a hollow’s foot boxes hold its dressing (cliffs, boulders, trees) as well as its pieces', () => {

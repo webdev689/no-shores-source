@@ -107,7 +107,7 @@ test('a player’s details open from their row and close back to it', async () =
   social.frame();
   assert.ok(asked.includes('details Bo'));
   assert.match(social.shows(), /Bo \| Level 3 · Overlook \| WHERE \| Overlook/);
-  assert.match(social.shows(), /They have not played online yet\./);
+  assert.match(social.shows(), /Not played online yet\./);
   social.click('roster-back');
   social.frame();
   assert.match(social.shows(), /FRIENDS/);

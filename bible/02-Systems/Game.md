@@ -186,7 +186,7 @@ aboard their ship, on the island's beach (online or alone,
 node at its arrival spot ([[The Audit's Leftovers Are Fixed as Claude Suggested]]; `travel.ts`, `tripBack.ts`). Should
 that fail too, or should the trip be one that sent them out of where they stood (a gate shut on them, their company
 fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. The veil says
-why while they go ("You could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
+why while they go ("Could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
 a toast for 8 s. Only when the hub fails too does the trip stay on the veil, saying why, and Enter tries it again; so
 does the first arrival, which has nowhere to go back to. A room past its sockets takes the join only to close it, saying
 the room is full, as a browser's WebSocket never reads a refused join's status.
@@ -562,8 +562,7 @@ sails out from its berth ("Landings").
   the ship at the room's pace until it takes the next. Once the room's word on the ship comes and its pace is not the
   one the ship is sailed at, a step it refused, the game asks it again with the ship's course, until the two agree
   (`paceToAskAgain`); a slower word with a hostile ship within 2.75 km is the room holding the ship, not a refusal.
-  While the pace is eased, and the room sails the ship at it, the voyage's line adds "Sailing at true speed while you
-  watch close."
+  While the pace is eased, and the room sails the ship at it, the voyage's line adds "True speed while you watch close."
 - **Sailing.** In the Oversea view a click on the sea plans a route round the land (`planSeaRoute`): on the open
   landmass's 2 km mask when both ends lie in its window, else on the whole frame's, and sails it at ×60. A destination
   set on the held map sails at ×200. There is no pace to choose. At sea level a click on the sea sets no course: the

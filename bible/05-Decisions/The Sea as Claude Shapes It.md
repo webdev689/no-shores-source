@@ -207,4 +207,4 @@ Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: the pirates, the
 coasts are gone; the Grey Tithe sails every hostile ship.
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a boarded deck's line reads "Defeat the crew", and the
-boarding's notice "Boarders away."
+boarding's notice "Boarders away to the Tithe Brig."

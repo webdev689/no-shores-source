@@ -175,5 +175,5 @@ The owner's answers on it:
 - [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]
 - [[What the Owner Kept, Walking the Open Questions]]
 
-Replaced in part by [[The Text Pass as Claude Makes It]]: the keepers' roles are one word or two ("Weapons", "Armour",
-"Mail", "Ships"), and their words one short line.
+Replaced in part by [[The Text Pass as Claude Makes It]]: the keepers' roles are short ("Weapons", "Armour", "Vestiges",
+"Storage", "Mail", "Ships", "Shapes"), and their words one short line.

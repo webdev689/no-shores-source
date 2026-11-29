@@ -112,7 +112,7 @@ async function opened(
 
 test("the Outposts page shows each outpost's plan, strongbox and stores, and a member there empties and takes", async () => {
   const { shows, click, asked } = await opened(2, outposts());
-  for (const part of ['OUTPOSTS', '1 of 2 outposts', 'Gull Cove · here', '240 / 1,440 Aurem · 30 an hour', 'Iron 16'])
+  for (const part of ['OUTPOSTS', '1 of 2 allowed', 'Gull Cove · here', '240 / 1,440 Aurem · 30 an hour', 'Iron 16'])
     assert.ok(shows().includes(part), `shows ${part}`);
   click(COLLECT_ID);
   click(takeId('iron'));
@@ -136,7 +136,7 @@ test('a founder there places a structure on free cells and the room is told; on 
     `room ${JSON.stringify({ kind: ASKS.outpostChanged })}`,
   ]);
   frame();
-  assert.ok(shows().includes('The War Table is placed. Deliver its materials to build it.'), shows());
+  assert.ok(shows().includes('The War Table placed. Deliver its materials.'), shows());
   assert.equal(ui.boxOf(kindId('lodge')), null, 'the Lodge opens at level 5');
   assert.ok(shows().includes("Captain's Lodge at level 5"));
 });
@@ -160,7 +160,7 @@ test('a member away from the outpost sees its plan but no press to build, delive
 test('standing at a site the guild has not raised, a founder raises an outpost there for its Aurem', async () => {
   const { click, shows, asked } = await opened(0, outposts({ at: 'salt-hythe-outpost' }));
   click(outpostTabId('salt-hythe-outpost'));
-  assert.ok(shows().includes('Salt Hythe is unclaimed.'));
+  assert.ok(shows().includes('Your guild has no outpost at Salt Hythe.'));
   assert.ok(shows().includes('The hall and Banner Standard stand at once'), shows());
   click(RAISE_ID);
   await settle();

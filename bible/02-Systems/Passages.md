@@ -410,7 +410,7 @@ The page says only what a choice or an act needs, in short words:
   ("The far mouth: reach it in time"), the zone beyond by name; on one line its kind ("Kindle", a lamp's "Lamp 3"),
   depth ("Depth 8"), foes' levels ("Foes 15-18", in the loss's colour where the strongest stands three or more over the
   player) and "Public way" where it lies on the week's public way; what its deal asks ("Light 3 dead lamps", "Hold the
-  ring 90 s"); its currents; and, shut, "Shut until this place's work is done.", the room's own words; E there goes on
+  ring 90 s"); its currents; and, shut, "Shut until the work here is done.", the room's own words; E there goes on
   through it once open. E held at the lamp lights it, its prompt ringed as the room counts the hold, with its second
   line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. The fourth lamp standing cold
   for one on Lanternfall's last step says "Kindle the lamp" ("The Tithe come while you hold"), and the tracker "Kindle

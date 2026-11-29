@@ -377,7 +377,7 @@ test('a tile reads to a screen reader what it pays and what pressing it does, an
   assert.match(label(PLEDGED, 'bounty-10'), /Pays 5,250 XP and 3,750 Lamplighters reputation\./);
   assert.match(label(PLEDGED, 'bounty-10'), /Counts now\./);
   assert.match(label({ ...PLEDGED, items: [] }, 'bounty-10'), /Counts while pledged and wearing their cape\./);
-  assert.match(label({ ...PLEDGED, prologueDone: false }, 'bounty-0'), /The bounty board opens after the prologue\./);
+  assert.match(label({ ...PLEDGED, prologueDone: false }, 'bounty-0'), /Opens after the prologue\./);
 });
 
 test('a faction’s kind drops its name’s “The”: Veiled bounty, Stormcallers bounty', () => {

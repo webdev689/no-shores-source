@@ -200,11 +200,7 @@ export class AccountPanel {
       ],
     });
     const who =
-      account === undefined
-        ? 'Loading…'
-        : account
-          ? accountWords(account)
-          : 'Accounts unreachable: your character is not saved.';
+      account === undefined ? 'Loading…' : account ? accountWords(account) : 'No answer: your character is not saved.';
     return [
       {
         width: 'grow',

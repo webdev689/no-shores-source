@@ -136,9 +136,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The text pass (#284)** ([[The Text Pass as Claude Makes It]]): tested offline only; no new line seen in a
-  running game. Left as they were: screen-reader labels mostly, and the currencies' "Armor" spelling, which is a
-  name.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
   draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the

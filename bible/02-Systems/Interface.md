@@ -427,9 +427,9 @@ below).
 
 ## How it works
 
-- **Words.** Each line the interface shows is one word or one statement: a thing named, not explained ("Arms,
-  level 20"), a refusal by its reason alone ("Already lit."), a full place as full ("Vestiges full."), and one case
-  said one way everywhere ("No answer. Try again.", "Connection lost: …", "Loading…")
+- **Words.** The interface's own lines (labels, refusals, notices, cards and rows) are each one word or one statement: a
+  thing named, not explained ("Arms, level 20"), a refusal by its reason alone ("Already lit."), a full place as full
+  ("Vestiges full."), and one case said one way everywhere ("No answer. Try again.", "Connection lost: …", "Loading…")
   ([[The Game's Words Come Down to One Word or One Statement]], [[The Text Pass as Claude Makes It]]).
 - **Roles.** Every surface plays a role, and the role says how it is painted and how it answers a press: a window
   (the carved frame with brass fittings at its corners, a grained ground, a hard drop), a panel, a button, a primary
@@ -952,16 +952,16 @@ never while a press is held. Each press is an ask the room answers.
   Appearance screen in the page's place, as the Art's diamond opens the Art's screen, the focus on the worn emblem. At
   its left the display: the player's figure alone, its whole height, turning a view every 1.2 s through the forge's
   five views and their mirrors (still with less motion asked for), in the dye worn; no horse, which is the Mount
-  slot's. The Character page's card for the button says so: "Emblem, Dye", and "Your horse and its barding are worn
-  in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
+  slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
+  go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass
-  with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the
-  horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head
-  stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece
-  keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and
-  the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back
-  to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
+  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
+  a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
+  head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
+  Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its
+  preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and the barding
+  tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back to the
+  button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
@@ -1696,7 +1696,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   times the room's height with its top 62% drawn, so the room's foot cuts them below the waist, never laid past an
   atlas layer; under them a ground lit in their colour (a faction's in its Art's element, the rest brass), darker
   toward every edge and deepest at the foot, a lighter slab at the right edged by a slanting line. At the foot of
-  their side, their role in small capitals spaced wide ("SMITH OF ARMS", "LEADER OF THE LAMPLIGHTERS"), their name in
+  their side, their role in small capitals spaced wide ("WEAPONS", "LEADER OF THE LAMPLIGHTERS"), their name in
   large bold capitals over a thin white rule, and their words in small dim type; over the name the line they are
   saying. At the top right their crest: a faction's emblem in its diamond with the player's reputation as a bar
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
