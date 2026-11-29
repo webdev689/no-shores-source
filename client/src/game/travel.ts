@@ -38,19 +38,25 @@ export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'>
   readonly hubLand: () => Promise<void>;
   /** Draws a landmass in place of the one shown: the one left, put back when the hub is not reached. */
   readonly showLandmass: (landmass: Playing['landmass']) => void;
+  /** The passage zone stood in joined again on its dive (`PassageGame.rejoin`); none outside one. */
+  readonly zoneBack: () => (() => Promise<void>) | null;
 }
 
-/** The way back to where the player stands now, joined again: the ship, an island's beach, a dungeon, a Breach's run,
- *  its gate's zone for the run it was joined for (so its room stands them in that run's company again), or a node. */
+/** The way back to where the player stands now, joined again: the ship, an island's beach, a passage zone on its dive,
+ *  a dungeon, a Breach's run, its gate's zone for the run it was joined for (so its room stands them in that run's
+ *  company again), or a node. */
 export function wayBackOf(
   game: Pick<
     TravelGame,
-    'playing' | 'goFoot' | 'ontoPatrol' | 'intoDungeon' | 'intoBreach' | 'goSea' | 'ashore' | 'backAshore'
+    'playing' | 'goFoot' | 'ontoPatrol' | 'intoDungeon' | 'intoBreach' | 'goSea' | 'ashore' | 'backAshore' | 'zoneBack'
   >,
 ): Refuge | null {
   const { flow, foot } = game.playing;
   if (onTheSea(flow)) return { flow: { mode: 'sea' }, go: game.goSea };
   if (flow.mode !== 'foot' || !foot) return null;
+  // A passage zone is joined as itself, not as the dungeon or the node it is laid as.
+  const zone = game.zoneBack();
+  if (zone) return { flow, go: zone };
   const [stood, { node, dungeon, text, seas, run, launchedFor }, held] = [flow, foot, game.ashore()];
   if (dungeon)
     return { flow: stood, go: () => game.intoDungeon({ node: dungeon.patrol, text }, dungeon, dungeon.layout, seas) };

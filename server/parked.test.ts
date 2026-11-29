@@ -115,7 +115,7 @@ test('an island’s room names its player to the seas as their character has the
   const [ann, guest] = [door.join(), door.join()];
   assert.ok(door.own(ann, 'ann'));
   const character = JSON.parse(door.character(ann) ?? '{}') as Record<string, unknown>;
-  const refit = { ...character, fleet: { ships: [{ hull: 0 }, { hull: 2 }], sailed: 2 }, xp: 40_000 };
+  const refit = { ...character, fleet: { ships: [{ hull: 0 }, { hull: 2 }], sailed: 2 }, xp: 54_500 };
   assert.ok(door.restoreCharacter(ann, JSON.stringify(refit)));
   assert.equal(door.named(ann), REFIT);
   assert.equal(door.named(guest), '', 'a player of no account is named by none');

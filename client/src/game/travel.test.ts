@@ -8,7 +8,7 @@ const zone = { id: 'drowned-vale', name: 'The Drowned Vale', spawns: [[0, 0]], c
 const stood = { mode: 'foot', node: zone.id } as const;
 
 /** A game standing on `zone` on foot, as `foot` says, whose ways back are each kept as they are asked. */
-function standing(foot: { run?: unknown; launchedFor: string | null }) {
+function standing(foot: { run?: unknown; launchedFor: string | null }, inZone = false) {
   const asked: { way: string; arriving?: AtEntrance }[] = [];
   const game = {
     playing: {
@@ -22,6 +22,7 @@ function standing(foot: { run?: unknown; launchedFor: string | null }) {
     goSea: async () => void asked.push({ way: 'sea' }),
     ashore: () => null,
     backAshore: async () => void asked.push({ way: 'ashore' }),
+    zoneBack: () => (inZone ? async () => void asked.push({ way: 'zone' }) : null),
     ontoPatrol: async (_patrol: NodeInfo, _facing: number, _seas: string, arriving?: AtEntrance) =>
       void asked.push(arriving ? { way: 'patrol', arriving } : { way: 'patrol' }),
   } as unknown as Parameters<typeof wayBackOf>[0];
@@ -42,4 +43,12 @@ test('a trip that fails from a zone joined for no run joins it again as any node
   const { game, asked } = standing({ launchedFor: null });
   await wayBackOf(game)?.go();
   assert.deepEqual(asked, [{ way: 'foot' }]);
+});
+
+test('a trip that fails from a passage zone joins that zone again on its dive, not the dungeon it is laid as', async () => {
+  const { game, asked } = standing({ launchedFor: null }, true);
+  const back = wayBackOf(game);
+  assert.deepEqual(back?.flow, stood);
+  await back?.go();
+  assert.deepEqual(asked, [{ way: 'zone' }]);
 });

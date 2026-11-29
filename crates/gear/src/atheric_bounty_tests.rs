@@ -147,3 +147,22 @@ fn a_zones_chance_of_the_lantern_rolls_only_on_its_first_cache_of_the_week() {
     character.lose_haul();
     assert!(character.roll_find(Zone { week: 10, ..at(16) }, None, &dice), "the next week it rolls again");
 }
+
+#[test]
+fn lanternfall_paid_with_its_slot_and_the_vault_full_is_kept_over_the_vaults_limit() {
+    let mut character = at_twenty();
+    character.atheric_bounties.held.insert("lanternfall".into(), (3, 0));
+    let kind = catalogue().named("lanternfall").expect("in the catalogue").kind;
+    for at in [crate::At::Carried, crate::At::Vault] {
+        let most = if at == crate::At::Vault { crate::character::VAULT_MOST } else { crate::character::CARRIED_MOST };
+        for _ in 0..most {
+            let id = character.take_id();
+            character.items.insert(id, (crate::Item::new(id, kind, Rarity::Normal, 1, kind.slot()), at));
+        }
+    }
+    let zone = Zone { island: SALTMERE, week: 9, zone: 0, depth: 20, level: 28 };
+    character.light_lamp(zone, 4, (60, 9), &Dice { seed: 7, tick: 0, player: 0 }).expect("lit");
+    assert!(character.atheric_bounties.finished.contains("lanternfall"));
+    let kept = character.items.values().find(|(item, _)| item.named.as_deref() == Some("lanternfall"));
+    assert_eq!(kept.map(|(_, at)| *at), Some(crate::At::Vault), "the item itself, never a Vestige");
+}

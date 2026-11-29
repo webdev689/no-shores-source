@@ -632,3 +632,35 @@ fn an_unkept_ship_puts_in_at_a_regions_anchorage_only_as_one_left_off_another_re
     assert!(sea.own(elsewhere, "account-2"));
     assert_eq!(sea.puts_in(elsewhere, by(WEIRLANDS)), Some(whole(CAIRN_HEIGHTS)));
 }
+
+#[test]
+fn a_dive_kept_by_the_sea_comes_off_a_captains_deck_with_its_boarder() {
+    let (mut sea, player) = met(20.0, Rank::Minor);
+    let start = gear::dive::Start {
+        island: "continent-1",
+        week: 2_900,
+        route: gear::dive::Route::Public,
+        mouth: 0,
+        zone: 0,
+        depth: 1,
+        lamp: None,
+        seas: gear::Difficulty::Normal,
+    };
+    let mut character = sailor();
+    character.story.prologue = true;
+    character.begin_dive(&start).unwrap();
+    sea.harbour.characters.insert(player, character);
+    let clock = sea.fights.of_mut(player).unwrap().0.fight.clock;
+    let vessel = vessel_mut(&mut sea, player, CAPTAIN);
+    vessel.damage.apply(Hurt { hull: vessel.damage.max_hull * 0.8, sail: 0.0, crew: 0.0, fire: false }, clock, 0.0);
+    if let Sailor::Captain(command) = &mut vessel.sailor {
+        command.struck_at = Some(clock);
+    }
+    sea.board(player).unwrap();
+    for foe in sea.decks.boarded[0].room.foes.values_mut() {
+        foe.fighter.action = combat::Action::Dead { elapsed: 0 };
+    }
+    ticks(&mut sea, HOLD_TICKS as usize + 2);
+    assert!(!sea.on_deck(player), "sent home off the deck");
+    assert!(kept(&sea, player).passage.is_some_and(|dive| dive.zone == 0), "the dive kept");
+}

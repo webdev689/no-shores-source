@@ -293,7 +293,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     );
   const { travel, behindVeil, retry, tell, wayOut } = startTravel({
     ...{ playing, hud, goFoot, goSea, showLandmass, intoDungeon, intoBreach, ontoPatrol },
-    ashore: () => ashore,
+    ...{ ashore: () => ashore, zoneBack: () => passages.rejoin() },
     backAshore: async (held) => {
       await goInto(() => isleFoot(held, ashoreWord));
       ashore = held;

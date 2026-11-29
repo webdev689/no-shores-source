@@ -368,7 +368,7 @@ fn a_weeks_public_way_is_one_zone_a_depth_each_reached_from_the_last() {
 }
 
 #[test]
-fn a_hold_is_never_laid_under_ground_in_a_style_with_no_room_for_its_ring() {
+fn a_hold_is_never_laid_under_ground_small_or_in_a_style_with_no_room_for_its_ring() {
     let mut holds = 0;
     for week in 2_900..3_160 {
         let web = Web::of(saltmere(), week);
@@ -377,6 +377,8 @@ fn a_hold_is_never_laid_under_ground_in_a_style_with_no_room_for_its_ring() {
                 holds += 1;
                 let laid = dungeon::style_of(style).expect("a style");
                 assert!(laid.lays_great_rooms(), "week {week} zone {}: a Hold in the {}", zone.number, laid.key);
+                // One block seldom lays a great room.
+                assert!(zone.size != crate::Size::Small, "week {week} zone {}: a small Hold under ground", zone.number);
             }
         }
     }
@@ -398,7 +400,19 @@ fn a_holds_ring_lies_whole_on_its_zones_floor_under_ground_and_above() {
             let ring = plan.pieces.iter().find(|piece| piece.kind == Kind::Ring).expect("a ring");
             let middle = [ring.at[0], ring.at[1]];
             let share = match &plan.ground {
-                Laid::Under(dungeon) => f64::from(u8::from(crate::under::ring_clear(dungeon, middle))),
+                Laid::Under(dungeon) => {
+                    // Nothing loose stands on it, nor within a metre past it, as nothing built does.
+                    let boxes = dungeon.boxes();
+                    let loose =
+                        boxes[dungeon.jamb_and_loose_boxes().1].iter().any(|&[west, north, east, south, ..]| {
+                            let off = libm::hypot(
+                                (west - middle[0]).max(middle[0] - east).max(0.0),
+                                (north - middle[1]).max(middle[1] - south).max(0.0),
+                            );
+                            off < plan::RING_M + 1.0
+                        });
+                    f64::from(u8::from(crate::under::ring_clear(dungeon, middle) && !loose))
+                }
                 Laid::Open(hollow) => {
                     // Its stones lie in the floor, no more than 4 cm over it or 25 cm under: the floor is levelled.
                     let floor = plan.floor_at(middle);
@@ -488,6 +502,17 @@ fn under_ground_the_lamp_and_the_deals_pieces_stand_clear_of_the_forges_solids_a
                 in_solid.push(format!("{what}: {:?} at {at:?}", piece.kind));
             }
         }
+        // A mouth's piece is built into its wall, and meets no solid there but the doorways' jambs.
+        let jambs = dungeon.jamb_and_loose_boxes().0;
+        for piece in plan.pieces.iter().filter(|piece| matches!(piece.kind, Kind::Mouth(_))) {
+            let solids = piece.kind.solids_at(piece.at, piece.facing);
+            let met = |solid: &[f64; 5]| {
+                boxes.iter().enumerate().any(|(at, held)| !jambs.contains(&at) && overlaps(solid, held))
+            };
+            if solids.iter().any(met) {
+                in_solid.push(format!("{what}: {:?} at {:?}", piece.kind, piece.at));
+            }
+        }
         for &spot in &plan.sites.spots {
             if dungeon.holds_solid(cell_of(&dungeon, spot)) {
                 in_solid.push(format!("{what}: a spot at {spot:?}"));
@@ -532,4 +557,16 @@ fn every_under_ground_lamp_of_ten_years_stands_under_a_ceiling_tall_enough() {
         }
     }
     assert!(low.is_empty(), "{} lamps under a low ceiling: {low:#?}", low.len());
+}
+
+#[test]
+fn an_islands_spine_of_one_point_or_a_point_repeated_is_refused_as_read() {
+    let with = |spine: &str| {
+        format!(
+            r#"{{ "island": "isle", "patrol": "p", "climate": "c", "mouths": [], "places": [], "spine": {spine} }}"#
+        )
+    };
+    assert!(crate::island::read(&with("[[0, 0, 1]]")).is_err(), "one point");
+    assert!(crate::island::read(&with("[[0, 0, 1], [0, 0, 2]]")).is_err(), "a point repeated");
+    assert!(crate::island::read(&with("[[0, 0, 1], [5, 0, 2]]")).is_ok());
 }

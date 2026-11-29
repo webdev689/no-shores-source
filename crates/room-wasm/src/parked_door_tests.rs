@@ -239,7 +239,7 @@ fn a_parked_ships_looks_and_level_follow_its_players_character_as_a_room_names_t
     let mut character = gear::Character::starting();
     assert!(character.give_first_ship());
     character.fleet.ships.push(gear::ship::fleet::KeptShip::new(2));
-    (character.fleet.sailed, character.xp) = (2, 40_000);
+    (character.fleet.sailed, character.xp) = (2, gear::power::xp_for_level(9));
     assert!(gear_door::restore_character(ashore, character.to_json().as_bytes()));
     assert_eq!(land_named(ashore), REFIT, "as her character has it now");
     assert_eq!(land_named(guest), "", "a player of no account is named by none");
