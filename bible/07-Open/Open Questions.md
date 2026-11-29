@@ -29,11 +29,14 @@ owner has said "later" or "not now", the owner's words follow the question.
   gear keeps it where Daedric stood; what the horse's Daedric barding becomes, since the set leaves it out and its
   name is Bethesda's ([[The Lattice's Armour and Weapons Take Daedric's Place]], [[Gear]]). The owner: "Keep on hold".
 - **The Lattice's places and events**, to be talked through with the owner
-  ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]): the nine story missions' shape (three acts
-  of three, one to a port, or one chain through the islands), when the player first meets the Lattice, where the Heart
-  falls and how near the ninth comes to the Cube; who gives the side quests between them; where its corrupted areas lie
-  and where its props stand ([[The Lattice Has Props of Its Own, Made in Blender]]). The owner: "Talk it through
-  later".
+  ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]): where the Heart falls and how near the
+  ninth mission comes to the Axis; where its corrupted areas lie and where its props stand
+  ([[The Lattice Has Props of Its Own, Made in Blender]]). The owner: "Talk it through later". The story's shape, the
+  act the Lattice is first met in and who gives the side quests are answered
+  ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]).
+- **The story's missions**, being talked through with the owner, not rushed
+  ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
+  the first act's three missions, the second and third acts, and which missions wait on side quests.
 - **The public events** ([[Public Events as Claude Builds Them]]): the Heart not yet rendered; the events at the top of
   Saltmere's band; other players' numbers crowding an event; a leaver's vault past its
   20; on the held map, the compass still marking an event's ground from

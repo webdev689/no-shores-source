@@ -21,3 +21,7 @@ What the story opens: [[The Story Opens Places, Levels Open Tiers, and the Campa
 game opens: [[The Game Opens With a Story Mission at Sea]].
 
 It is part of [[The Game's Loop Runs From Town to the Land and the Sea]].
+
+The owner's answers on it:
+
+- [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
