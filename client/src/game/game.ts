@@ -54,7 +54,7 @@ import { listenForLook } from './lookRound.ts';
 import { inspectAgainst } from './social/social.ts';
 import { rejoinOnGuild } from './footPlace.ts';
 import { listenForControls } from './gameKeys.ts';
-import { type OpenWaters, seaWatersOf, watersOnce } from './pageWaters.ts';
+import { keptWaters, seaWatersOf } from './pageWaters.ts';
 import { companyPlaces } from './rooms.ts';
 import { companyJoin } from './companyJoin.ts';
 import { PassageGame } from './passages/passageGame.ts';
@@ -154,7 +154,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       travel: (zone) => void fastTravel(() => playing.foot, zone, hud, tell),
       shut: () => screens.seasShut(),
       made: (map) => {
-        if (opened) map.setWaters(opened);
+        whenOpen((open) => map.setWaters(open));
         map.setRegions(world.regions ?? []);
       },
       quest: () => quests.nodes,
@@ -174,15 +174,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     },
   };
   /** The waters, opened once off the first frame: the held map's tint, the friendly ships and the sea's water names. */
-  const waters = watersOnce(roomModule, world);
-  let opened: OpenWaters | null = null;
-  waters.then(
-    (open) => {
-      opened = open;
-      playing.helmMap.held?.setWaters(open);
-    },
-    (error: unknown) => console.error('the waters could not be opened:', error),
-  );
+  const { waters, whenOpen } = keptWaters(roomModule, world, (open) => playing.helmMap.held?.setWaters(open));
   const traffic = new FriendlyTraffic(waters, SEA_SHIPS);
   /** The sea's islands the room tells of. */
   const isles = new Isles(
