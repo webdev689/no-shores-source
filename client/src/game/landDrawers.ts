@@ -22,7 +22,7 @@ import type { Drawer, GameScene } from './scene.ts';
 import { withWrecks } from './wrecks.ts';
 import { cityPlantings } from './cityPlants.ts';
 import { grassShare } from './graphicsChoices.ts';
-import { clearedForWorks, onWorksCleared } from './titheWorks.ts';
+import { clearedForWorks, forgetWorksCleared, onWorksCleared } from './titheWorks.ts';
 
 /** The forged models' tables and the RMB blocks read so far, shared by every landmass's city. */
 export interface CityAssets {
@@ -248,6 +248,7 @@ export function landDrawers(
     release: () => {
       released = true;
       unhearWorks();
+      forgetWorksCleared();
       city?.clear();
       laid?.release();
       nature?.destroy();

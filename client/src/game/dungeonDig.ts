@@ -350,6 +350,18 @@ function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
   };
 }
 
+/** The feet of the shear legs over the pit, round it at its far reach, each leg leaning to their head 3.2 m over its
+ *  middle; every height from its floor. */
+export const SHEAR_HEAD_M = 3.2;
+export function shearFeet(pit: Pit): readonly Point[] {
+  const reach = Math.max(...pit.half) + 0.5;
+  return [0.3, 2.4, 4.4].map((turn): Point => [
+    pit.at[0] + Math.cos(turn) * reach,
+    pit.at[1] + Math.sin(turn) * reach,
+    0,
+  ]);
+}
+
 /** How deep the pit's hollow falls under its floor (m), and how far in from its kerb, and how high over its floor,
  *  each seep of its cold light shines from under the canvas's edge. */
 export const PIT_DEEP_M = 3.2;

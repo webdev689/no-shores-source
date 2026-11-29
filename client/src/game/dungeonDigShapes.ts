@@ -109,7 +109,8 @@ export function stone(mesh: MeshBuilder, picture: Picture, [x, y, z]: Point, siz
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   // The rock is shaped y up; laid here x east, y south, z up.
   const laid = (corner: readonly number[]): Point => {
-    const [along, up, aside] = [corner[0] ?? 0, corner[1] ?? 0, corner[2] ?? 0];
+    // The rock's z turned to our north keeps its faces' winding: they face out, as its own normals say.
+    const [along, up, aside] = [corner[0] ?? 0, corner[1] ?? 0, -(corner[2] ?? 0)];
     return [x + along * cos - aside * sin, y + along * sin + aside * cos, z + up];
   };
   rockOf((_picture, corners) => {

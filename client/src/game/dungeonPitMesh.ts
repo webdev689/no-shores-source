@@ -1,15 +1,15 @@
 // The Tithe's pit drawn (`dungeonDig.ts` lays it on the cells the rules keep solid): a hollow falling away under the
-// floor, its rock walls shored with planks and a ladder going down into the dark; a timber kerb round its edge as high
-// as the rules' solid, spoil heaped against it; three sheets of canvas over it resting on the kerb, their edges lifted
-// off it here and there, so the cold light under them seeps out all round; ropes over them staked out round it; shear
-// legs over it with a block and its rope down under the canvas; the ledgers on their crates and lectern by it, and a
-// lantern on a post. What lies in the pit is never shown.
+// floor, its rock walls shored with planks and a ladder going down into the cold light at its bottom; a timber kerb
+// round its edge as high as the rules' solid, spoil heaped against it; three sheets of canvas over it resting on the
+// kerb, their edges lifted off it here and there, so the cold light under them seeps out all round; ropes over them
+// staked out round it; shear legs over it with a block and its rope down under the canvas; the ledgers on their crates
+// and lectern by it, and a lantern on a post. What lies in the pit is never shown.
 import type { MeshBuilder } from '../models/model.ts';
 import { layModel } from './entrances.ts';
-import { COLOUR, IRON, ROLE, face } from './dungeonMesh.ts';
+import { COLOUR, IRON, face } from './dungeonMesh.ts';
 import type { PropTable } from '../models/tables.ts';
 import { propModel } from '../models/props.ts';
-import { LEDGER_PROPS, PIT_DEEP_M, POST_ARM_M, POST_LAMP_M, type Pit } from './dungeonDig.ts';
+import { LEDGER_PROPS, PIT_DEEP_M, POST_ARM_M, POST_LAMP_M, type Pit, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { beam, digLantern, drawer, SOOT, standing, stone } from './dungeonDigShapes.ts';
 
 type Point = readonly [number, number, number];
@@ -57,11 +57,12 @@ const lerp = (from: Point, to: Point, share: number): Point => [
 ];
 const atHeight = (point: Point, up: number): Point => [point[0], point[1], up];
 
-/** The hollow: rock walls falling away from the floor's edge to its dark bottom, shored with planks across them, and a
- *  ladder down the wall away from the ledgers. */
+/** The hollow: rock walls falling away from the floor's edge to a bottom lost in the cold light, shored with planks
+ *  across them, and a ladder down its west wall. */
 function hollow(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): void {
   const deep = -PIT_DEEP_M;
-  const ground: Picture = [rock[0], ROLE.floor];
+  // Its bottom is the cold light itself, too deep to make out: what lies there is never shown.
+  const ground: Picture = [COLOUR.hum, 0];
   for (const [from, to, out] of sides(found, 0)) {
     const inward: Point = [-out[0], -out[1], 0];
     face(mesh, rock, [atHeight(from, 0), atHeight(to, 0), atHeight(to, deep), atHeight(from, deep)], inward, 0);
@@ -181,16 +182,16 @@ function canvas(mesh: MeshBuilder, found: Pit, timber: Picture): void {
       }
     }
   });
-  // Behind the gaps under its edge, the cold light pouring out over the kerb.
+  // A thread of the cold light along the kerb's inner edge, where it pours up out of the hollow.
   for (const [from, to, out] of sides(found, -KERB_WIDE_M - 0.02))
     face(
       mesh,
       [COLOUR.hum, 0],
       [
-        atHeight(from, found.kerb - 0.04),
-        atHeight(to, found.kerb - 0.04),
-        atHeight(to, found.kerb + CANVAS.lift + 0.06),
-        atHeight(from, found.kerb + CANVAS.lift + 0.06),
+        atHeight(from, found.kerb - 0.02),
+        atHeight(to, found.kerb - 0.02),
+        atHeight(to, found.kerb + 0.025),
+        atHeight(from, found.kerb + 0.025),
       ],
       out,
       found.kerb + CANVAS.lift,
@@ -218,10 +219,8 @@ const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] 
 /** Shear legs over the pit, a block hung from their head and its rope going down under the canvas. */
 function shearLegs(mesh: MeshBuilder, found: Pit, timber: Picture): void {
   const [x, y] = found.at;
-  const reach = Math.max(...found.half) + 0.5;
-  const head: Point = [x, y, 3.2];
-  for (const turn of [0.3, 2.4, 4.4])
-    beam(mesh, timber, [x + Math.cos(turn) * reach, y + Math.sin(turn) * reach, 0], head, 0.16, 0.16);
+  const head: Point = [x, y, SHEAR_HEAD_M];
+  for (const foot of shearFeet(found)) beam(mesh, timber, foot, head, 0.16, 0.16);
   beam(mesh, IRON, [x, y, 3.15], [x, y, 2.8], 0.14, 0.1);
   beam(mesh, [COLOUR.rope, 0], [x, y, 2.8], [x, y, 0.9], 0.03, 0.03);
 }

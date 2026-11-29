@@ -9,7 +9,7 @@ import { BOSS_RANK } from '../rules/roster.ts';
 import { lookAt, smooth } from '../cinema/rail.ts';
 import { panShot, type Shot } from './camera.ts';
 import { motionReduced } from '../plus/kit.ts';
-import { digOf } from './dungeonDig.ts';
+import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { type DungeonLayout, floorOf, STOREY_M } from './dungeonLayout.ts';
 import { MISSIONS } from './missions.ts';
 import { met, walked } from './quests/questBook.ts';
@@ -40,9 +40,9 @@ export interface BossHere {
 }
 
 /** The look across the pit: how long it holds, how long it eases in and out (s), how long it waits for the boss to be
- *  seen once he wakes (s); how near him the player may come before it eases back at once, and the eye's height and
- *  how far back from the pit's edge it stands (m). */
-export const LOOK = { hold: 3.2, ease: 0.5, wait: 2.5, near: 4.5, up: 1.9, back: 0.9 } as const;
+ *  seen once he wakes (s); how near him the player may come before it eases back at once, the eye's height and how
+ *  far back from the pit's edge it stands, and how far its sight line keeps off a shear leg (m). */
+export const LOOK = { hold: 3.2, ease: 0.5, wait: 2.5, near: 4.5, up: 1.9, back: 0.9, clear: 0.4 } as const;
 /** A call barked once for every bout of foes he calls: the next no sooner than this after the last (s). */
 export const BARK_APART_S = 6;
 
@@ -87,7 +87,9 @@ export class BossMoments {
     for (const foe of foes) {
       if (foe.arrival?.kind !== BRINGER.called || this.called.has(foe.id)) continue;
       this.called.add(foe.id);
-      if (here.now - this.barked < BARK_APART_S || !mission.boss.calls) continue;
+      // A bout called while another scene is said goes unbarked, and starts no wait for the next.
+      const busy = here.saying !== undefined && here.saying !== null;
+      if (here.now - this.barked < BARK_APART_S || !mission.boss.calls || busy) continue;
       this.barked = here.now;
       said.push(mission.boss.calls);
     }
@@ -153,6 +155,17 @@ function atFight(story: QuestState | null | undefined, place: string): boolean {
  *  and each met in that one. The room tells every player in the run each fight cleared, a latecomer's too, so this is
  *  the run's own cleared state as the player's story keeps it. */
 export function clearedFights(story: QuestState | null | undefined): ReadonlySet<string> {
+  const known = story && CLEARED.get(story);
+  if (known) return known;
+  const found = clearedOf(story);
+  if (story) CLEARED.set(story, found);
+  return found;
+}
+
+/** Each story state's fights cleared, worked out once: a frame asks again until the room's word changes it. */
+const CLEARED = new WeakMap<QuestState, ReadonlySet<string>>();
+
+function clearedOf(story: QuestState | null | undefined): ReadonlySet<string> {
   const now = walked(story);
   if (!now || !story) return new Set();
   const before = now.quest.tasks.slice(0, Math.max(0, now.quest.tasks.indexOf(now.task)));
@@ -176,16 +189,52 @@ function onFloor(layout: DungeonLayout, [x, y, z]: Point3): boolean {
 }
 
 /** The look at the boss across the pit: from the pit's edge on the player's side (or behind the player where the dig
- *  has no pit), at a standing head's height, on his head. */
+ *  has no pit), at a standing head's height, on his head; turned round the pit as little as lets the sight line pass
+ *  clear of the shear legs over it. */
 export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, feet: Point3): Shot {
   const dig = digOf(layout);
-  const pit = dig?.hum ?? null;
-  const half = dig?.storeys.find((storey) => storey.pit)?.pit?.half ?? [0, 0];
-  const from = pit ?? boss;
-  const [awayX, awayY] = [feet[0] - from[0], feet[1] - from[1]];
+  const storey = dig?.storeys.find((each) => each.pit);
+  const pit = storey?.pit ?? null;
+  const middle: Point3 = pit && storey ? [pit.at[0], pit.at[1], storey.floor] : boss;
+  const [awayX, awayY] = [feet[0] - middle[0], feet[1] - middle[1]];
   const length = Math.hypot(awayX, awayY) || 1;
-  const edge = pit ? Math.max(half[0], half[1]) + LOOK.back : length + LOOK.back;
-  const eye: Point3 = [from[0] + (awayX / length) * edge, from[1] + (awayY / length) * edge, feet[2] + LOOK.up];
-  const { yaw, pitch } = lookAt(eye, [boss[0], boss[1], boss[2] + 1.6]);
+  const edge = pit ? Math.max(...pit.half) + LOOK.back : length + LOOK.back;
+  const head: Point3 = [boss[0], boss[1], boss[2] + 1.6];
+  const eyeAt = (turn: number): Point3 => {
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const [outX, outY] = [(awayX * cos - awayY * sin) / length, (awayX * sin + awayY * cos) / length];
+    return [middle[0] + outX * edge, middle[1] + outY * edge, feet[2] + LOOK.up];
+  };
+  const legs = pit
+    ? shearFeet(pit).map(
+        (foot) =>
+          [
+            [foot[0], foot[1], middle[2]],
+            [pit.at[0], pit.at[1], middle[2] + SHEAR_HEAD_M],
+          ] as const,
+      )
+    : [];
+  const clear = (eye: Point3) => Math.min(Infinity, ...legs.map(([from, to]) => apart(eye, head, from, to)));
+  const turns = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6];
+  const eye = eyeAt(turns.find((turn) => clear(eyeAt(turn)) > LOOK.clear) ?? 0);
+  const { yaw, pitch } = lookAt(eye, head);
   return { ...own, eye, yaw, pitch };
+}
+
+/** How near two segments pass, sampled along each: enough to keep a sight line off a leg's width. */
+function apart(oneFrom: Point3, oneTo: Point3, twoFrom: Point3, twoTo: Point3): number {
+  let least = Infinity;
+  for (let one = 0; one <= 12; one++)
+    for (let two = 0; two <= 12; two++) {
+      const [first, second] = [one / 12, two / 12];
+      least = Math.min(
+        least,
+        Math.hypot(
+          oneFrom[0] + (oneTo[0] - oneFrom[0]) * first - (twoFrom[0] + (twoTo[0] - twoFrom[0]) * second),
+          oneFrom[1] + (oneTo[1] - oneFrom[1]) * first - (twoFrom[1] + (twoTo[1] - twoFrom[1]) * second),
+          oneFrom[2] + (oneTo[2] - oneFrom[2]) * first - (twoFrom[2] + (twoTo[2] - twoFrom[2]) * second),
+        ),
+      );
+    }
+  return least;
 }

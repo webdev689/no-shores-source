@@ -289,6 +289,11 @@ export function clearedForWorks(x: number, y: number): boolean {
   return false;
 }
 
+/** Forgets every works' ground: an island's coordinates are its own, so one left behind keeps none of the next's. */
+export function forgetWorksCleared(): void {
+  CLEARINGS.clear();
+}
+
 /** Hears each area a mouth's works clear from now on; the returned call stops hearing. */
 export function onWorksCleared(listener: (area: Area) => void): () => void {
   LISTENERS.add(listener);

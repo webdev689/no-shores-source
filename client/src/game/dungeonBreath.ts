@@ -24,7 +24,7 @@ export const BREATH = {
   ahead: 0.28,
   drift: [0.35, 0.22],
   radius: [0.06, 0.34],
-  lit: 0.16,
+  lit: 0.55,
   puffs: 3,
 } as const;
 

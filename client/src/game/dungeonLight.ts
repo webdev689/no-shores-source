@@ -40,7 +40,7 @@ export const LIGHT_KINDS = {
   daylight: { colour: [1.1, 1.2, 1.35], reach: 14, flicker: 0 },
   water: { colour: [0.22, 0.55, 0.6], reach: 5, flicker: 0, breath: 0.25, gleams: false },
   rune: { colour: [0.85, 0.4, 1.4], reach: 6, flicker: 0, breath: 1 },
-  hum: { colour: [0.75, 1.05, 1.6], reach: 6.5, flicker: 0, breath: 1 },
+  hum: { colour: [1.1, 1.55, 2.4], reach: 5.5, flicker: 0, breath: 1 },
 } as const satisfies Record<string, Burning>;
 
 /** A cold torch: no light and no reach. */

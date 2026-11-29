@@ -406,7 +406,9 @@ fn no_room_on_a_mission_s_way_names_the_ore_and_a_plain_dungeon_keeps_its_bank_s
     for seed in 0..40 {
         let dungeon = Dungeon::forge_linear(seed, caverns, mines, &[1, 2, 2, 2, 2]);
         for room in &dungeon.rooms {
-            assert!(!room.name.contains("Ore") && !room.name.contains("lode"), "seed {seed}: {}", room.name);
+            let told = room.name.to_lowercase();
+            let ore = told.split_whitespace().any(|word| word == "ore" || word.contains("lode"));
+            assert!(!ore, "seed {seed}: {}", room.name);
         }
     }
     let told = (0..40).flat_map(|seed| Dungeon::forge(seed, mines).rooms).any(|room| room.name.contains("Ore Store"));

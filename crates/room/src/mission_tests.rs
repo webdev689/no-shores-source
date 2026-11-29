@@ -310,7 +310,7 @@ fn the_dig_s_pit_is_solid_no_foe_stands_no_checkpoint_lies_and_no_path_or_body_c
         }
         walked += 1;
     }
-    assert!(walked >= 1, "a way round the pit was walked");
+    assert_eq!(walked, 2, "both ways round the pit were walked");
     // A body run straight at it from beside it stops its half-width off its edge, never on it.
     let crate::Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's ground") };
     for (start, yaw) in [(sides[0], core::f64::consts::FRAC_PI_2), (sides[2], core::f64::consts::PI)] {
