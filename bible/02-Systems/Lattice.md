@@ -19,6 +19,7 @@ code:
   - tools/lattice/heart.py
   - tools/lattice/heart_moves.py
   - tools/lattice/armoury.py
+  - tools/lattice/arsenal.py
   - tools/lattice/wave.py
   - tools/lattice/props.py
   - tools/lattice/jobs.py
@@ -78,7 +79,17 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   ([[The Lattice's Armour and Weapons Take Daedric's Place]]): a set registered beside the forge's own, every piece
   its own make, built from the forge's armour kit (its bands, plates, blades, cuffs and helm shells), so it is graded
   and shaded as every set is. Its crystal is drawn grey and graded red, purple in its shadows; every plate's edge is
-  rolled in the seam's own light, purple. `python -I ../lattice/armoury.py --body male --anims idle --out <folder>`.
+  rolled in the seam's own light, purple. Its helm is drawn up to a point harder than any of the forge's, so it is grown
+  until the skull's crown lies inside it (`enclosing`). `python -I ../lattice/armoury.py --body male --anims idle
+  --out <folder>`.
+- **The Lattice's weapons and shields** (`arsenal.py`,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): grown plate, as the suit is, in its
+  materials: each faceted, keeled, its edges broken into points and lit purple; crystal clustered at the guard, collar
+  or pommel; its grip leather over a dark core. Each is made in its kind's frame at the size of the forge's own (the
+  right fist at the origin), and named as the forge names its kind's, so shape.py sizes a sword or an axe and bends a
+  bow as it does the forge's. The sword and short sword, dagger, great axe, warhammer, mace, flail (its chain laid as
+  the forge's lies), staff, long and short bows, and the buckler, round, kite and tower shields. They are drawn large
+  so far, not yet held: `python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice]`.
 - **Its props** (`props.py`), for the places it corrupts and for world events
   ([[The Lattice Has Props of Its Own, Made in Blender]]): each built in Blender at the origin, in metres, in either
   crystal, from the same shards its foes are grown with, on its own patch of blackened ground crusted with crystal.

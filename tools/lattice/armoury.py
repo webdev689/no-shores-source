@@ -191,6 +191,20 @@ def lattice_boots(parts, fit, mat):
                                (f'armour_boots.foot_{side}', ft, f'foot_{side}')])
 
 
+def enclosing(hc, sr, skull, peak, room):
+    """The helm's radii grown, keeping their proportions, until the skull's crown lies `room` inside its shell drawn
+    in toward its top by `peak`: the forge fits a skull to the shell before it is drawn in (armour.py `skull`)."""
+    q = skull[skull[:, 2] > hc[2]] - hc   # below its middle the shell is not drawn in
+    grow = 1.0
+    while True:
+        r = np.asarray(sr) * grow - room
+        z = np.clip(q[:, 2] / r[2], 0.0, 1.0)
+        across = (q[:, 0] / r[0]) ** 2 + (q[:, 1] / r[1]) ** 2
+        if np.all(across <= (1.0 - z ** 2) * (1.0 - peak * z ** 2) ** 2):
+            return np.asarray(sr) * grow
+        grow += 0.005
+
+
 def lattice_helm(parts, fit, mat):
     """A tall closed helm drawn up to a point, a dark V across its eyes, its foot rolled in the crystal's light; crest
     blades swept back from its crown, the middle one tallest; a blade back from each temple."""
@@ -198,6 +212,7 @@ def lattice_helm(parts, fit, mat):
     m = Mesh()
     hc, sr, low, p = helm_frame(fit, tall=1.2)
     peak = 0.6
+    sr = enclosing(hc, sr, p, peak, s['thick'] + 0.004)
     shell = cap_band(m, hc, sr, (low - 0.6, 1.5707), (0, TAU), s['thick'], A.S_PLATE, rows=14, cols=28, point=peak)
     tube(m, shell[0], EDGE, A.S_GLOW, n=5, closed=True)
     eyes = math.asin(max(-1.0, min(1.0, (eye_z(p) - hc[2]) / sr[2])))

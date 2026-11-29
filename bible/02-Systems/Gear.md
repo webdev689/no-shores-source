@@ -873,12 +873,13 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   levels (an Abyss Dungeon's all at 20), so its set is chosen by its look roll alone, and each of its sets is seen at
   every level it drops. A named piece wears the set written on it in `content/gear/items.json` (`look`), one of
   its own content's (a test holds every one to it). Daedric's
-  armour and weapons are to give way to the Lattice's own, on hold for now
-  ([[The Lattice's Armour and Weapons Take Daedric's Place]]). A faction's armour is its guild's set instead, in the
-  faction's own colour over any dye ([[Factions]], "Its own colour"). A torso wears its set's cuirass, with its
-  pauldrons where the forge draws them (chain has none); the legs wear its greaves and boots. A set the forge does not
-  draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of every set by worth
-  (leather to daedric); a faction's straight to the ladder.
+  armour and weapons are to give way to the Lattice's own and drop in the Abyss Dungeons as Abyssal
+  ([[The Lattice's Armour and Weapons Take Daedric's Place]],
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]). A faction's armour is its guild's
+  set instead, in the faction's own colour over any dye ([[Factions]], "Its own colour"). A torso wears its set's
+  cuirass, with its pauldrons where the forge draws them (chain has none); the legs wear its greaves and boots. A set
+  the forge does not draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of
+  every set by worth (leather to daedric); a faction's straight to the ladder.
 - **The cloak** is a casual cloak, or a formal one from Rare up, in the rarity's dye; a faction's cape is the formal
   cloak in its faction's rank-2 dye whatever its rarity, laid on its greys as any garment dye is. It hangs from the
   neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a mace, a warhammer

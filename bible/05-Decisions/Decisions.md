@@ -202,6 +202,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Heart Is the Port's People Fused Into One Giant]]
 - [[The Lattice Is Drawn Whole Before It Comes Into the Game]]
 - [[The Lattice's Armour and Weapons Take Daedric's Place]]
+- [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]
 - [[The Lattice Has Props of Its Own, Made in Blender]]
 - [[The Lattice Comes Into the Game Meaningfully, Talked Through First]]
 - [[Public Events Run on a Clock, After Destiny 1]]

@@ -1,0 +1,486 @@
+"""The Lattice's weapons and shields, in Daedric's place: grown plate, as its armour is. Each is faceted crystal, keeled
+down its middle, its edges broken into points raked toward its tip and rolled in the purple crystal's light; crystal
+clustered only where the hand meets it (a guard, a collar, a pommel); its grip leather over a dark core. Each is made
+in its kind's own frame (the forge's builders: the right fist at the origin, the head up +Z) at the size of the forge's
+own of that kind, so it sits in the same hands, and in the suit's materials (armoury.py), so it is graded as the suit
+is. Run from tools/forge/ with Blender's module:
+
+    python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice,shield_kite_lattice]
+
+draws each drawn large, as the forge's weapon pictures are (weaponart.py)."""
+import argparse
+import math
+import os
+import sys
+
+sys.dont_write_bytecode = True   # nothing written beside the forge's code
+HERE = os.path.dirname(os.path.abspath(__file__))
+FORGE = os.path.abspath(os.path.join(HERE, '..', 'forge'))
+sys.path[:0] = [HERE, os.path.join(FORGE, 'tools', 'sprite-forge')]
+
+import armoury  # noqa: E402  (first: it drops the forge's own homes for its keys and index)
+import bpy  # noqa: E402,F401  (Blender before the forge's modules: they need its mathutils)
+import numpy as np  # noqa: E402
+
+import armour as A  # noqa: E402
+from armourkit import TAU, Mesh, solid, tube  # noqa: E402
+
+METAL = armoury.SET
+EDGE = 0.0042   # a lit edge's roll on a weapon: thinner than the suit's, a weapon being drawn large on its own
+SPLIT = 0.08   # every facet its own face: a weapon's facets are shallower than the suit's plates
+PLATE, STRAP, GLOW, LEATHER, DARK = A.S_PLATE, A.S_STRAP, A.S_GLOW, A.S_LEATHER, A.S_DARK
+FRONT = np.array((0.0, -1.0, 0.0))   # a weapon's flat faces the eye along -Y, as the forge lays it (weaponart.py)
+
+
+def unit(v):
+    v = np.asarray(v, float)
+    return v / max(np.linalg.norm(v), 1e-12)
+
+
+def crystal(m, root, axis, length, radius, sides=5, widest=0.35, spin=0.0, lit=True, face=FRONT, flat=1.0):
+    """A faceted crystal: narrow at its root, widest `widest` along, drawn to a point; every other ridge lit."""
+    a = unit(axis)
+    w = unit(np.asarray(face, float) - a * (np.asarray(face, float) @ a))
+    u = np.cross(w, a)
+    root = np.asarray(root, float)
+    rings = [[root + a * length * share + r * (math.cos(spin + TAU * k / sides) * u +
+                                               flat * math.sin(spin + TAU * k / sides) * w) for k in range(sides)]
+             for share, r in ((0.0, radius * 0.45), (widest, radius))]
+    n = sides
+    faces = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
+    faces += [(n + k, n + (k + 1) % n, 2 * n) for k in range(n)] + [((k + 1) % n, k, 2 * n + 1) for k in range(n)]
+    m.add(np.array(rings[0] + rings[1] + [root + a * length, root]), faces, PLATE)
+    if lit:
+        for k in range(0, n, 2):
+            tube(m, [rings[1][k], root + a * length], EDGE * 0.6, GLOW, n=4)
+
+
+def plate(m, outline, thick, keel, centre=None, face=FRONT, lit=True, slot=PLATE):
+    """A faceted plate of the closed `outline` (n, 3): each face rising from its rim to a keel `keel` proud at its
+    `centre`, so its facets take the light apart, the same on its back; its rim rolled in the crystal's light."""
+    o = np.asarray(outline, float)
+    c = o.mean(axis=0) if centre is None else np.asarray(centre, float)
+    f = unit(face)
+    for side in (1.0, -1.0):
+        g = np.stack([o, c + (o - c) * 0.55 + f * side * keel * 0.65, np.repeat((c + f * side * keel)[None], len(o), 0)])
+        solid(m, g, thick, slot, closed=True, inward=lambda gg, s=side: gg - f * s * thick * 4)
+    if lit:
+        tube(m, np.concatenate([o, o[:1]]), EDGE, GLOW, n=5)
+
+
+def blade(m, zs, half, keel, thick, x0=0.0, face=FRONT, lit=True, seam=None):
+    """A blade along +Z: at each of `zs` its edges `half` either side of `x0` (one half-width or a (left, right) pair),
+    a ridge down its middle `keel` proud on both faces; its edges lit; `seam` (from, to) a dark line inlaid down its
+    ridge, as the helm's V is."""
+    zs = np.asarray(zs, float)
+    left, right = (half, half) if np.ndim(half) == 1 else half
+    f = unit(face)
+    lo = np.stack([x0 - np.asarray(left), 0 * zs, zs], 1)
+    hi = np.stack([x0 + np.asarray(right), 0 * zs, zs], 1)
+    mid = np.stack([np.full_like(zs, x0), 0 * zs, zs], 1)
+    taper = np.clip(np.minimum(np.asarray(left), np.asarray(right)) / max(np.max(left), 1e-9), 0.25, 1.0)
+    for side in (1.0, -1.0):
+        g = np.stack([lo, mid + f * side * keel * taper[:, None], hi], axis=1)
+        solid(m, g, thick, PLATE, closed=False, inward=lambda gg, s=side: gg - f * s * thick * 4)
+    if lit:
+        tube(m, np.concatenate([lo, hi[::-1]]), EDGE, GLOW, n=5)
+    if seam:
+        on = (zs >= seam[0]) & (zs <= seam[1])
+        for side in (1.0, -1.0):
+            tube(m, mid[on] + f * side * (keel * taper[on, None] + 0.0015), 0.0028, DARK, n=4)
+
+
+def broken(zs, half, points, depth, z0, z1, side=0):
+    """The half-widths with crystal points broken out of the edge: `points` of them from `z0` to `z1`, each rising
+    `depth` toward the tip and falling sharp, on alternate edges (`side` 0) or one (1 the right, -1 the left)."""
+    zs = np.asarray(zs, float)
+    left, right = np.array(half, float), np.array(half, float)
+    span = (z1 - z0) / points
+    for k in range(points):
+        a = z0 + span * k
+        rise = np.clip((zs - a) / (span * 0.8), 0.0, 1.0) * (zs < a + span * 0.8)
+        edge = right if (side == 1 or (side == 0 and k % 2 == 0)) else left
+        edge += depth * rise ** 1.5
+    return left, right
+
+
+def grip(m, z0, z1, r, turns=5):
+    """A dark core wound in leather from `z0` to `z1`, a strap round each end."""
+    tube(m, [(0, 0, z0), (0, 0, z1)], r, DARK, n=8)
+    t = np.linspace(0.0, 1.0, 12 * turns)
+    tube(m, np.stack([r * np.cos(TAU * turns * t), r * np.sin(TAU * turns * t), z0 + (z1 - z0) * t], 1), r * 0.32,
+         LEATHER, n=4)
+    for z in (z0, z1):
+        tube(m, [(0, 0, z - 0.008), (0, 0, z + 0.008)], r * 1.25, STRAP, n=8)
+
+
+def haft(m, z0, z1, r, wraps=(), bands=()):
+    """A dark haft from `z0` to `z1`, wound in leather over each of `wraps` (from, to), a strap at each of `bands`."""
+    tube(m, [(0, 0, z0), (0, 0, z1)], r, DARK, n=8)
+    for a, b in wraps:
+        grip(m, a, b, r * 1.08, turns=max(2, int((b - a) / 0.035)))
+    for z in bands:
+        tube(m, [(0, 0, z - 0.012), (0, 0, z + 0.012)], r * 1.22, STRAP, n=8)
+
+
+def collar(m, z, r, count=5, length=0.07, up=1.0, spin=0.0):
+    """Plates of crystal round a haft at `z`, each a narrow faceted plate laid along it, its point toward `up`: the
+    langets that hold a head, grown."""
+    for k in range(count):
+        t = spin + TAU * k / count
+        out = np.array((math.cos(t), math.sin(t), 0.0))
+        root = out * r + (0, 0, z)
+        o = [root - np.cross(out, (0, 0, 1)) * 0.012, root + np.cross(out, (0, 0, 1)) * 0.012,
+             root + (0, 0, up * length) + out * 0.004]
+        plate(m, np.array([o[0], o[1], o[2]]), 0.003, 0.003, face=out)
+
+
+def fan(m, root, ways, lengths, width, face=FRONT, curve=0.0):
+    """Blades of crystal fanned from `root`, each along its way, `width` across, bowed toward +Z by `curve`: a guard's
+    or a crown's, as the helm's crest is."""
+    for way, length in zip(ways, lengths):
+        d = unit(way)
+        across = unit(np.cross(d, face))
+        zs = np.linspace(0.0, 1.0, 7)
+        spine = np.asarray(root, float) + np.outer(zs * length, d) + np.outer(np.sin(zs * math.pi / 2) ** 2,
+                                                                               (0, 0, curve))
+        half = width / 2 * np.clip(np.minimum(zs / 0.3, (1 - zs) / 0.7), 0.0, 1.0) ** 0.8 + 0.0012
+        o = np.concatenate([spine - across * half[:, None], (spine + across * half[:, None])[::-1]])
+        plate(m, o, 0.003, 0.004, centre=spine[len(zs) // 2], face=face)
+
+
+# ---- the blades ------------------------------------------------------------------------------------------------------
+
+
+def sword(short=False):
+    """A long blade keeled down its middle, a dark seam inlaid down the ridge's lower half, its edges broken into
+    points raked toward the tip on alternate sides, its last third clean to a long point; a guard of three blades
+    swept up either side and one turned down; a leather grip long enough for both fists; a pommel of crystal."""
+    m = Mesh()
+    top = 1.04 if not short else 0.68
+    zs = np.linspace(0.05, top, 60)
+    s = (zs - 0.05) / (top - 0.05)
+    half = 0.034 + 0.005 * np.sin(np.clip(s / 0.7, 0, 1) * math.pi) - 0.0
+    half = np.where(s > 0.74, half * ((1 - s) / 0.26) ** 0.85, half) + 0.0008
+    left, right = broken(zs, half, 4 if not short else 3, 0.018, 0.12, 0.12 + (top - 0.05) * 0.55)
+    blade(m, zs, (left, right), 0.009, 0.004, seam=(0.07, 0.05 + (top - 0.05) * 0.5))
+    plate(m, [(-0.045, 0, 0.035), (0.045, 0, 0.035), (0.03, 0, 0.075), (0.0, 0, 0.11), (-0.03, 0, 0.075)], 0.006,
+          0.012, centre=(0, 0, 0.06))   # the guard's heart, over the blade's root
+    for x in (1.0, -1.0):
+        fan(m, (x * 0.03, 0, 0.045), [(x, 0, 0.45), (x * 0.8, 0, 1.0)], (0.13, 0.08), 0.036, curve=0.02)
+        fan(m, (x * 0.025, 0, 0.035), [(x * 0.5, 0, -1.0)], (0.05,), 0.016)
+    grip(m, -0.215, 0.03, 0.0155, turns=7)
+    crystal(m, (0, 0, -0.215), (0, 0, -1), 0.07, 0.024, sides=6, widest=0.4)
+    for x in (1.0, -1.0):
+        crystal(m, (0, 0, -0.22), (x, 0, -0.8), 0.045, 0.014, sides=4, spin=0.4)
+    return m
+
+
+def dagger():
+    """A leaf of crystal keeled down its middle, one point broken out of each edge; a guard of two blades swept up; a
+    leather grip and a crystal pommel."""
+    m = Mesh()
+    zs = np.linspace(0.025, 0.36, 36)
+    s = (zs - 0.025) / 0.335
+    half = 0.022 + 0.008 * np.sin(np.clip(s / 0.75, 0, 1) * math.pi * 0.8)
+    half = np.where(s > 0.66, half * ((1 - s) / 0.34) ** 0.9, half) + 0.0006
+    left, right = broken(zs, half, 2, 0.01, 0.08, 0.24)
+    blade(m, zs, (left, right), 0.007, 0.0035, seam=(0.04, 0.2))
+    plate(m, [(-0.03, 0, 0.012), (0.03, 0, 0.012), (0.018, 0, 0.04), (0.0, 0, 0.06), (-0.018, 0, 0.04)], 0.005, 0.009,
+          centre=(0, 0, 0.03))
+    for x in (1.0, -1.0):
+        fan(m, (x * 0.02, 0, 0.02), [(x, 0, 0.5), (x * 0.7, 0, 1.0)], (0.075, 0.05), 0.018, curve=0.012)
+    grip(m, -0.11, 0.015, 0.013, turns=4)
+    crystal(m, (0, 0, -0.11), (0, 0, -1), 0.035, 0.019, sides=5)
+    return m
+
+
+# ---- the hafted ------------------------------------------------------------------------------------------------------
+
+
+def axe_head(m, x, z, reach, up, down, neck, thick, keel):
+    """A bearded bit out along `x` (1 or -1) from the haft: its neck, a short top horn broken to a point, its edge
+    arced down to a long beard swept back toward the butt, its throat curved back in; keeled, lit."""
+    def bez(a, c, b, n):
+        t = np.linspace(0.0, 1.0, n)[:, None]
+        return (1 - t) ** 2 * np.asarray(a) + 2 * (1 - t) * t * np.asarray(c) + t ** 2 * np.asarray(b)
+
+    def p(px, pz):
+        return np.array((x * px, 0.0, pz))
+    top, beard, belly = p(reach, z + up), p(reach * 0.8, z - down), p(reach * 1.2, z - down * 0.3)
+    upper = bez(p(0.015, z + neck), p(reach * 0.5, z + neck * 1.1), top, 7)
+    edge = bez(top, 2 * belly - (top + beard) / 2, beard, 13)[1:]
+    throat = bez(beard, p(reach * 0.12, z - down * 0.2), p(0.015, z - neck), 9)[1:-1]
+    o = np.concatenate([upper, edge, throat])
+    plate(m, o, thick, keel, centre=p(reach * 0.45, z - down * 0.1))
+    crystal(m, top - p(0.012, 0.0), (x * 0.6, 0, 1.0), 0.045, 0.012, sides=4)   # the horn broken on
+    crystal(m, beard + p(0.0, 0.01), (x * 0.25, 0, -1.0), 0.05, 0.012, sides=4)
+
+
+def axe():
+    """The great axe: a broad bearded bit and a lesser one behind, back to back on a dark haft, their necks held in a
+    collar of crystal plates; a crystal point crowning the haft and one at its butt."""
+    m = Mesh()
+    haft(m, -0.17, 0.86, 0.019, wraps=[(-0.15, 0.12)], bands=(0.36, 0.56))
+    axe_head(m, 1.0, 0.74, 0.245, 0.07, 0.22, 0.04, 0.006, 0.014)
+    axe_head(m, -1.0, 0.75, 0.17, 0.05, 0.12, 0.032, 0.005, 0.01)
+    collar(m, 0.66, 0.019, length=0.05, up=-1.0)
+    collar(m, 0.82, 0.019, length=0.045, up=1.0, spin=0.3)
+    crystal(m, (0, 0, 0.86), (0, 0, 1), 0.1, 0.022, sides=5)
+    crystal(m, (0, 0, -0.17), (0, 0, -1), 0.05, 0.022, sides=5)
+    return m
+
+
+def mace():
+    """Six flanges of crystal plate round its head, each broken into two points, a point crowning it; a collar of
+    crystal under it; a dark haft, its grip wound in leather, a point at its butt."""
+    m = Mesh()
+    haft(m, -0.18, 0.5, 0.0155, wraps=[(-0.14, 0.1)], bands=(0.3,))
+    for k in range(6):
+        t = TAU * k / 6
+        out = np.array((math.cos(t), math.sin(t), 0.0))
+        o = [(0, 0, 0.465)] + [tuple(out * r + (0, 0, z)) for r, z in
+                               ((0.03, 0.47), (0.088, 0.515), (0.05, 0.55), (0.092, 0.6), (0.035, 0.645))] + [(0, 0, 0.66)]
+        plate(m, np.array(o, float), 0.004, 0.006, centre=out * 0.04 + (0, 0, 0.56), face=np.cross(out, (0, 0, 1)))
+    crystal(m, (0, 0, 0.64), (0, 0, 1), 0.07, 0.022, sides=5)
+    collar(m, 0.47, 0.0155, count=6, length=0.045, up=-1.0, spin=TAU / 12)
+    crystal(m, (0, 0, -0.18), (0, 0, -1), 0.04, 0.019, sides=5)
+    return m
+
+
+def warhammer(low=0.12):
+    """A long dark haft; at its head a wedge of crystal, its face on +X (where the axe's broad bit leads its blows)
+    cut in a crown of points, and a long pick raked down on -X; a point crowning it, its neck in a collar of
+    crystal."""
+    m = Mesh()
+    haft(m, low - 0.39, 0.82, 0.019, wraps=[(low - 0.37, low + 0.24)], bands=(0.45, 0.62))
+    z = 0.76
+    for dy in (-1.0, 1.0):   # the head's two halves, each a wedge widening to its face
+        o = [(0.0, dy * 0.012, z - 0.045), (0.07, dy * 0.034, z - 0.06), (0.105, dy * 0.034, z - 0.06),
+             (0.105, dy * 0.034, z + 0.06), (0.07, dy * 0.034, z + 0.06), (0.0, dy * 0.012, z + 0.045)]
+        plate(m, np.array(o, float), 0.006, 0.01, centre=(0.06, dy * 0.034, z), face=(0, dy, 0))
+    for dz in (-0.04, 0.0, 0.04):   # the face's points, as a maul's is cut
+        for dy in (-0.02, 0.02):
+            crystal(m, (0.1, dy, z + dz), (1, 0, 0), 0.04, 0.017, sides=4, face=(0, 0, 1), spin=math.pi / 4)
+    zs = np.linspace(0.0, 1.0, 9)   # the pick: from the head's back, raked down to a point
+    spine = np.stack([-0.01 - 0.15 * zs, 0 * zs, z + 0.02 - 0.09 * zs ** 1.6], 1)
+    width = 0.05 * (1 - zs) ** 0.9 + 0.002
+    o = np.concatenate([spine + np.outer(width / 2, (0.25, 0, 1)), (spine - np.outer(width / 2, (0.25, 0, 1)))[::-1]])
+    plate(m, o, 0.005, 0.01, centre=spine[3])
+    crystal(m, (0, 0, z + 0.05), (0, 0, 1), 0.1, 0.022, sides=5)
+    collar(m, z - 0.05, 0.019, length=0.05, up=-1.0)
+    crystal(m, (0, 0, low - 0.39), (0, 0, -1), 0.04, 0.022, sides=5)
+    return m
+
+
+def flail(swing=40.0, curl=40.0, sway=0.0):
+    """A short dark handle wound in leather under a collar of crystal; links of crystal from an eye at its top, out
+    and curling as the forge's chain lies at `swing`, `curl` and `sway` (blunts3p.py `CHAIN`); at its end a head of
+    crystal, a ball of facets studded with points."""
+    m = Mesh()
+    haft(m, -0.08, 0.3, 0.017, wraps=[(-0.06, 0.12)], bands=(0.2,))
+    collar(m, 0.26, 0.017, count=5, length=0.05, up=1.0)
+    crystal(m, (0, 0, -0.08), (0, 0, -1), 0.03, 0.02, sides=5)
+    # the chain: from the eye up +Z, turned `swing` toward +X, curling `curl` more along its length, turned `sway`
+    # about the handle
+    sw, cu, sy = (math.radians(a) for a in (swing, curl, sway))
+    at, links, length = np.array((0.0, 0.0, 0.31)), 6, 0.04
+    rot = np.array(((math.cos(sy), -math.sin(sy), 0.0), (math.sin(sy), math.cos(sy), 0.0), (0.0, 0.0, 1.0)))
+    for k in range(links):
+        a = sw + cu * (k + 0.5) / links
+        d = rot @ np.array((math.sin(a), 0.0, math.cos(a)))
+        crystal(m, at, d, length, 0.012, sides=4, widest=0.5, spin=(k % 2) * math.pi / 4, lit=k % 2 == 0)
+        at = at + d * length * 0.92
+    a = sw + cu
+    d = rot @ np.array((math.sin(a), 0.0, math.cos(a)))
+    centre = at + d * 0.06
+    for k, n in enumerate(_ico()):   # a ball of facets, each a short point
+        crystal(m, centre + n * 0.026, n, 0.04 if k % 2 else 0.055, 0.026, sides=4, widest=0.3, spin=k)
+    return m
+
+
+def _ico():
+    """The twelve directions of an icosahedron's corners."""
+    g = (1 + 5 ** 0.5) / 2
+    out = [(0, s1, s2 * g) for s1 in (1, -1) for s2 in (1, -1)]
+    out += [(s1, s2 * g, 0) for s1 in (1, -1) for s2 in (1, -1)] + [(s2 * g, 0, s1) for s1 in (1, -1) for s2 in (1, -1)]
+    return [unit(v) for v in out]
+
+
+def staff(foot=-1.253, top=0.868):
+    """A dark staff, wound in leather where the fists hold it, bound in crystal plates at its middle and shod in
+    crystal at its foot; at its head a crown of crystal blades curling up round a long shard."""
+    m = Mesh()
+    head = top - 0.26
+    haft(m, foot + 0.05, head + 0.02, 0.0165, wraps=[(-0.12, 0.12), (-0.55, -0.4)], bands=(-0.9, 0.35))
+    collar(m, -0.25, 0.0165, count=5, length=0.08, up=1.0)
+    collar(m, -0.25, 0.0165, count=5, length=0.08, up=-1.0, spin=TAU / 10)
+    crystal(m, (0, 0, foot + 0.06), (0, 0, -1), 0.06, 0.02, sides=5)
+    collar(m, head, 0.0165, count=6, length=0.06, up=-1.0)
+    for k in range(5):   # the crown's blades, flaring out and up, then turned in toward the shard
+        t = TAU * k / 5
+        out = np.array((math.cos(t), math.sin(t), 0.0))
+        fan(m, out * 0.015 + (0, 0, head), [out * 0.55 + (0, 0, 1.0)], (0.2,), 0.045, face=np.cross(out, (0, 0, 1)),
+            curve=0.03)
+    crystal(m, (0, 0, head - 0.01), (0, 0, 1), top - head + 0.01, 0.034, sides=6, widest=0.45)
+    return m
+
+
+def bow(half, grip_at=0.045):
+    """The bow straight, as the forge builds one to bend it (gear.py `build_metal_bow`, shape.py `_bow`): along Z, its
+    back to -Y. Each limb a faceted stave of crystal tapering to its tip, its back keeled and lit; blades of crystal
+    rising off its back near the grip, raked toward the tips, and a point broken off each tip; the grip leather."""
+    m = Mesh()
+    grip(m, -grip_at - 0.03, grip_at + 0.03, 0.019, turns=4)
+    for s in (1.0, -1.0):
+        zs = np.linspace(grip_at, half, 24) * s
+        d = np.linspace(0.02, 0.008, len(zs))   # its depth, back to belly
+        w = np.linspace(0.016, 0.007, len(zs))   # its width across
+        rings = np.stack([np.stack([np.zeros_like(zs), -d, zs], 1), np.stack([w, 0 * zs, zs], 1),
+                          np.stack([np.zeros_like(zs), d * 0.6, zs], 1), np.stack([-w, 0 * zs, zs], 1)], 1)
+        solid(m, rings, 0.004, PLATE, closed=True, inward=lambda gg: gg * (0.0, 0.0, 1.0))   # toward its axis
+        tube(m, rings[:, 0], EDGE * 0.8, GLOW, n=4)
+        for at, length in ((0.16, 0.07), (0.32, 0.05)):
+            z = s * (grip_at + (half - grip_at) * at)
+            o = [(0, -0.015, z - s * 0.02), (0, -0.015, z + s * 0.03), (0, -0.015 - length, z + s * (0.03 + length))]
+            plate(m, np.array(o, float), 0.003, 0.004, face=(1, 0, 0))
+        crystal(m, (0, 0, s * half), (0, -0.4, s), 0.05, 0.01, sides=4, face=(1, 0, 0))
+    return m
+
+
+# ---- the shields -----------------------------------------------------------------------------------------------------
+
+def shield_outline(kind):
+    """Each shield's outline, at the forge's size of that kind (shields3p.py), in the XZ plane."""
+    if kind in ('buckler', 'round'):
+        r = 0.19 if kind == 'buckler' else 0.3
+        return [(r * math.sin(TAU * k / 16), 0.0, r * math.cos(TAU * k / 16)) for k in range(16)]
+    if kind == 'kite':
+        return [(0.0, 0, 0.385), (0.2, 0, 0.35), (0.28, 0, 0.24), (0.26, 0, 0.04), (0.15, 0, -0.22), (0.0, 0, -0.385),
+                (-0.15, 0, -0.22), (-0.26, 0, 0.04), (-0.28, 0, 0.24), (-0.2, 0, 0.35)]
+    return [(0.0, 0, 0.49), (0.2, 0, 0.45), (0.3, 0, 0.42), (0.3, 0, -0.3), (0.2, 0, -0.43), (0.0, 0, -0.49),
+            (-0.2, 0, -0.43), (-0.3, 0, -0.3), (-0.3, 0, 0.42), (-0.2, 0, 0.45)]   # the tower
+
+
+def shield(kind):
+    """A plate of crystal in the shield's outline, keeled to its middle in facets; a lesser plate grown over it, its
+    rim broken and lit; points broken out of the shield's rim; a boss of crystal at its heart. Its face toward -Y, its
+    back at the arm."""
+    m = Mesh()
+    o = np.array(shield_outline(kind), float)
+    reach = np.linalg.norm(o, axis=1).max()
+    keel = 0.12 * reach
+    plate(m, o + (0, 0.004, 0), 0.008, keel, centre=(0, 0.004, 0.02))
+    k = np.arange(len(o))
+    inner = o * (0.6, 1.0, 0.62) * np.where(k % 2, 0.88, 1.0)[:, None]   # its rim broken: every other corner in
+    lift = -keel * 0.66   # standing on the plate under it, which has risen this far where its rim lies
+    plate(m, inner + (0, lift, 0.0), 0.005, keel * 0.6, centre=(0, lift, 0.02))
+    corners = range(0, len(o), 2) if kind in ('buckler', 'round') else range(len(o))
+    for k in corners:
+        crystal(m, o[k] * 0.94, unit(o[k] + (0, 0.2 * reach, 0)), 0.04 + 0.03 * (kind != 'buckler'), 0.014, sides=4)
+    for k in range(6):   # the boss: points from its heart
+        t = TAU * k / 6 + 0.3
+        crystal(m, (0, lift - keel * 0.55, 0.02), unit((math.cos(t) * 0.7, -1.0, math.sin(t) * 0.7)),
+                0.07 if kind != 'buckler' else 0.05, 0.022, sides=5, spin=t)
+    return m
+
+
+MAKES = {'sword': sword, 'dagger': dagger, 'mace': mace, 'flail': flail, 'warhammer': warhammer, 'axe': axe,
+         'staff': staff}
+
+
+def make(layer, chain=None):
+    """The mesh of a Lattice look by its layer's name (weaponart.py `looks`): its kind and its make; a flail's chain
+    at `chain` (swing, curl, sway), else as the forge's lies (blunts3p.py `CHAIN`)."""
+    words = layer.split('_')
+    if words[0] == 'flail':
+        import blunts3p
+        return flail(*(chain or blunts3p.CHAIN))
+    if words[0] == 'sword':
+        return sword(short=layer.endswith('_short'))
+    if words[0] == 'bow':
+        import gear
+        return bow(gear.BOW_HALF * gear.BOW_KINDS[words[1]][0], gear.BOW_GRIP)
+    if words[0] == 'shield':
+        return shield(words[1])
+    return MAKES[words[0]]()
+
+
+def object_of(layer, palette, chain=None):
+    """The look as one object named as the forge names its kind's (so shape.py sizes a sword or an axe, and bends a
+    bow, as it does the forge's), in the suit's materials."""
+    words = layer.split('_')
+    name = {'sword': 'sword_lattice', 'axe': 'axe_lattice', 'bow': f'bow_{words[1]}'}.get(words[0], layer)
+    return make(layer, chain).object(name, A._mats(A.palette(METAL, palette)), SPLIT)
+
+
+def pictures(out, wanted):
+    """Each look drawn large, as weaponart.py draws the forge's."""
+    import tempfile
+    import forge
+    import layers
+    import materials
+    import shape
+    import stage
+    import weaponart
+    layers.load_body(weaponart.BODY)
+    forge.GRADE.setdefault('leather', A.LEATHER_GRADE)
+    pixels_a_metre = stage.PX_PER_M * shape.SHAPE['scale'] * weaponart.SIZE
+    stage.ELEVATION = 0.0
+    stage.PX_PER_M = pixels_a_metre
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    stage.setup(weaponart.SAMPLES)
+    palette = materials.palette()
+    own = weaponart.build
+    weaponart.build = lambda layer, kind, metal, pal: (
+        held(layer, pal, weaponart.HANGING) if metal == METAL else own(layer, kind, metal, pal))
+    os.makedirs(out, exist_ok=True)
+    tmp = os.path.join(tempfile.mkdtemp(), 'weapon.png')
+    for layer in looks():
+        if wanted and layer not in wanted:
+            continue
+        kind = layer.split('_')[0]
+        picture = weaponart.render(layer, kind, METAL, palette, pixels_a_metre, tmp)
+        stage.write_png(os.path.join(out, f'{layer}.png'), picture)
+        print(f'{layer}: {picture.shape[1]} x {picture.shape[0]}', flush=True)
+
+
+def held(layer, palette, chain=None):
+    """The look as it is held (weaponart.py `build`): sized and bent by shape.py as the forge's of its kind are, a
+    bow strung braced."""
+    import gear
+    import shape
+    from body import coords
+    ob = object_of(layer, palette, chain)
+    ob.data.vertices.foreach_set('co', shape.transform(ob.name, coords(ob.data)).ravel())
+    ob.data.update()
+    obs = [ob]
+    if layer.startswith('bow_'):
+        tip, foot = gear.bow_tips(0.0, layer.split('_')[1])
+        obs.append(gear.string_mesh(palette, tip, (tip + foot) / 2, foot))
+    return obs
+
+
+def looks():
+    """Every look of the Lattice's: each weapon kind, the short sword, each bow's make and each shield's."""
+    import gear
+    import shields3p
+    out = [f'{kind}_lattice' for kind in ('sword', 'dagger', 'mace', 'flail', 'warhammer', 'axe', 'staff')]
+    out += ['sword_lattice_short'] + [f'bow_{make}_lattice' for make in gear.BOW_KINDS]
+    return out + [f'shield_{make}_lattice' for make in shields3p.KINDS]
+
+
+def main():
+    asked = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    asked.add_argument('--out', required=True)
+    asked.add_argument('--looks', default='', help='only these, by layer name')
+    args = asked.parse_args()
+    out = os.path.abspath(args.out)
+    if os.path.commonpath([out, FORGE]) == FORGE:
+        sys.exit(f'--out {args.out} is inside tools/forge/, which a Lattice render never writes into')
+    armoury.register()
+    pictures(out, {name for name in args.looks.split(',') if name})
+
+
+if __name__ == '__main__':
+    main()
