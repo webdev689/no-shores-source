@@ -15,7 +15,7 @@ import type { Climate } from '../textures/climate.ts';
 import { DungeonScene } from './dungeonScene.ts';
 import { DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
-import { BREAK_DUST } from './breakDust.ts';
+import { BREAK_DUST } from '../combat/breakDust.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { Gpu } from '../gpu.ts';

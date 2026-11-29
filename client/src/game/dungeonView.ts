@@ -355,7 +355,9 @@ export class DungeonView {
     drawn.breaksShown = key;
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
     drawn.breaks =
-      shown.length > 0 ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props), drawn.book) : null;
+      shown.length > 0
+        ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props, drawn.wood), drawn.book)
+        : null;
   }
 
   /** An Elite Dungeon's encounters as the room last said: its drowned floors' water built again only as a seal over

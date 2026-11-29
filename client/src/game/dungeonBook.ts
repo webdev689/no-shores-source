@@ -19,6 +19,7 @@ export const FOUL_FLAG = 1024;
  *  lantern's glass, a crystal's and a fungus cap's glow, the daylight down an open mouth and the eyes in the dark, each
  *  drawn as its colour. A dungeon's pictures never reach them. */
 export const DUNGEON_LAYERS = {
+  clay: 237,
   silver: 238,
   dust: 239,
   soot: 240,
@@ -81,6 +82,7 @@ export function smallBook(climate: CityClimate, wanted: Iterable<Wanted>): Small
       if (archive === COLOUR.wax) return DUNGEON_LAYERS.wax;
       if (archive === COLOUR.gold) return DUNGEON_LAYERS.gold;
       if (archive === COLOUR.silver) return DUNGEON_LAYERS.silver;
+      if (archive === COLOUR.clay) return DUNGEON_LAYERS.clay;
       if (archive === COLOUR.soot) return DUNGEON_LAYERS.soot;
       if (archive === COLOUR.dust) return DUNGEON_LAYERS.dust;
       if (archive === COLOUR.blood) return DUNGEON_LAYERS.blood;

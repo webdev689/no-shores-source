@@ -6,7 +6,7 @@ import { blowLook, feltNow } from './cues.ts';
 import type { Fighting } from './fighting.ts';
 import { Flashes } from './flashes.ts';
 import { type Boosting, HoofDust } from './hoofDust.ts';
-import { layBreakDust } from '../game/breakDust.ts';
+import { layBreakDust } from './breakDust.ts';
 import { foeGlints } from './glints.ts';
 import { aimRingMesh } from './casting.ts';
 import { Impacts, warmImpactPictures } from './impacts.ts';

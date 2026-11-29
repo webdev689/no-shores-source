@@ -41,6 +41,7 @@ export const COLOUR = {
   soot: -17,
   dust: -18,
   silver: -19,
+  clay: -20,
 } as const;
 /** The textures' ironwork (archive 93), for the torches' brackets and the cache's bands. */
 export const IRON: Picture = [93, 0];

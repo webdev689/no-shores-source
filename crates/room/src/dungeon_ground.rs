@@ -34,8 +34,8 @@ pub struct DungeonGround {
     pub(crate) loose: core::ops::Range<usize>,
     solid_storeys: Vec<usize>,
     pub(crate) near: Vec<Vec<usize>>,
-    /// How many of the solids the Forge's boxes are: those after them are the hidden vault's walls, which the bake
-    /// keeps whole. And each solid broken down, which nothing meets (`breakables.rs`).
+    /// How many of the solids the Forge's boxes are: those after them are the hidden vault's walls, then the pots.
+    /// And each solid broken down, which nothing meets (`breakables.rs`).
     pub(crate) forged: usize,
     pub(crate) down: Vec<bool>,
     /// The solids a hit breaks, each its number and what it is, in the order the snapshot's bits name them.
@@ -132,6 +132,11 @@ impl DungeonGround {
                 ground.breakable.push((solid, breakables::Kind::Wood, Some(number)));
             }
         }
+        // Then its pots, urns and barrels, each a solid of its own.
+        for (kind, at) in pots::pots_of(dungeon, &ground, kept) {
+            ground.breakable.push((ground.solids.len(), kind, None));
+            ground.add_solid(at, dungeon.storey_at(at[4]));
+        }
         Some(ground)
     }
 
@@ -149,6 +154,11 @@ impl DungeonGround {
         self.solids.push(solid);
         self.solid_storeys.push(storey);
         self.down.push(false);
+    }
+
+    /// Whether a solid is one of the hidden vault's walls.
+    pub(crate) fn is_wall(&self, number: usize) -> bool {
+        self.breakable.iter().any(|&(solid, kind, _)| solid == number && kind == breakables::Kind::Wall)
     }
 
     /// What a hit breaks here, each what it is, its box, and a prop's number among the dungeon's, in the order the
@@ -466,6 +476,10 @@ impl Terrain for DungeonGround {
         self.first_entry(from, to)
     }
 }
+
+/// The pots, urns and barrels a dungeon's rooms stand, solids of its ground.
+#[path = "dungeon_pots.rs"]
+pub(crate) mod pots;
 
 /// What a hit breaks, the hidden vault's walls among them: a module of the ground, whose solids they are.
 #[path = "breakables.rs"]

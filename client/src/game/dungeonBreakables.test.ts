@@ -15,7 +15,7 @@ import { type DungeonLayout, seenBlocks, standWallBlocks } from './dungeonLayout
 import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
 import { readStoreys } from './dungeonMap/mapStoreys.ts';
 import { box, COLOUR, lookAt } from './dungeonMesh.ts';
-import { layBreakDust } from './breakDust.ts';
+import { layBreakDust } from '../combat/breakDust.ts';
 import { meshBuilder } from '../models/model.ts';
 import { EVENT } from '../combat/cues.ts';
 
@@ -198,4 +198,26 @@ test('the camera and the shots keep short of a standing cracked wall, and pass w
   standWallBlocks(layout, [0]);
   assert.equal(block.top, wall[5], 'standing again');
   assert.ok(seenBlocks(layout).includes(block), 'the same wall every time it is asked');
+});
+
+test('a pot stands in fired clay and shatters into clay shards; a barrel stands in timber and iron and smashes into planks', () => {
+  const solid = [10, 10, 10.4, 10.4, 0, 0.5] as const;
+  const pot = breakablesMesh(layout, [{ kind: BREAKABLE.clay, solid, index: 3, fallen: null }]);
+  assert.ok(
+    pot.parts.every((part) => part.archive === COLOUR.clay),
+    'in clay',
+  );
+  const shards = breakablesMesh(layout, [{ kind: BREAKABLE.clay, solid, index: 3, fallen: 1 }]);
+  assert.ok(shards.parts.every((part) => part.archive === COLOUR.clay) && shards.positions.length > 0, 'clay shards');
+  let top = -Infinity;
+  for (let vertex = 2; vertex < shards.positions.length; vertex += 3)
+    top = Math.max(top, shards.positions[vertex] ?? 0);
+  assert.ok(top <= 0.1, 'lying low');
+  const barrel = breakablesMesh(layout, [{ kind: BREAKABLE.barrel, solid, index: 4, fallen: null }], [], [67, 2]);
+  assert.deepEqual(
+    new Set(barrel.parts.map((part) => `${part.archive}.${part.record}`)),
+    new Set(['67.2', '93.0']),
+    'its staves in the timber, its hoops in iron',
+  );
+  assert.equal(BREAK_CUES[BREAKABLE.clay], 'amb.dungeon.rubble');
 });

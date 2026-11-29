@@ -121,6 +121,8 @@ export const EYES_GLOW: Colour = [1.1, 0.55, 0.12];
 export const SOOT: Colour = [0.03, 0.026, 0.022];
 export const DUST: Colour = [0.56, 0.53, 0.48];
 export const SILVER: Colour = [0.78, 0.84, 0.92];
+/** A pot's fired clay, lit as a surface. */
+export const CLAY: Colour = [0.6, 0.36, 0.22];
 export const SILVER_SHEEN: Colour = [0.16, 0.2, 0.26];
 
 /** A flame drawn as a fire (../cinema/flameParts.ts): its base, how tall it burns, and for one burning along a
@@ -286,6 +288,7 @@ const EYES_GLOW = ${vector(EYES_GLOW)};
 const SOOT = ${vector(SOOT)};
 const DUST = ${vector(DUST)};
 const SILVER = ${vector(SILVER)};
+const CLAY = ${vector(CLAY)};
 const SILVER_SHEEN = ${vector(SILVER_SHEEN)};
 const PORTAL_LIGHT = ${vector(LIGHT_KINDS.portal.colour)};
 

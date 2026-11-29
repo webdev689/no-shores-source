@@ -18,11 +18,14 @@ pub const SHOT_REACH_M: f64 = 0.15;
 /// strikes (m).
 const SHORT_M: f64 = 0.05;
 
-/// What a breakable is: a cracked wall of the hidden vault, or a wooden prop; numbered for the page.
+/// What a breakable is: a cracked wall of the hidden vault, a wooden prop, a pot or an urn, or a barrel; numbered for
+/// the page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Wall = 0,
     Wood = 1,
+    Clay = 2,
+    Barrel = 3,
 }
 
 /// A breakable: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's number among its ground's,

@@ -1,15 +1,17 @@
 // What a hit breaks in a dungeon, drawn as the room's snapshot says it stands (crates/room/src/breakables.rs): the
 // hidden vault's cracked walls, each in the style's own wall picture with dark jagged cracks from its foot to near its
 // lintel, plain once looked at, as Zelda's; one broken crumbles over CRUMBLE_S, its stones falling and settling at its
-// foot (its dust is breakDust.ts's), and lies there as rubble until it stands again. Each break is heard where it happens.
+// foot (its dust is combat/breakDust.ts's), and lies there as rubble until it stands again. Each break is heard where
+// it happens.
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
 import { box, COLOUR, face, lookAt } from './dungeonMesh.ts';
 import { layModel } from './entrances.ts';
+import { CLAY, standingBarrel, standingPot } from './dungeonVessels.ts';
 
 /** What a breakable is, as the room numbers it. */
-export const BREAKABLE = { wall: 0, wood: 1, clay: 2 } as const;
+export const BREAKABLE = { wall: 0, wood: 1, clay: 2, barrel: 3 } as const;
 /** How long a broken wall takes to fall and settle, seconds. */
 export const CRUMBLE_S = 1.5;
 /** Each break's sound by what broke, an existing recording each (content/audio/sounds.json). */
@@ -17,6 +19,7 @@ export const BREAK_CUES: Readonly<Record<number, string>> = {
   [BREAKABLE.wall]: 'amb.rock.fall',
   [BREAKABLE.wood]: 'sea.ship.break',
   [BREAKABLE.clay]: 'amb.dungeon.rubble',
+  [BREAKABLE.barrel]: 'sea.ship.break',
 };
 
 /** A wall's stones as it falls: so many across and so many up. */
@@ -337,9 +340,17 @@ export function breakablesMesh(
   layout: DungeonLayout,
   shown: readonly BreakableShown[],
   models: readonly (ForgedModel | null)[] = [],
+  wood: Picture = [67, 0],
 ): ForgedModel {
   const mesh = meshBuilder();
   for (const { kind, solid, index, fallen, prop } of shown) {
+    if (kind === BREAKABLE.clay || kind === BREAKABLE.barrel) {
+      const picture = kind === BREAKABLE.clay ? CLAY : wood;
+      if (fallen !== null) smashedProp(mesh, picture, solid, index, kind, fallen);
+      else if (kind === BREAKABLE.clay) standingPot(mesh, solid, index);
+      else standingBarrel(mesh, solid, index, wood);
+      continue;
+    }
     if (kind !== BREAKABLE.wall) {
       const model = prop === undefined ? null : models[prop];
       const placed = prop === undefined ? undefined : layout.props[prop];

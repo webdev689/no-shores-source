@@ -85,7 +85,7 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
             let standing = |(number, &[min_x, min_y, max_x, max_y, bottom, top]): (usize, &[f64; 6])| {
                 let small = max_x - min_x <= FREE_MOST_M && max_y - min_y <= FREE_MOST_M;
                 // The hidden vault's walls are kept whole, as the jambs are, so no path cuts past their ends.
-                let walled = ground.jambs.contains(&number) || number >= ground.forged;
+                let walled = ground.jambs.contains(&number) || ground.is_wall(number);
                 let free = ground.loose.contains(&number) || (small && !walled);
                 let ((min_x, max_x), (min_y, max_y)) = if free {
                     (trimmed(min_x, max_x), trimmed(min_y, max_y))

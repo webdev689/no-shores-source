@@ -493,6 +493,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   one as it breaks a wall; one searchable pays its search to whoever smashed it, once, and one smash in five turns up
   a search's Aurem, an Ammo box, a healing drink or now and then a Minor's Vestige ([[Gear]], "A find"). They stand
   again with the walls.
+- **Its pots, urns and barrels** (`dungeon_pots.rs`): one to three in a cluster in a room's corners, one cluster for
+  each nine cells, one to three, never on a doorway's, the way in's, the portal's or the main way's cell nor in the
+  way in's, the end's, a seal's or a vault's room: clay in the crypts, sanctums and barrows, barrels in the mines,
+  a mix in the rest. They break as the light props do, after them on the wire.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
@@ -819,7 +823,11 @@ as standing none (`readDungeon`).
   its foot in pale dust, heard as the rock tumble, and lies as rubble until it stands again; one already broken as the
   dungeon is first heard lies as rubble at once. The prediction breaks them as the bits say (`setBroken`).
 - **What smashes** is not baked with the floor: each stands as its own model, built again as one smashes, its planks
-  flying out of its box and falling flat round its foot in a little dust over 1.5 s, heard as breaking wood.
+  thrown a little up and out of its box to lie flat within about a metre of its foot over 1.5 s, heard as breaking
+  wood. A pot or an urn is turned on a lathe in fired clay and shatters into clay shards, heard as stone tumbling; a
+  barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's dust is soft see-through puffs
+  among the fight's marks, thinning to nothing (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The
+  camera keeps short of a standing wall (`seenBlocks`).
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
 - **Its pictures**, every one painted by the procedural textures: each look's sets (records 0 to 4, each turned by
