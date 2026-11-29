@@ -134,7 +134,7 @@ impl Room {
             Deal::Mission(Mission::Reckoning | Mission::Sever) => {
                 round.targets.iter().all(|&id| !self.standing_foe(id))
             }
-            Deal::Mission(Mission::Gauntlet) => round.reached,
+            Deal::Mission(Mission::Gauntlet) => round.reached && !self.gauntlet_running(),
             Deal::Mission(Mission::Ambush) => {
                 round.waves >= AMBUSH_WAVES && round.wave_foes.iter().all(|&id| !self.standing_foe(id))
             }
@@ -171,7 +171,7 @@ impl Room {
             Deal::Mission(Mission::Reckoning) => self.run_collectors(),
             Deal::Mission(Mission::Gauntlet) => {
                 let Some(far) = self.far_mouth() else { return };
-                let (arrive, number, clock) = (zone.sites.arrive, zone.zone.number, self.clock);
+                let (arrive, number) = (zone.sites.arrive, zone.zone.number);
                 let at = |player: &crate::players::Player| [player.fighter.body.x, player.fighter.body.y];
                 // A run is set out on from the way in in this round, by one whose dive is here and not yet done.
                 let running = |player: &crate::players::Player| {
@@ -184,9 +184,7 @@ impl Room {
                     .filter(|(_, player)| running(player) && apart(at(player), arrive) <= SET_OUT_M)
                     .map(|(id, _)| *id)
                     .collect();
-                // Each player's 90 s run from their arrival or the round's start, the later; one past theirs is late,
-                // whoever else reaches it with them.
-                let reachers: Vec<(PlayerId, bool)> = self
+                let reachers: Vec<PlayerId> = self
                     .players
                     .iter()
                     .filter(|(id, player)| {
@@ -194,19 +192,11 @@ impl Room {
                             && (zone.round.set_out.contains(id) || setting_out.contains(id))
                             && apart(at(player), far) <= REACHED_M
                     })
-                    .map(|(id, _)| {
-                        // A player who came in an earlier round runs from this one's start.
-                        let came = zone.arrived.get(id).copied().unwrap_or(began).max(began);
-                        (*id, clock.saturating_sub(came) > GAUNTLET_TICKS)
-                    })
+                    .map(|(id, _)| *id)
                     .collect();
                 let Some(zone) = self.zone_mut() else { return };
                 zone.round.set_out.extend(setting_out);
-                if !reachers.is_empty() {
-                    zone.round.reached = true;
-                    zone.round.late.extend(reachers.iter().filter(|(_, late)| *late).map(|(id, _)| *id));
-                    zone.round.took_part.extend(reachers.iter().map(|(id, _)| *id));
-                }
+                self.reach_far_mouth(&reachers);
             }
             _ => {}
         }
@@ -274,15 +264,62 @@ impl Room {
         movement::Terrain::height_at(&self.floor, at[0], at[1])
     }
 
-    /// The deal done: each player in the zone, who took part, has it done for their dive, opening their mouths, and is
-    /// paid its cache once a dive (a Gauntlet's none who reached its far mouth late), the passages' bounties counted.
+    /// Gauntlet runners at the far mouth, each on their own clock: one within their 90 s from their arrival or the
+    /// round's start (the later) is paid at once, one past it is late and unpaid, and either has the deal done for
+    /// their dive; the round runs on for any runner still in time.
+    pub(crate) fn reach_far_mouth(&mut self, reachers: &[PlayerId]) {
+        if reachers.is_empty() {
+            return;
+        }
+        let late: Vec<PlayerId> = reachers.iter().copied().filter(|id| self.gauntlet_late(*id)).collect();
+        let Some(zone) = self.zone_mut() else { return };
+        zone.round.reached = true;
+        zone.round.late.extend(late);
+        zone.round.took_part.extend(reachers.iter().copied());
+        self.deal_done_for(reachers);
+    }
+
+    /// Whether a Gauntlet runner is past their 90 s: from their arrival, or an earlier round's player from this one's
+    /// start.
+    fn gauntlet_late(&self, player: PlayerId) -> bool {
+        let Some(zone) = self.zone() else { return false };
+        let began = zone.round.began.unwrap_or(self.clock);
+        let came = zone.arrived.get(&player).copied().unwrap_or(began).max(began);
+        self.clock.saturating_sub(came) > GAUNTLET_TICKS
+    }
+
+    /// Whether a runner set out in this round is still in their time and not yet at the far mouth, fallen or not: the
+    /// round waits for them.
+    fn gauntlet_running(&self) -> bool {
+        let Some(zone) = self.zone() else { return false };
+        let number = zone.zone.number;
+        self.players.iter().any(|(id, player)| {
+            zone.round.set_out.contains(id)
+                && player.character.passage.as_ref().is_some_and(|dive| dive.zone == number && !dive.done)
+                && !self.gauntlet_late(*id)
+        })
+    }
+
+    /// The deal done: each player in the zone has it done for their dive (`deal_done_for`), and the round with it.
     /// One who came after an earlier round was done is in this one.
     fn deal_done(&mut self) {
+        let players: Vec<PlayerId> = self.players.keys().copied().collect();
+        self.deal_done_for(&players);
+        let clock = self.clock;
+        if let Some(zone) = self.zone_mut() {
+            zone.round.done_at = Some(clock);
+        }
+    }
+
+    /// The deal done for these players: each has it done for their dive, opening their mouths, and one who took part
+    /// is paid its cache once a dive (a Gauntlet's none who reached its far mouth late), the passages' bounties
+    /// counted.
+    pub(crate) fn deal_done_for(&mut self, players: &[PlayerId]) {
         let Some(zone) = self.zone() else { return };
         let (deal, number, depth, levels, island, week) =
             (zone.zone.deal, zone.zone.number, zone.zone.depth, zone.levels, zone.island, zone.week);
         let late = zone.round.late.clone();
-        let (clock, difficulty, source) = (self.clock, self.difficulty, self.source);
+        let (difficulty, source) = (self.difficulty, self.source);
         let cache = match deal {
             Deal::Skirmish => Some(Cache::Skirmish),
             Deal::Mission(_) => Some(Cache::Mission),
@@ -291,10 +328,9 @@ impl Room {
             Deal::Reliquary => Some(Cache::Reliquary),
             Deal::Lamp => passage::lamp_number(depth).map(Cache::Lamp),
         };
-        let players: Vec<PlayerId> = self.players.keys().copied().collect();
         let took_part = zone.round.took_part.clone();
         let at = gear::lamps::Zone { island, week, zone: number, depth, level: levels.1 };
-        for player in players {
+        for &player in players {
             let dice = self.dice(player);
             let Some(found) = self.players.get_mut(&player) else { continue };
             found.character.dive_deal_done(number);
@@ -319,9 +355,6 @@ impl Room {
             {
                 found.character.toward_bounties(gear::atheric_bounty::Toward::Kindled { island });
             }
-        }
-        if let Some(zone) = self.zone_mut() {
-            zone.round.done_at = Some(clock);
         }
     }
 

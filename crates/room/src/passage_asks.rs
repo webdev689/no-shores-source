@@ -144,6 +144,15 @@ impl Room {
         let to = zone.zone.onward.get(usize::from(mouth)).map(|&to| (to, zone.zone.depth + 1));
         let here = (zone.island, zone.week, zone.zone.number);
         let open = zone.zone.deal == Deal::Mission(Mission::Gauntlet);
+        // A runner going on through the far mouth reached it, though they stood farther than the round counts from.
+        let far = open && zone.round.set_out.contains(&player) && zone.sites.far_mouth() == Some(usize::from(mouth));
+        let running = self.players.get(&player).is_some_and(|found| {
+            !found.fighter.dead()
+                && found.character.passage.as_ref().is_some_and(|dive| dive.zone == here.2 && !dive.done)
+        });
+        if far && running {
+            self.reach_far_mouth(&[player]);
+        }
         let Some(found) = self.players.get_mut(&player) else { return refused(Refusal::NoDive) };
         found.gear_changed = true;
         let gone = found.character.go_on(here, to, open).map(|_| ());

@@ -466,6 +466,51 @@ fn a_gauntlet_pays_each_runner_by_their_own_time_though_two_reach_its_far_mouth_
     assert!(dive(&room, early).is_some_and(|dive| dive.paid.is_empty() && dive.done), "late: open, no cache");
 }
 
+/// Ticks with the foes down and the players whole, so only the run counts.
+fn keep_clear(room: &mut Room, ticks: u64) {
+    for _ in 0..ticks {
+        kill_all(room);
+        for found in room.players.values_mut() {
+            found.fighter.health = 1e9;
+        }
+        room.tick();
+    }
+}
+
+#[test]
+fn a_gauntlet_waits_for_a_slower_runner_still_in_their_time_and_pays_them_too() {
+    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Gauntlet), None, Route::Public);
+    let (fast, slow) = (diver(&mut room, week, &plan), diver(&mut room, week, &plan));
+    keep_clear(&mut room, 1);
+    let far = room.far_mouth().expect("a far mouth");
+    stand_at(&mut room, fast, far);
+    keep_clear(&mut room, 2);
+    assert!(dive(&room, fast).is_some_and(|dive| dive.paid == [plan.zone.number] && dive.done), "the first, paid");
+    assert!(dive(&room, slow).is_some_and(|dive| !dive.done), "the other runs on");
+    assert!(room.zone().is_some_and(|zone| zone.round.done_at.is_none()), "the round waits for them");
+    keep_clear(&mut room, 30 * 60);
+    stand_at(&mut room, slow, far);
+    keep_clear(&mut room, 2);
+    assert!(dive(&room, slow).is_some_and(|dive| dive.paid == [plan.zone.number] && dive.done), "in their time, paid");
+    assert!(room.zone().is_some_and(|zone| zone.round.done_at.is_some()), "every runner in, the round done");
+}
+
+#[test]
+fn a_gauntlet_runner_going_on_through_the_far_mouth_reached_it() {
+    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Gauntlet), None, Route::Public);
+    let runner = diver(&mut room, week, &plan);
+    keep_clear(&mut room, 1);
+    let far = room.far_mouth().expect("a far mouth");
+    let mouth = plan.sites.far_mouth().expect("its place");
+    let arrive = plan.sites.arrive;
+    let back = (arrive[0] - far[0]).hypot(arrive[1] - far[1]);
+    let short = 3.5 / back;
+    stand_at(&mut room, runner, [far[0] + (arrive[0] - far[0]) * short, far[1] + (arrive[1] - far[1]) * short]);
+    let gone = room.ask_passage(runner, crate::PassageAsk::GoOn { mouth: u8::try_from(mouth).expect("few") });
+    assert_eq!(gone, 0, "gone on");
+    assert!(dive(&room, runner).is_some_and(|dive| dive.paid == [plan.zone.number]), "paid as they went on");
+}
+
 #[test]
 fn a_hunt_begun_again_marks_its_first_band_though_fewer_players_are_there() {
     let (week, plan) =
