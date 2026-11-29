@@ -74,8 +74,9 @@ impl Room {
         }
     }
 
-    /// Keeps each hold under way: one stirred, hurt, fallen, contested or no longer allowed ends; one held its time
-    /// lights its dead lamp, opens its reliquary, or lights the lamp for its player, keeping their haul.
+    /// Keeps each hold under way: one stirred, hurt since the last tick, fallen, contested or no longer allowed ends;
+    /// one held its time lights its dead lamp, opens its reliquary, or lights the lamp for its player, keeping their
+    /// haul.
     pub(crate) fn keep_holds(&mut self) {
         let Some(zone) = self.zone() else { return };
         let holds: Vec<(PlayerId, Hold)> = zone.holds.iter().map(|(id, hold)| (*id, *hold)).collect();
@@ -92,6 +93,12 @@ impl Room {
                 || !self.may_hold(player, hold.target);
             let done = self.clock >= hold.since + self.hold_ticks(player, hold.target);
             if !(broken || done) {
+                // A blow is measured from the health it found last, so a heal hides no hit.
+                if let (Some(fighter), Some(zone)) = (fighter, self.zone_mut())
+                    && let Some(kept) = zone.holds.get_mut(&player)
+                {
+                    kept.health = fighter.health;
+                }
                 continue;
             }
             self.let_go_hold(player);

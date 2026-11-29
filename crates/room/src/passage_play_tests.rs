@@ -660,3 +660,38 @@ fn one_who_came_after_a_public_lamps_fight_waits_for_the_next_round_to_light_it(
     stand_at(&mut room, late, [body.x, body.y]);
     assert_eq!(room.ask_passage(late, crate::PassageAsk::LightLamp), refusal(gear::Refusal::DealNotDone));
 }
+
+#[test]
+fn a_heal_hides_no_hit_taken_while_e_is_held() {
+    let (week, plan, mut room) = zone_room(Deal::Reliquary, None, Route::Public);
+    let player = diver(&mut room, week, &plan);
+    kill_all(&mut room);
+    run(&mut room, 2);
+    let chest = plan.pieces.iter().find(|piece| piece.kind == PieceKind::Reliquary).expect("a reliquary").at;
+    stand_at(&mut room, player, [chest[0] + 1.0, chest[1]]);
+    let most = room.players[&player].fighter.health_max;
+    let set = |room: &mut Room, share: f64| room.players.get_mut(&player).expect("in").fighter.health = most * share;
+    set(&mut room, 0.5);
+    assert_eq!(room.ask_passage(player, crate::PassageAsk::Open), 0);
+    for share in [0.9, 0.7] {
+        kill_all(&mut room);
+        set(&mut room, share);
+        room.tick();
+    }
+    assert!(room.zone().is_some_and(|zone| !zone.holds.contains_key(&player)), "healed, then hit: the hold ends");
+}
+
+#[test]
+fn a_joiner_not_yet_let_in_toughens_no_foe() {
+    let (week, plan) = plan_where(|zone| zone.deal == Deal::Lamp && passage::lamp_number(zone.depth) == Some(2));
+    let mut room = room_of(week, &plan);
+    let great = |room: &Room| {
+        room.foes.values().find(|foe| foe.brain.rank == foes::Rank::Miniboss).map(|foe| foe.fighter.health_max)
+    };
+    let (alone, most) = (great(&room).expect("its Miniboss"), room.zone_foes_most());
+    let kept = diver(&mut room, week, &plan);
+    assert!(room.own(kept, "kept"));
+    room.join().expect("a socket the server has yet to judge");
+    run(&mut room, 1);
+    assert_eq!((great(&room), room.zone_foes_most()), (Some(alone), most), "one player kept, one counted");
+}

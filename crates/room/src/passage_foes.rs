@@ -141,7 +141,14 @@ impl Room {
     /// The most foes, Crowded's not counted: the size's, and three more for each player in the zone past the first.
     pub(crate) fn counted_most(&self) -> usize {
         let Some(zone) = self.zone() else { return self.foes_most };
-        zone.zone.size.foes_most() + FOES_PER_PLAYER * self.players.len().saturating_sub(1)
+        zone.zone.size.foes_most() + FOES_PER_PLAYER * self.players_judged().saturating_sub(1)
+    }
+
+    /// The players the zone's foes count: those the room keeps, where it keeps anyone, so a joiner not yet let in, or
+    /// turned away, adds none.
+    fn players_judged(&self) -> usize {
+        let keeps = self.players.values().any(|found| found.owner.is_some());
+        self.players.values().filter(|found| !keeps || found.owner.is_some()).count()
     }
 
     /// The bands on the sites' posts, as many as the zone's most foes allow, the rest held back: a lamp's guard as the
@@ -236,7 +243,7 @@ impl Room {
     pub(crate) fn keep_zone_foes(&mut self) {
         let Some(zone) = self.zone() else { return };
         let (most_seen, levels, running) = (zone.most_seen, zone.levels, zone.round.done_at.is_none());
-        let players = self.players.len();
+        let players = self.players_judged();
         if players > most_seen {
             let standing: Vec<FighterId> = self.foes.keys().copied().collect();
             self.toughen_great(&standing, most_seen.max(1), players);
@@ -384,7 +391,7 @@ impl Room {
         let (called, depth) = (u32::from(zone.round.waves) + zone.round.number * 32, zone.zone.depth);
         let places: Vec<[f64; 2]> = zone.sites.posts.iter().chain(&zone.sites.spots).copied().collect();
         let mut draws = draws_of(self.world_seed ^ WAVE_STREAM ^ u64::from(called));
-        let more = self.players.len().saturating_sub(1).min(WAVE_MORE_MOST);
+        let more = self.players_judged().saturating_sub(1).min(WAVE_MORE_MOST);
         let size = size.unwrap_or_else(|| 2 + index(&mut draws, 3) + more) + self.crowding();
         // Only the zone's waves count against its most here, so a reliquary's keepers and a vein's waves still come
         // while its bands stand.
