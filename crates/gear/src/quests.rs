@@ -1,14 +1,14 @@
 //! The houses' roads and the opening that leads to them, as `content/quests/quests.json` has them (`quest_defs.rs`,
 //! `quest_goals.rs`); each player's place in every quest, kept in their character by the quest's id and the task's,
 //! read leniently; the quest they walk; the events the rooms tell it, each goal met by them; and the rewards its tasks
-//! give: the house's Art worn at once, its Tenets, and fragments to choose, paid in Aurem once none is left to own.
+//! give (`quest_rewards.rs`): the house's Art worn at once, its Tenets, and fragments to choose, paid in Aurem once
+//! none is left to own.
 
-use crate::arts::{EARNED_ART, EARNED_TENET_ONE, EARNED_TENET_TWO, FRAGMENTS, arts};
+use crate::arts::{FRAGMENTS, arts};
 use crate::asks::{Done, Here, Refusal};
 use crate::character::{At, Character, UnknownKeys, Vestige};
 use crate::factions::factions;
 use crate::gifts::{GIFT_VESTIGE, MAGES_SLOT, POSTMASTERS_SLOT};
-use crate::horses::FIRST_HORSE;
 use crate::kinds::Slot;
 pub use crate::quest_defs::{
     KEEPERS, OfferDef, PLACE_SQUARE, QuestDef, QuestsDef, RANKS, RewardDef, STRANGER, TaskDef, keeper_key,
@@ -404,78 +404,6 @@ impl Character {
                 return;
             }
         }
-    }
-
-    /// A task's or a goal's reward: its Aurem, a keeper's gift (`give_gift`), the Bay, worn where no horse is (never a
-    /// second: one horse of each coat), the Sloop to one who keeps no ship, and of its house's Art, the Art earned and
-    /// worn at once, a Tenet earned, fragments to choose. A fragment beyond those the Art has left unowned and unchosen
-    /// is its price at the counter in Aurem instead.
-    fn reward(&mut self, faction: u8, reward: RewardDef) {
-        self.materials.add_aurem(reward.aurem);
-        if let Some(gift) = reward.gift {
-            self.give_gift(gift);
-        }
-        if reward.ship {
-            self.give_first_ship();
-        }
-        if reward.horse && !self.keeps_horse(FIRST_HORSE) {
-            let worn = !self.may_ride();
-            self.give_horse(FIRST_HORSE, worn);
-        }
-        let Some(art) = factions().faction(faction).map(|found| found.art) else { return };
-        let Some(at) = arts().arts.iter().position(|found| found.id == art) else { return };
-        self.arts = std::mem::take(&mut self.arts).kept();
-        let earned = self.arts.earned.get_or_insert_with(Vec::new);
-        let tenet = match reward.tenet {
-            1 => EARNED_TENET_ONE,
-            2 => EARNED_TENET_TWO,
-            _ => 0,
-        };
-        if let Some(held) = earned.get_mut(at) {
-            *held |= if reward.art { EARNED_ART } else { 0 } | tenet;
-        }
-        if reward.art {
-            self.arts.worn = art;
-        }
-        let places = 0..u8::try_from(FRAGMENTS).unwrap_or(u8::MAX);
-        let unowned = places.filter(|place| !self.owns_fragment(art, *place)).count();
-        for _ in 0..reward.fragments {
-            match self.quests.choices.get_mut(at) {
-                Some(choices) if usize::from(*choices) < unowned => *choices += 1,
-                _ => self.materials.add_aurem(factions().fragment_aurem),
-            }
-        }
-    }
-
-    /// Hands the Sloop to a player who keeps no ship but has walked past a task that gives it, as a save kept between
-    /// its reward and the ship's coming, or a task moved, would leave them.
-    pub(crate) fn give_ship_due(&mut self) {
-        if self.has_ship() {
-            return;
-        }
-        let passed = quests().quests.iter().enumerate().any(|(quest, def)| {
-            let Some(road) = self.quests.road(quest) else { return false };
-            let now = def.tasks.iter().position(|task| task.id == road.task);
-            let given = def.tasks.iter().position(|task| task.reward.ship);
-            given.is_some_and(|given| road.done || now.is_some_and(|now| now > given))
-        });
-        if passed {
-            self.give_first_ship();
-        }
-    }
-
-    /// Whether the task that hands over the first ship is off the player's road: in a quest they no longer walk, as a
-    /// pledge to a house before the Harbourmaster leaves the opening behind.
-    pub(crate) fn ship_task_left(&self) -> bool {
-        let giving = quests().quests.iter().position(|def| def.tasks.iter().any(|task| task.reward.ship));
-        giving.is_some_and(|quest| self.quest_walked() != Some(quest))
-    }
-
-    /// Whether the player's road no longer leads to the goal that gives the first horse (the round's Tack), as one
-    /// who pledged before the round reached her has left it.
-    pub(crate) fn horse_goal_left(&self) -> bool {
-        let giving = |def: &QuestDef| def.tasks.iter().flat_map(|task| &task.goals).any(|goal| goal.reward.horse);
-        quests().quests.iter().position(giving).is_some_and(|quest| self.quest_walked() != Some(quest))
     }
 
     /// Speaks with a keeper at their counter, by the number ask 64 sends, when a goal of the task the player is on

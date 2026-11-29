@@ -53,6 +53,7 @@ pub mod power;
 mod quest_defs;
 mod quest_goals;
 mod quest_lessons;
+mod quest_rewards;
 pub mod quests;
 pub mod rarity;
 mod refusal;
