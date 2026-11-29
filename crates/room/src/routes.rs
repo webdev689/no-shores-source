@@ -30,8 +30,13 @@ impl Room {
         self.mesh_by(self.mesh_index([point[0], point[1]]))
     }
 
-    /// The mesh a foe thinks on: the one that holds its post, or with none, where it stands.
-    fn mesh_of(&self, foe: FighterId) -> usize {
+    /// The mesh a foe thinks on: a Breach gate's foe its gate's, once baked; else the one that holds its post, or with
+    /// none, where it stands.
+    pub(crate) fn mesh_of(&self, foe: FighterId) -> usize {
+        let gate = self.breach_gate.as_ref().filter(|gate| gate.foes.contains(&foe));
+        if let Some(ground) = gate.and_then(|gate| gate.ground) {
+            return ground;
+        }
         let Some(found) = self.foes.get(&foe) else { return 0 };
         let at =
             found.brain.home().map_or([found.fighter.body.x, found.fighter.body.y], |home| [home.at[0], home.at[1]]);
