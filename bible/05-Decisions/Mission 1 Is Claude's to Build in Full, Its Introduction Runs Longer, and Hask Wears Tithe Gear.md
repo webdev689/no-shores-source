@@ -43,6 +43,11 @@ it, or a reply she tells anyway if it is not asked, the owner chose:
 
 > "She leads into it"
 
+Shown the introduction's plates again, with the ledger written by a hand and Thule's orders held in a gloved one, the
+owner asked:
+
+> "Can you remove the hand and arms from the pages"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -54,5 +59,6 @@ it, or a reply she tells anyway if it is not asked, the owner chose:
   her name, her own line sets it up, and the screen fades into it: every player sees it.
 - **The fades into the introduction and out of it are timed to it**: the screen fades in as it starts.
 - **The introduction has detailed ambience and music.**
+- **The pages show no hand or arm**: the ledger's plate and Thule's orders' plate draw the page alone.
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.
