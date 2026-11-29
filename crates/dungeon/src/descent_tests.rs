@@ -356,3 +356,19 @@ fn a_gallery_never_rises_into_a_storey_that_is_a_great_room_or_keeps_a_gallery_a
     assert!(!plan.plan_gallery(2, &mut lane), "never into the great room over the second");
     assert!(plan.storeys[1].gallery.is_none(), "the great room keeps its floor");
 }
+
+#[test]
+fn a_mission_s_way_runs_one_way_through_its_blocks_deeper_its_last_in_the_look_below() {
+    let (caverns, mines) = (crate::style_of("caverns").unwrap(), crate::style_of("mines").unwrap());
+    for seed in 0..40 {
+        let dungeon = Dungeon::forge_linear(seed, caverns, mines, &[1, 2, 2, 2, 2]);
+        assert_eq!((dungeon.squares.len(), dungeon.block_storeys.as_slice()), (5, &[1, 2, 2, 2, 2][..]));
+        assert_eq!(dungeon.storeys, 2);
+        assert_eq!(dungeon.looks.iter().map(|look| look.key).collect::<Vec<_>>(), ["caverns", "mines"]);
+        assert_eq!(dungeon.block_looks, [0, 0, 0, 0, 1], "the last block alone in the mines' look");
+        let joined: Vec<(usize, usize)> = doorways(&dungeon).into_keys().collect();
+        assert_eq!(joined, [(0, 1), (1, 2), (2, 3), (3, 4)], "seed {seed}: each block joined to the next alone");
+        let end = &dungeon.rooms[dungeon.end()];
+        assert_eq!((end.look, end.storey), (1, 1), "the end in the last block, on the deeper storey");
+    }
+}

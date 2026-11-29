@@ -245,13 +245,14 @@ impl Room {
         }
     }
 
-    /// A player arrived: in this node, and on this sea island if they landed.
+    /// A player arrived: in this node, on this sea island if they landed, and caught up on a mission's fights.
     pub(crate) fn arrived(&mut self, player: PlayerId) {
         if let Some(node) = self.quests.node.as_deref() {
             tell_one(&mut self.players, self.quests.defs, player, &Event::Enter(node));
         }
         self.tell_landed(player);
         self.passage_arrived(player);
+        self.mission_arrived(player);
     }
 
     /// A foe's fall a player struck: its roster's name and rank's number, where it fell; on a sea island only for one
@@ -312,7 +313,8 @@ impl Room {
                     | Goal::Defend(_)
                     | Goal::Puzzle(_)
                     | Goal::Unseen(_)
-                    | Goal::Race(_) => {}
+                    | Goal::Race(_)
+                    | Goal::Clear(_) => {}
                 }
             }
         }

@@ -189,10 +189,38 @@ impl Room {
         end: (u8, Rank),
         run: Option<Run>,
     ) -> Option<Self> {
-        let floor = Floor::of_dungeon(dungeon)?;
         // An Elite Dungeon, whose end is its Boss, lays its encounters: an Ascent's pads are the blocks a body climbs.
         let plan = (end.1 == Rank::Boss).then(|| crate::encounter_plan::plan_encounters(dungeon));
-        let mut pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
+        let pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
+        let mut room = Self::dungeon_ground(name, dungeon, pads, run)?;
+        let bands = room.stand_dungeon_garrison(dungeon, levels, end);
+        // Its chests keep out of its seals' rooms, whose pieces fill their floors.
+        let kept: Vec<usize> = plan.iter().flat_map(|plan| plan.seals.iter().map(|seal| seal.room)).collect();
+        if let Floor::Dungeon(ground) = &room.floor {
+            room.finds = crate::finds::Finds::of_dungeon(dungeon, ground, &kept);
+        }
+        if let Some(plan) = plan {
+            room.lay_encounters(plan, levels);
+            let end = dungeon.rooms.get(dungeon.end()).map(|end| end.cells.clone()).unwrap_or_default();
+            if let Some(encounters) = room.encounters.as_mut() {
+                encounters.court_cells = end;
+                encounters.reckoning_cells = crate::encounters::court::reckoning_reach(dungeon);
+            }
+        }
+        room.lay_dungeon_checkpoints(dungeon, &bands);
+        Some(room)
+    }
+
+    /// A laid dungeon's room before anything stands in it: its floor, `pads` and its balustrades the blocks a body
+    /// climbs, one spawn at the way in facing in, its ways out, its world seeded by `name`, and `run`. None where its
+    /// floor cannot be made.
+    pub(crate) fn dungeon_ground(
+        name: &str,
+        dungeon: &Dungeon,
+        mut pads: Vec<Block>,
+        run: Option<Run>,
+    ) -> Option<Self> {
+        let floor = Floor::of_dungeon(dungeon)?;
         pads.extend(balustrade_blocks(dungeon));
         let (width, depth) = (dungeon.columns as f64 * CELL_M, dungeon.rows as f64 * CELL_M);
         let ([x, y], [toward_x, toward_y]) = dungeon.arrival();
@@ -209,21 +237,6 @@ impl Room {
         room.world_seed = node_seed(name);
         room.foes_most = NODE_FOES_MOST;
         room.run = run;
-        let bands = room.stand_dungeon_garrison(dungeon, levels, end);
-        // Its chests keep out of its seals' rooms, whose pieces fill their floors.
-        let kept: Vec<usize> = plan.iter().flat_map(|plan| plan.seals.iter().map(|seal| seal.room)).collect();
-        if let Floor::Dungeon(ground) = &room.floor {
-            room.finds = crate::finds::Finds::of_dungeon(dungeon, ground, &kept);
-        }
-        if let Some(plan) = plan {
-            room.lay_encounters(plan, levels);
-            let end = dungeon.rooms.get(dungeon.end()).map(|end| end.cells.clone()).unwrap_or_default();
-            if let Some(encounters) = room.encounters.as_mut() {
-                encounters.court_cells = end;
-                encounters.reckoning_cells = crate::encounters::court::reckoning_reach(dungeon);
-            }
-        }
-        room.lay_dungeon_checkpoints(dungeon, &bands);
         Some(room)
     }
 
@@ -296,7 +309,7 @@ impl Room {
 
     /// Where `count` foes stand in a room: its free cells nearest its middle on its own storey's floor, each on the
     /// navmesh and a body's radius clear of its rock and solids.
-    fn placed(&self, dungeon: &Dungeon, room: usize, count: usize) -> Vec<[f64; 3]> {
+    pub(crate) fn placed(&self, dungeon: &Dungeon, room: usize, count: usize) -> Vec<[f64; 3]> {
         dungeon
             .nearest_middle(room, count)
             .into_iter()
@@ -309,8 +322,9 @@ impl Room {
     }
 
     /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear,
-    /// and shuts as the Reeve stands again.
+    /// and shuts as the Reeve stands again; a mission's run, which lays no cache, keeps its fights.
     pub(crate) fn keep_cache(&mut self) {
+        self.keep_mission();
         let Some(cache) = self.cache else { return };
         let Some(post) = self.garrison.get(cache.post) else { return };
         let open = post.cleared_at.is_some();
@@ -375,7 +389,7 @@ impl Room {
 /// clear of rock, of every solid and of the portal's arch; else on the post itself, facing the first way with open
 /// floor VESTIGE_BEFORE_M off and nothing between. Its Vestige lies VESTIGE_BEFORE_M before it, or on the post where
 /// no way has such floor.
-fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Option<Cache> {
+pub(crate) fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Option<Cache> {
     let Floor::Dungeon(ground) = floor else { return None };
     // The arch's span of the portal's cell, from its wall to the cell's middle.
     let [cell_x, cell_y] = dungeon.centre(dungeon.portal.cell);

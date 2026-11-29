@@ -34,6 +34,7 @@ import type { Difficulty } from '../heldmap/heldMap.ts';
 import { startPlaylists } from './playlistScreens.ts';
 import { companyPlaces, sharedRun } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';
+import { missionAt } from './missions.ts';
 
 /** What the screens read of the player on foot: the place and seas they stand in, the dungeon they are in, whether
  *  they have fallen, and the room's word on their gear. */
@@ -289,7 +290,8 @@ export function startActivityScreens(
     card: (number, name) => {
       const here = foot();
       if (!here || here.dungeon || here.fallen) return;
-      if (!compiled) return trips.enter(number, name);
+      // A story mission's mouth opens no card: its run is the mission's alone, at Normal.
+      if (!compiled || missionAt(here.node.id, number)) return trips.enter(number, name);
       kept = here.gear?.gear ?? kept;
       showCard(compiled, { node: here.node, seas: here.seas, number, name }, false);
     },

@@ -10,7 +10,8 @@ import { emblemSvg } from '../artsCards.ts';
 import { keeperMarkSvg } from '../npc/npcMarks.ts';
 import type { Notice } from '../obtained.ts';
 import { FIGURE_STATES } from '../../network/questMessages.ts';
-import { type Goal, QUESTS, type Reward, type Task, type Walked, failLine } from './questBook.ts';
+import { type Goal, QUESTS, type QuestLine, type Reward, type Task, type Walked, failLine } from './questBook.ts';
+import { bossAt } from '../missions.ts';
 
 /** What the page keeps of a character to tell what is new: where they walk, the task's counts and each goal's
  *  failures, the states of the figures walking for it, their pledge and Aurem, what each Art's road has earned and
@@ -79,8 +80,8 @@ export function behind(before: Kept, after: Kept): boolean {
 
 /** The task `before` was on and every one done before `after`'s, in order: the tasks a word saw done. A quest left
  *  done on its last task was done by it; one left otherwise (the opening, done by a pledge) was not. */
-function tasksDone(before: Kept, after: Kept): readonly Task[] {
-  const left = QUESTS[before.quest - 1];
+function tasksDone(before: Kept, after: Kept, quests: readonly QuestLine[] = QUESTS): readonly Task[] {
+  const left = quests[before.quest - 1];
   if (!left) return [];
   if (before.quest === after.quest) return left.tasks.slice(before.task, Math.max(before.task, after.task));
   const finished = after.done[before.quest - 1] === 1 && before.done[before.quest - 1] !== 1;
@@ -91,17 +92,35 @@ function tasksDone(before: Kept, after: Kept): readonly Task[] {
 /** How many a goal asks for, and whether `count` meets it. */
 const met = (goal: Goal, count: number | undefined): boolean => (count ?? 0) >= (goal.count ?? 1);
 
-/** The scenes of the goals met between `before` and `after`, in the task's order: those met in the task still walked,
- *  or, where the word saw it done, every goal of the task left that `before` saw unmet. */
-export function metBetween(before: Kept, after: Kept): string[] {
+/** The goals met between `before` and `after`, in the task's order: those met in the task still walked, or, where
+ *  the word saw it done, every goal of the task left that `before` saw unmet. */
+function goalsMet(before: Kept, after: Kept, quests: readonly QuestLine[] = QUESTS): Goal[] {
   const same = before.quest === after.quest && before.task === after.task;
-  const task = same ? QUESTS[after.quest - 1]?.tasks[after.task] : tasksDone(before, after)[0];
-  const scenes = (task?.goals ?? []).flatMap((goal, index) =>
-    goal.scene !== undefined && !met(goal, before.counts[index]) && (!same || met(goal, after.counts[index]))
-      ? [goal.scene]
-      : [],
+  const task = same ? quests[after.quest - 1]?.tasks[after.task] : tasksDone(before, after, quests)[0];
+  return (task?.goals ?? []).filter(
+    (goal, index) => !met(goal, before.counts[index]) && (!same || met(goal, after.counts[index])),
   );
-  return scenes;
+}
+
+/** The scenes of the goals met between `before` and `after` (`goalsMet`). */
+export function metBetween(before: Kept, after: Kept): string[] {
+  return goalsMet(before, after).flatMap((goal) => (goal.scene === undefined ? [] : [goal.scene]));
+}
+
+/** The notice of what a story mission's boss gave as it fell, its fight's `clear` met between `before` and `after`
+ *  in `quests` (the file's unless a test gives its own), in the task still walked or any the word saw done, as a
+ *  latecomer's catching up passes several: Bailiff Hask's, Thule's orders. A notice, not a piece. */
+export function ordersBetween(before: Kept, after: Kept, quests: readonly QuestLine[] = QUESTS): Notice[] {
+  const moved = before.quest !== after.quest || before.task !== after.task;
+  const passed = tasksDone(before, after, quests)
+    .slice(1)
+    .flatMap((task) => task.goals);
+  const now = moved ? (quests[after.quest - 1]?.tasks[after.task]?.goals ?? []) : [];
+  const metNow = now.filter((goal, index) => met(goal, after.counts[index]));
+  const fallen = [...goalsMet(before, after, quests), ...passed, ...metNow].flatMap((goal) =>
+    goal.kind === 'clear' ? [bossAt(goal.place ?? '')] : [],
+  );
+  return fallen.flatMap((mission) => (mission ? [{ ...mission.orders, icon: null }] : []));
 }
 
 /** The lines of a moment in the task walked between `before` and `after`: each goal's own line as its failures rise,

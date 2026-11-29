@@ -379,6 +379,27 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 | A playlist's run of any Elite Dungeon, at Elite or Abyss | the same | every foe at one of its bands' levels | its Boss | the playlist's daily, and a clear toward its weekly, once a run | the day's (and at Abyss one more) | the playlist's band |
 | A sea island's (its style known, its continent of a band) | `sea-dungeon-<continent>-<style>-<seed 8 hex>` | its continent's band | the Reeve, a Miniboss | nothing more | none | by its tier alone |
 | A guild dungeon, behind an outpost's Delve Gate | as a sea island's, its seed and style the guild's week's | its continent's band | the Reeve, a Miniboss | a guild package to each member, once a week | none | by its tier, up to the gate's |
+| A story mission's, at Normal alone (below) | `<zone>--<mission id>` | its zone's island's band | its boss, alone | nothing more: the story quest pays at its end ([[Quests]]) | none | by its tier alone |
+
+- **A story mission's run** (`mission.rs`; [[Mission 1 as Claude Builds It]], "The run"): `content/quests/missions.json`
+  names each mission's patrol zone, the quest place its mouth's door is, its seed, the style of every block but the
+  last and the last one's, each block's storeys, its fights in the way's order (each a quest place and its foes by the
+  roster's names and ranks) and its boss's place and type. `Dungeon::forge_linear` lays a block for each fight and one
+  for the boss, joined one after the next and never across, so the way runs one way; the first mission's are five
+  blocks of the Caverns over two storeys, `[1, 2, 2, 2, 2]`, the way going down a storey in the second, the last
+  block in the Mines' look, the Tithe's dig. A fight stands in each block's deepest room on the main way but the way
+  in's (by storey, then walk), the boss in the end room (`fight_rooms`), so each is farther down than the last. The
+  run's quest node is `<zone>--<mission id>` and its places are its fights' rooms, each its room's middle and reach,
+  so the page marks the next as a road's goal. Nothing stands as it opens; its cache stands by the boss's post, shut
+  to every other, and opens with its portal home as he falls, paying as a patrol's dungeon's does. A fight stands as a
+  living player comes into its room on its storey, its foes taken in turn, its own count and one more for every two
+  living players, six at most; its boss alone, with 0.45 more health for each player of the company past the first
+  ([[Enemies]], type 49), grown as the company grows. Each stands as a garrison post holding its ground, which lays
+  its checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told to
+  every player in the run (`Event::Cleared`, its node and place), and told again, in the order they were cleared, to
+  each player who arrives after (`mission_arrived`). The page's layout of it (`{ "mission": <id> }`) carries
+  `mission`: its id, its mouth's place, each block's storeys and look, and each fight's place, room (number, name,
+  storey), block and foes, the boss's marked, for the caves' dressing to hang on.
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe
@@ -471,7 +492,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   stands at its spots. Each is one of its style's entrances that its dungeon's seed
   draws (`model_of`): a mound with a door, 43601 or 43602, for a built dungeon, and a cave mouth, 43603 or 43604, for
   the Caverns and the Mines. An Elite Dungeon's node keeps its open-air approach and lays one entrance, to the
-  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). The six Daggerfall's blocks
+  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). After a patrol's six, each
+  story mission under it lays its mouth, a cave mouth of its style drawn from `<zone>:<mission id>`, kept 100 m from
+  the six and clear as they are, its door the quest place its mission names, 20 m round, where its guard's kill goal
+  stands (`lay_mission_mouths`); a mouth the ground leaves no room for is never laid. The six Daggerfall's blocks
   stand keep their numbers on the wire (0 to 5), raised as those blocks raise them:
 
 | Model | Stood by | Raised (m) |
@@ -627,7 +651,10 @@ as standing none (`readDungeon`).
   the company's where a member is in one; an Elite Dungeon from its node's entrance, as the week's run where it is the
   week's at the node's tier (the week by the rooms' clock, `roomNow`), else its run at Normal; and a sea island's from
   its door on the island, by its name at the island's tier, laid and named by its seed and style as every dungeon is
-  (`named`), left back to the sea.
+  (`named`), left back to the sea. A story mission's mouth (an entrance past the patrol's six, `missionAt`) opens no
+  card: it goes into the company's run of the mission or a new one, `node-<zone>--<mission id>--run-<instance>`, at
+  Normal whatever the zone's seas, laid by `{ "mission": <id> }`, and out to the zone at Normal before the mouth; a
+  member's run is joined by its name.
 
 - **Its look** (`dungeonMesh`) is a port of DFO's Forge mesh for one floor, in the dungeon's own frame: floors,
   ceilings, walls with trim at foot and head, walls up from a lower ceiling, doorways' frames whose jambs are the

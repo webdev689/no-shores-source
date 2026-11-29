@@ -36,6 +36,15 @@ fn grow(lane: &mut Lane, count: usize) -> Vec<(isize, isize)> {
     squares
 }
 
+/// How a dungeon's blocks are laid before their rooms: its looks, the first its own; each block's look among them;
+/// each block's storeys; and whether a block is joined only to the one before it and the one after.
+struct Laying {
+    looks: Vec<Style>,
+    block_looks: Vec<usize>,
+    block_storeys: Vec<usize>,
+    linear: bool,
+}
+
 impl Dungeon {
     /// The dungeon a seed lays in a style: how many blocks drawn on its own lane, two to five alike, and whether its
     /// last is laid in the style below on another.
@@ -57,6 +66,27 @@ impl Dungeon {
     pub fn forge_storeys(seed: u32, style: Style, blocks: (usize, usize), most: usize) -> Self {
         let count = Lane::named(&format!("size:{seed}")).int(blocks.0, blocks.1);
         let deeper = Lane::named(&format!("deeper:{seed}")).chance(DEEPER_SHARE);
+        let looks = if deeper { vec![style, style.style_below()] } else { vec![style] };
+        let block_looks = (0..count).map(|number| usize::from(deeper && number + 1 == count)).collect();
+        let block_storeys = storey_counts(seed, count, most.clamp(1, STOREYS_MOST));
+        Self::forge_laid(seed, Laying { looks, block_looks, block_storeys, linear: false })
+    }
+
+    /// A mission's way down: a block for each of `storeys` (each its storeys, 1 to STOREYS_MOST), one after another,
+    /// each joined to the one before it and the one after alone, so the way runs one way through them; every block in
+    /// `style` but the last, which is in `last`'s look.
+    #[must_use]
+    pub fn forge_linear(seed: u32, style: Style, last: Style, storeys: &[usize]) -> Self {
+        let count = storeys.len().max(1);
+        let block_looks = (0..count).map(|number| usize::from(number + 1 == count)).collect();
+        let block_storeys =
+            (0..count).map(|number| storeys.get(number).map_or(1, |&storeys| storeys.clamp(1, STOREYS_MOST))).collect();
+        Self::forge_laid(seed, Laying { looks: vec![style, last], block_looks, block_storeys, linear: true })
+    }
+
+    /// The dungeon a seed lays as `laying` shapes it.
+    fn forge_laid(seed: u32, Laying { looks, block_looks, block_storeys, linear }: Laying) -> Self {
+        let (style, count) = (looks[0], block_looks.len());
         let grown = grow(&mut Lane::named(&format!("squares:{seed}")), count);
         let (west, north) =
             grown.iter().fold((0, 0), |(west, north), &(column, row)| (west.min(column), north.min(row)));
@@ -64,12 +94,8 @@ impl Dungeon {
             grown.iter().map(|&(column, row)| (column.abs_diff(west), row.abs_diff(north))).collect();
         let columns = (squares.iter().map(|square| square.0).max().unwrap_or(0) + 1) * BLOCK_CELLS;
         let rows = (squares.iter().map(|square| square.1).max().unwrap_or(0) + 1) * BLOCK_CELLS;
-        let looks = if deeper { vec![style, style.style_below()] } else { vec![style] };
-        let block_looks: Vec<usize> =
-            (0..count).map(|number| if deeper && number + 1 == count { 1 } else { 0 }).collect();
-        let block_storeys = storey_counts(seed, count, most.clamp(1, STOREYS_MOST));
         let styles: Vec<Style> = block_looks.iter().map(|&look| looks[look]).collect();
-        let plans = plan_blocks(seed, &squares, &block_storeys, &styles);
+        let plans = plan_blocks(seed, &squares, &block_storeys, &styles, linear);
         let storeys = block_storeys.iter().copied().max().unwrap_or(1);
         let plane = columns * rows;
         let door = WallDoor { cell: 0, side: Side::North, room: 0 };

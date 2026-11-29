@@ -87,6 +87,11 @@ pub enum Event<'told> {
     Sail(SailAct),
     /// A keeper's gift used, as the room answered the ask (`UseAct::of`).
     Used(UseAct),
+    /// A mission's fight cleared in its run, told to every player there: the run's node and the fight's place.
+    Cleared {
+        node: &'told str,
+        place: &'told str,
+    },
     /// A step the room ran met, of a kind, in a node, at its goal's anchor (`GoalDef::anchor`).
     Stepped {
         kind: GoalKind,

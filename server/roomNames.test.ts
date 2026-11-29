@@ -39,6 +39,7 @@ test('a node has one room at each difficulty, by one spelling each', () => {
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('tidewall--elite'), {
     id: 'tidewall',
@@ -48,6 +49,7 @@ test('a node has one room at each difficulty, by one spelling each', () => {
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('tidewall--abyss'), {
     id: 'tidewall',
@@ -57,6 +59,7 @@ test('a node has one room at each difficulty, by one spelling each', () => {
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.equal(nodeRoom('tidewall--normal'), null, 'Normal is the plain name');
   assert.equal(nodeRoom('tidewall--abyss--1'), null, 'no fresh copies');
@@ -104,6 +107,7 @@ test('a patrol’s dungeon is one shared room at Normal and a run at each harder
         playlist: null,
         guild: null,
         breach: null,
+        mission: null,
       });
     }
   for (const name of [
@@ -130,6 +134,7 @@ test('a node called as a dungeon is named is still its own room, at every diffic
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('dungeon-1--elite'), {
     id: 'dungeon-1',
@@ -139,6 +144,7 @@ test('a node called as a dungeon is named is still its own room, at every diffic
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('dungeon-2--dungeon-0'), {
     id: 'dungeon-2',
@@ -148,6 +154,7 @@ test('a node called as a dungeon is named is still its own room, at every diffic
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('run-a1b2c3d4'), {
     id: 'run-a1b2c3d4',
@@ -157,6 +164,7 @@ test('a node called as a dungeon is named is still its own room, at every diffic
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
 });
 
@@ -189,6 +197,7 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('krakens-grotto--run-k3j4h5g6'), {
     id: 'krakens-grotto',
@@ -198,6 +207,7 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('saltworm-warrens--abyss--run-k3j4h5g6'), {
     id: 'saltworm-warrens',
@@ -207,6 +217,7 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('saltgrass-downs--dungeon-1'), {
     id: 'saltgrass-downs',
@@ -216,6 +227,7 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('tidewall--elite'), {
     id: 'tidewall',
@@ -225,6 +237,7 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
 });
 
@@ -323,6 +336,7 @@ test('a playlist’s run names its Elite Dungeon, its tier and its foes’ level
     playlist: 28,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(JSON.parse(runAsk(`node-${room}`, 29_919_420) ?? 'null'), {
     dungeon: { place: 'saltworm-warrens' },
@@ -417,6 +431,7 @@ test('a guild’s outpost’s room is a bare node’s with its guild’s key las
     playlist: null,
     guild: '0a1b2c3d4e5f60718293a4b5c6d7e8f9',
     breach: null,
+    mission: null,
   });
   for (const name of [
     'oakfast-landing--guild-0A1B2C3D4E5F60718293A4B5C6D7E8F9',
@@ -451,6 +466,7 @@ test('a Breach’s run names its gate’s patrol zone and its tier before its in
     playlist: null,
     guild: null,
     breach: 1,
+    mission: null,
   });
   assert.equal(nodeRoom('saltgrass-downs--breach-normal--run-k3j4h5g6')?.breach, 0);
   for (const name of [
@@ -473,7 +489,7 @@ test('a Breach’s run names its gate’s patrol zone and its tier before its in
 });
 
 test('a test run is named as its real run is with `--test-<instance>` last, and the Breach’s zone copy shares it', () => {
-  const run = { dungeon: null, playlist: null, guild: null, breach: null, test: true };
+  const run = { dungeon: null, playlist: null, guild: null, breach: null, mission: null, test: true };
   assert.deepEqual(nodeRoom('krakens-grotto--abyss--playlist-30--test-k3j4h5g6'), {
     ...run,
     id: 'krakens-grotto',
@@ -493,6 +509,7 @@ test('a test run is named as its real run is with `--test-<instance>` last, and 
     seas: 0,
     run: 'k3j4h5g6',
     breach: 1,
+    mission: null,
   });
   assert.deepEqual(nodeRoom('saltgrass-downs--test-k3j4h5g6'), { ...run, id: 'saltgrass-downs', seas: 0, run: null });
   for (const name of [
@@ -583,4 +600,33 @@ test("a region's three dungeons each take a style of their own, and change with 
     Array.from({ length: 30 }, (_none, day) => regionDungeons('continent-4', 1, 20_400 + day)[0]?.seed),
   );
   assert.equal(seeds.size, 30);
+});
+
+test('a story mission’s run names its patrol zone and its id before its instance, at Normal alone, and opens from its ask', () => {
+  const run = 'node-saltgrass-downs--mission-1--run-k3j4h5g6';
+  assert.deepEqual(nodeRoom(run.slice('node-'.length)), {
+    id: 'saltgrass-downs',
+    seas: 0,
+    dungeon: null,
+    run: 'k3j4h5g6',
+    playlist: null,
+    guild: null,
+    breach: null,
+    mission: 'mission-1',
+  });
+  assert.deepEqual(JSON.parse(runAsk(run, 29_919_420) ?? 'null'), {
+    dungeon: { mission: 'mission-1' },
+    tier: 0,
+    minute: 29_919_420,
+  });
+  assert.equal(privateRun(run), true);
+  assert.equal(runFull(run, RUN_MOST + 1), 'Run full.', 'a run holds four');
+  for (const other of [
+    'saltgrass-downs--mission-1',
+    'saltgrass-downs--elite--mission-1--run-k3j4h5g6',
+    'saltgrass-downs--mission-2--run-k3j4h5g6',
+    'highwater-fells--mission-1--run-k3j4h5g6',
+    'saltgrass-downs--mission-1--dungeon-0--run-k3j4h5g6',
+  ])
+    assert.equal(nodeRoom(other), null, `${other} is no mission’s run`);
 });

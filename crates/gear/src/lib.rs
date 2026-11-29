@@ -45,6 +45,7 @@ pub mod looks;
 pub mod lore;
 pub mod mail;
 mod max_test;
+pub mod missions;
 pub mod objectives;
 mod old_hands;
 pub mod passages;

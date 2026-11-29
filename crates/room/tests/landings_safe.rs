@@ -1,6 +1,6 @@
 //! A patrol zone's landing is a safe place to arrive: on continent 1's patrol zones as the bake makes them, a player
 //! who stands a minute where they land, or at any of its landing zones, is never struck, and the zone's garrison
-//! still stands beyond it. Its dungeons' entrances stand beside its ways, never on them.
+//! still stands beyond it. Its dungeons' entrances and its missions' mouths stand beside its ways, never on them.
 
 use combat::sight::{apart, bearing, off};
 use movement::Block;
@@ -86,7 +86,14 @@ fn a_patrol_zone_s_dungeon_entrances_stand_beside_its_ways_clear_of_them_and_of_
     for node in nodes().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
         let room = patrol_room(node);
-        assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "{}: each dungeon its entrance", node.id);
+        let mouths = gear::missions::of_node(&node.id).count();
+        let laid = room.entrances().len();
+        assert_eq!(
+            laid,
+            dungeon::PER_PATROL + mouths,
+            "{}: each dungeon its entrance, each mission its mouth",
+            node.id
+        );
         for (number, entrance) in room.entrances().iter().enumerate() {
             let ground = node.ground.height_at(entrance.at[0], entrance.at[1]);
             let near = blocks.iter().find(|block| {

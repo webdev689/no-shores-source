@@ -18,6 +18,8 @@ const FROM_EDGE_M: f64 = 60.0;
 const FROM_SPAWNS_M: f64 = 60.0;
 const FROM_SPOTS_M: f64 = 40.0;
 const APART_M: f64 = 300.0;
+/// How far a mission's mouth stands from every entrance laid before it, a dungeon's (m).
+const LAID_APART_M: f64 = 100.0;
 /// The ground round an entrance, out to this far, rises and falls by no more than this (m).
 const LEVEL_ACROSS_M: f64 = 12.0;
 const LEVEL_WITHIN_M: f64 = 3.0;
@@ -45,6 +47,8 @@ const TRIES: u32 = 2000;
 const ORDERS: u32 = 4;
 const RING_TRIES: u32 = 6000;
 const BESIDE_ROLLS: u32 = 1 << 20;
+/// How far round a mission's mouth's door its quest place reaches, where its guard stands (m).
+const MOUTH_REACH_M: f64 = 20.0;
 /// How far before its door a player joins at an entrance (m).
 pub const BEFORE_DOOR_M: f64 = 1.5;
 
@@ -202,13 +206,15 @@ fn across_box(block: &Block, from: [f64; 2], to: [f64; 2]) -> Option<(f64, f64)>
 }
 
 /// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns and
-/// landing zones), the spots things stand at (its resources, its foes' sites, its patrol beacons) and its ways.
+/// landing zones), the spots things stand at (its resources, its foes' sites, its patrol beacons), its ways, and the
+/// entrances laid before them.
 pub(crate) struct Keeps<'a> {
     pub blocks: &'a [Block],
     pub ring: &'a [[f64; 2]],
     pub landings: Vec<[f64; 2]>,
     pub spots: Vec<[f64; 2]>,
     pub ways: &'a [Vec<[f64; 2]>],
+    pub laid: Vec<[f64; 2]>,
 }
 
 /// The nearest point on any of `ways` to `at`, and how far it lies; none with no ways.
@@ -296,6 +302,7 @@ pub(crate) fn laid(
         let &(seed, style) = dungeons.get(found.len())?;
         // The cheapest first: a ring's edge has up to some two thousand corners.
         let clear = found.iter().all(|other| apart([other.at[0], other.at[1]], [x, y]) >= APART_M)
+            && keeps.laid.iter().all(|&other| apart(other, [x, y]) >= LAID_APART_M)
             && keeps.landings.iter().all(|&landing| apart(landing, [x, y]) >= FROM_SPAWNS_M)
             && keeps.spots.iter().all(|&spot| apart(spot, [x, y]) >= FROM_SPOTS_M)
             && inside(ring, x, y)
@@ -377,6 +384,7 @@ impl Room {
             landings: spawns.iter().chain(&self.landings).copied().collect(),
             spots: spots.iter().copied().chain(sites).chain(self.beacons.iter().copied()).collect(),
             ways: &self.quests.paths,
+            laid: self.entrances.iter().map(|entrance| [entrance.at[0], entrance.at[1]]).collect(),
         }
     }
 
@@ -384,6 +392,31 @@ impl Room {
     #[must_use]
     pub fn entrances(&self) -> &[Entrance] {
         &self.entrances
+    }
+
+    /// Lays the mouths of the story missions under this patrol zone after its dungeons' entrances, each drawn as theirs
+    /// are from its mission's id, clear of them all: each a cave mouth (its style's), its door a quest place by the
+    /// mission's `mouth`, which a guard's kill goal stands at. A mouth the ground leaves no room for is never laid, and
+    /// neither is one after it, so each mouth keeps its number.
+    pub(crate) fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
+        let Some(section) = self.section.clone() else { return };
+        for mission in gear::missions::of_node(node) {
+            let Some(style) = dungeon::style_of(&mission.style) else { return };
+            let dry = |x: f64, y: f64| dry(&self.floor, x, y);
+            let keeps = self.keeps(&section.ring, &section.spawns, spots);
+            let Some(mouth) =
+                laid(&format!("{node}:{}", mission.id), &[(mission.seed, style)], &self.floor, &dry, &keeps).pop()
+            else {
+                return;
+            };
+            let (door, _) = mouth.door();
+            self.entrances.push(mouth);
+            self.quests.places.push(gear::quests::Place {
+                name: mission.mouth.clone(),
+                at: door,
+                radius: MOUTH_REACH_M,
+            });
+        }
     }
 
     /// Lays an Elite Dungeon's node's one entrance, drawn as a patrol's are from its id; none for a node that is none.

@@ -1,4 +1,5 @@
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { mouthOf } from '../client/src/game/missions.ts';
 
 /** The difficulties a voyage sets out at, by the gear crate's numbers. */
 const SEAS = ['normal', 'elite', 'abyss'];
@@ -14,6 +15,9 @@ const PLAYLIST = /^playlist-([1-9][0-9]?)$/;
 /** A Breach's tiers, by the gear crate's numbers, and a Breach's run's mark before its instance: `breach-hard`. */
 export const BREACH_TIERS = ['normal', 'hard'] as const;
 const BREACH = /^breach-(normal|hard)$/;
+/** A story mission's run's mark after its patrol zone, before its instance: its id in content/quests/missions.json,
+ *  `mission-1`; only ever a run, at Normal. */
+const MISSION = /^mission-[1-9][0-9]?$/;
 
 /** The mark of an Elite Dungeon's run started at sea, before its instance: `--sea`, after the week's tier from the
  *  Playlist, or after the node's id alone at Normal. */
@@ -41,6 +45,7 @@ export function nodeRoom(name: string): {
   readonly playlist: number | null;
   readonly guild: string | null;
   readonly breach: number | null;
+  readonly mission: string | null;
   readonly test?: true;
 } | null {
   const parts = name.split('--');
@@ -56,11 +61,26 @@ export function nodeRoom(name: string): {
     // On a bare node alone; its run names only its tier at Elite or Abyss and its instance after it.
     const fits = after.length === 0 || (run !== null && (after.length === 1 || (after.length === 2 && tier > 0)));
     if (key === undefined || id === '' || !fits) return null;
-    return { id, seas: tier, dungeon: null, run, playlist: null, guild: key, breach: null };
+    return { id, seas: tier, dungeon: null, run, playlist: null, guild: key, breach: null, mission: null };
   }
   if (last.startsWith('run-') && !RUN.test(last)) return null;
   const run = RUN.exec(last)?.[1] ?? null;
   if (run !== null) parts.pop();
+  // A mission's run is of a mission under its zone alone.
+  const [zone = '', mission] = parts;
+  if (run !== null && parts.length === 2 && MISSION.test(mission ?? '')) {
+    if (mouthOf(zone, mission ?? '') === null) return null;
+    return {
+      id: zone,
+      seas: 0,
+      dungeon: null,
+      run,
+      playlist: null,
+      guild: null,
+      breach: null,
+      mission: mission ?? null,
+    };
+  }
   const tier = run !== null && parts.length === 2 ? BREACH.exec(parts.at(-1) ?? '')?.[1] : undefined;
   if (tier !== undefined) parts.pop();
   const breach = tier === undefined ? null : BREACH_TIERS.indexOf(tier as (typeof BREACH_TIERS)[number]);
@@ -85,6 +105,7 @@ export function nodeRoom(name: string): {
     playlist,
     guild: null,
     breach,
+    mission: null,
   };
 }
 
@@ -97,10 +118,15 @@ function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
   if (instance === undefined) return null;
   if (parts.length === 1)
     return BREACH_GATES.includes(id)
-      ? { id, seas: 0, dungeon: null, run: null, playlist: null, guild: null, breach: null, test: true }
+      ? { id, seas: 0, dungeon: null, run: null, playlist: null, guild: null, breach: null, mission: null, test: true }
       : null;
   const real = parts.at(-1) === STARTED_AT_SEA ? null : nodeRoom([...parts, `run-${instance}`].join('--'));
-  const fits = real && real.dungeon === null && real.guild === null && (real.seas > 0 || real.breach !== null);
+  const fits =
+    real &&
+    real.dungeon === null &&
+    real.guild === null &&
+    real.mission === null &&
+    (real.seas > 0 || real.breach !== null);
   return fits ? { ...real, test: true } : null;
 }
 
@@ -177,6 +203,7 @@ export function runAsk(room: string, minute: number): string | null {
   }
   const named = room.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null;
   if (!named || named.run === null || named.guild !== null || named.breach !== null) return null;
+  if (named.mission !== null) return JSON.stringify({ dungeon: { mission: named.mission }, tier: 0, minute });
   const dungeon = named.dungeon === null ? { place: named.id } : { patrol: named.id, number: named.dungeon };
   const playlist = named.playlist === null ? {} : { playlist: named.playlist };
   return JSON.stringify({ dungeon, tier: named.seas, minute, ...playlist });

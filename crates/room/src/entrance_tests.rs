@@ -12,6 +12,8 @@ fn ring() -> Vec<[f64; 2]> {
     vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]
 }
 const SPAWNS: [[f64; 2]; 2] = [[-700.0, 700.0], [700.0, -700.0]];
+/// The Downs' entrances: its dungeons', then its first mission's mouth (`mission_tests.rs`).
+const LAID: usize = dungeon::PER_PATROL + 1;
 /// Its layout's twelve resource places.
 const PLACES: [[f64; 2]; 12] = [
     [240.30668825470298, 274.92657407516936],
@@ -37,12 +39,12 @@ fn patrol(floor: Floor) -> Room {
 /// Every distance an entrance keeps, and its door facing the ring's middle.
 fn keeps_its_distances(room: &Room) {
     let spots: Vec<[f64; 2]> = room.resource_nodes.iter().map(|node| [node.x, node.y]).collect();
-    for (number, entrance) in room.entrances().iter().enumerate() {
+    for (number, entrance) in room.entrances()[..dungeon::PER_PATROL].iter().enumerate() {
         let at = [entrance.at[0], entrance.at[1]];
         assert!(reach::inside(&ring(), at[0], at[1]) && distance_to_ring(&ring(), at[0], at[1]) >= 60.0, "{at:?}");
         assert!(SPAWNS.iter().all(|&spawn| apart(spawn, at) >= 60.0), "{at:?} is clear of the spawns");
         assert!(spots.iter().all(|&spot| apart(spot, at) >= 40.0), "{at:?} is clear of the resource places");
-        for other in &room.entrances()[number + 1..] {
+        for other in &room.entrances()[number + 1..dungeon::PER_PATROL] {
             assert!(apart([other.at[0], other.at[1]], at) >= 300.0, "{at:?} and {:?} stand apart", other.at);
         }
         let (door, facing) = entrance.door();
@@ -55,7 +57,7 @@ fn keeps_its_distances(room: &Room) {
 #[test]
 fn a_patrol_lays_its_three_entrances_the_same_every_time_keeping_their_distances() {
     let room = patrol(Floor::Flat);
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL);
+    assert_eq!(room.entrances().len(), LAID);
     assert_eq!(room.entrances(), patrol(Floor::Flat).entrances());
     // Where this patrol lays them, the same on every machine: x, y, the yaw's bits, the model.
     let laid = [
@@ -103,7 +105,8 @@ fn an_entrance_stands_on_dry_level_ground() {
         (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol("saltgrass-downs", number)).collect();
     let dry = |x, y| floor.height_at(x, y) >= 0.0;
     let ring = ring();
-    let keeps = Keeps { blocks: &[], ring: &ring, landings: SPAWNS.to_vec(), spots: Vec::new(), ways: &[] };
+    let keeps =
+        Keeps { blocks: &[], ring: &ring, landings: SPAWNS.to_vec(), spots: Vec::new(), ways: &[], laid: Vec::new() };
     let entrances = laid("saltgrass-downs", &dungeons, &floor, &dry, &keeps);
     assert!(!entrances.is_empty(), "the dry land takes some");
     for entrance in &entrances {
@@ -118,7 +121,7 @@ fn an_entrance_stands_on_dry_level_ground() {
 #[test]
 fn a_player_joins_before_an_entrances_door_facing_away_from_it() {
     let mut room = patrol(Floor::Flat);
-    for number in 0..dungeon::PER_PATROL {
+    for number in 0..LAID {
         let player = room.join_at(number).expect("an entrance and room for a player");
         let body = room.players[&player].fighter.body;
         let (door, facing) = room.entrances()[number].door();
@@ -126,7 +129,7 @@ fn a_player_joins_before_an_entrances_door_facing_away_from_it() {
         assert!(off(bearing(door, [body.x, body.y]), facing) < 1e-9, "out of the door's face");
         assert!((body.facing - facing).abs() < 1e-12, "facing away from the door");
     }
-    assert_eq!(room.join_at(dungeon::PER_PATROL), None, "no such entrance");
+    assert_eq!(room.join_at(LAID), None, "no such entrance");
     let mut plain =
         Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
     assert_eq!(plain.join_at(0), None, "no patrol, no entrance");
@@ -261,7 +264,7 @@ fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
 #[test]
 fn a_patrol_with_ways_stands_each_entrance_beside_one_off_it_its_door_facing_it() {
     let room = patrol_by(ways());
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL);
+    assert_eq!(room.entrances().len(), LAID);
     assert_eq!(room.entrances(), patrol_by(ways()).entrances(), "the same every time");
     for entrance in room.entrances() {
         let at = [entrance.at[0], entrance.at[1]];
@@ -279,7 +282,7 @@ fn a_patrol_whose_ways_leave_too_little_room_beside_them_lays_the_rest_in_the_ri
     // One way along the ring's southern edge: beside it, 60 m inside the ring, only a strip 10 m deep, room for five.
     let edge = vec![vec![[-790.0, 790.0], [790.0, 790.0]]];
     let room = patrol_by(edge.clone());
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "each dungeon its entrance all the same");
+    assert_eq!(room.entrances().len(), LAID, "each dungeon its entrance all the same, and the mouth");
     for entrance in room.entrances() {
         let at = [entrance.at[0], entrance.at[1]];
         assert!(nearest_way(&edge, at).expect("a way").1 >= 15.0, "{at:?} is off the way");
