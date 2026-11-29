@@ -58,6 +58,8 @@ export function whenWords(moment: number, now: number): string {
 const SCENES: Readonly<Record<string, readonly { readonly say: string }[]>> = houses.scenes;
 /** The story missions' pennants, one to each road by its place in the roads' file, so no two roads wear the same. */
 const PENNANTS = BANNER_KEYS.filter((key) => key.startsWith('story-'));
+/** The banner of the road at `road`, its place in the roads' file. */
+export const pennantOf = (road: number): string => PENNANTS[road % PENNANTS.length] ?? 'story';
 
 /** The quest at `road` (its place in the roads' file) as its card, at task `task` (from 0), or done. */
 function cardOf(quest: QuestLine, road: number, task: number, done: boolean): QuestCard {
@@ -65,7 +67,7 @@ function cardOf(quest: QuestLine, road: number, task: number, done: boolean): Qu
   return {
     id: quest.id,
     kind: 'story',
-    banner: PENNANTS[road % PENNANTS.length] ?? 'story',
+    banner: pennantOf(road),
     name: quest.name,
     tale: SCENES[quest.begin]?.[0]?.say ?? '',
     step: place + 1,

@@ -9,10 +9,10 @@ import { CRYSTAL_HOT, CRYSTAL_WGSL } from '../city/crystal.ts';
 import { CLOTH_COLOURS } from '../city/pictures.ts';
 import { LIGHT_MOTION_WGSL } from '../sky/flicker.ts';
 import { LAMPS_MOST } from '../sky/skyUniform.ts';
-import { MATERIALS, type Material } from './eventPropsPack.ts';
+import { DRAWN_MATERIALS, type Material } from './eventPropsPack.ts';
 
 /** A material's number in the shader, as WGSL. */
-const id = (material: Material): string => `${MATERIALS.indexOf(material)}u`;
+const id = (material: Material): string => `${DRAWN_MATERIALS.indexOf(material)}u`;
 /** A colour as WGSL. */
 const rgb = ([red, green, blue]: readonly [number, number, number]): string =>
   `vec3f(${red.toFixed(3)}, ${green.toFixed(3)}, ${blue.toFixed(3)})`;
@@ -265,7 +265,9 @@ fn noise3(at: vec3f) -> f32 {
 // Each material's colour at a point of the module's own frame, worked so a surface reads as what it is: chalk white
 // with grey flint in it, turf mottled green and dry, soil dark, timber weathered grey-brown along its grain, canvas
 // oiled tan with darker stains and dirtier toward the ground, iron dark with rust, gold, a heap of grain straw-pale;
-// plaster lime-pale, shingles dark in courses, bone yellowed, paving in setts, still water deep, a fire's glow.
+// plaster lime-pale, shingles dark in courses, bone yellowed, paving in setts, still water deep, a fire's glow; a
+// boss ring's basalt dark, laid in courses half a metre high with darker joints, each course's joints a metre round
+// apart and staggered, as DFO painted its fence's stone; and the pale green of its orbs' ghost-light.
 fn material_colour(material: u32, local: vec3f, grey: bool) -> vec3f {
   let fine = noise3(local * 9.0);
   let broad = noise3(local * 1.3);
@@ -306,6 +308,13 @@ fn material_colour(material: u32, local: vec3f, grey: bool) -> vec3f {
     }
     case ${id('bone')}: { return mix(vec3f(0.74, 0.69, 0.56), vec3f(0.86, 0.82, 0.71), fine); }
     case ${id('glow')}: { return mix(vec3f(1.9, 1.2, 0.5), vec3f(2.2, 1.6, 0.8), fine); }
+    case ${id('basalt')}: {
+      let course = floor(local.z * 2.0);
+      let round = atan2(local.y, local.x) * length(local.xy) + course * 0.5;
+      let joint = fract(local.z * 2.0) < 0.06 || fract(round) < 0.04;
+      return mix(vec3f(0.11, 0.095, 0.095), vec3f(0.16, 0.14, 0.14), fine) * select(1.0, 0.62, joint);
+    }
+    case ${id('ghostlight')}: { return mix(vec3f(0.55, 1.3, 1.0), vec3f(0.7, 1.45, 1.15), fine); }
     // shade() draws glass itself, across its own face; this stands for a caller with no face to lay it across.
     case ${id('glass')}: { return glass_colour(local, vec3f(0.0, 1.0, 0.0)); }
     ${CLOTH_CASES}
@@ -345,7 +354,10 @@ fn shade(in: Out) -> vec4f {
   // A ghost (a piece of decoration being placed) is washed in its tint, its fire too.
   let tint = look.yzw;
   let ghost = any(tint > vec3f(0.0));
-  // A fire is its own light, not lit by the sky's.
+  // A fire is its own light, not lit by the sky's, and so is a boss ring's ghost-light, which never flickers.
+  if in.material == ${id('ghostlight')} {
+    return vec4f(material_colour(in.material, in.local, false), 1.0);
+  }
   if in.material == ${id('glow')} {
     let flame = material_colour(in.material, in.local, false) * glow_motion(in.from_eye, in.prop, false);
     return vec4f(select(flame, mix(flame, tint * 1.4, 0.6), ghost), 1.0);

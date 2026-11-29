@@ -13,6 +13,8 @@ import type { Box } from '../ui/quads.ts';
 import type { UiRenderer } from '../ui/uiRenderer.ts';
 import { type OnFoot, type StripHint, footStrip, stripOf, withMapAndChat } from './hints.ts';
 import { Hud } from './hud.ts';
+import { PAPER } from './dungeonMap/mapPaper.ts';
+import { setGearScreenOpen } from './gearScreen.ts';
 import { placeNode } from './hudPieces.ts';
 import { forwardOf, poseOf } from '../overworld/overworldCamera.ts';
 
@@ -609,4 +611,24 @@ test("at sea another player's ship wears their plate over its masthead, and on l
   assert.ok(words(laid).includes('Wooden_Osprey'));
   hud.seaPlayers([]);
   assert.equal(boxOf(frame(ui, hud), 'player-plate-98'), undefined);
+});
+
+test('each frame the HUD tells the tracker whether the menu is open and whether the veil or a dungeon map covers it', () => {
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  const heard: string[] = [];
+  hud.tasks.menu = (open) => void heard.push(`menu ${open}`);
+  hud.tasks.covered = (covered) => void heard.push(`covered ${covered}`);
+  setGearScreenOpen(true);
+  frame(ui, hud, []);
+  setGearScreenOpen(false);
+  hud.veil(null);
+  frame(ui, hud, []);
+  PAPER.node = { width: 'grow' };
+  frame(ui, hud, []);
+  PAPER.node = null;
+  assert.deepEqual(heard, [
+    ...['menu true', 'covered true'],
+    ...['menu false', 'covered false'],
+    ...['menu false', 'covered true'],
+  ]);
 });

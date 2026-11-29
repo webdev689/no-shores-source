@@ -10,10 +10,13 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
+- [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
 - [[Other Players' Weapons Glow in Their Element]]
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
 - [[The Music Repeats Less, Patrol Zones First]]
+- [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]
@@ -432,8 +435,15 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Hostile Ships Come Out 1 km Off at the Helm, and Go Only Far Off]]
 - [[Pull Requests Merge Up to Date, and a Newer Merge Cancels an Older Check]]
 - [[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]
+- [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]
+- [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]
 - [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]
+- [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
+- [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
+- [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
+- [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
+- [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 
 ## Claude's calls
 
@@ -467,6 +477,10 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Playlist and Its Dungeons as Claude Shapes Them]]
 - [[Set Names and Faction Perks as Claude Drafts Them]]
 - [[Nameplates, the Interact Menu and Chat as Claude Shapes Them]]
+- [[The Saltgrass Fold-In as Claude Builds It]]
+- [[The Downs' Landing Zones as Claude Builds Them]]
+- [[The Saltgrass Downs' Design Pass as Claude Builds It]]
+- [[The Map Legends as Claude Builds Them]]
 - [[Guilds and Outposts as Claude Shapes Them]]
 - [[The Drowned Vale as Claude Builds It]]
 - [[The Balance and Economy Pass as Claude Shapes It]]
@@ -482,10 +496,12 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Passages as Claude Builds Them]]
 - [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]
 - [[Lights as Claude Builds Them]]
+- [[Boss Rings as Claude Builds Them]]
 - [[Island Textures as Claude Builds Them]]
 - [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]]
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
 - [[The Sea's Polish as Claude Builds It]]
+- [[The Dungeon Overhaul as Claude Builds It]]
 
 ## Replaced
 

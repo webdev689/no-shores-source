@@ -163,12 +163,13 @@ pub fn step_body_paced<B: Near + ?Sized>(
     let (body, boosted) = &boost_run(body, controls, seconds);
     let pace = if *boosted { pace * TUNING.ride_boost } else { pace };
     let wish = Wish { x: wish_x, y: wish_y, length: (wish_x * wish_x + wish_y * wish_y).sqrt(), pace };
-    match body.mode {
+    let stepped = match body.mode {
         Mode::Mantle | Mode::Vault => going_over(body, blocks, seconds),
         Mode::Hang | Mode::Climb => on_wall(body, controls, blocks, terrain, seconds),
         Mode::Air => in_air(body, controls, blocks, terrain, seconds, wish),
         Mode::Ground => on_ground(body, controls, blocks, terrain, seconds, wish),
-    }
+    };
+    terrain.fence().map_or(stepped, |fence| fence.keep(body, stepped))
 }
 
 /// A rider's boost: a tap while riding, once it has recharged, runs it; its clocks then run, the boost and then the

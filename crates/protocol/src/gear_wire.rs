@@ -9,7 +9,7 @@ use crate::ship_wire::{BUY_SHIP, NAME_SHIP};
 use flatbuffers::{FlatBufferBuilder, WIPOffset};
 use gear::arts::ArtAsk;
 use gear::{Ask, At, Kind, Rarity, Slot};
-use room::{Asked, Drop, Dropped, Grant, OutpostAsk, PlayerId, Room};
+use room::{Asked, Grant, OutpostAsk, PlayerId, Room};
 
 pub(crate) use crate::item_wire::{column_number, item_offset};
 
@@ -119,6 +119,7 @@ pub const OUTPOST_CHANGED: u8 = 80;
 pub const TAKE_LODESTONE: u8 = 82;
 pub const DROP_LODESTONE: u8 = 83;
 pub const ENTER_BREACH: u8 = 84;
+pub use crate::field_wire::{FAST_TRAVEL, TAKE_PATROL};
 /// Shape's place on the gear message while he is away.
 pub const SHAPE_AWAY: u8 = 255;
 
@@ -230,7 +231,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TAKE_LODESTONE => Asked::TakeLodestone,
         DROP_LODESTONE => Asked::DropLodestone,
         ENTER_BREACH => Asked::EnterBreach,
-        _ => return crate::passage_wire::asked_of(ask),
+        _ => return crate::field_wire::asked_of(ask.kind(), node).or_else(|| crate::passage_wire::asked_of(ask)),
     })
 }
 
@@ -342,6 +343,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::TakeLodestone => args = messages::AskArgs { kind: TAKE_LODESTONE, ..args },
         Asked::DropLodestone => args = messages::AskArgs { kind: DROP_LODESTONE, ..args },
         Asked::EnterBreach => args = messages::AskArgs { kind: ENTER_BREACH, ..args },
+        Asked::FastTravel { .. } | Asked::TakePatrol { .. } => args = crate::field_wire::ask_args(asked, args),
         Asked::Grant(Grant::Vestige { rarity, slot, level }) => {
             args = messages::AskArgs {
                 kind: GRANT_VESTIGE,
@@ -431,24 +433,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         })
         .collect();
     let vestiges = Some(builder.create_vector(&vestiges));
-    let drops: Vec<Drop> = room.drops_for(player).cloned().collect();
-    let drops: Vec<_> = drops
-        .iter()
-        .map(|drop| {
-            let (at, from) = (Some(builder.create_vector(&drop.at)), Some(builder.create_vector(&drop.from)));
-            let (kind, rarity, slot, tier) = match &drop.what {
-                Dropped::Vestige(vestige) => (0, vestige.rarity as u8, vestige.slot as u8, 0),
-                Dropped::AmmoBox => (1, 0, 0, 0),
-                Dropped::Crate => (2, 0, 0, 0),
-                Dropped::Chest { tier, .. } => (3, 0, 0, *tier),
-            };
-            let flying = u8::try_from(drop.rests.saturating_sub(room.clock())).unwrap_or(u8::MAX);
-            let poured = drop.poured;
-            let args = messages::GearDropArgs { id: drop.id, rarity, slot, at, kind, from, flying, tier, poured };
-            messages::GearDrop::create(&mut builder, &args)
-        })
-        .collect();
-    let drops = Some(builder.create_vector(&drops));
+    let drops = Some(crate::drops_wire::drops_offset(&mut builder, room, player));
     let stocks = [held.weapon_fragments, held.armor_fragments, held.weapon_essence, held.armor_essence, held.fruit];
     let nodes: Vec<f64> = room
         .nodes_for(player)
@@ -579,7 +564,9 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         atheric_bounties,
         chests_opened: u16::try_from(chests_opened).unwrap_or(u16::MAX),
         chests_total: u16::try_from(chests_total).unwrap_or(u16::MAX),
+        ..Default::default()
     };
+    let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
     let gear = messages::Gear::create(&mut builder, &args);
     let message =
         messages::FromRoom::create(&mut builder, &messages::FromRoomArgs { gear: Some(gear), ..Default::default() });

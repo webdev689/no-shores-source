@@ -242,8 +242,9 @@ through WebAssembly, so names, factions and weapons are read in one place.
   called foes fight at its level, with no shield. A kill pays every player whose blow landed in its last ten seconds, as
   any foe's does ([[Gear]], "In the rooms").
 - **The posts** are on a 5 m lattice over the room's navmesh, 10 m inside the section's edge and 5 m inside the
-  mesh's square, 20 m apart. Each group draws its post from those left; a Reeve alone and Corvane take the one
-  farthest from the nearest spawn. A point its group cannot stand at is passed over, and only a post that stands
+  mesh's square, 20 m apart. Each group draws its post from those left; a Reeve alone and a world boss take the one
+  farthest from the nearest spawn, but a ringed world boss's group holds the middle of its arena, on a mesh baked
+  there ([[Boss Rings]]). A point its group cannot stand at is passed over, and only a post that stands
   clears the points within 20 m of it. Every foe stands at least 25 m from every spawn, inside the section, idle.
 - **A patrol zone's landing** is a safe place to arrive: no foe starts a fight with a player standing within 15 m of a
   spawn there, past its boardwalk, stores and signpost and short of every guard, until that player strikes from it; a
@@ -260,8 +261,8 @@ through WebAssembly, so names, factions and weapons are read in one place.
   the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
   150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
   navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So a room opens as quickly as before. Saltmere's three zones hold 12 territories
-  (Saltgrass Downs four, Gullwing Vale three, Driftwood Moors five) beside their runs' beats. It is drawn as a
+  keep's walls and floors within three. So a room opens as quickly as before. How many territories the Saltgrass
+  Downs holds over its fourteen areas, beside its runs' beats, is unchecked. It is drawn as a
   patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
   raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
   stands the same; it stands round the site's middle, or the nearest point of the lattice within 20 m where its foes
@@ -296,7 +297,8 @@ through WebAssembly, so names, factions and weapons are read in one place.
   fit spread evenly along it; then each vault while foes remain; then the other rooms, the most that fit spread evenly
   along the walk ([[Dungeons]], "In the rooms"). A dungeon has no lattice to draw beats from, so its bands hold their
   posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band.
-- **The leash**: a garrison foe, Corvane and his escort too, gives its fight up once its target stands 50 m from its
+- **The leash**: a garrison foe, a world boss and its escort too, gives its fight up (never inside a boss's ring while
+  it stands, [[Boss Rings]]) once its target stands 50 m from its
   place in its group or, farther than 14 m from the foe, stands on the ground off the room's navmesh
   ([[A Foe Gives Up Only When the Player Is Far Away]]), and walks back there, healing as it goes, to stand idle again;
   one whose search finds no one walks back the same way ([[Foes]]). Its group halts where its fight began, so it walks
@@ -340,13 +342,20 @@ through WebAssembly, so names, factions and weapons are read in one place.
   leave room for all of it; a garrison sent away calls none. No two places a garrison gives ground to stand within 1 m
   of each other or of a wave's where the floor round them has room: each is tried round three rings of twelve, 2.5 m
   apart, and in a pocket too small for them all the last go on their ring regardless.
+- **The ways' patrols**: in a patrol zone whose brief asks for them (the Saltgrass Downs), a foes' site on a way
+  ([[Layouts]], "How a layout is planned") stands its band as a territory's does as a player comes near, and walks
+  its beat along the way, over the points of the room's lattice within 4 m of it, and each metre of its ways between
+  them within 4 m too, so it keeps to a bend the mesh's way would cut across; the held map marks none, as it walks
+  ([[Held Map]], "On land").
 - **Standing again**: a group whose last foe has fallen stands again by airship under the open sky ("Arrivals"),
   whole and idle at its places at its post and its beat begun again from there, 120 s later (a group with a Miniboss or
   a Boss, 10 minutes later, so neither is farmed:
-  [[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]), once no player stands within
-  40 m of its post and the room's living foes leave room for all of it. In a dungeon run a band whose fall won a
-  checkpoint holds its ground instead while anyone is in the room; elsewhere, a mission's group among them, its
-  checkpoint falls back as it stands again ([[Revives]]).
+  [[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]), once the room's living foes
+  leave room for all of it: in a patrol zone's open land on time, around any players still at its post
+  ([[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]); in a dungeon, a run or a
+  mission's node once no player stands within 40 m of its post. In a dungeon run a band whose fall won a checkpoint
+  holds its ground instead while anyone is in the room; elsewhere, a mission's group among them, its checkpoint falls
+  back as it stands again ([[Revives]]).
 - **The limit**: a node's room holds 24 foes, its garrison and every foe its Boss calls counted; a patrol's 32, 8 more
   for its territories standing near its players (48 in a zone that holds public events); a course's room 12.
   Only the living count when a group stands again or a Boss calls, so the fallen, lying their ten seconds, never
@@ -453,11 +462,13 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
 
 ## Limits
 
-- A garrison stands within its room's navmesh, a 70 m square by the first spawn, never across the whole section:
+- A garrison stands within its room's navmesh, a 70 m square by the first spawn (and a ringed boss's on its arena's),
+  never across the whole section:
   baking a section's whole ring costs more time and memory than a room has. A garrison foe gives up a player who
   leaves the mesh more than 14 m from it; a foe a player asked for, or one a Boss called, chases them off it and walks
   straight.
-- A cleared group stands again only while no player is within 40 m of its post, so a player waiting nearby holds it.
+- Outside a patrol zone's open land a cleared group stands again only while no player is within 40 m of its post, so
+  a player waiting nearby holds it.
 - A wave is brought by airship and set down at least 25 m from every player: its room's navmesh has no ground beyond
   its square to walk it in from.
 - An airship and a crown are the page's drawing alone: nothing meets a ship's hull, and the room knows only the

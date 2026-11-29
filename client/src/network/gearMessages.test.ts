@@ -30,6 +30,19 @@ const askNumber = async () => {
   return (name: string) => asks[name];
 };
 
+test('a patrol zone’s beacons and the task taken at one read back as the room wrote them', async () => {
+  // gear_wire_tests.rs writes it: two beacons, a task taken at the first, none done.
+  const gear = readFromRoom(await written('gear_patrol.bin'));
+  if (gear?.kind !== 'gear') return assert.fail('a gear message');
+  assert.deepEqual(gear.beacons, [
+    { number: 0, x: 1.5, y: 0.5 },
+    { number: 1, x: 40, y: 30 },
+  ]);
+  assert.equal(gear.patrol?.count, 0, 'counted from none');
+  assert.ok(gear.patrol && gear.patrol.target > 0 && gear.patrol.task < 3, JSON.stringify(gear.patrol));
+  assert.equal(gear.patrolsDone, 0);
+});
+
 test('a players own gear the server wrote reads back whole, every column spelled out', async () => {
   // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed gathered at the stall's node, an
   // Atheric Vestige for the head carried, two Ammo crates and half the ammunition, seven asks answered, and an Ammo box
@@ -72,8 +85,14 @@ test('a players own gear the server wrote reads back whole, every column spelled
     [
       [DROPPED.ammoBox, [1, 2, 0], [1, 2, 0], 60],
       [DROPPED.vestige, [3, 2, 0], [3, 2, 0], 94],
+      [DROPPED.item, [5, 2, 0], [5, 2, 0], 94],
     ],
-    "each just laid flies the room's rest for its kind, AMMO_REST_TICKS and VESTIGE_REST_TICKS",
+    "each just laid flies the room's rest for its kind, AMMO_REST_TICKS and VESTIGE_REST_TICKS, an item a Vestige's",
+  );
+  assert.deepEqual(
+    gear.drops.map(({ item }) => item && [item.kind, item.rarity, item.level]),
+    [undefined, undefined, [8, 0, 5]],
+    'a Normal bow found as itself lies as the item, and nothing else holds one',
   );
   assert.equal(gear.xp, 190_000n);
   assert.equal(gear.resources[4], 3, 'three of the node’s resource');

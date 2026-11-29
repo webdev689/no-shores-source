@@ -225,7 +225,7 @@ pub(crate) fn bake(
                 continue;
             }
             for span in field.columns[ix + iy * grid.cells_x].iter().filter(|span| span.walkable && span.region != 0) {
-                let z = surface_near(colliders, floor, x, y, Some(grid.height(span.floor)));
+                let z = surface_near(colliders, floor, (x, y, 0.0), Some(grid.height(span.floor)));
                 let eye = z + EYE;
                 let (mut cover, mut lanes) = (0_u16, 0_u16);
                 for (bearing, &way) in ways.iter().enumerate() {

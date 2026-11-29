@@ -8,7 +8,20 @@ import type { Point2 } from '../overworld/ground.ts';
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_HALF, paintGlyph } from './landGlyphs.ts';
 import type { GroundKind, LandSheet, MapMarks, Quad } from './landSheet.ts';
-import { barOf, paintTable, tablePlace, tableRows, tableSize } from './landTable.ts';
+import {
+  barOf,
+  CASING,
+  FAINT,
+  FOOTPATH,
+  LOW,
+  OVERHEAD,
+  paintTable,
+  STANDING,
+  tablePlace,
+  TRACK,
+  tableRows,
+  tableSize,
+} from './landTable.ts';
 import { FACE, INK, type KeyPlace } from './mapKey.ts';
 import { PORT_PX } from './mapLayout.ts';
 import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE, word } from './mapLetters.ts';
@@ -30,8 +43,9 @@ export interface LandPainting {
   readonly legend?: boolean;
 }
 
-/** The washes and inks of the land, as a surveyor colours a plan: the sea, each ground, the walks, what stands and
- *  its shadow, the tracks' casing and their way, the footpaths, the relief and its index lines, the trees. */
+/** The washes and inks of the land, as a surveyor colours a plan: the sea, each ground, the walks, the shadow of what
+ *  stands, the relief and its index lines, the trees; what stands, the tracks and footpaths are inked as the table's
+ *  samples of them are (landTable.ts). */
 const SEA = 'rgba(96, 128, 140, 0.24)';
 const GROUNDS: Readonly<Record<GroundKind, string>> = {
   paving: 'rgba(58, 40, 22, 0.07)',
@@ -40,17 +54,12 @@ const GROUNDS: Readonly<Record<GroundKind, string>> = {
   water: 'rgba(80, 122, 142, 0.38)',
 };
 const WALK = 'rgba(92, 70, 49, 0.26)';
-const STANDING = 'rgba(58, 40, 22, 0.78)';
 const SHADOW = 'rgba(58, 40, 22, 0.22)';
-const CASING = 'rgba(58, 40, 22, 0.6)';
-const TRACK = 'rgb(226, 206, 164)';
-const FOOTPATH = 'rgba(92, 70, 49, 0.6)';
-const RELIEF = 'rgba(92, 70, 49, 0.28)';
+/** The relief's lines, in the faint ways' ink. */
+const RELIEF = FAINT;
 const INDEX = 'rgba(92, 70, 49, 0.5)';
 const TREE = 'rgba(84, 112, 56, 0.6)';
 const RIVER = 'rgba(80, 122, 142, 0.55)';
-const LOW = 'rgba(58, 40, 22, 0.38)';
-const OVERHEAD = 'rgba(58, 40, 22, 0.55)';
 /** A tree's crown and a bush's, metres across, and the least, units. */
 const CROWN_M = { tree: 5, bush: 2.4 } as const;
 const LEAST_CROWN = 1.4;
@@ -236,7 +245,9 @@ export function paintLand(
   });
   for (const mark of sheet.marks) local(onMap(mark.at), () => paintGlyph(painter, mark.glyph));
   const rows = tableRows(sheet, marksOf(painting).others);
-  const size = tableSize(painter, sheet.name, rows);
+  // A sheet opened whole (the passages' web, whose zones are gone between, never walked) has no bar of lengths.
+  const scaled = Number.isFinite(sheet.span ?? 0);
+  const size = tableSize(painter, sheet.name, rows, scaled);
   painter.font = `500 ${PORT_PX}px ${FACE}`;
   painter.textAlign = 'center';
   const named = (clear: readonly Rect[]) =>
@@ -250,7 +261,7 @@ export function paintLand(
     local([spot.box.x + spot.box.width / 2, spot.middle], () =>
       word(painter, spot.name, 0, 0, spot.loss ? ROUTE : INK),
     );
-  if (shown) paintTable(painter, place, scale, { name: sheet.name, rows, bar: barOf(view, scale) });
+  if (shown) paintTable(painter, place, scale, { name: sheet.name, rows, bar: scaled ? barOf(view, scale) : null });
   painter.restore();
   return place;
 }

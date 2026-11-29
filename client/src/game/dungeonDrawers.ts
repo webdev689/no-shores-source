@@ -22,11 +22,16 @@ import type { CityAssets } from './landDrawers.ts';
 import type { Drawer, Overlay } from './scene.ts';
 import type { NodeInfo } from './worldData.ts';
 import { DUNGEON_MAP, type MapBody } from './dungeonMap/dungeonMap.ts';
-import { MapInk } from './dungeonMap/mapInk.ts';
+import { type MapFrame, MapInk } from './dungeonMap/mapInk.ts';
+import { type Rect, stageOf } from '../heldmap/heldMapLaw.ts';
 import { PAPER, paperNode } from './dungeonMap/mapPaper.ts';
 import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { chestsCounted } from './finds.ts';
 import { platedPlayers } from './social/social.ts';
+
+/** Where the held parchment's map lies (CSS px on the screen), and the gauntlets' cover over it (CSS px from its top
+ *  left). */
+type Sheet = { readonly ink: Rect; readonly covers: readonly Rect[] };
 
 /** The door picture of Daggerfall's dungeon doors, where the props' table has not come. */
 const PLAIN_DOOR = [56, 2] as const;
@@ -46,11 +51,14 @@ export class DungeonDrawers {
   private readonly entranceView: EntranceView;
   private readonly figureView: FigureView;
   private readonly gpu: Gpu;
-  /** The map's ink, made when the map is first opened. */
+  /** The map's ink, made when the map is first opened; and what it inks this frame on the held parchment, but where
+   *  the parchment lays its paper, none while no parchment is up. */
   private ink: MapInk | null = null;
+  private inked: Omit<MapFrame, 'size' | 'at'> | null = null;
   private readonly canvas: HTMLCanvasElement | null;
   private readonly biomeOf: (continent: string) => string | null;
   private shownEntrances: readonly Entrance[] | null = null;
+  private shownLooks = 0;
   /** The city's assets, whose props' table a dungeon waits for so no solid prop goes undrawn. */
   private readonly assets: Promise<CityAssets | null>;
   /** The forged props' table, once read. */
@@ -86,10 +94,13 @@ export class DungeonDrawers {
    *  them anew; null anywhere else or before the props' table has come. */
   entrancesOf(foot: Foot): Drawer | null {
     if ((foot.node.kind !== 'patrol' && foot.node.kind !== 'dungeon') || !this.props) return null;
-    const now = foot.held.entrances.entrances;
-    if (now !== this.shownEntrances) {
-      this.shownEntrances = now;
-      this.entranceView.set(now, this.props, this.climateOf(foot.node));
+    const { entrances } = foot.held;
+    // Laid again as the entrances change, or as more of their dungeons' looks are known for their facades.
+    if (entrances.entrances !== this.shownEntrances || entrances.looked !== this.shownLooks) {
+      this.shownEntrances = entrances.entrances;
+      this.shownLooks = entrances.looked;
+      const lookOf = (number: number) => entrances.lookOf(number);
+      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf);
     }
     return this.entranceView;
   }
@@ -136,7 +147,7 @@ export class DungeonDrawers {
   /** Lets go of the dungeon last drawn and the scene's targets, once the player is somewhere that is no dungeon. */
   forget(): void {
     DUNGEON_MAP.leave();
-    PAPER.node = null;
+    [PAPER.node, this.inked] = [null, null];
     this.ink?.release();
     this.view.clear();
     this.passage = null;
@@ -149,7 +160,8 @@ export class DungeonDrawers {
    *  flames of its torches, fixtures and lamps over all of it (its scene draws them), the figures lit by its lights and
    *  the one `carried` in the player's left hand; `after` may draw over the finished picture, in the light where the
    *  eye stands, and all of it drains toward grey by `drain`. The player (`you`, `seconds` since the last frame) is
-   *  walked on the dungeon's map, which covers the picture while it is open. */
+   *  walked on the dungeon's map, inked on the held parchment while it is up (`you.sheet`, where its map lies), as
+   *  `after` draws it (`drawMap`). */
   draw(
     foot: Foot,
     shown: FootFrame,
@@ -162,11 +174,10 @@ export class DungeonDrawers {
       readonly left: string | null | undefined;
       readonly feet: readonly [number, number, number];
     } | null = null,
-    you?: MapBody & { readonly seconds: number },
+    you?: MapBody & { readonly seconds: number; readonly sheet?: Sheet | null },
   ): void {
     this.view.setCarried(carriedLight(carried?.left), carried?.feet ?? [0, 0, 0]);
-    const mapped = you ? this.mapFrame(foot, you, size) : null;
-    if (mapped) after = mapped;
+    if (you) this.mapFrame(foot, you, size);
     this.view.setCache(foot.held.cache);
     this.view.setFinds(foot.finds.drawn);
     const laid = this.piecesLaid();
@@ -199,46 +210,59 @@ export class DungeonDrawers {
     );
   }
 
-  /** The dungeon's map kept up as the player walks, and while it is open what draws it over the picture. */
+  /** Inks the dungeon's map on the held parchment's map at `ink` (device pixels on `into`), as this frame lays it. */
+  drawMap(encoder: GPUCommandEncoder, into: GPUTextureView, ink: Rect): void {
+    const inked = this.inked;
+    if (!inked || !this.ink) return;
+    const size = { width: Math.max(1, Math.round(ink.width)), height: Math.max(1, Math.round(ink.height)) };
+    this.ink.draw(encoder, into, { ...inked, size, at: { x: ink.x, y: ink.y } }, this.view.mesh);
+  }
+
+  /** The dungeon's map kept up as the player walks, and while the parchment it is inked on is up (`you.sheet`), what
+   *  it shows there. */
   private mapFrame(
     foot: Foot,
-    you: MapBody & { readonly seconds: number },
+    you: MapBody & { readonly seconds: number; readonly sheet?: Sheet | null },
     size: { width: number; height: number },
-  ): ((encoder: GPUCommandEncoder, view: GPUTextureView) => void) | null {
+  ): void {
+    this.inked = null;
     const dungeon = foot.dungeon;
-    if (!dungeon) return null;
+    if (!dungeon) return;
     DUNGEON_MAP.enter(JSON.stringify(dungeon.ask), dungeon.layout);
     // A fallen player sees the death screen, which the map would cover.
     if (foot.fallen && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
     DUNGEON_MAP.tick(you, you.seconds);
-    const paper = { width: this.canvas?.clientWidth || size.width, height: this.canvas?.clientHeight || size.height };
+    const sheet = you.sheet ?? null;
+    const screen = { width: this.canvas?.clientWidth || size.width, height: this.canvas?.clientHeight || size.height };
+    // Until the parchment is up, the map is laid out on the paper it will have, as the held map lays it on this screen.
+    const paper = sheet?.ink ?? stageOf(screen).ink;
     // The company is gathered only while the map shows them.
-    const company = (DUNGEON_MAP.open ? platedPlayers(foot.otherPlayers, you.feet) : [])
+    const company = (sheet ? platedPlayers(foot.otherPlayers, you.feet) : [])
       .filter((each) => each.company)
       .map((each) => ({
         feet: each.feet,
         facing: foot.otherPlayers.placed.get(each.id)?.facing ?? 0,
         name: each.plate.name,
       }));
-    const shown = DUNGEON_MAP.frame(you.seconds, paper, company);
-    PAPER.node =
-      shown && paperNode(shown, dungeon.layout.name, chestsCounted(foot.gear?.gear), performance.now() / 1000);
+    // Shut, the map is still drawn on the parchment as it is lowered; but none shows until the parchment is up.
+    const opened = DUNGEON_MAP.frame(you.seconds, paper, company, sheet !== null);
+    const shown = sheet && opened;
+    const chests = chestsCounted(foot.gear?.gear);
+    PAPER.node = shown && paperNode(shown, dungeon.layout.name, chests, performance.now() / 1000, sheet.covers);
     // The cells' words are counted again as the reveal grows, and written only then: only while the map shows.
     const walked = shown && DUNGEON_MAP.dungeon;
-    if (!shown || !walked) return null;
-    const ink = (this.ink ??= new MapInk(this.gpu));
-    ink.setCells(walked.words, walked.version);
+    if (!shown || !walked) return;
+    (this.ink ??= new MapInk(this.gpu)).setCells(walked.words, walked.version);
     const { layout, storeys } = walked;
-    const frame = {
+    this.inked = {
       view: shown.view,
-      ratio: size.width / paper.width,
-      size,
+      ratio: size.width / screen.width,
+      screen: size,
       every: shown.every,
       storey: shown.storey,
       storeys: { count: storeys.count, storeyM: storeys.storeyM, top: storeys.floors[0] ?? 0 },
       grid: { cell: layout.cell, columns: layout.columns, rows: layout.rows },
     };
-    return (encoder, into) => ink.draw(encoder, into, frame, this.view.mesh);
   }
 
   /** One frame in a Breach's run: its spaces and pieces as `props` draws them over the dark, the fight's blood under

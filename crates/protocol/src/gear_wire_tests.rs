@@ -1,7 +1,7 @@
 use super::*;
 use gear::Vestige;
 use gear::mail::{Posted, Source};
-use room::{Input, ResourceNode};
+use room::{Dropped, Input, ResourceNode};
 
 /// The gear message a player of a node's room is sent, its character the one given.
 fn quest_gear(character: &gear::Character) -> Vec<u8> {
@@ -79,8 +79,9 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
 }
 
 /// A room whose first player holds a granted Legendary sword worn, a Vestige carried, two Ammo crates and half their
-/// ammunition, with a resource node spent, an Ammo box and a Magic Vestige lying for them, and two letters in their
-/// mail: a Rare Vestige for the arms at level 9 left lying, and a Magic hull at level 6 salvaged.
+/// ammunition, with a resource node spent, an Ammo box, a Magic Vestige and a Normal bow found as itself lying for
+/// them, and two letters in their mail: a Rare Vestige for the arms at level 9 left lying, and a Magic hull at level 6
+/// salvaged.
 fn furnished() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     room.furnish(Some([0.0, 0.0]), vec![ResourceNode { x: 0.0, y: 1.0, resource: 4 }]);
@@ -117,6 +118,8 @@ fn furnished() -> (Room, PlayerId) {
     kept.post(Source::Salvage, Posted::Item(gear::Item::new(0, Kind::Hull, Rarity::Magic, 6, Slot::Hull)));
     assert!(room.restore_character(player, &kept.to_json()), "the character kept again");
     room.lay_drop(player, Dropped::Vestige(Vestige::new(90, Rarity::Magic, Slot::Head, 20)), [3.0, 2.0, 0.0]);
+    let bow = gear::Item::new(0, Kind::Bow, Rarity::Normal, 5, Slot::Ranged);
+    room.lay_drop(player, Dropped::Item(bow, 5), [5.0, 2.0, 0.0]);
     (room, player)
 }
 
@@ -186,29 +189,6 @@ fn a_room_without_arts_says_no_art_is_worn() {
 }
 
 #[test]
-fn a_drop_lying_for_a_player_crosses_with_what_it_is_and_where_it_lies() {
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    let player = room.join().expect("a room with space");
-    let vestige = Vestige::new(3, Rarity::Rare, Slot::Torso, 7);
-    room.lay_drop(player, Dropped::Vestige(vestige), [4.0, -6.0, 0.5]);
-    room.lay_drop(player, Dropped::Crate, [1.0, 1.0, 0.0]);
-    room.lay_drop(player, Dropped::Chest { tier: 4, level: 9 }, [2.0, 1.0, 0.0]);
-    room.tick();
-    let bytes = gear_bytes(&room, player).expect("a player of the room");
-    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-    let drops: Vec<_> = gear.drops().expect("drops").iter().collect();
-    assert_eq!(drops.len(), 3);
-    assert_eq!((drops[2].kind(), drops[2].tier(), drops[0].tier()), (3, 4, 0), "a heroic chest with the bonus");
-    assert_eq!((drops[0].id(), drops[0].rarity(), drops[0].slot(), drops[0].kind()), (3, 2, Slot::Torso as u8, 0));
-    assert_eq!(drops[0].at().map(|at| at.iter().collect::<Vec<_>>()), Some(vec![4.0, -6.0, 0.5]));
-    assert_eq!(drops[0].from().map(|from| from.iter().collect::<Vec<_>>()), Some(vec![4.0, -6.0, 0.5]));
-    let crystal = u8::try_from(room::VESTIGE_REST_TICKS - 1).expect("a tick");
-    assert_eq!(drops[0].flying(), crystal, "a Vestige, a tick into its longer flight");
-    let flying = u8::try_from(room::AMMO_REST_TICKS - 1).expect("a tick");
-    assert_eq!((drops[1].kind(), drops[1].flying()), (2, flying), "a crate, a tick into its flight");
-}
-
-#[test]
 fn a_players_mail_crosses_with_where_each_letters_holding_came_from_and_what_it_holds() {
     let (room, player) = furnished();
     let bytes = gear_bytes(&room, player).expect("a player of the room");
@@ -265,6 +245,32 @@ fn the_gear_for_the_clients_test_is_written() {
     std::fs::write(format!("{folder}/gear.bin"), gear_bytes(&room, player).expect("written")).expect("written");
     let (room, player, _) = standing();
     std::fs::write(format!("{folder}/gear_shape.bin"), gear_bytes(&room, player).expect("written")).expect("written");
+}
+
+/// A patrol zone's beacons and the task taken at one reach the page: written for the client's test (`gear_patrol.bin`),
+/// two beacons and a task held at the first, none done.
+#[test]
+fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_test() {
+    let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    room.set_beacons(vec![[1.5, 0.5], [40.0, 30.0]]);
+    let player = room.join().expect("a room with space");
+    room.none_kept(player);
+    for _ in 0..room::asks::ASK_EVERY_TICKS {
+        room.tick();
+    }
+    let ask = Some(Asked::TakePatrol { beacon: 0 });
+    room.input(player, Input { sequence: 1, ask, ..Input::default() }).expect("taken");
+    room.tick();
+    let bytes = gear_bytes(&room, player).expect("a player of the room");
+    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
+    assert_eq!(gear.beacons().map(|beacons| beacons.iter().collect::<Vec<f64>>()), Some(vec![1.5, 0.5, 40.0, 30.0]));
+    let patrol: Vec<u16> = gear.patrol().map(|held| held.iter().collect()).unwrap_or_default();
+    let (_, target) = room::patrol_tasks::TASKS[usize::from(patrol[0])];
+    assert_eq!(patrol[1..], [0, u16::try_from(target).expect("small")], "the task held, counted from none");
+    assert_eq!(gear.patrols_done(), 0);
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
 }
 
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall

@@ -64,15 +64,16 @@ strikes ([[Public Events]]).
 ## How it works
 
 - **One crate for every machine.** The `foes` crate stands on the `combat` crate's rules. Each tick the room hands a
-  foe's brain what it knows (the room's tick and seed, every fighter, the course's blocks, routes and firing spots,
-  which the room's [[Navmesh]] gives, and the room's director), and the brain asks its fighter for controls and
-  buttons, as a player's keys would, telegraphed blows included; the combat rules carry them out. A brain may drive a
-  fighter on the players' side, as the Brig's crew are ([[Enemies]]): it fights the factions by a foe's rules (its
-  reach, parry window, telegraphed blows and stir), and its telegraphed blows are never judged against a player, nor
-  a player's spells against it. What the room saw happen (a swing begun, a shot loosed, a blow landed on it or by it,
-  its telegraphed blow's landing, a noise, an ally's shout) it tells the brain, which notes it for its next thought. The
-  foes of a room share a board of turns. Chance comes from a hash of the room's seed, the tick, the foe and what is
-  being decided, so the same seed plays the same fight.
+  foe's brain what it knows (the room's tick and seed, every fighter, the course's blocks with their grid, routes
+  and firing spots, which the room's [[Navmesh]] gives, and the room's director), and the brain asks its fighter for
+  controls and buttons, as a player's keys would, telegraphed blows included; the combat rules carry them out. Its
+  looks, its steps and its cover read only the blocks near them, by the grid ([[Movement]], "The blocks near a body").
+  A brain may drive a fighter on the players' side, as the Brig's crew are ([[Enemies]]): it fights the factions by a
+  foe's rules (its reach, parry window, telegraphed blows and stir), and its telegraphed blows are never judged against
+  a player, nor a player's spells against it. What the room saw happen (a swing begun, a shot loosed, a blow landed on
+  it or by it, its telegraphed blow's landing, a noise, an ally's shout) it tells the brain, which notes it for its next
+  thought. The foes of a room share a board of turns. Chance comes from a hash of the room's seed, the tick, the foe and
+  what is being decided, so the same seed plays the same fight.
 - **Roles.** Every type of foe fights as one of five roles; its rank scales the role's numbers ([[Enemies]]). Reaction
   is the ticks from seeing a swing begin to answering it; the shares say how often it parries, blocks or dodges a swing
   at it, the rest it takes. As a Major:
@@ -188,6 +189,9 @@ strikes ([[Public Events]]).
   "Arrivals"). With nothing stirring it, a garrison foe keeps to its place: one a stir drew off, or an
   ally walking past moved, walks back to it once idle. While its group walks its beat it keeps up with its place,
   walking at the share of a walk that its distance behind is of 2 m, its own walk at most, and faces its way.
+- **In a boss's ring.** While a boss's ring stands ([[Boss Rings]]), a foe fights no one across it, and one inside it
+  gives up no one inside however far or high, lets a target across it go with its fight and its phase kept, and walks
+  home neither leashed nor after a search: it looks about where it stands.
 - **Its group.** A garrison foe does as its group asks ([[Enemies]], "A garrison";
   [[Foes Fight in Groups That Lead, Break and Give Ground, After Bungie]]; the numbers are Claude's,
   [[Foe Groups as Claude Builds Them]]):

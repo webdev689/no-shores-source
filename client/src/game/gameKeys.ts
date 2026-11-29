@@ -40,7 +40,8 @@ export interface Controlled {
   readonly goThrough: () => void;
   /** Does what the island's panel's chosen entry does (`islandPanel.ts`), its first's with none chosen. */
   readonly landAt: (id: string | null) => void;
-  /** Closes a panel standing in the island's tiles' place (an Outposts tile's slots); whether one stood. */
+  /** Closes a panel standing in the island's tiles' place (a patrol zone's map of its landing zones); whether one
+   *  stood. */
   readonly islandBack: () => boolean;
 }
 
@@ -105,15 +106,21 @@ export function listenForControls(game: Controlled): void {
     // No key breaks a travel's fade: the player has the ship again once it has arrived.
     if (sea?.travelling) return;
     // The legend's key is the map's wherever it is up, at the helm too, where the map takes every key; Set sail first.
+    // On foot, with the land's map up, the confirm and the turning keys pick a landing zone and travel there.
+    const mapUp = playing.helmMap.shown;
     const mapKey = escape
       ? 'escape'
-      : acts('confirm')
+      : acts('confirm') || (mapUp && pressed('confirm'))
         ? 'enter'
         : pressed('legend')
           ? 'legend'
           : acts('landMap')
             ? 'n'
-            : '';
+            : mapUp && pressed('turnLeft')
+              ? 'previous'
+              : mapUp && pressed('turnRight')
+                ? 'next'
+                : '';
     if (playing.helmMap.key(mapKey)) return;
     if (deckKey(acts, escape, sailing ? sea : null, game.respawn)) return;
     // A landing's confirmation standing at sea is answered first: Enter yes, Escape no.

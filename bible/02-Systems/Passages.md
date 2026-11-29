@@ -88,8 +88,8 @@ small zones across the island, twenty deep ([[Passages Web Out From the Patrol Z
   Barns' doors, in `content/passages/saltmere.json`), then three or four at each depth to the twentieth.
 - **Where zones lie**: along the island's spine, a line on its land from the patrol zone to its far side whose every
   point holds the depth reached there; a depth's zones 14 km apart across it, each in every week at least 2 km inside
-  the island's coast as the world's layout draws it. On Saltmere the spine runs under the
-  Grey Reach, past the Driftwood Moors at depth 10, and ends under the Weirlands by the Gullwing Vale at 20.
+  the island's coast as the world's layout draws it. On Saltmere the spine runs from the Saltgrass Downs under the
+  Grey Reach, past its middle at depth 10, and ends under the Weirlands by its middle at 20.
 - **The ways on**: each zone leads on to one to three zones of the next depth beside it across the spine, the nearest
   always and two at least where two lie beside it, so a way is chosen at every depth but the last; a zone left
   without a way in is given one from the nearest. Ways lead deeper only.
@@ -104,7 +104,9 @@ small zones across the island, twenty deep ([[Passages Web Out From the Patrol Z
   mission), its currents (none to three by depth, three in four a
   bane, each one its deal takes, none saying again what the week's two modifiers do: `Current::fits`,
   `Current::restates`), its seed and its name (`names.rs`): under a place of the island's already named within 28 km
-  (`content/passages/saltmere.json`'s places), "Under Grey Point Light"; else its ground's and its deal's, "A chalk
+  (`content/passages/saltmere.json`'s places: the instances of the Weirlands and the Grey Reach and the names of the
+  land there, such as the Driftwood Moors, Moorend, the Gullwing Vale and Weir Mill; none is a place of the Saltgrass
+  Downs), "Under Moorend"; else its ground's and its deal's, "A chalk
   cut held by the Tithe", no two zones of a web the same. Its foes' band is the island's raised by depth (`levels`):
   on Saltmere 1 to 4 at depth 1, 27 to 30 at depth 20.
 - **The week's two modifiers** for an island's passages are drawn in gear (`week_modifiers`) from the runs' eight,
@@ -297,11 +299,11 @@ once that round is done. A company's room does not begin again, and a member who
   a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
   the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
   foe of depth 20, as a test holds it to the band and `power::gap`. Kept at a lamp, lit or gone
-  home from, the bounty is held and its first step done; then five Kindle missions finished on Saltmere, 100 foes
-  brought down there with a thunderlock, and the fourth lamp kindled: at its last step it stands cold for the holder
-  (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of the Tithe coming at its guard's fall and every 30 s
-  after while they have not lit it (`keep_cold_lamp`); the last step done, Lanternfall is kept as found. No Vestige or
-  Shape gives it.
+  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Interface]], "Acquired"); then
+  five Kindle missions finished on Saltmere, 100 foes brought down there with a thunderlock, and the fourth lamp
+  kindled: at its last step it stands cold for the holder (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of
+  the Tithe coming at its guard's fall and every 30 s after while they have not lit it (`keep_cold_lamp`); the last step
+  done, Lanternfall is kept as found. No Vestige or Shape gives it.
 
 ## On the wire
 
@@ -390,7 +392,8 @@ The page says only what a choice or an act needs, in short words:
   at, and the way comes down to where the room stands the player, 2 m before the mouth the dive began at toward its
   run's end arena and facing away from the door (`stand_before_mouth`, `homeSpot` alone), once its first snapshot of
   the body has come.
-- **In a zone**: the deal stands in the tracker (`dealTracker`), keyed to the room's word: headed where the zone lies
+- **In a zone**: the deal stands in the tracker (`dealTracker`), fading as every task does ([[Interface]], "The task
+  tracker"), keyed to the room's word: headed where the zone lies
   ("Depth 7 · lamp 2 in 3"), its kind ("Kindle") over its steps, the zone's own name the place's; the deal's steps
   ("Light the dead lamps 1/3", a hold's clock; a vein's guard, then its six nodes counted; a reliquary's guard), all
   done once the player's mouths are open, whatever the round does after; a public round done before the player came,
@@ -460,14 +463,22 @@ back, to the patrol zone from a zone, or to the hub, told why (`wayOut`, `tripOr
 ### The passages' map
 
 Held in a passage zone, under ground or above, the held map shows the web as a land sheet (`passageSheet`,
-[[Held Map]], "On land") in place of the land's: every zone a mark at its place by its deal's glyph, each mission by
-its kind's own (the map's table saying each), named beside its mark by its foes' levels alone ("15-18"; a lamp by its
-number too, "Lamp 2 lit · 7-10" once lit this week), in the loss's ink where they stand too strong for the player; the
-patrol zone by its name; every way of the web washed faint, the week's public way inked from zone to zone, the way come
-this dive a track and the ways on from the player's zone footpaths; "You" at the player's zone. It opens on the whole
+[[Held Map]], "On land") in place of the land's: every zone a mark at its place by its deal's glyph, each deal by its
+kind's own on the passages' ringed disc (a Vault a strongbox, a Reliquary a casket under a peaked lid, a Reckoning
+three heads, an Ambush three waves, a Sever three tallies struck through), a Skirmish the land's crossed blades, a Vein
+its resource's mark, a lamp its lamp, burning gold once lit this week; the map's table saying each. Each zone is named
+beside its mark by its foes' levels as its sign says them ("Foes 15-18"; a lamp by its number too, "Lamp 2 lit · Foes
+7-10" once lit this week), in the loss's ink where they stand too strong for the player, the table keying that red
+"Foes too strong for you". The patrol zone is the way in, the passages' mouths' mark ("Way in"), its name lettered
+beside it. Every way of the web is washed faint ("Other ways"), the week's public way inked from zone to zone ("Public
+way"), the way come this dive a track ("The way you came") and the ways on from the player's zone footpaths ("Ways
+on"); "You" at the player's zone. The table keys the way in first, then the lamps and the deals, then the ways, and
+has no bar of lengths: the zones are gone between through mouths, never walked
+([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). It opens on the whole
 web, every mark inside it; a zone's name stands under, over or beside its mark or not at all, and those too close to be
 lettered at that scale come as the wheel draws in. Over the island, the way's places are every zone's and the patrol
-zone's.
+zone's. On the patrol zone's own map, each run whose door the passages lead down from is marked as their way in
+("Way into the passages", what E there offers in a noun's form), its run named beside it.
 
 ### The Journal and the board
 

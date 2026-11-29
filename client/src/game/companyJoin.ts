@@ -3,6 +3,7 @@
 // not open is opened behind the join's veil first, as a trip to the hub opens Overlook's; the ship stays where it lies.
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { Happening } from './flow.ts';
+import { regionDungeonRoom } from '../../../server/roomNames.ts';
 import { nodeOfRoom, passageRoom, startedAtSea } from './rooms.ts';
 import { onOtherLand } from './tripBack.ts';
 import { type NodeInfo, type WorldData, arrivalAt } from './worldData.ts';
@@ -24,8 +25,8 @@ export function notYet(
 export type Opened = (onIt: (laid: NodeInfo) => Promise<void>) => () => Promise<void>;
 
 /** What a join reaches: the landmass open, the world's nodes and cities, whether the player may go now, a landmass
- *  opened in place of the one open and the one left put back, the veil (`travel`), and the ways onto foot and into a
- *  member's dungeon or run. */
+ *  opened in place of the one open and the one left put back, the veil (`travel`), and the ways onto foot, into a
+ *  member's dungeon or run, and into their run of a region's dungeon, which is left to the sea. */
 export interface JoinGame<Land extends { readonly id: string; readonly nodes: readonly NodeInfo[] }> {
   readonly landmass: () => Land;
   readonly world: Pick<WorldData, 'nodes' | 'cities'>;
@@ -35,6 +36,7 @@ export interface JoinGame<Land extends { readonly id: string; readonly nodes: re
   readonly travel: (happening: Happening, work: () => Promise<void>) => void;
   readonly goFoot: (node: NodeInfo, seas: Difficulty, guild: string | null) => Promise<void>;
   readonly intoDungeon: (node: NodeInfo, place: string, opened: Opened) => void;
+  readonly intoRegion: (place: string) => void;
   /** Boards the ship of the member named, at sea; none offline, where no member sails. */
   readonly board?: (name: string) => void;
 }
@@ -48,6 +50,7 @@ export function companyJoin<Land extends { readonly id: string; readonly nodes: 
     const yet = notYet(place, game.now());
     if (yet) return yet;
     if (place === 'sea' && name !== undefined && game.board) return (game.board(name), null);
+    if (regionDungeonRoom(place)) return (game.intoRegion(place), null);
     const where = nodeOfRoom(place);
     // A run started at sea leads back out to the sea, so no landmass is opened for it.
     const atSea = startedAtSea(place);

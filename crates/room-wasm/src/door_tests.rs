@@ -2,8 +2,11 @@ use super::*;
 use crate::gear_door::{NodeCounter, counter_of};
 use combat::Fighter;
 use combat::sight::apart;
+use land::ground::Ground;
 use movement::{Controls, Flat, TICK_SECONDS, Terrain, standing, step_body};
 use protocol::wire::overlook::wire as messages;
+use room::Floor;
+use room::asks::CounterKind;
 use room::sea::Ship;
 use serde_json::{Value, json};
 
@@ -138,7 +141,7 @@ fn every_open_node_file_the_bake_writes_opens_a_room_on_its_window_and_boxes() {
         assert_eq!(joined.bounds().unwrap().iter().collect::<Vec<_>>(), node.bounds);
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
         let [x, y] = node.spawns[0];
-        let floor = Floor::Land(Box::new(node.ground));
+        let floor = Floor::land(node.ground);
         assert_eq!(players_in(&snapshot(player))[0].2, room::standing_on(&floor, &blocks, x, y), "{} stands", node.id);
     }
 }
@@ -312,7 +315,7 @@ fn a_browser_predicts_a_fighter_on_a_node_s_ground_as_its_room_steps_it() {
     assert!(!set_ground(b"not ground"));
     assert!(set_ground(ground.as_bytes()));
     assert!(set_course(&bytes_of(&[-5.0, -8.0, 5.0, -7.0, 13.0, 0.0])));
-    let floor = Floor::Land(Box::new(serde_json::from_str(&ground).unwrap()));
+    let floor = Floor::land(serde_json::from_str(&ground).unwrap());
     let fighter = combat::fighter::player(room::standing_on(&floor, &[], 30.0, -40.0), combat::arms::BARE_HANDS);
     let controls = Controls { forward: 1.0, yaw: 0.3, ..Controls::default() };
     let intent = combat::Intent { controls, ..combat::Intent::default() };
@@ -327,6 +330,43 @@ fn a_browser_predicts_a_fighter_on_a_node_s_ground_as_its_room_steps_it() {
     assert!(set_ground(b""));
     let flat = Fighter::from_floats(floats_of(&predict(&bytes_of(&numbers))).as_slice().try_into().unwrap());
     assert_ne!(flat.body.z.to_bits(), next.body.z.to_bits(), "open ground again once the ground is let go");
+}
+
+#[test]
+fn a_browser_holds_a_fighter_inside_a_boss_ring_as_its_room_does_and_frees_it_as_the_ring_falls() {
+    let ground = node_file()["ground"].to_string();
+    assert!(set_ground(ground.as_bytes()));
+    assert!(set_course(&[]));
+    let ring = movement::Fence { x: 30.0, y: -40.0, radius: 3.0 };
+    let mut floor = Floor::land(serde_json::from_str(&ground).unwrap());
+    let open = floor.clone();
+    if let Floor::Land(_, kept) = &mut floor {
+        *kept = Some(ring);
+    }
+    assert!(set_ring(ring.x, ring.y, ring.radius));
+    let controls = Controls { forward: 1.0, yaw: core::f64::consts::FRAC_PI_2, run: true, ..Controls::default() };
+    let intent = combat::Intent { controls, ..combat::Intent::default() };
+    let step = |fighter: &Fighter, floor: &Floor| {
+        let mut numbers: Vec<f64> = fighter.to_floats().to_vec();
+        numbers.extend(intent.to_floats());
+        numbers.extend([1.0, f64::from(combat::arms::BARE_HANDS.code())]);
+        let next = Fighter::from_floats(floats_of(&predict(&bytes_of(&numbers))).as_slice().try_into().unwrap());
+        assert_eq!(next, combat::player_tick(1, fighter, &intent, &[], &[] as &[Block], floor).0, "as the room");
+        next
+    };
+    let mut fighter = combat::fighter::player(room::standing_on(&floor, &[], 30.0, -40.0), combat::arms::BARE_HANDS);
+    for _ in 0..120 {
+        fighter = step(&fighter, &floor);
+    }
+    let out = apart([fighter.body.x, fighter.body.y], [ring.x, ring.y]);
+    assert!((out - (ring.radius - movement::TUNING.radius)).abs() < 1e-9, "held at the wall, {out} m out");
+    assert!(set_ring(0.0, 0.0, 0.0), "the ring falls");
+    for _ in 0..60 {
+        fighter = step(&fighter, &open);
+    }
+    assert!(apart([fighter.body.x, fighter.body.y], [ring.x, ring.y]) > ring.radius + 1.0, "and lets it go");
+    assert!(set_ground(b""));
+    assert!(!set_ring(30.0, -40.0, 3.0), "open ground takes no ring");
 }
 
 #[test]
@@ -433,7 +473,7 @@ fn a_social_space_shows_the_days_wares_and_sells_them_for_aurem_at_the_vendors_c
 #[test]
 fn a_browser_predicts_a_fighter_on_a_nodes_ground_as_its_room_steps_it() {
     let window = serde_json::to_vec(&node_file()["ground"]).unwrap();
-    let floor = Floor::Land(Box::new(serde_json::from_slice::<Ground>(&window).unwrap()));
+    let floor = Floor::land(serde_json::from_slice::<Ground>(&window).unwrap());
     let fighter = combat::fighter::player(room::standing_on(&floor, &[], 30.0, 30.0), combat::arms::BARE_HANDS);
     let controls = Controls { forward: 1.0, ..Controls::default() };
     let intent = combat::Intent { controls, ..combat::Intent::default() };
@@ -456,9 +496,10 @@ fn a_patrols_dungeon_opens_from_its_node_file_with_its_cache_shut_and_a_player_a
     let mut mission = node_file();
     mission["kind"] = json!("mission");
     assert!(!open_dungeon(mission.to_string().as_bytes(), 0), "a mission has no dungeons");
-    assert!(!open_dungeon(patrol.as_bytes(), 3), "a patrol has three");
+    let dungeons = dungeon::PER_PATROL;
+    assert!(!open_dungeon(patrol.as_bytes(), dungeons), "a patrol has PER_PATROL");
     assert!(!open_dungeon(b"not a node", 0));
-    for number in 0..3 {
+    for number in 0..dungeons {
         assert!(open_dungeon(patrol.as_bytes(), number));
         let player = room_join();
         room_tick();
@@ -490,12 +531,12 @@ fn a_patrols_room_is_joined_before_an_entrance_and_sends_its_entrances() {
     assert!(open_node(patrol.to_string().as_bytes()));
     let player = dungeon_door::room_join_at(1);
     assert_ne!(player, 0);
-    assert_eq!(dungeon_door::room_join_at(3), 0, "no such entrance");
+    assert_eq!(dungeon_door::room_join_at(u32::try_from(dungeon::PER_PATROL).unwrap()), 0, "no such entrance");
     room_tick();
     let sent = gear(player);
     let entrances: Vec<f64> =
         messages::root_as_from_room(&sent).unwrap().gear().unwrap().dungeons().expect("its entrances").iter().collect();
-    assert_eq!(entrances.len(), 15, "three entrances, five numbers each");
+    assert_eq!(entrances.len(), 5 * dungeon::PER_PATROL, "each dungeon its entrance, five numbers each");
     let body = players_in(&snapshot(player)).into_iter().find(|(id, ..)| *id == player).expect("in").2;
     assert!(apart([body.x, body.y], [entrances[5], entrances[6]]) < 15.0, "by the second entrance: {body:?}");
     let mut mission = node_file();

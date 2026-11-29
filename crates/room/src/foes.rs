@@ -16,7 +16,7 @@ use combat::{Fighter, Happening, Surroundings, Verdict, judge, step_fighter};
 use core::cell::{Cell, RefCell};
 use core::f64::consts::{FRAC_PI_2, PI};
 use movement::blocks::ground_at;
-use movement::{Block, TICK_SECONDS, TUNING, Terrain};
+use movement::{TICK_SECONDS, TUNING, Terrain};
 use navmesh::{NavMesh, Way};
 use std::collections::BTreeMap;
 
@@ -102,7 +102,7 @@ type Placed = ([f64; 3], Option<[f64; 3]>);
 pub(crate) struct MeshRoutes<'mesh> {
     mesh: &'mesh NavMesh,
     floor: &'mesh crate::Floor,
-    blocks: &'mesh [Block],
+    blocks: &'mesh movement::Blocks,
     /// The foe thinking now, whose way is walked.
     pub asking: Cell<FighterId>,
     pub ways: RefCell<BTreeMap<FighterId, Way>>,
@@ -114,7 +114,7 @@ impl<'mesh> MeshRoutes<'mesh> {
     pub(crate) fn new(
         mesh: &'mesh NavMesh,
         floor: &'mesh crate::Floor,
-        blocks: &'mesh [Block],
+        blocks: &'mesh movement::Blocks,
         ways: BTreeMap<FighterId, Way>,
     ) -> Self {
         Self { mesh, floor, blocks, asking: Cell::new(0), ways: RefCell::new(ways), placed: RefCell::default() }
@@ -348,7 +348,8 @@ impl Room {
             let out = CREW_BESIDE * f64::from(index / 2 + 1);
             let bearing = at.aim + side * FRAC_PI_2;
             let (sin, cos) = (libm::sin(bearing), libm::cos(bearing));
-            let beside = [from_x + sin * out, from_y - cos * out, at.body.z];
+            let beside =
+                self.on_callers_side([at.body.x, at.body.y], [from_x + sin * out, from_y - cos * out, at.body.z]);
             let spot = self.mesh_at(beside).nearest_point(beside).unwrap_or(beside);
             let id = self.stand_foe(called_type, call.rank, spot, at.aim, Some(caller));
             // It arrives where it stands, built as a player arriving is (`arrivals.rs`).

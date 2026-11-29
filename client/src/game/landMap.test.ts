@@ -143,7 +143,7 @@ test("a social space's keepers are marked by their glyphs at their counters, its
     [
       ['landing', 'Landing'],
       ['mage', 'The Mage'],
-      ['chandler', 'Chandler'],
+      ['chandler', 'The Chandler'],
     ],
     'Shape keeps no stall',
   );
@@ -225,6 +225,105 @@ test("a patrol area's sheet is its layout: paths, buildings, plantings, areas by
     ],
     "a resource node named for the island's resource; one of no island's, or with no node, left off",
   );
+});
+
+test("a patrol area's sheet leaves off its ways' patrols, marks each landing zone, and names its patrol beacons", () => {
+  const layout = {
+    id: 'reach-1',
+    ring: RING,
+    paths: [],
+    buildings: [],
+    solids: [],
+    landings: [
+      [1100, 2090],
+      [1020, 2010],
+    ],
+    areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
+    sites: [
+      { kind: 'landing', at: [1100, 2090], radius: 20 },
+      { kind: 'foes', at: [1120, 2030], radius: 0, holds: 'patrol' },
+      { kind: 'beacon', at: [1060, 2050], radius: 3 },
+    ],
+  } as unknown as NodeLayout;
+  const patrol: NodeInfo = {
+    ...SOCIAL,
+    id: 'reach-1',
+    kind: 'patrol',
+    name: 'The Reach',
+    stations: [],
+    landings: [
+      { name: 'The Landing', at: [1100, 2090], radius: 0 },
+      { name: 'The Landing', at: [1020, 2010], radius: 0 },
+    ],
+    beacons: [[1060, 2050]],
+  };
+  const sheet = landSheetOf(patrol, landmass([layout]), flat);
+  assert.deepEqual(
+    sheet.marks.map((mark) => [mark.glyph, mark.at, mark.word]),
+    [
+      ['landing', [60, 50], 'Landing zone'],
+      ['landing', [140, 130], 'Landing zone'],
+      ['beacon', [100, 90], 'Patrol beacon'],
+    ],
+    "each landing zone marked as the landing is, a beacon giving patrols named so; no mark for a way's patrol",
+  );
+  assert.equal(sheet.landings?.length, 2, 'fast travelled to from the map');
+});
+
+test("a patrol area's sheet marks its dungeons by name and its passages' mouths, its runs named at their doors", () => {
+  const layout = {
+    id: 'reach-1',
+    ring: RING,
+    paths: [],
+    buildings: [],
+    solids: [],
+    areas: [],
+    sites: [
+      { kind: 'door', at: [1060, 2050], radius: 3, holds: 'The Chalk Adit' },
+      { kind: 'door', at: [1080, 2050], radius: 3, holds: 'The Old Mill' },
+      { kind: 'objective', at: [1070, 2040], radius: 6, holds: 'The Chalk Adit' },
+      { kind: 'beacon', at: [1090, 2060], radius: 3 },
+    ],
+  } as unknown as NodeLayout;
+  const patrol: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'patrol', name: 'The Reach', stations: [] };
+  const held = {
+    entrances: [{ at: [1100, 2000] as const, name: 'The Weeping Ossuary' }, { at: [1000, 2000] as const }],
+    mouths: ['The Chalk Adit'],
+  };
+  const sheet = landSheetOf(patrol, landmass([layout]), flat, held);
+  assert.deepEqual(
+    sheet.marks.map((mark) => [mark.glyph, mark.word]),
+    [
+      ['dungeon', 'Dungeon'],
+      ['dungeon', 'Dungeon'],
+      ['passage', 'Way into the passages'],
+      ['door', 'Sealed door'],
+    ],
+    "a door the passages lead down from is their way in; a run's end and a beacon giving no patrol tasks unmarked",
+  );
+  assert.deepEqual(
+    sheet.places.map((place) => [place.name, place.near]),
+    [
+      ['The Chalk Adit', true],
+      ['The Old Mill', true],
+      ['The Weeping Ossuary', true],
+    ],
+    'each run named at its door, each dungeon beside its mark once named',
+  );
+  const elite = landSheetOf(patrol, landmass([layout]), flat, {
+    entrances: [
+      { at: [1100, 2000], name: 'The Brine Catacombs' },
+      { at: [1000, 2000], name: 'The Brine Catacombs' },
+    ],
+  });
+  assert.deepEqual(
+    elite.places.filter((place) => place.name === 'The Brine Catacombs').map((place) => place.at),
+    [[140, 40]],
+    "an Elite Dungeon's doors, each its one dungeon's, named once beside the first",
+  );
+  const town = landSheetOf({ ...SOCIAL, board: [1090, 2062] }, landmass(), flat);
+  assert.deepEqual(town.marks.at(-1)?.glyph, 'board', "the town's bounty board marked, its sign's own mark");
+  assert.equal(town.marks.at(-1)?.word, 'The Bounty Board');
 });
 
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {

@@ -1,7 +1,6 @@
 import { pushedIn } from '../combat/animaMoment.ts';
 import { Arrivals } from '../combat/arrivals.ts';
 import { AttackFeel, type DrawnFigure } from '../combat/attackFeel.ts';
-import { DropsShown } from '../combat/drops.ts';
 import { litMarksSeen, marksHidden, marksSeen } from '../combat/marksOver.ts';
 import { FightEffects, quietEdges } from '../combat/fightEffects.ts';
 import { Fighting } from '../combat/fighting.ts';
@@ -30,7 +29,7 @@ import type { FoeType } from '../rules/roster.ts';
 import { WORLD_CLOCK } from '../sky/worldClock.ts';
 import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
-import { type Use, dropsLaid, gearInRoom, questRings, tellPrologue } from './footGear.ts';
+import { type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
 import { GatherHold } from './gatherHold.ts';
 import { FootFinds, findUse } from './finds.ts';
 import { markedHere } from './overheadMarks.ts';
@@ -57,7 +56,7 @@ import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/fol
 import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
 
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
-import type { NodeInfo } from './worldData.ts';
+import { type NodeInfo, landedOn } from './worldData.ts';
 import { mapMarksOf } from './mapMarks.ts';
 
 /**
@@ -101,7 +100,7 @@ export class Foot {
   private readonly effects = new FightEffects();
   /** The attack feel as made: the blows' arcs, hit-stops, the camera's kick and the lunge. */
   private readonly feel: AttackFeel;
-  private readonly drops = new DropsShown();
+  private readonly drops = shownDrops(() => this.context);
   private readonly sounds = new WorldSounds(worldOutput);
   /** The player's fall in a social space, once the room says they fell: the held shot, the tumble, its sounds. */
   private readonly falling = new FallWatch();
@@ -199,7 +198,7 @@ export class Foot {
     const arriving = asked === 'relog' ? undefined : asked;
     // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
     const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
-    const [x, y] = placed ? [placed.x, placed.y] : (node.spawns[0] ?? node.centre);
+    const [x, y] = placed ? [placed.x, placed.y] : (landedOn(node) ?? node.spawns[0] ?? node.centre);
     stand(context, x, y, placed?.facing ?? facing, node.kind === 'social');
     const outpost = await outpostJoined(node, guild);
     const address = nodeAddress(context, node, seas, asked, outpost?.guild ?? null);
@@ -350,8 +349,7 @@ export class Foot {
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
     const blocks = withBlocks(this.boxes, this.outpost?.walls, this.context.cameraBlocks);
-    // Fallen in a Breach, the camera follows a living member of the company (`followCamera.ts`), once the player's own
-    // fall has played.
+    // Fallen in a Breach, the camera follows a living member of the company (followCamera.ts) after the player's fall.
     const breach = { run: this.run !== null, seen: this.held.breach, player: fight.player };
     const company = followable(livingAmong(fight.others, this.otherPlayers.placed), breach);
     const down = this.fallen && fallPlayed(this.standing, fight.own?.action) && company !== null;
@@ -418,7 +416,7 @@ export class Foot {
     const lit = litMarksSeen(marked, shot.eye, clock);
     const hidden = marksHidden(marked, shot.eye, clock);
     const laid = (gearHeard?.drops ?? []).filter((drop) => drop.kind !== DROPPED.chest);
-    const dropped = dropsLaid(this.drops, laid, clock, shot.eye, [
+    const dropped = this.drops.frame(laid, clock, shot.eye, [
       ...questRings(gearNow, floor, clock),
       ...marksSeen(marked, shot.eye, clock),
       ...foes.overheads(shot.eye, clock),
@@ -435,6 +433,7 @@ export class Foot {
       encounter: { layout: this.dungeon?.layout, seen: this.held.encounter },
       breach: { seen: this.held.breach, fight, others: this.otherPlayers },
       arrivals: fight,
+      ring: fight.bossRing,
     });
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
     const marks = effects.marks(fight, seconds, {

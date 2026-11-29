@@ -6,6 +6,7 @@ import { type ArtState, artsOf } from './artMessages.ts';
 import { type GearLetter, mailOf } from './mailMessages.ts';
 import { type QuestState, questOf } from './questMessages.ts';
 import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
+import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
 import { type GearShip, shipOf } from './shipMessages.ts';
@@ -125,6 +126,10 @@ export const ASKS = {
   takeLodestone: 82,
   dropLodestone: 83,
   enterBreach: 84,
+  /** A fast travel to one of the node's landing zones, by its number in `node`, which the room answers (110 yes, or
+   *  as a return to the ship is refused, and 100 for a zone the node has not). */
+  fastTravel: 97,
+  takePatrol: 98,
   /** The Harbourmaster's asks, the hull's number in `column`: a hull bought, a ship kept sailed, a dress bought by its
    *  number in `item`, a dress kept laid on a ship (`item` the dress), and a ship named (its words' places in `node`
    *  and `slot`, 255 for no first word; `count` 1 for a renaming at the shipyard's price, 0 for the first, free name).
@@ -214,11 +219,12 @@ export interface GearVestige {
 export const AMMO_FULL = 720;
 
 /** What lies on the ground, by the gear message's numbers. */
-export const DROPPED = { vestige: 0, ammoBox: 1, crate: 2, chest: 3 } as const;
+export const DROPPED = { vestige: 0, ammoBox: 1, crate: 2, chest: 3, item: 4 } as const;
 
-/** A drop lying for the player: their number for it, a Vestige's rarity and slot, where it rests, what it is, where it
- *  was thrown from, the room's ticks it has still to fly, a chest's tier (1 won, 2 won with the bonus, 3 heroic,
- *  4 heroic with the bonus; 0 for anything else), and whether it was poured out of a chest. */
+/** A drop lying for the player: their number for it, a Vestige's or an item's rarity and slot, where it rests, what it
+ *  is, where it was thrown from, the room's ticks it has still to fly, a chest's tier (1 won, 2 won with the bonus,
+ *  3 heroic, 4 heroic with the bonus; 0 for anything else), whether it was poured out of a chest, and an item found as
+ *  itself, the item. */
 export interface GearDrop {
   readonly id: number;
   readonly rarity: number;
@@ -229,6 +235,7 @@ export interface GearDrop {
   readonly flying: number;
   readonly tier: number;
   readonly poured: boolean;
+  readonly item?: GearItem;
 }
 
 /** A resource node standing that the player may still gather: its number in the room, where, and its resource. */
@@ -242,7 +249,7 @@ export interface GearNode {
 /** A player's own gear, as the room sends it to them alone when it changes. `stocks` holds their Weapon and Armor
  *  Fragments, Weapon and Armor Essence and Fruit of Dagon; `answer` is their last ask's (0 done), `identified` the
  *  item a Vestige last opened to, `answered` how many asks have been answered. */
-export interface GearState extends LoreState, PassageGearState<GearItem>, FindState {
+export interface GearState extends LoreState, PassageGearState<GearItem>, FindState, PatrolState {
   readonly xp: bigint;
   readonly level: number;
   readonly prestige: number;
@@ -447,6 +454,7 @@ export function gearOf(gear: Gear): GearState {
     if (!drop) throw new Error(`gear drop ${index} is missing`);
     const [x = 0, y = 0, z = 0] = Array.from(drop.atArray() ?? []);
     const [fromX = x, fromY = y, fromZ = z] = Array.from(drop.fromArray() ?? []);
+    const item = drop.item();
     return {
       id: drop.id(),
       rarity: drop.rarity(),
@@ -457,6 +465,7 @@ export function gearOf(gear: Gear): GearState {
       flying: drop.flying(),
       tier: drop.tier(),
       poured: drop.poured(),
+      ...(item ? { item: itemOf(item) } : {}),
     };
   });
   return {
@@ -536,6 +545,7 @@ export function gearOf(gear: Gear): GearState {
     ...loreOf(gear),
     ...passagesOf(gear, itemOf),
     ...findsOf(gear),
+    ...patrolOf(gear),
   };
 }
 

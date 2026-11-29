@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { COMPANY_MOST } from './accounts/companies.ts';
 import { ELITE_DUNGEONS } from './accounts/playlists.ts';
 import { roomName } from './joinRequest.ts';
+import { dayOf, regionAsk, regionDungeons } from './regionDungeons.ts';
 import {
   BREACH_MOST,
   RUN_MOST,
@@ -12,6 +13,7 @@ import {
   isleRoom,
   nodeRoom,
   privateRun,
+  regionDungeonRoom,
   runAsk,
   runFull,
   seaDungeonRoom,
@@ -89,7 +91,7 @@ test("an island's room is named by its number and its whole seed, one spelling e
 
 test('a patrol’s dungeon is one shared room at Normal and a run at each harder difficulty, by its number', () => {
   for (const [seas, spelled] of ['', '--elite', '--abyss'].entries())
-    for (const dungeon of [0, 1, 2]) {
+    for (const dungeon of [0, 1, 2, 3, 4, 5]) {
       const [name, run] =
         seas === 0
           ? [`saltgrass-downs--dungeon-${dungeon}`, null]
@@ -105,7 +107,7 @@ test('a patrol’s dungeon is one shared room at Normal and a run at each harder
       });
     }
   for (const name of [
-    'saltgrass-downs--dungeon-3',
+    'saltgrass-downs--dungeon-6',
     'saltgrass-downs--dungeon-01',
     'saltgrass-downs--dungeon-',
     'saltgrass-downs--dungeon',
@@ -392,14 +394,14 @@ test('a run holds four, a Breach’s run a company’s most, and only a run is e
   assert.equal(BREACH_MOST, COMPANY_MOST);
   assert.equal(runFull('node-krakens-grotto--run-k3j4h5g6', 4), null);
   assert.equal(runFull('node-krakens-grotto--run-k3j4h5g6', 5), 'This run is full.');
-  assert.equal(runFull('node-gullwing-vale--breach-hard--run-k3j4h5g6', 8), null);
-  assert.equal(runFull('node-gullwing-vale--breach-hard--run-k3j4h5g6', 9), 'This run is full.');
+  assert.equal(runFull('node-saltgrass-downs--breach-hard--run-k3j4h5g6', 8), null);
+  assert.equal(runFull('node-saltgrass-downs--breach-hard--run-k3j4h5g6', 9), 'This run is full.');
   assert.equal(runFull('node-saltgrass-downs', 65), null, 'no run');
 });
 
 test('a run takes twice a company of sockets at join, signed in or not, and any other room 64', () => {
   assert.equal(socketsMost('node-krakens-grotto--run-k3j4h5g6'), RUN_MOST * 2);
-  assert.equal(socketsMost('node-gullwing-vale--breach-normal--run-k3j4h5g6'), BREACH_MOST * 2);
+  assert.equal(socketsMost('node-saltgrass-downs--breach-normal--run-k3j4h5g6'), BREACH_MOST * 2);
   assert.deepEqual(
     ['sea', 'node-saltgrass-downs', 'sea-dungeon-continent-4-caverns-0a1b2c3d'].map(socketsMost),
     [64, 64, 64],
@@ -440,9 +442,9 @@ test('a guild’s outpost’s room is a bare node’s with its guild’s key las
 });
 
 test('a Breach’s run names its gate’s patrol zone and its tier before its instance, and opens from its ask', () => {
-  const room = 'gullwing-vale--breach-hard--run-k3j4h5g6';
+  const room = 'saltgrass-downs--breach-hard--run-k3j4h5g6';
   assert.deepEqual(nodeRoom(room), {
-    id: 'gullwing-vale',
+    id: 'saltgrass-downs',
     seas: 0,
     dungeon: null,
     run: 'k3j4h5g6',
@@ -450,23 +452,23 @@ test('a Breach’s run names its gate’s patrol zone and its tier before its in
     guild: null,
     breach: 1,
   });
-  assert.equal(nodeRoom('gullwing-vale--breach-normal--run-k3j4h5g6')?.breach, 0);
+  assert.equal(nodeRoom('saltgrass-downs--breach-normal--run-k3j4h5g6')?.breach, 0);
   for (const name of [
-    'gullwing-vale--breach-hard',
-    'gullwing-vale--breach-easy--run-k3j4h5g6',
-    'gullwing-vale--elite--breach-hard--run-k3j4h5g6',
-    'gullwing-vale--breach-hard--dungeon-0--run-k3j4h5g6',
-    'gullwing-vale--breach-hard--playlist-12--run-k3j4h5g6',
+    'saltgrass-downs--breach-hard',
+    'saltgrass-downs--breach-easy--run-k3j4h5g6',
+    'saltgrass-downs--elite--breach-hard--run-k3j4h5g6',
+    'saltgrass-downs--breach-hard--dungeon-0--run-k3j4h5g6',
+    'saltgrass-downs--breach-hard--playlist-12--run-k3j4h5g6',
   ])
     assert.equal(nodeRoom(name), null, name);
   assert.equal(runAsk(`node-${room}`, 7), null, 'no dungeon’s run');
-  assert.deepEqual(JSON.parse(breachAsk(`node-${room}`, 7) ?? 'null'), { zone: 'gullwing-vale', tier: 1, minute: 7 });
+  assert.deepEqual(JSON.parse(breachAsk(`node-${room}`, 7) ?? 'null'), { zone: 'saltgrass-downs', tier: 1, minute: 7 });
   assert.equal(breachAsk('node-krakens-grotto--run-k3j4h5g6', 7), null);
-  assert.deepEqual(breachRun(`node-${room}`), { zone: 'node-gullwing-vale', tier: 1 });
+  assert.deepEqual(breachRun(`node-${room}`), { zone: 'node-saltgrass-downs', tier: 1 });
   assert.ok(privateRun(`node-${room}`));
   assert.equal(
-    hosted('node-gullwing-vale--breach-normal--run-zzzzzzzz'),
-    'node-gullwing-vale--breach-normal--run-zzzzzzzz',
+    hosted('node-saltgrass-downs--breach-normal--run-zzzzzzzz'),
+    'node-saltgrass-downs--breach-normal--run-zzzzzzzz',
   );
 });
 
@@ -485,17 +487,17 @@ test('a test run is named as its real run is with `--test-<instance>` last, and 
     seas: 1,
     run: 'k3j4h5g6',
   });
-  assert.deepEqual(nodeRoom('gullwing-vale--breach-hard--test-k3j4h5g6'), {
+  assert.deepEqual(nodeRoom('saltgrass-downs--breach-hard--test-k3j4h5g6'), {
     ...run,
-    id: 'gullwing-vale',
+    id: 'saltgrass-downs',
     seas: 0,
     run: 'k3j4h5g6',
     breach: 1,
   });
-  assert.deepEqual(nodeRoom('gullwing-vale--test-k3j4h5g6'), { ...run, id: 'gullwing-vale', seas: 0, run: null });
+  assert.deepEqual(nodeRoom('saltgrass-downs--test-k3j4h5g6'), { ...run, id: 'saltgrass-downs', seas: 0, run: null });
   for (const name of [
     'krakens-grotto--test-k3j4h5g6',
-    'saltgrass-downs--test-k3j4h5g6',
+    'highwater-fells--test-k3j4h5g6',
     'krakens-grotto--normal--test-k3j4h5g6',
     'krakens-grotto--rough--test-k3j4h5g6',
     'krakens-grotto--elite--test-k3j4h5g',
@@ -506,24 +508,24 @@ test('a test run is named as its real run is with `--test-<instance>` last, and 
     'krakens-grotto--elite--sea--test-k3j4h5g6',
     'krakens-grotto--elite--dungeon-0--test-k3j4h5g6',
     'krakens-grotto--playlist-30--test-k3j4h5g6',
-    'gullwing-vale--elite--breach-hard--test-k3j4h5g6',
-    'gullwing-vale--breach-easy--test-k3j4h5g6',
+    'saltgrass-downs--elite--breach-hard--test-k3j4h5g6',
+    'saltgrass-downs--breach-easy--test-k3j4h5g6',
     'oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9--test-k3j4h5g6',
     '--test-k3j4h5g6',
   ])
     assert.equal(nodeRoom(name), null, name);
   assert.equal(nodeRoom('krakens-grotto--elite--run-k3j4h5g6')?.test, undefined, 'a real run is no test');
-  assert.equal(nodeRoom('gullwing-vale')?.test, undefined, 'nor a real zone');
+  assert.equal(nodeRoom('saltgrass-downs')?.test, undefined, 'nor a real zone');
 });
 
 test('a test run opens from its real run’s ask, holds a run’s sockets, and its Breach’s gate is its own zone copy', () => {
   const playlist = 'node-krakens-grotto--abyss--playlist-30--test-k3j4h5g6';
   assert.equal(runAsk(playlist, 7), runAsk('node-krakens-grotto--abyss--playlist-30--run-k3j4h5g6', 7));
   assert.equal(startedAtSea(playlist), true, 'a playlist’s test run is entered from the sea as its run is');
-  const breach = 'node-gullwing-vale--breach-normal--test-k3j4h5g6';
-  assert.equal(breachAsk(breach, 7), breachAsk('node-gullwing-vale--breach-normal--run-k3j4h5g6', 7));
-  assert.deepEqual(breachRun(breach), { zone: 'node-gullwing-vale--test-k3j4h5g6', tier: 0 });
-  const zone = 'node-gullwing-vale--test-k3j4h5g6';
+  const breach = 'node-saltgrass-downs--breach-normal--test-k3j4h5g6';
+  assert.equal(breachAsk(breach, 7), breachAsk('node-saltgrass-downs--breach-normal--run-k3j4h5g6', 7));
+  assert.deepEqual(breachRun(breach), { zone: 'node-saltgrass-downs--test-k3j4h5g6', tier: 0 });
+  const zone = 'node-saltgrass-downs--test-k3j4h5g6';
   assert.equal(runAsk(zone, 7), null, 'the zone copy opens as its node does');
   assert.equal(breachAsk(zone, 7), null);
   for (const name of [playlist, breach, zone, 'node-krakens-grotto--elite--test-k3j4h5g6']) {
@@ -535,10 +537,50 @@ test('a test run opens from its real run’s ask, holds a run’s sockets, and i
   assert.equal(socketsMost(playlist), RUN_MOST * 2);
   for (const name of [
     'node-krakens-grotto--elite--run-k3j4h5g6',
-    'node-gullwing-vale',
+    'node-saltgrass-downs',
     'test-course',
     'node-krakens-grotto--test-k3j4h5g6',
     'sea--test-k3j4h5g6',
   ])
     assert.equal(testRoom(name), false, name);
+});
+
+test("a region's dungeon is a run named by its island, region, day and slot, opened only near the day it names", () => {
+  const minute = 29_919_420;
+  const today = dayOf(minute);
+  const name = `region-dungeon-continent-1-r2-d${today}-n1--abyss--run-k3j4h5g6`;
+  assert.deepEqual(regionDungeonRoom(name), {
+    ...{ island: 'continent-1', region: 2, day: today, slot: 1, seas: 2, run: 'k3j4h5g6' },
+  });
+  const drawn = regionDungeons('continent-1', 2, today)[1];
+  const dungeon = { seed: drawn?.seed, style: drawn?.style, continent: 'continent-1' };
+  assert.equal(regionAsk(name, minute), JSON.stringify({ dungeon, tier: 2, minute }));
+  assert.equal(runAsk(name, minute), null, 'not a node run');
+  assert.notEqual(regionAsk(name.replace(`-d${today}-`, `-d${today - 1}-`), minute), null, "yesterday's, opened late");
+  assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today - 2}-`), minute), null, 'an older day');
+  const later = minute + 120;
+  assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today - 1}-`), later), null, "yesterday's, hours on");
+  assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today + 1}-`), later), null, "tomorrow's, hours early");
+  const tomorrow = name.replace(`-d${today}-`, `-d${today + 1}-`);
+  assert.notEqual(regionAsk(tomorrow, minute + 1440 - 30), null, "tomorrow's, a page's clock turned first");
+  assert.ok(privateRun(name), 'kept to one company');
+  for (const wrong of [
+    `region-dungeon-continent-1-r2-d${today}-n1--abyss`,
+    `region-dungeon-continent-1-r3-d${today}-n1--run-k3j4h5g6`,
+    `region-dungeon-continent-1-r2-d${today}-n3--run-k3j4h5g6`,
+    `region-dungeon-continent-1-r2-d${today}-n1--normal--run-k3j4h5g6`,
+    `region-dungeon-continent-0-r2-d${today}-n1--run-k3j4h5g6`,
+  ])
+    assert.equal(regionDungeonRoom(wrong), null, wrong);
+  const asked = (room: string) => roomName(new Request(`https://rooms.example/room/${room}`));
+  assert.equal(asked(name), name, 'the host opens it');
+});
+
+test("a region's three dungeons each take a style of their own, and change with the day", () => {
+  const styles = (day: number) => regionDungeons('continent-4', 1, day).map((dungeon) => dungeon.style);
+  for (let day = 20_400; day < 20_430; day++) assert.equal(new Set(styles(day)).size, 3, `day ${day}`);
+  const seeds = new Set(
+    Array.from({ length: 30 }, (_none, day) => regionDungeons('continent-4', 1, 20_400 + day)[0]?.seed),
+  );
+  assert.equal(seeds.size, 30);
 });

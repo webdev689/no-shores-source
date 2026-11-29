@@ -20,7 +20,7 @@ pub(crate) fn land(rising: Vec<f64>) -> Floor {
     };
     let ground = json!({ "land": grid(rising), "lake_level": vec![0.0; 16], "rivers": [], "roads": [], "towns": [],
         "coast": grid(vec![5000.0; 16]), "across": grid(vec![-50.0; 16]), "pads": [], "seed": 7 });
-    Floor::Land(Box::new(serde_json::from_value(ground).unwrap()))
+    Floor::land(serde_json::from_value(ground).unwrap())
 }
 
 /// A section 400 m square round the origin, its two spawns near its southern edge.
@@ -201,7 +201,7 @@ pub(crate) fn baked_ground(room: &mut Room, place: &gear::quests::Place, reach: 
 }
 
 #[test]
-fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_once_no_player_is_within_40_m() {
+fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_around_a_player_at_its_post() {
     let mut room = node(NodeKind::Patrol, "glade");
     let player = room.join().unwrap();
     stand_player(&mut room, player, [-150.0, -150.0]);
@@ -210,15 +210,12 @@ fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_once_no_player_i
     run(&mut room, 1);
     let fell = room.clock();
     assert_eq!(room.garrison[0].cleared_at, Some(fell));
-    run(&mut room, STAND_AGAIN - 1);
-    assert!(room.garrison[0].cleared_at.is_some(), "not before two minutes");
     let at = room.garrison[0].at;
     stand_player(&mut room, player, [at[0] + CLEAR_AROUND - 1.0, at[1]]);
-    run(&mut room, 120);
-    assert!(room.garrison[0].cleared_at.is_some(), "not with a player within 40 m");
-    stand_player(&mut room, player, [at[0] + CLEAR_AROUND + 1.0, at[1]]);
+    run(&mut room, STAND_AGAIN - 1);
+    assert!(room.garrison[0].cleared_at.is_some(), "not before two minutes");
     run(&mut room, 1);
-    assert_eq!(room.garrison[0].cleared_at, None, "at once when the player stands off");
+    assert_eq!(room.garrison[0].cleared_at, None, "on time, around the player still at its post: the owner's");
     let again: Vec<FoeSeen> = room.foes_seen().filter(|foe| room.garrison[0].standing.contains(&foe.foe)).collect();
     assert_eq!(again.len(), before.len());
     for (new, old) in again.iter().zip(&before) {
@@ -228,6 +225,22 @@ fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_once_no_player_i
             (old.foe_type, old.rank, feet(old), old.fighter.body.facing)
         );
     }
+}
+
+#[test]
+fn outside_a_patrol_zone_a_cleared_group_waits_for_no_player_within_40_m_before_it_stands_again() {
+    let mut room = node(NodeKind::Mission, "glade");
+    let player = room.join().unwrap();
+    stand_player(&mut room, player, [-150.0, -150.0]);
+    clear(&mut room, 0);
+    run(&mut room, 1);
+    let at = room.garrison[0].at;
+    stand_player(&mut room, player, [at[0] + CLEAR_AROUND - 1.0, at[1]]);
+    run(&mut room, STAND_AGAIN + 60);
+    assert!(room.garrison[0].cleared_at.is_some(), "a mission's band holds the ground a player won");
+    stand_player(&mut room, player, [at[0] + CLEAR_AROUND + 5.0, at[1]]);
+    run(&mut room, 2);
+    assert_eq!(room.garrison[0].cleared_at, None, "it stands again once none is near");
 }
 
 #[test]

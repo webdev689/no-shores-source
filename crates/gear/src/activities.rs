@@ -15,8 +15,8 @@ pub struct EliteDungeon {
     pub boss: u8,
 }
 
-/// An island's places as the draws know them: its continent, its patrol zones (Saltmere's three; the one by its port
-/// city on every other island) and its two Elite Dungeons, each in its land file's order.
+/// An island's places as the draws know them: its continent, its patrol zone (the one by its port city) and its two
+/// Elite Dungeons, each in its land file's order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Island {
     pub continent: &'static str,
@@ -32,7 +32,7 @@ const fn elite(id: &'static str, style: &'static str, boss: u8) -> EliteDungeon 
 pub const ISLAND_PLACES: [Island; 9] = [
     Island {
         continent: "continent-1",
-        patrols: &["saltgrass-downs", "gullwing-vale", "driftwood-moors"],
+        patrols: &["saltgrass-downs"],
         elite: [elite("krakens-grotto", "caverns", 21), elite("pearl-tomb", "crypt", 22)],
     },
     Island {
@@ -271,6 +271,9 @@ const DRAWS: u64 = 0x4143_5449_5649_5459;
 /// The kinds of draw: the day's dungeons, the day's modifier, the week's dungeons and the week's modifiers, and the
 /// board's bounties.
 const DAY_DUNGEONS: u64 = 0;
+/// A patrol zone's dungeons, which the day's is drawn among: the dungeon crate's `PER_PATROL`, which gear does not
+/// depend on (a room test holds them alike).
+pub const DUNGEONS_A_PATROL: usize = 6;
 const DAY_MODIFIER: u64 = 1;
 const WEEK_DUNGEONS: u64 = 2;
 const WEEK_MODIFIERS: u64 = 3;
@@ -300,8 +303,8 @@ pub(crate) fn burning(period: u64, kind: u64, nth: u32) -> u8 {
 pub fn dungeon_of_the_day(day: u64, continent: &str) -> Option<(&'static str, usize)> {
     let index = ISLAND_PLACES.iter().position(|island| island.continent == continent)?;
     let patrols = ISLAND_PLACES[index].patrols;
-    let pick = drawn(day, DAY_DUNGEONS, u32::try_from(index).ok()?, patrols.len() * 3);
-    Some((patrols[pick / 3], pick % 3))
+    let pick = drawn(day, DAY_DUNGEONS, u32::try_from(index).ok()?, patrols.len() * DUNGEONS_A_PATROL);
+    Some((patrols[pick / DUNGEONS_A_PATROL], pick % DUNGEONS_A_PATROL))
 }
 
 /// The modifier every dungeon of the day carries at Elite and Abyss.

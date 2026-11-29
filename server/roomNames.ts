@@ -2,8 +2,8 @@ import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 
 /** The difficulties a voyage sets out at, by the gear crate's numbers. */
 const SEAS = ['normal', 'elite', 'abyss'];
-/** A patrol's dungeons, by their numbers: `dungeon-0` to `dungeon-2`. */
-const DUNGEON = /^dungeon-([0-2])$/;
+/** A patrol's six dungeons (the dungeon crate's `PER_PATROL`), by their numbers: `dungeon-0` to `dungeon-5`. */
+const DUNGEON = /^dungeon-([0-5])$/;
 /** A run's instance: eight lowercase letters or digits, after `--run-` at a room name's end. */
 export const RUN_ENDING = /--run-[a-z0-9]{8}$/;
 const RUN = /^run-([a-z0-9]{8})$/;
@@ -23,7 +23,7 @@ const SEA_STARTED = /--sea--run-[a-z0-9]{8}$/;
 /** A test run's instance, after `--test-` where its real run's is after `--run-`; and the patrol zones whose Breach's
  *  gate a test copies, each zone copy named by the instance of the test run it opens (`gear::breach::DROWNED_VALE`). */
 const TEST = /^test-([a-z0-9]{8})$/;
-const BREACH_GATES = ['gullwing-vale'];
+const BREACH_GATES = ['saltgrass-downs'];
 
 /** A node's room by the name after `node-`: `<id>` at Normal, `<id>--elite` or `<id>--abyss`; a patrol's dungeon's
  *  room with `--dungeon-<number>` after that; and a run with `--run-<instance>` last. A patrol's dungeon is one shared
@@ -144,9 +144,31 @@ export function seaDungeonRoom(name: string): {
   };
 }
 
+/** A region's dungeon's run (`regionDungeons.ts`): its island's layout id, its region's number on it, the day it is
+ *  drawn for, its slot, then at Elite or Abyss its tier, then its run's instance. Always a run. */
+const REGION_DUNGEON = new RegExp(
+  '^region-dungeon-(continent-[1-9])-r([0-2])-d([1-9][0-9]{0,5})-n([0-2])(?:--(elite|abyss))?--run-([a-z0-9]{8})$',
+);
+
+/** A region's dungeon's room by its whole name (`region-dungeon-...`); null for any other spelling. */
+export function regionDungeonRoom(name: string): {
+  readonly island: string;
+  readonly region: number;
+  readonly day: number;
+  readonly slot: number;
+  readonly seas: number;
+  readonly run: string;
+} | null {
+  const [, island = '', region = '', day = '', slot = '', tier, run = ''] = REGION_DUNGEON.exec(name) ?? [];
+  if (island === '') return null;
+  const seas = tier === undefined ? 0 : SEAS.indexOf(tier);
+  return { island, region: Number(region), day: Number(day), slot: Number(slot), seas, run };
+}
+
 /** The ask `open_run` opens a dungeon's room from, by its name and the Unix minute it opens: null for a name that is
- *  no run or sea island's dungeon (a patrol's shared Normal dungeon opens from its patrol's file), and for a guild
- *  dungeon's run, whose ask needs its outpost read first (`delveHost.ts`). */
+ *  no run or sea island's dungeon (a patrol's shared Normal dungeon opens from its patrol's file), for a guild
+ *  dungeon's run, whose ask needs its outpost read first (`delveHost.ts`), and for a region's dungeon's
+ *  (`regionDungeons.ts`). */
 export function runAsk(room: string, minute: number): string | null {
   const sea = seaDungeonRoom(room);
   if (sea) {

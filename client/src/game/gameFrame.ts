@@ -15,6 +15,7 @@ import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
 import { autoChosen, heardFrame } from './renderScale.ts';
 import type { Foot } from './foot.ts';
 import { type Fallen, ReviveNotices } from './footRevive.ts';
+import { PatrolNews, patrolTracked } from './patrolTasks.ts';
 import { contextOf, interfaceKeys, withoutTaken } from './gameKeys.ts';
 import { gearScreenOpen } from './gearWindow.ts';
 import { stripOf, withFollow, withMapAndChat } from './hints.ts';
@@ -139,6 +140,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   };
   /** An ally down, a revive given or taken, a checkpoint reached: told over the middle of the view on foot. */
   const reviveNotices = new ReviveNotices();
+  const patrolNews = new PatrolNews();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
     if (parts.heed(here)) return true;
@@ -147,12 +149,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Others see three dots over a player in a menu; a slow frame's ticks are made up on foot (`lateTicks.ts`).
     [here.fight.menuOpen, here.fight.late] = [gearScreenOpen() || socialUp(), late];
     const aspect = size.width / Math.max(1, size.height);
-    // The land's held map is raised from the player's own eyes, and the view goes back as it was once it is lowered; a
-    // dungeon's map covers the view and leaves the eyes as they are.
+    // The held map is raised from the player's own eyes, a dungeon's as the land's, and the view goes back as it was
+    // once it is lowered.
     const looking = helmMap.looking || DUNGEON_MAP.open;
-    if (helmMap.looking !== (eyesBeforeMap !== null)) {
+    if (looking !== (eyesBeforeMap !== null)) {
       const firstPerson = eyesBeforeMap ?? true;
-      eyesBeforeMap = helmMap.looking ? walker.player.view.firstPerson : null;
+      eyesBeforeMap = looking ? walker.player.view.firstPerson : null;
       walker.player = { ...walker.player, view: { ...walker.player.view, firstPerson } };
     }
     // While the stranger speaks her welcome no key moves or acts (Space moves her words on, `gameKeys`), and the view
@@ -204,6 +206,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       heading: walker.player.yaw,
       lit: (glyph) => keeperLit(here.gear?.gear ?? null, glyph, (counter) => playing.quests.wants(counter)),
       map: own.map,
+      // In a dungeon the parchment is raised bare while its map is up, the dungeon inked on it.
+      sheet: here.dungeon
+        ? { up: DUNGEON_MAP.open, inside: (encoder, view, ink) => parts.dungeons.drawMap(encoder, view, ink) }
+        : null,
     });
     // The held map, or the player's own hands in first person, over the finished picture; while she speaks the view
     // is the tour's, never through the player's eyes.
@@ -303,7 +309,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // While she speaks, none but her and the player stands within reach of the tour's eye.
     const near = [...shown.figures, ...nodes, ...walking, ...crews];
     const cards = [...(eye ? clearOfEye(near, eye, here.ownFigure) : near), ...met];
-    const you = { feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds };
+    const you = {
+      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds },
+      sheet: helmMap.sheet,
+    };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
     if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);
@@ -326,7 +335,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
-    hud.strip(looking ? stripOf('landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))));
+    const zones = (here.node.landings?.length ?? 0) > 1;
+    hud.strip(
+      looking ? stripOf(zones ? 'landZones' : 'landMap') : (placing ?? (mapless ? strip : withMapAndChat(strip))),
+    );
     // The leave held through takes the player to their ship: not under a window, the sheet, the held map or the chat,
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;
@@ -335,11 +347,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
     // The tracker is set once a frame, so a public event's steps stand in it unblinking, in the quest's place.
-    hud.tasks.show(shown.quest ?? parts.passages.tracker() ?? quests.tracked);
+    hud.tasks.show(shown.quest ?? parts.passages.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
     hud.leaveWarning = parts.passages.leaveWarning();
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());
-    hud.toast(...toldNow(), ...reviveNotices.lines(performance.now()), ...playing.lore.toasts);
+    const patrols = patrolNews.hear(here.gear?.gear);
+    hud.toast(...toldNow(), ...reviveNotices.lines(performance.now()), ...patrols, ...playing.lore.toasts);
     heldHud(hud, footView, told);
     hideSeaHud(hud);
     hud.note(here.roomNote);

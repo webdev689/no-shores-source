@@ -34,7 +34,6 @@ import { islesDrawing } from './islesDrawing.ts';
 import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
 import { islandScreen } from './islandPanel.ts';
-import { guildLanded } from './guild/guildHeld.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
@@ -69,6 +68,7 @@ import { arrivalAt, type NodeInfo, portsOf } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
 import { returnToShip } from './toShip.ts';
+import { fastTravel } from './fastTravel.ts';
 import { dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { obtainedLayer } from './obtained.ts';
 
@@ -151,6 +151,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       ...{ gpu, store, stack, outlines: continents.map((each) => each.outline) },
       sea: () => playing.sea,
       sail: (to, travel) => sailFor(to, travel),
+      travel: (zone) => void fastTravel(() => playing.foot, zone, hud, tell),
       shut: () => screens.seasShut(),
       made: (map) => {
         if (opened) map.setWaters(opened);
@@ -360,13 +361,13 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     sea: () => travel({ kind: 'return-to-ship' }, goSea),
     ...{ walker, dead, game: playing, sky: scene.sky },
   });
-  const landAt = (id: string) => {
+  const landAt = (id: string, zone?: number) => {
     const landing = playing.sea?.view.landingOf(id);
     const node = playing.landmass.nodes.find((each) => each.id === id);
     if (!landing || !node || !playing.sea) return;
     const from = playing.sea.position;
     travel({ kind: 'land', node: id, name: landing.name }, () =>
-      goFoot(node, arrivalFacing(node, playing.landmass.plan, from)),
+      goFoot({ ...node, landedAt: zone }, arrivalFacing(node, playing.landmass.plan, from)),
     );
   };
 
@@ -381,7 +382,15 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   /** Joins a company member where they play, on any landmass, at their seas, the ship staying; online, a member at
    *  sea aboard their ship (`companyJoin.ts`). */
   const joinAt = companyJoin({
-    ...{ landmass: () => playing.landmass, world, open: landOf, put: showLandmass, travel, intoDungeon: trips.join },
+    ...{
+      landmass: () => playing.landmass,
+      world,
+      open: landOf,
+      put: showLandmass,
+      travel,
+      intoDungeon: trips.join,
+      intoRegion: trips.joinRegion,
+    },
     now: () => {
       const { flow, sea, foot } = playing;
       return {
@@ -481,7 +490,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     if (sea) sailOrTravel(sea, sail, travel, () => !charting.waiting(sea.position, playing.landmass.id));
   };
 
-  const helm = { mark: (id: string) => landings.click({ kind: 'mark', id }), groundAt, passageMap: passages.map };
+  const helm = { mark: (id: string) => landings.click({ kind: 'mark', id }), groundAt, passages };
   const { openMap, manage, leaveHelm, takeHelm, stopOrResume, choose } = helmControls(playing, input, helm);
 
   const respawn = () => (playing.foot ?? playing.sea?.boarding.foot)?.respawn();
@@ -535,11 +544,11 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const island = islandScreen({
     ...{ landmass: () => playing.landmass, sea: () => playing.sea, facts: screens.facts },
     named: (id) => world.nodes.find((node) => node.id === id)?.name ?? id,
-    ours: () => guildLanded()?.sites ?? [],
+    dungeonName: screens.dungeonName,
     chosen: () => (playing.flow.mode === 'landing' ? playing.flow.chosen : null),
     choose: (node) => change({ kind: 'choose', node }),
     back: () => (playing.sea?.view.backToSea(), change({ kind: 'back' })),
-    does: { land: landAt, dungeon: screens.seaCard, playlist: screens.playlist },
+    does: { land: landAt, dungeon: screens.seaCard, depths: screens.regionCard, playlist: screens.playlist },
   });
   stack.add(
     seaLayer({

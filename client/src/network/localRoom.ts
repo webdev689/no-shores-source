@@ -108,7 +108,8 @@ export class LocalRoom implements RoomLink {
   }
 
   /** Opens a node's room from its file's text (as the bake writes it) from the compiled `room-wasm` module, its player
-   *  joined at its first spawn, or before entrance `entrance`'s door; the player's own gear goes to `gear`. Its
+   *  joined at its first spawn, or before entrance `entrance`'s door, or at `at` (a landing zone chosen), as the
+   *  servers put a player who asked for one; the player's own gear goes to `gear`. Its
    *  garrison stands at the voyage's `seas` (0 Normal, 1 Elite, 2 Abyss), as the server's room does. With `foeAsks`
    *  the player may ask it for foes, to try a fight on the node's land; with `minuteShift` its clock stands that many
    *  minutes ahead, and `play` plays it (a dev page's alone). */
@@ -120,12 +121,14 @@ export class LocalRoom implements RoomLink {
     {
       gear = () => undefined,
       entrance,
+      at,
       seas = 0,
       minuteShift = 0,
       play = null,
     }: {
       gear?: (gear: GearMessage) => void;
       entrance?: number;
+      at?: readonly [number, number];
       seas?: number;
       minuteShift?: number;
       play?: RoomPlay | null;
@@ -137,6 +140,7 @@ export class LocalRoom implements RoomLink {
     if (foeAsks) door.takeFoeAsks();
     // An entrance the room does not have is an ordinary join, as the servers take it.
     const player = (entrance === undefined ? 0 : door.joinAt(entrance)) || door.join();
+    if (at && entrance === undefined) door.putPlayer(player, at[0], at[1]);
     return new LocalRoom(door, snapshot, gear, player, { minuteShift, play });
   }
 

@@ -59,7 +59,7 @@ fn run<B: Near + ?Sized>(blocks: &B, floor: &Floor, start: Body, ticks: usize) -
 #[test]
 fn bodies_among_a_patrol_areas_boxes_step_alike_with_and_without_the_grid() {
     let node = saltgrass();
-    let floor = Floor::Land(Box::new(node.ground.clone()));
+    let floor = Floor::land(node.ground.clone());
     let list: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
     assert!(list.len() > 1_000, "the Saltgrass Downs hold {} boxes", list.len());
     let grid = Blocks::new(list.clone());
@@ -100,7 +100,7 @@ fn bodies_among_a_patrol_areas_boxes_step_alike_with_and_without_the_grid() {
 #[allow(clippy::disallowed_methods, clippy::print_stdout, reason = "it times the ticks and reports them")]
 fn a_ticks_cost_among_a_patrol_areas_boxes() {
     let node = saltgrass();
-    let floor = Floor::Land(Box::new(node.ground.clone()));
+    let floor = Floor::land(node.ground.clone());
     let list: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
     let started = std::time::Instant::now();
     let grid = Blocks::new(list.clone());
@@ -128,7 +128,7 @@ fn a_ticks_cost_among_a_patrol_areas_boxes() {
 #[allow(clippy::disallowed_methods, clippy::print_stdout, reason = "it times the bakes and reports them")]
 fn a_node_rooms_bake_among_its_boxes_costs_at_most_twice_its_bake_without() {
     let node = saltgrass();
-    let floor = Floor::Land(Box::new(node.ground.clone()));
+    let floor = Floor::land(node.ground.clone());
     let list: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
     let near = |(x, y): (f64, f64)| {
         list.iter().filter(|block| (block.min_x - x).abs() < 35.0 && (block.min_y - y).abs() < 35.0).count()

@@ -178,6 +178,19 @@ fn apart([ax, ay]: [f64; 2], [bx, by]: [f64; 2]) -> f64 {
     (ax - bx) * (ax - bx) + (ay - by) * (ay - by)
 }
 
+/// Whether the straight line from `from` to `to` on `storey` crosses no rock cell (a ring's core, an ell's corner),
+/// looked at every 5 cm along it.
+fn rockless(dungeon: &Dungeon, storey: usize, from: [f64; 2], to: [f64; 2]) -> bool {
+    let looks = (apart(from, to).sqrt() / 0.05).ceil().max(1.0) as u32;
+    (0..=looks).all(|look| {
+        let share = f64::from(look) / f64::from(looks);
+        let (x, y) = (from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
+        let (column, row) = ((x / CELL_M) as usize, (y / CELL_M) as usize);
+        let cell = (storey * dungeon.rows + row) * dungeon.columns + column;
+        column < dungeon.columns && row < dungeon.rows && dungeon.cells[cell] != Cell::Rock
+    })
+}
+
 const fn on_floor([x, y]: [f64; 2]) -> [f64; 3] {
     [x, y, dungeon::FLOOR_M]
 }
@@ -369,8 +382,9 @@ fn laid(reading: &Reading, lane: &mut Lane, kind: SealKind, room: usize) -> Opti
             (runes(lane, &spots)?, Vec::new(), Vec::new())
         }
         SealKind::Weighing => {
-            // Every plate in plain view from the doorway the room is entered by and ahead of a body coming in by it
-            // (within PLATES_AHEAD of the way from the cell before it), so the puzzle is seen on coming in.
+            // Every plate in plain view from the doorway the room is entered by, past every solid and rock, and ahead
+            // of a body coming in by it (within PLATES_AHEAD of the way from the cell before it), so the puzzle is seen
+            // on coming in.
             let entered = reading.entered_by(room)?;
             let before = SIDES
                 .into_iter()
@@ -390,10 +404,12 @@ fn laid(reading: &Reading, lane: &mut Lane, kind: SealKind, room: usize) -> Opti
                         >= PLATES_AHEAD * PLATES_AHEAD * apart(inward, [0.0, 0.0]) * apart(toward, [0.0, 0.0])
             };
             let (point, boxes) = (|[x, y]: [f64; 2]| [x, y, x, y], reading.on_storey(room).0);
+            let storey = reading.dungeon.rooms[room].storey;
             let seen: Vec<[f64; 2]> = spots
                 .iter()
                 .copied()
                 .filter(|&spot| ahead(spot) && open_air(point(door), point(spot), &boxes))
+                .filter(|&spot| rockless(reading.dungeon, storey, door, spot))
                 .collect();
             (plates(&seen)?, Vec::new(), Vec::new())
         }

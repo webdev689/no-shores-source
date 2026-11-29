@@ -44,6 +44,32 @@ fn only_shot(happenings: &[(u32, Happening)]) -> (u32, combat::Shot) {
     (*tick, *shot)
 }
 
+/// Open ground with a boss's ring of 10 m round the frame's middle standing on it.
+struct Ringed;
+
+impl Terrain for Ringed {
+    fn height_at(&self, _x: f64, _y: f64) -> f64 {
+        0.0
+    }
+
+    fn fence(&self) -> Option<movement::Fence> {
+        Some(movement::Fence { x: 0.0, y: 0.0, radius: 10.0 })
+    }
+}
+
+#[test]
+fn a_shot_loosed_by_a_body_held_at_a_boss_ring_stops_at_it_and_strikes_no_one_across() {
+    let held = 10.0 + movement::TUNING.radius;
+    // From outside, aimed in at a body standing 2 m inside; then from inside, aimed out at one 2 m outside.
+    for (from, toward, target) in [(held, -PI / 2.0, 8.0), (-held + 2.0 * movement::TUNING.radius, -PI / 2.0, -12.0)] {
+        for ranged in [Ranged::Bow, Ranged::Pistolet] {
+            let shot = loose(1, ranged, [from, 0.0, 1.4], toward, 0.0, 1.0);
+            let flown = fly(&shot, &[], &Ringed, &[(2, [target, 0.0, 0.0])]);
+            assert!(matches!(flown, Flight::Stopped { struck: None, .. }), "{ranged:?} from {from}: {flown:?}");
+        }
+    }
+}
+
 #[test]
 fn a_bow_not_aimed_fires_a_quick_shot_at_once_and_again_as_it_reloads() {
     let (fired, happenings) = run(archer(), asking(0.0, TRIGGER), 1, None);

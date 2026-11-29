@@ -1,18 +1,32 @@
 // The land map's table: one framed panel, as the sea's key is (mapKey.ts), headed by the land's name, guiding the
-// player through what is what: each glyph on the sheet beside what it is, the player's own arrow, and a bar of the
-// ground's length at the map's zoom.
+// player through what is what: each glyph on the sheet beside what it is, each kind of line it draws, the player's
+// own arrow, and a bar of the ground's length at the map's zoom.
 import type { Rect, View } from './heldMapLaw.ts';
-import { GLYPH_HALF, GLYPHS, type LandGlyph, paintGlyph } from './landGlyphs.ts';
+import { GLYPH_GROUPS, GLYPH_HALF, GLYPHS, type LandGlyph, paintGlyph } from './landGlyphs.ts';
 import type { LandSheet, MapMarks } from './landSheet.ts';
 import { FACE, INK, KEY_FONT, keyCorners, type KeyPlace } from './mapKey.ts';
-import { paintArrow, paintDot, type Painter } from './mapLetters.ts';
+import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE } from './mapLetters.ts';
 
-/** A row of the table: a glyph, the player's arrow or another player's dot (a company's green, else blue), and what
- *  it is. */
+/** A row of the table: a glyph, a line the sheet draws (a track, a footpath, a way inked or faint, what stands, what
+ *  stands overhead, the area's edge), the loss's red on a place's levels, the player's arrow or another player's dot
+ *  (a company's green, else blue), what it is, and the group it is keyed in, a column never breaking one. */
 export interface TableRow {
-  readonly glyph: LandGlyph | 'you' | 'company' | 'player';
+  readonly glyph: LandGlyph | Line | 'loss' | 'you' | 'company' | 'player';
   readonly word: string;
+  readonly group: number;
 }
+type Line = 'track' | 'footpath' | 'inked' | 'faint' | 'standing' | 'low' | 'overhead' | 'edge';
+
+/** The inks of the lines the sheet draws (landLetters.ts), and the table's sample of each: a track's casing and its
+ *  way, a footpath, and what stands. */
+export const CASING = 'rgba(58, 40, 22, 0.6)';
+export const TRACK = 'rgb(226, 206, 164)';
+export const FOOTPATH = 'rgba(92, 70, 49, 0.6)';
+export const STANDING = 'rgba(58, 40, 22, 0.78)';
+/** What stands overhead, outlined, and the faint ways and the relief, as the sheet draws them (landLetters.ts). */
+export const OVERHEAD = 'rgba(58, 40, 22, 0.55)';
+export const LOW = 'rgba(58, 40, 22, 0.38)';
+export const FAINT = 'rgba(92, 70, 49, 0.28)';
 
 const PANEL = 'rgba(238, 222, 190, 0.94)';
 const HEAD_FONT = `500 15px ${FACE}`;
@@ -23,25 +37,69 @@ const ROWS_A_COLUMN = 7;
 /** The lengths the bar may stand for, metres. */
 const BAR_LENGTHS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
 
-/** The table's rows: each glyph the sheet holds, once, in `GLYPHS`' order, with what its first mark is called; then
- *  the player's arrow. */
-export function tableRows(sheet: Pick<LandSheet, 'marks'>, others: MapMarks['others'] = []): TableRow[] {
+/** Each line's word where a path says none: a track and a footpath keyed, a faint or inked way only by its word. */
+const LINE_WORDS: Readonly<Partial<Record<Line, string>>> = { track: 'Track', footpath: 'Path' };
+
+/** The table's rows, group by group: each glyph the sheet holds, once, in `GLYPHS`' order, with what its first mark is
+ *  called; the loss's red where a place is lettered in it; each kind of line it draws, a path by its word; then the
+ *  player's arrow and the other players. */
+export function tableRows(
+  sheet: Pick<LandSheet, 'marks'> &
+    Partial<Pick<LandSheet, 'paths' | 'standing' | 'low' | 'overhead' | 'ring' | 'places'>>,
+  others: MapMarks['others'] = [],
+): TableRow[] {
+  const groupOf = (glyph: LandGlyph) => GLYPH_GROUPS.findIndex((group) => group.includes(glyph));
+  const [lossGroup, linesGroup, playersGroup] = [GLYPH_GROUPS.length, GLYPH_GROUPS.length + 1, GLYPH_GROUPS.length + 2];
   const rows = GLYPHS.flatMap((glyph): TableRow[] => {
     const mark = sheet.marks.find((each) => each.glyph === glyph);
-    return mark ? [{ glyph, word: mark.word }] : [];
+    return mark ? [{ glyph, word: mark.word, group: groupOf(glyph) }] : [];
   });
+  const loss: TableRow[] = sheet.places?.some((place) => place.loss)
+    ? [{ glyph: 'loss', word: 'Foes too strong for you', group: lossGroup }]
+    : [];
+  const style = (path: NonNullable<LandSheet['paths']>[number]): Line =>
+    path.faint ? 'faint' : path.inked ? 'inked' : path.track ? 'track' : 'footpath';
+  const ways = (['track', 'footpath', 'inked', 'faint'] as const).flatMap((line) => {
+    const words = (sheet.paths ?? [])
+      .filter((path) => style(path) === line)
+      .map((path) => path.word ?? LINE_WORDS[line]);
+    return [...new Set(words)].flatMap((word): TableRow[] => (word ? [{ glyph: line, word, group: linesGroup }] : []));
+  });
+  const lines: TableRow[] = [
+    ...ways,
+    ...(sheet.standing?.length ? [{ glyph: 'standing' as const, word: 'Walls and buildings', group: linesGroup }] : []),
+    ...(sheet.low?.length ? [{ glyph: 'low' as const, word: 'Low walls and benches', group: linesGroup }] : []),
+    ...(sheet.overhead?.length
+      ? [{ glyph: 'overhead' as const, word: 'Roof or arch overhead', group: linesGroup }]
+      : []),
+    ...((sheet.ring?.length ?? 0) > 2 ? [{ glyph: 'edge' as const, word: 'Edge of the area', group: linesGroup }] : []),
+  ];
   const dots: TableRow[] = [
     ...(others.some((other) => other.company) ? [{ glyph: 'company' as const, word: 'Your company' }] : []),
     ...(others.some((other) => !other.company) ? [{ glyph: 'player' as const, word: 'Other players' }] : []),
-  ];
-  return [...rows, { glyph: 'you', word: 'You' }, ...dots];
+  ].map((row) => ({ ...row, group: playersGroup }));
+  return [...rows, ...loss, ...lines, { glyph: 'you', word: 'You', group: playersGroup }, ...dots];
 }
 
-/** The rows in each column: `ROWS_A_COLUMN` at most to a column, the columns as even as they can be. */
+/** The rows in each column: `ROWS_A_COLUMN` at most to a column, a group begun in a column of its own where the
+ *  column it would join could not hold it whole, and broken only where it is longer than a column. */
 const columnsOf = (rows: readonly TableRow[]): TableRow[][] => {
-  const count = Math.ceil(rows.length / ROWS_A_COLUMN);
-  const each = Math.ceil(rows.length / count);
-  return Array.from({ length: count }, (unused, column) => rows.slice(column * each, (column + 1) * each));
+  const columns: TableRow[][] = [[]];
+  const groups: TableRow[][] = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (last?.[0]?.group === row.group) last.push(row);
+    else groups.push([row]);
+  }
+  for (const group of groups) {
+    let current = columns.at(-1) ?? [];
+    if (current.length && current.length + group.length > ROWS_A_COLUMN) columns.push((current = []));
+    for (const row of group) {
+      if (current.length >= ROWS_A_COLUMN) columns.push((current = []));
+      current.push(row);
+    }
+  }
+  return columns.filter((column) => column.length);
 };
 
 /** The table's width and height, units, as `painter` measures its words. */
@@ -49,6 +107,7 @@ export function tableSize(
   painter: Painter,
   name: string,
   rows: readonly TableRow[],
+  bar = true,
 ): { width: number; height: number } {
   painter.font = KEY_FONT;
   const columns = columnsOf(rows).map((column) =>
@@ -60,7 +119,7 @@ export function tableSize(
   const tallest = Math.max(...columnsOf(rows).map((column) => column.length));
   return {
     width: Math.ceil(TABLE.padding * 2 + Math.max(body, head, TABLE.longest + 40)),
-    height: TABLE.padding * 2 + TABLE.head + tallest * TABLE.row + TABLE.bar,
+    height: TABLE.padding * 2 + TABLE.head + tallest * TABLE.row + (bar ? TABLE.bar : 0),
   };
 }
 
@@ -104,7 +163,11 @@ export function paintTable(
   painter: Painter,
   place: KeyPlace,
   scale: number,
-  ask: { readonly name: string; readonly rows: readonly TableRow[]; readonly bar: { metres: number; units: number } },
+  ask: {
+    readonly name: string;
+    readonly rows: readonly TableRow[];
+    readonly bar: { metres: number; units: number } | null;
+  },
 ): void {
   const { box } = place;
   painter.save();
@@ -138,6 +201,12 @@ export function paintTable(
         painter.scale(0.75, 0.75);
         paintArrow(painter, 0);
       } else if (row.glyph === 'company' || row.glyph === 'player') paintDot(painter, row.glyph === 'company');
+      else if (row.glyph === 'loss') {
+        painter.fillStyle = ROUTE;
+        painter.textAlign = 'center';
+        painter.fillText('15', 0, 0);
+        painter.textAlign = 'left';
+      } else if (isLine(row.glyph)) paintLine(painter, row.glyph);
       else paintGlyph(painter, row.glyph);
       painter.restore();
       painter.fillStyle = INK;
@@ -147,8 +216,51 @@ export function paintTable(
     left +=
       Math.max(...column.map((row) => TABLE.glyph + TABLE.gap + painter.measureText(row.word).width)) + TABLE.columnGap;
   }
-  paintBar(painter, TABLE.padding, height - TABLE.padding - TABLE.bar / 2, ask.bar);
+  if (ask.bar) paintBar(painter, TABLE.padding, height - TABLE.padding - TABLE.bar / 2, ask.bar);
   painter.restore();
+}
+
+const LINES: ReadonlySet<string> = new Set([
+  'track',
+  'footpath',
+  'inked',
+  'faint',
+  'standing',
+  'low',
+  'overhead',
+  'edge',
+]);
+const isLine = (glyph: TableRow['glyph']): glyph is Line => LINES.has(glyph);
+
+/** A sample of a line the sheet draws, a glyph's width across its middle, as the sheet draws it. */
+function paintLine(painter: Painter, line: Line): void {
+  const stroke = (ink: string, width: number, dash: readonly number[] = []) => {
+    painter.setLineDash([...dash]);
+    painter.beginPath();
+    painter.moveTo(-GLYPH_HALF, 0);
+    painter.lineTo(GLYPH_HALF, 0);
+    painter.strokeStyle = ink;
+    painter.lineWidth = width;
+    painter.stroke();
+    painter.setLineDash([]);
+  };
+  if (line === 'track') {
+    stroke(CASING, 5.4);
+    stroke(TRACK, 4);
+  } else if (line === 'footpath') stroke(FOOTPATH, 2.4, [3, 2]);
+  else if (line === 'inked') stroke(LIGHT_INK, 1.4);
+  else if (line === 'faint') stroke(FAINT, 1);
+  else if (line === 'edge') stroke(LIGHT_INK, 1, [4, 3]);
+  else if (line === 'overhead') {
+    painter.setLineDash([2.5, 2]);
+    painter.strokeStyle = OVERHEAD;
+    painter.lineWidth = 0.8;
+    painter.strokeRect(-GLYPH_HALF + 1, -4, 2 * GLYPH_HALF - 2, 8);
+    painter.setLineDash([]);
+  } else {
+    painter.fillStyle = line === 'low' ? LOW : STANDING;
+    painter.fillRect(-GLYPH_HALF, line === 'low' ? -1.5 : -2, 2 * GLYPH_HALF, line === 'low' ? 3 : 4);
+  }
 }
 
 /** The bar from `x`, its middle at `y`: a rule in two halves, filled and open, its length in metres after it. */

@@ -51,7 +51,7 @@ code:
   - client/src/network/linkMeasure.ts#LinkMeasure
   - tools/wireSizes.mjs
   - crates/room-wasm/src/lib.rs#room_input
-  - crates/room-wasm/src/lib.rs#open_node
+  - crates/room-wasm/src/node_door.rs#open_node
   - crates/room-wasm/src/dungeon_door.rs#open_dungeon
   - crates/room-wasm/src/dungeon_door.rs#room_join_at
   - crates/room-wasm/src/run_door.rs#open_run
@@ -123,6 +123,8 @@ on Cloudflare.
   exactly as the browser that predicted it did, so a prediction can only differ where the server knows more
   ([[Clients Predict With the Shared Rules]]). What the hands hold is taken up only at rest, never in the middle of a
   swing, a guard, a draw or a reload.
+- **A boss's ring** ([[Boss Rings]]): while one stands round a world boss's fight, the node's ground carries it, so
+  bodies, looks and shots meet it; each snapshot on land sends it (`boss_ring`: its middle and radius).
 - **Riding:** a player rides wherever they walk, in a node's room, a dungeon, a run or on an island, on the room's
   word: it takes a page's mounted input only from a character with a horse worn in the Mount slot (`may_ride`,
   [[Horses Are Items Worn in a Mount Slot]]); on a deck, the ship's own or one boarded, the
@@ -153,13 +155,13 @@ on Cloudflare.
   and a node a player gathered is spent for them alone, standing for everyone else, until it returns for them nine
   minutes of wall-clock time after, counted on the room's minute as the server tells it, so they pass while the room
   stands empty and does not tick (`patrol::RETURN_MINUTES`;
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). Its three dungeons'
+  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). Its six dungeons'
   entrances are laid out from the node's id, the same every time: inside the ring and 60 m inside its edge, 60 m from
-  every spawn, 40 m from every resource place and 300 m from one another, on dry ground (above the sea, out of a river
-  or a lake) whose height varies by 3 m at most across the 12 m round it, 8 m from every box a body would run into;
-  fewer when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the entrance model its
-  dungeon's seed draws, turned so its door faces the middle of the ring. A kill, in any node, pays by the room's seas
-  ([[Gear]], "Where foes stand").
+  every spawn, 40 m from every resource place and 300 m from one another (2000 places tried), on dry ground (above the
+  sea, out of a river or a lake) whose height varies by 3 m at most across the 12 m round it, 8 m from every box a body
+  would run into; fewer when fewer fit (every patrol zone and Elite Dungeon's node lays all of its own). Each is the
+  entrance model its dungeon's seed draws, turned so its door faces the middle of the ring. A kill, in any node, pays by
+  the room's seas ([[Gear]], "Where foes stand").
 - **Chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], Claude's
   calls in [[Chests and Searchable Containers as Claude Builds Them]]): a patrol's room reads its node file's chest
   places (`chests`, x, y and facing, [[Layouts]]) and its props that hold things (`holders`: box, foot, top and
@@ -514,15 +516,15 @@ board's counter, where a player stands before it (none in any other node); and w
 and mission the open list, `content/world/open.json`, does not name ([[World Map]], "Seen whole, reached by nodes"), and
 each social space but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its layout's
 gates and way in lead to, each with a layout of its own, as the [[Game]]'s passages go (a patrol area's instances of its
-region and the other patrol areas of its island, [[World Map]], "Regions"); the host lets a player into a node from any
-node whose gates lead there (`server/arrival.ts`, `gatedFrom`), so one of Saltmere's zones is walked into from both
-others. The index lists each node's id, kind, name,
+region, [[World Map]], "Regions"); the host lets a player into a node from any node whose gates lead there
+(`server/arrival.ts`, `gatedFrom`), so a patrol area is walked into from each instance whose way in leads to it.
+The index lists each node's id, kind, name,
 continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes no player, and
 so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's file. The bake
 takes about 14 s for the nine continents' 92 nodes, a few at a time, and writes about 35 MB in all, a patrol area's file
-the largest at about 1.6 MB (the Gullwing Vale's, its boxes keeping to what is drawn, [[Layouts]], "Boxes"). `server`,
-`server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share an id,
-when one is called `index`, or when an id is too long for its rooms' longest name,
+the largest, its boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked.
+`server`, `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share
+an id, when one is called `index`, or when an id is too long for its rooms' longest name,
 `node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.
 
 ## Messages
@@ -694,7 +696,7 @@ so every decision is Rust and the shell only carries bytes and time.
   seconds. An emptied run's room stays as its company left it for `RUN_LINGER_MS`, a minute, through a dropped
   connection, and is then forgotten: the next to come opens a fresh run.
 - **Test rooms** (`testRoom`, [[Activities]], "Test runs"): a name as a run's with `--test-<instance>` for
-  `--run-<instance>`, or a Breach's gate's zone copy, `node-gullwing-vale--test-<instance>`. A test run opens from its
+  `--run-<instance>`, or a Breach's gate's zone copy, `node-saltgrass-downs--test-<instance>`. A test run opens from its
   real run's ask and the zone copy as its node does; the host then makes it a test room (`makeTest`) before anyone
   joins. Its sockets are a run's (`privateRun`; the zone copy holds a Breach's eight). Its keeper keeps nothing: the
   host's `TestRun` asks the accounts only `developer(token)` as each token comes, lets a developer play as their
@@ -711,7 +713,11 @@ so every decision is Rust and the shell only carries bytes and time.
   spawn (`outOfDoor`). Across a crossing gate from another patrol zone, `?from=<node id>` stands them at the room's
   gate toward that node, as its node file lists its crossings (`bake::crossings_of`), and they stay there only once
   the room keeps their character as come from that node's room at the same seas, else at the next spawn
-  (`outOfDoor`). In a social space's room, `?relog=1` asks, once the room keeps the character, to stand the
+  (`outOfDoor`); with one patrol zone on each island, no node file lists one ([[Layouts]], "Gates"). In a patrol
+  zone with landing zones, `?landing=<number>` stands them at that landing zone, as its node file lists them
+  (`bake::landings_of`), chosen on the zone's map as it lands ([[Game]], "Landings"); a number it has not is an
+  ordinary join. In a social
+  space's room, `?relog=1` asks, once the room keeps the character, to stand the
   player where that character left the space (`standWhereLeft`; [[Accounts]], "Where a player logs back in"). Each
   binary message is one of their inputs, at sea their course, or in a fleet their ship's orders. A course too soon after
   the last is dropped and a course the sea will not sail is refused; any other input refused, a message over 8 KB, or
@@ -763,9 +769,13 @@ so every decision is Rust and the shell only carries bytes and time.
   with the ship off that region, the region of the island whose centre is nearest it, the rule the island's tiles keep
   (`arrival.ts` `offRegionOf`, over `overworld/regions.ts` `nearestRegion` and `regionHolds`); a social space and any
   node no region lists, anywhere in reach of the island; that comes through a gate from a node whose gate leads there,
-  at the same seas (the bake's `gates`); or that comes out of the node's own dungeon or run, at the seas it went in at.
-  A dungeon's room or a run takes one from its node's room at its seas, and an Elite Dungeon's run (at Normal, or the
-  week's at its own tier) from its node at any seas. A run started at sea (`startedAtSea`: a playlist's, or an Elite
+  at the same seas (the bake's `gates`); or that comes out of the node's own dungeon or run, at the seas it went in at
+  (a patrol's dungeon's, met at a harder tier, back to the patrol at any easier seas). A dungeon's room or a run takes
+  one from its node's room at its seas, a patrol's dungeon's at a harder tier too (`harder`), and an Elite Dungeon's
+  run (at Normal, or the week's at its own tier) from its node at any seas. A region's dungeon's run
+  (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its island's coast and off that region,
+  the region whose centre is nearest it (`offRegion`), and leads back out to the sea; it opens only for a day within an
+  hour of today's (`regionAsk`). A run started at sea (`startedAtSea`: a playlist's, or an Elite
   Dungeon's marked `--sea`, the week's or one at Normal) takes one from the sea alone, as the Playlist beside a port or
   the island's tile starts it (one at Normal only with the ship within 32 km of its island's coast, where its tile
   stands), and never leads out to its node or by its door, so no run carries a player across the sea onto an island. The
@@ -1020,7 +1030,7 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
   its room standing its fallen again unasked; the [[Game]] does both, and fights there. A server's node room takes no
   ask for a foe; only a room a page plays alone is told to (`take_foe_asks`).
 - A dungeon's room bakes its navmesh over the dungeon's whole rectangle: two to five blocks laid in a chain that never
-  crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. Each of the 11 patrols lays all three
+  crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. Each of the 9 patrols lays all three
   entrances; a dungeon's room opens for its number whether or not its patrol's land found room for its entrance. A
   patrol's room takes `?entrance=` only from a character that came out of that entrance's dungeon; a player who
   plays unkept stands there for up to five seconds, until the host stands them at a spawn. Movement has no ceilings;
@@ -1037,9 +1047,9 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
   city's where any reach in, never its whole section; a foe that chases a player off it walks straight. A node's room
   opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the 90 garrisoned
-  nodes (tested offline, on an idle machine); Saltmere's three zones, baking their public events' grounds too, in
-  0.71 to 1.0 s ([[Public Events]]). Their foes' sites, its territories and its runs' beats, stand nothing as a room
-  opens; a site's group stands once a player first comes within 150 m of it and its
+  nodes (tested offline, on an idle machine); the Saltgrass Downs, baking its public events' grounds too, in
+  0.75 to 0.95 s (at commit 2f6ce090, [[Public Events]]). Their foes' sites, its territories and its runs' beats, stand
+  nothing as a room opens; a site's group stands once a player first comes within 150 m of it and its
   navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]], [[Enemies]],
   "Territories and runs").
 - A node's room with one player and every group but a Boss's or a Miniboss's walking its beat ticks in 0.02 to 0.12 ms

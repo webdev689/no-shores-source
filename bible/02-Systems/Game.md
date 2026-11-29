@@ -157,7 +157,7 @@ activities' word (`startActivities`: a gate that shut, a company that fell); eac
 | On foot | E in a gate's basin, or at an instance's way in | The veil, "Entering" the instance or "Returning to" the patrol area, then on foot at the other's way in or gate ([[Layouts]], "Gates") |
 | On foot in a patrol zone with passages | E at a run's sealed door, a route and a start chosen on the mouths' card, and the room's yes | Passing to the zone behind the mouth, or to the lamp begun at ([[Passages]], "Played") |
 | On foot in a passage zone | Through an open onward mouth | Passing: the way between zones in place of the veil ([[Passages]], "The way between zones"), then on foot at the next zone's way in |
-| On foot in a patrol zone | E in the basin of a gate toward another patrol zone, offered as "Go to" and its name | Passing: the way between zones, the dots running from one zone's place to the other's, then on foot at its gate toward the one left ([[Layouts]], "Gates") |
+| On foot in a patrol zone | E in the basin of a gate toward another patrol zone of its island (none stands while each island holds one), offered as "Go to" and its name | Passing: the way between zones, the dots running from one zone's place to the other's, then on foot at its gate toward the one left ([[Layouts]], "Gates") |
 | On foot at a lit lamp | Home | Passing, the way running back to the patrol zone, then on foot there |
 | Passing | The way played and the place come | On foot there |
 | Passing | The room's gate shuts to the character | The veil, the room's reason and "Returning to your ship", then at sea |
@@ -392,7 +392,7 @@ third person, the forge's figure and the first person's hands, and the Test Grou
 
 ## A dungeon
 
-A patrol's three dungeons and each Elite Dungeon ([[Dungeons]], [[Activities]]) are entered on foot from their
+A patrol's six dungeons and each Elite Dungeon ([[Dungeons]], [[Activities]]) are entered on foot from their
 node's entrances, and a sea island's from its door at sea, each through the Game's veil (`footTrips.ts`,
 `dungeonTrips`).
 
@@ -414,9 +414,11 @@ node's entrances, and a sea island's from its door at sea, each through the Game
   is on at the minute), the veil saying "Entering Saltworm Warrens, the Abyss Dungeon of the week"; otherwise the Elite
   Dungeon's run at Normal. Alone, the shared room opens in the page from the patrol's node file with
   `room_open_dungeon`, and any other from its name with `room_open_run`, a patrol's run with the patrol's node file too.
-  The player stands at its way in, facing into its room. A trip in keeps the seas of the room the player stands in, and
-  every way out of a dungeon comes out at its room's own seas, so a company stays together at its seas: an Elite
-  Dungeon's run at Normal, gone into from Elite seas, comes out at Normal, as a member who came in by the Roster does.
+  The player stands at its way in, facing into its room. A trip in keeps the seas of the room the player stands in, but
+  for a patrol's dungeon, met at the tier drawn for the player at or past the patrol's seas ([[Activities]], "A
+  region's dungeons"), and every way out of a dungeon comes out at its room's own seas, a patrol's dungeon's at the
+  patrol's seas it was gone into from, so a company stays together at its seas: an Elite Dungeon's run at Normal, gone
+  into from Elite seas, comes out at Normal, as a member who came in by the Roster does.
   "Go to them" for a member in a dungeon goes into the very room they are in, at their seas, the veil saying "Joining
   your company at" its name. "Go to them" for a member at sea, online, boards their ship: the page joins the sea asking
   to travel aboard it (`?aboard=<username>`), the veil saying "Boarding Ann's ship", and is sent the captain's ship as
@@ -567,14 +569,15 @@ sails out from its berth ("Landings").
   set on the held map sails at ×200. There is no pace to choose. At sea level a click on the sea sets no course: the
   helm's keys sail there. A click on the land, a port's icon or a sea island asks first ("Landings", below). A
   route that cannot be planned says why; resumed, a voyage sails at the pace it was set at.
-- **The chase** (`seaChase.ts`). A click on a sighted hostile ship's mark, or Enter while its mark is chosen, sets
-  the course to intercept it: where the ship meets the hostile ship at their ways (its rank's way and a ship's 12 m/s,
-  both on the voyage's clock), planned round the land as any route, again each half second. The voyage's line says
-  "Chasing the Tithe Brig." until it is met, lost from sight, or another course is set (a click, the helm's keys, Stop
-  or Resume, going ashore). Its way is the one the room sends with it (`Hostile.way`). The room is told whom the ship
-  chases: within 750 m of the hostile ship the fight begins, whatever its temper. Evading is turning away from a bold
-  ship, sighted ahead on the ship's course where the bold ship can meet it: held, the course meets the bold ship; turned
-  away, the ship outruns it.
+- **The chase** (`seaChase.ts`). A click on a hostile ship's mark or hull, or Enter while its mark is chosen, sets the
+  course to intercept it: where the ship meets the hostile ship at their ways (its rank's way and a ship's 12 m/s, both
+  on the voyage's clock), planned round the land as any route, again each half second. The voyage's line says "Chasing
+  the Tithe Brig." until it is met, no longer drawn (by night a dark ship is chased past its sight,
+  [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]), or another course is set
+  (a click, the helm's keys, Stop or Resume, going ashore). Its way is the one the room sends with it (`Hostile.way`).
+  The room is told whom the ship chases: within 750 m of the hostile ship the fight begins, whatever its temper. Evading
+  is turning away from a bold ship, sighted ahead on the ship's course where the bold ship can meet it: held, the course
+  meets the bold ship; turned away, the ship outruns it.
 - **The helm's keys**, as in a fight (`passage.ts`, `seaHelm.ts`), in the Sealevel view alone; in the Oversea view they
   do nothing, the click sailing there:
   - A and D turn the ship at the helm's 10 degrees a second. Under way it takes a course straight on along its new
@@ -746,8 +749,8 @@ taken) and the player has the helm with nothing else holding them, a ship lying 
 ×60 straight to the berth's offing (a port's roadstead, 600 m off a coast, a sea island's offing), seen pulling away,
 and is the player's to sail from there. A course the player sets first, or the room placing the ship away from its
 berth, leaves it as it is; either way it is docked no more. Back at sea from a patrol zone's own land (at any tier;
-never its dungeon, a run, a Breach's gate copy, an Elite Dungeon or a run started at sea), walked to through the
-crossing gates or landed on, with the ship off another region of the zone's island (the region of that island whose
+never its dungeon, a run, a Breach's gate copy, an Elite Dungeon or a run started at sea), however it was come to,
+with the ship off another region of the zone's island (the region of that island whose
 centre is nearest the ship; [[World Map]], "Regions"), the ship lies at the zone's region's anchorage, 3 km off its
 coast, facing as it did, and the view stands over it there (`regionLeft.ts`); the room places it there too
 ([[Server]], "The sea"), and the player sails from there, in reach to land on that zone again. From a zone of the
@@ -760,17 +763,31 @@ nodes of its side), the city's social space among them when docking, so each reg
 island's tiles hold them ([[Interface]], "The island's tiles", `islandPanel.ts`, `islandWords.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]), even rectangles in a grid
 with space between them. First the island's own, with its chart and Back to the sea; docked, the port's snapshot and the
-Playlist's banner (only where the region holds the port); then every patrol zone, Elite Dungeon, mission and world boss
-of that region, with any place no region lists, and one Outposts tile for the region's outpost sites; gone ashore, the
-places alone. The room a place lands in holds to the same rule: from the sea it takes only a player whose ship lies off
-the region that lists the place ([[Server]], "Arrivals"). A click on a
-tile does what it does: a place lands there (the player stands at its first spawn, facing inland from the ship, or at a
-social space out from its landmark over the city, as on arriving), choosing its node first; an Elite Dungeon opens its
-card to go in from the sea ([[Activities]], "The Elite Dungeons"); the Playlist's opens the Playlist; the Outposts tile
-opens the region's sites, choosing one landing there. Tab, the arrows
+Playlist's banner (only where the region holds the port); then every patrol zone and Elite Dungeon of that region, with
+any place no region lists, and the region's three dungeons of the day ([[Activities]], "A region's dungeons"); gone
+ashore, the places alone. The missions, the world boss and the outposts have no tile until they are integrated
+([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The room a place lands in holds to the
+same rule: from the sea it takes only a player whose ship lies off the region that lists the place ([[Server]],
+"Arrivals"). A click on a tile does what it does: a place lands there (the player stands at its first spawn, facing
+inland from the ship, or at a social space out from its landmark over the city, as on arriving), choosing its node
+first; an Elite Dungeon opens its card to go in from the sea ([[Activities]], "The Elite Dungeons"); a region's dungeon
+opens its card to go in from the sea; the Playlist's opens the Playlist; a patrol zone with landing zones (the
+Saltgrass Downs) opens its map in the tiles' place (`landingZones.ts`), its section, ways and places with a beacon fire
+at each landing zone, the landing's lit first: a click on a fire, Enter on the one lit, or its Land press lands there,
+the room standing the player at it (`?landing=`, [[Server]], "Arrivals"). Tab, the arrows
 and the pad's cross walk the tiles, and Enter or the pad's A presses the one they reach; else Enter does what the lit
 tile does (the one under the pointer, else the first place's). Escape, the pad's B, or Back to the sea, flies back
-down; over the Outposts tile's sites, they close them first, back to the tiles.
+down; over a zone's map, they close it first, back to the tiles.
+
+On foot in a patrol zone with landing zones, each is fast travelled to from the land's held map ([[Held Map]], "On
+land"), as Destiny 2's are: the veil falls with "Travelling to" its name, the room is asked (`fastTravel.ts`, the
+ask 97 with the zone's number), and on its yes the room stands the player there as a join there stands them, on the
+highest top under them, facing as they faced, and the veil lifts once the ground round them is drawn, 0.6 s on at
+least and as a trip's veil waits at most; a trip begun meanwhile (a gate walked through) keeps its own veil. The room
+refuses it as it refuses a return to the ship, while fallen or within ten seconds of a foe's blow, and before the
+accounts have given it the character, and the veil lifts at once, the HUD saying why; its answers are its own, so
+another ask's refusal (a chest out of reach) is never taken for the travel's. A room played alone in the page stands
+its first join at the landing zone chosen as the servers' do, its spawns as baked.
 
 A sea island's landing docks in sight at once, from wherever the ship lies: it sails for the island's offing, out on
 the bearing it is landed on, planned on water as any route and bent round every island in sight, then in to its

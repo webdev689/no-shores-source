@@ -10,6 +10,7 @@ pub mod asks;
 mod atheric;
 pub mod battle;
 pub mod boarding_hands;
+pub mod boss_ring;
 mod bounties;
 pub mod breach;
 mod chain;
@@ -25,6 +26,7 @@ pub mod deck;
 mod deck_fight;
 mod drops;
 mod dungeon_bake;
+mod dungeon_gaps;
 pub mod dungeon_ground;
 mod dungeon_lines;
 mod dungeon_room;
@@ -57,6 +59,7 @@ mod outpost;
 mod outpost_boss;
 mod passages;
 pub mod patrol;
+pub mod patrol_tasks;
 mod perks;
 mod plates;
 mod players;
@@ -147,6 +150,10 @@ pub struct Room {
     pub(crate) blocks: movement::Blocks,
     pub(crate) floor: Floor,
     spawn_points: Vec<(f64, f64)>,
+    /// Where a body stands at each of a patrol area's landing zones, fast travelled to (`asks.rs`); and its patrol
+    /// beacons, a patrol task taken at each (`patrol_tasks.rs`).
+    landings: Vec<[f64; 2]>,
+    beacons: Vec<[f64; 2]>,
     section: Option<Section>,
     /// Whether players' asks for foes are taken: a course's room takes them, a node's only once told to.
     takes_foe_asks: bool,
@@ -275,6 +282,8 @@ pub struct Room {
     pub(crate) arrivals: arrivals::Arrivals,
     /// A passage zone's deal and its dive's word, or a patrol zone's mouths into its passages (`passages.rs`).
     pub(crate) passage: Option<passages::Passage>,
+    /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
+    pub(crate) ring: Option<boss_ring::Ring>,
 }
 
 impl Room {
@@ -290,6 +299,8 @@ impl Room {
             blocks: blocks.into(),
             floor,
             spawn_points,
+            landings: Vec::new(),
+            beacons: Vec::new(),
             takes_foe_asks: section.is_none(),
             arts: true,
             story: false,
@@ -364,6 +375,7 @@ impl Room {
             respawning: revive::Respawning::default(),
             arrivals: arrivals::Arrivals::default(),
             passage: None,
+            ring: None,
         }
     }
 
@@ -501,6 +513,7 @@ impl Room {
         self.raise_the_dead();
         let checkpoint = self.checkpoint();
         self.keep_garrison();
+        self.keep_boss_ring();
         self.keep_outpost();
         self.keep_encounters();
         self.keep_breach();

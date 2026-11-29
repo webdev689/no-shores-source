@@ -22,10 +22,11 @@ fn patrol(blocks: Vec<Block>) -> Room {
     room
 }
 
-/// Where a player who fell at (x, y) and asked stands again.
+/// Where a player who fell at (x, y), lying on the ground there, and asked stands again.
 fn stands_again(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) -> movement::Body {
+    let lying = room.stand((x, y));
     let found = room.players.get_mut(&player).expect("in");
-    (found.fighter.body.x, found.fighter.body.y) = (x, y);
+    (found.fighter.body.x, found.fighter.body.y, found.fighter.body.z) = (x, y, lying.z);
     (found.fighter.health, found.fighter.action, found.respawn_asked) = (0.0, Action::Dead { elapsed: RESPAWN }, true);
     room.tick();
     assert!(!room.players[&player].fighter.dead(), "stood again");
@@ -51,6 +52,22 @@ fn a_patrol_s_fallen_stand_at_the_point_nearest_where_they_fell_facing_there_and
     let edge = reach::distance_to_ring;
     assert!(near.iter().all(|&[x, y]| edge(&section().ring, x, y) >= FROM_EDGE_M), "{near:?}");
     assert!(!near.contains(&[-200.0, 0.0]) && !near.contains(&[200.0, 0.0]), "none on the edge");
+}
+
+#[test]
+fn one_fallen_outside_a_standing_boss_ring_stands_again_outside_it_though_a_point_inside_lies_nearer() {
+    let mut room = patrol(Vec::new());
+    let grid = |value: f64| {
+        serde_json::json!({ "width": 4, "height": 4, "left_m": -2000.0, "top_m": -2000.0, "cell_m": 1000.0,
+            "first_column": 0, "first_row": 0, "data": vec![value; 16] })
+    };
+    let ground = serde_json::json!({ "land": grid(0.0), "lake_level": vec![-50.0; 16], "rivers": [], "roads": [],
+        "towns": [], "coast": grid(5000.0), "across": grid(-50.0), "pads": [], "seed": 7 });
+    let ring = movement::Fence { x: 100.0, y: 0.0, radius: 30.0 };
+    room.floor = Floor::Land(Box::new(serde_json::from_value(ground).unwrap()), Some(ring));
+    let player = room.join().expect("in");
+    let body = stands_again(&mut room, player, [104.0, 40.0]);
+    assert!(!ring.holds(body.x, body.y), "outside the ring: {:?}", [body.x, body.y]);
 }
 
 #[test]
@@ -106,7 +123,7 @@ fn on_saltmere_s_zones_the_fallen_stand_within_fifty_metres_of_where_they_fell_o
     for node in baked().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
         let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
-        let floor = Floor::Land(Box::new(node.ground.clone()));
+        let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section.clone(), node.kind, (&node.id, None));
         room.set_paths(node.paths.clone());
         room.send_foes_away();

@@ -3,6 +3,7 @@
 // the fight's own), and water throws a splash and rings. A ball also flashes where it stops.
 import type { GroundAt } from '../player/crosshair.ts';
 import type { Block } from '../rules/movementRules.ts';
+import { boxesNear } from '../boxesNear.ts';
 import { markRing, markStuckArrow } from './marks.ts';
 import { POWDER, STEEL, WATER, type Ramp, layPicture, rampOf, crossStar } from './markSprites.ts';
 import { CELL_M, CLEAR, DARK, BODY, LIGHT, HOT, type Sprite, hashOf, sprite } from './spellPixels.ts';
@@ -64,7 +65,9 @@ export function surfaceAt(
     y <= block.maxY + TOUCH_M &&
     z >= block.bottom - TOUCH_M &&
     z <= block.top + TOUCH_M;
-  return blocks.some(touches) ? { surface: 'stone' } : null;
+  return boxesNear(blocks, x - TOUCH_M, y - TOUCH_M, x + TOUCH_M, y + TOUCH_M).some(touches)
+    ? { surface: 'stone' }
+    : null;
 }
 
 /** Where a line from `from` to `to` crosses the sea's level, if it goes under it there (over water) where the place

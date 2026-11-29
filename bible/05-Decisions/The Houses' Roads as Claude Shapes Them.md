@@ -96,3 +96,5 @@ and task by id, so a mission added anywhere keeps every player's place. A figure
 player's own: other players in the room do not see them.
 
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: the foes a road stands are the island's Grey Tithe.
+Replaced in part by [[The Saltgrass Fold-In as Claude Builds It]]: the tasks set in the Gullwing Vale and on the
+Driftwood Moors stand on the Saltgrass Downs, their lines reworded for its places.

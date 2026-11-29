@@ -2,6 +2,7 @@ import type { ForgeStore } from '../forge/store.ts';
 import type { Gpu } from '../gpu.ts';
 import { coastField } from '../heldmap/coastField.ts';
 import { type Difficulty, HeldMap } from '../heldmap/heldMap.ts';
+import type { InsideSheet } from '../heldmap/heldMapView.ts';
 import type { LandSheet } from '../heldmap/landSheet.ts';
 import type { MapWater } from '../heldmap/watersWash.ts';
 import { CHART_CELL_M, CHART_COLUMNS, CHART_ROWS } from '../overworld/worldFrame.ts';
@@ -36,6 +37,8 @@ export interface HelmMapContext {
   /** Why each difficulty's seas are shut to the player by their level, by tier (null where open). */
   readonly shut: () => readonly (string | null)[];
   readonly sail: (to: Point2, travel: MapWater | null) => void;
+  /** On foot, fast travels to the landing zone the land's map picked, by its number. */
+  readonly travel?: (zone: number) => void;
   readonly made: (map: HeldMap) => void;
   readonly quest?: () => readonly string[];
 }
@@ -53,6 +56,8 @@ export class HelmMap {
    *  land's. */
   private landWanted: LandSheet | null = null;
   private onLand = false;
+  /** Whether the map raised last on foot is the bare parchment a dungeon's map is drawn on. */
+  private bare = false;
   /** What moves on the land's map as last gathered, and the seconds since. */
   private marks: { readonly moving: MapMarks | undefined; since: number } | null = null;
 
@@ -81,6 +86,7 @@ export class HelmMap {
     made.sailKey = () => boundWord('confirm');
     made.noKey = () => (BINDS.device === 'pad' ? 'B' : 'Escape');
     made.regions.names = ISLANDS;
+    made.landTravel.travelled = (zone) => this.context.travel?.(zone);
     made.onLowered((sail, travel) => {
       if (this.onLand) return;
       this.sea()?.view.fromHelm();
@@ -106,6 +112,12 @@ export class HelmMap {
     return this.shown || this.wanted || this.landWanted !== null;
   }
 
+  /** Where the bare parchment's map lies as last drawn (CSS pixels, the gauntlets' cover in ink pixels), while it is
+   *  up: null otherwise. */
+  get sheet(): HeldMap['sheet'] {
+    return this.bare ? (this.map?.sheet ?? null) : null;
+  }
+
   /** Whether the land's map is up or wanted on foot: the view is the player's eyes, and they stand still to look. */
   get looking(): boolean {
     return this.onLand && (this.shown || this.landWanted !== null);
@@ -120,7 +132,7 @@ export class HelmMap {
   open(sea: Sea): void {
     if (this.shown) return;
     this.wanted = sea.toHelm();
-    this.onLand = false;
+    [this.onLand, this.bare] = [false, false];
   }
 
   /** Raises the map of `sheet`, the land the player stands on, once the view is in their eyes. */
@@ -131,13 +143,15 @@ export class HelmMap {
   }
 
   /** A key pressed: the map's own while it is up (on land its own key, `n` here, lowers it as Escape does; `legend`
-   *  hides or shows its legend); Escape turns back on the way down to the helm before it is raised, and on land
-   *  Escape or its key before it rises, every other key held meanwhile; answers whether the key was taken. */
+   *  hides or shows its legend; `next` and `previous` pick a landing zone); Escape turns back on the way down to the
+   *  helm before it is raised, and on land Escape or its key before it rises, every other key held meanwhile; answers
+   *  whether the key was taken. */
   key(key: string): boolean {
     if (this.map?.shown) {
       if (key === 'escape' || (key === 'n' && this.onLand)) this.map.escape();
       else if (key === 'enter') this.map.setSail();
       else if (key === 'legend') this.map.legend.toggle();
+      else if (key === 'next' || key === 'previous') this.map.landTravel.step(key === 'next' ? 1 : -1);
       return true;
     }
     if (this.landWanted) {
@@ -195,7 +209,9 @@ export class HelmMap {
   /** One frame on foot, `seconds` on: the land's map raised once the view is in the player's eyes (`eyes`) while
    *  nothing else is up (`free`), and lowered if something comes up (a fall); while it is up, what it draws over the
    *  picture, the player's arrow where they stand (`at`, in the world) and look (`heading`, clockwise from north), and
-   *  each keeper's coin lit while `lit` says their keeper has something for the player. */
+   *  each keeper's coin lit while `lit` says their keeper has something for the player. In a dungeon (`sheet`) the
+   *  parchment is raised bare while its map is up (`up`) and lowered once it is shut, and `inside` inks the dungeon on
+   *  it, under the gauntlets. */
   footFrame(
     seconds: number,
     foot: {
@@ -208,6 +224,7 @@ export class HelmMap {
       readonly heading: number;
       readonly lit?: (glyph: string) => boolean;
       readonly map?: () => MapMarks;
+      readonly sheet?: { readonly up: boolean; readonly inside: InsideSheet } | null;
     },
   ): MapDraw | undefined {
     // A map raised at sea and carried ashore (washed up with it up) is put away at once.
@@ -218,8 +235,12 @@ export class HelmMap {
     } else if (this.landWanted && foot.eyes) {
       const { origin } = this.landWanted;
       this.made.openLand(foot.viewport, this.landWanted, foot.hands, [foot.at[0] - origin[0], foot.at[1] - origin[1]]);
-      this.landWanted = null;
+      [this.landWanted, this.bare] = [null, false];
+    } else if (foot.sheet?.up && !this.map?.shown && foot.eyes) {
+      this.made.openBare(foot.viewport, foot.hands);
+      [this.onLand, this.bare] = [true, true];
     }
+    if (this.bare && !foot.sheet?.up) this.map?.close();
     const map = this.map;
     const up = !!map?.shown && this.onLand;
     const scene = { ship: foot.at, heading: foot.heading, places: [], knownIslands: 0, course: [], lit: foot.lit };
@@ -228,6 +249,7 @@ export class HelmMap {
     else if (!this.marks || this.marks.since >= MARKS_EVERY_S) this.marks = { moving: foot.map?.(), since: 0 };
     const moving = this.marks?.moving;
     const drawn = up && map ? map.frame(seconds, foot.viewport, foot.dpr, { ...scene, moving }) : null;
-    return map && drawn ? (encoder, view) => map.draw(encoder, view, drawn) : undefined;
+    const inside = this.bare ? foot.sheet?.inside : undefined;
+    return map && drawn ? (encoder, view) => map.draw(encoder, view, drawn, inside) : undefined;
   }
 }

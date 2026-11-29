@@ -103,7 +103,7 @@ fn a_dungeons_room_stands_its_reeve_alone_in_the_end_room_and_its_bands_past_the
             assert!(levels.iter().all(|level| (10..=14).contains(level)), "{levels:?}");
         }
     }
-    assert!(Room::dungeon(PATROLS[0], dungeon::PER_PATROL, LEVELS).is_none(), "a patrol has three");
+    assert!(Room::dungeon(PATROLS[0], dungeon::PER_PATROL, LEVELS).is_none(), "a patrol has six");
 }
 
 #[test]
@@ -283,23 +283,33 @@ fn the_cache_opens_with_a_dungeons_clear_for_each_player_in_when_the_reeve_falls
     assert!((apart([x, y], [post[0], post[1]]) - CACHE_FROM_POST_M).abs() < 1e-9 && open == 0.0, "shut by the Reeve");
     assert!((facing - bearing([x, y], [post[0], post[1]])).abs() < 1e-12, "facing the Reeve's post");
     let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's ground") };
-    assert!(ground.clear_between([post[0], post[1]], [x, y], 0.0, 0), "nothing between the Reeve and the cache");
+    let storey = ground.storey_at(post[2]);
+    assert!(ground.clear_between([post[0], post[1]], [x, y], 0.0, storey), "nothing between the Reeve and the cache");
     let players: Vec<PlayerId> = (0..2).map(|_| room.join().expect("room")).collect();
     run(&mut room, 1);
     assert!(players.iter().all(|player| room.drops_for(*player).count() == 0));
     let reeve = room.garrison[0].standing[0];
     let level = room.foes[&reeve].level;
     let items = |room: &Room, player: PlayerId| room.players[&player].character.items.len();
+    let lying = |room: &Room, player: PlayerId| {
+        room.drops_for(player).filter(|drop| matches!(drop.what, crate::Dropped::Item(..))).count()
+    };
     let held: Vec<usize> = players.iter().map(|player| items(&room, *player)).collect();
     clear(&mut room, 0);
     run(&mut room, 1);
     assert_eq!(room.cache().map(|cache| cache[4]), Some(1.0), "open");
     let from = room.cache().map(|cache| [cache[0], cache[1], cache[2]]).unwrap();
     for (player, held) in players.iter().zip(held) {
-        assert_eq!(items(&room, *player), held + 1, "an item for each player in the room, as a dungeon's clear pays");
-        // Beside the item, now and then a Vestige at the Reeve's level, poured out of the cache.
+        assert_eq!(items(&room, *player), held, "nothing straight into the gear");
+        assert_eq!(lying(&room, *player), 1, "an item for each player in the room, as a dungeon's clear pays");
+        // Beside the item, now and then a Vestige at the Reeve's level, all poured out of the cache.
         for drop in room.drops_for(*player) {
-            assert!(matches!(&drop.what, crate::Dropped::Vestige(vestige) if vestige.level == level), "{drop:?}");
+            let at_level = match &drop.what {
+                crate::Dropped::Vestige(vestige) => vestige.level == level,
+                crate::Dropped::Item(item, _) => item.level == level,
+                _ => false,
+            };
+            assert!(at_level, "{drop:?}");
             assert!(apart([drop.at[0], drop.at[1]], [x, y]) < 1.0 && drop.from == from && drop.poured, "poured");
         }
     }
@@ -308,6 +318,7 @@ fn the_cache_opens_with_a_dungeons_clear_for_each_player_in_when_the_reeve_falls
     run(&mut room, 1);
     assert_eq!(room.drops_for(later).count(), 0, "none for a player who came after");
     assert_eq!(items(&room, later), later_held, "nor an item");
+    assert_eq!(lying(&room, later), 0);
     for player in players.into_iter().chain([later]) {
         room.leave(player);
     }
@@ -619,4 +630,21 @@ fn brine_catacombs_flight_foot_is_one_floor_on_the_navmesh() {
     let (x, y) = room.spawn_points[0];
     let way_in = [x, y, room.floor.height_at(x, y)];
     assert!(room.nav.find_path(way_in, [24.0, 11.2, 0.0]).is_some(), "the way in joined to room 14");
+}
+
+#[test]
+fn lion_grasslands_corridor_on_its_deepest_storey_is_one_floor_on_the_navmesh() {
+    // On the fifth storey (floor -32 m), corridor cell (2, 22) has rock over it on every storey and cell (3, 22) beside
+    // it has the floors of the third and fourth storeys over it: the two are one flat floor, and so the way in reaches
+    // the cell beside the stacked floors and rooms 18 to 20 past it.
+    let room = Room::dungeon("lion-grasslands", 1, LEVELS).expect("a patrol's dungeon");
+    let dungeon = forged("lion-grasslands", 1);
+    let at = |x: usize, y: usize| {
+        let [east, south] = dungeon.centre(4 * dungeon.plane() + y * dungeon.columns + x);
+        [east, south, -32.0]
+    };
+    assert!(room.nav.find_path(at(2, 22), at(3, 22)).is_some(), "the two cells joined");
+    let (x, y) = room.spawn_points[0];
+    let way_in = [x, y, room.floor.height_at(x, y)];
+    assert!(room.nav.find_path(way_in, at(3, 22)).is_some(), "the way in joined to the cell beside the stacked floors");
 }

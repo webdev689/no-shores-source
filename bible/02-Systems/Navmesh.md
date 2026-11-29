@@ -64,7 +64,8 @@ and their firing spots by it, and climb and drop where its links say.
    every wall and drop.
 3. **Regions.** A watershed over each cell's distance from the floor's edge splits the floor into rooms and runs
    of corridor. Slivers under 2 m² join their largest neighbour. No region takes, by growing or merging, a cell
-   over, under or beside one of its own that no walk joins it to: where a way winds back over or beside itself, as a
+   over, under, beside or diagonally beside one of its own that no walk joins it to (a diagonal one is joined only
+   where a step each way, either order, reaches it): where a way winds back over or beside itself, as a
    dungeon's does up a flight and back over its own floor, the floor it comes back to is another region, so every
    outline stays a plain loop and the two floors meet by an edge (`regions.rs`). Only the largest part a walk or a link
    joins is kept: a block's top that neither a step nor a link reaches is dropped. Over open sea (`bake_over_sea`) the
@@ -96,7 +97,10 @@ and their firing spots by it, and climb and drop where its links say.
    up to six corners.
    Polys that share an edge are neighbours, across regions too.
 6. **Heights.** Each corner is set on the surface nearest its own level: a block's top, or the ground where no block
-   stands on it, blended between cell centres.
+   stands on it, blended between cell centres but never across an edge higher than a body's step (`Edged`). Where the
+   ground's four cells round a corner straddle more than a step (a storey's or a cliff's edge), only a surface within
+   a step of the corner's own level: farther off it is another floor's or the rock's, and the corner keeps its
+   voxel's height. Elsewhere the corner is lifted however far, as the slicer's corners on a slope lie on its chord.
 
 **A bake a slice at a time** (`Baking`) is the same bake spread over a room's ticks, for a place's square baked while
 the room runs: twelve rows of the ground sampled a slice, then the voxels, the walkable floor, its erosion, the links
@@ -105,6 +109,11 @@ Each slice does what a bake at once does, in its order, so the mesh is the same 
 some 45 slices, each 15 ms at most natively (tested offline, over all 77 squares of the first landmass's nodes). The
 watershed visits at each level only the cells it reaches still without a region, and the ear-clip keeps each corner's
 ear between clips, trying again only those a clip can change, so neither grows with the square of the floor.
+
+**A gap a body fits through** (0.7 m or more) between two solids of a dungeon's storey that face each other, one of
+them or both trimmed, is kept open: trimmed alike, the 0.4 m grid closes such a gap up to 1.5 m wide, and the floor
+past it is off the mesh, so the trimmed one's facing side is cut back further, no narrower than 2 cm across, until the
+cell nearest the gap's middle wholly inside it stays open (`dungeon_gaps::open`).
 
 **Links** join two floors that no step joins, where the [[Movement]] rules carry a body between them. Along every side
 of every block, a metre apart and no nearer its ends than 0.5 m, the bake stands a body by the side and steps it by the
@@ -121,7 +130,10 @@ it joins (step 3). Ramps are not blocks the rules know: no link is tried over on
 0.5 m), runs A* across the polys' neighbours and the links leaving them, each link at its cost, and pulls the line taut
 through the shared edges (the funnel), on either side of each link. A walker standing on a shared edge is already
 through it: the funnel opens past it, never back to the edge's far end. Its waypoints run from the start to the goal,
-both included, each on the surface walked there, on the poly nearest the level of the waypoint before it, so a path
+both included, each on the surface walked there (a block's footprint its edges included to within a rounding of the
+waypoint's coordinates, a millionth of a millionth of them, so a waypoint on the cell's edge where a dungeon's slab
+ends rides the slab, never the ground sampled under that edge, halfway between the storeys; the bake's own lookups
+take the edge exactly), on the poly nearest the level of the waypoint before it, so a path
 that runs under a bridge and climbs onto it ends on its deck; a link's start and end stand in it, one after the other.
 There is no path when an end is off the mesh or nothing joins them. The bake numbers the islands of polys a walk or a
 link joins, so a goal on another island has no path without a search. A path's length, as a foe weighs a walk, counts

@@ -4,7 +4,7 @@ import { meshBuilder } from '../models/model.ts';
 import { SEAL_KIND, SEAL_STATE } from '../network/encounterMessages.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
 import { ANCHOR_SLAB, drownedNow, layEncounters, PLATE, waterMesh } from './encounterMesh.ts';
-import { COLOUR, ROLE } from './dungeonMesh.ts';
+import { COLOUR, IRON, ROLE } from './dungeonMesh.ts';
 
 /** An Ascent of two pads over a room of two cells, and a Court of one anchor. */
 const layout = {
@@ -15,7 +15,7 @@ const layout = {
   end: 0,
   pictures: [123, 124],
   looks: [{ style: 'crypt', pictures: [123, 124] }],
-  rooms: [{ look: 0 }],
+  rooms: [{ look: 0, x: 0, y: 0, width: 2, depth: 1 }],
   encounters: {
     seals: [
       {
@@ -85,7 +85,114 @@ test("a Weighing's plates stand as raised slabs of its room's stone, and a Litan
     plates(SEAL_KIND.weighing).some((height) => Math.abs((height ?? 0) - PLATE.height) < 1e-6),
     'raised to its height',
   );
-  assert.equal(plates(SEAL_KIND.litany).length, 0, 'a rune is only its mark on the floor');
+  const runes = plates(SEAL_KIND.litany);
+  assert.ok(runes.length > 0, "a rune's iron ring is set in the floor");
+  assert.ok(
+    runes.every((height) => (height ?? 1) < 0.01),
+    'flush with it, round its mark',
+  );
+});
+
+/** Every corner a seal's mesh lays, with the picture it wears. */
+function cornersOf(seal: object, ceilings?: readonly number[]) {
+  const mesh = meshBuilder();
+  const encounters = { ...layout.encounters!, seals: [seal], anchors: [] };
+  layEncounters(mesh, { ...layout, ...(ceilings && { ceilings }), encounters } as DungeonLayout);
+  const model = mesh.model();
+  return model.parts.flatMap((part) =>
+    Array.from({ length: part.count }, (unused, nth) => {
+      const vertex = model.indices[part.start + nth] ?? 0;
+      const [x, y, z] = [0, 1, 2].map((axis) => model.positions[vertex * 3 + axis] ?? 0) as [number, number, number];
+      return { x, y, z, archive: part.archive, record: part.record };
+    }),
+  );
+}
+
+test('each rune and plate is ringed in gilt inlaid just outside its mark, spoked to a hub, only in its room', () => {
+  const { rune, plate } = layout.encounters!.reach;
+  // Far apart, and as near as runes stand (2 m and a little): no ring ever crosses a mark.
+  for (const apart of [3.6, 2.1])
+    for (const [kind, mark] of [
+      [SEAL_KIND.litany, rune],
+      [SEAL_KIND.weighing, Math.max(plate, PLATE.half * Math.SQRT2)],
+    ] as const) {
+      const pieces = [
+        [1.4, 1.6, 0],
+        [1.4 + apart, 1.6, 0],
+      ] as const;
+      const corners = cornersOf({ kind, room: 0, pieces, pads: [], drowned: [], doors: [] });
+      const gilt = corners.filter((corner) => corner.archive === COLOUR.gold);
+      assert.ok(gilt.length > 0 || apart < 3, 'gilt where the rings fit');
+      assert.ok(
+        gilt.every((corner) => corner.z < 0.01),
+        'flush with the floor',
+      );
+      assert.ok(
+        gilt.every((corner) => corner.x >= 0 && corner.x <= 6.4 && corner.y >= 0 && corner.y <= 3.2),
+        'inlaid in its room alone, never past its walls',
+      );
+      // Round each piece, nothing of the rite inside its mark, where the mark is read.
+      for (const [x, y] of pieces)
+        assert.ok(
+          gilt.every((corner) => Math.hypot(corner.x - x, corner.y - y) > mark),
+          `${apart} m apart: clear of the mark`,
+        );
+      if (apart > 3)
+        assert.ok(
+          gilt.some((corner) => Math.abs(Math.hypot(corner.x - 1.4, corner.y - 1.6) - (mark + 0.3)) < 0.1),
+          'a ring just outside it',
+        );
+    }
+});
+
+test('runes too close for a ring each are read within one gilt ring round them all, clear of every mark', () => {
+  const hall = {
+    ...layout,
+    columns: 3,
+    rows: 3,
+    cells: Array.from({ length: 9 }, () => 0),
+    rooms: [{ look: 0, x: 0, y: 0, width: 3, depth: 3 }],
+  } as unknown as DungeonLayout;
+  const pieces = [
+    [3.8, 4.8, 0],
+    [5.9, 4.8, 0],
+  ] as const;
+  const seal = { kind: SEAL_KIND.litany, room: 0, pieces, pads: [], drowned: [], doors: [] };
+  const mesh = meshBuilder();
+  layEncounters(mesh, { ...hall, encounters: { ...hall.encounters!, seals: [seal], anchors: [] } });
+  const model = mesh.model();
+  const gilt = model.parts
+    .filter((part) => part.archive === COLOUR.gold)
+    .flatMap((part) => Array.from({ length: part.count }, (_unused, nth) => model.indices[part.start + nth] ?? 0))
+    .map((vertex) => [model.positions[vertex * 3] ?? 0, model.positions[vertex * 3 + 1] ?? 0] as const);
+  const { rune } = hall.encounters!.reach;
+  assert.ok(gilt.length > 0, 'a ring round them');
+  for (const [x, y] of pieces)
+    assert.ok(
+      gilt.every(([giltX, giltY]) => Math.hypot(giltX - x, giltY - y) > rune),
+      'clear',
+    );
+  const fromHub = gilt.map(([giltX, giltY]) => Math.hypot(giltX - 4.85, giltY - 4.8));
+  assert.ok(Math.min(...fromHub) > 1.05 + rune, 'round them all');
+});
+
+test("an Ascent's pads take iron rungs up their sides, and a Holdfast's relic hangs on chains to the ceiling", () => {
+  const ascent = layout.encounters!.seals[0]!;
+  const rungs = cornersOf(ascent).filter((corner) => corner.archive === IRON[0]);
+  assert.ok(rungs.length > 0, 'the taller pad has its rungs');
+  // Each rung within a hand of its pad's sides, none on the 0.4 m pad, too low for one.
+  assert.ok(rungs.every((corner) => corner.x >= 3.96 && corner.x <= 5.64 && corner.z <= 0.8));
+  const relic = { kind: SEAL_KIND.holdfast, room: 0, pieces: [[1.6, 1.6, 0]], pads: [], drowned: [], doors: [] };
+  // The iron hung over the floor.
+  const hung = (ceilings: readonly number[]) =>
+    cornersOf(relic, ceilings).filter((corner) => corner.archive === IRON[0] && corner.z > 0.1);
+  const chains = hung([4.4, 4.4]);
+  assert.ok(chains.length > 0, 'chained');
+  assert.ok(
+    chains.every((corner) => corner.z >= 2.6 - 1e-5 && corner.z <= 4.4 + 1e-5),
+    'from the relic up to the ceiling, over every head',
+  );
+  assert.equal(hung([2.4, 2.4]).length, 0, 'none under it');
 });
 
 test("a plate is all of its room's trim, never the floor's own picture, so it stands apart from the floor", () => {
@@ -97,10 +204,10 @@ test("a plate is all of its room's trim, never the floor's own picture, so it st
     drowned: [],
     doors: [],
   };
-  const mesh = meshBuilder();
-  layEncounters(mesh, { ...layout, encounters: { ...layout.encounters!, seals: [seal], anchors: [] } });
-  const records = new Set(mesh.model().parts.map((part) => part.record));
-  assert.deepEqual([...records], [ROLE.trim]);
+  // Its raised slab, apart from the gilt ring inlaid round it.
+  const raised = cornersOf(seal).filter((corner) => corner.archive !== COLOUR.gold);
+  assert.ok(raised.length > 0);
+  assert.deepEqual([...new Set(raised.map((corner) => corner.record))], [ROLE.trim]);
 });
 
 test("each of the Court's anchors stands on a stepped slab of the end room's trim, raised to be seen across the room", () => {

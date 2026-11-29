@@ -192,3 +192,53 @@ test('a step’s way stands under its words while it is not met, and a new way r
     delete page['document'];
   }
 });
+
+test('the tracker stays 10 s and fades over a second; a step met or counted, a new task or the menu left bring it back', () => {
+  const tracker = new TaskTracker();
+  const view = { width: 1280, height: 720 };
+  const opacity = (now: number) => tracker.node(view, now, false)?.opacity ?? null;
+  tracker.show(quest, 0);
+  assert.equal(opacity(9.9), 1, 'up for its first ten seconds');
+  assert.equal(opacity(10.5), 0.5, 'half faded half a second after');
+  assert.equal(opacity(11), 0, 'gone, its place kept');
+  assert.equal(tracker.seen(10, true), 0, 'gone at once when still');
+  tracker.show({ ...quest, steps: [quest.steps[0] ?? { text: '' }, { text: 'Foes', count: 3, clock: 30 }] }, 20);
+  assert.equal(opacity(20), 0, 'a clock running is no progress');
+  tracker.show({ ...quest, steps: [quest.steps[0] ?? { text: '' }, { text: 'Foes', count: 2, clock: 29 }] }, 30);
+  assert.equal(opacity(30.5), 1, 'a foe counted');
+  tracker.show(
+    {
+      ...quest,
+      steps: [
+        { text: 'Move', keys: ['W'], done: true },
+        { text: 'Foes', count: 2 },
+      ],
+    },
+    50,
+  );
+  assert.equal(opacity(50.5), 1, 'a step met');
+  tracker.show({ ...quest, task: 'Leave the wreck' }, 70);
+  assert.equal(opacity(70.5), 1, 'a new task, slid in');
+  tracker.menu(true, 90);
+  assert.equal(opacity(90), 0, 'opening the menu brings nothing back');
+  tracker.menu(false, 91);
+  assert.equal(opacity(92), 1, 'leaving it does');
+});
+
+test('the time the tracker stands covered (the loading veil, the dungeon map) is given back; a comeback fades in', () => {
+  const tracker = new TaskTracker();
+  const view = { width: 1280, height: 720 };
+  const opacity = (now: number) => tracker.node(view, now, false)?.opacity ?? null;
+  tracker.covered(true, 0);
+  tracker.show(quest, 1);
+  tracker.covered(false, 15);
+  assert.equal(opacity(24.9), 1, 'seen its whole 10 s from the veil lifting, though it came under it');
+  tracker.covered(true, 20);
+  tracker.covered(false, 40);
+  assert.equal(opacity(44.9), 1, 'covered 5 s into its while, it keeps the 5 s left');
+  assert.equal(opacity(46), 0);
+  tracker.menu(true, 60);
+  tracker.menu(false, 61);
+  assert.ok((opacity(61.1) ?? 1) < 1, 'back from faded, it fades in');
+  assert.equal(opacity(62), 1);
+});

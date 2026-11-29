@@ -12,6 +12,8 @@ code:
   - crates/room/src/sea_ports.rs#count_down
   - crates/gear/src/bounties.rs#board
   - crates/gear/src/bounties.rs#faction_board
+  - crates/room/src/patrol_tasks.rs#TASKS
+  - client/src/game/patrolTasks.ts#beaconUse
   - client/src/game/journalPage.ts#Journal
   - crates/room/src/run.rs#modded_blow
   - crates/room/src/run_room.rs#dungeon_run
@@ -98,8 +100,8 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 | Breaches | The Drowned Vale, launched to the Sunken Gate ([[Breaches]]) | Normal, foes at 26; Hard, at 30 | Campaign's end, level 24; Hard at 28, once Normal is won |
 
 - **Draws** are `gear::activities`, seeded by the clock's day or week number alone, so every room and page sees the
-  same. Each island's dungeon of the day is one of its patrol zones' dungeons (Saltmere's nine, three on every
-  other island), evenly; the day's modifier is one of the eight,
+  same. Each island's dungeon of the day is one of its patrol zone's six dungeons (on Saltmere the Saltgrass
+  Downs'), evenly; the day's modifier is one of the eight,
   and Burn's Art one of the three. The week's two are two of the 18 Elite Dungeons, never the same one; the Elite's
   has one modifier, the Abyss's three of different kinds.
 - **The dungeon of the day** carries one modifier of the day at Elite and Abyss.
@@ -128,6 +130,25 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
   "Runs"), it is gone into from the sea alone and left back to it, never by the entrance ([[Server]], "Where a character
   comes from"). The card closes once the player leaves the sea.
 - **For four players**, matched together ([[Dungeons Live in Patrols, on the Sea's Islands and as Elite Dungeons]]).
+
+## A region's dungeons
+
+- **Three a region, each day** ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]];
+  `server/regionDungeons.ts`): each region of an island ([[World Map]], "Regions") offers three dungeons from the sea,
+  drawn afresh each day, each in a different one of the six styles and laid by its own seed in its island's band, as a
+  sea island's dungeon is ([[Dungeons]], "How it works"), named by its seed and style (`dungeon::named`).
+- **Its tier**: drawn each day, each tier as likely, among those the character's level opens (`drawnTier`): characters
+  whose levels open as many tiers meet a dungeon alike that day. A character whose level opens only Normal meets every
+  one at Normal. A patrol's dungeon at its entrance is met the same way among the tiers at or past the patrol's own
+  seas, each as likely, and leaving it returns to the patrol's.
+- **Gone into from the sea** while the ship lies off its region: its tile ([[Interface]], "The island's tiles") opens
+  its card (`regionCardOf`): its name and its tier's skulls, its tier and levels in its island's band, that it is drawn
+  for today, at Abyss its revives and that it is never matched, and what it pays. Enter starts or joins the company's
+  run, named `region-dungeon-<island>-r<region>-d<day>-n<slot>`, then `--elite` or `--abyss`, then `--run-<id>`
+  (`roomNames.ts`); the server lets it be entered only from the sea, the ship off that region (`arrival.ts`), and the
+  room keeps the characters as any run does (`worker.ts`). A company member joins it from the Roster's Go to them,
+  wherever they are, into the very run the member plays at the member's tier (`companyJoin.ts`); the Roster says where
+  they are ("Saltmere · Dungeon · Elite"). Leaving it returns to the sea.
 
 ## Runs and companies
 
@@ -409,7 +430,8 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   The refusals read "The bounty board opens after the prologue.", "That bounty is no longer on the board.", "You
   already hold that bounty.", "That bounty is not done yet." and "That bounty is turned in already."; they are
   numbered 80 to 84, apart from the rest. A faction's taken by one not pledged to it is refused "Pledge to them
-  first." (`NotPledged`).
+  first." (`NotPledged`). A bounty taken shows in the Acquired feed under its poster ([[Interface]], "Acquired";
+  [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
 - **At sea** the sea's room keeps its sailors' characters ([[Accounts]], "At sea") and counts each captain's ship
   that goes down, sunk or taken (a ship taken is scuttled once her boarders leave her), on the character it keeps for
   each player who fought her, once each however often they are listed, by the water she went down in (its
@@ -420,6 +442,19 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   story only. On a captain's deck their gear is the deck room's, which keeps the sea's minute too; stepping off, they
   are sent the sea's again. The Journal reads the sea's word while the player is on the sea or choosing where to land,
   so a count shows as the ship goes down, not when the player lands.
+
+## Patrol tasks
+
+In a patrol zone whose brief asks for `patrol_tasks` (the Saltgrass Downs), each patrol beacon gives a task, as
+Destiny 2's patrol beacons do ([[The Saltgrass Downs' Design Pass as Claude Builds It]]). The bake lists the zone's
+beacons in its node file (`beacons`), and the room sends them on the gear message with the task a player holds and
+how many they have done there. E within 3 m of one ("Take a patrol", "Take another patrol" with one held; the room
+takes it within 4 m, once it knows whose character it holds and while they stand) asks the room for a task (ask 98,
+the beacon's number in `node`, answered 111). The room draws one of its three, another than the one held: fell 12 foes,
+fell an Elite or stronger, or gather 2 resource nodes (`patrol_tasks::TASKS`). It is counted as a bounty is, by the
+feats the room sees (`Room::saw`), one at a time and held only while the player stays in the zone; done, it pays a
+third of a first tier bounty at their level, in XP and Aurem (`patrol_pay`), and is let go. The tracker shows it, its
+count beside it, where no public event's or passage's steps stand; a toast says each one done and what it paid.
 
 ## What opens when
 
@@ -490,9 +525,10 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
   - a playlist's: `node-<Elite Dungeon>--elite--playlist-<foes' level>--test-<instance>`, or `--abyss--`, the foes'
     level one of the playlist's bands' (`Playlist::foes_at`, as the activities' playlists give it);
   - the week's Elite or Abyss Dungeon: `node-<Elite Dungeon>--elite--test-<instance>`, or `--abyss--`;
-  - the Breach's: `node-gullwing-vale--breach-normal--test-<instance>`, or `--breach-hard--`, with its gate in a copy
-    of the zone of its own, `node-gullwing-vale--test-<instance>`, the same instance. The page joins the zone copy with
-    `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's test").
+  - the Breach's: `node-saltgrass-downs--breach-normal--test-<instance>`, or `--breach-hard--`, with its gate in a
+    copy of the zone of its own, `node-saltgrass-downs--test-<instance>`, the same instance. The page joins the zone
+    copy with `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's
+    test").
   Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal, of a guild's, or of one marked
   `--sea`, and no zone copy of a zone with no Breach's gate. A test room is never a real run's room or a real zone's.
 - **Who may join**: developers alone ([[Accounts]], "How it works"). Each socket's token is asked of the accounts as it
