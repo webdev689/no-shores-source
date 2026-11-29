@@ -19,7 +19,9 @@ import {
   trace,
   wash,
 } from '../inkKit.ts';
+import { drawnSize, fillWithin, nightfall, strokes } from '../inkForm.ts';
 import { box } from '../shapes.ts';
+import type { PlateLayers } from './layers.ts';
 
 /** A sky over `horizon`, `colour` deepening up from it, with a few long cloud strokes in a paler wash. */
 export function sky(context: Ink2D, width: number, horizon: number, colour: Colour, random: Random, strength = 0.5) {
@@ -314,4 +316,133 @@ export function inkedEdges(context: Ink2D, width: number, height: number, random
       layers: 1,
       fade: [from, to],
     });
+}
+
+/** The night laid over every layer of a plate, clear at `light` and deepening to `strength` of ink `reach` out from
+ *  it: multiplied into the far, and laid only over what is drawn on the middle and the near, so the clear parts of
+ *  those let the far show through untouched. */
+export function nightOver(
+  layers: PlateLayers,
+  width: number,
+  height: number,
+  light: Point,
+  reach: number,
+  strength: number,
+): void {
+  nightfall(layers.far, width, height, light, reach, strength);
+  for (const context of [layers.middle, layers.near]) {
+    context.save();
+    context.globalCompositeOperation = 'source-atop';
+    const gradient = context.createRadialGradient(light[0], light[1], reach * 0.08, light[0], light[1], reach);
+    gradient.addColorStop(0, css(INK, 0));
+    gradient.addColorStop(0.45, css(INK, strength * 0.45));
+    gradient.addColorStop(1, css(INK, strength));
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, width, height);
+    context.restore();
+  }
+}
+
+/** A light's own glow laid over every layer of a plate at `spot`, `colour` at `strength` there, gone by `reach`: as
+ *  light over the far, and over only what is drawn on the middle and the near, as a light seen through the air. */
+export function lightOver(
+  layers: PlateLayers,
+  spot: Point,
+  reach: number,
+  colour: Colour,
+  strength: number,
+  squash = 1,
+): void {
+  for (const [index, context] of [layers.far, layers.middle, layers.near].entries()) {
+    context.save();
+    context.globalCompositeOperation = index === 0 ? 'screen' : 'source-atop';
+    const [wide, tall] = drawnSize(context);
+    context.translate(spot[0], spot[1]);
+    context.scale(1, squash);
+    const gradient = context.createRadialGradient(0, 0, 0, 0, 0, reach);
+    const alpha = index === 0 ? strength : strength * 0.55;
+    gradient.addColorStop(0, css(colour, alpha));
+    gradient.addColorStop(0.3, css(colour, alpha * 0.5));
+    gradient.addColorStop(1, css(colour, 0));
+    context.fillStyle = gradient;
+    fillWithin(
+      context,
+      [-reach, -reach, reach, reach],
+      [-spot[0], -spot[1] / squash, wide - spot[0], (tall - spot[1]) / squash],
+    );
+    context.restore();
+  }
+}
+
+/** A bank of cloud `long` across and `thick` deep from `spot` (its left foot): lobes heaped along it, washed in
+ *  `colour`, dry-brushed along their undersides, hatched in arcs round each lobe, and, where it lies toward `light`,
+ *  their rims lit. */
+export function cloudBank(
+  context: Ink2D,
+  spot: Point,
+  long: number,
+  thick: number,
+  colour: Colour,
+  light: Point,
+  glow: Colour,
+  random: Random,
+): void {
+  const lobes = 4 + Math.floor(random() * 4);
+  const tops: Point[] = [];
+  for (let lobe = 0; lobe <= lobes; lobe++) {
+    const share = lobe / lobes;
+    const rise = thick * Math.sin(share * Math.PI) * between(random, 0.5, 1.1);
+    tops.push([spot[0] + long * share, spot[1] - rise]);
+  }
+  const outline: Point[] = [];
+  for (let lobe = 0; lobe < lobes; lobe++) {
+    const [from, to] = [tops[lobe] as Point, tops[lobe + 1] as Point];
+    const middle: Point = [(from[0] + to[0]) / 2, Math.min(from[1], to[1])];
+    const radius = Math.max(4, (to[0] - from[0]) * 0.6);
+    for (let step = 0; step <= 6; step++) {
+      const angle = Math.PI + (step / 6) * Math.PI;
+      outline.push([middle[0] + Math.cos(angle) * radius, middle[1] + Math.sin(angle) * radius * 0.7]);
+    }
+  }
+  outline.push([spot[0] + long, spot[1]], [spot[0] + long * 0.5, spot[1] + thick * 0.15], spot);
+  wash(context, outline, colour, random, { alpha: 0.85, layers: 2, grains: 2, edge: 0.7 });
+  dryBrush(
+    context,
+    [spot, [spot[0] + long * 0.5, spot[1] + thick * 0.1], [spot[0] + long, spot[1]]],
+    thick * 0.5,
+    random,
+    {
+      colour: darker(colour, 0.4),
+      alpha: 0.7,
+      dryness: 0.6,
+    },
+  );
+  // Each lobe's round hatched toward its shadowed side, and the rim toward the light lit.
+  const above = light[1] < spot[1] - thick;
+  for (let lobe = 0; lobe < lobes; lobe++) {
+    const [from, to] = [tops[lobe] as Point, tops[lobe + 1] as Point];
+    const middle: Point = [(from[0] + to[0]) / 2, Math.min(from[1], to[1])];
+    const radius = Math.max(4, (to[0] - from[0]) * 0.6);
+    const arcs: Point[][] = [];
+    for (let ring = 0.5; ring < 1; ring += 0.16)
+      arcs.push(
+        Array.from({ length: 8 }, (_none, step): Point => {
+          const angle = Math.PI * (above ? 0.15 : 1.15) + (step / 7) * Math.PI * 0.7;
+          return [middle[0] + Math.cos(angle) * radius * ring, middle[1] + Math.sin(angle) * radius * ring * 0.7];
+        }),
+      );
+    strokes(context, arcs, Math.max(0.5, thick * 0.02), { colour: darker(colour, 0.6), alpha: 0.35 });
+    const near = Math.hypot(middle[0] - light[0], middle[1] - light[1]) < long * 1.4;
+    if (near)
+      pen(
+        context,
+        Array.from({ length: 7 }, (_none, step): Point => {
+          const angle = Math.PI * (above ? 1.1 : 0.1) + (step / 6) * Math.PI * 0.8;
+          return [middle[0] + Math.cos(angle) * radius * 0.98, middle[1] + Math.sin(angle) * radius * 0.69];
+        }),
+        Math.max(0.8, thick * 0.05),
+        random,
+        { colour: glow, alpha: 0.7, mode: 'screen' },
+      );
+  }
 }

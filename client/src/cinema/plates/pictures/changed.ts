@@ -1,298 +1,440 @@
-// A ruin up close: broken walls of coursed stone under a dead sky, an arched window open on nothing, and over it all
-// the crystal grown out of the stone in angular shards, the Lattice's dull red and here and there its purple. Among it
-// figures stand very still, half grown into it: shards out of their shoulders, their legs lost in a cluster. Shown,
-// never explained.
+// A port's street up close, in ruin and gone quiet: houses on either side running back to a pale break in the sky
+// at the street's end, their roofs fallen in to the rafters; a broken arch across the way; a well; timber fallen
+// across the setts. And people standing in it very still, as they stood when it came: the crystal grown up through
+// them, out of a shoulder, over an arm, up a leg, jagged and faceted with a hard light on its edges, casting its
+// dull red on the stones round their feet. One of them is turned toward the eye. The crystal climbs the walls too.
+// Nothing here explains itself.
 import {
   between,
-  type Colour,
   darker,
-  dryBrush,
-  hatch,
   INK,
   type Ink2D,
-  inkMass,
-  pen,
   type Point,
   randomOf,
   type Random,
   scrape,
   spatter,
-  trace,
   wash,
-  WASH,
 } from '../inkKit.ts';
+import { birds, contour, courses, ellipseArc, follow, lay, lightPool, planks, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
+import { cluster, CRYSTAL_DARK, crust } from './crystal.ts';
+import { type DrawnPerson, type Facing, person } from './figures.ts';
 import type { PlateLayers } from './layers.ts';
-import { box, ridge, smoothed } from '../shapes.ts';
-import { inkedEdges, knockOut, sky } from './scenery.ts';
+import { inkedEdges, knockOut, lightOver, nightOver } from './scenery.ts';
+import { building } from './town.ts';
 
-/** One shard of the crystal from `base` toward `angle`, `length` long and `wide` across: its lit face washed, its
- *  shadowed face hatched dark, a light scraped down its ridge. */
-export function shard(
-  context: Ink2D,
-  base: Point,
-  angle: number,
-  length: number,
-  wide: number,
-  colour: Colour,
-  random: Random,
-  unit: number,
-) {
-  const [along, across]: [Point, Point] = [
-    [Math.cos(angle), Math.sin(angle)],
-    [-Math.sin(angle), Math.cos(angle)],
-  ];
-  const pointAt = (forward: number, side: number): Point => [
-    base[0] + along[0] * forward * length + across[0] * side * wide,
-    base[1] + along[1] * forward * length + across[1] * side * wide,
-  ];
-  const [left, right, shoulderLeft, shoulderRight, tip, ridgeFoot] = [
-    pointAt(0, -0.5),
-    pointAt(0, 0.5),
-    pointAt(0.78, -0.5),
-    pointAt(0.74, 0.5),
-    pointAt(1, between(random, -0.15, 0.15)),
-    pointAt(0, 0.05),
-  ];
-  const lit = [left, shoulderLeft, tip, ridgeFoot];
-  const dark = [ridgeFoot, tip, shoulderRight, right];
-  knockOut(context, [left, shoulderLeft, tip, shoulderRight, right]);
-  wash(context, lit, colour, random, { alpha: 0.95, layers: 2, grains: 3, edge: 0.8 });
-  wash(context, lit, colour, random, { alpha: 0.5, layers: 1, grains: 0, edge: 0, fade: [base, pointAt(1, 0)] });
-  wash(context, dark, darker(colour, 0.55), random, { alpha: 0.95, layers: 2, grains: 2, edge: 0.6 });
-  hatch(context, dark, random, { angle: angle + 0.5, spacing: Math.max(1.5, unit * 0.0035), alpha: 0.6 });
-  scrape(context, [pointAt(0.05, -0.2), pointAt(0.85, -0.15)], Math.max(0.8, unit * 0.0016), random, [236, 196, 186]);
-  pen(context, [left, shoulderLeft, tip, shoulderRight, right], Math.max(1, unit * 0.0028), random);
-  pen(context, [ridgeFoot, tip], Math.max(0.7, unit * 0.0014), random, { alpha: 0.7 });
-}
+const toward = (from: Point, to: Point, share: number): Point => [
+  from[0] + (to[0] - from[0]) * share,
+  from[1] + (to[1] - from[1]) * share,
+];
 
-/** A cluster of shards out of `base`, leaning round `angle`, the largest `length` long. */
-export function cluster(
-  context: Ink2D,
-  base: Point,
-  angle: number,
-  length: number,
-  count: number,
-  random: Random,
-  unit: number,
-) {
-  const shards = Array.from({ length: count }, () => ({
-    angle: angle + between(random, -0.75, 0.75),
-    length: length * between(random, 0.35, 1),
-    offset: between(random, -0.5, 0.5) * length * 0.4,
-    purple: random() < 0.18,
-  })).sort((first, second) => second.length - first.length);
-  for (const one of shards) {
-    const foot: Point = [
-      base[0] + Math.cos(angle + Math.PI / 2) * one.offset,
-      base[1] + Math.sin(angle + Math.PI / 2) * one.offset,
-    ];
-    shard(
-      context,
-      foot,
-      one.angle,
-      one.length,
-      one.length * between(random, 0.16, 0.26),
-      one.purple ? WASH.crystalPurple : WASH.crystal,
-      random,
-      unit,
-    );
+/** The street's setts in perspective: rows across closing up toward `vanish`, joints running back to it. */
+function street(context: Ink2D, width: number, height: number, vanish: Point, random: Random): void {
+  const ground: Point[] = [
+    [-9, height + 9],
+    [-9, height * 0.86],
+    vanish,
+    [width + 9, height * 0.9],
+    [width + 9, height + 9],
+  ];
+  knockOut(context, ground);
+  wash(context, ground, [120, 116, 108], random, { alpha: 0.95, layers: 1, grains: 5, edge: 0 });
+  const rows: Point[][] = [];
+  const joints: Point[][] = [];
+  for (let row = 0; row < 40; row++) {
+    const share = Math.pow(row / 40, 2.2);
+    const y = vanish[1] + (height - vanish[1]) * share;
+    rows.push([
+      [toward(vanish, [-9, height * 0.86], share)[0] - 9, y + between(random, -1, 1)],
+      [toward(vanish, [width + 9, height * 0.9], share)[0] + 9, y + between(random, -1, 1)],
+    ]);
+    const next = vanish[1] + (height - vanish[1]) * Math.pow((row + 1) / 40, 2.2);
+    const across = toward(vanish, [width + 9, height * 0.9], share)[0] - toward(vanish, [-9, height * 0.86], share)[0];
+    for (
+      let x = toward(vanish, [-9, height * 0.86], share)[0] + (row % 2) * across * 0.02;
+      x < width;
+      x += Math.max(4, across * 0.04)
+    ) {
+      const from: Point = [x, y];
+      const lean = (x - vanish[0]) / Math.max(1, y - vanish[1]);
+      joints.push([from, [Math.min(width + 9, Math.max(-9, x + lean * (next - y))), next]]);
+    }
   }
-}
-
-/** A figure standing still, `tall` from its feet at `foot`, cloaked, in ink; answers where its shoulders are. */
-function figure(context: Ink2D, foot: Point, tall: number, turn: number, random: Random, unit: number): [Point, Point] {
-  const [x, y] = foot;
-  // Hooded and cloaked: the hood's peak over a narrow neck, the shoulders square, the arms hanging inside the cloak,
-  // its hem flared.
-  const shape: [number, number][] = [
-    [-0.18, 0],
-    [-0.15, -0.35],
-    [-0.165, -0.6],
-    [-0.15, -0.75],
-    [-0.075, -0.8],
-    [-0.085, -0.9],
-    [-0.035, -1.0],
-    [0.045, -0.985],
-    [0.08, -0.89],
-    [0.07, -0.8],
-    [0.145, -0.765],
-    [0.16, -0.6],
-    [0.14, -0.33],
-    [0.19, 0],
-  ];
-  const outline = smoothed(
-    shape.map(([across, up]): Point => [x + across * tall + (up < -0.78 ? turn : 0), y + up * tall]),
-    1,
-  );
-  knockOut(context, outline);
-  inkMass(context, outline, Math.max(1.5, unit * 0.005), random);
-  // The cloak's folds, scraped faintly where the light catches them.
-  for (let fold = 0; fold < 3; fold++) {
-    const foldX = x + between(random, -0.08, 0.08) * tall;
+  strokes(context, rows, Math.max(0.6, height * 0.0016), { alpha: 0.6 });
+  strokes(context, joints, Math.max(0.5, height * 0.0011), { alpha: 0.45 });
+  // Puddles in the low places, the sky's pale caught in them.
+  for (let puddle = 0; puddle < 5; puddle++) {
+    const spot: Point = [width * between(random, 0.2, 0.8), height * between(random, 0.7, 0.95)];
+    const rim = ellipseArc(
+      spot,
+      width * between(random, 0.03, 0.08),
+      height * between(random, 0.008, 0.02),
+      0,
+      Math.PI * 2,
+      16,
+    );
+    knockOut(context, rim);
+    wash(context, rim, [70, 72, 76], random, { alpha: 0.8, layers: 1, grains: 0, edge: 0.6 });
     scrape(
       context,
       [
-        [foldX, y - tall * 0.7],
-        [foldX + between(random, -0.03, 0.03) * tall, y - tall * 0.08],
+        [spot[0] - width * 0.02, spot[1]],
+        [spot[0] + width * 0.01, spot[1]],
       ],
-      Math.max(0.7, unit * 0.0015),
+      height * 0.0015,
       random,
-      [96, 84, 70],
+      [200, 198, 190],
     );
   }
-  return [
-    [x - tall * 0.13, y - tall * 0.76],
-    [x + tall * 0.13, y - tall * 0.76],
-  ];
 }
 
-/** A broken wall from `left` to `right` on `base`, `tall` at most: coursed stone, its top broken, shaded. */
-function wall(
-  context: Ink2D,
-  left: number,
-  right: number,
-  base: number,
-  tall: number,
-  random: Random,
-  unit: number,
-  seed: number,
-): Point[] {
-  const top = ridge([left, base - tall * 0.75], [right, base - tall * 0.55], 10, tall * 0.35, seed);
-  const outline: Point[] = [[left, base], ...top, [right, base]];
-  knockOut(context, outline);
-  wash(context, outline, [128, 118, 98], random, { alpha: 0.75, grains: 8 });
-  wash(context, outline, WASH.greyGreen, random, {
-    alpha: 0.3,
-    grains: 0,
-    edge: 0.3,
-    fade: [
-      [left, base],
-      [left, base - tall],
-    ],
-  });
-  context.save();
-  trace(context, outline, true);
-  context.clip();
-  for (let course = base - unit * 0.03; course > base - tall; course -= unit * between(random, 0.025, 0.035)) {
-    pen(
-      context,
-      [
-        [left, course],
-        [right, course],
-      ],
-      unit * 0.0016,
-      random,
-      { alpha: 0.55 },
-    );
-    for (let joint = left + random() * unit * 0.05; joint < right; joint += unit * between(random, 0.04, 0.08))
-      pen(
-        context,
-        [
-          [joint, course],
-          [joint, course + unit * 0.028],
-        ],
-        unit * 0.0014,
-        random,
-        { alpha: 0.5 },
-      );
+/** A broken arch across the street between `left` and `right` feet, `tall` to its crown: piers of coursed stone, the
+ *  arch's voussoirs round it, some fallen out, the gap open to the sky. */
+function arch(context: Ink2D, left: Point, right: Point, tall: number, light: Point, random: Random): void {
+  const span = right[0] - left[0];
+  const pier = span * 0.12;
+  const spring = left[1] - tall * 0.62;
+  for (const foot of [left, [right[0] - pier, right[1]] as Point]) {
+    const block: Point[] = [
+      [foot[0], foot[1]],
+      [foot[0], spring],
+      [foot[0] + pier, spring],
+      [foot[0] + pier, foot[1]],
+    ];
+    knockOut(context, block);
+    wash(context, block, [72, 70, 66], random, { alpha: 0.97, layers: 1, grains: 3, edge: 0.4 });
+    courses(context, block, pier * 0.22, random, { long: 1.6 });
+    lay(context, block, random, {
+      angle: 1.2,
+      spacing: Math.max(1.5, pier * 0.04),
+      alpha: 0.7,
+      density: (x) => (x > foot[0] + pier * 0.5 ? 0.9 : 0.3),
+      cross: [2.3],
+    });
+    contour(context, block, Math.max(1, pier * 0.04), light, random);
   }
-  context.restore();
-  hatch(context, outline, random, {
-    angle: 1.1,
-    spacing: unit * 0.005,
-    alpha: 0.55,
-    density: (x) => Math.max(0, (x - left) / (right - left) - 0.35) * 1.6,
-    cross: -0.5,
-  });
-  dryBrush(context, outline, unit * 0.007, random, { dryness: 0.35, pressure: () => 0.85 });
-  return top;
+  // The voussoirs: wedges round the arch, a gap where three have fallen.
+  const middle: Point = [(left[0] + right[0]) / 2, spring];
+  const [inner, outer] = [span / 2 - pier, span / 2];
+  const stones = 15;
+  const gap = 9 + Math.floor(random() * 3);
+  for (let stone = 0; stone < stones; stone++) {
+    if (stone >= gap && stone < gap + 3) continue;
+    const [from, to] = [Math.PI + (stone / stones) * Math.PI, Math.PI + ((stone + 1) / stones) * Math.PI];
+    const wedge: Point[] = [
+      [middle[0] + Math.cos(from) * inner, middle[1] + Math.sin(from) * inner],
+      [middle[0] + Math.cos(from) * outer, middle[1] + Math.sin(from) * outer],
+      [middle[0] + Math.cos(to) * outer, middle[1] + Math.sin(to) * outer],
+      [middle[0] + Math.cos(to) * inner, middle[1] + Math.sin(to) * inner],
+    ];
+    knockOut(context, wedge);
+    wash(context, wedge, [78, 74, 70], random, { alpha: 0.97, layers: 1, grains: 2, edge: 0.4 });
+    lay(context, wedge, random, { angle: from + Math.PI / 2, spacing: Math.max(1.5, pier * 0.05), alpha: 0.55 });
+    contour(context, wedge, Math.max(0.8, pier * 0.03), light, random);
+  }
+}
+
+/** The crystal grown through a person: out of where `growth` says, the red cast on the ground round their feet. */
+function overgrown(
+  context: Ink2D,
+  drawn: DrawnPerson,
+  tall: number,
+  growth: number,
+  light: Point,
+  random: Random,
+): void {
+  const [leftShoulder, rightShoulder] = drawn.shoulders;
+  const roots: [Point, number, number][] = [
+    [rightShoulder, -1.2, 0.35],
+    [drawn.hands[1], 0.4, 0.28],
+    [drawn.hips, 0.2, 0.3],
+    [[drawn.hips[0], drawn.hips[1] + tall * 0.3], 0.9, 0.3],
+    [[drawn.head[0] + drawn.headSize * 0.6, drawn.head[1]], -1.0, 0.25],
+    [leftShoulder, -2.2, 0.22],
+  ];
+  for (const [index, [root, angle, size]] of roots.entries()) {
+    if (index / roots.length > growth) break;
+    cluster(
+      context,
+      root,
+      tall * size * between(random, 0.7, 1.1),
+      angle + between(random, -0.3, 0.3),
+      3 + Math.floor(random() * 4),
+      light,
+      random,
+      0.25,
+    );
+  }
+  // A crust grown up the side of the body.
+  crust(
+    context,
+    drawn.body.filter((_point, index) => index % 4 === 0).slice(0, Math.round(drawn.body.length * growth * 0.18)),
+    tall * 0.08,
+    light,
+    random,
+  );
 }
 
 export function drawChanged(layers: PlateLayers, width: number, height: number, seed: number): void {
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  const ground = height * 0.8;
-  paper(context, width, height, random, { age: 0.65 });
-  sky(context, width, ground, WASH.greyGreen, random, 0.4);
-  // The far wall, its window arched over the dead sky.
-  wall(context, width * 0.18, width * 0.78, ground - height * 0.04, height * 0.6, random, unit, seed + 1);
-  const arch: Point[] = [];
-  const [archX, archTop, archWide] = [width * 0.48, ground - height * 0.48, width * 0.09];
-  for (let step = 0; step <= 12; step++) {
-    const angle = Math.PI + (step / 12) * Math.PI;
-    arch.push([archX + Math.cos(angle) * archWide, archTop + Math.sin(angle) * archWide]);
-  }
-  const window = [
-    ...arch,
-    [archX + archWide, archTop + height * 0.2],
-    [archX - archWide, archTop + height * 0.2],
-  ] as Point[];
-  knockOut(context, window);
-  wash(context, window, WASH.greyGreen, random, { alpha: 0.3, grains: 2 });
-  dryBrush(context, [...window, window[0] as Point], unit * 0.008, random, { dryness: 0.2, pressure: () => 0.9 });
-  context = layers.middle;
-  // The crystal over the far wall, climbing it and through its window.
-  cluster(context, [width * 0.3, ground - height * 0.05], -Math.PI / 2 - 0.2, height * 0.34, 7, random, unit);
-  cluster(context, [width * 0.62, ground - height * 0.05], -Math.PI / 2 + 0.25, height * 0.28, 6, random, unit);
-  cluster(
+  const vanish: Point = [width * 0.47, height * 0.5];
+  const light: Point = [width * 0.47, height * 0.32];
+  paper(context, width, height, random, { age: 0.7 });
+  // A pale sky at the street's end under a lid of cloud; far roofs in the haze; a broken tower.
+  wash(
     context,
-    [archX + archWide * 0.6, archTop + height * 0.2],
-    -Math.PI / 2 + 0.5,
-    height * 0.14,
-    4,
+    [
+      [-9, -9],
+      [width + 9, -9],
+      [width + 9, height * 0.6],
+      [-9, height * 0.6],
+    ],
+    [92, 92, 92],
     random,
-    unit,
-  );
-  // The ground: rubble and fallen stone, hatched.
-  const floor = box(-unit * 0.02, ground - height * 0.05, width + unit * 0.04, height - ground + height * 0.07);
-  wash(context, floor, WASH.umber, random, { alpha: 0.6, grains: 8, edge: 0 });
-  hatch(context, floor, random, {
-    angle: 0.12,
-    spacing: unit * 0.006,
-    alpha: 0.5,
-    density: (_across, y) => (y - ground) / (height - ground) + 0.3,
-  });
-  for (let stone = 0; stone < 26; stone++) {
-    const [x, y] = [random() * width, ground + between(random, -0.03, 0.18) * height];
-    const size = unit * between(random, 0.01, 0.035);
-    const rock = smoothed(
-      [
-        [x - size, y],
-        [x - size * 0.6, y - size * 0.7],
-        [x + size * 0.5, y - size * 0.8],
-        [x + size, y],
+    {
+      alpha: 0.85,
+      layers: 1,
+      grains: 2,
+      edge: 0,
+      fade: [
+        [0, 0],
+        [0, height * 0.45],
       ],
-      1,
-    );
-    knockOut(context, rock);
-    wash(context, rock, [120, 110, 92], random, { alpha: 0.6, grains: 2 });
-    hatch(context, rock, random, { angle: 0.9, spacing: unit * 0.004, alpha: 0.6 });
-    pen(context, [...rock, rock[0] as Point], unit * 0.002, random);
-  }
-  // The figures, very still, the crystal through them.
-  const standing = [0.26, 0.41, 0.57, 0.72];
-  for (const [index, share] of standing.entries()) {
-    const tall = height * between(random, 0.36, 0.44) * (index % 2 ? 0.92 : 1);
-    const foot: Point = [width * share, ground + height * (0.04 + (index % 2) * 0.03)];
-    const [shoulderLeft, shoulderRight] = figure(
+    },
+  );
+  lightPool(context, light, unit * 0.4, [236, 232, 220], 0.75, 0.6);
+  for (let roof = 0; roof < 12; roof++) {
+    const x = vanish[0] + between(random, -0.12, 0.12) * width;
+    const wide = unit * between(random, 0.02, 0.05);
+    const foot = vanish[1] + unit * 0.01;
+    wash(
       context,
-      foot,
-      tall,
-      between(random, -0.02, 0.02) * tall,
+      [
+        [x, foot],
+        [x, foot - wide * 1.4],
+        [x + wide / 2, foot - wide * 2],
+        [x + wide, foot - wide * 1.4],
+        [x + wide, foot],
+      ],
+      [130, 130, 128],
       random,
-      unit,
+      { alpha: 0.7, layers: 1, grains: 0, edge: 0.3 },
     );
-    const side = index % 2 ? shoulderRight : shoulderLeft;
-    cluster(context, side, -Math.PI / 2 + (index % 2 ? 0.6 : -0.6), tall * 0.3, 3, random, unit);
-    cluster(context, [foot[0], foot[1] - tall * 0.05], -Math.PI / 2, tall * 0.42, 6, random, unit);
+  }
+  const stump: Point[] = [
+    [vanish[0] + unit * 0.06, vanish[1]],
+    [vanish[0] + unit * 0.06, vanish[1] - unit * 0.22],
+    [vanish[0] + unit * 0.075, vanish[1] - unit * 0.26],
+    [vanish[0] + unit * 0.09, vanish[1] - unit * 0.2],
+    [vanish[0] + unit * 0.1, vanish[1] - unit * 0.24],
+    [vanish[0] + unit * 0.11, vanish[1]],
+  ];
+  wash(context, stump, [110, 110, 108], random, { alpha: 0.8, layers: 1, grains: 0, edge: 0.4 });
+  cluster(context, [vanish[0] + unit * 0.085, vanish[1] - unit * 0.22], unit * 0.06, -1.6, 4, light, random, 0.2);
+  birds(context, [width * 0.35, height * 0.1, width * 0.6, height * 0.3], 9, unit * 0.008, random, [60, 60, 60]);
+  context = layers.middle;
+  street(context, width, height, vanish, random);
+  // The houses on either side, from the street's end in, their roofs fallen in, their windows dark.
+  for (const side of [1, -1] as const) {
+    const near: Point = side > 0 ? [-unit * 0.18, height * 0.86] : [width + unit * 0.18, height * 0.9];
+    for (let share = 0.86; share > 0.05; share -= 0.13 + random() * 0.05) {
+      const foot = toward(near, vanish, share);
+      const wide = unit * 0.3 * (1 - share);
+      building(
+        context,
+        {
+          foot,
+          wide,
+          tall: wide * between(random, 1.5, 1.9),
+          vanish,
+          depth: 0.16,
+          side,
+          build: random() < 0.6 ? 'stone' : 'timber',
+          windows: 'dark',
+          roof: random() < 0.6 ? 'broken' : 'tile',
+          light,
+          wall: [120, 116, 108],
+          chimneys: 1,
+          sign: random() < 0.3,
+        },
+        random,
+      );
+      // The crystal climbing its walls in crusts and clusters from the foot.
+      if (random() < 0.65) {
+        const corner: Point = [foot[0] + side * wide, foot[1]];
+        crust(
+          context,
+          [
+            corner,
+            [corner[0] + side * wide * 0.02, corner[1] - wide * 0.4],
+            [corner[0] + side * wide * 0.08, corner[1] - wide * 0.9],
+          ],
+          wide * 0.16,
+          light,
+          random,
+        );
+      }
+    }
+  }
+  arch(
+    context,
+    toward([width * 0.1, height * 0.86], vanish, 0.5),
+    toward([width * 0.88, height * 0.9], vanish, 0.5),
+    height * 0.42,
+    light,
+    random,
+  );
+  // Timber fallen across the street, a broken cart, the well.
+  for (const [from, to, thick] of [
+    [[width * 0.28, height * 0.74], [width * 0.52, height * 0.67], 0.018],
+    [[width * 0.58, height * 0.62], [width * 0.68, height * 0.66], 0.01],
+  ] as const) {
+    const [stepX, stepY] = [to[0] - from[0], to[1] - from[1]];
+    const length = Math.hypot(stepX, stepY);
+    const [acrossX, acrossY] = [(-stepY / length) * unit * thick, (stepX / length) * unit * thick];
+    const beam: Point[] = [
+      [from[0] + acrossX, from[1] + acrossY],
+      [to[0] + acrossX, to[1] + acrossY],
+      [to[0] - acrossX, to[1] - acrossY],
+      [from[0] - acrossX, from[1] - acrossY],
+    ];
+    knockOut(context, beam);
+    wash(context, beam, [70, 58, 48], random, { alpha: 0.97, layers: 1, grains: 2, edge: 0.3 });
+    planks(context, beam, unit * thick * 0.6, Math.atan2(stepY, stepX), random, { alpha: 0.7 });
+    contour(context, beam, unit * 0.003, light, random);
+  }
+  const well: Point = [width * 0.17, height * 0.8];
+  const wellWide = unit * 0.16;
+  const drum: Point[] = [
+    ...ellipseArc(well, wellWide / 2, wellWide * 0.12, 0, Math.PI),
+    ...ellipseArc([well[0], well[1] - wellWide * 0.45], wellWide / 2, wellWide * 0.12, Math.PI, 0),
+  ];
+  knockOut(context, drum);
+  wash(context, drum, [110, 106, 98], random, { alpha: 0.97, layers: 1, grains: 3, edge: 0.4 });
+  courses(context, drum, wellWide * 0.08, random, { long: 2 });
+  lay(context, drum, random, {
+    angle: 1.3,
+    spacing: unit * 0.003,
+    alpha: 0.7,
+    density: (x) => (x > well[0] ? 0.9 : 0.2),
+  });
+  const mouth = ellipseArc([well[0], well[1] - wellWide * 0.45], wellWide * 0.44, wellWide * 0.09, 0, Math.PI * 2);
+  wash(context, mouth, [16, 14, 14], random, { alpha: 1, layers: 1, grains: 0, edge: 0 });
+  contour(context, drum, unit * 0.003, light, random);
+  strokes(
+    context,
+    [
+      [
+        [well[0] - wellWide * 0.45, well[1] - wellWide * 0.45],
+        [well[0] - wellWide * 0.45, well[1] - wellWide * 1.2],
+        [well[0] + wellWide * 0.45, well[1] - wellWide * 1.2],
+        [well[0] + wellWide * 0.45, well[1] - wellWide * 0.45],
+      ],
+    ],
+    unit * 0.007,
+    { alpha: 0.95 },
+  );
+  strokes(
+    context,
+    [
+      [
+        [well[0] + wellWide * 0.1, well[1] - wellWide * 1.2],
+        [well[0] + wellWide * 0.1, well[1] - wellWide * 0.7],
+      ],
+    ],
+    unit * 0.0015,
+  );
+  // The people, standing as they stood, the crystal through them: far to near, the nearest turned to the eye.
+  const standing: [
+    number,
+    number,
+    Facing,
+    number,
+    'hang' | 'raise' | 'carry',
+    'coat' | 'skirt' | 'cloak' | 'jacket',
+  ][] = [
+    [0.5, 0.56, 'back', 0.5, 'hang', 'coat'],
+    [0.4, 0.6, 'left', 0.6, 'raise', 'skirt'],
+    [0.58, 0.63, 'right', 0.7, 'hang', 'cloak'],
+    [0.33, 0.78, 'back', 0.85, 'carry', 'jacket'],
+    [0.72, 0.97, 'front', 0.75, 'hang', 'coat'],
+  ];
+  for (const [x, y, facing, growth, arms, dress] of standing) {
+    const foot: Point = [width * x, height * y];
+    const tall = height * 0.66 * ((foot[1] - vanish[1]) / (height - vanish[1]));
+    // Their shadows, long on the setts toward the eye, and the red the crystal casts round them.
+    wash(
+      context,
+      ellipseArc([foot[0] + tall * 0.12, foot[1] + tall * 0.03], tall * 0.3, tall * 0.05, 0, Math.PI * 2),
+      INK,
+      random,
+      { alpha: 0.6, layers: 1, grains: 0, edge: 0 },
+    );
+    lightPool(context, [foot[0], foot[1] - tall * 0.3], tall * 0.6, [150, 36, 40], 0.35, 1);
+    const drawn = person(
+      context,
+      { foot, tall, facing, arms, dress, light, cloth: [76, 72, 68], skin: [150, 140, 128], lean: 0 },
+      random,
+    );
+    overgrown(context, drawn, tall, growth, light, random);
   }
   context = layers.near;
-  // Near shards at the plate's foot, nearest and largest, and the near wall's broken end at the right.
-  cluster(context, [width * 0.06, height * 1.02], -Math.PI / 2 + 0.35, height * 0.42, 6, random, unit);
-  const near = wall(context, width * 0.86, width * 1.04, height * 1.02, height * 0.85, random, unit, seed + 2);
-  cluster(context, near[2] ?? [width * 0.9, height * 0.4], -Math.PI / 2 - 0.5, height * 0.2, 4, random, unit);
-  inkedEdges(context, width, height, random, 0.85);
-  spatter(context, width, height, random, 8, INK);
+  // A broken doorway at the left near the eye, its jamb and a fallen lintel; rubble and a cluster at the right.
+  const jamb: Point[] = [
+    [-9, height + 9],
+    [-9, -9],
+    [width * 0.07, -9],
+    [width * 0.075, height * 0.2],
+    [width * 0.065, height * 0.32],
+    [width * 0.08, height * 0.45],
+    [width * 0.085, height + 9],
+  ];
+  knockOut(context, jamb);
+  wash(context, jamb, [40, 38, 36], random, { alpha: 1, layers: 1, grains: 4, edge: 0.4 });
+  courses(context, jamb, unit * 0.05, random, { colour: [10, 10, 10], alpha: 0.7, long: 1.5 });
+  lay(context, jamb, random, { angle: 1.2, spacing: unit * 0.004, alpha: 0.8, cross: [2.4] });
+  scrape(
+    context,
+    [
+      [width * 0.075, height * 0.46],
+      [width * 0.082, height + 9],
+    ],
+    unit * 0.003,
+    random,
+    [150, 150, 146],
+  );
+  for (let stone = 0; stone < 12; stone++) {
+    const spot: Point = [width * between(random, 0.1, 0.9), height * between(random, 0.95, 1.02)];
+    const size = unit * between(random, 0.025, 0.06);
+    const rock: Point[] = Array.from({ length: 6 }, (_none, corner): Point => {
+      const angle = Math.PI + (corner / 5) * Math.PI + between(random, -0.2, 0.2);
+      return [
+        spot[0] + Math.cos(angle) * size * between(random, 0.7, 1.2),
+        spot[1] + Math.sin(angle) * size * between(random, 0.5, 0.9),
+      ];
+    });
+    knockOut(context, rock);
+    wash(context, rock, [56, 54, 52], random, { alpha: 1, layers: 1, grains: 2, edge: 0.4 });
+    lay(context, rock, random, { angle: 0.9, spacing: unit * 0.004, alpha: 0.7, cross: [2.2] });
+    contour(context, rock, unit * 0.003, light, random);
+  }
+  cluster(context, [width * 0.97, height * 1.0], unit * 0.32, -2.0, 7, light, random, 0.4);
+  follow(
+    context,
+    [
+      [
+        [width * 0.86, height],
+        [width, height * 0.82],
+      ],
+    ],
+    random,
+    { width: unit * 0.002, colour: CRYSTAL_DARK, alpha: 0.4 },
+  );
+  nightOver(layers, width, height, light, width * 0.72, 0.85);
+  lightOver(layers, light, unit * 0.35, [230, 228, 220], 0.35);
+  inkedEdges(context, width, height, random, 0.9);
+  spatter(context, width, height, random, 8, darker(INK, 0));
 }
