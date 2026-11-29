@@ -1,5 +1,5 @@
 ---
-id: 367
+id: 380
 title: "Main added a use of a sound cue the branch removed; only the whole test suite caught it after the merge"
 status: open
 type: friction

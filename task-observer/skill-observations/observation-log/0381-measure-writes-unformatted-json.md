@@ -1,5 +1,5 @@
 ---
-id: 368
+id: 381
 title: "tools/music/measure.mjs writes figures Prettier rewrites, so the commit hook refuses them"
 status: open
 type: friction

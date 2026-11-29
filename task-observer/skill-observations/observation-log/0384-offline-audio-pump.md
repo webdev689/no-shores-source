@@ -1,5 +1,5 @@
 ---
-id: 372
+id: 384
 title: "An OfflineAudioContext render that schedules every note up front costs about 10x the game's own cost"
 status: open
 type: friction

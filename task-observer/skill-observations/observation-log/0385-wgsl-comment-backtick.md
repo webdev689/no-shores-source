@@ -1,5 +1,5 @@
 ---
-id: 373
+id: 385
 title: "A backtick inside a WGSL comment ends the TypeScript template string the shader lives in"
 status: open
 type: friction

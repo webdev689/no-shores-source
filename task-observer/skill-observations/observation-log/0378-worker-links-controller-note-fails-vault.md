@@ -1,5 +1,5 @@
 ---
-id: 365
+id: 378
 title: "Workers' notes link a decision note the controller writes later, so their vault check fails until the merge"
 status: open
 type: friction

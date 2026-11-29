@@ -1,5 +1,5 @@
 ---
-id: 366
+id: 379
 title: "Taking one side of a JSON conflict hunk put back 21 entries our branch had deleted"
 status: open
 type: correction

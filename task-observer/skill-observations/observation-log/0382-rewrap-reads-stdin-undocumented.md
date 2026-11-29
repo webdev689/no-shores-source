@@ -1,5 +1,5 @@
 ---
-id: 369
+id: 382
 title: "tools/rewrap/rewrap.py reads cargo xtask repo's output on stdin and hangs when run with file arguments"
 status: open
 type: friction
