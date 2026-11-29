@@ -11,12 +11,14 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #270 A test holds the accounts' health answer to the deploy's commit
-- #277 The game's copy on GitHub Pages starts again at webdev689.github.io
-- #278 The bible matches the code, and dialogue's setting follows the account
-- #281 The dungeon's map is held in the hands on the held map's parchment, still in 3D
-- #286 Armour drops lie at their worn size, and a vault's end walls close up to its arch
-- Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
+  back to it
+- #278 Foes answer every blow, the Breach has a burning sky and music of its own, and the bible matches the code
+- #284 The game's words come down to one word or one statement
+- #285 The landing zones' map is the held map's, and dungeon entrances stand beside the ways, off them
+- #288 A codebase audit: a deck's exit no longer drops a boarder, rooms that trap start over, and twelve more fixes
+- Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once; #287 The main story's first
+  answers
 
 ## Built
 
@@ -43,7 +45,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
   Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
-- **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones.
+- **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
+  Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
@@ -96,6 +99,9 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **#278's push**: it removes the music's cues from `content/audio/freesound.json`, so a push starts the Freesound
+  publish workflow, and the pre-push guard holds it until the owner says "Yes, push with ALLOW_PUBLISH". The branch
+  holds the foes' fix, the Breach's sky and music and the bible's review, unpushed.
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -144,12 +150,22 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The bible's review (#278)**: dialogue's setting kept with the account is tested offline only, not on D1 or in a
-  deployed game; a pace kept only in a browser reaches the account at the player's next change. Unmeasured since the
-  bake grew: Server's 0.17 s median room opening and its patrol file's 1.6 MB. Left for want of a statement to link:
-  [[Attack Visuals Go Beyond the Limits]] from Arts and [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from
-  Lore. A session filed an owner's decision under Claude's calls twice in a day; check the index's sections when adding
-  to it.
+- **#278, tested offline only** (`cargo xtask check` passed on 39fd9ca38; main's sprite-forge commits merged after):
+  - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
+    the Mending, and each answers. Unchecked: a Breach gate straddling its node's square (only the Saltgrass Downs has
+    one), a wave stood in a zone room's first 45 ticks before the gate's ground is baked, and the new locate rule on
+    tall ramps. The Mending's Penitents answer no blow by its rules; if the owner's report meant them, it is theirs.
+  - The Breach's sky: pictured headless, not seen on a real GPU; its frame cost unmeasured (the probe cannot reach a
+    run). The overhead smoke is soft, embers show only behind the run's pieces, and the court's throne crystals poke
+    into the interface (before this change).
+  - The Breach's music: measured offline, heard by no one. The renders of each piece's first 30 s are not in the repo:
+    `node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them. The 21 music picks' files stay on R2,
+    referenced by nothing.
+  - Left for want of a statement to link: [[Attack Visuals Go Beyond the Limits]] from Arts and
+    [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from Lore.
+  - Dialogue's setting kept with the account: not run on D1 or in a deployed game; a pace kept only in a browser
+    reaches the account at the player's next change. Unmeasured since the bake grew: Server's 0.17 s median room
+    opening and its patrol file's 1.6 MB.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
