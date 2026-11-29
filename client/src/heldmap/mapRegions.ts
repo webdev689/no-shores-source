@@ -9,7 +9,7 @@ import type { HoverSaid, WaterJudge } from './heldMapAsk.ts';
 import { LIGHT_INK, PARCHMENT, type Painter, word } from './mapLetters.ts';
 import { FACE, INK } from './mapKey.ts';
 import { PORT_PX } from './mapLayout.ts';
-import { difficultyColour, type MapWaters } from './watersWash.ts';
+import { difficultyColour, type MapWaters, shutCells } from './watersWash.ts';
 
 /** The card a hovered name shows on, units at the lettering's scale 1: its title's and caption's sizes, the room
  *  round its words, its inner rule's inset, its corner diamonds' half width, and how far over the point it stands. */
@@ -170,6 +170,14 @@ export class MapRegions {
   lit: { readonly region: MapRegion; readonly x: number; readonly y: number } | null = null;
   /** The map's view and place the name was stood by. */
   private seenOn = '';
+
+  /** The cells of `waters` shut on the map: every water of an unnamed island's, and the land inside its regions. */
+  shutCells(waters: MapWaters, field: { readonly island: Uint8Array }): Uint8Array {
+    const locked = waters.waters.filter((water) => !this.names[water.id]);
+    const outlines = this.all.filter((region) => locked.some((water) => water.id === region.island));
+    const lands = [...new Set(outlines.map((region) => region.outline))].map((outline) => insideCells(waters, outline));
+    return shutCells(waters, field, new Set(locked.map((water) => water.continent)), lands);
+  }
 
   /** The region of the ship's island (at `ship`, judged by the waters' rules) whose land lies under a world point. */
   under(
