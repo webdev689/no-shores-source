@@ -21,11 +21,11 @@ Claude's choices in building [[The Compendium Becomes Destiny 2's Collections an
 | Found and not | A thing found stands bright in its rarity's frame; one not found stands dark and dimmed, its shape shown, as Destiny's | The owner's "unobtained/obtained" |
 | A tile's card | Hovered or focused, a card names it, its rarity, whether it is found, and where it comes from | "It also shows source to aquire" |
 | Weapons | By where they come from: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons, the Breach, each holding the 18 kinds; then the houses' named weapons and the Atheric weapons | Most weapons are rolled, so a kind from a place is what is found; the named ones each are |
-| Armour | The same places, each its four pieces and a cloak; then the houses' pieces and capes and the Atheric armour | As weapons |
+| Armour | The same places, each its four pieces; then the houses' pieces and capes, the named armour and cloaks, and the Atheric armour | As weapons; no place rolls a cloak, so cloaks stand among the named pieces |
 | Ship | Its hulls, its modules' kinds from Normal to Atheric, the named modules, and its dress | What the Shipyard and salvage give |
 | Cosmetics | Dyes, horses' coats and bardings | What the Appearance screen wears |
 | Materials | Every currency and material: its icon, its name, how much is held, and where it comes from; one never held dimmed | The owner's "folding materials and currencies into this" |
-| What counts as found | An emblem, a cosmetic, a hull or a piece of dress kept; a weapon or armour kind from a place once held at Magic or above; a named piece once held; a material once held | Destiny's Collections remembers what was ever had; a rolled piece's look is its place's from Magic up |
+| What counts as found | An emblem, a cosmetic, a hull or a piece of dress kept; a weapon or armour kind from a place once held at Magic or above; a named piece once held; a ship module's kind at a rarity once held; a material once held | Destiny's Collections remembers what was ever had; a rolled piece's look is its place's from Magic up |
 | The record | Kept on the character from the first time it holds the thing, so selling or dismantling loses nothing; what a character holds as this arrives counts at once | Destiny's Collections never forgets |
 | Emblems | Worn from their tile, as from the Appearance screen | One place to see them and wear them |
 | The new mark | Destiny's diamond on a lore chapter found and unread, as before, and on a title earned and not yet seen | As the lore's |
