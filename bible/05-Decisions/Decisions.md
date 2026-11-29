@@ -20,6 +20,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Music Repeats Less, Patrol Zones First]]
 - [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
 - [[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]
+- [[A Lamp Is Lit After Its Fight, and a Failed Way On Stays in the Zone]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]

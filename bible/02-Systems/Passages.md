@@ -192,8 +192,13 @@ passages' own pieces standing in it with their solids.
   room lights that lamp for them as they come, and a company's route stands its guard down, its deal done and paying
   no one (`stand_down_guard`); a public room's guard stands. The fourth lamp, depth 20, is no begin.
 - **Going on** is asked within 4 m of an onward mouth, once the zone's deal was done while the player was in it, or
-  at once from a Gauntlet; the dive is in the next zone from then, and the host moves the player there. Joining any
-  room that is not the dive's zone ends the dive and loses its haul. The sea is not such a room: it never ends a
+  at once from a Gauntlet; the dive is in the next zone from then, and the host moves the player there. Until it
+  comes there it remembers the zone it went on from (`Dive::from`): should the next zone fail them (full, the week
+  turned, its ground not laid), the page joins the zone left again, whose room takes the dive back as it was there
+  (`step_back`, the server's join alike), and says why
+  ([[A Lamp Is Lit After Its Fight, and a Failed Way On Stays in the Zone]]); a company's route room holds four, so a
+  fifth member going on is told it is full and stays. A trip out of a zone that fails joins the zone again. Joining any
+  other room that is not the dive's zone ends the dive and loses its haul. The sea is not such a room: it never ends a
   dive, only marks it as kept by the sea (`Dive::sailed`), and the dive is judged in whatever room the character
   next lands in; a homeward one landed by sea in its patrol zone keeps its haul and stands where it landed. A respawn
   asked for in a zone empties the haul, losing the Vestiges still lying for the player with it, and stands the
@@ -250,7 +255,7 @@ passages' own pieces standing in it with their solids.
 | Hold | Its ring (a piece at its first spot, 6 m round, drawn on the floor) is held 90 s by a living player; a wave every 30 s, once the last is down |
 | Hunt | The marked band, "The Marked", an Elite, leading it on a round of the spots, is down |
 | Reckoning | Its three collectors, each named "Collector", are down; each, once a player comes within 12 m, runs to the spot farthest from them |
-| Gauntlet | A player whose dive is here and not done, having stood within 6 m of the arrival this round, reaches the farthest onward mouth (marked in the sites, `Sites::far_mouth`); past 90 s from each one's arrival (an account's first in the zone this round, whatever dive it comes on, so a reload keeps it) or the round's start, the later, it is late, and pays no cache; the page's seconds left run the same |
+| Gauntlet | A player whose dive is here and not done, having stood within 6 m of the arrival this round, reaches the farthest onward mouth (marked in the sites, `Sites::far_mouth`), or goes on through it; past 90 s from each one's arrival (an account's first in the zone this round, whatever dive it comes on, so a reload keeps it) or the round's start, the later, it is late, and pays no cache; the page's seconds left run the same. Each runner is done as they reach it (`reach_far_mouth`), paid at once if in time; the round is done once one has and no runner set out is still in their time |
 | Ambush | Its three waves are beaten, each called as the last is down; its mouths are barred until then |
 | Sever | Its three tally posts, struck as foes standing still at their pieces and drawn as the posts alone, are broken; each is guarded |
 
@@ -261,11 +266,15 @@ player but 12 m from every one, each hunting the nearest player. A wave's foe, a
 floor at the navmesh's point nearest its place, never on a dungeon's rock or on a solid's top. Done, the deal has it
 done for the dive of each player in the zone, opening their mouths, and pays its cache, once a dive, to those who took
 part: who brought down one of its foes, lit a dead lamp, opened the reliquary, gathered a node of the vein, held the
-ring or reached the far mouth, the part kept by account, so a player back under a new number after a reload keeps it;
-only they count it toward the passages' bounties and the Atheric bounties. In a public
+ring or reached the far mouth, the part kept by account, so a player back under a new number after a reload keeps it,
+and one away as the deal was done is paid as they come back; only they count it toward the passages' bounties and the
+Atheric bounties. A hold ends as its player is hurt, measured from the health it found last, so a heal hides no hit;
+the zone's most foes and its great foes' health count only the players its room keeps, never a joiner not yet let
+in. In a public
 room it begins again 60 s on, its guards and targets standing again, its bands as the players there now make room for (a
 Hunt's marked band always among them), the rest standing again as more come; a player who came after it was done goes on
-once that round is done. A company's room does not begin again, and a member who comes after it was done finds it done.
+once that round is done. A company's room does not begin again, and a member who comes after it was done finds it done;
+one whose dive downed a lamp's guard before a reload finds it down still in a room stood afresh.
 
 ## Rewards
 
@@ -278,7 +287,9 @@ once that round is done. A company's room does not begin again, and a member who
   A zone takes one player about three and a half minutes over about six foes (`room::deal_measure_tests`), so its
   cache, the passages' main pay, is sized for that and a third more, which with its foes' share of a kill keeps the
   passages inside the band at every depth a player plays for its pay ([[Activities]], "The band").
-- **A lamp lit** (E held 2 s within 3 m of its plinth, once its guard is down, each player for themselves) keeps the
+- **A lamp lit** (E held 2 s within 3 m of its plinth, once its guard is down and the deal done for the player's dive,
+  each player for themselves; one who came after its fight waits for the next round's, told "Done before you came")
+  keeps the
   haul: items as found, Vestiges carried or to the vault or the mail, materials added. The day's first lamp lit on an
   island whose zone's foes stand within three levels of the player pays a dungeon of the day's clear and a sure
   Vestige in a Boss's colours; the first time each week each lamp of an island is lit pays its week's lamp, a sure
@@ -421,16 +432,16 @@ The page says only what a choice or an act needs, in short words:
   through it once open. E held at the lamp lights it, its prompt ringed as the room counts the hold, with its second
   line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. The fourth lamp standing cold
   for one on Lanternfall's last step says "Light the lamp" ("The Tithe come while you hold"), and the tracker "Light
-  the cold lamp". E held at a dead lamp ("Kindle the dead lamp") kindles it; one lit already is passed over for a mouth beside it. A vein's six
-  nodes stand as the island's resource nodes do, drawn where the room stands them for the player and gathered by E held,
-  under ground among the dungeon's figures. A begin at a lamp lays the lamp's zone the room begins it at (the mouth's
-  place among the mouths, or the last). E let go ends a hold, as a gather's. The haul stands on the right while anything
-  is carried, its first five lines and then "and 4 more" (on a phone's narrow view two, under the tracker), no wider
-  than the view, with "Lost if you fall or leave"; the leave held adds "What you carry is lost"; a respawn that empties
-  it says "What you carried is lost." The cold lantern found stands a moment low in the view (on a narrow one in the
-  haul's place), its name in the Atheric colour and its words. Home asked again once the dive has turned homeward goes
-  home at once. The place's line reads "Passage"; a company member in one is "In the passages", and Go to them says to
-  go in at a mouth.
+  the cold lamp". E held at a dead lamp ("Kindle the dead lamp") kindles it; one lit already is passed over for a mouth
+  beside it. A vein's six nodes stand as the island's resource nodes do, drawn where the room stands them for the player
+  and gathered by E held, under ground among the dungeon's figures. A begin at a lamp lays the lamp's zone the room
+  begins it at (the mouth's place among the mouths, or the last). E let go ends a hold, as a gather's. The haul stands
+  on the right while anything is carried, its first five lines and then "and 4 more" (on a phone's narrow view two,
+  under the tracker), no wider than the view, with "Lost if you fall or leave"; the leave held adds "What you carry is
+  lost"; a respawn that empties it says "What you carried is lost." The cold lantern found stands a moment low in the
+  view (on a narrow one in the haul's place), its name in the Atheric colour and its words. Home asked again once the
+  dive has turned homeward goes home at once. The place's line reads "Passage"; a company member in one is "In the
+  passages", and Go to them says to go in at a mouth.
 - **The pieces** stand as the deal stands for the player (`PieceState`): a mouth open or shut, the lamp and the dead
   lamps lit (gold) or cold (grey), a tally post whole or broken, the reliquary shut or opened. Above ground they are
   the islands' kit's `passage` modules, placed in the hollow (`withPieces`), a lamp's and a dead lamp's lantern (the
