@@ -1,5 +1,6 @@
 // The Compendium's Materials: every currency and material, its icon the inventory's glyph, its name, how much is held
-// and where it comes from; one never held (the rules keep `material:<name>` once one is) stands dim.
+// and where it comes from; one never held (the rules keep `material:<name>` once one is, `Titles.md`) stands dim.
+import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 import type { GearState } from '../../network/gearMessages.ts';
 import { RESOURCE_COUNT, STOCK_NAMES, resourceName, resourceWords } from '../../player/gear.ts';
 import type { Glyph } from '../gearCards.ts';
@@ -8,35 +9,43 @@ import { shapesSvg } from '../npc/npcMarks.ts';
 import { SHIP_MATERIALS } from '../shipGear.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 
-/** A material's name as the rules may key it: as shown, or in lower case joined by underscores. */
-const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-
 /** Each stock's glyph and where it comes from, in `stocks`' order (`asks.rs` dismantling, `clears.rs`, `breach.rs`). */
-const STOCKS: readonly { readonly glyph: Exclude<Glyph, 'item'>; readonly from: string }[] = [
-  { glyph: 'weapon-fragments', from: 'Dismantling a weapon gives them; they buy weapon nodes.' },
-  { glyph: 'armor-fragments', from: 'Dismantling armour gives them; they buy armour nodes.' },
+const STOCKS: readonly { readonly glyph: Exclude<Glyph, 'item'>; readonly rule: string; readonly from: string }[] = [
+  {
+    glyph: 'weapon-fragments',
+    rule: 'weapon_fragments',
+    from: 'Dismantling a weapon gives them; they buy weapon nodes.',
+  },
+  { glyph: 'armor-fragments', rule: 'armor_fragments', from: 'Dismantling armour gives them; they buy armour nodes.' },
   {
     glyph: 'weapon-essence',
+    rule: 'weapon_essence',
     from: "Dismantling a fine weapon, the week's first Elite and Abyss clears and the Breach's chests give it.",
   },
   {
     glyph: 'armor-essence',
+    rule: 'armor_essence',
     from: "Dismantling fine armour, the week's first Elite and Abyss clears and the Breach's chests give it.",
   },
-  { glyph: 'fruit', from: 'Grows from the XP you earn past level 20; eaten, it grows every piece you wear.' },
+  {
+    glyph: 'fruit',
+    rule: 'fruit',
+    from: 'Grows from the XP you earn past level 20; eaten, it grows every piece you wear.',
+  },
 ];
 
-/** One material as a thing held or not. */
+/** One material as a thing held or not; `rule` is its name in the rules' `material:<name>` key. */
 function material(
   gear: GearState | null,
   key: string,
+  rule: string,
   name: string,
   held: number,
   source: string,
   icon: Entry['icon'],
 ): Entry {
   const kept = gear?.collected ?? [];
-  const found = held > 0 || kept.includes(`material:${name}`) || kept.includes(`material:${slug(name)}`);
+  const found = held > 0 || kept.includes(`material:${rule}`);
   return { id: `compendium-material-${key}`, name, rarity: 0, kind: 'Material', found, held, source, icon };
 }
 
@@ -54,6 +63,7 @@ export function materialSections(context: CompendiumContext): Section[] {
         material(
           gear,
           'aurem',
+          'aurem',
           'Aurem',
           gear?.aurem ?? 0,
           'Paid by bounties, missions, public events and every sale; spent at every counter.',
@@ -61,6 +71,7 @@ export function materialSections(context: CompendiumContext): Section[] {
         ),
         material(
           gear,
+          'shapes',
           'shapes',
           'Shapes',
           gear?.shapes ?? 0,
@@ -76,6 +87,7 @@ export function materialSections(context: CompendiumContext): Section[] {
           material(
             gear,
             stock.glyph,
+            stock.rule,
             STOCK_NAMES[index] ?? '',
             gear?.stocks[index] ?? 0,
             stock.from,
@@ -85,6 +97,7 @@ export function materialSections(context: CompendiumContext): Section[] {
         material(
           gear,
           'ammo-crate',
+          'crates',
           'Ammo crate',
           gear?.crates ?? 0,
           "Bought at the Weaponsmith's counter; it fills a Ranged weapon's ammunition.",
@@ -98,6 +111,7 @@ export function materialSections(context: CompendiumContext): Section[] {
         material(
           gear,
           `resource-${index}`,
+          `resource:${resources.resources[index]?.id ?? ''}`,
           resourceName(index),
           gear?.resources[index] ?? 0,
           `${resourceWords(index)} Gathered in its island's patrol areas.`,
@@ -111,6 +125,7 @@ export function materialSections(context: CompendiumContext): Section[] {
         material(
           gear,
           `ship-${index}`,
+          `ship:${name.toLowerCase()}`,
           name,
           gear?.ship?.stocks[index] ?? 0,
           'Found at sea; dismantling a module gives some back.',

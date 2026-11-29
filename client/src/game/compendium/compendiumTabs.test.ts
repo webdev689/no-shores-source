@@ -209,7 +209,7 @@ test('weapons are found by kind and place once collected or held at Magic, and n
 
 test("armour holds each place's four pieces, then the houses', the Atherics and the named; ship, cosmetics and materials count what is kept", () => {
   const gear = state({
-    collected: ['item:breach:torso', 'material:Brineglass'],
+    collected: ['item:breach:torso', 'material:resource:brineglass'],
     aurem: 120,
     cosmetics: [16],
     ship: { fleet: [{ hull: 1, name: [], named: false, dress: [] }], dresses: [], stocks: [3] } as never,
