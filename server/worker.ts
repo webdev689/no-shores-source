@@ -12,6 +12,17 @@ import { delveAsk } from './delveHost.ts';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
 import { Keeper, partFrom, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
 import { keptRoomOn } from './keptRoom.ts';
+import { landOn } from './islandLanding.ts';
+import {
+  AGAIN,
+  ELSEWHERE,
+  LAND_WAIT_MS,
+  MINUTE_MS,
+  PRESENT_EVERY_MS,
+  RENAMED_EVERY_MS,
+  RUN_LINGER_MS,
+  SHUT,
+} from './roomTimes.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
 import { openPassageRoom, passagesOf, websOn } from './passageHost.ts';
 import {
@@ -43,30 +54,6 @@ interface Env {
   /** The accounts' keeper of characters (`accounts/worker.ts`), through a service binding. */
   readonly ACCOUNTS: Service<CharacterKeeper>;
 }
-
-/** A minute, milliseconds: the rooms' clock (`gear::clock`) counts in them. */
-const MINUTE_MS = 60_000;
-
-/** How long an emptied run's room stays as its company left it, through a dropped connection, before it is
- *  forgotten. */
-const RUN_LINGER_MS = 60_000;
-
-/** How often the sea says again who is there: half of how long the accounts keep its word. */
-const PRESENT_EVERY_MS = 30_000;
-/** How often a player's token, sent again, names them anew at most. */
-const RENAMED_EVERY_MS = 5_000;
-
-/** How long a sea island's dungeon holds a player for the sea's word that they landed: a token's wait, a claim's own
- *  waits, and the sea's answer. */
-const LAND_WAIT_MS = 20_000;
-
-/** The close code for a player whose character joined another room. */
-const ELSEWHERE = 4001;
-/** The close code for a player the room turns away and tells why: its gate shuts to their character, or its node is
- *  locked. */
-const SHUT = 4003;
-/** The close code for a player a run cannot keep for now, the accounts not answering: the page joins again. */
-const AGAIN = 1013;
 
 /**
  * One room on Cloudflare: a Durable Object for each room's name (`roomNames.ts`), keeping the room in WebAssembly:
@@ -265,7 +252,8 @@ export class RoomHost extends DurableObject<Env> {
         const owned = this.guarded(() => this.room.own(player, account), false);
         // Kept, a run's player plays; a sea island's dungeon's waits on the sea's word that they are landed.
         if (owned && !this.name.startsWith('sea-dungeon-')) this.guarded(() => this.room.hold(player, false), false);
-        if (owned && this.island) void this.landOn(this.island, player, account);
+        const landing = { name: this.name, ashore: this.ashore, room: this.room, guard, letGo: this.letGo };
+        if (owned && this.island) void landOn(this.env.ROOMS, this.island, player, account, landing);
         if (owned) this.shore.own(player, account, seaRoom(this.name));
         if (owned) void this.aboard?.owned(player, account);
         return owned;
@@ -390,30 +378,6 @@ export class RoomHost extends DurableObject<Env> {
       this.guarded(() => this.room.standAtSpawn(held.player), false);
   }
 
-  /** Asks the sea whether a player's account is landed on this room's island: landed, they may scavenge and gather, a
-   *  new landing a new visit, and in its dungeon play; not, they are let go. A sea that does not answer lets nobody go
-   *  from the island, and lands nobody; its dungeon lets them go to join again, as it plays no one the sea has not
-   *  answered for. */
-  private async landOn(
-    island: { readonly id: number; readonly seed: string; readonly sea: string },
-    player: number,
-    account: string,
-  ): Promise<void> {
-    const landed = await this.env.ROOMS.getByName(island.sea)
-      .landed(island.id, island.seed, account)
-      .catch(() => null);
-    if (landed !== null && landed > 0) {
-      this.ashore.add(player);
-      this.guarded(() => this.room.hold(player, false), false);
-      this.guarded(() => this.room.land(account, landed), false);
-      return;
-    }
-    const dungeon = this.name.startsWith('sea-dungeon-');
-    const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
-    if (socket && landed === 0) this.dismiss(socket, 1008, 'your ship does not lie at this island');
-    else if (socket && dungeon) this.dismiss(socket, AGAIN, 'the sea did not answer');
-  }
-
   private message(socket: WebSocket, message: string | ArrayBuffer): void {
     const held = this.players.get(socket);
     // A flood still arriving when its socket was let go of costs nothing more.
@@ -474,6 +438,12 @@ export class RoomHost extends DurableObject<Env> {
   }
 
   /** Closes a socket and takes its player out at once, so no snapshot is sent to it while it closes. */
+  /** Lets a player go by their number, if their socket is still here. */
+  private readonly letGo = (player: number, code: number, reason: string): void => {
+    const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
+    if (socket) this.dismiss(socket, code, reason);
+  };
+
   private dismiss(socket: WebSocket, code: number, reason: string): void {
     this.left(socket);
     socket.close(code, reason);
