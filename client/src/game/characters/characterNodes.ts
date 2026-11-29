@@ -237,7 +237,7 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
   const lit = ui.hovered(id);
   const keyed = ui.focused(id) && ui.keyFocused;
   const base = bannerHeight(fit);
-  const height = chosen ? base + 12 : base;
+  const height = chosen ? chosenHeight(base) : base;
   const across = chosen ? width : width - 18;
   const said = slotWords(kept, shown.placeName);
   const cells = Math.max(SIGN_CELLS, Math.floor((across * SIGN_CELLS) / height));
@@ -304,7 +304,9 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
             : { width: 1, colour: 'rgba(5,6,8,0.9)' },
         opacity: kept || chosen || lit ? 1 : 0.8,
         children: [
-          kept ? emblemNode(said.emblem, 'banner', cells, across, height) : { width: across, height },
+          kept
+            ? emblemNode(said.emblem, 'banner', cells, (cells * height) / SIGN_CELLS, height)
+            : { width: across, height },
           // Not chosen, a banner sits back under a shade; hovered, it is lit again.
           kept &&
             !chosen &&
@@ -317,8 +319,11 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
   };
 }
 
-/** A banner's height, the chosen one's a step more. */
-const bannerHeight = (fit: Fit): number => (fit.large ? 84 : fit.short || fit.narrow ? 58 : 72);
+/** A banner's height, a whole multiple of its emblem's small cells: 48 in a short or narrow view, its fine drawing at
+ *  once, else 72. */
+const bannerHeight = (fit: Fit): number => (fit.short || fit.narrow ? 48 : 72);
+/** The chosen banner's height: a step more, to the fine drawing's 96, where that is not already shown. */
+const chosenHeight = (base: number): number => (base === 72 ? 96 : base);
 
 /** Four quiet banners while the four are asked for. */
 const waitingNodes = (width: number, fit: Fit): Node[] =>

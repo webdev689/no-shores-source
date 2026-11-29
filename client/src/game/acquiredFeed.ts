@@ -140,7 +140,7 @@ export class AcquiredFeed {
     if (gain.banner !== undefined)
       return pixelNode(`banner ${gain.banner}`, bannerSvg(gain.banner), BANNER_PX, ...BANNER_PX);
     if (gain.icon !== null) return svgNode(`gain ${gain.key}`, gain.icon, size);
-    if (gain.emblem !== null) return emblemNode(emblemOf(gain.emblem), 'sign', size, size, size);
+    if (gain.emblem !== null) return emblemNode(emblemOf(gain.emblem), 'sign', 24, size, size);
     const seal = titleOf(gain.seal);
     if (seal) return emblemNode(sealEmblem(seal), 'sign', 24, size, size);
     const glyph = gain.glyph === 'item' ? 'empty' : gain.glyph;

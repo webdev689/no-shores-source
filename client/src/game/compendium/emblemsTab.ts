@@ -80,7 +80,8 @@ export function emblemSections(context: Pick<CompendiumContext, 'gear' | 'sizes'
       source,
       worn: isWorn,
       wear: found ? { kind: ASKS.wearEmblem, item: number } : null,
-      icon: (size) => emblemNode(emblem, 'sign', 24, size, size),
+      // The sign as large as it stands whole in its tile: its fine drawing fills a wide tile's 48 px.
+      icon: (size) => emblemNode(emblem, 'sign', 24, size + 8, size + 8),
       card: (): Node => {
         const card = emblemCard(emblem, found, isWorn, context.sizes);
         const said = found ? source : `Not found yet. ${source}`;

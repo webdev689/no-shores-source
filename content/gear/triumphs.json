@@ -13,8 +13,8 @@
         ],
         "ink": "#d9e6ff",
         "accent": "#5b7fc4",
-        "pattern": "stars",
-        "motif": "tentacle"
+        "texture": "stars",
+        "icon": "deep"
       },
       "triumphs": [
         {
@@ -160,8 +160,8 @@
         ],
         "ink": "#e05a5a",
         "accent": "#9fd6d0",
-        "pattern": "waves",
-        "motif": "spire"
+        "texture": "waves",
+        "icon": "spire"
       },
       "triumphs": [
         {
@@ -296,8 +296,8 @@
         ],
         "ink": "#f3cf6a",
         "accent": "#e9e4d9",
-        "pattern": "waves",
-        "motif": "lighthouse"
+        "texture": "waves",
+        "icon": "beacon"
       },
       "triumphs": [
         {

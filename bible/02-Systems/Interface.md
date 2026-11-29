@@ -899,8 +899,8 @@ DFO's timer hourglass in a sunk well, edged in brass under the pointer, which st
 down; pressed, or T, it drops the timers from the Journal's top
 ([[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]). Under them, the whole width of
 the menu, stands the player's banner ([[The Menu's Tabs Fill Its Top, Its Banner Under Them]]): their emblem drawn to
-the banner's width at three times its cells, so it is never cut off, their name, the title they wear under it
-([[Titles]]), and their level, Prestige and Defense over it,
+the banner's width at four times its small cells (its fine drawing at twice, 96 px high), so it is never cut off,
+their name, the title they wear under it ([[Titles]]), and their level, Prestige and Defense over it,
 and their Aurem at its end, left blank on the Inventory, which shows it. Once shown it stays, though the room's word
 goes; only its numbers wait for it. It unfolds as every window does; the world behind is dimmed, the pointer is free,
 the game's keys and the HUD under it rest, and the focus stays within it, marked in white. Its window is modal: Tab, the
@@ -1938,13 +1938,37 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
 
 ## Emblems
 
-An emblem is a sign 24 cells square and the nameplate it heads, 120 by 24, whose left square is the sign's own ground,
-as Destiny's are ([[Cosmetics Follow Destiny, Shown in Many Places]]). Each is drawn in the page from its colours, a
-pattern and a sign of up to 16 cells (`emblemArt.ts`, `emblemMotifs.ts`), never from a picture, and shown only at whole
-multiples. Behind a row or a header, its band runs the nameplate on, unframed, and the colour it ends in fills on past
-it; the menu's banner carries its pattern the whole way, as Destiny 2's heads its character screen. It shows on the
-Roster's rows, the menu's banner and Inspect's, another player's details, the company on the heads-up display, the
-Appearance button's corner and screen, and the Tailor's wares.
+An emblem is a sign and the nameplate it heads, whose left square is the sign's own ground, as Destiny's are
+([[Cosmetics Follow Destiny, Shown in Many Places]]). Each is drawn in the page, never from a picture, at two sizes from
+the same art ([[The Emblems Are Gone Through One by One]]): the fine, a sign 48 cells square and a nameplate 240 by 48,
+wherever it stands 48 px high or more in whole multiples of 48, and the small, a sign 24 square and a nameplate 120 by
+24, everywhere else; each is shown only at whole multiples of its cells, so a sign asked for at another size stands at
+the most whole size it holds (`emblemNode`). Its art (`emblems.json`, a seal's in `triumphs.json`) is its two ground
+colours, its ink and accent, a texture, an icon, and a scene where it has one:
+  - **The sign** (`emblemSign.ts`): its icon is pixel art 32 cells square (`emblemIcons.ts`, `emblemLandmarks.ts`):
+    the plain sail, the Founder's laurel and star, an oar, a bell, a spyglass, a wheel, a star, a crown, each island's
+    landmark ([[Cities]]), the Steward's spire for the Breach's two, a broken seal, the deep's maelstrom, the three
+    houses' marks and the Tailor's six. The small sign folds it two cells to one, keeping every line and glint. Lit
+    from the upper left: an outline, its edges toward the light lit and away from it shaded, its body falling from a
+    light mid-tone to a shaded one, a shadow cast down and right, and a soft light behind it.
+  - **The ground** (`emblemGround.ts`): its two colours fall through five bands whose edges are dithered, darkening
+    in dithered steps toward the nameplate's end; over it a fine texture (waves, stars, grain, weave, planks, stone,
+    scales, rays, mist, stripes or chevrons), and toward a nameplate's or banner's end a scene where it has one (a
+    horizon, isles, a skyline or peaks), come in through a dithered edge. Every cell of the ground is kept dark enough
+    that the game's light words over it read at 4.5 to 1 or better.
+  - **The frame**: a cell wide, a second finer one inside it in the fine drawing, lit along its top and left, shaded
+    along its foot and right.
+  - **The Hard Breach's emblem moves** (Forged in the Vale): red embers rise from its foot and drift right across its
+    banner and sign, a loop of twelve frames at eight a second; each frame is its own picture, laid in the atlas once
+    and kept, and with reduced motion it stands on its first.
+
+Behind a row or a header, its band runs the nameplate on, unframed, and the colour it ends in fills on past it; the
+menu's banner carries its texture the whole way, as Destiny 2's heads its character screen, 96 px high in its fine
+drawing. It shows on the Roster's rows, the menu's banner and Inspect's, character select's slots (72 px, the chosen
+96), another player's details, the company on the heads-up display, the Appearance button's corner and screen, the
+Compendium's Emblems and Titles tabs, the keepers' crests (48 or 72 px), toasts, bounty posters, quest cards, the
+Arts page, overhead marks (the sign's middle, cell for cell), a ship's flag (the small sign, a texel a cell across
+and two down) and the Tailor's wares.
 
 
 ## Titles

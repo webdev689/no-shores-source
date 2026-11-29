@@ -383,6 +383,25 @@ test('the layout: one column under 600 wide, the larger step at 1500 by 900', as
   assert.ok(chosen.x > 800, 'down the right');
 });
 
+test("every slot's emblem banner is drawn at a whole multiple of its cells, the chosen one in the fine drawing", async () => {
+  for (const view of [undefined, { width: 1600, height: 960 }, { width: 420, height: 900 }]) {
+    const screen = opened({}, view);
+    await screen.settle();
+    const banners = screen.ui.laid.filter((laid) => laid.node.picture?.key.startsWith('emblem '));
+    assert.ok(banners.length >= 2, 'the kept slots show their banners');
+    for (const { node, box } of banners) {
+      const pixel = node.picture?.pixel;
+      assert.ok(pixel, node.picture?.key);
+      const [across, down] = [box.width / pixel.width, box.height / pixel.height];
+      assert.ok(Number.isInteger(down) && across === down, `${node.picture?.key}: ${across} by ${down}`);
+    }
+    assert.ok(
+      banners.some(({ node }) => node.picture?.pixel?.height === 48),
+      'the chosen in the fine drawing',
+    );
+  }
+});
+
 test('every press is labelled for the screen reader', async () => {
   const screen = opened({ list: () => ({ ...FOUR, developer: true }) });
   await screen.settle();
