@@ -48,11 +48,18 @@ fn a_new_player_keeps_the_start_and_the_founders_and_earns_the_levels_of_charact
 
 #[test]
 fn the_founders_switch_closed_keeps_it_from_new_characters_and_never_takes_it() {
-    assert!(due_now(&EmblemSource::Founder { open: true }, 1, 1));
-    assert!(!due_now(&EmblemSource::Founder { open: false }, 30, 30), "closed: none newly kept");
-    let mut character = Character::starting();
-    character.earn_due();
-    assert!(character.keeps_emblem("founder"), "one kept stays kept as the character is read");
+    // The catalogue as it reads once the file's switch is closed.
+    let mut closed = emblems().to_vec();
+    let founder = closed.iter_mut().find(|emblem| emblem.id == "founder").expect("in the file");
+    founder.source = EmblemSource::Founder { open: false };
+    let mut new = Character::starting();
+    new.emblems.clear();
+    new.earn_due_by(&closed);
+    assert!(!new.keeps_emblem("founder"), "closed: none newly kept");
+    assert!(new.keeps_emblem("plain_sail"), "the start still is");
+    let mut kept = Character::starting();
+    kept.earn_due_by(&closed);
+    assert!(kept.keeps_emblem("founder"), "one kept stays kept as the character is read");
 }
 
 #[test]

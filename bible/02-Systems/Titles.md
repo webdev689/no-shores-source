@@ -8,6 +8,7 @@ code:
   - crates/gear/src/triumphs.rs#count
   - crates/gear/src/triumphs.rs#count_kept
   - crates/gear/src/triumphs.rs#collect_due
+  - crates/gear/src/triumphs.rs#held_keys
   - crates/gear/src/triumphs.rs#wear_title
   - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/plus/titles.ts#TITLES
@@ -27,20 +28,22 @@ one of them is done, worn one at a time and shown under the player's name wherev
   the triumphs in its order.
 - **A triumph** counts a moment the rules name (`moment`) when each of the moment's fields is one of the triumph's
   `when`; a field the moment lacks matches nothing. With `distinct` it counts each different value of that field once;
-  `lore` counts the chapters found of a book (from `Character.lore`). It is done when its count reaches its `target`,
-  and never counts past it.
+  `lore` counts the chapters found of a book (from `Character.lore`), and a title it completes is kept as the chapter
+  is found. It is done when its count reaches its `target`, and never counts past it.
 - **Kept on the character** (`titles`, `title`, `triumphs`, `collected`), left out of a save while empty. A title is
   kept the moment its last triumph is done, for ever; one is worn or none (ask 101: the title's number plus one, 0 to
   take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
   the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
 - **Counted on read.** What the game kept before triumphs counts once as a character is read (`count_kept`): each
-  Breach's Steward laid to rest at a tier (`story.breaches`) counts that tier's Steward triumphs once, and keeps that
-  tier's emblem.
+  Breach's Steward laid to rest at a tier (`story.breaches`) and each house's road finished (`quests.roads`) is a
+  moment, and a triumph's count is raised to how many of them it counts, never added to, so a Steward laid to rest at
+  both tiers counts two toward `again-and-again` however often the character is read. The tier's emblem is kept apart
+  from it, by `keep_breach_emblems_won`.
 - **Where each moment is counted**, with its fields:
 
 | Moment | Where | Its fields |
 |---|---|---|
-| `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run) |
+| `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck or in a sea dungeon, which is none of the named islands; the island's emblem rolls only with it), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run, and for a foe of its gate's Waking) |
 | `run` | each kept player in a run as its cache opens, once a room each (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id) |
 | `seal` | each player in the run as a seal breaks (`break_seal`) | `seal` (litany, weighing, ascent, holdfast), `tier` |
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
@@ -58,12 +61,15 @@ one of them is done, worn one at a time and shown under the player's name wherev
 ## The Compendium's record
 
 `Character.collected` is a sorted set of keys for what a character has ever held, added from what it holds as it is
-read, as every ask is done (with what it held before the ask) and as XP is earned (`collect_due`); nothing leaves it.
+read, as every ask is done (with what it held before the ask), as XP is earned and as a node is gathered
+(`collect_due`); nothing leaves it.
 Its keys, exactly:
 
-- `item:<source>:<kind>`: a rolled weapon, armour piece or cloak held at Magic or above; `<source>` one of `world`,
+- `item:<source>:<kind>`: a rolled weapon or armour piece held at Magic or above; `<source>` one of `world`,
   `dungeon`, `elite`, `abyss`, `sea`, `breach`; `<kind>` the kind's key as the page's `kindKey` names it
-  (`double_daggers`, `sword`, ..., `head`, `torso`, `arms`, `legs`, `cloak`, ...).
+  (`double_daggers`, `sword`, ..., `head`, `torso`, `arms`, `legs`). A cloak is had only named.
+- `module:<kind>:<rarity>`: a ship's module held, `<kind>` one of `guns`, `hull`, `sails`, `rigging`, `<rarity>` one of
+  `normal`, `magic`, `rare`, `legendary`, `atheric`.
 - `named:<id>`: a named piece held, by its id in `content/gear/items.json`.
 - `material:<name>`: a material once held at all; `<name>` one of `aurem`, `shapes`, `weapon_fragments`,
   `armor_fragments`, `weapon_essence`, `armor_essence`, `fruit`, `crates`, `resource:<id>` (an island's resource by its

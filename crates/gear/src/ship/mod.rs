@@ -116,7 +116,7 @@ impl Character {
         traits
     }
 
-    /// Adds experience to it and to every module fitted, each to its last column's.
+    /// Adds experience to it and to every module fitted, each to its last column's; then keeps what its level earns.
     pub fn earn_ship_xp(&mut self, xp: u32) {
         self.ship_xp = self.ship_xp.saturating_add(u64::from(xp));
         for (module, at) in self.items.values_mut() {
@@ -124,6 +124,7 @@ impl Character {
                 module.xp = module.xp.saturating_add(xp).min(module.xp_most());
             }
         }
+        self.earn_due();
     }
 
     /// Pays a ship of a rank (1 Minor to 5 Boss) its player fought sinking or striking: `SINKING_KILLS` land kills of

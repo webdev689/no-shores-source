@@ -5,8 +5,9 @@ use crate::messages;
 use gear::triumphs::{Moment, triumphs};
 use room::{PlayerId, Room};
 
-/// A room's player who has earned Saltwarden and Fathomless, wears Saltwarden, has gathered brineglass twice and
-/// holds Aurem.
+/// A room's player who has earned Saltwarden and Fathomless, wears Saltwarden, has gathered brineglass twice, holds
+/// Aurem, and holds a Magic bow from an Elite Dungeon, Rare guns and the named Gullwing, which the room's own reading
+/// puts in the Compendium's record.
 fn titled() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     let player = room.join().expect("a room with space");
@@ -17,6 +18,14 @@ fn titled() -> (Room, PlayerId) {
         character.count(&Moment::new("gathered", &[("resource", "brineglass")]));
     }
     character.materials.add_aurem(50);
+    let mut bow = gear::Item::new(901, gear::Kind::Bow, gear::Rarity::Magic, 15, gear::Slot::Ranged);
+    bow.source = gear::Source::Elite;
+    let guns = gear::Item::new(902, gear::Kind::Guns, gear::Rarity::Rare, 15, gear::Slot::Guns);
+    let mut gullwing = gear::Item::new(903, gear::Kind::Bow, gear::Rarity::Atheric, 30, gear::Slot::Ranged);
+    gullwing.named = Some("gullwing".to_owned());
+    for item in [bow, guns, gullwing] {
+        character.items.insert(item.id, (item, gear::At::Carried));
+    }
     assert!(room.restore_character(player, &character.to_json()));
     (room, player)
 }
@@ -35,10 +44,12 @@ fn the_titles_the_progress_and_the_record_cross_whole() {
     assert_eq!(progress[brineglass], 2);
     assert_eq!(progress.iter().sum::<u32>(), 2, "nothing else counted");
     let collected: Vec<&str> = gear.collected().expect("collected").iter().collect();
-    assert!(collected.contains(&"material:aurem"), "{collected:?}");
+    for key in ["material:aurem", "item:elite:bow", "module:guns:rare", "named:gullwing"] {
+        assert!(collected.contains(&key), "{key}: {collected:?}");
+    }
 }
 
-/// The client's test reads these bytes (`gearMessages.test.ts`).
+/// The client's test reads these bytes (`titleMessages.test.ts`).
 #[test]
 fn the_titled_gear_for_the_clients_test_is_written() {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");

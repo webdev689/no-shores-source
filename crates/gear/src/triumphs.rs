@@ -6,7 +6,7 @@
 use crate::asks::{Done, Refusal};
 use crate::character::Character;
 use crate::item::Item;
-use crate::kinds::Slot;
+use crate::kinds::Kind;
 use crate::rarity::Rarity;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -150,20 +150,49 @@ const COLLECTED_SOURCES: [crate::source::Source; 6] = {
     [Source::World, Source::Dungeon, Source::Elite, Source::Abyss, Source::Sea, Source::Breach]
 };
 
-/// A snake_case name as serde writes it: a kind's or a source's key.
+/// The keys serde writes for each kind, source and rarity, by its number: made once, as the record is kept on every
+/// kill and ask.
+struct Keys {
+    kinds: Vec<String>,
+    sources: Vec<String>,
+    rarities: Vec<String>,
+}
+
+fn keys() -> &'static Keys {
+    static KEYS: OnceLock<Keys> = OnceLock::new();
+    KEYS.get_or_init(|| {
+        let most = Kind::ALL.iter().map(|kind| *kind as u8).max().unwrap_or_default();
+        let kinds = (0..=most).map(|number| Kind::from_number(number).map(key_of).unwrap_or_default());
+        let sources = crate::source::Source::ALL.map(key_of).into();
+        Keys { kinds: kinds.collect(), sources, rarities: Rarity::ALL.map(key_of).into() }
+    })
+}
+
+/// A name as serde writes it.
 fn key_of(value: impl Serialize) -> String {
     serde_json::to_value(value).ok().and_then(|value| value.as_str().map(str::to_owned)).unwrap_or_default()
 }
 
-/// The Compendium's keys for an item held: `item:<source>:<kind>` for a rolled weapon, armour piece or cloak at Magic
-/// or above, `named:<id>` for a named piece.
-fn item_keys(item: &Item) -> Option<String> {
-    if let Some(named) = &item.named {
-        return Some(format!("named:{named}"));
-    }
-    let worn_kind = item.kind.weapon() || item.kind.armour() || item.kind.slot() == Slot::Cloak;
-    (worn_kind && item.rarity >= Rarity::Magic && COLLECTED_SOURCES.contains(&item.source))
-        .then(|| format!("item:{}:{}", key_of(item.source), key_of(item.kind)))
+/// Writes the Compendium's key for an item held into `key`, answering whether it has one: `named:<id>` for a named
+/// piece, `module:<kind>:<rarity>` for a ship's module, and `item:<source>:<kind>` for a rolled weapon or armour piece
+/// at Magic or above.
+fn item_key(item: &Item, key: &mut String) -> bool {
+    let keys = keys();
+    let kind = keys.kinds[item.kind as usize].as_str();
+    let parts = if let Some(named) = &item.named {
+        ["named:", named.as_str(), "", ""]
+    } else if item.kind.module() {
+        ["module:", kind, ":", keys.rarities[item.rarity as usize].as_str()]
+    } else if (item.kind.weapon() || item.kind.armour())
+        && item.rarity >= Rarity::Magic
+        && COLLECTED_SOURCES.contains(&item.source)
+    {
+        ["item:", keys.sources[item.source as usize].as_str(), ":", kind]
+    } else {
+        return false;
+    };
+    parts.iter().for_each(|part| key.push_str(part));
+    true
 }
 
 impl Character {
@@ -184,20 +213,19 @@ impl Character {
     /// Counts a moment toward every triumph it matches, up to each one's target; then keeps any title it completes.
     pub fn count(&mut self, moment: &Moment<'_>) {
         for triumph in triumphs().filter(|triumph| triumph.counts(moment)) {
-            self.add_progress(triumph, moment, false);
+            self.add_progress(triumph, moment);
         }
         self.keep_titles_due();
     }
 
-    /// One moment's progress on a triumph; `floor` only makes sure it has counted once, as a record kept before
-    /// triumphs is read.
-    fn add_progress(&mut self, triumph: &TriumphDef, moment: &Moment<'_>, floor: bool) {
+    /// One moment's progress on a triumph.
+    fn add_progress(&mut self, triumph: &TriumphDef, moment: &Moment<'_>) {
         let target = triumph.target;
         match &triumph.distinct {
             Some(field) => {
                 let Some(value) = moment.field(field) else { return };
                 let entry = self.triumphs.entry(triumph.id.clone()).or_insert_with(|| Progress::Seen(BTreeSet::new()));
-                // A count kept for a triumph the file has since made distinct starts again as values seen.
+                // A triumph counting values seen keeps no count: one kept as a count starts again as values seen.
                 if matches!(entry, Progress::Count(_)) {
                     *entry = Progress::Seen(BTreeSet::new());
                 }
@@ -213,14 +241,14 @@ impl Character {
                     *entry = Progress::Count(u32::try_from(seen.len()).unwrap_or(u32::MAX));
                 }
                 if let Progress::Count(count) = entry {
-                    *count = if floor { (*count).max(1) } else { count.saturating_add(1) }.min(target);
+                    *count = count.saturating_add(1).min(target);
                 }
             }
         }
     }
 
     /// Keeps each title whose triumphs are all done, for ever.
-    fn keep_titles_due(&mut self) {
+    pub(crate) fn keep_titles_due(&mut self) {
         for title in titles() {
             if !self.titles.contains(&title.id)
                 && title.triumphs.iter().all(|triumph| self.progress(triumph) >= triumph.target)
@@ -230,20 +258,37 @@ impl Character {
         }
     }
 
-    /// What the game kept before triumphs counts once: each Breach's last encounter won at a tier
-    /// (`story.breaches`). Then any title it, or the lore, completes is kept.
+    /// What the game kept before triumphs counts as a character is read: each Breach's Steward laid to rest at a tier
+    /// (`story.breaches`) and each house's road finished (`quests.roads`), once each. A count is raised to what the
+    /// record holds, never added to, so a character read again counts nothing twice. Then any title it, or the lore,
+    /// completes is kept.
     pub(crate) fn count_kept(&mut self) {
-        let won: Vec<(&'static str, &'static str, &'static str)> = crate::breach::BREACHES
+        let won: Vec<[(&'static str, &'static str); 3]> = crate::breach::BREACHES
             .iter()
             .flat_map(|breach| crate::breach::Tier::ALL.map(|tier| (breach, tier)))
             .filter(|(breach, tier)| self.breach_won(breach, *tier))
-            .filter_map(|(breach, tier)| Some((breach.id, tier.key(), breach.encounters.last()?.key)))
+            .filter_map(|(breach, tier)| {
+                Some([("breach", breach.id), ("tier", tier.key()), ("find", breach.encounters.last()?.key)])
+            })
             .collect();
-        for (breach, tier, last) in won {
-            let fields = [("breach", breach), ("tier", tier), ("find", last)];
-            let moment = Moment::new("breach", &fields);
-            for triumph in triumphs().filter(|triumph| triumph.counts(&moment)) {
-                self.add_progress(triumph, &moment, true);
+        let finished: Vec<String> =
+            self.quests.roads.iter().filter(|(_, road)| road.done).map(|(quest, _)| quest.clone()).collect();
+        let roads: Vec<[(&str, &str); 1]> = finished.iter().map(|quest| [("quest", quest.as_str())]).collect();
+        let kept: Vec<Moment<'_>> = won
+            .iter()
+            .map(|fields| Moment::new("breach", fields))
+            .chain(roads.iter().map(|fields| Moment::new("road", fields)))
+            .collect();
+        for triumph in triumphs().filter(|_| !kept.is_empty()) {
+            let counted: Vec<&Moment<'_>> = kept.iter().filter(|moment| triumph.counts(moment)).collect();
+            if triumph.distinct.is_some() {
+                for moment in counted {
+                    self.add_progress(triumph, moment);
+                }
+            } else if !counted.is_empty() {
+                let held = u32::try_from(counted.len()).unwrap_or(u32::MAX);
+                let count = held.max(self.progress(triumph)).min(triumph.target);
+                self.triumphs.insert(triumph.id.clone(), Progress::Count(count));
             }
         }
         self.keep_titles_due();
@@ -255,7 +300,8 @@ impl Character {
         self.collected.extend(keys);
     }
 
-    /// The Compendium's keys of everything held now: each piece's, and each material's held at all.
+    /// The Compendium's keys of everything held now that its record lacks: each piece's, and each material's held at
+    /// all. Each key is written into one buffer and made its own only when new, as this runs on every kill and ask.
     pub(crate) fn held_keys(&self) -> Vec<String> {
         let held = &self.materials;
         let ship = &held.ship;
@@ -274,18 +320,29 @@ impl Character {
             ("ship:heartwood", u32::from(ship.heartwood)),
         ];
         let resources = crate::catalogue::catalogue().resources.iter().zip(&held.resources);
-        let mut keys: Vec<String> = amounts
-            .iter()
-            .filter(|(_, amount)| *amount > 0)
-            .map(|(name, _)| format!("material:{name}"))
-            .chain(
-                resources
-                    .filter(|(_, held)| **held > 0)
-                    .map(|(resource, _)| format!("material:resource:{}", resource.id)),
-            )
-            .collect();
-        keys.extend(self.items.values().filter_map(|(item, _)| item_keys(item)));
-        keys
+        let (mut new, mut key) = (Vec::new(), String::new());
+        let mut keep = |key: &mut String| {
+            if !self.collected.contains(key.as_str()) {
+                new.push(key.clone());
+            }
+            key.clear();
+        };
+        for (name, _) in amounts.iter().filter(|(_, amount)| *amount > 0) {
+            key.push_str("material:");
+            key.push_str(name);
+            keep(&mut key);
+        }
+        for (resource, _) in resources.filter(|(_, held)| **held > 0) {
+            key.push_str("material:resource:");
+            key.push_str(&resource.id);
+            keep(&mut key);
+        }
+        for (item, _) in self.items.values() {
+            if item_key(item, &mut key) {
+                keep(&mut key);
+            }
+        }
+        new
     }
 
     /// Takes forward the triumphs, titles and Compendium record `other` holds that this does not.

@@ -184,3 +184,71 @@ fn the_compendium_keeps_each_piece_and_material_held_and_forgets_none() {
     character.earn_due();
     assert!(character.collected.contains("item:elite:bow") && character.collected.contains("material:weapon_essence"));
 }
+
+#[test]
+fn both_tiers_won_before_triumphs_count_each_steward_once_toward_again_and_again() {
+    let mut character = Character::starting();
+    character.story.breaches.extend(["drowned-vale/normal".to_owned(), "drowned-vale/hard".to_owned()]);
+    let read = Character::from_json(&character.to_json()).expect("read");
+    assert_eq!(read.progress(triumph("again-and-again")), 2, "Normal's Steward and Hard's");
+    let again = Character::from_json(&read.to_json()).expect("read again");
+    assert_eq!(again.progress(triumph("again-and-again")), 2, "however often it is read");
+}
+
+#[test]
+fn a_houses_road_finished_before_triumphs_counts_as_the_character_is_read() {
+    let mut character = Character::starting();
+    let road = crate::quests::Road { done: true, ..crate::quests::Road::default() };
+    character.quests.roads.insert("lamplighters".to_owned(), road);
+    let read = Character::from_json(&character.to_json()).expect("read");
+    assert_eq!(read.progress(triumph("a-houses-road")), 1);
+    let walking = crate::quests::Road::default();
+    let mut unfinished = Character::starting();
+    unfinished.quests.roads.insert("veiled".to_owned(), walking);
+    let read = Character::from_json(&unfinished.to_json()).expect("read");
+    assert_eq!(read.progress(triumph("a-houses-road")), 0, "a road still walked is not finished");
+}
+
+#[test]
+fn a_title_completed_by_its_last_chapter_found_is_kept_as_the_chapter_is() {
+    let mut character = Character::starting();
+    let valebreaker = titles().iter().find(|title| title.id == "valebreaker").expect("in the file");
+    for each in valebreaker.triumphs.iter().filter(|triumph| triumph.moment != "lore") {
+        complete(&mut character, each);
+    }
+    for nth in 0..triumph("every-page").target {
+        assert!(character.titles.is_empty(), "chapter {nth} still to find");
+        character.keep_lore(&format!("drowned-vale/chapter-{nth}"));
+    }
+    assert_eq!(character.titles, ["valebreaker"], "kept as its tenth chapter is found");
+}
+
+#[test]
+fn the_compendium_keeps_each_module_by_its_kind_and_rarity_and_no_rolled_cloak() {
+    let mut character = Character::starting();
+    let guns = Item::new(1, Kind::Guns, Rarity::Rare, 5, Slot::Guns);
+    let rigging = Item::new(2, Kind::Rigging, Rarity::Normal, 1, Slot::Rigging);
+    let cloak = Item::new(3, Kind::Cloak, Rarity::Legendary, 20, Slot::Cloak);
+    for item in [guns, rigging, cloak] {
+        character.items.insert(item.id, (item, crate::character::At::Carried));
+    }
+    character.earn_due();
+    assert!(character.collected.contains("module:guns:rare"), "{:?}", character.collected);
+    assert!(character.collected.contains("module:rigging:normal"), "a Normal module too");
+    assert!(!character.collected.iter().any(|key| key.ends_with(":cloak")), "a cloak rolls nowhere: named only");
+}
+
+#[test]
+fn the_record_names_every_kind_source_and_rarity_as_serde_writes_it() {
+    let keys = crate::triumphs::keys();
+    let written = |value: serde_json::Value| value.as_str().map(str::to_owned).expect("a name");
+    for kind in Kind::ALL {
+        assert_eq!(keys.kinds[kind as usize], written(serde_json::json!(kind)), "{kind:?}");
+    }
+    for source in crate::source::Source::ALL {
+        assert_eq!(keys.sources[source as usize], written(serde_json::json!(source)), "{source:?}");
+    }
+    for rarity in Rarity::ALL {
+        assert_eq!(keys.rarities[rarity as usize], written(serde_json::json!(rarity)), "{rarity:?}");
+    }
+}

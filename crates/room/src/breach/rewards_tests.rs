@@ -174,3 +174,30 @@ fn a_hidden_chest_tells_itself_once_to_a_character_whose_week_is_past_the_rooms(
     room.tick();
     assert_eq!(told(&mut room, EventKind::ChestOpened), 1, "its lore found once, and then no more");
 }
+
+#[test]
+fn a_foe_of_the_waking_felled_at_the_gate_counts_as_felled_in_the_drowned_vale_and_one_of_the_patrol_does_not() {
+    let (mut room, players) = gate_room(1);
+    let player = players[0];
+    assert!(room.breach_company(player, "run-a", Tier::Normal), "a launched company");
+    let mooring = room.breach_gate.as_ref().and_then(|gate| gate.socket(MOORINGS[0])).expect("a mooring");
+    stand_at(&mut room, player, mooring);
+    let mut waking = None;
+    for _ in 0..10 * 60 {
+        room.tick();
+        waking =
+            room.breach_gate.as_ref().and_then(|gate| gate.foes.iter().copied().find(|id| room.foes.contains_key(id)));
+        if waking.is_some() {
+            break;
+        }
+    }
+    let waking = waking.expect("the Waking stood a foe");
+    let patrol = crate::arts::arts_tests::stand_foe(&mut room, 30.0, 30.0, 1.0);
+    let host = |room: &Room| gear::triumphs::progress_of(&room.players[&player].character, "the-drowned-host");
+    for foe in [patrol, waking] {
+        let clock = room.clock;
+        room.foes.get_mut(&foe).expect("standing").struck_by.insert(player, (clock, gear::Slot::Melee));
+        room.pay_kill(foe);
+        assert_eq!(host(&room), u32::from(foe == waking), "foe {foe}");
+    }
+}
