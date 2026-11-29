@@ -134,9 +134,12 @@ test("into the player's own cabin from her deck, by their account's room, and ba
     }),
   );
   decoratedIn(foot);
+  const { comingUpBy } = await import('./dwellingTrips.ts');
+  comingUpBy(() => onto.push('on deck'));
   trips.leaveDwelling();
   assert.deepEqual(travelled.at(-1), { kind: 'surface', name: 'your cabin', fell: false });
-  assert.deepEqual(onto, ['sea']);
+  await new Promise((done) => setTimeout(done, 0));
+  assert.deepEqual(onto, ['sea', 'on deck'], "back at sea, then onto her deck at the cabin's doors");
 });
 
 test('a player who owns a home is told so at the doors of the rest, and is not taken in to buy one', () => {

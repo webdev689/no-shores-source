@@ -46,7 +46,8 @@ export interface AboardContext {
 
 /** What it needs of the sea room: the walk's, and to leave or take the helm, and its word that the player is off it. */
 export interface HelmRoom extends DeckRoom {
-  leaveHelm(): void;
+  /** Leaves the helm; at the cabin's doors, back up from the cabin. */
+  leaveHelm(atCabin?: boolean): void;
   takeHelm(): void;
   /** The player's gear as the sea last sent it, null before its first word. */
   readonly gearSent: GearState | null;
@@ -157,11 +158,13 @@ export class Aboard {
       this.view = { ...this.view, going: this.view.going === 'down' ? 'up' : 'down' };
   }
 
-  /** The player leaves the helm and stands behind its wheel; answers whether they did. */
-  leaveHelm(room: HelmRoom): boolean {
+  /** The player leaves the helm and stands behind its wheel, or at its cabin's doors back up from the cabin; answers
+   *  whether they did. */
+  leaveHelm(room: HelmRoom, atCabin = false): boolean {
     if (this.view) return false;
-    room.leaveHelm();
-    this.walk = new DeckWalk(this.context.movement, this.context.walker, this.deck, room);
+    room.leaveHelm(atCabin);
+    const spot = atCabin ? this.deck.cabin : this.deck.helm;
+    this.walk = new DeckWalk(this.context.movement, this.context.walker, this.deck, room, spot);
     [this.heardOff, this.sinceLeft] = [false, 0];
     this.view = { kind: 'deck', at: 0, going: 'down' };
     return true;

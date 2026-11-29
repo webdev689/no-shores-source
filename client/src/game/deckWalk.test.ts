@@ -181,3 +181,13 @@ test("off the helm the page waits on the room's word: with none in 2 s it takes 
   assert.equal(aboard.active, false, 'the room has them at the helm again: the view has gone back up');
   assert.deepEqual(asked, ['leave', 'take', 'leave'], 'and nothing more was asked of it');
 });
+
+test("back up from the cabin, the player stands at its doors on the room's word as on the page's walk", () => {
+  const { room, last } = atSea();
+  room.send(helmBytes(true, true));
+  room.pump(rules.tickSeconds);
+  const seen = last()?.players.find((player) => player.player === room.player);
+  const [x, y] = SLOOP_DECK.cabin;
+  assert.ok(seen && Math.abs(seen.body.x - x) < 1e-9 && Math.abs(seen.body.y - y) < 1e-9, `at ${x}, ${y}`);
+  assert.notDeepEqual(SLOOP_DECK.cabin, SLOOP_DECK.helm, 'not behind the wheel');
+});

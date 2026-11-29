@@ -37,6 +37,9 @@ struct DeckEntry {
     rows: usize,
     heights_cm: Vec<Vec<Option<i32>>>,
     helm: [f64; 2],
+    /// Her cabin's doors' spot; behind her wheel where none is named.
+    #[serde(default)]
+    cabin: Option<[f64; 2]>,
 }
 
 /// A ship's deck from the manifest's text, or why it does not read.
@@ -51,7 +54,8 @@ pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let heights = Heights::new(deck.west_m, deck.north_m, deck.cell_m, deck.columns, deck.rows, heights)
         .ok_or_else(|| format!("{name}'s deck grid does not hold its heights"))?;
     let east_south = [deck.west_m + deck.cell_m * deck.columns as f64, deck.north_m + deck.cell_m * deck.rows as f64];
-    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south] })
+    let cabin = deck.cabin.unwrap_or(deck.helm);
+    Ok(Deck { heights, helm: deck.helm, cabin, bounds: [[deck.west_m, deck.north_m], east_south] })
 }
 
 /// The Sloop's deck, the first of the hulls' decks.

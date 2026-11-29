@@ -30,6 +30,13 @@ const ALONE_ACCOUNT = '00000000-0000-0000-0000-000000000000';
 /** Into the player's own ship's cabin, once the trips are made. */
 let ownCabin: () => void = () => undefined;
 export const enterOwnCabin = (): void => ownCabin();
+/** What puts the player back on their deck at the cabin's doors, once back at sea (`helmControls.ts`). */
+let comeUp: () => void = () => undefined;
+/** Says how the player comes back up onto their deck from the cabin. */
+export function comingUpBy(up: () => void): void {
+  comeUp = up;
+}
+
 /** Into a home bought at once, for the picture driver alone. */
 let qaHome: (node: NodeInfo, key: string) => void = () => undefined;
 
@@ -73,7 +80,11 @@ export function dwellingTrips(game: DwellingGame) {
       if (!here) return;
       const { back, name } = here.into;
       homesChanged();
-      if ('sea' in back) return game.travel({ kind: 'surface', name, fell: false }, () => game.ontoSea());
+      if ('sea' in back)
+        return game.travel({ kind: 'surface', name, fell: false }, async () => {
+          await game.ontoSea();
+          comeUp();
+        });
       const before = { name: 'the door', at: back.stand, radius: 1 };
       const node = { ...back.node, landings: [before], landedAt: 0 };
       game.travel({ kind: 'leave', node: node.id, name }, () => game.ontoPatrol(node, back.facing, 'normal', 'relog'));
