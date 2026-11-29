@@ -216,6 +216,12 @@ impl Board {
             .is_some_and(|fight| if ranged { fight.ranged.contains_key(&foe) } else { fight.melee.contains_key(&foe) })
     }
 
+    /// Whether a foe waits in `target`'s line for a turn.
+    #[must_use]
+    pub fn waits(&self, target: FighterId, foe: FighterId) -> bool {
+        self.fights.get(&target).is_some_and(|fight| fight.waiting.contains_key(&foe))
+    }
+
     /// Since when a ranged holder has held its token, for its lease.
     #[must_use]
     pub fn held_since(&self, target: FighterId, foe: FighterId) -> Option<u64> {

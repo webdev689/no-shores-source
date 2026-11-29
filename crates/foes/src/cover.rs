@@ -294,12 +294,12 @@ pub fn hold(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &S
     let distance = apart(here.at(), flat(goal));
     // Near its goal it steps straight there, unless its cover stands between: then it goes round by its routes.
     if distance > POST_LEAVE || !free(here.world.blocks, here.world.terrain, here.feet(), goal) {
-        // Its way left there, counted afresh for a new goal or a walk there begun again (after a kite, a knock, a
-        // look).
+        // Its way left there, counted afresh for a new post or a walk there begun again (after a kite, a knock, a
+        // look); its look out and its hiding switching on the way, between two points of the one post, go on counting.
         let left = here.world.routes.length(here.feet(), goal).unwrap_or(distance);
         let bow = &mut brain.bow;
-        if bow.walking_to != goal || bow.walked_at + 1 < tick {
-            (bow.walking_to, bow.nearest, bow.nearing_at) = (goal, left, tick);
+        if bow.walking_to != post.spot || bow.walked_at + 1 < tick {
+            (bow.walking_to, bow.nearest, bow.nearing_at) = (post.spot, left, tick);
         }
         bow.walked_at = tick;
         if left + POST_NEARER <= bow.nearest {

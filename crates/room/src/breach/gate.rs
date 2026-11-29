@@ -421,7 +421,7 @@ impl Room {
                 continue;
             }
             let Some(&at) = moorings.get(mooring) else { continue };
-            if !self.walk_inert(id, at, 2.6) {
+            if !self.walk_inert_on(id, at, 2.6, gate.ground.unwrap_or(0)) {
                 gate.claimers.push((id, mooring));
                 continue;
             }

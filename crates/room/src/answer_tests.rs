@@ -150,9 +150,10 @@ fn answers(room: &mut Room, player: PlayerId, foe: FighterId, how: Strike) -> Op
         // alone, it never only stands. Struck from afar it comes onto its ring round them (beneath a player on a top it
         // cannot climb to, as near as its routes take it), or keeps on coming, KEEPS_COMING nearer by its way there.
         let across = apart([me.x, me.y], [it.x, it.y]);
-        // In a crowd its side answers by turns, a beat apart: one holding its place while the others strike answers
-        // too.
-        let crowd = room.players[&player].fighter.health < whole;
+        // In a crowd its side answers by turns, a beat apart: one holding its turn or its place in the line while the
+        // others strike answers too.
+        let in_turn = room.board.holds(player, foe, false) || room.board.holds(player, foe, true);
+        let crowd = room.players[&player].fighter.health < whole && (in_turn || room.board.waits(player, foe));
         let closed = if ringed_already {
             crowd || apart([body.x, body.y], [it.x, it.y]) >= MOVES_M
         } else {
