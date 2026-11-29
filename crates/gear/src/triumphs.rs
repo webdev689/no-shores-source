@@ -197,6 +197,10 @@ impl Character {
             Some(field) => {
                 let Some(value) = moment.field(field) else { return };
                 let entry = self.triumphs.entry(triumph.id.clone()).or_insert_with(|| Progress::Seen(BTreeSet::new()));
+                // A count kept for a triumph the file has since made distinct starts again as values seen.
+                if matches!(entry, Progress::Count(_)) {
+                    *entry = Progress::Seen(BTreeSet::new());
+                }
                 if let Progress::Seen(seen) = entry
                     && (seen.len() as u64) < u64::from(target)
                 {
@@ -205,6 +209,9 @@ impl Character {
             }
             None => {
                 let entry = self.triumphs.entry(triumph.id.clone()).or_insert(Progress::Count(0));
+                if let Progress::Seen(seen) = entry {
+                    *entry = Progress::Count(u32::try_from(seen.len()).unwrap_or(u32::MAX));
+                }
                 if let Progress::Count(count) = entry {
                     *count = if floor { (*count).max(1) } else { count.saturating_add(1) }.min(target);
                 }
@@ -284,8 +291,11 @@ impl Character {
     /// Takes forward the triumphs, titles and Compendium record `other` holds that this does not.
     pub(crate) fn carry_records_forward(&mut self, other: &Self) {
         for (id, theirs) in &other.triumphs {
-            let mine = self.triumphs.remove(id).unwrap_or(Progress::Count(0));
-            self.triumphs.insert(id.clone(), mine.merged(theirs));
+            let merged = match self.triumphs.remove(id) {
+                Some(mine) => mine.merged(theirs),
+                None => theirs.clone(),
+            };
+            self.triumphs.insert(id.clone(), merged);
         }
         for title in &other.titles {
             if !self.titles.contains(title) {
@@ -293,6 +303,7 @@ impl Character {
             }
         }
         self.collected.extend(other.collected.iter().cloned());
+        self.keep_titles_due();
     }
 
     /// Wears a title kept, by its number plus one; 0 takes the one worn off.

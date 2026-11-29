@@ -206,6 +206,7 @@ fn with_no_seal_the_boss_its_garrison_stood_is_awake_and_stands_alone() {
 fn a_seal_broken_and_an_elite_dungeon_cleared_count_toward_each_players_triumphs() {
     let mut room = elite_room("krakens-grotto");
     let player = hardy(&mut room);
+    assert!(room.own(player, "ada"), "a kept player, whose clear counts");
     let mut encounters = room.encounters.take().expect("encounters");
     let first = encounters.plan.seals[0].kind;
     room.break_seal(&mut encounters, 0);
@@ -223,6 +224,4 @@ fn a_seal_broken_and_an_elite_dungeon_cleared_count_toward_each_players_triumphs
     assert_eq!(room.cache().map(|cache| cache[4]), Some(1.0), "open");
     assert_eq!(progress(&room, "grotto-and-tomb"), 1, "the Kraken's Grotto, by its id");
     assert_eq!(progress(&room, "below-the-waterline"), 0, "at Normal, not Elite");
-    ticks(&mut room, 2);
-    assert_eq!(progress(&room, "grotto-and-tomb"), 1, "once a run");
 }

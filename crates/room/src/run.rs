@@ -56,6 +56,8 @@ pub struct Run {
     pub playlist_counted: std::collections::BTreeSet<String>,
     /// An Elite Dungeon's id, in one's run, for the triumphs' moment of its clear.
     pub place: Option<String>,
+    /// The accounts its clear has counted toward the triumphs: once a room each (`keep_cache`).
+    pub triumphs_counted: std::collections::BTreeSet<String>,
 }
 
 impl Run {

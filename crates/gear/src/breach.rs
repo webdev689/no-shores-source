@@ -180,8 +180,24 @@ impl Character {
         self.story.breaches.contains(&record_key(breach, tier))
     }
 
-    /// A Breach's encounter won or hidden chest opened at `tier`, toward the triumphs: every time, paid or not.
-    pub fn count_find(&mut self, breach: &Breach, tier: Tier, find: usize) {
+    /// Keeps a Breach's emblem for `tier`, once: the emblem newly kept, if any.
+    fn keep_breach_emblem(&mut self, breach: &Breach, tier: Tier) -> Option<String> {
+        let of = |source: &EmblemSource| matches!(source, EmblemSource::Breach { breach: id, tier: at } if id == breach.id && at == tier.key());
+        self.keep_by_chance(of, 1.0, 0.0)
+    }
+
+    /// Keeps the emblem of every Breach tier the character has won, a win from before its emblem among them.
+    pub(crate) fn keep_breach_emblems_won(&mut self) {
+        for (breach, tier) in BREACHES.iter().flat_map(|breach| Tier::ALL.map(|tier| (breach, tier))) {
+            if self.breach_won(breach, tier) {
+                self.keep_breach_emblem(breach, tier);
+            }
+        }
+    }
+
+    /// A Breach's encounter won or hidden chest opened at `tier`, toward the triumphs, as `breach_cleared` is told of
+    /// it.
+    fn count_find(&mut self, breach: &Breach, tier: Tier, find: usize) {
         if let Some(key) = find_key(breach, find) {
             self.count(&Moment::new("breach", &[("breach", breach.id), ("tier", tier.key()), ("find", key)]));
         }
@@ -191,7 +207,8 @@ impl Character {
     /// in the week pays: an encounter a Boss Captain's kill at the tier's level times its reward, Essence and a Breach
     /// Vestige (the last, two and more Essence, and a chance at the dye and the horse); a chest Essence alone. The
     /// lore chapter of its find is kept the first time ever, and the tier's emblem at the last encounter's first fall.
-    /// Every clear counts as a triumph's moment, paid or not.
+    /// Each call counts as a triumph's moment, paid or not: the room tells it of every encounter won, and of a hidden
+    /// chest once a week.
     /// Nothing more for one paid this week, or a week behind the record's.
     pub fn breach_cleared(&mut self, breach: &Breach, tier: Tier, week: u64, find: usize, dice: &Dice) -> Paid {
         let mut paid = Paid::default();
@@ -199,8 +216,7 @@ impl Character {
         let key = find_key(breach, find);
         self.count_find(breach, tier, find);
         if find == last && self.story.breaches.insert(record_key(breach, tier)) {
-            let of = |source: &EmblemSource| matches!(source, EmblemSource::Breach { breach: id, tier: at } if id == breach.id && at == tier.key());
-            paid.emblem = self.keep_by_chance(of, 1.0, 0.0);
+            paid.emblem = self.keep_breach_emblem(breach, tier);
         }
         let chapters: Vec<String> = crate::lore::lore()
             .chapters()

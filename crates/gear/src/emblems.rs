@@ -205,6 +205,7 @@ impl Character {
         for id in due {
             self.keep_emblem(&id);
         }
+        self.keep_breach_emblems_won();
         if !self.keeps_emblem(&self.emblem) {
             self.emblem = starting();
         }

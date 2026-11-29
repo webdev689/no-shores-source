@@ -315,20 +315,23 @@ impl Room {
         let Some(post) = self.garrison.get(cache.post) else { return };
         let open = post.cleared_at.is_some();
         if open && !cache.open {
-            // A run counts toward the triumphs at its first win alone, however often its cache opens again.
-            let first_win = self.run.as_mut().is_some_and(|run| !std::mem::replace(&mut run.won, true));
+            if let Some(run) = self.run.as_mut() {
+                run.won = true;
+            }
             let level = self.at_seas(post.girds.first().map_or(0, |&(level, _)| level));
             let players: Vec<PlayerId> = self.players.keys().copied().collect();
             let (cleared, day) =
                 (gear::objectives::Feat::Cleared { island: self.island, tier: self.difficulty }, self.day());
             for player in players {
-                if first_win {
+                // Toward the triumphs once a room for each account, however often its cache opens again.
+                let owner = self.players.get(&player).and_then(|found| found.owner.clone());
+                let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
+                if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
                     self.count_run(player);
                 }
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
                 // Counted as the clear pays, for those the room keeps, once a day each however often the cache opens.
-                let owner = self.players.get(&player).and_then(|found| found.owner.clone());
                 let first =
                     owner.is_some_and(|owner| self.run.as_mut().is_some_and(|run| run.count_clear(&owner, day)));
                 if first {

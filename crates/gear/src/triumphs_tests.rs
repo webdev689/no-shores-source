@@ -104,6 +104,9 @@ fn a_title_is_worn_only_once_kept_and_taken_off_with_none() {
     character.titles.push("saltwarden".to_owned());
     assert!(character.ask(wear, Here::default(), &DICE).is_ok());
     assert_eq!(character.title, "saltwarden");
+    let fathomless = Ask::WearTitle { title: number_of("fathomless").expect("in the file") + 1 };
+    assert_eq!(character.ask(fathomless, Here::default(), &DICE), Err(Refusal::NotKept));
+    assert_eq!(character.title, "saltwarden", "a refusal leaves the worn one worn");
     assert_eq!(character.shown().title, "saltwarden", "others see it");
     assert!(character.ask(Ask::WearTitle { title: 0 }, Here::default(), &DICE).is_ok());
     assert!(character.title.is_empty());
@@ -117,6 +120,8 @@ fn a_breach_won_before_triumphs_counts_once_as_the_character_is_read() {
     assert_eq!(read.progress(triumph("forged-in-the-deep")), 1);
     assert_eq!(read.progress(triumph("the-vale-at-rest")), 0, "Normal was never won");
     assert_eq!(read.progress(triumph("again-and-again")), 1);
+    assert!(read.keeps_emblem("forged_in_the_vale"), "Hard's emblem, to one who won it before emblems were its");
+    assert!(!read.keeps_emblem("stewardfall"));
     let again = Character::from_json(&read.to_json()).expect("read again");
     assert_eq!(again.progress(triumph("again-and-again")), 1, "once, however often it is read");
 }

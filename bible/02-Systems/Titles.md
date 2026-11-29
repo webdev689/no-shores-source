@@ -31,13 +31,14 @@ one of them is done, worn one at a time and shown under the player's name wherev
   take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
   the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
 - **Counted on read.** What the game kept before triumphs counts once as a character is read (`count_kept`): each
-  Breach's Steward laid to rest at a tier (`story.breaches`) counts that tier's Steward triumphs once.
+  Breach's Steward laid to rest at a tier (`story.breaches`) counts that tier's Steward triumphs once, and keeps that
+  tier's emblem.
 - **Where each moment is counted**, with its fields:
 
 | Moment | Where | Its fields |
 |---|---|---|
 | `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run) |
-| `run` | each player in a run as its cache first opens (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id) |
+| `run` | each kept player in a run as its cache opens, once a room each (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id) |
 | `seal` | each player in the run as a seal breaks (`break_seal`) | `seal` (litany, weighing, ascent, holdfast), `tier` |
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
 | `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |
@@ -71,4 +72,5 @@ Emblems, cosmetics, hulls and dress are their own lists, already kept.
 
 - A hidden chest counts once a week at each tier, as it pays: a chest's triumph counts each chest once, so nothing is
   lost.
-- A run counts at its first win only, so a cache that opens again after its end post stands again counts nothing more.
+- A run counts once a room for each kept account, so a cache that opens again after its end post stands again counts
+  only a party that has not yet counted there.
