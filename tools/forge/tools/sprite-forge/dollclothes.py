@@ -33,9 +33,10 @@ LEAST_CLOTH = 40   # texels: a record with less of the band than this is graded 
 
 
 def class_of(name):
-    """A material's class by its name's first word (clothes.py `palette`): `garb.*` the dye's, `accent.*` its own."""
+    """A material's class by its name's first word (clothes.py `palette`): `garb.*` the dye's (a cloak's `lining.*`
+    too), `accent.*` its own."""
     head = name.split('.')[0]
-    return head if head in ('garb', 'accent') else 'other'
+    return 'garb' if head == 'lining' else head if head in ('garb', 'accent') else 'other'
 
 
 def table():

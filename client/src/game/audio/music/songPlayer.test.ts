@@ -154,3 +154,15 @@ test('a high note dulls rather than rings: its partials stay under the ceiling, 
       `${name}: its carrier and modulator alone pass it, so it plays plain`,
     );
 });
+
+test('a song begun from silence fades in from its first bar line; one begun at once stands at its level', () => {
+  const { audio } = fakeAudio();
+  const now = 0;
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
+  player.play(SONG, 1, { level: 0.7, fadeIn: 2 });
+  assert.ok(player.levelAt(1) < 0.01, 'silent at its first bar line');
+  assert.ok(Math.abs(player.levelAt(2) - 0.35) < 0.01, 'half way after half its fade');
+  assert.ok(Math.abs(player.levelAt(3.1) - 0.7) < 1e-9, 'at its level once faded in');
+  player.play(SONG, 1, { level: 0.7 });
+  assert.ok(Math.abs(player.levelAt(0.1) - 0.7) < 1e-9, 'with no fade, at once');
+});

@@ -58,6 +58,8 @@ export interface LandSheet extends Relief {
     readonly points: readonly Point2[];
     readonly faint?: boolean;
     readonly inked?: boolean;
+    /** What the table keys it as, where not a track's or a footpath's own word. */
+    readonly word?: string;
   }[];
   readonly standing: readonly Quad[];
   readonly low: readonly Quad[];

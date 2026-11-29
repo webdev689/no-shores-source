@@ -6,7 +6,7 @@ import { NO_WAY_HERE, type Passages, arrives } from './arrival.ts';
 import { Keeper } from './keeping.ts';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 import { roomOf, world } from './keepingForTests.ts';
-import { openPassageRoom, passagesOf, webOf } from './passageHost.ts';
+import { openPassageRoom, passagesOf, webOf, websOn } from './passageHost.ts';
 import type { PassageWeb } from './arrival.ts';
 import {
   PASSAGE_COPIES,
@@ -422,4 +422,23 @@ test('a passage zone whose module cannot lay the web sends the arriving player a
     false,
   );
   assert.equal(sent.length, 1, 'told to go');
+});
+
+test('a web asked of a room that traps goes through the host’s guard, which lets the room go and answers none', () => {
+  const trapped: string[] = [];
+  const guarded = <T>(call: () => T, fallback: T): T => {
+    try {
+      return call();
+    } catch {
+      trapped.push('trapped');
+      return fallback;
+    }
+  };
+  const broken = {
+    passageWeb: (): string => {
+      throw new WebAssembly.RuntimeError('unreachable');
+    },
+  };
+  assert.equal(webOf(websOn(broken, guarded), ISLAND, WEEK), null);
+  assert.deepEqual(trapped, ['trapped']);
 });

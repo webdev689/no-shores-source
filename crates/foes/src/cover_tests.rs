@@ -2,7 +2,7 @@
 //! hides only what it hides from the eye as well as the chest.
 
 use super::*;
-use movement::Flat;
+use movement::{Block, Flat};
 
 /// The player's chest 14 m south of a spot.
 const TARGET: [f64; 3] = [0.0, 14.0, 1.1];

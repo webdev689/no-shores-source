@@ -81,6 +81,13 @@ class Jobs(unittest.TestCase):
         self.assertIn({'set': 'hair', 'body': 'male', 'anims': 'walk,quaff', 'name': 'hair-male-walk-quaff'}, got)
         self.assertEqual(len(got), 3 * 2 * 2 + 2 * 2)
 
+    def test_only_the_sets_named(self):
+        got = forge_publish.jobs('walk,quaff', 'wardrobe')
+        self.assertEqual({job['set'] for job in got}, {'wardrobe'})
+        self.assertEqual(len(got), 2 * 2)
+        with self.assertRaises(SystemExit):
+            forge_publish.jobs('walk', 'wardrobe;rm -rf')
+
     def test_a_move_not_named_plainly_stops_it(self):
         with self.assertRaises(SystemExit):
             forge_publish.jobs('walk;rm -rf')

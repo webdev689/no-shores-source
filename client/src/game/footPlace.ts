@@ -227,6 +227,8 @@ export interface FootAsk {
  *  quest and the music's moment for a beat this frame. */
 export interface FootFrame {
   readonly shot: Shot;
+  /** Where the world is heard from: the head of the player viewed, in either view. */
+  readonly ear: readonly [number, number, number];
   readonly figures: readonly CardAt[];
   readonly standing: Standing;
   readonly marks: Float32Array;

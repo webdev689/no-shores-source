@@ -20,10 +20,12 @@ def git(*a):
 
 def changed(local, remote):
     """Files the pushed commits change: against what the remote branch held, or for a new branch every commit no
-    remote has yet (what GitHub's paths filter sees as well)."""
+    remote has yet, a merge read against its first parent, so main's files a merge brings in count (what GitHub's
+    paths filter sees as well)."""
     if remote != ZERO and git('cat-file', '-t', remote).strip() == 'commit':
         return set(git('diff', '--name-only', remote, local).split('\n')) - {''}
-    return set(git('log', '--format=', '--name-only', local, '--not', '--remotes').split('\n')) - {''}
+    listed = git('log', '--format=', '--name-only', '--diff-merges=first-parent', local, '--not', '--remotes')
+    return set(listed.split('\n')) - {''}
 
 
 def glob_re(p):

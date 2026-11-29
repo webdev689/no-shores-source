@@ -122,6 +122,19 @@ test("an event the page heard on its canvas reaches the canvas's listeners, then
     addEventListener('blur', () => blurred.push('plain'));
     away.heard({ kind: 'event', on: 'window', type: 'blur', fields: {}, pointer: null });
     assert.deepEqual(blurred, ['capture', 'plain']);
+    // Unless one stops it at once, as the controls sheet keeps a side button's key from the game behind it: held
+    // where a browser forgets that stop too once the capture listeners' dispatch ends.
+    const sides: string[] = [];
+    addEventListener('keyup', (event) => (sides.push('sheet'), event.stopImmediatePropagation()), true);
+    addEventListener('keyup', () => sides.push('game'));
+    const atOnce = Object.getOwnPropertyDescriptor(Event.prototype, 'stopImmediatePropagation');
+    Object.defineProperty(Event.prototype, 'stopImmediatePropagation', { configurable: true, value: () => undefined });
+    try {
+      away.heard({ kind: 'event', on: 'window', type: 'keyup', fields: { key: 'BrowserBack' }, pointer: null });
+    } finally {
+      if (atOnce) Object.defineProperty(Event.prototype, 'stopImmediatePropagation', atOnce);
+    }
+    assert.deepEqual(sides, ['sheet']);
     // The address's history is the page's: a fragment taken off is taken off the page's address too.
     history.replaceState(null, '', '/?at=overlook-social');
     assert.equal(location.href, 'https://example.org/?at=overlook-social');

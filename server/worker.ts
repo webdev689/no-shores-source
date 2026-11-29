@@ -13,7 +13,7 @@ import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts'
 import { Keeper, partFrom, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
 import { keptRoomOn } from './keptRoom.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
-import { openPassageRoom, passagesOf } from './passageHost.ts';
+import { openPassageRoom, passagesOf, websOn } from './passageHost.ts';
 import {
   breachAsk,
   breachRun,
@@ -33,7 +33,7 @@ import { behindDoor, type HeldIsland, openIsland } from './seaIsland.ts';
 import { TestRun } from './testRuns.ts';
 import { present } from './presence.ts';
 import { SEA_REQUEST } from './seaPorts.ts';
-import { Aboard } from './aboard.ts';
+import { Aboard, boardingOn } from './aboard.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 
 interface Env {
@@ -186,26 +186,18 @@ export class RoomHost extends DurableObject<Env> {
     this.closing = null;
     const opened = await this.openOnce(roomName(request) ?? '');
     const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
-    if (!opened) {
-      if (this.why === '') return new Response('No such room', { status: 404 });
+    // A socket turned away is still taken, to say why it closes: a page never reads a refused upgrade's status.
+    const refused = (code: number, why: string) => {
       server.accept();
-      server.close(SHUT, this.why);
+      server.close(code, why);
       return new Response(null, { status: 101, webSocket: client });
-    }
+    };
+    if (!opened) return this.why === '' ? new Response('No such room', { status: 404 }) : refused(SHUT, this.why);
     // A test room opened as its run or node does is made one before anyone joins it.
     if (this.tester) this.guarded(() => this.room.makeTest(), false);
-    // Past its sockets the room still takes one, to say why it closes: a page never reads a refused upgrade's status.
-    if (this.players.size >= socketsMost(this.name)) {
-      server.accept();
-      server.close(1013, roomFull(this.name));
-      return new Response(null, { status: 101, webSocket: client });
-    }
+    if (this.players.size >= socketsMost(this.name)) return refused(1013, roomFull(this.name));
     const address = addressKey(request.headers.get('CF-Connecting-IP') ?? 'nowhere');
-    if (!admitsFrom(this.players.values(), address)) {
-      server.accept();
-      server.close(AGAIN, 'too many joins from one address');
-      return new Response(null, { status: 101, webSocket: client });
-    }
+    if (!admitsFrom(this.players.values(), address)) return refused(AGAIN, 'too many joins from one address');
     // A join at an entrance that is not one is the room's ordinary join; one at an entrance stays there only once the
     // room keeps the player's character as come out of its dungeon (`outOfDoor`).
     const entrance = entranceOf(request);
@@ -214,11 +206,9 @@ export class RoomHost extends DurableObject<Env> {
     const placed = atDoor ? null : joinPlace(request, this.places);
     if (placed && player) this.guarded(() => this.room.putPlayer(player, placed.at[0], placed.at[1]), false);
     if (player === 0) {
-      // A full room, or a locked node's, still takes the socket, to say why it closes.
+      // A full room, or a locked node's.
       const locked = this.guarded(() => this.room.refusal(), null);
-      server.accept();
-      server.close(locked === null ? 1013 : SHUT, locked ?? roomFull(this.name));
-      return new Response(null, { status: 101, webSocket: client });
+      return refused(locked === null ? 1013 : SHUT, locked ?? roomFull(this.name));
     }
     server.binaryType = 'arraybuffer';
     server.accept();
@@ -250,14 +240,16 @@ export class RoomHost extends DurableObject<Env> {
     server.addEventListener('error', () => this.left(server));
     // Ticking first: a room waking from rest sets its first tick's time anew, which the welcome carries.
     this.startTicking();
-    server.send(this.room.joined(player));
+    const welcome = this.guarded(() => this.room.joined(player), null);
+    if (welcome) server.send(welcome);
     return new Response(null, { status: 101, webSocket: client });
   }
 
   /** Opens the room its name says once (one that did not open, again at the next ask), restoring its Breach. */
   private openOnce(name: string): Promise<boolean> {
     const again = () => (this.opened = null);
-    return (this.opened ??= restoring(this.openRoom(name), () => this.breach, again));
+    const trapped = () => this.trapped();
+    return (this.opened ??= restoring(this.openRoom(name), () => this.breach, again, trapped));
   }
 
   /** Opens the room its name says: a node's from its baked file, which only that node's room reads, a patrol's
@@ -266,8 +258,9 @@ export class RoomHost extends DurableObject<Env> {
   private async openRoom(name: string): Promise<boolean> {
     this.name = name;
     const accounts = this.env.ACCOUNTS;
+    const guard = <T>(call: () => T, fallback: T) => this.guarded(call, fallback);
     const room = toldBreach(() => this.breach, {
-      ...keptRoomOn(this.room, this.guarded.bind(this)),
+      ...keptRoomOn(this.room, guard),
       own: (player: number, account: string) => {
         const owned = this.guarded(() => this.room.own(player, account), false);
         // Kept, a run's player plays; a sea island's dungeon's waits on the sea's word that they are landed.
@@ -281,7 +274,7 @@ export class RoomHost extends DurableObject<Env> {
     // A test room asks the accounts nothing but who is a developer: its zone copy holds one launched at once.
     const tested = testRoom(name);
     this.breach = new Breach(name, {
-      room: breachRoom(this.room, this.guarded.bind(this)),
+      room: breachRoom(this.room, guard),
       zone: (zone) => this.env.ROOMS.getByName(zone),
       launched: (account, run, within) => (tested ? Promise.resolve(true) : accounts.launched(account, run, within)),
       ...{ storage: this.ctx.storage, runs: accounts },
@@ -297,7 +290,8 @@ export class RoomHost extends DurableObject<Env> {
       if (socket) this.dismiss(socket, code, why ?? 'your character joined another room');
     };
     this.keeper = new Keeper(keeps && !tested ? accounts : null, room, name, away);
-    if (seas !== null) this.aboard = new Aboard(this.room, (account) => accounts.companions(account, name), away);
+    const boarding = boardingOn(this.room, guard);
+    if (seas !== null) this.aboard = new Aboard(boarding, (account) => accounts.companions(account, name), away);
     const gateOpen = breachRun(name) ? () => this.breach?.gateOpen() ?? Promise.resolve(false) : undefined;
     this.tester = tested ? new TestRun({ accounts, room, away, ...(gateOpen ? { gateOpen } : {}) }) : null;
     if (privateRun(name)) this.keeper.forCompany();
@@ -312,7 +306,7 @@ export class RoomHost extends DurableObject<Env> {
     const ports = this.guarded(() => this.room.mainPorts(), '[]');
     const reach = await roomReach(this.env.NODES, reached && !tested ? reached.id : null, region, ports);
     const judge = (from: string | null, body: string | null) =>
-      arrives(name, from, shipOf(body), reach, passagesOf(this.room, body));
+      arrives(name, from, shipOf(body), reach, passagesOf(websOn(this.room, guard), body));
     if (judged) this.keeper.judgingArrivals(judge, passage !== null);
     if ((reached && !tested) || passage) this.shore.stand(placeOf(name, reach, null));
     // Every room on land, and the sea's flotsam and decks, roll their loot from seeds of their own that no player sees:
@@ -375,7 +369,6 @@ export class RoomHost extends DurableObject<Env> {
     const ready =
       text !== null && (named.dungeon === null ? this.room.openNode(text) : this.room.openDungeon(text, named.dungeon));
     if (ready && ground && named.guild !== null && this.room.outpost(named.guild, ground.muster, name)) {
-      const guard = <T>(call: () => T, fallback: T) => this.guarded(call, fallback);
       const saved = (player: number) => this.keeper?.saveNow(player) ?? Promise.resolve(false);
       this.outpost = new OutpostHost(this.room, this.env.ACCOUNTS, name, ground, guard, saved);
       void this.outpost.read();
@@ -528,10 +521,15 @@ export class RoomHost extends DurableObject<Env> {
     try {
       return call();
     } catch {
-      for (const socket of this.players.keys()) socket.close(1011, 'the room failed');
-      this.ctx.abort('the room trapped');
+      this.trapped();
       return fallback;
     }
+  }
+
+  /** The room's WebAssembly trapped: every player is told and the object starts over. */
+  private trapped(): void {
+    for (const socket of this.players.keys()) socket.close(1011, 'the room failed');
+    this.ctx.abort('the room trapped');
   }
 
   /** Ticks the room as often as its clock says, catching up whole ticks the timer was late for. */

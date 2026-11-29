@@ -10,6 +10,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
+- [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
@@ -311,6 +313,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
 - [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
+- [[A Cloak's Inside Is as Bright as Its Outside]]
 - [[Maces, Warhammers and Flails Are Worn When Put Away]]
 - [[The Crossbow Rests in the Right Hand]]
 
@@ -440,6 +443,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
 - [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
+- [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
+- [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
+- [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 
 ## Claude's calls
 
@@ -476,6 +482,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Saltgrass Fold-In as Claude Builds It]]
 - [[The Downs' Landing Zones as Claude Builds Them]]
 - [[The Saltgrass Downs' Design Pass as Claude Builds It]]
+- [[The Map Legends as Claude Builds Them]]
 - [[Guilds and Outposts as Claude Shapes Them]]
 - [[The Drowned Vale as Claude Builds It]]
 - [[The Balance and Economy Pass as Claude Shapes It]]

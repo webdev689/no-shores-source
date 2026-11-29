@@ -177,6 +177,16 @@ fn raw_and_one_line_docstrings_are_read_but_an_assigned_string_is_not() {
 }
 
 #[test]
+fn a_string_assigned_over_several_lines_is_data_and_a_comment_after_it_is_read() {
+    let text =
+        "TEXT = \"\"\"a line\n# LOOT-GATE, as data\n'quoted' and \\\"\"\" still open\n\"\"\"  # LOOT-GATE\nx = 1\n";
+    let lines: Vec<usize> = problems_in("forge/body.py", text).iter().filter_map(|problem| problem.line).collect();
+    assert_eq!(lines, [4], "the comment after the string's close, not the line inside it");
+    let single = "TEXT = '''a\n# see #1674\n'''\n";
+    assert!(problems_in("forge/body.py", single).is_empty(), "in single quotes too");
+}
+
+#[test]
 fn python_comments_follow_the_same_rules() {
     let text = format!("{}x = 1\n# HULL-FIT tag\n", "# why\n".repeat(MAX_COMMENT_LINES + 1));
     let problems = problems_in("forge/body.py", &text);

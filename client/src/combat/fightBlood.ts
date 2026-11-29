@@ -10,6 +10,7 @@ import type { FightEvent } from '../network/messages.ts';
 import { type FighterView, fighterView } from '../rules/fighters.ts';
 import type { Block } from '../rules/movementRules.ts';
 import { BODY_HEIGHT } from '../player/crosshair.ts';
+import { boxesNear } from '../boxesNear.ts';
 
 /** The arms code's melee byte for a warhammer (combat's WeaponClass), whose overkill takes DFO's heavy branch. */
 const WARHAMMER = 6;
@@ -27,16 +28,18 @@ type LandAt = (x: number, y: number, z?: number) => number;
 /** Where a ray first goes under the land `groundAt` gives at the ray's height (world metres), walked in short steps up
  *  to `reach`, with the land's normal there; null if it never does. */
 function landHit(groundAt: LandAt, from: Vector, direction: Vector, reach: number) {
-  const point = (distance: number) => [0, 1, 2].map((axis) => (from[axis] ?? 0) + (direction[axis] ?? 0) * distance);
+  // Walked a few hundred times a blow: no array is made a step.
+  const [fromX, fromY, fromZ] = [from[0] ?? 0, from[1] ?? 0, from[2] ?? 0];
+  const [stepX, stepY, stepZ] = [direction[0] ?? 0, direction[1] ?? 0, direction[2] ?? 0];
   const under = (distance: number) => {
-    const [x = 0, y = 0, z = 0] = point(distance);
-    return z <= groundAt(x, y, z);
+    const z = fromZ + stepZ * distance;
+    return z <= groundAt(fromX + stepX * distance, fromY + stepY * distance, z);
   };
   if (under(0)) return null;
   for (let walked = LAND_STEP; walked < reach + LAND_STEP; walked += LAND_STEP) {
     const distance = Math.min(walked, reach);
     if (!under(distance)) continue;
-    const [x = 0, y = 0, z = 0] = point(distance);
+    const [x, y, z] = [fromX + stepX * distance, fromY + stepY * distance, fromZ + stepZ * distance];
     // The land's fall each way across twice the span, and twice the span upward: its normal, unscaled.
     const east = groundAt(x - SLOPE_SPAN, y, z) - groundAt(x + SLOPE_SPAN, y, z);
     const south = groundAt(x, y - SLOPE_SPAN, z) - groundAt(x, y + SLOPE_SPAN, z);
@@ -82,7 +85,7 @@ export function surfacesOf(blocks: readonly Block[], groundAt?: LandAt): Surface
       }
       leave = Math.min(leave, Math.max(one, other));
     };
-    for (const block of blocks) {
+    for (const block of boxesNear(blocks, westmost, northmost, eastmost, southmost)) {
       if (block.maxX < westmost || block.minX > eastmost || block.maxY < northmost || block.minY > southmost) continue;
       if (block.top < lowest || block.bottom > highest) continue;
       enter = -Infinity;

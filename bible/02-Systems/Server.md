@@ -354,7 +354,8 @@ will take it, by the room's own tick.
   whose ship sinks, or beaten aboard it, washes up at the nearest port city (`harbour.rs`, `sea_ports.rs`); each ship
   keeps its hurts, with the player's character, which the sea claims and saves as a node does ([[Accounts]]), and is
   repaired by a port city. The sea keeps characters (`room_keep_characters`): a player's course asked before the
-  accounts answered for them waits, then sails from where the room last kept it once their character is given back
+  accounts answered for them waits (the last asked; a stop or a Face's turn drops it, the ship to stay at rest), then
+  sails from where the room last kept it once their character is given back
   (a fight met from the page's spot meanwhile is over for it), or as asked once the host says none is kept
   (`room_none_kept`: the claim failed, or the page sent an input before its token; a token after it still gives it
   back where it was kept). A character given back with no place kept in it (a new one) puts to sea at Overlook's
@@ -591,7 +592,8 @@ island's room measures from its middle, floored to whole metres; a course's from
 sea sends each boarder their own snapshot inside the sea's: their fighter whole, the rest packed, and all of it each
 tick, since the sea's snapshot is not built on another. At sea, each player is sent their own fight alone. An input may
 carry the inputs before it, which the room takes when it has not had them (`read_inputs`); a boarder's input on a deck
-is taken alone (`read_input`).
+is taken alone (`read_input`), and one that comes once they are off it, sent before the page heard, is dropped
+(`REFUSED`), its socket kept.
 
 A fight at sea crosses as the naval crate's numbers (`naval::wire`). Orders, sixteen: the helm's steer (-1 port to 1
 starboard), a tap for a burst (1 or 0, acting once) and climb; whether a look is laid, its bearing off its bow
@@ -801,8 +803,8 @@ so every decision is Rust and the shell only carries bytes and time.
   sea's guard, or a run's eight: the socket is taken only to be closed, since a page never reads a refused upgrade's
   status. A locked node's room takes no one, at any seas: the room answers every join with none and says why
   (`refusal`), and the host closes the socket with 4003 and those words, "<name> is locked". A landing, a gate and a
-  company's join all come in as a join, so none gets in. Should the room's WebAssembly ever trap, every socket is
-  closed and the object starts over.
+  company's join all come in as a join, so none gets in. Should the room's WebAssembly ever trap, as the room opens
+  or after, every socket is closed and the object starts over.
 - While anyone is in, a timer ticks the room in step with the clock, catching up whole ticks it was late for, and
   sends every player their own snapshot after each tick (taken once, `room_snapshot_prepare`, then cut for each,
   `room_snapshot_for`), and their own gear when it changed; a socket closing as it is sent to is passed over, so the

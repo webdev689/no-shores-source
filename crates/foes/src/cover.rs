@@ -23,7 +23,7 @@ use combat::sight::{apart, bearing, clear_line, off};
 use combat::tuning::CHEST;
 use combat::{FighterId, Ranged};
 use core::f64::consts::{FRAC_PI_2, PI, TAU};
-use movement::{Block, TUNING, Terrain};
+use movement::{Near, TUNING, Terrain};
 
 /// Near enough to where it means to stand.
 const THERE: f64 = 0.15;
@@ -50,19 +50,19 @@ fn chest(feet: [f64; 3]) -> [f64; 3] {
 }
 
 /// How a target's chest sees a body standing at `feet`: whether its chest's line is clear, and its eye's.
-fn lines(blocks: &[Block], terrain: &dyn Terrain, feet: [f64; 3], target: [f64; 3]) -> (bool, bool) {
+fn lines<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 3], target: [f64; 3]) -> (bool, bool) {
     let eye = [feet[0], feet[1], feet[2] + EYE];
     (clear_line(blocks, terrain, chest(feet), target), clear_line(blocks, terrain, eye, target))
 }
 
 /// Seen at all: either line clear.
-fn exposed(blocks: &[Block], terrain: &dyn Terrain, feet: [f64; 3], target: [f64; 3]) -> bool {
+fn exposed<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 3], target: [f64; 3]) -> bool {
     let (chest, eye) = lines(blocks, terrain, feet, target);
     chest || eye
 }
 
 /// Free to fire: both lines clear, the shot's from its chest and the look's from its eye.
-fn fires(blocks: &[Block], terrain: &dyn Terrain, feet: [f64; 3], target: [f64; 3]) -> bool {
+fn fires<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 3], target: [f64; 3]) -> bool {
     let (chest, eye) = lines(blocks, terrain, feet, target);
     chest && eye
 }
@@ -88,7 +88,7 @@ fn alignment(cover: u16, toward: f64) -> f64 {
 
 /// Whether a body walks from one point to another a step aside: nothing above a step in the way, nor where it stops,
 /// and no wall of the terrain between.
-fn free(blocks: &[Block], terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -> bool {
+fn free<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -> bool {
     let knee = |point: [f64; 3]| [point[0], point[1], point[2] + TUNING.step];
     // A body's room where it stops, as the moves judge it, so a floor overhead is not in the way.
     clear_line(blocks, terrain, knee(from), knee(to))
@@ -98,8 +98,8 @@ fn free(blocks: &[Block], terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -
 /// Where at a spot it hides from a target's chest and where it fires at it: the spot hidden and the shortest step
 /// aside, either way, that fires; or the spot firing and the shortest step aside that hides. A step counts only when a
 /// stride short of it does too, so a body that stops a little short still stands as it means to. None without both.
-pub(crate) fn stances(
-    blocks: &[Block],
+pub(crate) fn stances<B: Near + ?Sized>(
+    blocks: &B,
     terrain: &dyn Terrain,
     spot: [f64; 3],
     target: [f64; 3],

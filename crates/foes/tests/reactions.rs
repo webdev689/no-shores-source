@@ -237,7 +237,7 @@ fn dodge_pressed(seed: u64, speed: f64) -> Option<u64> {
             tick,
             seed,
             fighters: &fighters,
-            blocks: &[],
+            blocks: &movement::Blocks::default(),
             terrain: &movement::Flat,
             routes: &foes::Straight,
             spots: &foes::NoSpots,

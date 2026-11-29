@@ -50,7 +50,7 @@ export type Mood = 'silent' | 'tension' | 'combat' | 'peak' | 'boss';
 export type Cue =
   | { readonly kind: 'none' }
   | { readonly kind: 'social'; readonly piece: number }
-  | { readonly kind: 'family'; readonly family: Family }
+  | { readonly kind: 'family'; readonly family: Family; readonly tune?: number }
   | { readonly kind: 'roam'; readonly family: Family; readonly piece: number }
   | { readonly kind: 'sea'; readonly song: SeaSong }
   | { readonly kind: 'boss'; readonly boss: Boss; readonly part: BossPart }
@@ -127,6 +127,8 @@ export interface Hearing {
   readonly part?: number;
   /** A Breach's run, or its gate while the player's company holds the Waking. */
   readonly breach?: HeardBreach | null;
+  /** Under the ground: a dungeon, or a Breach's run. */
+  readonly below?: boolean;
 }
 
 /** The ranks: an Elite and a Miniboss bring the peak, a Boss its own score. */
@@ -144,6 +146,12 @@ const LOW_HEALTH = 0.35;
 export const FIGHT_HOLD_S = 6;
 export const PEAK_HOLD_S = 8;
 export const TENSION_HOLD_S = 4;
+/** On an island the fight music leaves room for silence: none for danger alone this long after arriving or going down
+ *  (the place loading round the player); danger alone plays at most this long; and once the music has fallen silent,
+ *  danger alone wakes it again only after a rest drawn between these, seconds. A fight brings it at once. */
+export const ARRIVAL_HUSH_S = 8;
+export const TENSION_MOST_S = 45;
+export const FIGHT_REST_S: readonly [number, number] = [45, 90];
 /** A boss at or under this share of its health plays its score's last stand. */
 const LAST_SHARE = 0.1;
 
@@ -169,9 +177,17 @@ export interface Memory {
   /** Each place's piece last begun, never begun twice running there, kept through other places, deaths and the
    *  story. */
   readonly lastPieces: Readonly<Partial<Record<Where, Cue>>>;
+  /** Each family's fight tune last begun (0 its first, 1 its second): the next fight plays the other. */
+  readonly lastTunes: Readonly<Partial<Record<Family, number>>>;
   /** Whether it lay off a coast to land on last frame, and when landfall last began. */
   readonly offCoast: boolean;
   readonly landedAt: number;
+  /** The ground last heard (the place, and whether under it), when it was arrived on, how long danger alone has
+   *  played, and until when danger alone wakes no music. */
+  readonly ground: string | null;
+  readonly arrivedAt: number;
+  readonly tensionSince: number;
+  readonly quietUntil: number;
 }
 
 export const QUIET: Memory = {
@@ -190,8 +206,13 @@ export const QUIET: Memory = {
   restUntil: -Infinity,
   where: null,
   lastPieces: {},
+  lastTunes: {},
   offCoast: false,
   landedAt: -Infinity,
+  ground: null,
+  arrivedAt: -Infinity,
+  tensionSince: -Infinity,
+  quietUntil: -Infinity,
 };
 
 /** Where the calm pieces are chosen: the sea, the social space, an island by its climate's family, or a Breach's
@@ -293,7 +314,9 @@ function roamOf(
   let { roaming, restUntil, landedAt, lastPieces } = memory;
   if (moved) [roaming, restUntil] = [null, clock + least];
   const landfall = roaming?.cue.kind === 'sea' && roaming.cue.song === 'landfall';
-  const ended = roaming && (!calm || clock >= roaming.until || (!landfall && !fairForSong(hearing.sky)));
+  // A dungeon's ambience takes the calm pieces' place: none begins under the ground but in a Breach's run.
+  const dungeon = hearing.below === true && !hearing.breach?.run;
+  const ended = roaming && (!calm || dungeon || clock >= roaming.until || (!landfall && !fairForSong(hearing.sky)));
   if (ended) [roaming, restUntil] = [null, clock + after[0] + (after[1] - after[0]) * songs.random()];
   const kept = { offCoast, landedAt, where, lastPieces };
   if (!calm) return { ...kept, roaming, restUntil: Math.max(restUntil, clock + least) };
@@ -301,7 +324,7 @@ function roamOf(
   // A ship along the edge of a coast's reach comes off it again and again: landfall comes once in a rest's while.
   if (where === 'sea' && offCoast && !memory.offCoast && clock - landedAt >= REST_S[0])
     [roaming, landedAt] = [begin({ kind: 'sea', song: 'landfall' }), clock];
-  else if (!roaming && clock >= restUntil && fairForSong(hearing.sky)) {
+  else if (!roaming && !dungeon && clock >= restUntil && fairForSong(hearing.sky)) {
     const cue = pieceFor(where, hearing.sky, lastPieces[where] ?? null, songs, hearing.breach ?? null);
     if (cue) [roaming, lastPieces] = [begin(cue), { ...lastPieces, [where]: cue }];
   }
@@ -365,7 +388,7 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
     const sting: Sting | null = memory.dead ? null : { kind: 'defeat', cue: memory.cue };
     const rest = { restUntil: Math.max(memory.restUntil, clock + REST_S[0]) };
     return {
-      memory: { ...QUIET, ...rest, lastPieces: memory.lastPieces, clock, dead: true },
+      memory: { ...QUIET, ...rest, lastPieces: memory.lastPieces, lastTunes: memory.lastTunes, clock, dead: true },
       mood: 'silent',
       cue: { kind: 'none' },
       sting,
@@ -380,7 +403,7 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
     const rest = { restUntil: Math.max(memory.restUntil, clock + REST_S[0]) };
     const cut = story.kind === 'silence' && story.cut;
     return {
-      memory: { ...QUIET, ...rest, lastPieces: memory.lastPieces, clock, mood, cue },
+      memory: { ...QUIET, ...rest, lastPieces: memory.lastPieces, lastTunes: memory.lastTunes, clock, mood, cue },
       mood,
       cue,
       sting: null,
@@ -436,8 +459,23 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
       : clock - lastDanger < TENSION_HOLD_S
         ? 'tension'
         : 'silent';
+  // On an island (a patrol zone, a dungeon), danger alone leaves room for silence (`ARRIVAL_HUSH_S`).
+  const island = place.kind === 'island' && !breach;
+  const ground = `${place.kind}:${'climate' in place ? place.climate : ''}:${hearing.below === true}`;
+  const arrivedAt = ground === memory.ground ? memory.arrivedAt : clock;
+  const tensionSince = heard === 'tension' && memory.mood === 'tension' ? memory.tensionSince : clock;
+  const tired = heard === 'tension' && clock - tensionSince >= TENSION_MOST_S;
+  // Only music not yet playing is held back: a fight's tail plays out.
+  const waiting = memory.mood === 'silent' && (clock - arrivedAt < ARRIVAL_HUSH_S || clock < memory.quietUntil);
+  const hushed = island && heard === 'tension' && (waiting || tired);
   const least = atLeast(hearing.least ?? 'silent', breach?.least ?? 'silent');
-  const mood = atLeast(story ? atLeast(heard, story.least) : heard, least);
+  const allowed = hushed ? 'silent' : heard;
+  const mood = atLeast(story ? atLeast(allowed, story.least) : allowed, least);
+  // Fallen silent on an island, the fight music rests before danger alone may wake it again.
+  const rested = island && memory.mood !== 'silent' && mood === 'silent';
+  const quietUntil = rested
+    ? clock + FIGHT_REST_S[0] + (FIGHT_REST_S[1] - FIGHT_REST_S[0]) * songs.random()
+    : memory.quietUntil;
   const playing = mood !== 'silent';
   const seaSong = atSea && playing ? (memory.seaSong ?? seaSongFor(sea)) : null;
   const roam = roamOf(memory, clock, !playing && !boss, hearing, songs);
@@ -453,7 +491,12 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
     const held = memory.cue.kind === 'boss' && memory.cue.boss === breach.boss ? memory.cue.part : 1;
     cue = { kind: 'boss', boss: breach.boss, part: great ? bossPart(great.health) : held };
   } else if (playing && breach?.song) cue = { kind: 'breach', song: breach.song };
-  else if (playing && place.kind !== 'sea') cue = { kind: 'family', family: FAMILY_OF[place.climate] };
+  else if (playing && place.kind !== 'sea') {
+    // A fight keeps its tune while its music plays; the next begun plays the family's other.
+    const family = FAMILY_OF[place.climate];
+    const going = memory.cue.kind === 'family' && memory.cue.family === family ? memory.cue.tune : undefined;
+    cue = { kind: 'family', family, tune: going ?? 1 - (memory.lastTunes[family] ?? 1) };
+  }
   // A boss part holds while the boss is out of sight a moment: its health is not heard then.
   if (boss && !bossFoe && memory.cue.kind === 'boss') cue = memory.cue;
   const fightOver = (memory.mood === 'combat' || memory.mood === 'peak') && (mood === 'tension' || mood === 'silent');
@@ -472,6 +515,11 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
     fell,
     mood,
     cue,
+    lastTunes: cue.kind === 'family' ? { ...memory.lastTunes, [cue.family]: cue.tune ?? 0 } : memory.lastTunes,
+    ground,
+    arrivedAt,
+    tensionSince,
+    quietUntil,
   };
   return { memory: next, mood, cue, sting, cut: false };
 }

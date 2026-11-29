@@ -7,6 +7,7 @@ import { IDLE, type InputFrame, axis, handsFree, pressTakenBy } from '../player/
 import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
+import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { type Flow, next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -149,12 +150,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Others see three dots over a player in a menu; a slow frame's ticks are made up on foot (`lateTicks.ts`).
     [here.fight.menuOpen, here.fight.late] = [gearScreenOpen() || socialUp(), late];
     const aspect = size.width / Math.max(1, size.height);
-    // The land's held map is raised from the player's own eyes, and the view goes back as it was once it is lowered; a
-    // dungeon's map covers the view and leaves the eyes as they are.
+    // The held map, a dungeon's as the land's, is raised from the player's eyes; lowered, the view goes back as it was.
     const looking = helmMap.looking || DUNGEON_MAP.open;
-    if (helmMap.looking !== (eyesBeforeMap !== null)) {
+    if (looking !== (eyesBeforeMap !== null)) {
       const firstPerson = eyesBeforeMap ?? true;
-      eyesBeforeMap = helmMap.looking ? walker.player.view.firstPerson : null;
+      eyesBeforeMap = looking ? walker.player.view.firstPerson : null;
       walker.player = { ...walker.player, view: { ...walker.player.view, firstPerson } };
     }
     // While the stranger speaks her welcome no key moves or acts (Space moves her words on, `gameKeys`), and the view
@@ -181,13 +181,19 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
-    parts.music.onFoot(parts.world, here.node, shown.fight, seconds, { musicians: musiciansOf(here.folk), listener });
+    const underground = !!here.dungeon || !!here.run;
+    const band = { musicians: musiciansOf(here.folk), listener };
+    parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
     // An outpost's structures and decoration are drawn as the events' props are.
     parts.eventProps.set(here.outpost?.props(shown.props, listener) ?? shown.props ?? []);
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
-    parts.ambience.onFoot(here.node, playing.landmass, shown.shot, here.folk, !!here.dungeon || !!here.run);
+    const feet = walker.player.body;
+    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
+    // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
+    const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;
+    parts.ambience.onFoot(here.node, playing.landmass, ear, here.folk, underground, dungeonHeard);
     const { body } = walker.player;
     // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
     const bare = parts.passages.hollowAir();
@@ -206,6 +212,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       heading: walker.player.yaw,
       lit: (glyph) => keeperLit(here.gear?.gear ?? null, glyph, (counter) => playing.quests.wants(counter)),
       map: own.map,
+      // In a dungeon the parchment is raised bare while its map is up, the dungeon inked on it.
+      sheet: here.dungeon
+        ? { up: DUNGEON_MAP.open, inside: (encoder, view, ink) => parts.dungeons.drawMap(encoder, view, ink) }
+        : null,
     });
     // The held map, or the player's own hands in first person, over the finished picture; while she speaks the view
     // is the tour's, never through the player's eyes.
@@ -237,8 +247,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       spent: here.gear?.gear?.scavenged ?? [],
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
-    // In a passage zone the compass points at what its deal asks, not at the roads, as its tracker shows its deal.
-    // Read only while standing in a zone.
+    // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows.
     const inZone = () =>
       [...here.fight.foes.values()].map((foe) => {
         const standing = foe.view.health > 0 && foe.view.action.kind !== 'dead';
@@ -305,7 +314,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // While she speaks, none but her and the player stands within reach of the tour's eye.
     const near = [...shown.figures, ...nodes, ...walking, ...crews];
     const cards = [...(eye ? clearOfEye(near, eye, here.ownFigure) : near), ...met];
-    const you = { feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds };
+    const you = {
+      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds },
+      sheet: helmMap.sheet,
+    };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
     if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);
@@ -453,8 +465,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
     charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');
     parts.isleFrame();
-    // Washed up, ashore only once the fight's view has panned home and the ship lies where the room moored it.
-    const ashore = flow.mode === 'sea' && !here.fight ? seaWord?.ashore(landmass) : null;
+    // Washed up, ashore once the fight's view has panned home, the ship lies moored and no landmass is opening.
+    const ashore = flow.mode === 'sea' && !here.fight && !charting.busy ? seaWord?.ashore(landmass) : null;
     if (ashore)
       parts.travel(ashore.washUp, () =>
         parts.goFoot(ashore.node, arrivalFacing(ashore.node, playing.landmass.plan, null)),

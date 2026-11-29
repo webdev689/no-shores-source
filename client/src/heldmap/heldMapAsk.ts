@@ -6,6 +6,7 @@
 // (`MapWaters`), only lights the water under the pointer and names who holds it there as the wash shows. What is said
 // is painted in the map's own letters.
 import type { Point2 } from '../overworld/ground.ts';
+import { nearestMark, type Rect } from './heldMapLaw.ts';
 import { FACE, INK } from './mapKey.ts';
 import { fontOf, type Painter, PARCHMENT, word } from './mapLetters.ts';
 import {
@@ -170,6 +171,16 @@ export interface HoverSaid {
  *  the water a course chosen into it asks to travel to, until answered. */
 export class MapAsk {
   pointer: { readonly x: number; readonly y: number } | null = null;
+
+  /** The port or ruin among `placed` (ink pixels on the map at `ink`) whose anchor the pointer is over (or a node the
+   *  quest rings), its name for the card over it. */
+  portUnder(
+    placed: readonly { readonly place: { readonly name: string }; readonly x: number; readonly y: number }[],
+    ink: Rect,
+  ): HoverSaid | null {
+    const mark = this.pointer && nearestMark(placed, this.pointer.x - ink.x, this.pointer.y - ink.y);
+    return mark ? { line: mark.place.name, x: mark.x, y: mark.y, card: true } : null;
+  }
   asking: MapWater | null = null;
   private lit: number | null = null;
   /** Who holds the sea under the pointer, as the words say it. */

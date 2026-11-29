@@ -1,13 +1,14 @@
 // What the wreck's teaching stands on its deck: the player's sword and shield where the ram threw them, a way along the
 // quiet deck, and the bow where the boarder fell, each drawn as the item itself, as the Character page shows it, and
 // moving as a drop of loot does: popped up from the deck, bouncing to rest, then hovering and bobbing under its
-// rarity's line, until the player walks over it; and where the Tithe boarder the player meets one on one comes from.
-import { CRYSTAL_FEEL, inReach, markDropLine, motionAt, RISE_S } from '../../combat/drops.ts';
+// rarity's pillar of light, until the player walks over it; and where the Tithe boarder the player meets one on one
+// comes from.
+import { CRYSTAL_FEEL, inReach, markDropPillar, motionAt, RISE_S } from '../../combat/drops.ts';
 import type { GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Card, CardAt, Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { CARRIED, KINDS, MELEE, RANGED_SLOT, VAULTED, WORN } from '../../player/gear.ts';
-import { PX_PER_M } from '../../player/figures.ts';
+import { LARGE_ART_SIZE, PX_PER_M } from '../../player/figures.ts';
 import { ItemPictures } from '../../player/itemPictures.ts';
 import type { Arms } from './tutorial.ts';
 import { pointAlong, topAt, type WreckLayout } from './wreckLayout.ts';
@@ -58,9 +59,8 @@ export const BOW = KINDS.indexOf('bow');
 export const BOW_ITEM: GearItem = { ...ARMS_ITEM, kind: BOW, bucket: RANGED_SLOT };
 /** The Storm's number among the Arts, which the wisp gives (`Room::story_storm`). */
 export const STORM = 1;
-/** The forge draws a weapon's picture this many times as many pixels a metre as a figure's (weaponart.py `SIZE`): a
- *  card of it at this share stands true to size. */
-const TRUE_SIZE = 1 / 4;
+/** A card of a weapon's large picture at this share stands true to size. */
+const TRUE_SIZE = 1 / LARGE_ART_SIZE;
 /** The bow, a thin line at its true size, is drawn half again as large so it reads where it fell, metres off. */
 const BOW_SIZE = TRUE_SIZE * 1.5;
 /** The seed of their pop and first turn, as a drop's is drawn from its number. */
@@ -90,7 +90,7 @@ export function boarderAt(layout: WreckLayout, x: number, y: number): { at: [num
 
 /** The story's item on the deck as the player sees it, the sword and shield or the bow: the item's own picture, once
  *  the forge has drawn it, upright and turned to the eye at its true size, popped up from where it lies the first time
- *  it is drawn and moving as a Vestige's crystal does (`motionAt`), under a Normal drop's line once it rests. */
+ *  it is drawn and moving as a Vestige's crystal does (`motionAt`), under a Normal drop's pillar once it rests. */
 export class LyingArms {
   private readonly item: GearItem;
   private readonly place: Point;
@@ -99,7 +99,7 @@ export class LyingArms {
   private card: Card | null = null;
   /** When they were first drawn, on the page's clock: their pop begins then. */
   private began: number | null = null;
-  /** Where their card's top stands this frame, and how long they have rested, for the line over them. */
+  /** Where their card's top stands this frame, and how long they have rested, for the pillar over them. */
   private top: Point | null = null;
   private rested = 0;
 
@@ -134,12 +134,12 @@ export class LyingArms {
     return { card: this.card, x, y, z, flip: false, scale: size, hovers: true };
   }
 
-  /** Lays the line of light over them into `out` once they rest, rising as a drop's does, for an eye at `eye`,
+  /** Lays the pillar of light over them into `out` once they rest, rising as a drop's does, for an eye at `eye`,
    *  `clock` seconds on the page's clock. */
   mark(out: number[], clock: number, eye: Point): void {
     if (!this.top || this.rested <= 0) return;
     const rise = Math.min(1, this.rested / RISE_S);
-    markDropLine(out, { place: this.top, rarity: this.item.rarity, over: 0, share: rise }, clock, eye);
+    markDropPillar(out, { place: this.top, rarity: this.item.rarity, over: 0, share: rise }, clock, eye);
   }
 
   /** Whether feet at `feet` stand over them, near enough to take them up. */

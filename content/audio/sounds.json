@@ -352,6 +352,136 @@
       "page": "https://freesound.org/people/gbayles/sounds/632771/",
       "changes": "Its pitch varies a little each time it plays."
     },
+    "amb.dungeon.bones": {
+      "key": "sounds/8b5af8cf96c833ac88e77b275c1c3cd3ad796417fcf914abc49ab7dd7de978cd.mp3",
+      "freesound": 202091,
+      "name": "Falling Bones.wav",
+      "author": "spookymodem",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/spookymodem/sounds/202091/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.cells": {
+      "key": "sounds/b6844fcbac79515a8e0ab7b0c682293334b005b6f51e047b6cfb90772a7b2e86.mp3",
+      "freesound": 166187,
+      "name": "Creepy Dungeon Ambience",
+      "author": "DrMinky",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/DrMinky/sounds/166187/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.crypt": {
+      "key": "sounds/643406c597fd5b1f70bdbc6954bd5df6ae1208f42f8bf4a488c438df7e6d052b.mp3",
+      "freesound": 855641,
+      "name": "Haunted Temple Atmosphere - Horror Catacomb",
+      "author": "TommasoMotteran",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/TommasoMotteran/sounds/855641/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.door": {
+      "key": "sounds/16741cc18e43ce0cf6e38f649cc57c30ebf24ecc76740fab3cc1cf6765e6d7b7.mp3",
+      "freesound": 338287,
+      "name": "Piano Pedal Pressed / Organ Pull Stop Sound",
+      "author": "Werra",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Werra/sounds/338287/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.dust": {
+      "key": "sounds/5e554753dc7c50dd2d4d5aa6f500465123ca3ca87d90731c5430024e1b3e251b.mp3",
+      "freesound": 326304,
+      "name": "sandfall5.wav",
+      "author": "Wagna",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Wagna/sounds/326304/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.metal": {
+      "key": "sounds/cd577555c6b74689dfa3dd77b9afb5108527f8fc7abe48e7d97bdda02575118e.mp3",
+      "freesound": 396634,
+      "name": "clank 1.wav",
+      "author": "dbspin",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/dbspin/sounds/396634/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.mine": {
+      "key": "sounds/0ed6682e71022e60b62a4de8c39ac3a6e1bdf8e918faa783704277cf924c8404.mp3",
+      "freesound": 593511,
+      "name": "Dark Ghostly Mine Fatory Atmo Atmosphere.wav",
+      "author": "szegvari",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/szegvari/sounds/593511/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.moan": {
+      "key": "sounds/e2774a7397ba7b9fb72fbb3150f2ec6385a3aaa726aefbb6272e58175c73353f.mp3",
+      "freesound": 445995,
+      "name": "Zombie moan 3",
+      "author": "Breviceps",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Breviceps/sounds/445995/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.rats": {
+      "key": "sounds/c437caaa42c84d19bf5addf75b00faa11f58f9142744ddcc637c12423cd802e1.mp3",
+      "freesound": 536753,
+      "name": "Rat.ogg",
+      "author": "egomassive",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/egomassive/sounds/536753/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.rubble": {
+      "key": "sounds/4a68aebe2e075eeb61588f11fb0c8af37877f7335b0b7b17a6248a16f179ec53.mp3",
+      "freesound": 398698,
+      "name": "Slow Pebble Tumble.wav",
+      "author": "bbrocer",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/bbrocer/sounds/398698/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.steps": {
+      "key": "sounds/6fab8b6db232fbb9646c07847bc1f1ddf290fd2aaf16c508c642a9ba4ff7b7c3.mp3",
+      "freesound": 422856,
+      "name": "Footsteps_Cave_01.wav",
+      "author": "IPaddeh",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/IPaddeh/sounds/422856/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.stream": {
+      "key": "sounds/95aab8a6ea2f85bcf77bf81ba0ff5ed65bc313ad99226afb41e09cfd908f52f9.mp3",
+      "freesound": 552485,
+      "name": "Water Flowing into Underground Sinkhole",
+      "author": "hinchinbrook",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/hinchinbrook/sounds/552485/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
+    "amb.dungeon.torch": {
+      "key": "sounds/57d07385ed5fbaf28380eae6ec88c2dd851955b64b2b924db0fa19adf06c74c9.mp3",
+      "freesound": 637523,
+      "name": "fire small campfire crackling short +air tone.flac",
+      "author": "kyles",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/kyles/sounds/637523/",
+      "changes": "Its pitch varies a little each time it plays."
+    },
     "amb.fish.splash": {
       "key": "sounds/99392c9e0471b9a5c0d5d49c5390089ce37492b1f05c7282c9cd3536ebcc31a3.mp3",
       "freesound": 445875,

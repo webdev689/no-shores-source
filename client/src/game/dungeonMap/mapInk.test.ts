@@ -8,6 +8,8 @@ const frame = (yaw: number, pitch: number): MapFrame => ({
   view: { yaw, pitch, scale: 10, centre: [5, 6, -8] },
   ratio: 2,
   size: { width: 800, height: 600 },
+  at: { x: 30, y: 40 },
+  screen: { width: 1600, height: 1200 },
   every: false,
   storey: 1,
   storeys: { count: 2, storeyM: 8, top: 0 },
@@ -20,6 +22,7 @@ test('the uniform holds the view, the storeys and the grid where the shaders rea
   assert.deepEqual([...floats.slice(4, 8)], [5, 6, -8, 20], 'the middle, and the scale in device pixels');
   assert.deepEqual([...floats.slice(16, 18)], [1, 8]);
   assert.deepEqual([...floats.slice(20, 24)], [3.2, 20, 30, INK.depthRange].map(Math.fround));
+  assert.deepEqual([...floats.slice(40, 42)], [30, 40], "the paper's upper left, where the parchment holds it");
 });
 
 test('on the plan the light comes from the upper left of the paper and the compass points up', () => {

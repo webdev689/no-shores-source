@@ -13,7 +13,7 @@ const layout = {
   rooms: [{ storey: 0 }, { storey: 1 }],
   end: 1,
 } as unknown as DungeonLayout;
-const paper = { width: 800, height: 600 };
+const paper = { x: 0, y: 0, width: 800, height: 600 };
 const you = { feet: [1.6, 1.6, 0] as const, facing: Math.PI / 2, name: 'You' };
 
 function walking(): DungeonMap {
@@ -184,4 +184,26 @@ test('a map kept for an older layout of the same dungeon is dropped', () => {
   } finally {
     Reflect.deleteProperty(globalThis, 'localStorage');
   }
+});
+
+test('on the parchment the map is laid and heard where its paper lies, and drawn on while it is lowered', () => {
+  const map = walking();
+  map.toggle();
+  const mark = (shown: ReturnType<DungeonMap['frame']>) => shown?.marks.find((each) => each.kind === 'player');
+  const inCorner = mark(map.frame(0, paper, []));
+  const held = { x: 200, y: 100, width: 800, height: 600 };
+  const there = mark(map.frame(0, held, []));
+  assert.deepEqual([there?.x, there?.y], [inCorner?.x, inCorner?.y], 'a mark stands on the paper, wherever it lies');
+  map.pointerMove(held.x + (there?.x ?? 0), held.y + (there?.y ?? 0));
+  assert.equal(mark(map.frame(0, held, []))?.name, 'You', 'the pointer over it on the screen names it');
+  const before = map.frame(10, held, [])?.view;
+  map.wheel(held.x + held.width / 2, held.y + held.height / 2, 0.5);
+  const after = map.frame(10, held, [])?.view;
+  assert.ok(before && after);
+  assert.ok(after.scale < before.scale, 'the wheel zooms');
+  for (const axis of [0, 1, 2] as const)
+    assert.ok(Math.abs((after.centre[axis] ?? 0) - (before.centre[axis] ?? 0)) < 1e-6, "about the paper's middle");
+  assert.ok(map.key('escape', []));
+  assert.equal(map.frame(0, held, []), null, 'shut');
+  assert.ok(map.frame(0, held, [], true), 'but drawn on while the parchment is lowered');
 });
