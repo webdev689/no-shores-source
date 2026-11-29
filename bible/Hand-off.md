@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #295 A boarded deck is won by its crew, its flag and its captain, after Black Flag
+- #299 The Lattice's own armour and weapons, in third and first person; Daedric drops in the Abyss as Abyssal
 
 ## Built
 
@@ -146,8 +147,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
   ([[The Map Legends as Claude Builds Them]]).
-- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
-  on hold, whose 48,000 renders publish with the repository's Cloudflare key.
+- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour
+  and weapons (#299), every move, both bodies and first person, which publish with the repository's Cloudflare key.
 - **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
   chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
@@ -374,12 +375,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
-- **The Lattice's armour and weapons in Daedric's place**, on hold by the owner's word
-  ([[The Lattice's Armour and Weapons Take Daedric's Place]]). The armour is built after the owner's reference and the
-  owner likes it (`tools/lattice/armoury.py`, drawn standing still on the man's and the woman's bodies). Still to do
-  when it resumes: the woman's body; every move, about 48,000 renders, in a workflow that renders in parallel and
-  publishes to R2; first person; the weapons and shields; and the game's own names (gear tiers, dyes, outfits, first
-  person's metals, the swing's tint, their tests) from Daedric to Lattice.
+- **The Lattice's armour and weapons** (#299,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
+  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`). Left:
+  - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
+    the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
+    word ("Nothing is private"). The mirror holds `tools/forge` alone: `tools/lattice` must join it, and a job must
+    run `arsenal.py --held` and `armoury.py` with `--force` (the forge's cache does not see `tools/lattice`) and
+    `firstperson.py --weapon <each>`. The strips come back to be laid in and staged (`R2_STAGE`), then uploaded by
+    `forge-stage.yml`: a write to R2 that needs the owner's named yes.
+  - The worn weapons other than the dagger (sheathed staff, bows, blunts, shields and crossbow) go through the
+    patched builders, unchecked in a picture; the sheathed swords are the forge's generic ones.
+  - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
+    from the first-person frames is untraced, so `lattice` joins that list only with the publish.
+  - Merge needs the owner's yes, and the Abyssal lines (Claude's draft) their read.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.
