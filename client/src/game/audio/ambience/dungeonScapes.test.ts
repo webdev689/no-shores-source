@@ -33,7 +33,8 @@ test("each style's ambience is detailed: its own air, the drone and the torch, m
     assert.ok(beds.length >= 5, `${key}: its beds`);
     assert.ok(beds.includes('amb.breach.drone') && beds.includes('amb.dungeon.torch'), key);
     assert.ok(scape.voices.length >= 10, `${key}: its voices`);
-    for (const voice of scape.voices) assert.equal(voice.at, 'cave', `${key}: ${voice.recorded}`);
+    for (const voice of scape.voices)
+      assert.ok(voice.at === 'cave' || voice.at === 'picks', `${key}: ${voice.recorded} round the ear or the picks'`);
   }
   assert.equal(new Set(scapes.map((scape) => JSON.stringify(scape.room))).size, scapes.length, 'no two rooms alike');
   assert.equal(
@@ -95,4 +96,37 @@ test('where the listener stands: its style, deeper by its storey, dread in a roo
     assert.ok(storeysOf(layout) >= 1);
   }
   assert.ok(dreadSeen && coldSeen && deepest > 0.5, 'dread rooms, cold rooms and deep storeys are heard');
+});
+
+test("a mission's dig: wind at its mouth, the next post's picks until it is come into, the hum near the pit", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const fights = layout.mission?.fights ?? [];
+  const middle = (room: number) => {
+    const found = layout.rooms[room]!;
+    const z = -(found.storey ?? 0) * (layout.storeyM ?? 8);
+    return [(found.x + found.width / 2) * layout.cell, (found.y + found.depth / 2) * layout.cell, z] as const;
+  };
+  const quiet = { fighting: false, fallen: false };
+  const mouth = dungeonHeardAt(layout, [layout.arrival.x, layout.arrival.y, 0], quiet);
+  assert.ok((mouth.mouth ?? 0) > 0.9 && mouth.hum === 0 && mouth.tithe === 1, 'the wind at the mouth');
+  assert.deepEqual(mouth.dig?.picks?.slice(0, 2), middle(fights[0]!.room).slice(0, 2), "the first post's picks");
+  const first = dungeonHeardAt(layout, middle(fights[0]!.room), { fighting: true, fallen: false });
+  assert.equal(first.picks, 0, 'a fight begun stops them');
+  const after = dungeonHeardAt(layout, middle(fights[0]!.room), quiet);
+  assert.deepEqual(after.dig?.picks?.slice(0, 2), middle(fights[1]!.room).slice(0, 2), 'come into, the next post');
+  const again = dungeonHeardAt(layout, [layout.arrival.x, layout.arrival.y, 0], { ...quiet, trip: {} });
+  assert.deepEqual(again.dig?.picks?.slice(0, 2), middle(fights[0]!.room).slice(0, 2), 'a new trip hears it afresh');
+  const end = middle(layout.end);
+  const atPit = dungeonHeardAt(layout, end, quiet);
+  assert.ok((atPit.hum ?? 0) > 0.8 && atPit.mouth === 0 && atPit.dig?.pit, 'the hum at the pit');
+  const fallen = dungeonHeardAt(layout, end, { fighting: false, fallen: true });
+  assert.ok(fallen.hum === 0 && fallen.dig?.pit === null, 'quiet once its boss has fallen');
+  const plain = dungeonHeardAt(askLayout(roomModule, { seed: 11, style: 'caverns', name: '' }), [5, 5, 0], quiet);
+  assert.deepEqual([plain.mouth, plain.picks, plain.hum, plain.tithe, plain.dig], [0, 0, 0, 0, undefined]);
+  // Its beds and voices are driven by the dig alone, so no other dungeon hears them.
+  for (const scape of [DUNGEON_SCAPES['dungeon.caverns'], DUNGEON_SCAPES['dungeon.mines']]) {
+    assert.ok(scape.beds.some((layer) => layer.at === 'pit' && layer.drive === 'hum'));
+    assert.ok(scape.voices.filter((voice) => voice.at === 'picks').every((voice) => voice.drive === 'picks'));
+  }
 });

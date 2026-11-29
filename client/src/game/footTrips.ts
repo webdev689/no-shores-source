@@ -209,7 +209,8 @@ export class Entrances {
   }
 
   /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, a story mission's, or a patrol's
-   *  dungeon's. Its look is kept for the facade: an Elite Dungeon's laid once for all its doors. */
+   *  dungeon's. Its look is kept for the facade: an Elite Dungeon's laid once for all its doors, and a story mission's
+   *  with the Grey Tithe's works round it. */
   nameOf(module: WebAssembly.Module, patrol: NodeInfo, number: number): string {
     if (patrol.kind === 'dungeon') {
       const laid = this.looks.values().next().value ?? askLayout(module, { place: patrol.id, name: patrol.name });
@@ -225,7 +226,7 @@ export class Entrances {
       : { patrol: patrol.id, name: patrol.name, number };
     const { name, style, pictures } = askLayout(module, ask);
     this.names.set(number, name);
-    this.looks.set(number, { style, pictures });
+    this.looks.set(number, { style, pictures, ...(mission ? { works: true } : {}) });
     return name;
   }
 

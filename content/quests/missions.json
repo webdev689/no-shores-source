@@ -44,7 +44,7 @@
           ]
         }
       ],
-      "boss": { "place": "The Bailiff's dig", "type": "Bailiff Hask" },
+      "boss": { "place": "The Bailiff's dig", "type": "Bailiff Hask", "wakes": "haskWakes", "calls": "haskCalls" },
       "orders": { "title": "Thule's orders", "line": "Taken from Bailiff Hask" }
     }
   ]

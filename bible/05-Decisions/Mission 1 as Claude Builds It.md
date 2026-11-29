@@ -89,6 +89,8 @@ Everything below is Claude's, and the owner may change any of it.
 | Thule's orders | As Hask's fight is cleared, a notice, "Thule's orders", with no piece carried |
 | A latecomer | Told each fight the company cleared before they came, in order, so their story catches up |
 | The mouth | Opens no card: it goes into the company's run, or a new one |
+| The dig's dressing | The place tells the Grey Tithe's dig block by block, by the page alone where no body meets it ("The dig", below) |
+| Hask's moments | His waking said as the dig's floor is first seen, a look at him across the pit as he speaks, his call barked each time he calls his own, and the hum quiet as he falls |
 
 ## The story quest
 
@@ -97,5 +99,22 @@ Everything below is Claude's, and the owner may change any of it.
 | Its tasks | Hear the stranger out; find the Tithe's way down; get past the guards; take the first, second, third and fourth posts; bring down Bailiff Hask; take Thule's orders to Kerra |
 | Her name on the tracker | "The stranger, in Overlook" until her talk, "Kerra, in Overlook" after it |
 | The way down | Two tasks: the cave mouth reached says her look at it, then the guards (a Minor Collector, a Minor Crossbowman and a Major Enforcer) stand at the mouth; split so no line of hers follows two more of hers if the guards fall before the mouth is reached |
-| Hask's waking | Heard as the fourth post falls, from the dig ahead, so a company member who comes late, caught up only on the fights cleared, is never left waiting on the dig |
+| Hask's waking | No task's start: said as a player first sees the dig's floor while their story is at his fight (`missions.json`'s `wakes`), so a company member who comes late, caught up on the fights cleared, hears him wake as they come onto the floor and is never left waiting on it |
 | The reward | A Rare torso piece at the player's level and 90 Aurem, beside the mission's clear (30 Aurem at level 5): 120 Aurem in all, a tier-three bounty's pay at level 5, the roads paying no Aurem and a bounty 60; Rare is the house pieces' finer drop, and armour fits every build |
+
+## The dig
+
+| Call | Choice |
+|---|---|
+| Its lamps | The Tithe's lanterns hang under the timber sets: every set in the first block, then about half, a third, one in eight and none on the way into the dig; a room's torches stand cold none of the time at the top, then a fifth, nearly half, two thirds and four in five, never the way in's, a fight's or the dig's |
+| Its timber | Ship's wood: a hull's doubled ribs bending in to the cap, or a mast cut down with its iron bands, every third cell of a straight cave way, boards laid over against the rock; the mines' own timber kit in the dig's block |
+| What lies about | Rails down every straight way; carts of spoil and heaps of it by the walls; picks, shovels and buckets where they fell, most in the posts' rooms, where the diggers were |
+| The fallen way | One side way caved in on each cave block's storeys: its frame broken, rubble heaped into it and spilling out |
+| Water and cold | Puddles under the drips, more the deeper; channels by one wall of the ways from the third block on; frost, rime and icicles from the fourth, thickest at the dig |
+| The pit | The dig's chamber's middle, under three sheets of oiled canvas staked out by ropes, shear legs over it with a rope going down under the canvas; a cold pale light seeping from under the canvas's edge, a low hum; what lies there is never shown, as the owner asked |
+| The ledgers | At the pit's far edge from the portal: crates stacked with a book on them, the open ledger on its lectern and a lantern on a post |
+| The mouth | The Tithe's works round the cave mouth on the Downs: a head-frame over the way out with its sheave, a winch beside it, the rope down to a bucket hung over a head's height; lanterns on poles along the way out, lit at night; carts of spoil and the spoil heap; a tally board notched in fives; the guards' fire in its ring of stones and three stools round it |
+| Its sounds | The wind at the mouth dying out 45 m in; water running deeper down; the timbers creaking; the next post's picks heard from its room ahead, within 55 m, until the player comes in or a fight begins; the pit's hum rising over the last 40 m and ice cracking in the cold; all of it the owner's sounds already picked (the smith's anvil heard low as the picks, the Spire's crystal hum as the pit's) |
+| Hask's look | Once he is seen, the view eases over half a second to the pit's edge on the player's side at a head's height, on his head across the pit, holds 3.2 s while he speaks and eases back, at once if he comes within 4.5 m |
+| His calls | Barked once for each bout of foes he calls, never within 6 s of the last |
+| His fall | His task's end, the orders' notice, and the hum gone quiet as the portal home opens |

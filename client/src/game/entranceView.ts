@@ -24,7 +24,9 @@ import type { ShadowMap } from '../shadow.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { smallBook, type Wanted } from './dungeonBook.ts';
 import { ROLE } from './dungeonMesh.ts';
-import { type FacadeLook, layFacade } from './entranceFacades.ts';
+import { facadeFrame, type FacadeLook, layFacade } from './entranceFacades.ts';
+import { layWorks, worksLights } from './titheWorks.ts';
+import { CITY_LAMPS, type FirePlace, type LampPlace } from '../sky/lamps.ts';
 import { doorOf, ENTRANCE_MODELS, type Entrance, type EntranceLook, layModel, standOf } from './entrances.ts';
 import { MATERIALS } from '../city/pictures.ts';
 
@@ -40,6 +42,7 @@ export function facadeLook(look: EntranceLook, climate: CityClimate): FacadeLook
     trim: [set, ROLE.trim],
     floor: [set, ROLE.floor],
     timber: [timberArchive, timberRecord],
+    ...(look.works ? { works: true } : {}),
   };
 }
 
@@ -63,9 +66,24 @@ export function entrancesModel(
     const seed =
       Math.imul(Math.round(entrance.x * 10), 73_856_093) ^ Math.imul(Math.round(entrance.y * 10), 19_349_663);
     const foot = [door.middle[0], door.middle[1], door.bottom] as const;
-    layFacade(joined, { middle: foot, out: door.out, seed }, facadeLook(look, climate), origin);
+    const facade = facadeLook(look, climate);
+    layFacade(joined, { middle: foot, out: door.out, seed }, facade, origin);
+    if (facade.works) layWorks(facadeFrame(joined, { middle: foot, out: door.out, seed }, origin), facade);
   });
   return joined.model();
+}
+
+/** The lamps and fires the entrances' works light round a story mission's mouth (`titheWorks.ts`), in the world. */
+export function entranceLights(
+  entrances: readonly Entrance[],
+  props: PropTable,
+  lookOf: (number: number) => EntranceLook | undefined,
+): { readonly lamps: LampPlace[]; readonly fires: FirePlace[] } {
+  const lit = entrances.flatMap((entrance, number) => {
+    const door = lookOf(number)?.works ? doorOf(entrance, props) : null;
+    return door ? [worksLights({ middle: [door.middle[0], door.middle[1], door.bottom], out: door.out, seed: 0 })] : [];
+  });
+  return { lamps: lit.flatMap((each) => each.lamps), fires: lit.flatMap((each) => each.fires) };
 }
 
 /** The pictures the entrances wear: their door's picture for their door, a facade's style's own by their role (its
@@ -131,6 +149,8 @@ export class EntranceView implements Drawer {
     const { device } = this.gpu;
     const origin = [first.x, first.y] as const;
     const model = entrancesModel(entrances, props, origin, lookOf, climate);
+    const lights = entranceLights(entrances, props, lookOf);
+    CITY_LAMPS.set(this, lights.lamps, lights.fires);
     const sets = new Set(entrances.flatMap((_entrance, number) => lookOf(number)?.pictures ?? []));
     const book = smallBook(climate, wantedOf(model, entrances, props, sets, climate));
     const packed = modelBuffers([model], (archive, record) => book.layerOf(archive, record));
@@ -230,6 +250,7 @@ export class EntranceView implements Drawer {
 
   /** Stops drawing any entrance and frees what they drew with. */
   clear(): void {
+    CITY_LAMPS.set(this, []);
     const drawn = this.drawn;
     if (!drawn) return;
     drawn.painter.destroy();

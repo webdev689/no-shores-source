@@ -33,6 +33,10 @@ export type Place =
       readonly deep: number;
       readonly dread: number;
       readonly lit: number;
+      readonly mouth?: number;
+      readonly picks?: number;
+      readonly hum?: number;
+      readonly tithe?: number;
     };
 
 const isClimate = (name: string | null | undefined): name is Climate => CLIMATES.some((climate) => climate === name);

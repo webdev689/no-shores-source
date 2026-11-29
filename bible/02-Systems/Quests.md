@@ -169,8 +169,10 @@ order:
 4. **Take the first post** to **Take the fourth post**: one `clear` each, alone in its task, so a latecomer catching up
    on the fights cleared walks every one; `caveFirst`, `caveThird` and `caveFourth` as theirs begin, and each post's
    `...Won` scene as it is done.
-5. **Bring down Bailiff Hask**: `haskWakes` as it begins, his fight's `clear` at "The Bailiff's dig", `haskFalls` as
-   it is done.
+5. **Bring down Bailiff Hask**: his fight's `clear` at "The Bailiff's dig", `haskFalls` as it is done. His waking,
+   `haskWakes`, is no task's start: the mission's file names it his `wakes`, said as a player first sees the dig's
+   floor while their story is at his fight, and his calls `haskCalls`, barked as he calls his own ([[Dungeons]], "The
+   boss's moments in a dig").
 6. **Take Thule's orders to Kerra**: a `talk` with the stranger, its scene `kerraOrders`; it pays a Rare torso piece and
    90 Aurem beside the mission's clear.
 

@@ -74,10 +74,10 @@ fn mission_layout(id: &str, name_only: bool) -> Value {
     layout
 }
 
-/// What a story mission's run lays for the page: its id and the quest place its mouth's door is, each block's storeys
-/// and look, and its fights in the way's order, its boss's last: each its quest place, the dungeon room it stands in
-/// (by its number, its name and its storey there), its block, and its foes (the roster's names and ranks; its boss's
-/// type alone).
+/// What a story mission's run lays for the page: its id and the quest place its mouth's door is, each block's storeys,
+/// look and square on the grid of blocks (`BLOCK_CELLS` cells a side), and its fights in the way's order, its boss's
+/// last: each its quest place, the dungeon room it stands in (by its number, its name and its storey there), its
+/// block, and its foes (the roster's names and ranks; its boss's type alone).
 fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
     let rooms = room::fight_rooms(laid);
     let fights: Vec<Value> = def
@@ -104,6 +104,8 @@ fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
         "mouth": def.mouth,
         "blockStoreys": laid.block_storeys,
         "blockLooks": laid.block_looks,
+        "squares": laid.squares,
+        "blockCells": dungeon::BLOCK_CELLS,
         "fights": fights,
     })
 }
