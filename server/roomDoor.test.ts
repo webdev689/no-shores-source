@@ -320,7 +320,8 @@ test('the sea sails the course a browser writes, refuses one across land, and sh
     ),
     'refused',
   );
-  assert.equal(room.input(second, asking(1, walk, walking)), 'not an input', 'the sea takes courses');
+  // A land input off any deck, as one sent before the page heard its boarder stepped off, is dropped: the socket stays.
+  assert.equal(room.input(second, asking(1, walk, walking)), 'refused', 'the sea takes courses');
   for (let tick = 0; tick < 60; tick++) room.tick();
   const snapshot = readFromRoom(room.snapshot(first));
   const ships = snapshot?.kind === 'snapshot' ? snapshot.ships : [];
