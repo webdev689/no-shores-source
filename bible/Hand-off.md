@@ -14,6 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #270 A test holds the accounts' health answer to the deploy's commit
 - #281 The dungeon's map is held in the hands on the held map's parchment, still in 3D
+- #284 The game's words come down to one word or one statement
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -135,6 +136,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The text pass (#284)** ([[The Text Pass as Claude Makes It]]): tested offline only; no new line seen in a
+  running game. Left as they were: screen-reader labels mostly, and the currencies' "Armor" spelling, which is a
+  name.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
   draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
