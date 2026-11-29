@@ -1,0 +1,343 @@
+// The Grey Tithe's dig under the Downs: a story mission's run (`DungeonLayout.mission`) dressed so the place tells
+// its story, by the page alone where no body meets it, so the rules never know it. Going deeper the Tithe's lamps
+// thin out and more torches stand cold; ship's timber holds the roof; rails, carts, spoil and dropped tools lie
+// along the ways; a side way has caved in; water stands and runs; frost grows near the dig. The dig's chamber holds a
+// great pit under staked tarpaulins, a cold light under their edges, the ledgers and crates by it. Each is drawn from
+// where it stands (`kitHash`), so every machine lays the same.
+import { CORRIDOR, type DungeonLayout } from './dungeonLayout.ts';
+import { centreOf, columnRow, isOpen, rockOn, SIDES, stepOf, wallPoint, wayTurns } from './dungeonCells.ts';
+import { ceilingHeights } from './dungeonCeilings.ts';
+import { kitHash } from './dungeonKits.ts';
+import { type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
+
+type Point = readonly [number, number, number];
+type Flat = readonly [number, number];
+
+/** A set of ship's timber holding a way's roof: two posts at its walls and a cap across, `across` the axis the cap
+ *  spans (0 east to west, the way running north to south), from its middle out to each post (m), its cap's foot over
+ *  the floor (m); a hull's curved ribs or a mast cut down, and whether a lantern hangs from it. */
+export interface TimberSet {
+  readonly at: Flat;
+  readonly across: 0 | 1;
+  readonly half: number;
+  readonly cap: number;
+  readonly ship: 'ribs' | 'mast';
+  readonly lamp: boolean;
+}
+
+/** Something laid on the floor where it stands: a cart (full of spoil or not), a pick, a shovel, a bucket, a heap of
+ *  spoil or a puddle; its middle, its turn (radians from east) and its size. */
+export interface Laid {
+  readonly kind: 'cart' | 'spoilCart' | 'pick' | 'shovel' | 'bucket' | 'heap' | 'puddle';
+  readonly at: Flat;
+  readonly turn: number;
+  readonly size: number;
+}
+
+/** A run of the dig along a straight way's cell: from one edge to the other along `along` (0 east, 1 south). */
+export interface Run {
+  readonly from: Flat;
+  readonly to: Flat;
+  /** Off the way's middle, across it (m): 0 the rails', a channel's beside a wall. */
+  readonly off: number;
+}
+
+/** A side way caved in on a wall: the wall's middle, the side it stands on and how wide its frame is (m). */
+export interface Fall {
+  readonly at: Flat;
+  readonly side: number;
+  readonly width: number;
+}
+
+/** Frost on a cell's rock wall: the wall's middle, its side, how far along the wall from its middle (m), its width
+ *  and how high it grows (m). */
+export interface Frost {
+  readonly at: Flat;
+  readonly side: number;
+  readonly shift: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** The dig's pit: its middle, its half sizes east and south (m), and the Tithe's ledgers and crates at its edge, each
+ *  a forged prop's model, where it stands and its yaw; and the lamp post beside them. */
+export interface Pit {
+  readonly at: Flat;
+  readonly half: Flat;
+  readonly crates: readonly (readonly [model: number, x: number, y: number, yaw: number, stacked: number])[];
+  readonly lectern: readonly [x: number, y: number, yaw: number];
+  readonly post: Flat;
+}
+
+/** One storey of the dig, every height from its own floor. */
+export interface DigStorey {
+  readonly storey: number;
+  readonly floor: number;
+  readonly sets: readonly TimberSet[];
+  readonly rails: readonly Run[];
+  readonly channels: readonly Run[];
+  readonly laid: readonly Laid[];
+  readonly falls: readonly Fall[];
+  readonly frost: readonly Frost[];
+  readonly pit: Pit | null;
+}
+
+/** The whole dig: each storey's, the rooms whose torches stand cold, and its lanterns' and its pit's light. */
+export interface Dig {
+  readonly storeys: readonly DigStorey[];
+  readonly cold: ReadonlySet<number>;
+  /** Each lantern's light, every height absolute: under its set's cap, or on the ledgers' post. */
+  readonly lamps: readonly Point[];
+  /** The cold light under the pit's tarpaulins, absolute. */
+  readonly hum: Point | null;
+}
+
+/** The forged props the ledgers stand as (content/forged/props.json): two crates and a lectern. */
+export const LEDGER_PROPS = { crate: 41816, longCrate: 41817, lectern: 41021 } as const;
+
+/** By a block's depth from the way in (0) to the dig (the last), how likely: a set hangs a lantern; a room's torches
+ *  stand cold; a cell lays a pick, a shovel or a bucket, a cart, a heap of spoil, a puddle; and a rock face grows
+ *  frost. A fight's room, the diggers' post, lays more of the tools. */
+const BY_DEPTH = {
+  lamp: [1, 0.55, 0.3, 0.12, 0],
+  cold: [0, 0.2, 0.45, 0.65, 0.8],
+  tool: [0.04, 0.05, 0.06, 0.07, 0.1],
+  cart: [0.05, 0.06, 0.06, 0.05, 0.04],
+  heap: [0.04, 0.06, 0.07, 0.08, 0.08],
+  puddle: [0.02, 0.04, 0.07, 0.1, 0.08],
+  frost: [0, 0, 0, 0.14, 0.55],
+} as const;
+const POST_TOOLS = 0.3;
+/** A timber set stands every this many cells along a straight way. */
+const SET_EVERY = 3;
+/** How far in from a way's rock wall a set's post stands, clear of its bulge (m); its cap's foot under the rock at
+ *  the lowest, at most and at least. */
+const POST_IN_M = 0.4;
+const CAP = { under: 0.15, most: 3.4, least: 2.3 } as const;
+/** How far off its wall a cart, a heap or a channel's middle stands (m). */
+const OFF_WALL_M = { cart: 0.75, heap: 0.7, channel: 0.55 } as const;
+
+/** A number from 0 to 1 for a thing at a cell, the same everywhere. */
+const drawOf = (layout: DungeonLayout, cell: number, salt: string) => kitHash(layout.name, cell, salt) / 4_294_967_296;
+
+/** The block (its number in the way's order) a storey's cell lies in, -1 for none. */
+export function blockOf(layout: DungeonLayout, cell: number): number {
+  const mission = layout.mission;
+  if (!mission) return -1;
+  const [column, row] = columnRow(layout, cell % (layout.columns * layout.rows));
+  const square = [Math.floor(column / mission.blockCells), Math.floor(row / mission.blockCells)];
+  return mission.squares.findIndex(([east, south]) => east === square[0] && south === square[1]);
+}
+
+/** How deep a block lies, from the way in's (0) to the dig's (the last). */
+const depthOf = (block: number) => Math.min(BY_DEPTH.lamp.length - 1, Math.max(0, block)) as 0 | 1 | 2 | 3 | 4;
+
+/** The dig of each mission layout, worked out once. */
+const digs = new WeakMap<DungeonLayout, Dig>();
+
+/** The dig a story mission's run is dressed as; none for any other dungeon. */
+export function digOf(layout: DungeonLayout): Dig | null {
+  if (!layout.mission) return null;
+  const known = digs.get(layout);
+  if (known) return known;
+  const planes = storeyPlanes(layout);
+  const storeys = planes.map((plane) => storeyOf(layout, plane));
+  const lamps = storeys.flatMap((each) =>
+    each.sets
+      .filter((set) => set.lamp)
+      .map((set): Point => [set.at[0], set.at[1], each.floor + set.cap - LAMP_UNDER_CAP_M]),
+  );
+  const pitStorey = storeys.find((each) => each.pit);
+  const pit = pitStorey?.pit;
+  if (pit && pitStorey) lamps.push([pit.post[0], pit.post[1], pitStorey.floor + POST_LAMP_M]);
+  const hum: Point | null = pit && pitStorey ? [pit.at[0], pit.at[1], pitStorey.floor + 0.3] : null;
+  const dig = { storeys, cold: coldOf(layout), lamps, hum };
+  digs.set(layout, dig);
+  return dig;
+}
+
+/** How far under a set's cap its lantern's light hangs, and how high the ledgers' post holds its lantern (m). */
+export const LAMP_UNDER_CAP_M = 0.75;
+export const POST_LAMP_M = 2.1;
+/** How far out from the ledgers' post its arm holds the lantern (m). */
+export const POST_ARM_M = 0.45;
+
+/** The rooms whose torches stand cold, more the deeper the block; never the way in's, a fight's or the dig's, which
+ *  must be lit to be read. */
+function coldOf(layout: DungeonLayout): ReadonlySet<number> {
+  const mission = layout.mission;
+  const kept = new Set([layout.wayIn.room, layout.end, ...(mission?.fights ?? []).map((fight) => fight.room)]);
+  const cold = new Set<number>();
+  const firstCell = new Map<number, number>();
+  layout.cells.forEach((room, cell) => {
+    if (room >= 0 && !firstCell.has(room)) firstCell.set(room, cell);
+  });
+  layout.rooms.forEach((_room, number) => {
+    const cell = firstCell.get(number);
+    if (kept.has(number) || cell === undefined) return;
+    const chance = BY_DEPTH.cold[depthOf(blockOf(layout, cell))];
+    if (kitHash(layout.name, number, 'dig cold') / 4_294_967_296 < chance) cold.add(number);
+  });
+  return cold;
+}
+
+/** One storey's dig, laid from its own floor (`plane.layout`). */
+function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
+  const { layout } = plane;
+  const heightOf = ceilingHeights(layout);
+  const torchCells = new Set(layout.torches.map(([x, y]) => cellAtOf(layout, x, y)));
+  const fightRooms = new Set((whole.mission?.fights ?? []).map((fight) => fight.room));
+  const mines = (block: number) => (whole.mission?.blockLooks[block] ?? 0) === 1;
+  const sets: TimberSet[] = [];
+  const rails: Run[] = [];
+  const channels: Run[] = [];
+  const laid: Laid[] = [];
+  const frost: Frost[] = [];
+  const fallsOf = new Map<number, Fall & { readonly draw: number }>();
+  const plane2 = layout.columns * layout.rows;
+  for (let cell = 0; cell < plane2; cell++) {
+    const kind = layout.cells[cell] ?? -2;
+    if (!isOpen(layout, cell) || kind < CORRIDOR) continue;
+    const block = blockOf(whole, cell);
+    if (block < 0) continue;
+    const depth = depthOf(block);
+    const chance = (salt: string) => drawOf(layout, cell, salt);
+    const [x, y] = centreOf(layout, cell);
+    const turns = kind === CORRIDOR ? wayTurns(layout, cell) : null;
+    if (turns !== null) {
+      // A straight way: rails down its middle, a channel by one wall in the deeper blocks, a set every few cells.
+      const along = stepOf(turns === 0 ? 0 : 1);
+      const half = layout.cell / 2;
+      const from: Flat = [x - along[0] * half, y - along[1] * half];
+      const to: Flat = [x + along[0] * half, y + along[1] * half];
+      rails.push({ from, to, off: 0 });
+      if (depth >= 2)
+        channels.push({ from, to, off: (half - OFF_WALL_M.channel) * (blockSide(whole, block) ? 1 : -1) });
+      const [column, row] = columnRow(layout, cell);
+      const step = turns === 0 ? column : row;
+      if (!mines(block) && step % SET_EVERY === 0 && !torchCells.has(cell)) {
+        const across = turns === 0 ? 1 : 0;
+        const roof = Math.min(
+          heightOf(cell)(
+            x + (across === 0 ? -1 : 0) * (half - POST_IN_M),
+            y + (across === 1 ? -1 : 0) * (half - POST_IN_M),
+          ),
+          heightOf(cell)(
+            x + (across === 0 ? 1 : 0) * (half - POST_IN_M),
+            y + (across === 1 ? 1 : 0) * (half - POST_IN_M),
+          ),
+          heightOf(cell)(x, y),
+        );
+        const cap = Math.min(CAP.most, Math.max(CAP.least, roof - CAP.under));
+        if (roof - CAP.under >= CAP.least)
+          sets.push({
+            at: [x, y],
+            across,
+            half: half - POST_IN_M,
+            cap,
+            ship: chance('ship') < 0.6 ? 'ribs' : 'mast',
+            lamp: chance('lamp') < BY_DEPTH.lamp[depth],
+          });
+      }
+    }
+    const walls = SIDES.filter((side) => rockOn(layout, cell, side));
+    // What the diggers left lying: more in their posts' rooms and at the dig.
+    const tools = fightRooms.has(kind) ? POST_TOOLS : BY_DEPTH.tool[depth];
+    if (chance('tool') < tools) {
+      const kinds = ['pick', 'shovel', 'bucket'] as const;
+      const tool = kinds[Math.floor(chance('tool kind') * kinds.length)] ?? 'pick';
+      const spread = layout.cell / 2 - 0.6;
+      laid.push({
+        kind: tool,
+        at: [x + (chance('tool east') - 0.5) * 2 * spread, y + (chance('tool south') - 0.5) * 2 * spread],
+        turn: chance('tool turn') * Math.PI * 2,
+        size: 1,
+      });
+    }
+    if (kind >= 0 && walls.length === 1 && kind !== whole.end && !torchCells.has(cell)) {
+      const side = walls[0] ?? 0;
+      const [east, south] = stepOf(side);
+      const turn = Math.atan2(east, -south);
+      const offWall = (off: number): Flat => [x + east * (layout.cell / 2 - off), y + south * (layout.cell / 2 - off)];
+      if (chance('cart') < BY_DEPTH.cart[depth])
+        laid.push({ kind: chance('spoil') < 0.7 ? 'spoilCart' : 'cart', at: offWall(OFF_WALL_M.cart), turn, size: 1 });
+      else if (chance('heap') < BY_DEPTH.heap[depth])
+        laid.push({ kind: 'heap', at: offWall(OFF_WALL_M.heap), turn, size: 0.7 + chance('heap size') * 0.6 });
+      // Each block's one caved-in side way: on the wall whose draw is least, but a fight's room or the dig's.
+      const draw = chance('fall');
+      const known = fallsOf.get(block);
+      if (!fightRooms.has(kind) && !mines(block) && (!known || draw < known.draw))
+        fallsOf.set(block, { at: wallPoint(layout, cell, side), side, width: 2.2, draw });
+    }
+    if (kind >= 0 && chance('puddle') < BY_DEPTH.puddle[depth])
+      laid.push({
+        kind: 'puddle',
+        at: [x, y],
+        turn: chance('puddle turn') * Math.PI,
+        size: 0.5 + chance('pool') * 0.6,
+      });
+    for (const side of walls)
+      if (chance(`frost ${side}`) < BY_DEPTH.frost[depth])
+        frost.push({
+          at: wallPoint(layout, cell, side),
+          side,
+          shift: (chance(`frost along ${side}`) - 0.5) * layout.cell * 0.5,
+          width: 0.8 + chance(`frost wide ${side}`) * 1.4,
+          height: 0.6 + chance(`frost high ${side}`) * 1.6 * (depth === 4 ? 1.4 : 1),
+        });
+  }
+  const falls = [...fallsOf.values()].map(({ at, side, width }) => ({ at, side, width }));
+  return {
+    storey: plane.storey,
+    floor: plane.floor,
+    sets,
+    rails,
+    channels,
+    laid,
+    falls,
+    frost,
+    pit: pitOf(whole, plane),
+  };
+}
+
+/** Which wall of its ways a block's channel runs by: the same all down the block, so it reads as one run of water. */
+const blockSide = (layout: DungeonLayout, block: number) => kitHash(layout.name, block, 'dig channel') % 2 === 0;
+
+/** The cell a point stands in on a storey's plane. */
+const cellAtOf = (layout: DungeonLayout, x: number, y: number) =>
+  Math.floor(y / layout.cell) * layout.columns + Math.floor(x / layout.cell);
+
+/** The pit in the dig's chamber, the end room, on its storey: in its middle, as great as the room leaves room for,
+ *  kept clear of the portal, the ledgers on the side away from it; none on any other storey. */
+function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
+  const room = whole.rooms[whole.end];
+  if (!room || (room.storey ?? 0) !== plane.storey) return null;
+  const side = whole.cell;
+  const [west, north] = [room.x * side, room.y * side];
+  const [wide, deep] = [room.width * side, room.depth * side];
+  const half: Flat = [Math.min(3.2, wide * 0.24), Math.min(2.6, deep * 0.24)];
+  // Away from the portal, along the axis it faces in on.
+  const [inEast, inSouth] = stepOf((whole.portal.side + 2) % 4);
+  const middle: Flat = [west + wide / 2 + inEast * wide * 0.06, north + deep / 2 + inSouth * deep * 0.06];
+  // The ledgers by the pit's edge across from the portal, to its right as one faces it from there.
+  const [rightX, rightY] = [-inSouth, inEast];
+  const edge = (out: number, right: number): Flat => [
+    middle[0] + inEast * out + rightX * right,
+    middle[1] + inSouth * out + rightY * right,
+  ];
+  const reach = Math.abs(inEast) * half[0] + Math.abs(inSouth) * half[1];
+  const yaw = Math.atan2(-inEast, inSouth);
+  const [first, second] = [edge(reach + 1.0, 1.6), edge(reach + 1.0, 2.5)];
+  const lectern = edge(reach + 0.9, -0.4);
+  return {
+    at: middle,
+    half,
+    crates: [
+      [LEDGER_PROPS.crate, first[0], first[1], yaw, 0],
+      [LEDGER_PROPS.crate, first[0], first[1], yaw + 0.2, 1],
+      [LEDGER_PROPS.longCrate, second[0], second[1], yaw - 0.3, 0],
+    ],
+    lectern: [lectern[0], lectern[1], yaw],
+    post: edge(reach + 0.7, 0.7),
+  };
+}

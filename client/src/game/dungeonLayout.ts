@@ -102,6 +102,28 @@ export interface DungeonLayout {
   readonly glows: readonly (readonly [number, number, number, number])[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
+  /** A story mission's run: what its dressing hangs on (`dungeonDig.ts`); none in any other dungeon. */
+  readonly mission?: MissionLaid;
+}
+
+/** A story mission's run as its room lays it (crates/room-wasm/src/dungeon_door.rs `mission_json`): its id, its
+ *  mouth's quest place, each block's storeys, look and square (`blockCells` cells a side) in the way's order, and its
+ *  fights in that order, its boss's last: each its quest place and the room it stands in. */
+export interface MissionLaid {
+  readonly id: string;
+  readonly mouth: string;
+  readonly blockStoreys: readonly number[];
+  readonly blockLooks: readonly number[];
+  readonly squares: readonly (readonly [number, number])[];
+  readonly blockCells: number;
+  readonly fights: readonly {
+    readonly place: string;
+    readonly room: number;
+    readonly roomName: string;
+    readonly storey: number;
+    readonly block: number;
+    readonly boss: boolean;
+  }[];
 }
 
 /** A solid: min x, min y, max x, max y, bottom and top. */

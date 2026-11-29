@@ -162,7 +162,7 @@ export function underWay(
 }
 
 /** Whether the goal at `index` of the task now is met. */
-const met = (goal: Goal, count: number): boolean => count >= most(goal);
+export const met = (goal: Goal, count: number): boolean => count >= most(goal);
 
 /** The task now's goals not yet met, in its order, each with its place among the task's goals. */
 export function openGoals(state: QuestState | null | undefined): { readonly goal: Goal; readonly index: number }[] {

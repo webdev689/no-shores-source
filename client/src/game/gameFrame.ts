@@ -8,6 +8,7 @@ import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
+import { BossMoments } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { type Flow, next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -140,6 +141,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   };
   /** An ally down, a revive given or taken, a checkpoint reached: told over the middle of the view on foot. */
   const reviveNotices = new ReviveNotices();
+  const bossMoments = new BossMoments();
   const patrolNews = new PatrolNews();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
@@ -176,7 +178,21 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       walk,
       riders: playing.quests.riders,
     });
-    const shown = { ...own, shot: parts.passages.ways.shot(playing.after.shot(own.shot, seconds)) };
+    // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls.
+    const feetNow = [walker.player.body.x, walker.player.body.y, walker.player.body.z] as const;
+    const foesNow = [...here.fight.foes.values()].map((foe) => ({
+      ...foe,
+      at: [foe.view.x, foe.view.y, foe.view.z] as const,
+    }));
+    const bossHere = {
+      layout: here.dungeon?.layout ?? null,
+      story: here.gear?.gear?.story,
+      feet: feetNow,
+      foes: foesNow,
+    };
+    for (const scene of bossMoments.frame({ ...bossHere, now: clock })) playing.quests.moment(scene);
+    const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
+    const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
@@ -192,7 +208,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
     const feet = walker.player.body;
-    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
+    const digNow = { fighting: parts.music.fighting, fallen: here.held.cache?.open ?? false };
+    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z], digNow);
     // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
     const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;
     parts.ambience.onFoot(

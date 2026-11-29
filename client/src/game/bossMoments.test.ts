@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import cast from '../../../content/story/cast.json' with { type: 'json' };
+import type { QuestState } from '../network/questMessages.ts';
+import { BRINGER } from '../network/arrivalMessages.ts';
+import { BOSS_RANK } from '../rules/roster.ts';
+import { type Line, castOf } from '../speech/cast.ts';
+import type { Shot } from './camera.ts';
+import { BARK_APART_S, BossMoments, type FoeSeen, LOOK } from './bossMoments.ts';
+import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
+import { MISSIONS } from './missions.ts';
+import { QUESTS } from './quests/questBook.ts';
+import { questScenes, Quests } from './quests/quests.ts';
+
+const roomModule = (() => {
+  try {
+    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
+  } catch {
+    return null;
+  }
+})();
+
+const SCENES = questScenes(castOf(cast));
+const [MISSION] = MISSIONS;
+/** The file's story at its task `id`, nothing counted. */
+function storyAt(id: string): QuestState {
+  const quest = QUESTS.findIndex((each) => each.tasks.some((task) => task.id === id));
+  const task = QUESTS[quest]?.tasks.findIndex((each) => each.id === id) ?? -1;
+  return { quest: quest + 1, task, counts: [0], done: [], choices: [], at: null };
+}
+/** Points of the run: the way in, and the dig's floor in its end room's middle. */
+function points(layout: DungeonLayout) {
+  const end = layout.rooms[layout.end]!;
+  const floor = floorOf(layout, end.storey ?? 0);
+  const dig = [(end.x + end.width / 2) * layout.cell, (end.y + end.depth / 2) * layout.cell, floor] as const;
+  return { wayIn: [layout.arrival.x, layout.arrival.y, 0] as const, dig, floor };
+}
+const OWN = { eye: [0, 0, 2], yaw: 0, pitch: 0, fov: 1, near: 0.1, far: 500 } as Shot;
+
+test("the boss's waking is named by the mission's file and heard from no task's start", () => {
+  assert.ok(MISSION?.boss.wakes && SCENES[MISSION.boss.wakes], 'a scene of the story');
+  assert.ok(MISSION.boss.calls && SCENES[MISSION.boss.calls]?.every((line) => line.kind === 'bark'), 'barked');
+  const starts = QUESTS.flatMap((quest) => [quest.begin, ...quest.tasks.flatMap((task) => [task.start, task.end])]);
+  assert.ok(!starts.includes(MISSION.boss.wakes), 'said as the dig is seen, never as the task begins');
+});
+
+test('Hask wakes as the dig is first seen with the story at his fight, the view looking at him across the pit', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { wayIn, dig } = points(layout);
+  const moments = new BossMoments();
+  const story = storyAt('bailiff-hask');
+  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const standAt = (feet: readonly [number, number, number], now: number, foes: FoeSeen[] = [hask], told = story) =>
+    moments.frame({ layout, story: told, feet, foes, now });
+  assert.deepEqual(standAt(wayIn, 0), [], 'not before the dig is seen');
+  assert.deepEqual(standAt([dig[0], dig[1] + 3.5, dig[2]], 1), [MISSION?.boss.wakes]);
+  assert.deepEqual(standAt([dig[0], dig[1] + 3.5, dig[2]], 1.1), [], 'once');
+  const held = moments.shot(OWN, 1 + LOOK.ease + 1);
+  assert.notDeepEqual(held.eye, OWN.eye, 'the view is the look');
+  // From the pit's edge on the player's side, looking over it at him.
+  assert.ok(held.eye[1] > dig[1] + 1.5 && Math.abs(held.yaw) < 0.3, `across the pit: ${held.eye} ${held.yaw}`);
+  assert.ok(held.pitch > -0.3 && held.pitch < 0.4, 'at his head');
+  // He comes on: the view eases back to the player's own.
+  standAt([dig[0], dig[1] + 1, dig[2]], 3, [{ ...hask, at: [dig[0], dig[1] - 1.5, dig[2]] }]);
+  standAt([dig[0], dig[1] + 1, dig[2]], 3 + LOOK.ease + 0.1, [{ ...hask, at: [dig[0], dig[1] - 1.5, dig[2]] }]);
+  assert.deepEqual(moments.shot(OWN, 3 + LOOK.ease + 0.1), OWN);
+  assert.equal(moments.looking, false);
+});
+
+test('a latecomer whose story is short of his fight hears nothing, and hears him wake once it catches up', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const moments = new BossMoments();
+  const fourth = storyAt('the-fourth-post');
+  assert.deepEqual(moments.frame({ layout, story: fourth, feet: dig, foes: [], now: 0 }), []);
+  const caught = storyAt('bailiff-hask');
+  assert.deepEqual(moments.frame({ layout, story: caught, feet: dig, foes: [], now: 1 }), [MISSION?.boss.wakes]);
+  const done = { ...caught, counts: [1] };
+  const after = new BossMoments();
+  assert.deepEqual(after.frame({ layout, story: done, feet: dig, foes: [], now: 0 }), [], 'none once he has fallen');
+});
+
+test('each bout of foes he calls barks his call once, through the roads into the dialogue', async (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const moments = new BossMoments();
+  const story = storyAt('the-fourth-post');
+  const called = (id: number): FoeSeen => ({
+    id,
+    rank: 2,
+    at: dig,
+    arrival: { kind: BRINGER.called, from: 0, drops: 100, lands: 160 },
+  });
+  const frame = (now: number, foes: FoeSeen[]) => moments.frame({ layout, story, feet: dig, foes, now });
+  assert.deepEqual(frame(0, [called(1), called(2)]), [MISSION?.boss.calls], 'two called together: one call');
+  assert.deepEqual(frame(1, [called(1), called(2), called(3)]), [], 'one bout');
+  assert.deepEqual(frame(1 + BARK_APART_S, [called(4)]), [MISSION?.boss.calls], 'his next call');
+  const airship = { ...called(5), arrival: { kind: BRINGER.airship, from: 1, drops: 0, lands: 9 } };
+  assert.deepEqual(frame(30, [airship]), [], 'no other arrival is his call');
+  // Said through the roads: the bark's line in the dialogue box, as a moment, once.
+  const said: (readonly Line[])[] = [];
+  const voice = {
+    play: (lines: readonly Line[]) => (said.push(lines), new Promise<void>(() => undefined)),
+    frame: () => undefined,
+    fightBegins: () => undefined,
+  };
+  const quests = new Quests({ cast: castOf(cast), scenes: SCENES }, () => voice);
+  for (const scene of [MISSION!.boss.calls!, MISSION!.boss.calls!]) quests.moment(scene);
+  quests.frame(0.1, true, false, true);
+  quests.frame(0.1, true, false, true);
+  assert.deepEqual(said, [SCENES[MISSION!.boss.calls!]]);
+});

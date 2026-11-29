@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { meshBuilder } from '../models/model.ts';
+import type { PropTable } from '../models/tables.ts';
+import { cellAt } from './dungeonCells.ts';
+import { blockOf, type DigStorey, digOf, LEDGER_PROPS } from './dungeonDig.ts';
+import { layDig } from './dungeonDigMesh.ts';
+import { coldRooms } from './dungeonDread.ts';
+import { askLayout, type DungeonLayout, readDungeon, storeyAt } from './dungeonLayout.ts';
+import { burningOf, LIGHT_KINDS } from './dungeonLight.ts';
+import { COLOUR } from './dungeonMesh.ts';
+import { storeyPlanes } from './dungeonStoreyPlanes.ts';
+
+const roomModule = (() => {
+  try {
+    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
+  } catch {
+    return null;
+  }
+})();
+const props = JSON.parse(readFileSync('content/forged/props.json', 'utf8')) as PropTable;
+
+/** The first story mission's run as the room module lays it, and the same read afresh (no layout kept between). */
+function mission(module: WebAssembly.Module): [DungeonLayout, DungeonLayout] {
+  const layout = askLayout(module, { mission: 'mission-1', name: 'Under the Downs' });
+  return [layout, readDungeon(JSON.stringify(layout)) as DungeonLayout];
+}
+
+/** The block a point (x, y, z) of a layout lies in. */
+const blockAt = (layout: DungeonLayout, [x, y, z]: readonly number[]) =>
+  blockOf(layout, storeyAt(layout, z ?? 0) * layout.columns * layout.rows + cellAt(layout, x ?? 0, y ?? 0));
+
+test("the dig is laid from the run's layout alone, the same each time, and in no other dungeon", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout, again] = mission(roomModule);
+  const [dig, twice] = [digOf(layout), digOf(again)];
+  assert.ok(dig && twice);
+  assert.deepEqual(JSON.parse(JSON.stringify(twice)), JSON.parse(JSON.stringify(dig)));
+  assert.equal(digOf(askLayout(roomModule, { seed: 11, style: 'caverns', name: '' })), null);
+  const plain = askLayout(roomModule, { seed: 11, style: 'caverns', name: '' });
+  assert.equal(burningOf(plain).length, plain.torches.length + plain.fixtures.length + plain.glows.length);
+});
+
+test("the Tithe's lamps thin out going deeper, and more of the torches stand cold, never a fight's or the dig's", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const dig = digOf(layout);
+  assert.ok(dig);
+  const blocks = layout.mission?.squares.length ?? 0;
+  const lamps = Array.from({ length: blocks }, () => 0);
+  // The ledgers' post's lantern stands at the dig; count the sets' lanterns alone.
+  for (const lamp of dig.lamps.slice(0, -1)) lamps[blockAt(layout, lamp)]! += 1;
+  const sets = Array.from({ length: blocks }, () => 0);
+  for (const storey of dig.storeys)
+    for (const set of storey.sets) sets[blockAt(layout, [...set.at, storey.floor])]! += 1;
+  const share = lamps.map((count, block) => count / Math.max(1, sets[block] ?? 0));
+  assert.ok(share[0]! >= 0.99, `every set at the top hangs a lantern: ${share}`);
+  assert.ok(share[0]! > share[1]! && share[1]! > share[3]!, `fewer the deeper: ${share}`);
+  assert.equal(lamps[4], 0, 'none on the way into the dig but its own post');
+  const cold = coldRooms(layout);
+  const kept = [layout.wayIn.room, layout.end, ...(layout.mission?.fights ?? []).map((fight) => fight.room)];
+  for (const room of kept) assert.ok(!cold.has(room), `room ${room} must be lit to be read`);
+  const coldIn = Array.from({ length: blocks }, () => [0, 0]);
+  layout.rooms.forEach((_room, number) => {
+    const cell = layout.cells.indexOf(number);
+    const block = blockOf(layout, cell);
+    if (block < 0 || kept.includes(number)) return;
+    coldIn[block]![1]! += 1;
+    if (cold.has(number)) coldIn[block]![0]! += 1;
+  });
+  const [top, deep] = [
+    coldIn[0]!,
+    coldIn.slice(2).reduce((sum, [one, two]) => [sum[0]! + one!, sum[1]! + two!], [0, 0]),
+  ];
+  assert.equal(top[0], 0, 'no torch stands cold at the top');
+  assert.ok(deep[0]! / Math.max(1, deep[1]!) > 0.3, `cold deep down: ${JSON.stringify(coldIn)}`);
+  const lit = burningOf(layout);
+  const first = layout.torches.length + layout.fixtures.length + layout.glows.length;
+  assert.equal(lit.length, first + dig.lamps.length + 1, "each lantern and the pit's cold light burn");
+  assert.deepEqual(
+    lit.slice(first).map((light) => light.number),
+    lit.slice(first).map((_light, index) => first + index),
+  );
+  assert.equal(lit.at(-1)?.burning, LIGHT_KINDS.hum);
+});
+
+test("the dig's pit lies under its canvas in the dig's chamber, clear of the portal, its ledgers beside it", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const dig = digOf(layout);
+  const room = layout.rooms[layout.end];
+  const pits = dig?.storeys.filter((storey) => storey.pit) ?? [];
+  assert.equal(pits.length, 1);
+  const storey = pits[0]!;
+  const pit = storey.pit!;
+  assert.ok(room);
+  assert.equal(storey.storey, room.storey ?? 0);
+  const [west, north] = [room.x * layout.cell, room.y * layout.cell];
+  const inside = ([x, y]: readonly number[]) =>
+    x! > west && x! < west + room.width * layout.cell && y! > north && y! < north + room.depth * layout.cell;
+  for (const corner of [-1, 1]) assert.ok(inside([pit.at[0] + corner * pit.half[0], pit.at[1] + corner * pit.half[1]]));
+  for (const [, x, y] of pit.crates) assert.ok(inside([x, y]), 'its crates stand in the chamber');
+  assert.ok(inside(pit.lectern) && inside(pit.post));
+  const portal = Math.hypot(layout.portal.x - pit.at[0], layout.portal.y - pit.at[1]);
+  assert.ok(portal > Math.max(...pit.half) + 1, `the way home is clear of it: ${portal}`);
+  assert.equal(dig?.hum?.[2], storey.floor + 0.3, 'its cold light under the canvas');
+  // Drawn, it wears canvas, rope, the cold light and the ledgers' crates.
+  const plane = storeyPlanes(layout)[storey.storey]!;
+  const mesh = meshBuilder();
+  layDig(mesh, plane, storey, { timber: [67, 0] }, props);
+  const archives = new Set(mesh.model().parts.map((part) => part.archive));
+  for (const colour of [COLOUR.canvas, COLOUR.rope, COLOUR.hum, COLOUR.lanternGlass, COLOUR.frost])
+    assert.ok(archives.has(colour), `the dig wears ${colour}`);
+  assert.ok(props[LEDGER_PROPS.crate] && props[LEDGER_PROPS.lectern], 'the ledgers stand as forged props');
+});
+
+test('going deeper, water runs in channels and frost grows near the dig; each cave block has one side way caved in', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const dig = digOf(layout);
+  assert.ok(dig);
+  const blocks = layout.mission?.squares.length ?? 0;
+  const count = (pick: (storey: DigStorey) => readonly { at?: readonly number[]; from?: readonly number[] }[]) => {
+    const counts = Array.from({ length: blocks }, () => 0);
+    for (const storey of dig.storeys)
+      for (const each of pick(storey)) counts[blockAt(layout, [...(each.at ?? each.from ?? []), storey.floor])]! += 1;
+    return counts;
+  };
+  const channels = count((storey) => storey.channels);
+  assert.deepEqual(channels.slice(0, 2), [0, 0], 'no channel in the first two blocks');
+  assert.ok(
+    channels.slice(2).every((each) => each > 0),
+    `water runs in every deeper block: ${channels}`,
+  );
+  const frost = count((storey) => storey.frost);
+  assert.deepEqual(frost.slice(0, 3), [0, 0, 0]);
+  assert.ok(frost[4]! > frost[3]! && frost[3]! > 0, `frost thickest at the dig: ${frost}`);
+  const falls = count((storey) => storey.falls);
+  assert.ok(
+    falls.slice(0, 4).every((each) => each >= 1) && falls[4] === 0,
+    `a side way caved in each cave block: ${falls}`,
+  );
+  const rails = count((storey) => storey.rails);
+  assert.ok(
+    rails.every((each) => each > 0),
+    `rails all the way down: ${rails}`,
+  );
+  const tools = dig.storeys
+    .flatMap((storey) => storey.laid)
+    .filter((each) => ['pick', 'shovel', 'bucket'].includes(each.kind));
+  assert.ok(tools.length >= 20, `picks, shovels and buckets lie about: ${tools.length}`);
+});

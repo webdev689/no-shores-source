@@ -1879,7 +1879,6 @@
         {
           "id": "bailiff-hask",
           "task": "Bring down Bailiff Hask",
-          "start": "haskWakes",
           "goals": [
             {
               "kind": "clear",

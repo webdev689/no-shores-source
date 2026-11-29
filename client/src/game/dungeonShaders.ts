@@ -86,6 +86,10 @@ const BLOOD_LAYER = ${DUNGEON_LAYERS.blood}u;
 const BONE_LAYER = ${DUNGEON_LAYERS.bone}u;
 const SHROUD_LAYER = ${DUNGEON_LAYERS.shroud}u;
 const EYES_LAYER = ${DUNGEON_LAYERS.eyes}u;
+const FROST_LAYER = ${DUNGEON_LAYERS.frost}u;
+const CANVAS_LAYER = ${DUNGEON_LAYERS.canvas}u;
+const ROPE_LAYER = ${DUNGEON_LAYERS.rope}u;
+const HUM_LAYER = ${DUNGEON_LAYERS.hum}u;
 const EMBER = ${DUNGEON_LAYERS.ember}u;
 const LANTERN_GLASS = ${DUNGEON_LAYERS.lanternGlass}u;
 const CRYSTAL = ${DUNGEON_LAYERS.crystal}u;
@@ -324,7 +328,7 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   // Each glow moves with the light nearest it: a flame's embers and a lantern's glass flicker with their light, a
   // crystal, a fungus cap and the open portal breathe as their light does.
   let fiery = layer == GLOW || layer == EMBER || layer == LANTERN_GLASS;
-  let glows = fiery || layer == CRYSTAL || layer == FUNGUS || portal;
+  let glows = fiery || layer == CRYSTAL || layer == FUNGUS || layer == HUM_LAYER || portal;
   var seed = 0.0;
   if glows {
     seed = nearest_seed(surface.point, span);
@@ -343,6 +347,10 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   if layer == FUNGUS {
     return vec4f(FUNGUS_GLOW * light_breath(seed, time, 0.75), 1.0);
+  }
+  if layer == HUM_LAYER {
+    // The dig's cold light under its canvas, breathing slowly with the light it sheds.
+    return vec4f(HUM_GLOW * light_breath(seed, time, 0.6), 1.0);
   }
   if layer == EYES_LAYER {
     // Eyes in the dark: they catch the light far off, blink now and then, and are gone within a few metres.
@@ -384,6 +392,15 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   if layer == SHROUD_LAYER {
     return vec4f(SHROUD * light, 1.0);
+  }
+  if layer == FROST_LAYER {
+    return vec4f(FROST * light, 1.0);
+  }
+  if layer == CANVAS_LAYER {
+    return vec4f(CANVAS * light, 1.0);
+  }
+  if layer == ROPE_LAYER {
+    return vec4f(ROPE * light, 1.0);
   }
   // Shut, the portal's face is sealed stone, sunk in shadow so its arch stands out round it.
   let albedo = sampled * select(1.0, 0.12, portal);

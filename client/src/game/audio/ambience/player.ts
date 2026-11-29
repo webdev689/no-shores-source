@@ -46,6 +46,8 @@ export interface Heard {
     readonly anim: string;
   }[];
   readonly gate?: { readonly at: Point3; readonly spire: Point3 } | null;
+  /** In a story mission's dig, its pit's hum and the next post's picks (`dungeonHeard.ts`). */
+  readonly dig?: { readonly pit: Point3 | null; readonly picks: Point3 | null } | null;
 }
 
 /** Thunder is placed this far along the way it comes from, metres, heard whole there: its level and its darkness are
@@ -91,6 +93,7 @@ const NEAR_M: Readonly<Record<BedLayer['at'], number>> = {
   river: 20,
   gate: 20,
   spire: 15,
+  pit: 6,
 };
 
 interface BedPlaying {
@@ -115,6 +118,14 @@ const toAudioOf = (point: Point3 | undefined, heard: Heard): readonly [number, n
   point ? toAudio(point, heard.origin) : null;
 
 /** Moves a panner to a point (audio's frame): at once the first time, smoothly after. */
+/** Where a call of a dig's picks sounds: a step or two about the next post's diggers, none where none is heard. */
+function pickAt(heard: Heard, voice: Voice, random: Random): Point3 | null {
+  const post = heard.dig?.picks;
+  if (!post) return null;
+  const [reach, lift, turn] = [between(random, voice.distance), between(random, voice.lift), random() * 2 * Math.PI];
+  return [post[0] + Math.sin(turn) * reach, post[1] - Math.cos(turn) * reach, post[2] + lift];
+}
+
 function placePanner(panner: PannerNode, [x, y, z]: readonly [number, number, number], now: number, first: boolean) {
   for (const [param, value] of [
     [panner.positionX, x],
@@ -287,6 +298,8 @@ export class ScapePlayer {
         return heard.gate ? [heard.gate.at] : [];
       case 'spire':
         return heard.gate ? [heard.gate.spire] : [];
+      case 'pit':
+        return heard.dig?.pit ? [heard.dig.pit] : [];
     }
   }
 
@@ -364,7 +377,10 @@ export class ScapePlayer {
     each.density = density;
     each.next = clock + gapAfter(density, this.random);
     if (density <= 0 || this.calls.count >= MOST_CALLS) return;
-    const point = placeCall(voice.at, heard.ear, heard.lay, voice, this.random);
+    const point =
+      voice.at === 'picks'
+        ? pickAt(heard, voice, this.random)
+        : placeCall(voice.at, heard.ear, heard.lay, voice, this.random);
     if (!point) return;
     // A recording is a bout's whole: it sounds once, and the bout's length passes before the next.
     const times = boutTimes(voice.bout, voice.spacing, this.random);

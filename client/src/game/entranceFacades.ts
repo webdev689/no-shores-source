@@ -20,18 +20,20 @@ export interface FacadeDoor {
   readonly seed: number;
 }
 
-/** What a facade wears: its style's wall, trim and floor pictures, and the climate's timber. */
+/** What a facade wears: its style's wall, trim and floor pictures, and the climate's timber; and whether the Grey
+ *  Tithe's works stand round it, as round a story mission's mouth (`titheWorks.ts`, laid by `entrancesModel`). */
 export interface FacadeLook {
   readonly style: StyleKey;
   readonly wall: Picture;
   readonly trim: Picture;
   readonly floor: Picture;
   readonly timber: Picture;
+  readonly works?: boolean;
 }
 
 /** A facade's own frame: points given across the door (`across`, to its right as one faces it), out from it (`out`)
  *  and up, laid into the world. */
-interface Frame {
+export interface Frame {
   readonly mesh: MeshBuilder;
   readonly at: (across: number, out: number, up: number) => Point;
   readonly draw: () => number;
@@ -72,7 +74,7 @@ const FOOTING = 1.2;
 
 /** A block in the frame: `low` to `high` across, out and up; its top and four sides. One standing on the ground goes
  *  on down `FOOTING` under it. */
-function block(frame: Frame, picture: Picture, low: Point, high: Point): void {
+export function block(frame: Frame, picture: Picture, low: Point, high: Point): void {
   if (low[2] <= 0 && high[2] > 0) low = [low[0], low[1], Math.min(low[2], -FOOTING)];
   const corner = (across: number, out: number, up: number) =>
     frame.at(across ? high[0] : low[0], out ? high[1] : low[1], up ? high[2] : low[2]);
@@ -346,12 +348,12 @@ const FACADES: Readonly<Record<StyleKey, (frame: Frame, look: FacadeLook) => voi
   barrow: mausoleum,
 };
 
-/** Lays the facade of `look`'s style round `door` into `mesh`, from `origin` (x, y). */
-export function layFacade(mesh: MeshBuilder, door: FacadeDoor, look: FacadeLook, origin: readonly [number, number]) {
+/** The frame a facade is laid in round `door`, into `mesh`, from `origin` (x, y): its points and its draws. */
+export function facadeFrame(mesh: MeshBuilder, door: FacadeDoor, origin: readonly [number, number]): Frame {
   const [outX, outY] = door.out;
   const [rightX, rightY] = [-outY, outX];
   let seed = door.seed >>> 0;
-  const frame: Frame = {
+  return {
     mesh,
     at: (across, out, up) => [
       door.middle[0] - origin[0] + rightX * across + outX * out,
@@ -364,5 +366,9 @@ export function layFacade(mesh: MeshBuilder, door: FacadeDoor, look: FacadeLook,
       return (seed >>> 0) / 4_294_967_296;
     },
   };
-  FACADES[look.style](frame, look);
+}
+
+/** Lays the facade of `look`'s style round `door` into `mesh`, from `origin` (x, y). */
+export function layFacade(mesh: MeshBuilder, door: FacadeDoor, look: FacadeLook, origin: readonly [number, number]) {
+  FACADES[look.style](facadeFrame(mesh, door, origin), look);
 }

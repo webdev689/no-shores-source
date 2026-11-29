@@ -15,13 +15,19 @@ pub struct FightDef {
     pub foes: Vec<(String, String)>,
 }
 
-/// A mission's boss: the quest place it stands at, and its roster's name; it stands alone at Boss rank.
+/// A mission's boss: the quest place it stands at, and its roster's name; it stands alone at Boss rank. The page
+/// says its scene `wakes` as a player first sees its floor while their story is at its fight, and barks `calls` each
+/// time it calls its own to it (content/story/'s scenes, by name); the rules read neither.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BossDef {
     pub place: String,
     #[serde(rename = "type")]
     pub foe: String,
+    #[serde(default)]
+    pub wakes: Option<String>,
+    #[serde(default)]
+    pub calls: Option<String>,
 }
 
 /// The notice a boss's fall gives the player whose story is on it: its title and its line.

@@ -3,6 +3,8 @@ type: system
 status: live
 code:
   - client/src/game/audio/ambience/ambience.ts#Ambience
+  - client/src/game/audio/ambience/dungeonHeard.ts#dungeonHeardAt
+  - client/src/game/audio/ambience/dungeonScapes.ts#DUNGEON_SCAPES
   - client/src/game/audio/ambience/weatherLaw.ts#phasesOfSun
   - client/src/game/audio/ambience/weatherLaw.ts#weatherOf
   - client/src/game/audio/ambience/weatherLaw.ts#thunderOf
@@ -51,6 +53,18 @@ its every sound a Freesound recording the owner picked
   steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
   (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
   fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
+- **A story mission's dig** ([[Dungeons]], "A story mission's dig"; [[Mission 1 as Claude Builds It]], "The dig")
+  sounds as its caverns and its mines do, with the dig's own beds and voices over them, each driven by where the
+  listener stands (`dungeonHeardAt`) and silent in every other dungeon: the wind round the mouth's split stone
+  (`mouth`, from the way in to nothing 45 m in); the run of water deeper down (`tithe` by `deep`); the props' timbers
+  creaking; the picks of the next post's diggers, iron on rock (the smith's anvil heard low, and metal far off),
+  called at its room's middle a step or two about (the `picks` spot), heard within 55 m until the listener comes
+  into that room or a fight is on (`picks`), so they are heard ahead before the diggers are seen and stop as the
+  fight begins; and, near the dig, the hum from the pit standing at it through its panner (the Spire's crystal hum,
+  heard whole within 6 m) with the low drone under it, rising from 40 m out to its whole at the pit (`hum`), ice
+  ringing and cracking in the cold there, and all of it quiet once the boss has fallen (the portal home open). Its
+  level stays its style's: none of its beds is steady. Every sound is one the owner picked already: new recordings of
+  picks on rock or of the dig's hum would want the owner's picks on the sound sheet.
 - **A Breach's run.** Underground too, but heard as its own: the space under the listener (its plan's `spaceAt`) is
   the place, so walking from one into the next crossfades as places do; between spaces the last stays. Every space
   has the cave's air and a low drone under its own bed, voices of the rock and the water placed round the listener

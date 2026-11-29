@@ -95,6 +95,10 @@ code:
   - client/src/game/dungeonDread.ts#coldRooms
   - client/src/game/entranceFacades.ts#layFacade
   - client/src/game/entranceView.ts#entrancesModel
+  - client/src/game/dungeonDig.ts#digOf
+  - client/src/game/dungeonDigMesh.ts#layDig
+  - client/src/game/titheWorks.ts#layWorks
+  - client/src/game/bossMoments.ts#BossMoments
   - crates/dungeon/src/warren.rs#carve_warren
   - crates/dungeon/src/descent.rs#roomy
   - crates/movement/src/heights.rs#edged_height_at
@@ -399,8 +403,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   lays its checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told
   to every player in the run (`Event::Cleared`, its node and place), and told again, in the order they were cleared, to
   each player who arrives after (`mission_arrived`). The page's layout of it (`{ "mission": <id> }`) carries
-  `mission`: its id, its mouth's place, each block's storeys and look, and each fight's place, room (number, name,
-  storey), block and foes, the boss's marked, for the caves' dressing to hang on.
+  `mission`: its id, its mouth's place, each block's storeys, look and square on the grid of blocks (`squares`,
+  `blockCells` a side), and each fight's place, room (number, name, storey), block and foes, the boss's marked, for
+  the dig's dressing to hang on (below, "A story mission's dig").
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe
@@ -795,6 +800,54 @@ as standing none (`readDungeon`).
   time in 25 at the top, one in three five storeys down, and seven times in ten in a dread room; never the way in's,
   the end's or a seal's room, which must be lit to be read. A cold torch lights nothing and burns no flame, keeping its
   number so every other light keeps its own (`coldRooms`), and never takes a lit light's place among the nearest.
+- **A story mission's dig** (`dungeonDig.ts`, `dungeonDigMesh.ts`; [[Mission 1 as Claude Builds It]], "The dig"), laid
+  from the run's layout alone (its `mission`), drawn by the page where no body meets it, so the rules never know it,
+  and the same on every machine (`kitHash`). It tells the Grey Tithe's dig by the place, block by block from the way
+  in (0) to the dig (4):
+  - *Its lamps thin out*: a set of timber hangs a lantern on its chain every time in the first block, then 0.55,
+    0.3, 0.12 and none; a room's torches stand cold 0, 0.2, 0.45, 0.65 and 0.8 of the time by its block, never the
+    way in's, a fight's or the dig's, which must be lit to be read (`coldRooms` gives the dig's own).
+  - *Ship's timber holds the roof*: on every third cell of a straight way of the caves (the mines' kit lays its own),
+    a set of two posts at the walls, 0.4 m in from the rock's bulge, and a cap across, its foot 0.15 m under the
+    rock's lowest there, from 2.3 to 3.4 m: a hull's doubled ribs bending in to the cap with an iron strap, or a
+    mast's straight posts and a length of the mast across with its two iron bands and braces; a wedge over each post
+    and four boards laid over the cap against the rock.
+  - *Rails, carts, spoil and tools*: rails on their sleepers down the middle of every straight way; on a room's cell
+    against one wall, a cart on four iron wheels (full of spoil seven times in ten) or a heap of broken rock; and
+    picks, shovels and buckets (upright or tipped) lying where they fell, three in ten of a post's room's cells, the
+    diggers' own, and fewer elsewhere.
+  - *A side way caved in*, one a storey of each cave block, on a room's wall but a fight's: its timber frame with
+    one post leaning and the cap broken in two, rubble heaped into it and spilling out, a plank fallen across.
+  - *Water*: puddles of still water under the drips, more the deeper, and from the third block a channel of it by one
+    wall of every straight way, the same wall all down the block, between two kerbs of the rock.
+  - *The cold*: from the fourth block frost on the rock (0.14 of the walls, 0.55 at the dig), in ragged columns a
+    hand off the wall (0.24 m off a cave's, over its bulge), rime along the wall's foot and icicles from the roof.
+  - *The dig's chamber*, the end room: a pit in its middle a little away from the portal, about half the room across
+    (each half up to 3.2 m east and 2.6 m south), ringed by heaped spoil with gaps, under three sheets of oiled canvas
+    drawn up over a frame and staked out by ten ropes; shear legs over it with a block and its rope going down under
+    the canvas; the cold light under the canvas's edge, a band at its rim and a line on the floor round it (`hum`,
+    drawn as its colour, breathing) and a pale blue light under it (`LIGHT_KINDS.hum`, 7.5 m); what lies under it is
+    never shown. At its far edge from the portal the Tithe's ledgers: two crates stacked with a book on them, a long
+    crate, the open ledger on its lectern (the forged props 41816, 41817 and 41021) and a lantern on a post.
+  - Its lanterns and the pit's light burn after the landmarks' glows (`burningOf`). The canvas, rope and frost are
+    plain colours lit as a surface, the cold light one drawn as itself (`DUNGEON_LAYERS`).
+- **The boss's moments in a dig** (`bossMoments.ts`): as a player first stands on the dig's floor (the end room, on
+  its storey) while their story is at the boss's `clear`, the page says the boss's `wakes` scene (`missions.json`;
+  Hask's `haskWakes`), and once he is seen the view eases over 0.5 s to a look at him across the pit, from 0.9 m past
+  its edge on the player's side at a standing head's height, holds 3.2 s and eases back, at once if he comes within
+  4.5 m. A latecomer, caught up on the fights cleared, hears it as they first come onto the floor; a story past his
+  fight hears nothing. Each time the room stands foes he calls (`BRINGER.called`) his `calls` scene is barked
+  (`haskCalls`), once a bout and never within 6 s of the last. As he falls his task's end scene (`haskFalls`) and the
+  orders' notice are the roads' ([[Quests]]); the hum goes quiet ([[Ambience]]).
+- **The Tithe's works at a mission's mouth** (`titheWorks.ts`, by `entrancesModel` round the caverns' mouth, the
+  mouth's look `works`): a timber head-frame of two leaning pairs of legs over the way out 3.2 m from the door, its
+  beam 5.4 m up with an iron sheave over it; the rope from a winch on two trestles beside it (its drum and crank) up
+  over the sheave and down to a bucket of staves and hoops hung 2.6 m up over the way; four lanterns on poles along
+  the way out, their glass glowing and lit at night (`entranceLights`, the city's lamps); two carts of spoil on iron
+  wheels and the spoil heap beside the mouth; a tally board on two posts notched in fives, each five struck through;
+  and the guards' post, a fire of crossed logs on embers in a ring of stones, burning as the land's fires do, with
+  three stools round it. The way out stays clear for half a metre either side to over a head, twelve metres out.
+
 - **Its rooms' names**: the room the player stands in names the place on the screen, before the patrol's own
   (`roomNameAt`, `placeWords`), and its chests counted end the line ("Chests 2 of 5", `chestsCounted`).
 - **The cache** (`chestMesh`): the owner's chest from DFO ([[Pick - Chest]]) in wood and iron at the room's
@@ -875,6 +928,11 @@ as standing none (`readDungeon`).
   ([[The Patrol Audit's Leftovers Are Fixed as the Owner Chose]]).
 
 ## Limits
+
+- A dig's dressing is laid by cell, as the dread is: a cart, a heap or a tool may stand behind a prop or in a body's
+  way, which walks through it. Its pit is drawn over the floor, not into it: the canvas stands on the flat floor the
+  rules walk, so what lies under it is never shown, and no breath's mist is drawn in the cold (the dungeon's picture
+  has no soft smoke of its own under ground but a fire's).
 
 - Light crosses storeys inside a join alone: a hall's torch lights the open air's column up to its ceiling, and the
   gallery's balustrade on its face over the air, but not the gallery's floor beyond, and a gallery's torch lights the

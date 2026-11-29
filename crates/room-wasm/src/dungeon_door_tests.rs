@@ -260,6 +260,8 @@ fn a_missions_run_reads_as_the_layout_its_room_plays_with_its_fights_where_the_r
     assert_eq!((mission["id"].as_str(), mission["mouth"].as_str()), (Some("mission-1"), Some(def.mouth.as_str())));
     assert_eq!(mission["blockStoreys"], serde_json::json!(def.storeys));
     assert_eq!(mission["blockLooks"], serde_json::json!([0, 0, 0, 0, 1]));
+    assert_eq!(mission["squares"], serde_json::json!(native.squares), "each block's square, in the way's order");
+    assert_eq!(mission["blockCells"], serde_json::json!(dungeon::BLOCK_CELLS));
     // The room its run opens stands each fight in the room the page names for it, in the same order.
     let ask = br#"{"dungeon":{"mission":"mission-1"},"tier":0,"minute":29000000}"#;
     assert!(crate::run_door::open_run(ask, b""));
