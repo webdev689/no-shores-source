@@ -14,6 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
+- #297 Characters and ships rank up with a notice of their own, over a thin gold XP bar
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -160,6 +161,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **#297, tested offline only**: the rank-up notices and the XP bar pictured headless, not seen on a real GPU or
+  heard in the game. A rise that lands in the very first gear message after a reconnect shows no notice; the ship's
+  wheel reads as arcs where the words' bands clear it.
 - **#278, merged and deployed** (the rooms, the site and game, the Pages copy and the accounts with their migration;
   tested offline only, an independent audit of the foes', the sky's and the music's changes, each finding fixed):
   - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
