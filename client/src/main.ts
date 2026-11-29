@@ -8,7 +8,7 @@ const canvas = document.querySelector<HTMLCanvasElement>('#game');
 if (!canvas) throw new Error('index.html has no <canvas id="game">');
 
 if (typeof canvas.transferControlToOffscreen !== 'function') {
-  stopped('This browser cannot draw the game from a thread of its own. Try a current Chrome, Edge, Firefox or Safari.');
+  stopped('This browser cannot run the game. Try a current Chrome, Edge, Firefox or Safari.');
 } else {
   const worker = new Worker(new URL('./gameWorker.ts', import.meta.url), { type: 'module' });
   const host = new PageHost(canvas, worker);

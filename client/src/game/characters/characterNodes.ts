@@ -322,7 +322,7 @@ const waitingNodes = (width: number, fit: Fit): Node[] =>
         height: bannerHeight(fit),
         role: 'well',
         opacity: 0.55,
-        label: slot === 0 ? 'Asking the accounts for your characters' : undefined,
+        label: slot === 0 ? 'Loading characters' : undefined,
       },
     ],
   }));
@@ -368,7 +368,7 @@ function pressesNode(ui: Interface, shown: CharactersShown, fit: Fit): Node {
     direction: 'column',
     gap: 8,
     children: [
-      answer === null && words('Asking the accounts for your characters...', 1, INK.faint, SHADOW),
+      answer === null && words('Loading characters…', 1, INK.faint, SHADOW),
       shown.busy !== null && words(shown.busy, 1, INK.faint, SHADOW),
       (shown.said ?? (failed ? answer : null)) !== null && {
         width: 'grow',

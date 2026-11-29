@@ -131,8 +131,8 @@ export function rectOf(standing: Pick<Standing, 'kind' | 'x' | 'y' | 'turn'>): r
  *  player reads, or null when it may. */
 export function placeRefusal(plot: Plot, kind: string, spot: { x: number; y: number; turn: number }, level: number) {
   const found = kindOf(kind);
-  if (!found || kind === 'hall') return 'There is no such structure to build.';
-  if (found.level > level) return `Your guild opens the ${found.name} at level ${found.level}.`;
+  if (!found || kind === 'hall') return 'No such structure.';
+  if (found.level > level) return `Opens at guild level ${found.level}.`;
   if (plot.structures.filter((standing) => standing.kind === kind).length >= found.most)
     return `An outpost holds one ${found.name}.`;
   if (![0, 1, 2, 3].includes(spot.turn)) return 'Turn it a quarter at a time.';
@@ -150,9 +150,9 @@ export function placeRefusal(plot: Plot, kind: string, spot: { x: number; y: num
 export function riseRefusal(plot: Plot, standing: Standing, level: number): string | null {
   const kind = kindOf(standing.kind);
   const next = standing.tier + 1;
-  if (!kind || next > kind.tiers.length) return 'It stands at its highest tier.';
+  if (!kind || next > kind.tiers.length) return 'Already at its highest tier.';
   if (standing.building > 0) return 'Finish building it first.';
-  if (next > tierAllowed(level)) return `Your guild builds tier ${next} at level ${numbers.tierLevels[next - 1]}.`;
+  if (next > tierAllowed(level)) return `Tier ${next} opens at guild level ${numbers.tierLevels[next - 1]}.`;
   if (kind.id !== 'hall' && next > hallTier(plot)) return `Raise the hall to tier ${next} first.`;
   return null;
 }
@@ -189,8 +189,8 @@ export function decorPrice(piece: string): number {
  *  off every structure, and within what the hall holds. */
 export function decorRefusal(plot: Plot, decor: Omit<Decor, 'id'>): string | null {
   const piece = pieceOf(decor.piece);
-  if (!piece) return 'There is no such decoration.';
-  if (plot.decor.length >= decorCap(hallTier(plot))) return 'Raise the hall to hold more decoration.';
+  if (!piece) return 'No such decoration.';
+  if (plot.decor.length >= decorCap(hallTier(plot))) return 'Decoration full. Raise the hall.';
   if (!Number.isInteger(decor.turn) || decor.turn < 0 || decor.turn >= DECOR_TURNS) return 'Turn it in steps.';
   const quarter = (value: number) => Number.isInteger(value * 4);
   if (!quarter(decor.x) || !quarter(decor.y)) return 'Place it on the plot.';

@@ -92,9 +92,9 @@ shows what the room says.
 - **The player fallen** (`fallenOf`): the world greys and the screen's edge darkens, the pointer kept to look round
   while an ally comes, and death's words stand over the view: "YOU DIED", then "Respawn in 3 s" and Respawn waiting,
   "You fell." and Respawn once it may be pressed (the respawn key, Enter or the pad's A, the keys' "dead" context), "Ada
-  is reviving you  40%" while an ally holds, or "Darkness zone. Only an ally can raise you." and "No revives left. You
-  stay down for the rest of the run." with no Respawn. The key strip shows Respawn only once it may be pressed. The
-  place line adds "Darkness zone" while the darkness holds the player ([[Interface]]).
+  is reviving you  40%" while an ally holds, or "Darkness zone. Only an ally can raise you." and "No revives left. Down
+  for the rest of the run." with no Respawn. The key strip shows Respawn only once it may be pressed. The place line
+  adds "Darkness zone" while the darkness holds the player ([[Interface]]).
 - **Told** over the view for 3 s (`ReviveNotices`): "Ada is down" as another player falls, "Ada revived you", "You
   revived Ada", "Checkpoint reached", and "Your company fell. Back to the checkpoint".
 - **Standing again**, revived or respawned, the player's figure arrives as a respawn does

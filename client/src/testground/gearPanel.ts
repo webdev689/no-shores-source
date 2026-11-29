@@ -334,7 +334,7 @@ export class GearPanel {
         ],
       },
       hint(ammoLine(gear)),
-      opened && opened.at === CARRIED && hint(`The Vestige opened: ${itemName(opened)}.`, LOOK.words),
+      opened && opened.at === CARRIED && hint(`Opened: ${itemName(opened)}.`, LOOK.words),
       hint(
         view.atStall || gear.atMage
           ? 'At the stall: Vestiges open, and the vault is here.'

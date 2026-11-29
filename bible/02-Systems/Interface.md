@@ -429,6 +429,10 @@ below).
 
 ## How it works
 
+- **Words.** The interface's own lines (labels, refusals, notices, cards and rows) are each one word or one statement: a
+  thing named, not explained ("Arms, level 20"), a refusal by its reason alone ("Already lit."), a full place as full
+  ("Vestiges full."), and one case said one way everywhere ("No answer. Try again.", "Connection lost: …", "Loading…")
+  ([[The Game's Words Come Down to One Word or One Statement]], [[The Text Pass as Claude Makes It]]).
 - **Roles.** Every surface plays a role, and the role says how it is painted and how it answers a press: a window
   (the carved frame with brass fittings at its corners, a grained ground, a hard drop), a panel, a button, a primary
   (the one press a surface is for, in brass), a warn (a press that costs something, its edge in blood), a tile, a
@@ -950,16 +954,16 @@ never while a press is held. Each press is an ask the room answers.
   Appearance screen in the page's place, as the Art's diamond opens the Art's screen, the focus on the worn emblem. At
   its left the display: the player's figure alone, its whole height, turning a view every 1.2 s through the forge's
   five views and their mirrors (still with less motion asked for), in the dye worn; no horse, which is the Mount
-  slot's. The Character page's card for the button says so: "Emblem, Dye", and "Your horse and its barding are worn
-  in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
+  slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
+  go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass
-  with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the
-  horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head
-  stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece
-  keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and
-  the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back
-  to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
+  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
+  a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
+  head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
+  Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its
+  preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and the barding
+  tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back to the
+  button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
@@ -1135,9 +1139,9 @@ never while a press is held. Each press is an ask the room answers.
   - **Its front**: "LORE" with how many of its chapters are found of all ("3/6"), then a tile for each category, in rows
     that fit the menu (176 by 168 px, 224 by 208 where the names are larger): its motif in brass, 64 px (80 px), dim
     stone while nothing of it is found; its name; how many of its chapters are found, in lit brass once all are; and a
-    bar of that share in brass. Pressed, it opens the category. With no lore in the game it says "No lore has been
-    found. The lore books you find in the world, on quests and in the story are kept here." under three faint stone
-    covers. `compendium/compendiumShots.ts` pictures it over sample lore (`loreForTests.ts`) with `tools/uiShot.mjs`.
+    bar of that share in brass. Pressed, it opens the category. With no lore in the game it says "No lore found yet."
+    under three faint stone covers. `compendium/compendiumShots.ts` pictures it over sample lore (`loreForTests.ts`)
+    with `tools/uiShot.mjs`.
   - **A category open**: "‹ LORE" (a press back to the front, as Escape steps), the category's name in capitals and how
     much of it is found; then, side by side: its books, covers in rows of three (48 px wide, 96 px larger), each found
     one a press edged in brass while chosen, one not found an empty slot outlined in dots that does nothing; the book
@@ -1307,10 +1311,10 @@ Where the run is matched (an Elite Dungeon at Normal, or the Elite Dungeon of th
 signed in to the accounts, Find a Company (F) stands on the footer beside Enter. While it finds, the card shows
 "Finding a company · 0:23", counting up, and "A run starts with four, or with fewer after a minute.", and the press
 is Stop finding (F). A run found closes the card and goes into it. Enter goes in alone and Close or Escape leaves,
-each stopping the search. A search that ended unasked says why on the card ("You are finding a company in another
-tab.", or "The search stopped. Try again."). A search for a run the card no longer opens ends, as when the week
-turns while it finds; a run found just as the week turned, for a run the card built again no longer opens, is not
-gone into, and the card says "The week turned. Try again.".
+each stopping the search. A search that ended unasked says why on the card ("Already finding in another tab.", or "The
+search stopped. Try again."). A search for a run the card no longer opens ends, as when the week turns while it finds; a
+run found just as the week turned, for a run the card built again no longer opens, is not gone into, and the card says
+"The week turned. Try again.".
 
 ## The Playlist
 
@@ -1354,30 +1358,29 @@ right stick scroll it (`Interface.scrollBy`, `Interface.stickScroll`).
 The card: its name on a brass band (balanced over two lines where it is long) with its level and what its runs drop
 by its content's name, never a metal's ("Drops Elite Dungeon gear", "Drops Abyss Dungeon gear", from
 `content/gear/looks.json`; [[No Elder Scrolls Metal Names Reach the Player]]); why it is shut, led by a padlock in
-neutral ink (red is kept for a refusal); its rules (the Abyss Playlist's "One of the 18 Elite Dungeons, at Abyss, drawn
-as each run starts."); its modifiers, each led by its icon with what it does; its rewards, kept while it is shut, each
-its words ("a Vestige in a Boss's colours"), then "Taken" (with the timers' tick) or "Not taken", a playlist's weekly as
-three marks filling with its clears ("2 of 3", then "Paid"), each with the time to its reset at the right; and "Every
-clear pays its kills and its cache, as any run does." Words come from `playlistScreenOf` (`playlistWords.ts`), built
-again each second it stands (its countdowns) and as the character's word changes.
+neutral ink (red is kept for a refusal); its rules (the Abyss Playlist's "A random Elite Dungeon at Abyss each run.");
+its modifiers, each led by its icon with what it does; its rewards, kept while it is shut, each its words ("a Vestige in
+a Boss's colours"), then "Taken" (with the timers' tick) or "Not taken", a playlist's weekly as three marks filling with
+its clears ("2 of 3", then "Paid"), each with the time to its reset at the right; and "Every clear pays its kills and
+cache." Words come from `playlistScreenOf` (`playlistWords.ts`), built again each second it stands (its countdowns) and
+as the character's word changes.
 
 The pointer over a crest only lights it; a click, Enter, Space or the pad's A on it chooses it. The arrows choose the
 next (up and down between a playlist and its week's dungeon), and the card follows the focus as the pad's cross moves
 it over the crests. The footer bar holds the search's word at the left ("Finding a company · 0:23" with "A run starts
 with four, or with fewer after a minute." beside it on a wide screen; "Launching…" while Launch asks the server; or why
-the last ended, "The accounts did not answer. Try again." where they did not), why a shut entry is shut beside its
+the last ended, "No answer. Try again." where they did not), why a shut entry is shut beside its
 resting Launch, and the presses: Find a Company (F) first and primary where the entry is matched, open and the page
 signed in, Stop finding (F) while it finds; on a Breach's tier open to the player, Reset checkpoints (R), not offered
-while a search or a launch runs: its first press asks "Reset your company's checkpoints? Press Reset again: its next
-Launch starts from the Waking.", the second asks the accounts (`company/reset`) and says "Your company's checkpoints
-are reset: its next Launch starts the Breach fresh." or why not, in their words; Launch (E), "Go alone", or "Go with
-your company" once the Roster shows the player in one, primary where nothing is matched, drawn dim and resting while
-the entry is shut, and not offered while a search or a launch runs;
-and Close (Esc, the pad's B). Under 1100 pixels the word stands over the presses, which wrap. As a search starts or ends
-the focus goes to the press that takes the other's place, Close where none does. Launch and a run found close the screen
-and go into the run from the sea; so does leaving the sea, the screen closing and its search stopped once the player
-is no longer at sea or over an island's side. While it stands the pointer is free and no key of the game's or the
-menu's acts behind it.
+while a search or a launch runs: its first press asks "Reset checkpoints? Press Reset again. The next Launch starts from
+the Waking.", the second asks the accounts (`company/reset`) and says "Checkpoints reset. The next Launch starts fresh."
+or why not, in their words; Launch (E), "Go alone", or "Go with your company" once the Roster shows the player in one,
+primary where nothing is matched, drawn dim and resting while the entry is shut, and not offered while a search or a
+launch runs; and Close (Esc, the pad's B). Under 1100 pixels the word stands over the presses, which wrap. As a search
+starts or ends the focus goes to the press that takes the other's place, Close where none does. Launch and a run found
+close the screen and go into the run from the sea; so does leaving the sea, the screen closing and its search stopped
+once the player is no longer at sea or over an island's side. While it stands the pointer is free and no key of the
+game's or the menu's acts behind it.
 
 ## The ship's console
 
@@ -1521,7 +1524,7 @@ chosen (`TitleGate` in `intro.ts`). Its parts are drawn after Destiny 1's charac
   place on its left and the level large on its right, Prestige under it; one not chosen sits back under a shade. The
   chosen one is a step larger (12 px taller, its full width where the others stand 18 px in) with a brass edge; one
   under the pointer is lit with a brass edge. An empty slot is a dim banner with "+" and "Create character". While the
-  four are asked for, four quiet wells stand in their place and "Asking the accounts for your characters...".
+  four are asked for, four quiet wells stand in their place and "Loading characters…".
 - **The presses**, under the banners: Play (primary; "Create" on an empty slot), Delete on a filled slot (warn, held two
   seconds with its charge filling; while held, under it: "Its gear, ships, house and story are lost. The vault and
   Aurem stay with the account."), and Test Room for a developer. Along the foot, the keys as the player plays: "Up /
@@ -1540,11 +1543,10 @@ step; 800 px tall or less, the banners are shorter; under 600 px wide it stands 
 the plaque, the banners and the presses, scrolling.
 
 Play asks the accounts to put the slot in play (`AccountLink.play`); while the character in play is still held by a
-room (409) it asks again, five times a second apart, then says "Your character is still leaving its last room. Try
-again." The four are asked for once the page has its session, so a new visitor's guest is made first. The accounts
-out of reach say "The accounts did not answer." with Try again, and Play without saving, which goes on as a page
-without accounts does: the story as this browser keeps it, the rooms playing the character unkept. Answered, the
-screen sets this
+room (409) it asks again, five times a second apart, then says "Still leaving the last room. Try again." The four are
+asked for once the page has its session, so a new visitor's guest is made first. The accounts out of reach say "No
+answer. Try again." with Try again, and Play without saving, which goes on as a page without accounts does: the story as
+this browser keeps it, the rooms playing the character unkept. Answered, the screen sets this
 browser's state from the slot (`takeSlot`): its look (`noshores.look`, cleared for a new character so the helm starts
 afresh), the prologue (`noshores.prologue`, played or cleared) and where it logs back in, so the story plays from its
 storm for a new character and one past it arrives where it left ([[Game]], "Arriving"). A character in the first slot
@@ -1563,14 +1565,14 @@ falls, one counts as a company"), and six banners, each its name, its line and L
 Playlist ("An Elite Dungeon drawn as it starts · Foes at level 32"), the Elite and the Abyss Dungeon of the week (its
 place and its foes' level), and the Breach at Normal and at Hard ("From the gate in a copy of <zone> of its own",
 the Saltgrass Downs' name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
-`room_breach`). Launch waits, saying "A test run sets out from your character in play. Play it past the prologue
-first.", while the character in play is none or has not played the prologue, as arriving on foot would mark it past; a
-screen opened at the Test Room for an account no longer a developer's shows the characters. Launch keeps the test room
-in the tab and goes past the title with no character put in play; once the player stands on foot the page goes into it
-as any trip goes in, behind the veil (`testLaunch.ts`: a playlist's or a week's run by `intoRun`, the Breach to its gate
-in its zone copy, `node-<zone>--test-<instance>`, launched as a company is). While in it the tab is marked, so Exit to
-Menu or Switch character opens the Test Room; leaving it any way loads the page again at the Test Room. Back or Escape
-returns to the characters.
+`room_breach`). Launch waits, saying "A test run starts from your character in play. Finish its prologue first.", while
+the character in play is none or has not played the prologue, as arriving on foot would mark it past; a screen opened at
+the Test Room for an account no longer a developer's shows the characters. Launch keeps the test room in the tab and
+goes past the title with no character put in play; once the player stands on foot the page goes into it as any trip goes
+in, behind the veil (`testLaunch.ts`: a playlist's or a week's run by `intoRun`, the Breach to its gate in its zone
+copy, `node-<zone>--test-<instance>`, launched as a company is). While in it the tab is marked, so Exit to Menu or
+Switch character opens the Test Room; leaving it any way loads the page again at the Test Room. Back or Escape returns
+to the characters.
 
 ## How recordings load
 
@@ -1655,7 +1657,7 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
 - **The card**, centred under the compass, is the target's plate (as `combat/foePlate.ts` builds it), light and never a
   box, on the ship the look is on (while the Sloop's guns are laid, the captain nearest where they fall; else the
   nearest captain): its faction's emblem framed, its name, one hull bar in its rank's colour (an ally's blue), and as
-  small words its class and how far ("Brig - 70 m") and its state: "Hostile", "Colors struck", "Colors struck - E:
+  small words its class and how far ("Brig - 70 m") and its state: "Hostile", "Colours struck", "Colours struck - E:
   board" once it can be boarded, or "Going down". The name keeps its first three letters, cut short after them, however
   long its class and state. The ships' plates keep under it while it shows, as under the compass.
 - **The broadside warning** stands under the card while a hostile captain afloat has a battery run out at the Sloop
@@ -1701,7 +1703,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   times the room's height with its top 62% drawn, so the room's foot cuts them below the waist, never laid past an
   atlas layer; under them a ground lit in their colour (a faction's in its Art's element, the rest brass), darker
   toward every edge and deepest at the foot, a lighter slab at the right edged by a slanting line. At the foot of
-  their side, their role in small capitals spaced wide ("SMITH OF ARMS", "LEADER OF THE LAMPLIGHTERS"), their name in
+  their side, their role in small capitals spaced wide ("WEAPONS", "LEADER OF THE LAMPLIGHTERS"), their name in
   large bold capitals over a thin white rule, and their words in small dim type; over the name the line they are
   saying. At the top right their crest: a faction's emblem in its diamond with the player's reputation as a bar
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
@@ -1726,17 +1728,17 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   capitals and its kind under it, the rarity faint at the right; its words in italics; its task's objectives, each a
   square box filled once met, with what is left of a count; a rule; the keeper's quote in italics, "A note from" them;
   at its foot a mouse and Acquire, or "Acquired" once it is); beside it the quest's name in capitals over a rule, the
-  keeper's longer words in italics (its offer's scene) and "Follow its steps in the tracker, and in the Journal, to see
-  it through.", under them its tile framed in gold (a house's emblem, or the keeper's mark), and under that the keeper's
-  wares, so they show beside the card while it is offered. On a phone the card takes the column's width, the tile and
-  words stand under it and the wares under them. Acquire, clicked or pressed with Enter or the pad's A, asks the room
-  (ask 85); it takes the focus as the card first shows, and is lit under the pointer and the keys' focus and ringed by
-  the keys', as the screen's other presses are. Once acquired the card steps aside and the wares lead: the quest stands
-  as its small tile framed in gold with its name and "Acquired", left of the crest (the crest narrower beside it), or
-  under the crest on a phone or wherever the crest beside it would be squeezed under its least (200 px, 280 at the
-  larger words: a room under about 910 px, 1,290 at the larger words), until the quest is done. Its card, its boxes
-  ticking, floats beside the tile where the pointer rests on it or the keys focus it; a tap or a press (Enter, the pad's
-  A) opens it at the head of the rows instead, as a phone has no pointer, and a second closes it.
+  keeper's longer words in italics (its offer's scene) and "Its steps show in the tracker and the Journal.", under them
+  its tile framed in gold (a house's emblem, or the keeper's mark), and under that the keeper's wares, so they show
+  beside the card while it is offered. On a phone the card takes the column's width, the tile and words stand under it
+  and the wares under them. Acquire, clicked or pressed with Enter or the pad's A, asks the room (ask 85); it takes the
+  focus as the card first shows, and is lit under the pointer and the keys' focus and ringed by the keys', as the
+  screen's other presses are. Once acquired the card steps aside and the wares lead: the quest stands as its small tile
+  framed in gold with its name and "Acquired", left of the crest (the crest narrower beside it), or under the crest on a
+  phone or wherever the crest beside it would be squeezed under its least (200 px, 280 at the larger words: a room under
+  about 910 px, 1,290 at the larger words), until the quest is done. Its card, its boxes ticking, floats beside the tile
+  where the pointer rests on it or the keys focus it; a tap or a press (Enter, the pad's A) opens it at the head of the
+  rows instead, as a phone has no pointer, and a second closes it.
 - **The keepers' rows.** The Mage: VESTIGES, those carried, each held to identify, the piece it opened to shown after.
   The Armorsmith: TO START, the four starter pieces, then ARMOUR, the day's six. The Weaponsmith: SUPPLIES, the Ammo
   crate with how many of the five are carried, then WEAPONS, the day's six, then TO START, every Melee kind and every
@@ -1756,13 +1758,12 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   fragment left to choose"), FRAGMENTS (the Art's six, owned lit, the rest with their price, dim only before the first
   rank, from which they are sold), then ARMOUR and WEAPONS (the faction's four armour pieces and two weapons as the room
   makes them, each card naming the colour it is drawn in; dim with "From rank 2" or "From rank 3" until the rank, then
-  "From level 20" below the level they are made at, "Its slot carries nine" while its slot is full). The rows scroll
+  "From level 20" below the level they are made at, "Slot full" while its slot is full). The rows scroll
   under a thin bar of the menu's.
-- **Shape's**: WARES, his six of the week priced in Shapes, held to buy; while he is away, "Shape is away. He comes on
-  Fridays."
+- **Shape's**: WARES, his six of the week priced in Shapes, held to buy; while he is away, "Away until Friday."
 - **The Postmaster's** (`mailPage`), in Overlook's plaza alone ([[Gear]], "The mail"): no currencies, as he sells
   nothing; LETTERS with how many of the 50 wait at the heading's right, then Take all (a primary press) while any
-  waits, or "No letters wait for you."; then each letter oldest first, a sunk well holding the tile of what it holds
+  waits, or "No mail."; then each letter oldest first, a sunk well holding the tile of what it holds
   (an item's own picture, a module's or a Vestige's glyph, framed in its rarity with its pips, its card under the
   pointer or the focus: an item's as its page's, a Vestige's its slot and level), its name in its rarity's colour, the
   letter's words (`letterWords`), and Take. Where the column is narrower than 420 px, as on a phone, a letter stands
@@ -1809,15 +1810,15 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
     band in its poster's colour; its words, and under them the line of its tale in faint italics ([[Activities]],
     "Bounties"); its count once taken, green once done; "Rewards" with what it pays the player now by its tier (`payOf`:
     XP by its letters, and the town's Aurem by its coin or the faction's reputation by its emblem), resting once turned
-    in; for a faction's, "Counts while pledged to them and wearing their cape", ticked while it is met (`serves`); and
+    in; for a faction's, "Pledged and wearing their cape", ticked while it is met (`serves`); and
     along its foot "Click / E" with its press, Take on one not held or Turn in on one done, or "Turned in". A locked
-    well's card says "Pledge to a faction at its counter in Overlook to take its bounties."
+    well's card says "Pledge at a faction’s counter to take its bounties."
   - **Its keys**: a click, Enter or E on a tile takes or turns it in; E, heard on any tile, padlock or coin holding the
     focus, the one whose card shows, and none while no bounty's card shows; nothing takes the focus for the player,
     so the pad's A or Enter never takes a bounty unseen. Each is asked by its place with the day of the board shown;
     the arrows move between tiles and rows. The footer reads "Click / E
     Take or turn in", the Character key "Open Character" and "Esc Dismiss". Before the prologue every tile rests grey,
-    its card holds the padlock and "The bounty board opens after the prologue.", and nothing is asked.
+    its card holds the padlock and "Opens after the prologue.", and nothing is asked.
 
 ## Players
 
@@ -1852,10 +1853,10 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
 - **Their menu** stands over the view with their plate at its head and six rows: Add friend (or Accept friend, or
   Cancel friend ask, as the Roster would offer it), Invite to company, Invite to guild, Whisper, Inspect and Mute (or
   Unmute). Each asks the Roster as its row in the Social tab does ([[Accounts]], "The Roster"); one that cannot be
-  done now stands greyed with why ("Already friends", "In your company", "Only the leader invites", "You are in no
-  guild", and so on), still reached by the keys and read by a screen reader, and without a Roster (a guest, or a page
-  playing alone) only Whisper and Inspect are offered. While an ask is out every row waits, and what it answered stands
-  under the rows. Whisper opens the chat's field to them ([[Chat]]); Mute hides their chat lines
+  done now stands greyed with why ("Already friends", "In your company", "Only the leader invites", "Not in a guild",
+  and so on), still reached by the keys and read by a screen reader, and without a Roster (a guest, or a page playing
+  alone) only Whisper and Inspect are offered. While an ask is out every row waits, and what it answered stands under
+  the rows. Whisper opens the chat's field to them ([[Chat]]); Mute hides their chat lines
   ([[A Player May Mute Another]]); Close or Escape shuts the menu. While it is up the player stands as in a menu, the
   pointer free and the keys the menu's alone.
 - **Inspect** ([[Inspect Opens the Character Tab]], [[Inspect Shows the Player's Emblem Banner]]) shows the player as

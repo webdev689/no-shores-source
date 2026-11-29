@@ -81,14 +81,14 @@ test('what each row stands for is drawn, not written: the seas and how they stan
   const burn =
     'At Elite and Abyss seas, Burn (Shadow): Shadow spells deal double damage. Wearing Shadow, you take double.';
   assert.ok(
-    labels.some((label) => label.startsWith('Dungeon of the day. Once a day at each tier')),
+    labels.some((label) => label.startsWith('Dungeon of the day. Daily at each tier, on any island')),
     'read in full',
   );
   assert.ok(said.includes('+25%'), 'the boon by XP’s glyph and what it adds');
   assert.ok(said.includes('26') && said.includes('30') && said.includes('Lv'), 'each level as its number');
   for (const sentence of [
-    'Once a day at each tier, on any island: a Vestige and a richer cache.',
-    'Once a week: a Legendary Vestige and Essence.',
+    'Daily at each tier, on any island: a Vestige and a richer cache.',
+    'Weekly: a Legendary Vestige and Essence.',
     '5 revives for the company. A wipe starts the run over.',
     'Burn (Shadow)',
     burn,
@@ -115,7 +115,7 @@ test('the foot says in words whatever is pointed at or focused, and is empty at 
   assert.equal(foot(), '');
   ui.focusOn('timer-row-day');
   frame();
-  assert.match(foot(), /^Dungeon of the day\. Once a day at each tier/);
+  assert.match(foot(), /^Dungeon of the day\. Daily at each tier, on any island/);
   frame([{ kind: 'key', key: 'ArrowDown' }]);
   frame();
   assert.equal(ui.focusedId, 'timer-row-bounties', 'the arrows step between the rows');

@@ -132,7 +132,7 @@ test('E at an entrance opens its card: tier, level, modifiers and pay; Enter goe
     'THE MINES OF THE SALTGRASS DOWNS',
     'Elite seas · Levels 3 to 6',
     'Burn (Shadow)',
-    'Once a day at each tier, on any island: a Vestige and a richer cache.',
+    'Daily at each tier, on any island: a Vestige and a richer cache.',
   ])
     assert.ok(root.find(words), words);
   assert.equal(gearScreenOpen(), true, 'the game’s keys rest under it');

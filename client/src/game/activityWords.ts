@@ -14,10 +14,10 @@ export const TIERS: readonly Difficulty[] = ['normal', 'elite', 'abyss'];
 /** Each tier's seas, so a screen says which Elite it means. */
 const SEAS = ['Normal seas', 'Elite seas', 'Abyss seas'];
 
-const DAY_PAYS = 'Once a day at each tier, on any island: a Vestige and a richer cache.';
-const PLAIN_PAYS = 'It pays its kills and its cache.';
-export const ELITE_PAYS = 'Once a week: a Legendary Vestige and Essence.';
-export const ABYSS_PAYS = 'Once a week: a Legendary or Atheric Vestige, Essence, and the Abyss boon.';
+const DAY_PAYS = 'Daily at each tier, on any island: a Vestige and a richer cache.';
+const PLAIN_PAYS = 'Pays its kills and cache.';
+export const ELITE_PAYS = 'Weekly: a Legendary Vestige and Essence.';
+export const ABYSS_PAYS = 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.';
 export const NEVER_MATCHED = 'Never matched. Bring your company.';
 const BOON = 'Abyss boon: 25% more XP until the week turns.';
 /** Where the week's two and the playlists are queued from. */
@@ -287,10 +287,7 @@ export function regionCardOf(
     name: dungeon.name,
     tier: band ? `${words} · ${levelWords(band)}` : words,
     rank: dungeon.tier,
-    rules: [
-      'Drawn for today: tomorrow the region offers others.',
-      ...(dungeon.tier === 2 ? [revivesWords(drawn), NEVER_MATCHED] : []),
-    ],
+    rules: ['Changes daily.', ...(dungeon.tier === 2 ? [revivesWords(drawn), NEVER_MATCHED] : [])],
     modifiers: [],
     pays: PLAIN_PAYS,
     shut: null,

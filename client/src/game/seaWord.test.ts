@@ -30,10 +30,10 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
     { kinds, ports: ['Overlook', 'Sunspire', 'Rimeholt'], nameOf: (ship) => names.get(ship) ?? null },
   );
   assert.deepEqual(lines, [
-    'The Tithe Brig’s colours are down: come alongside and press E to board it.',
-    'Boarders away: the Tithe Brig’s crew stands to meet them.',
-    'Your ship went down: you washed up at Sunspire; your ship lies at its roadstead.',
-    'Gathered a chest: nothing you had room for.',
+    'The Tithe Brig’s colours are down. Come alongside and press E to board.',
+    'Boarders away to the Tithe Brig.',
+    'Your ship went down. Washed up at Sunspire. Your ship lies in its roadstead.',
+    'Gathered a chest: nothing fit.',
     'The Tithe Schooner joined the fight.',
     'Player 4 joined the fight.',
   ]);
@@ -51,10 +51,10 @@ test('a piece gathered that held anything is left to the feed, which tells it fr
 
 test('the ship’s repair reads its time left, whole, or how to have it, by the rules’ reach', () => {
   const word = new SeaWord([], FACTS);
-  assert.equal(word.repairWords({ whole: false, left: 12.2 }), 'Repairing it: 13 s left');
+  assert.equal(word.repairWords({ whole: false, left: 12.2 }), 'Repairing · 13 s');
   assert.equal(word.repairWords({ whole: true, left: 0 }), 'The ship is whole');
-  assert.equal(word.repairWords({ whole: false, left: 0 }), 'Repair: free, lying at rest within 3 km of a port city');
-  assert.equal(word.repairWords(null), 'Repairs are made at sea, by a port city');
+  assert.equal(word.repairWords({ whole: false, left: 0 }), 'Repair: free, at rest within 3 km of a port city');
+  assert.equal(word.repairWords(null), 'Repair at sea, near a port city');
   assert.match(new SeaWord([], { ...FACTS, repairReachM: 1_500 }).repairWords({ whole: false, left: 0 }), /1\.5 km/);
 });
 
@@ -81,15 +81,13 @@ test('washed up, the player walks into the social space of the port city they wa
     node: { id: 'sunspire-social' },
     washUp: { kind: 'wash-up', node: 'sunspire-social', words: washedUpWords('Sunspire') },
   });
-  assert.equal(washedUpWords('Sunspire'), 'You washed up at Sunspire; your ship lies at its roadstead.');
+  assert.equal(washedUpWords('Sunspire'), 'Washed up at Sunspire. Your ship lies in its roadstead.');
   assert.equal(word.ashore({ id: 'continent-3', nodes }), null, 'taken once');
 });
 
 test('washed up on a found island, the player is told so and walks ashore there, taken once', () => {
   const lines = linesOf([[20, 100, -1, 1, 9]], [], { kinds: new Map(), ports: ['Overlook'], nameOf: () => null });
-  assert.deepEqual(lines, [
-    `Your ship went down: ${washedUpWords('an island you found', true).replace(/^You/, 'you')}`,
-  ]);
+  assert.deepEqual(lines, [`Your ship went down. ${washedUpWords('an island you found', true)}`]);
   const word = new SeaWord([], FACTS);
   const room = {
     flotsam: [],

@@ -551,7 +551,7 @@ fn a_patrols_room_is_joined_before_an_entrance_and_sends_its_entrances() {
 fn a_node_says_why_its_gate_shuts_to_a_kept_character_or_a_new_one() {
     assert!(open_node(node_file().to_string().as_bytes()));
     assert!(set_difficulty(1));
-    assert_eq!(shut(0, b""), "This place opens after the prologue.");
+    assert_eq!(shut(0, b""), "Opens after the prologue.");
     let mut past = gear::Character::starting();
     past.story.prologue = true;
     assert_eq!(shut(0, past.to_json().as_bytes()), "Elite seas open at level 10.");

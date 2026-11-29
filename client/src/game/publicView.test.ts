@@ -342,7 +342,7 @@ test('a shard set arcs into the crack, the ground trembles, and the player carry
   const crack = { kind: MARK.fissure, id: 1, at: [0, 0, 0] as const, health: 0.8, state: 1 };
   const carried = { kind: MARK.carried, id: 1, at: [3, 0, 0] as const, health: 1, state: 1 };
   const carrying = view.frame(fissure([crack, carried]), [], [], bodies({ feet: [50, 50, 2] }), 0, [], () => 0);
-  assert.equal(carrying.shown?.banner?.objective, 'Carrying a shard: take it to the fissure');
+  assert.equal(carrying.shown?.banner?.objective, 'Take the shard to the fissure');
   const set = view.frame(
     fissure([{ ...crack, health: 0.6 }]),
     [happened(EVENT.shardSet, 2)],

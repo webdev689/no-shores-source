@@ -189,7 +189,7 @@ test("the page sails its ship at the room's pace and draws it to where the room 
   const behind = { x: 0, y: -900, pace: 1 };
   const drawn = followed(voyage, 1_000, 0.1, 60, behind);
   assert.ok(drawn < 1_000 && drawn > 900, `drawn back toward the room's place: ${drawn}`);
-  assert.equal(heldNote(60, held), ' · Held to ×1: a hostile ship near');
+  assert.equal(heldNote(60, held), ' · Held to ×1: a hostile ship is near');
   assert.equal(heldNote(60, { ...held, pace: 60 }), '', 'sailing at its own pace, nothing to say');
   assert.equal(heldNote(60, null), '');
   const torn = { x: 0, y: -1_000 - SHIP_SPEED * 0.6, pace: 1 };
@@ -206,7 +206,7 @@ test("the pace eases down DFO's ladder from the pace set to the world's own time
   assert.deepEqual(up, [5, 10, 20, 30], 'back up no further than the pace set');
   assert.equal(easedPace(30, 30, false), 30, 'at the pace set, it stays');
   assert.equal(easedPace(WORLD_PACE, 30, true), WORLD_PACE, "at the world's own time, it stays");
-  assert.equal(easedNote(WORLD_PACE, 60), ' · Sailing at true speed while you watch close.');
+  assert.equal(easedNote(WORLD_PACE, 60), ' · True speed while you watch close.');
   assert.equal(easedNote(60, 60), '');
 });
 
@@ -238,18 +238,18 @@ test('the page asks a pace again where the room sails it otherwise, but not wher
 test('the sea’s note speaks of its room only when the link is lost or being joined again, never of a player number', () => {
   assert.equal(roomWords({ rejoining: false }, false), '');
   assert.equal(roomWords({ rejoining: true }, false), ' · Reconnecting…');
-  assert.equal(roomWords(null, true), ' · The sea room was lost: sailing on alone');
+  assert.equal(roomWords(null, true), ' · Connection lost: sailing on alone');
   assert.equal(roomWords(null, false), '');
 });
 
 test("the sea's line says the fight, the voyage and who has the helm, then the room's words; off the ship's view, the room's alone", () => {
   const sailing = { fighting: false, overShip: true, voyage: 'Sailing · 3 km to go', helmsman: false };
-  const lost = ' · The sea room was lost: sailing on alone';
+  const lost = ' · Connection lost: sailing on alone';
   assert.equal(seaNote('', sailing), 'Sailing · 3 km to go');
   assert.equal(
     seaNote(lost, { ...sailing, helmsman: true }),
     `Sailing · 3 km to go · Your helmsman has the helm${lost}`,
   );
   assert.equal(seaNote(lost, { ...sailing, fighting: true }), `Fighting${lost}`);
-  assert.equal(seaNote(lost, { ...sailing, overShip: false }), 'The sea room was lost: sailing on alone');
+  assert.equal(seaNote(lost, { ...sailing, overShip: false }), 'Connection lost: sailing on alone');
 });

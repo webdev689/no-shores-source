@@ -125,6 +125,6 @@ test('a member at sea is boarded by name where the game can board, and not befor
     now: () => ({ free: false, fighting: false, fallen: false }),
     board: () => {},
   });
-  assert.match(held('sea', 'Ann') ?? '', /once nothing else is under way/);
+  assert.match(held('sea', 'Ann') ?? '', /once you are free/);
   assert.equal(free.join('sea', 'Ann'), 'They are at sea: meet them where they land.', 'offline, no board');
 });

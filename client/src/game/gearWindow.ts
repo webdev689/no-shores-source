@@ -307,8 +307,8 @@ export function startGearWindow(
     if (!ofGear(shown)) page = plainPage(shown, { ui: frame, room, sizes, holds, card: cardFor });
     else if (!now || !gear) {
       // A room lost after the gear showed says so; with none yet, where gear is kept.
-      const lost = bannerGear !== null ? 'The room was lost. Your gear shows again once you are back in one.' : null;
-      const why = now ? 'Loading…' : (lost ?? 'Your gear shows here on foot, when playing online.');
+      const lost = bannerGear !== null ? 'Connection lost. Your gear returns once you reconnect.' : null;
+      const why = now ? 'Loading…' : (lost ?? 'Your gear shows here on foot, online.');
       // Its papers show without the room's word on its power and crew.
       page =
         shown === 'ship'
@@ -325,7 +325,7 @@ export function startGearWindow(
       // A refusal is heard once, when it comes.
       if (fresh && answerSaid(gear.answer) !== '' && gear.answered !== refusedAt) play('refused');
       if (fresh) refusedAt = gear.answered;
-      answer = !fresh ? '' : opened ? `The Vestige opened: ${itemName(opened)}.` : answerSaid(gear.answer);
+      answer = !fresh ? '' : opened ? `Opened: ${itemName(opened)}.` : answerSaid(gear.answer);
       colour = opened ? (RARITIES[opened.rarity]?.colour ?? INK.answer) : INK.answer;
       const context: MenuContext = {
         ui: frame,

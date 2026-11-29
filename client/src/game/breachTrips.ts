@@ -21,9 +21,9 @@ export const GATE_SHUT = 118;
  *  a gate that gave no answer. */
 export const GATE_WORDS: Readonly<Record<number, string>> = {
   [OUT_OF_REACH]: 'Too far from the gate.',
-  [GATE_SHUT]: 'The Sunken Gate has not opened to your company.',
+  [GATE_SHUT]: 'The Sunken Gate is not open to your company yet.',
 };
-export const GATE_UNANSWERED = 'The gate did not answer. Try again.';
+export const GATE_UNANSWERED = 'No answer. Try again.';
 /** How long the page waits on the gate's answer, and how often it looks. */
 const ANSWER_WAIT_MS = 3000;
 const POLL_MS = 100;

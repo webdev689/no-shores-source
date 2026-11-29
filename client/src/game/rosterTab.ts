@@ -362,7 +362,7 @@ export class RosterPage {
       };
     });
     const shown = rows.slice(page * this.rowsAPage, (page + 1) * this.rowsAPage);
-    const empty = column === 'friends' ? 'No friends yet.' : column === 'guild' ? 'In no guild yet.' : '';
+    const empty = column === 'friends' ? 'No friends yet.' : column === 'guild' ? 'No guild yet.' : '';
     const blanks: Node[] = [];
     // The page's empty rows stand as Destiny's do, so every column keeps its length.
     for (let blank = shown.length; blank < this.rowsAPage; blank++)
@@ -556,5 +556,5 @@ function noteNode({ sizes }: PlainContext, said: string, presses: readonly Child
 
 /** The Social page: the Roster, or, playing offline, why there is none. */
 export function socialPage(context: PlainContext, roster: RosterPage | null): Node {
-  return roster ? roster.node(context) : noteNode(context, 'The Roster needs an account. You are playing offline.', []);
+  return roster ? roster.node(context) : noteNode(context, 'The Roster needs an account.', []);
 }

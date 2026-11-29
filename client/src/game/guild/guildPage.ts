@@ -194,7 +194,7 @@ export class GuildPage {
     const { ui } = context;
     this.ui = ui;
     if (this.now() - this.lookedAt >= LOOK_MS && !this.hidden()) this.look();
-    if (!this.looked) return { width: 'grow', padding: 24, children: [words('Asking for your guild…', 1, INK.faint)] };
+    if (!this.looked) return { width: 'grow', padding: 24, children: [words('Loading…', 1, INK.faint)] };
     // Read before the failure's page returns, which holds the press.
     if (ui.clicked(AGAIN_ID)) this.look();
     if (this.failure !== null && this.face === null)
@@ -256,7 +256,7 @@ export class GuildPage {
         padding: 24,
         children:
           this.outpostsFailure === null
-            ? [words('Asking for your outposts…', 1, INK.faint)]
+            ? [words('Loading…', 1, INK.faint)]
             : [hintNode(this.outpostsFailure), pressNode(AGAIN_ID, 'Try again')],
       };
     const acts = {
@@ -353,7 +353,7 @@ export class GuildPage {
       busy: this.busy,
       back: () => this.back(),
       keep: (banner) => {
-        if (face) return this.ask('guild/banner', { banner }, 'The banner is kept.');
+        if (face) return this.ask('guild/banner', { banner }, 'Banner saved.');
         this.founding = banner;
         this.back();
       },
@@ -367,7 +367,7 @@ export function guildPage(context: PlainContext, page: GuildPage | null): Node {
     page?.node(context) ?? {
       width: 'grow',
       padding: 24,
-      children: [hintNode('A guild needs an account. You are playing offline.')],
+      children: [hintNode('Guilds need an account.')],
     }
   );
 }

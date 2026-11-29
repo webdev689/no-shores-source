@@ -37,7 +37,7 @@ const HOLD_S = 0.45;
 const HOLD_SLIP_S = 0.2;
 /** What a page with no accounts, or a guest, is told of what needs a username. */
 const NO_ROSTER = 'Add a username in Settings';
-const ALONE = 'You are playing alone: no one hears the chat.';
+const ALONE = 'Playing alone: no one hears the chat.';
 /** How far from the view's edge the Interact chip keeps, and how wide it stands at most, in CSS pixels. */
 const CHIP_EDGE = 12;
 const CHIP_WIDE = 170;
@@ -234,7 +234,7 @@ class Social {
     const inspected: Inspected = { name, details: null, dress };
     this.inspected = inspected;
     const accounts = this.accounts;
-    if (!accounts) return void (inspected.details = 'Play online to inspect another player.');
+    if (!accounts) return void (inspected.details = 'Play online to inspect players.');
     void accounts.details(name).then((found) => {
       if (this.inspected === inspected) inspected.details = found;
     });
@@ -267,14 +267,14 @@ class Social {
     if (read.kind === 'unknown' || read.kind === 'empty') return told(refusedWords(read));
     if (read.kind === 'mute' || read.kind === 'unmute') return this.muteByName(read.name, read.kind === 'mute');
     if (read.kind === 'switch') {
-      if (read.to !== undefined && !USERNAME.test(read.to)) return told(`${read.to} is no player's name.`);
+      if (read.to !== undefined && !USERNAME.test(read.to)) return told(`No player named ${read.to}.`);
       [panel.channel, panel.to] = [read.channel, read.to ?? null];
       return 'clear';
     }
     const to = read.kind === 'reply' ? this.log.lastWhisperer : read.to;
     const channel: Channel = read.kind === 'reply' ? 'whisper' : read.channel;
-    if (channel === 'whisper' && !to) return told('No one has whispered to you yet.');
-    if (channel === 'whisper' && to && !USERNAME.test(to)) return told(`${to} is no player's name.`);
+    if (channel === 'whisper' && !to) return told('No whispers yet.');
+    if (channel === 'whisper' && to && !USERNAME.test(to)) return told(`No player named ${to}.`);
     const said = channel === 'whisper' ? { say: read.words, channel, to: to ?? '' } : { say: read.words, channel };
     if (!this.link) return told(ALONE);
     if (this.link.say(said)) return 'shut';
@@ -286,7 +286,7 @@ class Social {
   /** Mutes or unmutes a player by name, as the Roster does. */
   private muteByName(name: string, mute: boolean): 'clear' | 'keep' {
     const now = performance.now();
-    if (!USERNAME.test(name)) return (this.log.told(`${name} is no player's name.`, now), 'keep');
+    if (!USERNAME.test(name)) return (this.log.told(`No player named ${name}.`, now), 'keep');
     const accounts = this.accounts;
     if (!accounts) return (this.log.told('Play online to mute a player.', now), 'keep');
     void accounts.social(mute ? 'mute' : 'unmute', { name }).then((refused) => {
@@ -328,7 +328,7 @@ class Social {
   }
 }
 
-const JOINING = 'The chat is joining. Say it again in a moment.';
+const JOINING = 'Chat is connecting. Try again in a moment.';
 
 let social: Social | null = null;
 

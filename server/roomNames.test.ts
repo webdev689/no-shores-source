@@ -393,9 +393,9 @@ test('an Elite Dungeon’s run at Normal started at sea is marked `--sea` with n
 test('a run holds four, a Breach’s run a company’s most, and only a run is ever full this way', () => {
   assert.equal(BREACH_MOST, COMPANY_MOST);
   assert.equal(runFull('node-krakens-grotto--run-k3j4h5g6', 4), null);
-  assert.equal(runFull('node-krakens-grotto--run-k3j4h5g6', 5), 'This run is full.');
+  assert.equal(runFull('node-krakens-grotto--run-k3j4h5g6', 5), 'Run full.');
   assert.equal(runFull('node-saltgrass-downs--breach-hard--run-k3j4h5g6', 8), null);
-  assert.equal(runFull('node-saltgrass-downs--breach-hard--run-k3j4h5g6', 9), 'This run is full.');
+  assert.equal(runFull('node-saltgrass-downs--breach-hard--run-k3j4h5g6', 9), 'Run full.');
   assert.equal(runFull('node-saltgrass-downs', 65), null, 'no run');
 });
 

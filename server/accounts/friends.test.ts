@@ -148,7 +148,7 @@ test('a full list accepts no ask, by accepting it or by asking back', async () =
       .bind(own?.id, stranger)
       .run();
   }
-  const full = `You can keep ${FRIENDS_MOST} friends and asks at most.`;
+  const full = `At most ${FRIENDS_MOST} friends and asks.`;
   for (const asked of ['accept', 'ask'] as const) {
     const answer = await friend(ask, asked, 'Ben', ada);
     assert.deepEqual([answer.status, answer.body['error']], [409, full], asked);

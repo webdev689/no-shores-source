@@ -33,7 +33,7 @@ export function decorateNode(ui: Interface, outpost: OutpostFace, treasury: numb
     gap: 8,
     children: [
       label('Decorate', size),
-      words(`${outpost.plot.decor.length} of ${cap} pieces the hall holds`, size, INK.faint),
+      words(`${outpost.plot.decor.length} of ${cap} pieces`, size, INK.faint),
       {
         gap: 6,
         wrap: true,
@@ -50,10 +50,10 @@ export function decorateNode(ui: Interface, outpost: OutpostFace, treasury: numb
       },
       hintAt(
         full
-          ? 'Raise the hall to hold more decoration.'
+          ? 'Decoration full. Raise the hall.'
           : PIECES.some((piece) => dear(piece.piece))
-            ? `The treasury holds ${counted(treasury)} Aurem: a greyed piece costs more.`
-            : 'Choose a piece, then place it just before you.',
+            ? `Treasury: ${counted(treasury)} Aurem. Greyed pieces cost more.`
+            : 'Choose a piece, then place it in front of you.',
         size,
       ),
     ],

@@ -126,7 +126,7 @@ test('an item is named as the catalogue names it', () => {
   assert.equal(itemName(item({ named: 'the_drowned_oath', rarity: 4, source: 4 })), 'The Drowned Oath');
   assert.equal(traitOf('ebb').name, 'Ebb');
   assert.equal(answerText(0), '');
-  assert.equal(answerText(15), 'You do not have enough for it.');
+  assert.equal(answerText(15), 'Not enough.');
   for (let code = 1; code <= 24; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the gear crate's refusal ${code} has words`);
   assert.equal(answerText(120), 'Wear a Ranged weapon first.', 'a crate used with no Ranged weapon worn');
@@ -135,7 +135,7 @@ test('an item is named as the catalogue names it', () => {
     assert.ok(!answerText(code).startsWith('Refused'), `the Arts' refusal ${code} has words`);
   for (let code = 81; code <= 85; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the board's refusal ${code} has words`);
-  assert.equal(answerText(82), 'That bounty is no longer on the board.');
+  assert.equal(answerText(82), 'No longer on the board.');
   // A keeper the asks name, nothing to say, and no fragment choice waiting: the gear crate's 135 to 137, sent plus one.
   for (let code = 136; code <= 138; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the roads' refusal ${code} has words`);
@@ -143,9 +143,9 @@ test('an item is named as the catalogue names it', () => {
   for (let code = 151; code <= 166; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the guilds' refusal ${code} has words`);
   assert.equal(answerText(163), 'Wait for your last ask.');
-  assert.equal(answerText(164), 'Only the founder or an admin sounds the War Horn.');
-  assert.equal(answerText(165), 'No War Horn stands here yet.');
-  assert.equal(answerText(166), 'Too many asks. Wait a while.', 'past the limit, the accounts own words');
+  assert.equal(answerText(164), 'Founder or admins only.');
+  assert.equal(answerText(165), 'No War Horn here yet.');
+  assert.equal(answerText(166), 'Too many tries. Wait a while.', 'past the limit, the accounts own words');
 });
 
 test("every perk has a card's short line of one line's length, and a short cost exactly where it costs", () => {

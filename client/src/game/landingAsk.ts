@@ -76,21 +76,21 @@ export function askWords(
     return {
       title: `Dock at ${aim.port}?`,
       line: near
-        ? `Your ship lies off ${aim.port}'s harbour. Docking shows what its island holds.`
-        : `Your ship will make for ${aim.port}'s harbour and dock there.`,
+        ? `Your ship lies off ${aim.port}. It docks at once.`
+        : `Your ship sails into ${aim.port}'s harbour and docks.`,
       yes: 'Dock',
     };
   if (aim.kind === 'isle')
     return {
       title: `Go ashore on ${aim.words}?`,
-      line: 'Your ship will sail round to its anchorage, and you will walk ashore on its beach.',
+      line: 'Your ship anchors and you walk ashore.',
       yes: 'Go ashore',
     };
   return {
     title: `Go ashore on ${aim.coast}?`,
     line: near
-      ? 'No port stands on this coast. Going ashore shows what lies inland.'
-      : 'No port stands on this coast. Your ship will make for it and you will go ashore.',
+      ? 'No port here. Going ashore shows what lies inland.'
+      : 'No port here. Your ship sails in and you go ashore.',
     yes: 'Go ashore',
   };
 }

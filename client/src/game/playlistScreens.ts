@@ -44,13 +44,12 @@ export interface Playlists {
 
 /** What the footer says when the accounts do not answer Launch's ask for a run, of a Breach played alone, and of one
  *  Launched online while signed out. */
-export const LAUNCH_LOST = 'The accounts did not answer. Try again.';
-export const BREACH_ONLINE = 'A Breach is played online.';
+export const LAUNCH_LOST = 'No answer. Try again.';
+export const BREACH_ONLINE = 'Breaches are online only.';
 export const BREACH_SIGN_IN = 'Sign in to launch a Breach.';
 /** What the footer says as a Breach's checkpoints are asked to be reset, once more to be sure, and once they are. */
-export const RESET_ASKED =
-  "Reset your company's checkpoints? Press Reset again: its next Launch starts from the Waking.";
-export const RESET_DONE = "Your company's checkpoints are reset: its next Launch starts the Breach fresh.";
+export const RESET_ASKED = 'Reset checkpoints? Press Reset again. The next Launch starts from the Waking.';
+export const RESET_DONE = 'Checkpoints reset. The next Launch starts fresh.';
 
 export function startPlaylists(deps: PlaylistDeps): Playlists {
   const instance = deps.instance ?? (() => runInstance());

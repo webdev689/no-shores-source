@@ -92,7 +92,7 @@ test('a public passage zone holds eight accounts and a company’s route its com
   assert.equal(socketsMost(room(4, 'ab12cd34')), RUN_MOST * 2);
   assert.equal(runFull(room(4), PASSAGE_MOST), null);
   assert.equal(runFull(room(4), PASSAGE_MOST + 1), PASSAGE_FULL);
-  assert.equal(runFull(room(4, 'ab12cd34'), RUN_MOST + 1), 'This run is full.');
+  assert.equal(runFull(room(4, 'ab12cd34'), RUN_MOST + 1), 'Run full.');
   assert.equal(runFull('node-tidewall', 99), null);
   assert.equal(
     roomFull(room(4, 2)),

@@ -112,10 +112,10 @@ test('modules are named by their kind and rarity, and the new refusals are said 
   assert.equal(gearName(item({ kind: 24, rarity: 3, named: 'the_long_nines' })), 'The Long Nines');
   assert.equal(gearKindName(27), 'Rigging');
   assert.equal(gearKindName(2), 'Sword');
-  assert.equal(answerSaid(132), 'Officers sign on through the faction you are pledged to.');
+  assert.equal(answerSaid(132), 'Pledge to a faction to sign on officers.');
   assert.equal(answerSaid(134), 'Two officers are ashore already.');
-  assert.equal(answerSaid(135), 'That officer is in your crew already.');
-  assert.equal(answerSaid(15), 'You do not have enough for it.');
+  assert.equal(answerSaid(135), 'Already in your crew.');
+  assert.equal(answerSaid(15), 'Not enough.');
 });
 
 test('its power shows as a level and a share to the next, never as XP', () => {
@@ -237,7 +237,7 @@ test('the muster offers the officers of the day for their wage, or says why ther
     ],
   );
   assert.deepEqual(musterOf(state({ ship: ship({}) }), 3), []);
-  assert.match(NO_OFFERS, /pledged/);
+  assert.match(NO_OFFERS, /Pledge to a faction/);
 });
 
 test("an officer's page names the perks they give, as a module's page does", () => {

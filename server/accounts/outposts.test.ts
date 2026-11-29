@@ -52,7 +52,7 @@ test('an outpost is raised at its site by the founder or an admin for its Aurem,
   assert.equal((await read('Ada'))['at'], null);
   await standAt('Ada');
   assert.equal((await read('Ada'))['at'], SITE, 'standing at a site the guild has not raised');
-  assert.equal((await raise()).body['error'], 'The treasury lacks the 5,000 Aurem raising an outpost takes.');
+  assert.equal((await raise()).body['error'], 'The treasury needs 5,000 Aurem for raising an outpost.');
   await fund(7_000);
   assert.equal((await raise()).status, 200);
   assert.equal((await guild()).treasury, 7_000 - RAISE_AUREM);
@@ -61,7 +61,7 @@ test('an outpost is raised at its site by the founder or an admin for its Aurem,
     outposts[0]?.plot.structures.map((standing) => standing.kind),
     ['hall', 'standard'],
   );
-  assert.equal((await raise()).body['error'], 'Your guild holds this outpost already.');
+  assert.equal((await raise()).body['error'], 'Your guild holds it already.');
   assert.equal(
     (await ask('Ada', 'outpost/raise', { site: 'other-outpost', turn: 0 })).status,
     409,
@@ -93,7 +93,7 @@ test('a structure costs its Aurem at once, then stands when its members deliver 
   assert.equal(counting?.tier, 1, 'it stands');
   assert.equal(
     (await ask('Ada', 'outpost/rise', { site: SITE, id: 3 })).body['error'],
-    'Your guild builds tier 2 at level 3.',
+    'Tier 2 opens at guild level 3.',
   );
   await raiseXp(40_000);
   assert.equal(
@@ -111,7 +111,7 @@ test('a structure may not stand over another, off the plot, or before the level 
     (await ask('Ada', 'outpost/place', { site: SITE, kind, x, y, turn: 0 })).body['error'];
   assert.equal(await place('counting', 7, 7), 'Something already stands there.');
   assert.equal(await place('counting', 15, 15), 'Place it on the plot.');
-  assert.equal(await place('war-table', 0, 0), 'Your guild opens the War Table at level 2.');
+  assert.equal(await place('war-table', 0, 0), 'Opens at guild level 2.');
 });
 
 test('decoration is set for its price and taken up for half back; a structure taken down gives half its Aurem back', async () => {
@@ -443,5 +443,5 @@ test("a guild at level 7 holds three outposts, one at each of a region's three s
     assert.equal((await raiseAt(site)).status, 200, site);
   const sites = ((await read('Ada'))['outposts'] as { site: string }[]).map((outpost) => outpost.site);
   assert.deepEqual(sites.sort(), ['driftweed-strand-outpost', 'tern-strand-outpost', 'ternwing-hythe-outpost']);
-  assert.equal((await raiseAt('saltwind-ness-outpost')).body['error'], 'At its level your guild holds 3 outposts.');
+  assert.equal((await raiseAt('saltwind-ness-outpost')).body['error'], 'Your guild level allows 3 outposts.');
 });

@@ -86,9 +86,7 @@ test('the warning counts down, death offers Respawn only once it may, and the vi
   assert.ok(words(frame(ui, hud)).includes('You fell. Respawn in 3 s'));
   hud.reach({ kind: 'dead', secondsDead: 1, canRespawn: false, respawnIn: 3, fell: false, told: true });
   laid = frame(ui, hud);
-  assert.ok(
-    words(laid).includes('Respawn…') && words(laid).includes('You strayed too far from the area. Respawn in 3 s'),
-  );
+  assert.ok(words(laid).includes('Respawn…') && words(laid).includes('You strayed too far. Respawn in 3 s'));
   laid = clickOn(ui, hud, laid, 'hud:respawn');
   assert.equal(risen, 0);
   hud.reach({ kind: 'dead', secondsDead: 5, canRespawn: true, respawnIn: 0, fell: false, told: true });
@@ -99,7 +97,7 @@ test('the warning counts down, death offers Respawn only once it may, and the vi
   hud.reach({ kind: 'dead', secondsDead: 50, canRespawn: false, respawnIn: 0, fell: true, told: true, waits: true });
   laid = frame(ui, hud);
   assert.ok(!words(laid).includes('Respawn…') && !words(laid).includes('Respawn'));
-  assert.ok(words(laid).includes('You fell. You stand again once the encounter is won or your company falls.'));
+  assert.ok(words(laid).includes('You fell. You stand again when the encounter ends.'));
 });
 
 test('a mark is pressed by its ring, its name and note under it; a held one points and hides its note', () => {
@@ -186,8 +184,8 @@ test('the leave held stands where the use prompt does, ringed as far as held, na
   hud.leaving.frame(false, true, null, 1);
   said = words(frame(ui, hud));
   assert.ok(said.includes('Talk to the Quartermaster') && !said.includes('Return to ship'), 'drained, it goes');
-  hud.leaving.frame(true, true, 'You cannot return to your ship while fallen.', 0.1);
-  assert.ok(words(frame(ui, hud)).includes('You cannot return to your ship while fallen.'));
+  hud.leaving.frame(true, true, 'Not while fallen.', 0.1);
+  assert.ok(words(frame(ui, hud)).includes('Not while fallen.'));
 });
 
 test('on foot beside the fight’s display the place’s name stands at the right, and gives way to a boss’s bar', () => {
@@ -319,7 +317,7 @@ test('the key strip as shown holds eight entries at most, the key to every contr
   const away = withMapAndChat(footStrip(rest));
   const drawn = withMapAndChat(footStrip({ ...rest, worn: 1, drawn: true }));
   const melee = footStrip({ ...rest, drawn: true });
-  const boarded: StripHint[] = [['use', 'Back aboard your ship · 30 s left'], ...melee.hints];
+  const boarded: StripHint[] = [['use', 'Back to your ship · 30 s'], ...melee.hints];
   for (const strip of [away, drawn, { ...melee, hints: boarded }]) {
     assert.ok(strip.hints.length > 8, 'more than the strip holds');
     hud.strip(strip);
@@ -384,9 +382,9 @@ test('the leave’s cap in the strip is ringed as far as it is held', () => {
 test('a strip whose last row is not the key to every control draws it as any other, with no rule over it', () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
   hud.veil(null);
-  hud.strip({ title: '', hints: [['use', 'Back aboard your ship']] });
+  hud.strip({ title: '', hints: [['use', 'Back to your ship']] });
   const laid = frame(ui, hud);
-  const said = laid.find((each) => each.node.text?.words === 'Back aboard your ship');
+  const said = laid.find((each) => each.node.text?.words === 'Back to your ship');
   assert.equal(said?.node.text?.colour, '#f2efe6', "in the strip's ink, not the faint of All controls");
 });
 

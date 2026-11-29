@@ -54,7 +54,7 @@ impl Shut {
     #[must_use]
     pub fn reason(self) -> String {
         match self {
-            Shut::Prologue => "This place opens after the prologue.".to_owned(),
+            Shut::Prologue => "Opens after the prologue.".to_owned(),
             Shut::Seas(tier) => {
                 let named = match tier {
                     Difficulty::Normal => "Normal",
@@ -63,19 +63,19 @@ impl Shut {
                 };
                 format!("{named} seas open at level {}.", tier.opens_at())
             }
-            Shut::Level(level) => format!("This dungeon opens at level {level}."),
+            Shut::Level(level) => format!("Opens at level {level}."),
             Shut::Playlist(playlist) => format!("The {} opens at level {}.", playlist.name(), playlist.opens_at()),
-            Shut::Band(first, last) if first == last => format!("This run is for level {first}."),
-            Shut::Band(first, last) => format!("This run is for levels {first} to {last}."),
+            Shut::Band(first, last) if first == last => format!("Level {first} only."),
+            Shut::Band(first, last) => format!("Levels {first} to {last} only."),
             Shut::NoShip => NO_SHIP.to_owned(),
             Shut::BreachLevel(tier) => format!("A Breach at {} opens at level {}.", tier.name(), tier.opens_at()),
-            Shut::BreachHard => "A Breach at Hard opens once you have won it at Normal.".to_owned(),
+            Shut::BreachHard => "Win it at Normal to open Hard.".to_owned(),
         }
     }
 }
 
 /// What a player who keeps no ship is told when they would go to sea.
-pub const NO_SHIP: &str = "You have no ship yet. The Harbourmaster in Overlook's market has one for you.";
+pub const NO_SHIP: &str = "No ship yet. The Harbourmaster in Overlook's market has one for you.";
 
 /// Whether a character may enter a place at these seas, and if not why (`shut_at`).
 #[must_use]

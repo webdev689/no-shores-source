@@ -433,7 +433,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
         // Still aboard, at sea: the veil lifts on the ship, as no load is under way.
         playing.flow = { mode: 'sea' };
         hud.veil(null);
-        tell(`You could not go ashore: ${error instanceof Error ? error.message : String(error)}.`);
+        tell(`Could not go ashore: ${error instanceof Error ? error.message : String(error)}.`);
         if (rooms) await enterSea().catch(() => undefined); // the island's room may have taken the character
         return;
       }
@@ -459,7 +459,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     const sea = playing.sea;
     landings.frame(playing.flow.mode === 'sea');
     if (!sea || playing.flow.mode !== 'sea') return;
-    if (sea.sighted?.letOff) return getOff('Your company member left the sea.');
+    if (sea.sighted?.letOff) return getOff('They left the sea.');
     if (aboard !== null && sea.roomLost) return getOff('Their ship could not be boarded.');
     // An island new in sight bends the voyage ahead round it.
     if (isles.update(sea.sighted?.islands ?? [])) sea.bendRound();

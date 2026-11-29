@@ -84,8 +84,8 @@ test('refused, the ship heaves to and its line says why; too soon, the travel is
   assert.deepEqual(asked, ['travel', 'travel'], 'asked again');
   answer(3);
   travel.step(0.1, room);
-  assert.deepEqual(asked.slice(2), ['forget', 'stop', 'say No travel with a hostile ship giving chase.']);
-  assert.equal(travel.fade.refused, 'No travel with a hostile ship giving chase.');
+  assert.deepEqual(asked.slice(2), ['forget', 'stop', 'say Not while a hostile ship gives chase.']);
+  assert.equal(travel.fade.refused, 'Not while a hostile ship gives chase.');
 });
 
 test('a travel the room never answers is waited on 13 s from the yes, room for a tier’s room to be joined, then given up', () => {
@@ -94,7 +94,7 @@ test('a travel the room never answers is waited on 13 s from the yes, room for a
   for (let second = 0; second < 12; second++) travel.step(1, room);
   assert.deepEqual(asked.slice(1), [], 'still waited on at 12 s');
   travel.step(2, room);
-  assert.deepEqual(asked.slice(1), ['forget', 'stop', 'say The sea did not answer.']);
+  assert.deepEqual(asked.slice(1), ['forget', 'stop', 'say No answer. Try again.']);
 });
 
 test('a travel asked while the ship changed sea rooms is asked again of the room it joined', () => {
@@ -140,7 +140,7 @@ test('a voyage stopped before the fade asks no travel and is answered at once, n
     [],
     'nothing sent',
   );
-  assert.equal(travel.fade.refused, 'The voyage was stopped.');
+  assert.equal(travel.fade.refused, 'Voyage stopped.');
 });
 
 test('a fight met ends the travel at any time: the room forgets it, and the picture is open with control back', () => {
@@ -224,8 +224,8 @@ test('a travel whose room never shows the ship is given up, never left black for
   Object.assign(room, { ownShip: null });
   toFade();
   for (let second = 0; second < 14; second++) travel.step(1, room);
-  assert.equal(travel.fade.refused, 'The sea did not answer.');
-  assert.deepEqual(asked, ['forget', 'stop', 'say The sea did not answer.']);
+  assert.equal(travel.fade.refused, 'No answer. Try again.');
+  assert.deepEqual(asked, ['forget', 'stop', 'say No answer. Try again.']);
 });
 
 test('with no sea room a travel is not begun, and the course is sailed as Set sail sails it', async () => {
@@ -265,10 +265,10 @@ test('the deck is heard close at the helm, aboard, and while a travel holds the 
 
 test('the room’s refusals of a travel are said in plain words, a locked sea’s among them', () => {
   assert.deepEqual([3, 5, 8, 7].map(travelRefusal), [
-    'No travel with a hostile ship giving chase.',
-    'The way there crosses land.',
-    'That sea is locked.',
-    'The sea would not take that course.',
+    'Not while a hostile ship gives chase.',
+    'Crosses land.',
+    'Sea locked.',
+    'Course refused.',
   ]);
 });
 

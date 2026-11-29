@@ -224,7 +224,7 @@ export function stepsBetween(before: Kept, after: Kept): Notice[] {
   const icon = quest.offer ? keeperIcon(quest.offer.keeper) : null;
   const acquired =
     before.quest === after.quest && before.offered > 0 && after.offered === 0
-      ? [{ title: 'Quest acquired', line: `${quest.name}. Follow its steps in the tracker.`, icon }]
+      ? [{ title: 'Quest acquired', line: quest.name, icon }]
       : [];
   const done = after.done[before.quest - 1] === 1 && before.done[before.quest - 1] !== 1;
   const steps = tasksDone(before, after).map((task) => ({ title: 'Step done', line: task.task, icon }));
@@ -257,7 +257,7 @@ const GIFT_NOTICES: Readonly<Record<string, Omit<Notice, 'icon'> & { readonly ke
     key: 'mount',
     opens: 'Mount',
   },
-  ship: { keeper: 'harbourmaster', title: "The Harbourmaster's gift", line: 'The Sloop, your own ship.' },
+  ship: { keeper: 'harbourmaster', title: "The Harbourmaster's gift", line: 'The Sloop.' },
 };
 
 /** The notice a keeper's gift is announced by: the one place its words are made, so the notice is restyled here. */

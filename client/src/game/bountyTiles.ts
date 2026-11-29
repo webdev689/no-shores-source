@@ -168,7 +168,7 @@ function askLine(met: boolean, size: number): Node {
         outline: { width: 1, colour: met ? INK.gain : INK.faint },
         children: [met && iconNode('taken', 12)],
       },
-      words('Counts while pledged to them and wearing their cape', size, met ? INK.word : INK.faint),
+      words('Pledged and wearing their cape', size, met ? INK.word : INK.faint),
     ],
   };
 }

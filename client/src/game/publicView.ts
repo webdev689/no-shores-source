@@ -391,7 +391,7 @@ export class PublicView {
     if (!banner) return null;
     const carrying = event.marks.some((mark) => mark.kind === MARK.carried && mark.id === bodies.player);
     const objective = carrying
-      ? 'Carrying a shard: take it to the fissure'
+      ? 'Take the shard to the fissure'
       : moments.struck.size > 0
         ? `Store under attack · ${banner.objective}`
         : banner.objective;

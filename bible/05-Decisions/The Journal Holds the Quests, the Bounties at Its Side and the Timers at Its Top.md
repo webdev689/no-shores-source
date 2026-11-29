@@ -89,3 +89,5 @@ Links: [[Interface]], [[Activities]], [[Pick - Enhanced Plus UI]],
 [[The HUD Drops Its Room Line, and the Account Mark Comes From DFO]],
 [[The Story Is Nine Missions, With Side Quests Between Them]],
 [[Dailies and Weeklies Follow Destiny 1, With One Abyss Dungeon a Week]].
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: the empty line reads "No quests yet."

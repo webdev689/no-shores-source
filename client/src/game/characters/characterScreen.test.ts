@@ -244,7 +244,7 @@ test('a character still held by a room is asked for again, then the screen says 
 
 test('the accounts not answering are said, with Try again', async () => {
   let answering = false;
-  const screen = opened({ list: () => (answering ? FOUR : 'The accounts could not be reached.') });
+  const screen = opened({ list: () => (answering ? FOUR : 'No answer. Try again.') });
   await screen.settle();
   assert.match(screen.shows(), new RegExp(NOT_ANSWERED.replace('.', '\\.')));
   assert.equal(screen.ui.boxOf(PLAY), null, 'no Play while the four are unread');
@@ -266,7 +266,7 @@ test("a new visitor's four are asked for once the page has made their session", 
 });
 
 test('the accounts not answering, Play without saving goes on as this browser keeps the story', async () => {
-  const screen = opened({ list: () => 'The accounts could not be reached.' });
+  const screen = opened({ list: () => 'No answer. Try again.' });
   await screen.settle();
   screen.click(UNREAD);
   await screen.settle();
@@ -413,7 +413,7 @@ test('the character in play past the prologue, signed in to at the helm, sets th
   assert.deepEqual(past.place, { kind: 'sea' }, 'where it left, for the arrival');
   const fresh = storeOf();
   assert.equal(await inPlayPlayed(fresh, link({ ...FOUR, playing: 0 })), false, 'the first slot waits on the story');
-  assert.equal(await inPlayPlayed(fresh, link('The accounts did not answer.')), false);
+  assert.equal(await inPlayPlayed(fresh, link('No answer. Try again.')), false);
   assert.equal(await inPlayPlayed(fresh, link(new Error('offline'))), false);
   assert.deepEqual(fresh.kept, {}, 'the browser left as it was');
 });
