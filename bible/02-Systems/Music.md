@@ -437,8 +437,8 @@ story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as 
 measured offline through the song player in headless Chromium over 60 s of each (`tools/music/measure.mjs`, which
 reads green's fight 0.3 dB under the figure above): its fights -17.5 to -17.7 dBFS (the Unlit Ways -18.8), peaks -3.4
 to -3.8 (the Ways -6.2), their peak layers 0.6 to 0.7 dB over the fight and their tension 4.1 to 4.4 dB under it (the
-Ways 3.3); the bosses' first phases -18 and -18.3, each later phase louder, to -15.6 and -16.1 at the last stand,
-peaks -3.3 to -4; the calm pieces -20.8 to -22.1, peaks -5.7 to -8.4.
+Ways 3.3); the bosses' first phases -18.1 and -18.3, each later phase louder, to -15.7 and -16 at the last stand,
+peaks -3.3 to -3.9; the calm pieces -20.8 to -22.1, peaks -5.7 to -8.4.
 
 ## Limits
 

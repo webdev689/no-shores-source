@@ -38,7 +38,7 @@ synthesiser's own instruments", "The Drowned Vale"):
 | The harp | A string plucked a seventh of its length from its end, its brightness dying before its body | The Stair's harp |
 | The singing bowl | Its few inharmonic partials rubbed and held, the lowest two beating slowly | The Descent's bowl, rubbed under the piano |
 | The calm pieces' deep stroke | The taiko, far and soft | One drum of the Vale's own |
-| The scores | Notes, keys, tempi, takes and arrangers kept; only levels changed: the fights' 1.4 to 2.55 (the Two Shores' 0.93 of it), the bosses' phases at 1.56 rising by 1.25, 1.55 and 1.8, the calm pieces at 3.2 | The instruments sit otherwise than the FM bank did; the music's measured targets |
+| The scores | Notes, keys, tempi, takes and arrangers kept; only levels changed: the fights' 1.4 to 2.55 (the Two Shores' 0.93 of it), the bosses' phases at 1.56 (the Scrivener's 1.01 of it, the Steward's 0.97) rising by 1.25, 1.55 and 1.8, the calm pieces at 3.2 | The instruments sit otherwise than the FM bank did; the music's measured targets |
 | The stings | Each at its own song's level: a boss's wake and end at its first phase's, its fall at its third's, the Ways' and the Two Shores' at theirs | A wake runs straight into its phase, so no seam drops in level |
 | The Unlit Ways' loudness | About a decibel under the other fights, as its score's 0.9 sets it, and its tension some 3 dB under its fight, not 4 to 6 | Stealth, no drums: its fight brings in only a low pulse |
 | What goes | The 21 `music.*` cues and their picks, the sampled voices, root.py and their tests | The Vale's tracks name none |

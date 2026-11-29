@@ -25,6 +25,9 @@ interface Boss {
   readonly tempos: readonly [number, number, number, number];
   readonly march: string;
   readonly down: string;
+  /** Its level against BOSS_LEVEL: the two bosses' instruments sit apart, so each first phase is set mid-way in its
+   *  target on its own. */
+  readonly level: number;
 }
 const SCRIVENER: Boss = {
   name: 'vale-scrivener',
@@ -34,6 +37,7 @@ const SCRIVENER: Boss = {
   tempos: [112, 118, 126, 134],
   march: 'i | i | bII | i | iv | iv | bII | v',
   down: 'i | bVI | i | bVI | bII | bII | i | i',
+  level: 1.01,
 };
 const STEWARD: Boss = {
   name: 'vale-steward',
@@ -43,6 +47,7 @@ const STEWARD: Boss = {
   tempos: [120, 126, 132, 140],
   march: 'i | bII | i | bVII | i | bII | bVI | bII',
   down: 'i | i | bII | bII | iv | iv | bII | i',
+  level: 0.97,
 };
 
 /** A boss's score: its phases and last stand in takes, its wake, its fall and the player's end. */
@@ -56,7 +61,7 @@ function bossScore(boss: Boss, fallen: (song: ValeSong) => ReturnType<typeof sti
       drums: true,
       drive,
       full: boss.full,
-      level: BOSS_LEVEL * rise,
+      level: BOSS_LEVEL * boss.level * rise,
       sections,
     }) as const;
   const [one, two, three, last] = boss.tempos;
