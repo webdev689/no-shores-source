@@ -27,6 +27,9 @@ capitals ("UPGRADE POINT AVAILABLE").
   detailed filling bar with no text and no XP figures.
 - **The rest is Claude's to design**, on the owner's "take autonomy".
 
+On the sound sheet the owner picked "Level Up" (qubodup, Freesound 442943) for a character's rank-up and "Ship
+Bell Two Chimes" (Sojan, Freesound 353232) for a ship's.
+
 How Claude builds it: [[Rank-Ups and the XP Bar as Claude Builds Them]].
 
 Links: [[Interface]].
