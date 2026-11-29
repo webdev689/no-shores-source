@@ -15,7 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #295 A boarded deck is won by its crew, its flag and its captain, after Black Flag
+- #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 
 ## Built
 
@@ -158,6 +158,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
   as it stands; closing them is the owner's.
+- **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
+  formatting a push let through; adding it is a new check, the owner's to agree.
 
 ## Next
 
@@ -199,7 +201,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
   own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
   room that falls behind holds every player's snapshots back.
-- **Boarding after Black Flag (#295)**
+- **Boarding after Black Flag (#295, merged and deployed on the owner's yes)**
   ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
   [[Boarded Decks as Claude Builds Them]]; an independent audit of its server, page and bible, each finding fixed):
   tested offline only, and played through with the room's own brains in a scratch run. Not seen in a running game, on a
