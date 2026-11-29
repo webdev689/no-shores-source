@@ -547,7 +547,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     rankLayer({
       ...{ foot: () => (playing.flow.mode === 'foot' ? playing.foot : null), sea: () => playing.sea?.sighted ?? null },
       ...{ atSea: () => playing.flow.mode === 'sea', module: roomModule },
-      covered: () => playing.helmMap.shown || Boolean(playing.sea?.travelling),
+      covered: () => hud.controls.open || playing.helmMap.shown || Boolean(playing.sea?.travelling),
     }),
   );
   stack.add(startGearWindow(fighting, link, gearHere, shipNow, joinAt, resting, fed, screens, playing.lore, hulls));

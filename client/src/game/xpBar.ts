@@ -164,7 +164,7 @@ export class XpBar {
         pen.ui.picture(PASSING, { x: spot - wide / 2, y: box.y, width: wide, height: box.height }, filled, pen.fade);
       }
     }
-    // The leading point, standing a little above and below the bar, unless it stands full.
+    // The leading point, a soft light rising a little above the bar, unless it stands full.
     if (share < 1) {
       const [wide, high] = [box.height * 10, box.height * 4];
       const spot = {

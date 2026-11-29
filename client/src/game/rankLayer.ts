@@ -11,6 +11,7 @@ import { PAPER } from './dungeonMap/mapPaper.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { type GearHere, gearScreenOpen } from './gearScreen.ts';
 import { keeperSpeaking } from './npc/npcSpeech.ts';
+import { creationOpen } from './prologue/creation.ts';
 import { RankNotices, rankNoticeNode } from './rankNotice.ts';
 import {
   type LevelRules,
@@ -27,8 +28,8 @@ import { XpBar } from './xpBar.ts';
 
 /** What the layer reads of the game: the room the player plays in on foot (none off foot: between rooms, in the
  *  story, behind a loading screen) and the sea room the ship is in, whether they play at sea, whether the game holds
- *  a window of its own over the view (the held map, a voyage's travel), and the room module whose rules say what a
- *  level opens. */
+ *  a window of its own over the view (the controls' sheet, the held map, a voyage's travel), and the room module whose
+ *  rules say what a level opens. */
 export interface RankParts {
   readonly foot: () => { readonly gear: GearHere | null; readonly rejoining: boolean } | null;
   readonly sea: () => { readonly gearSent: GearState | null; readonly rejoining: boolean } | null;
@@ -45,9 +46,15 @@ export interface RankParts {
 export const QA_RANK: { gear: GearState | null; clock: number | null } = { gear: null, clock: null };
 
 /** Whether a window of the interface's own stands over the play view: the menu, the social screen, the character
- *  screen, a dungeon's map, or a named speaker's words. */
+ *  screen, the character's creation, a dungeon's map, or a named speaker's words. */
 const windowUp = (): boolean =>
-  gearScreenOpen() || socialUp() || charactersOpen() || PAPER.node !== null || speaking() || keeperSpeaking();
+  gearScreenOpen() ||
+  socialUp() ||
+  charactersOpen() ||
+  creationOpen() ||
+  PAPER.node !== null ||
+  speaking() ||
+  keeperSpeaking();
 
 /** The rank-ups' layer over the game's `parts`. */
 export function rankLayer(parts: RankParts): Layer {
@@ -56,8 +63,8 @@ export function rankLayer(parts: RankParts): Layer {
     (read) => void (module = read),
     () => undefined,
   );
-  let prologue = true;
-  const rules = (): LevelRules | null => (module ? levelRules(module, prologue) : null);
+  let prologueDone = true;
+  const rules = (): LevelRules | null => (module ? levelRules(module, prologueDone) : null);
   const watch = new RankWatch();
   const notices = new RankNotices(
     (rise) => (rise.kind === 'ship' ? shipLine(rise.from, rise.to) : characterLine(rise.from, rise.to, rules())),
@@ -74,7 +81,7 @@ export function rankLayer(parts: RankParts): Layer {
     const room = sea ?? foot;
     const gear = room && (QA_RANK.gear ?? (sea ? sea.gearSent : (foot?.gear?.gear ?? null)));
     const rises = watch.look(room, gear, room?.rejoining ?? false);
-    if (gear) prologue = gear.prologueDone ?? true;
+    if (gear) prologueDone = gear.prologueDone ?? true;
     notices.hear(rises);
     if (gear) {
       const ship = sea ? gear.ship : null;
