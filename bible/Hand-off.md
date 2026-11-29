@@ -159,6 +159,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
   tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
   wiring of its fixes has no test, as neither object has one.
+- **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
+  footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
+  read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
+  Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
+  own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
+  room that falls behind holds every player's snapshots back.
 - **Boarding after Black Flag (#295)**
   ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
   [[Boarded Decks as Claude Builds Them]]): tested offline only. Not seen in a running game, on a real GPU or in a
@@ -166,12 +172,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands and no
   plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner chose
   "Deck fight" for the day; the ship-to-ship fight was not discussed.
-- **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
-  footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
-  read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
-  Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
-  own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
-  room that falls behind holds every player's snapshots back.
 - **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
   a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
