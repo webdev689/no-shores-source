@@ -1,5 +1,5 @@
 ---
-id: 395
+id: 397
 title: "The forge's render cache keeps a Lattice strip whose tools/lattice code changed: its key sees only the forge's inputs"
 status: open
 type: friction
