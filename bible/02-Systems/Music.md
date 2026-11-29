@@ -415,10 +415,10 @@ rising to -16, peaks -4 to -8 dBFS under a soft ceiling at -3; the families' fig
 dBFS, peaks -2 to -6; a tension 4 to 6 dB under its fight; Saltmere's theme -21.7 dBFS, 3.7 dB under a fight; the
 story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells. The Drowned Vale's,
 measured offline through the song player in headless Chromium over 60 s of each (`tools/music/measure.mjs`, which
-reads green's fight 0.3 dB under the figure above): its fights -17.6 to -17.8 dBFS (the Unlit Ways -18.9), peaks -3.6 to
--3.8 (the Ways -6.2), their peak layers 0.7 to 0.8 dB over the fight and their tension 4.1 to 4.3 dB under it (the Ways
-3.3); the bosses' first phases -18.1 and -18.4, each later phase louder, to -15.6 and -16.1 at the last stand, peaks
--3.3 to -3.9; the calm pieces -21 to -22.2, peaks -5.3 to -8.3.
+reads green's fight 0.3 dB under the figure above): its fights -17.6 to -17.8 dBFS (the Unlit Ways -18.9), peaks -3.5 to
+-3.8 (the Ways -6.2), their peak layers 0.7 to 0.9 dB over the fight and their tension 4.2 to 4.3 dB under it (the Ways
+3.3); the bosses' first phases -18 and -18.4, each later phase louder, to -15.5 and -16 at the last stand, peaks
+-3.3 to -3.9; the calm pieces -21 to -22.1, peaks -5.3 to -8.4.
 
 ## Limits
 
@@ -444,9 +444,9 @@ reads green's fight 0.3 dB under the figure above): its fights -17.6 to -17.8 dB
   envelope and its silence after its note (`synth.test.ts`), and each Vale piece's loudness measured offline
   (`valeLoudness.test.ts` holds the figures `tools/music/measure.mjs` wrote, and fails once the music changes until
   they are measured again); the first 30 s of each piece is rendered as an MP3 for the owner, none heard yet.
-- The Vale measured on a busy machine: a fight's dense bars render 6 to 10 (4 to 7 with every layer in) times faster
-  than they play in headless Chromium, as an FM family's fight does there (8 to 10); scheduling a second of a fight
-  takes 1 to 6 ms of the page's time, its slowest wake 15 to 55 ms, its first on a new audio context, where each
-  instrument's waves and noise are made; after it, a wake rarely passes 10 ms.
+- The Vale measured on a busy machine: a fight's dense bars render 7 to 15 (5 to 10 with every layer in) times
+  faster than they play in headless Chromium, near an FM family's fight there (12, 9 with every layer); scheduling a
+  second of a fight takes 1 to 6 ms of the page's time, its slowest wake up to 44 ms, its first on a new audio context,
+  where each instrument's waves and noise are made; after it, a wake rarely passes 10 ms.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

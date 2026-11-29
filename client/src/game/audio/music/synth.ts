@@ -138,10 +138,11 @@ export function planOf(voice: SynthVoice, pitch: number, held: number, drum?: St
   const decayEnd = envelope.attack + envelope.decay;
   const struck = envelope.sustain <= 0;
   const releaseAt = struck ? Math.min(decayEnd, Math.max(envelope.attack, held)) : Math.max(decayEnd, held);
-  const end = struck && releaseAt >= decayEnd ? decayEnd : releaseAt + envelope.release;
+  const end = struck ? Math.min(decayEnd, releaseAt + envelope.release) : releaseAt + envelope.release;
   const top = pitch * reachOf(voice);
   const fits = Math.floor(PARTIALS_HZ / top);
-  const count = voice.tone ? (WAVE_SIZES.findLast((size) => size <= fits) ?? 1) : 0;
+  // A note too high for even its first harmonic under the ceiling plays no tone.
+  const count = voice.tone ? (WAVE_SIZES.findLast((size) => size <= fits) ?? 0) : 0;
   const harmonics = voice.tone
     ? Array.from({ length: count }, (unused, i) => harmonicOf(voice.tone as Tone, i + 1))
     : [];
@@ -149,7 +150,10 @@ export function planOf(voice: SynthVoice, pitch: number, held: number, drum?: St
     const sounds = pitch * partial.ratio;
     if (sounds * reachOf(voice) + (partial.beat ?? 0) > PARTIALS_HZ) return [];
     // A pure tone this high held is a whine: it dies within a tenth of a second.
-    const ring = sounds > RINGING_HZ ? Math.min(partial.ring ?? RINGING_S, RINGING_S) : partial.ring;
+    const ring =
+      sounds * Math.max(1, voice.glide?.from ?? 1) > RINGING_HZ
+        ? Math.min(partial.ring ?? RINGING_S, RINGING_S)
+        : partial.ring;
     return [
       {
         hz: sounds,
@@ -185,7 +189,7 @@ const bands = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
 export function bandOf(audio: BaseAudioContext, centreHz: number, narrow: number): AudioBuffer {
   let made = bands.get(audio);
   if (!made) bands.set(audio, (made = new Map()));
-  const centre = 2 ** (Math.round(Math.log2(centreHz) * 24) / 24);
+  const centre = Math.min(PARTIALS_HZ, 2 ** (Math.round(Math.log2(centreHz) * 24) / 24));
   const key = `${centre}:${narrow}`;
   const kept = made.get(key);
   if (kept) return kept;
@@ -244,7 +248,14 @@ export function synthNote(
   const { envelope } = plan;
   const [end, releaseAt] = [when + plan.end, when + plan.releaseAt];
   const copies = voice.copies ?? { count: 1, cents: 0, spread: 0 };
-  const sides = copies.spread > 0 && copies.count > 1 ? [-copies.spread, copies.spread] : [0];
+  // A spread unison lays each copy at its own place, evenly either side of the track's.
+  const sides =
+    copies.spread > 0 && copies.count > 1
+      ? Array.from(
+          { length: copies.count },
+          (unused, i) => -copies.spread + (2 * copies.spread * i) / (copies.count - 1),
+        )
+      : [0];
   const peak = Math.max(SILENT, (amp * voice.gain) / Math.sqrt(Math.max(1, copies.count)));
   const sources: AudioScheduledSourceNode[] = [];
   const outs: AudioNode[] = [];
@@ -289,6 +300,9 @@ export function synthNote(
     return gain;
   });
   const into = (nth: number): GainNode => inputs[nth % inputs.length] as GainNode;
+  // Partials and noise sound in the middle of a spread unison: into each of its places, as loud in all as in one.
+  const share = 1 / Math.sqrt(inputs.length);
+  const centred = (node: AudioNode) => inputs.forEach((input) => node.connect(input));
   const glide = (param: AudioParam, pitch: number) => {
     const moved = voice.glide;
     param.setValueAtTime(pitch * (moved?.from ?? 1), when);
@@ -308,11 +322,12 @@ export function synthNote(
       start(oscillator, when + (copy * 0.29) / hz);
     }
   }
-  plan.partials.forEach((partial, nth) => {
+  plan.partials.forEach((partial) => {
     const gain = audio.createGain();
-    gain.gain.setValueAtTime(partial.gain, when);
-    if (partial.ring !== undefined) gain.gain.exponentialRampToValueAtTime(partial.gain * SILENT, when + partial.ring);
-    gain.connect(into(nth));
+    const loud = partial.gain * share;
+    gain.gain.setValueAtTime(loud, when);
+    if (partial.ring !== undefined) gain.gain.exponentialRampToValueAtTime(loud * SILENT, when + partial.ring);
+    centred(gain);
     for (const off of partial.beat ? [0, partial.beat] : [0]) {
       const sine = audio.createOscillator();
       glide(sine.frequency, partial.hz + off);
@@ -327,10 +342,15 @@ export function synthNote(
     noise.loop = true;
     const gain = audio.createGain();
     gain.gain.setValueAtTime(0, when);
-    gain.gain.linearRampToValueAtTime(band.gain, when + band.attack);
-    if (band.held) gain.gain.setValueAtTime(band.gain, end);
-    else gain.gain.exponentialRampToValueAtTime(band.gain * SILENT, Math.min(end, when + band.attack + band.decay));
-    noise.connect(gain).connect(into(0));
+    gain.gain.linearRampToValueAtTime(band.gain * share, when + band.attack);
+    if (band.held) gain.gain.setValueAtTime(band.gain * share, end);
+    else
+      gain.gain.exponentialRampToValueAtTime(
+        band.gain * share * SILENT,
+        Math.min(end, when + band.attack + band.decay),
+      );
+    noise.connect(gain);
+    centred(gain);
     start(noise);
   }
   if (voice.vibrato && tuned.length > 0) {

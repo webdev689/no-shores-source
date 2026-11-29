@@ -242,13 +242,8 @@ export class SongPlayer {
     this.tracks = [];
     for (const track of song.tracks) this.tracks[track.channel] = track;
     for (const node of [...this.channels.values(), ...this.panned.values()]) node.disconnect();
-    for (const body of this.bodies.values()) {
-      body.stop();
-      body.input.disconnect();
-    }
     this.channels.clear();
     this.panned.clear();
-    this.bodies.clear();
     this.level.gain.value = song.level;
     this.route(song.press);
     this.take = loop ? this.arranger.opening(song) : null;
@@ -274,6 +269,12 @@ export class SongPlayer {
         // Already stopped.
       }
     [this.sounding, this.playing, this.stopAt] = [[], null, null];
+    // The bodies' vowels sway no longer once nothing plays through them.
+    for (const body of this.bodies.values()) {
+      body.stop();
+      body.input.disconnect();
+    }
+    this.bodies.clear();
   }
 
   /** Moves the song's fader to `level` over `seconds` from `when`; at 0, the song stops once it gets there. */
@@ -404,8 +405,6 @@ export class SongPlayer {
     return node;
   }
 
-  /** A note's last gain into its channel, through the channel's panner for its place where it is not in the middle:
-   *  one panner a place, not a note, as a pan is the same sum either way. Answers what to let go of as it ends. */
   /** A note's last gain into its channel (through its instrument's body and lowpass, for a synthesised voice), through
    *  the channel's panner for its place where it is not in the middle: one panner a place, not a note, as a pan is
    *  the same sum either way. Answers what to let go of as it ends. */
@@ -428,7 +427,6 @@ export class SongPlayer {
     return gain;
   }
 
-  /** A channel's lowpass for a layer's sampled voices, into its gain. */
   /** A channel's body and lowpass for a layer's synthesised voices, into its gain: the first note's instrument's
    *  body, as a channel plays one instrument (a kit's drums have none). */
   private bodied(note: Note, synth: SynthVoice): AudioNode {
@@ -519,16 +517,12 @@ export class SongPlayer {
     this.sounding.push({ endsAt: end, stop: () => oscillators.forEach((oscillator) => oscillator.stop()) });
   }
 
-  /** Plays a note on its track's recording, answering whether it could: not until the recording has come, nor while
-   *  a pitched cue has no root. */
   /** Plays a note on an instrument of the synthesiser's own, at `pan`, a drum's shaped by its kit drum. */
   private synth(voice: SynthVoice, note: Note, played: Struck, pan: number): void {
     const into = (gain: AudioNode, offset: number) => this.connect(gain, pan + offset, note, voice);
     this.sounding.push(synthNote(this.audio, voice, played, into));
   }
 
-  /** Builds one drum hit: on its recording where the kit samples it and it has come, lasting no longer than the kit's
-   *  drum and a swell landing where that drum's would; else the bank's, under the song's own drum for its key. */
   /** Builds one drum hit: on its instrument where the kit names one, at its kit drum's pitch, loudness, attack and
    *  decay; else the bank's, under the song's own drum for its key. */
   private drum(note: Note, when: number, amp: number): void {

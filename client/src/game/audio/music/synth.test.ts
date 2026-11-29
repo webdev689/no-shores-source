@@ -19,7 +19,7 @@ type Move = readonly [string, number, number];
 function fakeAudio() {
   const built = {
     waves: 0,
-    oscillators: [] as { wave: boolean; start: number; stop: number }[],
+    oscillators: [] as { wave: boolean; start: number; stop: number; pitch: number }[],
     sources: [] as { start: number; stop: number }[],
     gains: [] as Move[][],
     bent: 0,
@@ -58,10 +58,15 @@ function fakeAudio() {
       return node({ gain });
     },
     createOscillator: () => {
-      const made = { wave: false, start: 0, stop: Infinity };
+      const made = { wave: false, start: 0, stop: Infinity, pitch: 0 };
       built.oscillators.push(made);
+      const frequency = param('oscillator');
+      frequency.setValueAtTime = (value: number, when = 0) => {
+        if (!made.pitch) made.pitch = value;
+        return frequency.moves.push(['set', value, when]);
+      };
       return node({
-        frequency: param('oscillator'),
+        frequency,
         detune: param('detune'),
         setPeriodicWave: () => (made.wave = true),
         start: (when: number) => (made.start = when),
@@ -259,13 +264,21 @@ test('each instrument is made of the parts its design names', () => {
 });
 
 test("a drum on an instrument takes its kit drum's pitch and shape", () => {
-  const song = makeSong({ name: 'kit', bpm: 60, bars: 1, tracks: {}, kit: { ...KIT } }, (w) =>
-    w.hit('riser', 0, 0, 100),
-  );
+  const song = makeSong({ name: 'kit', bpm: 60, bars: 1, tracks: {}, kit: { ...KIT } }, (w) => {
+    w.hit('riser', 0, 0, 100);
+    w.hit('taiko', 0, 2, 100);
+  });
   const { audio, built } = fakeAudio();
-  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => 0 });
+  let now = 0;
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
   player.play(song, 0, { loop: false });
-  const riser = KIT.drums.riser;
+  for (now = 0; now < 3; now += 0.1) player.pump(now);
+  const [riser, taiko] = [KIT.drums.riser, KIT.drums.taiko];
   assert.ok(built.sources.length > 0, 'a riser is noise');
-  for (const source of built.sources) assert.ok(source.stop <= riser.attack + riser.decay + 0.02 + 1e-9);
+  for (const source of built.sources.filter((each) => each.start < 1))
+    assert.ok(source.stop <= riser.attack + riser.decay + 0.02 + 1e-9, 'a riser lasts no longer than its drum');
+  const skin = built.oscillators.find((each) => each.start >= 2);
+  assert.ok(skin, 'the taiko sounds on beat 2');
+  assert.equal(skin.pitch, taiko.hz * VOICES.taiko.glide.from, "it strikes at its kit drum's pitch, falling");
+  assert.ok(Math.abs(skin.stop - (2 + 0.002 + taiko.decay + 0.02)) < 1e-9, "it lasts its kit drum's attack and decay");
 });
