@@ -101,6 +101,7 @@ export function layWorks(frame: Frame, look: FacadeLook): void {
     [0.06, headFrame.out + 0.08, headFrame.high + 0.95],
   );
   // The rope: down from the sheave to the bucket over the mouth, and across from the sheave to the winch's drum.
+  // Rope in the timber's picture: the land's book has no plain rope colour.
   const rope = look.timber;
   block(frame, rope, [-0.02, bucket.out - 0.02, bucket.bottom + 0.5], [0.02, bucket.out + 0.02, headFrame.high + 0.95]);
   leg(

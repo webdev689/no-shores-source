@@ -115,6 +115,8 @@ test("a mission's dig: wind at its mouth, the next post's picks until it is come
   assert.equal(first.picks, 0, 'a fight begun stops them');
   const after = dungeonHeardAt(layout, middle(fights[0]!.room), quiet);
   assert.deepEqual(after.dig?.picks?.slice(0, 2), middle(fights[1]!.room).slice(0, 2), 'come into, the next post');
+  const again = dungeonHeardAt(layout, [layout.arrival.x, layout.arrival.y, 0], { ...quiet, trip: {} });
+  assert.deepEqual(again.dig?.picks?.slice(0, 2), middle(fights[0]!.room).slice(0, 2), 'a new trip hears it afresh');
   const end = middle(layout.end);
   const atPit = dungeonHeardAt(layout, end, quiet);
   assert.ok((atPit.hum ?? 0) > 0.8 && atPit.mouth === 0 && atPit.dig?.pit, 'the hum at the pit');

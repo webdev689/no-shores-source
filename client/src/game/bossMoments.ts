@@ -31,6 +31,8 @@ export interface BossHere {
   readonly feet: Point3;
   readonly foes: Iterable<FoeSeen>;
   readonly now: number;
+  /** Whether he has fallen already (the portal home open): then he wakes for no one. */
+  readonly fallen?: boolean;
 }
 
 /** The look across the pit: how long it holds, how long it eases in and out (s), how long it waits for the boss to be
@@ -57,7 +59,7 @@ export class BossMoments {
     const said: string[] = [];
     const foes = [...here.foes];
     const boss = foes.find((foe) => foe.rank >= BOSS_RANK);
-    if (!this.woke && atFight(here.story, mission.boss.place) && onFloor(here.layout, here.feet)) {
+    if (!this.woke && !here.fallen && atFight(here.story, mission.boss.place) && onFloor(here.layout, here.feet)) {
       this.woke = true;
       this.wokeAt = here.now;
       if (mission.boss.wakes) said.push(mission.boss.wakes);
@@ -82,7 +84,8 @@ export class BossMoments {
       const near = Math.hypot(looked.at[0] - here.feet[0], looked.at[1] - here.feet[1]) < LOOK.near;
       if (near && here.now > this.look.from + LOOK.ease) this.look.until = Math.min(this.look.until, here.now);
     }
-    if (this.look && (!looked || here.now > this.look.until + LOOK.ease)) [this.look, this.shown] = [null, null];
+    // Lost from a snapshot for a frame, he is looked at where last seen until the look ends.
+    if (this.look && here.now > this.look.until + LOOK.ease) [this.look, this.shown] = [null, null];
     return said;
   }
 

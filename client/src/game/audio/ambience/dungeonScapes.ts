@@ -74,7 +74,8 @@ const DIG_VOICES: readonly Voice[] = [
   rock('amb.ice.ping', 2.5, [2, 10], [0, 3], [0.15, 0.35], { near: 3, drive: 'hum' }),
   rock('amb.ice.crack', 0.8, [4, 18], [-1, 3], [0.2, 0.4], { near: 6, pitch: [0.85, 1], drive: 'hum' }),
 ];
-/** A style's ambience with the dig's beds and voices over it, its level kept by its own steady beds. */
+/** A style's ambience with the dig's beds and voices over it, its level its style's: every dig bed is driven, so
+ *  none counts toward it. */
 const withDig = (scape: Scape): Scape => ({
   ...scape,
   beds: [...scape.beds, ...DIG_BEDS],

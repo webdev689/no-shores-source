@@ -117,7 +117,6 @@ const FADE_OUT = FADE_IN.slice().reverse();
 const toAudioOf = (point: Point3 | undefined, heard: Heard): readonly [number, number, number] | null =>
   point ? toAudio(point, heard.origin) : null;
 
-/** Moves a panner to a point (audio's frame): at once the first time, smoothly after. */
 /** Where a call of a dig's picks sounds: a step or two about the next post's diggers, none where none is heard. */
 function pickAt(heard: Heard, voice: Voice, random: Random): Point3 | null {
   const post = heard.dig?.picks;
@@ -126,6 +125,7 @@ function pickAt(heard: Heard, voice: Voice, random: Random): Point3 | null {
   return [post[0] + Math.sin(turn) * reach, post[1] - Math.cos(turn) * reach, post[2] + lift];
 }
 
+/** Moves a panner to a point (audio's frame): at once the first time, smoothly after. */
 function placePanner(panner: PannerNode, [x, y, z]: readonly [number, number, number], now: number, first: boolean) {
   for (const [param, value] of [
     [panner.positionX, x],

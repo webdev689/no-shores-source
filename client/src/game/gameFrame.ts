@@ -189,6 +189,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       story: here.gear?.gear?.story,
       feet: feetNow,
       foes: foesNow,
+      fallen: here.held.cache?.open ?? false,
     };
     for (const scene of bossMoments.frame({ ...bossHere, now: clock })) playing.quests.moment(scene);
     const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
@@ -208,7 +209,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
     const feet = walker.player.body;
-    const digNow = { fighting: parts.music.fighting, fallen: here.held.cache?.open ?? false };
+    const digNow = {
+      fighting: parts.music.fighting,
+      fallen: here.held.cache?.open ?? false,
+      trip: here.dungeon ?? undefined,
+    };
     const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z], digNow);
     // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
     const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;

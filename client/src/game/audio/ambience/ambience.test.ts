@@ -474,4 +474,9 @@ test("in a mission's dig the next post's picks are heard from its room, and the 
   calls.length = 0;
   step(60, { ...dig, picks: 0, dig: { pit, picks: post } });
   assert.equal(calls.filter((call) => call.cue === 'amb.social.anvil').length, 0, 'no pick while the fight is on');
+  // By the pit: its hum drives its layers, standing at the pit; fallen, it stands nowhere.
+  step(1, { ...dig, picks: 0, hum: 0.9, dig: { pit, picks: null } });
+  assert.deepEqual([last.heard?.drives.hum, last.heard?.dig?.pit], [0.9, pit]);
+  step(1, { ...dig, picks: 0, hum: 0, dig: { pit: null, picks: null } });
+  assert.deepEqual([last.heard?.drives.hum, last.heard?.dig?.pit], [0, null]);
 });

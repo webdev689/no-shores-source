@@ -78,6 +78,12 @@ test('a latecomer whose story is short of his fight hears nothing, and hears him
   assert.deepEqual(moments.frame({ layout, story: fourth, feet: dig, foes: [], now: 0 }), []);
   const caught = storyAt('bailiff-hask');
   assert.deepEqual(moments.frame({ layout, story: caught, feet: dig, foes: [], now: 1 }), [MISSION?.boss.wakes]);
+  const fallen = new BossMoments();
+  assert.deepEqual(
+    fallen.frame({ layout, story: caught, feet: dig, foes: [], now: 0, fallen: true }),
+    [],
+    'not over his body',
+  );
   const done = { ...caught, counts: [1] };
   const after = new BossMoments();
   assert.deepEqual(after.frame({ layout, story: done, feet: dig, foes: [], now: 0 }), [], 'none once he has fallen');

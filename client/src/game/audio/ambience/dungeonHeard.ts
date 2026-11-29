@@ -30,6 +30,8 @@ export interface DungeonHeard {
 export interface DigNow {
   readonly fighting: boolean;
   readonly fallen: boolean;
+  /** The trip into the run, so a run gone into again hears its posts afresh; the layout itself where none is told. */
+  readonly trip?: object;
 }
 
 /** The storey the deep reaches its most at, counted from the top. */
@@ -38,8 +40,8 @@ const DEEPEST = 4;
 export const DIG_HEARD_M = { mouth: 45, picks: 55, hum: 40 } as const;
 /** Each layout's cold rooms, worked out once. */
 const cold = new WeakMap<DungeonLayout, ReadonlySet<number>>();
-/** Each dig's posts its listener has come into, so their diggers are heard no more. */
-const entered = new WeakMap<DungeonLayout, Set<number>>();
+/** Each trip's posts its listener has come into, so their diggers are heard no more. */
+const entered = new WeakMap<object, Set<number>>();
 
 /** Where `[x, y, z]` stands in `layout`: a corridor is lit, its torches never cold. */
 export function dungeonHeardAt(
@@ -75,8 +77,9 @@ function digHeard(layout: DungeonLayout, listener: Point3, room: number, now: Di
       ? Math.max(0, 1 - Math.hypot(point[0] - listener[0], point[1] - listener[1], point[2] - listener[2]) / reach)
       : 0;
   const arrival: Point3 = [layout.arrival.x, layout.arrival.y, layout.arrival.z ?? 0];
-  const posts = entered.get(layout) ?? new Set<number>();
-  entered.set(layout, posts);
+  const trip = now.trip ?? layout;
+  const posts = entered.get(trip) ?? new Set<number>();
+  entered.set(trip, posts);
   if (fights.some((fight) => fight.room === room)) posts.add(room);
   // The next post not yet come into, its diggers at work in its room's middle.
   const next = fights.find((fight) => !fight.boss && !posts.has(fight.room));

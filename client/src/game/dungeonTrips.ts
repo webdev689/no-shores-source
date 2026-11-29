@@ -297,6 +297,22 @@ export function dungeonTrips(
     intoRun: (node, run) => {
       const where = nodeOfRoom(run);
       if (!where || where.id !== node.id || where.run === null) return;
+      // A story mission's run, out again before its mouth.
+      const mission = MISSIONS.find((each) => each.id === where.mission && each.node === node.id);
+      const mouth = mission ? mouthOf(node.id, mission.id) : null;
+      if (mission && mouth !== null) {
+        const ask = { mission: mission.id, name: mission.name };
+        const text = JSON.stringify({ id: node.id, kind: node.kind, name: node.name });
+        const work = into(
+          { node, text },
+          { number: mouth, ask },
+          'normal',
+          async () => run,
+          toNode(node, 'normal', mouth),
+        );
+        game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name: mission.name }, work);
+        return;
+      }
       const number = where.dungeon ?? 0;
       const patrol = where.dungeon !== null;
       const ask: DungeonAsk = patrol
