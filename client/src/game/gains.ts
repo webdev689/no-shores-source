@@ -227,12 +227,14 @@ const SEARCH_SVG = markSvg(SEARCH_PICTURE.rows, SEARCH_PICTURE.colours);
 function triumphGains(before: GearState, after: GearState): Gain[] {
   const gains: Gain[] = [];
   const [done, now] = [before.triumphs ?? [], after.triumphs ?? []];
-  // A character's record landing whole (the claimed character's after a starting one's blank record, however late it
-  // comes) is what they held before, not a gain: a blank record followed by more than one triumph moved at once, or a
-  // title. One at a time is how play moves it.
+  // A character's record landing whole (the claimed character's after a starting one's blank record) is what they
+  // held before, not a gain: a blank record followed by more than one triumph done at once, or a title. Play finishes
+  // one at a time, though one run may move several counts.
   const blank = done.every((count) => count === 0) && (before.titles ?? []).length === 0;
-  const moved = now.filter((count, place) => count !== (done[place] ?? 0)).length;
-  if (blank && (moved > 1 || (after.titles ?? []).length > 0)) return gains;
+  const finished = TRIUMPHS.filter(
+    ({ place, triumph }) => (done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target,
+  ).length;
+  if (blank && (finished > 1 || (after.titles ?? []).length > 0)) return gains;
   for (const { title, place, triumph } of TRIUMPHS)
     if ((done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target)
       gains.push(gain(`triumph-${place}`, `Triumph: ${triumph.name}`, 1, { seal: title, bare: true }));

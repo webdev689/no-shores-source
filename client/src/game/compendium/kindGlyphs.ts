@@ -260,7 +260,7 @@ function outlined(grid: Grid): Grid {
 }
 
 /** A kind's cells, by its number (`KINDS`); none for a kind with no glyph. */
-export function kindCells(kind: number): readonly number[] | null {
+function kindCells(kind: number): readonly number[] | null {
   const key = KINDS[kind] ?? '';
   const [base, pair, shield] = key.startsWith('double_')
     ? [key.slice('double_'.length).replace(/s$/, ''), true, false]

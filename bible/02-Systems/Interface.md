@@ -2006,7 +2006,7 @@ stands under the name on the menu's banner and Inspect's, across the figure at c
 on each slot's banner there, beside the name and tag on the Roster's rows (the name giving way to it), and under the
 name on the plate over another player's head, which is laid wide and tall enough to hold it. None worn shows nothing.
 A title earned and a triumph done each toast in the feed at the right, under the seal's sign, as an emblem found does
-under its own; a character's record landing whole (a blank record, then more than one triumph moved at once or a
+under its own; a character's record landing whole (a blank record, then more than one triumph finished at once or a
 title) is no gain and toasts nothing.
 
 ## Limits

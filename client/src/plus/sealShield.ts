@@ -95,8 +95,6 @@ export function shieldPixels(
     for (let x = 0; x < width; x++) {
       if (!onShield(x, y)) continue;
       const inward = depth(x, y);
-      // The light falls from the top left: a cell whose edge faces up or left is lit, down or right shaded.
-      const lit = !onShield(x - 1, y) || !onShield(x, y - 1) || !onShield(x - 1, y - 1);
       let colour: Rgb;
       if (inward === 0) colour = OUTLINE;
       else if (inward <= 2) {
@@ -116,7 +114,6 @@ export function shieldPixels(
         const tone = inSign && cell !== undefined ? tones[cell] : undefined;
         if (tone) colour = earned ? tone : mix(tone, colour, 0.35);
       }
-      if (lit && inward === 0) colour = OUTLINE;
       // The glint: a band three cells wide running down and to the right, crossing from the left as its frames go.
       if (glint > 0 && inward > 0) {
         const along = x + y * 0.5 - ((glint - 1) / (GLINT_FRAMES - 1)) * (width + height * 0.5) + 2;

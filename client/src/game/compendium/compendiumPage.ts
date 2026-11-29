@@ -197,7 +197,6 @@ export class Compendium {
     return built;
   }
 
-  /** How many of a tab's things are found, of all. */
   /** How many of a tab's things are found, of all: counted again only as the gear changes, every tab's sections being
    *  too much to build each frame for the row's numbers. */
   private count(tab: CompendiumTab, context: CompendiumContext): { readonly found: number; readonly total: number } {
@@ -234,7 +233,6 @@ export class Compendium {
     return countOf(SECTIONS[tab]?.(context) ?? []);
   }
 
-  /** The row of tabs: each its name and its count found, the chosen one lit and underlined in brass. */
   /** The row of tabs, sorted by icon as Destiny's are: each its icon over its name in small spaced capitals and its
    *  count found, the chosen one lit and underlined in brass. */
   private tabs(ui: Interface, context: CompendiumContext): Node {

@@ -133,7 +133,6 @@ export function namedSource(named: Named): string {
   return '';
 }
 
-/** Whether the character holds, or ever held, something: its key collected, or a piece held now that is it. */
 /** A piece's icon: the forge's picture of it where one is ready, else its kind's drawn glyph at the most whole size its
  *  box holds. */
 function pieceIcon(context: CompendiumContext, piece: GearItem, size: number): Node {
@@ -144,6 +143,7 @@ function pieceIcon(context: CompendiumContext, piece: GearItem, size: number): N
   return svg ? svgNode(`kind glyph ${piece.kind} ${side}`, svg, side) : { width: size, height: size };
 }
 
+/** Whether the character holds, or ever held, something: its key collected, or a piece held now that is it. */
 function collected(gear: GearState | null, key: string, holds: (item: GearItem) => boolean): boolean {
   return (gear?.collected?.includes(key) ?? false) || (gear?.items.some(holds) ?? false);
 }

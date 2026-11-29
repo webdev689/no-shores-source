@@ -89,7 +89,7 @@ Emblems, cosmetics, hulls and dress are their own lists, already kept.
   another player's head; none worn shows nothing.
 - **Toasts**: a title earned and each triumph done toast in the feed at the right, under the seal's sign
   (`gains.ts`). A character's record arriving whole is not toasted: when the record before was blank (no triumph
-  counted, no title) and the next word moves more than one triumph at once or holds a title, nothing toasts, as when
+  counted, no title) and the next word finishes more than one triumph at once or holds a title, nothing toasts, as when
   a claimed character's gear follows a starting character's.
 
 ## Limits

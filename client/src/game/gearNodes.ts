@@ -537,7 +537,7 @@ function lastColumn(emblem: Emblem, size: 24 | 48): Uint8Array {
 }
 
 /** Each emblem's plate end at each drawing size, as `plateNode` first drew it. */
-export const PLATE_ENDS = new Map<string, string>();
+const PLATE_ENDS = new Map<string, string>();
 
 /** The keys' focus: white. */
 export const FOCUS = '#f2efe6';

@@ -10,13 +10,13 @@ import { PART_NAMES, swatchOf } from '../harbour/dressPart.ts';
 import { SHIPYARD } from '../harbour/harbourModel.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 
-/** Where a module's kind at a rarity comes from (`vestige::make`, the Shipwright's wares). */
 /** A module kind's key at a rarity in the rules' record of what the character has found. */
-export const moduleKey = (key: string, rarity: number): string =>
+const moduleKey = (key: string, rarity: number): string =>
   `module:${key}:${RARITIES[rarity]?.name.toLowerCase() ?? ''}`;
 /** A ship glyph's cells, and the hulls' places in the yard's order. */
 const HULL_CELLS = 24;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+/** Where a module's kind at a rarity comes from (`vestige::make`, the Shipwright's wares). */
 const MODULE_FROM = "Opened from the ship's Vestiges won at sea; the Shipwright sells some each day.";
 
 /** The Ship tab's sections. */

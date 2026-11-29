@@ -221,7 +221,6 @@ export function plateWords({ plate, marked }: PlatedPlayer): string {
   return [...named, ...(marked ? [REWRITTEN_WORD] : [])].join(' ');
 }
 
-/** A plate's lines as they are laid: its words, the title worn in capitals, and the ship's name, as each shows. */
 /** About how much room a player's plate takes at `scale`, as the plates are laid apart: the words are drawn whole at
  *  any distance, only the square shrinking; the title worn (its band) and a ship's name are lines under the name. */
 export function plateBox(player: PlatedPlayer, scale: number): { readonly width: number; readonly height: number } {
@@ -237,6 +236,7 @@ export function plateBox(player: PlatedPlayer, scale: number): { readonly width:
   };
 }
 
+/** A plate's lines as they are laid: its words, a line for the title's band, and the ship's name, as each shows. */
 function plateLines(player: PlatedPlayer): string[] {
   // The title's band stands on a line of its own, its width its band's (`bandWidth`).
   const title = titleOf(player.plate.title) ? [''] : [];

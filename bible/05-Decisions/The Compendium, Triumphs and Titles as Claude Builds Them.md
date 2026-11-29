@@ -29,6 +29,8 @@ Claude's choices in building [[The Compendium Becomes Destiny 2's Collections an
 | The record | Kept on the character from the first time it holds the thing, so selling or dismantling loses nothing; what a character holds as this arrives counts at once | Destiny's Collections never forgets |
 | Emblems | Worn from their tile, as from the Appearance screen | One place to see them and wear them |
 | The new mark | Destiny's diamond on a lore chapter found and unread, as before, and on a title earned and not yet seen | As the lore's |
+| Recently found | Beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more: the last twelve things the character's record holds, newest first | Destiny's Collections keep "Recently discovered" beside the categories, in the owner's picture |
+| Motion | A tile lifts a pixel under the pointer; the new diamond pulses between two frames; an earned seal glints every four seconds; a title's band wipes in over 150 ms; each stands still under reduced motion | Destiny's menus move this little; reduced motion is honoured everywhere |
 
 ## Triumphs and titles
 

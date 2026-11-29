@@ -444,4 +444,15 @@ test("a claimed character's record landing after a starting one's blank record t
     [`triumph-${first}`],
     "a new character's first triumph is told",
   );
+  // An Elite playlist run at Elite moves three counts at once and finishes one: told.
+  const run = ['below-the-waterline', 'many-doors', 'regular-hand'];
+  const played = wireGear(
+    TRIUMPHS.map(({ triumph }) => (run.includes(triumph.id) ? 1 : 0)),
+    [],
+  );
+  assert.deepEqual(
+    gainsOf(blank, played).map((each) => each.key),
+    [`triumph-${TRIUMPHS.findIndex((each) => each.triumph.id === 'below-the-waterline')}`],
+    'a first run moving several counts tells the one it finished',
+  );
 });

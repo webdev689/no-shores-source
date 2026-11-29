@@ -66,7 +66,7 @@ const TILE = 64;
 const TILE_SHORT = 56;
 /** A thing not found: a flat dark silhouette, its icon toned to its ground, in a dim rim, with no rarity's colour. */
 export const UNFOUND_GROUND = '#1a1d22';
-export const UNFOUND_RIM = '#2b2f36';
+const UNFOUND_RIM = '#2b2f36';
 const SILHOUETTE = '#3a3f48';
 /** The strip under a held count, so it reads over any icon. */
 const COUNT_STRIP = 'rgba(6,7,9,0.82)';
@@ -229,11 +229,11 @@ export function sectionsNode(context: CompendiumContext, id: string, sections: r
 
 /** The Recently found column, as Destiny's Collections keep one beside the categories: the things last added to the
  *  character's record, newest first, as small tiles. */
-export const RECENT_ID = 'compendium-recent';
-export const RECENT_MOST = 12;
+const RECENT_ID = 'compendium-recent';
+const RECENT_MOST = 12;
 const RECENT_TILE = 48;
 const RECENT_ACROSS = 4;
-export const RECENT_WIDTH = RECENT_ACROSS * RECENT_TILE + (RECENT_ACROSS - 1) * 6;
+const RECENT_WIDTH = RECENT_ACROSS * RECENT_TILE + (RECENT_ACROSS - 1) * 6;
 export function recentNode(context: CompendiumContext, entries: readonly Entry[]): Node {
   return {
     id: RECENT_ID,

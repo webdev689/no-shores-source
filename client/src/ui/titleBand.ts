@@ -13,9 +13,9 @@ import type { Interface } from './ui.ts';
 /** The band's height and the width of each end, a size; how long its wipe takes, in seconds. */
 const BAND_HEIGHT = [0, 16, 26] as const;
 const END_CELLS = 8;
-export const WIPE_S = 0.15;
+const WIPE_S = 0.15;
 /** A letter's width with the band's tracking, a size, as the band's wipe and a plate's width reckon it. */
-export const BAND_LETTER_PX = 8;
+const BAND_LETTER_PX = 8;
 
 /** The band's height at `size`. */
 export const bandHeight = (size: number): number => BAND_HEIGHT[size === 2 ? 2 : 1];
