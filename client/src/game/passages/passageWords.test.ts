@@ -93,7 +93,7 @@ test('an onward mouth’s sign says a Gauntlet’s far mouth is its goal, and wh
 
 test('an onward mouth’s sign names the zone beyond, its deal, depth and currents, and why it is shut', () => {
   const shut = onwardSign(zone(3, { depth: 8 }), false);
-  assert.deepEqual([shut.name, shut.depth, shut.deal], ['A chalk cut', 'Depth 8', 'Kindle 3 dead lamps']);
+  assert.deepEqual([shut.name, shut.depth, shut.deal], ['A chalk cut', 'Depth 8', 'Light 3 dead lamps']);
   assert.equal(shut.kind, 'Kindle', 'a mission by its kind’s name');
   assert.equal(shut.currents[0]?.name, 'Gloom');
   assert.ok(shut.shut);

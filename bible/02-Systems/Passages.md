@@ -99,8 +99,7 @@ small zones across the island, twenty deep ([[Passages Web Out From the Patrol Z
   cells, whose rooms are all too small for its ring and which lay no great room: one drawn there is laid in its depth's
   next style, `held_ground`; above ground, a
   hollow of six forms), its size (small, medium or large: 40, 35 and 25 in a hundred to depth 10, and 15, 45 and
-  40 past it; a lamp's zone, a vault and a Hold under ground medium at least, one block seldom laying a great room),
-  its deal (a lamp at every fifth depth, else a skirmish, a
+  40 past it; a lamp's zone and a vault medium at least), its deal (a lamp at every fifth depth, else a skirmish, a
   mission of seven, a vault, a vein or a reliquary, by weight; a vault only under ground, its draw above ground a
   mission), its currents (none to three by depth, three in four a
   bane, each one its deal takes, none saying again what the week's two modifiers do: `Current::fits`,
@@ -120,7 +119,8 @@ behind it, an onward mouth for each way on, the lamp, the foes' posts and spots 
 passages' own pieces standing in it with their solids.
 
 - **Under ground**: the Forge's dungeon in the zone's style, in one, two or three blocks by its size (a small zone's
-  one block always in it, the way down's style below only a larger zone's last block). Its way in is
+  one block always in it, the way down's style below only a larger zone's last block; a Hold's zone under ground
+  medium at least, as one block seldom lays a room great enough for its ring). Its way in is
   the mouth behind; its onward mouths stand on rock walls of its rooms (never on a great cave's free-standing stones),
   the end room's portal wall first, then the
   rooms farthest along the way, each in a room of its own where there are enough, 9 m apart and 16 m from the way in,
@@ -427,7 +427,7 @@ The page says only what a choice or an act needs, in short words:
   on its sign, the card, the tracker and the map. Near an onward mouth its sign shows a Gauntlet's far mouth as its goal
   ("The far mouth: reach it in time"), the zone beyond by name; on one line its kind ("Kindle", a lamp's "Lamp 3"),
   depth ("Depth 8"), foes' levels ("Foes 15-18", in the loss's colour where the strongest stands three or more over the
-  player) and "Public way" where it lies on the week's public way; what its deal asks ("Kindle 3 dead lamps", "Hold the
+  player) and "Public way" where it lies on the week's public way; what its deal asks ("Light 3 dead lamps", "Hold the
   ring 90 s"); its currents; and, shut, "Shut until the work here is done.", the room's own words; E there goes on
   through it once open. E held at the lamp lights it, its prompt ringed as the room counts the hold, with its second
   line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. The fourth lamp standing cold

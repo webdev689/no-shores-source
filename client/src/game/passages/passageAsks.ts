@@ -9,8 +9,6 @@ import { answerHeard } from './passageHeard.ts';
 /** How long the page waits on the room's answer to an ask of the passages before saying it did not come. */
 const ANSWER_WAIT_S = 10;
 const UNANSWERED = 'No answer. Try again.';
-/** Said of an ask made while the last still awaits its answer, which it is not sent beside. */
-export const AWAITING = 'Still waiting on an answer.';
 /** The room's refusal of an ask that needs a lamp (crates/gear `Refusal::NoLamp`, plus one), and what it means for a
  *  begin at a lamp: the player has not lit it this week. */
 const NO_LAMP = 177;
@@ -31,6 +29,9 @@ export interface Asked {
   readonly since: number;
   readonly yes: (dive: DiveState<GearItem> | null) => void;
 }
+
+/** Said of an ask made while the last still awaits its answer, which it is not sent beside. */
+export const AWAITING = 'Still waiting on an answer.';
 
 export class PassageAsks {
   private asked: Asked | null = null;

@@ -98,7 +98,7 @@ export const FAR_MOUTH = 'The far mouth: reach it in time';
 /** Each deal as a sign says it: what the zone asks, its kind's name standing beside it. */
 const DEAL_SIGNS: Readonly<Record<Exclude<PassageDeal, 'lamp'>, string>> = {
   skirmish: 'Bring down the garrison',
-  kindle: 'Kindle 3 dead lamps',
+  kindle: 'Light 3 dead lamps',
   hold: 'Hold the ring 90 s',
   hunt: 'Bring down the marked Elite',
   reckoning: 'Bring down 3 collectors',
