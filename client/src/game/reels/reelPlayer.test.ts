@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { Screen } from '../../cinema/screen.ts';
 import { countingGpu } from '../../gpuForTests.ts';
 import { Stack } from '../../ui/stack.ts';
+import { fakeInterface, laidOf, wordsOf } from '../../ui/uiForTests.ts';
 import { FADE_S, timeReel } from '../../cinema/plates/reel.ts';
 import {
   BACK_IN_S,
@@ -78,6 +79,7 @@ function staged() {
     bars: (shown: boolean) => void said.push(`${time.toFixed(1)} bars ${shown}`),
     showLoading: () => undefined,
     showSkip: () => undefined,
+    skipClear: () => ({ width: 0, height: 0 }),
   };
   const cast = { speakers: { teller: { name: 'Teller', voice: 'teller', colour: null } }, voices: {} };
   const reels = new ReelPlayer({
@@ -200,4 +202,59 @@ test("a scene said over a reel is typed under its first plate in its lines' plac
   assert.ok(near(shown - lastLine, LAST_HOLD_S + FADE_S), `held after the last line said over it: ${shown - lastLine}`);
   run(() => reels.stage === null);
   await played;
+});
+
+test('a caption never runs under the skip hint, at any view from a phone held either way to a wide screen', async () => {
+  const views = [
+    [960, 540],
+    [1280, 720],
+    [1920, 1080],
+    [844, 390],
+    [667, 375],
+    [390, 844],
+  ] as const;
+  for (const [width, height] of views) {
+    const stack = new Stack();
+    let now = 0;
+    const screen = new Screen(stack, { style: { touchAction: '' } } as unknown as HTMLCanvasElement, () => now);
+    const cast = { speakers: { teller: { name: 'Teller', voice: 'teller', colour: null } }, voices: {} };
+    const reels = new ReelPlayer({
+      ...{ gpu: countingGpu().gpu, stack, screen, cast, reels: REELS, soundOut: () => null },
+      viewSize: () => ({ width, height }),
+      draw: () => Promise.resolve([]),
+      view: () => ({ draw: () => undefined, destroy: () => undefined }),
+    });
+    const long = 'A fixture line long enough to take two lines of a caption at the narrowest of these views, and more.';
+    const played = reels.playReel('fixture', [long]);
+    await new Promise((resolve) => setImmediate(resolve));
+    for (let step = 0; step < 400 && reels.stage !== 'reel'; step++) reels.frame(1 / 20, false);
+    for (let step = 0; step < 100; step++) reels.frame(1 / 20, false);
+    now = 2;
+    const { ui } = fakeInterface(width, height);
+    const laid = laidOf(stack.node(ui), width, height);
+    const textOf = (each: (typeof laid)[number]) => wordsOf([each])[0] ?? '';
+    const hint = laid.filter((each) => textOf(each).includes('TO SKIP'));
+    const caption = laid.filter((each) => textOf(each).startsWith('A fixture line'));
+    assert.ok(hint.length > 0 && caption.length > 0, `${width}×${height}: both shown`);
+    for (const one of caption) {
+      const inside = one.box.x >= 0 && one.box.x + one.box.width <= width && one.box.y + one.box.height <= height;
+      assert.ok(
+        inside,
+        `${width}×${height}: the caption inside the view, its last line too: ${JSON.stringify(one.box)}`,
+      );
+      for (const other of hint) {
+        const apart =
+          one.box.x + one.box.width <= other.box.x ||
+          other.box.x + other.box.width <= one.box.x ||
+          one.box.y + one.box.height <= other.box.y ||
+          other.box.y + other.box.height <= one.box.y;
+        assert.ok(
+          apart,
+          `${width}×${height}: caption ${JSON.stringify(one.box)} under hint ${JSON.stringify(other.box)}`,
+        );
+      }
+    }
+    reels.stop();
+    await played;
+  }
 });

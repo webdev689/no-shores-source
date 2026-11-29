@@ -236,6 +236,8 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
   knockOut(context, rail);
   wash(context, rail, [26, 20, 18], random, { alpha: 1, layers: 1, grains: 3, edge: 0 });
   planks(context, rail, unit * 0.03, 0.01, random, { colour: [70, 50, 36], alpha: 0.5 });
+  // The rail's hatching laid before the man and his hand on it, so it stops at them.
+  lay(context, rail, random, { angle: 0.3, spacing: unit * 0.006, alpha: 0.4 });
   follow(
     context,
     rowsBetween(
@@ -328,7 +330,7 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
     { colour: [190, 96, 48], alpha: 0.5, mode: 'screen' },
   );
   // A man at the rail, his back to the eye, watching it burn: his weight on one leg and leaning to the rail, his right
-  // hand on it, black against the fire and its light along the side turned to it.
+  // hand on it and his left hooked in his belt, black against the fire and its light along the side turned to it.
   const railAt = (x: number) =>
     railTop + (x / width < 0.5 ? (0.5 - x / width) * 0.04 : (x / width - 0.5) * 0.06) * height;
   const watcher = person(
@@ -346,6 +348,7 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
       lean: 0.16,
       bow: 0.25,
       rim: [236, 128, 56],
+      arms: 'belt',
       without: 1,
     },
     random,
@@ -378,7 +381,6 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
     { colour: [30, 22, 18], alpha: 1, mode: 'source-over' },
   );
   strokes(context, [fist.slice(6, 11)], unit * 0.002, { colour: [236, 128, 56], alpha: 0.7, mode: 'screen' });
-  lay(context, rail, random, { angle: 0.3, spacing: unit * 0.006, alpha: 0.4 });
   // Embers in the air, and ash.
   const embers: Point[][] = [];
   for (let ember = 0; ember < 140; ember++) {

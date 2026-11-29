@@ -20,8 +20,8 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  const sea = height * 0.7;
-  const fire: Point = [width * 0.62, height * 0.11];
+  const sea = height * 0.74;
+  const fire: Point = [width * 0.62, height * 0.19];
   paper(context, width, height, random, { age: 0.6 });
   // The night sky, slate going to ink at the top, clouds lit from beneath near the fire.
   wash(
@@ -131,10 +131,10 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
       [width * 0.28, sea + height * 0.01],
       [width * 0.31, sea - height * 0.1],
       [width * 0.34, sea - height * 0.11],
-      [width * 0.4, height * 0.47],
-      [width * 0.47, height * 0.39],
-      [width * 0.77, height * 0.39],
-      [width * 0.85, height * 0.48],
+      [width * 0.4, height * 0.51],
+      [width * 0.47, height * 0.46],
+      [width * 0.77, height * 0.46],
+      [width * 0.85, height * 0.52],
       [width * 0.9, sea - height * 0.13],
       [width * 0.94, sea - height * 0.12],
       [width * 0.97, sea - height * 0.03],
@@ -175,12 +175,12 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
   }
   // The stepped base's middle, under the fire.
   const middle = fire[0];
-  terraces(context, [width * 0.34, width * 0.9, sea - height * 0.1, height * 0.4], middle, fire, unit, random);
+  terraces(context, [width * 0.34, width * 0.9, sea - height * 0.1, height * 0.47], middle, fire, unit, random);
   // The stepped base: three great courses, each narrower, each its masonry drawn, the face from the light dark.
   for (const [step, wide, top, tall] of [
-    [0, 0.34, 0.43, 0.05],
-    [1, 0.27, 0.38, 0.05],
-    [2, 0.2, 0.33, 0.05],
+    [0, 0.34, 0.49, 0.04],
+    [1, 0.27, 0.45, 0.04],
+    [2, 0.2, 0.41, 0.04],
   ] as const) {
     const block: Point[] = [
       [middle - (width * wide) / 2, height * (top + tall)],
@@ -231,7 +231,7 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
     contour(context, block, unit * 0.003, fire, random);
   }
   // The citadel: a round tower, massive, galleried, its windows lit, the fire in its crown.
-  const crown = tower(context, [middle, height * 0.33], width * 0.13, height * 0.14, fire, random, {
+  const crown = tower(context, [middle, height * 0.41], width * 0.13, height * 0.19, fire, random, {
     roof: 'battlement',
     wall: [82, 72, 62],
     windows: 'lit',
@@ -239,7 +239,7 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
   });
   // The citadel's dress: buttresses up its round, a gallery of arches near its crown on a row of corbels, the light
   // of the fire running down its lit edges.
-  const [towerWide, towerFoot] = [width * 0.13, height * 0.33];
+  const [towerWide, towerFoot] = [width * 0.13, height * 0.41];
   const buttresses: Point[][] = [];
   for (const share of [-0.78, -0.32, 0.32, 0.78]) {
     const x = middle + share * towerWide * 0.5;
@@ -273,7 +273,17 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
   }
   strokes(
     context,
-    [ellipseArc([middle, gallery + height * 0.012], towerWide * 0.53, towerWide * 0.1, 0, Math.PI, 24)],
+    // Short of the round's very edges, so the pen never flicks out past the wall there.
+    [
+      ellipseArc(
+        [middle, gallery + height * 0.012],
+        towerWide * 0.51,
+        towerWide * 0.1,
+        Math.PI * 0.04,
+        Math.PI * 0.96,
+        24,
+      ),
+    ],
     height * 0.006,
     { colour: [36, 30, 26], alpha: 0.95 },
   );
@@ -297,19 +307,27 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
   lightPool(context, [fire[0], crown[1] - height * 0.03], unit * 0.05, [255, 244, 214], 0.9);
   wash(context, lantern, [250, 200, 120], random, { alpha: 0.7, layers: 1, grains: 0, edge: 0 });
   strokes(context, pillars, width * 0.004, { colour: [24, 20, 18], alpha: 1, mode: 'source-over' });
+  // The pillars' cap: a flat slab of stone round the chamber's top, filled, so no pen stroke curls at its ends; its
+  // underside lit by the fire.
+  const capAt = crown[1] - height * 0.047;
+  const cap: Point[] = [
+    ...ellipseArc([middle, capAt + height * 0.004], width * 0.046, height * 0.008, 0, Math.PI, 12),
+    ...ellipseArc([middle, capAt - height * 0.003], width * 0.046, height * 0.008, Math.PI, Math.PI * 2, 12),
+  ];
+  solid(context, cap, [24, 20, 18]);
   strokes(
     context,
-    [ellipseArc([middle, crown[1] - height * 0.047], width * 0.045, height * 0.008, 0, Math.PI * 2)],
-    width * 0.004,
-    { colour: [24, 20, 18], alpha: 1, mode: 'source-over' },
+    [ellipseArc([middle, capAt + height * 0.004], width * 0.044, height * 0.008, Math.PI * 0.15, Math.PI * 0.85, 10)],
+    width * 0.0015,
+    { colour: GOLD, alpha: 0.6, mode: 'screen' },
   );
-  flames(context, [middle, crown[1] - height * 0.042], width * 0.08, height * 0.085, random);
+  flames(context, [middle, crown[1] - height * 0.042], width * 0.08, height * 0.07, random);
   // The ship coming in along the road of gold, black against it, her lantern lit.
   context = layers.near;
   drawShip(
     context,
     {
-      at: [width * 0.5, height * 0.85],
+      at: [width * 0.5, height * 0.83],
       length: unit * 0.25,
       facing: 1,
       masts: 3,
@@ -325,7 +343,7 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
   );
   const glints: Point[][] = [];
   for (let line = 0; line < 30; line++) {
-    const y = height * 0.855 + line * unit * 0.004;
+    const y = height * 0.835 + line * unit * 0.004;
     const x = width * 0.5 + between(random, -1, 1) * unit * 0.12;
     glints.push([
       [x, y],

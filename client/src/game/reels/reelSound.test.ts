@@ -96,7 +96,10 @@ function staged() {
   const cast = { speakers: { kerra: { name: 'Kerra', voice: 'kerra', colour: null } }, voices: {} };
   const player = new ReelPlayer({
     ...{ gpu: countingGpu().gpu, stack: new Stack(), cast, reels },
-    screen: { fade: () => undefined, bars: () => undefined, showLoading: () => undefined, showSkip: () => undefined },
+    screen: {
+      ...{ fade: () => undefined, bars: () => undefined, showLoading: () => undefined, showSkip: () => undefined },
+      skipClear: () => ({ width: 0, height: 0 }),
+    },
     soundOut: () => ({ audio: world.audio, out: world.out }) as never,
     musicOut: () => ({ audio: music.audio, out: music.out }) as never,
     duck: (level, seconds) => void ducks.push({ level, time: time + seconds }),

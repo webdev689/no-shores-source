@@ -114,60 +114,40 @@ export function shard(
 
 /** A cluster of `count` shards rooted round `root`, fanning out `size` long about the direction `angle`, larger in
  *  its middle; laid back to front, so the near shards stand over the far. With its red light round it. */
-export function cluster(
+/** The crystal broken out in a row from `from` to `to`: shards side by side, all grown the one way (`angle`), longest
+ *  in the row's middle and shorter toward its ends, a few `size` long. */
+export function row(
   context: Ink2D,
-  root: Point,
+  from: Point,
+  to: Point,
   size: number,
   angle: number,
-  count: number,
   light: Point,
   random: Random,
-  glow = 0.35,
+  glow = 0,
 ): void {
-  if (glow > 0)
-    lightPool(
-      context,
-      [root[0] + Math.cos(angle) * size * 0.4, root[1] + Math.sin(angle) * size * 0.4],
-      size * 1.6,
-      [170, 40, 44],
-      glow,
-    );
+  const count = Math.max(3, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / (size * 0.42)));
+  if (glow > 0) lightPool(context, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], size * 1.6, [170, 40, 44], glow);
   const shards = Array.from({ length: count }, (_none, index) => {
-    const spread = (index / Math.max(1, count - 1) - 0.5) * 1.5 + between(random, -0.2, 0.2);
-    const long = size * (1 - Math.abs(spread) * 0.45) * between(random, 0.55, 1.1);
-    const spot: Point = [
-      root[0] + between(random, -0.2, 0.2) * size * 0.4,
-      root[1] + between(random, -0.1, 0.1) * size * 0.3,
-    ];
-    return {
-      at: spot,
-      spread,
-      long,
-      wide: long * between(random, 0.3, 0.48),
-      purple: random() < 0.07 && long < size * 0.6,
-    };
-  }).sort((a, b) => Math.abs(b.spread) - Math.abs(a.spread));
-  for (const { at: spot, spread, long, wide, purple } of shards) {
-    const direction = angle + spread * 0.8;
-    shard(
-      context,
-      spot,
-      [spot[0] + Math.cos(direction) * long, spot[1] + Math.sin(direction) * long],
-      wide,
-      light,
-      random,
-      purple,
-    );
+    const share = index / (count - 1);
+    const long = size * (1 - Math.abs(share - 0.5) * 0.9) * between(random, 0.75, 1.1);
+    return { share, long, purple: random() < 0.05 };
+  }).sort((a, b) => a.long - b.long);
+  for (const { share, long, purple } of shards) {
+    const base: Point = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+    const direction = angle + between(random, -0.08, 0.08);
+    const tip: Point = [base[0] + Math.cos(direction) * long, base[1] + Math.sin(direction) * long];
+    shard(context, base, tip, long * between(random, 0.3, 0.4), light, random, purple);
   }
 }
 
-/** Crystal creeping over `shape`: a crust of small shards rooted along it, washed in the red underneath. */
+/** Crystal creeping over `shape`: a crust of small shards in rows rooted along it, washed in the red underneath. */
 export function crust(context: Ink2D, path: readonly Point[], size: number, light: Point, random: Random): void {
-  for (let index = 0; index < path.length; index++) {
+  for (let index = 0; index + 1 < path.length; index++) {
     const spot = path[index] as Point;
-    const next = path[Math.min(path.length - 1, index + 1)] as Point;
-    const outward = Math.atan2(next[1] - spot[1], next[0] - spot[0]) - Math.PI / 2 + between(random, -0.5, 0.5);
-    cluster(context, spot, size * between(random, 0.5, 1.2), outward, 2 + Math.floor(random() * 3), light, random, 0);
+    const next = path[index + 1] as Point;
+    const outward = Math.atan2(next[1] - spot[1], next[0] - spot[0]) - Math.PI / 2 + between(random, -0.2, 0.2);
+    row(context, spot, next, size * between(random, 0.6, 1.1), outward, light, random);
   }
   wash(context, path.length > 2 ? path : [], CRYSTAL_DARK, random, { alpha: 0.25, layers: 1, grains: 0, edge: 0 });
 }

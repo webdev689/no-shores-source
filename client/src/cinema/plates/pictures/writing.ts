@@ -2,7 +2,6 @@
 // line with tall letters looped up and some dropped below, a capital at a name's start; and figures in columns, each
 // from a clerk's own strokes for it.
 import { between, type Point, type Random } from '../inkKit.ts';
-import { smoothed } from '../shapes.ts';
 
 /** Each figure's strokes in a box a unit across and up, as a clerk writes them. */
 const DIGITS: readonly (readonly Point[])[][] = [
@@ -106,48 +105,39 @@ const DIGITS: readonly (readonly Point[])[][] = [
  *  letters looped up, some dropped below, a capital at a name's start. */
 export function script(from: Point, long: number, size: number, random: Random, capital: boolean): Point[][] {
   const words: Point[][] = [];
+  const base = from[1];
+  // One stroke of the pen from the line up (or down) and back to it, `wide` along: a hump for a small letter, a loop
+  // where it climbs (or drops) far enough that the pen turns back on itself, all leaning forward as a hand writes.
+  const stroke = (word: Point[], x: number, wide: number, reach: number, loop: number) => {
+    for (let step = 1; step <= 10; step++) {
+      const turn = (step / 10) * Math.PI * 2;
+      const y = base - reach * (1 - Math.cos(turn)) * 0.5;
+      word.push([x + wide * (step / 10) + Math.sin(turn) * wide * loop + (base - y) * 0.35, y]);
+    }
+  };
   let x = from[0];
   let first = capital;
   while (x < from[0] + long) {
     const letters = 2 + Math.floor(random() * 7);
-    const word: Point[] = [];
+    const word: Point[] = [[x, base]];
+    let pen = x;
     if (first) {
-      word.push(
-        [x, from[1]],
-        [x + size * 0.2, from[1] - size * 1.6],
-        [x + size * 0.5, from[1] - size * 1.2],
-        [x + size * 0.1, from[1] - size * 0.2],
-      );
+      stroke(word, pen, size * 0.7, size * 1.7, 0.3);
+      pen += size * 0.7;
       first = false;
     }
     for (let letter = 0; letter < letters; letter++) {
+      if (pen + size * 0.55 > from[0] + long) break;
       const kind = random();
-      const spot = x + size * 0.6 + letter * size * 0.55;
-      if (spot > from[0] + long) break;
-      if (kind < 0.18)
-        word.push(
-          [spot, from[1]],
-          [spot + size * 0.1, from[1] - size * 1.4],
-          [spot + size * 0.25, from[1] - size * 1.2],
-          [spot + size * 0.2, from[1]],
-        );
-      else if (kind < 0.3)
-        word.push(
-          [spot, from[1]],
-          [spot + size * 0.15, from[1] + size * 0.9],
-          [spot - size * 0.05, from[1] + size * 0.7],
-          [spot + size * 0.25, from[1] - size * 0.2],
-        );
-      else
-        word.push(
-          [spot, from[1]],
-          [spot + size * 0.15, from[1] - size * 0.55],
-          [spot + size * 0.3, from[1] - size * 0.1],
-          [spot + size * 0.4, from[1] - size * 0.5],
-        );
+      const wide = size * between(random, 0.42, 0.6);
+      // Tall letters looped up, some dropped below the line, the rest small humps of the hand's own height.
+      if (kind < 0.18) stroke(word, pen, wide, size * between(random, 1.3, 1.6), 0.26);
+      else if (kind < 0.3) stroke(word, pen, wide, -size * between(random, 0.8, 1), 0.26);
+      else stroke(word, pen, wide, size * between(random, 0.45, 0.62), between(random, 0.04, 0.12));
+      pen += wide;
     }
-    if (word.length > 1) words.push(smoothed(word, 2, true));
-    x += size * (0.6 + letters * 0.55) + size * between(random, 0.5, 1.1);
+    if (word.length > 1) words.push(word);
+    x = pen + size * between(random, 0.5, 1.1);
   }
   return words;
 }

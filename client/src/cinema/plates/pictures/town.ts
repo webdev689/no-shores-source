@@ -444,7 +444,8 @@ export function tower(
   });
   // String courses round it, each a heavy band with the light along its top.
   const bands: Point[][] = [];
-  for (let band = 1; band < Math.max(2, Math.round(tall / (wide * 0.9))); band++)
+  // Only on the wall: a tower shorter than a band's spacing has none, never one floating over its top.
+  for (let band = 1; band < Math.round(tall / (wide * 0.9)) && band * wide * 0.9 < tall - wide * 0.1; band++)
     bands.push(ellipseArc([foot[0], foot[1] - band * wide * 0.9], half * 1.04, half * squash * 1.04, 0, Math.PI, 18));
   strokes(context, bands, Math.max(1, wide * 0.035), { colour: ink, alpha: 0.9 });
   // The round's shadow: vertical hatching closing up toward the dark side, crossed where it is darkest.

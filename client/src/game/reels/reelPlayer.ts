@@ -18,6 +18,7 @@ import { speakSyllable } from '../../speech/voice.ts';
 import { announce } from '../../ui/announce.ts';
 import type { Child } from '../../ui/node.ts';
 import type { Stack } from '../../ui/stack.ts';
+import { wrapped } from '../../ui/text.ts';
 import type { Interface } from '../../ui/ui.ts';
 import type { MusicOut } from '../audio/music/director.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
@@ -27,6 +28,13 @@ import { ReelSound, type ReelSoundParts } from './reelSound.ts';
 import { soundPlan } from './reelSoundPlan.ts';
 
 const CAPTION_WIDTH_PX = 900;
+/** The least column a caption keeps between the skip hint and its mirror before it stands above the hint, and the
+ *  room it keeps from the hint and the view's sides. */
+const CAPTION_LEAST_PX = 420;
+const CAPTION_GAP_PX = 16;
+/** The captions' type: its size and the height of a line of it. */
+const CAPTION_SIZE = 2;
+const CAPTION_LEADING_PX = 33;
 /** The scene round a reel, seconds, as the owner asked it: the view fades to black (`INTO_S`), the black holds as the
  *  reel's sound comes in (`BLACK_IN_S`), and the first plate rises out of it, its pan already moving (`RISE_S`); after
  *  its last line the last plate holds (`LAST_HOLD_S`), falls to black, the black holds (`BLACK_OUT_S`), and the view
@@ -46,7 +54,7 @@ type View = Pick<PlateView, 'draw' | 'destroy'>;
 export interface ReelParts {
   readonly gpu: Gpu;
   readonly stack: Stack;
-  readonly screen: Pick<Screen, 'fade' | 'bars' | 'showLoading' | 'showSkip'>;
+  readonly screen: Pick<Screen, 'fade' | 'bars' | 'showLoading' | 'showSkip' | 'skipClear'>;
   readonly cast: Cast;
   readonly reels: Readonly<Record<string, Reel>>;
   /** Where the teller's voice and the sea are heard; null while sound sleeps. */
@@ -309,19 +317,37 @@ export class ReelPlayer {
     const typing = this.playing?.stage === 'reel' ? this.playing.typing : null;
     if (!typing) return null;
     const { width, height } = ui.size;
+    // Centred in the bottom bar between the skip hint and its mirror; where that leaves too narrow a column, as on a
+    // phone, the caption spans the view and stands above the hint instead.
+    const clear = this.parts.screen.skipClear(ui.renderer.face);
+    const between = Math.min(CAPTION_WIDTH_PX, width - 2 * (clear.width + CAPTION_GAP_PX));
+    const beside = between >= CAPTION_LEAST_PX;
+    const column = beside ? between : Math.min(CAPTION_WIDTH_PX, width - 2 * CAPTION_GAP_PX);
+    // A caption of more lines than a short view's bar holds is lifted so its last line stays in the view; counted on
+    // the whole line, so it never moves while the line is typed.
+    const lines = wrapped(ui.renderer.face, typing.text, CAPTION_SIZE, column).length;
+    const middle = Math.max(
+      Math.round(height * 0.055),
+      Math.ceil((lines * CAPTION_LEADING_PX) / 2) + CAPTION_GAP_PX / 2,
+    );
+    const float = beside
+      ? { anchor: [0.5, 0.5] as const, y: -middle }
+      : { anchor: [0.5, 1] as const, y: -(clear.height + CAPTION_GAP_PX) };
     return {
-      width: Math.min(CAPTION_WIDTH_PX, width - 80),
-      float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, 1], y: -Math.round(height * 0.055), z: SCREEN_Z + 1 },
+      width: column,
+      float: { to: 'screen', at: [0.5, 1], z: SCREEN_Z + 1, ...float },
       children: [
         {
           width: 'grow',
           text: {
             words: typedSpans(typing.visible, typing.hidden),
-            size: 2,
-            leading: 33,
+            size: CAPTION_SIZE,
+            leading: CAPTION_LEADING_PX,
             edge: 'shadow',
             edgeColour: TONES.outline,
             align: 'center',
+            // Lines evened, so a caption never ends on one word alone.
+            balance: true,
           },
         },
       ],

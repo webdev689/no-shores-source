@@ -40,7 +40,7 @@ code:
   - client/src/cinema/plates/pictures/ships.ts#drawShip
   - client/src/cinema/plates/pictures/town.ts#building
   - client/src/cinema/plates/pictures/figures.ts#person
-  - client/src/cinema/plates/pictures/crystal.ts#cluster
+  - client/src/cinema/plates/pictures/crystal.ts#row
   - client/src/cinema/plates/pictures/pictures.ts#PICTURES
   - client/src/cinema/plates/pictures/layers.ts#PlateLayers
   - client/src/cinema/plates/plateShader.ts#PLATE_WGSL
@@ -236,7 +236,8 @@ with no lines of its own is a picture held under someone's words.
 - **What the plates are drawn from.** Kits shared between them: a ship broadside on, planked, with wales, ports,
   channels and deadeyes, a beak and a quarter gallery, three-piece masts with their yards, shrouds and ratlines, and
   sails furled, set and shaded down their cloths, burned (lengths of canvas still bent to the yards, hanging in folds,
-  burned through in holes and off at the foot, the charred edges glowing and some still alight) or black against a
+  their sides torn and sagging in toward the foot, burned through in holes that show the dark sky and smoke beyond and
+  off at the foot, the charred edges glowing in places and some still alight) or black against a
   light (`ships.ts`, `sails.ts`);
   buildings gable on with their long sides running to the plate's vanishing point, in stone, timber framing or
   planks, with tiled or broken roofs, windows dark, shuttered, lit or burning, chimneys, signs and hoists, and round
@@ -246,9 +247,11 @@ with no lines of its own is a picture held under someone's words.
   in great billows (`fire.ts`); people with heads (`heads.ts`), hands and clothes, turned any way, standing with their
   weight on one leg, the hips and shoulders tilted against each other, the head bowed as asked, hanging arms bent at
   the elbow, a raised arm bent hard there with its hand open and fingers spread, the sleeve gathered there and the cloth
-  dragged from shoulder to hip, a face against the light in its own shadow (`figures.ts`); the Lattice's crystal in
-  many-faceted shards, each face inked in hatching from the lit red to the dark and the light caught broken along its
-  ridge, in clusters that cast their red (`crystal.ts`), breaking out of the changed in rows of small clusters through a
+  dragged from shoulder to hip, a face against the light in its own shadow (`figures.ts`), and near and from behind
+  the ears, the hair in strands under a hat and a coat's collar turned up round the nape (`heads.ts`); the Lattice's
+  crystal in many-faceted shards, each face inked in hatching from the lit red to the dark and the light caught broken
+  along its ridge, in rows of shards side by side all grown the one way, never rosettes, that cast their red
+  (`crystal.ts`), breaking out of the changed in clear rows through a
   torn wound in their clothes, red veins run out under the cloth round it and its torn edges laid back over the shards'
   roots; Overlook's town as rows of houses each its own (gable on or eaves on, a tall house under a pyramid roof, a
   lean-to, a flat roof), on their own retaining walls up the headland, each showing the side turned to the citadel,
@@ -256,13 +259,14 @@ with no lines of its own is a picture held under someone's words.
   pool of light (`headlandTown.ts`); Sunspire's caravan as camels in profile over one hump with their blankets and
   bundles, the neck dipping and rising, knobbed knees and padded feet, led by drivers in robes and head-wraps, the lead
   rope to each halter lit along its top (`caravan.ts`); the desk's table, candle, oil lamp, quill and inkpot
-  (`desk.ts`); and a clerk's hand and figures (`writing.ts`). No plate draws a hand or an arm on a page: the ledger lies
-  open with the pen laid down across it by the last entry, its ink still wet. Thule's orders are a plate of their own
-  (`orders.ts`): the sheet alone, laid flat on a crate's lid by a lamp in the dig, folded in three and opened, the cord
-  that tied it slipped off beside it, the Tithe's balance pressed in grey wax and cracked through, wholly between the
-  bars at every framing of its pan, the writing faded past reading but for one line gone over darker and underlined
-  twice, and the dig's dust on it. The two ports are one sheet torn down its middle by hand, Sunspire to the left of the
-  tear and Rimeholt to the right, on one layer so the tear holds as the eye pans.
+  (`desk.ts`); and a clerk's flowing hand, its letters humps and loops leaning forward, and figures (`writing.ts`). No
+  plate draws a hand or an arm on a page: the ledger lies open with the pen laid down across it by the last entry, its
+  ink still wet. Thule's orders are a plate of their own (`orders.ts`): the sheet alone, laid flat on a crate's lid by a
+  lamp in the dig, folded in three and opened, the cord that tied it slipped off beside it, the Tithe's balance pressed
+  in grey wax and cracked through, wholly between the bars at every framing of its pan, the writing faded past reading
+  but for one line gone over darker and underlined twice, and the dig's dust on it. The two ports are one sheet torn
+  down its middle by hand, Sunspire to the left of the tear and Rimeholt to the right, on one layer so the tear holds as
+  the eye pans, its shadow laid in bands along the tear so it falls the same from the sheet's top to its foot.
 - **Each plate's life** (`PlateLife`): what moves in it while it shows; what is heard under it is the reel's own
   soundscape ([[Ambience]], "A reel's plates"). Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
@@ -277,9 +281,11 @@ with no lines of its own is a picture held under someone's words.
   spreading through the rest, ringed darker; the paper's grain; the boil, the whole drawing shifting a fraction of a
   pixel eight times a second; a sepia vignette; the black. Under reduced motion neither the boil nor any life moves.
 - **The player** (`ReelPlayer`): the black and its loading while the plates are drawn, then the bars; the lines typed
-  as captions in the middle of the bottom bar in the dialogue's type, voiced in the teller's voice and told to a screen
-  reader once typed whole; the reel's own score and each plate's soundscape under it (`ReelSound`: [[Music]], "The
-  introduction's score", and [[Ambience]], "A reel's plates"), timed by `soundPlan` from the reel's own timing, the
+  as captions in the middle of the bottom bar in the dialogue's type, their lines evened, kept clear of the skip hint
+  at every size (between it and its mirror, or on a view too narrow for that, across the view above it) and lifted so
+  a caption of more lines than a short bar holds stays whole in the view, voiced in the teller's voice and told to a
+  screen reader once typed whole; the reel's own score and each plate's soundscape under it (`ReelSound`: [[Music]],
+  "The introduction's score", and [[Ambience]], "A reel's plates"), timed by `soundPlan` from the reel's own timing, the
   music director hearing a silence meanwhile (`hearing()`); a second's hold of Space or a touch skips. At its end the
   black holds, the bars go and the game's view comes back over 1.2 s.
 - **Pictures of it.** `plateShot` draws one plate whole and `reelShot` the whole player over a texture at a moment of

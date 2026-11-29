@@ -54,16 +54,15 @@ export function drawPorts(layers: PlateLayers, width: number, height: number, se
   // The tear: Rimeholt's sheet laid over Sunspire's, its torn edge white with paper fibres, a shadow under it on
   // Sunspire's side and the ink bled into the fibres along it.
   const lip = tear.map(([x, y]): Point => [x - unit * between(random, 0.004, 0.012), y]);
-  wash(context, [...tear.map(([x, y]): Point => [x - unit * 0.035, y]), ...[...tear].reverse()], INK, random, {
-    alpha: 0.55,
-    layers: 1,
-    grains: 0,
-    edge: 0,
-    fade: [
-      [(tear[20]?.[0] ?? width / 2) - unit * 0.002, 0],
-      [(tear[20]?.[0] ?? width / 2) - unit * 0.035, 0],
-    ],
-  });
+  // The shadow laid in bands that follow the tear itself, each fainter than the one nearer it, so it falls the same
+  // from the sheet's top to its foot however the tear leans.
+  const band = unit * 0.0035;
+  for (let step = 0; step < 10; step++)
+    strokes(context, [tear.map(([x, y]): Point => [x - band * (step + 0.5), y])], band * 1.05, {
+      colour: INK,
+      alpha: 0.55 * (1 - step / 10),
+      cap: 'butt',
+    });
   solid(context, [...lip, ...[...tear].reverse()], PARCHMENT);
   const fibres: Point[][] = [];
   for (let fibre = 0; fibre < 140; fibre++) {
