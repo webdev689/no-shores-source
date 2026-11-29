@@ -65,6 +65,8 @@ Their triumphs are in `content/gear/triumphs.json`:
 | The Breach's two | Stewardfall at Normal, Forged in the Vale at Hard, each at its first clear | The Steward is the last to fall; Forged is Hard's word for the Vale's pieces |
 | The playlists' two | Sealbreaker for Elite, Lightless for the Abyss | An Elite Dungeon's seals; the Abyss's dark |
 | Emblems already kept | Kept, unless the emblem is gone from the game; one worn that is gone gives way to the Plain Sail | Destiny's kiosks kept every emblem once had |
+| The emblems' rarities | Plain Sail Normal; the level emblems Magic at 10, Rare at 20, Legendary at 30; the islands', the playlists', the factions' (raised from Rare) and the Founder Legendary; Stewardfall Legendary, Forged in the Vale Atheric | A rarer find reads rarer; Hard's the rarest, as its pieces are Forged |
+| The emblems' and triumphs' names and words | Claude's, each in `content/gear/emblems.json` and `content/gear/triumphs.json` | The owner named none |
 | The Founder emblem's end | A switch in `content/gear/emblems.json` the owner turns off; those who have it keep it | "until I deem it removed from obtaining" |
 | The design pass | Signs drawn at twice the cells, with an outline, light from the upper left, shadow and a cast shadow; banners with a ground of dithered bands, fine textures and scenes, a frame lit along its top | The owner's "Finer pixel art": the same layout, far more detail |
 

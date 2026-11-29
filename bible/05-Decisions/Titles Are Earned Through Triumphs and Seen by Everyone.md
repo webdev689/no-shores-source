@@ -17,7 +17,8 @@ character select (a title shown under a character's name) shown, the owner wrote
 
 - **There is a title system, after Destiny 2's.**
 - **A title is seen on the player's character, at character selection, and by other players.**
-- **The first titles and their tasks are for the Abyss and Elite content, the Breach, and Saltmere.**
+- **The first title and its tasks are for the Abyss and Elite content, the Breach and Saltmere**; one seal for each of
+  the three is Claude's reading.
 - How the titles and their tasks are built is Claude's
   ([[The Compendium, Triumphs and Titles as Claude Builds Them]]), under
   [[The Compendium Becomes Destiny 2's Collections and Triumphs]]'s grant.
