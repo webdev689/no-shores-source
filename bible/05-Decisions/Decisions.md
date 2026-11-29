@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]
 - [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]
 - [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
@@ -516,6 +517,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Breach's Sky as Claude Builds It]]
 - [[The Breach's Music as Claude Builds It]]
 - [[Foes Answer Every Blow as Claude Fixes It]]
+- [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
 
 ## Replaced

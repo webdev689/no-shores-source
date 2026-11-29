@@ -10,7 +10,7 @@ export interface Face {
 }
 
 /** The face's grid in units at size 1: an em, the line's height and the baseline from the line's top. */
-const WORDS_PX = 11;
+export const WORDS_PX = 11;
 /** Pixelify's ascent and descent are 920 and 280 units an em (`face.ts`), as the pages' line stands. */
 export const lineHeight = (size: number): number => Math.round((WORDS_PX * size * 1200) / 1000);
 export const baselineOf = (size: number): number => Math.round((WORDS_PX * size * 920) / 1000);
