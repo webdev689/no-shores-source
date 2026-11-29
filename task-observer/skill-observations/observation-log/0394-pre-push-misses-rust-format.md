@@ -1,0 +1,22 @@
+---
+id: 394
+title: "The pre-push guard's quick checks run no cargo fmt --check, so a push of unformatted Rust fails CI's check (rest)"
+status: open
+type: friction
+skill: []
+proposes_skill: []
+target_file: ["tools/claude-toolkit/git-hooks/pre-push", "bible/03-Code/Toolkit.md"]
+siblings_checked: "checked: pre-push runs cargo xtask repo, npm run -s schema when stale, npm run -s types and eslint on changed files; no Rust format step"
+area: "pre-push"
+date: 2026-11-29
+session_context: "Boarding deck goals (#295): the first push passed pre-push and every Rust test in CI, but check (rest) failed on format (Rust) for deck_goals.rs, crews.rs and deck_goals_tests.rs."
+parked_until:
+resolved:
+resolution:
+proposed_rule: "pre-push runs cargo fmt --all --check when any .rs file changed (it takes about a second), naming the files to format."
+reference: "PR #295, CI run 46286491878 job 141420223283"
+commands_verified: "cargo fmt --all --check after the fix: clean; CI check (rest) green on 89f4d9730"
+---
+
+A session also type-checked with `npx tsc --noEmit -p .`, which skips the test files' tsconfig; `npm run -s types`
+(as Toolkit says) caught an assertion-narrowed test type the other missed. The pre-push hook already runs it.
