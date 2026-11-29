@@ -13,6 +13,8 @@ export interface ShipCrew {
   readonly share: number;
   readonly state: ShipState;
   readonly runOut?: readonly SideName[];
+  /** Whether its captain goes below deck as it strikes, to meet its boarders there. */
+  readonly below?: boolean;
 }
 
 /** The hands each hull carries about its deck, by its number: the Sloop three, as the player's own does, and one more
@@ -55,8 +57,8 @@ export function handsShown(hull: number, crew: Pick<ShipCrew, 'share' | 'state'>
 }
 
 /** Where its captain stands: at its wheel while it sails or fights; beside it once its colours are struck or it lies
- *  a wreck; nowhere on a ship going down or gone. */
-export function captainStands(crew: Pick<ShipCrew, 'state'>): 'wheel' | 'aside' | null {
-  if (goneDown(crew)) return null;
+ *  a wreck, but below deck once struck where it may be boarded; nowhere on a ship going down or gone. */
+export function captainStands(crew: Pick<ShipCrew, 'state' | 'below'>): 'wheel' | 'aside' | null {
+  if (goneDown(crew) || (crew.below === true && crew.state === 'struck')) return null;
   return crew.state === 'afloat' ? 'wheel' : 'aside';
 }

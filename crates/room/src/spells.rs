@@ -210,7 +210,7 @@ impl Room {
     /// boss's ring (`reaches`): a player's spell never touches an ally on their side.
     pub(crate) fn foes_near(&self, at: [f64; 3], radius: f64, height: f64) -> Vec<FighterId> {
         let near = |body: &Body| self.reaches(at, body, radius, height);
-        let living = self.foes.iter().filter(|(id, foe)| enemy(&foe.fighter) && !self.arriving(**id));
+        let living = self.foes.iter().filter(|(id, foe)| enemy(&foe.fighter) && !self.untouched(**id));
         living.filter(|(_, foe)| near(&foe.fighter.body)).map(|(id, _)| *id).collect()
     }
 
@@ -226,7 +226,7 @@ impl Room {
     /// The living foe of a faction whose chest is nearest `at`, within `reach`, that a spell may seek: never one the
     /// Arts pass by (`arts_pass_by`), nor one across a boss's ring.
     pub(crate) fn nearest_foe(&self, at: [f64; 3], reach: f64) -> Option<FighterId> {
-        let sought = |id: FighterId, foe: &Fighter| enemy(foe) && !self.arts_pass_by(id) && !self.arriving(id);
+        let sought = |id: FighterId, foe: &Fighter| enemy(foe) && !self.arts_pass_by(id) && !self.untouched(id);
         let living = self.foes.iter().filter(|(id, foe)| {
             sought(**id, &foe.fighter) && self.reaches(at, &foe.fighter.body, reach, f64::INFINITY)
         });
@@ -540,7 +540,7 @@ impl Room {
         let struck = self
             .foes
             .iter()
-            .find(|(id, foe)| enemy(&foe.fighter) && !self.arriving(**id) && touches(orb.at, &foe.fighter));
+            .find(|(id, foe)| enemy(&foe.fighter) && !self.untouched(**id) && touches(orb.at, &foe.fighter));
         if let Some(foe) = struck.map(|(id, _)| *id) {
             self.spell_strikes(&orb, foe, orb.at, def.damage);
             return None;

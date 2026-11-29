@@ -397,27 +397,31 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   [[Boarded Decks as Claude Builds Them]]). Three goals win its deck:
   - **Its crew cut down**: all but one of the crew stood on it, so more on a bigger ship (2 of a Minor's 3, 3 of a
     Major's 4, 4 of an Elite's or a Miniboss's 5, 5 of a Boss's 6).
-  - **Its captain fallen**. Its captain waits below deck, unseen, and comes up behind its wheel, facing its bow, once
-    that many have fallen: the Tithe-Mate at the ship's rank (a Major's for a Minor's ship), Captain Brannoc Thule on
-    a Boss's.
+  - **Its captain fallen**. Its captain waits below deck, unseen, and once that many have fallen climbs up at its
+    companionway (the opening before its raised stern deck: the Sloop's down through its deck, the others' cabin
+    entrance), on the doorstep facing its bow (`deck_door::companionway`, measured off each hull's deck grid). It
+    climbs for 0.9 s (`Bringer::Below`), drawn rising from 1.8 m under the planks to where it stands with a step on
+    wood, untouched meanwhile as any foe arriving is. It is the Tithe-Mate at the ship's rank (a Major's for a
+    Minor's ship), Captain Brannoc Thule on a Boss's.
   - **Its colours cut**: E held for 3 s within 2 m of the mast they fly from (its highest sail's, found from the
     manifest's sails, `deck_door::colours_of`); a hurt, a fall, a stir of 0.3 m or E let go before its last quarter
-    second stops it, as a find's opening is stopped. Cut, its fight is told (`ColoursCut`) and every page in it lowers
-    its flag.
+    second stops it, as a find's opening is stopped. Cut, each player's view of its fight names it so (`cut`, kept
+    while a fight holds that captain), and every page in it lowers its flag, one that joins later too.
 
   Every goal met, the crew left give up: they stand at rest where they were, thinking and fighting no more (the room's
-  `inert`), and the page draws them with no weapon, dropped. Its hold opens: what floats, twice over, for each boarder,
-  every chest's salvage a rank higher still, and its drop what a foe one rank above the ship would leave; on top of the
-  lot every player who fought it takes when it is scuttled. A boarder leaves its deck (back aboard their own ship) once
-  its goals are met, and a minute after every boarder still aboard is sent back; it is scuttled when the last one has
-  left it. A boarder's own ship takes no orders or course while they stand on the struck ship's deck: as they board, its
-  helm, brace and lay let go and its sails are furled, so it drifts to a stop beside the struck ship; as they come back
-  aboard, its sails are set again at the rung they stood at when they boarded. Its deck room fights with the boarder's
-  character, the real one even when the accounts answer after boarding, and gives it back with what was won aboard. The
-  sea's snapshot carries each deck to its boarders alone: their numbers there, the ship's hull, its deck room's own
-  snapshot, and the ticks its won deck holds them yet; their gear while aboard is its deck room's, at the sea's minute,
-  sent through the sea's link, and the sea's once more as they step off; and every boarder's dress is sent again as each
-  one comes over its side, who had no welcome to bring it.
+  `inert`); no foe fights them (`left_be`) and no blow, shot or cast touches them (`untouched`); and the page draws
+  them with empty hands, their weapons dropped, and no plate over them (`FoeFigures.disarm`). Its hold opens: what
+  floats, twice over, for each boarder, every chest's salvage a rank higher still, and its drop what a foe one rank
+  above the ship would leave; on top of the lot every player who fought it takes when it is scuttled. A boarder leaves
+  its deck (back aboard their own ship) once its goals are met, and a minute after every boarder still aboard is sent
+  back; it is scuttled when the last one has left it. A boarder's own ship takes no orders or course while they stand on
+  the struck ship's deck: as they board, its helm, brace and lay let go and its sails are furled, so it drifts to a stop
+  beside the struck ship; as they come back aboard, its sails are set again at the rung they stood at when they boarded.
+  Its deck room fights with the boarder's character, the real one even when the accounts answer after boarding, and
+  gives it back with what was won aboard. The sea's snapshot carries each deck to its boarders alone: their numbers
+  there, the ship's hull, its deck room's own snapshot, and the ticks its won deck holds them yet; their gear while
+  aboard is its deck room's, at the sea's minute, sent through the sea's link, and the sea's once more as they step off;
+  and every boarder's dress is sent again as each one comes over its side, who had no welcome to bring it.
 - **The fight on a struck deck, on the page** (`deckBoarding.ts`, `deckFight.ts`). Once the sea says the player stands
   on the struck ship's deck, the page plays on foot there exactly as on land: the same `Foot`, controls, first and third
   person, display, bars and marks, its crew drawn as the land's foes and the other boarders as players. Its link is the
@@ -607,8 +611,9 @@ left to beat.
   fore to aft, and stand there facing out; run in, they walk on. The ship whose deck the player stands on shows none:
   its crew there is the fight on foot's.
 - **Struck** (`Struck`): the ship's flag comes down its mast in 4 s to a metre over its foot and is gone. At sea a
-  Grey Tithe ship's, but the lesson's hulk's, stays up while it lies struck, and comes down so once a boarder cuts it
-  (`ColoursCut`; `FeelShip.coloursFly`).
+  Grey Tithe ship's, but the lesson's hulk's, stays up while it lies struck, and comes down so once its view names it
+  cut (`SeaRoom.coloursFly`, `FeelShip.coloursFly`); its captain is not seen at or beside its wheel then, being below
+  to meet its boarders (`ShipCrew.below`).
 - **Sinking** (`Sinking`): over 20 s the ship is drawn in the pose the rules send (their `founder`: it lists up to 32
   degrees to the side its seed says, trims 20 degrees by one end, settles slowly and then plunges), the page adding
   none of its own; from halfway down until 8 s after, rings of foam and the air boiling up in drops fill the water over
@@ -942,13 +947,11 @@ room's crate holds the fight, and a browser predicts its own ship through `room-
 
 ## Limits
 
-- A page that joins a fight, or is reloaded, after a struck ship's colours were cut sees them flying until it goes
-  down: the cut is told once, as an event, and no view carries it.
-- A deck's captain comes up behind its wheel at once, with no hatch or climb drawn; the crew who give up stand bare
-  handed, with nothing laid on the deck, and nothing keeps a boarder's blows off them (`inert` stops only their
-  thinking and their choosing a target).
-- Seen from another ship, a struck Tithe ship's captain still stands beside its wheel while its boarders' deck holds
-  them below ([[Ships Show Their People, and Captains' Gunners Misjudge]]).
+- The weapons a deck's crew drop as they give up are not drawn on its planks: an item lies only as a drop, glowing
+  to be taken, so they are shown only gone from their hands. A captain climbing up rises through the planks before a
+  companionway's shut doors, no hatch opening for it.
+- No picture has been taken of a boarded deck, its flag or its captain climbing up: no headless plan reaches a struck
+  ship at sea.
 - The aim's station keeps clear of the rig's canvas and masts, not its shrouds, stays or spars: one may cross a corner
   of the view, as a Schooner's shroud does at the foot of its own. The Brig's and the Frigate's eyes stand among
   their courses' height, between the wedges their braced yards sweep, so in some winds a course's edge shows at a

@@ -60,6 +60,20 @@ struct DeckEntry {
     helm: [f64; 2],
 }
 
+/// The doorstep of each hull's companionway, where its captain comes up from below (x, y in its deck's frame): on its
+/// middle line just forward of the opening before its raised stern deck, measured off its deck's grid (the Sloop's
+/// opens down through its deck; the others' cabin entrance stands on it); behind its wheel for any other.
+fn companionway(name: &str) -> Option<[f64; 2]> {
+    let along = match name {
+        "sloop" => 3.6,
+        "schooner" => 4.4,
+        "brig" => 6.4,
+        "frigate" => 7.2,
+        _ => return None,
+    };
+    Some([0.0, along])
+}
+
 /// A ship's deck from the manifest's text, or why it does not read.
 pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let manifest: Manifest = serde_json::from_str(text).map_err(|error| error.to_string())?;
@@ -72,8 +86,8 @@ pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let heights = Heights::new(deck.west_m, deck.north_m, deck.cell_m, deck.columns, deck.rows, heights)
         .ok_or_else(|| format!("{name}'s deck grid does not hold its heights"))?;
     let east_south = [deck.west_m + deck.cell_m * deck.columns as f64, deck.north_m + deck.cell_m * deck.rows as f64];
-    let colours = colours_of(&entry.sails);
-    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south], colours })
+    let (colours, below) = (colours_of(&entry.sails), companionway(name).unwrap_or(deck.helm));
+    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south], colours, below })
 }
 
 /// The Sloop's deck, the first of the hulls' decks.
@@ -181,6 +195,24 @@ mod tests {
             });
             assert!(x == 0.0 && mast, "a mast's solid within a metre of {y} along its keel");
             assert!(deck.heights.stands_at(x, y - 1.5) || deck.heights.stands_at(x, y + 1.5), "deck beside it");
+        }
+    }
+
+    #[test]
+    fn each_hulls_companionway_opens_just_aft_of_its_doorstep_on_its_deck() {
+        for deck in hull_decks() {
+            let [x, y] = deck.below;
+            assert!(deck.heights.stands_at(x, y), "its doorstep is deck: {y}");
+            let floor = deck.heights.height_at(x, y);
+            for side in [-0.4, 0.4] {
+                let opening = !deck.heights.stands_at(x + side, y + 0.6)
+                    || deck.heights.height_at(x + side, y + 0.6) > floor + 1.0;
+                assert!(opening, "its companionway 0.6 m aft of {y}, open below or roofed over");
+            }
+            assert!(
+                !deck.heights.stands_at(x, y - 0.6) || deck.heights.height_at(x, y - 0.6) < floor + 0.3,
+                "open forward"
+            );
         }
     }
 

@@ -591,7 +591,7 @@ fn a_sinking_paid_by_a_ship_risen_since_boarding_pays_the_boarder_too() {
 }
 
 #[test]
-fn its_hold_waits_on_its_captain_and_its_colours_and_their_cut_is_told_to_its_fight() {
+fn its_hold_waits_on_its_captain_and_its_colours_and_their_cut_is_in_each_view_of_its_fight() {
     let (mut sea, player) = met(20.0, Rank::Minor);
     strike(&mut sea, player);
     let ship = sea.fights.of_mut(player).unwrap().1.ship;
@@ -604,14 +604,10 @@ fn its_hold_waits_on_its_captain_and_its_colours_and_their_cut_is_told_to_its_fi
     assert_eq!(sea.decks()[0].room.captain_state(), crate::deck_goals::CAPTAIN_UP, "its captain up from below");
     sea.tick();
     assert_eq!(floating_for(&sea, player).count(), 0, "its hold shut while its captain stands");
+    let cut = |sea: &Sea| sea.fight_views().into_iter().find(|seen| seen.player == player).map(|seen| seen.cut);
+    assert_eq!(cut(&sea), Some(Vec::new()), "its colours fly");
     sea.decks.boarded[0].room.take_deck();
-    let told = |sea: &mut Sea| {
-        let events = &sea.fights.of_mut(player).unwrap().0.events;
-        events.contains(&naval::fight::Event::ColoursCut { ship: CAPTAIN })
-    };
     sea.tick();
-    let first = told(&mut sea);
-    sea.tick();
-    assert!(first || told(&mut sea), "its fight told its colours came down");
+    assert_eq!(cut(&sea), Some(vec![CAPTAIN]), "its view names it as cut, for any page that joins later");
     assert_eq!(floating_for(&sea, player).count(), 6, "every goal met, its hold");
 }

@@ -58,3 +58,11 @@ test('a room joined anew is taken at once, its ticks from its own start', () => 
   assert.ok(ticks.now(50_000, 1.5) > 50_000);
   assert.equal(ticks.now(30, 1.52), 30);
 });
+
+test('a captain coming up from below a deck climbs up through it, unbuilt, and stands whole as it lands', () => {
+  const below = { kind: 4, from: 0, drops: 100, lands: 154 };
+  assert.deepEqual(arrivalLook(below, 1, 100), { hidden: false, sink: 1.8 }, 'a body’s height under the planks');
+  const half = arrivalLook(below, 1, 127);
+  assert.ok(!half.hidden && Math.abs((half.sink ?? 0) - 0.9) < 1e-9 && half.share === undefined, 'no build');
+  assert.deepEqual(arrivalLook(below, 1, 154), { hidden: false });
+});

@@ -1,7 +1,36 @@
 use super::*;
+use crate::How;
 use crate::deck::test_deck;
 use crate::deck_fight::rail_spot;
 use ::foes::factions::GREY_TITHE;
+use combat::Verdict;
+use combat::judge::{Blow, BlowKind};
+
+/// A player's swing at whatever it is judged against.
+fn swing(striker: FighterId) -> Blow {
+    Blow {
+        striker,
+        kind: BlowKind::Spell(1),
+        from: [0.0, 0.0],
+        damage: 30.0,
+        poise: 10.0,
+        guard: 0.0,
+        parryable: true,
+        blockable: true,
+        knocks_down: false,
+        through: 1.0,
+        stagger: 1.0,
+        element: 0,
+        crit: false,
+    }
+}
+
+/// Whether a player's swing at `foe` harms it.
+fn harmed(room: &mut Room, player: PlayerId, foe: FighterId) -> bool {
+    let health = room.foes[&foe].fighter.health;
+    room.settle(&swing(player), How::Swing, foe, Verdict::Hit { damage: 30.0, poise: 10.0 }, None);
+    room.foes[&foe].fighter.health < health
+}
 
 fn fell(room: &mut Room, id: FighterId) {
     if let Some(foe) = room.foes.get_mut(&id) {
@@ -21,7 +50,7 @@ fn crew(room: &Room) -> Vec<FighterId> {
 }
 
 #[test]
-fn its_captain_waits_below_until_all_but_one_of_its_crew_fall_then_comes_up_behind_its_wheel() {
+fn its_captain_waits_below_until_all_but_one_of_its_crew_fall_then_climbs_up_at_its_companionway() {
     let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Major, 6);
     let stood = crew(&room);
     assert_eq!((stood.len(), room.goals.as_ref().map(|goals| goals.needed)), (4, Some(3)));
@@ -34,18 +63,26 @@ fn its_captain_waits_below_until_all_but_one_of_its_crew_fall_then_comes_up_behi
     fell(&mut room, stood[2]);
     room.tick();
     assert_eq!(room.captain_state(), CAPTAIN_UP, "up once all but one have fallen");
-    let Some(Captain::Up(id)) = room.goals.as_ref().and_then(|goals| goals.captain) else { panic!("its captain is up") };
+    let Some(Captain::Up(id)) = room.goals.as_ref().and_then(|goals| goals.captain) else {
+        panic!("its captain is up")
+    };
     let captain = &room.foes[&id];
     assert_eq!((captain.brain.rank, captain.level), (Rank::Major, 6), "the Tithe-Mate at a Major's rank");
     let body = captain.fighter.body;
-    assert!(libm::hypot(body.x, body.y - 2.7) < 0.2, "behind its wheel: {body:?}");
+    assert!(libm::hypot(body.x, body.y - 2.0) < 0.2, "at its companionway's doorstep: {body:?}");
+    let player = room.board_at(rail_spot(&test_deck(), 1.0)).expect("aboard");
+    assert!(room.arriving(id) && !harmed(&mut room, player, id), "climbing up, untouched");
+    for _ in 0..crate::arrivals::BELOW_CLIMB {
+        room.tick();
+    }
+    assert!(!room.arriving(id) && harmed(&mut room, player, id), "up on deck, it is struck as any foe");
     fell(&mut room, id);
     room.tick();
     assert_eq!(room.captain_state(), CAPTAIN_FALLEN);
 }
 
 #[test]
-fn e_held_at_its_mast_three_seconds_cuts_its_colours_and_the_sea_is_told_once() {
+fn e_held_at_its_mast_three_seconds_cuts_its_colours_once() {
     let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Minor, 3);
     clear(&mut room);
     let player = room.board_at(rail_spot(&test_deck(), 1.0)).expect("aboard");
@@ -56,7 +93,6 @@ fn e_held_at_its_mast_three_seconds_cuts_its_colours_and_the_sea_is_told_once() 
     assert!(!room.goals.as_ref().is_some_and(|goals| goals.cut), "not before its time");
     room.tick();
     assert!(room.goals.as_ref().is_some_and(|goals| goals.cut));
-    assert!(room.take_colours_cut() && !room.take_colours_cut(), "told once");
     assert_eq!(room.cut_colours(player), OUT_OF_REACH, "cut already");
 }
 
@@ -88,8 +124,9 @@ fn a_hurt_a_stir_or_letting_go_stops_a_cut_and_none_begins_out_of_reach() {
 }
 
 #[test]
-fn every_goal_met_the_crew_left_give_up_and_its_deck_is_won() {
+fn every_goal_met_the_crew_left_give_up_spared_by_blows_and_foes_and_its_deck_is_won() {
     let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Major, 6);
+    let player = room.board_at(rail_spot(&test_deck(), 1.0)).expect("aboard");
     let stood = crew(&room);
     for id in &stood[..3] {
         fell(&mut room, *id);
@@ -100,12 +137,13 @@ fn every_goal_met_the_crew_left_give_up_and_its_deck_is_won() {
     room.tick();
     assert!(!room.goals_met(), "its colours still fly");
     room.goals.as_mut().expect("a deck").cut = true;
-    room.foes.get_mut(&stood[3]).expect("the one left").fighter.action = combat::Action::Guard { elapsed: 3, window: 9 };
+    room.foes.get_mut(&stood[3]).expect("the one left").fighter.action =
+        combat::Action::Guard { elapsed: 3, window: 9 };
     room.tick();
     assert!(room.goals_met());
     let left = &room.foes[&stood[3]].fighter;
     assert!(room.inert.contains(&stood[3]) && !left.dead(), "the one left gives up, alive");
     assert_eq!(left.action, combat::Action::Idle, "standing at rest, not held mid-guard");
     assert!(!room.cleared(), "a crewman still stands, but the deck is won");
+    assert!(!harmed(&mut room, player, stood[3]) && room.left_be(stood[3]), "no blow lands on it, no foe fights it");
 }
-

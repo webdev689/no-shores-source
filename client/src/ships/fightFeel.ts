@@ -57,7 +57,7 @@ export interface FeelShip {
   readonly rig: SailRig | null;
   readonly hull: number;
   readonly side: ShipSide;
-  /** Whether its colours keep flying while it lies struck, until a boarder cuts them down (a boardable ship at sea). */
+  /** Whether its colours keep flying while it lies struck: a boardable ship's at sea, until a boarder cuts them. */
   readonly coloursFly?: boolean;
 }
 
@@ -282,9 +282,6 @@ export class FightFeel {
         if (!ship?.coloursFly) ship?.rig?.harm.strike(now);
         return [];
       }
-      case 'ColoursCut':
-        shipOf(event.ship)?.rig?.harm.strike(now);
-        return [];
       case 'Sinking':
         shipOf(event.ship)?.rig?.harm.sink(now);
         this.goingDown(event.ship, shipOf(event.ship), now, toWindow, event.tick);

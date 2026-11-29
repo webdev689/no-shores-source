@@ -79,10 +79,15 @@ mod tests {
         assert_eq!(deck_crew(GREY_TITHE, Rank::Boss).len(), 6);
         let captains = Rank::ALL.map(|rank| deck_captain(GREY_TITHE, rank));
         let mate = |rank| Some((11, rank));
-        assert_eq!(captains, [mate(Rank::Major), mate(Rank::Major), mate(Rank::Elite), mate(Rank::Miniboss), Some((12, Rank::Boss))]);
+        assert_eq!(
+            captains,
+            [mate(Rank::Major), mate(Rank::Major), mate(Rank::Elite), mate(Rank::Miniboss), Some((12, Rank::Boss))]
+        );
         for faction in [CREW, 2, LATTICE] {
             assert!(
-                Rank::ALL.iter().all(|&rank| deck_crew(faction, rank).is_empty() && deck_captain(faction, rank).is_none()),
+                Rank::ALL
+                    .iter()
+                    .all(|&rank| deck_crew(faction, rank).is_empty() && deck_captain(faction, rank).is_none()),
                 "only the Tithe's decks are met"
             );
         }

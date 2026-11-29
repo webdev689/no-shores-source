@@ -10,7 +10,7 @@ use crate::deck::Deck;
 use crate::hostiles::Hostile;
 use crate::players::Input;
 use crate::{PlayerId, Refused, Room};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// A boarded captain's deck: its ship as it sailed at sea, where it lies, its deck room, each boarder's number in it,
 /// whether its crew has fallen, and its fight's wind.
@@ -36,6 +36,8 @@ pub struct Decks {
     /// The host's own loot and world seeds (`Sea::reseed`), each deck's mixed from them by its ship; none in a sea no
     /// host reseeded.
     pub seeds: Option<(u64, u64)>,
+    /// The captains whose colours a boarder cut, by their numbers at sea, while a fight holds them.
+    pub cut: BTreeSet<u32>,
 }
 
 /// Why a player's leaving a deck was refused.
@@ -131,8 +133,12 @@ impl Sea {
         let time = self.clock as f64 * movement::TICK_SECONDS;
         // One on a deck boards no other.
         let seen = self.fights.views(&self.coasts, time);
-        seen.map(|seen| crate::battle::FightSeen { may_board: seen.may_board && !self.on_deck(seen.player), ..seen })
-            .collect()
+        seen.map(|seen| {
+            let cut = self.decks.cut.iter().filter_map(|hostile| self.fights.seen_number(seen.player, *hostile));
+            let may_board = seen.may_board && !self.on_deck(seen.player);
+            crate::battle::FightSeen { may_board, cut: cut.collect(), ..seen }
+        })
+        .collect()
     }
 
     /// The fights' views were taken into a snapshot: an ended fight's last view is sent once.
@@ -213,6 +219,8 @@ impl Sea {
     /// boarders, once, each boarder's quest log told its deck was taken; boarders all down wash up at the nearest port
     /// city and leave their fight.
     pub(super) fn tick_decks(&mut self) {
+        let fights = &self.fights;
+        self.decks.cut.retain(|hostile| fights.holds(*hostile));
         let mut index = 0;
         while index < self.decks.boarded.len() {
             let deck = &mut self.decks.boarded[index];
@@ -225,9 +233,8 @@ impl Sea {
             // Its day is the sea's, so a boarder's gear carries the day's bounties and is sent again as it turns.
             deck.room.set_minute(self.minute);
             deck.room.tick();
-            if deck.room.take_colours_cut() {
-                let hostile = deck.hostile.id;
-                self.fights.cut_colours(hostile);
+            if deck.room.deck_goals().is_some_and(|goals| goals.cut) {
+                self.decks.cut.insert(deck.hostile.id);
             }
             let deck = &mut self.decks.boarded[index];
             if deck.won_at.is_none() && deck.room.goals_met() {
@@ -338,15 +345,6 @@ impl Sea {
     /// Each deck boarded, to take its room's happenings for its snapshot.
     pub fn decks_mut(&mut self) -> &mut [Boarded] {
         &mut self.decks.boarded
-    }
-}
-
-impl crate::battle::Fights {
-    /// The colours of the captain who sailed at sea as `hostile` were cut down on its deck: its fight is told.
-    pub(crate) fn cut_colours(&mut self, hostile: u32) {
-        if let Some((fought, ship)) = self.holding(hostile) {
-            fought.pending.push(naval::fight::Event::ColoursCut { ship });
-        }
     }
 }
 

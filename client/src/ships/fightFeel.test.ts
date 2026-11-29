@@ -94,13 +94,13 @@ test('its hurts in the view hole its canvas, strike its colours and sink it befo
 });
 
 test('a boardable ship struck keeps its colours flying until a boarder cuts them down', () => {
-  const ships = new Map([[1, { ...brig('struck'), coloursFly: true }]]);
+  const flying = { ...brig('struck'), coloursFly: true };
   const feel = new FightFeel(6);
-  frame(feel, ships, [{ kind: 'Struck', tick: 0, ship: 1 }], 0);
-  const harm = ships.get(1)?.rig?.harm;
+  frame(feel, new Map([[1, flying]]), [{ kind: 'Struck', tick: 0, ship: 1 }], 0);
+  const harm = flying.rig?.harm;
   assert.equal(harm?.struck(10), 0, 'struck, its colours still fly');
-  frame(feel, ships, [{ kind: 'ColoursCut', tick: 1, ship: 1 }], 10);
-  assert.equal(harm?.struck(20), 1, 'cut, they come down');
+  frame(feel, new Map([[1, { ...flying, coloursFly: false }]]), [], 10);
+  assert.equal(harm?.struck(20), 1, 'cut, they come down, as the view says to any page');
 });
 
 test("the contract's events tear its sails, fell its masts, strike and sink it", () => {

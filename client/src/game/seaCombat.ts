@@ -22,7 +22,6 @@ import type { ShadowMap } from '../shadow.ts';
 import type { LampPlace } from '../sky/lamps.ts';
 import { type ShelteredSwell, swellHeight } from '../water/swell.ts';
 import type { Pose, ShipFloats } from '../rules/landRules.ts';
-import { GREY_TITHE } from '../rules/roster.ts';
 import { factionSide, type ShipLook } from '../ships/dress.ts';
 import { BOOST_KEY } from '../ships/helmKeys.ts';
 import type { BindId } from '../player/binds.ts';
@@ -128,7 +127,7 @@ export function roomSource(room: SeaRoom, first: FightView): FightSource {
 
 export class SeaCombat {
   /** The sea room (none for a story's fight), whose last word says whether a boarding would be taken now. */
-  private readonly room: Pick<SeaRoom, 'mayBoard' | 'hulk'> | null;
+  private readonly room: Pick<SeaRoom, 'mayBoard' | 'boardable' | 'coloursFly'> | null;
   private readonly naval: Naval;
   private readonly fightLamps = new FightLamps();
   private readonly marks: MarkDrawer & Partial<Pick<MarkView, 'drawOver' | 'drawLight' | 'lights'>>;
@@ -446,7 +445,7 @@ export class SeaCombat {
       hull: this.shown(hullOfCaptain(captain)),
       side: factionSide(captain.faction),
       number: captain.id,
-      coloursFly: !!this.room && !this.room.hulk && captain.faction === GREY_TITHE,
+      coloursFly: this.room?.coloursFly(captain) ?? false,
     }));
     return [player, ...captains];
   }
@@ -487,7 +486,8 @@ export class SeaCombat {
       const wind = { offDeg: windOff(heading, windBearing), set: rung === SAILS_RUNG, way: ahead };
       ship.rig?.step(seconds, wind, time);
       const captain = number === boarded ? undefined : captains.get(number);
-      const crew = captain && number > 0 ? { crew: captainInFight(`fight-${number}`, captain) } : {};
+      const below = !!captain && !!this.room?.boardable(captain);
+      const crew = captain && number > 0 ? { crew: { ...captainInFight(`fight-${number}`, captain), below } } : {};
       // A friendly ship running from the fight puts her lanterns out.
       const fleeing = ship.side === 'friendly' && captains.get(number)?.mode === 'flee';
       const look = number === 0 ? this.ownLook : { side: ship.side, dark: fleeing };

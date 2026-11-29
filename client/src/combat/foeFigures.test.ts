@@ -77,6 +77,18 @@ test('a Miniboss is drawn larger than the ranks under it, and a Boss larger stil
   assert.ok((miniboss ?? 1) > 1 && (boss ?? 1) > (miniboss ?? 1), `${miniboss}, ${boss}`);
 });
 
+test('a foe that gave up is drawn with empty hands and wears no plate', () => {
+  const figures = new FoeFigures(roster);
+  const fight = fightWith(3, -4, 10);
+  figures.cards(fight, forge, { x: 0, y: 0 }, 0, 1, 1 / 60, new Flashes());
+  const kept = fight.foes.get(7);
+  assert.equal(kept && figures.dressOf(kept)?.outfit.right, 'sword_iron', 'fighting, armed');
+  figures.disarm(7, COLLECTOR);
+  const outfit = kept && figures.dressOf(kept)?.outfit;
+  assert.deepEqual([outfit?.right, outfit?.left, outfit?.drawn], [null, null, false], 'its weapons dropped');
+  assert.deepEqual(figures.marked(fightWith(3, -4, 10)), [], 'out of the fight');
+});
+
 test('a foe the room names (a Warden, Marrow, the growth) is marked by its own name', () => {
   const fight = fightWith(3, -4, 10);
   const kept = fight.foes.get(7);

@@ -57,7 +57,7 @@ impl Room {
             room.gird(id, level, None);
             stood.push(id);
         }
-        let below = captain.map(|(foe_type, rank)| Captain::Below { foe_type, rank, level, at: deck.helm });
+        let below = captain.map(|(foe_type, rank)| Captain::Below { foe_type, rank, level, at: deck.below });
         room.goals = Some(Goals::new(stood, below, deck.colours));
         room
     }

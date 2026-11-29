@@ -58,12 +58,13 @@ pub fn sea_snapshot_bytes(
     let hostiles = Some(builder.create_vector(&each));
     let each: Vec<_> = fights
         .iter()
-        .map(|room::battle::FightSeen { player, numbers, captain: commission, may_board, lesson }| {
+        .map(|room::battle::FightSeen { player, numbers, captain: commission, may_board, lesson, cut }| {
             let (view, others) = naval::wire::parted(numbers);
             let (view, faction, rank) =
                 (Some(builder.create_vector(&view)), commission.faction, commission.rank.number());
             let others = (!others.is_empty()).then(|| builder.create_vector(&others));
             let hull = commission.hull().number();
+            let cut = (!cut.is_empty()).then(|| builder.create_vector(cut));
             messages::SeaFight::create(
                 &mut builder,
                 &messages::SeaFightArgs {
@@ -75,6 +76,7 @@ pub fn sea_snapshot_bytes(
                     hull,
                     may_board: *may_board,
                     lesson: *lesson,
+                    cut,
                 },
             )
         })

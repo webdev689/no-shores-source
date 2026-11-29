@@ -123,6 +123,7 @@ pub struct FightSeen {
     pub captain: Commission,
     pub may_board: bool,
     pub lesson: bool,
+    pub cut: Vec<u32>,
 }
 
 /// The shares of hull, canvas and men a ship's hurts leave it.
@@ -308,7 +309,7 @@ impl Fights {
     }
 
     /// The fight and number of the captain who sailed at sea as `hostile`, a ship of the sea's own numbering.
-    pub(crate) fn holding(&mut self, hostile: u32) -> Option<(&mut SeaFight, ShipId)> {
+    fn holding(&mut self, hostile: u32) -> Option<(&mut SeaFight, ShipId)> {
         self.list.iter_mut().find_map(|fought| {
             let id = fought.hostiles.iter().find(|(_, held)| held.id == hostile).map(|(id, _)| *id)?;
             Some((fought, id))

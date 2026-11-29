@@ -28,7 +28,8 @@ import {
 } from '../network/seaHarbour.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { Pace } from '../overworld/voyage.ts';
-import type { FightEvent, FightOrders, FightView } from '../rules/fightRules.ts';
+import type { FightCaptain, FightEvent, FightOrders, FightView } from '../rules/fightRules.ts';
+import { GREY_TITHE } from '../rules/roster.ts';
 import type { Body } from '../rules/movementRules.ts';
 import { shipName } from '../ships/shipBars.ts';
 import type { SailedPace } from './seaLaw.ts';
@@ -78,8 +79,10 @@ export class SeaRoom {
   private told: number[][] = [];
   /** Whether the sea would take a boarding the player asked now, as its last word said. */
   mayBoard = false;
-  /** Whether the player's fight is the Harbourmaster's hulk's, as the sea's last word said. */
+  /** Whether the player's fight is the Harbourmaster's hulk's, and its captains whose colours a boarder cut, as the
+   *  sea's last word said. */
   hulk = false;
+  cut: readonly number[] = [];
   /** Their ship's kept hurts and repair, what floats for them, and the deck they stand on, as the room last said. */
   kept: SeenKept | null = null;
   flotsam: readonly SeenFlotsam[] = [];
@@ -178,6 +181,7 @@ export class SeaRoom {
     const own = snapshot.fights.find((fight) => fight.player === this.own);
     this.mayBoard = own?.mayBoard ?? false;
     this.hulk = own?.lesson ?? false;
+    this.cut = own?.cut ?? [];
     if (own) {
       const who = { name: shipName(own.faction, own.hull), faction: own.faction, rank: own.rank };
       const view = fightViewOf(own.view, who, shipName);
@@ -222,6 +226,17 @@ export class SeaRoom {
   }
 
   /** The name of a ship of the player's fight, by the number its events give it; null for one not in it. */
+  /** Whether a captain of the player's fight may be boarded once it strikes: a Grey Tithe ship's, never the lesson's
+   *  hulk. Struck, its captain is below deck to meet its boarders, and its colours fly until one cuts them. */
+  boardable(captain: Pick<FightCaptain, 'faction'>): boolean {
+    return !this.hulk && captain.faction === GREY_TITHE;
+  }
+
+  /** Whether a captain's colours keep flying while it lies struck: a boardable one's, until a boarder cuts them. */
+  coloursFly(captain: Pick<FightCaptain, 'faction' | 'id'>): boolean {
+    return this.boardable(captain) && !this.cut.includes(captain.id);
+  }
+
   shipNamed(ship: number): string | null {
     const view = this.fight;
     if (!view) return null;

@@ -158,8 +158,23 @@ fn event_numbers(event: &Event, tick: f64, seen: &impl Fn(ShipId) -> f64) -> Opt
         Event::Flotsam { id, at: [x, y], kind } => vec![17.0, tick, f64::from(id), x, y, piece(kind)],
         Event::Gathered { id, by } => vec![18.0, tick, f64::from(id), f64::from(by)],
         Event::Boarding { ship } => vec![19.0, tick, seen(ship)],
-        Event::ColoursCut { ship } => vec![20.0, tick, seen(ship)],
     })
+}
+
+/// The number the view of the player sailing `me` names ship `id` by, the fight's first captain being `first`: theirs
+/// as `PLAYER`, that captain's as `CAPTAIN`, and the two whose numbers those were as theirs.
+#[must_use]
+pub fn seen_in(me: ShipId, first: ShipId, id: ShipId) -> ShipId {
+    let swap = |id: ShipId, one: ShipId, other: ShipId| {
+        if id == one {
+            other
+        } else if id == other {
+            one
+        } else {
+            id
+        }
+    };
+    swap(swap(id, me, PLAYER), swap(first, me, PLAYER), CAPTAIN)
 }
 
 /// An event as the sea tells it outside a fight's view (what floats, what is gathered, a boarding), in the view's
@@ -212,16 +227,7 @@ pub fn view_numbers(
     let (Some(player), Some(first)) = (fight.vessel(me), first) else { return Vec::new() };
     let Some(captain) = fight.vessel(first) else { return Vec::new() };
     let Sailor::Captain(command) = &captain.sailor else { return Vec::new() };
-    let swap = |id: ShipId, one: ShipId, other: ShipId| {
-        if id == one {
-            other
-        } else if id == other {
-            one
-        } else {
-            id
-        }
-    };
-    let seen = |id: ShipId| f64::from(swap(swap(id, me, PLAYER), swap(first, me, PLAYER), CAPTAIN));
+    let seen = |id: ShipId| f64::from(seen_in(me, first, id));
     let over = match fight.over() {
         None => 0.0,
         Some(End::Sunk) => 1.0,
