@@ -8,6 +8,8 @@ export interface PlayerPlate {
   readonly level: number;
   readonly menu: boolean;
   readonly tag: string;
+  /** The title they wear, by its id in content/gear/triumphs.json; empty for none. */
+  readonly title?: string;
 }
 
 /** The plates a message holds. */
