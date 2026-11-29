@@ -12,6 +12,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #295 A boarded deck is won by its crew, its flag and its captain, after Black Flag
 
 ## Built
 
@@ -148,6 +149,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Boarding after Black Flag (#295)**
+  ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
+  [[Boarded Decks as Claude Builds Them]]): tested offline only. Not seen in a running game, on a real GPU or in a
+  deployed room: the flag flying on a struck ship and coming down when cut, the hold at the mast, the captain coming
+  up behind the wheel, the crew drawn with no weapons once they give up, and the deck's goal line. Its Limits are in
+  [[Naval Combat]]. The owner chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
   not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
   at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
