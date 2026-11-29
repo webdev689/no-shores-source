@@ -1,17 +1,17 @@
-// The houses' roads in the browser: once the story and the stranger's welcome are past, the tracker shows the
-// quest walked; its lines are said one scene after another (questWatch.ts), in the keeper's own screen where it is
-// open and the keeper says the scene alone, else in the dialogue box; a counter that a talk goal of the task names (or
-// whose keeper offers the quest) offers to speak with its keeper, whose screen it opens; the HUD marks where the task's
-// next goal stands and the held map the nodes its goals name; a varied step's figures and ward stand in the world
+// The houses' roads in the browser, and the story walked beside them from the pledge: once the prologue and the
+// welcome are past, the tracker shows the active quest (the road's until the story is made active); each lane's lines
+// are said one scene after another (questWatch.ts), in the keeper's screen or the dialogue box; a counter a talk goal
+// names (or whose keeper offers the quest) offers to speak with its keeper; the HUD marks where the task's next goal
+// stands and the held map the nodes its goals name; a varied step's figures and ward stand in the world
 // (questFigures.ts); and what a road gives is noticed at the foot of the screen (obtained.ts), and so is a house's
-// horde: its Art unbounded as it begins, and bound again as it ends. Each is the room's word read, never a judgement of
-// the page's own.
+// horde, unbounded and bound again. Each is the room's word read, never a judgement of the page's own.
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
 import type { MarkedFoe } from '../../combat/foePlate.ts';
 import type { Rider } from '../../combat/horseSounds.ts';
 import type { GearState } from '../../network/gearMessages.ts';
+import type { QuestState } from '../../network/questMessages.ts';
 import { forwardOf, poseOf } from '../../overworld/overworldCamera.ts';
 import { placeMarks } from '../../overworld/overworldMarks.ts';
 import type { CardAt, Cards } from '../../player/cards.ts';
@@ -71,6 +71,8 @@ const MARK_EDGES = { top: 96, foot: 160 } as const;
 
 export class Quests {
   private readonly watch: QuestWatch;
+  /** The story's lines, as the road's are watched (questWatch.ts). */
+  private readonly storyWatch: QuestWatch;
   private readonly voice: () => QuestVoice;
   private readonly cast: Cast;
   private readonly scenes: Readonly<Record<string, readonly Line[]>>;
@@ -115,6 +117,7 @@ export class Quests {
   ) {
     [this.cast, this.scenes, this.voice, this.now] = [parts.cast, parts.scenes, voice, now];
     this.watch = new QuestWatch(parts.kept ?? null, parts.account);
+    this.storyWatch = new QuestWatch(parts.kept ?? null, parts.account, true);
     this.forge = parts.forge ?? null;
     this.notify = parts.notify ?? notify;
   }
@@ -172,11 +175,13 @@ export class Quests {
    *  none is and nothing holds the view. */
   frame(seconds: number, past: boolean, held: boolean, fighting = false): void {
     this.past = past;
-    const news = this.watch.look(this.gear, past);
-    this.waiting.push(...news.scenes);
-    // A moment's line waiting or being said already is not said twice: the player hears it once for the moment.
-    for (const line of news.moments) if (line !== this.saying && !this.waiting.includes(line)) this.waiting.push(line);
-    this.notify(...news.notices);
+    for (const news of [this.watch.look(this.gear, past), this.storyWatch.look(this.gear, past)]) {
+      this.waiting.push(...news.scenes);
+      // A moment's line waiting or being said already is not said twice: the player hears it once for the moment.
+      for (const line of news.moments)
+        if (line !== this.saying && !this.waiting.includes(line)) this.waiting.push(line);
+      this.notify(...news.notices);
+    }
     // While a screen stands over the view, only a scene its keeper says alone is said, in their screen.
     const head = this.saying === null ? this.waiting[0] : undefined;
     const onScreen = head !== undefined && held ? sayInScreen(this.scenes[head] ?? []) : null;
@@ -207,8 +212,14 @@ export class Quests {
   guide(standing: Standing, chart: Chart, past = this.past): Guide {
     this.past = past;
     const where = { ...standing, marked: this.goalAt };
-    this.guided = this.past ? guideOf(this.gear?.quest, where, chart) : { at: null, notes: [] };
+    this.guided = this.past ? guideOf(this.active(this.gear), where, chart) : { at: null, notes: [] };
     return this.guided;
+  }
+
+  /** The lane of the active quest in a word (`activeOf`): the road's, until the player makes the story active. */
+  private active(gear: GearState | null): QuestState | undefined {
+    const [road, story] = [gear?.quest, gear?.story];
+    return activeOf(underWay(road, story)) === walked(story)?.quest.id ? story : road;
   }
 
   /** The step's figures on horseback as last drawn (`cards`), for their hooves to be heard. */
@@ -216,15 +227,13 @@ export class Quests {
     return this.riding;
   }
 
-  /** What the tracker shows: the quest walked while it is the active one (`activeQuest.ts`), once the story and the
-   *  welcome are past, each step with its way, and a lesson's step its keys as bound now on the keys or the pad played
-   *  last. */
+  /** What the tracker shows: the active quest (`activeQuest.ts`), the road's walked or the story's once the player
+   *  makes it active, once the story and the welcome are past, each step with its way, and a lesson's step its keys as
+   *  bound now on the keys or the pad played last. */
   get tracked(): Quest | null {
     const horsed = !this.gear || worn(this.gear, MOUNT_SLOT) !== undefined;
-    const state = this.gear?.quest;
-    // The quest walked shows while it is the active one: the rules send only its steps.
-    const active = activeOf(underWay(state)) === walked(state)?.quest.id;
-    const tracked = this.past && active ? trackedOf(state, (this.now() - this.heardAt) / 1000, horsed) : null;
+    const state = this.active(this.gear);
+    const tracked = this.past ? trackedOf(state, (this.now() - this.heardAt) / 1000, horsed) : null;
     if (!tracked) return null;
     const { notes } = this.guided;
     const goals = walked(state)?.task.goals ?? [];
@@ -240,12 +249,12 @@ export class Quests {
 
   /** The nodes the task's goals name, for the held map. */
   get nodes(): string[] {
-    return this.past ? goalNodes(this.gear?.quest) : [];
+    return this.past ? goalNodes(this.active(this.gear)) : [];
   }
 
   /** Where the task's next goal with a place stands in the player's room, x and y; null where none is here. */
   get goalAt(): readonly [number, number] | null {
-    const where = this.past ? this.here?.quest?.at : null;
+    const where = this.past ? this.active(this.here)?.at : null;
     return where ? [where[0], where[1]] : null;
   }
 
@@ -253,14 +262,15 @@ export class Quests {
    *  and the welcome are past: a step of the quest walked asks to speak with them (or to acquire it from them), as
    *  `speak` answers, or to buy one of their wares. */
   wants(counter: string): boolean {
-    return this.speak(counter) !== null || (this.past && buyAt(this.gear?.quest, counter));
+    const buys = [this.gear?.quest, this.gear?.story].some((lane) => buyAt(lane, counter));
+    return this.speak(counter) !== null || (this.past && buys);
   }
 
   /** What E does at the counter of a station of kind `counter` (its offer's view), while a talk goal of the task names
    *  it, or its keeper offers the quest walked: "Speak with" its keeper, opening their screen, where the word is asked
    *  of the room and its lines said (npc/npcScreen.ts). Null otherwise, so the counter opens as before. */
   speak(counter: string): Use | null {
-    const goal = this.past ? talkAt(this.gear?.quest, counter) : null;
+    const goal = this.past ? (talkAt(this.gear?.quest, counter) ?? talkAt(this.gear?.story, counter)) : null;
     const keeper = keeperOf(counter);
     if (!goal || !keeper) return null;
     const name = this.cast.speakers[keeper.speaker]?.name ?? keeper.title;

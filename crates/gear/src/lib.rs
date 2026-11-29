@@ -157,6 +157,8 @@ mod shared_tests;
 #[cfg(test)]
 mod source_tests;
 #[cfg(test)]
+mod story_lane_tests;
+#[cfg(test)]
 mod vestige_tests;
 #[cfg(test)]
 mod welcome_tests;

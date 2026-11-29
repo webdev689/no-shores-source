@@ -1,12 +1,18 @@
 //! What the houses' roads and the opening give as their tasks are done (`quests.rs`): Aurem, a keeper's gift, the
 //! first horse and ship, and of a house's Art the Art, its Tenets and fragments to choose; and the first ship and
-//! horse handed to a save whose road has passed or left the task that gives them.
+//! horse handed to a save whose road has passed or left the task that gives them; and a task's piece of gear.
 
 use crate::arts::{EARNED_ART, EARNED_TENET_ONE, EARNED_TENET_TWO, FRAGMENTS, arts};
 use crate::character::Character;
+use crate::dice::Dice;
 use crate::factions::factions;
 use crate::horses::FIRST_HORSE;
-use crate::quests::{QuestDef, RewardDef, quests};
+use crate::item::NAMED_LEVEL;
+use crate::mail::{Posted, Source};
+use crate::quests::{PieceDef, QuestDef, RewardDef, quests};
+
+/// The stream a task's piece rolls its traits from, apart from every drop's.
+const PIECE_STREAM: u64 = 0x0070_6965_6365;
 
 impl Character {
     /// A task's or a goal's reward: its Aurem, a keeper's gift (`give_gift`), the Bay, worn where no horse is (never a
@@ -79,5 +85,22 @@ impl Character {
     pub(crate) fn horse_goal_left(&self) -> bool {
         let giving = |def: &QuestDef| def.tasks.iter().flat_map(|task| &task.goals).any(|goal| goal.reward.horse);
         quests().quests.iter().position(giving).is_some_and(|quest| self.quest_walked() != Some(quest))
+    }
+
+    /// Gives a task's piece of gear once a character, kept given by `key` ("quest/task") beside the keepers' gifts: of
+    /// its kind and rarity at the player's level, its traits rolled from the number it takes, carried, else in the
+    /// vault, else posted, never lost.
+    pub(crate) fn give_quest_piece(&mut self, key: String, piece: PieceDef) {
+        if self.quests.gifts.contains(&key) {
+            return;
+        }
+        self.quests.gifts.push(key);
+        let level = self.level().clamp(1, NAMED_LEVEL);
+        let dice = Dice { seed: PIECE_STREAM, tick: u64::from(self.id_to_take()), player: 0 };
+        let mut item = crate::vestige::rolled(0, piece.kind, piece.rarity, piece.kind.slot(), level, &dice);
+        item.element = crate::element::rolled(item.kind, item.rarity, &dice);
+        if !self.pick_up_item(item.clone()) {
+            self.post(Source::Gift, Posted::Item(item));
+        }
     }
 }

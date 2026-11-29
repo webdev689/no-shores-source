@@ -157,7 +157,7 @@ export class Journal {
     if (this.down && ui.clicked('timers-close')) this.toggle();
     if (this.focusing && ui.boxOf(this.focusing)) [this.focusing] = [null, ui.focusOn(this.focusing)];
     const wide = sizes.name > 1;
-    const cards = questCardsOf(gear?.quest);
+    const cards = questCardsOf(gear?.quest, undefined, gear?.story);
     const page: Node = {
       id: 'journal',
       width: 'grow',
