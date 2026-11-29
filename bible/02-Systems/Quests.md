@@ -144,7 +144,7 @@ one mission's clear, at its end, not one a task. A task's reward may give a piec
 or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
 rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
 given once whatever the place reads as. A save kept before the story walks it from its first task as it is read, its
-place kept by id as every quest's is. No story quest ships yet; the rules, the room and the wire are each tested with
+place kept by id as every quest's is. The rules, the room and the wire are each tested with a story quest of
 a test's own (`quests_with`, and `Room::set_quest_defs` for a room).
 
 ## The opening

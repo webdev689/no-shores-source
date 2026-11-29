@@ -1,6 +1,6 @@
 //! The story beside the road in a room: a story task's group stands for a pledged player on it as a road's does, its
 //! kills count for the story, its place is reached, and the room marks where the story's next goal stands apart from
-//! the road's. No story quest ships yet, so the test walks its own (`gear::quests::quests_with`).
+//! the road's, on a story quest of the test's own (`gear::quests::quests_with`).
 
 use super::quests_tests::{group_goal, joined, living, node_room, run, shoot_dead, stand_at};
 use crate::garrison::garrison_tests::run_baked;

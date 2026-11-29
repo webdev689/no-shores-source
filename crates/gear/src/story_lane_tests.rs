@@ -1,6 +1,6 @@
 //! The story walked beside the house's road, from the pledge: both lanes told of what the player does, a story quest
 //! paying one mission's clear at its end and its piece once, a save already pledged given the story's first task, and
-//! what a story quest may not hold. No story quest ships yet, so each test walks its own (`quests_with`).
+//! what a story quest may not hold, each on a story quest of the test's own (`quests_with`).
 
 use crate::asks::{Here, Refusal};
 use crate::character::Character;
@@ -15,7 +15,8 @@ fn story() -> serde_json::Value {
     serde_json::json!({
         "id": "fixture-story", "name": "Fixture story", "faction": 0, "story": true, "begin": "fixtureBegin",
         "tasks": [
-            { "id": "hear", "task": "Fixture hear", "goals": [{ "kind": "talk", "to": "stranger", "text": "Fixture talk" }] },
+            { "id": "hear", "task": "Fixture hear",
+              "goals": [{ "kind": "talk", "to": "stranger", "text": "Fixture talk" }] },
             { "id": "fight", "task": "Fixture fight", "goals": [{ "kind": "kill", "text": "Fixture foes", "count": 2 }],
               "reward": { "aurem": 5, "piece": { "kind": "sword", "rarity": "rare" } } }
         ]
@@ -51,6 +52,10 @@ fn the_story_is_walked_beside_the_road_from_the_pledge_and_both_lanes_count_what
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
     assert_eq!(character.walked_in(defs, Lane::Story), None, "no story before the pledge");
     assert_eq!(character.walked_in(defs, Lane::Road), character.quest_walked(), "the opening, never the story");
+    let opening = defs.quests[0].id.clone();
+    character.quests.roads.get_mut(&opening).expect("the opening").done = true;
+    assert_eq!(character.walked_in(defs, Lane::Road), None, "the opening done unpledged: the story is no road");
+    character.quests.roads.get_mut(&opening).expect("the opening").done = false;
     character.allegiance.pledge = 1;
     let road = character.walked_in(defs, Lane::Road);
     assert!(road.is_some_and(|road| road != story), "the house's road walked still");
@@ -140,4 +145,20 @@ fn a_story_quest_is_every_houses_offered_by_none_with_no_varied_step_lesson_gift
     }
     let piece = serde_json::json!({ "piece": { "kind": "sword", "rarity": "rare" } });
     assert!(!wrong(&|quest| quest["tasks"][1]["goals"][0]["reward"] = piece.clone()).is_empty(), "a goal's piece");
+}
+
+#[test]
+fn a_piece_worn_before_a_story_task_asks_it_counts_as_the_task_begins() {
+    let mut quest = story();
+    quest["tasks"][1] = serde_json::json!({ "id": "dress", "task": "Fixture dress",
+        "goals": [{ "kind": "wear", "text": "Fixture torso", "slot": "torso" }] });
+    let defs = quests_with(&[quest.to_string()]);
+    let mut character = pledged_past_the_roads(defs);
+    let torso = crate::item::Item::new(0, Kind::Torso, Rarity::Magic, 1, crate::kinds::Slot::Torso);
+    let id = character.take_id();
+    character
+        .items
+        .insert(id, (crate::item::Item { id, ..torso }, crate::character::At::Worn(crate::kinds::Slot::Torso)));
+    character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
+    assert!(character.quests.roads["fixture-story"].done, "the torso worn met the next task as it began");
 }

@@ -252,7 +252,8 @@ function greet(context: MenuContext, kind: FigureKind): void {
     return;
   }
   const column = COUNTERS[kind];
-  if (column !== undefined && talkAt(state, kind)) return context.ask({ kind: ASKS.speakWith, column });
+  const asked = talkAt(state, kind) ?? talkAt(context.gear.story, kind);
+  if (column !== undefined && asked) return context.ask({ kind: ASKS.speakWith, column });
   keeperSays(kind, 'Hello');
 }
 

@@ -450,8 +450,7 @@ pub fn quests() -> &'static QuestsDef {
 }
 
 /// The file's quests with `more` (each a quest's JSON) appended after them, read and kept for as long as the file's:
-/// the rig a test's own story quests are walked on, by the rules, a room (`Room::set_quest_defs`) and the wire alike,
-/// since no story quest ships yet.
+/// the rig a test's own story quests are walked on, by the rules, a room (`Room::set_quest_defs`) and the wire alike.
 ///
 /// # Panics
 ///

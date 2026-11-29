@@ -18,6 +18,7 @@ import { CARDS_A_PAGE, type QuestCard, bountyColumnOf, questCardsOf } from './jo
 import type { QuestState } from '../network/questMessages.ts';
 import { bookCard, questCardNode } from './quests/questCard.ts';
 import { activeOf, makeActive } from './quests/activeQuest.ts';
+import { QUESTS } from './quests/questBook.ts';
 import type { PlainContext } from './menuPage.ts';
 
 /** What the Journal reads: the day's and the week's activities, and the last word of the character any room sent. */
@@ -275,7 +276,10 @@ export class Journal {
       };
     const shown = cards.slice(this.pageAt * CARDS_A_PAGE, (this.pageAt + 1) * CARDS_A_PAGE);
     for (const card of shown) if (!card.done && ui.clicked(`quest-${card.id}`)) makeActive(card.id);
-    const active = activeOf(cards.filter((card) => !card.done).map((card) => card.id));
+    // The road's card comes first, wherever the file puts the story, so the tracker and the Journal agree.
+    const story = (id: string) => Number(QUESTS.find((quest) => quest.id === id)?.story === true);
+    const ids = cards.filter((card) => !card.done).map((card) => card.id);
+    const active = activeOf(ids.sort((one, two) => story(one) - story(two)));
     const perRow = twoColumns ? 2 : 1;
     const rows: Child[] = [];
     for (let first = 0; first < shown.length; first += perRow) {

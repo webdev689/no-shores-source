@@ -424,43 +424,48 @@ impl Character {
         }
         self.find_lore_due(crate::lore::lore());
         // The next task counts the pieces held as it begins, whatever met this one: a docking as much as an ask.
-        self.tell_held();
+        self.tell_held_in(defs);
         true
     }
 
-    /// Tells the quest walked of every piece worn but plain clothes, and of every slot a smith has sold a piece for, so
-    /// a piece bought or put on before its task was reached counts once it is; and, to a use goal, of a gift used
+    /// Tells the quests walked of every piece worn but plain clothes, and of every slot a smith has sold a piece for,
+    /// so a piece bought or put on before its task was reached counts once it is; and, to a use goal, of a gift used
     /// before it: the Mage's Vestige no longer held sealed, the Postmaster's letter no longer in the mail, a cloak held
     /// out of the vault, and a dye worn other than the one every player starts in.
     pub(crate) fn tell_held(&mut self) {
+        self.tell_held_in(quests());
+    }
+
+    /// Tells both lanes among a file's quests of the pieces held (`tell_held`).
+    fn tell_held_in(&mut self, defs: &'static QuestsDef) {
         // Told again until nothing more counts: a task met here may reach one the pieces held already meet.
         loop {
-            let asks = |kind| self.goals_unmet().any(|(_, goal)| goal.kind() == kind);
+            let asks = |kind| LANES.iter().any(|lane| self.unmet_in(defs, *lane).any(|(_, goal)| goal.kind() == kind));
             let (wear, buy) = (asks(GoalKind::Wear), asks(GoalKind::Buy));
             let mut told = false;
             if asks(GoalKind::Use) {
                 let gift = |vestige: &Vestige, slot| vestige.slot == slot && vestige.rarity == GIFT_VESTIGE;
                 if !self.vestiges.values().any(|(vestige, _)| gift(vestige, MAGES_SLOT)) {
-                    told |= self.tell(&Event::Used(UseAct::Identify));
+                    told |= self.tell_in(defs, &Event::Used(UseAct::Identify));
                 }
                 if !self.mail.iter().any(|letter| letter.vestige.as_ref().is_some_and(|it| gift(it, POSTMASTERS_SLOT)))
                 {
-                    told |= self.tell(&Event::Used(UseAct::Letter));
+                    told |= self.tell_in(defs, &Event::Used(UseAct::Letter));
                 }
                 if self.items.values().any(|(item, at)| item.kind.slot() == Slot::Cloak && *at != At::Vault) {
-                    told |= self.tell(&Event::Used(UseAct::Withdraw));
+                    told |= self.tell_in(defs, &Event::Used(UseAct::Withdraw));
                 }
                 if self.cosmetics.dye != crate::cosmetics::starting(crate::cosmetics::CosmeticKind::Dye) {
-                    told |= self.tell(&Event::Used(UseAct::Dye));
+                    told |= self.tell_in(defs, &Event::Used(UseAct::Dye));
                 }
             }
             for slot in Slot::VESTIGE {
                 // Plain clothes are not what a wear goal asks put on: armour of the player's own.
                 if wear && self.worn(slot).is_some_and(|item| !item.plain) {
-                    told |= self.tell(&Event::Worn(slot));
+                    told |= self.tell_in(defs, &Event::Worn(slot));
                 }
                 if buy && self.quests.bought.contains(&slot) {
-                    told |= self.tell(&Event::Bought(slot));
+                    told |= self.tell_in(defs, &Event::Bought(slot));
                 }
             }
             if !told {
