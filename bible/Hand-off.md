@@ -10,11 +10,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Open pull requests
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
-- #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #270 A test holds the accounts' health answer to the deploy's commit
-- #281 The dungeon's map is held in the hands on the held map's parchment, still in 3D
-- #283 A big fight reads only the boxes near each look, ray and step, in the page and the room
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -163,6 +159,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   nothing); a passage Hold's ring can stand a mouth 5.5 m off under ground; a lamp's zone whose 64 seeds all miss
   lays its lamp unchecked; a vein's gathers each call a wave, never waiting.
 - **The sea's polish (#254, #267)**: tested offline only, not yet seen on a real GPU or played by hand.
+- **The dungeon's map on the held parchment (#281)** and **the drops on the ground (#251)**: tested offline only, not
+  yet seen on a real GPU or played by hand; no picture of the map raised yet, the parchment's art being on R2.
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.

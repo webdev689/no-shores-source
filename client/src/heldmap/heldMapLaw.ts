@@ -194,3 +194,14 @@ export function routeOf(points: readonly (readonly [number, number])[], most: nu
   });
   return out;
 }
+
+/** The gauntlets' fidget: the fingers of each hand flex in turn, every few seconds, a frame each twelfth of a
+ *  second. */
+const FIDGET = { every: 6, frameS: 1 / 12 } as const;
+
+/** The gauntlets' frame of `frames` at `clock` seconds: at rest, but for a flex of each hand's fingers every few
+ *  seconds. */
+export function fidgetFrame(clock: number, frames: number): number {
+  const frame = Math.floor((clock % FIDGET.every) / FIDGET.frameS);
+  return frame < frames ? frame : 0;
+}
