@@ -13,11 +13,12 @@ import { perfZone, PERF, timedEncoder } from '../perfMeter.ts';
 import { sceneScale, sceneSize } from './renderScale.ts';
 import { Upscale } from './upscale.ts';
 import { ShadowMap } from '../shadow.ts';
+import { BreachSky } from './breachSky.ts';
 import { type Lamp, type SkyLook, skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
 
-/** The dark past the farthest torch's reach, where nothing is drawn (a Breach's run's sky's fog, so its far pieces
- *  fade into it). */
+/** The dark past the farthest torch's reach, where nothing is drawn; a Breach's run draws its own sky over it
+ *  (`BreachSky`). */
 export const DARK_RGB = [0.01, 0.01, 0.015] as const;
 const DARK: GPUColor = [...DARK_RGB, 1];
 
@@ -27,6 +28,7 @@ export class DungeonScene {
   private readonly light: LightLayer;
   private readonly drain: DrainView;
   private readonly upscale: Upscale;
+  private breachSky: BreachSky | null = null;
   private targets: {
     colour: GPUTexture;
     multidepth: GPUTexture;
@@ -86,6 +88,8 @@ export class DungeonScene {
         depthStoreOp: 'store',
       },
     });
+    // Under a Breach's run's sky (it has a reach to fade into), its sky first, behind all.
+    if ((sky.look.darkM ?? 0) > 0) (this.breachSky ??= new BreachSky(this.gpu)).drawInto(pass, fromEye, time);
     const none = ShadowMap.none(this.gpu);
     for (const drawer of drawers) drawer.drawInto(pass, fromEye, shot, time, none);
     pass.end();
