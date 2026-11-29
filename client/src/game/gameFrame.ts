@@ -55,7 +55,7 @@ import { HULLS } from '../water/hullMask.ts';
 import { chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts';
-import { FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
+import { aheadTaken, FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
 
 /** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
  *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
@@ -467,7 +467,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const seconds = Math.min(FRAME_MOST_S, elapsed);
     late = lateSeconds(elapsed);
     last = now;
-    clock += seconds;
+    clock += seconds + aheadTaken();
     drain.step(seconds);
     const windowUp = gearTakesKeys() || creationOpen() || charactersOpen() || socialUp();
     // The open chat's field has the keys as a window's would, and the pad plays nothing of the game's under it.

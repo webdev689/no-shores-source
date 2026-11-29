@@ -40,7 +40,7 @@ export const LIGHT_KINDS = {
   daylight: { colour: [1.1, 1.2, 1.35], reach: 14, flicker: 0 },
   water: { colour: [0.22, 0.55, 0.6], reach: 5, flicker: 0, breath: 0.25, gleams: false },
   rune: { colour: [0.85, 0.4, 1.4], reach: 6, flicker: 0, breath: 1 },
-  hum: { colour: [1.1, 1.55, 2.4], reach: 5.5, flicker: 0, breath: 1 },
+  hum: { colour: [1.2, 1.75, 2.8], reach: 6.5, flicker: 0, breath: 1 },
 } as const satisfies Record<string, Burning>;
 
 /** A cold torch: no light and no reach. */
@@ -78,6 +78,15 @@ export const MOODS: Readonly<Record<StyleKey, Colour>> = {
   chalk: [0.26, 0.25, 0.22],
   barrow: [0.17, 0.22, 0.2],
 };
+
+/** A story mission's dig (its last block, in the mines' look) wears a darker mood than the mines' dusty brown: the
+ *  floor away from the pit's cold light stays dark, warm only where the Tithe's lantern reaches. */
+export const DIG_MOOD: Colour = [0.075, 0.07, 0.065];
+
+/** The faint light everywhere in a look of `layout`: its style's mood, the dig's own in a story mission's mines. */
+export function moodOf(layout: Pick<DungeonLayout, 'mission'>, style: StyleKey): Colour {
+  return layout.mission && style === 'mines' ? DIG_MOOD : MOODS[style];
+}
 
 /** Set in a cell's word for rock, over its look; and from JOINS_SHIFT the bits of the joins the cell lies in
  *  (`dungeonSpaces.ts`), a space's join bits moved there from STOREY_BITS. */
@@ -123,7 +132,7 @@ export const EYES_GLOW: Colour = [1.1, 0.55, 0.12];
  *  colour), its oiled canvas and its rope, lit as a surface; and the cold light under its canvas, burning as its
  *  colour. */
 export const FROST: Colour = [0.7, 0.84, 1];
-export const CANVAS: Colour = [0.3, 0.27, 0.2];
+export const CANVAS: Colour = [0.27, 0.24, 0.17];
 export const ROPE: Colour = [0.42, 0.33, 0.21];
 /** The dig's iron, blackened with use: a pick's head, a shovel's blade, a cart's wheels, a lantern's frame. */
 export const SOOT: Colour = [0.1, 0.095, 0.09];

@@ -5,7 +5,7 @@
 // great pit under staked tarpaulins, a cold light under their edges, the ledgers and crates by it. Each is drawn from
 // where it stands (`kitHash`), so every machine lays the same.
 import { CORRIDOR, type DungeonLayout } from './dungeonLayout.ts';
-import { centreOf, columnRow, isOpen, rockOn, SIDES, stepOf, wallPoint, wayTurns } from './dungeonCells.ts';
+import { besideCell, centreOf, columnRow, isOpen, rockOn, SIDES, stepOf, wallPoint, wayTurns } from './dungeonCells.ts';
 import { ceilingHeights } from './dungeonCeilings.ts';
 import { kitHash } from './dungeonKits.ts';
 import { type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
@@ -70,6 +70,9 @@ export interface Pit {
   readonly crates: readonly (readonly [model: number, x: number, y: number, yaw: number, stacked: number])[];
   readonly lectern: readonly [x: number, y: number, yaw: number];
   readonly post: Flat;
+  /** The corner of the canvas that has slipped, turned back off the pit, east and south of its middle (each 1 or
+   *  -1): the one toward the chamber's way in, so the hollow is glimpsed from there. */
+  readonly slipped: Flat;
 }
 
 /** One storey of the dig, every height from its own floor. */
@@ -349,7 +352,27 @@ function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
     ],
     lectern: [lectern[0], lectern[1], yaw],
     post: edge(reach + 0.7, 0.7),
+    slipped: slippedOf(plane, whole.end, middle),
   };
+}
+
+/** The canvas's corner toward the chamber's way in: the middle of the cells the end room opens onto, else its
+ *  south-east. */
+function slippedOf(plane: StoreyPlane, end: number, middle: Flat): Flat {
+  const { layout } = plane;
+  const doors: Flat[] = [];
+  layout.cells.forEach((room, cell) => {
+    if (room !== end) return;
+    for (const side of SIDES) {
+      const beside = besideCell(layout, cell, side);
+      if (beside !== null && isOpen(layout, beside) && layout.cells[beside] !== end)
+        doors.push(centreOf(layout, beside));
+    }
+  });
+  const [east, south] = doors.reduce(([sumX, sumY], [x, y]) => [sumX + x - middle[0], sumY + y - middle[1]], [
+    0, 0,
+  ] as readonly [number, number]);
+  return [east < 0 ? -1 : 1, south < 0 ? -1 : 1];
 }
 
 /** The feet of the shear legs over the pit, round it at its far reach, each leg leaning to their head 3.2 m over its
@@ -364,22 +387,24 @@ export function shearFeet(pit: Pit): readonly Point[] {
   ]);
 }
 
-/** How deep the pit's hollow falls under its floor (m), and how far in from its kerb, and how high over its floor,
- *  each seep of its cold light shines from under the canvas's edge. */
+/** How deep the pit's hollow falls under its floor (m), and how far out past its edge, and how high over its floor,
+ *  each seep of its cold light shines from under the canvas's hem: low and just out, so it pools on the floor round
+ *  the kerb and lights the canvas's underside and the legs of those standing by it. */
 export const PIT_DEEP_M = 3.2;
-export const SEEP_IN_M = 0.15;
-export const SEEP_UP_M = 0.42;
+export const SEEP_OUT_M = 0.3;
+export const SEEP_UP_M = 0.22;
 
-/** The pit's cold lights: one seeping from under the middle of each edge of its canvas, low, and one down in its
- *  hollow lighting the walls the gaps show; every height absolute. */
+/** The pit's cold lights: two seeping from under each edge of its canvas, low, and one down in its hollow lighting
+ *  the walls the gaps show; every height absolute. */
 function seepsOf(pit: Pit, floor: number): Point[] {
   const [x, y] = pit.at;
   const [halfX, halfY] = pit.half;
-  const edges: Point[] = [
-    [x - halfX + SEEP_IN_M, y, floor + SEEP_UP_M],
-    [x + halfX - SEEP_IN_M, y, floor + SEEP_UP_M],
-    [x, y - halfY + SEEP_IN_M, floor + SEEP_UP_M],
-    [x, y + halfY - SEEP_IN_M, floor + SEEP_UP_M],
-  ];
+  const [outX, outY] = [halfX + SEEP_OUT_M, halfY + SEEP_OUT_M];
+  const edges = [-1, 1].flatMap((side) =>
+    [-0.45, 0.45].flatMap((along): Point[] => [
+      [x + side * outX, y + along * halfY * 2 * 0.6, floor + SEEP_UP_M],
+      [x + along * halfX * 2 * 0.6, y + side * outY, floor + SEEP_UP_M],
+    ]),
+  );
   return [...edges, [x, y, floor - PIT_DEEP_M * 0.4]];
 }

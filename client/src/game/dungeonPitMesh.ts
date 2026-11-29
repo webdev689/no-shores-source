@@ -11,13 +11,14 @@ import type { PropTable } from '../models/tables.ts';
 import { propModel } from '../models/props.ts';
 import { LEDGER_PROPS, PIT_DEEP_M, POST_ARM_M, POST_LAMP_M, type Pit, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { beam, digLantern, drawer, SOOT, standing, stone } from './dungeonDigShapes.ts';
+import { CANVAS, canvas } from './dungeonCanvas.ts';
 
 type Point = readonly [number, number, number];
 type Picture = readonly [number, number];
 
-/** How the canvas rides over the pit: how far past the kerb its edge reaches, how high its edge is lifted off the kerb
- *  at most, and how high over the floor each sheet's middle is drawn up (m). */
-const CANVAS = { past: 0.12, lift: 0.14, sheets: [0.85, 1.05, 0.9] } as const;
+/** How far along its wall from the slipped corner the ladder stands (m): inside the gap the corner leaves, so from
+ *  the kerb beside it the ladder is seen going down. */
+export const LADDER_IN_M = 0.85;
 /** The kerb: how wide its timbers are (m). */
 const KERB_WIDE_M = 0.24;
 
@@ -26,6 +27,7 @@ export function pitMesh(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Pi
   hollow(mesh, found, timber, rock);
   kerb(mesh, found, timber, rock);
   canvas(mesh, found, timber);
+  thread(mesh, found);
   shearLegs(mesh, found, timber);
   ledgers(mesh, found, timber, props);
 }
@@ -58,7 +60,7 @@ const lerp = (from: Point, to: Point, share: number): Point => [
 const atHeight = (point: Point, up: number): Point => [point[0], point[1], up];
 
 /** The hollow: rock walls falling away from the floor's edge to a bottom lost in the cold light, shored with planks
- *  across them, and a ladder down its west wall. */
+ *  across them, and a ladder down the wall by the canvas's slipped corner, so the gap there shows it going down. */
 function hollow(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): void {
   const deep = -PIT_DEEP_M;
   // Its bottom is the cold light itself, too deep to make out: what lies there is never shown.
@@ -83,16 +85,16 @@ function hollow(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): 
     [0, 0, 1],
     deep,
   );
-  // The ladder leans on the west wall, its feet out from it on the bottom, its head at the kerb.
-  for (const rail of [-0.22, 0.22]) {
-    const foot: Point = [x - halfX + 0.75, y + rail, deep];
-    const head: Point = [x - halfX + 0.12, y + rail, 0.35];
-    beam(mesh, timber, foot, head, 0.07, 0.07);
-  }
+  // The ladder leans on the east or west wall by the slipped corner, its feet out from it on the bottom, its head at
+  // the kerb.
+  const [slipX, slipY] = found.slipped;
+  const [wall, along] = [x + slipX * halfX, y + slipY * Math.max(0, halfY - LADDER_IN_M)];
+  const [footAt, headAt] = [wall - slipX * 0.75, wall - slipX * 0.12];
+  for (const rail of [-0.22, 0.22])
+    beam(mesh, timber, [footAt, along + rail, deep], [headAt, along + rail, 0.35], 0.07, 0.07);
   for (let rung = 1; rung < 11; rung++) {
-    const share = rung / 11;
-    const middle = lerp([x - halfX + 0.75, y, deep], [x - halfX + 0.12, y, 0.35], share);
-    beam(mesh, timber, [middle[0], y - 0.22, middle[2]], [middle[0], y + 0.22, middle[2]], 0.05, 0.05);
+    const middle = lerp([footAt, along, deep], [headAt, along, 0.35], rung / 11);
+    beam(mesh, timber, [middle[0], along - 0.22, middle[2]], [middle[0], along + 0.22, middle[2]], 0.05, 0.05);
   }
 }
 
@@ -131,58 +133,9 @@ function kerb(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): vo
     }
 }
 
-/** The canvas: three sheets across the pit, each drawn up over a frame in its middle and resting on the kerb at its
- *  edges, lifted off it here and there so the cold light seeps out under them; drawn on both faces, so the light
- *  under it lights its underside. Ropes are thrown over it and staked out round the pit. */
-function canvas(mesh: MeshBuilder, found: Pit, timber: Picture): void {
-  const [x, y] = found.at;
-  const [halfX, halfY] = [found.half[0] + CANVAS.past, found.half[1] + CANVAS.past];
-  const cloth: Picture = [COLOUR.canvas, 0];
-  const rope: Picture = [COLOUR.rope, 0];
-  const grid = 6;
-  // How far the edge stands off the kerb along it: waves, so it lifts in a few places and lies in others.
-  const lifted = (along: number) => CANVAS.lift * Math.max(0, Math.sin(along * 9.1 + x) * 0.6 + 0.5);
-  CANVAS.sheets.forEach((rise, sheet) => {
-    const [westShare, eastShare] = [sheet / 3 - 0.03, (sheet + 1) / 3 + 0.03];
-    const point = (column: number, row: number): Point => {
-      const east = westShare + ((eastShare - westShare) * column) / grid;
-      const south = row / grid;
-      const [acrossX, acrossY] = [(east - 0.5) * 2, (south - 0.5) * 2];
-      const dome = Math.max(0, 1 - acrossY * acrossY) * Math.max(0, 1 - acrossX * acrossX * 0.85);
-      const rim = row === 0 || row === grid ? lifted(east * 3 + sheet) : 0;
-      const ends = (sheet === 0 && column === 0) || (sheet === 2 && column === grid) ? lifted(south * 3) : 0;
-      const base = found.kerb + 0.03 + rim + ends;
-      return [x - halfX + east * 2 * halfX, y - halfY + south * 2 * halfY, base + (rise - found.kerb) * dome];
-    };
-    for (let column = 0; column < grid; column++)
-      for (let row = 0; row < grid; row++) {
-        const corners = [
-          point(column, row),
-          point(column + 1, row),
-          point(column + 1, row + 1),
-          point(column, row + 1),
-        ];
-        const [first, second, third] = corners as [Point, Point, Point];
-        const up = normalOf(first, second, third);
-        face(mesh, cloth, corners, up, 0.3);
-        face(mesh, cloth, corners, [-up[0], -up[1], -up[2]], 0.3);
-      }
-    for (const row of [1, 3, 5])
-      for (let column = 0; column < grid; column++)
-        beam(mesh, rope, lift(point(column, row), 0.03), lift(point(column + 1, row), 0.03), 0.03, 0.03);
-    // The sheet's skirt hanging over the kerb's outer face at its two long edges, short of the floor.
-    for (const row of [0, grid]) {
-      const out = row === 0 ? -1 : 1;
-      for (let column = 0; column < grid; column++) {
-        const [from, to] = [point(column, row), point(column + 1, row)];
-        const skirt = (corner: Point, drop: number): Point => [corner[0], corner[1] + out * 0.02, corner[2] - drop];
-        const corners = [from, to, skirt(to, 0.3), skirt(from, 0.3)];
-        face(mesh, cloth, corners, [0, out, 0], 0.3);
-        face(mesh, cloth, corners, [0, -out, 0], 0.3);
-      }
-    }
-  });
-  // A thread of the cold light along the kerb's inner edge, where it pours up out of the hollow.
+/** A thread of the cold light along the kerb's inner edge under the canvas, where it pours up out of the hollow: seen
+ *  where the canvas stands off the kerb, and at the slipped corner. */
+function thread(mesh: MeshBuilder, found: Pit): void {
   for (const [from, to, out] of sides(found, -KERB_WIDE_M - 0.02))
     face(
       mesh,
@@ -196,25 +149,7 @@ function canvas(mesh: MeshBuilder, found: Pit, timber: Picture): void {
       out,
       found.kerb + CANVAS.lift,
     );
-  for (let stake = 0; stake < 12; stake++) {
-    const turn = (stake / 12) * Math.PI * 2 + 0.2;
-    const reach = Math.min(halfX / Math.abs(Math.cos(turn) || 1e-6), halfY / Math.abs(Math.sin(turn) || 1e-6));
-    const edge: Point = [x + Math.cos(turn) * reach, y + Math.sin(turn) * reach, found.kerb + 0.08];
-    const peg: Point = [x + Math.cos(turn) * (reach + 0.7), y + Math.sin(turn) * (reach + 0.7), 0];
-    beam(mesh, timber, peg, [peg[0], peg[1], 0.3], 0.05, 0.05);
-    beam(mesh, rope, edge, [peg[0], peg[1], 0.26], 0.022, 0.022);
-  }
 }
-
-const normalOf = (first: Point, second: Point, third: Point): Point => {
-  const [oneX, oneY, oneZ] = [second[0] - first[0], second[1] - first[1], second[2] - first[2]];
-  const [twoX, twoY, twoZ] = [third[0] - first[0], third[1] - first[1], third[2] - first[2]];
-  const cross: Point = [oneY * twoZ - oneZ * twoY, oneZ * twoX - oneX * twoZ, oneX * twoY - oneY * twoX];
-  const length = Math.hypot(...cross) || 1;
-  const sign = cross[2] < 0 ? -1 : 1;
-  return [(cross[0] / length) * sign, (cross[1] / length) * sign, (cross[2] / length) * sign];
-};
-const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] + up];
 
 /** Shear legs over the pit, a block hung from their head and its rope going down under the canvas. */
 function shearLegs(mesh: MeshBuilder, found: Pit, timber: Picture): void {

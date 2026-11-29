@@ -198,7 +198,7 @@ impl Room {
                         && (at[2] - fight.floor).abs() < STOREY_M / 2.0
                 };
                 if living.iter().any(inside) {
-                    mission.fights[nth].post = self.stand_fight(&mission.fights[nth], living.len());
+                    mission.fights[nth].post = self.stand_fight(&mission.fights[nth], &living);
                 }
                 continue;
             };
@@ -241,15 +241,25 @@ impl Room {
 
     /// Stands a fight at its post: its foes in turn, its own count and one more for every two of the `living`, at
     /// most WAVE_MOST, or its boss alone, at the island's levels, holding its post; and lays its checkpoint. Its post's
-    /// number, or none while the room's living foes leave no room for it.
-    fn stand_fight(&mut self, fight: &Fight, living: usize) -> Option<usize> {
-        let count = if fight.boss { 1 } else { (fight.foes.len() + living / 2).min(WAVE_MOST) };
+    /// number, or none while the room's living foes leave no room for it. A boss wakes turned to the nearest of the
+    /// `living` on his floor, the one who came onto it, so he faces them across his room.
+    fn stand_fight(&mut self, fight: &Fight, living: &[[f64; 3]]) -> Option<usize> {
+        let count = if fight.boss { 1 } else { (fight.foes.len() + living.len() / 2).min(WAVE_MOST) };
         if fight.foes.is_empty() || self.living_foes() + count > self.others_most() {
             return None;
         }
         let members = (0..count.min(fight.spots.len())).map(|nth| {
             let (number, rank) = fight.foes[nth % fight.foes.len()];
-            let [x, y, facing] = fight.spots[nth];
+            let [x, y, posted] = fight.spots[nth];
+            let on_floor = living.iter().filter(|at| (at[2] - fight.floor).abs() < STOREY_M / 2.0);
+            let nearest = on_floor.min_by(|one, two| {
+                let apart = |at: &&[f64; 3]| libm::hypot(at[0] - x, at[1] - y);
+                apart(one).total_cmp(&apart(two))
+            });
+            let facing = match nearest {
+                Some(at) if fight.boss => bearing([x, y], [at[0], at[1]]),
+                _ => posted,
+            };
             (number, rank, [x, y, fight.floor], facing)
         });
         let members: Vec<(u8, Rank, [f64; 3], f64)> = members.collect();

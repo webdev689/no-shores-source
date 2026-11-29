@@ -7,7 +7,8 @@ import { BRINGER } from '../network/arrivalMessages.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
 import { type Line, castOf } from '../speech/cast.ts';
 import type { Shot } from './camera.ts';
-import { BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
+import { acrossThePit, BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
+import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { MISSIONS } from './missions.ts';
 import { QUESTS } from './quests/questBook.ts';
@@ -59,9 +60,9 @@ test('Hask wakes as the dig is first seen with the story at his fight, the view 
   assert.deepEqual(standAt([dig[0], dig[1] + 3.5, dig[2]], 1.1), [], 'once');
   const held = moments.shot(OWN, 1 + LOOK.ease + 1);
   assert.notDeepEqual(held.eye, OWN.eye, 'the view is the look');
-  // From the pit's edge on the player's side, looking over it at him.
-  assert.ok(held.eye[1] > dig[1] + 1.5 && Math.abs(held.yaw) < 0.3, `across the pit: ${held.eye} ${held.yaw}`);
-  assert.ok(held.pitch > -0.3 && held.pitch < 0.4, 'at his head');
+  // From the pit's edge on the player's side, looking over it at him, turned round it a little to clear the legs.
+  assert.ok(held.eye[1] > dig[1] + 1 && Math.abs(held.yaw) < 0.6, `across the pit: ${held.eye} ${held.yaw}`);
+  assert.ok(held.pitch > -0.3 && held.pitch < 0.4, 'at him');
   // He comes on: the view eases back to the player's own.
   standAt([dig[0], dig[1] + 1, dig[2]], 3, [{ ...hask, at: [dig[0], dig[1] - 1.5, dig[2]] }]);
   standAt([dig[0], dig[1] + 1, dig[2]], 3 + LOOK.ease + 0.1, [{ ...hask, at: [dig[0], dig[1] - 1.5, dig[2]] }]);
@@ -242,4 +243,48 @@ test('a bout called while a scene is said goes unbarked and starts no wait; a ca
   quests.frame(0.1, true, true, true);
   quests.frame(0.1, true, false, true);
   assert.deepEqual(said, []);
+});
+
+test('the look frames him whole across the pit, every line to his helm, mace, shield and feet clear of the shear legs', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
+  const pit = storey.pit!;
+  const floor = storey.floor;
+  const reach = Math.max(...pit.half) + 1.2;
+  const legs = shearFeet(pit).map((foot) => [
+    [foot[0], foot[1], floor],
+    [pit.at[0], pit.at[1], floor + SHEAR_HEAD_M],
+  ]);
+  // How near a line passes a leg's middle, sampled finely along each.
+  const nearest = (from: readonly number[], to: readonly number[]) =>
+    Math.min(
+      ...legs.flatMap(([legFrom, legTo]) =>
+        Array.from({ length: 41 * 41 }, (_unused, nth) => {
+          const [one, two] = [Math.floor(nth / 41) / 40, (nth % 41) / 40];
+          return Math.hypot(
+            ...[0, 1, 2].map(
+              (axis) =>
+                from[axis]! +
+                (to[axis]! - from[axis]!) * one -
+                (legFrom[axis]! + (legTo[axis]! - legFrom[axis]!) * two),
+            ),
+          );
+        }),
+      ),
+    );
+  for (let side = 0; side < 8; side++) {
+    const turn = (side / 8) * Math.PI * 2;
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const boss = [pit.at[0] - cos * reach, pit.at[1] - sin * reach, floor] as const;
+    const feet = [pit.at[0] + cos * reach, pit.at[1] + sin * reach, floor] as const;
+    const shot = acrossThePit(OWN, layout, boss, feet);
+    const eyeTurn = Math.atan2(shot.eye[1] - pit.at[1], shot.eye[0] - pit.at[0]) - Math.atan2(-sin, -cos);
+    assert.ok(Math.abs(Math.atan2(Math.sin(eyeTurn), Math.cos(eyeTurn))) > LOOK.across - 1e-9, 'across from him');
+    for (const up of [0.1, 0.9, 1.6, 2.05])
+      assert.ok(
+        nearest(shot.eye, [boss[0], boss[1], boss[2] + up]) > 0.25,
+        `side ${side}: a leg across him at ${up} m`,
+      );
+  }
 });
