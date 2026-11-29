@@ -1469,7 +1469,7 @@ stand:
 - **The story's mission** ([[Mission 1 as Claude Builds It]], "The tile"): the Downs at dusk and the Grey Tithe's works
   over the cave mouth in a hillside, a timber head-frame and its winch wheel over the dark, lanterns on its legs, a cart
   of spoil on its rails, spoil heaped, a tally board on its post, two guards black against the cold light within, and
-  the Tithe's grey banner with its balance. Its name is the mission's ("Under the Downs"), its kind "Story mission", its
+  the Tithe's grey banner with its balance. Its name is the mission's ("Under the Downs"), its kind "Mission", its
   details its caves (Caverns of raw rock, then worked-out mines), its company and its landing. A click lands at the
   Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names
   (`content/quests/missions.json` `landing`, `missionLanding`), with no map to choose on.

@@ -264,7 +264,7 @@ export function depths(sheet: Sheet, random: () => number, style: string, tier: 
 export function missionWorks(sheet: Sheet, random: () => number): void {
   const { width, height } = sheet;
   const light = LIGHTS.dawn;
-  const horizon = Math.round(height * 0.52);
+  const horizon = Math.round(height * 0.4);
   sky(sheet, light, horizon);
   stars(sheet, random, light, Math.round(width * 0.5), horizon - 12);
   clouds(sheet, random, light, {
@@ -275,16 +275,16 @@ export function missionWorks(sheet: Sheet, random: () => number): void {
   });
   box(sheet, 0, horizon, width, height - horizon, light.ranges[1] ?? DARK);
   ranges(sheet, random, light, horizon);
-  const hill = ridge(random, width, height * 0.3, height * 0.46, 0.45).map(
+  const hill = ridge(random, width, height * 0.2, height * 0.34, 0.45).map(
     (rise, column) => rise + Math.abs(column - width * 0.42) * 0.25,
   );
   land(sheet, hill, '#0c1410', height);
   hill.forEach((rise, column) => dot(sheet, column, rise, '#2a3a2a'));
   const door: Door = {
     x: Math.round(width * 0.42),
-    foot: Math.round(height * 0.84),
+    foot: Math.round(height * 0.64),
     wide: Math.round(width * 0.11),
-    tall: Math.round(height * 0.27),
+    tall: Math.round(height * 0.24),
   };
   caveMouth(sheet, random, door, 0);
   // The dig's cold light under the dark, never what makes it.
