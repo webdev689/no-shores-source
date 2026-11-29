@@ -566,12 +566,24 @@ def _():
         sh('git commit -qam other', cwd=w)
         rc_fail, o_fail = sh('git push -q origin side', cwd=w, env={**env, 'CARGO_FAILS': '1'})
         rc_ok, _ = sh('git push -q origin side', cwd=w, env=env)
+        # A new branch that merged main, where main changed a publishing path: the merge brings that path in.
+        sh('git checkout -q main', cwd=w)
+        os.makedirs(w + '/tools/pub/y')
+        open(w + '/tools/pub/y/c.txt', 'w').write('c\n')
+        sh('git add -A && git commit -qm main-pub && git push -q origin main', cwd=w, env=env)
+        sh('git checkout -q -b fresh main~1', cwd=w)
+        open(w + '/d.txt', 'w').write('d\n')
+        sh('git add -A && git commit -qm fresh && git merge -q --no-edit main', cwd=w)
+        rc_merged, o_merged = sh('git push -q origin fresh', cwd=w, env=env)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     ok = rc_pub and 'pub.yml' in o_pub and rc_allow == 0 and rc_fail and 'cargo xtask repo' in o_fail and rc_ok == 0
+    ok = ok and rc_merged and 'pub.yml' in o_merged
     out('PASS' if ok else 'FAIL', 'pre-push guard', 'refuses a push that starts a path-filtered publishing workflow from a branch (names it; ALLOW_PUBLISH=1 '
-        'passes) and a push whose `cargo xtask repo` fails (names the step)' if ok
-        else f'wrong results (publish rc {rc_pub}, allowed rc {rc_allow}, failing check rc {rc_fail}, clean rc {rc_ok}): {(o_pub + o_fail)[-200:]}')
+        'passes), a new branch\'s merge of main that brings such a path in too, and a push whose `cargo xtask repo` fails '
+        '(names the step)' if ok
+        else f'wrong results (publish rc {rc_pub}, allowed rc {rc_allow}, failing check rc {rc_fail}, clean rc {rc_ok}, '
+        f'merged rc {rc_merged}): {(o_pub + o_fail + o_merged)[-200:]}')
 
 
 @check('serena guard')

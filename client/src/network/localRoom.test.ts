@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import course from '../../../content/testground/course.json' with { type: 'json' };
 import type { GearState } from './gearMessages.ts';
 import { LocalRoom } from './localRoom.ts';
+import { passageAsk } from './passageRoomDoor.ts';
+import { startRoomDoor } from '../../../server/roomDoor.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -76,4 +78,12 @@ test("a node's room in the page stands its player at the landing zone chosen, as
   room.pump(2);
   const stood = seen.at(-1);
   assert.ok(stood && Math.hypot(stood.x - zone[0], stood.y - zone[1]) < 2, `at the zone: ${JSON.stringify(stood)}`);
+});
+
+test('a room in the page that turns its player away does not open, as the servers’ room closes on them', () => {
+  // A week long gone (the rules' own tests' first), with the clock at now: its passages have shifted.
+  const week = 2_900;
+  const web = JSON.parse(startRoomDoor(compiled).passageWeb('continent-1', week)) as { zones: { number: number }[] };
+  const ask = passageAsk('continent-1', week, web.zones[0]?.number ?? 0, false, Math.floor(Date.now() / 60_000));
+  assert.throws(() => LocalRoom.openPassage(compiled, ask, () => undefined), /The passage has shifted/);
 });

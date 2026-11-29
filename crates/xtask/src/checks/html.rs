@@ -77,7 +77,7 @@ const REFUSED: [(&str, &str); 58] = [
 ];
 
 /// What a stylesheet's file name ends with, in any case: plain CSS and the languages written into it.
-const STYLESHEETS: [&str; 5] = [".css", ".scss", ".sass", ".less", ".styl"];
+const STYLESHEETS: [&str; 9] = [".css", ".scss", ".sass", ".less", ".styl", ".stylus", ".pcss", ".postcss", ".sss"];
 
 /// The tags a page may hold: its head's, the canvas and the script.
 const PAGE_TAGS: [&str; 10] =

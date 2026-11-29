@@ -101,6 +101,10 @@ fn a_script_that_styles_an_element_or_wears_a_sheet_is_refused() {
         "import sheet from './menu.css?url';",
         "import './menu.CSS';",
         "import './menu.scss';",
+        "import './menu.pcss';",
+        "import './menu.postcss';",
+        "import './menu.sss';",
+        "import './menu.stylus';",
         "const sheet = await import('./menu.css');",
         "import './menu.css' with { type: 'css' };",
     ] {
@@ -256,12 +260,29 @@ fn a_page_by_any_ending_is_a_page() {
 
 #[test]
 fn a_stylesheet_in_the_client_is_refused_in_any_language_or_case() {
-    let files =
-        ["client/src/face.css", "client/src/x.CSS", "client/src/x.scss", "client/public/x.less", "tools/report.css"]
-            .map(String::from);
+    let files = [
+        "client/src/face.css",
+        "client/src/x.CSS",
+        "client/src/x.scss",
+        "client/public/x.less",
+        "client/src/x.pcss",
+        "client/src/x.stylus",
+        "tools/report.css",
+    ]
+    .map(String::from);
     let problems = check_pages(&[], &files);
     let refused: Vec<&str> = problems.iter().map(|problem| problem.file.as_str()).collect();
-    assert_eq!(refused, ["client/src/face.css", "client/src/x.CSS", "client/src/x.scss", "client/public/x.less"]);
+    assert_eq!(
+        refused,
+        [
+            "client/src/face.css",
+            "client/src/x.CSS",
+            "client/src/x.scss",
+            "client/public/x.less",
+            "client/src/x.pcss",
+            "client/src/x.stylus"
+        ]
+    );
 }
 
 #[test]

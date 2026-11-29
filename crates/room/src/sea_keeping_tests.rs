@@ -208,6 +208,22 @@ fn a_page_whose_character_is_not_kept_sails_its_held_course_once_the_keeper_says
 }
 
 #[test]
+fn a_stop_asked_before_the_keeper_answers_drops_the_course_held() {
+    let mut sea = sea();
+    sea.keep_characters();
+    let player = sea.join();
+    sea.course(player, &[[58_000.0, 50_000.0]], 10).unwrap();
+    assert_eq!(sea.course(player, &[], 0), Ok(()), "the stop held as the course was");
+    sea.none_kept(player);
+    assert!(sea.ships().all(|(each, _)| each != player), "stopped, it never put to sea");
+    let faced = sea.join();
+    sea.course(faced, &[[58_000.0, 50_000.0]], 10).unwrap();
+    assert!(sea.face(faced, 1.0).is_err(), "no ship yet to turn");
+    sea.none_kept(faced);
+    assert!(sea.ships().all(|(each, _)| each != faced), "a Face's turn, the page's ship at rest, stops it as well");
+}
+
+#[test]
 fn a_ship_puts_to_sea_only_by_a_port_citys_roadstead_and_a_new_character_lies_at_overlooks() {
     let mut sea = sea();
     sea.harbour.harbours.ports.push(("overlook".into(), [10_000.0, 10_000.0]));
@@ -482,19 +498,6 @@ fn a_ship_left_mid_fight_is_kept_turned_no_way_at_the_port_it_washes_up_at() {
     sea.harbour.characters.insert(player, character);
     let character = kept(&sea, player);
     assert_eq!((character.ship_at, character.ship_heading), (Some([60_000, 50_000]), None));
-}
-
-#[test]
-fn a_face_asked_before_the_keeper_answers_leaves_the_held_course_to_be_sailed() {
-    let mut sea = sea();
-    sea.keep_characters();
-    let player = sea.join();
-    sea.course(player, &[[58_000.0, 50_000.0]], 10).unwrap();
-    // Not at sea yet: there is no ship to turn, and the course held stays the one asked.
-    assert!(sea.face(player, 1.0).is_err());
-    sea.none_kept(player);
-    let ship = sea.ships().find(|(each, _)| *each == player).expect("put to sea on the held course").1;
-    assert_eq!((ship.x, ship.y), (60_000.0, 50_000.0));
 }
 
 #[test]
