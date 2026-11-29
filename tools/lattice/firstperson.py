@@ -349,8 +349,42 @@ def bow():
     return fpbowlayers.main
 
 
+# ---- the shields ----------------------------------------------------------------------------------------------------
+
+def shield():
+    """The shields' forge (fpshield.py, drawn by fpheldforge.py) handed the Lattice's: no boards and no rim, its whole
+    shield as the fittings, laid in the shield's plane (x across, y up, z the inside's normal) at the first person's
+    size (shields3p.py `SCALE`, the first-person outline to a body's); the forge's handle, strap and arm kept. Every
+    condition tier draws it whole: crystal shows no wear."""
+    import fpheldforge
+    import fpshield as F
+    import shields3p
+    boards, rim, fittings, palette = F._boards, F._rim, F.fittings, F.palette
+    roles = {A.S_PLATE: F.OWN.index('facing'), A.S_TRIM: F.OWN.index('facing'), A.S_GLOW: F.OWN.index('seam'),
+             A.S_LEATHER: F.OWN.index('strap'), A.S_STRAP: F.OWN.index('strap'), A.S_DARK: F.OWN.index('planks')}
+    ours = lambda S: S.get('design') == METAL  # noqa: E731
+    none = (np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), np.zeros(0, dtype=bool), None)
+    F._boards = lambda kind, S, pts: none if ours(S) else boards(kind, S, pts)
+    F._rim = lambda pts, z, *rest, **named: [] if z is None else rim(pts, z, *rest, **named)
+
+    def lattice_fittings(kind, S, pts, rim_):
+        if not ours(S):
+            return fittings(kind, S, pts, rim_)
+        plane = lambda v: (v[:, [0, 2, 1]] * (-1.0, 1.0, 1.0) / shields3p.SCALE[kind], False)  # noqa: E731
+        v, t, m = arrays(arsenal.shield(kind), roles, plane)
+        return [(v, t[m == k], int(k)) for k in np.unique(m)]
+    F.fittings = lattice_fittings
+    F.DESIGNS = {**F.DESIGNS, METAL: {}}
+    F.variants = lambda rec: tuple((tier, METAL) for tier in range(len(F.TIER_RECORDS)))
+    F.variant_grade = lambda variant: {'facing': CRYSTAL}
+    F.palette = lambda: {**palette(), 'seam': glow('seam'), 'facing': crystal('facing')}   # smooth, not dented
+    sys.argv[1:1] = ['--spec', os.path.join(os.path.dirname(fpheldforge.__file__), 'specs', 'SHIELD.json'),
+                     '--objects', '--no-hands']
+    return fpheldforge.main
+
+
 WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff, 'axe': axe, 'crossbow': crossbow, 'dagger': dagger,
-           'sword': sword, 'flail': flail, 'bow': bow}
+           'sword': sword, 'flail': flail, 'bow': bow, 'shield': shield}
 
 
 def main():
@@ -359,7 +393,7 @@ def main():
     known, rest = asked.parse_known_args()
     arsenal.register()
     arsenal.EDGE = EDGE
-    sys.argv[1:] = [] if known.weapon == 'crossbow' else ['--metals', 'Lattice,LatticeShort' if known.weapon == 'sword'
+    sys.argv[1:] = [] if known.weapon in ('crossbow', 'shield') else ['--metals', 'Lattice,LatticeShort' if known.weapon == 'sword'
                                                           else METAL]
     sys.argv += rest
     run = WEAPONS[known.weapon]()   # a kind's own forge may take arguments of its own
