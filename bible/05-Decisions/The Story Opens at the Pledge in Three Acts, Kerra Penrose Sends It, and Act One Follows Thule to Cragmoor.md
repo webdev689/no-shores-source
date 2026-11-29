@@ -73,14 +73,70 @@ the story reaches, the owner answered:
 
 > "1 and 2"
 
+Asked what one story mission is like to play, from Destiny 1's (a run through one place of its own, fights in stages,
+scenes between them, a boss at the end), the houses' roads' (steps spread across the island and the sea), or steps in
+the open ending in a place of its own, the owner chose:
+
+> "Like Destiny 1's"
+
+Asked how long one story mission takes a new player, from 15 to 20 minutes, about 30, or 45 to 60, the owner chose:
+
+> "15 to 20 minutes"
+
+Asked whether players can play a story mission together, from alone or with a company, alone only, or some built for
+a company, the owner chose:
+
+> "Alone or with a company"
+
+Asked what Kerra Penrose sends the player after in the first mission, the owner wrote:
+
+> "She checks up on you, explains information you might be sought after. This introduces a new branching response
+> where you can ask to explain details seek information or continue the conversation. She describes tithe activity
+> within saltgrass with a mission taking you into a region outside of the patrol space that cuts through the patrol
+> space."
+
+Asked whether "information you might be sought after" means the player is hunted or what the player wants to know,
+the owner chose:
+
+> "What they want to know"
+
+Asked whether the mission's place is as in Destiny 1, starting in the Saltgrass Downs, crossing part of it, then going
+on into a place of its own the open zone cannot reach, the owner chose:
+
+> "Yes, as in Destiny 1"
+
+Asked which game's version of the replies the owner pictures, from a list of replies under the speaker's line (The
+Witcher 3, Skyrim) or a wheel (Mass Effect), the owner chose:
+
+> "A list of replies"
+
+Asked whether what the player picks changes what happens, the owner chose:
+
+> "Only what is said"
+
+Asked whether a reply the player picks is heard, from never spoken or said aloud in a voice of the player's own, the
+owner chose:
+
+> "Never spoken"
+
+Asked what the [[Dialogue]] rule's 8 lines a scene cover in a talk with replies, each answer or the whole talk, the
+owner answered:
+
+> "Your choice"
+
+Asked where the side-quest breaks fall, from between the acts, inside each act before its last mission, or both, the
+owner chose:
+
+> "Between the acts"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
   pledges to a house, beside the house's road ([[Each House Has Its Own Road to Its Art]]).
 - **One story for all.** Every house plays the same nine missions.
 - **Three acts of three missions** ([[The Story Is Nine Missions, With Side Quests Between Them]]).
-- **Breaks between some missions.** The next mission waits until the player has done side quests the story names.
-  Which missions wait is open.
+- **Breaks between the acts.** After the first act and after the second, the next mission waits until the player has
+  done side quests the story names.
 - **The stranger sends the player on the story missions** and tells them her name at the first: **Kerra Penrose**
   ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]).
 - **The side quests the story names** are given by Kerra Penrose and by Overlook's people.
@@ -89,7 +145,24 @@ the story reaches, the owner answered:
 - **The player does not meet Thule in the first act.**
 - **The player first meets the Lattice in the second act**
   ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]).
+- **A story mission plays as Destiny 1's do**: a run through one place of its own, its fights in stages with scenes
+  between them, and a boss at its end. One takes a new player **15 to 20 minutes**.
+- **A story mission is played alone or with a company**, each player's progress their own.
+- **The first mission.** Kerra Penrose checks up on the player and tells them what they might want to know. She
+  describes the Grey Tithe's doings in the Saltgrass Downs, and the mission starts in the Downs, crosses part of it
+  and goes on into a place of its own that the open zone cannot reach, as Destiny 1's missions do.
+- **Replies, new with it.** In a talk, the player's replies are listed under the speaker's line: to ask for details,
+  to seek information, or to carry on. What the player picks changes only what is said, never what happens.
+- **A reply is never spoken.** The player picks it and the speaker answers; the player's character stays silent, as
+  in the prologue. A reply is the player's choice, not a line, so the [[Dialogue]] rule's "always heard" asks no
+  voice for it.
 - **It is not rushed.** The story is talked through with the owner before it is built.
 
-Still open: the first act's three missions, the second and third acts, which missions wait on side quests, and the
+## Claude's calls
+
+The owner's to change:
+
+- **Each answer is its own scene** under the [[Dialogue]] rule, of 8 lines at most, so asking more hears more.
+
+Still open: the first act's second and third missions, the first mission's place, the second and third acts, and the
 questions on the Heart, the Axis, the Covenant and the call in the deep ([[Open Questions]]).
