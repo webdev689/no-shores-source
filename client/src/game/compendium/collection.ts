@@ -7,6 +7,7 @@ import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import type { Picture } from '../../player/picture.ts';
+import { RARITIES } from '../../player/gear.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import { cardFrame, cardName, rarityTone } from '../gearCard.ts';
 import { INK, focusRing, label, svgNode, tileLabel, tileNode, words } from '../gearNodes.ts';
@@ -103,8 +104,14 @@ export function entryTile(context: CompendiumContext, entry: Entry, size: number
     faded: entry.found ? 1 : UNFOUND_FADE,
     marks: [
       !entry.found && { width: 'grow', height: 'grow', float: { to: 'parent', clipped: true }, fill: UNFOUND_SHADE },
+      // Its rarity's pips at its foot, as the inventory's cells wear them, found or not, so a kind at each rarity reads
+      // apart.
+      (entry.rarity ?? 0) > 0 && {
+        float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 4, y: -3, clipped: true },
+        children: [words(RARITIES[entry.rarity ?? 0]?.pips ?? '', 1, RARITIES[entry.rarity ?? 0]?.colour)],
+      },
       count !== null && {
-        float: { to: 'parent', anchor: [1, 1], at: [1, 1], x: -4, y: -3 },
+        float: { to: 'parent', anchor: [1, 1], at: [1, 1], x: -4, y: -3, clipped: true },
         children: [words(count.toLocaleString(), 1, INK.word, { edge: 'shadow' })],
       },
       entry.worn && { ...svgNode('worn corner', WORN_CORNER, 12), float: { to: 'parent', clipped: true } },

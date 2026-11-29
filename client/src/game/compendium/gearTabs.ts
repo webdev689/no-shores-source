@@ -66,6 +66,10 @@ const kindOf = (key: string): number => KINDS.indexOf(key as (typeof KINDS)[numb
 /** The collected key of a kind from a place. */
 export const itemKey = (place: string, kind: number): string => `item:${place}:${KINDS[kind] ?? ''}`;
 
+/** What a kind's tile says while the forge has drawn nothing: one word's first two letters (Sword, Staff), or a
+ *  longer name's initials, so no two of a place's kinds read the same. */
+const initialsOf = (name: string): string => (name.includes(' ') ? name : `${name.charAt(0)} ${name.charAt(1)}`);
+
 /** A stand-in piece the forge draws: a kind from a place at a rarity, or a named piece. */
 function pieceOf(kind: number, rarity: number, source: number, named: string | null = null): GearItem {
   return {
@@ -135,7 +139,7 @@ function placeEntry(context: CompendiumContext, place: (typeof PLACES)[number], 
     kind: `${place.heading}, ${RARITIES[rarity]?.name ?? ''} and above`,
     found,
     source: place.from,
-    icon: (size) => itemIconNode(context.picture?.(piece) ?? null, name, size, context.sizes, rarity),
+    icon: (size) => itemIconNode(context.picture?.(piece) ?? null, initialsOf(name), size, context.sizes, rarity),
   };
 }
 

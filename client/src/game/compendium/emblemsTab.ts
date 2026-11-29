@@ -83,12 +83,17 @@ export function emblemSections(context: Pick<CompendiumContext, 'gear' | 'sizes'
       icon: (size) => emblemNode(emblem, 'sign', 24, size, size),
       card: (): Node => {
         const card = emblemCard(emblem, found, isWorn, context.sizes);
-        const foot: Node = {
+        const said = found ? source : `Not found yet. ${source}`;
+        // Where it comes from, unless its words already say so; over the card's foot (Worn, or Click to wear).
+        if (found && source === emblem.words) return card;
+        const line: Node = {
           width: 'grow',
           padding: [0, 12, 8, 12],
-          text: { words: found ? source : `Not found yet. ${source}`, size: context.sizes.label, colour: INK.word },
+          text: { words: said, size: context.sizes.label, colour: INK.word },
         };
-        return { ...card, children: [...(card.children ?? []), foot] };
+        const children = [...(card.children ?? [])];
+        children.splice(found ? children.length - 1 : children.length, 0, line);
+        return { ...card, children };
       },
     };
   });

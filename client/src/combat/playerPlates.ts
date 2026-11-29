@@ -4,7 +4,7 @@
 // the plates' reach whose head the place's blocks and land do not hide, shrinking with distance as a foe's plate does,
 // laid so none covers another. The player under the crosshair within a person's reach wears the interact mark round
 // their body while Use is offered on them (the game's social layer says so beside it).
-import { titleOf } from '../plus/titles.ts';
+import { titleInk, titleOf } from '../plus/titles.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import { BarLayout } from '../plus/barLayout.ts';
 import { EMBLEM_PIXELS, svgOf } from '../plus/emblems.ts';
@@ -272,7 +272,7 @@ export function plateNode(player: PlatedPlayer, scale: number): Node {
   // The title worn, under the name, in its seal's accent, as Destiny 2 shows one.
   const worn = titleOf(player.plate.title);
   const title: Node | false = worn !== null && {
-    text: { words: worn.title.toUpperCase(), colour: worn.art.accent, edge: 'halo', wrap: false, tracking: 2 },
+    text: { words: worn.title.toUpperCase(), colour: titleInk(worn), edge: 'halo', wrap: false, tracking: 2 },
   };
   return {
     direction: 'row',

@@ -5,7 +5,7 @@
 // each its name, words and progress bar, or a tick once done. A title earned and not yet seen wears Destiny's diamond
 // until its page is opened, kept in this browser as the lore's chapters read are (`lore.ts`).
 import { ASKS } from '../../network/gearMessages.ts';
-import { type Title, TITLES, progressOf, sealEmblem } from '../../plus/titles.ts';
+import { type Title, TITLES, progressOf, sealEmblem, titleInk } from '../../plus/titles.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import { FOCUS, INK, emblemNode, focusRing, label, pressNode, svgNode, words } from '../gearNodes.ts';
 import { pixelNode } from '../journalIcons.ts';
@@ -130,12 +130,13 @@ export class TitlesTab {
             opacity: has || done > 0 ? 1 : 0.6,
             children: [emblemNode(sealEmblem(title), 'sign', 24, SEAL_ART, SEAL_ART)],
           },
-          { width: 'grow', alignX: 'center', children: [words(title.seal, 2, INK.word, { ellipsis: true })] },
+          // Its name whole, on two lines where it takes them.
+          { width: 'grow', text: { words: title.seal, size: 2, colour: INK.word, align: 'center' } },
           words(`${done}/${progress.length}`, 1, done === progress.length ? INK.brassLit : INK.faint),
           barNode(done / Math.max(1, progress.length), title.art.accent, 4),
           { height: 'grow' },
           has
-            ? words(title.title.toUpperCase(), 1, title.art.accent, { tracking: 2 })
+            ? words(title.title.toUpperCase(), 1, titleInk(title), { tracking: 2 })
             : words('Title not yet earned', 1, INK.faint),
           worn === number && label('Worn', 1, INK.brassLit),
           fresh && newMark(),
@@ -176,6 +177,14 @@ export class TitlesTab {
         emblemNode(sealEmblem(title), 'sign', 24, narrow ? SEAL_ART : SEAL_BIG, narrow ? SEAL_ART : SEAL_BIG),
         words(title.seal.toUpperCase(), 2, INK.word, { tracking: 3 }),
         { width: 'grow', text: { words: title.words, size: sizes.label, colour: INK.faint, align: 'center' } },
+        // Destiny's words over the bar: what it is, and how far.
+        {
+          width: 'grow',
+          children: [
+            { width: 'grow', children: [label('Title progress', 1)] },
+            label(`${done}/${progress.length}`, 1, done === progress.length ? INK.brassLit : INK.faint),
+          ],
+        },
         {
           id: 'title-progress',
           width: 'grow',
@@ -183,8 +192,6 @@ export class TitlesTab {
           children: [
             barNode(done / Math.max(1, progress.length), title.art.accent, 30, [
               words(title.title.toUpperCase(), 1, has ? INK.word : INK.faint, { tracking: 3, edge: 'shadow' }),
-              { width: 'grow' },
-              words(`${done}/${progress.length}`, 1, INK.word, { edge: 'shadow' }),
             ]),
           ],
         },
@@ -202,7 +209,9 @@ export class TitlesTab {
     const cards = progress.map(({ triumph, count, done: complete }): Node => ({
       role: 'panel',
       label: `${triumph.name}: ${triumph.words} ${complete ? 'Done' : `${count} of ${triumph.target}`}`,
-      width: narrow ? 'grow' : 280,
+      // The two columns share the room, and a row's cards its height, as Destiny's stand in an even grid.
+      width: 'grow',
+      height: 'grow',
       direction: 'column',
       gap: 6,
       padding: [10, 12],

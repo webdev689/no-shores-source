@@ -27,7 +27,14 @@ export function fleetSections(context: CompendiumContext): Section[] {
     source: hull.given
       ? "Handed over by the Harbourmaster as the house's welcome."
       : `Sold at the Harbourmaster's counter from ship level ${hull.level}, for ${hull.aurem.toLocaleString()} Aurem.`,
-    icon: (size) => glyphNode('hull', size),
+    // Each hull drawn a step larger than the one before, so the four do not read the same.
+    icon: (size) => ({
+      width: size,
+      height: size,
+      alignX: 'center',
+      alignY: 'center',
+      children: [glyphNode('hull', Math.round(size * (0.55 + number * 0.15)))],
+    }),
   }));
   const held = gear?.items ?? [];
   const modules = MODULES.flatMap(({ kind, key, name }) =>

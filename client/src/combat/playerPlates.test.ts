@@ -106,7 +106,7 @@ test("the title a player wears stands under their name, in capitals in its seal'
     worn.map((text) => text.words),
     ['6', 'Mariner', 'FATHOMLESS'],
   );
-  assert.equal(worn[2]?.colour, '#5b7fc4', "the Deep's accent");
+  assert.equal(worn[2]?.colour, '#92aad8', "the Deep's accent, lightened to read");
   assert.deepEqual(
     texts(plateNode(placed(1, 2, { title: '' }), 1)).map((text) => text.words),
     ['6', 'Mariner'],

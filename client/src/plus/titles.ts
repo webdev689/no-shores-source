@@ -52,6 +52,14 @@ export function progressOf(
   });
 }
 
+/** The colour a title's name is written in: its seal's accent, lightened a third toward white so it reads on a dark
+ *  banner or the dusk over a head. */
+export function titleInk(title: Title): string {
+  const value = Number.parseInt(title.art.accent.slice(1), 16);
+  const lit = [16, 8, 0].map((shift) => Math.round(((value >> shift) & 255) + (255 - ((value >> shift) & 255)) / 3));
+  return `#${lit.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** A title's seal as an emblem, so it is drawn as an emblem's sign is (`emblemPixels`). */
 export function sealEmblem(title: Title): Emblem {
   return {
