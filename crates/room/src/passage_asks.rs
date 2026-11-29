@@ -166,8 +166,9 @@ impl Room {
         answer_code(gone)
     }
 
-    /// As a player comes into the room with their character: in a zone of their dive, what they find goes into its
-    /// haul from now, and in a company's zone whose deal is done it is done for them; at a lamp they began at (or lit),
+    /// As a player comes into the room with their character: in a zone of their dive (or the one it went on from, a
+    /// way on that failed, `step_back`), what they find goes into its haul from now, and in a company's zone whose deal
+    /// is done it is done for them; at a lamp they began at (or lit),
     /// the lamp is lit for them, and a company's guard there stands down; in any other room their dive ends, its haul
     /// kept if they went home from a lamp, else lost.
     pub(crate) fn passage_arrived(&mut self, player: PlayerId) {
@@ -177,12 +178,16 @@ impl Room {
             (zone.island, zone.week, zone.zone.number, zone.zone.depth, (done, lamp))
         });
         let Some(found) = self.players.get_mut(&player) else { return };
+        // Back in the zone the dive went on from before it came into the next, a way on that failed: it is here again.
+        if let Some((island, week, number, ..)) = &here {
+            found.character.step_back((island, *week, *number));
+        }
         let Some(dive) = found.character.passage.as_mut() else { return };
         match here {
             Some((island, week, number, depth, (done, lamp)))
                 if dive.island == island && dive.week == week && dive.zone == number =>
             {
-                (dive.here, dive.depth) = (true, depth);
+                (dive.here, dive.depth, dive.from) = (true, depth, None);
                 // Its deal done for the dive before it came is a lamp begun at, lit, or its guard downed before a
                 // reload, after which a company's room may stand afresh.
                 let lit = dive.done && lamp.is_some();

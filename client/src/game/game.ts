@@ -315,6 +315,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     },
     // Overlook's landmass, opened where the player was on another.
     hubLand: () => landOf(arrivalAt(world, FIRST_NODE)?.continent),
+    zoneBack: () => passages.rejoin(),
   });
   const passages: PassageGame = new PassageGame({
     ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow },

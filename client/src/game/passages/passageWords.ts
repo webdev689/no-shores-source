@@ -54,7 +54,12 @@ export interface PassageWord {
   readonly nodes?: number;
   /** Whether the zone's room is a public one, whose round begins again once done; a route's never does. */
   readonly public?: boolean;
+  /** The week of the web the zone stands in: once the rooms' clock is past it, the passage has shifted. */
+  readonly week?: number;
 }
+
+/** The room's words for every ask of a zone whose week's web has turned, but Home at a lamp lit. */
+export const SHIFTED = 'The passage has shifted';
 
 export type Route = 'public' | 'company' | 'alone';
 
@@ -93,7 +98,7 @@ export const FAR_MOUTH = 'The far mouth: reach it in time';
 /** Each deal as a sign says it: what the zone asks, its kind's name standing beside it. */
 const DEAL_SIGNS: Readonly<Record<Exclude<PassageDeal, 'lamp'>, string>> = {
   skirmish: 'Bring down the garrison',
-  kindle: 'Light 3 dead lamps',
+  kindle: 'Kindle 3 dead lamps',
   hold: 'Hold the ring 90 s',
   hunt: 'Bring down the marked Elite',
   reckoning: 'Bring down 3 collectors',
@@ -108,7 +113,7 @@ const DEAL_SIGNS: Readonly<Record<Exclude<PassageDeal, 'lamp'>, string>> = {
 /** Each deal as the tracker asks it, and what it counts to. */
 const DEAL_TASKS: Readonly<Record<PassageDeal, { readonly text: string; readonly of: number | null }>> = {
   skirmish: { text: 'Bring down the garrison', of: null },
-  kindle: { text: 'Light the dead lamps', of: 3 },
+  kindle: { text: 'Kindle the dead lamps', of: 3 },
   hold: { text: 'Hold the ring', of: null },
   hunt: { text: 'Bring down the marked Elite', of: null },
   reckoning: { text: 'Bring down the collectors', of: 3 },
@@ -116,8 +121,8 @@ const DEAL_TASKS: Readonly<Record<PassageDeal, { readonly text: string; readonly
   ambush: { text: 'Beat the waves', of: 3 },
   sever: { text: 'Break the tally posts', of: 3 },
   vault: { text: 'Bring down the vault’s keeper', of: null },
-  vein: { text: 'Bring down the vein’s guard', of: null },
-  reliquary: { text: 'Bring down the reliquary’s guard', of: null },
+  vein: { text: 'Gather its nodes', of: null },
+  reliquary: { text: 'Open the reliquary', of: null },
   lamp: { text: 'Bring down the lamp’s guard', of: null },
 };
 
@@ -225,7 +230,7 @@ export const LAMP_HOLD_S = 2;
 
 export function lampPrompt(lit: boolean, guarded: boolean, cold = false, onward = true): LampPrompt {
   if (lit) return { lit, deed: 'Home', under: onward ? 'Or go on' : null };
-  const deed = cold ? 'Kindle the lamp' : 'Light the lamp';
+  const deed = 'Light the lamp';
   if (guarded) return { lit, deed, under: 'Not while its guard stands' };
   return { lit, deed, under: cold ? 'The Tithe come while you hold' : 'Keeps what you carry' };
 }
@@ -273,16 +278,17 @@ function dealSteps(zone: PassageZone, word: PassageWord): Step[] {
     return [{ text: 'Done before you came: begins again', ...(again > 0 ? { clock: again } : {}) }];
   }
   const step: Step = { text: task.text, done: deal.done || (open && zone.deal !== 'gauntlet') };
+  // A vein is done as its nodes are gathered, whoever's (its guard standing or not): counted, all once done.
+  if (zone.deal === 'vein') {
+    const nodes = word.nodes ?? VEIN_NODES;
+    const gathered = step.done ? nodes : Math.min(word.gathered ?? 0, nodes);
+    return [{ ...step, count: `${gathered}/${nodes}`, done: step.done || gathered >= nodes }];
+  }
   const steps: Step[] = [];
   if (step.done) steps.push(step);
   else if (task.of !== null && deal.count !== null) steps.push({ ...step, count: `${deal.count}/${task.of}` });
   else if (deal.seconds !== null) steps.push({ ...step, clock: deal.seconds });
   else steps.push(step);
-  if (zone.deal === 'vein') {
-    const nodes = word.nodes ?? VEIN_NODES;
-    const gathered = Math.min(word.gathered ?? 0, nodes);
-    steps.push({ text: 'Gather its nodes', count: `${gathered}/${nodes}`, done: gathered >= nodes });
-  }
   return steps;
 }
 
@@ -290,11 +296,16 @@ function dealSteps(zone: PassageZone, word: PassageWord): Step[] {
  *  do and how far it is, the lamp to light, the way on, and in the last ten minutes before the week turns (Tuesday
  *  09:00 UTC, by the rooms' clock `now`, milliseconds) that the web is about to shift. */
 export function dealTracker(zone: PassageZone, word: PassageWord, now: number): Quest {
+  const lit = word.lampLit === true;
+  // Its week's web turned, its ways lead elsewhere: Home from a lamp lit is all that is left.
+  if (word.week !== undefined && weekOf(now) > word.week) {
+    const steps: Step[] = [{ text: SHIFTED }, ...(lit ? [{ text: 'Home at the lamp' }] : [])];
+    return { name: depthWords(zone.depth), task: kindWords(zone), steps };
+  }
   const steps = dealSteps(zone, word);
   const open = word.open ?? word.openMouths.length > 0;
-  const lit = word.lampLit === true;
   if (zone.lamp !== null)
-    steps.push({ text: word.lampCold && !lit ? 'Kindle the cold lamp' : 'Light the lamp', done: lit });
+    steps.push({ text: word.lampCold && !lit ? 'Light the cold lamp' : 'Light the lamp', done: lit });
   const onward = zone.onward.length > 0;
   if (zone.lamp !== null && lit) steps.push({ text: onward ? 'Go on, or Home at the lamp' : 'Home at the lamp' });
   else if (open && onward) steps.push({ text: 'Go on through a mouth' });

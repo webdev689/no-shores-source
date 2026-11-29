@@ -94,6 +94,10 @@ pub struct Dive {
     /// it next lands, and a homeward one landed by sea stands where it landed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sailed: bool,
+    /// The zone it went on from, until it comes into the zone it went on to: its number, its depth and whether its
+    /// deal was done for the dive there, so a way on that fails takes the dive back (`step_back`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<(u16, u8, bool)>,
     /// Whether the player stands in a passage zone of the dive now, so what they find goes into the haul: set by the
     /// zone's room as they join it, never kept.
     #[serde(skip)]
@@ -165,6 +169,7 @@ impl Character {
             homeward: false,
             seas: start.seas,
             sailed: false,
+            from: None,
             here: false,
             unknown: UnknownKeys::new(),
         });
@@ -186,8 +191,25 @@ impl Character {
         if !(dive.done || open) {
             return Err(Refusal::DealNotDone);
         }
+        dive.from = Some((dive.zone, dive.depth, dive.done));
         (dive.zone, dive.depth, dive.done) = (to, depth, false);
         Ok(to)
+    }
+
+    /// Takes the dive back into `zone` of an island's week's web, the zone it went on from, while it has not come into
+    /// the zone it went on to: a way on that fails stands the player where they were, as they were there. Whether it
+    /// did.
+    pub fn step_back(&mut self, (island, week, zone): (&str, u64, u16)) -> bool {
+        let Some(dive) = self.passage.as_mut().filter(|dive| dive.island == island && dive.week == week) else {
+            return false;
+        };
+        match dive.from {
+            Some((from, depth, done)) if from == zone && !dive.homeward => {
+                (dive.zone, dive.depth, dive.done, dive.from) = (from, depth, done, None);
+                true
+            }
+            _ => false,
+        }
     }
 
     /// Notes the deal of the zone the dive is in as done while the player was in it.

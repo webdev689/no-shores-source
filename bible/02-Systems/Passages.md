@@ -98,8 +98,9 @@ small zones across the island, twenty deep ([[Passages Web Out From the Patrol Z
 - **Each zone** is drawn its ground (under ground, a style by depth, chalk and barrow among them, a Hold's never the
   cells, whose rooms are all too small for its ring and which lay no great room: one drawn there is laid in its depth's
   next style, `held_ground`; above ground, a
-  hollow of six forms), its size (small, medium or large, 40, 35 and 25 in a hundred to depth 10 and 15, 45 and 40
-  past it, a lamp's zone and a vault medium at least), its deal (a lamp at every fifth depth, else a skirmish, a
+  hollow of six forms), its size (small, medium or large: 40, 35 and 25 in a hundred to depth 10, and 15, 45 and
+  40 past it; a lamp's zone, a vault and a Hold under ground medium at least, one block seldom laying a great room),
+  its deal (a lamp at every fifth depth, else a skirmish, a
   mission of seven, a vault, a vein or a reliquary, by weight; a vault only under ground, its draw above ground a
   mission), its currents (none to three by depth, three in four a
   bane, each one its deal takes, none saying again what the week's two modifiers do: `Current::fits`,
@@ -118,11 +119,13 @@ small zones across the island, twenty deep ([[Passages Web Out From the Patrol Z
 behind it, an onward mouth for each way on, the lamp, the foes' posts and spots spread over its floor) and the
 passages' own pieces standing in it with their solids.
 
-- **Under ground**: the Forge's dungeon in the zone's style, in one, two or three blocks by its size. Its way in is
+- **Under ground**: the Forge's dungeon in the zone's style, in one, two or three blocks by its size (a small zone's
+  one block always in it, the way down's style below only a larger zone's last block). Its way in is
   the mouth behind; its onward mouths stand on rock walls of its rooms (never on a great cave's free-standing stones),
   the end room's portal wall first, then the
   rooms farthest along the way, each in a room of its own where there are enough, 9 m apart and 16 m from the way in,
-  clear of torches, props, fixtures and landmarks; where a small dungeon cannot hold them so, they keep 6 m apart and
+  clear of torches, props, fixtures and landmarks, its piece where it stands meeting none of the Forge's solids but a
+  doorway's jambs; where a small dungeon cannot hold them so, they keep 6 m apart and
   12 m from the way in, then 4 m and 9 m, so every way on has its mouth. Each is chosen by its place on its wall and
   stands 0.45 m further out (`MOUTH_BACK_M`), its whole piece in front of the wall's face, so its way on's daylight
   shows through its arch. Its lamp stands in its greatest room but the
@@ -132,7 +135,9 @@ passages' own pieces standing in it with their solids.
   its floor gives its deal every spot it wants, every way on its mouth and its foes a post; a
   lamp's zone also where a room but the way in's is tall enough and the lamp stands clear, and a Hold's where its ring
   lies whole on the room floor at its spot (no rock or corridor cell, nor the dungeon's edge, within 6 m of its middle),
-  the spot where the ring lies whole, else where most of it does. A band's post is the
+  the spot where the ring lies whole, free of pillars and landmarks within a metre past it where one is, else where
+  most of it does; the props and fixtures standing there are cleared from it (`clear_ring`), as a hollow's dressing
+  stands clear of its ring. A band's post is the
   middle of a room's cells that no prop, fixture or landmark fills, the way in's room's none but in a zone laid as one
   great room, whose post is its clear floor farthest from the arrival; a room with no such floor stands no post; the
   deal's spots are quiet cells that hold none.
@@ -366,23 +371,23 @@ The page says only what a choice or an act needs, in short words:
   a lamp's Home turned homeward, as the gear carries it); it plays the way between zones while the room gone to is
   joined. A passage refusal is said in a toast, as is no answer in 10 s; other asks answered meanwhile, done or not,
   are not taken for it. A hold asked (the lamp, a dead lamp, the reliquary) changes no dive: only its refusal is
-  said, as the room's next answer ("Not while foes are near.", "It is lit already.", "Come closer."), and nothing
+  said, as the room's next answer ("Not while foes are near.", "Already lit.", "Come closer."), and nothing
   waits on it.
 - **A zone's room**: the server's by its name (`passageRoomName`, spelled as the server spells it): the first public
-  room, the next copy (`--2`, `--3`) when one says "This passage is full." (judged full, or at its most sockets), or a
+  room, the next copy (`--2`, `--3`) when one says "Passage full." (judged full, or at its most sockets), or a
   company's route's own, a member's room found as runs are. A room is joined once the gear's dive names its zone: a room
   holds a player it has not judged and sends its snapshots meanwhile, and says it is full only after the judge. A zone
   gone on to that refuses the dive as come by no way there (the room left shut before the move was saved) sends the page
-  back into the zone it left, where the accounts still keep the dive, saying "You cannot reach this place from where you
-  were."; should the zone left refuse it in turn (its move saved meanwhile), the zone gone on to is joined once more;
-  or, playing alone, the same room in the rooms' worker opened from its ask (`open_passage`'s JSON), the character the
-  last room let go of given to it so the dive goes on. Under ground the zone is a dungeon to the page, its layout drawn
-  by the dungeon's renderer; above ground its hollow is an island to the islands' layer (`zoneIsle`, by an id no sea
-  island has), stood on as a sea island's beach, and drawn alone: no land or sea of the island round it and none of the
-  sea's islands, under its own climate's sky read where its zone lies on the island (`hollowAir`). Its floor is its
-  form's ground (`hollowGround`): a hollow the land's own grass or, named so, chalk; a ravine stony earth; shelves turf,
-  or bare rock; a court paved; a strand sand, or a shell bed's dry sea floor; a grove leaf litter; a chalk hollow's
-  walls chalk; each wearing the land's ground tile for its ground and the walls the caverns' rock ([[Island Drawing]],
+  back into the zone it left, where the accounts still keep the dive, saying "Unreachable from here."; should the zone
+  left refuse it in turn (its move saved meanwhile), the zone gone on to is joined once more; or, playing alone, the
+  same room in the rooms' worker opened from its ask (`open_passage`'s JSON), the character the last room let go of
+  given to it so the dive goes on. Under ground the zone is a dungeon to the page, its layout drawn by the dungeon's
+  renderer; above ground its hollow is an island to the islands' layer (`zoneIsle`, by an id no sea island has), stood
+  on as a sea island's beach, and drawn alone: no land or sea of the island round it and none of the sea's islands,
+  under its own climate's sky read where its zone lies on the island (`hollowAir`). Its floor is its form's ground
+  (`hollowGround`): a hollow the land's own grass or, named so, chalk; a ravine stony earth; shelves turf, or bare rock;
+  a court paved; a strand sand, or a shell bed's dry sea floor; a grove leaf litter; a chalk hollow's walls chalk; each
+  wearing the land's ground tile for its ground and the walls the caverns' rock ([[Island Drawing]],
   [[The Islands and the Passages' Hollows Wear the Procedural Textures]]); and the page grows the islands' kit's grass
   and shrubs over it by its form (`meadow`), which stand nothing solid, so the room's ground is as it lays it. Under
   ground its way in offers no Leave. Either way the body is predicted on the zone's own ground from the same ask
@@ -396,7 +401,8 @@ The page says only what a choice or an act needs, in short words:
 - **In a zone**: the deal stands in the tracker (`dealTracker`), fading as every task does ([[Interface]], "The task
   tracker"), keyed to the room's word: headed where the zone lies
   ("Depth 7 · lamp 2 in 3"), its kind ("Kindle") over its steps, the zone's own name the place's; the deal's steps
-  ("Light the dead lamps 1/3", a hold's clock; a vein's guard, then its six nodes counted; a reliquary's guard), all
+  ("Kindle the dead lamps 1/3", a hold's clock; a vein's six nodes counted, the player's own until the deal is done;
+  "Open the reliquary"), all
   done once the player's mouths are open, whatever the round does after; a public round done before the player came,
   "Done before you came: begins again" with its clock (a route's round, never begun again, stands done); a Gauntlet's
   clock until its far mouth is reached; in a lamp's zone "Light the lamp"; then the way on ("Go on through a mouth", at
@@ -410,12 +416,12 @@ The page says only what a choice or an act needs, in short words:
   on its sign, the card, the tracker and the map. Near an onward mouth its sign shows a Gauntlet's far mouth as its goal
   ("The far mouth: reach it in time"), the zone beyond by name; on one line its kind ("Kindle", a lamp's "Lamp 3"),
   depth ("Depth 8"), foes' levels ("Foes 15-18", in the loss's colour where the strongest stands three or more over the
-  player) and "Public way" where it lies on the week's public way; what its deal asks ("Light 3 dead lamps", "Hold the
-  ring 90 s"); its currents; and, shut, "Shut until this place's work is done.", the room's own words; E there goes on
+  player) and "Public way" where it lies on the week's public way; what its deal asks ("Kindle 3 dead lamps", "Hold the
+  ring 90 s"); its currents; and, shut, "Shut until the work here is done.", the room's own words; E there goes on
   through it once open. E held at the lamp lights it, its prompt ringed as the room counts the hold, with its second
   line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. The fourth lamp standing cold
-  for one on Lanternfall's last step says "Kindle the lamp" ("The Tithe come while you hold"), and the tracker "Kindle
-  the cold lamp". E held at a dead lamp kindles it; one lit already is passed over for a mouth beside it. A vein's six
+  for one on Lanternfall's last step says "Light the lamp" ("The Tithe come while you hold"), and the tracker "Light
+  the cold lamp". E held at a dead lamp ("Kindle the dead lamp") kindles it; one lit already is passed over for a mouth beside it. A vein's six
   nodes stand as the island's resource nodes do, drawn where the room stands them for the player and gathered by E held,
   under ground among the dungeon's figures. A begin at a lamp lays the lamp's zone the room begins it at (the mouth's
   place among the mouths, or the last). E let go ends a hold, as a gather's. The haul stands on the right while anything

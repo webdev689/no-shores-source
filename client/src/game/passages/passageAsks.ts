@@ -8,11 +8,13 @@ import { answerHeard } from './passageHeard.ts';
 
 /** How long the page waits on the room's answer to an ask of the passages before saying it did not come. */
 const ANSWER_WAIT_S = 10;
-const UNANSWERED = 'Your room did not answer. Try again.';
+const UNANSWERED = 'No answer. Try again.';
+/** Said of an ask made while the last still awaits its answer, which it is not sent beside. */
+export const AWAITING = 'Still waiting on an answer.';
 /** The room's refusal of an ask that needs a lamp (crates/gear `Refusal::NoLamp`, plus one), and what it means for a
  *  begin at a lamp: the player has not lit it this week. */
 const NO_LAMP = 177;
-const LAMP_NOT_LIT = 'You have not lit that lamp this week.';
+const LAMP_NOT_LIT = 'Not lit this week.';
 
 /** The player's gear as their room last said it, online or alone: a dive is played alone too. */
 export function gearOf(foot: Foot | null): GearState | null {
@@ -43,11 +45,12 @@ export class PassageAsks {
     [this.now, this.tell] = [now, tell];
   }
 
-  /** Sends `asked`, its yes (a dive changed: begun, gone on, turned homeward or ended) doing `yes`; nothing while
-   *  another ask awaits its answer. */
+  /** Sends `asked`, its yes (a dive changed: begun, gone on, turned homeward or ended) doing `yes`; while another ask
+   *  awaits its answer, the player is told so and nothing is sent. */
   ask(foot: Foot, asked: GearAsk, yes: Asked['yes'], send = (sent: GearAsk) => foot.fight.askGear(sent)): void {
     const gear = gearOf(foot);
-    if (this.asked || !gear) return;
+    if (this.asked) return this.tell(AWAITING);
+    if (!gear) return;
     const since = this.now() / 1000;
     this.asked = { foot, kind: asked.kind, answered: gear.answered, dive: gear.dive ?? null, since, yes };
     send(asked);

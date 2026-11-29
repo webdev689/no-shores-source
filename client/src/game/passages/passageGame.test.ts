@@ -4,7 +4,7 @@ import type { IsleShown } from '../../islands/islePlan.ts';
 import type { Flow } from '../flow.ts';
 import { Foot } from '../foot.ts';
 import type { FootContext } from '../footPlace.ts';
-import { weekOf } from '../guild/guildLaw.ts';
+import { weekOf, weekStart } from '../guild/guildLaw.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { ASKS, type GearAsk } from '../../network/gearMessages.ts';
 import type { PassageSeenState } from '../../network/passageMessages.ts';
@@ -12,6 +12,7 @@ import type { PassagePlan, PassageWeb, PassageZone } from '../../rules/passageRu
 import { NO_WAY_HERE, passageRoomName } from '../rooms.ts';
 import { PassageGame, type PassageHost } from './passageGame.ts';
 import type { WayPlayed } from './wayBetween.ts';
+import { SHIFTED } from './passageWords.ts';
 
 Object.assign(globalThis, {
   innerWidth: 1280,
@@ -441,6 +442,9 @@ test('at the lamp, the use carries the prompt’s second line', () => {
   const use = passages.uses()?.(4, 5, () => undefined);
   assert.equal(use?.words, 'Light the lamp');
   assert.equal(use?.under, 'Keeps what you carry');
+  foot.held.passage = { lampLit: false, open: false, done: true, holding: null } as unknown as PassageSeenState;
+  const late = passages.uses()?.(4, 5, () => undefined);
+  assert.deepEqual([late?.words, late?.idle], ['Done before you came', true], 'come after its fight: none to light');
 });
 
 test('a begin at a lamp lays the lamp’s zone the room begins it at: the mouth’s place among the mouths', () => {
@@ -480,6 +484,40 @@ test('a way on the zone gone to refuses as come by no way there, back in the zon
   await (work as unknown as () => Promise<void>)();
   assert.equal(joins, 2, 'the zone gone to, then the zone left');
   assert.deepEqual(held.told, [NO_WAY_HERE]);
+});
+
+test('a way on whose dive the room moved into the next week lays that week’s zone, not the page’s', async () => {
+  const dive = { island: 'continent-1', week: 2_900, zone: 3, mouth: 0, homeward: false };
+  const foot = footIn('passage-w', { online: true, dive });
+  const { inside, passages } = game(foot);
+  passages.ways.play = () => undefined;
+  const laid: number[] = [];
+  inside.zone = { ...zoneIn('passage-w', 3), entry: { plan: onwardPlan(3), room: 'passage-w', patrol, ...dive } };
+  inside.door = {
+    web: () => web,
+    plan: (island: string, week: number, zone: number) => (laid.push(week), onwardPlan(zone)),
+    heights: () => null,
+  };
+  inside.goOn(0, () => undefined);
+  foot.held.gear = { ...foot.held.gear!, answered: 1, dive: { ...dive, week: 2_901, zone: 7 } };
+  passages.frame(false);
+  await tick();
+  assert.deepEqual(laid, [2_900, 2_901], 'the page’s week asked first, then the dive’s');
+});
+
+test('once its week’s web turns, a zone offers no way on nor hold, only Home at a lamp lit', () => {
+  const foot = footIn('passage-s', { online: true, dive: null });
+  const { inside, passages } = game(foot, () => weekStart(2_901) + 1_000);
+  const beside = {
+    ...onwardPlan(3),
+    sites: { onward: [{ at: [4, 5], facing: 0 }] },
+    pieces: [],
+  } as unknown as PassagePlan;
+  inside.zone = { ...zoneIn('passage-s', 3), entry: { plan: beside, room: 'passage-s', patrol, week: 2_900 } };
+  inside.door = { web: () => web, plan: () => null };
+  foot.held.passage = { lit: 0, open: true, done: true, holding: null } as unknown as PassageSeenState;
+  const use = passages.uses()?.(4, 5, () => undefined);
+  assert.deepEqual([use?.words, use?.idle], [SHIFTED, true]);
 });
 
 test('a dead lamp lit already gives way to the open mouth beside it', () => {

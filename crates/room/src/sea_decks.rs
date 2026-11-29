@@ -349,8 +349,9 @@ pub(crate) fn foe_rank(rank: naval::ranks::Rank) -> ::foes::Rank {
 
 /// A boarder's character as their deck's room holds it, with what only the sea changes while they fight on foot: their
 /// ship, where it lies, its experience, materials, crew and modules, the ships sunk in a fight they sailed in, counted
-/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends. An officer who joined at sea while they fought took the sea's
-/// next id, which an item picked up on the deck may hold too: they sign on again, under an id of this character's.
+/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends. An officer who joined at
+/// sea while they fought took the sea's next id, which an item picked up on the deck may hold too: they sign on again,
+/// under an id of this character's.
 pub(crate) fn with_sea_kept(mut character: gear::Character, held: &gear::Character) -> gear::Character {
     (character.ship, character.ship_at) = (held.ship, held.ship_at);
     (character.ship_xp, character.materials.ship) = (held.ship_xp, held.materials.ship);

@@ -200,6 +200,19 @@ test('a dive goes on into a zone its last zone’s ways lead to, and rejoins its
   assert.equal(arrives(room(next), room(first), null, null, turned), false);
 });
 
+test('a dive gone on but not yet come into the next zone comes back into the zone it went on from, and no other', () => {
+  const next = zoneOf(first)?.onward[0] ?? -1;
+  const goneOn = diving({ zone: next, depth: 2, from: [first, 1, true] });
+  assert.equal(arrives(room(first), room(first), null, null, goneOn), true, 'back from its own room');
+  assert.equal(arrives(room(first, 2), room(first), null, null, goneOn), true, 'or a public copy of it');
+  assert.equal(arrives(room(first), room(next), null, null, goneOn), false, 'never from the zone gone on to');
+  assert.equal(arrives(room(first), PATROL, null, null, goneOn), false, 'nor from the patrol zone');
+  const route = diving({ zone: next, depth: 2, route: 'company', from: [first, 1, true] });
+  assert.equal(arrives(room(first, 'ab12cd34'), room(first, 'ab12cd34'), null, null, route), true, 'a route its own');
+  const home = diving({ zone: next, depth: 2, homeward: true, from: [first, 1, true] });
+  assert.equal(arrives(room(first), room(first), null, null, home), false, 'none homeward');
+});
+
 test('a lamp’s zone leads home to its patrol zone, at the seas the dive began at, once Home sent it there', () => {
   const lampRoom = room(lampZone.number);
   const home = { zone: lampZone.number, depth: lampZone.depth, lamp: 1, homeward: true };
