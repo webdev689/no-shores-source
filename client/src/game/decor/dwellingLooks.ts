@@ -94,11 +94,31 @@ export function homeShell(): CodedBox[] {
   boxes.push(
     box([lampX - 0.015, lampY - 0.015, lampZ + 0.3], [lampX + 0.015, lampY + 0.015, high - 0.3], 'iron'),
     box([lampX - 0.16, lampY - 0.16, lampZ + 0.22], [lampX + 0.16, lampY + 0.16, lampZ + 0.3], 'iron'),
-    box([lampX - 0.12, lampY - 0.12, lampZ - 0.2], [lampX + 0.12, lampY + 0.12, lampZ + 0.22], 'glass'),
+    ...lanternPosts([lampX, lampY, lampZ], 0.12, 0.2),
     box([lampX - 0.05, lampY - 0.05, lampZ - 0.08], [lampX + 0.05, lampY + 0.05, lampZ + 0.08], 'glow'),
     box([lampX - 0.14, lampY - 0.14, lampZ - 0.26], [lampX + 0.14, lampY + 0.14, lampZ - 0.2], 'iron'),
   );
   return boxes;
+}
+
+/** A lantern's iron frame round its `flame`: a post at each corner of its half width `half`, rising `high`
+ *  either way, under a cap and over a foot. */
+function lanternPosts(flame: Point3, half: number, high: number): CodedBox[] {
+  const [x, y, z] = flame;
+  const posts = [-1, 1].flatMap((east) =>
+    [-1, 1].map((south) =>
+      box(
+        [x + east * half - 0.012, y + south * half - 0.012, z - high],
+        [x + east * half + 0.012, y + south * half + 0.012, z + high],
+        'iron',
+      ),
+    ),
+  );
+  return [
+    ...posts,
+    box([x - half - 0.02, y - half - 0.02, z + high], [x + half + 0.02, y + half + 0.02, z + high + 0.05], 'iron'),
+    box([x - half - 0.02, y - half - 0.02, z - high - 0.05], [x + half + 0.02, y + half + 0.02, z - high], 'iron'),
+  ];
 }
 
 /** Where the home's own lantern burns. */
@@ -128,8 +148,12 @@ export function cabinShell(): CodedBox[] {
   // The six stern windows across its aft wall, and the stairs up to the hatch at its forward end.
   for (let window = 0; window < 6; window++) {
     const y = north + 0.55 + (window * (south - north - 1.1)) / 5;
-    boxes.push(box([west + 0.01, y - 0.38, 1.15], [west + 0.04, y + 0.38, 2.1], 'glass'));
-    boxes.push(box([west + 0.02, y - 0.45, 1.08], [west + 0.07, y + 0.45, 1.15], 'trim'));
+    boxes.push(
+      box([west + 0.01, y - 0.38, 1.15], [west + 0.04, y + 0.38, 2.1], 'black'),
+      box([west + 0.04, y - 0.02, 1.15], [west + 0.06, y + 0.02, 2.1], 'timber'),
+      box([west + 0.04, y - 0.38, 1.6], [west + 0.06, y + 0.38, 1.64], 'timber'),
+      box([west + 0.02, y - 0.45, 1.08], [west + 0.07, y + 0.45, 1.15], 'trim'),
+    );
   }
   const treads = 23;
   const run = (4.9 - 1.1) / treads;
@@ -147,7 +171,7 @@ export function cabinShell(): CodedBox[] {
   });
   // The table's lantern over it, and one on each side before the stairs.
   for (const [x, y, z] of CABIN_LAMPS) {
-    boxes.push(box([x - 0.1, y - 0.1, z - 0.15], [x + 0.1, y + 0.1, z + 0.15], 'glass'));
+    boxes.push(...lanternPosts([x, y, z], 0.1, 0.15));
     boxes.push(box([x - 0.04, y - 0.04, z - 0.06], [x + 0.04, y + 0.04, z + 0.06], 'glow'));
   }
   return boxes;

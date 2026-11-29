@@ -141,11 +141,13 @@ test("the owner's batch is settled and kept whole, a refused one changes nothing
 test('a home sells back for 85% only bare, never past the most Aurem held, and a keep that fails gives all back', async () => {
   const { database, ids, kept } = await people();
   await claimHome(database, 'east-3', ids['Ada'] ?? '', HOME_PRICE, 1);
+  await setHomeEntry(database, 'east-3', ids['Ada'] ?? '', 'open');
   const { room, host, join, last } = await opened('home-east-3', kept);
   const ada = join(ids['Ada'] ?? '', 24_000);
   await host.heard(ada, JSON.stringify({ sell: true }));
   assert.deepEqual(last(ada), { said: 'That would be more Aurem than you may hold.' });
   assert.equal((await homeOf(database, 'east-3'))?.account, ids['Ada'], 'still hers');
+  assert.equal((await homeOf(database, 'east-3'))?.entry, 'open', 'let in as she set it');
   assert.equal(aurem(room, ada), 24_000);
   const poorer = join(ids['Ada'] ?? '', 1_000);
   await host.heard(poorer, JSON.stringify({ sell: true }));

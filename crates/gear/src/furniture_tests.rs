@@ -71,3 +71,11 @@ fn a_hidden_vaults_find_of_furniture_is_kept_on_the_character_as_owned() {
     character.furniture.insert(found.to_owned(), FURNITURE_MOST);
     assert_eq!(character.find_furniture(1, &dice(3)), None, "none kept past the most");
 }
+
+#[test]
+fn the_pages_dwelling_law_holds_the_most_aurem_the_gear_lets_a_character_hold() {
+    // A home's sale is refused on the page and by its keeper when it would pass this (`dwellings.ts` `AUREM_MOST`).
+    let page = include_str!("../../../client/src/game/decor/dwellings.ts");
+    let written = format!("export const AUREM_MOST = {}_{:03};", AUREM_MOST / 1_000, AUREM_MOST % 1_000);
+    assert!(page.contains(&written), "dwellings.ts holds {written}");
+}

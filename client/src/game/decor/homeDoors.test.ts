@@ -138,3 +138,12 @@ test("into the player's own cabin from her deck, by their account's room, and ba
   assert.deepEqual(travelled.at(-1), { kind: 'surface', name: 'your cabin', fell: false });
   assert.deepEqual(onto, ['sea']);
 });
+
+test('a player who owns a home is told so at the doors of the rest, and is not taken in to buy one', () => {
+  homesSeen([{ key: 'west-3', owner: 'Ada', entry: 'private', mine: true }]);
+  const entered: string[] = [];
+  const door = homeUseAt(NODE, 101, 50, (each) => entered.push(each.key));
+  assert.deepEqual([door?.words, door?.idle], ['You own a home already', true]);
+  door?.run();
+  assert.deepEqual(entered, []);
+});

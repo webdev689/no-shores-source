@@ -62,7 +62,9 @@ export function standAt(space: Space, id: string, aim: readonly [number, number]
   const base = { id: '', piece: id, z: centimetre(held.lift), size: held.size };
   if (piece?.hangs) {
     const wall = nearestWall(space, [x, y]);
-    const along = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+    // Along its wall, kept clear of the walls either side by half its width.
+    const half = (piece.size[0] * held.size) / 2;
+    const along = (value: number, low: number, high: number) => Math.min(high - half, Math.max(low + half, value));
     if (wall.side === 'north' || wall.side === 'south')
       return {
         ...base,

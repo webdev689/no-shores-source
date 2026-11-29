@@ -155,6 +155,8 @@ export interface Opened {
   readonly run?: InBreach;
   readonly launchedFor?: string;
   readonly groundAt?: (x: number, y: number) => number | null;
+  /** The ceiling the camera keeps under, where the place has one of its own (a home's, a cabin's). */
+  readonly roof?: (x: number, y: number) => number | null;
 }
 
 /** What the room last said of the player's gear (online), of a patrol's entrances, and of a dungeon's cache and

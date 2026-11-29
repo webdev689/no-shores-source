@@ -130,7 +130,7 @@ export class DwellingHost {
     const ask = askOf(words);
     const account = this.accounts.get(player);
     if (!ask || account === undefined) return;
-    if (this.busy.has(player)) return this.say(player, { said: 'Wait for the last to go through.' });
+    if (this.busy.has(player)) return this.say(player, { busy: 'Wait for the last to go through.' });
     this.busy.add(player);
     try {
       await this.answer(player, account, ask);
@@ -146,7 +146,7 @@ export class DwellingHost {
     // A cabin's owner is known by their account, not until they come in by their name.
     const judged = judge(dwellingIn(this.kind), this.kind, this.kept, { account, name: null, purse }, ask);
     if ('refusal' in judged) return this.say(player, { said: judged.refusal });
-    const { accounts, storage, room } = this.parts;
+    const { accounts, room } = this.parts;
     if (judged.done === 'buy') {
       const claim = await accounts.claimHome(this.key, account, judged.after.paid);
       if (claim !== 'claimed')
@@ -159,29 +159,47 @@ export class DwellingHost {
       await this.undoAccounts(judged.done, account);
       return this.say(player, { said: unsettledWords(settled) });
     }
-    try {
-      if (judged.done === 'entry' && this.kind === 'home') {
-        if (!(await accounts.homeEntry(this.key, account, judged.after.entry))) throw new Error('entry unset');
-      } else if (judged.done === 'entry') await storage.put('entry', judged.after.entry);
-      if (judged.done === 'decor' || judged.done === 'sell') await storage.put('pieces', judged.after.pieces);
-    } catch {
+    // The character is saved with what it paid before the space keeps it, so nothing lost between the two is free.
+    const saved = judged.settling ? await this.parts.saveNow(player).catch(() => false) : true;
+    const kept =
+      saved &&
+      (await this.keep(judged.done, judged.after, account).then(
+        () => true,
+        () => false,
+      ));
+    if (!kept) {
       if (judged.settling) room.dwellingSettle(player, undone(judged.settling));
+      if (judged.settling && saved) await this.parts.saveNow(player).catch(() => false);
       await this.undoAccounts(judged.done, account);
       return this.say(player, { said: 'That could not be done. Try again.' });
     }
-    const named = judged.done === 'buy' ? ((await accounts.home(this.key))?.owner ?? null) : this.kept.ownerName;
+    const named =
+      judged.done === 'buy' ? ((await accounts.home(this.key).catch(() => null))?.owner ?? null) : this.kept.ownerName;
     this.kept = { ...judged.after, ownerName: judged.after.owner === null ? null : named };
-    if (judged.settling) await this.parts.saveNow(player);
     this.stand();
     this.say(player, { done: judged.done });
     for (const each of this.accounts.keys()) this.tell(each);
   }
 
-  /** Puts the accounts back as they were before an ask whose payment did not settle or keep. */
+  /** Keeps what an ask changed: a home's entry in the accounts, a cabin's and the pieces in the room's storage. */
+  private async keep(done: 'decor' | 'buy' | 'sell' | 'entry', after: Kept, account: string): Promise<void> {
+    const { accounts, storage } = this.parts;
+    if (done === 'entry' && this.kind === 'home') {
+      if (!(await accounts.homeEntry(this.key, account, after.entry))) throw new Error('entry unset');
+    } else if (done === 'entry') await storage.put('entry', after.entry);
+    if (done === 'decor' || done === 'sell') await storage.put('pieces', after.pieces);
+  }
+
+  /** Puts the accounts back as they were before an ask whose payment did not settle or keep: a home sold is its
+   *  owner's again as it was, who it let in with it. */
   private async undoAccounts(done: 'decor' | 'buy' | 'sell' | 'entry', account: string): Promise<void> {
     const { accounts } = this.parts;
     if (done === 'buy') await accounts.releaseHome(this.key, account).catch(() => null);
-    if (done === 'sell') await accounts.claimHome(this.key, account, this.kept.paid).catch(() => null);
+    if (done !== 'sell') return;
+    const claim = await accounts.claimHome(this.key, account, this.kept.paid).catch(() => null);
+    if (claim === 'claimed') await accounts.homeEntry(this.key, account, this.kept.entry).catch(() => false);
+    else
+      console.error(`home ${this.key}: its sale undone, it could not be its owner's again (${claim ?? 'no answer'})`);
   }
 
   /** Stands the pieces as blocks anew, those of the pieces before taken down. */

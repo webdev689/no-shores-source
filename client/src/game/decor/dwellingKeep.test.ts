@@ -40,3 +40,20 @@ test('no one runs, jumps or climbs out of a home or the cabin: its walls rise in
     }
   }
 });
+
+test('words that are no batch, or a batch with a change that does not read, are no ask', async () => {
+  const { askOf } = await import('./dwellingKeep.ts');
+  for (const words of [
+    '{"decor":[null]}',
+    '{"decor":[{"put":null}]}',
+    '{"decor":[{"put":{"id":"aaaaaaaa"}}]}',
+    'nonsense',
+  ])
+    assert.equal(askOf(words), null, words);
+  const put = { id: 'aaaaaaaa', piece: 'chair', x: 1, y: 1, z: 0, turn: 0, size: 1 };
+  assert.deepEqual(askOf(JSON.stringify({ decor: [{ put }, { drop: 'bbbbbbbb' }] })), {
+    decor: [{ put }, { drop: 'bbbbbbbb' }],
+  });
+  assert.deepEqual(askOf('{"entry":"guild"}'), { entry: 'guild' });
+  assert.equal(askOf('{"entry":"everyone"}'), null);
+});

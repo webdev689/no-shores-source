@@ -104,8 +104,11 @@ export const REGION = 'The Pale Expanse';
  *  darkness zone now, where no one respawns by their own ask, and in a dungeon its chests counted ("Chests 2 of 5",
  *  finds.ts). A ruined city's place is no social space: it says only that it lies in ruins; a passage zone's room
  *  (`passage-...`) is a passage, under ground or above. */
+/** What a home's or a cabin's room is called under its name. */
+const DWELLING_WORDS: Readonly<Record<string, string>> = { home: 'Home', cabin: "Ship's cabin" };
+
 export function placeWords(
-  node: Pick<NodeInfo, 'kind' | 'continent'> & { readonly name?: string; readonly id?: string },
+  node: Pick<NodeInfo, 'kind' | 'continent' | 'dwelling'> & { readonly name?: string; readonly id?: string },
   room?: string | null,
   revives = -1,
   darkness = false,
@@ -113,7 +116,7 @@ export function placeWords(
 ): string {
   const island = ISLANDS[node.continent];
   const ruined = node.name?.startsWith(ruinedName('')) ? 'Ruins' : KIND_WORDS[node.kind];
-  const kind = node.id?.startsWith('passage-') ? 'Passage' : ruined;
+  const kind = node.id?.startsWith('passage-') ? 'Passage' : (DWELLING_WORDS[node.dwelling ?? ''] ?? ruined);
   const named = room && kind !== 'Passage' ? `${room[0]?.toUpperCase()}${room.slice(1)} · ${kind}` : kind;
   const left = revives === 0 ? 'No revives left' : `${revives} revive${revives === 1 ? '' : 's'} left`;
   const dark = darkness ? ['Darkness zone'] : [];

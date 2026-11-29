@@ -431,7 +431,7 @@ export class RoomHost extends DurableObject<Env> {
       this.guarded(() => this.room.noneKept(player), undefined);
     }
     if (!within) return this.dismiss(socket, 1008, 'too many messages');
-    if (typeof message === 'string' && this.dwelling && message.startsWith('{'))
+    if (typeof message === 'string' && this.dwelling && message.startsWith('{') && message.length <= MESSAGE_MOST)
       return void this.dwelling.heard(player, message).catch((error: unknown) => console.error('dwelling:', error));
     const taken = tellsTaken(count) ? this.guarded(() => this.room.taken(count.taken), new Uint8Array()) : null;
     if (taken?.length) socket.send(taken);
@@ -453,13 +453,13 @@ export class RoomHost extends DurableObject<Env> {
     if (answer !== 'taken' && answer !== 'too soon' && answer !== 'refused') this.dismiss(socket, 1008, answer);
   }
 
-  /** Closes a socket and takes its player out at once, so no snapshot is sent to it while it closes. */
   /** Lets a player go by their number, if their socket is still here. */
   private readonly letGo = (player: number, code: number, reason: string): void => {
     const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
     if (socket) this.dismiss(socket, code, reason);
   };
 
+  /** Closes a socket and takes its player out at once, so no snapshot is sent to it while it closes. */
   private dismiss(socket: WebSocket, code: number, reason: string): void {
     this.left(socket);
     socket.close(code, reason);

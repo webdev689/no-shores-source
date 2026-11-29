@@ -23,7 +23,7 @@ import {
   viewOf,
   wallsOf,
 } from './dwellingKeep.ts';
-import { dwellingIn } from './dwellings.ts';
+import { AUREM_MOST, dwellingIn } from './dwellings.ts';
 import { codeCabin, codeDwellings } from './dwellingLooks.ts';
 import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 import { contentBytes } from '../../contentCache.ts';
@@ -91,6 +91,8 @@ export async function enterDwelling(
   movement.setGround(null);
   rules.combat.setGround(null);
   const [x, y, facing] = dwelling.arrive;
+  // The camera keeps under the ceiling, a hand's breadth below it.
+  const roof = () => dwelling.space.height - 0.15;
   stand(context, x, y, facing, false);
   const foot = await Foot.start(context, dwellingNode(into), rules, async (heard, session) => {
     const spawn = { x, y };
@@ -106,6 +108,7 @@ export async function enterDwelling(
         dungeon: null,
         seas: 'normal',
         groundAt: blocksGround(blocks),
+        roof,
       };
     }
     alone = await RoomThread.openFlat(
@@ -118,7 +121,15 @@ export async function enterDwelling(
     const host = aloneHost(into, (words) => here.heard(words));
     said = (words) => host(words);
     queueMicrotask(() => host(''));
-    return { link: alone, boxes: blocks, text: '', dungeon: null, seas: 'normal', groundAt: blocksGround(blocks) };
+    return {
+      link: alone,
+      boxes: blocks,
+      text: '',
+      dungeon: null,
+      seas: 'normal',
+      groundAt: blocksGround(blocks),
+      roof,
+    };
   });
   standIn(foot, here);
   return foot;
@@ -136,7 +147,7 @@ const aloneKept = new Map<string, Kept>();
 function settleAlone(settling: Settling): number {
   const { pay, back, takes, gives } = settling;
   if (alonePurse.aurem < pay) return 1;
-  if (alonePurse.aurem - pay + back > 25_000) return 2;
+  if (alonePurse.aurem - pay + back > AUREM_MOST) return 2;
   if (Object.entries(takes).some(([piece, count]) => (alonePurse.furniture[piece] ?? 0) < count)) return 3;
   alonePurse.aurem += back - pay;
   for (const [piece, count] of Object.entries(takes))

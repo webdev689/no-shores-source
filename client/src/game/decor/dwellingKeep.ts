@@ -1,7 +1,7 @@
 import type { Change, Placed, Rect } from './decorLaw.ts';
 import { footprintOf, settleBatch } from './decorLaw.ts';
 import { cataloguePiece } from './catalogue.ts';
-import { type Dwelling, ENTRIES, type Entry, HOME_PRICE, saleBack } from './dwellings.ts';
+import { AUREM_MOST, type Dwelling, ENTRIES, type Entry, HOME_PRICE, saleBack } from './dwellings.ts';
 
 /**
  * What a home's or a cabin's host does with each ask of it, judged the same wherever the host runs: on the server
@@ -70,12 +70,27 @@ export function askOf(words: string): DwellingAsk | null {
   }
   if (typeof read !== 'object' || read === null) return null;
   const asked = read as Record<string, unknown>;
-  if (Array.isArray(asked['decor'])) return { decor: asked['decor'] as Change[] };
+  const decor = asked['decor'];
+  if (Array.isArray(decor)) return decor.every(isChange) ? { decor: decor as Change[] } : null;
   if (asked['buy'] === true) return { buy: true };
   if (asked['sell'] === true) return { sell: true };
   if (typeof asked['entry'] === 'string' && ENTRIES.includes(asked['entry'] as Entry))
     return { entry: asked['entry'] as Entry };
   return null;
+}
+
+/** Whether words read as one change of a batch: a piece put, every field of the kind the law reads, or one taken
+ *  down by its id. */
+function isChange(read: unknown): boolean {
+  if (typeof read !== 'object' || read === null) return false;
+  const change = read as Record<string, unknown>;
+  if (typeof change['drop'] === 'string') return true;
+  const put = change['put'];
+  if (typeof put !== 'object' || put === null) return false;
+  const piece = put as Record<string, unknown>;
+  const numbers = ['x', 'y', 'z', 'turn', 'size'].every((field) => Number.isFinite(piece[field]));
+  const owned = piece['owned'] === undefined || typeof piece['owned'] === 'boolean';
+  return typeof piece['id'] === 'string' && typeof piece['piece'] === 'string' && numbers && owned;
 }
 
 /** Judges a player's ask of a dwelling as kept, holding `purse`; `account` and `name` are theirs. */
@@ -103,6 +118,8 @@ export function judge(
   if ('sell' in ask) {
     if (kind !== 'home') return { refusal: 'A cabin is not sold.' };
     if (kept.pieces.length > 0) return { refusal: 'Take your furniture down first.' };
+    if (asker.purse.aurem + saleBack(kept.paid) > AUREM_MOST)
+      return { refusal: 'That would be more Aurem than you may hold.' };
     const settling = { ...NOTHING, back: saleBack(kept.paid) };
     const after = { owner: null, ownerName: null, entry: 'private' as const, paid: 0, pieces: [] };
     return { settling, after, done: 'sell' };

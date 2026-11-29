@@ -82,13 +82,14 @@ export class DwellingHere {
 
   /** Words the host sent: the dwelling as it stands, its answer to an ask, or a word to the player. */
   heard(words: string): void {
-    let read: { dwelling?: DwellingView; said?: string; done?: string };
+    let read: { dwelling?: DwellingView; said?: string; done?: string; busy?: string };
     try {
       read = JSON.parse(words) as typeof read;
     } catch {
       return;
     }
     if (read.dwelling) this.stands(read.dwelling);
+    if (read.busy !== undefined) this.parts.tell(read.busy);
     if (read.said !== undefined) [this.said, this.asking] = [read.said, false];
     if (read.said !== undefined) this.parts.tell(read.said);
     if (read.done !== undefined) [this.said, this.asking] = [null, false];

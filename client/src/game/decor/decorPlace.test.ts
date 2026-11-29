@@ -97,3 +97,9 @@ test('a copy is bought whatever its piece was, and stands where it does until mo
   assert.ok(settled && !('refusal' in settled));
   assert.deepEqual([settled.pay, settled.takes], [68, {}]);
 });
+
+test('a piece that hangs aimed at a corner stands clear of the side wall by half its width, where the law takes it', () => {
+  const rack = standAt(room, 'weapon-rack-wall', [0.2, 0.1], { ...held, lift: 0 });
+  assert.equal(placedRefusal(room, { ...rack, id: 'aaaaaaaa' }), null, `at ${rack.x}, ${rack.y}`);
+  assert.ok(Math.abs(footprintOf(rack)[0]) < 0.006 || Math.abs(footprintOf(rack)[1]) < 0.006, 'in the corner');
+});

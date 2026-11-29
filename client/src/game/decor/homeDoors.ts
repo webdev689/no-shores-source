@@ -62,6 +62,8 @@ export function homeUseAt(
   const alone = ownedAlone(homeRoom(door.key));
   const home =
     seen.get(door.key) ?? (alone ? { key: door.key, owner: null, entry: 'private' as const, mine: true } : null);
+  const ownsOne = [...seen.values()].some((each) => each.mine);
+  if (!home && ownsOne) return { words: 'You own a home already', run: () => undefined, idle: true };
   if (!home) {
     const pressed = armed?.key === door.key && armed.until > now;
     if (pressed)
