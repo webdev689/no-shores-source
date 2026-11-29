@@ -167,11 +167,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   room that falls behind holds every player's snapshots back.
 - **Boarding after Black Flag (#295)**
   ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
-  [[Boarded Decks as Claude Builds Them]]): tested offline only. Not seen in a running game, on a real GPU or in a
-  deployed room: the flag flying on a struck ship and coming down when cut (for a page that joins later too), the
-  hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands and no
-  plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner chose
-  "Deck fight" for the day; the ship-to-ship fight was not discussed.
+  [[Boarded Decks as Claude Builds Them]]; an independent audit of its server, page and bible, each finding fixed):
+  tested offline only, and played through with the room's own brains in a scratch run. Not seen in a running game, on a
+  real GPU or in a deployed room: the flag flying on a struck ship and coming down when cut (for a page that joins later
+  too), the hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands
+  and no plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner
+  chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
   a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
