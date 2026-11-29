@@ -43,8 +43,15 @@ for (const [key, { draw }] of Object.entries(PICTURES))
 
 for (const [key, { draw, life }] of Object.entries(PICTURES))
   test(`the ${key} plate is drawn in depth, far, middle and near, and is heard`, () => {
-    const [far, middle, near] = [inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT)];
+    // The far drawn as the game draws it: on a canvas half the plate's size, scaled to the plate's measures.
+    const [far, middle, near] = [inkLog(WIDTH / 2, HEIGHT / 2), inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT)];
+    far.context.scale(0.5, 0.5);
     draw({ far: far.context, middle: middle.context, near: near.context }, WIDTH, HEIGHT, 4);
+    for (const [x, y] of far.points)
+      assert.ok(
+        x >= -WIDTH * 0.1 && x <= WIDTH * 0.6 && y >= -HEIGHT * 0.1 && y <= HEIGHT * 0.6,
+        `${key} far: ${x}, ${y}`,
+      );
     for (const [layer, log] of Object.entries({ far, middle, near }))
       assert.ok(log.points.length > 0, `${key} draws something on its ${layer} layer`);
     assert.ok(

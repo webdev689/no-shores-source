@@ -98,7 +98,8 @@ export function lay(context: Ink2D, shape: readonly Point[], random: Random, ask
   const pens: Point[][][] = [[], [], []];
   const sets = [asked.angle, ...(asked.cross ?? [])];
   for (const [index, angle] of sets.entries()) {
-    const threshold = index * 0.28;
+    // Each further set only where the shadow runs deeper than the last, never past the deepest.
+    const threshold = Math.min(0.8, index * 0.28);
     const along: Point = [Math.cos(angle), Math.sin(angle)];
     const across: Point = [-along[1], along[0]];
     for (let offset = -reach; offset <= reach; offset += spacing * between(random, 0.75, 1.25)) {
@@ -280,11 +281,6 @@ export function nightfall(
 }
 
 /** How dark a point is for a light at `light` reaching `reach` pixels: 0 under the light to 1 past its reach. */
-export const darkFrom =
-  (light: Point, reach: number) =>
-  (x: number, y: number): number =>
-    Math.min(1, Math.hypot(x - light[0], y - light[1]) / reach);
-
 /** Light laid over the dark with screen at `middle`, falling off to nothing by `radius`: a fire's or a lamp's. */
 export function lightPool(context: Ink2D, middle: Point, radius: number, colour: Colour, alpha: number, squash = 1) {
   laid(context, 'screen', () => {
