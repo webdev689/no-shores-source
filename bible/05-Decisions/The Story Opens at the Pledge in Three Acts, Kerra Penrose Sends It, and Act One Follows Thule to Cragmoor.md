@@ -231,6 +231,36 @@ Asked how the first mission ends, from back to Kerra in Overlook or on the spot 
 
 > "Back to Kerra"
 
+With the first mission laid out, asked whether to talk through the second, build the first, or stop, the owner
+answered:
+
+> "#2. A big ask is one of the firdt interactions with Kerra, her interaction should open a cutscene. An artistic,
+> scratchy, comic-ish explanation of the world of the pale expanse and the Grey tithe. Like a true introduction of the
+> world"
+
+Asked which game's version of it the owner pictures, from inFAMOUS's moving comic, Max Payne's graphic-novel pages,
+or Darkest Dungeon's ink-and-wash pictures, the owner chose:
+
+> "Darkest Dungeon"
+
+Asked which meeting with Kerra opens it, from her welcome after the prologue or the first mission's start, the owner
+chose:
+
+> "Mission 1's start"
+
+Asked who tells it, from Kerra or a narrator of its own, the owner chose:
+
+> "Kerra"
+
+Asked whether it shows anything of the crystal and the changed ruins, from nothing of it or a glimpse, the owner
+chose:
+
+> "Nothing of it"
+
+Then, correcting it:
+
+> "I mean you can touch on the lattice without explaining them"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -268,6 +298,11 @@ Asked how the first mission ends, from back to Kerra in Overlook or on the spot 
 - **Kerra speaks to the player from afar** in the scenes between the fights, as the houses' keepers do on their roads.
 - **It ends back with Kerra in Overlook**: the player brings her Thule's orders, and she reads where to look next.
 - **Finishing the first mission gives a piece of gear and Aurem.**
+- **The first mission is built next**, as laid out here.
+- **An introduction to the world opens it.** At the first mission's start, Kerra's talk opens a cutscene: an
+  artistic, scratchy, comic-like introduction to the world of the Pale Expanse and the Grey Tithe, after Darkest
+  Dungeon's ink-and-wash pictures, told by Kerra in her own voice. It may touch on the Lattice, never explaining
+  them ([[The Game Shows the Mystery and Explains Almost None of It]]).
 - **The mission panel is a tile on the island screen**, opened as the island screen opens now, among the tiles of the
   region the mission takes place in ([[Interface]], "The island's tiles").
 - **The first act's second mission takes place on Saltmere.**
