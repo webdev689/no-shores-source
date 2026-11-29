@@ -1,5 +1,5 @@
 ---
-id: 363
+id: 369
 title: "A page test read the bake's node file, which CI's page check never builds"
 status: open
 type: internal
