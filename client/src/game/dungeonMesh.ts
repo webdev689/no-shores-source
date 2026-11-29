@@ -21,7 +21,8 @@ export const ROLE = { wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 } as co
 /** Archives that stand for no picture of their own: a flame's glow, drawn as a colour; the portal's face, which wears
  *  the end room's wall; candle wax; an ember's, a lantern's glass a crystal's and a fungus cap's glow; still water,
  *  dark and catching the lights; the daylight down an open mouth; a vault chest's gold; the dread's blood, bone,
- *  shrouds and eyes; and the dig's frost, oiled canvas, rope and the cold light under its canvas (`dungeonDig.ts`). */
+ *  shrouds and eyes; and the dig's frost, oiled canvas, rope, the cold light under its canvas and its iron blackened
+ *  with use (`dungeonDig.ts`). */
 export const COLOUR = {
   glow: -2,
   portal: -3,
@@ -42,6 +43,7 @@ export const COLOUR = {
   canvas: -18,
   rope: -19,
   hum: -20,
+  soot: -21,
 } as const;
 /** The textures' ironwork (archive 93), for the torches' brackets and the cache's bands. */
 export const IRON: Picture = [93, 0];
@@ -373,8 +375,11 @@ export function dungeonMesh(
   const mesh = meshBuilder();
   const planes = storeyPlanes(layout);
   const joined = joinedOn(layout);
+  // A mission's pit is a hollow under its canvas: no floor over its cells (`dungeonDigMesh.ts` digs it).
+  const pit = layout.mission?.pit?.cells ?? [];
+  const dug = pit.length ? { ...kitted, floorless: new Set([...kitted.floorless, ...pit]) } : kitted;
   for (const plane of planes) {
-    const local = kittedOn(kitted, plane, layout.columns * layout.rows);
+    const local = kittedOn(dug, plane, layout.columns * layout.rows);
     storeyMesh(raised(mesh, plane.floor), plane.layout, local, joined(plane.storey));
   }
   joinsMesh(mesh, layout, kitted);

@@ -9,7 +9,7 @@ import { layDig } from './dungeonDigMesh.ts';
 import { coldRooms } from './dungeonDread.ts';
 import { askLayout, type DungeonLayout, readDungeon, storeyAt } from './dungeonLayout.ts';
 import { burningOf, LIGHT_KINDS } from './dungeonLight.ts';
-import { COLOUR } from './dungeonMesh.ts';
+import { COLOUR, dungeonMesh, ROLE } from './dungeonMesh.ts';
 import { storeyPlanes } from './dungeonStoreyPlanes.ts';
 
 const roomModule = (() => {
@@ -59,8 +59,10 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.ok(share[0]! > share[1]! && share[1]! > share[3]!, `fewer the deeper: ${share}`);
   assert.equal(lamps[4], 0, 'none on the way into the dig but its own post');
   const cold = coldRooms(layout);
-  const kept = [layout.wayIn.room, layout.end, ...(layout.mission?.fights ?? []).map((fight) => fight.room)];
-  for (const room of kept) assert.ok(!cold.has(room), `room ${room} must be lit to be read`);
+  const posts = (layout.mission?.fights ?? []).filter((fight) => !fight.boss).map((fight) => fight.room);
+  const kept = [layout.wayIn.room, layout.end, ...posts];
+  for (const room of [layout.wayIn.room, ...posts]) assert.ok(!cold.has(room), `room ${room} must be lit to be read`);
+  assert.ok(cold.has(layout.end), "the dig's torches stand cold: its pit's light is the strongest there");
   const coldIn = Array.from({ length: blocks }, () => [0, 0]);
   layout.rooms.forEach((_room, number) => {
     const cell = layout.cells.indexOf(number);
@@ -77,7 +79,7 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.ok(deep[0]! / Math.max(1, deep[1]!) > 0.3, `cold deep down: ${JSON.stringify(coldIn)}`);
   const lit = burningOf(layout);
   const first = layout.torches.length + layout.fixtures.length + layout.glows.length;
-  assert.equal(lit.length, first + dig.lamps.length + 1, "each lantern and the pit's cold light burn");
+  assert.equal(lit.length, first + dig.lamps.length + 5, "each lantern and the pit's five cold lights burn");
   assert.deepEqual(
     lit.slice(first).map((light) => light.number),
     lit.slice(first).map((_light, index) => first + index),
@@ -104,7 +106,43 @@ test("the dig's pit lies under its canvas in the dig's chamber, clear of the por
   assert.ok(inside(pit.lectern) && inside(pit.post));
   const portal = Math.hypot(layout.portal.x - pit.at[0], layout.portal.y - pit.at[1]);
   assert.ok(portal > Math.max(...pit.half) + 1, `the way home is clear of it: ${portal}`);
-  assert.equal(dig?.hum?.[2], storey.floor + 0.3, 'its cold light under the canvas');
+  assert.equal(dig?.hum?.[2], storey.floor + 0.3, 'its hum under the canvas');
+  // It lies on the cells the rules keep solid, and the floor over them is dug away.
+  const dug = layout.mission?.pit;
+  assert.ok(dug, 'the rules dig the pit');
+  const [west2, north2, east2, south2] = dug.span;
+  assert.deepEqual(
+    [pit.at, pit.half],
+    [
+      [(west2 + east2) / 2, (north2 + south2) / 2],
+      [(east2 - west2) / 2, (south2 - north2) / 2],
+    ],
+  );
+  assert.ok(layout.boxes.some((solid) => solid.slice(0, 4).every((side, nth) => side === dug.span[nth])));
+  const drawn = dungeonMesh(layout, [0, 0]);
+  const floorOver = drawn.parts.some((part) => {
+    if (part.record !== ROLE.floor) return false;
+    for (let nth = part.start; nth < part.start + part.count; nth += 3) {
+      const corners = [0, 1, 2].map((corner) => drawn.indices[nth + corner]! * 3);
+      const [x, y, z] = [0, 1, 2].map(
+        (axis) => corners.reduce((sum, start) => sum + drawn.positions[start + axis]!, 0) / 3,
+      );
+      if (Math.abs(z! - storey.floor) < 0.01 && x! > west2 && x! < east2 && y! > north2 && y! < south2) return true;
+    }
+    return false;
+  });
+  assert.ok(!floorOver, 'no floor drawn over the hollow');
+  // A cold light seeps under each edge of its canvas, low, and one lights its hollow.
+  assert.equal(dig?.seeps.length, 5);
+  for (const [x, y, z] of dig!.seeps.slice(0, 4)) {
+    assert.ok(z > storey.floor && z < storey.floor + pit.kerb + 0.1, 'low, under the canvas edge');
+    const offEdge = Math.min(
+      Math.abs(Math.abs(x - pit.at[0]) - pit.half[0]),
+      Math.abs(Math.abs(y - pit.at[1]) - pit.half[1]),
+    );
+    assert.ok(offEdge < 0.3, 'at its edge');
+  }
+  assert.ok(dig!.seeps[4]![2] < storey.floor, 'down in the hollow');
   // Drawn, it wears canvas, rope, the cold light and the ledgers' crates.
   const plane = storeyPlanes(layout)[storey.storey]!;
   const mesh = meshBuilder();

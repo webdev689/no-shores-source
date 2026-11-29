@@ -25,7 +25,7 @@ import { skyUniformFor } from '../sky/skyUniform.ts';
 import { smallBook, type Wanted } from './dungeonBook.ts';
 import { ROLE } from './dungeonMesh.ts';
 import { facadeFrame, type FacadeLook, layFacade } from './entranceFacades.ts';
-import { layWorks, worksLights } from './titheWorks.ts';
+import { clearForWorks, layWorks, worksLights } from './titheWorks.ts';
 import { CITY_LAMPS, type FirePlace, type LampPlace } from '../sky/lamps.ts';
 import { doorOf, ENTRANCE_MODELS, type Entrance, type EntranceLook, layModel, standOf } from './entrances.ts';
 import { MATERIALS } from '../city/pictures.ts';
@@ -68,7 +68,10 @@ export function entrancesModel(
     const foot = [door.middle[0], door.middle[1], door.bottom] as const;
     const facade = facadeLook(look, climate);
     layFacade(joined, { middle: foot, out: door.out, seed }, facade, origin);
-    if (facade.works) layWorks(facadeFrame(joined, { middle: foot, out: door.out, seed }, origin), facade);
+    if (facade.works) {
+      layWorks(facadeFrame(joined, { middle: foot, out: door.out, seed }, origin), facade);
+      clearForWorks({ middle: foot, out: door.out, seed });
+    }
   });
   return joined.model();
 }

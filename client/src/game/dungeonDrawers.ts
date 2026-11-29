@@ -13,6 +13,7 @@ import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
 import { DungeonScene } from './dungeonScene.ts';
+import { breathersOf, breathMarks, DungeonBreath } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
 import type { Gpu } from '../gpu.ts';
 import type { PropTable } from '../models/tables.ts';
@@ -47,6 +48,7 @@ export type PiecesNow = () => {
 
 export class DungeonDrawers {
   private readonly scene: DungeonScene;
+  private readonly breath: DungeonBreath;
   private readonly view: DungeonView;
   private readonly entranceView: EntranceView;
   private readonly figureView: FigureView;
@@ -83,6 +85,7 @@ export class DungeonDrawers {
     this.canvas = canvas;
     if (canvas) listenToMap(canvas);
     this.scene = new DungeonScene(gpu);
+    this.breath = new DungeonBreath(gpu);
     this.view = new DungeonView(gpu);
     this.entranceView = new EntranceView(gpu);
     this.figureView = figureView;
@@ -196,6 +199,12 @@ export class DungeonDrawers {
       },
       fight.over,
     ];
+    // The players' breath in the cold of the dig.
+    const layout = foot.dungeon?.layout;
+    // Only a story mission's run is cold enough to show it.
+    const breathers = layout?.mission ? breathersOf(foot.fight.own, foot.fight.player, foot.fight.others) : [];
+    const breath = layout && this.breath.drawer(breathMarks(layout, breathers, time, light), shown.shot.eye);
+    if (breath) drawers.push(breath);
     // What the eye holds is lit as a figure is, held under the sky's 1.2 so a torch beside it does not burn it white.
     const held = light(shown.shot.eye).map((part) => Math.min(1.2, part)) as [number, number, number];
     const over = { width: size.width, height: size.height, light: held };

@@ -242,3 +242,60 @@ function guardFire(frame: Frame, look: FacadeLook): void {
     block(frame, look.timber, [x - 0.2, y - 0.2, 0], [x + 0.2, y + 0.2, 0.45]);
   }
 }
+
+/** The ground the works stand on, in the door's frame (metres across and out, as `WORKS` lays them): from the spoil
+ *  heap's far side to the winch's, and from behind the door to past the last lantern; and how far past it every way
+ *  nothing grows, so no tree's crown, bush or rock reaches over a piece and the head-frame stands against the sky. */
+export const WORKS_GROUND = { across: [-11.5, 6.5], out: [-2, 13.5], margin: 7 } as const;
+
+/** A rectangle of ground (west, north, east, south). */
+type Area = readonly [number, number, number, number];
+
+/** The works' doors laid so far, each its ground's test and the area round it, kept for nature to grow round. */
+const CLEARINGS = new Map<string, { readonly holds: (x: number, y: number) => boolean; readonly area: Area }>();
+const LISTENERS = new Set<(area: Area) => void>();
+
+/** Whether (x, y) lies in a works' ground and its margin, in the door's frame `door`. */
+export function worksHold(door: FacadeDoor, x: number, y: number): boolean {
+  const [outX, outY] = door.out;
+  const [offX, offY] = [x - door.middle[0], y - door.middle[1]];
+  const [across, out] = [-outY * offX + outX * offY, outX * offX + outY * offY];
+  const { margin } = WORKS_GROUND;
+  return (
+    across >= WORKS_GROUND.across[0] - margin &&
+    across <= WORKS_GROUND.across[1] + margin &&
+    out >= WORKS_GROUND.out[0] - margin &&
+    out <= WORKS_GROUND.out[1] + margin
+  );
+}
+
+/** Keeps the ground round a mouth's works clear of nature, from the first time its door is laid: each listener
+ *  (`onWorksCleared`) hears the area to grow again. */
+export function clearForWorks(door: FacadeDoor): void {
+  const key = `${door.middle[0].toFixed(2)},${door.middle[1].toFixed(2)}`;
+  if (CLEARINGS.has(key)) return;
+  const reach = Math.hypot(Math.max(...WORKS_GROUND.across.map(Math.abs)), Math.max(...WORKS_GROUND.out.map(Math.abs)));
+  const far = reach + WORKS_GROUND.margin;
+  const [x, y] = door.middle;
+  const area: Area = [x - far, y - far, x + far, y + far];
+  CLEARINGS.set(key, { holds: (atX, atY) => worksHold(door, atX, atY), area });
+  for (const listener of LISTENERS) listener(area);
+}
+
+/** Whether nature keeps off (x, y) for a mouth's works. */
+export function clearedForWorks(x: number, y: number): boolean {
+  for (const { holds, area } of CLEARINGS.values())
+    if (x >= area[0] && x <= area[2] && y >= area[1] && y <= area[3] && holds(x, y)) return true;
+  return false;
+}
+
+/** Forgets every works' ground: an island's coordinates are its own, so one left behind keeps none of the next's. */
+export function forgetWorksCleared(): void {
+  CLEARINGS.clear();
+}
+
+/** Hears each area a mouth's works clear from now on; the returned call stops hearing. */
+export function onWorksCleared(listener: (area: Area) => void): () => void {
+  LISTENERS.add(listener);
+  return () => LISTENERS.delete(listener);
+}

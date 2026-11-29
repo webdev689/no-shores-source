@@ -126,6 +126,7 @@ impl Dungeon {
             fixtures: Vec::new(),
             landmarks: Vec::new(),
             warrens: Vec::new(),
+            pit: None,
         };
         let layouts: Vec<Vec<BlockLayout>> = plans
             .iter()
@@ -194,7 +195,13 @@ impl Dungeon {
         dungeon.vaults = dungeon.vaults_of();
         dungeon.name_rooms(seed);
         dungeon.place_landmarks(seed);
+        if linear {
+            dungeon.dig_pit();
+        }
         dungeon.give_names();
+        if linear {
+            dungeon.name_the_dig();
+        }
         dungeon.chest_rooms = owned.iter().flatten().filter_map(|rooms| dungeon.dead_end_needing(rooms)).collect();
         dungeon.furnish(seed, &steps);
         dungeon.frame();

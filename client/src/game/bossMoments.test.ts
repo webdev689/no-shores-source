@@ -7,7 +7,7 @@ import { BRINGER } from '../network/arrivalMessages.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
 import { type Line, castOf } from '../speech/cast.ts';
 import type { Shot } from './camera.ts';
-import { BARK_APART_S, BossMoments, type FoeSeen, LOOK } from './bossMoments.ts';
+import { BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
 import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { MISSIONS } from './missions.ts';
 import { QUESTS } from './quests/questBook.ts';
@@ -119,4 +119,127 @@ test('each bout of foes he calls barks his call once, through the roads into the
   quests.frame(0.1, true, false, true);
   quests.frame(0.1, true, false, true);
   assert.deepEqual(said, [SCENES[MISSION!.boss.calls!]]);
+});
+
+test("the picture driver's staging wakes him on the dig's floor with no story, and barks his call once", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const moments = new BossMoments();
+  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
+  const standAt = (now: number) => moments.frame({ layout, story: null, feet, foes: [hask], now });
+  try {
+    assert.deepEqual(standAt(0), [], 'no story, no waking');
+    QA_BOSS.atFight = true;
+    assert.deepEqual(standAt(1), [MISSION?.boss.wakes]);
+    QA_BOSS.call = true;
+    assert.deepEqual(standAt(2), [MISSION?.boss.calls]);
+    assert.deepEqual(standAt(3), [], 'once');
+  } finally {
+    [QA_BOSS.atFight, QA_BOSS.call] = [false, false];
+  }
+});
+
+test('under reduced motion the look cuts to its framing and back, holding still, for the same time', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const asked = globalThis.matchMedia;
+  globalThis.matchMedia = ((query: string) => ({ matches: query.includes('reduce') })) as typeof globalThis.matchMedia;
+  try {
+    const moments = new BossMoments();
+    const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
+    const haskAt = (y: number): FoeSeen => ({ id: 7, rank: BOSS_RANK, at: [dig[0], y, dig[2]] });
+    const story = storyAt('bailiff-hask');
+    moments.frame({ layout, story, feet, foes: [haskAt(dig[1] - 3.5)], now: 1 });
+    const cut = moments.shot(OWN, 1.01);
+    assert.notDeepEqual(cut.eye, OWN.eye, 'cut to the look at once, no ease');
+    const first = moments.shot(OWN, 1.2);
+    moments.frame({ layout, story, feet, foes: [haskAt(dig[1] - 5)], now: 2 });
+    assert.deepEqual(moments.shot(OWN, 2), first, 'held still as he moves: no drift');
+    assert.deepEqual(moments.shot(OWN, 1 + LOOK.ease + LOOK.hold - 0.01), first, "held for the eased look's time");
+    assert.deepEqual(moments.shot(OWN, 1 + LOOK.ease + LOOK.hold + 0.01), OWN, 'and cut back');
+  } finally {
+    globalThis.matchMedia = asked;
+  }
+});
+
+test('his waking is said ahead of the scenes waiting, the look starting as his line does; a call is never said late', async (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const said: string[] = [];
+  const ends: (() => void)[] = [];
+  const voice = {
+    play: (lines: readonly Line[]) => {
+      said.push(lines[0]?.say ?? '');
+      return new Promise<void>((resolve) => ends.push(resolve));
+    },
+    frame: () => undefined,
+    fightBegins: () => undefined,
+  };
+  const quests = new Quests({ cast: castOf(cast), scenes: SCENES }, () => voice);
+  const moments = new BossMoments();
+  const story = storyAt('bailiff-hask');
+  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
+  const [other, waiting] = Object.keys(SCENES).filter(
+    (scene) => scene !== MISSION?.boss.wakes && scene !== MISSION?.boss.calls,
+  );
+  const tick = async (now: number) => {
+    for (const scene of moments.frame({ layout, story, feet, foes: [hask], now, saying: quests.sayingNow }))
+      quests.moment(scene, moments.turnOf(scene));
+    quests.frame(0.1, true, false, false);
+    await Promise.resolve();
+  };
+  // A scene is being said and another waits as he wakes.
+  quests.moment(other!);
+  quests.frame(0.1, true, false, false);
+  quests.moment(waiting!);
+  await tick(1);
+  assert.equal(moments.looking, false, 'the look waits for his line');
+  assert.deepEqual(moments.shot(OWN, 1.4), OWN);
+  // A call while a scene is said is never held behind it.
+  QA_BOSS.call = true;
+  await tick(2);
+  ends.shift()?.();
+  await Promise.resolve();
+  await tick(3);
+  const wakes = SCENES[MISSION!.boss.wakes!]![0]!.say;
+  assert.deepEqual(said.slice(1), [wakes], 'his waking next, ahead of the scene waiting, and the call never');
+  assert.equal(quests.sayingNow, MISSION?.boss.wakes);
+  await tick(3.05);
+  assert.equal(moments.looking, true, 'the look begins as his line does');
+  assert.notDeepEqual(moments.shot(OWN, 3.05 + LOOK.ease), OWN);
+});
+
+test('a bout called while a scene is said goes unbarked and starts no wait; a call a screen holds back is dropped', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const moments = new BossMoments();
+  const story = storyAt('the-first-post');
+  const called = (id: number): FoeSeen => ({
+    id,
+    rank: 2,
+    at: dig,
+    arrival: { kind: BRINGER.called, from: 0, drops: 100, lands: 160 },
+  });
+  const frame = (now: number, foes: FoeSeen[], saying: string | null) =>
+    moments.frame({ layout, story, feet: dig, foes, now, saying });
+  assert.deepEqual(frame(0, [called(1)], 'someScene'), [], 'unbarked behind a scene');
+  assert.deepEqual(frame(1, [called(1), called(2)], null), [MISSION?.boss.calls], 'the next bout barks at once');
+  // Through the roads: held behind a screen on the frame it is asked, it is never said after.
+  const said: string[] = [];
+  const voice = {
+    play: (lines: readonly Line[]) => (said.push(lines[0]?.say ?? ''), new Promise<void>(() => undefined)),
+    frame: () => undefined,
+    fightBegins: () => undefined,
+  };
+  const quests = new Quests({ cast: castOf(cast), scenes: SCENES }, () => voice);
+  quests.moment(MISSION!.boss.calls!, 'now');
+  quests.frame(0.1, true, true, true);
+  quests.frame(0.1, true, false, true);
+  assert.deepEqual(said, []);
 });

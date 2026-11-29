@@ -87,6 +87,8 @@ one that did nothing says why on the console, which the driver prints.
 - `__qaShip({ hull, dress, emblem })` dresses the own ship as a page alone cannot, holding no gear; `null` lets go.
 - `__qaSky({ cloud: 1, falling: 1 }[, worldS])` tells the sky that weather over its own, its clouds held still;
   `null` gives the world's back. A plan's shifted `Date.now` never reaches the weather.
+- `__qaBoss({ atFight: true })` takes a story mission's boss as at his fight, so a page played alone (no story)
+  sees him wake and the look across the pit; `__qaBoss({ call: true })` barks his call on the next frame (development).
 - `__qaGame` is the game's state (`flow`, `sea`, `helmMap`) for an `eval` to read and drive.
 - `&minute=<Unix minute>` stands the clock of a node's room played alone, and the page's, at that minute. The world's
   day lasts a wall hour, so the hour of minute `m` is `((m - 29891520) mod 60) × 0.4`; hold a clear one for a

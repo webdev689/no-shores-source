@@ -91,6 +91,8 @@ export class Quests {
   private saying: string | null = null;
   /** The scenes said since last taken, in order, for what follows one (a reel). */
   private readonly said: string[] = [];
+  /** A moment's scene asked for `now`: said on the next frame or dropped, never late. */
+  private urgent: string | null = null;
   /** The Art a horde holds unbounded in the room the player is in, while it runs. */
   private unbounded: Art | null = null;
   /** Where what the roads give is noticed (obtained.ts). */
@@ -193,6 +195,9 @@ export class Quests {
     const head = this.saying === null ? this.waiting[0] : undefined;
     const onScreen = head !== undefined && held ? sayInScreen(this.scenes[head] ?? []) : null;
     if (head !== undefined && (onScreen || !held)) this.say(this.waiting.shift() ?? head, onScreen, fighting);
+    // A scene asked for at once that this frame could not say is dropped: heard late it would be out of its moment.
+    if (this.urgent !== null && this.waiting[0] === this.urgent) this.waiting.shift();
+    this.urgent = null;
     // A fight begun mid-scene: its lines move on by themselves from now, so the player's presses are the fight's.
     if (fighting) this.spoken?.fightBegins();
     this.spoken?.frame(held ? 0 : seconds);
@@ -204,10 +209,23 @@ export class Quests {
   }
 
   /** A moment's scene the place brings on itself (a boss waking as the player first sees it, or calling its own,
-   *  `bossMoments.ts`): said once its turn comes, unless it is being said or waits already. */
-  moment(scene: string): void {
+   *  `bossMoments.ts`), unless it is being said or waits already: said once its turn comes (`last`), ahead of every
+   *  scene still waiting (`first`), or next if nothing is being said and else never, so it is never heard late
+   *  (`now`, a bark of the moment). */
+  moment(scene: string, turn: 'last' | 'first' | 'now' = 'last'): void {
     if (!this.scenes[scene]) return console.error(`the moment's scene ${scene} is in no story file`);
-    if (scene !== this.saying && !this.waiting.includes(scene)) this.waiting.push(scene);
+    if (scene === this.saying || this.waiting.includes(scene)) return;
+    if (turn === 'last') this.waiting.push(scene);
+    else if (turn === 'first') this.waiting.unshift(scene);
+    else if (this.saying === null) {
+      this.waiting.unshift(scene);
+      this.urgent = scene;
+    }
+  }
+
+  /** The scene being said now, if one is. */
+  get sayingNow(): string | null {
+    return this.saying;
   }
 
   /** Says `scene`'s lines (in a keeper's screen where it took them, `onScreen`), the next waiting once they end; in the

@@ -5,7 +5,9 @@ import type { PropTable } from '../models/tables.ts';
 import { COLOUR } from './dungeonMesh.ts';
 import { doorOf } from './entrances.ts';
 import { entranceLights, entrancesModel } from './entranceView.ts';
-import { WORKS } from './titheWorks.ts';
+import { clearedForWorks, onWorksCleared, WORKS, WORKS_GROUND, worksHold } from './titheWorks.ts';
+import { castOf } from '../nature/cast.ts';
+import { formKinds, PLANTED_FLOATS, scatterTile, TILE_M } from '../nature/scatter.ts';
 
 /** Entrance model 0 (42000) with its door as the forged props measure it (`entrances.test.ts`). */
 const MOUND = {
@@ -72,4 +74,41 @@ test("the Tithe's works leave the mouth's way out clear, the bucket hung over a 
     const inWay = Math.abs(across) < 0.5 && out > 0.5 && out < 12 && z > door.bottom + 0.08 && z < door.bottom + 2.4;
     assert.ok(!inWay, `the way out is clear at ${[across, out, z].map((each) => each.toFixed(2))}`);
   }
+});
+
+test("no tree, bush or rock grows over the Tithe's works, wherever nature would plant them round the mouth", () => {
+  const far = { x: 5003 * TILE_M + 40, y: 7002 * TILE_M + 70, ground: 0, yaw: 0.7, model: 0 };
+  const heard: (readonly number[])[] = [];
+  const stop = onWorksCleared((area) => heard.push(area));
+  const cave = { style: 'caverns', pictures: [37, 38], works: true } as const;
+  entrancesModel([far], MOUND, [far.x, far.y], () => cave, climate);
+  stop();
+  const door = doorOf(far, MOUND);
+  assert.ok(door);
+  assert.equal(heard.length, 1, 'nature hears the ground to grow again');
+  const [west, north, east, south] = heard[0]!;
+  assert.ok(west! < door.middle[0] && east! > door.middle[0] && north! < door.middle[1] && south! > door.middle[1]);
+  const flat = { height: 40, slope: 0.05, water: 'dry', mark: 0 } as const;
+  const ground = { sample: () => flat, cleared: clearedForWorks, snowM: 2000 };
+  const cast = castOf('woodland');
+  const kinds = formKinds(cast);
+  const [inside, outside] = [[] as string[], [] as string[]];
+  for (let tileY = 7000; tileY < 7006; tileY++)
+    for (let tileX = 5000; tileX < 5007; tileX++) {
+      const tall = scatterTile(cast, 'tall', tileX, tileY, ground);
+      const low = scatterTile(cast, 'low', tileX, tileY, ground, tall);
+      for (const planted of [tall, low])
+        for (let start = 0; start < planted.length; start += PLANTED_FLOATS) {
+          const [x, y] = [tileX * TILE_M + planted[start + 1]!, tileY * TILE_M + planted[start + 2]!];
+          const name = cast.kinds[kinds[planted[start]!] ?? 0]?.name ?? '';
+          (worksHold({ middle: door.middle, out: door.out, seed: 0 }, x, y) ? inside : outside).push(name);
+        }
+    }
+  assert.deepEqual(inside, [], 'nothing stands on the works or within a crown of them');
+  assert.ok(outside.length > 100, `the wood grows round them: ${outside.length}`);
+  // Every piece of the works stands inside the ground kept clear.
+  for (const [across, out] of [...WORKS.lanterns, ...WORKS.carts.map(([across, out]) => [across, out] as const)])
+    assert.ok(across >= WORKS_GROUND.across[0] && across <= WORKS_GROUND.across[1] && out <= WORKS_GROUND.out[1]);
+  assert.ok(WORKS.heap.across - WORKS.heap.wide / 2 >= WORKS_GROUND.across[0]);
+  assert.ok(WORKS.fire.out <= WORKS_GROUND.out[1] && WORKS.winch.across <= WORKS_GROUND.across[1]);
 });

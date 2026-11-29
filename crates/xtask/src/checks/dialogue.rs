@@ -8,6 +8,10 @@ const CAST: &str = "content/story/cast.json";
 /// The quests, whose lines are scenes of the story: every scene they name is checked with the rest, and so is the text
 /// they put on the screen.
 pub const QUESTS: &str = "content/quests/quests.json";
+/// The story missions, whose boss's moments are scenes of the story: the line he wakes with and the bark he calls his
+/// foes with (`boss.wakes`, `boss.calls`).
+pub const MISSIONS: &str = "content/quests/missions.json";
+const MISSION_SCENE_FIELDS: [&str; 2] = ["wakes", "calls"];
 /// The fields of a quest, a task or a goal that name a scene, a speaker, or words shown on the screen.
 const SCENE_FIELDS: [&str; 13] =
     ["begin", "start", "end", "scene", "greet", "shout", "mount", "lost", "late", "wrong", "noticed", "seen", "story"];
@@ -365,6 +369,41 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
                 found.extend(check_seams(&quests, &named));
             }
             Err(why) => found.push(problem(QUESTS, format!("not JSON the check can read: {why}"))),
+        }
+    }
+    if let Some((_, text)) = files.iter().find(|(path, _)| path == MISSIONS) {
+        match serde_json::from_str::<Value>(text) {
+            Ok(missions) => found.extend(check_missions(&missions, &named)),
+            Err(why) => found.push(problem(MISSIONS, format!("not JSON the check can read: {why}"))),
+        }
+    }
+    found
+}
+
+/// The missions' bosses' moments: every scene a boss names for its waking or its calls is one of the story's.
+fn check_missions(value: &Value, scenes: &BTreeMap<String, &Value>) -> Vec<Problem> {
+    let missions = value.get("missions").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    let mut found = Vec::new();
+    for mission in missions {
+        let id = mission.get("id").and_then(Value::as_str).unwrap_or_default();
+        for field in MISSION_SCENE_FIELDS {
+            let named = mission.get("boss").and_then(|boss| boss.get(field));
+            match named.map(Value::as_str) {
+                None => {}
+                Some(Some(scene)) if scenes.contains_key(scene) => {}
+                Some(Some(scene)) => found.push(problem(
+                    MISSIONS,
+                    format!(
+                        "mission \"{id}\": its boss's \"{field}\" names the scene \"{scene}\", which no story holds"
+                    ),
+                )),
+                Some(None) => {
+                    found.push(problem(
+                        MISSIONS,
+                        format!("mission \"{id}\": its boss's \"{field}\" is not a scene's name"),
+                    ));
+                }
+            }
         }
     }
     found

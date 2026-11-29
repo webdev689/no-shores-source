@@ -1,0 +1,126 @@
+// The players' breath in the cold of a story mission's last block and its dig: every few seconds a small soft cloud
+// leaves each living player's mouth, swells a little and drifts up and ahead as it thins away. Each cloud is lit by the
+// dungeon's own lights where it hangs (a mist shows only where light falls on it) and drawn by the sea fight's soft
+// puffs (`PuffView`), added over the picture and hidden where the scene stands nearer. Each player breathes at a
+// moment of their own, by their number, so a company never breathes in step.
+import type { Gpu } from '../gpu.ts';
+import type { Mark } from '../ships/effects.ts';
+import { PuffView } from '../ships/puffView.ts';
+import { cellAt } from './dungeonCells.ts';
+import { blockOf } from './dungeonDig.ts';
+import { type DungeonLayout, storeyAt } from './dungeonLayout.ts';
+import type { Drawer } from './scene.ts';
+import { type FighterView, fighterView } from '../rules/fighters.ts';
+
+type Point = readonly [number, number, number];
+
+/** A breath: how many seconds apart, how long one cloud lasts, how high over the feet and how far ahead of them it
+ *  leaves the mouth, how far it drifts ahead and up as it lasts (m), its radius as it leaves and at its end (m), how
+ *  much of the light on it it gives back, and how many soft puffs it is made of. */
+export const BREATH = {
+  every: 3.6,
+  life: 1.7,
+  mouth: 1.52,
+  ahead: 0.28,
+  drift: [0.35, 0.22],
+  radius: [0.06, 0.34],
+  lit: 0.55,
+  puffs: 3,
+} as const;
+
+/** A player who breathes: where their feet stand, the way they face (radians clockwise from north) and their number. */
+export interface Breather {
+  readonly feet: Point;
+  readonly facing: number;
+  readonly number: number;
+}
+
+/** The living players a frame shows: the player's own fighter (`player` their number) and every other's seen. */
+export function breathersOf(
+  own: FighterView | null,
+  player: number,
+  others: ReadonlyMap<number, { readonly fighter: Float64Array | null }>,
+): Breather[] {
+  const seen = [...others].flatMap(([number, other]) =>
+    other.fighter ? [{ view: fighterView(other.fighter), number }] : [],
+  );
+  return [...(own ? [{ view: own, number: player }] : []), ...seen]
+    .filter(({ view }) => view.health > 0)
+    .map(({ view, number }) => ({ feet: [view.x, view.y, view.z], facing: view.facing, number }));
+}
+
+/** Whether the air is cold enough to see breath at feet: in a story mission's last block, its dig's. */
+export function coldAir(layout: DungeonLayout, [x, y, z]: Point): boolean {
+  const last = (layout.mission?.squares.length ?? 0) - 1;
+  if (last < 0) return false;
+  const cell = storeyAt(layout, z) * layout.columns * layout.rows + cellAt(layout, x, y);
+  return blockOf(layout, cell) === last;
+}
+
+/** The breath clouds hanging at `time` (seconds), as soft puffs lit by `lightAt` (the dungeon's light at a point). */
+export function breathMarks(
+  layout: DungeonLayout,
+  breathers: readonly Breather[],
+  time: number,
+  lightAt: (point: Point) => readonly [number, number, number],
+): Mark[] {
+  const marks: Mark[] = [];
+  for (const { feet, facing, number } of breathers) {
+    if (!coldAir(layout, feet)) continue;
+    // Each player's own moment in the cycle, by their number's golden share.
+    const since = (time + ((number * 0.618034) % 1) * BREATH.every) % BREATH.every;
+    if (since > BREATH.life) continue;
+    const share = since / BREATH.life;
+    const [aheadX, aheadY] = [Math.sin(facing), -Math.cos(facing)];
+    const out = BREATH.ahead + BREATH.drift[0] * Math.sqrt(share);
+    const middle: Point = [
+      feet[0] + aheadX * out,
+      feet[1] + aheadY * out,
+      feet[2] + BREATH.mouth + BREATH.drift[1] * share,
+    ];
+    const light = lightAt(middle);
+    const fade = Math.sin(Math.PI * Math.min(1, share * 1.6)) * (1 - share);
+    const radius = BREATH.radius[0] + (BREATH.radius[1] - BREATH.radius[0]) * Math.sqrt(share);
+    for (let puff = 0; puff < BREATH.puffs; puff++) {
+      const turn = puff * 2.1 + number;
+      const spread = radius * 0.35;
+      marks.push({
+        x: middle[0] + Math.cos(turn) * spread,
+        y: middle[1] + Math.sin(turn) * spread,
+        z: middle[2] + (puff - 1) * spread * 0.4,
+        radius: radius * (1 - puff * 0.15),
+        colour: [
+          Math.min(1, light[0]) * BREATH.lit,
+          Math.min(1, light[1]) * BREATH.lit,
+          Math.min(1, light[2]) * BREATH.lit,
+        ],
+        alpha: fade,
+        blend: 'glow',
+      });
+    }
+  }
+  return marks;
+}
+
+/** Draws the breath over the dungeon's picture: one `Drawer` a frame, made only once a cloud hangs. */
+export class DungeonBreath {
+  private readonly gpu: Gpu;
+  private puffs: PuffView | null = null;
+
+  constructor(gpu: Gpu) {
+    this.gpu = gpu;
+  }
+
+  /** The drawer for this frame's `marks`, seen from `eye`; none while no breath hangs. */
+  drawer(marks: readonly Mark[], eye: Point): Drawer | null {
+    if (marks.length === 0) return null;
+    const puffs = (this.puffs ??= new PuffView(this.gpu));
+    return {
+      drawInto: () => undefined,
+      overWater: (encoder, target, fromEye, depth) => {
+        puffs.set(marks, { fromEye, eye });
+        puffs.drawOver(encoder, target, depth);
+      },
+    };
+  }
+}
