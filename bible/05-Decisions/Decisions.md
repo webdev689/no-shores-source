@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Props Wear the Procedural Textures, Not Flat Colour]]
 - [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
 - [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
 - [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]
