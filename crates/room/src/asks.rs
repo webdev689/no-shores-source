@@ -45,7 +45,7 @@ pub const INTO_BREACH: u8 = 108;
 /// The player keeps no ship yet to return to: the Harbourmaster hands over the first (`gear::ship::fleet`).
 pub const NO_SHIP: u8 = 109;
 /// A player fast travelled to a landing zone (`Room::fast_travel`): its own yes, as `TO_SHIP` is.
-pub const TRAVELLED: u8 = 110;
+pub const TRAVELLED: u8 = 116;
 /// How long past a foe's blow a player waits to return to their ship: ten seconds.
 pub const TO_SHIP_AFTER_TICKS: u64 = 10 * 60;
 

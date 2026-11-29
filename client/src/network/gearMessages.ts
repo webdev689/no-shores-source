@@ -122,11 +122,11 @@ export const ASKS = {
   outpostTake: 78,
   outpostHorn: 79,
   outpostChanged: 80,
-  /** A Breach's: the Lodestone taken up and set down; and the gate asked whether it is open (0 yes, 112 shut). */
+  /** A Breach's: the Lodestone taken up and set down; and the gate asked whether it is open (0 yes, 118 shut). */
   takeLodestone: 82,
   dropLodestone: 83,
   enterBreach: 84,
-  /** A fast travel to one of the node's landing zones, by its number in `node`, which the room answers (110 yes, or
+  /** A fast travel to one of the node's landing zones, by its number in `node`, which the room answers (116 yes, or
    *  as a return to the ship is refused, and 100 for a zone the node has not). */
   fastTravel: 97,
   takePatrol: 98,
