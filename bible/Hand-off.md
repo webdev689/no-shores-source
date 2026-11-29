@@ -13,9 +13,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
-- #278 Foes answer every blow, the Breach has a burning sky and music of its own, and the bible matches the code
 - #292 Hand-off: #285 merged and deployed
-- #293 Windows unfold and fold, as DFO's do
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -191,6 +189,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
   tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
   wiring of its fixes has no test, as neither object has one.
+- **The windows' motion (#293)**, tested offline only: the Journal's timers dim the Journal at once as they unfold
+  and lift the dimming at once as they fold, as that dimming stands beside their wrapper, not beside them
+  (`journalPage.ts`); laid beside the timers it would fade with them.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
