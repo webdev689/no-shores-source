@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { BreachSeen } from '../network/breachMessages.ts';
-import { RUN_DARK_M, idleBells, runAir, runLightAt, runSky, shoresShown } from './breachLook.ts';
+import { RUN_DARK_M, idleBells, runAir, runLightAt, runSky, shoresShown, undergroundSky } from './breachLook.ts';
+import { DARK_RGB } from './dungeonScene.ts';
+import { SKY_WGSL } from '../sky/skyUniform.ts';
 import { PROPS_SHADER } from './eventPropsShader.ts';
 import { SHADER as FIGURE_SHADER } from './figureView.ts';
 import { BREACH_SKY_WGSL, RUN_SHAPE, RUN_SHAPE_FAR, RUN_SMOKE } from './breachSky.ts';
@@ -32,7 +34,7 @@ test('a sleeping bell hangs at every bell socket of the spaces drawn but where a
   assert.ok(!idle.some((bell) => bell[0] === first[0] && bell[1] === first[1]));
 });
 
-test("the run's sky is underground: no key light, a low cool light from above, all lost in the dark past its reach", () => {
+test("the run's sky is underground: no key light, a low cool light from above, all lost in its air past its reach", () => {
   const sky = runSky(12);
   assert.deepEqual(sky.keyLight, [0, 0, 0]);
   assert.equal(sky.darkM, RUN_DARK_M);
@@ -82,16 +84,38 @@ test('the run fades at its far end into the colour its sky draws there, never to
     assert.ok(luminance(runAir(sky, toward)) > 0.05, `the far air toward ${toward} is not dark`);
 });
 
-test("the horizon's shapes stand black against the burning band, hazed only under the horizon line", () => {
+test("the horizon's shapes stand black against the burning band above a short haze over the horizon line", () => {
   const band = luminance(runSky(0).horizon);
   for (const shape of [RUN_SHAPE, RUN_SHAPE_FAR]) {
     assert.ok(luminance(shape) < 0.012, `a silhouette's luminance ${luminance(shape)} under 0.012`);
     assert.ok(luminance(shape) < band / 20, 'a twentieth of the band behind it at most');
   }
-  assert.match(BREACH_SKY_WGSL, /let haze = 1\.0 - smoothstep\(-0\.06, 0\.0, up\);/, 'no haze over the line');
+  assert.match(BREACH_SKY_WGSL, /let haze = 1\.0 - smoothstep\(0\.0, 0\.025, up\);/, 'black only above the haze');
 });
 
 test("the smoke's darkest, overhead, is never black: a luminance of at least 0.02", () => {
   assert.ok(luminance(RUN_SMOKE.map((part) => part * 0.7)) >= 0.02);
   assert.match(BREACH_SKY_WGSL, /SMOKE \* \(0\.7 \+ 0\.3 \* out\)/, 'seven tenths of it overhead');
+});
+
+test("WGSL's run_air and its TypeScript twin runAir share their numbers", () => {
+  const body = /fn run_air\(direction: vec3f\) -> vec3f \{([^}]*)\}/.exec(SKY_WGSL)?.[1] ?? '';
+  assert.match(body, /pow\(smoothstep\(0\.0, 0\.85, up\), 0\.6\)/, 'from the band to the zenith');
+  assert.match(body, /1\.0 - smoothstep\(-0\.35, 0\.0, up\)/, 'from the band to the glow below');
+  const sky = runSky(0);
+  const airAt = (up: number) => runAir(sky, [Math.sqrt(1 - up * up), 0, up]);
+  const near = (got: readonly number[], want: readonly number[]) =>
+    got.every((part, index) => Math.abs(part - (want[index] ?? 0)) < 1e-9);
+  assert.ok(near(airAt(0.85), sky.zenith), 'the zenith reached at 0.85');
+  assert.ok(near(airAt(-0.35), sky.fogColour), 'the glow below reached at -0.35');
+  // Half way to 0.85 the smoothstep stands at a half, eased by the power 0.6.
+  const eased = sky.horizon.map((part, index) => part + ((sky.zenith[index] ?? 0) - part) * 0.5 ** 0.6);
+  assert.ok(near(airAt(0.425), eased), 'eased by 0.6');
+});
+
+test("a dungeon or a passage carries none of the run's colours or reach in its sky", () => {
+  const under = undergroundSky(5);
+  for (const colour of [under.zenith, under.horizon, under.fogColour]) assert.deepEqual([...colour], [...DARK_RGB]);
+  assert.equal(under.darkM, 0);
+  assert.deepEqual(under.ambientSky, runSky(5).ambientSky, 'lit as the run is');
 });

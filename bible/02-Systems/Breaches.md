@@ -188,7 +188,8 @@ alone:
   lamp reaches), under a sky of its own ([[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]], [[Sky]], "The
   Breach's run"): a burning red band low all round under a deck of dark smoke turning slowly, lit from below by a fire
   far off, black torn shapes on the horizon, embers rising and ash falling; everything fades from 40 m into the run's
-  air, wholly at 120 m, so the far spaces sit in the sky's own colours; the lamps nearest
+  air, wholly at 120 m, so the far spaces at and under the horizon line sit in the sky's own colour (above it a far
+  piece's faded colour is the air's, not that of the shapes or the smoke behind it); the lamps nearest
   the eye (16, none too faint to show) of those its pieces give, each read from where the piece's crystal, fire and
   glass lie (red at the seals, bells, the Seam and the clusters, as bright as the square of their glow; warm at the
   Choir's candles and rose window, the shore's hearth and sconces, the Heart's lantern), pooling round what burns at

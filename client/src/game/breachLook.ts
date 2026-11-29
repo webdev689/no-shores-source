@@ -6,6 +6,7 @@ import { smooth } from '../sky/skyLook.ts';
 import { AFTERNOON, type Lamp, type SkyLook } from '../sky/skyUniform.ts';
 import { moduleHasSocket, moduleNumber, moduleParts, moduleSocket, moduleSocketFacing } from '../city/modules.ts';
 import { type BreachPlan, socketAt, spaceAt } from './breachPlan.ts';
+import { DARK_RGB } from './dungeonScene.ts';
 
 type Point = readonly [number, number, number];
 
@@ -39,6 +40,12 @@ export function runSky(seconds: number): SkyLook {
     worldS: seconds,
     darkM: RUN_DARK_M,
   };
+}
+
+/** Under ground outside a run (a dungeon, a passage): the run's light with none of its sky, its colours the dark
+ *  the scene is cleared to and no reach to fade into, so no reader of the sky glows red there. */
+export function undergroundSky(seconds: number): SkyLook {
+  return { ...runSky(seconds), zenith: DARK_RGB, horizon: DARK_RGB, fogColour: DARK_RGB, darkM: 0 };
 }
 
 /** The run's air toward `direction` (east, south, up) under `sky`: SKY_WGSL's `run_air`, the sky's colour under its

@@ -78,15 +78,15 @@ fn run_spire(bearing: f32) -> f32 {
   let pick = run_hash(vec2u(slot, 71u));
   if pick < 0.875 { return -1.0; }
   let across = abs(fract(at) - 0.5) * 2.0 / (0.25 + 0.3 * run_hash(vec2u(slot, 5u)));
-  return (0.07 + 0.11 * run_hash(vec2u(slot, 9u))) * (1.0 - across);
+  return 0.03 + (0.07 + 0.11 * run_hash(vec2u(slot, 9u))) * (1.0 - across);
 }
 
-// Specks drifting in their cells over the sky's bearing and height, 'rows' cells to a quarter turn, moving 'speed'
+// Specks drifting in square cells over the sky's bearing and height, 'rows' cells to a quarter turn, moving 'speed'
 // rows a second (rising when it is positive); each cell holds a speck by 'share', swaying and twinkling. The rows
 // repeat every 240 and the clock every TURN_S, which moves a whole number of rows, so nothing jumps as it wraps.
 fn run_specks(bearing: f32, up: f32, rows: f32, speed: f32, share: f32, seed: u32) -> f32 {
   let columns = rows * 4.0;
-  let at = vec2f(bearing / 6.2831853 * columns, up * rows * 1.5708 - run.clock.x * speed);
+  let at = vec2f(bearing / 6.2831853 * columns, up * rows / 1.5708 - run.clock.x * speed);
   // Across the bearing's seam due south at.x leaps a whole turn of columns: its width is read from the seam's far side
   // there, so no column of whole lit cells runs up it.
   let across = min(fwidth(at.x), fwidth(fract(at.x / columns + 0.5) * columns));
@@ -111,12 +111,16 @@ fn run_specks(bearing: f32, up: f32, rows: f32, speed: f32, share: f32, seed: u3
   let point = run.to_eye * vec4f(in.clip, 1.0, 1.0);
   let dir = normalize(point.xyz / point.w);
   let up = dir.z;
-  let bearing = atan2(dir.x, -dir.y);
+  // Nudged off the zenith and nadir, where the bearing has none.
+  let level = dir.xy + vec2f(1e-6, 0.0);
+  let bearing = atan2(level.x, -level.y);
+  // Above the horizon line only: at and under it the sky is the run's air exactly, which the far pieces fade into.
+  let above = smoothstep(0.0, 0.02, up);
   let churn = vec2f(1.0, 1.0) * (run.clock.z / ${RUN_CHURN_S}.0 * ${NOISE_CELLS}.0);
   var colour = run_air(dir);
   // The far fires breathe along the horizon, slowly, one bearing at a time.
   let fires = 0.82 + 0.3 * sky_noise(vec2f(cos(bearing), sin(bearing)) * 5.0 + churn + vec2f(60.0, 0.0));
-  colour *= mix(1.0, fires, exp(-abs(up) * 7.0));
+  colour *= mix(1.0, fires, exp(-up * 7.0) * above);
   // The deck of smoke overhead: heavy dark masses wound in a vortex round the point overhead, the whole of it turning;
   // through its gaps the fire's glow, and each mass lit by it on the face turned out toward it and along its edges,
   // darker toward the zenith but never black.
@@ -124,13 +128,15 @@ fn run_specks(bearing: f32, up: f32, rows: f32, speed: f32, share: f32, seed: u3
     let deck = smoothstep(0.02, 0.2, up);
     // From the zenith (0) to the horizon (1), by the eye's angle from straight up.
     let out = acos(min(up, 1.0)) / 1.5707963;
-    let level = dir.xy + vec2f(1e-6, 0.0);
     let angle = atan2(level.y, level.x) + run.clock.y + SWIRL * (1.0 - out) * (1.0 - out);
-    let place = vec2f(cos(angle), sin(angle)) * out * 5.0;
+    let round = vec2f(cos(angle), sin(angle)) * out * 5.0;
+    // Torn at the edges: the place pulled about by a finer noise, so a mass's edge frays where the plain octaves are soft.
+    let pull = vec2f(sky_noise(round * 3.3 + churn * 2.0 + vec2f(31.0, 7.0)), sky_noise(round * 3.3 - churn * 2.0 + vec2f(3.0, 47.0)));
+    let place = round + (pull - 0.5) * 0.45;
     let smoke = run_smoke(place, churn);
     // A little farther out, toward the fire: where the smoke thins that way, the face here is turned to it.
     let beyond = run_smoke(place * 1.05, churn);
-    let thick = smoothstep(0.42, 0.6, smoke);
+    let thick = smoothstep(0.45, 0.57, smoke);
     let facing = clamp((smoke - beyond) * 9.0 + 0.1, 0.0, 1.0);
     let rim = 4.0 * thick * (1.0 - thick);
     let fire = sky_state.horizon.rgb * (0.25 + 0.75 * exp(-up * 1.8));
@@ -139,12 +145,13 @@ fn run_specks(bearing: f32, up: f32, rows: f32, speed: f32, share: f32, seed: u3
     colour = mix(colour, mass, thick * deck);
   }
   // Black torn shapes on the horizon: a far range, nearer crags and spires before it.
-  let far_top = 0.01 + 0.055 * run_ridge(bearing, 12.0, vec2f(40.0, 40.0));
-  let near_top = max(-0.04 + 0.075 * pow(run_ridge(bearing, 6.0, vec2f(90.0, 10.0)), 2.0), run_spire(bearing));
+  // Lifted clear of the haze over the horizon line, so each stands black above it.
+  let far_top = 0.035 + 0.055 * run_ridge(bearing, 12.0, vec2f(40.0, 40.0));
+  let near_top = max(0.03 + 0.075 * pow(run_ridge(bearing, 6.0, vec2f(90.0, 10.0)), 2.0), run_spire(bearing));
   let edge = fwidth(up) * 1.5;
-  // Black above the horizon line, a thin rim of the fire's light along each top; under it they fade into the glow
-  // (the run's haze), so a far piece faded into the air there is not cut out against them.
-  let haze = 1.0 - smoothstep(-0.06, 0.0, up);
+  // Black above a short band over the horizon line, a thin rim of the fire's light along each top; their feet are lost
+  // in the glowing haze, the run's air, so a far piece faded into it at eye level is not cut out against them.
+  let haze = 1.0 - smoothstep(0.0, 0.025, up);
   let far_in = 1.0 - smoothstep(far_top - edge, far_top, up);
   let far_rim = sky_state.horizon.rgb * 0.25 * (1.0 - smoothstep(0.0, 0.004, far_top - up));
   colour = mix(colour, mix(SHAPE_FAR + far_rim, run_air(dir), haze), far_in);
@@ -153,51 +160,64 @@ fn run_specks(bearing: f32, up: f32, rows: f32, speed: f32, share: f32, seed: u3
   colour = mix(colour, mix(SHAPE + near_rim, run_air(dir), haze), near_in);
   // Embers rising, near and far, and a little ash falling.
   // Thinning out toward the zenith, where the bearing's cells close to a point.
-  let thin = 1.0 - smoothstep(0.55, 0.85, up);
+  let thin = (1.0 - smoothstep(0.55, 0.85, up)) * above;
   let embers = run_specks(bearing, up, 14.0, 0.4, 0.1, 3u) + 0.7 * run_specks(bearing, up, 34.0, 0.4, 0.14, 17u);
   colour += EMBER * embers * 1.8 * thin;
   colour = mix(colour, ASH, 0.6 * thin * run_specks(bearing, up, 22.0, -0.2, 0.06, 29u));
-  return vec4f(colour, 1.0);
+  // Half a level of an 8-bit canvas of dither, so the dark smoke shows no bands.
+  let dither = (run_hash(vec2u(in.position.xy)) - 0.5) / 255.0;
+  return vec4f(colour + dither, 1.0);
 }
 `;
 
 /** The Breach run's sky for one device: `drawInto` paints it into a pass of the dungeons' scene, before anything else,
- *  from the eye's `fromEye`, at the scene's seconds `now`. With reduced motion asked for, it stands still. */
+ *  from the eye's `fromEye`, at the scene's seconds `now`. Its pipeline is built off the frame, and until it is ready
+ *  nothing is drawn. With reduced motion asked for, it stands where it is. */
 export class BreachSky {
   private readonly device: GPUDevice;
-  private readonly pipeline: GPURenderPipeline;
   private readonly buffer: GPUBuffer;
-  private readonly group: GPUBindGroup;
+  private ready: { readonly pipeline: GPURenderPipeline; readonly group: GPUBindGroup } | null = null;
   private readonly numbers = new Float32Array(20);
+  /** The sky's own seconds, which stand still under reduced motion, and the scene's at the last frame. */
+  private shown: number | null = null;
+  private last = 0;
 
   constructor(gpu: Gpu) {
     const { device, format } = gpu;
     this.device = device;
-    const module = device.createShaderModule({ label: 'breach sky', code: BREACH_SKY_WGSL });
-    this.pipeline = device.createRenderPipeline({
-      label: 'breach sky',
-      layout: 'auto',
-      vertex: { module, entryPoint: 'breach_sky_vertex' },
-      fragment: { module, entryPoint: 'breach_sky_fragment', targets: [{ format }] },
-      primitive: { topology: 'triangle-list' },
-      // Behind all: it tests and writes no depth, and what is drawn after lies over it.
-      depthStencil: { format: REVERSED_DEPTH.format, depthWriteEnabled: false, depthCompare: 'always' },
-      multisample: { count: SAMPLES },
-    });
     this.buffer = device.createBuffer({
       size: this.numbers.byteLength,
       usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination,
     });
-    this.group = device.createBindGroup({
-      layout: this.pipeline.getBindGroupLayout(0),
-      entries: [{ binding: 0, resource: { buffer: this.buffer } }],
-    });
+    const module = device.createShaderModule({ label: 'breach sky', code: BREACH_SKY_WGSL });
+    void device
+      .createRenderPipelineAsync({
+        label: 'breach sky',
+        layout: 'auto',
+        vertex: { module, entryPoint: 'breach_sky_vertex' },
+        fragment: { module, entryPoint: 'breach_sky_fragment', targets: [{ format }] },
+        primitive: { topology: 'triangle-list' },
+        // Behind all: it tests and writes no depth, and what is drawn after lies over it.
+        depthStencil: { format: REVERSED_DEPTH.format, depthWriteEnabled: false, depthCompare: 'always' },
+        multisample: { count: SAMPLES },
+      })
+      .then((pipeline) => {
+        const group = device.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [{ binding: 0, resource: { buffer: this.buffer } }],
+        });
+        this.ready = { pipeline, group };
+      })
+      // A pipeline that fails (a device lost) leaves the run under the plain dark, as before the sky.
+      .catch(() => undefined);
   }
 
   drawInto(pass: GPURenderPassEncoder, fromEye: Float32Array, now: number): void {
     const toEye = inverted(fromEye);
-    if (!toEye) return;
-    const seconds = motionReduced() ? 0 : now;
+    const ready = this.ready;
+    if (!toEye || !ready) return;
+    const seconds = (this.shown = this.shown === null ? now : this.shown + (motionReduced() ? 0 : now - this.last));
+    this.last = now;
     const turned = ((seconds % RUN_TURN_S) + RUN_TURN_S) % RUN_TURN_S;
     this.numbers.set(toEye, 0);
     this.numbers.set(
@@ -205,9 +225,9 @@ export class BreachSky {
       16,
     );
     this.device.queue.writeBuffer(this.buffer, 0, this.numbers);
-    pass.setPipeline(this.pipeline);
-    pass.setBindGroup(0, this.group);
-    skyUniformFor(this.device).bindAuto(pass, this.pipeline, [1, 2]);
+    pass.setPipeline(ready.pipeline);
+    pass.setBindGroup(0, ready.group);
+    skyUniformFor(this.device).bindAuto(pass, ready.pipeline, [1, 2]);
     pass.draw(3);
   }
 }
