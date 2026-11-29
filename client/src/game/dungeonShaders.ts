@@ -89,6 +89,7 @@ const EYES_LAYER = ${DUNGEON_LAYERS.eyes}u;
 const FROST_LAYER = ${DUNGEON_LAYERS.frost}u;
 const CANVAS_LAYER = ${DUNGEON_LAYERS.canvas}u;
 const ROPE_LAYER = ${DUNGEON_LAYERS.rope}u;
+const SOOT_LAYER = ${DUNGEON_LAYERS.soot}u;
 const HUM_LAYER = ${DUNGEON_LAYERS.hum}u;
 const EMBER = ${DUNGEON_LAYERS.ember}u;
 const LANTERN_GLASS = ${DUNGEON_LAYERS.lanternGlass}u;
@@ -350,7 +351,7 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   if layer == HUM_LAYER {
     // The dig's cold light under its canvas, breathing slowly with the light it sheds.
-    return vec4f(HUM_GLOW * light_breath(seed, time, 0.6), 1.0);
+    return vec4f(HUM_GLOW * light_breath(seed, time, 1.0), 1.0);
   }
   if layer == EYES_LAYER {
     // Eyes in the dark: they catch the light far off, blink now and then, and are gone within a few metres.
@@ -394,13 +395,23 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
     return vec4f(SHROUD * light, 1.0);
   }
   if layer == FROST_LAYER {
-    return vec4f(FROST * light, 1.0);
+    // Rime stays cold under a torch: the light's strength on its blue-white, never the flame's colour, a little of
+    // its own so it reads in the dark, and a glint where one of its crystals turns to the eye as the eye moves.
+    let strength = dot(light, vec3f(0.3, 0.5, 0.2));
+    let crystal = fract(sin(dot(floor(surface.point * 70.0) + floor(to_eye * 7.0), vec3f(12.9898, 78.233, 37.719))) * 43758.547);
+    let glint = step(0.955, crystal) * (0.35 + 2.2 * strength);
+    return vec4f(FROST * (0.06 + 1.15 * strength) + vec3f(0.85, 0.93, 1.0) * glint, 1.0);
   }
   if layer == CANVAS_LAYER {
     return vec4f(CANVAS * light, 1.0);
   }
   if layer == ROPE_LAYER {
     return vec4f(ROPE * light, 1.0);
+  }
+  if layer == SOOT_LAYER {
+    // Blackened iron: dark, its worn edges catching a little of the light square on to the eye.
+    let worn = pow(max(dot(normal, to_eye), 0.0), 6.0) * 0.25;
+    return vec4f(SOOT * light * (1.0 + worn * 4.0), 1.0);
   }
   // Shut, the portal's face is sealed stone, sunk in shadow so its arch stands out round it.
   let albedo = sampled * select(1.0, 0.12, portal);

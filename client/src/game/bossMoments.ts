@@ -42,6 +42,10 @@ export const LOOK = { hold: 3.2, ease: 0.5, wait: 2.5, near: 4.5, up: 1.9, back:
 /** A call barked once for every bout of foes he calls: the next no sooner than this after the last (s). */
 export const BARK_APART_S = 6;
 
+/** What a development page's picture driver stages (`__qaBoss`, qaViews.ts), as a page played alone has no story:
+ *  the story taken as at the boss's fight, and his call barked on the next frame as a bout's would be. */
+export const QA_BOSS = { atFight: false, call: false };
+
 export class BossMoments {
   private layout: DungeonLayout | null = null;
   private woke = false;
@@ -59,7 +63,8 @@ export class BossMoments {
     const said: string[] = [];
     const foes = [...here.foes];
     const boss = foes.find((foe) => foe.rank >= BOSS_RANK);
-    if (!this.woke && !here.fallen && atFight(here.story, mission.boss.place) && onFloor(here.layout, here.feet)) {
+    const fight = QA_BOSS.atFight || atFight(here.story, mission.boss.place);
+    if (!this.woke && !here.fallen && fight && onFloor(here.layout, here.feet)) {
       this.woke = true;
       this.wokeAt = here.now;
       if (mission.boss.wakes) said.push(mission.boss.wakes);
@@ -75,6 +80,10 @@ export class BossMoments {
       this.called.add(foe.id);
       if (here.now - this.barked < BARK_APART_S || !mission.boss.calls) continue;
       this.barked = here.now;
+      said.push(mission.boss.calls);
+    }
+    if (QA_BOSS.call && mission.boss.calls) {
+      [QA_BOSS.call, this.barked] = [false, here.now];
       said.push(mission.boss.calls);
     }
     const looked = this.look && foes.find((foe) => foe.id === this.look?.boss);

@@ -40,7 +40,7 @@ export const LIGHT_KINDS = {
   daylight: { colour: [1.1, 1.2, 1.35], reach: 14, flicker: 0 },
   water: { colour: [0.22, 0.55, 0.6], reach: 5, flicker: 0, breath: 0.25, gleams: false },
   rune: { colour: [0.85, 0.4, 1.4], reach: 6, flicker: 0, breath: 1 },
-  hum: { colour: [0.5, 0.75, 1.15], reach: 7.5, flicker: 0, breath: 0.6 },
+  hum: { colour: [0.75, 1.05, 1.6], reach: 6.5, flicker: 0, breath: 1 },
 } as const satisfies Record<string, Burning>;
 
 /** A cold torch: no light and no reach. */
@@ -119,12 +119,15 @@ export const BLOOD: Colour = [0.24, 0.03, 0.025];
 export const BONE: Colour = [0.72, 0.68, 0.58];
 export const SHROUD: Colour = [0.32, 0.28, 0.22];
 export const EYES_GLOW: Colour = [1.1, 0.55, 0.12];
-/** The dig's frost, its oiled canvas and its rope, lit as a surface; and the cold light under its canvas, burning as
- *  its colour. */
-export const FROST: Colour = [0.46, 0.53, 0.6];
+/** The dig's rime, cold blue-white whatever light falls on it (the shader takes the light's strength, not its
+ *  colour), its oiled canvas and its rope, lit as a surface; and the cold light under its canvas, burning as its
+ *  colour. */
+export const FROST: Colour = [0.7, 0.84, 1];
 export const CANVAS: Colour = [0.3, 0.27, 0.2];
 export const ROPE: Colour = [0.42, 0.33, 0.21];
-export const HUM_GLOW: Colour = [0.55, 0.8, 1];
+/** The dig's iron, blackened with use: a pick's head, a shovel's blade, a cart's wheels, a lantern's frame. */
+export const SOOT: Colour = [0.1, 0.095, 0.09];
+export const HUM_GLOW: Colour = [0.85, 1.15, 1.5];
 
 /** A flame drawn as a fire (../cinema/flameParts.ts): its base, how tall it burns, and for one burning along a
  *  hearth the run of its edge. */
@@ -179,8 +182,8 @@ export function burningOf(layout: DungeonLayout): Light[] {
   ];
 }
 
-/** A story mission's dig's own lights (`dungeonDig.ts`), numbered from `first`: its lanterns, then the cold light
- *  under the pit's canvas. */
+/** A story mission's dig's own lights (`dungeonDig.ts`), numbered from `first`: its lanterns, then the cold lights
+ *  seeping from under the pit's canvas and down in its hollow, each breathing on its own. */
 function digLights(
   layout: DungeonLayout,
   first: number,
@@ -190,7 +193,7 @@ function digLights(
   if (!dig) return [];
   const lit = [
     ...dig.lamps.map((lamp) => ({ at: lamp, burning: LIGHT_KINDS.lantern })),
-    ...(dig.hum ? [{ at: dig.hum, burning: LIGHT_KINDS.hum }] : []),
+    ...dig.seeps.map((seep) => ({ at: seep, burning: LIGHT_KINDS.hum })),
   ];
   return lit.map(({ at, burning }, index) => ({ at, number: first + index, burning, ...space(at, burning) }));
 }
@@ -306,6 +309,7 @@ const EYES_GLOW = ${vector(EYES_GLOW)};
 const FROST = ${vector(FROST)};
 const CANVAS = ${vector(CANVAS)};
 const ROPE = ${vector(ROPE)};
+const SOOT = ${vector(SOOT)};
 const HUM_GLOW = ${vector(HUM_GLOW)};
 const PORTAL_LIGHT = ${vector(LIGHT_KINDS.portal.colour)};
 

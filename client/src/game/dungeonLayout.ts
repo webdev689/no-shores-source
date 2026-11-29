@@ -124,6 +124,14 @@ export interface MissionLaid {
     readonly block: number;
     readonly boss: boolean;
   }[];
+  /** Its pit in the end room, a solid of the rules' (crates/dungeon/src/pit.rs): the cells it covers, its span (west,
+   *  north, east and south), the floor it is dug into and its kerb's height (m); none in a module older than it. */
+  readonly pit?: {
+    readonly cells: readonly number[];
+    readonly span: readonly [number, number, number, number];
+    readonly floor: number;
+    readonly kerb: number;
+  } | null;
 }
 
 /** A solid: min x, min y, max x, max y, bottom and top. */

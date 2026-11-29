@@ -34,6 +34,7 @@ fn the_story_as_it_stands_passes() {
         "content/story/houses.json",
         "content/story/underDowns.json",
         QUESTS,
+        MISSIONS,
     ];
     let files: Vec<(String, String)> = story
         .iter()
@@ -392,4 +393,29 @@ fn the_reply_kinds_and_counts_are_the_talks() {
     assert!(talk.contains(&format!("LEAST_REPLIES = {LEAST_REPLIES};")));
     assert!(talk.contains(&format!("MOST_REPLIES = {MOST_REPLIES};")));
     assert!(talk.contains(&format!("kind === '{CARRY_ON}'")));
+}
+
+#[test]
+fn a_missions_boss_naming_a_scene_no_story_holds_for_his_waking_or_calls_is_refused() {
+    let missions = |wakes: &str| {
+        format!(
+            r#"{{"missions": [{{"id": "fixture", "boss": {{"type": "Fixture", "wakes": "{wakes}", "calls": "deck"}}}}]}}"#
+        )
+    };
+    let checked = |wakes: &str| {
+        let files = vec![
+            (CAST.to_owned(), cast_text()),
+            (
+                "content/story/one.json".to_owned(),
+                r#"{"scenes": {"deck": [{"who": "mate", "say": "Hold."}]}}"#.to_owned(),
+            ),
+            (MISSIONS.to_owned(), missions(wakes)),
+        ];
+        check(&files).into_iter().map(|found| found.message).collect::<Vec<_>>()
+    };
+    assert_eq!(checked("deck"), Vec::<String>::new());
+    assert_eq!(
+        checked("gone"),
+        ["mission \"fixture\": its boss's \"wakes\" names the scene \"gone\", which no story holds"]
+    );
 }

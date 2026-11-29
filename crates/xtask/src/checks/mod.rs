@@ -92,7 +92,9 @@ pub fn run_all(repo: &Repo) -> Vec<Problem> {
     let (notes, skipped) = repo.sources(|path| path.starts_with(vault::VAULT_ROOT) && path.ends_with(".md"));
     problems.extend(unreadable(&skipped));
     problems.extend(vault::check(&notes, &repo.files, |path| repo.read(path)));
-    let (story, skipped) = repo.sources(|path| path.starts_with(dialogue::STORY_ROOT) || path == dialogue::QUESTS);
+    let (story, skipped) = repo.sources(|path| {
+        path.starts_with(dialogue::STORY_ROOT) || path == dialogue::QUESTS || path == dialogue::MISSIONS
+    });
     problems.extend(unreadable(&skipped));
     problems.extend(dialogue::check(&story));
     let (content, skipped) = repo.sources(plain_text::is_read);

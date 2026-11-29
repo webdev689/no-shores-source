@@ -68,14 +68,21 @@ const BACKS: [Side; 4] = [Side::North, Side::East, Side::South, Side::West];
 /// Where a footprint might stand: its north-west cell (column, row), its size in cells, its turns, and its back's side
 /// for a wall piece.
 #[derive(Clone, Copy, Debug)]
-struct Spot {
-    column: usize,
-    row: usize,
-    across: usize,
-    down: usize,
+pub(crate) struct Spot {
+    pub(crate) column: usize,
+    pub(crate) row: usize,
+    pub(crate) across: usize,
+    pub(crate) down: usize,
     turns: u8,
     back: Option<Side>,
     storey: usize,
+}
+
+impl Spot {
+    /// A free footprint unturned, its north-west cell (column, row) on `storey`, `across` by `down` cells.
+    pub(crate) const fn free(column: usize, row: usize, across: usize, down: usize, storey: usize) -> Self {
+        Self { column, row, across, down, turns: 0, back: None, storey }
+    }
 }
 
 /// A list shuffled on a lane.
@@ -175,7 +182,7 @@ impl Dungeon {
     }
 
     /// The cells a spot covers, row by row.
-    fn covered(&self, spot: &Spot) -> Vec<usize> {
+    pub(crate) fn covered(&self, spot: &Spot) -> Vec<usize> {
         let first = spot.storey * self.plane();
         (spot.row..spot.row + spot.down)
             .flat_map(|row| (spot.column..spot.column + spot.across).map(move |column| (row, column)))
@@ -187,7 +194,7 @@ impl Dungeon {
     /// the room, or, `backed`, a free piece's edges inside the room or on rock, never on two opposite sides; on no
     /// torch's cell; on and beside no
     /// doorway, the way in or the portal; and the room's other cells one walk and enough.
-    fn stands(&self, room: usize, spot: &Spot, backed: bool) -> bool {
+    pub(crate) fn stands(&self, room: usize, spot: &Spot, backed: bool) -> bool {
         let cells = self.covered(spot);
         let own = |cell: usize| self.room_at(cell) == Some(room);
         if !cells.iter().all(|&cell| own(cell)) {
@@ -227,7 +234,7 @@ impl Dungeon {
     }
 
     /// Whether a room's cells off a footprint are one walk and as many as its band.
-    fn walk_round(&self, room: usize, footprint: &[usize]) -> bool {
+    pub(crate) fn walk_round(&self, room: usize, footprint: &[usize]) -> bool {
         let found = &self.rooms[room];
         let rest: Vec<usize> = found.cells.iter().copied().filter(|cell| !footprint.contains(cell)).collect();
         let Some(&first) = rest.first() else { return false };
@@ -270,10 +277,11 @@ impl Dungeon {
         Placed { landmark, room, cells: self.covered(spot), origin, turns: spot.turns, solids, glows }
     }
 
-    /// Whether a cell lies under a landmark.
+    /// Whether a cell lies under a landmark, or in a mission's pit (`pit.rs`).
     #[must_use]
     pub fn under_landmark(&self, cell: usize) -> bool {
         self.landmarks.iter().any(|placed| placed.cells.contains(&cell))
+            || self.pit.as_ref().is_some_and(|pit| pit.cells.contains(&cell))
     }
 
     /// The pillars a landmark's footprint stands in place of: every one whose box meets it.

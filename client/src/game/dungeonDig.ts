@@ -59,11 +59,14 @@ export interface Frost {
   readonly height: number;
 }
 
-/** The dig's pit: its middle, its half sizes east and south (m), and the Tithe's ledgers and crates at its edge, each
- *  a forged prop's model, where it stands and its yaw; and the lamp post beside them. */
+/** The dig's pit on the cells the rules keep solid: its middle and its half sizes east and south (m), its kerb's
+ *  height, and the Tithe's ledgers and crates at its edge, each a forged prop's model, where it stands and its yaw;
+ *  and the lamp post beside them. */
 export interface Pit {
   readonly at: Flat;
   readonly half: Flat;
+  /** How high its kerb stands over the floor (m), as the rules' solid does. */
+  readonly kerb: number;
   readonly crates: readonly (readonly [model: number, x: number, y: number, yaw: number, stacked: number])[];
   readonly lectern: readonly [x: number, y: number, yaw: number];
   readonly post: Flat;
@@ -88,8 +91,10 @@ export interface Dig {
   readonly cold: ReadonlySet<number>;
   /** Each lantern's light, every height absolute: under its set's cap, or on the ledgers' post. */
   readonly lamps: readonly Point[];
-  /** The cold light under the pit's tarpaulins, absolute. */
+  /** Where the pit's hum stands, under its canvas, absolute: what the ear hears and the look frames. */
   readonly hum: Point | null;
+  /** The pit's cold lights seeping from under its canvas (`seepsOf`), absolute. */
+  readonly seeps: readonly Point[];
 }
 
 /** The forged props the ledgers stand as (content/forged/props.json): two crates and a lectern. */
@@ -151,7 +156,8 @@ export function digOf(layout: DungeonLayout): Dig | null {
   const pit = pitStorey?.pit;
   if (pit && pitStorey) lamps.push([pit.post[0], pit.post[1], pitStorey.floor + POST_LAMP_M]);
   const hum: Point | null = pit && pitStorey ? [pit.at[0], pit.at[1], pitStorey.floor + 0.3] : null;
-  const dig = { storeys, cold: coldOf(layout), lamps, hum };
+  const seeps = pit && pitStorey ? seepsOf(pit, pitStorey.floor) : [];
+  const dig = { storeys, cold: coldOf(layout), lamps, hum, seeps };
   digs.set(layout, dig);
   return dig;
 }
@@ -195,9 +201,10 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
   const frost: Frost[] = [];
   const fallsOf = new Map<number, Fall & { readonly draw: number }>();
   const plane2 = layout.columns * layout.rows;
+  const pitCells = new Set(whole.mission?.pit?.cells ?? []);
   for (let cell = 0; cell < plane2; cell++) {
     const kind = layout.cells[cell] ?? -2;
-    if (!isOpen(layout, cell) || kind < CORRIDOR) continue;
+    if (!isOpen(layout, cell) || kind < CORRIDOR || pitCells.has(cell + plane.storey * plane2)) continue;
     const block = blockOf(whole, cell);
     if (block < 0) continue;
     const depth = depthOf(block);
@@ -307,18 +314,18 @@ const blockSide = (layout: DungeonLayout, block: number) => kitHash(layout.name,
 const cellAtOf = (layout: DungeonLayout, x: number, y: number) =>
   Math.floor(y / layout.cell) * layout.columns + Math.floor(x / layout.cell);
 
-/** The pit in the dig's chamber, the end room, on its storey: in its middle, as great as the room leaves room for,
- *  kept clear of the portal, the ledgers on the side away from it; none on any other storey. */
+/** The pit in the dig's chamber, the end room, on its storey: on the cells the rules dig it on and keep solid
+ *  (`MissionLaid.pit`), the ledgers on its side away from the portal; none on any other storey, or where the rules
+ *  dug none. */
 function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
   const room = whole.rooms[whole.end];
-  if (!room || (room.storey ?? 0) !== plane.storey) return null;
-  const side = whole.cell;
-  const [west, north] = [room.x * side, room.y * side];
-  const [wide, deep] = [room.width * side, room.depth * side];
-  const half: Flat = [Math.min(3.2, wide * 0.24), Math.min(2.6, deep * 0.24)];
+  const dug = whole.mission?.pit;
+  if (!room || !dug || (room.storey ?? 0) !== plane.storey) return null;
+  const [west, north, east, south] = dug.span;
+  const half: Flat = [(east - west) / 2, (south - north) / 2];
+  const middle: Flat = [(west + east) / 2, (north + south) / 2];
   // Away from the portal, along the axis it faces in on.
   const [inEast, inSouth] = stepOf((whole.portal.side + 2) % 4);
-  const middle: Flat = [west + wide / 2 + inEast * wide * 0.06, north + deep / 2 + inSouth * deep * 0.06];
   // The ledgers by the pit's edge across from the portal, to its right as one faces it from there.
   const [rightX, rightY] = [-inSouth, inEast];
   const edge = (out: number, right: number): Flat => [
@@ -332,6 +339,7 @@ function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
   return {
     at: middle,
     half,
+    kerb: dug.kerb,
     crates: [
       [LEDGER_PROPS.crate, first[0], first[1], yaw, 0],
       [LEDGER_PROPS.crate, first[0], first[1], yaw + 0.2, 1],
@@ -340,4 +348,24 @@ function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
     lectern: [lectern[0], lectern[1], yaw],
     post: edge(reach + 0.7, 0.7),
   };
+}
+
+/** How deep the pit's hollow falls under its floor (m), and how far in from its kerb, and how high over its floor,
+ *  each seep of its cold light shines from under the canvas's edge. */
+export const PIT_DEEP_M = 3.2;
+export const SEEP_IN_M = 0.15;
+export const SEEP_UP_M = 0.42;
+
+/** The pit's cold lights: one seeping from under the middle of each edge of its canvas, low, and one down in its
+ *  hollow lighting the walls the gaps show; every height absolute. */
+function seepsOf(pit: Pit, floor: number): Point[] {
+  const [x, y] = pit.at;
+  const [halfX, halfY] = pit.half;
+  const edges: Point[] = [
+    [x - halfX + SEEP_IN_M, y, floor + SEEP_UP_M],
+    [x + halfX - SEEP_IN_M, y, floor + SEEP_UP_M],
+    [x, y - halfY + SEEP_IN_M, floor + SEEP_UP_M],
+    [x, y + halfY - SEEP_IN_M, floor + SEEP_UP_M],
+  ];
+  return [...edges, [x, y, floor - PIT_DEEP_M * 0.4]];
 }

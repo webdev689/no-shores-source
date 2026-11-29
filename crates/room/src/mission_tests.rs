@@ -271,3 +271,52 @@ fn the_files_story_walks_down_the_run_to_hasks_fall_which_pours_no_cache_and_lea
     let poured = room.drops.iter().any(|drop| drop.poured && (drop.from[0], drop.from[1]) == (cache[0], cache[1]));
     assert!(!poured, "nothing poured from a cache: Kerra pays the mission");
 }
+
+#[test]
+fn the_dig_s_pit_is_solid_no_foe_stands_no_checkpoint_lies_and_no_path_or_body_crosses_inside_it() {
+    use movement::{Body, Controls, TICK_SECONDS, TUNING, standing, step_body};
+    let room = run();
+    let laid = mission_laid(mission("mission-1").expect("the first mission")).expect("laid");
+    let pit = laid.pit.clone().expect("the dig's pit");
+    let [west, north, east, south] = pit.span;
+    // Within `reach` of the pit's span on its floor.
+    let near = |[x, y, z]: [f64; 3], reach: f64| {
+        let apart = libm::hypot(x - x.clamp(west, east), y - y.clamp(north, south));
+        (z - pit.floor).abs() < 1.0 && apart < reach
+    };
+    let inside = |point: [f64; 3]| near(point, TUNING.radius - 1e-6);
+    let fights = &room.mission().expect("a mission").fights;
+    for fight in fights {
+        assert!(fight.spots.iter().all(|&[x, y, _]| !inside([x, y, fight.floor])), "a foe stands in the pit");
+        if let Some((at, _, _)) = fight.checkpoint {
+            assert!(!inside(at), "a checkpoint in the pit");
+        }
+    }
+    // Paths from each side of the pit to the side across it run round it.
+    let middle = [(west + east) / 2.0, (north + south) / 2.0];
+    let out = [east - west, south - north].map(|wide| wide / 2.0 + 1.2);
+    let sides = [[-1.0, 0.0], [1.0, 0.0], [0.0, -1.0], [0.0, 1.0]]
+        .map(|[dx, dy]: [f64; 2]| [middle[0] + dx * out[0], middle[1] + dy * out[1], pit.floor]);
+    let mut walked = 0;
+    for (from, to) in [(sides[0], sides[1]), (sides[2], sides[3])] {
+        let (Some(from), Some(to)) = (room.nav.nearest_point(from), room.nav.nearest_point(to)) else { continue };
+        let path = room.nav.find_path(from, to).expect("a way round the pit");
+        for pair in path.windows(2) {
+            for step in 0..=20 {
+                let share = f64::from(step) / 20.0;
+                let point = [0, 1, 2].map(|axis| pair[0][axis] + (pair[1][axis] - pair[0][axis]) * share);
+                assert!(!near(point, 1e-6), "a path cell in the pit at {point:?}, the pit {:?}", pit.span);
+            }
+        }
+        walked += 1;
+    }
+    assert!(walked >= 1, "a way round the pit was walked");
+    // A body run straight at it from beside it stops its half-width off its edge, never on it.
+    let crate::Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's ground") };
+    for (start, yaw) in [(sides[0], core::f64::consts::FRAC_PI_2), (sides[2], core::f64::consts::PI)] {
+        let controls = Controls { forward: 1.0, yaw, run: true, ..Controls::default() };
+        let body = Body { z: pit.floor, ..standing(start[0], start[1]) };
+        let body = (0..120).fold(body, |body, _| step_body(&body, &controls, &[], &**ground, TICK_SECONDS));
+        assert!(!inside([body.x, body.y, body.z]), "a body ran onto the pit to ({}, {})", body.x, body.y);
+    }
+}

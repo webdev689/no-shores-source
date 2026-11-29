@@ -77,7 +77,8 @@ fn mission_layout(id: &str, name_only: bool) -> Value {
 /// What a story mission's run lays for the page: its id and the quest place its mouth's door is, each block's storeys,
 /// look and square on the grid of blocks (`BLOCK_CELLS` cells a side), and its fights in the way's order, its boss's
 /// last: each its quest place, the dungeon room it stands in (by its number, its name and its storey there), its
-/// block, and its foes (the roster's names and ranks; its boss's type alone).
+/// block, and its foes (the roster's names and ranks; its boss's type alone); and its pit in the end room, its cells,
+/// span (west, north, east, south), floor and kerb's height (m), a solid of the rules' (`dungeon::Pit`).
 fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
     let rooms = room::fight_rooms(laid);
     let fights: Vec<Value> = def
@@ -107,6 +108,9 @@ fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
         "squares": laid.squares,
         "blockCells": dungeon::BLOCK_CELLS,
         "fights": fights,
+        "pit": laid.pit.as_ref().map(|pit| {
+            json!({ "cells": pit.cells, "span": pit.span, "floor": pit.floor, "kerb": dungeon::PIT_KERB_M })
+        }),
     })
 }
 
@@ -139,8 +143,8 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, then the props', the fixtures' and the landmarks' solids; a balustrade, the
-/// rules' rail along a gallery's edge over the open air, is a box the same way.
+/// bottom, top): the jambs, the pillars, then the props', the fixtures', the landmarks' and a mission pit's solids; a
+/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid

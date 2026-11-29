@@ -7,7 +7,7 @@ import { BRINGER } from '../network/arrivalMessages.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
 import { type Line, castOf } from '../speech/cast.ts';
 import type { Shot } from './camera.ts';
-import { BARK_APART_S, BossMoments, type FoeSeen, LOOK } from './bossMoments.ts';
+import { BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
 import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { MISSIONS } from './missions.ts';
 import { QUESTS } from './quests/questBook.ts';
@@ -119,4 +119,24 @@ test('each bout of foes he calls barks his call once, through the roads into the
   quests.frame(0.1, true, false, true);
   quests.frame(0.1, true, false, true);
   assert.deepEqual(said, [SCENES[MISSION!.boss.calls!]]);
+});
+
+test("the picture driver's staging wakes him on the dig's floor with no story, and barks his call once", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const moments = new BossMoments();
+  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
+  const standAt = (now: number) => moments.frame({ layout, story: null, feet, foes: [hask], now });
+  try {
+    assert.deepEqual(standAt(0), [], 'no story, no waking');
+    QA_BOSS.atFight = true;
+    assert.deepEqual(standAt(1), [MISSION?.boss.wakes]);
+    QA_BOSS.call = true;
+    assert.deepEqual(standAt(2), [MISSION?.boss.calls]);
+    assert.deepEqual(standAt(3), [], 'once');
+  } finally {
+    [QA_BOSS.atFight, QA_BOSS.call] = [false, false];
+  }
 });
