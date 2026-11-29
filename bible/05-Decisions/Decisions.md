@@ -10,6 +10,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]]
+- [[The Breach's Music Is Played on the Game's Own Sound]]
 - [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 - [[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
@@ -498,6 +500,8 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Sloop's Trim]]
 - [[The Continents' Biomes]]
 - [[The Dungeon Overhaul as Claude Builds It]]
+- [[The Breach's Sky as Claude Builds It]]
+- [[The Breach's Music as Claude Builds It]]
 
 ## Replaced
 

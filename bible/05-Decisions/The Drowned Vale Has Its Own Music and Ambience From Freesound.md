@@ -32,4 +32,7 @@ drone whose pitch slides, a choir's moving chord, a timpani hit with no clear no
 So each pitched instrument is one held note, played at every note of its score; until one is picked, its part plays
 on the synthesiser.
 
+Replaced in part by [[The Breach's Music Is Played on the Game's Own Sound]]: the Vale's music is played on the
+game's own sound, not on Freesound's tones; its ambience stays Freesound's.
+
 How it is built: [[Music]], [[Ambience]], [[Breaches]].
