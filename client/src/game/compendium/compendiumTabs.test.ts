@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { item, state } from '../../network/gearForTests.ts';
 import { ASKS, type GearAsk, type GearItem, type GearState } from '../../network/gearMessages.ts';
+import { readFromRoom } from '../../network/messages.ts';
 import { EMBLEMS } from '../../plus/emblemArt.ts';
 import { TITLES, TRIUMPHS } from '../../plus/titles.ts';
 import type { Node } from '../../ui/node.ts';
@@ -352,4 +354,23 @@ test('the seals stand as shields in a grid of Lore-sized tiles, the new diamond 
     node.children?.some((child) => child && child.picture?.key === 'lore new'),
   );
   assert.deepEqual(mark?.float?.anchor, [0.5, 0], 'top middle');
+});
+
+test("the Compendium reads the room's own gear message: its record, its titles and the one worn", async () => {
+  // title_wire_tests.rs writes it with the rules' own keys: Saltwarden and Fathomless earned, Saltwarden worn, a Magic
+  // Elite bow, Rare guns and the named Gullwing held.
+  const bytes = await readFile(new URL('../../../../target/protocol/gear_titles.bin', import.meta.url)).catch(() => {
+    throw new Error('run `cargo test -p protocol` first: it writes target/protocol/gear_titles.bin');
+  });
+  const message = readFromRoom(new Uint8Array(bytes));
+  if (message?.kind !== 'gear') return assert.fail('a gear message');
+  const { tree, open, click } = compendiumOf(message);
+  const salt = TITLES.find((title) => title.id === 'saltwarden');
+  assert.ok(salt);
+  assert.match(byId(tree(), sealId(salt.id))?.label ?? '', /earned, worn/);
+  open('weapons');
+  assert.match(byId(tree(), 'compendium-elite-bow')?.label ?? '', /, found$/);
+  assert.match(byId(tree(), 'compendium-named-gullwing')?.label ?? '', /, found$/);
+  click(compendiumTabId('ship'));
+  assert.match(byId(tree(), 'compendium-module-guns-2')?.label ?? '', /, found$/);
 });
