@@ -57,13 +57,13 @@ test('the lit water covers its own cells and the land beside it, never another w
 });
 
 test('the hover names the water, its holder and its level band', () => {
-  assert.equal(hoverLine(waters.waters[1]!), 'The Elmwater · Grey Tithe · levels 8-14');
-  assert.equal(hoverLine({ ...waters.waters[1]!, name: null, levels: null }), 'continent-3 · Grey Tithe');
+  assert.equal(hoverLine(waters.waters[1]!), 'The Elmwater · The Grey Tithe · levels 8-14');
+  assert.equal(hoverLine({ ...waters.waters[1]!, name: null, levels: null }), 'continent-3 · The Grey Tithe');
 });
 
 test('the prompt asks to travel to the water, with its holder and level band, and its answers', () => {
   const lines = askLines(waters.waters[1]!, 'Enter');
-  assert.deepEqual(lines, ['Travel to The Elmwater?', 'Grey Tithe · levels 8-14', 'Yes  Enter      No  Escape']);
+  assert.deepEqual(lines, ['Travel to The Elmwater?', 'The Grey Tithe · levels 8-14', 'Yes  Enter      No  Escape']);
   const { painter, texts } = recorder();
   paintTravelAsk(painter, { width: 400, height: 300 }, 1, lines);
   assert.deepEqual(texts(), lines);
@@ -76,7 +76,7 @@ test('the map’s ask lights the water under the pointer once, and lets it go of
   ask.pointer = { x: 10 + 350, y: 20 + 150 };
   const first = ask.hover(asked, view, ink, WEST);
   assert.equal(first.cells?.[3], 255, 'the east water lit');
-  assert.equal(first.said?.line, 'The Elmwater · Grey Tithe · levels 8-14');
+  assert.equal(first.said?.line, 'The Elmwater · The Grey Tithe · levels 8-14');
   assert.equal(ask.hover(asked, view, ink, WEST).cells, null, 'lit once while it stays under the pointer');
   ask.pointer = { x: 10 + 50, y: 20 + 50 };
   const own = ask.hover(asked, view, ink, WEST);
@@ -115,12 +115,12 @@ test('the prompt is judged by the exact rule, not the grid: a coast’s sea the 
 test('the pointer’s words stand to its right, drawn back where they would run off the map', () => {
   const placed = (x: number) => {
     const { painter, calls } = recorder();
-    paintHover(painter, 'The Elmwater · Grey Tithe · levels 8-14', x, 100, { width: 400, height: 300 }, 1);
+    paintHover(painter, 'The Elmwater · The Grey Tithe · levels 8-14', x, 100, { width: 400, height: 300 }, 1);
     const moved = calls.find((call) => call.name === 'translate')?.args as number[];
     return moved[0]!;
   };
   assert.equal(placed(50), 64, 'right of the pointer');
-  const width = 'The Elmwater · Grey Tithe · levels 8-14'.length * 6;
+  const width = 'The Elmwater · The Grey Tithe · levels 8-14'.length * 6;
   assert.equal(placed(380), 400 - 6 - width, 'ending at the map’s edge, near it');
 });
 
@@ -155,16 +155,20 @@ test('the pointer’s words stand anew once the map has moved under them', () =>
 test('the prompt and the hover say who holds the sea where they point, not the water as near its coast', () => {
   const ask = new MapAsk();
   ask.choose(asked, { ok: true, points: [WEST, [500, 2_500]] }, WEST);
-  assert.deepEqual(ask.asking && askLines(ask.asking, 'Enter')[1], 'Grey Tithe · levels 1-5', 'past the reach');
+  assert.deepEqual(ask.asking && askLines(ask.asking, 'Enter')[1], 'The Grey Tithe · levels 1-5', 'past the reach');
   ask.choose(asked, { ok: true, points: [[500, 2_500], WEST] }, [500, 2_500]);
-  assert.deepEqual(ask.asking && askLines(ask.asking, 'Enter')[1], 'Home · levels 1-5', 'within it');
+  assert.deepEqual(ask.asking && askLines(ask.asking, 'Enter')[1], 'Home waters · levels 1-5', 'within it');
   const view = { left: 0, top: 0, scale: 0.1 };
   const ink = { x: 10, y: 20, width: 400, height: 300 };
   ask.pointer = { x: 10 + 50, y: 20 + 250 };
-  assert.equal(ask.hover(asked, view, ink, EAST).said?.line, 'The Lantern Sea · Grey Tithe · levels 1-5');
+  assert.equal(ask.hover(asked, view, ink, EAST).said?.line, 'The Lantern Sea · The Grey Tithe · levels 1-5');
   ask.pointer = { x: 10 + 50, y: 20 + 50 };
   const home = ask.hover(asked, view, ink, EAST);
-  assert.deepEqual([home.cells, home.said?.line], [null, 'The Lantern Sea · Home · levels 1-5'], 'said anew, unlit');
+  assert.deepEqual(
+    [home.cells, home.said?.line],
+    [null, 'The Lantern Sea · Home waters · levels 1-5'],
+    'said anew, unlit',
+  );
 });
 
 test('a course too short for a travel to move the ship asks nothing, so Set sail sails it', () => {

@@ -6,18 +6,18 @@
 use crate::fighter::{Fighter, FighterId};
 use crate::sight::{apart, bearing, clear_line, off};
 use crate::tuning::{LOCK_ARC, LOCK_BREAK, LOCK_KEEP, LOCK_RANGE, LOCK_UNSEEN_TICKS};
-use movement::{Block, Terrain};
+use movement::{Near, Terrain};
 
 /// Whether one fighter sees another's chest, no block nor wall of the terrain between.
 #[must_use]
-pub fn sees(blocks: &[Block], terrain: &dyn Terrain, from: &Fighter, to: &Fighter) -> bool {
+pub fn sees<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, from: &Fighter, to: &Fighter) -> bool {
     clear_line(blocks, terrain, from.chest(), to.chest())
 }
 
 /// How a foe ranks for a lock looking along `yaw` (lower is better), or none if it cannot be taken: alive, on
 /// another side, within range, in sight and within the lock's arc of the look. Nearness to the look and nearness by
 /// distance count by equal shares.
-fn score(me: &Fighter, yaw: f64, other: &Fighter, blocks: &[Block], terrain: &dyn Terrain) -> Option<f64> {
+fn score<B: Near + ?Sized>(me: &Fighter, yaw: f64, other: &Fighter, blocks: &B, terrain: &dyn Terrain) -> Option<f64> {
     let (at, there) = ([me.body.x, me.body.y], [other.body.x, other.body.y]);
     let (distance, turn) = (apart(at, there), off(yaw, bearing(at, there)));
     let takes = other.side != me.side && !other.dead() && distance <= LOCK_RANGE && turn <= LOCK_ARC;
@@ -26,12 +26,12 @@ fn score(me: &Fighter, yaw: f64, other: &Fighter, blocks: &[Block], terrain: &dy
 
 /// The foe a fighter looking along `yaw` would take: the best ranked, ties to the lower number.
 #[must_use]
-pub fn choose(
+pub fn choose<B: Near + ?Sized>(
     me_id: FighterId,
     me: &Fighter,
     yaw: f64,
     fighters: &[(FighterId, Fighter)],
-    blocks: &[Block],
+    blocks: &B,
     terrain: &dyn Terrain,
 ) -> Option<FighterId> {
     fighters
@@ -45,11 +45,11 @@ pub fn choose(
 /// The lock carried a tick: kept while its foe lives, stays within range and in sight, and the look keeps it within
 /// the arc a lock is taken in; let go otherwise.
 #[must_use]
-pub fn hold(
+pub fn hold<B: Near + ?Sized>(
     me: &Fighter,
     yaw: f64,
     fighters: &[(FighterId, Fighter)],
-    blocks: &[Block],
+    blocks: &B,
     terrain: &dyn Terrain,
 ) -> Fighter {
     let Some(target) = me.target else { return *me };
@@ -76,12 +76,12 @@ pub fn let_go(me: &Fighter) -> Fighter {
 /// one is still to be taken and no worse than LOCK_KEEP behind the best, so it does not flick between neighbours.
 /// Nothing to choose, it keeps what it holds.
 #[must_use]
-pub fn take(
+pub fn take<B: Near + ?Sized>(
     me_id: FighterId,
     me: &Fighter,
     yaw: f64,
     fighters: &[(FighterId, Fighter)],
-    blocks: &[Block],
+    blocks: &B,
     terrain: &dyn Terrain,
 ) -> Fighter {
     let Some(best) = choose(me_id, me, yaw, fighters, blocks, terrain) else { return *me };

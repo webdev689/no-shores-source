@@ -121,6 +121,10 @@ export class PassageGame {
     return web?.patrol === node.id ? web : null;
   }
 
+  /** The runs whose sealed doors are the mouths of the passages under the patrol zone `node`; none where it has
+   *  none. */
+  readonly mouths = (node: NodeInfo): readonly string[] => this.mouthsWeb(node)?.mouths.map(({ run }) => run) ?? [];
+
   /** What E does at the passages where the player stands, for the foot's frame. */
   readonly uses = (): Uses | null => {
     const foot = this.host.foot();

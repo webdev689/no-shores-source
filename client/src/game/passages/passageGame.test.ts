@@ -261,7 +261,10 @@ test('held in a zone, the map shows the web, the way come a track and "You" at t
   const track = sheet.paths.find((path) => path.track)?.points ?? [];
   assert.deepEqual(track.at(-1), you);
   assert.equal(track.length, 3, 'the patrol zone, the zone passed and the zone stood in');
-  assert.ok(sheet.marks.some((mark) => mark.word === patrol.name));
+  assert.ok(
+    sheet.places.some((place) => place.name === patrol.name),
+    'the patrol zone named beside its mark',
+  );
 });
 
 /** A zone laid with one way on, to zone 7, its mouth at (30, 40) of its own frame. */
