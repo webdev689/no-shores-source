@@ -94,6 +94,9 @@ const CORNER_REACHED: f64 = TUNING.run * TICK_SECONDS;
 /// A goal off the mesh, and the nearest point the mesh has to it.
 type Placed = ([f64; 3], Option<[f64; 3]>);
 
+/// A way walked: whose, from and to where, and how far it walks.
+type Walked = (FighterId, [f64; 3], [f64; 3], f64);
+
 /// Routes across the room's navmesh: the next corner on the way, to the nearest point the mesh reaches when the goal
 /// stands off it (a block's top no walk or link reaches, or the ground beneath one too high for any floor near it),
 /// and straight on where the mesh knows no way; at a link's start, square along it. Each foe's way is kept for the
@@ -108,6 +111,8 @@ pub(crate) struct MeshRoutes<'mesh> {
     pub ways: RefCell<BTreeMap<FighterId, Way>>,
     /// The goals off the mesh this tick, each with the nearest point the mesh has to it.
     placed: RefCell<Vec<Placed>>,
+    /// The last way `next_point` walked on the mesh: whose, from and to where, and its length (`way_left`).
+    walked: Cell<Option<Walked>>,
 }
 
 impl<'mesh> MeshRoutes<'mesh> {
@@ -117,7 +122,8 @@ impl<'mesh> MeshRoutes<'mesh> {
         blocks: &'mesh movement::Blocks,
         ways: BTreeMap<FighterId, Way>,
     ) -> Self {
-        Self { mesh, floor, blocks, asking: Cell::new(0), ways: RefCell::new(ways), placed: RefCell::default() }
+        let (asking, ways, placed, walked) = (Cell::new(0), RefCell::new(ways), RefCell::default(), Cell::new(None));
+        Self { mesh, floor, blocks, asking, ways, placed, walked }
     }
 
     /// The point to walk for along a path: a metre on square along the link the way crosses from `from`, if it stands
@@ -152,7 +158,8 @@ impl ::foes::Routes for MeshRoutes<'_> {
     fn next_point(&self, from: [f64; 3], to: [f64; 3]) -> Option<[f64; 3]> {
         let mut ways = self.ways.borrow_mut();
         let way = ways.entry(self.asking.get()).or_default();
-        if let Some(points) = self.mesh.find_path_kept(way, from, to) {
+        if let Some((points, length)) = self.mesh.walked_kept(way, from, to) {
+            self.walked.set(Some((self.asking.get(), from, to, length)));
             return Some(self.onward(way, &points, from, to));
         }
         let Some(reachable) = self.placed(to) else { return Some(to) };
@@ -188,6 +195,19 @@ impl ::foes::Routes for MeshRoutes<'_> {
 
     fn length(&self, from: [f64; 3], to: [f64; 3]) -> Option<f64> {
         self.mesh.path_length(from, to)
+    }
+
+    fn way_left(&self, from: [f64; 3], to: [f64; 3]) -> Option<f64> {
+        // The way `next_point` has just walked, if it is this one; else along the asking foe's kept way, searched once
+        // and then only pulled taut again.
+        let asking = self.asking.get();
+        if let Some((id, walked_from, walked_to, left)) = self.walked.get()
+            && (id, walked_from, walked_to) == (asking, from, to)
+        {
+            return Some(left);
+        }
+        let mut ways = self.ways.borrow_mut();
+        self.mesh.walked_kept(ways.entry(asking).or_default(), from, to).map(|(_, length)| length)
     }
 
     fn walkable(&self, from: [f64; 3], point: [f64; 3]) -> bool {

@@ -59,6 +59,12 @@ pub trait Routes {
         Some(combat::sight::apart([from[0], from[1]], [to[0], to[1]]))
     }
 
+    /// How far the thinking foe's own way to a place, the one `next_point` walks, has left to walk, as `length`
+    /// counts it: routes that keep its way measure along it without a fresh search.
+    fn way_left(&self, from: [f64; 3], to: [f64; 3]) -> Option<f64> {
+        self.length(from, to)
+    }
+
     /// Whether a body standing at a point stands on the ground the routes cover that a body at `from` walks on: always,
     /// unless the routes know better.
     fn walkable(&self, _from: [f64; 3], _point: [f64; 3]) -> bool {

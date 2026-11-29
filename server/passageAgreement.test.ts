@@ -26,12 +26,13 @@ const doorHolds = (name: string): string => {
 const number = (name: string) => Number(doorHolds(name).replaceAll('_', ''));
 const ASK = /r#"(.*)"#/.exec(doorHolds('PASSAGE_ASK'))?.[1] ?? '';
 const PASSAGE_HASH = doorHolds('PASSAGE_HASH').replaceAll('"', '');
-const [PASSAGE_DONE, RUN_TICKS, SWING_EVERY, HEALTH, REACH_M] = [
+const [PASSAGE_DONE, RUN_TICKS, SWING_EVERY, HEALTH, REACH_M, RISE_M] = [
   'PASSAGE_DONE',
   'RUN_TICKS',
   'SWING_EVERY',
   'HEALTH',
   'REACH_M',
+  'RISE_M',
 ].map(number);
 /** A sword in the main hand, by combat's arms code: the kitted character's. */
 const SWORD = 2;
@@ -73,7 +74,7 @@ test('a passage zone’s room fights its deal done to the same fingerprint throu
     );
     const yaw = nearest ? Math.atan2((nearest[0] ?? 0) - (own[0] ?? 0), -((nearest[1] ?? 0) - (own[1] ?? 0))) : 0;
     const near =
-      nearest !== null && apart(own, nearest) <= REACH_M && Math.abs((nearest[2] ?? 0) - (own[2] ?? 0)) <= REACH_M;
+      nearest !== null && apart(own, nearest) <= REACH_M && Math.abs((nearest[2] ?? 0) - (own[2] ?? 0)) <= RISE_M;
     const swing = near && tick % SWING_EVERY === 0 ? 1 : 0;
     const forward = nearest && !near ? 1 : 0;
     const intent = intentOf({ forward, yaw, run: true }, swing);

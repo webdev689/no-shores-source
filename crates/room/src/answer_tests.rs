@@ -360,3 +360,27 @@ fn the_wakings_ravager_comes_down_off_its_perch_to_fight_the_company() {
         apart([it.x, it.y], [me.x, me.y])
     );
 }
+
+#[test]
+fn a_foes_way_left_reads_as_its_length_from_the_way_just_walked_and_from_its_kept_way() {
+    use ::foes::Routes;
+    // A platform 1.2 m up, its top reached only by a link: a way onto it counts the link at its cost.
+    let platform = movement::Block { min_x: 2.0, min_y: -3.0, max_x: 6.0, max_y: 3.0, top: 1.2, bottom: 0.0 };
+    let bounds = navmesh::Bounds { min_x: -10.0, min_y: -10.0, max_x: 10.0, max_y: 10.0 };
+    let nav = navmesh::NavMesh::bake(&[platform], bounds, &navmesh::AGENT);
+    let blocks = movement::Blocks::new(vec![platform]);
+    let floor = crate::Floor::Flat;
+    let walks = [([-8.0, 0.0, 0.0], [4.0, 0.0, 1.2]), ([-8.0, -6.0, 0.0], [8.0, 6.0, 0.0])];
+    for (from, to) in walks {
+        let length = nav.path_length(from, to).expect("a way");
+        // Asked first, along the foe's kept way; then as `next_point` has just walked it.
+        let routes = crate::foes::MeshRoutes::new(&nav, &floor, &blocks, BTreeMap::new());
+        routes.asking.set(7);
+        let kept = routes.way_left(from, to).expect("its way");
+        routes.next_point(from, to);
+        let walked = routes.way_left(from, to).expect("its way");
+        assert!((kept - length).abs() < 1e-9 && (walked - length).abs() < 1e-9, "{kept} {walked} {length}");
+    }
+    let platform_way = nav.path_length(walks[0].0, walks[0].1).unwrap();
+    assert!(platform_way > apart([-8.0, 0.0], [4.0, 0.0]) + 0.5, "the link counted at its cost: {platform_way}");
+}

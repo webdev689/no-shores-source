@@ -13,14 +13,16 @@ use protocol::wire::overlook::wire as messages;
 pub const PASSAGE_ASK: &str =
     r#"{ "island": "continent-1", "week": 2900, "zone": ZONE, "route": "public", "minute": 29230000 }"#;
 /// Both tests hold this value; a change to the passages' rooms, the foes or the fight changes it in both, on purpose.
-pub const PASSAGE_HASH: &str = "900899e1";
+pub const PASSAGE_HASH: &str = "85f31743";
 /// The tick the deal was done at, in both: 0 where the run ends first.
-pub const PASSAGE_DONE: u32 = 0;
-const RUN_TICKS: u32 = 7_000;
+pub const PASSAGE_DONE: u32 = 10_438;
+const RUN_TICKS: u32 = 12_000;
 const SWING_EVERY: u32 = 20;
-/// A glance's health's place among a foe's numbers, and how near a foe stands to be swung at (m).
+/// A glance's health's place among a foe's numbers, how near across a foe stands to be swung at, and how far over or
+/// under (m): a foe farther under than a blow reaches, as beneath a rock the player stands on, is run at instead.
 const HEALTH: usize = 10;
 const REACH_M: f64 = 2.6;
+const RISE_M: f64 = 1.0;
 
 /// The player's own fighter as a browser keeps it from its snapshots: whole, or the numbers changed, a bit each.
 fn keep_own(own: &mut Vec<f64>, seen: &messages::Snapshot<'_>, player: room::PlayerId) {
@@ -88,7 +90,7 @@ fn a_passage_zones_room_fights_its_deal_done_to_the_same_fingerprint_natively_as
         });
         let yaw = nearest.map_or(0.0, |foe| combat::sight::bearing(at, [foe[0], foe[1]]));
         let near = nearest.is_some_and(|foe| {
-            combat::sight::apart(at, [foe[0], foe[1]]) <= REACH_M && (foe[2] - height).abs() <= REACH_M
+            combat::sight::apart(at, [foe[0], foe[1]]) <= REACH_M && (foe[2] - height).abs() <= RISE_M
         });
         let forward = if nearest.is_some() && !near { 1.0 } else { 0.0 };
         let controls = Controls { yaw, forward, run: true, ..Controls::default() };
