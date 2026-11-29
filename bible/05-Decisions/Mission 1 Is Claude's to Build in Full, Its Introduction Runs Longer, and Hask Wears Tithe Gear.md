@@ -27,10 +27,14 @@ Asked whether to merge the decision note into main now, the owner answered:
 > everything in mission 1 to absolute perfection, with amazing storytelling. Don't come back until everything is 100%
 > and perfect. This is your baby"
 
+As the build went on, the owner added:
+
+> "Im really wanting this to be extremely detailed. No.exceptions. I want my mind to be blown"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
-  storytelling, everything in it to the last detail. What Claude decides in building it is in
+  storytelling, everything in it to the last detail, with no exceptions. What Claude decides in building it is in
   [[Mission 1 as Claude Builds It]], each call the owner's to change.
 - **The introduction is AAA grade**, and the way it is shown is used again for later story beats.
 - **The introduction may run longer than 8 lines** ([[Dialogue]]).
