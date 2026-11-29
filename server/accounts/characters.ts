@@ -14,6 +14,7 @@ import type { Stuff } from '../../client/src/game/guild/outpostLaw.ts';
 import { type Deposited, deliver, deposit, outpostFor, soundHorn, takeStores } from './outpostStores.ts';
 import { guildTagOf, present, usernameOf } from './people.ts';
 import { hashOf } from './secrets.ts';
+import { type Claim, type Home, claimHome, homeOf, releaseHome, setHomeEntry } from './homes.ts';
 
 /** How long a hold lasts past its room's last save. */
 export const HOLD_MS = 60_000;
@@ -79,6 +80,11 @@ export interface Characters {
   /** The account a session's token is for and its username, when it is a developer's (`developers.ts`); null
    *  otherwise, or when the token is no session. */
   developer(token: string): Promise<{ account: string; name: string | null } | null>;
+  /** What a home's room asks of its home (`homes.ts`): who owns it, a claim of it, letting it go, its entry. */
+  home(key: string): Promise<Home | null>;
+  claimHome(key: string, account: string, paid: number): Promise<Claim>;
+  releaseHome(key: string, account: string): Promise<number | null>;
+  homeEntry(key: string, account: string, entry: string): Promise<boolean>;
 }
 
 /** The characters on a database, with a clock, a way to wait and the bot that says who is a developer. */
@@ -130,6 +136,10 @@ export function characters(
     takeStores: (account, room, stuff, amount, rid) => takeStores(database, account, room, stuff, amount, now(), rid),
     soundHorn: (account, room, rid) => soundHorn(database, account, room, now(), rid),
     outpost: (room) => outpostFor(database, room),
+    home: (key) => homeOf(database, key),
+    claimHome: (key, account, paid) => claimHome(database, key, account, paid, now()),
+    releaseHome: (key, account) => releaseHome(database, key, account),
+    homeEntry: (key, account, entry) => setHomeEntry(database, key, account, entry),
     async developer(token) {
       const account = await live(token);
       if (account === null || !(await isDeveloper(database, bot, account))) return null;
