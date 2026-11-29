@@ -25,12 +25,13 @@ function screenOf(
   kind: 'weaponsmith' | 'armorsmith' = 'weaponsmith',
   quest = { ...QUEST, offered: WEAPONSMITH },
   [across, down] = [1280, 720],
+  story?: GearState['story'],
 ) {
   const { ui, step } = fakeInterface(across, down);
   const asked: GearAsk[] = [];
   const cards: string[] = [];
   const holds = new Holds(() => 0);
-  let gear: GearState = state({ quest, cratePrice: 300 });
+  let gear: GearState = state({ quest, story, cratePrice: 300 });
   const context = (): MenuContext =>
     ({
       ui,
@@ -63,6 +64,10 @@ test('opening the screen of a keeper a talk goal names tells the room the word (
   assert.deepEqual(armorsmith.asked, [{ kind: ASKS.speakWith, column: COUNTERS['armorsmith'] }]);
   const weaponsmith = screenOf();
   assert.deepEqual(weaponsmith.asked, [], 'Acquire is the word with a keeper offering a quest');
+  // The page reads both lanes alike, so the round stands in for a story task asking the word.
+  const story = { ...QUEST, counts: [1, 0, 0, 0, 0, 0, 0], offered: 0 };
+  const beside = screenOf('armorsmith', { ...QUEST, quest: 0, offered: 0 }, [1280, 720], story);
+  assert.deepEqual(beside.asked, [{ kind: ASKS.speakWith, column: COUNTERS['armorsmith'] }], 'the story’s word');
 });
 
 test('Acquire asks the room for the quest at this keeper once until it answers, then the focus moves on', () => {

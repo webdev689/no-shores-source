@@ -28,11 +28,16 @@ export interface Kept extends Walked {
   readonly houseGifts: number;
 }
 
-/** What a gear message holds of the roads; none from a room that sends none, or from a word not on the player's own
- *  character. */
-export function keptOf(gear: GearState | null): Kept | null {
-  const quest = gear?.quest;
+/** What a gear message holds of the roads, or of the story beside them (`story`); none from a room that sends none,
+ *  or from a word not on the player's own character. The story's holds nothing of the Arts or a house's gift, which
+ *  the road's tells, so neither is told twice. */
+export function keptOf(gear: GearState | null, story = false): Kept | null {
+  const quest = story ? gear?.story : gear?.quest;
   if (!gear || !quest || quest.claimed === false) return null;
+  if (story) {
+    const read = keptOf({ ...gear, quest });
+    return read && { ...read, earned: [], choices: [], houseGifts: 0 };
+  }
   const { done, choices, counts, fails = [], figures = [] } = quest;
   return {
     quest: quest.quest,

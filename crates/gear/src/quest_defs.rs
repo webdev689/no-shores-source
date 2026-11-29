@@ -36,7 +36,8 @@ const HOWS: [&str; 3] = ["sink", "strike", "board"];
 
 /// What a task gives as it is done, or a goal as it is met: Aurem, its house's Art, a Tenet (1 or 2, 0 none),
 /// fragments to choose, the first horse (`FIRST_HORSE`, the Bay), the first ship (the Sloop,
-/// `Character::give_first_ship`), and a keeper's gift (`gifts.rs`). A goal gives only Aurem, the horse and a gift.
+/// `Character::give_first_ship`), a keeper's gift (`gifts.rs`), and a piece of gear (`PieceDef`). A goal gives only
+/// Aurem, the horse and a gift.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct RewardDef {
@@ -47,6 +48,16 @@ pub struct RewardDef {
     pub horse: bool,
     pub ship: bool,
     pub gift: Option<crate::gifts::Gift>,
+    pub piece: Option<PieceDef>,
+}
+
+/// A piece of gear a task gives, once a character: an armour's or a weapon's kind and its rarity, at the player's
+/// level, its traits rolled as any of its kind's are (`Character::give_quest_piece`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PieceDef {
+    pub kind: crate::kinds::Kind,
+    pub rarity: crate::rarity::Rarity,
 }
 
 /// One task: its id and the ids it had before (a save of one is read as this), the tracker's words, the scenes played
@@ -67,13 +78,15 @@ pub struct TaskDef {
 
 /// One quest: its id, name, faction (0 the opening), the quests done before it is walked (by id), the scene played as
 /// it is first walked, its tasks, and the task a character kept before it held any place in it reads at (`kept`, its
-/// first when left out).
+/// first when left out). A `story` quest is walked beside the house's road, from the pledge (`Lane::Story`).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestDef {
     pub id: String,
     pub name: String,
     pub faction: u8,
+    #[serde(default)]
+    pub story: bool,
     #[serde(default)]
     pub after: Vec<String>,
     pub begin: String,
@@ -172,8 +185,15 @@ impl QuestsDef {
             if let Some(after) = quest.after.iter().find(|after| !self.quests.iter().any(|it| it.id == **after)) {
                 problems.push(format!("{}: after names {after}, no quest", quest.id));
             }
+            problems.extend(story_problem(quest));
             for task in &quest.tasks {
                 let reward = task.reward;
+                if reward.piece.is_some_and(|piece| {
+                    !Slot::VESTIGE.contains(&piece.kind.slot()) || piece.rarity == crate::rarity::Rarity::Atheric
+                }) {
+                    problems
+                        .push(format!("{}: {} gives a piece no armour's or weapon's, or Atheric", quest.id, task.task));
+                }
                 if (reward.art || reward.tenet > 0 || reward.fragments > 0) && quest.faction == 0 || reward.tenet > 2 {
                     problems.push(format!("{}: {} gives what its quest has not", quest.id, task.task));
                 }
@@ -257,6 +277,22 @@ impl QuestsDef {
     }
 }
 
+/// What a story quest may not hold, said in a line: it is every house's (faction 0), offered by no keeper, and holds no
+/// varied step, no lesson and no keeper's gift, the first horse or the ship, which stay the roads'.
+fn story_problem(quest: &QuestDef) -> Option<String> {
+    let road_only =
+        |goal: &GoalDef| goal.kind().stepped() || matches!(goal.goal, Goal::Ride(_) | Goal::Sail(_) | Goal::Use(_));
+    let keepers = |reward: &RewardDef| reward.gift.is_some() || reward.horse || reward.ship;
+    let tasks = || quest.tasks.iter();
+    let wrong = quest.faction != 0
+        || quest.offer.is_some()
+        || tasks().any(|task| keepers(&task.reward))
+        || tasks().flat_map(|task| &task.goals).any(|goal| road_only(goal) || keepers(&goal.reward));
+    (quest.story && wrong).then(|| {
+        format!("{}: a story quest is every house's, offered by none, with no varied step, lesson or gift", quest.id)
+    })
+}
+
 /// Whether a value is none, or one of those named.
 fn among(value: Option<&str>, names: &[&str]) -> bool {
     value.is_none_or(|value| names.contains(&value))
@@ -317,11 +353,16 @@ impl GoalDef {
             Some(format!(
                 "{text}: count must be 1 on a step, a lesson or a piece bought or worn, and 1 or more on any goal"
             ))
-        } else if self.reward.art || self.reward.tenet > 0 || self.reward.fragments > 0 || self.reward.ship {
+        } else if self.reward.art
+            || self.reward.tenet > 0
+            || self.reward.fragments > 0
+            || self.reward.ship
+            || self.reward.piece.is_some()
+        {
             // A house's gifts come with its tasks, in their order (`house_problems`), and the Sloop with its task, the
             // one `give_ship_due` looks for; a goal gives Aurem, the horse or a keeper's gift.
             Some(format!(
-                "{text}: a goal's reward gives Aurem, the first horse or a gift, nothing of a house's nor the ship"
+                "{text}: a goal's reward gives Aurem, the first horse or a gift, nothing of a house's, the ship nor a piece"
             ))
         } else {
             None
@@ -406,6 +447,19 @@ pub fn quests() -> &'static QuestsDef {
         serde_json::from_str(include_str!("../../../content/quests/quests.json"))
             .expect("content/quests reads: its test says so")
     })
+}
+
+/// The file's quests with `more` (each a quest's JSON) appended after them, read and kept for as long as the file's:
+/// the rig a test's own story quests are walked on, by the rules, a room (`Room::set_quest_defs`) and the wire alike.
+///
+/// # Panics
+///
+/// When a quest given does not read as one.
+#[must_use]
+pub fn quests_with(more: &[String]) -> &'static QuestsDef {
+    let mut defs = quests().clone();
+    defs.quests.extend(more.iter().map(|quest| serde_json::from_str(quest).expect("a quest of the test's")));
+    Box::leak(Box::new(defs))
 }
 
 /// A JSON object's keys in the order its text writes them, its values passed over.

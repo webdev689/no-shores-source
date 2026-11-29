@@ -7,6 +7,12 @@ code:
   - crates/gear/src/quest_defs.rs#QuestsDef
   - crates/gear/src/quests.rs#QuestLog
   - crates/gear/src/quests.rs#Event
+  - crates/gear/src/quests.rs#Lane
+  - crates/gear/src/quest_defs.rs#PieceDef
+  - crates/gear/src/quest_defs.rs#quests_with
+  - crates/gear/src/quest_rewards.rs#give_quest_piece
+  - crates/protocol/src/quest_wire.rs#with_story
+  - client/src/network/questMessages.ts#storyOf
   - crates/gear/src/gifts.rs#Gift
   - crates/gear/src/gifts.rs#give_gift
   - client/src/game/quests/questNews.ts#giftNotice
@@ -121,6 +127,25 @@ lesson's goal (`ride`, `sail`, `use`) has a count of 1. Beside it, every task th
 `talk`, `pledge`, `buy`, `wear` and `use`) pays a mission's clear at their level, 400 XP and 30 Aurem at level 5 raised
 as a kill is, as Destiny 1 paid each mission done ([[Gear]], "A clear";
 [[The Balance and Economy Pass as Claude Shapes It]]).
+
+## The story beside the road
+
+The story is walked as a second lane beside the house's road, from the pledge
+([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]];
+Claude's calls in [[Mission 1 as Claude Builds It]], "The story beside the road"). A quest with `"story": true` is the
+story's: the story quest walked is the first in the file of the story's not done whose `after` are all done, once the
+player has pledged to any house; before the pledge there is none. The road's lane never walks a story quest. Both lanes
+are told of everything the player does, so one kill may count for the road and the story at once, and a keeper's word
+is answered when a talk goal of either asks it.
+
+A story quest is every house's (`faction` 0), offered by no keeper, and holds no varied step, no lesson (`ride`, `sail`,
+`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It pays
+one mission's clear, at its end, not one a task. A task's reward may give a piece of gear (`piece`: `kind` an armour's
+or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
+rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
+given once whatever the place reads as. A save kept before the story walks it from its first task as it is read, its
+place kept by id as every quest's is. The rules, the room and the wire are each tested with a story quest of
+a test's own (`quests_with`, and `Room::set_quest_defs` for a room).
 
 ## The opening
 
@@ -314,9 +339,9 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   done; else none. A switch walks the new house's road from where it was left; every road keeps its place.
 - **Goals are judged by events** the rooms tell the character's quest log: a counter spoken at, a pledge, a place
   reached, a foe's kill, a resource gathered, a spell cast, a ship beaten, an island landed on, a wreck searched, a
-  node entered, a smith's ware bought, a piece worn. Only the quest walked takes them, and only its task now. A goal
-  stops counting at its count. When every goal of the task is met its reward is given and the next task begins at once,
-  its counts at nothing.
+  node entered, a smith's ware bought, a piece worn. Only the quests walked take them, the road's and the story's, and
+  only their tasks now. A goal stops counting at its count. When every goal of the task is met its reward is given and
+  the next task begins at once, its counts at nothing.
 - **The Arts earned** (`gear`, `arts.rs`): for each Art, whether the Art, its first Tenet and its second are earned,
   one bit each. A character made before keeps all three of every Art. A new character has none, and wears none: the
   room casts nothing it has not earned, and refuses to wear an Art not earned. The Test Ground's player earns every one.
@@ -335,6 +360,9 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Whose word**: the gear message says whether its character is the player's own as their account keeps it
   (`claimed`). A player who sends an input before any token keeps no character, so the one the room holds is theirs
   from then on (`none_kept`), on land as at sea.
+- **The story**: the gear message's last fields carry the story quest walked beside the road (`story`, counted from 1, 0
+  for none), its task (`story_task`), its counts (`story_counts`) and where its first unmet goal with a place stands in
+  the player's room (`story_at`); each quest done, the story's among them, is in `quests_done`.
 - **The gear message** carries, at the end of its table: the quest walked (`quest`, its place in the file counted
   from 1, 0 for none), its task (`quest_task`), that task's goals' counts (`quest_counts`), each quest done
   (`quests_done`, 1 or 0 by place), each Art's earned bits (`arts_earned`: 1 the Art, 2 its first Tenet, 4 its
@@ -349,8 +377,12 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]): a card for the quest walked,
   at its task, and one for each quest done, in the file's order, each its name, the first line its `begin` says, and
   its task's number and words; nothing from a word not on the player's own character. A quest under way is clicked to
-  make it the active quest (`activeOf`), which the tracker shows: with one road walked at a time it is that road
-  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
+  make it the active quest (`activeOf`), which the tracker shows: the road's, until the player clicks the story's card,
+  which stands beside it at its task
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). The
+  tracker, the waypoint, the held map's nodes and the screen's mark follow the active quest; a counter offers "Speak
+  with" for a talk goal of either lane. The story's lines and notices are its own watch's (a second `QuestWatch`), as
+  the road's are, with nothing of the Arts or a house's gift, which the road's tells.
 - **The tracker** shows the quest walked while it is the active quest, on foot and at sea, once the story and the
   stranger's welcome are past: its name, its task and each goal's words with its count, under an unmet goal's words its
   way ("Marks"), and beside an unmet lesson's step its keys ("The lessons"). It stands 10 s, then fades, and comes back

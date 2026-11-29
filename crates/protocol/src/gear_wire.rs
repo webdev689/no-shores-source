@@ -567,6 +567,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
+    let args = crate::quest_wire::with_story(&mut builder, room, player, args);
     let gear = messages::Gear::create(&mut builder, &args);
     let message =
         messages::FromRoom::create(&mut builder, &messages::FromRoomArgs { gear: Some(gear), ..Default::default() });

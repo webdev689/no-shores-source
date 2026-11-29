@@ -53,6 +53,7 @@ pub mod power;
 mod quest_defs;
 mod quest_goals;
 mod quest_lessons;
+mod quest_rewards;
 pub mod quests;
 pub mod rarity;
 mod refusal;
@@ -155,6 +156,8 @@ mod shape_tests;
 mod shared_tests;
 #[cfg(test)]
 mod source_tests;
+#[cfg(test)]
+mod story_lane_tests;
 #[cfg(test)]
 mod vestige_tests;
 #[cfg(test)]

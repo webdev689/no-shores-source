@@ -76,12 +76,18 @@ function cardOf(quest: QuestLine, road: number, task: number, done: boolean): Qu
   };
 }
 
-/** The houses' roads as cards, in the file's order (the opening first): the quest walked at its task and each quest
- *  done, as the gear says them; none from a word not on the player's own character, which shows nothing. */
-export function questCardsOf(state: QuestState | null | undefined, quests: readonly QuestLine[] = QUESTS) {
+/** The houses' roads and the story as cards, in the file's order (the opening first): the road walked and the story
+ *  walked beside it (`story`) each at its task, and each quest done, as the gear says them; none from a word not on
+ *  the player's own character, which shows nothing. */
+export function questCardsOf(
+  state: QuestState | null | undefined,
+  quests: readonly QuestLine[] = QUESTS,
+  story?: QuestState | null,
+) {
   if (!state || state.claimed === false) return [];
   return quests.flatMap((quest, place): QuestCard[] => {
     if (state.quest === place + 1) return [cardOf(quest, place, state.task, false)];
+    if (story?.quest === place + 1) return [cardOf(quest, place, story.task, false)];
     return state.done[place] === 1 ? [cardOf(quest, place, quest.tasks.length - 1, true)] : [];
   });
 }
