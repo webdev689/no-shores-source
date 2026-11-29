@@ -1,5 +1,5 @@
 // The Compendium's Materials: every currency and material, its icon the inventory's glyph, its name, how much is held
-// and where it comes from; one never held (the rules keep `material:<name>` once one is, `Titles.md`) stands dim.
+// and where it comes from; one never held (the rules keep `material:<name>` once one is) stands dim.
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 import type { GearState } from '../../network/gearMessages.ts';
 import { RESOURCE_COUNT, STOCK_NAMES, resourceName, resourceWords } from '../../player/gear.ts';
