@@ -252,8 +252,9 @@ export function drawOrders(layers: PlateLayers, width: number, height: number, s
   for (let crumb = 0; crumb < 7; crumb++) {
     const [x, y] = [sealAt[0] + between(random, -1, 1) * unit * 0.1, sealAt[1] + between(random, 0.02, 0.09) * unit];
     const size = unit * between(random, 0.004, 0.009);
-    solid(context, ellipseArc([x, y], size, size * 0.7, random(), Math.PI * 2 + random(), 6), WAX);
-    contour(context, ellipseArc([x, y], size, size * 0.7, 0, Math.PI * 2, 6), unit * 0.001, flame, random);
+    const crumb = ellipseArc([x, y], size, size * 0.7, 0, Math.PI * 2, 6);
+    solid(context, crumb, WAX);
+    contour(context, crumb, unit * 0.001, flame, random);
   }
   // The dig's dust on it: grit, a thumb's smudge, a drift along the lower crease.
   stipple(context, outline, 2600, unit * 0.0014, random, {

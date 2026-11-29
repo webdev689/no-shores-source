@@ -173,7 +173,6 @@ export function rags(context: Ink2D, yard: [Point, Point], drop: number, ink: Co
   for (let piece = 0; piece < lengths; piece++) {
     const from = piece / lengths + between(random, 0, 0.06);
     const to = (piece + 1) / lengths - between(random, 0.02, 0.12);
-    if (to - from < 0.12) continue;
     const long = drop * between(random, 0.45, 1);
     const [left, right] = [along(from), along(to)];
     const wide = right[0] - left[0];
@@ -197,8 +196,9 @@ export function rags(context: Ink2D, yard: [Point, Point], drop: number, ink: Co
     // Holes burned through, the night showing in them.
     const holes: Point[][] = [];
     for (let hole = 0, count = Math.floor(between(random, 1, 4)); hole < count; hole++) {
-      const middle: Point = [left[0] + wide * between(random, 0.2, 0.8), left[1] + long * between(random, 0.25, 0.7)];
-      const reach = wide * between(random, 0.07, 0.17);
+      // Kept above the burned foot, which may be bitten up to 0.45 of the drop.
+      const middle: Point = [left[0] + wide * between(random, 0.2, 0.8), left[1] + long * between(random, 0.2, 0.4)];
+      const reach = Math.min(wide * between(random, 0.07, 0.17), long * 0.11);
       holes.push(
         Array.from({ length: 11 }, (_none, step): Point => {
           const angle = (step / 11) * Math.PI * 2;
