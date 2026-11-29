@@ -3,6 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
+import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
+import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
+import { reelsOf } from '../../cinema/plates/reel.ts';
 import { standing, state } from '../../network/gearForTests.ts';
 import { readFromRoom } from '../../network/messages.ts';
 import type { QuestState } from '../../network/questMessages.ts';
@@ -11,7 +14,8 @@ import { questCardsOf } from '../journalWords.ts';
 import type { Notice } from '../obtained.ts';
 import { activeOf, makeActive } from './activeQuest.ts';
 import { QUESTS, type QuestLine, trackedOf, underWay } from './questBook.ts';
-import { Quests } from './quests.ts';
+import { reelAfter } from '../welcome/kerraCall.ts';
+import { Quests, questScenes } from './quests.ts';
 
 const written = async (name: string) =>
   new Uint8Array(
@@ -78,4 +82,34 @@ test('the tracker keeps the road until the story is made active, and the storyâ€
   );
   makeActive(opening.id);
   assert.equal(quests.tracked?.name, opening.name, 'the road again');
+});
+
+test("Hask's fall, once said, is taken for what follows it: Thule's orders' plate", async () => {
+  const voice = { play: () => Promise.resolve(), frame: () => undefined, fightBegins: () => undefined };
+  const read = castOf(cast);
+  const quests = new Quests(
+    { cast: read, scenes: questScenes(read), notify: () => undefined },
+    () => voice,
+    () => 0,
+  );
+  const number = QUESTS.findIndex((line) => line.id === 'under-the-downs') + 1;
+  const tasks = QUESTS[number - 1]?.tasks.map((task) => task.id) ?? [];
+  const onTask = (task: string): QuestState => ({
+    ...{ quest: number, task: tasks.indexOf(task), counts: [], done: [1, 1, 1, 1, 0], choices: [], at: null },
+  });
+  const heard = (task: string) =>
+    quests.hear(state({ standing: standing({ pledge: 1 }), quest: null as never, story: onTask(task) }));
+  heard('bailiff-hask');
+  quests.frame(0.1, true, false);
+  assert.deepEqual(quests.takeSaid(), []);
+  heard('thules-orders');
+  for (let frame = 0; frame < 5; frame++) {
+    quests.frame(0.1, true, false);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  const said = quests.takeSaid();
+  assert.ok(said.includes('haskFalls'), said.join(', '));
+  assert.deepEqual(quests.takeSaid(), [], 'each taken once');
+  const reels = reelsOf(underDowns, PICTURE_KEYS);
+  assert.equal(said.map((scene) => reelAfter(reels, scene)).find(Boolean), 'orders');
 });

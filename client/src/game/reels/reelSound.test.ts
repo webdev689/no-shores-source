@@ -18,7 +18,7 @@ import {
 } from './reelPlayer.ts';
 import { REEL_SCAPES } from './reelScapes.ts';
 import { ReelSound, WORLD_UNDER_REEL } from './reelSound.ts';
-import { MUSIC_UNDER_LINE, soundPlan } from './reelSoundPlan.ts';
+import { MUSIC_UNDER_LINE, musicLevelAt, soundPlan } from './reelSoundPlan.ts';
 
 /** A stand-in audio context that makes any node asked of it, each remembering what was set on it and every value
  *  its parameters were sent, with the clock the test moves. */
@@ -245,4 +245,42 @@ test("the town's ambience stays drawn back under the reel, though the music dire
   frames(1);
   assert.equal(ducks.at(-1), 1, 'and back once the plates have gone');
   sound.stop();
+});
+
+test('a score whose music bus wakes only after the first plate shows still begins under the plates', () => {
+  const music = fakeAudio('music');
+  let awake = false;
+  const reel = reels.expanse;
+  assert.ok(reel);
+  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds), scene);
+  const sound = new ReelSound({
+    soundOut: () => null,
+    musicOut: () => (awake ? ({ audio: music.audio, out: music.out } as never) : null),
+    duck: () => undefined,
+    play: (() => null) as never,
+    prefetch: () => undefined,
+    release: () => undefined,
+  });
+  sound.begin(plan, INTO_S + BLACK_IN_S);
+  sound.start();
+  for (let time = 0; time < 3; time += 1 / 20) sound.frame(1 / 20);
+  assert.equal(musicLevel(music), undefined, 'nothing on a bus that is asleep');
+  music.audio.currentTime = 40;
+  awake = true;
+  for (let time = 0; time < 1; time += 1 / 20) {
+    sound.frame(1 / 20);
+    music.audio.currentTime += 1 / 20;
+  }
+  const level = musicLevel(music);
+  assert.ok(level, 'the score begins once the bus wakes');
+  assert.ok(
+    music.nodes.some((each) => each.kind === 'oscillator' || each.kind === 'source'),
+    'its notes are built',
+  );
+  sound.stop();
+  // Past the stop's fall, so the song player's own clock lets it go.
+  music.audio.currentTime += 1;
+  const levels = level.sent.filter((sent) => sent.how === 'target').map((sent) => sent.value);
+  assert.ok(Math.abs((levels.at(-1) ?? 0) - musicLevelAt(plan, 4)) < 0.01, 'at its level for the plates at 4 s');
 });

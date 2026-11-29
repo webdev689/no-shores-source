@@ -3,19 +3,7 @@
 // courses the round citadel with the fire in its crown, some three hundred metres over the sea. The fire's light is
 // laid across the water toward the eye in a road of gold; one ship comes in along it, black against it, to port.
 // Near the eye, wet rocks and the swell breaking on them.
-import {
-  between,
-  darker,
-  dryBrush,
-  INK,
-  type Ink2D,
-  type Point,
-  randomOf,
-  type Random,
-  scrape,
-  spatter,
-  wash,
-} from '../inkKit.ts';
+import { between, darker, dryBrush, INK, type Ink2D, type Point, randomOf, scrape, spatter, wash } from '../inkKit.ts';
 import { contour, courses, ellipseArc, follow, lay, lightPool, solid, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
 import { ridge, smoothed } from '../shapes.ts';
@@ -23,103 +11,10 @@ import type { PlateLayers } from './layers.ts';
 import { cloudBank, inkedEdges, knockOut, lightOver, nightOver } from './scenery.ts';
 import { drawShip } from './ships.ts';
 import { flames } from './fire.ts';
-import { LIT_WINDOW, tower } from './town.ts';
+import { terraces } from './headlandTown.ts';
+import { tower } from './town.ts';
 
 const GOLD: [number, number, number] = [240, 190, 110];
-
-/** The headland's town: houses in terraces up its slope between `foot` and `top`, from the far rows down to the near,
- *  each its own size, crowded or gapped, most windows lit; and the stair that zigzags up through them, lamplit. */
-function terraces(
-  context: Ink2D,
-  left: number,
-  right: number,
-  foot: number,
-  top: number,
-  light: Point,
-  unit: number,
-  random: Random,
-): void {
-  const rows = 8;
-  for (let row = rows - 1; row >= 0; row--) {
-    const y = foot - ((foot - top) * (row + 0.5)) / rows;
-    // The slope narrows toward the top, as the headland does.
-    const narrow = (row / rows) * 0.32;
-    const [from, to] = [left + (right - left) * narrow, right - (right - left) * narrow * 0.8];
-    const base = unit * (0.032 - row * 0.0018);
-    for (let x = from; x < to;) {
-      const size = base * between(random, 0.6, 1.5);
-      if (random() < 0.22) {
-        x += size * between(random, 0.6, 1.6);
-        continue;
-      }
-      const sink = between(random, -0.3, 0.3) * base;
-      const tall = size * between(random, 0.7, 1.5);
-      const roofHigh = size * between(random, 0.3, 0.6);
-      const ground = y + sink;
-      const house: Point[] = [
-        [x, ground],
-        [x, ground - tall],
-        [x + size * 0.5, ground - tall - roofHigh],
-        [x + size, ground - tall],
-        [x + size, ground],
-      ];
-      knockOut(context, house);
-      wash(context, house, random() < 0.5 ? [52, 46, 44] : [64, 56, 50], random, {
-        alpha: 1,
-        layers: 1,
-        grains: 0,
-        edge: 0.3,
-      });
-      lay(context, house, random, {
-        angle: 1.1,
-        spacing: Math.max(1.4, size * 0.09),
-        alpha: 0.6,
-        density: (pointX) => (pointX > x + size * 0.5 ? 0.9 : 0.25),
-      });
-      const glass: Point[][] = [];
-      const panes = Math.max(1, Math.round(size / (base * 0.5)));
-      for (let pane = 0; pane < panes; pane++)
-        if (random() < 0.6) {
-          const pointX = x + size * ((pane + 0.5) / panes);
-          const pointY = ground - tall * between(random, 0.35, 0.7);
-          glass.push([
-            [pointX, pointY],
-            [pointX, pointY + size * 0.22],
-          ]);
-        }
-      strokes(context, glass, Math.max(1, size * 0.13), {
-        colour: LIT_WINDOW,
-        alpha: 0.95,
-        mode: 'source-over',
-        cap: 'butt',
-      });
-      if (glass.length) lightPool(context, [x + size / 2, ground - tall * 0.5], size * 1.2, [220, 150, 70], 0.18);
-      contour(context, house, Math.max(0.6, size * 0.05), light, random);
-      if (random() < 0.15)
-        strokes(
-          context,
-          [
-            [
-              [x + size * 0.7, ground - tall - roofHigh * 0.5],
-              [x + size * 0.7, ground - tall - roofHigh * 1.4],
-            ],
-          ],
-          size * 0.12,
-          { alpha: 0.95 },
-        );
-      x += size * between(random, 0.85, 1.15);
-    }
-  }
-  // The stair up through the town, a lamp at every turn.
-  const stair: Point[] = [];
-  for (let turn = 0; turn <= 6; turn++)
-    stair.push([
-      left + (right - left) * (0.42 + (turn % 2 ? 0.08 : -0.06) + turn * 0.01),
-      foot - ((foot - top) * turn) / 6,
-    ]);
-  strokes(context, [stair], unit * 0.002, { colour: [110, 84, 52], alpha: 0.3, mode: 'screen' });
-  for (const lamp of stair) lightPool(context, lamp, unit * 0.025, [240, 190, 110], 0.6);
-}
 
 export function drawOverlook(layers: PlateLayers, width: number, height: number, seed: number): void {
   let context: Ink2D = layers.far;
@@ -170,6 +65,8 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
     const x = between(random, -0.1, 1.05 - long / width) * width;
     cloudBank(context, [x, y], long, height * between(random, 0.03, 0.07), [30, 30, 36], fire, GOLD, random);
   }
+  // The fire's glow on the cloud over it, warm where the banks hang nearest the crown.
+  lightPool(context, [fire[0], fire[1] - height * 0.02], unit * 0.55, [226, 146, 76], 0.32, 0.55);
   for (let streak = 0; streak < 10; streak++) {
     const y = between(random, 0.1, 0.5) * height;
     const x = between(random, -0.1, 0.9) * width;
@@ -234,10 +131,10 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
       [width * 0.28, sea + height * 0.01],
       [width * 0.31, sea - height * 0.1],
       [width * 0.34, sea - height * 0.11],
-      [width * 0.4, height * 0.5],
-      [width * 0.48, height * 0.45],
-      [width * 0.76, height * 0.45],
-      [width * 0.84, height * 0.52],
+      [width * 0.4, height * 0.47],
+      [width * 0.47, height * 0.39],
+      [width * 0.77, height * 0.39],
+      [width * 0.85, height * 0.48],
       [width * 0.9, sea - height * 0.13],
       [width * 0.94, sea - height * 0.12],
       [width * 0.97, sea - height * 0.03],
@@ -276,9 +173,10 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
       darker(GOLD, 0.45),
     );
   }
-  terraces(context, width * 0.34, width * 0.9, sea - height * 0.1, height * 0.47, fire, unit, random);
-  // The stepped base: three great courses, each narrower, each its masonry drawn, the face from the light dark.
+  // The stepped base's middle, under the fire.
   const middle = fire[0];
+  terraces(context, [width * 0.34, width * 0.9, sea - height * 0.1, height * 0.4], middle, fire, unit, random);
+  // The stepped base: three great courses, each narrower, each its masonry drawn, the face from the light dark.
   for (const [step, wide, top, tall] of [
     [0, 0.34, 0.43, 0.05],
     [1, 0.27, 0.38, 0.05],
@@ -395,7 +293,7 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
       [middle + pillar * width * 0.012, crown[1] - height * 0.045],
     ]);
   lightPool(context, [fire[0], crown[1] - height * 0.03], unit * 0.05, [255, 244, 214], 0.9);
-  flames(context, [middle, crown[1] - height * 0.005], width * 0.08, height * 0.14, random, false);
+  flames(context, [middle, crown[1] - height * 0.005], width * 0.09, height * 0.2, random);
   strokes(context, pillars, width * 0.005, { colour: [24, 20, 18], alpha: 1, mode: 'source-over' });
   strokes(
     context,

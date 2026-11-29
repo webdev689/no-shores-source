@@ -9,11 +9,13 @@ import type { CardAt } from '../../player/cards.ts';
 import { IDLE, type InputFrame } from '../../player/input.ts';
 import type { LampPlace } from '../../sky/lamps.ts';
 import { type Line, castOf, scenesOf } from '../../speech/cast.ts';
+import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
+import { reelsOf } from '../../cinema/plates/reel.ts';
 import { talksOf } from '../../speech/talk.ts';
 import type { Shot } from '../camera.ts';
 import type { Actor } from '../prologue/actors.ts';
 import { QUESTS } from '../quests/questBook.ts';
-import { COME_M, type CallHere, KerraCall, SPOT_M, callSay } from './kerraCall.ts';
+import { COME_M, type CallHere, KerraCall, SPOT_M, callSay, reelAfter } from './kerraCall.ts';
 import { SOCIAL } from './plazaForTests.ts';
 import { FLY_S } from './tour.ts';
 
@@ -40,6 +42,7 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
     advance: () => undefined,
     frame: () => undefined,
     after: undefined,
+    follow: () => undefined,
     hush: () => undefined,
     reeling: false,
   };
@@ -132,7 +135,10 @@ test('her check says her greeting, then the reel, then her ask and the replies u
       return Promise.resolve(picks.shift() ?? null);
     },
   };
-  const playReel = (key: string) => (heard.push(`reel ${key}`), Promise.resolve());
+  const playReel = (key: string, over?: readonly string[]) => (
+    heard.push(`reel ${key}${over ? ` over ${over.length} lines` : ''}`),
+    Promise.resolve()
+  );
   const { say, stop } = callSay({
     box,
     cast: read,
@@ -140,6 +146,7 @@ test('her check says her greeting, then the reel, then her ask and the replies u
     talks: talksOf(story, scenes),
     playReel,
     auto: () => false,
+    reels: reelsOf(story, PICTURE_KEYS),
   });
   await say('kerraCheck');
   assert.deepEqual(heard, [
@@ -151,11 +158,43 @@ test('her check says her greeting, then the reel, then her ask and the replies u
   ]);
   heard.length = 0;
   await say('kerraOrders');
-  assert.deepEqual(heard, ['play kerraOrders'], 'her orders read, no reel nor replies');
+  const orders = scenes.kerraOrders?.length ?? 0;
+  assert.ok(orders > 0);
+  assert.deepEqual(heard, [`reel orders over ${orders} lines`], 'her orders read over their plate, no replies');
   heard.length = 0;
   picks.push(0, 3);
   const leaving = say('kerraCheck');
   stop();
   await leaving;
   assert.deepEqual(heard, ['play kerraCheck'], 'the place left: nothing more of her talk');
+});
+
+test("Thule's orders: their plate follows Hask's fall where it is said, and Kerra's reading is said over it", () => {
+  const reels = reelsOf(story, PICTURE_KEYS);
+  const scenes = scenesOf(story, castOf(cast));
+  assert.equal(reelAfter(reels, 'haskFalls'), 'orders');
+  assert.equal(reelAfter(reels, 'kerraOrders'), null, 'her reading plays it over her lines, not after them');
+  assert.equal(reels.orders?.over, 'kerraOrders');
+  assert.ok(scenes.haskFalls && scenes.kerraOrders, 'both scenes in the story');
+  assert.deepEqual(
+    reels.orders?.plates.map((plate) => [plate.picture, plate.lines.length]),
+    [['orders', 0]],
+    'one plate, no lines of its own',
+  );
+  const followed: string[] = [];
+  const voice = {
+    ...{ say: () => Promise.resolve(), advance: () => undefined, frame: () => undefined, after: undefined },
+    ...{ follow: (scene: string) => void followed.push(scene), reeling: true },
+    hush: () => void followed.push('hushed'),
+  };
+  const call = new KerraCall(voice, () => []);
+  call.afterScene('haskFalls');
+  assert.deepEqual(followed, ['haskFalls']);
+  assert.equal(call.holding, true, "the player's keys held while the reel holds the view");
+  call.leave();
+  assert.deepEqual(
+    followed,
+    ['haskFalls', 'hushed'],
+    'the place left, the reel goes with it, though she was not about',
+  );
 });

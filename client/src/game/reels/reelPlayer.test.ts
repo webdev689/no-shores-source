@@ -186,3 +186,18 @@ test('Space still held as the view comes back leaves it coming back, and the nex
   reels.stop();
   await next;
 });
+
+test("a scene said over a reel is typed under its first plate in its lines' place, the plate held for them", async () => {
+  const { reels, run, near } = staged();
+  const over = ['A first line said over.', 'And a second one, longer than the plate.'];
+  const played = reels.playReel('fixture', over);
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === 'reel');
+  const timed = timeReel({ ...REELS.fixture, plates: [{ ...REELS.fixture.plates[0], lines: over }] }, typedSeconds);
+  const shown = run(() => reels.stage === 'out');
+  const lastLine = timed.plates[0]?.lines.at(-1)?.end ?? 0;
+  assert.ok(lastLine > REELS.fixture.plates[0].seconds, 'longer than the plate alone');
+  assert.ok(near(shown - lastLine, LAST_HOLD_S + FADE_S), `held after the last line said over it: ${shown - lastLine}`);
+  run(() => reels.stage === null);
+  await played;
+});

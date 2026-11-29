@@ -36,3 +36,25 @@ export function missionRoom(mission: Mission): string {
 export function bossAt(place: string): Mission | null {
   return MISSIONS.find((mission) => mission.boss.place === place) ?? null;
 }
+
+/** Where a mission's tile lands the player: its patrol zone, at the landing zone its file names as nearest its mouth
+ *  (none where the zone has no landing of that name, so it lands as the zone's own tile does); null for no mission of
+ *  that id, or a zone not among `nodes`. */
+export function missionLanding(
+  id: string,
+  nodes: readonly { readonly id: string; readonly landings?: readonly { readonly name: string }[] }[],
+): { readonly node: string; readonly zone: number | undefined } | null {
+  const mission = MISSIONS.find((each) => each.id === id);
+  const node = mission && nodes.find((each) => each.id === mission.node);
+  if (!mission || !node) return null;
+  const zone = node.landings?.findIndex((landing) => landing.name === mission.landing) ?? -1;
+  return { node: node.id, zone: zone < 0 ? undefined : zone };
+}
+
+/** The story mission a goal is done in: at its mouth (its patrol zone's place) or anywhere in its run; null for any
+ *  other goal. */
+export function missionOfGoal(goal: { readonly node?: string; readonly place?: string }): Mission | null {
+  const there = (mission: Mission) =>
+    (goal.node === mission.node && goal.place === mission.mouth) || goal.node === `${mission.node}--${mission.id}`;
+  return MISSIONS.find(there) ?? null;
+}

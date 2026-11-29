@@ -6,6 +6,7 @@
 // Nothing here explains itself.
 import {
   between,
+  type Colour,
   darker,
   INK,
   type Ink2D,
@@ -28,6 +29,7 @@ import {
   rim,
   solid,
   strokes,
+  within,
 } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
 import { cluster, CRYSTAL_DARK, crust } from './crystal.ts';
@@ -35,6 +37,11 @@ import { type DrawnPerson, type Facing, person } from './figures.ts';
 import type { PlateLayers } from './layers.ts';
 import { inkedEdges, knockOut, lightOver, nightOver } from './scenery.ts';
 import { building } from './town.ts';
+
+/** What the changed wear: grey gone dull. */
+const CLOTH: Colour = [54, 52, 50];
+/** Its torn edges, catching the crystal's light. */
+const TORN: Colour = [104, 70, 64];
 
 const toward = (from: Point, to: Point, share: number): Point => [
   from[0] + (to[0] - from[0]) * share,
@@ -148,6 +155,53 @@ function arch(context: Ink2D, left: Point, right: Point, tall: number, light: Po
   }
 }
 
+/** Crystal coming out of a person at `root`, `size` long toward `angle`: the cloth torn open round it, red veins run
+ *  out under the cloth across the body, the shards grown up out of the wound, and the torn cloth's edges laid back
+ *  over their roots, so it comes out of them rather than standing on them. */
+function emerging(
+  context: Ink2D,
+  drawn: DrawnPerson,
+  [root, size, angle, count]: readonly [Point, number, number, number],
+  light: Point,
+  random: Random,
+): void {
+  within(context, drawn.body, () => {
+    const veins: Point[][] = [];
+    for (let vein = 0; vein < 7; vein++) {
+      let heading = random() * Math.PI * 2;
+      const line: Point[] = [root];
+      for (let step = 0; step < 6; step++) {
+        heading += between(random, -0.6, 0.6);
+        const last = line.at(-1) ?? root;
+        line.push([last[0] + Math.cos(heading) * size * 0.11, last[1] + Math.sin(heading) * size * 0.11]);
+      }
+      veins.push(line);
+    }
+    strokes(context, veins, Math.max(0.6, size * 0.022), { colour: [110, 22, 26], alpha: 0.65 });
+    strokes(context, veins, Math.max(0.3, size * 0.008), { colour: [214, 84, 76], alpha: 0.55, mode: 'screen' });
+  });
+  const wound = ellipseArc(root, size * 0.2, size * 0.15, 0, Math.PI * 2, 14).map(([x, y]): Point => {
+    const rough = between(random, 0.75, 1.2);
+    return [root[0] + (x - root[0]) * rough, root[1] + (y - root[1]) * rough];
+  });
+  wash(context, wound, [26, 10, 12], random, { alpha: 0.95, layers: 1, grains: 0, edge: 0.4 });
+  cluster(context, root, size, angle, count, light, random, 0.25);
+  // The torn cloth's edges laid back over the shards' roots, ragged, pointing out the way they grew.
+  for (let flap = 0; flap < 5; flap++) {
+    const turn = angle + between(random, -1.3, 1.3);
+    const edge: Point = [root[0] + Math.cos(turn) * size * 0.16, root[1] + Math.sin(turn) * size * 0.12];
+    const across: Point = [-Math.sin(turn) * size * 0.07, Math.cos(turn) * size * 0.07];
+    const reach = size * between(random, 0.08, 0.16);
+    const torn: Point[] = [
+      [edge[0] + across[0], edge[1] + across[1]],
+      [edge[0] - across[0], edge[1] - across[1]],
+      [edge[0] + Math.cos(turn) * reach, edge[1] + Math.sin(turn) * reach],
+    ];
+    solid(context, torn, TORN);
+    strokes(context, [torn.slice(1), torn.slice(0, 1)], Math.max(0.5, size * 0.012), { colour: INK, alpha: 0.7 });
+  }
+}
+
 /** The crystal grown through a person: out of where `growth` says, the red cast on the ground round their feet. */
 function overgrown(
   context: Ink2D,
@@ -170,6 +224,7 @@ function overgrown(
       ];
       cluster(context, root, tall * (0.12 + share * 0.1), 0.3 + share * 0.9, 3, light, random, step === 4 ? 0.3 : 0);
     }
+    emerging(context, drawn, [rightShoulder, tall * 0.16, -0.6, 3], light, random);
   }
   const roots: [Point, number, number][] = [
     [rightShoulder, -1.2, 0.35],
@@ -181,16 +236,13 @@ function overgrown(
   ];
   for (const [index, [root, angle, size]] of roots.entries()) {
     if (index / roots.length > growth) break;
-    cluster(
-      context,
+    const grown = [
       root,
-      tall * size * between(random, 0.7, 1.1),
+      tall * size * between(random, 0.55, 0.85),
       angle + between(random, -0.3, 0.3),
       3 + Math.floor(random() * 4),
-      light,
-      random,
-      0.25,
-    );
+    ] as const;
+    emerging(context, drawn, grown, light, random);
   }
   // A crust grown up the side of the body.
   crust(
@@ -427,9 +479,10 @@ export function drawChanged(layers: PlateLayers, width: number, height: number, 
         arms,
         dress,
         light,
-        cloth: [54, 52, 50],
+        cloth: CLOTH,
+        lean: between(random, -0.08, 0.08),
+        bow: between(random, 0.2, 1),
         skin: [92, 84, 78],
-        lean: 0,
         rim: [170, 164, 150],
         ...(nearest ? { eyes: [200, 70, 64] as const, without: 1 as const } : {}),
       },

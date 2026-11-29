@@ -2,7 +2,8 @@
 // down its style builds above ground, set in a hillside under the sky its tier brings, its light within. A crypt's
 // mausoleum among leaning graves, the halls' gatehouse between two towers, the cells' barred grate under a gibbet, the
 // sanctum's broken portico, the caverns' jagged mouth hung with roots, and the mines' timbered adit under its
-// headframe. At Elite and Abyss something looks back out of the dark.
+// headframe. At Elite and Abyss something looks back out of the dark. And the story's mission: the Tithe's works over
+// its cave mouth.
 import { DARK, fire, ranges, tree } from '../art/landmarks.ts';
 import { clouds, lantern, type Light, LIGHTS, mist, sky, stars } from '../art/light.ts';
 import { box, disc, dot, halo, land, line, patternOn, ridge, type Sheet, shape } from '../art/sheet.ts';
@@ -255,4 +256,90 @@ export function depths(sheet: Sheet, random: () => number, style: string, tier: 
       if (Math.abs(column - door.x) < door.wide / 2 + (row - door.foot) * 1.2 && patternOn(column, row, 0.35))
         dot(sheet, column, row, '#1e222e');
   if (tier === 2) mist(sheet, door.foot - 10, 14, '#2a1a40', 0.4);
+}
+
+/** The story's mission on its tile: the Downs at dusk, the Tithe's works over the cave mouth in a hillside, a timber
+ *  head-frame and its winch wheel standing over the dark, lanterns hung on its posts, a cart of spoil on its rails, a
+ *  tally board, and two of the Tithe's guards under a grey banner bearing the balance; the dig's cold light within. */
+export function missionWorks(sheet: Sheet, random: () => number): void {
+  const { width, height } = sheet;
+  const light = LIGHTS.dawn;
+  const horizon = Math.round(height * 0.4);
+  sky(sheet, light, horizon);
+  stars(sheet, random, light, Math.round(width * 0.5), horizon - 12);
+  clouds(sheet, random, light, {
+    top: Math.round(height * 0.1),
+    depth: Math.round(height * 0.22),
+    count: 4,
+    litBelow: true,
+  });
+  box(sheet, 0, horizon, width, height - horizon, light.ranges[1] ?? DARK);
+  ranges(sheet, random, light, horizon);
+  const hill = ridge(random, width, height * 0.2, height * 0.34, 0.45).map(
+    (rise, column) => rise + Math.abs(column - width * 0.42) * 0.25,
+  );
+  land(sheet, hill, '#0c1410', height);
+  hill.forEach((rise, column) => dot(sheet, column, rise, '#2a3a2a'));
+  const door: Door = {
+    x: Math.round(width * 0.42),
+    foot: Math.round(height * 0.64),
+    wide: Math.round(width * 0.11),
+    tall: Math.round(height * 0.24),
+  };
+  caveMouth(sheet, random, door, 0);
+  // The dig's cold light under the dark, never what makes it.
+  halo(sheet, door.x, door.foot - Math.round(door.tall * 0.25), Math.round(door.wide * 0.4), [
+    '#10202a',
+    '#1a3440',
+    '#2a5060',
+  ]);
+  // The head-frame: two raking legs of timber over the mouth, a cross-beam, the winch wheel at its crown, the rope
+  // down.
+  const crown: [number, number] = [door.x, door.foot - door.tall - Math.round(height * 0.2)];
+  for (const side of [-1, 1]) {
+    line(sheet, door.x + side * (door.wide / 2 + 6), door.foot, crown[0] + side * 2, crown[1], WOOD.face);
+    line(sheet, door.x + side * (door.wide / 2 + 7), door.foot, crown[0] + side * 3, crown[1], WOOD.dark);
+  }
+  box(sheet, door.x - door.wide / 2 - 4, door.foot - door.tall - 4, door.wide + 8, 2, WOOD.lit);
+  box(sheet, crown[0] - 7, crown[1] + 6, 14, 2, WOOD.face);
+  for (let spoke = 0; spoke < 8; spoke++) {
+    const turn = (spoke / 8) * Math.PI * 2;
+    line(sheet, crown[0], crown[1], crown[0] + Math.cos(turn) * 5, crown[1] + Math.sin(turn) * 5, WOOD.lit);
+  }
+  line(sheet, crown[0] + 5, crown[1], crown[0] + 5, door.foot - door.tall + 4, '#8a7a5a');
+  for (const side of [-1, 1]) lantern(sheet, door.x + side * (door.wide / 2 + 9), door.foot - door.tall + 6, 5);
+  // The rails out of the mouth, a cart of spoil on them, the spoil heaped beside.
+  for (const rail of [-3, 3])
+    line(sheet, door.x + rail, door.foot - 1, door.x + rail * 5 + 18, sheet.height, '#4a4e58');
+  const cart = { x: door.x + Math.round(width * 0.08), y: door.foot + Math.round(height * 0.06) };
+  box(sheet, cart.x - 6, cart.y - 5, 12, 5, WOOD.face);
+  box(sheet, cart.x - 6, cart.y - 5, 12, 1, WOOD.lit);
+  for (let lump = 0; lump < 6; lump++) dot(sheet, cart.x - 5 + lump * 2, cart.y - 6 - Math.round(random()), STONE.lit);
+  for (const wheel of [-4, 4]) disc(sheet, cart.x + wheel, cart.y + 1, 1.5, 1.5, '#1a1c22');
+  for (let heap = 0; heap < 3; heap++) {
+    const [x, tall] = [door.x - door.wide - 10 - heap * 9, 4 + Math.round(random() * 4)];
+    for (let row = 0; row < tall; row++)
+      box(sheet, x - (tall - row), door.foot - row, (tall - row) * 2, 1, row % 2 ? STONE.dark : STONE.face);
+  }
+  // The tally board on its post, chalked in marks.
+  const board = { x: door.x + door.wide + 8, y: door.foot - Math.round(door.tall * 0.55) };
+  line(sheet, board.x, board.y, board.x, door.foot, WOOD.dark);
+  box(sheet, board.x - 5, board.y - 4, 10, 7, '#2a2016');
+  for (let tally = 0; tally < 4; tally++)
+    line(sheet, board.x - 3 + tally * 2, board.y - 2, board.x - 3 + tally * 2, board.y + 1, '#c8c0a8');
+  // Two of the Tithe's guards at the mouth, black against the light within, under the grey banner and its balance.
+  for (const side of [-1, 1]) {
+    const x = door.x + side * Math.round(door.wide * 0.32);
+    box(sheet, x - 1, door.foot - 9, 3, 7, '#0a0c10');
+    disc(sheet, x, door.foot - 10, 1.5, 1.5, '#0a0c10');
+    line(sheet, x + side * 2, door.foot - 1, x + side * 2, door.foot - 13, '#3a3e48');
+  }
+  const flag = { x: door.x - door.wide / 2 - 14, y: door.foot - door.tall - 8 };
+  line(sheet, flag.x, flag.y, flag.x, door.foot, WOOD.dark);
+  box(sheet, flag.x + 1, flag.y, 9, 7, '#6a6e78');
+  line(sheet, flag.x + 2, flag.y + 2, flag.x + 8, flag.y + 2, '#2a2c34');
+  line(sheet, flag.x + 5, flag.y + 1, flag.x + 5, flag.y + 5, '#2a2c34');
+  for (const pan of [3, 7]) dot(sheet, flag.x + pan, flag.y + 4, '#2a2c34');
+  box(sheet, 0, door.foot, width, height - door.foot, '#0a0e0c');
+  mist(sheet, door.foot - 6, 10, '#1a2420', 0.3);
 }

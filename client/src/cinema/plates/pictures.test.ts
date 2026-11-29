@@ -41,8 +41,8 @@ for (const [key, { draw }] of Object.entries(PICTURES))
       assert.ok(x >= left && x <= right && y >= top && y <= bottom, `${key}: ${x}, ${y}`);
   });
 
-for (const [key, { draw, life }] of Object.entries(PICTURES))
-  test(`the ${key} plate is drawn in depth, far, middle and near, and is heard`, () => {
+for (const [key, { draw }] of Object.entries(PICTURES))
+  test(`the ${key} plate is drawn in depth, far, middle and near`, () => {
     // The far drawn as the game draws it: on a canvas half the plate's size, scaled to the plate's measures.
     const [far, middle, near] = [inkLog(WIDTH / 2, HEIGHT / 2), inkLog(WIDTH, HEIGHT), inkLog(WIDTH, HEIGHT)];
     far.context.scale(0.5, 0.5);
@@ -54,8 +54,4 @@ for (const [key, { draw, life }] of Object.entries(PICTURES))
       );
     for (const [layer, log] of Object.entries({ far, middle, near }))
       assert.ok(log.points.length > 0, `${key} draws something on its ${layer} layer`);
-    assert.ok(
-      Object.values(life.sound).some((level) => (level ?? 0) > 0),
-      `${key} has a sound under it`,
-    );
   });

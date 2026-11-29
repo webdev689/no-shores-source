@@ -152,3 +152,12 @@ test('each line is known by when it begins, so the same words said twice are two
   assert.ok(first && second);
   assert.notEqual(reelAt(timed, first.start + 0.01).line?.start, reelAt(timed, second.start + 0.01).line?.start);
 });
+
+test('a reel may name the scene it plays after and the scene said over it; either named as no scene is refused', () => {
+  const hooked = { reels: { fixture: { ...REEL_JSON.reels.fixture, after: 'falls', over: 'reads' } } };
+  const reel = reelsOf(hooked, KNOWN).fixture;
+  assert.deepEqual([reel?.after, reel?.over], ['falls', 'reads']);
+  assert.equal(fixture().after, undefined, 'none where it names none');
+  assert.throws(() => reelsOf({ reels: { fixture: { ...REEL_JSON.reels.fixture, after: '' } } }, KNOWN), /after/);
+  assert.throws(() => reelsOf({ reels: { fixture: { ...REEL_JSON.reels.fixture, over: 3 } } }, KNOWN), /over/);
+});

@@ -3,7 +3,7 @@
 // in great billows lit red from beneath; ships burning at the quay, their sails in rags of flame; the water black,
 // the fire's reflection laid on it in strokes broken by the swell; embers in the air. Near the eye, the rail with its
 // pins, the shrouds rising from it, a coil of rope, all black against the glow.
-import { between, darker, INK, type Ink2D, type Point, randomOf, type Random, spatter, wash } from '../inkKit.ts';
+import { between, css, darker, INK, type Ink2D, type Point, randomOf, type Random, spatter, wash } from '../inkKit.ts';
 import { follow, lay, lightPool, planks, rowsBetween, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
 import { ridge } from '../shapes.ts';
@@ -146,8 +146,18 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
     });
     if (roof === 'battlement') fires.push(top);
   }
+  // The fire's light on the town: every face and roof drawn so far warmed toward it, laid only where they stand.
+  context.save();
+  context.globalCompositeOperation = 'source-atop';
+  const warmth = context.createLinearGradient(0, horizon - height * 0.4, 0, quay);
+  warmth.addColorStop(0, css([120, 56, 34], 0.25));
+  warmth.addColorStop(0.6, css([196, 104, 56], 0.4));
+  warmth.addColorStop(1, css([170, 84, 46], 0.45));
+  context.fillStyle = warmth;
+  context.fillRect(0, horizon - height * 0.4, width, quay - (horizon - height * 0.4));
+  context.restore();
   for (const fire of fires) {
-    flames(context, fire, unit * between(random, 0.05, 0.1), unit * between(random, 0.08, 0.18), random);
+    flames(context, fire, unit * between(random, 0.07, 0.14), unit * between(random, 0.12, 0.26), random);
     fireOnWater(context, fire[0], quay + height * 0.01, unit * 0.08, height * 0.3, random);
   }
   // The quay's edge, black, and the ships burning against it.

@@ -205,7 +205,11 @@ turns it yellow-green, and shows no edge; it is not the stepped light layer's.
 A reel is content, in a story file's `reels`: who tells it, and its plates in order, each a picture's key, a seed, its
 seconds, the framing it pans from and to (`[x, y, zoom]`: the view's middle as shares of the plate across and down,
 zoom 1 the whole plate but its overscan) and the lines said over it ([[Mission 1 as Claude Builds It]], "The
-introduction"). A talk plays one before its first line through its reel hook (`ReelPlayer.playReel`, [[Speech]]).
+introduction"). A talk plays one before its first line through its reel hook (`ReelPlayer.playReel`, [[Speech]]). A
+reel may also name the scene it follows (`after`: played once that scene of the roads is said where the player stands,
+as Thule's orders follow Bailiff Hask's fall) and the scene said over it (`over`: that scene's lines typed and heard
+under its first plate in place of the plate's own, as Kerra reads the orders over their plate), so a reel of one plate
+with no lines of its own is a picture held under someone's words.
 
 - **Timing** (`timeReel`, `reelAt`), a pure function of the seconds since the reel began. The first plate rises from
   the black over 2 s; each next opens as the 2.6 s bleed into it begins; a plate's lines wait 0.7 s once it has come,
@@ -234,11 +238,25 @@ introduction"). A talk plays one before its first line through its reel hook (`R
   sails furled, set and shaded down their cloths, burned to rags or black against a light (`ships.ts`, `sails.ts`);
   buildings gable on with their long sides running to the plate's vanishing point, in stone, timber framing or
   planks, with tiled or broken roofs, windows dark, shuttered, lit or burning, chimneys, signs and hoists, and round
-  towers coursed round their curve (`town.ts`); fire as brush tongues laid as light and smoke in billows lit from
-  below (`fire.ts`); people with heads, hands and clothes, turned any way (`figures.ts`); the Lattice's crystal in
-  faceted shards and clusters that cast their red (`crystal.ts`); the desk's table, candle, lamp, quill, inkpot and a
-  hand holding a pen (`desk.ts`); and a clerk's hand and figures (`writing.ts`).
-- **Each plate's life** (`PlateLife`): what moves in it while it shows, and what is heard under it. Water's ripples
+  towers coursed round their curve (`town.ts`); fire never a filled shape but layered strokes up each tongue's flow,
+  from the long dull reds of its edge to the short pale strokes of its heart, ink licking its shadowed edge, wisps torn
+  off above, its glow round it and its own smoke rising from its tips in soft billows lit from below, and smoke rolling
+  in great billows (`fire.ts`); people with heads (`heads.ts`), hands and clothes, turned any way, standing with their
+  weight on one leg, the hips and shoulders tilted against each other, the head bowed as asked, hanging arms bent at
+  the elbow, the sleeve gathered there and the cloth dragged from shoulder to hip, a face against the light in its own
+  shadow (`figures.ts`); the Lattice's crystal in faceted shards and clusters that cast their red (`crystal.ts`), coming
+  out of the changed through a torn wound in their clothes, red veins run out under the cloth round it and its torn
+  edges laid back over the shards' roots; Overlook's town as rows of houses each its own (gable on or eaves on, a tall
+  house under a pyramid roof, a lean-to, a flat roof), on their own retaining walls up the headland, each showing the
+  side turned to the citadel, smaller up the slope (`headlandTown.ts`); Sunspire's caravan as camels in profile over one
+  hump with their blankets and bundles, the neck dipping and rising, knobbed knees and padded feet, led by drivers in
+  robes and head-wraps (`caravan.ts`); the desk's table, candle, lamp, quill, inkpot and a hand holding a pen, its
+  fingers each jointed and rounded, the last two curled under (`desk.ts`); and a clerk's hand and figures
+  (`writing.ts`). Thule's orders are a plate of their own (`orders.ts`): the paper held up in Hask's gloved hand by a
+  lamp in the dig, folded in three and opened, the Tithe's balance pressed in grey wax and cracked through, the hand on
+  it faded past reading but for one line gone over darker and underlined twice, and the dig's dust on it.
+- **Each plate's life** (`PlateLife`): what moves in it while it shows; what is heard under it is the reel's own
+  soundscape ([[Ambience]], "A reel's plates"). Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
   the plate's reds flicker as fire or pulse slowly as the Lattice's crystal.
 - **Drawing them** (`PlateView`). Behind the black and its loading screen every plate is drawn once, its layers at the
@@ -280,7 +298,6 @@ starts at any beat with `?prologue=<beat>` ([[Prologue]]), each in its own weath
 - Fire does not spread, die down or burn anything: a fire burns as it was lit until it is put out.
 - Ships are posed on the rules' swell, so in a storm's gained sea a hull may sit into a drawn crest.
 - A reel's plates are drawn for the view's shape when it begins; a view reshaped while it plays crops them.
-- Each picture's life still names the cinema's beds (`sound`), which nothing plays: a reel's soundscapes are its own.
 - Every plate of a reel is drawn before it starts and held until sent to the device: about 190 MB at the most for nine
   plates, let go plate by plate as they are shown.
 - The plates draw their ships and people with their own pen, not the ships' meshes or the sprite forge's frames: the

@@ -38,6 +38,7 @@ import { groundUnder } from '../editor/closeUp.ts';
 import type { LandWorker } from '../terrain/landClient.ts';
 import { landSheetOf } from './landMap.ts';
 import type { Landmass } from './landmass.ts';
+import { missionLanding } from './missions.ts';
 import type { Sea } from './sea.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -84,7 +85,7 @@ const SCENES: Readonly<Record<IslandEntry['kind'], Scene['kind']>> = {
   patrol: 'patrol',
   dungeon: 'dungeon',
   depths: 'depths',
-  mission: 'dungeon',
+  mission: 'mission',
   boss: 'dungeon',
   outpost: 'dungeon',
 };
@@ -472,6 +473,7 @@ export function islandScreen(game: IslandGame): {
     const facts = game.facts();
     const read = {
       ...{ activities: facts?.activities ?? null, gates: facts?.gates ?? null, named: game.named },
+      story: facts?.story ?? null,
       ...(game.dungeonName && { dungeonName: game.dungeonName }),
     };
     return islandPanelOf(game.landmass(), sea.view.docked, read, sea.position);
@@ -492,6 +494,10 @@ export function islandScreen(game: IslandGame): {
       if (!landsByMap(node)) return landAt(entry.id);
       [zoning, zone, zoneSheet] = [entry.id, 0, null];
       return;
+    }
+    if (entry.act.does === 'mission') {
+      const landing = missionLanding(entry.id, landmass.nodes);
+      return landing && landAt(landing.node, landing.zone);
     }
     if (entry.act.does === 'depths') return game.does.depths(entry as DepthsEntry);
     if (entry.act.does === 'playlist') return landmass.plan && game.does.playlist(landmass.plan.id);
