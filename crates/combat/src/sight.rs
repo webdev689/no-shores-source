@@ -2,7 +2,7 @@
 //! blocks and the walls of the ground they stand on: what a lock, a blow, a shot and a foe's eyes all ask.
 
 pub use movement::wrap;
-use movement::{Block, Terrain};
+use movement::{Block, Near, Terrain};
 
 /// The bearing from one point to another on the ground, clockwise from north.
 #[must_use]
@@ -31,10 +31,19 @@ pub fn apart(first: [f64; 2], second: [f64; 2]) -> f64 {
 }
 
 /// Whether the straight line from one point to another (x, y, z) passes clear of every block, each solid from its
-/// underside to its top, and of the terrain's own walls.
+/// underside to its top, and of the terrain's own walls. Only the blocks near the line are read, so a grid of them
+/// answers as the whole list does, sooner.
 #[must_use]
-pub fn clear_line(blocks: &[Block], terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -> bool {
-    blocks.iter().all(|block| !crosses(block, from, to)) && !terrain.line_walled(from, to)
+pub fn clear_line<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, from: [f64; 3], to: [f64; 3]) -> bool {
+    // A point not finite is no plan: every block is read, as a line through NaN asks.
+    let finite = [from[0], from[1], to[0], to[1]].iter().all(|value| value.is_finite());
+    let crossed = |block: &Block| crosses(block, from, to);
+    let met = if finite {
+        blocks.near_area(from[0].min(to[0]), from[1].min(to[1]), from[0].max(to[0]), from[1].max(to[1])).any(crossed)
+    } else {
+        blocks.all().iter().any(crossed)
+    };
+    !met && !terrain.line_walled(from, to)
 }
 
 /// Whether the segment passes through the block's box, by the slabs between its faces.
