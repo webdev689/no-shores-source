@@ -99,12 +99,13 @@ fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: tex
   let back = textureSample(far, soft, side.far.xy + (uv + jitter) * side.far.zw + ripple * 0.6);
   let main = textureSample(middle, soft, side.middle.xy + (uv + jitter) * side.middle.zw + ripple);
   let front = textureSample(near, soft, side.near.xy + (uv + jitter) * side.near.zw);
-  var colour = mix(back.rgb, main.rgb, main.a);
+  // The layers come premultiplied, so a stroke's soft edge never darkens toward the clear around it.
+  var colour = back.rgb * (1.0 - main.a) + main.rgb;
   // Fog drifting through its band, over the far and the middle and under the near.
   let band = 1.0 - smoothstep(0.0, side.fog.y * 0.5, abs(spot.y - side.fog.x));
   let drift = layered(spot * vec2f(3.0, 9.0) + vec2f(time * 0.03, time * 0.004));
   colour = mix(colour, FOG, clamp(side.fog.z * band * (0.35 + drift * 0.9), 0.0, 0.9));
-  colour = mix(colour, front.rgb, front.a);
+  colour = colour * (1.0 - front.a) + front.rgb;
   // The reds: where the colour runs to red, fire's flickers fast and unevenly; the crystal's breathes slowly.
   let warm = clamp((colour.r - max(colour.g, colour.b) * 1.3) * 4.0, 0.0, 1.0);
   let flicker = (noise(vec2f(time * 7.0, spot.x * 18.0 + spot.y * 7.0)) - 0.5) * 0.55 * side.reds.x;

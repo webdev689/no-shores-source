@@ -127,3 +127,28 @@ test('the clock runs the reel and a skip ends it at once', () => {
   assert.equal(skipped.done, true);
   assert.equal(skipped.now.done, true);
 });
+
+test('a plate with no lines and few seconds still bleeds in whole before it bleeds out', () => {
+  const short = structuredClone(REEL_JSON);
+  short.reels.fixture.plates[1]!.seconds = 1;
+  short.reels.fixture.plates[1]!.lines = [];
+  const timed = timeReel(reelsOf(short, KNOWN).fixture!, TYPED);
+  const [, second, third] = timed.plates;
+  assert.ok(second && third && third.open >= second.open + BLEED_S, 'the next opens once this one has come');
+  let last = -1;
+  for (let time = 0; time < timed.total; time += 0.05) {
+    const { plate, bleed, next } = reelAt(timed, time);
+    assert.ok(plate >= last, 'the plates go forward');
+    if (next !== null) assert.ok(bleed >= 0 && bleed <= 1);
+    last = plate;
+  }
+});
+
+test('each line is known by when it begins, so the same words said twice are two lines', () => {
+  const twice = structuredClone(REEL_JSON);
+  twice.reels.fixture.plates[1]!.lines = ['Again.', 'Again.'];
+  const timed = timeReel(reelsOf(twice, KNOWN).fixture!, TYPED);
+  const [first, second] = timed.plates[1]?.lines ?? [];
+  assert.ok(first && second);
+  assert.notEqual(reelAt(timed, first.start + 0.01).line?.start, reelAt(timed, second.start + 0.01).line?.start);
+});

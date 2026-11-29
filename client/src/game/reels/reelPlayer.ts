@@ -58,7 +58,9 @@ interface Playing {
   readonly clock: ReelClock;
   view: PlateView | null;
   typing: Typing | null;
-  told: string;
+  /** When the line typed began, and whether a screen reader has been told it. */
+  typedStart: number;
+  told: boolean;
   /** The plate whose sound is heard under it now. */
   heard: number;
   readonly done: () => void;
@@ -91,7 +93,8 @@ export class ReelPlayer {
         clock: new ReelClock(timeReel(reel, typedSeconds)),
         view: null,
         typing: null,
-        told: '',
+        typedStart: -1,
+        told: false,
         heard: -1,
         done,
       };
@@ -99,7 +102,9 @@ export class ReelPlayer {
       const { width, height } = this.parts.viewSize();
       void drawPlates(reel, width, height)
         .then((plates) => {
-          if (this.playing !== playing) return;
+          // Ended while they were drawn: the plates are let go unshown.
+          if (this.playing !== playing)
+            return plates.forEach((plate) => plate.layers?.forEach((layer) => layer.close()));
           playing.view = new PlateView(this.parts.gpu, reel, plates);
           screen.showLoading(false);
           // The reel rises from its own black, so the screen's gives way at once.
@@ -127,11 +132,17 @@ export class ReelPlayer {
 
   /** Steps the reel by a frame: skipped once Space or a touch is held for a second, its lines typed and voiced. */
   frame(seconds: number, skipHeld: boolean): void {
+    this.ambience.frame(seconds);
     const playing = this.playing;
-    if (!playing?.view) return;
-    this.seconds += seconds;
-    if (this.skipping.step(seconds, skipHeld)) playing.clock.skip();
+    if (!playing) return;
+    if (this.skipping.step(seconds, skipHeld)) {
+      // Skipped while its plates are still being drawn, it ends there.
+      if (!playing.view) return this.end(playing);
+      playing.clock.skip();
+    }
     this.parts.screen.showSkip(this.skipping.share);
+    if (!playing.view) return;
+    this.seconds += seconds;
     playing.clock.step(seconds);
     const { line, plate } = playing.clock.now;
     // Each plate's own sounds glide in under it as it comes.
@@ -140,9 +151,12 @@ export class ReelPlayer {
       const picture = PICTURES[playing.reel.plates[plate]?.picture ?? ''];
       this.ambience.set({ ...QUIET, ...picture?.life.sound }, 2.5);
     }
-    if (line?.text !== playing.typing?.text) {
+    // A line is known by when it begins, so the same words said twice are typed and heard twice.
+    if ((line?.start ?? -1) !== playing.typedStart) {
       const voice = this.voice(playing.reel);
+      playing.typedStart = line?.start ?? -1;
       playing.typing = line ? new Typing(line.text, voice?.syllableS ?? 0.1) : null;
+      playing.told = false;
     }
     const typing = playing.typing;
     if (typing && typing.step(seconds)) {
@@ -150,8 +164,8 @@ export class ReelPlayer {
       const voice = this.voice(playing.reel);
       if (sound && voice) speakSyllable(sound.audio, sound.out, voice);
     }
-    if (typing?.done && playing.told !== typing.text) {
-      playing.told = typing.text;
+    if (typing?.done && !playing.told) {
+      playing.told = true;
       announce(typing.text);
     }
     if (playing.clock.done) this.end(playing);
@@ -179,6 +193,7 @@ export class ReelPlayer {
     screen.fade(0, BACK_S);
     screen.bars(false);
     screen.showSkip(null);
+    screen.showLoading(false);
     this.ambience.set(QUIET, BACK_S);
     playing.view?.destroy();
     this.playing = null;
@@ -213,6 +228,7 @@ export class ReelPlayer {
   /** Ends any reel at once and takes the captions away. */
   remove(): void {
     if (this.playing) this.end(this.playing);
+    this.ambience.stop();
     this.removeLayer();
   }
 }

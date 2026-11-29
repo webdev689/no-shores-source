@@ -119,7 +119,8 @@ export function timeReel(reel: Reel, typed: (line: string) => number): TimedReel
       return { text, start, end };
     });
     const heard = lines.length > 0 ? cursor : open;
-    const close = Math.max(open + plate.seconds, heard + (last ? FADE_S : BLEED_S));
+    // Never shorter than coming in and bleeding out, so one bleed is over before the next begins.
+    const close = Math.max(open + plate.seconds, heard + (last ? FADE_S : BLEED_S), open + 2 * BLEED_S);
     plates.push({ open, close, lines });
     open = close - BLEED_S;
   }
@@ -137,7 +138,7 @@ export interface ReelMoment {
   readonly pan: number;
   readonly nextPan: number;
   /** The line being typed or standing typed, and how long since it began. */
-  readonly line: { readonly text: string; readonly seconds: number } | null;
+  readonly line: { readonly text: string; readonly start: number; readonly seconds: number } | null;
   /** How black the view is: rising from it at the start, falling into it at the end. */
   readonly black: number;
   readonly done: boolean;
@@ -166,7 +167,7 @@ export function reelAt(timed: TimedReel, time: number): ReelMoment {
     bleed: bleeding && following ? clamped((time - following.open) / BLEED_S) : 0,
     pan: plate ? panOf(plate, time) : 0,
     nextPan: bleeding && following ? panOf(following, time) : 0,
-    line: line ? { text: line.text, seconds: time - line.start } : null,
+    line: line ? { text: line.text, start: line.start, seconds: time - line.start } : null,
     black,
     done: time >= total,
   };

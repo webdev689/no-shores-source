@@ -40,20 +40,26 @@ export const framingAtDepth = (framing: Framing, depth: number): Framing => [
 export async function drawPlates(reel: Reel, width: number, height: number): Promise<Drawn[]> {
   const [wide, tall] = plateSize(width, height);
   const drawn: Drawn[] = [];
-  for (const plate of reel.plates) {
-    const canvases = LAYERS.map((layer) =>
-      layer === 'far'
-        ? new OffscreenCanvas(Math.round(wide * FAR_SCALE), Math.round(tall * FAR_SCALE))
-        : new OffscreenCanvas(wide, tall),
-    );
-    const [far, middle, near] = canvases.map((canvas) => canvas.getContext('2d'));
-    const picture = PICTURES[plate.picture];
-    if (!far || !middle || !near || !picture) throw new Error(`no drawing for "${plate.picture}"`);
-    // The far drawn at the plate's own measures, onto its smaller canvas.
-    far.scale(FAR_SCALE, FAR_SCALE);
-    picture.draw({ far, middle, near }, wide, tall, plate.seed);
-    drawn.push({ layers: canvases.map((canvas) => canvas.transferToImageBitmap()), shape: wide / tall });
-    await new Promise((wake) => setTimeout(wake, 0));
+  try {
+    for (const plate of reel.plates) {
+      const canvases = LAYERS.map((layer) =>
+        layer === 'far'
+          ? new OffscreenCanvas(Math.round(wide * FAR_SCALE), Math.round(tall * FAR_SCALE))
+          : new OffscreenCanvas(wide, tall),
+      );
+      const [far, middle, near] = canvases.map((canvas) => canvas.getContext('2d'));
+      const picture = PICTURES[plate.picture];
+      if (!far || !middle || !near || !picture) throw new Error(`no drawing for "${plate.picture}"`);
+      // The far drawn at the plate's own measures, onto its smaller canvas.
+      far.scale(FAR_SCALE, FAR_SCALE);
+      picture.draw({ far, middle, near }, wide, tall, plate.seed);
+      drawn.push({ layers: canvases.map((canvas) => canvas.transferToImageBitmap()), shape: wide / tall });
+      await new Promise((wake) => setTimeout(wake, 0));
+    }
+  } catch (error) {
+    // What was drawn before the failure is let go with it.
+    drawn.forEach((plate) => plate.layers?.forEach((layer) => layer.close()));
+    throw error;
   }
   return drawn;
 }
@@ -141,7 +147,10 @@ export class PlateView {
         format: 'rgba8unorm',
         usage: TEXTURE_USAGE.textureBinding | TEXTURE_USAGE.copyDestination | TEXTURE_USAGE.renderAttachment,
       });
-      device.queue.copyExternalImageToTexture({ source: picture }, { texture }, [picture.width, picture.height]);
+      device.queue.copyExternalImageToTexture({ source: picture }, { texture, premultipliedAlpha: true }, [
+        picture.width,
+        picture.height,
+      ]);
       picture.close();
       return texture;
     });
