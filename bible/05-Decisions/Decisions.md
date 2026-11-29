@@ -508,6 +508,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Dungeon Overhaul as Claude Builds It]]
 - [[The Breach's Sky as Claude Builds It]]
 - [[The Breach's Music as Claude Builds It]]
+- [[Foes Answer Every Blow as Claude Fixes It]]
 
 ## Replaced
 
