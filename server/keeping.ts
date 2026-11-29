@@ -133,7 +133,7 @@ export class Keeper {
   /** Whether no one comes in by their company playing here alone, as a passage zone takes only its dives. */
   private alone = false;
   /** A gate the room keeps shut until another room says otherwise: why it is shut, '' once open. */
-  private gate: (() => Promise<string>) | null = null;
+  private gate: ((account: string) => Promise<string>) | null = null;
   /** Whether a player came by another way the accounts must say: launched for a Breach's run at its gate here. */
   private launchedHere: ((player: number, account: string) => Promise<boolean>) | null = null;
   /** The accounts a run has let in, for as long as it lives: one back after the rest left a while finds it theirs. */
@@ -182,8 +182,8 @@ export class Keeper {
   }
 
   /** Keeps a gate: a character is let in only once `shut` says '' (a Breach's run, once its gate's zone says its
-   *  company woke it), and any other is let go untouched with its words. */
-  behindGate(shut: () => Promise<string>): this {
+   *  company woke it; a home's, by the account), and any other is let go untouched with its words. */
+  behindGate(shut: (account: string) => Promise<string>): this {
     this.gate = shut;
     return this;
   }
@@ -391,7 +391,7 @@ export class Keeper {
     const outsider = await this.outsider(account, here);
     if (outsider === undefined) return undefined;
     const gate = this.gate;
-    const gated = gate ? await this.tried(gate, here) : '';
+    const gated = gate ? await this.tried(() => gate(account), here) : '';
     if (gated === undefined) return undefined;
     const shut =
       this.room.shut(player, body) ||

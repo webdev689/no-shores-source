@@ -20,10 +20,14 @@ export const ENTRY_WORDS: Readonly<Record<Entry, string>> = {
   open: 'Anyone',
 };
 
-/** A dwelling's room: its space, where one coming in stands and faces (radians clockwise from north), and where its
- *  way out is, which "Leave" is offered within reach of. */
+/** A rect on the floor and how high what stands on it reaches, metres. */
+export type Solid = readonly [number, number, number, number, number];
+
+/** A dwelling's room: its space, what is built in it that no one walks through, where one coming in stands and faces
+ *  (radians clockwise from north), and where its way out is, which "Leave" is offered within reach of. */
 export interface Dwelling {
   readonly space: Space;
+  readonly solids: readonly Solid[];
   readonly arrive: readonly [number, number, number];
   readonly door: readonly [number, number];
 }
@@ -42,6 +46,7 @@ export const HOME: Dwelling = {
     cap: capOf(HOME_FLOOR),
     clear: [[HOME_DOOR[0] - DOOR_CLEAR_M[0] / 2, 0, HOME_DOOR[0] + DOOR_CLEAR_M[0] / 2, DOOR_CLEAR_M[1]]],
   },
+  solids: [],
   arrive: [HOME_DOOR[0], 1, Math.PI],
   door: [HOME_DOOR[0], 0.3],
 };
@@ -55,24 +60,48 @@ const CABIN_HEIGHT_M = 3;
 const CABIN_INSIDE: readonly [number, number] = [0.5, 0];
 const CABIN_EXIT: readonly [number, number] = [1, 0];
 
+/** The cabin's built furniture in its own frame, each its rect and how high it stands, metres, as
+ *  `tools/ships/cabin_props.py` and `build_cabin.py` build it. */
+const CABIN_BUILT: readonly Solid[] = [
+  [-5, -3.2, -4.45, 3.2, 0.55], // the bench under the stern windows
+  [-3.45, -0.5, -1.75, 0.5, 0.76], // the table
+  [-2.72, 0.63, -2.28, 1.07, 1.05], // its chairs
+  [-2.72, -1.07, -2.28, -0.63, 1.05],
+  [-4, -3.2, -2, -2.3, 2], // the curtained bunk to starboard
+  [-1.87, -3.12, -1.03, -2.52, 0.6], // the sea chest by it
+  [-4.1, 2.6, -2.7, 3.2, 1.3], // the desk to port
+  [-2.43, 2.77, -0.97, 3.2, 2.16], // the bookshelf
+  [-0.7, -3.2, 0.6, -2.88, 1.6], // the weapon rack
+  [1.1, -0.66, 4.9, 0.66, 3], // the stairs up to the hatch
+  [4.15, -3, 4.75, -2.4, 0.85], // the barrel and the crate by them
+  [3.3, -3, 4, -2.4, 0.55],
+];
+/** A rect cut to the cabin's floor. */
+const onFloor = ([west, north, east, south]: Rect): Rect => [
+  Math.max(west, CABIN_FLOOR[0]),
+  Math.max(north, CABIN_FLOOR[1]),
+  Math.min(east, CABIN_FLOOR[2]),
+  Math.min(south, CABIN_FLOOR[3]),
+];
+/** How far round each built piece the floor is kept clear, metres. */
+const BUILT_CLEAR_M = 0.05;
+
 export const CABIN: Dwelling = {
   space: {
     floor: CABIN_FLOOR,
     height: CABIN_HEIGHT_M,
     cap: capOf(CABIN_FLOOR),
     clear: [
-      // The stern's bench, the table and its chairs, the bunk and its chest, the desk: all aft of the bookshelf.
-      [-5, -3.2, -1.65, 3.2],
-      // The bookshelf to port, the weapon rack to starboard, the lanterns either side before the stairs.
-      [-2.45, 2.77, -0.97, 3.2],
-      [-0.75, -3.2, 0.65, -2.88],
-      [0.85, -3.2, 1.15, -2.75],
-      [0.85, 2.75, 1.15, 3.2],
-      // The stairs, their foot, and the barrel and crate to starboard of them.
-      [0.8, -0.75, 5, 0.75],
-      [3.25, -3.2, 5, -2.35],
-    ].map((rect) => fromCabin(rect as unknown as Rect)),
+      ...CABIN_BUILT.map(([aft, starboard, fore, port]) =>
+        onFloor(
+          fromCabin([aft - BUILT_CLEAR_M, starboard - BUILT_CLEAR_M, fore + BUILT_CLEAR_M, port + BUILT_CLEAR_M]),
+        ),
+      ),
+      // The stairs' foot, where one comes down and goes back up.
+      fromCabin([0.2, -0.75, 1.1, 0.75]),
+    ],
   },
+  solids: CABIN_BUILT.map(([aft, starboard, fore, port, top]) => [...fromCabin([aft, starboard, fore, port]), top]),
   arrive: [CABIN_INSIDE[0], -CABIN_INSIDE[1], -Math.PI / 2],
   door: [CABIN_EXIT[0], -CABIN_EXIT[1]],
 };

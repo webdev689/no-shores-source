@@ -13,6 +13,8 @@ import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts'
 import { Keeper, partFrom, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
 import { keptRoomOn } from './keptRoom.ts';
 import { landOn } from './islandLanding.ts';
+import { type DwellingHost, openDwelling } from './dwellingHost.ts';
+import { dwellingOf } from '../client/src/game/decor/dwellings.ts';
 import {
   AGAIN,
   ELSEWHERE,
@@ -125,6 +127,8 @@ export class RoomHost extends DurableObject<Env> {
   private aboard: Aboard | null = null;
   /** At a guild's outpost, what stands its plot and runs its players' errands with the accounts. */
   private outpost: OutpostHost | null = null;
+  /** In a home's or a cabin's room, what keeps its pieces and answers its owner's asks (`dwellingHost.ts`). */
+  private dwelling: DwellingHost | null = null;
   /** Where a join stands: a patrol zone's gates crossing to the others (`?from=`) or its landing zones. */
   private places: JoinPlaces = joinPlacesOf(null, false);
 
@@ -256,6 +260,7 @@ export class RoomHost extends DurableObject<Env> {
         if (owned && this.island) void landOn(this.env.ROOMS, this.island, player, account, landing);
         if (owned) this.shore.own(player, account, seaRoom(this.name));
         if (owned) void this.aboard?.owned(player, account);
+        if (owned) this.dwelling?.owned(player, account);
         return owned;
       },
     });
@@ -270,7 +275,7 @@ export class RoomHost extends DurableObject<Env> {
     // The game's nodes, dungeons, islands and the sea keep characters (at sea, with their ship's hurts): the Test
     // Ground grants gear to try it, a test room gives its test character, and a fleet room is the World Editor's.
     const seas = seaRoom(name);
-    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-'];
+    const kinds = ['node-', 'sea-dungeon-', 'region-dungeon-', 'isle-', 'passage-', 'home-', 'cabin-'];
     const keeps = kinds.some((kind) => name.startsWith(kind)) || seas !== null;
     const away = (player: number, why?: string, rejoinable?: boolean) => {
       const socket = [...this.players].find(([, held]) => held.player === player)?.[0];
@@ -318,6 +323,15 @@ export class RoomHost extends DurableObject<Env> {
       this.island = opened?.island ?? null;
       this.shore.stand(placeOf(this.name, null, this.island));
       return opened?.opened ?? false;
+    }
+    if (dwellingOf(name)) {
+      const send = (player: number, words: string) =>
+        [...this.players].find(([, held]) => held.player === player)?.[0].send(words);
+      const saveNow = (player: number) => this.keeper?.saveNow(player) ?? Promise.resolve(false);
+      const { ACCOUNTS: accounts } = this.env;
+      this.dwelling = await openDwelling({ name, room: this.room, accounts, storage: this.ctx.storage, send, saveNow });
+      this.keeper?.behindGate((account) => this.dwelling?.gate(account) ?? Promise.resolve(''));
+      return this.dwelling !== null && this.room.reseed(seeds);
     }
     const node = /^node-(.+)$/.exec(name)?.[1];
     // A guild dungeon's run opens only while its guild's Delve Gate stands at its tier (`delveHost.ts`).
@@ -417,6 +431,8 @@ export class RoomHost extends DurableObject<Env> {
       this.guarded(() => this.room.noneKept(player), undefined);
     }
     if (!within) return this.dismiss(socket, 1008, 'too many messages');
+    if (typeof message === 'string' && this.dwelling && message.startsWith('{'))
+      return void this.dwelling.heard(player, message).catch((error: unknown) => console.error('dwelling:', error));
     const taken = tellsTaken(count) ? this.guarded(() => this.room.taken(count.taken), new Uint8Array()) : null;
     if (taken?.length) socket.send(taken);
     // The token again, from a player who took a username since: they are named anew, once in a while at most.
@@ -454,6 +470,7 @@ export class RoomHost extends DurableObject<Env> {
     if (!held) return;
     this.players.delete(socket);
     this.ashore.delete(held.player);
+    this.dwelling?.left(held.player);
     this.shore.left(held.player);
     const token = held.token;
     // After any word on the water still in flight, so leaving is the last the accounts hear.
