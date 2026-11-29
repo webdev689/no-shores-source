@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import freesound from '../../../content/audio/freesound.json' with { type: 'json' };
+import bank from '../../../content/audio/sounds.json' with { type: 'json' };
 import type { GearShip } from '../network/shipMessages.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { readFromRoom } from '../network/messages.ts';
@@ -93,9 +94,14 @@ test('the bar fills toward the next level to 20, then the next Fruit; a ship pas
   assert.deepEqual(shipShare({ ...ship, level: 20, toNext: 0.3 }), { share: 1, still: true });
 });
 
-test('both rank-up sounds are cues the interface plays, each asked of Freesound', () => {
-  const asked = new Set(freesound.cues.map((cue) => cue.id));
+test("both rank-up sounds are cues the interface plays, each the owner's pick and published", () => {
+  const cues = new Map(freesound.cues.map((cue) => [cue.id, cue]));
+  const published = bank.sounds as Record<string, { freesound?: number }>;
   assert.equal(RECORDED.rankUp, 'ui.rankup');
   assert.equal(RECORDED.shipRankUp, 'ui.rankup.ship');
-  for (const id of [RECORDED.rankUp, RECORDED.shipRankUp]) assert.ok(id && asked.has(id), `${id} asked`);
+  for (const id of [RECORDED.rankUp, RECORDED.shipRankUp]) {
+    const picked = id ? (cues.get(id) as { picked?: number } | undefined)?.picked : undefined;
+    assert.ok(picked, `${id} picked`);
+    assert.equal(published[id as string]?.freesound, picked, `${id} published as picked`);
+  }
 });

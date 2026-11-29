@@ -1903,8 +1903,8 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
   opens. The emblem is cleared across each row of the words, so none of its lines crosses a letter. The emblem grows in
   from a little larger as it fades in and a thin light sweeps across it once; the words follow, their spacing closing
   in; it holds three seconds and fades. The rule draws outward from the words as they come. Under reduced motion it only
-  fades. Each plays its own sound as it appears (`ui.rankup`, `ui.rankup.ship`), silent until the owner's pick is
-  published.
+  fades. Each plays its own sound as it appears, the owner's picks: a character's "Level Up" (`ui.rankup`), a ship's
+  "Ship Bell Two Chimes" (`ui.rankup.ship`).
 - **The last line** (`rankUps.ts`) comes from the rules: a sea, a playlist or the week's dungeon the gates opened at
   the level (the room module's `room_gates`), a Breach's tier that opens there (its plan), else the emblem earned at
   it (`content/gear/emblems.json`); for a ship, the hull the shipyard sells from it (`content/gear/shipyard.json`);
