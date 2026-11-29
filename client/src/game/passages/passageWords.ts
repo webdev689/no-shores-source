@@ -11,7 +11,9 @@ import type {
   PassageWeb,
   PassageZone,
 } from '../../rules/passageRules.ts';
-import { kindWords, lampWords, levelsWords, tooHard } from './passageMap.ts';
+import { kindWords, lampWords, levelsWords, PUBLIC_WAY, tooHard } from './passageMap.ts';
+
+export { PUBLIC_WAY };
 
 /** What the player carries in a passage: items found as themselves, Vestiges picked up, materials and the cold lantern.
  *  Nothing of it is kept until a lamp is lit; a death or leaving loses it. */
@@ -87,8 +89,6 @@ export interface OnwardSign {
 
 /** A Gauntlet's far mouth, as its sign says it. */
 export const FAR_MOUTH = 'The far mouth: reach it in time';
-/** The public way, as a sign and the mouths' card say it. */
-export const PUBLIC_WAY = 'Public way';
 
 /** Each deal as a sign says it: what the zone asks, its kind's name standing beside it. */
 const DEAL_SIGNS: Readonly<Record<Exclude<PassageDeal, 'lamp'>, string>> = {

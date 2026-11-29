@@ -213,6 +213,7 @@ export class Entrances {
     if (patrol.kind === 'dungeon') {
       const laid = this.looks.values().next().value ?? askLayout(module, { place: patrol.id, name: patrol.name });
       this.looks.set(number, { style: laid.style, pictures: laid.pictures });
+      this.names.set(number, patrol.name);
       return patrol.name;
     }
     const known = this.names.get(number);
@@ -221,6 +222,11 @@ export class Entrances {
     this.names.set(number, name);
     this.looks.set(number, { style, pictures });
     return name;
+  }
+
+  /** Each entrance where it stands and its dungeon's name once named, as the land's map marks them. */
+  get named(): readonly { readonly at: readonly [number, number]; readonly name: string | undefined }[] {
+    return this.entrances.map((door, number) => ({ at: [door.x, door.y], name: this.names.get(number) }));
   }
 
   /** The style and pictures of the dungeon behind entrance `number`, which its facade wears, once it is named. */
