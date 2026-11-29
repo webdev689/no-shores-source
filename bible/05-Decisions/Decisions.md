@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]

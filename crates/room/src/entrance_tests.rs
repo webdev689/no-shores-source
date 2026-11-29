@@ -1,11 +1,11 @@
-//! A patrol's entrances: laid the same every time, keeping their distances, on dry and level ground, their doors
-//! facing the patrol's middle; the models agree with the forged props and the blocks; a player joins before an
-//! entrance's door.
+//! A patrol's entrances: laid the same every time, keeping their distances, on dry and level ground, off its ways and
+//! beside them, their doors facing their ways or else the patrol's middle; the models agree with the forged props and
+//! the blocks; a player joins before an entrance's door.
 
 use super::*;
 use crate::Section;
 use combat::sight::off;
-use movement::Heights;
+use movement::{Block, Heights};
 
 /// A patrol 1.6 km square round the origin with two spawns, as a patrol area is about.
 fn ring() -> Vec<[f64; 2]> {
@@ -102,7 +102,9 @@ fn an_entrance_stands_on_dry_level_ground() {
     let dungeons: Vec<_> =
         (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol("saltgrass-downs", number)).collect();
     let dry = |x, y| floor.height_at(x, y) >= 0.0;
-    let entrances = laid("saltgrass-downs", &dungeons, &floor, &dry, &[], &ring(), &SPAWNS, &[]);
+    let ring = ring();
+    let keeps = Keeps { blocks: &[], ring: &ring, landings: SPAWNS.to_vec(), spots: Vec::new(), ways: &[] };
+    let entrances = laid("saltgrass-downs", &dungeons, &floor, &dry, &keeps);
     assert!(!entrances.is_empty(), "the dry land takes some");
     for entrance in &entrances {
         let [x, y, z] = entrance.at;
@@ -235,4 +237,84 @@ fn each_entrance_models_door_is_the_forged_props_own_as_the_page_reads_it() {
         assert_eq!([point(&door["a"]), point(&door["b"]), point(&door["c"])], model.door, "{}: its quad", model.id);
         assert_eq!(point(&door["n"]), model.normal, "{}: the way it faces", model.id);
     }
+}
+
+/// Two ways across the patrol from west to east, one bending north at its middle.
+fn ways() -> Vec<Vec<[f64; 2]>> {
+    vec![vec![[-700.0, -300.0], [700.0, -300.0]], vec![[-700.0, 300.0], [0.0, 350.0], [700.0, 300.0]]]
+}
+/// Its one landing zone past its spawns, and its one patrol beacon.
+const ZONE: [f64; 2] = [0.0, 0.0];
+const BEACON: [f64; 2] = [300.0, 250.0];
+
+/// The patrol with `ways`, a landing zone and a beacon, set before its patrol starts as a node's file sets them.
+fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
+    let mut room =
+        Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    room.set_paths(ways);
+    room.set_landings(&[ZONE]);
+    room.set_beacons(vec![BEACON]);
+    room.start_patrol("saltgrass-downs", 2, &PLACES);
+    room
+}
+
+#[test]
+fn a_patrol_with_ways_stands_each_entrance_beside_one_off_it_its_door_facing_it() {
+    let room = patrol_by(ways());
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL);
+    assert_eq!(room.entrances(), patrol_by(ways()).entrances(), "the same every time");
+    for entrance in room.entrances() {
+        let at = [entrance.at[0], entrance.at[1]];
+        let (door, facing) = entrance.door();
+        let (point, away) = nearest_way(&ways(), at).expect("a way");
+        assert!((15.0..=60.0).contains(&away), "{at:?} stands {away} m off its way");
+        assert!(nearest_way(&ways(), door).expect("a way").1 >= 15.0, "{at:?}'s door is off the ways");
+        assert!(off(facing, bearing(at, point)) < 1e-9, "{at:?}'s door faces its way");
+        assert!(apart(at, ZONE) >= 60.0 && apart(at, BEACON) >= 40.0, "{at:?} is clear of the zone and the beacon");
+    }
+}
+
+#[test]
+fn a_patrol_whose_ways_leave_no_room_beside_them_lays_its_entrances_in_the_ring_still_off_them() {
+    // One way along the ring's southern edge: nowhere beside it is 60 m inside the ring.
+    let edge = vec![vec![[-790.0, 790.0], [790.0, 790.0]]];
+    let room = patrol_by(edge.clone());
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "each dungeon its entrance all the same");
+    for entrance in room.entrances() {
+        let at = [entrance.at[0], entrance.at[1]];
+        assert!(nearest_way(&edge, at).expect("a way").1 >= 15.0, "{at:?} is off the way");
+        assert!(nearest_way(&edge, entrance.door().0).expect("a way").1 >= 15.0, "and its door");
+    }
+}
+
+#[test]
+fn an_entrances_facade_stands_clear_of_every_box_round_its_door() {
+    // Walls running out from each way every 24 m: between two, an entrance's point stands 8 m clear of both where its
+    // facade, 10 m round its door, does not.
+    let walls: Vec<Block> = (0..60)
+        .flat_map(|step| [-300.0, 325.0].map(|y| (-708.0 + f64::from(step) * 24.0, y)))
+        .map(|(x, y)| Block { min_x: x - 0.5, min_y: y - 70.0, max_x: x + 0.5, max_y: y + 70.0, top: 3.0, bottom: 0.0 })
+        .collect();
+    let mut room =
+        Room::node(Floor::Flat, walls.clone(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    room.set_paths(ways());
+    room.start_patrol("saltgrass-downs", 2, &PLACES);
+    assert!(!room.entrances().is_empty());
+    for entrance in room.entrances() {
+        let (door, _) = entrance.door();
+        assert!(clear_of(&walls, 0.0, door, 10.0), "{:?}'s facade stands in a wall", entrance.at);
+    }
+}
+
+#[test]
+fn the_walk_from_a_door_to_its_way_crosses_no_box_and_no_water() {
+    let dry = |_: f64, _: f64| true;
+    let wall = Block { min_x: 9.0, min_y: -5.0, max_x: 11.0, max_y: 5.0, top: 3.0, bottom: 0.0 };
+    assert!(walked(&Floor::Flat, &dry, &[], [0.0, 0.0], [20.0, 0.0]), "open ground");
+    assert!(!walked(&Floor::Flat, &dry, &[wall], [0.0, 0.0], [20.0, 0.0]), "a wall across it");
+    assert!(walked(&Floor::Flat, &dry, &[wall], [0.0, 10.0], [20.0, 10.0]), "a wall beside it");
+    let roof = Block { bottom: 3.0, top: 3.5, ..wall };
+    assert!(walked(&Floor::Flat, &dry, &[roof], [0.0, 0.0], [20.0, 0.0]), "a roof over it");
+    let stream = |x: f64, _: f64| !(5.0..7.0).contains(&x);
+    assert!(!walked(&Floor::Flat, &stream, &[], [0.0, 0.0], [20.0, 0.0]), "a stream across it");
 }

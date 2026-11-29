@@ -1,8 +1,9 @@
 //! A patrol's dungeon entrances: one for each of its dungeons, laid out from the node's id the same every time, clear
-//! of its resource places and of every box; and an Elite Dungeon's node's one, drawn the same way. Each is one of its
-//! dungeon style's among the six Daggerfall's dungeon blocks stand (`MODELS`), drawn from its dungeon's seed, turned so
-//! its door faces the node's middle. A
-//! player may join the node's room before an entrance's door, as they come out of its dungeon.
+//! of its ways, where bodies land, what stands at its spots and every box; and an Elite Dungeon's node's one, drawn
+//! the same way. Each is one of its dungeon style's among the six Daggerfall's dungeon blocks stand
+//! (`MODELS`), drawn from its dungeon's seed, turned so its door faces the way it stands beside, or the node's middle
+//! where it stands by none. A player may join the node's room before an entrance's door, as they come out of its
+//! dungeon.
 
 use crate::{Floor, PlayerId, Room, standing_on};
 use combat::sight::{apart, bearing};
@@ -11,8 +12,8 @@ use land::ground::WaterAt;
 use movement::{Block, Body, Terrain};
 use reach::{distance_to_ring, inside};
 
-/// How far inside the ring's edge an entrance stands, and how far from every spawn, every resource spot and every
-/// other entrance (m).
+/// How far inside the ring's edge an entrance stands, and how far from every spawn and landing zone, every spot
+/// something stands at (a resource, a foes' site, a patrol beacon) and every other entrance (m).
 const FROM_EDGE_M: f64 = 60.0;
 const FROM_SPAWNS_M: f64 = 60.0;
 const FROM_SPOTS_M: f64 = 40.0;
@@ -23,8 +24,22 @@ const LEVEL_WITHIN_M: f64 = 3.0;
 /// No box a body would run into stands within this far of an entrance, so it stands on open ground, never in a
 /// building, a wall or a rock's part, with room before its door to come out on (m).
 const CLEAR_OF_BOXES_M: f64 = 8.0;
-/// How many places are tried for a patrol's entrances.
+/// How far a facade reaches round its door (`entranceFacades.ts`: a crypt's graves, a mine's rails and headframe, some
+/// 9.5 m), so no box a body runs into stands within it; and how far an entrance and its door stand off the middle of
+/// every way, the facade and half a track's 4.5 m clear of it, and a little over (m).
+const FACADE_M: f64 = 10.0;
+const OFF_WAYS_M: f64 = 15.0;
+/// How near a way an entrance stands, its door facing it and the walk to it open, so a player on the ways sees it
+/// (m); and that walk's steps, each rising or falling no more than a body climbs (35 degrees, under the 45 it can).
+const NEAR_WAY_M: f64 = 60.0;
+const WALK_STEP_M: f64 = 2.0;
+const WALK_RISE_M: f64 = 1.4;
+/// How many places are tried for a patrol's entrances in each draw beside its ways, and how many such draws, their
+/// rolls begun past the ring's own; and how many in the ring's bounds, where a ring's shape leaves many outside it.
 const TRIES: u32 = 2000;
+const ORDERS: u32 = 4;
+const RING_TRIES: u32 = 6000;
+const BESIDE_ROLLS: u32 = 1 << 20;
 /// How far before its door a player joins at an entrance (m).
 pub const BEFORE_DOOR_M: f64 = 1.5;
 
@@ -151,61 +166,196 @@ fn level(floor: &dyn Terrain, x: f64, y: f64) -> bool {
     high - low <= LEVEL_WITHIN_M
 }
 
-/// Whether no box a body would run into, standing on the ground at `ground`, comes within CLEAR_OF_BOXES_M of (x, y).
-fn clear_of(blocks: &[Block], ground: f64, x: f64, y: f64) -> bool {
+/// Whether no box a body would run into, standing on the ground at `ground`, comes within `reach` of (x, y).
+fn clear_of(blocks: &[Block], ground: f64, [x, y]: [f64; 2], reach: f64) -> bool {
     blocks.iter().all(|block| {
         let east = (block.min_x - x).max(x - block.max_x).max(0.0);
         let south = (block.min_y - y).max(y - block.max_y).max(0.0);
         let low_or_over = block.top <= ground + 0.5 || block.bottom >= ground + 2.5;
-        east * east + south * south > CLEAR_OF_BOXES_M * CLEAR_OF_BOXES_M || low_or_over
+        east * east + south * south > reach * reach || low_or_over
     })
 }
 
-/// A node's entrances to `dungeons` (each its seed and style), in their order, from the node's id: places drawn in the
-/// ring until each dungeon has one or the tries run out, each FROM_EDGE_M inside the ring's edge, FROM_SPAWNS_M from
-/// every spawn, FROM_SPOTS_M from every resource spot and APART_M from the others, on dry ground that is level and
-/// CLEAR_OF_BOXES_M from every box among `blocks`; each turned so its door faces the ring's middle (its corners'
-/// average).
-#[allow(clippy::too_many_arguments, reason = "each is one thing an entrance stands clear of")]
+/// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns and
+/// landing zones), the spots things stand at (its resources, its foes' sites, its patrol beacons) and its ways.
+pub(crate) struct Keeps<'a> {
+    pub blocks: &'a [Block],
+    pub ring: &'a [[f64; 2]],
+    pub landings: Vec<[f64; 2]>,
+    pub spots: Vec<[f64; 2]>,
+    pub ways: &'a [Vec<[f64; 2]>],
+}
+
+/// The nearest point on any of `ways` to `at`, and how far it lies; none with no ways.
+fn nearest_way(ways: &[Vec<[f64; 2]>], at: [f64; 2]) -> Option<([f64; 2], f64)> {
+    let on = |from: [f64; 2], to: [f64; 2]| {
+        let (east, south) = (to[0] - from[0], to[1] - from[1]);
+        let length = east * east + south * south;
+        let along = (at[0] - from[0]) * east + (at[1] - from[1]) * south;
+        let share = if length > 0.0 { (along / length).clamp(0.0, 1.0) } else { 0.0 };
+        let point = [from[0] + east * share, from[1] + south * share];
+        (point, apart(at, point))
+    };
+    let pairs = ways.iter().flat_map(|way| way.windows(2)).map(|pair| on(pair[0], pair[pair.len() - 1]));
+    pairs.min_by(|one, other| one.1.total_cmp(&other.1))
+}
+
+/// Whether a body walks straight from `from` to `to`: every WALK_STEP_M on dry ground, rising or falling WALK_RISE_M at
+/// most from the last, and through no box it would run into.
+fn walked(floor: &dyn Terrain, dry: &dyn Fn(f64, f64) -> bool, blocks: &[Block], from: [f64; 2], to: [f64; 2]) -> bool {
+    // Only the boxes over the walk's own bounds are looked at each step.
+    let (west, east) = (from[0].min(to[0]), from[0].max(to[0]));
+    let (north, south) = (from[1].min(to[1]), from[1].max(to[1]));
+    let near: Vec<&Block> = blocks
+        .iter()
+        .filter(|block| block.max_x >= west && block.min_x <= east && block.max_y >= north && block.min_y <= south)
+        .collect();
+    let steps = (apart(from, to) / WALK_STEP_M).ceil().max(1.0) as u32;
+    let mut last = floor.height_at(from[0], from[1]);
+    (1..=steps).all(|step| {
+        let share = f64::from(step) / f64::from(steps);
+        let (x, y) = (from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share);
+        let ground = floor.height_at(x, y);
+        let open = near.iter().all(|block| {
+            let inside = (block.min_x..=block.max_x).contains(&x) && (block.min_y..=block.max_y).contains(&y);
+            !inside || block.top <= ground + 0.5 || block.bottom >= ground + 2.5
+        });
+        let step_ok = dry(x, y) && (ground - last).abs() <= WALK_RISE_M && open;
+        last = ground;
+        step_ok
+    })
+}
+
+/// A point drawn beside one of `ways`, by `rolls` (each 0 to 1): a point along them all by their lengths, then out to
+/// one side of its way by OFF_WAYS_M to NEAR_WAY_M; none with no ways.
+fn beside_ways(ways: &[Vec<[f64; 2]>], [along, side, out]: [f64; 3]) -> Option<[f64; 2]> {
+    let pairs = || ways.iter().flat_map(|way| way.windows(2)).map(|pair| (pair[0], pair[pair.len() - 1]));
+    let total: f64 = pairs().map(|(from, to)| apart(from, to)).sum();
+    let mut left = along * total;
+    let (from, to) = pairs().find(|&(from, to)| {
+        let length = apart(from, to);
+        let here = left <= length;
+        if !here {
+            left -= length;
+        }
+        here
+    })?;
+    let length = apart(from, to).max(f64::EPSILON);
+    let (east, south) = ((to[0] - from[0]) / length, (to[1] - from[1]) / length);
+    let away = if side < 0.5 { -1.0 } else { 1.0 } * (OFF_WAYS_M + out * (NEAR_WAY_M - OFF_WAYS_M));
+    Some([from[0] + east * left - south * away, from[1] + south * left + east * away])
+}
+
+/// A node's entrances to `dungeons` (each its seed and style), in their order, from the node's id: places drawn until
+/// each dungeon has one or the tries run out, each FROM_EDGE_M inside the ring's edge, FROM_SPAWNS_M from where bodies
+/// land, FROM_SPOTS_M from every spot and APART_M from the others, OFF_WAYS_M off every way, on dry ground that is
+/// level, CLEAR_OF_BOXES_M from every box and its door FACADE_M from every box. Where the node has ways, each is first
+/// sought beside one (within NEAR_WAY_M, the walk from its door to it open), drawn along the ways in ORDERS orders; the
+/// dungeons the fullest leaves are laid from RING_TRIES places drawn in the ring's bounds, or all of them so where that
+/// lays more. Each door faces the way it stands beside, else the ring's middle (its corners' average).
 pub(crate) fn laid(
     node: &str,
     dungeons: &[(u32, dungeon::Style)],
     floor: &dyn Terrain,
     dry: &dyn Fn(f64, f64) -> bool,
-    blocks: &[Block],
-    ring: &[[f64; 2]],
-    spawns: &[[f64; 2]],
-    spots: &[[f64; 2]],
+    keeps: &Keeps,
 ) -> Vec<Entrance> {
+    let ring = keeps.ring;
     let (west, east) = ring.iter().fold((f64::MAX, f64::MIN), |(lo, hi), point| (lo.min(point[0]), hi.max(point[0])));
     let (north, south) = ring.iter().fold((f64::MAX, f64::MIN), |(lo, hi), point| (lo.min(point[1]), hi.max(point[1])));
     let corners = ring.len().max(1) as f64;
     let middle = ring.iter().fold([0.0, 0.0], |sum, point| [sum[0] + point[0] / corners, sum[1] + point[1] / corners]);
     let dice = Dice { seed: named(&format!("{node}:dungeons")), tick: 0, player: 0 };
-    let mut found: Vec<Entrance> = Vec::with_capacity(dungeons.len());
-    for nth in 0..TRIES {
-        let Some(&(seed, style)) = dungeons.get(found.len()) else { break };
-        let x = west + dice.roll(Purpose::Patrol, nth * 2) * (east - west);
-        let y = north + dice.roll(Purpose::Patrol, nth * 2 + 1) * (south - north);
-        let clear = inside(ring, x, y)
+    // The entrance a drawn point stands, turned to the way it stands beside, else to the middle; none where it may not
+    // stand, or where `beside` asks for a way it does not stand beside.
+    let stood = |[x, y]: [f64; 2], beside: bool, found: &[Entrance]| -> Option<Entrance> {
+        let &(seed, style) = dungeons.get(found.len())?;
+        // The cheapest first: a ring's edge has up to some two thousand corners.
+        let clear = found.iter().all(|other| apart([other.at[0], other.at[1]], [x, y]) >= APART_M)
+            && keeps.landings.iter().all(|&landing| apart(landing, [x, y]) >= FROM_SPAWNS_M)
+            && keeps.spots.iter().all(|&spot| apart(spot, [x, y]) >= FROM_SPOTS_M)
+            && inside(ring, x, y)
             && distance_to_ring(ring, x, y) >= FROM_EDGE_M
-            && spawns.iter().all(|&spawn| apart(spawn, [x, y]) >= FROM_SPAWNS_M)
-            && spots.iter().all(|&spot| apart(spot, [x, y]) >= FROM_SPOTS_M)
-            && found.iter().all(|other| apart([other.at[0], other.at[1]], [x, y]) >= APART_M)
             && dry(x, y)
             && level(floor, x, y)
-            && clear_of(blocks, floor.height_at(x, y), x, y);
-        if clear {
-            let model = model_of(&style, seed);
-            let Model { normal, .. } = MODELS[model];
-            let yaw = bearing([x, y], middle) - libm::atan2(normal[0], normal[2]);
-            found.push(Entrance { at: [x, y, floor.height_at(x, y)], yaw, model });
+            && clear_of(keeps.blocks, floor.height_at(x, y), [x, y], CLEAR_OF_BOXES_M);
+        let way = if clear { nearest_way(keeps.ways, [x, y]) } else { None };
+        if !clear || way.is_some_and(|(_, off)| off < OFF_WAYS_M) {
+            return None;
+        }
+        let model = model_of(&style, seed);
+        let Model { normal, .. } = MODELS[model];
+        let at = [x, y, floor.height_at(x, y)];
+        let turned =
+            |to: [f64; 2]| Entrance { at, yaw: bearing([x, y], to) - libm::atan2(normal[0], normal[2]), model };
+        // Its door off the ways too, and its facade round the door clear of every box.
+        let door_clear = |entrance: &Entrance| {
+            let door = entrance.door().0;
+            nearest_way(keeps.ways, door).is_none_or(|(_, off)| off >= OFF_WAYS_M)
+                && clear_of(keeps.blocks, floor.height_at(door[0], door[1]), door, FACADE_M)
+        };
+        let by_way = way.filter(|&(_, off)| off <= NEAR_WAY_M).and_then(|(point, _)| {
+            Some(turned(point))
+                .filter(|entrance| door_clear(entrance) && walked(floor, dry, keeps.blocks, entrance.door().0, point))
+        });
+        if beside {
+            return by_way;
+        }
+        by_way.or_else(|| Some(turned(middle)).filter(door_clear))
+    };
+    let in_bounds = |nth: u32| {
+        let x = west + dice.roll(Purpose::Patrol, nth * 2) * (east - west);
+        Some([x, north + dice.roll(Purpose::Patrol, nth * 2 + 1) * (south - north)])
+    };
+    let by_ways = |nth: u32| {
+        let roll = |part: u32| dice.roll(Purpose::Patrol, BESIDE_ROLLS + nth * 3 + part);
+        beside_ways(keeps.ways, [roll(0), roll(1), roll(2)])
+    };
+    let draw = |points: &dyn Fn(u32) -> Option<[f64; 2]>, [first, tries]: [u32; 2], beside, found: &mut Vec<_>| {
+        for nth in first..first + tries {
+            if found.len() >= dungeons.len() {
+                break;
+            }
+            if let Some(entrance) = points(nth).and_then(|point| stood(point, beside, found)) {
+                found.push(entrance);
+            }
+        }
+    };
+    let mut fullest: Vec<Entrance> = Vec::with_capacity(dungeons.len());
+    if keeps.ways.is_empty() {
+        draw(&in_bounds, [0, RING_TRIES], false, &mut fullest);
+        return fullest;
+    }
+    for order in 0..ORDERS {
+        let mut found = Vec::with_capacity(dungeons.len());
+        draw(&by_ways, [order * TRIES, TRIES], true, &mut found);
+        if found.len() > fullest.len() {
+            fullest = found;
+        }
+        if fullest.len() == dungeons.len() {
+            return fullest;
         }
     }
-    found
+    let mut alone = Vec::with_capacity(dungeons.len());
+    draw(&in_bounds, [0, RING_TRIES], false, &mut alone);
+    draw(&in_bounds, [RING_TRIES, RING_TRIES], false, &mut fullest);
+    if alone.len() > fullest.len() { alone } else { fullest }
 }
 
 impl Room {
+    /// What this room's entrances keep clear of: its boxes, `ring`, `spawns` and its landing zones, `spots` and its
+    /// foes' sites and patrol beacons, and its ways, as its node's file set them before its entrances.
+    pub(crate) fn keeps<'a>(&'a self, ring: &'a [[f64; 2]], spawns: &[[f64; 2]], spots: &[[f64; 2]]) -> Keeps<'a> {
+        let sites = self.foe_sites.iter().map(|site| site.at);
+        Keeps {
+            blocks: &self.blocks,
+            ring,
+            landings: spawns.iter().chain(&self.landings).copied().collect(),
+            spots: spots.iter().copied().chain(sites).chain(self.beacons.iter().copied()).collect(),
+            ways: &self.quests.paths,
+        }
+    }
+
     /// A patrol's entrances, its dungeons' in their order, or an Elite Dungeon's node's one; none in any other room.
     #[must_use]
     pub fn entrances(&self) -> &[Entrance] {
@@ -216,7 +366,8 @@ impl Room {
     pub fn lay_elite_entrance(&mut self, node: &str) {
         let (Some(section), Some(elite)) = (&self.section, crate::elite_laid(node)) else { return };
         let dry = |x: f64, y: f64| dry(&self.floor, x, y);
-        self.entrances = laid(node, &[elite], &self.floor, &dry, &self.blocks, &section.ring, &section.spawns, &[]);
+        let keeps = self.keeps(&section.ring, &section.spawns, &[]);
+        self.entrances = laid(node, &[elite], &self.floor, &dry, &keeps);
     }
 
     /// A new player standing BEFORE_DOOR_M before the door of the entrance numbered `number`, facing away from it, as

@@ -28,6 +28,8 @@ code:
   - client/src/heldmap/mapLayout.ts#handsCover
   - client/src/heldmap/mapKey.ts#keyPlace
   - client/src/game/worldShown.ts#worldShown
+  - client/src/heldmap/zoneMap.ts#paintZoneMap
+  - client/src/heldmap/zoneMap.ts#zoneView
   - client/src/game/worldShown.ts#offCoast
   - client/src/overworld/seaRoute.ts#COURSE_POINTS
   - client/src/game/landMap.ts#landSheetOf
@@ -305,6 +307,21 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     faint or inked one (a passage web's) keyed by none; the player's arrow, "You", then "Your company" and "Other
     players" while the map shows one; under them a bar of the ground's length at the map's zoom ("25 m").
   - **Other land** (an island's): its ground, edge and landing.
+
+## The landing zones' map
+
+A patrol zone's tile on the island's screen opens its landing zones' map
+([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]; [[Interface]], "The island's tiles"):
+the map on land as above, lying flat in the panel rather than held (`zoneMap.ts`).
+
+- **The same sheet**, read by `landSheetOf` off the ground as the game keeps it as the map opens (from the sea, the
+  land's grid, so its relief reads softer than on foot), painted by `paintLand` in the same inks, its table hidden.
+- **On the same parchment**: the forge's painting cut at its sheet, laid under the ink as the held map lays its words
+  over it; the paper's tone until it has come.
+- **The whole zone**: the view holds the ring whole within the map, a twentieth of the map left round it each way,
+  and the parchment's torn edge bare as the gauntlets' map leaves it.
+- **Only the landing zones**: of the marks only each landing zone's chevrons, and of the names only theirs, each
+  beside its mark; the lit one ringed in the route's red-brown. No arrow: the player is not on the land.
 
 ## Limits
 

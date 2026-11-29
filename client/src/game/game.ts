@@ -33,7 +33,7 @@ import { islePlanWorker } from '../network/islePlans.ts';
 import { islesDrawing } from './islesDrawing.ts';
 import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
-import { islandScreen } from './islandPanel.ts';
+import { islandScreen, zoneMapOf } from './islandPanel.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
@@ -544,7 +544,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const island = islandScreen({
     ...{ landmass: () => playing.landmass, sea: () => playing.sea, facts: screens.facts },
     named: (id) => world.nodes.find((node) => node.id === id)?.name ?? id,
-    dungeonName: screens.dungeonName,
+    ...{ dungeonName: screens.dungeonName, zoneMap: zoneMapOf(store, () => playing.landmass, groundAt) },
     chosen: () => (playing.flow.mode === 'landing' ? playing.flow.chosen : null),
     choose: (node) => change({ kind: 'choose', node }),
     back: () => (playing.sea?.view.backToSea(), change({ kind: 'back' })),

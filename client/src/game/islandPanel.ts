@@ -31,6 +31,10 @@ import { CREST_SPOTS, type Scene, sceneSheet, TEXEL } from './islandArt.ts';
 import { rgbaOf } from '../art/sheet.ts';
 import { drawCrest } from './playlistCrest.ts';
 import { scrolledNode } from './playlistParts.ts';
+import type { ForgeStore } from '../forge/store.ts';
+import type { LandSheet } from '../heldmap/landSheet.ts';
+import { parchmentOf } from '../heldmap/zoneMap.ts';
+import { landSheetOf } from './landMap.ts';
 import type { Landmass } from './landmass.ts';
 import type { Sea } from './sea.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -402,6 +406,12 @@ export interface IslandGame {
   readonly named: (id: string) => string;
   /** A dungeon's name by its seed and its style's key, as the rooms name it. */
   readonly dungeonName?: (seed: number, style: string) => string;
+  /** A patrol zone's map to land on, as the held map shows the land: its sheet, read once as the map opens, and the
+   *  held map's parchment. */
+  readonly zoneMap: {
+    readonly sheet: (node: NodeInfo) => LandSheet;
+    readonly parchment: () => OffscreenCanvas | null;
+  };
   readonly choose: (id: string) => void;
   readonly back: () => void;
   readonly does: {
@@ -413,6 +423,16 @@ export interface IslandGame {
   };
 }
 
+/** A patrol zone's map to land on from `store`'s parchment and the land as `landmass` and `heightAt` give it, read as
+ *  the held map reads the land the player stands on (helmControls.ts). */
+export function zoneMapOf(
+  store: Pick<ForgeStore, 'strip'>,
+  landmass: () => Pick<Landmass, 'plan' | 'drawnPlan' | 'layouts' | 'view'>,
+  heightAt: (x: number, y: number) => number | null,
+): IslandGame['zoneMap'] {
+  return { sheet: (node) => landSheetOf(node, landmass(), heightAt), parchment: parchmentOf(store) };
+}
+
 /** The island's tiles as the game shows them while a landing is chosen, and what Enter does: the lit tile's press,
  *  the first place's while none is lit. A patrol zone with landing zones opens its map in the tiles' place
  *  (`landingZones.ts`), where Enter lands at the zone lit and Escape closes it back to the tiles. */
@@ -421,9 +441,11 @@ export function islandScreen(game: IslandGame): {
   readonly act: (id: string | null) => void;
   readonly back: () => boolean;
 } {
-  /** The patrol zone whose map stands open to choose a landing zone on, by its id, and the zone lit for Enter. */
+  /** The patrol zone whose map stands open to choose a landing zone on, by its id, the zone lit for Enter, and its
+   *  sheet as read when its map opened. */
   let zoning: string | null = null;
   let zone = 0;
+  let zoneSheet: { readonly id: string; readonly sheet: LandSheet } | null = null;
   const panelNow = (): IslandPanel | null => {
     const sea = game.sea();
     if (!sea) return null;
@@ -448,7 +470,7 @@ export function islandScreen(game: IslandGame): {
     if (entry.act.does === 'land') {
       const node = landmass.nodes.find((each) => each.id === entry.id);
       if (!landsByMap(node)) return landAt(entry.id);
-      [zoning, zone] = [entry.id, 0];
+      [zoning, zone, zoneSheet] = [entry.id, 0, null];
       return;
     }
     if (entry.act.does === 'depths') return game.does.depths(entry as DepthsEntry);
@@ -467,7 +489,9 @@ export function islandScreen(game: IslandGame): {
           land: (chose: number) => landAt(node.id, chose),
           close,
         };
-        return landingsNode(ui, node, zone, acts);
+        // Read once each time the map opens, off the ground as the game keeps it then.
+        if (zoneSheet?.id !== node.id) zoneSheet = { id: node.id, sheet: game.zoneMap.sheet(node) };
+        return landingsNode(ui, node, { sheet: zoneSheet.sheet, parchment: game.zoneMap.parchment() }, zone, acts);
       }
       const landmass = game.landmass();
       const harbour = landmass.plan && !landmass.plan.ruined ? landmass.plan.harbour : null;

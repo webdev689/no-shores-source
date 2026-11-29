@@ -1,7 +1,8 @@
 //! A patrol zone's landing is a safe place to arrive: on continent 1's patrol zones as the bake makes them, a player
 //! who stands a minute where they land, or at any of its landing zones, is never struck, and the zone's garrison
-//! still stands beyond it.
+//! still stands beyond it. Its dungeons' entrances stand beside its ways, never on them.
 
+use combat::sight::{apart, bearing, off};
 use movement::Block;
 use room::{EventKind, Floor, NodeKind, Room, Section};
 use std::path::Path;
@@ -49,14 +50,42 @@ fn a_player_standing_where_they_land_in_a_patrol_zone_is_never_struck() {
     }
 }
 
+/// A patrol zone's room as its node's file opens it (`room-wasm`'s `open_node`): its places, foes' sites, ways,
+/// landing zones and beacons set before its patrol lays its dungeons' entrances.
+fn patrol_room(node: &bake::NodeFile) -> Room {
+    let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
+    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+    let floor = Floor::land(node.ground.clone());
+    let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, None));
+    let place =
+        |place: &bake::Place| gear::quests::Place { name: place.name.clone(), at: place.at, radius: place.radius };
+    room.set_places(node.places.iter().map(place).collect());
+    room.set_foe_sites(&node.foes);
+    room.set_paths(node.paths.clone());
+    room.set_landings(&node.landings.iter().map(|landing| landing.at).collect::<Vec<_>>());
+    room.set_beacons(node.beacons.clone());
+    room.start_patrol(&node.id, 0, &node.resources);
+    room
+}
+
+/// How far a point lies from the nearest of a node's ways, metres, and the nearest point on it.
+fn off_ways(paths: &[Vec<[f64; 2]>], at: [f64; 2]) -> (f64, [f64; 2]) {
+    let on = |from: [f64; 2], to: [f64; 2]| {
+        let (east, south) = (to[0] - from[0], to[1] - from[1]);
+        let length = east * east + south * south;
+        let share = (((at[0] - from[0]) * east + (at[1] - from[1]) * south) / length.max(1e-12)).clamp(0.0, 1.0);
+        let point = [from[0] + east * share, from[1] + south * share];
+        (apart(at, point), point)
+    };
+    let pairs = paths.iter().flat_map(|path| path.windows(2)).map(|pair| on(pair[0], pair[1]));
+    pairs.fold((f64::INFINITY, at), |nearest, each| if each.0 < nearest.0 { each } else { nearest })
+}
+
 #[test]
-fn a_patrol_zone_s_dungeon_entrances_stand_clear_of_every_box_with_room_to_come_out_before_each_door() {
+fn a_patrol_zone_s_dungeon_entrances_stand_beside_its_ways_clear_of_them_and_of_every_box() {
     for node in nodes().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
-        let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
-        let floor = Floor::land(node.ground.clone());
-        let mut room = Room::garrisoned(floor, blocks.clone(), section, node.kind, (&node.id, None));
-        room.start_patrol(&node.id, 0, &node.resources);
+        let room = patrol_room(node);
         assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "{}: each dungeon its entrance", node.id);
         for (number, entrance) in room.entrances().iter().enumerate() {
             let ground = node.ground.height_at(entrance.at[0], entrance.at[1]);
@@ -66,6 +95,25 @@ fn a_patrol_zone_s_dungeon_entrances_stand_clear_of_every_box_with_room_to_come_
                 east * east + south * south <= 64.0 && block.top > ground + 0.5 && block.bottom < ground + 2.5
             });
             assert!(near.is_none(), "{}: entrance {number} stands at {:?} by a box {near:?}", node.id, entrance.at);
+            // Its facade round its door, some 9.5 m across each way, stands in no box either.
+            let (door, _) = entrance.door();
+            let below = node.ground.height_at(door[0], door[1]);
+            let into = blocks.iter().find(|block| {
+                let east = (block.min_x - door[0]).max(door[0] - block.max_x).max(0.0);
+                let south = (block.min_y - door[1]).max(door[1] - block.max_y).max(0.0);
+                east * east + south * south <= 100.0 && block.top > below + 0.5 && block.bottom < below + 2.5
+            });
+            assert!(into.is_none(), "{}: entrance {number}'s facade runs into {into:?}", node.id);
+            // Off every track and footpath, its facade and all, yet seen from one: its door faces it.
+            let ((door, facing), at) = (entrance.door(), [entrance.at[0], entrance.at[1]]);
+            let ((away, point), (door_away, _)) = (off_ways(&node.paths, at), off_ways(&node.paths, door));
+            assert!((15.0..=60.0).contains(&away) && door_away >= 15.0, "{}: entrance {number} {away} m off", node.id);
+            assert!(off(facing, bearing(at, point)) < 1e-6, "{}: entrance {number} faces its way", node.id);
+            let landings = node.landings.iter().map(|landing| landing.at).chain(node.spawns.iter().copied());
+            let spots = node.beacons.iter().chain(&node.foes).chain(&node.resources);
+            let from = |spot: [f64; 2]| apart(spot, at);
+            assert!(landings.map(from).all(|apart| apart >= 60.0), "{}: entrance {number} by a landing", node.id);
+            assert!(spots.copied().map(from).all(|apart| apart >= 40.0), "{}: entrance {number} by a spot", node.id);
         }
     }
 }

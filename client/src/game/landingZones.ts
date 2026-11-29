@@ -1,6 +1,10 @@
-// A patrol zone's landing zones, chosen on its map as its island tile opens it, in the tiles' place: its section, its
-// ways and its places, and a beacon fire at each landing zone; a click on a fire, or Enter on the one lit, lands there
-// (the decision "The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It").
+// A patrol zone's landing zones, chosen on its map as its island tile opens it, in the tiles' place: the held map's
+// own map of the zone on its parchment, with no table and none of its marks but the landing zones, each named; a
+// click on one, or Enter on the one lit, lands there (the decisions "The Saltgrass Downs Plays as Destiny 2's EDZ,
+// Its Three Landing Zones Spread Across It" and "The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a
+// Road").
+import { type SheetZone, onParchment, paintZoneMap, PARCHMENT_WIDE, zoneInk, zoneView } from '../heldmap/zoneMap.ts';
+import type { LandSheet } from '../heldmap/landSheet.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -9,21 +13,10 @@ import { DIM } from './hudPieces.ts';
 import { hudPress, said } from './hudParts.ts';
 import type { NodeInfo } from './worldData.ts';
 
-type Point = readonly [number, number];
-
 /** Where the panel stands, as the tiles do (in from each side, under the place's name), the room it leaves under the
- *  map for its words and presses, and the map's widest, pixels. */
-const ROOM = { side: 24, top: 104, foot: 190, widest: 720 } as const;
-/** The map's land, its edge, its ways and places, and a fire's cairn and flame. */
-const INK = {
-  land: '#2a3527',
-  edge: '#8a6a3a',
-  way: 'rgba(214,196,150,0.45)',
-  place: '#7d8794',
-  cairn: '#9a9488',
-  flame: '#ff9a3c',
-} as const;
-/** A fire's press across, pixels. */
+ *  map for its words and presses, and the parchment's widest, pixels. */
+const ROOM = { side: 24, top: 104, foot: 190, widest: 960 } as const;
+/** A landing zone's press across, pixels. */
 const MARK_PX = 30;
 
 /** What the landing zones' panel does: light a zone for Enter, land at one, and close it back to the tiles. */
@@ -33,32 +26,49 @@ export interface ZoneActs {
   readonly close: () => void;
 }
 
+/** What the zone's map is painted from: the land's sheet of the zone, as the held map reads it, and the held map's
+ *  parchment once it has come. */
+export interface ZoneArt {
+  readonly sheet: LandSheet;
+  readonly parchment: OffscreenCanvas | null;
+}
+
 /** Whether a node is landed at from its map, at one of its landing zones: a patrol zone with more than one. */
 export const landsByMap = (node: Pick<NodeInfo, 'landings'> | undefined): boolean => (node?.landings?.length ?? 0) > 1;
 
-/** The bounds of a ring, west, north, east, south. */
-function boundsOf(ring: readonly Point[]): readonly [number, number, number, number] {
-  const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
-  return [Math.min(...eastings), Math.min(...southings), Math.max(...eastings), Math.max(...southings)];
+/** The fonts' loading now, in the game's worker or a page, so the map is painted again once its face has come. */
+const fontsNow = () => {
+  const fonts = (globalThis as { fonts?: FontFaceSet }).fonts ?? globalThis.document?.fonts;
+  return fonts?.status ?? 'loaded';
+};
+
+/** The parchment's size, pixels: as wide as the screen leaves room for, up to `ROOM.widest`, and short enough to
+ *  leave room for its words and presses. */
+function parchmentSize(ui: Interface): { readonly width: number; readonly height: number } {
+  const wide = Math.max(160, Math.min(ROOM.widest, ui.size.width - 2 * ROOM.side - 40));
+  const tall = Math.max(120, ui.size.height - ROOM.top - ROOM.foot);
+  const width = Math.min(wide, tall * PARCHMENT_WIDE);
+  return { width: Math.round(width), height: Math.round(width / PARCHMENT_WIDE) };
 }
 
-/** The zone's map over the view: its name, the map with a fire's press at each landing zone (`lit` ringed in brass),
- *  the lit zone's name, and the presses to land there and to go back to the tiles. */
-export function landingsNode(ui: Interface, node: NodeInfo, lit: number, acts: ZoneActs): Node {
-  const zones = node.landings ?? [];
-  const [west, north, east, south] = boundsOf(node.ring.length > 2 ? node.ring : zones.map((zone) => zone.at));
-  const [spanX, spanY] = [Math.max(east - west, 1), Math.max(south - north, 1)];
-  const widest = Math.min(ROOM.widest, ui.size.width - 2 * ROOM.side - 40);
-  const scale = Math.min(widest / spanX, Math.max(160, ui.size.height - ROOM.top - ROOM.foot) / spanY);
-  const [width, height] = [Math.round(spanX * scale), Math.round(spanY * scale)];
-  const onMap = ([x, y]: Point): [number, number] => [((x - west) / spanX) * width, ((y - north) / spanY) * height];
+/** The zone's map over the view: its name, the held map's map of it with a press at each landing zone (`lit`
+ *  ringed), and the presses to land there and to go back to the tiles. */
+export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: number, acts: ZoneActs): Node {
+  const { sheet, parchment } = art;
+  const zones: SheetZone[] = (node.landings ?? []).map((zone) => ({
+    name: zone.name,
+    at: [zone.at[0] - sheet.origin[0], zone.at[1] - sheet.origin[1]],
+  }));
+  const { width, height } = parchmentSize(ui);
+  const ink = zoneInk(width, height);
+  const view = zoneView(sheet, ink);
   const keyed = ui.keyFocused && zones.some((_zone, number) => ui.focused(`landing-zone:${number}`));
-  const fires = zones.map((zone, number): Node => {
+  const presses = zones.map((zone, number): Node => {
     const id = `landing-zone:${number}`;
     if (ui.clicked(id) || (ui.focused(id) && !ui.keyFocused)) ui.focusOn(null);
     if (ui.clicked(id)) acts.land(number);
     if ((keyed ? ui.focused(id) : ui.hovered(id)) && number !== lit) acts.choose(number);
-    const [x, y] = onMap(zone.at);
+    const [x, y] = onParchment(view, ink, zone.at);
     return {
       id,
       press: true,
@@ -68,48 +78,9 @@ export function landingsNode(ui: Interface, node: NodeInfo, lit: number, acts: Z
       float: { to: 'parent', x: Math.round(x - MARK_PX / 2), y: Math.round(y - MARK_PX / 2) },
     };
   });
-  const draw = (context: OffscreenCanvasRenderingContext2D) => {
-    context.beginPath();
-    node.ring.forEach((point, place) => context[place ? 'lineTo' : 'moveTo'](...onMap(point)));
-    context.closePath();
-    context.fillStyle = INK.land;
-    context.fill();
-    context.strokeStyle = INK.edge;
-    context.lineWidth = 1.5;
-    context.stroke();
-    context.strokeStyle = INK.way;
-    context.lineWidth = 2;
-    for (const path of node.paths ?? []) {
-      context.beginPath();
-      path.forEach((point, place) => context[place ? 'lineTo' : 'moveTo'](...onMap(point)));
-      context.stroke();
-    }
-    context.fillStyle = INK.place;
-    for (const place of node.places ?? []) {
-      const [x, y] = onMap(place.at);
-      context.beginPath();
-      context.arc(x, y, 3, 0, Math.PI * 2);
-      context.fill();
-    }
-    zones.forEach((zone, number) => {
-      const [x, y] = onMap(zone.at);
-      // A low cairn, a flame over it, and the lit one ringed.
-      context.fillStyle = INK.cairn;
-      context.fillRect(x - 6, y + 1, 12, 5);
-      context.fillStyle = INK.flame;
-      context.beginPath();
-      context.moveTo(x, y - 9);
-      context.lineTo(x + 5, y + 1);
-      context.lineTo(x - 5, y + 1);
-      context.fill();
-      if (number !== lit) return;
-      context.strokeStyle = TONES.brass;
-      context.lineWidth = 2;
-      context.beginPath();
-      context.arc(x, y - 1, 13, 0, Math.PI * 2);
-      context.stroke();
-    });
-  };
+  const key = `landing zones ${node.id} ${lit} ${width}x${height} ${parchment ? 'parchment' : 'paper'} ${fontsNow()}`;
+  const draw = (context: OffscreenCanvasRenderingContext2D, across: number, down: number) =>
+    paintZoneMap(context, { width: across, height: down }, { width, height }, [sheet, zones], lit, parchment);
   return {
     id: 'landings-panel',
     solid: true,
@@ -124,20 +95,12 @@ export function landingsNode(ui: Interface, node: NodeInfo, lit: number, acts: Z
     children: [
       said(node.name, { size: 2, colour: TONES.brass }),
       said('Choose where to land', { colour: DIM }),
-      {
-        width,
-        height,
-        children: [
-          { width, height, picture: { key: `landing zones ${node.id} ${lit} ${width}x${height}`, source: { draw } } },
-          ...fires,
-        ],
-      },
+      { width, height, children: [{ width, height, picture: { key, source: { draw } } }, ...presses] },
       {
         width: 'grow',
         gap: 14,
         alignY: 'center',
         children: [
-          said(zones[lit]?.name ?? '', { colour: TONES.brass }),
           { width: 'grow' },
           hudPress(ui, 'landings-land', `Land  ${boundWord('confirm')}`, () => acts.land(lit)),
           hudPress(ui, 'landings-back', `Back  ${noKey()}`, acts.close),
