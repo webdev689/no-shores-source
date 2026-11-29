@@ -7,8 +7,6 @@ import { Input, keyUpNameOf } from '../player/input.ts';
 import { newPlayer } from '../player/player.ts';
 import { askedView } from '../player/playerCamera.ts';
 import { Walker } from '../player/walker.ts';
-import { RoomThread } from '../network/roomThread.ts';
-import { RoomConnection } from '../network/roomConnection.ts';
 import { MarkView } from '../ships/markView.ts';
 import { HULL_NAMES } from '../ships/hulls.ts';
 import { sailedShip } from './sailedShip.ts';
@@ -61,10 +59,11 @@ import { PassageGame } from './passages/passageGame.ts';
 import { piecesDrawer } from './passages/pieceView.ts';
 import { Sea } from './sea.ts';
 import { sailOrTravel } from './seaTravel.ts';
+import { seaJoin } from './seaJoin.ts';
 import { SeaWord } from './seaWord.ts';
 import { seaPointer } from './seaPointer.ts';
 import { firstAnchorage } from './seaLaw.ts';
-import { arrivalAt, type NodeInfo, portsOf } from './worldData.ts';
+import { arrivalAt, type NodeInfo } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
 import { returnToShip } from './toShip.ts';
@@ -275,28 +274,13 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     dungeons.forget(); // once aboard, as `goInto` once arrived: a failed return's way back finds the dungeon drawn
   };
 
-  /** The sea room every voyage sails in, joined: online the server's, at Normal whatever tier the voyage set out at
-   *  (the seas have no other for now), the tier setting only the places it lands at, and aboard the ship of the company
-   *  member named `aboard` where the player travels with them; playing alone, the same room in the rooms' worker. */
-  let aboard: string | null = null;
-  const enterSea = async () => {
-    const ports = portsOf(world.cities);
-    await playing.sea?.enterRoom(
-      rooms
-        ? async (snapshot, gear) =>
-            RoomConnection.open(
-              rooms('sea') + (aboard === null ? '' : `?aboard=${encodeURIComponent(aboard)}`),
-              snapshot,
-              (said) => {
-                gear(said);
-                quests.hear(said);
-              },
-              await session(),
-            )
-        : async (snapshot, gear) =>
-            RoomThread.openSea(await roomModule, world.layoutText, snapshot, undefined, ports, 0, gear),
-    );
-  };
+  let aboard: string | null = null; // the company member whose ship the player sails aboard, if any
+  const enterSea = seaJoin(
+    playing,
+    boot,
+    (said) => quests.hear(said),
+    () => aboard,
+  );
 
   /** Walks ashore on `held` on the sea's `word` for it, at the voyage's tier; online its room is joined by its name. */
   const isleFoot = (held: IsleHeld, word: string | null) =>
