@@ -359,14 +359,12 @@ impl Sea {
     }
 
     /// Holds a course asked before the keeper answered for the player, the last one asked; whether it was held. An
-    /// empty course (a stop, or a Face's turn) keeps the one held: there is no ship yet to stop.
+    /// empty course (a stop, or a Face's turn) drops the one held, so a ship stopped before it was at sea stays put.
     pub(super) fn hold_course(&mut self, player: PlayerId, points: &[[f64; 2]], pace: u16) -> bool {
         let Some(held) = self.harbour.awaiting.as_mut().and_then(|awaiting| awaiting.get_mut(&player)) else {
             return false;
         };
-        if !points.is_empty() {
-            *held = Some((points.to_vec(), pace));
-        }
+        *held = (!points.is_empty()).then(|| (points.to_vec(), pace));
         true
     }
 

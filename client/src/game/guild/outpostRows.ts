@@ -112,7 +112,7 @@ export function strongboxNodes(
   const held =
     rate > 0
       ? `${counted(box)} / ${counted(rate * STRONGBOX_HOURS)} Aurem · ${counted(rate)} an hour`
-      : `${counted(box)} Aurem, with no Counting House to fill it more`;
+      : `${counted(box)} Aurem · no Counting House`;
   return [
     label('Strongbox', size),
     rowNode(
@@ -177,7 +177,7 @@ export function hornNodes(
   if (sounds && ui.clicked(HORN_ID)) acts.room({ kind: ASKS.outpostHorn });
   return [
     label('War Horn', size),
-    words(`Tier ${horn.tier}: sounded once a week, it calls the guild boss to the muster ground.`, size, INK.faint, {
+    words(`Tier ${horn.tier}: once a week, it calls the guild boss to the muster ground.`, size, INK.faint, {
       wrap: true,
     }),
     sounded

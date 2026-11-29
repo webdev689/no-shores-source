@@ -196,6 +196,8 @@ fn the_sea_takes_a_course_refuses_one_across_land_and_shows_each_ship() {
     let off_the_steps = protocol::course_bytes(&[[50_000.0, 150_000.0]], 3);
     assert_eq!(input(second, &off_the_steps), TOO_SOON, "one course each half second, dropped as a flood");
     assert_eq!(input(second, b"no course"), NOT_AN_INPUT);
+    let land = protocol::input_bytes(&room::Input { sequence: 900, ..room::Input::default() });
+    assert_eq!(input(second, &land), REFUSED, "a deck's input sent before the page heard it stepped off: dropped");
     assert_eq!(input(second, &protocol::chase_bytes(3)), TAKEN, "a chase is taken, whoever it is");
     assert_eq!(input(second, &protocol::chase_bytes(0)), TAKEN, "and let go");
     for _ in 0..room::sea::COURSE_EVERY_TICKS {
@@ -549,7 +551,7 @@ fn a_patrols_room_is_joined_before_an_entrance_and_sends_its_entrances() {
 fn a_node_says_why_its_gate_shuts_to_a_kept_character_or_a_new_one() {
     assert!(open_node(node_file().to_string().as_bytes()));
     assert!(set_difficulty(1));
-    assert_eq!(shut(0, b""), "This place opens after the prologue.");
+    assert_eq!(shut(0, b""), "Opens after the prologue.");
     let mut past = gear::Character::starting();
     past.story.prologue = true;
     assert_eq!(shut(0, past.to_json().as_bytes()), "Elite seas open at level 10.");

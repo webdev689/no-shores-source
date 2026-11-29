@@ -269,12 +269,134 @@ fn defines_method(after: &str) -> bool {
 }
 
 /// Whether `source`, a file at `path`, holds `symbol`: defined there for Rust, scripts and Python, named anywhere
-/// else.
+/// else. A Rust field or variant is defined only in its type's body.
 fn holds_symbol(path: &str, source: &str, symbol: &str) -> bool {
     let Some(language) = language_of(path) else { return contains_word(source, symbol) };
-    defining_lines(source, language)
-        .iter()
-        .any(|line| after_keyword(line, symbol, language) || starts_defining(line, symbol, language))
+    let lines = defining_lines(source, language);
+    let bodies = match language {
+        Language::Rust => in_type_bodies(source),
+        Language::Script | Language::Python => vec![true; lines.len()],
+    };
+    lines.iter().zip(bodies).any(|(line, in_body)| {
+        after_keyword(line, symbol, language) || in_body && starts_defining(line, symbol, language)
+    })
+}
+
+/// What a Rust block is the body of: a struct's or a union's (or an enum variant's) fields, an enum's variants, or
+/// anything else, where a name at a line's start is a call's argument or a struct literal's field.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Body {
+    Fields,
+    Variants,
+    Other,
+}
+
+/// For each line of a Rust source, whether it starts directly in a type's body: a struct's, a union's, an enum's or
+/// an enum variant's. Comments, strings and character literals are passed over, so their braces open nothing.
+fn in_type_bodies(source: &str) -> Vec<bool> {
+    let in_body = |bodies: &[Body]| bodies.last().is_some_and(|body| *body != Body::Other);
+    let mut lines = vec![false];
+    let mut bodies: Vec<Body> = Vec::new();
+    let mut header = String::new();
+    let chars: Vec<char> = source.chars().collect();
+    let mut at = 0;
+    // Passes over a comment or a literal from `from` to `end`, counting the lines it crosses.
+    let pass = |from: usize, end: usize, bodies: &[Body], lines: &mut Vec<bool>| {
+        let crossed = chars[from..end.min(chars.len())].iter().filter(|ch| **ch == '\n').count();
+        lines.extend(std::iter::repeat_n(in_body(bodies), crossed));
+        end
+    };
+    while let Some(&ch) = chars.get(at) {
+        at += 1;
+        let next = chars.get(at).copied();
+        match ch {
+            '/' if next == Some('/') => {
+                at += chars[at..].iter().position(|each| *each == '\n').unwrap_or(chars.len() - at);
+            }
+            '/' if next == Some('*') => {
+                let mut depth = 0_usize;
+                let mut end = at - 1;
+                while end < chars.len() {
+                    match (chars[end], chars.get(end + 1)) {
+                        ('/', Some('*')) => (depth, end) = (depth + 1, end + 2),
+                        ('*', Some('/')) if depth == 1 => {
+                            end += 2;
+                            break;
+                        }
+                        ('*', Some('/')) => (depth, end) = (depth - 1, end + 2),
+                        _ => end += 1,
+                    }
+                }
+                at = pass(at, end, &bodies, &mut lines);
+            }
+            '"' => {
+                let raw = raw_hashes(&chars[..at - 1]);
+                let closing: Vec<char> =
+                    std::iter::once('"').chain(std::iter::repeat_n('#', raw.unwrap_or(0))).collect();
+                let mut end = at;
+                while end < chars.len()
+                    && !(chars[end..].starts_with(&closing) && (raw.is_some() || !escaped(&chars, end)))
+                {
+                    end += 1;
+                }
+                at = pass(at, end + closing.len(), &bodies, &mut lines);
+            }
+            '\'' if next == Some('\\') => {
+                at += 2;
+                at += chars
+                    .get(at..)
+                    .and_then(|rest| rest.iter().position(|each| *each == '\''))
+                    .map_or(0, |end| end + 1);
+            }
+            '\'' if chars.get(at + 1) == Some(&'\'') => at += 2,
+            '{' => {
+                let body = if names_a_type(&header, "enum") {
+                    Body::Variants
+                } else if names_a_type(&header, "struct")
+                    || names_a_type(&header, "union")
+                    || bodies.last() == Some(&Body::Variants)
+                {
+                    Body::Fields
+                } else {
+                    Body::Other
+                };
+                bodies.push(body);
+                header.clear();
+            }
+            '}' => {
+                bodies.pop();
+                header.clear();
+            }
+            ';' => header.clear(),
+            '\n' => {
+                lines.push(in_body(&bodies));
+                header.push(' ');
+            }
+            _ => header.push(ch),
+        }
+    }
+    lines
+}
+
+/// The `#`s of a raw string (`r"..."`, `br#"..."#`) whose opening quote follows `before`; none for a plain string,
+/// whose backslashes escape.
+fn raw_hashes(before: &[char]) -> Option<usize> {
+    let hashes = before.iter().rev().take_while(|ch| **ch == '#').count();
+    let prefix = &before[..before.len() - hashes];
+    let word: String = prefix.iter().rev().take_while(|ch| is_name_char(**ch)).collect();
+    ["r", "rb", "rc"].contains(&word.as_str()).then_some(hashes)
+}
+
+/// Whether the character at `at` follows an odd run of backslashes, so it is escaped.
+fn escaped(chars: &[char], at: usize) -> bool {
+    chars[..at].iter().rev().take_while(|ch| **ch == '\\').count() % 2 == 1
+}
+
+/// Whether a block's header (its text since the last `;`, `{` or `}`) defines a `keyword` (`struct`, `enum`,
+/// `union`) by name: the keyword as a word of its own, a name after it.
+fn names_a_type(header: &str, keyword: &str) -> bool {
+    let words: Vec<&str> = header.split_whitespace().collect();
+    words.windows(2).any(|pair| pair[0] == keyword && pair[1].starts_with(|ch: char| ch.is_alphabetic() || ch == '_'))
 }
 
 /// A note's lines past the width limit, with their 1-based line and width. Front matter, fenced code, table rows and

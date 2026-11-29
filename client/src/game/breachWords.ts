@@ -33,7 +33,7 @@ const TEACHING: Readonly<Record<number, string>> = {
   [ENCOUNTER.waking]: 'Hold all three moorings to wake the Spire',
   [ENCOUNTER.mending]: 'Keep the Penitents from the open seams',
   [ENCOUNTER.choir]: 'Break the bells in the order they woke',
-  [ENCOUNTER.ways]: 'Reach the Broken Stair unseen, all of you, and walk near a Watcher: it hears a sprint',
+  [ENCOUNTER.ways]: 'Reach the Broken Stair unseen, all of you. Watchers hear a sprint',
   [ENCOUNTER.shores]: 'Fell the Warden, then hold a mooring to open its rift',
   [ENCOUNTER.steward]: 'Ground the Lodestone at its feet, and call the order to the taken',
 };
@@ -104,7 +104,7 @@ export function gateBanner(
   const stones = `Moorings held ${held} of ${moorings.length}${claimed > 0 ? ` · ${claimed} claimed` : ''}`;
   const waking = ['The Waking', holding, tier, stones, revivesWords(seen.revives)].filter(Boolean).join(' · ');
   const objective = mine
-    ? `The gate is open to your company: enter at the gate`
+    ? 'The gate is open to your company: enter it'
     : seen.woken
       ? 'The Spire woke: the gate is open to its company'
       : seen.heldBy
@@ -363,8 +363,8 @@ export function unwrittenBy(before: BreachSeen | null, seen: BreachSeen): string
 /** Why the gate shut the player out of its company, in words: its company full, or Hard before the Breach is won at
  *  Normal. Under the tier's level it says no more: the room does not tell which tier the player came for. */
 export function shutOutWords(plan: BreachPlan, why: number): string {
-  if (why === SHUT_OUT.full) return 'The gate shut you out: your company holds eight already.';
-  if (why === SHUT_OUT.hard) return `The gate shut you out: Hard opens once ${inSentence(plan.name)} is won at Normal.`;
+  if (why === SHUT_OUT.full) return 'The gate shut you out: your company is full.';
+  if (why === SHUT_OUT.hard) return `The gate shut you out: win ${inSentence(plan.name)} at Normal to open Hard.`;
   return 'The gate shut you out.';
 }
 

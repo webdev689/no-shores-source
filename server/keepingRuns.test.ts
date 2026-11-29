@@ -290,7 +290,7 @@ test('a run is full by its four accounts: a member signing in again is kept, a f
   assert.equal(await keeper.signIn(5, tokens['Ada'] ?? '', now, here), true, 'Ada again, her old socket still open');
   assert.deepEqual(sent, [[1, undefined]], 'the old one sent away');
   assert.equal(await keeper.signIn(6, tokens['Eve'] ?? '', now, here), false);
-  assert.deepEqual(sent.at(-1), [6, 'This run is full.']);
+  assert.deepEqual(sent.at(-1), [6, 'Run full.']);
 });
 
 test('a run sends away a player whose kept body it cannot read, since it keeps no one unkept', async () => {

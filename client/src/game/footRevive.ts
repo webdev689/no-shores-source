@@ -112,7 +112,7 @@ export function fallenOf(
     return { ...waits, line: `${name} is reviving you  ${percentWords(reviving.progress)}` };
   }
   if (stands) return { ...waits, line: standsWords(stands, own.action.elapsed) };
-  if (word.revives === 0) return { ...waits, line: 'No revives left. You stay down for the rest of the run.' };
+  if (word.revives === 0) return { ...waits, line: 'No revives left. Down for the rest of the run.' };
   if (word.darkness) return { ...waits, line: 'Darkness zone. Only an ally can raise you.' };
   const left = Math.ceil(Math.max(0, RESPAWN_TICKS - own.action.elapsed) / 60);
   return { offered: true, canRespawn: left === 0, line: left > 0 ? `Respawn in ${left} s` : 'You fell.' };
@@ -122,7 +122,7 @@ export function fallenOf(
  *  or never of themselves, revived by the company while revives last. */
 function standsWords(stands: StandingAgain, elapsed: number): string {
   if (stands.ticks !== null) return `Standing again in ${Math.ceil(Math.max(0, stands.ticks - elapsed) / 60)} s`;
-  if (stands.revives === 0) return 'No revives left. You stand again once the encounter is won or your company falls.';
+  if (stands.revives === 0) return 'No revives left. You stand again when the encounter ends.';
   const left = stands.revives > 0 ? ` · ${stands.revives} revive${stands.revives === 1 ? '' : 's'} left` : '';
   return `A company member can revive you${left}`;
 }

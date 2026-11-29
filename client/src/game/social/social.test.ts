@@ -41,12 +41,12 @@ test('what is typed is answered: the commands listed, one that is none, /r with 
   assert.ok(shown().includes(HELP[0] ?? ''), 'the commands, listed');
   assert.equal(open(), true, 'the field stays open');
   say('/dance');
-  assert.match(shown(), /There is no \/dance command/);
+  assert.match(shown(), /No \/dance command/);
   say('/r hello');
-  assert.match(shown(), /No one has whispered to you yet\./);
+  assert.match(shown(), /No whispers yet\./);
   say('/w two words');
   say('/w no-one hi');
-  assert.match(shown(), /no-one is no player's name\./);
+  assert.match(shown(), /No player named no-one\./);
   say('hello');
-  assert.match(shown(), /You are playing alone: no one hears the chat\./);
+  assert.match(shown(), /Playing alone: no one hears the chat\./);
 });

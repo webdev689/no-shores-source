@@ -151,9 +151,7 @@ export function detailsNode(
             wrap: true,
             gap: 16,
             padding: [0, 18, 16, 18],
-            children: found.shown
-              ? pieces
-              : [{ text: { words: 'They have not played online yet.', colour: INK.faint } }],
+            children: found.shown ? pieces : [{ text: { words: 'Not played online yet.', colour: INK.faint } }],
           },
           { padding: [0, 18], children: [pressNode(DETAILS_BACK, 'Back', 'button', 'Esc', 1, { padding: [6, 14] })] },
         ],

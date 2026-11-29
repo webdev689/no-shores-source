@@ -5,7 +5,7 @@ import type { Node } from '../../ui/node.ts';
 import { Stack } from '../../ui/stack.ts';
 import { fakeInterface, laidOf, wordsOf } from '../../ui/uiForTests.ts';
 import { ACCOUNT_CHANGED } from '../gearScreen.ts';
-import { accountStep, creationOpen, lookStep } from './creation.ts';
+import { REFUSED, accountStep, creationOpen, lookStep } from './creation.ts';
 import { FIRST_LOOK, type Look } from './look.ts';
 
 const settle = async () => {
@@ -83,13 +83,17 @@ function drawn() {
 
 test('a Discord sign-in that came back is said once, with the offer to go on, and not as a refusal', async () => {
   page();
-  const { stack, frame, words, ui } = drawn();
+  const { stack, frame, words, ui, laid } = drawn();
   running(accountStep(stack, accounts(account({ guest: false, discord: true }), 'Signed in with Discord.'), ending()));
   frame();
   await settle();
   frame();
-  assert.ok(words().includes('You are signed in with Discord.'));
-  assert.ok(!words().includes('Signed in with Discord.'));
+  assert.equal(words().filter((each) => each === 'Signed in with Discord.').length, 1, 'said once, by the offer alone');
+  assert.deepEqual(
+    laid().filter((each) => each.node.text?.colour === REFUSED),
+    [],
+    'nothing said under the form as a refusal',
+  );
   assert.equal(ui.focusedId, 'creation-go-on', 'the way on takes the focus from an empty form');
 });
 
@@ -99,7 +103,7 @@ test('Discord linked to a named account is said with the offer, in one line', as
   running(accountStep(stack, accounts(account({ guest: false, username: 'Mack' }), 'Discord is linked.'), ending()));
   await settle();
   frame();
-  assert.ok(words().includes('Discord is linked. You are signed in as Mack.'));
+  assert.ok(words().includes('Discord is linked. Signed in as Mack.'));
 });
 
 test('a Discord sign-in that went nowhere is said under the form, as a refusal', async () => {
@@ -175,7 +179,7 @@ test('accounts that never answer are given up, and the way on without an account
   frame();
   assert.equal(node('creation-guest')?.disabled, false);
   assert.ok(words().includes('Go on without an account'));
-  assert.ok(words().includes('The accounts could not be reached.'));
+  assert.ok(words().includes('No answer. Try again.'));
 });
 
 test('playing alone, the step says so and goes on', async () => {
@@ -183,7 +187,7 @@ test('playing alone, the step says so and goes on', async () => {
   const { stack, press, words } = drawn();
   const ended = accountStep(stack, null);
   press('creation-go-on');
-  assert.ok(!words().includes('Your account'));
+  assert.ok(!words().includes('Account'));
   assert.deepEqual(await ended, { kind: 'alone' });
 });
 
@@ -208,7 +212,7 @@ test('every choice of the look redresses the figure at once, and Done ends the s
   press('creation-turn-right');
   assert.deepEqual(turned, [1]);
   assert.equal(listening('keydown'), 1, 'A and D turn the figure');
-  assert.ok(words().includes('Your character'));
+  assert.ok(words().includes('Character'));
   press('creation-done');
   const look = await chosen;
   assert.equal(look.hair?.colour, 'red');

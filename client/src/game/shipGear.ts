@@ -69,11 +69,11 @@ export const gearKindName = (kind: number): string => moduleOf(kind)?.name ?? ki
 
 /** Why the room refused an ask of its crew, past the gear's own refusals: answered one past each refusal's number. */
 const SHIP_REFUSALS: Readonly<Record<number, string>> = {
-  131: 'There is no such officer.',
-  132: 'Officers sign on through the faction you are pledged to.',
-  133: 'You already keep eight officers.',
+  131: 'No such officer.',
+  132: 'Pledge to a faction to sign on officers.',
+  133: 'Officers full.',
   134: 'Two officers are ashore already.',
-  135: 'That officer is in your crew already.',
+  135: 'Already in your crew.',
 };
 export const answerSaid = (answer: number): string => SHIP_REFUSALS[answer] ?? answerText(answer);
 
@@ -116,8 +116,8 @@ export function shipPowerOf(ship: GearShip): ShipPower {
     ship.level >= LEVEL_MOST
       ? 'The highest level'
       : ship.level < LEVEL_BY_XP
-        ? `Sea fights carry your ship to level ${ship.level + 1}`
-        : `Your modules' Prestige carries your ship to level ${ship.level + 1}`;
+        ? `Sea fights raise it to level ${ship.level + 1}`
+        : `Module Prestige raises it to level ${ship.level + 1}`;
   return {
     level: ship.level,
     toNext: ship.level >= LEVEL_MOST ? 1 : Math.min(1, Math.max(0, ship.toNext)),
@@ -310,4 +310,4 @@ export const musterOf = (state: GearState, pledge: number): readonly Offered[] =
   }));
 
 /** What the muster says with no officer offered: they sign on only through a faction pledged to. */
-export const NO_OFFERS = 'Officers sign on through the faction you are pledged to.';
+export const NO_OFFERS = 'Pledge to a faction to sign on officers.';

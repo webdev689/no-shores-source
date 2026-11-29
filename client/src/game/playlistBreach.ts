@@ -13,7 +13,7 @@ export const breachShutWords = (tier: { readonly name: string; readonly opens: n
 /** What a Breach pays, as its rules pay it (crates/gear/src/breach.rs `breach_cleared`): each encounter's first clear
  *  a week at each tier, the last's more; and the last's first clear ever. */
 const WEEKLY_PAYS =
-  "Each encounter's first clear a week: a Boss's worth, Essence and a Breach Vestige of its tier; the Steward two, and a chance at the Breach's dye and horse.";
+  "Each encounter's first clear a week: a Boss's XP and Aurem, Essence and a Breach Vestige. The Steward gives two, and a chance at the Breach's dye and horse.";
 const STEWARD_PAYS = "The Steward's first fall: the Breach's banner.";
 /** The Prestige a Breach's armour climbs to, Normal then Hard (crates/gear/src/breach_tests.rs), and how long its
  *  fallen lie before standing again of themselves, outside an encounter and inside one at Normal (fallen.rs). */
@@ -40,20 +40,17 @@ export function breachEntries(
       ? [
           `${tier.revives} revives an attempt, for the company.`,
           outside,
-          'In an encounter the fallen do not stand again of themselves: a company member raises them, at a revive each.',
-          `Opens once ${inSentence(plan.name)} is won at Normal.`,
+          'In an encounter, only a company member can raise the fallen, at a revive each.',
+          `Win ${inSentence(plan.name)} at Normal to open Hard.`,
         ]
-      : [
-          `${outside} In one, after ${STANDS_INSIDE_S} s.`,
-          'A company member raises one sooner by holding Use beside them.',
-        ];
+      : [`${outside} In one, after ${STANDS_INSIDE_S} s.`, 'Hold Use beside a fallen member to raise them sooner.'];
     return {
       kind: hard ? 'breach-hard' : 'breach-normal',
       name: plan.name,
       about: `${tier.name} · Foes at level ${tier.level}`,
       rules: [
-        'Played online, with a company of up to eight.',
-        `Opens with the Waking at the Sunken Gate in ${placeName(plan.zone)}, in view of the zone.`,
+        'Online, a company of up to eight.',
+        `Starts with the Waking at the Sunken Gate in ${placeName(plan.zone)}.`,
         ...standing,
       ],
       modifiers: [],

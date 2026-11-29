@@ -378,7 +378,7 @@ waits); a travel left behind any other way ends when they come aboard:
    again; a room joined since, or the same link joined again (which drops what it was sent), is asked again, once it
    has the ship at sea (a tier's room just joined puts it there when its keeper has answered); one that gives no
    answer within 13 s of the yes, or whose room never shows the ship, is given up; one that would leave the ship where
-   it lies (none the map asks) is refused, and one into a locked sea ("That sea is locked.",
+   it lies (none the map asks) is refused, and one into a locked sea ("Sea locked.",
    [[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]]), and courses are sent again. A yes in
    a fight sails the course as Set sail does.
 2. Black for at least 0.5 s, and longer until the room has answered, no continent near the ship's new place is
@@ -393,14 +393,13 @@ waits); a travel left behind any other way ends when they come aboard:
 
 A fight the room begins at any point of it ends the travel at once, the picture open: the page forgets the travel (a
 late answer is no answer) and the view pans down to the fight as ever; if the room had already taken it, the fight is
-where the room put the ship. A voyage stopped before the fade asks nothing and is refused at once ("The voyage was
-stopped."). A refused travel fades back in where the ship is over 1 s: it heaves to, its voyage kept to be resumed,
-and its line says why ("No travel while fighting.", "No travel off the helm.", "No travel with a hostile ship giving
-chase.", "The way there crosses land.", else "The sea would not take that course."). The
-room judges a player's travel against the waters and the islands at most once a course's wait (half a second); one asked
-sooner is answered too soon and asked again by the page, and a refused one keeps no course of theirs waiting. A course
-set at another tier on the map travels in the one sea, at Normal, as any does; the tier sets only the places the voyage
-lands at, and a tier the player's level shuts is never set out at. The ship is drawn under way, sails
+where the room put the ship. A voyage stopped before the fade asks nothing and is refused at once ("Voyage stopped."). A
+refused travel fades back in where the ship is over 1 s: it heaves to, its voyage kept to be resumed, and its line says
+why ("Not while fighting.", "Not off the helm.", "Not while a hostile ship gives chase.", "Crosses land.", else "Course
+refused."). The room judges a player's travel against the waters and the islands at most once a course's wait (half a
+second); one asked sooner is answered too soon and asked again by the page, and a refused one keeps no course of theirs
+waiting. A course set at another tier on the map travels in the one sea, at Normal, as any does; the tier sets only the
+places the voyage lands at, and a tier the player's level shuts is never set out at. The ship is drawn under way, sails
 set and wake behind, from the yes until it has arrived.
 
 ## Limits

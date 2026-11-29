@@ -176,7 +176,7 @@ alone:
   said in their words ("Only your company's leader can reset its checkpoints."); its card says it is played online
   with a company, the Prestige each tier
   reaches and the standing-again times. The run found, the page travels to the Saltgrass Downs joined with the run,
-  standing at the gate. A refusal shows its words: the gate's own (112), "Too far from the gate." (100), that the gate
+  standing at the gate. A refusal shows its words: the gate's own (118), "Too far from the gate." (100), that the gate
   did not answer, or why the gate's company shut a player out (`ShutOut`: full, under the level, Hard before Normal).
 - **The gate in the zone** (`breachView.ts`, `breachWords.ts`): within 60 m of the gate its banner takes the zone's
   banner's place (the Spire's fill, each mooring held, claimed or free by the holding company's living players, the

@@ -60,7 +60,7 @@ const STALE = 'That changed as you asked. Look again.';
 const answered = (moved: Moved | 'stale', refused: string, stale = STALE): Answer =>
   moved === 'refused' ? said(409, refused) : moved === 'stale' ? said(409, stale) : done;
 const aurem = (amount: number) => `${amount.toLocaleString('en-GB')} Aurem`;
-const lacks = (amount: number, what: string) => `The treasury lacks the ${aurem(amount)} ${what} takes.`;
+const lacks = (amount: number, what: string) => `The treasury needs ${aurem(amount)} for ${what}.`;
 
 /** Whether the account's character is held now by the guild's outpost room at a site: the player is there. */
 async function there(database: Db, own: string, site: string, guild: string, now: number): Promise<boolean> {
@@ -134,7 +134,7 @@ async function raise(database: Db, asking: Asking, turned: number) {
   // Refused before any write, so a turn that is no number never reaches the database.
   if (!STANDARD_AT[turned]) return said(400, 'Turn it a quarter at a time.');
   const allowed = outpostsAllowed(levelOf(guild.xp));
-  const most = `At its level your guild holds ${allowed} ${allowed === 1 ? 'outpost' : 'outposts'}.`;
+  const most = `Your guild level allows ${allowed} ${allowed === 1 ? 'outpost' : 'outposts'}.`;
   const held = await database
     .prepare('SELECT COUNT(*) AS count FROM outposts WHERE guild_id = ?1')
     .bind(guild.id)
@@ -178,7 +178,7 @@ async function place(database: Db, asking: Asking, given: Record<string, unknown
   if (refusal) return said(400, refusal);
   const found = kindOf(kind);
   const first = found?.tiers[0];
-  if (!found || !first) return said(400, 'There is no such structure to build.');
+  if (!found || !first) return said(400, 'No such structure.');
   const ready = Object.keys(first.materials).length === 0;
   const moved = await moveFor(database, asking, `${ready ? 'build' : 'begin'} ${kind}`, -first.aurem, [
     ...(ready ? await settleFirst(database, asking, kind, plot) : []),
@@ -206,7 +206,7 @@ async function rise(database: Db, asking: Asking, id: number) {
   const refusal = riseRefusal(plot, standing, levelOf(guild.xp));
   if (refusal) return said(409, refusal);
   const tier = kindOf(standing.kind)?.tiers[standing.tier];
-  if (!tier) return said(409, 'It stands at its highest tier.');
+  if (!tier) return said(409, 'Already at its highest tier.');
   const ready = Object.keys(tier.materials).length === 0;
   const moved = await moveFor(database, asking, `raise ${standing.kind}`, -tier.aurem, [
     ...(ready ? await settleFirst(database, asking, standing.kind, plot) : []),
@@ -309,7 +309,7 @@ async function collect(database: Db, asking: Asking) {
     )
     .bind(guild.id, site)
     .first<{ strongbox: number; strongbox_at: number; treasury: number }>();
-  if (!row) return said(404, 'Your guild holds no outpost there.');
+  if (!row) return said(404, 'No outpost there.');
   const box = settled(row.strongbox, row.strongbox_at, strongboxRate(await plotOf(database, guild.id, site)), now);
   if (box.amount <= 0) return said(409, 'The strongbox is empty.');
   const fits = Math.min(box.amount, TREASURY_MOST - row.treasury);
@@ -338,7 +338,7 @@ async function abandon(database: Db, asking: Asking) {
     .prepare(`SELECT ${spentSql} AS spent FROM outposts WHERE guild_id = ?1 AND site = ?2`)
     .bind(guild.id, site)
     .first<{ spent: number }>();
-  if (!row) return said(404, 'Your guild holds no outpost there.');
+  if (!row) return said(404, 'No outpost there.');
   const back = await fitting(database, guild.id, Math.floor(row.spent / 2));
   const moved = await moveFor(
     database,
@@ -380,7 +380,7 @@ export async function outpostAsk(
   now: number,
 ): Promise<Answer> {
   const site = String(given['site'] ?? '');
-  if (!SITE.test(site)) return said(400, 'There is no outpost site by that name.');
+  if (!SITE.test(site)) return said(400, 'No such outpost site.');
   const named = given['rid'];
   if (named !== undefined && (typeof named !== 'string' || !ASKED_ID.test(named)))
     return said(400, 'That ask is not one the page makes.');
@@ -390,16 +390,13 @@ export async function outpostAsk(
   if (kept !== null) return ['remove', 'undecorate', 'abandon'].includes(asked) ? gaveBack('already', kept) : done;
   if (named !== undefined && (await made(database, guild.id, rid))) return done;
   const asking: Asking = { own, guild, site, rid, named: named !== undefined, now };
-  if (asked === 'abandon')
-    return guild.rank === FOUNDER ? abandon(database, asking) : said(403, 'Only the founder can abandon an outpost.');
+  if (asked === 'abandon') return guild.rank === FOUNDER ? abandon(database, asking) : said(403, 'Founder only.');
   if (!(await there(database, own, site, guild.id, now))) return said(409, "Do that at your guild's outpost.");
   if (asked === 'collect') return collect(database, asking);
-  if (guild.rank > ADMIN) return said(403, 'Only the founder and admins can change the outpost.');
+  if (guild.rank > ADMIN) return said(403, 'Founder and admins only.');
   const raised = (await plotOf(database, guild.id, site)).structures.length > 0;
   if (asked === 'raise')
-    return raised
-      ? said(409, 'Your guild holds this outpost already.')
-      : raise(database, asking, Number(given['turn'] ?? 0));
+    return raised ? said(409, 'Your guild holds it already.') : raise(database, asking, Number(given['turn'] ?? 0));
   if (!raised) return said(404, 'Raise the outpost first.');
   const id = Number(given['id']);
   switch (asked) {

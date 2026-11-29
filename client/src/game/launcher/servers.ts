@@ -39,5 +39,5 @@ export async function askHealth(
 /** A server's state in the player's words. */
 export function serverWords(server: Server): string {
   if (server.state === 'checking') return 'Checking';
-  return server.state === 'up' ? `Online, ${server.ms} ms` : 'Not answering';
+  return server.state === 'up' ? `Online, ${server.ms} ms` : 'Down';
 }

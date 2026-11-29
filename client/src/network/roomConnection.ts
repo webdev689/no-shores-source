@@ -11,6 +11,17 @@ import { TOLD_EVERY } from '../../../server/budget.ts';
 export type Snapshot = Extract<FromRoomMessage, { kind: 'snapshot' }>;
 /** The player's own gear, as a link hands it on whenever it changes. */
 export type GearMessage = Extract<FromRoomMessage, { kind: 'gear' }>;
+
+/** Keeps on a link the player's trim, arms and Arts from the room's word on their gear: a word without one keeps the
+ *  last. */
+export function keepGear(
+  link: { trim: readonly number[] | null; arms: readonly number[] | null; arts: ArtState | null },
+  gear: GearMessage,
+): void {
+  if (gear.trim) link.trim = gear.trim;
+  if (gear.arms) link.arms = gear.arms;
+  if (gear.arts) link.arts = gear.arts;
+}
 type Welcome = Extract<FromRoomMessage, { kind: 'joined' }>;
 
 /** A browser's way into a room, wherever the room runs: the player's number and the dresses at their last welcome;
@@ -107,7 +118,7 @@ function hear(socket: WebSocket, heard: Heard): void {
 }
 
 /** The words a join fails with when the room speaks another protocol than the page. */
-const UPDATED = 'The game was updated. Load the page again.';
+const UPDATED = 'Game updated. Reload the page.';
 /** Why a room was not joined, as the player is told it. */
 const UNREACHED = 'the room could not be reached';
 
@@ -275,9 +286,7 @@ export class RoomConnection implements RoomLink {
 
   /** The room's word on the player's gear: its trim and arms kept, and the whole handed on. */
   private heard(gear: GearMessage): void {
-    if (gear.trim) this.trim = gear.trim;
-    if (gear.arms) this.arms = gear.arms;
-    if (gear.arts) this.arts = gear.arts;
+    keepGear(this, gear);
     this.gear(gear);
   }
 

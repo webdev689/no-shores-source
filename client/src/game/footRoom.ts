@@ -3,6 +3,7 @@
 // space's people drawn, each keeping a step of its own.
 import type { FootContext } from './foot.ts';
 import type { Fighting } from '../combat/fighting.ts';
+import { lostWords } from '../combat/hudPlace.ts';
 import { type RoomLink, RoomConnection, type Snapshot } from '../network/roomConnection.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
 import { cardStand, type Placed, viewOf } from '../player/figures.ts';
@@ -97,7 +98,7 @@ export function roomNote(link: RoomLink): string {
   if (!(link instanceof RoomConnection)) return '';
   if (link.rejoining) return 'Reconnecting…';
   if (link.open) return `In the room as player ${link.player}`;
-  return `The room was lost: ${link.lost ?? 'playing on alone'}`;
+  return lostWords(link.lost ?? 'playing on alone');
 }
 
 /** How a social space's people are placed among `folk`, the figures the page draws, and taken away again, the forge

@@ -32,7 +32,7 @@ test('a stranger may be asked as a friend and invited to the company; the guild 
   assert.deepEqual(shown(interactRows(roster(), person('Ben'), '')), [
     ['Add friend', 'friend/ask'],
     ['Invite to company', 'company/invite'],
-    ['Invite to guild', 'You are in no guild'],
+    ['Invite to guild', 'Not in a guild'],
     ['Whisper', ''],
     ['Inspect', ''],
     ['Mute', 'mute'],

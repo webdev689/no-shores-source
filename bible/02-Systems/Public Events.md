@@ -200,7 +200,7 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   the tithe-taker"; for its first 5 s the call "A crystal growth rises: break it!" or "The tithe-taker has come to
   count: kill him before he goes") or "Heroic" once met, and the bonus ("seal it before 4:00", "lose no store"),
   struck through once lost. In the last minute the clock is red and pulses. A player carrying a shard reads
-  "Carrying a shard: take it to the fissure"; a store under attack puts
+  "Take the shard to the fissure"; a store under attack puts
   "Store under attack" before the objective. Over, for
   its 12 s: "Event complete" with the chest's tier, or "Event failed" and why. Its tone (gold, heroic orange, won green,
   failed red) runs down its left edge; it slides in afresh at each beat (begun, a stage, heroic met or missed, won,

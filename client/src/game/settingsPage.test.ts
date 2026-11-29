@@ -43,7 +43,7 @@ test('Settings stands in tabs, Graphics, Audio, Controls and Account, each a pre
     page.click(`settings-${id}`);
     assert.equal(page.settings.tab, id);
   }
-  assert.match(page.shows(), /ACCOUNT \| Playing offline: there is no account\./);
+  assert.match(page.shows(), /ACCOUNT \| Offline: no account\./);
   page.click('settings-audio');
   assert.match(page.shows(), /VOLUME \| Master .* Interface sounds .* World sounds .* Music .* Ambience/);
   assert.ok(page.ui.boxOf('volume-music'), 'the music slider is laid');
@@ -183,7 +183,7 @@ test('Exit to Menu and Exit to Desktop act only once held; the menu is the title
   assert.deepEqual(done.at(-1), 'close');
   await new Promise((wait) => setTimeout(wait, 600));
   page.frame();
-  assert.match(page.shows(), /Your browser keeps this tab open\. Close it to leave the game\./);
+  assert.match(page.shows(), /Close this tab to leave the game\./);
   page.settings.show('audio');
   page.frame();
   assert.ok(!page.shows().includes('Your browser keeps'), 'said once, until another tab is shown');
@@ -233,7 +233,7 @@ test('a guest keeps their character with a username; signing in or out leaving t
   const settings = settingsAt('account', new AccountPanel(link, browser), browser);
   await settle();
   settings.frame();
-  assert.match(settings.shows(), /You play as a guest/);
+  assert.match(settings.shows(), /Guest: your character is kept/);
   assert.ok(!settings.shows().includes('Sign in to another account'));
   settings.click('account-out');
   await settle();
@@ -256,7 +256,7 @@ test('the accounts out of reach say so, with a press to ask them again', async (
   const settings = settingsAt('account', new AccountPanel(link, fakePage().page));
   await settle();
   settings.frame();
-  assert.match(settings.shows(), /The accounts cannot be reached: your character is not kept\. \| Try again/);
+  assert.match(settings.shows(), /No answer: your character is not saved\. \| Try again/);
   assert.equal(settings.ui.boxOf('account-name'), null, 'no fields with nothing to sign in to');
 });
 
@@ -292,7 +292,7 @@ test('a muted player is listed under the blocked and unmuted from Settings', asy
   assert.ok(asked.includes('unmute {"name":"Wren"}'));
   assert.match(
     settings.shows(),
-    /MUTED PLAYERS \| None\. Mute a player from their menu, or with \/mute in the chat\. \| Wren is unmuted\./,
+    /MUTED PLAYERS \| None\. Mute from a player’s menu or with \/mute\. \| Wren is unmuted\./,
   );
 });
 

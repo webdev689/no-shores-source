@@ -10,12 +10,14 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
 - [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
 - [[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]]
 - [[The Breach's Music Is Played on the Game's Own Sound]]
 - [[Claude's Calls May Sit in Their Decision, and the Rules Are Written Once in Rust]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
+- [[The Game's Words Come Down to One Word or One Statement]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
 - [[Other Players' Weapons Glow in Their Element]]
@@ -510,6 +512,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Breach's Sky as Claude Builds It]]
 - [[The Breach's Music as Claude Builds It]]
 - [[Foes Answer Every Blow as Claude Fixes It]]
+- [[The Text Pass as Claude Makes It]]
 
 ## Replaced
 

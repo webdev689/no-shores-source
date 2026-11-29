@@ -28,6 +28,8 @@ code:
   - client/src/heldmap/mapLayout.ts#handsCover
   - client/src/heldmap/mapKey.ts#keyPlace
   - client/src/game/worldShown.ts#worldShown
+  - client/src/heldmap/zoneMap.ts#paintZoneMap
+  - client/src/heldmap/zoneMap.ts#zoneView
   - client/src/game/worldShown.ts#offCoast
   - client/src/overworld/seaRoute.ts#COURSE_POINTS
   - client/src/game/landMap.ts#landSheetOf
@@ -98,7 +100,7 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   edge (`shutCells` on the waters' grid, the land by its outline and its coast's island), and a padlock stands out at
   its label point, while it stands whole inside the map: the lock in the ink on a disc of the parchment ringed in the
   ink (`paintLock`). A lock is never dropped for a name, and names keep clear of it. A locked sea is not sailed or
-  travelled into: a course whose end lies in one is refused ("That sea is locked."), and the route planner keeps a
+  travelled into: a course whose end lies in one is refused ("Sea locked."), and the route planner keeps a
   4.8 km cell clear of every one (`SeaLock`, `lockedOut`;
   [[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]]).
 - **The legend** (the sea's key, the land's table) hides and shows again with its key (`legend`, L, heard while any
@@ -194,9 +196,9 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   course: 48 at most, those it can best do without left out, leaving room for its bends round the sea's islands
   (`COURSE_POINTS`); a way round most of Saltmere's coast would hold some 80. It is inked, and a card over the
   parchment offers Set sail (named with its key as bound, Enter or the pad's A), or says why no way leads there: one
-  that still holds more points, its bends and all, is none ("The way there winds too much to sail at once: choose a
-  nearer place."), and a voyage bent past them on the way by an island come into sight heaves to, its line saying
-  so. Escape lets the choice go, then lowers the map.
+  that still holds more points, its bends and all, is none ("Too winding to sail at once. Choose a nearer place."), and
+  a voyage bent past them on the way by an island come into sight heaves to, its line saying so. Escape lets the choice
+  go, then lowers the map.
 - **The regions** ([[World Map]], "Regions"). At sea, the land of the island whose waters the ship is in is lit by
   region as the pointer passes over it: the land's cells of the waters' grid whose middle lies inside the island's
   outline and nearest that region's centre of the island's own, its land brightened and lined as another water's sea
@@ -324,6 +326,23 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     begun in a column of its own where it would not fit whole in the one before. Under them a bar of the ground's
     length at the map's zoom ("25 m"), but on a sheet opened whole (a passage web's), which has none.
   - **Other land** (an island's): its ground, edge and landing.
+
+## The landing zones' map
+
+A patrol zone's tile on the island's screen opens its landing zones' map
+([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]; [[Interface]], "The island's tiles"):
+the map on land as above, lying flat in the panel rather than held (`zoneMap.ts`).
+
+- **The same sheet**, read by `landSheetOf` (`zoneMapOf`) as the map opens off the ground the game keeps, then again
+  once the land's worker has read the exact ground under the whole sheet, at most 200 heights across (some 8 m apart
+  on the Downs): from the sea the game keeps only the land's 1 km grid, which reads the Downs flat, with no relief and
+  no shore. Painted by `paintLand` in the same inks, its table hidden.
+- **On the same parchment**: the forge's painting cut at its sheet, laid under the ink as the held map lays its words
+  over it; the paper's tone until it has come.
+- **The whole zone**: the view holds the ring whole within the map, a twentieth of the map left round it each way,
+  and the parchment's torn edge bare as the gauntlets' map leaves it.
+- **Only the landing zones**: of the marks only each landing zone's chevrons, and of the names only theirs, each
+  beside its mark; the lit one ringed in the route's red-brown. No arrow: the player is not on the land.
 
 ## Limits
 

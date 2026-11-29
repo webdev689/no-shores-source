@@ -50,7 +50,7 @@ const BODY_WORDS: readonly (readonly [Look['body'], string])[] = [
 ];
 const WORD = '#efe8d6';
 const FAINT = '#a89f88';
-const REFUSED = '#e8968a';
+export const REFUSED = '#e8968a';
 /** Lightest to deepest under the slider, so its ends say which way the tone goes. */
 const TONE_GROUND: Picture = {
   key: 'creation tone',
@@ -309,8 +309,8 @@ export function accountStep(stack: Stack, link: AccountLink | null, signal?: Abo
       }
       const size = wideIn(ui) ? 2 : 1;
       if (link === null)
-        return windowNode(ui, 'Your account', [
-          words('Accounts are kept when you play online.', size),
+        return windowNode(ui, 'Account', [
+          words('Accounts need online play.', size),
           press(ui, 'creation-go-on', 'Go on', () => done({ kind: 'alone' }), { role: 'primary', width: 'grow' }),
         ]);
       if (!keptAsked) {
@@ -325,7 +325,7 @@ export function accountStep(stack: Stack, link: AccountLink | null, signal?: Abo
       typed.name = ui.fieldText('creation-username');
       typed.password = ui.fieldText('creation-password');
       const going = offered;
-      return windowNode(ui, 'Your account', [
+      return windowNode(ui, 'Account', [
         going && words(offeredWords, size),
         going &&
           press(ui, 'creation-go-on', going.press, () => done(going.outcome), {
@@ -509,7 +509,7 @@ export function lookStep(
         ]),
         press(ui, 'creation-done', 'Done', finish, { role: 'primary', width: 'grow' }),
       );
-      return windowNode(ui, 'Your character', parts);
+      return windowNode(ui, 'Character', parts);
     };
     const close = windowOn(stack, layer, signal, reject, () => removeEventListener('keydown', onKey));
     if (signal?.aborted) return;

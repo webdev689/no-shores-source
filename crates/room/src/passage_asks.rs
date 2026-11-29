@@ -205,13 +205,35 @@ impl Room {
     }
 
     /// Holds an account's first arrival in the zone for the player it keeps now, as they come in or are owned, in
-    /// either order: a reload never begins a Gauntlet's 90 s again.
+    /// either order: a reload never begins a Gauntlet's 90 s again, nor loses what its account took of the round.
     pub(crate) fn first_arrival(&mut self, player: PlayerId) {
         let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
         let Some(zone) = self.zone_mut() else { return };
+        let round = &mut zone.round;
+        if let Some([took_part, set_out, late]) = round.left.remove(&owner) {
+            for (kept, held) in
+                [(took_part, &mut round.took_part), (set_out, &mut round.set_out), (late, &mut round.late)]
+            {
+                if kept {
+                    held.insert(player);
+                }
+            }
+        }
         let Some(&now) = zone.arrived.get(&player) else { return };
         let first = *zone.came.entry(owner).or_insert(now);
         zone.arrived.insert(player, first);
+    }
+
+    /// A player leaving: what they took of the round is kept for their account, so a reload's new number is paid as
+    /// they would have been (`first_arrival`).
+    pub(crate) fn keep_round_part(&mut self, player: PlayerId) {
+        let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
+        let Some(zone) = self.zone_mut() else { return };
+        let round = &mut zone.round;
+        let part = [round.took_part.remove(&player), round.set_out.remove(&player), round.late.remove(&player)];
+        if part.contains(&true) {
+            round.left.insert(owner, part);
+        }
     }
 
     /// A company's lamp begun at stands no guard: its guards go and its deal is done for every member there, paying

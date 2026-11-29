@@ -41,7 +41,7 @@ export function offRegionOf(id: string, island: string, ship: Point): boolean {
 export const FIRST_ROOM = 'node-overlook-social';
 
 /** Why a room turns away a character that came by no way leading to it. */
-export const NO_WAY_HERE = 'You cannot reach this place from where you were.';
+export const NO_WAY_HERE = 'Unreachable from here.';
 
 /** How far off an island's coast a kept ship may lie to land there: the page offers a landfall within 30 km
  *  (`SIDE.coastReachM`), and the ship heaves to a moment after it does. */

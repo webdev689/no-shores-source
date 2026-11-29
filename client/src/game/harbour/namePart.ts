@@ -100,7 +100,7 @@ export function namePart(context: MenuContext, draft: NameDraft, choose: (hull: 
     children: [
       shipChips(context, draft.hull, choose, 'name'),
       ...(!kept
-        ? [words('Keep a ship first: the register holds only ships of yours.', size, INK.faint)]
+        ? [words('Take your first ship from the Harbourmaster.', size, INK.faint)]
         : [
             {
               role: 'panel',

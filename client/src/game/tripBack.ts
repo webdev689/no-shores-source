@@ -69,17 +69,17 @@ export async function tripOrBack(
   } catch (error) {
     failed = error;
   }
-  let told = `You could not reach ${fallback.place}: ${whyOf(failed)}.`;
+  let told = `Could not reach ${fallback.place}: ${whyOf(failed)}.`;
   if (fallback.back) {
     say(told);
     try {
       await fallback.back.go();
       return { flow: fallback.back.flow, told };
     } catch (error) {
-      told += ` You could not go back either: ${whyOf(error)}.`;
+      told += ` Could not go back either: ${whyOf(error)}.`;
     }
   }
-  told += ` You are taken to ${fallback.hub.name}.`;
+  told += ` Taken to ${fallback.hub.name}.`;
   say(told);
   try {
     await fallback.hub.go();

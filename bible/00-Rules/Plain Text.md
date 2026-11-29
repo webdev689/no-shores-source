@@ -17,3 +17,4 @@ showing an item's growth as a square filling round its locked nodes and a gauge 
 The owner's answers on it:
 
 - [[Sign-In Is Rate-Limited, Two Checks Join the Repo, and Comments Stop Saying Who Chose]]
+- [[The Game's Words Come Down to One Word or One Statement]]

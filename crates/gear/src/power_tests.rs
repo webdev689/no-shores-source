@@ -1,4 +1,4 @@
-use crate::power::{by_player, foe_health_times, gap, level, on_player, xp_for_level, xp_level};
+use crate::power::{by_player, foe_health_times, gap, level, on_player, to_next, xp_for_level, xp_level};
 
 #[test]
 fn xp_levels_a_player_to_twenty_and_no_further() {
@@ -78,4 +78,7 @@ fn a_character_knows_how_far_it_is_to_its_next_level_and_its_next_fruit() {
     character.xp = 230_000;
     assert_eq!(character.to_next(), (0.0, 21), "at 20, the next is Prestige's");
     assert_eq!(character.fruit_growing(), Some(0.0), "two Fruits grown, the third just begun");
+    assert_eq!(to_next(230_000, 21), (0.0, 11), "21 just reached: none of the way from 21 to 32");
+    assert_eq!(to_next(230_000, 26), (5.0 / 11.0, 6), "past 20, each level's way from where the last was reached");
+    assert_eq!(to_next(230_000, 120), (1.0, 0), "at 30, full");
 }

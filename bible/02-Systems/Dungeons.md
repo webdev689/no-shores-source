@@ -466,7 +466,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each player opens each
   once, as a patrol's ([[Server]], "Chests and containers").
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
-  the node's id, drawn apart from its resource spots. Each is one of its style's entrances that its dungeon's seed
+  the node's id, beside its ways and never on them
+  ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
+  stands at its spots. Each is one of its style's entrances that its dungeon's seed
   draws (`model_of`): a mound with a door, 43601 or 43602, for a built dungeon, and a cave mouth, 43603 or 43604, for
   the Caverns and the Mines. An Elite Dungeon's node keeps its open-air approach and lays one entrance, to the
   dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). The six Daggerfall's blocks
@@ -481,10 +483,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 | 43603 | the ruin blocks | 1.2 |
 | 43604 | the ruin blocks | 1.225 |
 
-  Its yaw turns the model's +z as an RMB block's does, so its door (the forged props' `doors` quad) faces the ring's
-  middle. Every player of the patrol's room is sent them in their gear. A player joins the patrol's room 1.5 m before
-  an entrance's door, facing away from it, by `?entrance=<number>` on its address, or in a page playing alone by the
-  room's `room_join_at`.
+  Its yaw turns the model's +z as an RMB block's does, so its door (the forged props' `doors` quad) faces the way it
+  stands beside, else the ring's middle. Every player of the patrol's room is sent them in their gear. A player joins
+  the patrol's room 1.5 m before an entrance's door, facing away from it, by `?entrance=<number>` on its address, or in
+  a page playing alone by the room's `room_join_at`.
 
 ## Encounters
 

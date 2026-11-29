@@ -109,8 +109,8 @@ export function seaFightWords(model: SeaFightModel) {
       ? 'Going down'
       : card.state === 'struck'
         ? card.boardKey
-          ? `Colors struck - ${card.boardKey}: board`
-          : 'Colors struck'
+          ? `Colours struck - ${card.boardKey}: board`
+          : 'Colours struck'
         : card.hostile
           ? 'Hostile'
           : '';

@@ -67,7 +67,7 @@ export async function friendAsk(
       : null;
   if (!them || them.id === own) {
     if (asked !== 'ask') return asked === 'remove' ? done : notAsked;
-    return them ? said(400, 'That is you.') : said(404, 'No one has that username.');
+    return them ? said(400, 'That is you.') : said(404, 'No player by that name.');
   }
   // An ask of one who blocks the asker is answered as made, and never reaches them; one blocked must be unblocked.
   if (asked === 'ask' && (await blocks(database, own, them.id))) return said(409, 'Unblock them first.');
@@ -90,7 +90,7 @@ export async function friendAsk(
       )
       .bind(them.id, own, FRIENDS_MOST)
       .run();
-  const full = said(409, `You can keep ${FRIENDS_MOST} friends and asks at most.`);
+  const full = said(409, `At most ${FRIENDS_MOST} friends and asks.`);
   if ((await acceptTheirs()).meta.changes === 1) return done;
   if (asked === 'accept') {
     // An ask that waits and was not taken met a full list; with none waiting, it is answered as for anyone.
@@ -124,5 +124,5 @@ export async function friendAsk(
     )
     .bind(own, them.id)
     .first<{ accepted: number }>();
-  return said(409, between?.accepted ? 'You are friends already.' : 'You have asked them already.');
+  return said(409, between?.accepted ? 'Already friends.' : 'Already asked.');
 }

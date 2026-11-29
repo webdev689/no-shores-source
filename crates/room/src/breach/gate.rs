@@ -37,7 +37,7 @@ pub const SPENT_MINUTES: u64 = 2 * OPENED_MINUTES;
 /// The moorings by their sockets.
 pub const MOORINGS: [&str; 3] = ["mooring-west", "mooring-south", "mooring-east"];
 /// The gate's answer to a player at it whose company has not opened it.
-pub const GATE_SHUT: u8 = 112;
+pub const GATE_SHUT: u8 = 118;
 /// Why the gate's company shuts a player out, as it tells them: full, under the tier's level, or Hard before Normal.
 pub const SHUT_FULL: f64 = 1.0;
 pub const SHUT_LEVEL: f64 = 2.0;

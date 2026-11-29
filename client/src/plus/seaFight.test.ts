@@ -18,8 +18,8 @@ test("the card says DFO's states: hostile, colours struck with the key that boar
   const state = (more: Partial<SeaFightModel['card'] & object>) =>
     seaFightWords({ ship: null, card: { ...card, ...more }, tally: null, warn: null }).state;
   assert.equal(state({}), 'Hostile');
-  assert.equal(state({ state: 'struck' }), 'Colors struck');
-  assert.equal(state({ state: 'struck', boardKey: 'E' }), 'Colors struck - E: board');
+  assert.equal(state({ state: 'struck' }), 'Colours struck');
+  assert.equal(state({ state: 'struck', boardKey: 'E' }), 'Colours struck - E: board');
   assert.equal(state({ state: 'sinking' }), 'Going down');
 });
 

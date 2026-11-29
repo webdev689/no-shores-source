@@ -290,24 +290,24 @@ into the world's sounds ([[The Prologue's Fights Are Heard Louder]]).
 Discord or play as a guest. A player already signed in is offered "Go on as" their username, or "Go on" for an account
 Discord alone keeps; with the accounts out of reach, "Go on without an account", as the game played before. An ask
 the accounts leave unanswered for 10 s is given up as out of reach, so the way on is offered. A Discord sign-in that
-came back is said once, with that offer ("You are signed in with Discord.", or "Discord is linked." before "You are
-signed in as" the username); one that did not go through is said under the form, as a refusal is. Offline
-(`?offline`) it says "Accounts are kept when you play online." and offers "Go on". A player who leaves for Discord comes
-back to the helm at the account step, not the story's start: the tab marks it (`noshores.story.helm`), read once and
-cleared at the next load, and never heeded once the story has been played through. The rooms read the session as each
-connects, and the step's end tells the page the account changed, so the menu's mark and banner and the company HUD
-follow the account signed in to at the helm. One signed in there to an account whose character in play has played
-the story (on another browser, say) goes on past it as the character screen sends one, its slot set in this browser
-(`inPlayPlayed`): the story ends at the helm and the player arrives where that character last was, with no welcome.
-The camera stands off the player's port side, abeam of them on a screen wider than tall and 60° round from before them
-on one taller (`openingTurn`): from before them the wheel and its binnacle stand between it and the figure, and astern
-the boom's crutches and the taffrail. "Turn left" and "Turn right" (A and D) turn the figure on the spot, an eighth of a
-turn at a press, the camera standing still; Done turns them back to face the bow before the story goes on. The camera
-stands far enough back that the whole figure fits the part of the screen the window leaves clear, its nearest corner
-however it is turned, and turns so the figure stands in its middle: the left on a screen wider than tall, with the
-window on the right; the top on one taller than wide, with the window along the bottom (`creationEye`). Its eye stands
-half a metre up for each metre out, so it looks down over the bulwark to the feet with room for a heavy swell's roll,
-and never higher than 2.5 m over the deck, under the spanker's boom; it rides the deck's rise and fall at the helm.
+came back is said once, with that offer ("Signed in with Discord.", or "Discord is linked." before "Signed in as" the
+username); one that did not go through is said under the form, as a refusal is. Offline (`?offline`) it says "Accounts
+need online play." and offers "Go on". A player who leaves for Discord comes back to the helm at the account step, not
+the story's start: the tab marks it (`noshores.story.helm`), read once and cleared at the next load, and never heeded
+once the story has been played through. The rooms read the session as each connects, and the step's end tells the page
+the account changed, so the menu's mark and banner and the company HUD follow the account signed in to at the helm. One
+signed in there to an account whose character in play has played the story (on another browser, say) goes on past it as
+the character screen sends one, its slot set in this browser (`inPlayPlayed`): the story ends at the helm and the player
+arrives where that character last was, with no welcome. The camera stands off the player's port side, abeam of them on a
+screen wider than tall and 60° round from before them on one taller (`openingTurn`): from before them the wheel and its
+binnacle stand between it and the figure, and astern the boom's crutches and the taffrail. "Turn left" and "Turn right"
+(A and D) turn the figure on the spot, an eighth of a turn at a press, the camera standing still; Done turns them back
+to face the bow before the story goes on. The camera stands far enough back that the whole figure fits the part of the
+screen the window leaves clear, its nearest corner however it is turned, and turns so the figure stands in its middle:
+the left on a screen wider than tall, with the window on the right; the top on one taller than wide, with the window
+along the bottom (`creationEye`). Its eye stands half a metre up for each metre out, so it looks down over the bulwark
+to the feet with room for a heavy swell's roll, and never higher than 2.5 m over the deck, under the spanker's boom; it
+rides the deck's rise and fall at the helm.
 
 **The player** is dressed for the story in steel with no helm, a steel sword sheathed at the hip and a kite shield
 slung on the back (`armouredDress`; [[The Player's Sword and Shield Are Holstered]]): they stand at the helm with

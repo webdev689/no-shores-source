@@ -299,15 +299,16 @@ export async function companyAsk(
     return done;
   }
   const them = await accountNamed(database, given?.['name']);
-  if (!them || them.id === own) return said(404, 'No one by that name is there.');
+  if (!them) return said(404, 'No player by that name.');
+  if (them.id === own) return said(400, 'That is you.');
   const mine = await companyOf(database, own);
   const leading = !mine || mine.leader === own;
   switch (asked) {
     case 'invite': {
       if (await blocks(database, own, them.id)) return said(409, 'Unblock them first.');
       if (!leading) return said(403, "Only your company's leader can invite.");
-      if ((mine?.members.length ?? 1) >= COMPANY_MOST) return said(409, 'Your company is full.');
-      if (mine?.members.includes(them.id)) return said(409, 'They are in your company already.');
+      if ((mine?.members.length ?? 1) >= COMPANY_MOST) return said(409, 'Company full.');
+      if (mine?.members.includes(them.id)) return said(409, 'Already in your company.');
       // An invite to one who blocks the inviter is answered as sent, and never reaches them.
       if (await blocks(database, them.id, own)) return done;
       await database
@@ -330,7 +331,7 @@ export async function companyAsk(
       const theirs = await companyOf(database, them.id);
       if (await blockedAmong(database, own, theirs?.members ?? [them.id]))
         return closed(await privacyOf(database, theirs?.leader ?? them.id));
-      return (await join(database, own, them.id, now)) ? done : said(409, 'Their company is full.');
+      return (await join(database, own, them.id, now)) ? done : said(409, 'Company full.');
     }
     case 'join': {
       const theirs = await companyOf(database, them.id);
@@ -355,12 +356,12 @@ export async function companyAsk(
       const privacy = await privacyOf(database, leader);
       const allowed = !blocked && (privacy === 0 || (privacy === 1 && friends) || (privacy <= 2 && invited));
       if (!allowed) return closed(privacy);
-      return (await join(database, own, them.id, now)) ? done : said(409, 'Their company is full.');
+      return (await join(database, own, them.id, now)) ? done : said(409, 'Company full.');
     }
     case 'kick':
     case 'lead': {
       if (!mine || mine.leader !== own) return said(403, "Only your company's leader can do that.");
-      const notIn = () => said(404, 'They are not in your company.');
+      const notIn = () => said(404, 'Not in your company.');
       if (!mine.members.includes(them.id)) return notIn();
       // Judged again as it is written: they may have left, or the lead passed, since it was read.
       if (asked === 'kick') return (await kickFrom(database, them.id, mine.id, own)) ? done : notIn();

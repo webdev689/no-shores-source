@@ -61,3 +61,6 @@ Claude's calls in building [[The Harbourmaster Keeps Every Ship, Each With Its O
 | A name asked twice | The ask says whether it is the free name or a paid renaming; the name a ship bears is refused | A double click on the free name never pays 250 Aurem for nothing |
 | Seen by others | Every ship's hull, dress, name and its player's emblem in the sea's snapshot; another player's plate over their own masthead with the ship's name under theirs | A dressed ship is for others to see |
 | Figureheads | Not made | No model of one exists, and the owner's ask was "all our current models" |
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: the return to the ship and the sea's gate refuse a character
+with no ship with "No ship yet. The Harbourmaster in Overlook has one for you."

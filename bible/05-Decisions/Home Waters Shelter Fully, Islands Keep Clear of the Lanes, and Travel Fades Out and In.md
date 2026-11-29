@@ -73,3 +73,5 @@ sails off does; home waters shelter fully."
 
 Replaced in part by [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]: a travel no
 longer holds the next hostile roll back.
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: a course the sea will not take is refused as "Course refused."

@@ -16,7 +16,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #278 Foes answer every blow, the Breach has a burning sky and music of its own, and the bible matches the code
 - #284 The game's words come down to one word or one statement
 - #285 The landing zones' map is the held map's, and dungeon entrances stand beside the ways, off them
-- #288 A codebase audit: a deck's exit no longer drops a boarder, rooms that trap start over, and twelve more fixes
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once; #287 The main story's first
   answers
 
@@ -147,6 +146,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   ([[The Map Legends as Claude Builds Them]]).
 - **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
   on hold, whose 48,000 renders publish with the repository's Cloudflare key.
+- **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
+  chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
+  runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
+  Find a Company lets its oldest silent socket go for each new one past 64, from any address, where the rooms and the
+  chat hold one address to a few (a number for the owner).
+- **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
+  as it stands; closing them is the owner's.
 
 ## Next
 
@@ -166,6 +172,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - Dialogue's setting kept with the account: not run on D1 or in a deployed game; a pace kept only in a browser
     reaches the account at the player's next change. Unmeasured since the bake grew: Server's 0.17 s median room
     opening and its patrol file's 1.6 MB.
+- **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
+  not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
+  at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
+  giver (`combat::status::give`, whose `giver` only tests read); a captain never checks the lead's bearing against its
+  fire window before it presents (the check stood always true and is gone); the wash-up's wait while another landmass
+  opens has no test; the feed's ring, now grown in 4 px steps, is not pictured; Python imports left unused under the
+  publishing workflows' paths (ruff's F401 and F841 in flora, the forge, modules and the wreck), for the next change
+  there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
+  tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
+  wiring of its fixes has no test, as neither object has one.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
@@ -204,9 +220,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The sea's polish (#254, #267)**: tested offline only, not yet seen on a real GPU or played by hand.
 - **The dungeon's map on the held parchment (#281)** and **the drops on the ground (#251)**: tested offline only, not
   yet seen on a real GPU or played by hand; no picture of the map raised yet, the parchment's art being on R2.
-- **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
-  and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
-  the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.
 - **The Saltgrass fold-in** (#265, merged on the owner's yes;
   [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
   [[The Saltgrass Fold-In as Claude Builds It]]). Built and tested offline, the Downs never seen in a running game; the
@@ -214,13 +227,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Hulks; the ways up to Moorhold climbing their last stretch as a ramp at 0.25, steeper than a track; the Tithe Barns'
   corner turret. Left:
   - The three landing zones, the zone's map to land at one and their fast travel from the held map are built
-    ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the map panel, the fires and the fade
-    are not yet seen in a running game, nor a fast travel in a deployed room.
+    ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the fires and the fade are not yet seen
+    in a running game, nor a fast travel in a deployed room.
+  - #285 ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]], its calls in
+    [[The Saltgrass Downs' Design Pass as Claude Builds It]]): the zone's map is the held map's sheet on its parchment,
+    the landing zones alone marked, read off the exact ground as it opens; every dungeon entrance stands 15 to 60 m
+    off a way, facing it, its facade clear of boxes. Tested offline and the map pictured headless (real layout, exact
+    ground, R2's parchment); not seen in a running game. Each opening asks the land's worker for the zone's whole
+    ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
   - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
     held map's table keying its lines ("Track", "Path", "Walls and buildings"; pictured headless on the Downs). Not
-    yet seen: the patrols on the roads, six entrances' places, a camp standing again round a player.
+    yet seen: the patrols on the roads, the six entrances beside the ways (#285), a camp standing again round a
+    player.
   - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at
     the Downs' beacons, tested offline only: no patrol task, keyboard fast travel or fire's new place seen in a
     running game. #266's island screen (its Outposts slots gone) holds the Downs' zone map; Escape closes it first.
@@ -320,11 +340,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
 - **The cloud environment.** A cloud session runs on the `no-shores-source` environment (personal, set up with the
-  owner's approval): its network allows R2's public bucket (`ships.base`), which `client/src/ships/shipTags.test.ts`
-  fetches meshes from, and its setup script runs `npm ci` (unproven until a fresh session starts on it). Run the check
-  there as `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. On the Default
-  environment those four tests fail with "fetch failed" and xtask stops before the build, the bundle and the repo
-  checks; run `cargo xtask repo` beside it. The Context7 and SkillsMP keys are on neither environment.
+  owner's approval; a session begun on the Default, which allows no R2 host, moves there with `switch_environment`): its
+  network allows R2's public bucket (`ships.base`), which `client/src/ships/shipTags.test.ts` fetches meshes from, and
+  its setup script runs `npm ci` (unproven until a fresh session starts on it). Run the check there as
+  `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. On the Default environment
+  those four tests fail with "fetch failed" and xtask stops before the build, the bundle and the repo checks; run
+  `cargo xtask repo` beside it. The Context7 and SkillsMP keys are on neither environment.
 - **Workflows**: `tools/install-flatc.sh` joins `CODE` in `.github/workflows/rooms.yml` (a deploy change, the owner's
   yes); the `modules` workflow bakes with the four Blender chests taken out of the manifest by hand; the forge's
   renders leave `r2.dev`, which limits its rate, once `daggerfalljs.dev`'s DNS moves to Cloudflare
@@ -495,18 +516,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The rooms: the host should send an older socket of the same unkept session away before `Sea::own`, which now
     refuses a second owner of one account, so a fast reload at sea while the accounts are down keeps its flotsam;
     `power::aimed` tells an aimed shot from a quick one by comparing damage, so a bow loosed on the draw's first tick
-    counts as quick (carry the flag from `combat::step::draw`); a stop pressed before the ship is at sea is
-    ignored, as the course held for the keeper's answer keeps no empty one (`hold_course`). Test-only public items
+    counts as quick (carry the flag from `combat::step::draw`). Test-only public items
     (`Room::set_lore`, `place_grounds`, `Sea::fight_mut`, `Brain::fights_for`, `seen_coming`, `Board::tokens_out`,
     `Web::ways_in`, the navmesh's `find_path_ignoring` and `reachable_from`) and most of `gear::band`, used by its tests
     alone: kept or cut is the owner's call.
-  - The server: room WebAssembly calls outside `guarded` in `RoomHost.openRoom` and `joined`, so a trap there leaves
-    the instance poisoned rather than the object reset.
-  - The client: three copies of keeping trim, arms and arts from a gear word (`roomConnection.ts`, `roomThread.ts`,
-    `localRoom.ts`); the console names a heading on sixteen winds and the ship's panel on eight, so 22 degrees reads
-    NNE on one and NE on the other.
-  - Repo checks: the vault check reads a call split over lines, or a struct literal's field, as a definition
-    (`checks/vault.rs`); the comments check loses track after a Python string assigned over several lines; the html
-    script check reads `.append(`'s receiver by its last name only; a bare package import that resolves to CSS
-    (`@fontsource-variable/pixelify-sans`) and `.pcss`, `.postcss`, `.sss`, `.stylus` pass as scripts.
+  - The client: the console names a heading on sixteen winds and the ship's panel on eight, so 22 degrees reads NNE
+    on one and NE on the other.
+  - Repo checks: the html script check reads `.append(`'s receiver by its last name only, and a bare package import
+    that resolves to CSS (`@fontsource-variable/pixelify-sans`) passes as a script.
 

@@ -162,14 +162,13 @@ function canvasOf(canvas: OffscreenCanvas, view: () => View, send: Send): HTMLCa
 /** An event as the page heard it, made again here with what the game reads of it. */
 /** The page's event, and whether a listener has stopped it. Each stage of the worker's dispatch is a dispatch of its
  *  own, and a browser may forget the stop once one ends, so it is kept here. */
-function eventOf(type: string, fields: Readonly<Record<string, unknown>>): [Event, () => boolean] {
+function eventOf(type: string, fields: Readonly<Record<string, unknown>>): [Event, () => boolean, () => boolean] {
   const event = Object.assign(new Event(type, { cancelable: true }), fields);
-  let stopped = false;
-  for (const name of ['stopPropagation', 'stopImmediatePropagation'] as const) {
-    const own = event[name].bind(event);
-    event[name] = () => ((stopped = true), own());
-  }
-  return [event, () => stopped];
+  let [stopped, atOnce] = [false, false];
+  const [stop, stopNow] = [event.stopPropagation.bind(event), event.stopImmediatePropagation.bind(event)];
+  event.stopPropagation = () => ((stopped = true), stop());
+  event.stopImmediatePropagation = () => ((stopped = atOnce = true), stopNow());
+  return [event, () => stopped, () => atOnce];
 }
 
 /** The window's listeners for the page's own events, kept by phase, as a page's window keeps them: one heard in the
@@ -286,11 +285,12 @@ export function pageAway(start: Start, send: Send): Away {
         case 'event': {
           events.pointer = message.pointer;
           // As on a page: down through the window's capture listeners, to the canvas, and back up through its plain
-          // ones, each stage reached only if no listener before it stopped the event; at the window itself, both.
-          const [event, stopped] = eventOf(message.type, message.fields);
+          // ones, each stage reached only if no listener before it stopped the event; at the window itself, both,
+          // unless one stopped it at once (`stopImmediatePropagation`), as at a target.
+          const [event, stopped, stoppedAtOnce] = eventOf(message.type, message.fields);
           window.capture.dispatchEvent(event);
           if (message.on === 'canvas' && !stopped()) canvas.dispatchEvent(event);
-          if (message.on === 'window' || !stopped()) window.bubble.dispatchEvent(event);
+          if (message.on === 'window' ? !stoppedAtOnce() : !stopped()) window.bubble.dispatchEvent(event);
           return;
         }
         case 'ui':

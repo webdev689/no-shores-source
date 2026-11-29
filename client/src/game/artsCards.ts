@@ -191,7 +191,7 @@ export function slotCard(art: Art, slot: number): Card {
     rows: [],
     element: art.element,
     traits: [],
-    words: `Empty. Set one of ${art.name}'s six fragments here.`,
+    words: 'Empty. Set a fragment here.',
     compare: null,
   };
 }

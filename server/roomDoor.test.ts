@@ -16,12 +16,13 @@ import {
 import { courseBytes } from '../client/src/network/courseMessages.ts';
 import { type FleetOrders, ordersBytes } from '../client/src/network/fleetMessages.ts';
 import { ASKS } from '../client/src/network/gearMessages.ts';
+import { NO_SHIP_YET } from '../client/src/player/gear.ts';
 import { SnapshotKeeper } from '../client/src/network/snapshots.ts';
 import { fightViewOf } from '../client/src/network/seaFight.ts';
 import { startFleetRules } from '../client/src/rules/fleetRules.ts';
 import { chargesOf, fighterView } from '../client/src/rules/fighters.ts';
 import type { Helm } from '../client/src/rules/landRules.ts';
-import { type Controls, floatsOf, floatsOfControls, startMovementRules } from '../client/src/rules/movementRules.ts';
+import { type Controls, floatsOf, startMovementRules } from '../client/src/rules/movementRules.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 import { PROTOCOL } from '../generated/messages/ts/version.ts';
 import { pinned } from './pinnedForTests.ts';
@@ -198,19 +199,7 @@ function nodeFile(): { text: string; ground: string } {
 
 /** Sends one input a browser writes and ticks the room; answers what the room then saw of the player. */
 function play(room: RoomDoor, player: number, sequence: number, controls: Controls, respawn = false): SeenPlayer {
-  const intent = new Float64Array([
-    ...floatsOfControls(controls),
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    Number.NaN,
-    Number.NaN,
-    Number.NaN,
-    0,
-  ]);
+  const intent = intentOf(controls);
   assert.equal(room.input(player, asking(sequence, intent, walking, undefined, respawn)), 'taken');
   room.tick();
   const snapshot = readFromRoom(room.snapshot(player));
@@ -332,7 +321,8 @@ test('the sea sails the course a browser writes, refuses one across land, and sh
     ),
     'refused',
   );
-  assert.equal(room.input(second, asking(1, walk, walking)), 'not an input', 'the sea takes courses');
+  // A land input off any deck, as one sent before the page heard its boarder stepped off, is dropped: the socket stays.
+  assert.equal(room.input(second, asking(1, walk, walking)), 'refused', 'the sea takes courses');
   for (let tick = 0; tick < 60; tick++) room.tick();
   const snapshot = readFromRoom(room.snapshot(first));
   const ships = snapshot?.kind === 'snapshot' ? snapshot.ships : [];
@@ -549,7 +539,7 @@ test('a node’s room says why its gate shuts to a character, and to a new one',
   assert.equal(room.shut(0, null), '', 'no room open shuts nothing');
   assert.equal(room.openNode(nodeFile().text), true);
   assert.equal(room.difficulty(2), true);
-  assert.equal(room.shut(0, null), 'This place opens after the prologue.');
+  assert.equal(room.shut(0, null), 'Opens after the prologue.');
   const player = room.join();
   const kept = JSON.parse(room.character(player) ?? '{}') as { story: { prologue: boolean } };
   kept.story.prologue = true;
@@ -597,11 +587,23 @@ test('a patrol’s dungeon’s run opens only with its patrol’s file, and take
   assert.notEqual(room.join(), 0);
 });
 
+test('the sea’s gate turns a character with no ship away in the page’s own words', () => {
+  const room = startRoomDoor(compiled);
+  const square = [
+    [100_000, 100_000],
+    [200_000, 100_000],
+    [200_000, 200_000],
+    [100_000, 200_000],
+  ];
+  assert.equal(room.openSea(JSON.stringify({ continents: [{ id: 'square', outline: square }], isles: [] }), 7), true);
+  assert.equal(room.shut(0, null), NO_SHIP_YET);
+});
+
 test('the gates read as the rules judge them for a level and a story', () => {
   const room = startRoomDoor(compiled);
   const gates = JSON.parse(room.gates(9, true)) as { day: unknown[]; weekElite: unknown };
   assert.deepEqual(gates.day, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
-  assert.equal(gates.weekElite, 'This dungeon opens at level 24.');
+  assert.equal(gates.weekElite, 'Opens at level 24.');
 });
 
 test('an input carrying those before it is taken whole after a loss, and what the room already had is passed over', () => {
@@ -673,26 +675,9 @@ test('a wounded player’s drink through the room heals them, and the page reads
   const kept = new SnapshotKeeper();
   /** One tick of the player at rest, a drink asked if `heal`: what the page reads of them, and the fight's events. */
   const step = (heal = false) => {
-    const intent = new Float64Array([
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      Number.NaN,
-      Number.NaN,
-      Number.NaN,
-      heal ? 1 : 0,
-    ]);
+    const intent = intentOf();
+    // The drink's ask, last in the intent.
+    intent[intent.length - 1] = heal ? 1 : 0;
     assert.equal(room.input(player, asking(++sequence, intent, walking)), 'taken');
     room.tick();
     // As the page reads them: each event handed on once, though the room tells it again until a later tick is shown.

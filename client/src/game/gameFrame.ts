@@ -132,7 +132,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     releaseRunModules();
   };
   /** What the mount key says with no horse worn in the Mount slot. */
-  const NO_HORSE = 'You have no horse.';
+  const NO_HORSE = 'No horse.';
   /** The words that tell why the player is not where they went, or that the mount key found no horse, while they
    *  stand: said by the frame the key was pressed in, ashore or at sea. */
   const toldNow = () => {
@@ -465,8 +465,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
     charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');
     parts.isleFrame();
-    // Washed up, ashore only once the fight's view has panned home and the ship lies where the room moored it.
-    const ashore = flow.mode === 'sea' && !here.fight ? seaWord?.ashore(landmass) : null;
+    // Washed up, ashore once the fight's view has panned home, the ship lies moored and no landmass is opening.
+    const ashore = flow.mode === 'sea' && !here.fight && !charting.busy ? seaWord?.ashore(landmass) : null;
     if (ashore)
       parts.travel(ashore.washUp, () =>
         parts.goFoot(ashore.node, arrivalFacing(ashore.node, playing.landmass.plan, null)),

@@ -136,9 +136,7 @@ export function treasuryNode(
     ui.setFieldText(DEPOSIT_FIELD, '');
   }
   const over =
-    typed && !fits
-      ? `The treasury holds at most ${counted(TREASURY_MOST)} Aurem: put in ${counted(space)} or less.`
-      : null;
+    !typed || fits ? null : space === 0 ? 'The treasury is full.' : `Only ${counted(space)} Aurem more fits.`;
   return {
     width: 'grow',
     direction: 'column',
@@ -159,13 +157,8 @@ export function treasuryNode(
           ],
         },
         over !== null && words(over, size, INK.loss, { wrap: true }),
-        words(
-          "Members put Aurem in at the guild's outposts, and the outposts' strongboxes empty into it. It is spent only on outposts.",
-          size,
-          INK.faint,
-          { wrap: true },
-        ),
-        outposts.at === null && hintNode("Put your own Aurem in at any of your guild's outposts."),
+        words('Filled by members and outpost strongboxes. Spent only on outposts.', size, INK.faint, { wrap: true }),
+        outposts.at === null && hintNode('Put Aurem in at any guild outpost.'),
       ]),
       partNode([
         headNode('Ledger', outposts.ledger.length > 0 ? String(outposts.ledger.length) : null),

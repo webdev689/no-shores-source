@@ -184,9 +184,9 @@ function patrolEntry(node: NodeInfo, facts: IslandFacts, shut: string | null): I
     : 'None';
   const harder = (tier: number) => facts.gates?.seas[tier] ?? bandOf(facts, node.continent, tier) ?? '—';
   const rows: [string, string][] = [
-    ['Dungeons', today ? `Three; today's is ${ordinal(today.number)}` : 'Three, laid by the Forge'],
+    ['Dungeons', today ? `Three; today's is ${ordinal(today.number)}` : 'Three'],
     ['Resources', resources],
-    ['Foes', node.foes?.length ? `${node.foes.length} sites of the Grey Tithe` : 'The Grey Tithe'],
+    ['Foes', node.foes?.length ? `${node.foes.length} Grey Tithe sites` : 'The Grey Tithe'],
     ['Elite seas', harder(1)],
     ['Abyss seas', harder(2)],
   ];

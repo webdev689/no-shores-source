@@ -46,7 +46,7 @@ export const midLine = (name: string): string => name.replace(/^The /, 'the ');
 export const storyLines = (offer: Offer): readonly string[] => (SCENES[offer.story] ?? []).map((line) => line.say);
 
 /** How the story ends: how to follow the quest's steps once it is acquired. */
-export const FOLLOW = 'Follow its steps in the tracker, and in the Journal, to see it through.';
+export const FOLLOW = 'Its steps show in the tracker and the Journal.';
 
 /** An objective's box, `size` pixels a side: empty, or filled in `lit` once met. The tracker's steps wear it too. */
 export function objectiveBox(met: boolean, size: number, lit: string): Node {

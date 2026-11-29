@@ -4,7 +4,7 @@ import { type Characters, type Held, SLOTS, charactersOf, keptFor } from './char
 /** Where the deployed accounts are (`server/accounts`). */
 export const LIVE_ACCOUNTS = 'https://overlook-accounts.mackcothran.workers.dev';
 /** What an ask says when the accounts cannot be reached. */
-export const OUT_OF_REACH = 'The accounts could not be reached.';
+export const OUT_OF_REACH = 'No answer. Try again.';
 
 /** An account as its player sees it: a guest until it has a username or Discord. */
 export interface Account {
@@ -381,7 +381,7 @@ export class AccountLink {
     if (status === 0) return OUT_OF_REACH;
     if (status < 200 || status >= 300) return words;
     const characters = charactersOf(read);
-    if (!characters) return 'The accounts gave an answer this page cannot read. Reload the page.';
+    if (!characters) return 'The accounts answered unreadably. Reload the page.';
     this.playing = characters.playing;
     return characters;
   }

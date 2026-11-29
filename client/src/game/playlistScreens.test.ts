@@ -51,16 +51,13 @@ test('the Playlist says each entry’s level, rules, modifiers, rewards and gate
     ['Burn (Shadow)', 'Trickle'],
   );
   assert.ok(abyss?.rules.includes('5 revives for the company. A wipe starts the run over.'));
-  assert.equal(abyss?.rules[0], 'One of the 18 Elite Dungeons, at Abyss, drawn as each run starts.');
+  assert.equal(abyss?.rules[0], 'A random Elite Dungeon at Abyss each run.');
   assert.deepEqual(
     screen.entries.map((entry) => entry.drops),
     ['Drops Elite Dungeon gear', 'Drops Abyss Dungeon gear', 'Drops Elite Dungeon gear', 'Drops Abyss Dungeon gear'],
     'what each tier’s content drops, by its content’s name and never a metal’s',
   );
-  assert.equal(
-    elite?.rewards[0]?.words,
-    "Daily, the first clear: a Boss's worth of XP and Aurem, and a Vestige in a Boss's colours.",
-  );
+  assert.equal(elite?.rewards[0]?.words, "First clear each day: a Boss's XP and Aurem, and a Boss Vestige.");
   assert.deepEqual(
     [elite?.lock, abyss?.lock, weekElite?.lock],
     [null, 'Opens at level 20 · You are 17', 'Opens at level 24 · You are 17'],
@@ -72,18 +69,12 @@ test('the Playlist says each entry’s level, rules, modifiers, rewards and gate
       [false, [true, true, false], 'Resets in 4d 00h'],
     ],
   );
-  assert.equal(
-    elite?.rewards[1]?.words,
-    "Weekly, at 3 clears: 2 Essence of each stock and a Vestige in a Boss's colours.",
-  );
-  assert.equal(
-    abyss?.rewards[1]?.words,
-    "Weekly, at 3 clears: 3 Essence of each stock and 2 Vestiges in a Boss's colours.",
-  );
+  assert.equal(elite?.rewards[1]?.words, 'Weekly, at 3 clears: 2 Essence of each stock and a Boss Vestige.');
+  assert.equal(abyss?.rewards[1]?.words, 'Weekly, at 3 clears: 3 Essence of each stock and 2 Boss Vestiges.');
   assert.equal(abyss?.rewards[1]?.taken, true, 'paid at its third clear');
   assert.equal(abyss?.shut, 'The Abyss Playlist opens at level 20.');
   assert.equal(weekElite?.about, 'Forsaken Cistern · Elite · Level 26');
-  assert.equal(weekElite?.shut, 'This dungeon opens at level 24.');
+  assert.equal(weekElite?.shut, 'Opens at level 24.');
   assert.equal(weekAbyss?.rewards[0]?.taken, true);
   assert.deepEqual(
     screen.entries.map((entry) => entry.launch.finds),
@@ -285,7 +276,7 @@ test('while Launch asks the server the screen says Launching…; an unanswered a
   assert.ok(root.find('Launching…'));
   assert.ok(!root.find('Finding a company · 0:00'));
   sockets[0]?.fire('close', { code: 1006, reason: '' });
-  assert.ok(root.find('The accounts did not answer. Try again.'));
+  assert.ok(root.find('No answer. Try again.'));
 });
 
 test('Launch reads Go with your company once the Roster shows one, else Go alone', async () => {
@@ -339,10 +330,10 @@ test("the Breach stands on the Playlist at Normal and Hard, shut below each tier
   );
   assert.ok(hard?.rules.includes('5 revives an attempt, for the company.'));
   assert.equal(hard?.launch.finds, null, 'no search for a tier shut');
-  assert.equal(normal?.rules[0], 'Played online, with a company of up to eight.', 'said first');
+  assert.equal(normal?.rules[0], 'Online, a company of up to eight.', 'said first');
   assert.ok(normal?.rules.includes('Outside an encounter the fallen stand again after 6 s. In one, after 10 s.'));
   assert.ok(hard?.rules.includes('Outside an encounter the fallen stand again after 6 s.'));
-  assert.ok(hard?.rules.includes('Opens once the Drowned Vale is won at Normal.'), 'its name as a sentence carries it');
+  assert.ok(hard?.rules.includes('Win the Drowned Vale at Normal to open Hard.'), 'its name as a sentence carries it');
   assert.deepEqual(
     [normal?.drops, hard?.drops],
     ['Drops Breach gear, its armour to 28 Prestige', 'Drops Breach gear, its armour to 30 Prestige'],
@@ -363,7 +354,7 @@ test("Launch on the Breach asks the server for its run, and goes to its gate's z
 
 test('playing alone, the Breach launches nothing and says it is played online; signed out, to sign in', async () => {
   for (const [signedIn, words] of [
-    [false, 'A Breach is played online.'],
+    [false, 'Breaches are online only.'],
     ['signed out', 'Sign in to launch a Breach.'],
   ] as const) {
     const { screens, window, into, root } = await atSea(26, signedIn);

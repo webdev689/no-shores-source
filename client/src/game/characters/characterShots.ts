@@ -161,5 +161,5 @@ export const charactersStandIn = screenShot(() => FOUR, 'characters', false, {
 export const charactersEmptyChosen = screenShot(() => ({ ...FOUR, playing: 3 }));
 export const charactersDeleteHeld = screenShot(() => FOUR, 'characters', true);
 export const charactersLoading = screenShot(() => null);
-export const charactersFailed = screenShot(() => 'The accounts did not answer.');
+export const charactersFailed = screenShot(() => 'No answer. Try again.');
 export const testRoom = screenShot(() => FOUR, 'test');

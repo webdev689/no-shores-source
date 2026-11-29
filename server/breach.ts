@@ -32,7 +32,7 @@ export const CHECKPOINT_KEPT_MS = 24 * 60 * 60_000;
 export const FORGET_AGAIN_MS = 60_000;
 
 /** Why a run turns away a character whose company's gate has not opened. */
-export const GATE_SHUT = 'The Sunken Gate has not opened to your company.';
+export const GATE_SHUT = 'The Sunken Gate is not open to your company yet.';
 
 /** A patrol zone's room with a gate, as the run's host speaks to it: the run's own words, and the gate's answer; the
  *  zone named, as its room opens for the word if no one has joined it since an eviction or a deploy. */
@@ -250,13 +250,19 @@ export function breachHeard(room: RoomDoor, kind: 'opened' | 'inside', text: str
 }
 
 /** A room's opening, its Breach (`breach`, once made) given back what it kept as the room opens: whether it opened.
- *  One that did not open is let go (`failed`), as nothing opened is lost by asking again. */
+ *  One that did not open is let go (`failed`), as nothing opened is lost by asking again; one whose WebAssembly
+ *  trapped, or ran out of stack (V8's `RangeError`), cannot be trusted again, so `trapped` lets the whole object go
+ *  first. */
 export async function restoring(
   opening: Promise<boolean>,
   breach: () => Breach | null,
   failed: () => void,
+  trapped: () => void = () => undefined,
 ): Promise<boolean> {
-  const opened = await opening.catch(() => false);
+  const opened = await opening.catch((error: unknown) => {
+    if (error instanceof WebAssembly.RuntimeError || error instanceof RangeError) trapped();
+    return false;
+  });
   if (opened) await breach()?.restore();
   else failed();
   return opened;

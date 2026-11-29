@@ -70,13 +70,13 @@ function companyWhy(roster: Roster, person: Person): string {
   const members = roster.company?.members ?? [];
   if (members.some((member) => member.name === person.name)) return 'In your company';
   if (roster.company && roster.company.leader !== roster.me?.name) return 'Only the leader invites';
-  return person.place === null ? 'Not playing' : 'Your company is full';
+  return person.place === null ? 'Not playing' : 'Company full';
 }
 
 /** Why a player cannot be invited to the guild now. */
 function guildWhy(roster: Roster, person: Person): string {
   const guild = roster.guild;
-  if (!guild) return 'You are in no guild';
+  if (!guild) return 'Not in a guild';
   if (guild.members.some((member) => member.name === person.name)) return 'In your guild';
   if (guild.invited.some((member) => member.name === person.name)) return 'Invited already';
   if (guild.rank === 'Member') return 'Only the founder and admins invite';
@@ -134,7 +134,7 @@ export function interactNode(
         children: [
           plateNode(player, 1),
           { width: 'grow', height: 6 },
-          ...(rows ? presses : [words('Asking the Roster...', 1, INK.faint)]),
+          ...(rows ? presses : [words('Loading…', 1, INK.faint)]),
           said !== '' && { width: 'grow', text: { words: said, colour: INK.word } },
           { width: 'grow', height: 6 },
           pressNode(INTERACT_CLOSE, 'Close', 'button', 'Esc', 1, { width: 'grow' }),

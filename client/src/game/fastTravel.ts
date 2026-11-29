@@ -9,7 +9,7 @@ import { answerOf, FALLEN, FIGHTING, NOT_YET, type ShipAsker } from './toShip.ts
 
 /** The room's answers (`room::asks`): its yes and its refusals. Its 100 for a zone the node has not is no word of
  *  this ask's, since some thirty other asks answer 100 too, and the page asks only for a zone its node has. */
-export const TRAVELLED = 110;
+export const TRAVELLED = 116;
 const ANSWERS: readonly number[] = [TRAVELLED, NOT_YET, FALLEN, FIGHTING];
 /** How long the picture stays dark at least once the room has moved the player, and how long at most it waits for
  *  the ground round them to be drawn whole, as a trip's veil waits (`READY_WAIT_S`), ms; how often it looks. */
@@ -21,11 +21,11 @@ const DRAWN_POLL_MS = 100;
 export function travelRefused(answer: number | null): string | null {
   if (answer === TRAVELLED) return null;
   const words: Record<number, string> = {
-    [NOT_YET]: 'Your character has not reached the room yet. Try again.',
-    [FALLEN]: 'You cannot fast travel while fallen.',
-    [FIGHTING]: 'You cannot fast travel while fighting.',
+    [NOT_YET]: 'Wait a moment.',
+    [FALLEN]: 'Not while fallen.',
+    [FIGHTING]: 'Not while fighting.',
   };
-  return (answer !== null && words[answer]) || 'Your room did not answer. Try again.';
+  return (answer !== null && words[answer]) || 'No answer. Try again.';
 }
 
 /** How a fast travel waits: a span (`wait`), and whether the ground round the player is drawn whole (`drawn`, the

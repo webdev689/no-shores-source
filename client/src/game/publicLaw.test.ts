@@ -82,14 +82,14 @@ test('the result: won with its chest tier, or failed and why; no banner between 
   );
   assert.equal(won?.tone, 'won');
   assert.equal(won?.kicker, 'Event complete');
-  assert.equal(won?.objective, 'Your chest waits at the ground: heroic, with the bonus');
+  assert.equal(won?.objective, 'Chest ready: heroic, with bonus');
   assert.equal(won?.clock, '');
   const plain = bannerOf(
     raid({ phase: PUBLIC_PHASE.won, bonus: false, heroic: HEROIC.missed }),
     'saltgrass-downs',
     true,
   );
-  assert.equal(plain?.objective, 'Your chest waits at the ground');
+  assert.equal(plain?.objective, 'Chest ready');
   const unchested = bannerOf(raid({ phase: PUBLIC_PHASE.won, bonus: false }), 'saltgrass-downs');
   assert.equal(unchested?.objective, 'The Tithe gave up', 'no chest promised to one who took no part');
   const sealed = bannerOf(fissure({ phase: PUBLIC_PHASE.won }), 'saltgrass-downs');
@@ -98,7 +98,7 @@ test('the result: won with its chest tier, or failed and why; no banner between 
   assert.equal(fell?.tone, 'failed');
   assert.equal(fell?.objective, 'Every store fell');
   const timed = bannerOf(fissure({ phase: PUBLIC_PHASE.failed }), 'saltgrass-downs');
-  assert.equal(timed?.objective, 'Time ran out: the Lattice sank back into the earth');
+  assert.equal(timed?.objective, 'Time ran out');
   const waiting = fissure({ kind: PUBLIC_KIND.none, phase: PUBLIC_PHASE.waiting, nextTicks: 30 * 60 });
   assert.equal(bannerOf(waiting, 'saltgrass-downs'), null, 'the next one is marked on the compass, not on a banner');
 });
