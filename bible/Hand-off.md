@@ -14,10 +14,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #278 Foes answer every blow, the Breach has a burning sky and music of its own, and the bible matches the code
-- #284 The game's words come down to one word or one statement
-- #285 The landing zones' map is the held map's, and dungeon entrances stand beside the ways, off them
-- Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once; #287 The main story's first
-  answers
+- #292 Hand-off: #285 merged and deployed
+- #293 Windows unfold and fold, as DFO's do
+- Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
 
@@ -103,9 +102,6 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **#278's push**: it removes the music's cues from `content/audio/freesound.json`, so a push starts the Freesound
-  publish workflow, and the pre-push guard holds it until the owner says "Yes, push with ALLOW_PUBLISH". The branch
-  holds the foes' fix, the Breach's sky and music and the bible's review, unpushed.
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -161,17 +157,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **#278, tested offline only** (`cargo xtask check` passed on 39fd9ca38; main's sprite-forge commits merged after):
+- **#278, tested offline only** (an independent audit of the foes', the sky's and the music's changes, each finding
+  fixed; CI passed on cf117e06b, before the foes' third round):
   - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
-    the Mending, and each answers. Unchecked: a Breach gate straddling its node's square (only the Saltgrass Downs has
-    one), a wave stood in a zone room's first 45 ticks before the gate's ground is baked, and the new locate rule on
-    tall ramps. The Mending's Penitents answer no blow by its rules; if the owner's report meant them, it is theirs.
+    the Mending, and each answers. The Mending's Penitents answer no blow by its rules, and a foe under a ledge it
+    cannot climb waits beneath a player on it: if the owner's report meant either, it is theirs. The gate's ground is
+    baked as the zone room opens, one tick of 24 ms natively, unmeasured as WebAssembly.
   - The Breach's sky: pictured headless, not seen on a real GPU; its frame cost unmeasured (the probe cannot reach a
-    run). The overhead smoke is soft, embers show only behind the run's pieces, and the court's throne crystals poke
-    into the interface (before this change).
+    run). Embers show only behind the run's pieces; the court's throne crystals poke into the interface (before this
+    change); a far piece over the horizon line still fades to the band in front of a black crag.
   - The Breach's music: measured offline, heard by no one. The renders of each piece's first 30 s are not in the repo:
-    `node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them. The 21 music picks' files stay on R2,
-    referenced by nothing.
+    `node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them. The measure moves about 0.1 dB run to run
+    (the noise starts at random offsets). The 21 music picks' files stay on R2, referenced by nothing. The songs'
+    highpass (`songPlayer.ts` `makeFloor`) reads its Q as decibels as the lowpasses did, a small peak at its corner,
+    left as fixing it moves every family's loudness.
   - Left for want of a statement to link: [[Attack Visuals Go Beyond the Limits]] from Arts and
     [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from Lore.
   - Dialogue's setting kept with the account: not run on D1 or in a deployed game; a pace kept only in a browser
