@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { ARTS } from './artsCards.ts';
 import { DROPPED, type GearItem, type GearShip, type GearState } from '../network/gearMessages.ts';
 import { gainsOf, lootNotices } from './gains.ts';
+import { TRIUMPHS } from '../plus/titles.ts';
 
 const item = (id: number, rarity: number, place = 0): GearItem => ({
   id,
@@ -393,4 +394,18 @@ test('a word with an empty board, then the board, takes no bounty; an Atheric bo
     state({ athericBounties: [{ ...lantern, count: 3 }] }),
   );
   assert.deepEqual(counted, [], 'a step counted is no bounty taken');
+});
+
+test('a triumph done and a title earned are each told once, under their seal, and nothing done before is', () => {
+  const first = TRIUMPHS.findIndex((each) => each.title === 1);
+  const counts = (done: number) => TRIUMPHS.map((each, place) => (place === first ? done : 0));
+  const before = state({ triumphs: counts(0), titles: [] });
+  const after = state({ triumphs: counts(1), titles: [1] });
+  const told = gainsOf(before, after).map((each) => [each.key, each.name, each.seal]);
+  assert.deepEqual(told, [
+    [`triumph-${first}`, `Triumph: ${TRIUMPHS[first]?.triumph.name}`, 1],
+    ['title-1', 'Title earned: Valebreaker', 1],
+  ]);
+  assert.deepEqual(gainsOf(after, after), [], 'nothing new');
+  assert.deepEqual(gainsOf(state({}), after), [], 'a first word with none before tells nothing');
 });

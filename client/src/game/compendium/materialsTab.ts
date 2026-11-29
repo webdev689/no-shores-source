@@ -1,0 +1,122 @@
+// The Compendium's Materials: every currency and material, its icon the inventory's glyph, its name, how much is held
+// and where it comes from; one never held (the rules keep `material:<name>` once one is) stands dim.
+import type { GearState } from '../../network/gearMessages.ts';
+import { RESOURCE_COUNT, STOCK_NAMES, resourceName, resourceWords } from '../../player/gear.ts';
+import type { Glyph } from '../gearCards.ts';
+import { glyphNode, svgNode } from '../gearNodes.ts';
+import { shapesSvg } from '../npc/npcMarks.ts';
+import { SHIP_MATERIALS } from '../shipGear.ts';
+import type { CompendiumContext, Entry, Section } from './collection.ts';
+
+/** A material's name as the rules may key it: as shown, or in lower case joined by underscores. */
+const slug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+
+/** Each stock's glyph and where it comes from, in `stocks`' order (`asks.rs` dismantling, `clears.rs`, `breach.rs`). */
+const STOCKS: readonly { readonly glyph: Exclude<Glyph, 'item'>; readonly from: string }[] = [
+  { glyph: 'weapon-fragments', from: 'Dismantling a weapon gives them; they buy weapon nodes.' },
+  { glyph: 'armor-fragments', from: 'Dismantling armour gives them; they buy armour nodes.' },
+  {
+    glyph: 'weapon-essence',
+    from: "Dismantling a fine weapon, the week's first Elite and Abyss clears and the Breach's chests give it.",
+  },
+  {
+    glyph: 'armor-essence',
+    from: "Dismantling fine armour, the week's first Elite and Abyss clears and the Breach's chests give it.",
+  },
+  { glyph: 'fruit', from: 'Grows from the XP you earn past level 20; eaten, it grows every piece you wear.' },
+];
+
+/** One material as a thing held or not. */
+function material(
+  gear: GearState | null,
+  key: string,
+  name: string,
+  held: number,
+  source: string,
+  icon: Entry['icon'],
+): Entry {
+  const kept = gear?.collected ?? [];
+  const found = held > 0 || kept.includes(`material:${name}`) || kept.includes(`material:${slug(name)}`);
+  return { id: `compendium-material-${key}`, name, rarity: 0, kind: 'Material', found, held, source, icon };
+}
+
+/** The Materials tab's sections: the currencies, the stocks, the islands' resources and the ship's materials. */
+export function materialSections(context: CompendiumContext): Section[] {
+  const { gear } = context;
+  const glyph =
+    (which: Exclude<Glyph, 'item'>, tint = 0) =>
+    (size: number) =>
+      glyphNode(which, size, 0, tint);
+  return [
+    {
+      heading: 'Currencies',
+      entries: [
+        material(
+          gear,
+          'aurem',
+          'Aurem',
+          gear?.aurem ?? 0,
+          'Paid by bounties, missions, public events and every sale; spent at every counter.',
+          glyph('aurem'),
+        ),
+        material(
+          gear,
+          'shapes',
+          'Shapes',
+          gear?.shapes ?? 0,
+          "Paid for the week's first Abyss Dungeon cleared; spent at Shape's stall.",
+          (size) => svgNode('compendium shapes', shapesSvg(), size),
+        ),
+      ],
+    },
+    {
+      heading: 'Fragments, Essence and Fruit',
+      entries: [
+        ...STOCKS.map((stock, index) =>
+          material(
+            gear,
+            stock.glyph,
+            STOCK_NAMES[index] ?? '',
+            gear?.stocks[index] ?? 0,
+            stock.from,
+            glyph(stock.glyph),
+          ),
+        ),
+        material(
+          gear,
+          'ammo-crate',
+          'Ammo crate',
+          gear?.crates ?? 0,
+          "Bought at the Weaponsmith's counter; it fills a Ranged weapon's ammunition.",
+          glyph('ammo-crate'),
+        ),
+      ],
+    },
+    {
+      heading: "The islands' resources",
+      entries: Array.from({ length: RESOURCE_COUNT }, (unused, index) =>
+        material(
+          gear,
+          `resource-${index}`,
+          resourceName(index),
+          gear?.resources[index] ?? 0,
+          `${resourceWords(index)} Gathered in its island's patrol areas.`,
+          glyph('resource', index),
+        ),
+      ),
+    },
+    {
+      heading: "The ship's materials",
+      entries: SHIP_MATERIALS.map(({ name, glyph: which }, index) =>
+        material(
+          gear,
+          `ship-${index}`,
+          name,
+          gear?.ship?.stocks[index] ?? 0,
+          'Found at sea; dismantling a module gives some back.',
+          glyph(which),
+        ),
+      ),
+    },
+  ];
+}

@@ -37,3 +37,21 @@ test("another player's details show their guild's description under its motto", 
   assert.ok(motto >= 0, said.join(' | '));
   assert.ok(said.indexOf('We sail from Overlook.') > motto, said.join(' | '));
 });
+
+test("another player's details show the title they wear under their name", () => {
+  const ui = { hovered: () => false, focused: () => false, keyFocused: false, clicked: () => false };
+  const found: Details = {
+    name: 'Bo',
+    tag: null,
+    emblem: null,
+    level: 3,
+    place: null,
+    playing: false,
+    guild: null,
+    shown: { level: 3, defense: 0, attack: 0, emblem: 'plain_sail', title: 'valebreaker', worn: [] },
+  };
+  const said = wordsOf(
+    detailsNode({ ui: ui as never, room: { width: 900, height: 700 }, sizes: sizesOf(1280, 720, 1) }, found, () => {}),
+  );
+  assert.equal(said[said.indexOf('Bo') + 1], 'VALEBREAKER', said.join(' | '));
+});

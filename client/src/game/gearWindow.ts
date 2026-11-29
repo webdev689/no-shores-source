@@ -1,5 +1,5 @@
 import type { Account, AccountLink } from '../network/accounts.ts';
-import type { GearItem, GearState } from '../network/gearMessages.ts';
+import type { GearAsk, GearItem, GearState } from '../network/gearMessages.ts';
 import { RARITIES, itemName } from '../player/gear.ts';
 import type { Cards } from '../player/cards.ts';
 import type { Picture } from '../player/picture.ts';
@@ -41,7 +41,7 @@ import { TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNo
 import { inventoryPage } from './inventoryPage.ts';
 import { Comparing, ITEM_NAME, itemPage } from './itemPage.ts';
 import { HOURGLASS, Journal, type JournalSource } from './journalPage.ts';
-import { Compendium } from './compendium/compendiumPage.ts';
+import { Compendium, type CompendiumMore } from './compendium/compendiumPage.ts';
 import type { Lore } from './compendium/lore.ts';
 import type { MenuContext, PlainContext } from './menuPage.ts';
 import { laterPage, shipPage } from './menuPages.ts';
@@ -218,9 +218,9 @@ export function startGearWindow(
   addEventListener(ACCOUNT_CHANGED, nameAgain);
 
   /** A page that needs no gear: the Journal, the Compendium, a page to come, Social or Settings. */
-  const plainPage = (shown: View, plain: PlainContext): Node => {
+  const plainPage = (shown: View, plain: PlainContext, more: CompendiumMore): Node => {
     if (shown === 'journal') return journal.page(plain);
-    if (shown === 'compendium') return compendium.page(plain);
+    if (shown === 'compendium') return compendium.page(plain, more);
     const later = isTab(shown) ? TAB_PRESSES[shown].later : undefined;
     if (later !== undefined) return laterPage(TAB_PRESSES[shown as Tab].label, later);
     if (shown === 'social') return socialPage(plain, link ? (roster ??= new RosterPage({ link, travel })) : null);
@@ -304,8 +304,11 @@ export function startGearWindow(
     let aside: readonly Hint[] | null = null;
     let answer = '';
     let colour: string = INK.answer;
-    if (!ofGear(shown)) page = plainPage(shown, { ui: frame, room, sizes, holds, card: cardFor });
-    else if (!now || !gear) {
+    if (!ofGear(shown)) {
+      // The Compendium wears an emblem or a title, and draws pieces, while a room holds the player.
+      const more = now ? { ask: (asked: GearAsk) => now.ask(asked), picture, forge: now.forge ?? null, dress } : {};
+      page = plainPage(shown, { ui: frame, room, sizes, holds, card: cardFor }, more);
+    } else if (!now || !gear) {
       // A room lost after the gear showed says so; with none yet, where gear is kept.
       const lost = bannerGear !== null ? 'Connection lost. Your gear returns once you reconnect.' : null;
       const why = now ? 'Loading…' : (lost ?? 'Your gear shows here on foot, online.');
@@ -430,8 +433,8 @@ export function startGearWindow(
               (frame.boxOf('gear-top')?.width ?? layer.width - 64) - 36 - 60,
               layer,
               sizes.label,
-              // The Compendium wears Destiny's diamond while a chapter found waits unread.
-              (tab) => tab === 'compendium' && (lore?.unread(source?.kept()?.lore ?? []) ?? false),
+              // The Compendium wears Destiny's diamond while a chapter found waits unread, or a title earned unseen.
+              (tab) => tab === 'compendium' && compendium.marked(),
             ),
         // On the Journal DFO's hourglass stands in the account mark's place.
         shown === 'journal'

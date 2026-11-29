@@ -417,3 +417,14 @@ test('the character in play past the prologue, signed in to at the helm, sets th
   assert.equal(await inPlayPlayed(fresh, link(new Error('offline'))), false);
   assert.deepEqual(fresh.kept, {}, 'the browser left as it was');
 });
+
+test("a character's title stands under its name on its banner, in capitals; none worn shows nothing", async () => {
+  const titled: Characters = {
+    ...FOUR,
+    slots: [slotAt(0, { shown: { ...SHOWN, title: 'saltwarden' } }), slotAt(1), null, null],
+  };
+  const screen = opened({ list: () => titled });
+  await screen.settle();
+  assert.match(screen.shows(), /Stormcallers \| SALTWARDEN \| At sea \| 27/, 'under the name, over the place');
+  assert.equal((screen.shows().match(/SALTWARDEN/g) ?? []).length, 1, 'the other wears none');
+});

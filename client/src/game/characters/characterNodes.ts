@@ -2,6 +2,8 @@
 // the top, "Characters", the account and its Aurem; the chosen character standing large on a lit floor at the left, its
 // plaque under it; down the right, the four slots as emblem banners, the chosen one lit a step larger; under them Play,
 // Delete held, and for a developer the Test Room; and the keys along the foot. Narrow, it stacks in one column.
+import { titleOf } from '../../plus/titles.ts';
+import { titleLine } from '../titleLine.ts';
 import { SCREEN_Z } from '../../cinema/screen.ts';
 import type { Characters, Slot } from '../../network/characters.ts';
 import { LARGE_CAP } from '../../player/iconFit.ts';
@@ -255,7 +257,12 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
             width: 'grow',
             direction: 'column',
             gap: 2,
-            children: [words(said.house, words1, INK.word, SHADOW), words(said.place, 1, '#e2dccd', SHADOW)],
+            children: [
+              words(said.house, words1, INK.word, SHADOW),
+              // The title worn under the name it heads, as Destiny 2's character select shows it.
+              titleLine(said.title, 1, SHADOW),
+              words(said.place, 1, '#e2dccd', SHADOW),
+            ],
           },
           {
             direction: 'column',
@@ -273,9 +280,11 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
         padding: [0, 16, 0, 22],
       });
   const story = said.story ? `, ${said.story}` : '';
+  const worn = titleOf(said.title);
+  const title = worn ? `, ${worn.title}` : '';
   const ends = chosen ? ', chosen' : '';
   const label = kept
-    ? `Slot ${slot + 1}: level ${said.level}, Prestige ${said.prestige ?? 0}, ${said.house}, ${said.place}${story}${ends}`
+    ? `Slot ${slot + 1}: level ${said.level}, Prestige ${said.prestige ?? 0}, ${said.house}${title}, ${said.place}${story}${ends}`
     : `Slot ${slot + 1}: empty. Create character${ends}`;
   return {
     width: 'grow',

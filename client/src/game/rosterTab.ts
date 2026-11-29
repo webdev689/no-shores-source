@@ -4,6 +4,7 @@
 // are and all that may be done with them. What cannot be undone is held. The Roster is asked for again now and then
 // while it is seen.
 
+import { titleLine } from './titleLine.ts';
 import type { AccountLink, Details, Person, Roster } from '../network/accounts.ts';
 import { button } from '../ui/controls.ts';
 import { announce } from '../ui/announce.ts';
@@ -63,7 +64,7 @@ export interface RosterWith {
 }
 
 /** One row as a press: the player's emblem and its nameplate behind their name and tag, greyed with none when away. */
-function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node {
+export function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node {
   const id = rowId(row);
   const emblem = emblemOf(row.person.emblem);
   const lit = ui.hovered(id) || (ui.focused(id) && ui.keyFocused);
@@ -86,10 +87,13 @@ function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node 
       {
         width: 'grow',
         gap: 8,
+        alignY: 'center',
         children: [
           { ...words(row.person.name, 2, ink, { ...shade, ellipsis: true }), maxWidth: width - ROW_PX - 30 },
           Boolean(row.person.tag) &&
             words(`[${row.person.tag}]`, 2, row.dim ? INK.faint : 'rgba(242,239,230,0.7)', shade),
+          // The title they wear beside their name, as Destiny 2's roster shows it.
+          titleLine(row.person.title, 1, shade),
         ],
       },
       words(row.words, 1, row.dim ? INK.faint : 'rgba(242,239,230,0.78)', { ...shade, ellipsis: true }),

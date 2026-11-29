@@ -5,6 +5,7 @@
 // Vestige opened shows what it gave as soon as the room answers, and each batch chimes for its rarest gain; at sea,
 // what is gathered there is told it (`tell`).
 
+import { sealEmblem, titleOf } from '../plus/titles.ts';
 import { edged } from '../combat/barDraw.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { RARITIES } from '../player/gear.ts';
@@ -140,6 +141,8 @@ export class AcquiredFeed {
       return pixelNode(`banner ${gain.banner}`, bannerSvg(gain.banner), BANNER_PX, ...BANNER_PX);
     if (gain.icon !== null) return svgNode(`gain ${gain.key}`, gain.icon, size);
     if (gain.emblem !== null) return emblemNode(emblemOf(gain.emblem), 'sign', size, size, size);
+    const seal = titleOf(gain.seal);
+    if (seal) return emblemNode(sealEmblem(seal), 'sign', 24, size, size);
     const glyph = gain.glyph === 'item' ? 'empty' : gain.glyph;
     // A ship glyph's 24 cells stand at their own size, where the gear's 12 stand at three times; a line's are small.
     const drawn = gain.compact ? size : fineGlyph(glyph) ? 24 : ICON_PX;

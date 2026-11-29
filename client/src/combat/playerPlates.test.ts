@@ -95,3 +95,21 @@ test('a plate is laid as wide as every word it draws after its square, the Rewri
     assert.equal(plateWords(player), words(plateNode(player, 1)).slice(1).join(' '), `player ${player.id}`);
   }
 });
+
+test("the title a player wears stands under their name, in capitals in its seal's accent, and the plate is laid taller", () => {
+  const texts = (node: Node): NonNullable<Node['text']>[] =>
+    [node.text, ...(node.children ?? []).flatMap((child) => (child ? texts(child) : []))].filter(
+      (each): each is NonNullable<Node['text']> => each !== undefined,
+    );
+  const worn = texts(plateNode(placed(1, 2, { title: 'fathomless' }), 1));
+  assert.deepEqual(
+    worn.map((text) => text.words),
+    ['6', 'Mariner', 'FATHOMLESS'],
+  );
+  assert.equal(worn[2]?.colour, '#5b7fc4', "the Deep's accent");
+  assert.deepEqual(
+    texts(plateNode(placed(1, 2, { title: '' }), 1)).map((text) => text.words),
+    ['6', 'Mariner'],
+    'none worn shows nothing',
+  );
+});

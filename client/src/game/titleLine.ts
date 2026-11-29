@@ -1,0 +1,12 @@
+// A worn title as Destiny 2 shows one under a name: the title's name in capitals, spaced wide, in its seal's accent.
+// None worn shows nothing.
+import { titleOf } from '../plus/titles.ts';
+import type { Node, Text } from '../ui/node.ts';
+import { words } from './gearNodes.ts';
+
+/** The title worn, by its number (the gear's) or id (the accounts' and the plates'), as a line `size` big; none for
+ *  none, or for one the catalogue no longer holds. */
+export function titleLine(which: number | string | null | undefined, size = 1, more: Partial<Text> = {}): Node | null {
+  const title = titleOf(which);
+  return title ? words(title.title.toUpperCase(), size, title.art.accent, { tracking: 2, ...more }) : null;
+}

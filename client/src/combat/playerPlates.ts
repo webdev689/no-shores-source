@@ -4,6 +4,7 @@
 // the plates' reach whose head the place's blocks and land do not hide, shrinking with distance as a foe's plate does,
 // laid so none covers another. The player under the crosshair within a person's reach wears the interact mark round
 // their body while Use is offered on them (the game's social layer says so beside it).
+import { titleOf } from '../plus/titles.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import { BarLayout } from '../plus/barLayout.ts';
 import { EMBLEM_PIXELS, svgOf } from '../plus/emblems.ts';
@@ -166,9 +167,10 @@ export class PlayerPlates {
       x,
       y,
       depth,
-      // The words are drawn whole at any distance: only the square shrinks. A ship's name is a second line.
-      width: (SIDE + 6) * scale + Math.max(plateWords(player).length, player.vessel?.length ?? 0) * LETTER_PX,
-      height: player.vessel ? Math.max(SIDE * scale, 2 * LINE_PX) : SIDE * scale,
+      // The words are drawn whole at any distance: only the square shrinks. The title worn and a ship's name are
+      // lines under the name.
+      width: (SIDE + 6) * scale + Math.max(...plateLines(player).map((line) => line.length)) * LETTER_PX,
+      height: Math.max(SIDE * scale, plateLines(player).length * LINE_PX),
     }));
     const laid = this.layout.lay(spots, motionReduced() ? Infinity : seconds);
     this.drawn = shown.map(({ player, x, y, scale }) => {
@@ -221,6 +223,12 @@ export function plateWords({ plate, marked }: PlatedPlayer): string {
   return [...named, ...(marked ? [REWRITTEN_WORD] : [])].join(' ');
 }
 
+/** A plate's lines as they are laid: its words, the title worn in capitals, and the ship's name, as each shows. */
+function plateLines(player: PlatedPlayer): string[] {
+  const title = titleOf(player.plate.title)?.title.toUpperCase();
+  return [plateWords(player), ...(title ? [title] : []), ...(player.vessel ? [player.vessel] : [])];
+}
+
 /** A player's plate at `scale`: its square (or the bubble), their name and their guild's tag a shade fainter after it,
  *  in the company's colours or another's, the Breach's Rewritten mark after them while they bear it, and under them
  *  the name of the ship they sail, where it has one. */
@@ -261,15 +269,24 @@ export function plateNode(player: PlatedPlayer, scale: number): Node {
   const vessel: Node | false = Boolean(player.vessel) && {
     text: { words: player.vessel ?? '', colour: TONES.stoneHi, edge: 'halo', wrap: false },
   };
+  // The title worn, under the name, in its seal's accent, as Destiny 2 shows one.
+  const worn = titleOf(player.plate.title);
+  const title: Node | false = worn !== null && {
+    text: { words: worn.title.toUpperCase(), colour: worn.art.accent, edge: 'halo', wrap: false, tracking: 2 },
+  };
   return {
     direction: 'row',
     alignY: 'center',
     gap,
-    children: vessel
-      ? [
-          square,
-          { direction: 'column', children: [{ direction: 'row', alignY: 'center', gap, children: named }, vessel] },
-        ]
-      : [square, ...named],
+    children:
+      vessel || title
+        ? [
+            square,
+            {
+              direction: 'column',
+              children: [{ direction: 'row', alignY: 'center', gap, children: named }, title, vessel],
+            },
+          ]
+        : [square, ...named],
   };
 }
