@@ -173,7 +173,8 @@ export function drawCharts(layers: PlateLayers, width: number, height: number, s
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  const lamp: Point = [width * 0.09, height * 0.2];
+  // The lamp's flame, where its glow breathes (pictures.ts): the lamp stands under it on the table.
+  const lamp: Point = [width * 0.145, height * 0.347];
   table(context, width, height, random, unit);
   const { coast, old } = saltmere();
   const [wide, tall] = [width * 0.6, height * 0.76];
@@ -247,6 +248,7 @@ export function drawCharts(layers: PlateLayers, width: number, height: number, s
     context.restore();
     blot(context, [wide * 0.3, -tall * 0.22], unit * 0.03, random);
   });
+  oilLamp(context, [lamp[0], height * 0.62], unit * 0.42, random);
   context = layers.near;
   // The dividers open across both coasts, their shadow thrown from the lamp; the quill by its inkpot; the lamp.
   dividers(
@@ -259,7 +261,6 @@ export function drawCharts(layers: PlateLayers, width: number, height: number, s
   );
   inkpot(context, [width * 0.2, height * 0.9], unit * 0.12, lamp, random);
   quill(context, [width * 0.8, height * 0.68], [width * 1.02, height * 0.35], lamp, random);
-  oilLamp(context, [lamp[0], height * 0.62], unit * 0.42, random);
   nightOver(layers, width, height, lamp, width * 0.95, 0.85);
   inkedEdges(context, width, height, random, 0.8);
   spatter(context, width, height, random, 6);

@@ -154,14 +154,15 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
   let context: Ink2D = layers.far;
   const random = randomOf(seed);
   const unit = Math.min(width, height);
-  const flame: Point = [width * 0.12, height * 0.16];
+  // The candle's flame, where its glow breathes (pictures.ts): the candle burns under it beside the book.
+  const flame: Point = [width * 0.193, height * 0.243];
   paper(context, width, height, random, { age: 0.4 });
   table(context, width, height, random, unit);
   nightfall(context, width, height, flame, width * 0.75, 0.85);
   context = layers.middle;
   // The book, seen a little from the front: boards, the thick block of pages under them, the two pages curving up
   // into the gutter.
-  const [left, right, far, near] = [width * 0.2, width * 0.84, height * 0.1, height * 0.86];
+  const [left, right, far, near] = [width * 0.29, width * 0.9, height * 0.1, height * 0.86];
   const inset = width * 0.03;
   const gutterX = (left + right) / 2;
   const boards: Point[] = [
@@ -256,6 +257,7 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
     colour: [40, 16, 12],
     alpha: 0.8,
   });
+  candle(context, [width * 0.19, height * 0.6], unit * 0.3, random);
   context = layers.near;
   // The coins spilled at the book's foot and a stack beside them; the inkpot; the hand with the pen at the page.
   for (let piece = 0; piece < 8; piece++)
@@ -268,9 +270,8 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
     );
   for (let stacked = 0; stacked < 7; stacked++)
     coin(context, [width * 0.08, height * 0.72 - stacked * unit * 0.01], unit * 0.032, flame, random);
-  inkpot(context, [width * 0.15, height * 0.66], unit * 0.1, flame, random);
+  inkpot(context, [width * 0.2, height * 0.8], unit * 0.1, flame, random);
   writingHand(context, onPage(rightPage, 0.36, 0.55, 0, unit * 0.03), unit * 0.2, flame, random);
-  candle(context, [width * 0.12, height * 0.48], unit * 0.3, random);
   nightOver(layers, width, height, flame, width * 0.9, 0.7);
   inkedEdges(context, width, height, random, 0.9);
   spatter(context, width, height, random, 6);

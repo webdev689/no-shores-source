@@ -76,7 +76,10 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   },
   charts: {
     draw: drawCharts,
-    life: { light: { at: [0.08, 0.1], reach: 0.8, colour: LAMP, strength: 0.16 }, sound: { creak: 0.25, waves: 0.15 } },
+    life: {
+      light: { at: [0.145, 0.347], reach: 0.8, colour: LAMP, strength: 0.16 },
+      sound: { creak: 0.25, waves: 0.15 },
+    },
   },
   tithe: {
     draw: drawTithe,
@@ -85,7 +88,7 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   ledger: {
     draw: drawLedger,
     life: {
-      light: { at: [0.1, 0.155], reach: 0.35, colour: LAMP, strength: 0.4 },
+      light: { at: [0.193, 0.243], reach: 0.35, colour: LAMP, strength: 0.4 },
       reds: 'flicker',
       sound: { fire: 0.12, creak: 0.1 },
     },
