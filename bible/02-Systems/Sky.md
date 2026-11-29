@@ -87,24 +87,30 @@ the water's backdrop draws the sky from them, and the water reflects it.
 
 A Breach's run has a sky of its own, unlike the world's and with none of its sun, moon or weather
 ([[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]], [[The Breach's Sky as Claude Builds It]], [[Breaches]]).
-The dungeons' scene draws it first in its pass, behind everything, only while the run's reach is set, so a dungeon
-draws under none of it (`BreachSky`, one full-screen triangle in WGSL, no texture).
+The dungeons' scene draws it first in its pass, behind everything, only while the run's reach is set; a dungeon and a
+passage are drawn under the plain dark, with none of the run's colours or reach (`undergroundSky`). It is one
+full-screen triangle in WGSL with no texture (`BreachSky`), its pipeline built off the frame, nothing drawn until it is
+ready, and half a level of dither so the dark smoke shows no bands.
 
 - **Its air** (`run_air`, twinned by `runAir`): a burning red band low all round, darkening to the smoke's dark red
   overhead, and under the horizon the deeper ember glow of a fire far off below. Never black: its darkest, overhead, has
-  a luminance over 0.025. The run's pieces and figures fade into it along their own line from 40 m, wholly at 120 m,
-  so a far space sits in the sky's colour behind it.
-- **The smoke**: heavy dark masses (three octaves of noise) wound in a vortex round the point overhead, the whole deck
-  turning once in 20 minutes and churning slowly. Each mass is lit by the fire on the face turned out toward it and
-  along its edges, and the fire's glow shows through the gaps; darker toward the zenith, never black (the masses' own
-  colour has a luminance of at least 0.02). The deck thins away toward the horizon, where the far fires breathe slowly
-  along the band.
+  a luminance over 0.025. The run's pieces and figures fade into it along their own line from 40 m, wholly at 120 m.
+  At and under the horizon line the sky is drawn as that air and nothing else, so a far space there sits in the
+  colour behind it; above the line, where the shapes and the smoke stand, a far piece's faded colour is the air's, not
+  theirs.
+- **The smoke**: heavy dark masses (three octaves of noise, their edges torn by a finer noise pulling them about) wound
+  in a vortex round the point overhead, the whole deck turning once in 20 minutes and churning slowly. Each mass is lit
+  by the fire on the face turned out toward it and along its edges, and the fire's glow shows through the gaps; darker
+  toward the zenith, never black (the masses' own colour has a luminance of at least 0.02). The deck thins away toward
+  the horizon, where the far fires breathe slowly along the band.
 - **The horizon's shapes**: a far range of torn peaks, nearer crags before it and a few tall spires, black against the
-  burning band above the horizon line (a luminance under 0.012), each with a thin rim of the fire's light along its
-  top; under the line they fade into the glow, so a far piece faded into the air there is not cut out against them.
-- **Embers and ash**: two layers of embers rising and twinkling, brightest low down, and a little grey ash falling.
-  They are drawn in the sky only, behind the pieces.
-- **Reduced motion** holds it still: the smoke, the fires, the embers and the ash stand where they are.
+  burning band (a luminance under 0.012), each with a thin rim of the fire's light along its top. Their feet are lost in
+  the glowing haze over the horizon line: they turn black only over a short band above it, and stand clear of it.
+- **Embers and ash**: two layers of embers rising and twinkling, each its own size and brightness, and a little grey
+  ash falling, all in square cells, thinning out from about a third of the way up to the zenith and none under the
+  horizon line. They are drawn in the sky only, behind the pieces.
+- **Reduced motion** holds it still: the smoke, the fires, the embers and the ash stand where they were when it was
+  asked for, and go on from there when it is let go.
 - **What it lights**: nothing. The run's light stays its cool light from above and its lamps; its drowned water
   mirrors the burning band toward a grazing eye.
 
