@@ -28,7 +28,13 @@ fn short_plain_lines_pass() {
 #[test]
 fn the_story_as_it_stands_passes() {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../");
-    let story = ["content/story/cast.json", "content/story/prologue.json", "content/story/houses.json", QUESTS];
+    let story = [
+        "content/story/cast.json",
+        "content/story/prologue.json",
+        "content/story/houses.json",
+        "content/story/underDowns.json",
+        QUESTS,
+    ];
     let files: Vec<(String, String)> = story
         .iter()
         .map(|path| ((*path).to_owned(), std::fs::read_to_string(format!("{root}{path}")).expect(path)))

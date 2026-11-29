@@ -391,12 +391,13 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   in's (by storey, then walk), the boss in the end room (`fight_rooms`), so each is farther down than the last. The
   run's quest node is `<zone>--<mission id>` and its places are its fights' rooms, each its room's middle and reach,
   so the page marks the next as a road's goal. Nothing stands as it opens; its cache stands by the boss's post, shut
-  to every other, and opens with its portal home as he falls, paying as a patrol's dungeon's does. A fight stands as a
-  living player comes into its room on its storey, its foes taken in turn, its own count and one more for every two
-  living players, six at most; its boss alone, with 0.45 more health for each player of the company past the first
-  ([[Enemies]], type 49), grown as the company grows. Each stands as a garrison post holding its ground, which lays
-  its checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told to
-  every player in the run (`Event::Cleared`, its node and place), and told again, in the order they were cleared, to
+  to every other, and opens with its portal home as he falls, but pays nothing and is drawn as no chest: the mission's
+  reward is paid at its end, by Kerra ([[Quests]], "Under the Downs"), and Thule's orders are what lies there. A fight
+  stands as a living player comes into its room on its storey, its foes taken in turn, its own count and one more for
+  every two living players, six at most; its boss alone, with 0.45 more health for each player of the company past the
+  first ([[Enemies]], type 49), grown as the company grows. Each stands as a garrison post holding its ground, which
+  lays its checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told
+  to every player in the run (`Event::Cleared`, its node and place), and told again, in the order they were cleared, to
   each player who arrives after (`mission_arrived`). The page's layout of it (`{ "mission": <id> }`) carries
   `mission`: its id, its mouth's place, each block's storeys and look, and each fight's place, room (number, name,
   storey), block and foes, the boss's marked, for the caves' dressing to hang on.

@@ -4,8 +4,8 @@
 //! calls for, and its boss with more health for each player past the first, as a Breach's great foes have. A fight
 //! cleared is told to every player in the run as one of the mission's places (`Event::Cleared`), and told again in
 //! the same order to a player who arrives after, so a company's latecomer catches up; a fight cleared never stands
-//! again. The run's places are its quest places, so the next fight is marked as a road's goal is. Its cache stands by
-//! its boss's post, opening with its portal home as he falls, as every dungeon's does.
+//! again. The run's places are its quest places, so the next fight is marked as a road's goal is. Its cache by the
+//! boss's post is its portal home alone, paying nothing: Kerra pays the mission at its end.
 
 use crate::breach::waves::{HEALTH_PER_PLAYER, WAVE_MOST};
 use crate::checkpoints::{Checkpoint, Won};
@@ -140,8 +140,8 @@ impl Room {
             });
         }
         room.quests.places = fights.iter().map(|fight| fight.place.clone()).collect();
-        // Its cache by the boss's post, as every dungeon's, its portal home opening as he falls: shut to every post
-        // until he stands at his.
+        // Its cache by the boss's post, its portal home opening as he falls, which pays nothing (`keep_cache`): shut to
+        // every post until he stands at his.
         let boss_at = fights.last().and_then(|fight| fight.spots.first().map(|spot| [spot[0], spot[1], fight.floor]));
         room.cache = boss_at
             .and_then(|at| crate::dungeon_room::cache_by(&room.floor, &laid, at))

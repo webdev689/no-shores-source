@@ -1880,6 +1880,34 @@ it; the menu's banner carries its pattern the whole way, as Destiny 2's heads it
 Roster's rows, the menu's banner and Inspect's, another player's details, the company on the heads-up display, the
 Appearance button's corner and screen, and the Tailor's wares.
 
+## Kerra's call
+
+When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders) and the
+player stands in Overlook's social space with nothing else said, no menu open, no fight and no veil up, Kerra comes to
+them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]], "Kerra's call"). She sets out 11 m off, from the way
+to the town's middle (else the first way round of dry ground on the player's floor, every metre of it in clear sight of
+them), and walks at the stranger's pace to 2.2 m before them; the player is turned to see her come, never finding her
+beside them. From the moment she sets out the keys are held, as for the welcome after the shore: no key moves, looks or
+acts but Continue, Escape and the menu keys, so W and S walk no one while her replies wait (they move the choice,
+[[Speech]]). The town's murmur draws back (every other one of its folk heard) and the story's theme rises softly in
+its quiet layers.
+
+As she stops before them they are framed face to face as after the shore (`framing.ts`), the pair's lamp over them,
+the HUD hidden as in any cutscene. Her greeting is said in the dialogue box; for her first talk her own line leads into
+the introduction, and once it is moved on (Continue, or Auto's hold) the reel plays as a scene
+(`game/reels/reelPlayer.ts`, the owner's timing in
+[[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]):
+the framed pair fades to black over 1.2 s as the town's murmur falls away; the
+black holds 0.6 s as the first plate's sounds and the story's song come in; the first plate rises out of it over 2.5 s,
+its pan already moving; her lines are captions under the plates; after the last line the last plate holds 2 s, falls to
+black over 2 s, the black holds 0.8 s, and the pair fades back in over 1.5 s, the town's sound returning. Held Space
+skips, keeping each fade at 0.6 s, never a cut. Her ask follows with the player's replies under its last line until
+carry on. The keys and the HUD stay held throughout. The room is
+then asked to hear the word, the view eases back over the player's shoulder in 2.4 s, the keys are theirs again, and
+she walks back toward the town's middle, let go once out of sight (or after 40 s). Her orders at the mission's end are
+staged the same way, her scene alone. Leaving the place ends the call at once; a word not yet heard brings her again on
+return. Each word is called once a page.
+
 ## Limits
 
 - On a view under 386 px tall (a phone held sideways) the broadside warning reaches down over the sight; the sea

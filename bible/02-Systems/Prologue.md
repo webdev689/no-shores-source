@@ -183,6 +183,11 @@ let go once none of her, feet to head, is on the player's view, or a minute afte
 sight, held at the water or at the town's middle. Leaving Overlook's social space before then ends her part at once, her
 words with it. The game is the player's from there.
 
+**Her name.** Until the story's first mission she is the stranger, named "Stranger" over her words and on the
+tracker ("The stranger, in Overlook"). From the first line of that mission's talk she speaks as `kerra`, "Kerra
+Penrose", in the stranger's voice and a lighter shade of her colour (`content/story/cast.json`), and the tracker names
+her Kerra ([[Mission 1 as Claude Builds It]], "Her name"; [[Interface]], "Kerra's call").
+
 **The stranger's welcome** ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]],
 [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]]). Her
 words (`content/story/welcome.json`, said on the story's stage in the dialogue box, `welcome/tour.ts`) are two lines,

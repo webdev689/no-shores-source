@@ -38,7 +38,7 @@ import { ashoreOn, ashoreWords } from './isleVisit.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
 import { bootGame, SEA_SHIPS } from './gameBoot.ts';
-import { AfterStory } from './welcome/afterStory.ts';
+import { afterStoryOn } from './welcome/afterStory.ts';
 import { questsOn } from './quests/quests.ts';
 import { Lore } from './compendium/lore.ts';
 import { FIRST_LOOK, keptLook, plainDressOf } from './prologue/look.ts';
@@ -143,7 +143,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     flow: boot.flow,
     foot: null,
     sea: null,
-    after: new AfterStory(),
+    after: afterStoryOn({ gpu, canvas, stack, forge }),
     quests,
     lore: new Lore(localStorage, () => link?.keptAs ?? null),
     through: null,

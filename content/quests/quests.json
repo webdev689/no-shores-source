@@ -1760,6 +1760,156 @@
           "end": "veilHome"
         }
       ]
+    },
+    {
+      "id": "under-the-downs",
+      "name": "Under the Downs",
+      "faction": 0,
+      "story": true,
+      "begin": "kerraCheck",
+      "tasks": [
+        {
+          "id": "hear-the-stranger-again",
+          "task": "Hear the stranger out",
+          "goals": [
+            {
+              "kind": "talk",
+              "to": "stranger",
+              "scene": "kerraCheck",
+              "text": "The stranger, in Overlook"
+            }
+          ]
+        },
+        {
+          "id": "the-way-down",
+          "task": "Find the Tithe's way down",
+          "goals": [
+            {
+              "kind": "reach",
+              "node": "saltgrass-downs",
+              "place": "The cave mouth",
+              "text": "The cave mouth, on the Saltgrass Downs"
+            }
+          ],
+          "end": "downsTop"
+        },
+        {
+          "id": "the-guard-post",
+          "task": "Get past the guards",
+          "goals": [
+            {
+              "kind": "kill",
+              "node": "saltgrass-downs",
+              "place": "The cave mouth",
+              "count": 3,
+              "spawn": [
+                [
+                  "Collector",
+                  "Minor"
+                ],
+                [
+                  "Crossbowman",
+                  "Minor"
+                ],
+                [
+                  "Enforcer",
+                  "Major"
+                ]
+              ],
+              "text": "The guards at the cave mouth"
+            }
+          ],
+          "end": "downsClear"
+        },
+        {
+          "id": "the-first-post",
+          "task": "Take the first post",
+          "start": "caveFirst",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-1",
+              "place": "The first post",
+              "text": "The first post"
+            }
+          ],
+          "end": "caveFirstWon"
+        },
+        {
+          "id": "the-second-post",
+          "task": "Take the second post",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-1",
+              "place": "The second post",
+              "text": "The second post"
+            }
+          ],
+          "end": "caveSecondWon"
+        },
+        {
+          "id": "the-third-post",
+          "task": "Take the third post",
+          "start": "caveThird",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-1",
+              "place": "The third post",
+              "text": "The third post"
+            }
+          ],
+          "end": "caveThirdWon"
+        },
+        {
+          "id": "the-fourth-post",
+          "task": "Take the fourth post",
+          "start": "caveFourth",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-1",
+              "place": "The fourth post",
+              "text": "The fourth post"
+            }
+          ],
+          "end": "caveFourthWon"
+        },
+        {
+          "id": "bailiff-hask",
+          "task": "Bring down Bailiff Hask",
+          "start": "haskWakes",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-1",
+              "place": "The Bailiff's dig",
+              "text": "Bailiff Hask, at the dig"
+            }
+          ],
+          "end": "haskFalls"
+        },
+        {
+          "id": "thules-orders",
+          "task": "Take Thule's orders to Kerra",
+          "goals": [
+            {
+              "kind": "talk",
+              "to": "stranger",
+              "scene": "kerraOrders",
+              "text": "Kerra, in Overlook"
+            }
+          ],
+          "reward": {
+            "aurem": 90,
+            "piece": {
+              "kind": "torso",
+              "rarity": "rare"
+            }
+          }
+        }
+      ]
     }
   ]
 }
