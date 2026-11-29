@@ -118,7 +118,7 @@ fn a_counter_offers_three_a_day_the_better_grades_by_rank_the_same_to_everyone()
     assert_eq!(ranked.iter().map(|officer| officer.grade).collect::<Vec<_>>(), GRADES);
     assert_eq!(offers(1, 9, 12, 4), ranked);
     assert_ne!(offers(2, 9, 12, 4), ranked, "each faction offers its own");
-    assert!(ranked.iter().all(|officer| power::xp_level(u64::from(officer.xp)) == 12));
+    assert!(ranked.iter().all(|officer| power::crew_xp_level(u64::from(officer.xp)) == 12));
     let veteran = &ranked[2];
     assert_eq!(veteran.layout.iter().map(Vec::len).collect::<Vec<_>>(), [2, 2, 2]);
     let offered: Vec<&String> = veteran.layout.iter().flatten().collect();

@@ -42,13 +42,18 @@ pub(super) fn zone_room(deal: Deal, under: Option<bool>, route: Route) -> (u64, 
 
 /// A player in the zone on a dive of it, past the prologue, standing at its arrival.
 pub(super) fn diver(room: &mut Room, week: u64, plan: &Plan) -> PlayerId {
+    diver_on(room, week, plan, Route::Public)
+}
+
+/// A player in the zone on a dive of it by `route`, past the prologue, standing at its arrival.
+pub(super) fn diver_on(room: &mut Room, week: u64, plan: &Plan, route: Route) -> PlayerId {
     let player = room.join().expect("joined");
     let mut character = gear::Character::starting();
     character.story.prologue = true;
     let start = Start {
         island: ISLAND,
         week,
-        route: Route::Public,
+        route,
         mouth: 0,
         zone: plan.zone.number,
         depth: plan.zone.depth,

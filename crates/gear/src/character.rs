@@ -166,6 +166,10 @@ pub type UnknownKeys = serde_json::Map<String, serde_json::Value>;
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Character {
     pub xp: u64,
+    /// Whether `xp` is read on a character's slower climb to level 20; a save kept before it is moved onto it as it is
+    /// read, at its level and as far toward the next (`power::slowed`).
+    #[serde(default)]
+    pub slower_climb: bool,
     /// The Fruit of Dagon XP past level 20 has grown so far.
     pub fruit_grown: u64,
     pub items: BTreeMap<u32, (Item, At)>,
@@ -341,6 +345,7 @@ impl Character {
     fn new_player(kit: bool) -> Self {
         let mut character = Self {
             xp: 0,
+            slower_climb: true,
             fruit_grown: 0,
             items: BTreeMap::new(),
             vestiges: BTreeMap::new(),

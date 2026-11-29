@@ -76,7 +76,7 @@ Replaced in part by [[The Balance and Economy Pass as Claude Shapes It]]: a fact
 | Call | Choice |
 |---|---|
 | XP | Every kill's XP goes to the worn Art too (before Scholar's share, which is the gear's), until its bar is full |
-| Bars | Level 1 to 2: 8,000; 2 to 3: 16,000; 3 to 4: 32,000; 4 to 5: 64,000 (120,000 in all, as much as a player's own XP to level 16) |
+| Bars | Level 1 to 2: 8,000; 2 to 3: 16,000; 3 to 4: 32,000; 4 to 5: 64,000 (120,000 in all, as much as a player's own XP to level 11 on its slower climb) |
 | Rising | At the Art's faction's counter, its bar full; no pledge needed. Level 2: 1,000 Aurem; 3: 2,500; 4: 5,000 and 10 Weapon and 10 Armor Fragments; 5: 10,000 and 2 Weapon and 2 Armor Essence |
 | A core each level | Each rise owns one of the Art's six fragments of the player's choice; four by level 5 |
 | Fragments owned | A Core slot holds only a fragment owned. The faction sells the others for 7,500 Aurem each, from its first rank (Destiny's rank-gated faction wares) |

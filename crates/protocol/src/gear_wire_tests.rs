@@ -94,7 +94,7 @@ fn furnished() -> (Room, PlayerId) {
         room.input(player, Input { sequence, ask: Some(asked), ..Input::default() }).expect("taken");
         room.tick();
     };
-    ask(&mut room, 1, Asked::Grant(Grant::Xp(190_000)));
+    ask(&mut room, 1, Asked::Grant(Grant::Xp(u32::try_from(gear::power::xp_for_level(20)).expect("fits"))));
     ask(&mut room, 2, Asked::Grant(Grant::Named("harbourwarden".to_owned())));
     let sword = room.player(player).and_then(|found| found.character.items.keys().max().copied()).expect("granted");
     ask(&mut room, 3, Asked::Gear(Ask::Wear { item: sword, slot: Slot::Melee }));

@@ -181,3 +181,20 @@ fn a_company_member_already_at_the_lamp_has_its_deal_done_as_another_begins_ther
     joined(&mut room, &diving(week, &plan, Route::Company, Some(2)));
     assert!(room.mouths_open(walker), "the guard gone, the ways on are open for them too");
 }
+
+#[test]
+fn a_way_on_that_fails_takes_the_dive_back_into_the_zone_it_went_on_from_as_it_was_there() {
+    let (week, plan, mut room) = zone_room(Deal::Skirmish, None, Route::Public);
+    let character = diving(week, &plan, Route::Public, None);
+    let player = joined(&mut room, &character);
+    room.players.get_mut(&player).expect("in").character.dive_deal_done(plan.zone.number);
+    stand_at(&mut room, player, plan.sites.onward.first().expect("a way on").at);
+    assert_eq!(room.ask_passage(player, PassageAsk::GoOn { mouth: 0 }), 0);
+    let gone = room.players[&player].character.to_json();
+    room.leave(player);
+    // The zone gone on to turned them away: they come back.
+    let back = joined(&mut room, &gear::Character::from_json(&gone).expect("reads"));
+    let dive = room.players[&back].character.passage.clone().expect("the dive kept");
+    assert_eq!((dive.zone, dive.done, dive.from), (plan.zone.number, true, None), "here again, its deal done");
+    assert!(room.mouths_open(back), "its ways on open again");
+}

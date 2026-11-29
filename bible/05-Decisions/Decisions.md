@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]
 - [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]
 - [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
@@ -25,6 +26,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
 - [[The Music Repeats Less, Patrol Zones First]]
 - [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
+- [[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]
+- [[A Lamp Is Lit After Its Fight, and a Failed Way On Stays in the Zone]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]
@@ -519,6 +522,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Breach's Sky as Claude Builds It]]
 - [[The Breach's Music as Claude Builds It]]
 - [[Foes Answer Every Blow as Claude Fixes It]]
+- [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 

@@ -91,7 +91,7 @@ impl Officer {
     #[must_use]
     pub fn new(id: u32, post: Post, grade: Rarity, level: u8) -> Self {
         let grade = if GRADES.contains(&grade) { grade } else { Rarity::Magic };
-        let xp = u32::try_from(power::xp_for_level(level)).unwrap_or(u32::MAX);
+        let xp = u32::try_from(power::crew_xp_for_level(level)).unwrap_or(u32::MAX);
         let chosen = vec![NONE_CHOSEN; columns(grade, false).len()];
         let duty = Duty::Aboard;
         let resting_until = 0;
@@ -119,7 +119,7 @@ impl Officer {
         if !GRADES.contains(&self.grade) {
             self.grade = Rarity::Magic;
         }
-        self.xp = self.xp.min(u32::try_from(power::xp_for_level(power::XP_LEVEL_MOST)).unwrap_or(u32::MAX));
+        self.xp = self.xp.min(u32::try_from(power::crew_xp_for_level(power::XP_LEVEL_MOST)).unwrap_or(u32::MAX));
         self.trained = self.trained.min(self.trained_most());
         let (_, nodes) = node_offsets(self.columns());
         self.bought &= (1_u32 << nodes) - 1;
@@ -188,7 +188,7 @@ impl Officer {
     /// their last column's.
     pub fn earn(&mut self, xp: u32) {
         let xp = if self.active_traits().any(|id| id == "old_salt") { xp.saturating_add(xp / 6) } else { xp };
-        let most = u32::try_from(power::xp_for_level(power::XP_LEVEL_MOST)).unwrap_or(u32::MAX);
+        let most = u32::try_from(power::crew_xp_for_level(power::XP_LEVEL_MOST)).unwrap_or(u32::MAX);
         self.xp = self.xp.saturating_add(xp).min(most);
         self.trained = self.trained.saturating_add(xp).min(self.trained_most());
     }
@@ -204,7 +204,7 @@ impl Officer {
     /// officer's, two for a Seasoned's, three for a Veteran's, up to 29.
     #[must_use]
     pub fn level(&self) -> u8 {
-        let by_xp = power::xp_level(u64::from(self.xp));
+        let by_xp = power::crew_xp_level(u64::from(self.xp));
         if by_xp < power::XP_LEVEL_MOST {
             return by_xp;
         }
@@ -220,8 +220,8 @@ impl Officer {
     /// which carry them on.
     #[must_use]
     pub fn to_next(&self) -> f64 {
-        if power::xp_level(u64::from(self.xp)) < power::XP_LEVEL_MOST {
-            return power::to_next(u64::from(self.xp), 0).0;
+        if power::crew_xp_level(u64::from(self.xp)) < power::XP_LEVEL_MOST {
+            return power::crew_to_next(u64::from(self.xp), 0).0;
         }
         let columns = self.columns().iter().filter(|column| **column == Column::Upgrade).count();
         if columns == 0 { 1.0 } else { f64::from(self.upgrades()) / columns as f64 }

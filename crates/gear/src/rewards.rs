@@ -293,7 +293,7 @@ impl Character {
     }
 
     /// Puts an item in its slot's nine, else the vault, numbered as it goes in; handed back when both are full.
-    fn stow(&mut self, item: Item) -> Option<Item> {
+    pub(crate) fn stow(&mut self, item: Item) -> Option<Item> {
         let at = if self.carried_in(item.bucket) < CARRIED_MOST {
             At::Carried
         } else if self.vaulted(item.kind.stock()) < VAULT_MOST {

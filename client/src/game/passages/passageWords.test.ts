@@ -13,6 +13,7 @@ import {
   onwardSign,
   type PassageHaul,
   type PassageWord,
+  SHIFTED,
 } from './passageWords.ts';
 import { weekStart } from '../guild/guildLaw.ts';
 
@@ -135,7 +136,7 @@ test('the lamp is held to light; lit, it offers Home or going on', () => {
   assert.equal(lampPrompt(true, false).under, 'Or go on');
   assert.equal(lampPrompt(true, false, false, false).under, null, 'the deepest lamp has no ways on to offer');
   const cold = lampPrompt(false, false, true);
-  assert.deepEqual([cold.deed, cold.under], ['Kindle the lamp', 'The Tithe come while you hold']);
+  assert.deepEqual([cold.deed, cold.under], ['Light the lamp', 'The Tithe come while you hold']);
   assert.match(lampPrompt(false, true, true).under ?? '', /guard/, 'its guard first, cold or not');
 });
 
@@ -170,7 +171,7 @@ const onward = { onward: [1] };
 
 test('the deal’s tracker says what is to do and how far it is', () => {
   const kindling = dealTracker(zone(0, onward), word({ count: 1 }), NOW);
-  assert.deepEqual(kindling.steps, [{ text: 'Light the dead lamps', done: false, count: '1/3' }]);
+  assert.deepEqual(kindling.steps, [{ text: 'Kindle the dead lamps', done: false, count: '1/3' }]);
   const hold = dealTracker(zone(0, { deal: 'hold' }), word({ seconds: 42 }), NOW);
   assert.equal(hold.steps[0]?.clock, 42);
   const done = dealTracker(zone(0, onward), word({ done: true, count: 3 }, { openMouths: [0] }), NOW);
@@ -210,7 +211,7 @@ test('the tracker says the depth and the next lamp, the lamp to light, and no wa
   );
   assert.deepEqual(lighting.steps.at(-1), { text: 'Light the lamp', done: false });
   const cold = dealTracker(deepest, word({ done: true }, { openMouths: [], lampLit: false, lampCold: true }), NOW);
-  assert.deepEqual(cold.steps.at(-1), { text: 'Kindle the cold lamp', done: false }, 'Lanternfall’s last step');
+  assert.deepEqual(cold.steps.at(-1), { text: 'Light the cold lamp', done: false }, 'Lanternfall’s last step');
   const lit = dealTracker(deepest, word({ done: true }, { openMouths: [], open: true, lampLit: true }), NOW);
   assert.deepEqual(
     lit.steps.map((step) => [step.text, step.done]),
@@ -236,17 +237,16 @@ test('a route’s round done before a member came stands done: it never begins a
 
 test('a vein counts the nodes its zone lays', () => {
   const few = dealTracker(zone(0, { deal: 'vein' }), word({ done: true }, { open: true, gathered: 5, nodes: 5 }), NOW);
-  assert.deepEqual(few.steps[1], { text: 'Gather its nodes', count: '5/5', done: true });
+  assert.deepEqual(few.steps[0], { text: 'Gather its nodes', count: '5/5', done: true });
 });
 
-test('a vein counts its six nodes once its guard is down; a reliquary asks only for its guard', () => {
-  const vein = dealTracker(zone(0, { deal: 'vein' }), word({ done: true }, { openMouths: [0], gathered: 2 }), NOW);
-  assert.deepEqual(vein.steps.slice(0, 2), [
-    { text: 'Bring down the vein’s guard', done: true },
-    { text: 'Gather its nodes', count: '2/6', done: false },
-  ]);
+test('a vein counts its six nodes, all once done whoever gathered them; a reliquary asks to be opened', () => {
+  const vein = dealTracker(zone(0, { deal: 'vein' }), word({}, { gathered: 2 }), NOW);
+  assert.deepEqual(vein.steps[0], { text: 'Gather its nodes', count: '2/6', done: false });
+  const done = dealTracker(zone(0, { deal: 'vein' }), word({ done: true }, { openMouths: [0], gathered: 2 }), NOW);
+  assert.deepEqual(done.steps[0], { text: 'Gather its nodes', count: '6/6', done: true }, 'another gathered the rest');
   const chest = dealTracker(zone(0, { deal: 'reliquary' }), word({}), NOW);
-  assert.equal(chest.steps[0]?.text, 'Bring down the reliquary’s guard');
+  assert.equal(chest.steps[0]?.text, 'Open the reliquary');
 });
 
 test('in the last ten minutes before Tuesday 09:00 UTC the tracker warns that the web will shift', () => {
@@ -254,4 +254,14 @@ test('in the last ten minutes before Tuesday 09:00 UTC the tracker warns that th
   const near = dealTracker(zone(0), word({}), turn - 300_000);
   assert.deepEqual(near.steps.at(-1), { text: 'The web shifts', clock: 300 });
   assert.ok(!dealTracker(zone(0), word({}), turn - 900_000).steps.some((step) => /shifts/.test(step.text)));
+});
+
+test('once the week’s web turns under a zone, the tracker says the passage has shifted, and Home at a lamp lit', () => {
+  const kindle = dealTracker(zone(0, { depth: 7 }), word({ count: 1 }, { week: 2_899 }), NOW);
+  assert.deepEqual(kindle.steps, [{ text: SHIFTED }]);
+  const deepest = zone(0, { depth: 20, deal: 'lamp', lamp: 4 });
+  const lit = dealTracker(deepest, word({ done: true }, { openMouths: [], lampLit: true, week: 2_899 }), NOW);
+  assert.deepEqual(lit.steps, [{ text: SHIFTED }, { text: 'Home at the lamp' }]);
+  const now = dealTracker(zone(0, { depth: 7 }), word({ count: 1 }, { week: 2_900 }), NOW);
+  assert.notDeepEqual(now.steps, [{ text: SHIFTED }], 'its own week: the deal');
 });
