@@ -72,6 +72,24 @@
       "keep": true
     },
     {
+      "id": "ui.rankup",
+      "use": "A character levels up: a rising shimmer that lands on a bright, warm chord",
+      "query": "level up",
+      "seconds": [
+        1.0,
+        4.0
+      ]
+    },
+    {
+      "id": "ui.rankup.ship",
+      "use": "A ship levels up: a ship's bell struck over a rising brass swell",
+      "query": "ship bell",
+      "seconds": [
+        1.0,
+        5.0
+      ]
+    },
+    {
       "id": "hold.charge",
       "use": "A hold charging, 0.6 to 1.8 seconds",
       "query": "charge up",
