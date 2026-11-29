@@ -21,7 +21,7 @@ import { fightViewOf } from '../client/src/network/seaFight.ts';
 import { startFleetRules } from '../client/src/rules/fleetRules.ts';
 import { chargesOf, fighterView } from '../client/src/rules/fighters.ts';
 import type { Helm } from '../client/src/rules/landRules.ts';
-import { type Controls, floatsOf, floatsOfControls, startMovementRules } from '../client/src/rules/movementRules.ts';
+import { type Controls, floatsOf, startMovementRules } from '../client/src/rules/movementRules.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 import { PROTOCOL } from '../generated/messages/ts/version.ts';
 import { pinned } from './pinnedForTests.ts';
@@ -198,19 +198,7 @@ function nodeFile(): { text: string; ground: string } {
 
 /** Sends one input a browser writes and ticks the room; answers what the room then saw of the player. */
 function play(room: RoomDoor, player: number, sequence: number, controls: Controls, respawn = false): SeenPlayer {
-  const intent = new Float64Array([
-    ...floatsOfControls(controls),
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    Number.NaN,
-    Number.NaN,
-    Number.NaN,
-    0,
-  ]);
+  const intent = intentOf(controls);
   assert.equal(room.input(player, asking(sequence, intent, walking, undefined, respawn)), 'taken');
   room.tick();
   const snapshot = readFromRoom(room.snapshot(player));
@@ -673,26 +661,9 @@ test('a wounded player’s drink through the room heals them, and the page reads
   const kept = new SnapshotKeeper();
   /** One tick of the player at rest, a drink asked if `heal`: what the page reads of them, and the fight's events. */
   const step = (heal = false) => {
-    const intent = new Float64Array([
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      Number.NaN,
-      Number.NaN,
-      Number.NaN,
-      heal ? 1 : 0,
-    ]);
+    const intent = intentOf();
+    // The drink's ask, last in the intent.
+    intent[intent.length - 1] = heal ? 1 : 0;
     assert.equal(room.input(player, asking(++sequence, intent, walking)), 'taken');
     room.tick();
     // As the page reads them: each event handed on once, though the room tells it again until a later tick is shown.
