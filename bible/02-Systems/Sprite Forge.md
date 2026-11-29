@@ -195,7 +195,9 @@ The `figures` workflow draws figure strips for both bodies and publishes them, o
 (`anims`, the moves, and `layers`, empty for every layer), or by a push to a branch other than `main` that changes
 `tools/forge/figures-request.txt`, its first line the moves, its second the layers and its third the sets (each
 empty for all); a push whose request file is
-`main`'s own, as a merge of `main` brings it in, asks for nothing. A cloud session holds no
+`main`'s own, as a merge of `main` brings it in, asks for nothing. A first line `publish-from <run ids>` draws
+nothing: it lays those earlier runs' strips in, in the order named, over the tables `main`'s manifest names, so runs
+drawn from an older manifest publish beside what `main` has published since. A cloud session holds no
 Cloudflare key, so this is how a figure strip reaches R2 from one. It runs a job for each set of layers
 (`layers.py --set`: classic, wardrobe, armour), body and move in parallel, and one for each body's hair and beasts'
 layers in every move (`forge_publish.py jobs`), each with up to 360 minutes and no secret. Each draws from an index
