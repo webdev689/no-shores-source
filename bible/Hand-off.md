@@ -10,12 +10,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Open pull requests
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
-- #251 Drops are larger and brighter, and weapons and armour lie on the ground as real pickups
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
-- #267 A hostile ship seen by night is one to click, and the sea fight keeps its zoom
-- #270 A test holds the accounts' health answer to the deploy's commit
-- #273 The armour icons are published, and the forge draws them when their tools change
-- #274 Bounties and quests taken show as pickups, ship materials join the inventory, the tracker fades
+- #282 Dungeons and the passages' mouths are marked on the map, and the maps' legends make sense
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -132,11 +128,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   browser's console (F12) the next time a frame throws (`FrameGuard` logs each error once) or a public event is not
   drawn (it names the meshes that failed); when walking or sprinting fails to happen on demand.
 - **The DFO Pick rows** for heraldry and for halls, works and decor: `proposed` until the owner approves them.
+- **The keepers' two devices** (#282's audit): on the map each keeper wears their stall sign's device (a star, an
+  anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
+  an anchor, a locked chest); which set both should wear is the owner's
+  ([[The Map Legends as Claude Builds Them]]).
 - **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
   on hold, whose 48,000 renders publish with the repository's Cloudflare key.
 
 ## Next
 
+- **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
+  a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
+  company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
+  the map as #281 rebuilt it on the held map's parchment, now on `main`. The passages' E words say "Light" at a Kindle
+  and "Kindle" at a cold lamp, the other way round from the deals' names.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
   draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
@@ -157,8 +162,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Court in a 2 by 2 end room stands its anchors inside the slam (an anchor keeps what it holds, so stepping out costs
   nothing); a passage Hold's ring can stand a mouth 5.5 m off under ground; a lamp's zone whose 64 seeds all miss
   lays its lamp unchecked; a vein's gathers each call a wave, never waiting.
-- **The sea's polish (#254, merged; #267)**: tested offline only, not yet seen on a real GPU or played by hand; the
-  owner's answers to its two questions are in #267.
+- **The sea's polish (#254, #267)**: tested offline only, not yet seen on a real GPU or played by hand.
+- **The dungeon's map on the held parchment (#281)** and **the drops on the ground (#251)**: tested offline only, not
+  yet seen on a real GPU or played by hand; no picture of the map raised yet, the parchment's art being on R2.
 - **Intents still counted by hand** (observations 0218, 0346): `publicBots.ts`'s `decide`, `roomDoor.test.ts`'s `walk`
   and `play`, and `combatRules.test.ts`'s scripted fight write 18 numbers out; right today, they would go stale as
   the lying intent did. `intentOf` (`rules/fighters.ts`) builds them by the layout.

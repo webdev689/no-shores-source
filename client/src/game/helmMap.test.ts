@@ -57,3 +57,29 @@ test("while the land's map is up, what moves on it is gathered again ten times a
   for (let step = 0; step < 10; step++) frame();
   assert.equal(gathered, 3);
 });
+
+test('in a dungeon the parchment is raised bare once the view is in the eyes, inked by the dungeon, and lowered once its map is shut', () => {
+  const { map } = helm();
+  const told: string[] = [];
+  const sheet = { ink: { x: 1, y: 2, width: 3, height: 4 }, covers: [] };
+  const held = {
+    ...{ shown: false, sheet, frame: () => ({}), drop: () => undefined },
+    openBare: () => ((held.shown = true), told.push('raised')),
+    close: () => told.push('lowered'),
+    draw: (_encoder: unknown, _view: unknown, _frame: unknown, inside?: () => void) => inside?.(),
+  };
+  Object.assign(map, { map: held });
+  const inside = () => void told.push('inked');
+  const foot = { free: true, viewport: { width: 1, height: 1 }, dpr: 1, hands: null, at: [0, 0] as const, heading: 0 };
+  assert.equal(map.footFrame(0.03, { ...foot, eyes: false, sheet: { up: true, inside } }), undefined);
+  assert.deepEqual(told, [], 'not before the view is in the eyes');
+  map.footFrame(0.03, { ...foot, eyes: true, sheet: { up: true, inside } })?.(
+    {} as GPUCommandEncoder,
+    {} as GPUTextureView,
+  );
+  assert.deepEqual(told, ['raised', 'inked'], 'the dungeon inked on it');
+  assert.ok(map.looking, 'the view stays in the eyes while it is up');
+  assert.equal(map.sheet, sheet, 'where its map lies');
+  map.footFrame(0.03, { ...foot, eyes: true, sheet: { up: false, inside } });
+  assert.equal(told.at(-1), 'lowered');
+});

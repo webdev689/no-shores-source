@@ -1,5 +1,5 @@
 // The dungeon map's GPU side: the dungeon's own mesh, the buffers its view already holds, drawn by the map's two
-// passes (`mapShaders.ts`) on the game's device, over the finished picture.
+// passes (`mapShaders.ts`) on the game's device, inked onto the held map's parchment where the parchment holds it.
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE, TEXTURE_USAGE, viewOf } from '../../gpu.ts';
 import type { MapView } from './mapCamera.ts';
 import { MAP_FACES_SHADER, MAP_FLOATS, MAP_INK_SHADER } from './mapShaders.ts';
@@ -16,8 +16,10 @@ export const INK = {
   depthRange: 2000,
   compassRadius: 24,
   compassGap: 20,
-  grain: 0.06,
 } as const;
+
+/** Premultiplied ink over what the target holds. */
+const OVER = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' } as const;
 
 /** A dungeon's mesh as its view holds it: 36-byte vertices (position, normal, picture place, layer) and indices. */
 export interface MapMesh {
@@ -31,8 +33,11 @@ export interface MapFrame {
   readonly view: MapView;
   /** Device pixels a CSS pixel. */
   readonly ratio: number;
-  /** The target's size in device pixels. */
+  /** The paper's size, and its upper left on the target, device pixels: the parchment's map as the held map lays it. */
   readonly size: { readonly width: number; readonly height: number };
+  readonly at: { readonly x: number; readonly y: number };
+  /** The target's size, device pixels, which the paper is cut to while it rises into view. */
+  readonly screen: { readonly width: number; readonly height: number };
   readonly every: boolean;
   readonly storey: number;
   readonly storeys: { readonly count: number; readonly storeyM: number; readonly top: number };
@@ -68,9 +73,10 @@ export function mapFloats(frame: MapFrame): Float32Array {
     ...[grid.cell, grid.columns, grid.rows, INK.depthRange],
     ...light.map((part) => part / lightLength),
     0,
-    ...[tremble, line, INK.grain, 0],
+    ...[tremble, line, 0, 0],
     ...[size.width - compass, compass, INK.compassRadius * ratio, sinPitch],
     ...[sinYaw, -cosYaw * sinPitch, 1.5 * ratio, 0],
+    ...[frame.at.x, frame.at.y, 0, 0],
   ]);
 }
 
@@ -131,7 +137,12 @@ export class MapInk {
     this.ink = device.createRenderPipeline({
       layout: device.createPipelineLayout({ bindGroupLayouts: [this.inkLayout] }),
       vertex: { module: inkModule, entryPoint: 'ink_vertex' },
-      fragment: { module: inkModule, entryPoint: 'ink_fragment', targets: [{ format: gpu.format }] },
+      fragment: {
+        module: inkModule,
+        entryPoint: 'ink_fragment',
+        // The ink comes premultiplied, laid over the parchment already drawn.
+        targets: [{ format: gpu.format, blend: { color: OVER, alpha: OVER } }],
+      },
     });
     this.uniform = device.createBuffer({
       size: MAP_FLOATS * 4,
@@ -161,7 +172,7 @@ export class MapInk {
     this.device.queue.writeBuffer(this.cells, 0, words.buffer as ArrayBuffer, words.byteOffset, words.byteLength);
   }
 
-  /** Draws the map of `mesh` by `frame` into `into`, covering it. */
+  /** Inks the map of `mesh` by `frame` onto `into`, over the parchment it already holds, inside the paper alone. */
   draw(encoder: GPUCommandEncoder, into: GPUTextureView, frame: MapFrame, mesh: MapMesh | null): void {
     const floats = mapFloats(frame);
     this.device.queue.writeBuffer(this.uniform, 0, floats.buffer as ArrayBuffer);
@@ -186,9 +197,13 @@ export class MapInk {
       faces.drawIndexed(mesh.count);
     }
     faces.end();
-    const ink = encoder.beginRenderPass({
-      colorAttachments: [{ view: into, loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }],
-    });
+    // The paper's part on the target: a parchment rising from below the screen's foot is cut to it.
+    const [left, top] = [Math.max(0, Math.floor(frame.at.x)), Math.max(0, Math.floor(frame.at.y))];
+    const right = Math.min(frame.screen.width, Math.ceil(frame.at.x + frame.size.width));
+    const bottom = Math.min(frame.screen.height, Math.ceil(frame.at.y + frame.size.height));
+    if (right <= left || bottom <= top) return;
+    const ink = encoder.beginRenderPass({ colorAttachments: [{ view: into, loadOp: 'load', storeOp: 'store' }] });
+    ink.setViewport(left, top, right - left, bottom - top, 0, 1);
     ink.setPipeline(this.ink);
     ink.setBindGroup(0, targets.ink);
     ink.draw(3);

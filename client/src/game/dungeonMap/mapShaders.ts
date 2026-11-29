@@ -2,10 +2,11 @@
 // a room (a face turned away is never drawn, so a room's near wall goes and it lies open from any side), cut above
 // the storey looked at and only where its cell was walked or seen: its facing, its shade and its kind into two
 // targets, and its depth. The second inks the lines where the drawing starts or stops, where faces meet at a crease and
-// where the depth bends, a pen that trembles a little, over the shading, all on parchment, with the compass's ring.
+// where the depth bends, a pen that trembles a little, over the shading, with the compass's ring: ink alone, laid over
+// the held map's parchment, which shows wherever nothing is inked.
 
 /** How many floats the map's uniform holds, in groups of four (see `mapFloats`). */
-export const MAP_FLOATS = 40;
+export const MAP_FLOATS = 44;
 
 const UNIFORM = /* wgsl */ `
 struct Map {
@@ -16,9 +17,10 @@ struct Map {
   storey: vec4f,    // the storey looked at, the metres between storeys, a storey not looked at's strength, top floor
   grid: vec4f,      // a cell's metres, the columns, the rows, the depth's range (m)
   light: vec4f,     // the light's way, from the paper's upper left
-  pen: vec4f,       // the tremble (px), the second line's reach (px), the paper's grain, -
+  pen: vec4f,       // the tremble (px), the second line's reach (px), -, -
   compass: vec4f,   // the compass's middle (px), its radius (px), the tilt's sine
   north: vec4f,     // the way north lies on the paper, the ring's line (px)
+  at: vec4f,        // the paper's upper left on the target (device pixels), -, -
 }
 @group(0) @binding(0) var<uniform> map: Map;
 `;
@@ -138,7 +140,6 @@ ${UNIFORM}
 
 const INK = vec3f(58.0, 40.0, 22.0) / 255.0;
 const LEAD = vec3f(74.0, 74.0, 80.0) / 255.0;
-const PARCHMENT = vec3f(238.0, 222.0, 190.0) / 255.0;
 
 @vertex fn ink_vertex(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
   let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));
@@ -166,9 +167,11 @@ fn kindAt(at: vec2f) -> vec4f {
 fn depthAt(at: vec2f) -> f32 { return kindAt(at).z * map.grid.w; }
 
 @fragment fn ink_fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
+  // Where on the paper this pixel lies: the paper is drawn where the parchment holds it.
+  let local = position.xy - map.at.xy;
   // The pen trembles: each pixel is read a little off where it is drawn, the same way for the same place.
-  let tremble = (vec2f(noise(position.xy * 0.045), noise(position.xy * 0.045 + 31.7)) - 0.5) * map.pen.x;
-  let at = position.xy + tremble;
+  let tremble = (vec2f(noise(local * 0.045), noise(local * 0.045 + 31.7)) - 0.5) * map.pen.x;
+  let at = local + tremble;
   let facing = facingAt(at);
   let kind = kindAt(at);
   let here = kind.w > 0.0;
@@ -208,11 +211,11 @@ fn depthAt(at: vec2f) -> f32 { return kindAt(at).z * map.grid.w; }
   let tone = select(0.0, facing.w * kind.x, here);
   let lineInk = edge * 0.92 * max(edgeFade, 0.35);
   let wash = mix(INK, LEAD, select(0.0, kind.y, here));
-  let grain = 1.0 - map.pen.z * (noise(position.xy * 0.35) - 0.5);
-  var paper = PARCHMENT * grain;
-  paper = paper * (1.0 - lineInk) * (1.0 - tone) + INK * lineInk + wash * tone * (1.0 - lineInk);
+  // The ink and the wash over the parchment, premultiplied: what shows of the parchment is what neither covers.
+  let inked = INK * lineInk + wash * tone * (1.0 - lineInk);
+  let cover = 1.0 - (1.0 - lineInk) * (1.0 - tone);
   // The compass: a ring turned and squashed with the view, its needle from the middle to the north, a dot at its tip.
-  let offset = position.xy - map.compass.xy;
+  let offset = local - map.compass.xy;
   let squash = max(map.compass.w, 0.05);
   let ring = abs(length(vec2f(offset.x, offset.y / squash)) - map.compass.z) * squash;
   let tip = map.north.xy * map.compass.z;
@@ -222,6 +225,7 @@ fn depthAt(at: vec2f) -> f32 { return kindAt(at).z * map.grid.w; }
   let compass = max(max(1.0 - smoothstep(map.north.z * 0.5, map.north.z * 0.5 + 1.0, ring),
                         1.0 - smoothstep(map.north.z * 0.6, map.north.z * 0.6 + 1.0, needle)),
                     1.0 - smoothstep(0.0, 1.0, point));
-  return vec4f(mix(paper, INK, compass * 0.9), 1.0);
+  let needled = compass * 0.9;
+  return vec4f(inked * (1.0 - needled) + INK * needled, 1.0 - (1.0 - cover) * (1.0 - needled));
 }
 `;
