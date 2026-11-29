@@ -820,7 +820,7 @@ as standing none (`readDungeon`).
     one post leaning and the cap broken in two, rubble heaped into it and spilling out, a plank fallen across.
   - *Water*: puddles of still water under the drips, more the deeper, and from the third block a channel of it by one
     wall of every straight way, the same wall all down the block, between two kerbs of the rock.
-  - *The cold*: from the fourth block frost on the rock (0.14 of the walls, 0.55 at the dig), in ragged columns a
+  - *The cold*: from the fourth block frost on the rock (0.14 of the walls, 0.55 at the dig), in flecks of rime a
     hand off the wall (0.24 m off a cave's, over its bulge), rime along the wall's foot and icicles from the roof.
   - *The dig's chamber*, the end room: a pit in its middle a little away from the portal, about half the room across
     (each half up to 3.2 m east and 2.6 m south), ringed by heaped spoil with gaps, under three sheets of oiled canvas

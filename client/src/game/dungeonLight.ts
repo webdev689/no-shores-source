@@ -121,7 +121,7 @@ export const SHROUD: Colour = [0.32, 0.28, 0.22];
 export const EYES_GLOW: Colour = [1.1, 0.55, 0.12];
 /** The dig's frost, its oiled canvas and its rope, lit as a surface; and the cold light under its canvas, burning as
  *  its colour. */
-export const FROST: Colour = [0.72, 0.8, 0.88];
+export const FROST: Colour = [0.46, 0.53, 0.6];
 export const CANVAS: Colour = [0.3, 0.27, 0.2];
 export const ROPE: Colour = [0.42, 0.33, 0.21];
 export const HUM_GLOW: Colour = [0.55, 0.8, 1];

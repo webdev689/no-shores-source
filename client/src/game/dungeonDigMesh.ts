@@ -340,18 +340,21 @@ function frostOf(mesh: MeshBuilder, dig: DigStorey, plane: StoreyPlane): void {
     const off = isCave(layout, cell) ? 0.24 : 0.02;
     const middle = add(add([patch.at[0], patch.at[1], 0], inward, off), along, patch.shift);
     const draw = drawer(Math.round(middle[0] * 53 + middle[1] * 211));
-    // Ragged columns of frost, each its own height, so its top edge is never straight.
-    const columns = 5;
-    for (let nth = 0; nth < columns; nth++) {
-      const [left, right] = [nth / columns - 0.5, (nth + 1) / columns - 0.5].map((share) => share * patch.width);
-      const high = patch.height * (0.55 + 0.45 * draw());
-      const corners = [
-        add(add(middle, along, left ?? 0), [0, 0, 1], 0.02),
-        add(add(middle, along, right ?? 0), [0, 0, 1], 0.02),
-        add(add(middle, along, right ?? 0), [0, 0, 1], high),
-        add(add(middle, along, left ?? 0), [0, 0, 1], high * (0.8 + 0.2 * draw())),
-      ];
-      face(mesh, frost, corners, inward, high);
+    // Rime in flecks, thickest at the foot and thinning upward, each a small turned diamond on the rock.
+    for (let fleck = 0; fleck < 60; fleck++) {
+      const up = patch.height * draw() * draw();
+      const centre = add(add(middle, along, (draw() - 0.5) * patch.width), [0, 0, 1], 0.03 + up);
+      const size = 0.03 + 0.06 * draw() * (1 - up / Math.max(patch.height, 0.01));
+      const turn = draw() * Math.PI;
+      const [one, two] = [Math.cos(turn) * size, Math.sin(turn) * size];
+      const corner = (across: number, high: number) => add(add(centre, along, across), [0, 0, 1], high);
+      face(
+        mesh,
+        frost,
+        [corner(one, two), corner(-two, one), corner(-one, -two), corner(two, -one)],
+        inward,
+        up + size,
+      );
     }
     const foot = add(middle, inward, 0.3);
     face(
@@ -403,7 +406,7 @@ function pit(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture, prop
     const [one, two] = [nth / ring, (nth + 1) / ring].map((share) => share * Math.PI * 2) as [number, number];
     const middle = (one + two) / 2;
     const outward: Point = [Math.cos(middle), Math.sin(middle), 0];
-    face(mesh, hum, [rim(one, 0, 0.02), rim(two, 0, 0.02), rim(two, 0, 0.15), rim(one, 0, 0.15)], outward, 0.15);
+    face(mesh, hum, [rim(one, 0, 0.02), rim(two, 0, 0.02), rim(two, 0, 0.2), rim(one, 0, 0.2)], outward, 0.2);
     face(
       mesh,
       hum,
@@ -416,9 +419,9 @@ function pit(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture, prop
   // overlapping across the middle.
   const canvas: Picture = [COLOUR.canvas, 0];
   for (const [shift, lift] of [
-    [-0.6, 0.42],
-    [0, 0.55],
-    [0.6, 0.48],
+    [-0.6, 0.62],
+    [0, 0.8],
+    [0.6, 0.7],
   ] as const) {
     const grid = 4;
     const point = (column: number, row: number): Point => {
@@ -426,14 +429,29 @@ function pit(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture, prop
       const rise = (1 - 4 * south * south) * Math.sqrt(Math.max(0, 1 - 4 * east * east));
       return [x + (east * 0.9 + shift * 0.92) * halfX, y + south * 2 * halfY, 0.16 + lift * rise];
     };
+    // Each quad lit by its own facing, so the canvas reads as drawn up over its frame.
     for (let column = 0; column < grid; column++)
-      for (let row = 0; row < grid; row++)
-        face(
+      for (let row = 0; row < grid; row++) {
+        const corners = [
+          point(column, row),
+          point(column + 1, row),
+          point(column + 1, row + 1),
+          point(column, row + 1),
+        ];
+        const [first, second, third] = corners as [Point, Point, Point];
+        const facing = unit(across(add(second, first, -1), add(third, first, -1)));
+        face(mesh, canvas, corners, facing[2] < 0 ? [-facing[0], -facing[1], -facing[2]] : facing, 0.3);
+      }
+    // Ropes thrown over it, a hand above its face, pulling it down between them.
+    for (const row of [1, 3])
+      for (let column = 0; column < grid; column++)
+        beam(
           mesh,
-          canvas,
-          [point(column, row), point(column + 1, row), point(column + 1, row + 1), point(column, row + 1)],
-          [0, 0, 1],
-          0.3,
+          [COLOUR.rope, 0],
+          add(point(column, row), [0, 0, 1], 0.03),
+          add(point(column + 1, row), [0, 0, 1], 0.03),
+          0.03,
+          0.03,
         );
   }
   // Ropes from the canvas's edge down to stakes driven in round it.

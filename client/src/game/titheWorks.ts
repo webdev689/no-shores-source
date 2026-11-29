@@ -190,13 +190,13 @@ function cart(frame: Frame, look: FacadeLook, across: number, out: number, turn:
 
 /** The spoil heap: broken rock tipped in a long ridge, its biggest stones at its foot. */
 function heap(frame: Frame, look: FacadeLook, across: number, out: number, wide: number): void {
-  for (let stone = 0; stone < 34; stone++) {
-    const share = frame.draw();
-    const height = (1 - share) * wide * 0.55;
+  for (let stone = 0; stone < 70; stone++) {
+    const share = Math.sqrt(frame.draw());
+    const height = (1 - share) * wide * 0.5;
     const reach = share * wide;
     const turn = frame.draw() * Math.PI * 2;
     const [x, y] = [across + Math.cos(turn) * reach * 1.3, out + Math.sin(turn) * reach * 0.8];
-    const size = 0.25 + frame.draw() * 0.35 + share * 0.2;
+    const size = 0.12 + frame.draw() * 0.22 + share * 0.12;
     block(
       frame,
       look.wall,

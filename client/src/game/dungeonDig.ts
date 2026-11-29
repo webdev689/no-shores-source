@@ -283,7 +283,7 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
           side,
           shift: (chance(`frost along ${side}`) - 0.5) * layout.cell * 0.5,
           width: 0.8 + chance(`frost wide ${side}`) * 1.4,
-          height: 0.6 + chance(`frost high ${side}`) * 1.6 * (depth === 4 ? 1.4 : 1),
+          height: 0.4 + chance(`frost high ${side}`) * 1.1 * (depth === 4 ? 1.3 : 1),
         });
   }
   const falls = [...fallsOf.values()].map(({ at, side, width }) => ({ at, side, width }));
