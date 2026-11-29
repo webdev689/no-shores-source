@@ -12,7 +12,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #284 The game's words come down to one word or one statement
 
 ## Built
 
@@ -137,6 +136,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The text pass (#284)**, deployed: no new line yet seen in a running game.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).

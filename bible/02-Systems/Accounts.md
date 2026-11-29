@@ -319,7 +319,7 @@ each playlist, never the Abyss Dungeon of the week, whose company forms it.
   alone, its Elite Dungeon drawn and kept for them as a found run is; no other seeker joins it, and it joins no group.
   Only a playlist and a Breach launch: on an Elite Dungeon's base a launch waits as any search does, held to the
   searches' 64 (`admits`). A Breach is only
-  launched ("A Breach is launched by its company from the Playlist."): at its tier's level (24, Hard 28) and, at Hard,
+  launched ("Launch a Breach from the Playlist."): at its tier's level (24, Hard 28) and, at Hard,
   once the character has won it at Normal (`story.breaches`); its run is named for its zone's gate, and its company may
   come to the gate from anywhere for half an hour after (`LAUNCH_ARRIVES_MS`). Launched again by the account or anyone
   of its company as it is now within its gate's day (`BREACH_RELAUNCH_MS`), it is the company's newest run of that
