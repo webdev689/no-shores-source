@@ -7,10 +7,11 @@ import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
 import { announce } from '../ui/announce.ts';
 import { cubicBezier } from '../ui/ease.ts';
-import type { Node } from '../ui/node.ts';
+import type { Node, Picture } from '../ui/node.ts';
 import { colourOf } from '../ui/quads.ts';
-import { type Face, lineHeight, widthOf } from '../ui/text.ts';
+import { type Face, WORDS_PX, letterSpacing, lineHeight, widthOf } from '../ui/text.ts';
 import type { Rise } from './rankUps.ts';
+import { ATLAS_SIZE } from '../ui/atlas.ts';
 import { type Cue, play } from './uiSounds.ts';
 
 /** The emblem's arrival, the words' delay after it, how long it holds, and its fading, seconds. */
@@ -23,14 +24,15 @@ export const NOTICE_S = IN_S + WORDS_AFTER_S + HOLD_S + FADE_S;
 /** How much larger the emblem comes in, and the light's sweep across it, seconds after it has come. */
 const GROWN = 1.12;
 const SWEEP_S = 0.8;
-/** The emblem's middle, as a share of the view's height from its top. */
-const MIDDLE = 0.38;
+/** The emblem's middle, as a share of the view's height from its top: the emblem (a third of the height) and the words
+ *  stand above the crosshair, the glow's faint edge alone reaching it. */
+const MIDDLE = 0.3;
 /** The emblem's pale gold, its glow, and how opaque it stands. */
 const PALE = '#f6e4b4';
 const GLOW = TONES.brassHi;
 const EMBLEM_ALPHA = 0.34;
-/** The words' spacing as they come and as they stand, in 22nds of their size. */
-const TRACKING = { from: 16, to: 8 } as const;
+/** The title's spacing as it stands, in 22nds of its size; it comes in twice as wide. */
+const TRACKING = 8;
 
 /** A notice as it shows: whose, the level risen to, and its last line. */
 export interface RankShown {
@@ -173,13 +175,15 @@ function wheel(pen: OffscreenCanvasRenderingContext2D, size: number): void {
   chevron(pen, unit, 15, 17, 12, 8);
 }
 
-/** The emblem of `kind`, `size` CSS pixels a side: pale gold, a third opaque, with a soft edge of glow; clear where
- *  the words' rows stand (`clear`), so none of its lines crosses a letter. */
-function emblemNode(kind: Rise['kind'], size: number, clear: readonly Clear[]): Node {
+/** The emblem of `kind`, drawn once `size` CSS pixels a side and shown `shown` a side as it grows in: pale gold, the
+ *  character's a third opaque, the ship's wheel a fifth behind its chevron's third, with a soft edge of glow; clear
+ *  where the words' rows stand (`clear`), so none of its lines crosses a letter. */
+function emblemNode(kind: Rise['kind'], drawn: number, shown: number, clear: readonly Clear[]): Node {
   return {
-    width: size,
-    height: size,
+    width: shown,
+    height: shown,
     picture: {
+      pixel: { width: drawn, height: drawn },
       key: `rank emblem ${kind} ${clear.map((band) => [band.middle, band.half, band.wide].map((share) => share.toFixed(4)).join(',')).join(' ')}`,
       source: {
         draw: (pen, width) => {
@@ -199,7 +203,7 @@ function emblemNode(kind: Rise['kind'], size: number, clear: readonly Clear[]): 
 }
 
 /** The soft gold glow behind the emblem, brightest at its middle, quiet over a bright sky. */
-const GLOWING: Node['picture'] = {
+const GLOWING: Picture = {
   key: 'rank glow',
   source: {
     draw: (pen, width, height) => {
@@ -254,25 +258,49 @@ function ruleNode(length: number, outward: 'left' | 'right'): Node {
   };
 }
 
+/** The least room left either side of the words, CSS pixels. */
+const EDGE = 16;
+
+/** `words` at `size` and `tracking`, or smaller and closer where they would not fit `room`: their size and spacing. */
+function fitted(face: Face, words: string, size: number, tracking: number, room: number): [number, number] {
+  let [steps, spacing] = [size, tracking];
+  while (widthOf(face, words, steps, spacing) > room && (spacing > 1 || steps > 1))
+    if (spacing > 1) spacing -= 1;
+    else [steps, spacing] = [steps - 1, tracking];
+  return [steps, spacing];
+}
+
 /** The notice standing over a view `view` CSS pixels, `age` seconds in. */
 export function rankNoticeNode(
   standing: RankStanding,
   view: { readonly width: number; readonly height: number },
   face: Face,
+  scale = 1,
 ): Node {
   const { notice, age } = standing;
+  // Its pictures drawn once, at the screen's own pixels and no larger than the atlas holds.
+  const drawnAt = (side: number) => Math.min(ATLAS_SIZE - 1, Math.round(side * scale));
   const still = motionReduced();
   const tall = view.height >= 900;
   const size = Math.round(Math.min(view.height * 0.34, view.width * 0.6));
   const came = eased(age / IN_S);
   const words = eased((age - WORDS_AFTER_S) / IN_S);
   const going = Math.min(1, Math.max(0, (NOTICE_S - age) / FADE_S));
-  // Grown by whole steps of 4 pixels, so its picture is drawn a few times as it comes, not every frame.
+  // Grown by whole steps of 4 pixels as it comes, its picture drawn once and shown in the larger box.
   const grown = still ? size : size + 4 * Math.round((size * (GROWN - 1) * (1 - came)) / 4);
   const swept = (age - IN_S) / SWEEP_S;
   const sweepWide = Math.round(size * 0.16);
-  const tracking = still ? TRACKING.to : TRACKING.to + (TRACKING.from - TRACKING.to) * (1 - words);
-  const [titleSize, levelSize, lineSize] = tall ? [3, 2, 2] : [2, 1, 1];
+  // Each row as large and as widely spaced as the view holds with 16 pixels each side.
+  const room = view.width - 2 * EDGE;
+  // The title fits as it comes in, twice as widely spaced as it stands.
+  const [titleSize, titleFrom] = fitted(face, titleOf(notice.kind), tall ? 3 : 2, 2 * TRACKING, room);
+  const titleTo = Math.max(1, Math.floor(titleFrom / 2));
+  const [lineSize, lineSpacing] = fitted(face, notice.line, tall ? 2 : 1, 5, room);
+  const levelSize = tall ? 2 : 1;
+  // The title's spacing closes in by whole pixels, so its line is laid a few times, not every frame.
+  const pixels = (tracking: number) => letterSpacing(titleSize, tracking);
+  const closing = Math.round(pixels(titleTo) + (pixels(titleFrom) - pixels(titleTo)) * (still ? 0 : 1 - words));
+  const tracking = (closing * 22) / (WORDS_PX * titleSize);
   const gap = tall ? 14 : 10;
   const boxPadding = tall ? [6, 16] : [4, 12];
   // Each row's height, so the emblem is cleared where each stands: the title's middle on the emblem's.
@@ -293,10 +321,15 @@ export function rankNoticeNode(
       half: boxTall / 2 + 3,
       wide: widthOf(face, level, levelSize, 2) / 2 + (boxPadding[1] ?? 0) + 5,
     },
-    { middle: lineMiddle, half: lineTall / 2 + 3, wide: widthOf(face, notice.line, lineSize, 5) / 2 + 6 },
-  ].map((band) => ({ middle: band.middle / grown, half: band.half / grown, wide: band.wide / grown }));
-  // The rule runs out from both sides of the title, drawn outward as the words come.
-  const rule = Math.round(size * 0.85 * (still ? 1 : words));
+    { middle: lineMiddle, half: lineTall / 2 + 3, wide: widthOf(face, notice.line, lineSize, lineSpacing) / 2 + 6 },
+  ].map((band) => ({ middle: band.middle / size, half: band.half / size, wide: band.wide / size }));
+  // The rule runs out from both sides of the title, drawn outward as the words come, short of the view's edges.
+  const ruleGap = tall ? 18 : 12;
+  const ruleRoom = Math.max(
+    0,
+    Math.floor((room - widthOf(face, titleOf(notice.kind), titleSize, tracking)) / 2) - ruleGap - 1,
+  );
+  const rule = Math.floor(Math.min(size * 0.85, ruleRoom) * (still ? 1 : words));
   const text = (said: string, steps: number, colour: string, spacing: number): Node => ({
     text: {
       words: said,
@@ -322,12 +355,13 @@ export function rankNoticeNode(
         id: 'rank-glow',
         width: Math.round(grown * 1.5),
         height: Math.round(grown * 1.5),
-        picture: GLOWING,
+        // Drawn once at its full size, and shown larger as the emblem grows in.
+        picture: { ...GLOWING, pixel: { width: drawnAt(size * 1.5), height: drawnAt(size * 1.5) } },
         opacity: shown,
         float: centred,
       },
       {
-        ...emblemNode(notice.kind, grown, clear),
+        ...emblemNode(notice.kind, drawnAt(size), grown, clear),
         id: 'rank-emblem',
         clip: true,
         opacity: shown,
@@ -355,7 +389,7 @@ export function rankNoticeNode(
           {
             height: titleTall,
             alignY: 'center',
-            gap: tall ? 18 : 12,
+            gap: ruleGap,
             children: [
               ruleNode(rule, 'left'),
               text(titleOf(notice.kind), titleSize, TONES.word, tracking),
@@ -368,7 +402,11 @@ export function rankNoticeNode(
             outline: { width: 1, colour: TONES.brassHi },
             children: [text(level, levelSize, TONES.brassHi, 2)],
           },
-          { height: lineTall, alignY: 'center', children: [text(notice.line, lineSize, TONES.wordDim, 5)] },
+          {
+            height: lineTall,
+            alignY: 'center',
+            children: [text(notice.line, lineSize, TONES.wordDim, lineSpacing)],
+          },
         ],
       },
     ],
