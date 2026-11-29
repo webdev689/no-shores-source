@@ -1,8 +1,15 @@
 ---
 type: system
-status: planned
+status: live
 code:
   - content/gear/triumphs.json
+  - crates/gear/src/triumphs.rs#titles
+  - crates/gear/src/triumphs.rs#Moment
+  - crates/gear/src/triumphs.rs#count
+  - crates/gear/src/triumphs.rs#count_kept
+  - crates/gear/src/triumphs.rs#collect_due
+  - crates/gear/src/triumphs.rs#wear_title
+  - crates/protocol/src/gear_state_wire.rs#gear_bytes
 ---
 # Titles
 
@@ -12,26 +19,56 @@ one of them is done, worn one at a time and shown under the player's name wherev
 
 ## How it works
 
-`content/gear/triumphs.json` holds the titles, each with its title, its seal's name, its words, its seal's art and its
-triumphs. A triumph counts a moment the rules name (`moment`) when each of the moment's fields is one of the triumph's
-`when`; with `distinct` it counts each different value of that field once; `lore` counts the chapters found of a book.
-It is done when its count reaches its `target`.
+- **The file.** `content/gear/triumphs.json` holds the titles, each with its title, its seal's name, its words, its
+  seal's art and its triumphs; the rules read it once (`gear::triumphs::titles`), and the wire numbers the titles and
+  the triumphs in its order.
+- **A triumph** counts a moment the rules name (`moment`) when each of the moment's fields is one of the triumph's
+  `when`; a field the moment lacks matches nothing. With `distinct` it counts each different value of that field once;
+  `lore` counts the chapters found of a book (from `Character.lore`). It is done when its count reaches its `target`,
+  and never counts past it.
+- **Kept on the character** (`titles`, `title`, `triumphs`, `collected`), left out of a save while empty. A title is
+  kept the moment its last triumph is done, for ever; one is worn or none (ask 101: the title's number plus one, 0 to
+  take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
+  the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
+- **Counted on read.** What the game kept before triumphs counts once as a character is read (`count_kept`): each
+  Breach's Steward laid to rest at a tier (`story.breaches`) counts that tier's Steward triumphs once.
+- **Where each moment is counted**, with its fields:
 
-The moments:
+| Moment | Where | Its fields |
+|---|---|---|
+| `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run) |
+| `run` | each player in a run as its cache first opens (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id) |
+| `seal` | each player in the run as a seal breaks (`break_seal`) | `seal` (litany, weighing, ascent, holdfast), `tier` |
+| `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
+| `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |
+| `event` | each player a won public event lays a chest for | `zone`, `heroic` ("met" when met) |
+| `gathered` | each node gathered (`Character::gather`) | `resource` (its id) |
+| `lamp` | a passage lamp first lit in a week (`light_lamp`) | `island` |
+| `road` | a quest's last task done | `quest` |
 
-| Moment | Its fields |
-|---|---|
-| `felled` | `island` (a continent's id), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run) |
-| `run` | `kind` (patrol, elite, playlist, sea), `tier`, `place` (an Elite Dungeon's), `island` |
-| `seal` | `seal` (litany, weighing, ascent, holdfast), `tier` |
-| `breach` | `breach`, `tier`, `find` (an encounter's or a hidden chest's key) |
-| `garrison` | `node`, `clear` |
-| `event` | `zone`, `heroic` (met) |
-| `gathered` | `resource` |
-| `lamp` | `island` |
-| `road` | `quest` |
-| `lore` | `book` |
+- **On the wire** the gear message carries the titles earned by number, the one worn plus one (0 none), every
+  triumph's progress in the file's order, and the Compendium's record. A shown character carries the worn title's id
+  (`shown.title`), so the Roster's people and Inspect carry it, and a plate over a player's head carries it too, on
+  land and at sea.
+
+## The Compendium's record
+
+`Character.collected` is a sorted set of keys for what a character has ever held, added from what it holds as it is
+read, as every ask is done (with what it held before the ask) and as XP is earned (`collect_due`); nothing leaves it.
+Its keys, exactly:
+
+- `item:<source>:<kind>`: a rolled weapon, armour piece or cloak held at Magic or above; `<source>` one of `world`,
+  `dungeon`, `elite`, `abyss`, `sea`, `breach`; `<kind>` the kind's key as the page's `kindKey` names it
+  (`double_daggers`, `sword`, ..., `head`, `torso`, `arms`, `legs`, `cloak`, ...).
+- `named:<id>`: a named piece held, by its id in `content/gear/items.json`.
+- `material:<name>`: a material once held at all; `<name>` one of `aurem`, `shapes`, `weapon_fragments`,
+  `armor_fragments`, `weapon_essence`, `armor_essence`, `fruit`, `crates`, `resource:<id>` (an island's resource by its
+  id in `content/gear/resources.json`), `ship:timber`, `ship:canvas`, `ship:iron`, `ship:heartwood`.
+
+Emblems, cosmetics, hulls and dress are their own lists, already kept.
 
 ## Limits
 
-- Built in this change; the sections above say what it is to be until its code lands.
+- A hidden chest counts once a week at each tier, as it pays: a chest's triumph counts each chest once, so nothing is
+  lost.
+- A run counts at its first win only, so a cache that opens again after its end post stands again counts nothing more.

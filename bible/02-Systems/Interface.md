@@ -1765,7 +1765,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   still owed at no price: its tile says "Free" in place of the price, its card says "My gift to you: one Melee weapon
   and one Ranged, your choice.", and holding it takes it as a purchase would ([[Quests]], "The opening"). Eighteen
   pieces fill the screen, so once the gift is taken the day's wares lead. The Tailor: DYES, the day's four, each a
-  swatch of its ramp, then EMBLEMS, the day's six. The Tack: MOUNT, the Bay Horse first, then the day's four horses and
+  swatch of its ramp, then EMBLEMS, his six. The Tack: MOUNT, the Bay Horse first, then the day's four horses and
   bardings, a horse as any item ware is, its picture, its card and "Normal Horse", kept once a horse in its coat is
   held. A piece kept says so.
 - **A faction's rows** (`factionRows`), the faction's own services first and its wares after, so a short screen scrolls

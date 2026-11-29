@@ -71,6 +71,8 @@ fn felled_foes_drop_shards_and_a_player_sealing_them_quickly_wins_the_bonus_ches
     assert_eq!(running(&room).phase, Phase::Won);
     assert!(running(&room).bonus, "sealed with more than half the countdown left");
     assert_eq!(chests(&room, player), [2], "a won chest with the bonus");
+    let progress = |id| gear::triumphs::progress_of(&room.players[&player].character, id);
+    assert_eq!((progress("public-service"), progress("above-and-beyond")), (1, 0), "a win, its heroic not met");
     assert!(standing(&room).is_empty(), "every foe of it shattered");
     assert_eq!(room.blocks.len(), blocks, "sealed, its spires gone");
     let events = room.take_events();

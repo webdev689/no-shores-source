@@ -54,6 +54,8 @@ pub struct Run {
     pub cleared_for: (u64, std::collections::BTreeSet<String>),
     /// The accounts a playlist's clear was counted for in this run: once a run each (`pay_playlist`).
     pub playlist_counted: std::collections::BTreeSet<String>,
+    /// An Elite Dungeon's id, in one's run, for the triumphs' moment of its clear.
+    pub place: Option<String>,
 }
 
 impl Run {

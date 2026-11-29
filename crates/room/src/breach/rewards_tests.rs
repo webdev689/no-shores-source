@@ -1,7 +1,7 @@
 //! What a Breach's run pays and weighs, and its rules kept for Hard: an encounter's first win in a week pays each kept
-//! player a Vestige of its tier, the Steward two and the banner; a hidden chest pays once; the Lodestone's Strike,
-//! Hold True and the Steward laid bare weigh their blows; the Two Shores are won with both Keepers fallen and no one
-//! away; the Scrivener's writing unwrites the Rewritten; and Hard's fusions, ebb and Bulwarks.
+//! player a Vestige of its tier, the Steward two and the tier's emblem; a hidden chest pays once; the Lodestone's
+//! Strike, Hold True and the Steward laid bare weigh their blows; the Two Shores are won with both Keepers fallen and
+//! no one away; the Scrivener's writing unwrites the Rewritten; and Hard's fusions, ebb and Bulwarks.
 
 use super::breach_tests::{at, breach, run, stand_at, told};
 use super::fights_tests::{begin_at, put_at, won_to};
@@ -39,7 +39,7 @@ pub(super) fn swing(striker: FighterId) -> Blow {
 }
 
 #[test]
-fn an_encounters_first_win_in_a_week_pays_a_vestige_of_its_tier_and_the_steward_two_and_its_banner() {
+fn an_encounters_first_win_in_a_week_pays_a_vestige_of_its_tier_and_the_steward_two_and_its_emblem() {
     let (mut room, players) = run(Tier::Hard, 2);
     assert!(room.own(players[0], "ada"));
     let vestiges = |room: &Room| {
@@ -54,8 +54,16 @@ fn an_encounters_first_win_in_a_week_pays_a_vestige_of_its_tier_and_the_steward_
     assert!(room.players[&players[1]].character.vestiges.is_empty(), "nothing for one the room does not keep");
     won(&mut room, STEWARD);
     assert_eq!(vestiges(&room).len(), 3, "the Steward pays two");
-    let banner = gear::breach::DROWNED_VALE.banner;
-    assert!(room.players[&players[0]].character.emblems.iter().any(|kept| kept == banner), "and the banner");
+    let character = &room.players[&players[0]].character;
+    assert!(character.keeps_emblem("forged_in_the_vale"), "and Hard's emblem");
+    assert!(!character.keeps_emblem("stewardfall"), "not Normal's");
+    let progress = |id: &str| gear::triumphs::progress_of(character, id);
+    assert_eq!(progress("forged-in-the-deep"), 1, "the Steward laid to rest at Hard, toward Valebreaker");
+    assert_eq!(progress("no-ground-given"), 2, "the Mending and the Steward won at Hard");
+    assert_eq!(progress("again-and-again"), 1);
+    won(&mut room, STEWARD);
+    let again = gear::triumphs::progress_of(&room.players[&players[0]].character, "again-and-again");
+    assert_eq!((vestiges(&room).len(), again), (3, 2), "counted again, though not paid again");
 }
 
 #[test]

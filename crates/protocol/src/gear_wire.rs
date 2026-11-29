@@ -109,6 +109,8 @@ pub const ACQUIRE: u8 = 85;
 pub const TO_SHIP: u8 = 73;
 /// A boarded deck's colours begun to be cut at their mast, E held; let go of by the gather's stop.
 pub const CUT_COLOURS: u8 = 100;
+/// A title kept worn, by its number plus one in `item`; 0 takes the worn one off.
+pub const WEAR_TITLE: u8 = 101;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -165,6 +167,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         VEND => Asked::Gear(Ask::Vend { vendor: gear::vendor::Vendor::from_number(column)?, ware: node, day: item }),
         WEAR_EMBLEM => Asked::Gear(Ask::WearEmblem { emblem: u16::try_from(item).ok()? }),
         BUY_EMBLEM => Asked::Gear(Ask::BuyEmblem { emblem: u16::try_from(item).ok()? }),
+        WEAR_TITLE => Asked::Gear(Ask::WearTitle { title: u8::try_from(item).ok()? }),
         USE_CRATE => Asked::Gear(Ask::UseCrate),
         BUY_CRATE => Asked::Gear(Ask::BuyCrate),
         FINISH_PROLOGUE => Asked::Gear(Ask::FinishPrologue),
@@ -278,6 +281,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
                 args = messages::AskArgs { kind: WEAR_EMBLEM, item: u32::from(emblem), ..args };
             }
             Ask::BuyEmblem { emblem } => args = messages::AskArgs { kind: BUY_EMBLEM, item: u32::from(emblem), ..args },
+            Ask::WearTitle { title } => args = messages::AskArgs { kind: WEAR_TITLE, item: u32::from(title), ..args },
             Ask::UseCrate => args = messages::AskArgs { kind: USE_CRATE, ..args },
             Ask::BuyCrate => args = messages::AskArgs { kind: BUY_CRATE, ..args },
             Ask::Infuse { item, fed } => args = messages::AskArgs { kind: INFUSE, item, count: fed, ..args },

@@ -7,7 +7,6 @@
 use crate::character::{At, CARRIED_MOST, Character, Stuff};
 use crate::dice::{Dice, Purpose};
 use crate::element;
-use crate::emblems::Deed;
 use crate::item::{Item, NAMED_LEVEL, NONE_CHOSEN};
 use crate::kinds::{Group, Slot, Stock};
 use crate::rarity::Rarity;
@@ -67,6 +66,10 @@ pub enum Ask {
     /// Wears an emblem the player keeps, by its number in the catalogue.
     WearEmblem {
         emblem: u16,
+    },
+    /// Wears a title kept, by its number in `content/gear/triumphs.json` plus one; 0 takes the worn one off.
+    WearTitle {
+        title: u8,
     },
     /// Buys one of the emblems the Tailor sells that day: at the Tailor's counter only.
     BuyEmblem {
@@ -207,6 +210,8 @@ impl Character {
     /// The ask's refusal, having changed nothing.
     pub fn ask(&mut self, ask: Ask, here: Here, dice: &Dice) -> Result<Done, Refusal> {
         let used = crate::quests::UseAct::of(&ask);
+        // What was held goes in the Compendium's record once an ask is done, though the ask sold or spent it.
+        let held = self.held_keys();
         match ask {
             Ask::Wear { item, slot } => self.wear(item, slot),
             Ask::TakeOff { slot } => self.take_off(slot),
@@ -221,6 +226,7 @@ impl Character {
             Ask::WithdrawVestige { vestige } => self.move_vestige(vestige, here, false),
             Ask::Vend { vendor, ware, day } => self.vend(vendor, ware, day, here),
             Ask::WearEmblem { emblem } => self.wear_emblem(emblem),
+            Ask::WearTitle { title } => self.wear_title(title),
             Ask::BuyEmblem { emblem } => self.buy_emblem(emblem, here),
             Ask::UseCrate => self.use_crate(),
             Ask::BuyCrate => self.buy_crate(here),
@@ -249,6 +255,7 @@ impl Character {
             Ask::Ship(ask) => self.ship_ask(ask, here),
         }
         .map(|done| {
+            self.collected.extend(held);
             // A level reached or a piece fully upgraded earns its emblem as it happens; a fragment choice left with
             // nothing to own is paid; a piece held or worn counts for the quest walked.
             self.earn_due();
@@ -495,13 +502,7 @@ impl Character {
         }
         self.take_id();
         self.vestiges.remove(&id);
-        let opened = item.rarity;
         self.items.insert(item_id, (item, At::Carried));
-        match opened {
-            Rarity::Legendary => self.earn(Deed::OpenedLegendary),
-            Rarity::Atheric => self.earn(Deed::OpenedAtheric),
-            _ => {}
-        }
         Ok(Some(Done::Identified(item_id)))
     }
 

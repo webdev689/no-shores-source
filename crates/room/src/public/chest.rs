@@ -14,9 +14,14 @@ const CHEST_HEIGHT: f64 = 2.0;
 const CHEST_OUT: f64 = 3.0;
 
 impl Room {
-    /// Lays a chest of `tier` for a player at the ground round `middle`, on their side of it, of an event at `level`.
-    pub(crate) fn lay_chest(&mut self, player: PlayerId, tier: u8, middle: [f64; 2], level: u8) {
-        let Some(found) = self.players.get(&player) else { return };
+    /// Lays a chest of `tier` for a player at the ground round `middle`, on their side of it, of an event won in `zone`
+    /// at `level`; the win counts toward the player's triumphs, its heroic met where the tier holds its two (`tier`).
+    pub(crate) fn lay_chest(&mut self, player: PlayerId, (tier, zone): (u8, &str), middle: [f64; 2], level: u8) {
+        let Some(found) = self.players.get_mut(&player) else { return };
+        let mut fields = vec![("zone", zone)];
+        fields.extend((tier >= 3).then_some(("heroic", "met")));
+        found.character.count(&gear::triumphs::Moment::new("event", &fields));
+        found.gear_changed = true;
         let toward = bearing(middle, [found.fighter.body.x, found.fighter.body.y]);
         let place = [middle[0] + libm::sin(toward) * CHEST_OUT, middle[1] - libm::cos(toward) * CHEST_OUT];
         let at = self.on_ground(place);

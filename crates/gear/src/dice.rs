@@ -26,6 +26,8 @@ pub enum Purpose {
     Shield = 9,
     /// Which emblems the Tailor sells on a day (the place in the list added to the purpose's number).
     Emblem = 10,
+    /// Whether a rare emblem drops: an island's for a kill, a playlist's for a run (the kind added).
+    EmblemDrop = 3_200,
     /// Whether a kill leaves an Ammo box.
     AmmoBox = 11,
     /// Which cosmetics a seller shows on a day (the place in the list added to the purpose's number).

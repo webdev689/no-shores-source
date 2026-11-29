@@ -67,6 +67,12 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let (dive, island_lamps, atheric_bounties) =
         crate::passage_wire::passages_of(&mut builder, character, (room.day(), gear::clock::week_of(room.minute)));
     let (chests_opened, chests_total) = room.chests_counted(player);
+    let titles: Vec<u8> = character.titles.iter().filter_map(|id| gear::triumphs::number_of(id)).collect();
+    let titles = Some(builder.create_vector(&titles));
+    let triumphs: Vec<u32> = gear::triumphs::triumphs().map(|triumph| character.progress(triumph)).collect();
+    let triumphs = Some(builder.create_vector(&triumphs));
+    let collected: Vec<_> = character.collected.iter().map(|key| builder.create_string(key)).collect();
+    let collected = Some(builder.create_vector(&collected));
     let args = messages::GearArgs {
         xp: character.xp,
         level: character.level(),
@@ -164,6 +170,10 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         atheric_bounties,
         chests_opened: u16::try_from(chests_opened).unwrap_or(u16::MAX),
         chests_total: u16::try_from(chests_total).unwrap_or(u16::MAX),
+        titles,
+        title: gear::triumphs::number_of(&character.title).map_or(0, |number| number.saturating_add(1)),
+        triumphs,
+        collected,
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
@@ -173,3 +183,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     builder.finish(message, None);
     Some(builder.finished_data().to_vec())
 }
+
+#[cfg(test)]
+#[path = "title_wire_tests.rs"]
+mod title_wire_tests;

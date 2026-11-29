@@ -665,8 +665,8 @@ the factions' counters are in [[Factions]].
   Legendary or Atheric gear: it is earned, had from Shape, or a faction's own bought at its counter by rank
   ([[Factions]]).
 - **The Mage** identifies Vestiges, free.
-- **The Tailor** sells six emblems a day ("Emblems") and four dyes; **the Tack** four a day of horses and bardings
-  ("Horses", "Cosmetics").
+- **The Tailor** sells his six emblems every day ("Emblems") and four dyes; **the Tack** four a day of horses and
+  bardings ("Horses", "Cosmetics").
 - A day runs from 09:00 UTC to 09:00 UTC (`gear::clock`): the smiths' wares, the Tailor's and the Tack's turn then.
 - **Shape** comes to Overlook from Friday 09:00 to Sunday 21:00 UTC and stands at one of eight places on the plaza,
   the week's (`gear::shape`, in the clock's weeks from Tuesday 09:00 UTC). He sells six pieces for the week, four
@@ -702,14 +702,17 @@ it heads, shown beside a player's name wherever others see it ([[Interface]], "E
 and its art (`gear::emblems`).
 
 - **Kept and worn.** A player keeps every emblem they have had, as Destiny's kiosks kept them, and wears one, both in
-  their character; a character kept before emblems reads with the starting one, and one wearing an emblem it does not
-  keep wears the starting one.
-- **Where each comes from**: Overlook's own at the start; one at each of levels 5, 10, 15, 20, 25 and 30; deeds
-  (a piece fully upgraded, a Vestige opened to a Legendary or an Atheric, a foe's shield broken, a foe slain at Abyss
-  difficulty, a resource gathered); each faction's first rank ([[Factions]]); a Breach's banner, at its last
-  encounter's first clear ([[Breaches]]); and the Tailor, who sells six a day of
-  twelve, the same for everyone that day, at 500 Aurem for Magic and 2,500 for Rare, some from a level. Levels, ranks
-  and a piece fully upgraded are earned as they happen.
+  their character; a character kept before emblems reads with the starting one, one wearing an emblem it does not
+  keep wears the starting one, and an emblem gone from the file is let go of as the character is read (a worn one
+  giving way to the Plain Sail) ([[The Emblems Are Gone Through One by One]]).
+- **Where each comes from** (`EmblemSource`): the Plain Sail at the start; the Founder's to every character while
+  the file's `open` is true, kept once it closes; the character's levels 10, 20 and 30 and the ship's (`ship_level`);
+  each island's, a rare drop for every foe a player is paid a kill of there, 1 in 500 and 1 in 50 for a Miniboss or a
+  Boss (`felled_on`, from `Room::pay_kill`); the Elite and Abyss playlists', 1 in 8 for each run of theirs finished
+  where it pays (`playlist_finished`); each faction's, 1 in 10 for each of its packages collected ([[Factions]]); the
+  Breach's Normal and Hard emblems at their last encounter's first clear at each tier ([[Breaches]]); and the Tailor,
+  who sells all six of his every day, at 2,500 Aurem, some from a level. Levels are earned as they happen
+  (`earn_due`); a new emblem shows in the gains feed as any other gain.
 - **Asks**: wearing one kept, anywhere; buying one of the day's at the Tailor's counter. A kept character carries what
   others see of it beside it (`shown`): level, Defense, the Melee loadout's Attack (the Ranged one's without one),
   the emblem worn, and each piece worn.
