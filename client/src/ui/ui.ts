@@ -4,7 +4,6 @@
 // wherever the game does; a page's events reach it through `canvasEvents.ts`.
 import { announce } from './announce.ts';
 import { DOUBLE, edited, emptyField, type FieldState, keyed, placeNear, typed, wordAt } from './field.ts';
-import { drawLaid } from './drawLaid.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
 import { hitAt, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
 import { layout, sidesOf } from './layout.ts';
@@ -24,6 +23,7 @@ import {
 } from './screenKeys.ts';
 import { type PadButton, type Typing, type UiEvent, inwardOf, typingOf } from './uiEvent.ts';
 import type { UiRenderer } from './uiRenderer.ts';
+import { WindowMotion } from './windowMotion.ts';
 
 export type { Typing, UiEvent } from './uiEvent.ts';
 
@@ -67,6 +67,7 @@ export class Interface {
   private turn = 0;
   /** The pad's cursor, out in a window once its left stick is thrown (`padCursor.ts`). */
   private readonly padCursor = new PadCursor();
+  private readonly motion = new WindowMotion();
   private reach = false;
   private wheel = false;
   /** How far the pad's right stick scrolled this frame, in the interface's pixels (down positive). */
@@ -301,9 +302,9 @@ export class Interface {
     const cursor = this.padCursor.node();
     const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;
     const laid = layout(shown, view, { face: this.renderer.face, scrollOf });
-    drawLaid(this.renderer, laid, this.scale, {
+    this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
-      field: (id) => (this.fields.has(id) ? this.fieldOf(id) : null),
+      field: (id) => this.fields.get(id) ?? null,
       focused: (id) => this.focus === id,
       state: (laid) => (laid.node.id ? this.stateOf(laid.node.id, laid.node.disabled) : 'rest'),
       fieldScroll: this.fieldScroll,

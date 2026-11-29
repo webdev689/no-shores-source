@@ -432,6 +432,8 @@ export function charactersNode(ui: Interface, shown: CharactersShown): Child {
       };
   return {
     id: CHARACTERS,
+    // A screen filling the view does not unfold; only framed windows do.
+    unfolds: false,
     label: 'Characters',
     width: view.width,
     height: view.height,

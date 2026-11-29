@@ -59,7 +59,7 @@ export async function shot(
   });
   const gpu = { device, format, context: { getCurrentTexture: () => target } } as unknown as Gpu;
   const ui = new Interface(new UiRenderer(gpu, await readFace()));
-  const frames = Math.max(2, more.frames ?? 4);
+  const frames = Math.max(2, more.frames ?? 9);
   const [red = 0.2, green = 0.25, blue = 0.3] = more.ground ?? [];
   for (let frame = 0; frame < frames; frame++) {
     const encoder = device.createCommandEncoder();
