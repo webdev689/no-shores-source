@@ -256,3 +256,6 @@ Replaced in part by [[The Text Pass as Claude Makes It]]: a refusal names only i
 pledged.", "Rank too low."); a full mailbox's letter says "Mailbox full: an old letter was let go."; the keepers' roles
 and words are one short line each. Shape away reads "Away until Friday."; a piece not kept or kept already, "Not owned."
 and "Already owned."
+
+Replaced in part by [[The Emblems Are Gone Through One by One]]: a faction's emblem is a rare drop from its packages,
+no longer kept at rank 1.

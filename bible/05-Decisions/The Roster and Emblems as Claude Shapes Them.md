@@ -56,3 +56,6 @@ as well as the Roster ([[Guilds and Outposts as Claude Shapes Them]]).
 The owner's answers on it:
 
 - [[The Story's Mark Stays With the Character, the Page Plays Online, and a Join Reaches Any Landmass]]
+
+Replaced in part by [[The Emblems Are Gone Through One by One]]: where emblems come from, and the Tailor's six of
+twelve a day.
