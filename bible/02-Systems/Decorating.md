@@ -25,7 +25,6 @@ code:
   - crates/gear/src/furniture.rs
   - crates/room/src/dwelling.rs
   - crates/city/src/hub/homes.rs
-  - tools/ships/export_cabin.py
 ---
 # Decorating
 

@@ -65,7 +65,7 @@ let tabled: Promise<void> | null = null;
 const coded = () =>
   (tabled ??= worldText(import.meta.env.BASE_URL, 'forged/props.json').then(async (text) => {
     codeDwellings(JSON.parse(text) as PropTable);
-    // Once its mesh is published (tools/ships/export_cabin.py), the cabin is drawn by it.
+    // Once its mesh is published, the cabin is drawn by it.
     const cabin = (ships as { readonly cabin?: { readonly mesh: string } }).cabin;
     if (cabin) codeCabin(readShipMesh((await contentBytes(ships.base + cabin.mesh)).bytes));
   }));

@@ -10,7 +10,6 @@ code:
   - client/src/ships/sails.ts#SailRig
   - tools/ships/build_ship.py#HULLS
   - tools/ships/build_cabin.py#build_cabin
-  - tools/ships/export_cabin.py#main
   - tools/ships/paint_ship.py#main
   - tools/ships/export_ship.py#main
   - client/src/ships/lanterns.ts#HULL_LANTERNS
@@ -84,11 +83,9 @@ floor kept open for players to furnish later; its walls leaning out as a ship's 
 its forward end, shut over them, and six windows across its stern. `cabin_props.py` furnishes it along its walls and
 stern: frames, a wainscot, a stern bench, a set table on a rug, a curtained bunk and sea chest, a desk, a bookshelf, a
 weapon rack, lanterns, and stores by the stairs. `Cabin.Inside` marks
-where a player stands on coming down, and `Cabin.Exit` the foot of the stairs, where they go back up. The `ships`
-workflow builds, paints and publishes it as it does a ship: `export_cabin.py` writes its mesh in a ship's frame (her
-bow east, her starboard south, as the cabin's room stands it) and names it, its source and its two marks in the
-manifest's `cabin`; the game draws it by that mesh once the manifest names it, and from these numbers until then,
-its furnishings as the forged furniture pieces ([[Decorating]]). Leaving it stands the player on her deck at her
+where a player stands on coming down, and `Cabin.Exit` the foot of the stairs, where they go back up. The game draws
+it by its mesh once the manifest names one in `cabin`, and from these numbers until then, its furnishings as the
+forged furniture pieces ([[Decorating]]); the mesh is not yet published. Leaving it stands the player on her deck at her
 companionway's doors, facing out (the deck's `cabin` spot, `deck_door.rs`).
 
 Each ship's deck entry names where a player stands to open her cabin's doors (`cabin`, in the deck's walk frame): the

@@ -64,19 +64,8 @@ jobs:
               --pictures "$RUNNER_TEMP/pictures.bin"
             python -I tools/ships/export_ship.py "$RUNNER_TEMP/${ship^}.blend" "$ship" --waterline 1.2
             node -p "const ship = require('./content/ships/ships.json').ships['$ship']; \
-              JSON.stringify({ ...ship, deck: { helm: ship.deck.helm, cabin: ship.deck.cabin } })"
+              JSON.stringify({ ...ship, deck: { helm: ship.deck.helm } })"
           done
-      # The one cabin every ship opens into, built, painted as a ship is and staged with its mesh; its entry is printed
-      # as the ships' are.
-      - name: Build, paint and stage the cabin
-        env:
-          R2_STAGE: ${{ runner.temp }}/stage
-        run: |
-          python -I tools/ships/build_cabin.py "$RUNNER_TEMP/cabin.blend"
-          python -I tools/ships/paint_ship.py -- "$RUNNER_TEMP/cabin.blend" "$RUNNER_TEMP/Cabin.blend" \
-            --pictures "$RUNNER_TEMP/pictures.bin"
-          python -I tools/ships/export_cabin.py "$RUNNER_TEMP/Cabin.blend"
-          node -p "JSON.stringify(require('./content/ships/ships.json').cabin)"
       - name: Say whether anything is staged
         id: staged
         run: if [ -d "$RUNNER_TEMP/stage" ]; then echo "staged=true" >> "$GITHUB_OUTPUT"; fi
