@@ -322,7 +322,7 @@ strikes ([[Public Events]]).
   it picks once more where it believes its target is, and failing again, hunts. Walking to its post and coming no 0.5 m
   nearer by its way left there (its route's length) in 2 s, its way there is blocked: it gives the post up, fights where
   it stands, and seeks none for 2 s. The 2 s count afresh whenever it begins to walk there again (after a kite, a knock
-  or a look out) or its goal there changes. Out of
+  or a look out) or it takes another post. Out of
   sight behind its own cover, it keeps its post. With no cover near it fights in the open: without a turn it stands off
   and holds its fire, never circling. A target inside 6 m it walks away from at a full walk, one burst of at most 3 s,
   out to 7 m (a Marksman's 9 and 10.5), then shoots; out of time short of that, it shoots from there. Caught (its target
