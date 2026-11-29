@@ -3,7 +3,18 @@ import { test } from 'node:test';
 import { Screen } from '../../cinema/screen.ts';
 import { countingGpu } from '../../gpuForTests.ts';
 import { Stack } from '../../ui/stack.ts';
-import { ReelPlayer, typedSeconds } from './reelPlayer.ts';
+import { FADE_S, timeReel } from '../../cinema/plates/reel.ts';
+import {
+  BACK_IN_S,
+  BLACK_IN_S,
+  BLACK_OUT_S,
+  INTO_S,
+  LAST_HOLD_S,
+  RISE_S,
+  ReelPlayer,
+  SKIP_FADE_S,
+  typedSeconds,
+} from './reelPlayer.ts';
 
 test("a reel's line is typed for as long as the dialogue types it, its stops held", () => {
   assert.ok(Math.abs(typedSeconds('Two.') - 4 / 28) < 0.02);
@@ -38,14 +49,140 @@ test('a reel no story holds ends at once', async () => {
   await player().playReel('missing');
 });
 
-test('a reel whose plates cannot be drawn ends, and so does one taken away while they are drawn', async () => {
+test('a reel whose plates cannot be drawn goes back to the view, and so does one taken away while they are drawn', async () => {
   // Here there is no canvas to draw on, so drawing fails as a broken plate would.
   const failing = player();
-  await failing.playReel('fixture');
-  assert.equal(failing.shown, false);
+  let over = false;
+  const failed = failing.playReel('fixture').then(() => (over = true));
+  for (let frames = 0; !over && frames < 200; frames++) {
+    await new Promise((resolve) => setImmediate(resolve));
+    failing.frame(1 / 20, false);
+  }
+  await failed;
+  assert.equal(failing.shown, false, 'back to the view through the black');
   const removed = player();
   const ended = removed.playReel('fixture');
   removed.remove();
   await ended;
   assert.equal(removed.shown, false);
+});
+
+/** A player whose plates draw at once into a view that records each draw, its screen's fades and bars kept in order
+ *  with the reel's own time. */
+function staged() {
+  const stack = new Stack();
+  const said: string[] = [];
+  let time = 0;
+  const screen = {
+    fade: (opacity: number, seconds: number) => void said.push(`${time.toFixed(1)} fade ${opacity} ${seconds}`),
+    bars: (shown: boolean) => void said.push(`${time.toFixed(1)} bars ${shown}`),
+    showLoading: () => undefined,
+    showSkip: () => undefined,
+  };
+  const cast = { speakers: { teller: { name: 'Teller', voice: 'teller', colour: null } }, voices: {} };
+  const reels = new ReelPlayer({
+    ...{ gpu: countingGpu().gpu, stack, screen, cast, reels: REELS, soundOut: () => null },
+    viewSize: () => ({ width: 64, height: 36 }),
+    draw: () => Promise.resolve([]),
+    view: () => ({ draw: () => undefined, destroy: () => undefined }),
+  });
+  const STEP_S = 1 / 20;
+  /** Steps until `until` holds, at most `most` seconds; the time it took. */
+  const run = (until: () => boolean, skip = false, most = 60) => {
+    const from = time;
+    while (!until() && time - from < most) {
+      reels.frame(STEP_S, skip);
+      time += STEP_S;
+    }
+    return time - from;
+  };
+  return { reels, said, run, near: (seconds: number, wanted: number) => Math.abs(seconds - wanted) <= STEP_S * 1.5 };
+}
+
+test('a reel plays as a scene: the view fades to black, black holds, the plates rise, and the view comes back after', async () => {
+  const { reels, said, run, near } = staged();
+  let ended = false;
+  const played = reels.playReel('fixture').then(() => (ended = true));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reels.stage, 'into');
+  assert.equal(reels.after, undefined, 'nothing drawn over the view while it fades');
+  assert.ok(
+    near(
+      run(() => reels.stage === 'black'),
+      INTO_S,
+    ),
+    'the view to black',
+  );
+  assert.ok(
+    near(
+      run(() => reels.stage === 'reel'),
+      BLACK_IN_S,
+    ),
+    'black held',
+  );
+  assert.notEqual(reels.after, undefined, 'the plates over the view');
+  assert.ok(
+    said.includes(`${(INTO_S + BLACK_IN_S).toFixed(1)} fade 0 ${RISE_S}`),
+    `the plate rises: ${said.join('; ')}`,
+  );
+  const timed = timeReel(REELS.fixture, typedSeconds);
+  const shown = run(() => reels.stage === 'out');
+  const lastLine = timed.plates[0]?.lines[0]?.end ?? 0;
+  assert.ok(near(shown - lastLine, LAST_HOLD_S + FADE_S), `held after its last line, then fallen: ${shown - lastLine}`);
+  assert.ok(
+    near(
+      run(() => reels.stage === 'back'),
+      BLACK_OUT_S,
+    ),
+    'black held after',
+  );
+  assert.equal(ended, false, 'her ask waits for the view');
+  assert.ok(
+    near(
+      run(() => reels.stage === null),
+      BACK_IN_S,
+    ),
+    'the view back',
+  );
+  await played;
+  assert.ok(ended);
+  assert.deepEqual(
+    said.map((line) => line.split(' ').slice(1).join(' ')),
+    [`fade 1 ${INTO_S}`, 'fade 1 0', `fade 0 ${RISE_S}`, 'bars true', 'fade 1 0', 'bars false', `fade 0 ${BACK_IN_S}`],
+  );
+});
+
+test('a skip keeps the fades, each short, never a cut', async () => {
+  const { reels, said, run, near } = staged();
+  const played = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === 'reel');
+  said.length = 0;
+  const skipped = run(() => reels.stage === 'out', true);
+  assert.ok(said[0]?.endsWith(`fade 1 ${SKIP_FADE_S}`), `to black over the plates: ${said.join('; ')}`);
+  assert.ok(skipped > SKIP_FADE_S, 'the plates showing under the fade');
+  assert.ok(
+    near(
+      run(() => reels.stage === null),
+      SKIP_FADE_S * 2,
+    ),
+    'black, then the view back, short',
+  );
+  assert.ok(said.some((line) => line.endsWith(`fade 0 ${SKIP_FADE_S}`)));
+  await played;
+});
+
+test('Space still held as the view comes back leaves it coming back, and the next reel is not skipped by it', async () => {
+  const { reels, said, run } = staged();
+  const played = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === null, true);
+  await played;
+  assert.ok(said.at(-1)?.endsWith(`fade 0 ${SKIP_FADE_S}`), `the view back last: ${said.join('; ')}`);
+  const next = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === 'reel', true, 0.5);
+  assert.equal(reels.stage, 'into', 'the held key counts afresh');
+  reels.stop();
+  await next;
 });

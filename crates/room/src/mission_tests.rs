@@ -239,3 +239,35 @@ fn every_mission_in_the_file_opens_its_run_with_a_fight_for_each_place_and_every
         assert_eq!(crate::quests::foes_of(boss.iter()).len(), 1, "{}: its boss is the roster's", def.id);
     }
 }
+
+#[test]
+fn the_files_story_walks_down_the_run_to_hasks_fall_which_pours_no_cache_and_leaves_his_orders_to_take_home() {
+    let defs = gear::quests::quests();
+    let story = defs.quests.iter().position(|quest| quest.id == "under-the-downs").expect("the file's story");
+    let mut character = Character::starting();
+    character.story.prologue = true;
+    character.allegiance.pledge = 1;
+    character.quests = std::mem::take(&mut character.quests).kept_in(defs);
+    for (id, road) in &mut character.quests.roads {
+        road.done = id != "under-the-downs";
+    }
+    let road = character.quests.roads.get_mut("under-the-downs").expect("the story kept");
+    (road.task, road.counts) = ("the-first-post".to_owned(), vec![0]);
+    let mut room = run();
+    let player = joined(&mut room, &character, [0.0, 0.0]);
+    let task = |room: &Room| room.player(player).expect("in").character.now_in(defs, Lane::Story);
+    assert_eq!(task(&room), Some((story, 3)), "at the first post");
+    let boss = mission("mission-1").unwrap().fights.len();
+    for nth in 0..=boss {
+        into_fight(&mut room, player, nth);
+        room.tick();
+        room.tick();
+        fell_fight(&mut room, nth);
+        room.tick();
+        assert_eq!(task(&room), Some((story, 4 + nth)), "fight {nth} cleared moves the story on");
+    }
+    let cache = room.cache().expect("the portal home's cache");
+    assert_eq!(cache[4], 1.0, "open, its portal home with it");
+    let poured = room.drops.iter().any(|drop| drop.poured && (drop.from[0], drop.from[1]) == (cache[0], cache[1]));
+    assert!(!poured, "nothing poured from a cache: Kerra pays the mission");
+}

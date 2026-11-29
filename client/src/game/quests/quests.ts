@@ -8,6 +8,7 @@
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
+import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
 import type { MarkedFoe } from '../../combat/foePlate.ts';
 import type { Rider } from '../../combat/horseSounds.ts';
 import type { GearState } from '../../network/gearMessages.ts';
@@ -42,6 +43,7 @@ import { artIcon } from './questNews.ts';
 import { FIGURE_MOVES, FigureGlides, questActors, wardPlate } from './questFigures.ts';
 import { type Chart, type Guide, type Standing, guideOf } from './waypoint.ts';
 import { QuestWatch } from './questWatch.ts';
+import { calledScenes } from '../welcome/callScenes.ts';
 
 /** What the lines are said in: the dialogue box, as the welcome's (welcome.ts WelcomeVoice). */
 export interface QuestVoice {
@@ -68,6 +70,8 @@ export const boundNotice = (art: Art): Notice => ({
 const MARK_RISE_M = 2;
 const MARK_PX = 28;
 const MARK_EDGES = { top: 96, foot: 160 } as const;
+/** The scenes Kerra's call says itself, which the roads' lines leave out. */
+const CALLED = calledScenes();
 
 export class Quests {
   private readonly watch: QuestWatch;
@@ -176,7 +180,8 @@ export class Quests {
   frame(seconds: number, past: boolean, held: boolean, fighting = false): void {
     this.past = past;
     for (const news of [this.watch.look(this.gear, past), this.storyWatch.look(this.gear, past)]) {
-      this.waiting.push(...news.scenes);
+      // The story's words with the stranger are Kerra's call's, said face to face as she comes (`kerraCall.ts`).
+      this.waiting.push(...news.scenes.filter((scene) => !CALLED.has(scene)));
       // A moment's line waiting or being said already is not said twice: the player hears it once for the moment.
       for (const line of news.moments)
         if (line !== this.saying && !this.waiting.includes(line)) this.waiting.push(line);
@@ -195,7 +200,7 @@ export class Quests {
    *  dialogue box each line waits for a press, unless it moves on by itself (in a `fight`, or under Auto). */
   private say(scene: string, onScreen: Promise<void> | null = null, fight = false): void {
     const lines = this.scenes[scene];
-    if (!lines) return console.error(`the roads' scene ${scene} is not in houses.json`);
+    if (!lines) return console.error(`the roads' scene ${scene} is in no story file`);
     this.saying = scene;
     const said = () => void (this.saying = null);
     if (onScreen) return void onScreen.then(said);
@@ -306,6 +311,12 @@ export class Quests {
   }
 }
 
+/** The scenes the roads and the story say, from every story file they name. */
+export const questScenes = (read: Cast): Record<string, readonly Line[]> => ({
+  ...scenesOf(houses, read),
+  ...scenesOf(underDowns, read),
+});
+
 /** The roads on the game's page: their lines read from content/story/, said in a dialogue box of their own, their
  *  begins said kept in the browser for the account `account` names, their figures drawn by `forge` in the looks of the
  *  roster `module`'s rules hold. */
@@ -316,7 +327,7 @@ export function questsOn(
   module: Promise<WebAssembly.Module>,
 ): Quests {
   const read = castOf(cast);
-  const parts = { cast: read, scenes: scenesOf(houses, read), kept: localStorage, account, forge };
+  const parts = { cast: read, scenes: questScenes(read), kept: localStorage, account, forge };
   const quests = new Quests(parts, () => new DialogueBox(stack, worldOutput, continueCap));
   rosterFor(module).then(
     (roster) => (quests.roster = roster),

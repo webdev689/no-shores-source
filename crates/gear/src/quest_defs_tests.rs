@@ -43,6 +43,7 @@ fn places_of(goal: &GoalDef) -> Vec<&str> {
 fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_that_are() {
     assert_eq!(quests().problems(), Vec::<String>::new());
     let scenes = content(include_str!("../../../content/story/houses.json"));
+    let story = content(include_str!("../../../content/story/underDowns.json"));
     let continent = content(include_str!("../../../content/world/land/continent-1.json"));
     let briefs = content(include_str!("../../../content/world/briefs.json"));
     let social = content(include_str!("../../../content/world/social.json"));
@@ -85,7 +86,8 @@ fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_tha
             }
         }
         for scene in said {
-            assert!(scenes["scenes"][scene].is_array(), "{scene} is a scene of houses.json");
+            let held = scenes["scenes"][scene].is_array() || story["scenes"][scene].is_array();
+            assert!(held, "{scene} is a scene of houses.json or the story's underDowns.json");
         }
     }
 }
@@ -379,6 +381,15 @@ const TASK_IDS: &[(&str, &str)] = &[
     ("veiled", "empty-moorhold"),
     ("veiled", "follow-wren-coven"),
     ("veiled", "loose-dark-adit"),
+    ("under-the-downs", "hear-the-stranger-again"),
+    ("under-the-downs", "the-way-down"),
+    ("under-the-downs", "the-guard-post"),
+    ("under-the-downs", "the-first-post"),
+    ("under-the-downs", "the-second-post"),
+    ("under-the-downs", "the-third-post"),
+    ("under-the-downs", "the-fourth-post"),
+    ("under-the-downs", "bailiff-hask"),
+    ("under-the-downs", "thules-orders"),
 ];
 
 #[test]

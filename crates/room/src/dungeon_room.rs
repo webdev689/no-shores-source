@@ -322,7 +322,8 @@ impl Room {
     }
 
     /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear,
-    /// and shuts as the Reeve stands again; a mission's run, which lays no cache, keeps its fights.
+    /// and shuts as the Reeve stands again; a mission's run keeps its fights, and its cache by the boss's post is its
+    /// portal home alone, paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`).
     pub(crate) fn keep_cache(&mut self) {
         self.keep_mission();
         let Some(cache) = self.cache else { return };
@@ -331,6 +332,10 @@ impl Room {
         if open && !cache.open {
             if let Some(run) = self.run.as_mut() {
                 run.won = true;
+            }
+            if self.mission().is_some() {
+                self.cache = Some(Cache { open, ..cache });
+                return;
             }
             let level = self.at_seas(post.girds.first().map_or(0, |&(level, _)| level));
             let players: Vec<PlayerId> = self.players.keys().copied().collect();

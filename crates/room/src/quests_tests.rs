@@ -81,15 +81,18 @@ pub(crate) fn node_room(id: &str, places: &[(&str, [f64; 2], f64)]) -> Room {
     room
 }
 
-/// A character on a quest's task: pledged to its house, every quest before it done.
+/// A character on a quest's task: pledged to its house (any, for the story's), every quest before it done.
 pub(crate) fn on_road(quest: usize, task: usize) -> Character {
     let mut character = Character::starting();
     // A road is walked past the prologue, which a patrol's gate asks for.
     character.story.prologue = true;
-    character.allegiance.pledge = quests().quests[quest].faction;
+    // The story is walked from the pledge to any house, beside the house's road.
+    let story = quests().quests[quest].story;
+    character.allegiance.pledge = if story { 1 } else { quests().quests[quest].faction };
     character.quests.set_task(quest, task);
     let character = Character::from_json(&character.to_json()).expect("made whole");
-    assert_eq!(character.quest_now(), Some((quest, task)), "on its task");
+    let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };
+    assert_eq!(character.now_in(quests(), lane), Some((quest, task)), "on its task");
     character
 }
 

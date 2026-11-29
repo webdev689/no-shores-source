@@ -28,6 +28,14 @@ Everything below is Claude's, and the owner may change any of it.
 | Call | Choice |
 |---|---|
 | How she comes | Once the story's first task is due and the player stands in Overlook with nothing else being said, Kerra comes to them, as she did after the shore, and checks up on them |
+| Seen coming | She sets out 11 m off, from the town's middle's way (else the first way round that is dry ground on the player's floor in clear sight), and walks at the stranger's pace to 2.2 m before them; the player is turned to see her come |
+| While she comes | The player's keys are held from the moment she sets out until the view is theirs again, so W and S walk no one while her replies wait; the town's murmur draws back to every other one of its folk, none at all under the reel, and the story's theme rises softly, in its quiet layers |
+| Face to face | Framed as after the shore, the pair's lamp over them; her greeting, then the introduction's reel, then her ask and the replies |
+| The last plate's hold | The reel's own timing holds a last line 1.3 s; the scene holds the plate 0.7 s more, so 2 s stand after it as the owner asked, the plate's boil and life still moving |
+| The first plate's rise | The reel rises from its own black over 2 s; the screen's black over it lifts over 2.5 s with it, so it rises over 2.5 s as asked, its pan moving from the first frame |
+| Going | After carry on the view eases back over the player's shoulder and she walks back toward the town's middle, let go once out of sight |
+| Her orders | The same staging brings her to the player in Overlook for Thule's orders at the mission's end |
+| When not | Never while anything else is said, a menu is open, the player fights, or the veil is up; each word once a page, and again on a return to Overlook while the room has not yet heard it |
 | The replies | Listed under her line, carry on last; one asked is shown asked; each answer is a scene of its own |
 | The introduction | Her talk opens it, then goes on to the mission |
 | How many | Two to four replies; carry on is the last and the only one that ends the talk |
@@ -72,7 +80,17 @@ Everything below is Claude's, and the owner may change any of it.
 | Hask | Alone, with 0.45 more of his health for each player past the first, grown as more of the company come; Corvane's three phases and calls, and Corvane's score |
 | His look | The Grey Tithe's layers in his own cut: iron over leather, a grey tunic and a dark cloak, never the High Assessor's |
 | Its tier | At Normal alone, whatever the Downs' seas; out again to the Downs at Normal, before the mouth |
-| The chest at the end | A cache by Hask, as at every dungeon's end, opening with the portal home as he falls; the mission's own gear and Aurem are paid at its end, back with Kerra |
+| The chest at the end | None: no chest stands by Hask and nothing is poured as he falls; the portal home opens there alone, and Thule's orders are what lies there. The mission's own gear and Aurem are paid at its end, by Kerra |
 | Thule's orders | As Hask's fight is cleared, a notice, "Thule's orders", with no piece carried |
 | A latecomer | Told each fight the company cleared before they came, in order, so their story catches up |
 | The mouth | Opens no card: it goes into the company's run, or a new one |
+
+## The story quest
+
+| Call | Choice |
+|---|---|
+| Its tasks | Hear the stranger out; find the Tithe's way down; get past the guards; take the first, second, third and fourth posts; bring down Bailiff Hask; take Thule's orders to Kerra |
+| Her name on the tracker | "The stranger, in Overlook" until her talk, "Kerra, in Overlook" after it |
+| The way down | Two tasks: the cave mouth reached says her look at it, then the guards (a Minor Collector, a Minor Crossbowman and a Major Enforcer) stand at the mouth; split so no line of hers follows two more of hers if the guards fall before the mouth is reached |
+| Hask's waking | Heard as the fourth post falls, from the dig ahead, so a company member who comes late, caught up only on the fights cleared, is never left waiting on the dig |
+| The reward | A Rare torso piece at the player's level and 90 Aurem, beside the mission's clear (30 Aurem at level 5): 120 Aurem in all, a tier-three bounty's pay at level 5, the roads paying no Aurem and a bounty 60; Rare is the house pieces' finer drop, and armour fits every build |

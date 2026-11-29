@@ -6,11 +6,12 @@ import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.t
 import type { CardAt } from '../../player/cards.ts';
 import { IDLE, type InputFrame } from '../../player/input.ts';
 import type { Block } from '../../rules/movementRules.ts';
-import { FIRELIGHT, type LampPlace } from '../../sky/lamps.ts';
+import type { Hearing } from '../audio/music/directorLaw.ts';
 import type { Shot } from '../camera.ts';
 import type { Epilogue } from '../prologue/epilogue.ts';
 import { COUNTERS, talkAt } from '../quests/questBook.ts';
-import { lineClear } from './framing.ts';
+import { lineClear, pairLamp } from './framing.ts';
+import { type CallHere, type KerraCall, callOn } from './kerraCall.ts';
 import { StrangerWelcome } from './tour.ts';
 
 /** How far along her way the player is turned to look as she walks off, metres. */
@@ -18,23 +19,6 @@ const AHEAD_M = 3;
 /** While she speaks no figure is drawn nearer the tour's eye than this, metres: a townsman walking past the camera
  *  would fill the view. Her pair stands some 9 m off it (`framing.ts`). */
 export const TOUR_CLEAR_M = 4;
-
-/** The soft warm light over the pair while she speaks: a lantern of the town's (`glowLamps`), dimmer, hung over the
- *  middle of the two of them, so they are seen at any hour; the sky's lamps light it only as the daylight fades. */
-const PAIR_LAMP = { upM: 2.6, reachM: 8, strength: 0.7, seed: 0.5 } as const;
-
-/** The lamp over the pair, her feet and the player's. */
-export function pairLamp(
-  her: { readonly x: number; readonly y: number; readonly z: number },
-  you: { readonly x: number; readonly y: number; readonly z: number },
-): LampPlace {
-  return {
-    at: [(her.x + you.x) / 2, (her.y + you.y) / 2, Math.max(her.z, you.z) + PAIR_LAMP.upM],
-    reachM: PAIR_LAMP.reachM,
-    light: [FIRELIGHT[0] * PAIR_LAMP.strength, FIRELIGHT[1] * PAIR_LAMP.strength, FIRELIGHT[2] * PAIR_LAMP.strength],
-    seed: PAIR_LAMP.seed,
-  };
-}
 
 /** The figures a tour's eye sees: the player's own (`own`, null while it is not drawn) wherever it stands, the rest
  *  all but those nearer it than `TOUR_CLEAR_M`. She is drawn apart from these and never kept off. */
@@ -49,9 +33,10 @@ export function clearOfEye<Card extends { readonly x: number; readonly y: number
 type You = { readonly x: number; readonly y: number; readonly z: number; readonly facing: number };
 
 /** Where the player stands as the stranger meets them: the place's kind, the floor a figure stands on,
- *  the blocks the camera's lines must clear, this room's word on the player's gear, and how an ask reaches it. */
-export interface Arrival {
-  readonly node: { readonly kind: string };
+ *  the blocks the camera's lines must clear, this room's word on the player's gear, and how an ask reaches it; and what
+ *  Kerra's call comes by (`CallHere`). */
+export interface Arrival extends Omit<CallHere, 'node'> {
+  readonly node: { readonly kind: string; readonly id?: string };
   readonly floor: (x: number, y: number) => number;
   readonly blocks: readonly Block[];
   readonly gear: GearState | null;
@@ -78,6 +63,12 @@ export class AfterStory {
   private lit = false;
   /** Where the player stood on the last frame. */
   private you: You = { x: 0, y: 0, z: 0, facing: 0 };
+  /** Kerra's call, staged once the story's last moment is past; none where the page plays without it (a test's). */
+  private readonly call: KerraCall | null;
+
+  constructor(call: KerraCall | null = null) {
+    this.call = call;
+  }
 
   /** The story has ended and hands over the stranger's last moment, none where it was not played through. */
   storyEnded(epilogue: Epilogue | null): void {
@@ -100,7 +91,7 @@ export class AfterStory {
     if (!epilogue || epilogue.done) {
       if (this.lit) epilogue?.light([]);
       [this.epilogue, this.welcome, this.lit] = [null, null, false];
-      return [];
+      return this.call?.frame(shot, viewport, seconds, clock, you, veiled, here) ?? [];
     }
     if (!this.welcome && here.node.kind === 'social') {
       const welcome = new StrangerWelcome(here.blocks, {
@@ -143,7 +134,7 @@ export class AfterStory {
   /** The bearing to turn the player's own view to, once, as she walks off: toward a point a few metres along her way,
    *  so the view easing back over their shoulder sees her go into the town. */
   takeTurn(): number | null {
-    const turn = this.turn;
+    const turn = this.turn ?? this.call?.takeTurn() ?? null;
     this.turn = null;
     return turn;
   }
@@ -159,18 +150,33 @@ export class AfterStory {
 
   /** The view this frame, the player's own being `own`: the welcome's while she speaks. */
   shot(own: Shot, seconds: number): Shot {
-    return this.welcome?.shot(own, seconds) ?? own;
+    return this.welcome?.shot(own, seconds) ?? this.call?.shot(own, seconds) ?? own;
   }
 
   /** The tour's shot last shown while she speaks, for the figures to be drawn for its eye; null in the player's own
    *  view. */
   get seen(): Shot | null {
-    return this.holding ? (this.welcome?.last ?? null) : null;
+    return this.holding ? (this.welcome?.last ?? this.call?.seen ?? null) : null;
   }
 
-  /** Whether the player's keys are held: while she speaks her welcome. */
+  /** Whether the player's keys are held: while she speaks her welcome, and while Kerra's call holds the view. */
   get holding(): boolean {
-    return this.welcome?.holding ?? false;
+    return (this.welcome?.holding ?? false) || (this.call?.holding ?? false);
+  }
+
+  /** What the music hears while Kerra's call holds the view (the story's theme, softly); null for the place's own. */
+  hearing(): Hearing | null {
+    return this.call?.hearing() ?? null;
+  }
+
+  /** The town's folk heard of `folk`: drawn back while Kerra's call holds the view, none under her reel. */
+  folkHeard<Folk>(folk: readonly Folk[]): readonly Folk[] {
+    return this.call?.folkHeard(folk) ?? folk;
+  }
+
+  /** The story's reel drawn over the finished picture while one plays. */
+  get reel(): KerraCall['after'] {
+    return this.call?.after;
   }
 
   /** The keys the player's own play hears this frame of those pressed (`controls`): none while she speaks, Continue
@@ -182,7 +188,8 @@ export class AfterStory {
   /** Continue pressed while she speaks under Auto: her words move on a line. A line that waits for the press is
    *  moved on as every waiting line is (`gameFrame.ts`). */
   press(): void {
-    if (this.holding) this.epilogue?.advance();
+    if (this.welcome?.holding) this.epilogue?.advance();
+    else this.call?.press();
   }
 
   /** The place is left: the stranger goes, her welcome with her. Before the player has arrived anywhere the
@@ -192,6 +199,7 @@ export class AfterStory {
     this.lit = false;
     this.welcome?.end();
     this.welcome = null;
+    this.call?.leave();
     this.epilogue?.leave();
     if (this.epilogue?.done) this.epilogue = null;
   }
@@ -201,6 +209,9 @@ export class AfterStory {
     return !this.epilogue || this.epilogue.done;
   }
 }
+
+/** The story's last moment and Kerra's call on the game's page (`callOn`). */
+export const afterStoryOn = (parts: Parameters<typeof callOn>[0]): AfterStory => new AfterStory(callOn(parts));
 
 /** The HUD's parts of the player's own play that a cutscene hides; `quiet` sets aside the use prompt, the toasts and
  *  a gate's offer. */

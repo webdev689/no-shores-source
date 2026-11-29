@@ -82,7 +82,12 @@ export async function reelShot(
     viewSize: () => ({ width, height }),
   });
   void player.playReel(key);
-  while (!player.after) await new Promise((wake) => setTimeout(wake, 50));
+  // Through the scene's fade to black and its black, the plates drawn meanwhile, to the plates themselves.
+  while (!player.after) {
+    now += 1 / 30;
+    player.frame(1 / 30, false);
+    await new Promise((wake) => setTimeout(wake, 10));
+  }
   const timed = timeReel(reel, typedSeconds);
   const shown = timed.plates[plate];
   const following = timed.plates[plate + 1];
