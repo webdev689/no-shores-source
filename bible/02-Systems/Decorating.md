@@ -56,7 +56,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   axis nearest the way the player looks, `\` turns the quarter-metre grid off and on. Near a wall a piece is set with
   its side on it, the grid snapping along the wall only; a piece that hangs goes onto the nearest wall facing out. E
   places it and holds another; facing a placed piece, E moves it, Backspace takes it down and Home copies it. 1 to
-  0 take a piece from the hotbar, the last ten chosen, kept on the device. Escape lets go.
+  0 take a piece from the hotbar, the last ten chosen, kept on the device. Escape lets go. While a piece is held,
+  these keys are the placer's alone: none of them reaches a control of the game's (1 no longer strikes).
 - **The Decorate page** (the menu's, opened with E anywhere in one's own home or cabin): what Confirm pays and gives
   back (or why it would be refused), Confirm and Discard, the catalogue with each piece's price or how many the player
   owns, its hover card (how fine, its size, whether it hangs), who may come in, and a home's sale. A piece chosen
@@ -97,6 +98,5 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
 
 ## Limits
 
-- While a piece is held, 1 to 3 are also the game's own keys.
 - The placer's keys are the keyboard's alone: no pad binds them.
 - A home's interior is a room of its own, not the inside of the range behind its door.

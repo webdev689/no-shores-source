@@ -90,6 +90,14 @@ const NUDGES: Readonly<Record<string, 'left' | 'right' | 'forward' | 'back'>> = 
   '/': 'back',
 };
 
+/** The keys a held piece's placer takes from the game's controls, by their bound names (`keyNameOf`). E places and
+ *  Escape lets go through the game, which gives each to the placer first (`DwellingHere.use`, `gameKeys.ts`). */
+const PLACER_KEYS = new Set([..."0123456789[]-=;'p/\\", 'pageup', 'pagedown', 'backspace', 'home']);
+
+/** Whether a key is the placer's alone now: a piece is held, and no chat or window takes the keys. */
+export const placerTakes = (name: string): boolean =>
+  !!placing?.holding && PLACER_KEYS.has(name) && !chatOpen() && !gearScreenOpen();
+
 /** The nudge asked last, for the dwelling's placer to step the ghost by (`takeNudge`). */
 let nudged: { readonly toward: 'left' | 'right' | 'forward' | 'back'; readonly step: number } | null = null;
 

@@ -28,6 +28,9 @@ import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 import { contentBytes } from '../../contentCache.ts';
 import { readShipMesh } from '../../ships/shipMesh.ts';
 
+/** Whether a key is a held piece's placer's alone now (`decorPlacing.ts`), for the game's input to pass over. */
+export { placerTakes } from '../guild/decorPlacing.ts';
+
 /** The ground and the ceiling a dwelling's camera keeps between: its floor, flat at 0 under every piece, and a hand's
  *  breadth under its ceiling. */
 export function dwellingCamera(kind: 'home' | 'cabin') {

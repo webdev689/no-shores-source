@@ -35,7 +35,7 @@ import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
 import { islandScreen, zoneMapOf } from './islandPanel.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
-import { enterDwelling } from './decor/dwellingTrip.ts';
+import { enterDwelling, placerTakes } from './decor/dwellingTrip.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
 import { bootGame, SEA_SHIPS } from './gameBoot.ts';
@@ -88,7 +88,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const { builtHulls: hulls } = boot;
   const dungeons = new DungeonDrawers(gpu, figureView, boot.cityAssets, boot.biomeOf, canvas);
   const { continents } = world;
-  const input = new Input(canvas, () => ui.typing);
+  const input = new Input(canvas, (name) => ui.typing || placerTakes(name));
   const dress = plainDressOf(keptLook(localStorage) ?? FIRST_LOOK);
   const you: Placed = { id: 1, x: 0, y: 0, z: 0, facing: 0, dress, anim: 'idle', frame: null, spin: false };
   // Arriving, the camera stands back to show the whole figure; the address may ask for another view (`&view=`).
