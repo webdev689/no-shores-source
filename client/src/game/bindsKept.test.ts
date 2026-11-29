@@ -117,3 +117,26 @@ test("a control bound before the account answers keeps the account's pace; a pac
   mock.timers.reset();
   for (const name of ['addEventListener', 'localStorage']) delete (globalThis as Record<string, unknown>)[name];
 });
+
+test('another account signing in brings its own pace, or the default where it kept none', async () => {
+  const stored = new Map<string, string>();
+  const localStorage = { getItem: (key: string) => stored.get(key) ?? null, setItem: stored.set.bind(stored) };
+  let changed = () => {};
+  const listen = (_name: string, listener: () => void) => (changed = listener);
+  Object.assign(globalThis, { addEventListener: listen, localStorage });
+  const who = { id: 'one' };
+  const kept: Record<string, unknown> = { one: 'auto', two: null };
+  const link = {
+    session: () => Promise.resolve({ id: who.id } as never),
+    binds: () => Promise.resolve({ binds: null, pace: kept[who.id] }),
+    keepBinds: () => Promise.resolve(null),
+  };
+  setDialoguePace('click');
+  await keepBinds(link, new LiveBinds());
+  assert.equal(dialoguePace(), 'auto', "the first account's pace");
+  who.id = 'two';
+  changed();
+  for (let turn = 0; turn < 10; turn++) await new Promise((settled) => setImmediate(settled));
+  assert.equal(dialoguePace(), 'click', 'the second kept none: the default');
+  for (const name of ['addEventListener', 'localStorage']) delete (globalThis as Record<string, unknown>)[name];
+});

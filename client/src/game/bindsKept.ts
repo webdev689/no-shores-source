@@ -40,7 +40,8 @@ export function keepBinds(
     if (typeof answer === 'string' || kept === null) return false;
     const another = account !== null;
     account = signedIn.id;
-    const pace = readPace(answer.pace);
+    // Another account that kept no pace takes the default, as its controls do.
+    const pace = readPace(answer.pace) ?? (another ? 'click' : null);
     if (pace !== null && (another || !paceChosen)) setDialoguePace(pace, undefined, true);
     paceChosen = false;
     if (another || !unsaved) {
