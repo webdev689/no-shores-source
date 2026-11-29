@@ -35,7 +35,7 @@ enum Strike {
 
 /// Why a foe did not answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) enum Unanswered {
+enum Unanswered {
     /// It never took the striker as its target.
     NoTarget,
     /// It took them, then let them go before it answered.
@@ -124,18 +124,30 @@ fn answers(room: &mut Room, player: PlayerId, foe: FighterId, how: Strike) -> Op
     put(room, player, at);
     strike(room, player, foe, how);
     let first = way_off(room, [body.x, body.y, body.z], at);
+    let ringed_already = apart([at[0], at[1]], [body.x, body.y]) <= RING_M;
     let mut targeted = false;
     for _ in 0..ANSWER_TICKS {
         room.tick();
         let found = room.foes.get(&foe).filter(|found| !found.fighter.dead())?;
         let (me, it) = (room.players[&player].fighter.body, found.fighter.body);
         let on_me = found.brain.target() == Some(player);
-        let striking = matches!(found.fighter.action, Action::Attack(_) | Action::Telegraph(_) | Action::Draw { .. });
+        let striking = matches!(
+            found.fighter.action,
+            Action::Attack(_)
+                | Action::Telegraph(_)
+                | Action::Draw { .. }
+                | Action::Guard { .. }
+                | Action::Dodge { .. }
+        );
         let shooting = room.shots.iter().any(|(shot, _)| shot.owner == foe);
         let (it_at, me_at) = ([it.x, it.y, it.z], [me.x, me.y, me.z]);
-        // It comes onto its ring round them (beneath a player on a top it cannot climb to, as near as its routes take
-        // it), or nearer by its way there; or it strikes or shoots.
-        let closed = apart([me.x, me.y], [it.x, it.y]) <= RING_M || way_off(room, it_at, me_at) <= first - CLOSES_BY_M;
+        // Struck from afar it comes onto its ring round them (beneath a player on a top it cannot climb to, as near as
+        // its routes take it), or nearer by its way there; struck from within it moves (to its ring, kiting, circling)
+        // or strikes, guards, dodges or shoots: it never only stands.
+        let across = apart([me.x, me.y], [it.x, it.y]);
+        let moved = apart([body.x, body.y], [it.x, it.y]) >= CLOSES_BY_M;
+        let closed =
+            if ringed_already { moved } else { across <= RING_M || way_off(room, it_at, me_at) <= first - CLOSES_BY_M };
         if on_me && (striking || shooting || closed) {
             return None;
         }
@@ -295,7 +307,7 @@ fn the_wakings_foes_find_a_way_from_where_they_land_to_every_mooring() {
     let gate = room.breach_gate.as_ref().expect("its gate");
     let moorings: Vec<[f64; 3]> = gate::MOORINGS.iter().filter_map(|name| gate.socket(name)).collect();
     for id in gate_foes(&room) {
-        let body = room.foes[&id].fighter.body;
+        let Some(body) = room.foes.get(&id).map(|foe| foe.fighter.body) else { continue };
         let feet = [body.x, body.y, body.z];
         for &mooring in &moorings {
             let way = mesh_of(&room, feet).find_path(feet, mooring);
@@ -310,13 +322,17 @@ fn the_wakings_ravager_comes_down_off_its_perch_to_fight_the_company() {
     // Its second wave stands a Ravager on a perch 3 m over the hollow's floor.
     let perched = |room: &Room| {
         gate_foes(room).into_iter().find(|id| {
-            room.foes[id].brain.home().is_some_and(|home| home.at[2] > room.players[&player].fighter.body.z + 2.0)
+            let home = room.foes.get(id).and_then(|foe| foe.brain.home());
+            home.is_some_and(|home| home.at[2] > room.players[&player].fighter.body.z + 2.0)
         })
     };
-    while perched(&room).is_none() {
+    for _ in 0..30 * 60 {
+        if perched(&room).is_some() {
+            break;
+        }
         room.tick();
     }
-    let ravager = perched(&room).expect("on its perch");
+    let ravager = perched(&room).expect("a Ravager on its perch within 30 s");
     // Some 40 m to the player at a run's pace, and its climb down.
     for _ in 0..12 * 60 {
         room.tick();

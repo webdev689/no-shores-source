@@ -469,8 +469,12 @@ impl Room {
         self.quests.spoilless.insert(id);
         let hunted = self.nearest_player([at[0], at[1]]);
         let clock = self.clock;
+        // It fights anywhere in the hollow, its farthest point from where it stood, as the run's foes do in their
+        // space.
+        let leash = (apart([place[0], place[1]], [gate.at[0], gate.at[1]]) + HOLLOW_M).max(::foes::tuning::LEASH);
         if let Some(foe) = self.foes.get_mut(&id) {
             foe.brain.posted_at(place, 0.0);
+            foe.brain.leashed(leash);
             if let Some((player, at)) = hunted {
                 foe.brain.hunt(player, at, clock);
             }

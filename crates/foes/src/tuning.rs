@@ -149,7 +149,8 @@ pub const POST_GAP: f64 = 3.0;
 /// out to fire or back to hide; it hides between these after a shot or a look, and looks out at most PEEK unless it
 /// is drawing. Its target this far from where it picked, it picks again;
 /// farther than POST_LEAVE from where it would stand, it walks back by the routes; finding no post, it seeks again
-/// only after POST_RETRY.
+/// only after POST_RETRY. Walking there and coming no POST_NEARER nearer for POST_STUCK, its way is blocked: it gives
+/// the post up and seeks none again for POST_STUCK, fighting where it stands meanwhile.
 pub const STEP_ASIDE: (f64, f64) = (0.6, 2.0);
 pub const ASIDE_STRIDE: f64 = 0.2;
 pub const HIDE: (f64, f64) = (1.5, 2.5);
@@ -157,6 +158,8 @@ pub const PEEK: f64 = 1.5;
 pub const REPICK: f64 = 4.0;
 pub const POST_LEAVE: f64 = 2.5;
 pub const POST_RETRY: f64 = 0.5;
+pub const POST_NEARER: f64 = 0.5;
+pub const POST_STUCK: f64 = 2.0;
 /// A standing body's eye over its feet: cover hides a shooter only from its eye to its chest, and it fires only with
 /// both lines clear.
 pub const EYE: f64 = 1.6;

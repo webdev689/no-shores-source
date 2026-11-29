@@ -159,11 +159,15 @@ fn off_edge(here: &Here<'_, '_>, share: [f64; 2], run: bool) -> bool {
 /// own way, or that way bent by the least of up to a quarter turn either way, by twelfths of a half turn, that makes
 /// half its step or more, so it slips round the corner or through the gap; with none it moves as asked. A block in the
 /// way is left to the rules for blocks: a crossing climbs it, and a wall too high to grab turns it wide of square.
-fn unstalled(here: &Here<'_, '_>, ask: &Ask, wish: [f64; 2], share: [f64; 2]) -> [f64; 2] {
+fn unstalled(here: &Here<'_, '_>, ask: &Ask, heading: f64, wish: [f64; 2], share: [f64; 2]) -> [f64; 2] {
     let body = here.fighter.body;
     let Some((way, _)) = ask.way.filter(|_| body.mode == Mode::Ground) else { return wish };
-    let pace = if ask.run { TUNING.run } else { TUNING.walk } * TICK_SECONDS;
+    // Only a step of its own: one still turning to face its way, moved only by its allies' push, is left as it is.
+    if ask.walk_facing && off(heading, way) > WALK_FACE {
+        return wish;
+    }
     let length = libm::sqrt(share[0] * share[0] + share[1] * share[1]);
+    let pace = if ask.run { TUNING.run } else { TUNING.walk } * TICK_SECONDS;
     let makes = |blocks: &[Block], [x, y]: [f64; 2]| {
         let (moved_x, moved_y) = slide(blocks, here.world.terrain, &body, x * pace, y * pace);
         apart([body.x, body.y], [moved_x, moved_y]) >= 0.5 * length * pace && !off_edge(here, [x, y], ask.run)
@@ -212,7 +216,7 @@ pub fn controls(brain: &mut Brain, here: &Here<'_, '_>, ask: &Ask) -> Intent {
     let share = if whole > 1e-9 { [wish[0] / whole * length, wish[1] / whole * length] } else { [0.0, 0.0] };
     let held = length > 1e-9 && off_edge(here, share, ask.run);
     let length = if held { 0.0 } else { length };
-    let wish = if length > 1e-9 { unstalled(here, ask, wish, share) } else { wish };
+    let wish = if length > 1e-9 { unstalled(here, ask, brain.heading, wish, share) } else { wish };
     // Faced near square into a wall too high to grab that its step makes no way into, the rules would take hold of
     // it; only a crossing climbs, so this tick it looks just wide of square, and moves on as asked.
     let yaw = climbs_ahead(here, brain.heading, share, ask.run).map_or(brain.heading, |into| {
