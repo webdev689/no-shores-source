@@ -2,10 +2,9 @@
 //! linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end room.
 //! Nothing stands until a living player comes into a fight's room: then its foes stand, as many as the living company
 //! calls for, and its boss with more health for each player past the first, as a Breach's great foes have. A fight
-//! cleared is told to every player in the run as one of the mission's places (`Event::Cleared`), and told again in
-//! the same order to a player who arrives after, so a company's latecomer catches up; a fight cleared never stands
-//! again. The run's places are its quest places, so the next fight is marked as a road's goal is. Its cache by the
-//! boss's post is its portal home alone, paying nothing: Kerra pays the mission at its end.
+//! cleared is told to every player in the run (`Event::Cleared`) with every clear before it in the way's order, and
+//! all again to a latecomer, so a story stays whole however the fights fall; a fight cleared never stands again. Its
+//! places are quest places, so the next fight is marked; its cache is its portal home alone, paying nothing.
 
 use crate::breach::waves::{HEALTH_PER_PLAYER, WAVE_MOST};
 use crate::checkpoints::{Checkpoint, Won};
@@ -16,6 +15,7 @@ use combat::sight::bearing;
 use dungeon::{BLOCK_CELLS, CELL_M, Dungeon, STOREY_M};
 use gear::missions::MissionDef;
 use gear::quests::{Event, Place};
+use std::collections::BTreeSet;
 
 /// One of a mission's fights: its place, the foes it stands in turn (its boss's alone), where they stand, the floor
 /// of its storey, its checkpoint before it is won, the post it stood at once it stood, the company its boss was last
@@ -34,20 +34,25 @@ struct Fight {
     span: [f64; 4],
 }
 
-/// A mission's run as it goes: its file's own, its fights in the way's order (its boss's last), each fight's number
-/// in the order they were cleared, and the most players its company has counted at once.
+/// A mission's run as it goes: its file's own, its fights in the way's order (its boss's last), each cleared fight's
+/// number in the way's order, and each player who has been in its company, by account.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Mission {
     pub def: &'static MissionDef,
     fights: Vec<Fight>,
     pub cleared: Vec<usize>,
-    company: usize,
+    roster: BTreeSet<String>,
 }
 
 impl Mission {
     /// Its fights' quest places in the way's order, its boss's last: each a fight room's middle and its reach.
     pub fn places(&self) -> impl Iterator<Item = &Place> {
         self.fights.iter().map(|fight| &fight.place)
+    }
+
+    /// Its cleared fights' place names, in the way's order.
+    fn cleared_places(&self) -> Vec<String> {
+        self.cleared.iter().map(|&nth| self.fights[nth].place.name.clone()).collect()
     }
 }
 
@@ -147,7 +152,7 @@ impl Room {
             .and_then(|at| crate::dungeon_room::cache_by(&room.floor, &laid, at))
             .map(|cache| crate::dungeon_room::Cache { post: usize::MAX, ..cache });
         if let Some(run) = room.run.as_mut() {
-            run.mission = Some(Mission { def, fights, cleared: Vec::new(), company: 1 });
+            run.mission = Some(Mission { def, fights, cleared: Vec::new(), roster: BTreeSet::new() });
         }
         room.source = gear::Source::Dungeon;
         room.set_difficulty(gear::Difficulty::Normal);
@@ -172,7 +177,11 @@ impl Room {
     /// and each fight stood whose foes have all fallen is cleared and told to every player.
     pub(crate) fn keep_mission(&mut self) {
         let Some(mut mission) = self.run.as_mut().and_then(|run| run.mission.take()) else { return };
-        mission.company = mission.company.max(self.counted_players().len());
+        for id in self.counted_players() {
+            let key = self.players.get(&id).and_then(|found| found.owner.clone()).unwrap_or_else(|| format!("#{id}"));
+            mission.roster.insert(key);
+        }
+        let company = mission.roster.len().max(1);
         let living: Vec<[f64; 3]> = self
             .players
             .values()
@@ -197,11 +206,12 @@ impl Room {
                 continue;
             }
             if self.garrison.get(post).is_some_and(|found| found.cleared_at.is_some()) {
+                // Every clear again in the way's order, so a story waiting on a fight the company passed by catches up.
                 mission.cleared.push(nth);
-                let place = fight.place.name.clone();
-                let node = mission.def.run_node();
+                mission.cleared.sort_unstable();
+                let (node, places) = (mission.def.run_node(), mission.cleared_places());
                 for player in self.players.keys().copied().collect::<Vec<PlayerId>>() {
-                    self.tell_quest(player, &Event::Cleared { node: &node, place: &place });
+                    self.tell_cleared(player, &node, &places);
                 }
                 if nth + 1 == mission.fights.len()
                     && let Some(run) = self.run.as_mut()
@@ -212,8 +222,8 @@ impl Room {
             }
             // A boss standing grows with the company, keeping its share of health.
             let boss = nth + 1 == mission.fights.len();
-            if boss && mission.company > fight.matched {
-                let times = company_times(mission.company) / company_times(fight.matched.max(1));
+            if boss && company > fight.matched {
+                let times = company_times(company) / company_times(fight.matched.max(1));
                 // shortcut: a fallen quest wave's post leaves the garrison and shifts the numbers after it; no mission
                 // stands one in its run, so post numbers hold. Give posts lasting ids if a story ever does.
                 let standing = self.garrison.get(post).and_then(|found| found.standing.first());
@@ -221,7 +231,7 @@ impl Room {
                     foe.fighter.health *= times;
                     foe.fighter.health_max *= times;
                 }
-                mission.fights[nth].matched = mission.company;
+                mission.fights[nth].matched = company;
             }
         }
         if let Some(run) = self.run.as_mut() {
@@ -275,15 +285,18 @@ impl Room {
         Some(post)
     }
 
-    /// Tells a player arriving in a mission's run each fight cleared before they came, in the order they were.
+    /// Tells a player arriving in a mission's run each fight cleared before they came, in the way's order.
     pub(crate) fn mission_arrived(&mut self, player: PlayerId) {
         let Some(mission) = self.mission() else { return };
-        let (node, places): (String, Vec<String>) = (
-            mission.def.run_node(),
-            mission.cleared.iter().map(|&nth| mission.fights[nth].place.name.clone()).collect(),
-        );
-        for place in &places {
-            self.tell_quest(player, &Event::Cleared { node: &node, place });
+        let (node, places) = (mission.def.run_node(), mission.cleared_places());
+        self.tell_cleared(player, &node, &places);
+    }
+
+    /// Tells a player each of a run's cleared `places` in turn: a clear their story has passed, or is not yet at, is
+    /// nothing to it.
+    fn tell_cleared(&mut self, player: PlayerId, node: &str, places: &[String]) {
+        for place in places {
+            self.tell_quest(player, &Event::Cleared { node, place });
         }
     }
 

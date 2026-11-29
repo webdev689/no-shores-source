@@ -399,13 +399,15 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   reward is paid at its end, by Kerra ([[Quests]], "Under the Downs"), and Thule's orders are what lies there. A fight
   stands as a living player comes into its room on its storey, its foes taken in turn, its own count and one more for
   every two living players, six at most; its boss alone, with 0.45 more health for each player of the company past the
-  first ([[Enemies]], type 49), grown as the company grows. Each stands as a garrison post holding its ground, which
+  first, each player who has been in the run counted once as a Breach counts ([[Enemies]], type 49), grown as the
+  company grows. Each stands as a garrison post holding its ground, which
   lays its checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told
-  to every player in the run (`Event::Cleared`, its node and place), and told again, in the order they were cleared, to
-  each player who arrives after (`mission_arrived`). The page's layout of it (`{ "mission": <id> }`) carries
-  `mission`: its id, its mouth's place, each block's storeys, look and square on the grid of blocks (`squares`,
-  `blockCells` a side), and each fight's place, room (number, name, storey), block and foes, the boss's marked, for
-  the dig's dressing to hang on (below, "A story mission's dig").
+  to every player in the run (`Event::Cleared`, its node and place) with every fight cleared before it, all in the way's
+  order, so a story waiting on a fight the company passed by catches up; and all of them again, in that order, to each
+  player who arrives after (`mission_arrived`). A clear goal is met once, never counted up. The page's layout of it
+  (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
+  grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
+  the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe

@@ -160,6 +160,51 @@ fn each_fight_cleared_is_told_to_every_player_in_the_run_and_again_in_order_to_o
 }
 
 #[test]
+fn fights_cleared_out_of_the_ways_order_still_walk_a_story_through_each_and_a_latecomer_too() {
+    let defs = story_defs();
+    let story = defs.quests.len() - 1;
+    let mut room = run();
+    room.set_quest_defs(defs);
+    let character = on_the_story(defs);
+    let first = joined(&mut room, &character, [0.0, 0.0]);
+    let task = |room: &Room, player| room.player(player).expect("in").character.now_in(defs, Lane::Story);
+    // The company runs through the first fight's room, standing it, and fells the second's foes first.
+    into_fight(&mut room, first, 0);
+    room.tick();
+    into_fight(&mut room, first, 1);
+    room.tick();
+    assert!(!room.fight_standing(0).is_empty() && !room.fight_standing(1).is_empty(), "both stand");
+    fell_fight(&mut room, 1);
+    room.tick();
+    assert_eq!(task(&room, first), Some((story, 0)), "the second's clear waits on the first");
+    fell_fight(&mut room, 0);
+    room.tick();
+    assert_eq!(room.mission().unwrap().cleared, [0, 1], "kept in the way's order");
+    assert_eq!(task(&room, first), Some((story, 2)), "the first's clear walks the story on through the second's");
+    let late = joined(&mut room, &character, [0.0, 0.0]);
+    assert_eq!(task(&room, late), Some((story, 2)), "a latecomer walked through both in the way's order");
+}
+
+#[test]
+fn hasks_company_is_each_player_who_has_been_in_the_run_not_only_those_there_at_once() {
+    let boss = mission("mission-1").unwrap().fights.len();
+    let mut room = run();
+    let (first, second) = (room.join().expect("in"), room.join().expect("in"));
+    for player in [first, second] {
+        into_fight(&mut room, player, boss);
+    }
+    room.tick();
+    room.tick();
+    let hask = room.fight_standing(boss)[0];
+    let pair = room.foes[&hask].fighter.health_max;
+    room.leave(second);
+    let third = room.join().expect("in");
+    into_fight(&mut room, third, boss);
+    room.tick();
+    assert!((room.foes[&hask].fighter.health_max / pair - 1.9 / 1.45).abs() < 1e-9, "three have stood him");
+}
+
+#[test]
 fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three_phases_and_calls() {
     let boss = mission("mission-1").unwrap().fights.len();
     let hask_in = |players: usize| {

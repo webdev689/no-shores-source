@@ -182,11 +182,13 @@ fn a_mission_fight_cleared_in_its_run_meets_its_clear_goal_and_no_other_place_do
     let cleared = Event::Cleared { node: "saltgrass-downs--mission-1", place: "The first post" };
     assert!(character.tell_in(defs, &cleared), "its own fight's clear meets it");
     assert!(character.quests.roads["fixture-story"].done);
-    for (field, wrong) in [("node", "saltgrass-downs--mission-9"), ("place", "The fifth post")] {
+    let wrongs =
+        [("node", "saltgrass-downs--mission-9".into()), ("place", "The fifth post".into()), ("count", 2.into())];
+    for (field, wrong) in wrongs {
         let mut quest = story();
         quest["tasks"][1]["goals"][0] = clear.clone();
-        quest["tasks"][1]["goals"][0][field] = wrong.into();
-        assert!(!quests_with(&[quest.to_string()]).problems().is_empty(), "a clear of no mission's {field}");
+        quest["tasks"][1]["goals"][0][field] = wrong;
+        assert!(!quests_with(&[quest.to_string()]).problems().is_empty(), "a clear's wrong {field}");
     }
 }
 

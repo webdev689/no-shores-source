@@ -304,8 +304,8 @@ fn speaks(who: Option<&str>) -> bool {
 }
 
 impl GoalDef {
-    /// What is wrong with the goal, naming the field: a value none of its own, a count other than 1 on a step, a
-    /// reward of a house's.
+    /// What is wrong with the goal, naming the field: a value none of its own, a count other than 1 on a step or a
+    /// clear, a reward of a house's.
     #[must_use]
     pub fn problem(&self) -> Option<String> {
         let text = &self.text;
@@ -338,8 +338,10 @@ impl GoalDef {
             Goal::Race(race) => raced(race),
             Goal::Clear(clear) => {
                 let missions = &crate::missions::missions().missions;
+                // A run tells each clear again with every clear after it, so a clear is met once, never counted up.
                 match missions.iter().find(|mission| mission.run_node() == clear.node) {
-                    Some(mission) => (!mission.places().any(|place| place == clear.place)).then_some("place"),
+                    Some(mission) if !mission.places().any(|place| place == clear.place) => Some("place"),
+                    Some(_) => (self.count != 1).then_some("count"),
                     None => Some("node"),
                 }
             }
