@@ -6,14 +6,13 @@ import type { ForgeStore } from '../forge/store.ts';
 import type { Strip } from '../forge/compose.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { INK_INSET, type Rect, SHEET, SPRITE, type View } from './heldMapLaw.ts';
+import { SHEET_PATH } from './heldMapView.ts';
 import { GLYPH_HALF } from './landGlyphs.ts';
 import { paintLand } from './landLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import { letterScale } from './mapLayout.ts';
 import { PARCHMENT, type Painter, ROUTE } from './mapLetters.ts';
 
-/** The forge's painting the parchment is cut from, as the held map reads it with the gauntlets (heldMap.ts). */
-const PARCHMENT_PATH = '@art/held-map-forge-sheet.png';
 /** The parchment's width over its height. */
 export const PARCHMENT_WIDE = ((SHEET.x1 - SHEET.x0) * SPRITE.width) / ((SHEET.y1 - SHEET.y0) * SPRITE.height);
 /** The share of the map's width and height left round the zone's ring, so its edge stands clear of the torn one. */
@@ -43,7 +42,7 @@ export function parchmentOf(store: Pick<ForgeStore, 'strip'>): () => OffscreenCa
     if (!asked) {
       asked = true;
       store
-        .strip(PARCHMENT_PATH)
+        .strip(SHEET_PATH)
         .then((strip) => void (cut = strip && cutSheet(strip)))
         .catch((why: unknown) => console.warn('the held map’s parchment could not be read:', why));
     }

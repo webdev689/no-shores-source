@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { GLYPH_GROUPS } from './landGlyphs.ts';
 import type { LandMark } from './landSheet.ts';
 import { barOf, tablePlace, tableRows, tableSize } from './landTable.ts';
 import { recorder } from './painterForTests.ts';
@@ -46,16 +47,18 @@ test('the table keys each line the sheet draws, a track, a footpath and what sta
   );
 });
 
-test('a long table is laid in columns of at most seven rows', () => {
+test('a long table is laid in columns of at most seven rows, a group never broken where a column could hold it', () => {
   const { painter } = recorder();
   const glyphs = ['mage', 'vault', 'weaponsmith', 'armorsmith', 'tailor', 'tack', 'stormcallers', 'lamplighters'];
   const rows = tableRows({ marks: glyphs.map((glyph) => mark(glyph as LandMark['glyph'], 'Seven letters')) });
   const short = tableSize(painter, 'Overlook', rows.slice(0, 3));
   const long = tableSize(painter, 'Overlook', rows);
   assert.equal(rows.length, 9);
-  // Nine rows in two columns of five: five rows tall, and wider than one column.
-  assert.equal(long.height - short.height, 2 * 20);
+  // Six keepers in a column; the two factions, which would make it eight, begin the next, the player's arrow after.
+  assert.equal(long.height - short.height, 3 * 20);
   assert.ok(long.width > short.width * 1.5);
+  const keepers = tableRows({ marks: GLYPH_GROUPS[0]?.map((glyph) => mark(glyph, 'Seven letters')) ?? [] });
+  assert.equal(tableSize(painter, 'Overlook', keepers).height - short.height, 4 * 20, 'ten keepers: seven, then three');
 });
 
 test("the bar is the longest round length that fits, whatever the map's zoom", () => {
@@ -91,5 +94,24 @@ test('the table names your company and other players after the arrow, each only 
       ['company', 'Your company'],
       ['player', 'Other players'],
     ],
+  );
+});
+
+test('the table keys what stands low and overhead and the area’s edge, while the sheet draws them', () => {
+  const square = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ] as const;
+  const rows = tableRows({ marks: [], low: [square], overhead: [square], ring: [...square] });
+  assert.deepEqual(
+    rows.map((row) => row.word),
+    ['Low walls and benches', 'Roof or arch overhead', 'Edge of the area', 'You'],
+  );
+  assert.deepEqual(
+    tableRows({ marks: [] }).map((row) => row.word),
+    ['You'],
+    'none the sheet does not draw',
   );
 });

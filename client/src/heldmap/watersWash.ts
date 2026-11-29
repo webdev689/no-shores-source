@@ -59,8 +59,8 @@ export function washedOver(holder: WaterHolder): string {
   }).join('')}`;
 }
 export const HOLDER_WORDS: readonly (readonly [WaterHolder, string])[] = [
-  ['home', 'Home'],
-  ['grey-tithe', 'Grey Tithe'],
+  ['home', 'Home waters'],
+  ['grey-tithe', 'The Grey Tithe'],
   ['lattice', 'The Lattice'],
 ];
 

@@ -1,6 +1,6 @@
-// What the interface lays over the inked dungeon: its name, the storey looked at, the chests found, each mark (the
-// player's caret, the company's, the way in's staff, the portal, the stairs) and the name of the one under the pointer.
-// No key's tip is written on the paper.
+// What the interface lays over the inked dungeon on the held parchment: its name, the storey looked at, the chests
+// found, each mark (the player's caret, the company's, the way in's staff, the portal, the stairs) and the name of the
+// one under the pointer; a mark the gauntlets hold over is not laid. No key's tip is written on the paper.
 import type { Child, Node } from '../../ui/node.ts';
 import type { MapShown, PaperMark } from './dungeonMap.ts';
 import { INK as INKED } from './mapInk.ts';
@@ -40,8 +40,18 @@ const words = (text: string, size = 1): Node => ({
   text: { words: text, size, colour: INK, wrap: false },
 });
 
-/** The paper's words and marks for `shown`, of the dungeon `name`, the chests counted as `chests`, at `seconds`. */
-export function paperNode(shown: MapShown, name: string, chests: string | null, seconds: number): Node {
+/** The paper's words and marks for `shown`, of the dungeon `name`, the chests counted as `chests`, at `seconds`, none
+ *  under the gauntlets' `covers` (CSS px from the paper's top left). */
+export function paperNode(
+  shown: MapShown,
+  name: string,
+  chests: string | null,
+  seconds: number,
+  covers: readonly { readonly x: number; readonly y: number; readonly width: number; readonly height: number }[] = [],
+): Node {
+  const { paper } = shown;
+  const held = (x: number, y: number) =>
+    covers.some((cover) => x >= cover.x && y >= cover.y && x <= cover.x + cover.width && y <= cover.y + cover.height);
   const storeyLine =
     shown.count > 1 &&
     (shown.every
@@ -49,7 +59,8 @@ export function paperNode(shown: MapShown, name: string, chests: string | null, 
       : `Storey ${shown.storey + 1} of ${shown.count}, you are on ${shown.playerStorey + 1}`);
   const pulse = 0.65 + 0.35 * Math.sin(seconds * Math.PI * 2 * PULSE_HZ);
   const marks: Child[] = shown.marks.flatMap((mark): Child[] => {
-    const [x, y] = [Math.round(mark.x), Math.round(mark.y)];
+    if (held(mark.x, mark.y)) return [];
+    const [x, y] = [Math.round(paper.x + mark.x), Math.round(paper.y + mark.y)];
     const turns = mark.kind === 'player' || mark.kind === 'company';
     const shade = (mark.faint ? FAINT : 1) * (mark.kind === 'wayIn' ? pulse : 1);
     return [
@@ -80,8 +91,8 @@ export function paperNode(shown: MapShown, name: string, chests: string | null, 
     float: {
       to: 'screen',
       anchor: [0.5, 0.5],
-      x: Math.round(shown.paperWidth - middle + Math.sin(yaw) * reach),
-      y: Math.round(middle - Math.cos(yaw) * Math.sin(pitch) * reach),
+      x: Math.round(paper.x + paper.width - middle + Math.sin(yaw) * reach),
+      y: Math.round(paper.y + middle - Math.cos(yaw) * Math.sin(pitch) * reach),
     },
     children: [words('N')],
   };
@@ -95,7 +106,7 @@ export function paperNode(shown: MapShown, name: string, chests: string | null, 
         through: true,
         direction: 'column',
         gap: 4,
-        float: { to: 'screen', x: 24, y: 20 },
+        float: { to: 'screen', x: Math.round(paper.x + 24), y: Math.round(paper.y + 20) },
         children: [words(name, 2), storeyLine ? words(storeyLine) : null, chests ? words(chests) : null],
       },
       north,
