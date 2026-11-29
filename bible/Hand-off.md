@@ -12,6 +12,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 
 ## Built
 
