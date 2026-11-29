@@ -79,9 +79,9 @@ jobs:
           # content those read, the locks and the scripts that deploy, and this workflow.
           CODE: >-
             server/accounts server/address.ts server/arrival.ts server/keeping.ts server/outpostHost.ts
-            server/roomDoor.ts server/roomNames.ts client/src/game/guild client/src/game/decor content/decor
-            client/src/player/binds.ts
-            client/src/overworld/regions.ts content/gear/factions.json content/guilds content/modules/modules.json
+            server/roomDoor.ts server/roomExports.ts server/roomNames.ts client/src/game/guild client/src/game/decor
+            content/decor client/src/player/binds.ts client/src/overworld/regions.ts content/gear/factions.json
+            content/guilds content/modules/modules.json
             content/world/islands.json content/world/regions.json package.json package-lock.json
             .github/workflows/rooms.yml .github/deploy-ready.sh
         run: bash .github/deploy-ready.sh accounts "the accounts"
