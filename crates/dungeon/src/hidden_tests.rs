@@ -84,3 +84,19 @@ fn where_no_room_can_be_walled_off_a_small_vault_is_carved_one_cell_from_a_room_
     }
     assert!((20..=60).contains(&carved), "{carved} dungeons carve their hidden vault");
 }
+
+#[test]
+fn every_way_out_of_the_hidden_vault_is_a_framed_doorway_its_walls_fill() {
+    for (seed, dungeon) in DUNGEONS.iter().enumerate() {
+        let hidden = dungeon.hidden.expect("hidden");
+        for &cell in &dungeon.rooms[hidden].cells {
+            for next in dungeon.walk_from(cell).filter(|&next| dungeon.room_at(next) != Some(hidden)) {
+                let framed = dungeon
+                    .frames
+                    .iter()
+                    .any(|frame| frame.cell == cell && dungeon.beside(cell, frame.side) == Some(next));
+                assert!(framed, "{seed}: a way out of the vault at {cell} to {next} with no doorway");
+            }
+        }
+    }
+}

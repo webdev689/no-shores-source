@@ -215,22 +215,22 @@ impl Room {
         }
     }
 
-    /// Each tick: each breakable waiting stands again once no living player's body reaches into its box, and, for the
-    /// hidden vault's walls, none stands in the vault.
+    /// Each tick: each breakable waiting stands again once no living body reaches into its box, and, for the hidden
+    /// vault's walls, no living player stands in the vault.
     pub(crate) fn keep_breakables(&mut self) {
         if !self.finds.breakables.list.iter().any(|each| each.waits) {
             return;
         }
-        let bodies: Vec<[f64; 3]> = self
-            .players
-            .values()
-            .filter(|found| !found.fighter.dead())
-            .map(|found| [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z])
-            .collect();
+        let feet = |fighter: &Fighter| [fighter.body.x, fighter.body.y, fighter.body.z];
+        let players: Vec<[f64; 3]> =
+            self.players.values().filter(|found| !found.fighter.dead()).map(|found| feet(&found.fighter)).collect();
         let in_vault = self.finds.breakables.hidden.is_some_and(|hidden| {
             let Floor::Dungeon(ground) = &self.floor else { return false };
-            bodies.iter().any(|body| ground.room_at_feet(*body) == Some(hidden))
+            players.iter().any(|body| ground.room_at_feet(*body) == Some(hidden))
         });
+        // A foe in a smashed prop's place keeps it down too, so no solid stands up round a body.
+        let foes = self.foes.values().filter(|foe| !foe.fighter.dead()).map(|foe| feet(&foe.fighter));
+        let bodies: Vec<[f64; 3]> = players.iter().copied().chain(foes).collect();
         let height = TUNING.height;
         for number in 0..self.finds.breakables.list.len() {
             let each = self.finds.breakables.list[number];

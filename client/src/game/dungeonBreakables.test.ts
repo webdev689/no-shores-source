@@ -179,3 +179,12 @@ test('a prop that smashes stands as its own model, and smashed flies apart into 
     'heard as wood',
   );
 });
+
+test('a dungeon walked into straight from another is heard afresh, its walls never drawn breaking', () => {
+  const seen = new BreaksSeen();
+  seen.frame(layout.breakables ?? [], [], 0);
+  const other = [...(layout.breakables ?? [])];
+  const first = seen.frame(other, [1], 1);
+  assert.deepEqual(first.broke, [], 'nothing heard');
+  assert.equal(first.shown[0]?.fallen, 1, 'lying as it was found');
+});

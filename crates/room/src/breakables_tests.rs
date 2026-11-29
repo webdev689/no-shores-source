@@ -306,3 +306,33 @@ fn a_players_swing_smashes_a_crate_which_walls_no_one_after_and_a_searchable_one
     assert!(room.players[&player].character.materials.aurem > before, "its search paid");
     assert!(room.searchables_for(player).iter().all(|&(number, _)| number != searched), "searchable no more");
 }
+
+#[test]
+fn a_smashed_prop_stands_again_with_the_chests_but_never_round_a_foe_standing_in_its_place() {
+    let (mut room, _, player) = dungeon_room();
+    let (number, at) = room
+        .finds
+        .breakables
+        .list
+        .iter()
+        .enumerate()
+        .find(|(_, each)| each.kind == Kind::Wood)
+        .map(|(number, each)| (number, each.at))
+        .expect("a prop that smashes");
+    let middle = [f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3]), at[4]];
+    assert!(room.break_at(player, middle, 0.15));
+    let foe = *room.foes.keys().next().expect("a foe");
+    let mut standing = *room.fighter(foe).expect("in");
+    standing.health = standing.health_max;
+    standing.action = combat::fighter::Action::Idle;
+    (standing.body.x, standing.body.y, standing.body.z) = (middle[0], middle[1], middle[2]);
+    room.set_fighter(foe, standing);
+    room.finds.drawn = false;
+    room.keep_finds();
+    room.keep_breakables();
+    assert!(!room.finds.breakables.list[number].standing, "a foe stands in its place");
+    standing.body.x += 20.0;
+    room.set_fighter(foe, standing);
+    room.keep_breakables();
+    assert!(room.finds.breakables.list[number].standing, "it stands again once the place is clear");
+}

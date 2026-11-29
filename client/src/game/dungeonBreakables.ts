@@ -68,6 +68,7 @@ export function brokenAt(bits: readonly number[], index: number): boolean {
 export class BreaksSeen {
   private heard: boolean[] | null = null;
   private readonly fell = new Map<number, number>();
+  private laid: readonly BreakableLaid[] | null = null;
 
   /** Forgets the dungeon last heard, so the next is first heard whole. */
   forget(): void {
@@ -85,6 +86,9 @@ export class BreaksSeen {
     shown: BreakableShown[];
     broke: { readonly cue: string; readonly at: Point }[];
   } {
+    // Another dungeon's list is heard afresh, never as this one's breaking.
+    if (laid !== this.laid) this.forget();
+    this.laid = laid;
     const now = laid.map((unused, index) => brokenAt(bits, index));
     const broke: { cue: string; at: Point }[] = [];
     now.forEach((broken, index) => {

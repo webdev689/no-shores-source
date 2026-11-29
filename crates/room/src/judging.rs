@@ -504,9 +504,9 @@ impl Room {
             .filter(|(id, fighter)| self.foes.contains_key(id) && !fighter.dead() && !fighter.side.is_players())
             .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
             .collect();
-        let (stop, struck) = match fly(shot, &self.blocks, &self.floor, &bodies) {
-            Flight::Stopped { at, struck } => (at, struck),
-            Flight::Flying(next) => (next.at, None),
+        let (stop, struck, stopped) = match fly(shot, &self.blocks, &self.floor, &bodies) {
+            Flight::Stopped { at, struck } => (at, struck, true),
+            Flight::Flying(next) => (next.at, None, false),
         };
         if let Some(defender) = struck
             && let Some(then) = self.as_seen(defender, view)
@@ -519,7 +519,7 @@ impl Room {
             let blow = held.map_or(blow, |held| Self::at_range(blow, covered, &held.trim));
             let blow = self.vigil(blow, covered);
             self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
-        } else if struck.is_none() {
+        } else if stopped && struck.is_none() {
             self.break_at(shot.owner, stop, crate::dungeon_ground::breakables::SHOT_REACH_M);
         }
         stop
