@@ -158,6 +158,30 @@ from, the owner chose:
 
 > "Only the digging"
 
+Asked what Bailiff Hask's fight is like, from Corvane's (three stages, calling soldiers as he weakens), Destiny 1's
+bosses, or another game's, the owner chose:
+
+> "Like Corvane's"
+
+Asked where the first act's second mission takes place, from Saltmere, at sea, or Cragmoor, the owner chose:
+
+> "Saltmere"
+
+Asked where Kerra Penrose checks up on the player before the first mission, from Overlook, wherever the player is, or
+on the Downs, the owner chose:
+
+> "In Overlook"
+
+Asked how the player gets under the Downs, from a shaft the Tithe dug, the Chalk Adit, or a sea cave, the owner
+answered:
+
+> "A mission panel"
+
+Asked what the player takes from Bailiff Hask that points toward Thule, from a higher rank's name or orders in Thule's
+own hand, the owner chose:
+
+> "Orders from Thule"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -177,15 +201,18 @@ from, the owner chose:
 - **A story mission plays as Destiny 1's do**: a run through one place of its own, its fights in stages with scenes
   between them, and a boss at its end. One takes a new player **15 to 20 minutes**.
 - **A story mission is played alone or with a company**, each player's progress their own.
-- **The first mission.** Kerra Penrose checks up on the player and tells them what they might want to know. She
-  describes the Grey Tithe's doings in the Saltgrass Downs, and the mission starts in the Downs, crosses part of it
+- **The first mission.** Kerra Penrose checks up on the player in Overlook and tells them what they might want to know.
+  She describes the Grey Tithe's doings in the Saltgrass Downs, and the mission starts in the Downs, crosses part of it
   and goes on into a place of its own that the open zone cannot reach, as Destiny 1's missions do. That place lies
-  **under the Downs**.
+  **under the Downs**, and the player reaches it from **a mission panel**.
 - **Under the Downs the Grey Tithe dig for a Lattice artifact**, unknown. The player sees only the digging, never
   the artifact, and what it is stays a mystery to them.
 - **The first mission's goal**, its own alone: the player goes after the Tithe's higher ranks for word that will lead
   to Thule.
-- **Its boss is a new Grey Tithe officer, Bailiff Hask.**
+- **Its boss is a new Grey Tithe officer, Bailiff Hask**, whose fight is like High Assessor Corvane's: three stages,
+  each with attacks of its own, calling Tithe soldiers to his side as he weakens
+  ([[The Enemies as Claude Builds Them]]). From him the player takes **orders from Thule**, which point toward him.
+- **The first act's second mission takes place on Saltmere.**
 - **Replies, new with it.** In a talk, the player's replies are listed under the speaker's line: to ask for details,
   to seek information, or to carry on. What the player picks changes only what is said, never what happens.
 - **A reply is never spoken.** The player picks it and the speaker answers; the player's character stays silent, as
@@ -199,5 +226,5 @@ The owner's to change:
 
 - **Each answer is its own scene** under the [[Dialogue]] rule, of 8 lines at most, so asking more hears more.
 
-Still open: Bailiff Hask's fight, the first act's second and third missions, the second and third acts, and the
+Still open: the first act's second mission beyond its island, its third mission, the second and third acts, and the
 questions on the Heart, the Axis, the Covenant and the call in the deep ([[Open Questions]]).

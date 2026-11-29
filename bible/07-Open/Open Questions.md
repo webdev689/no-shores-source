@@ -36,7 +36,7 @@ owner has said "later" or "not now", the owner's words follow the question.
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]).
 - **The story's missions**, being talked through with the owner, not rushed
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
-  Bailiff Hask's fight, the first act's second and third missions, and the second and third acts.
+  the first act's second mission beyond its island (Saltmere), its third mission, and the second and third acts.
 - **The public events** ([[Public Events as Claude Builds Them]]): the Heart not yet rendered; the events at the top of
   Saltmere's band; other players' numbers crowding an event; a leaver's vault past its
   20; on the held map, the compass still marking an event's ground from
