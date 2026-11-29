@@ -812,8 +812,7 @@ as standing none (`readDungeon`).
   gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid over 0.6 s
   to the model's 77 degrees, short of upright, coming no nearer the wall behind it than 0.36 m, clear of the kits there,
   none more than 0.3 m proud (`foundChest`), and stands open 4 seconds before it goes. The hidden vault's wears silver
-  with a pale sheen of its own where a vault's is gold, and no mark stands over it, nor does E open it, while its
-  walls stand.
+  with a pale sheen of its own where a vault's is gold; the room sends it only once a wall of its room is broken.
 - **The hidden vault's walls** (`dungeonBreakables.ts`, from the layout's `breakables`): each standing in its doorway
   room's own wall picture, three dark jagged cracks and a branch off each on both its faces, from its foot to near its
   lintel. One the snapshot says broke crumbles over 1.5 s, its stones falling from the top course down and settling at

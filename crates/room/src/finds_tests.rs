@@ -280,6 +280,10 @@ fn every_dungeon_stands_a_chest_in_a_room_of_each_block_against_a_wall_clear_of_
             let mut room = Room::dungeon(patrol, number, Some((5, 9))).expect("a patrol's dungeon");
             let player = room.join().expect("space");
             room.tick();
+            // The hidden vault's walls broken, so its chest is sent too.
+            for each in &mut room.finds.breakables.list {
+                each.standing = false;
+            }
             let chests = room.chests_for(player);
             // A vault whose room has no place against a wall stands no chest.
             let vaults = laid.vaults.iter().filter(|vault| room.finds.groups.contains(vault)).count();

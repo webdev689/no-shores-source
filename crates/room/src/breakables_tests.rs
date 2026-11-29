@@ -127,20 +127,23 @@ fn a_players_arrow_and_ball_stopped_at_a_cracked_wall_break_it() {
 }
 
 #[test]
-fn the_hidden_vaults_chest_opens_only_once_a_wall_is_broken_and_pays_the_best_a_dungeon_holds() {
+fn the_hidden_vaults_chest_opens_only_once_a_wall_is_broken_and_is_sent_only_then() {
     let (mut room, _, player) = dungeon_room();
-    let (number, [x, y, z, _]) =
-        room.chests_for(player).into_iter().find(|&(number, _)| room.hidden_chest(number)).expect("its chest");
-    assert!(room.vault_chest(number), "drawn as a vault's");
+    let chest = *room.finds.chests.iter().find(|chest| chest.hidden).expect("its chest");
+    let number = chest.number;
+    assert!(room.chests_for(player).iter().all(|&(each, _)| each != number), "not sent while its walls stand");
+    let [x, y, z, _] = room.finds.places[chest.place];
     let mut there = *room.fighter(player).expect("in");
     (there.body.x, there.body.y, there.body.z) = (x, y, z);
     room.set_fighter(player, there);
     assert!(room.find_refused(player, number).is_some(), "shut behind its walls");
     room.finds.breakables.list[0].standing = false;
+    assert!(room.chests_for(player).iter().any(|&(each, _)| each == number), "sent once a wall is broken");
+    assert!(room.vault_chest(number), "drawn as a vault's");
     assert_eq!(room.find_refused(player, number), None, "open once a wall is broken");
     assert_eq!(room.finds.chest_find(number), gear::finds::Find::HiddenChest);
     let (_, total) = room.chests_counted(player);
-    assert_eq!(total, room.finds.chests.len(), "counted with the rest");
+    assert_eq!(total, room.finds.chests.len(), "counted with the rest, shut or open");
 }
 
 #[test]
@@ -217,11 +220,11 @@ fn every_art_that_strikes_breaks_what_it_reaches_and_one_that_heals_does_not() {
 #[test]
 fn opening_the_hidden_vaults_chest_pays_its_grade_and_the_walls_books_first_chapter_not_held() {
     let (mut room, _, player) = dungeon_room();
-    let (number, [x, y, z, _]) =
-        room.chests_for(player).into_iter().find(|&(number, _)| room.hidden_chest(number)).expect("its chest");
     for each in &mut room.finds.breakables.list {
         each.standing = false;
     }
+    let (number, [x, y, z, _]) =
+        room.chests_for(player).into_iter().find(|&(number, _)| room.hidden_chest(number)).expect("its chest");
     let mut there = *room.fighter(player).expect("in");
     (there.body.x, there.body.y, there.body.z) = (x, y, z);
     room.set_fighter(player, there);

@@ -73,13 +73,8 @@ fn a_dungeons_gear_carries_its_vaults_chest_and_how_many_of_its_chests_the_playe
     let bytes = gear_bytes(&room, player).expect("a player of the room");
     let gear = messages::root_as_from_room(&bytes).expect("read").gear().expect("gear");
     let chests = floats(gear.chests());
-    assert_eq!(usize::from(gear.chests_total()), chests.len() / 6, "every chest standing, none opened");
     assert_eq!(gear.chests_opened(), 0);
-    // A vault's chest is 1, the hidden vault's 3 while its walls stand and 2 once one is broken.
-    let vaults = chests.chunks(6).filter(|chest| chest[5] >= 1.0).count();
-    assert!(
-        vaults >= 1 && chests.chunks(6).all(|chest| [0.0, 1.0, 3.0].contains(&chest[5])),
-        "its vaults' chests named"
-    );
-    assert_eq!(chests.chunks(6).filter(|chest| chest[5] == 3.0).count(), 1, "its hidden vault's, shut");
+    // A vault's chest is 1; the hidden vault's is not sent while its walls stand, though it is counted.
+    assert!(chests.chunks(6).all(|chest| [0.0, 1.0].contains(&chest[5])), "a plain chest or a vault's");
+    assert_eq!(usize::from(gear.chests_total()), chests.len() / 6 + 1, "the hidden vault's counted, not sent");
 }

@@ -19,12 +19,6 @@ test('the gear message reads back each chest from six numbers and each container
     0,
     0,
     1,
-    9,
-    50,
-    60,
-    0,
-    0,
-    3,
     10,
     70,
     80,
@@ -42,11 +36,10 @@ test('the gear message reads back each chest from six numbers and each container
   builder.finish(Gear.endGear(builder));
   const read = findsOf(Gear.getRootAsGear(new flatbuffers.ByteBuffer(builder.asUint8Array())));
   assert.deepEqual(read.chests, [
-    { number: 7, at: [10, 20, 1.5], facing: Math.PI, vault: false, hidden: false, shut: false },
-    { number: 8, at: [30, 40, 0], facing: 0, vault: true, hidden: false, shut: false },
-    // The hidden vault's, shut while every wall of its room stands, and open once one is broken.
-    { number: 9, at: [50, 60, 0], facing: 0, vault: true, hidden: true, shut: true },
-    { number: 10, at: [70, 80, 0], facing: 0, vault: true, hidden: true, shut: false },
+    { number: 7, at: [10, 20, 1.5], facing: Math.PI, vault: false, hidden: false },
+    { number: 8, at: [30, 40, 0], facing: 0, vault: true, hidden: false },
+    // The hidden vault's, sent once a wall of its room is broken.
+    { number: 10, at: [70, 80, 0], facing: 0, vault: true, hidden: true },
   ]);
   assert.deepEqual(read.searchables, [{ number: 9, box: [0, 20, 1, 21], foot: 0, top: 1.8, model: 41003 }]);
   assert.equal(read.opened, 7, 'the last paid for');

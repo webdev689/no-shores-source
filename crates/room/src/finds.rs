@@ -430,12 +430,14 @@ impl Room {
         }
     }
 
-    /// The chests standing that a player has not opened: each its number and its place, the hidden vault's among
-    /// them (the page marks it only once its walls are broken).
+    /// The chests standing that a player has not opened: each its number and its place; the hidden vault's only once
+    /// a wall of its room is broken, so no one finds the vault by reading what is sent.
     #[must_use]
     pub fn chests_for(&self, player: PlayerId) -> Vec<(u32, ChestPlace)> {
         let opened = self.opened_by(player);
-        let unopened = self.finds.chests.iter().filter(|chest| !opened.contains(&chest.number));
+        let shut = self.finds.breakables.hidden_shut();
+        let unopened =
+            self.finds.chests.iter().filter(|chest| !opened.contains(&chest.number) && !(chest.hidden && shut));
         unopened.filter_map(|chest| self.finds.places.get(chest.place).map(|&place| (chest.number, place))).collect()
     }
 

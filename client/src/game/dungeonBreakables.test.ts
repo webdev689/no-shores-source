@@ -16,9 +16,7 @@ import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
 import { readStoreys } from './dungeonMap/mapStoreys.ts';
 import { box, COLOUR, lookAt } from './dungeonMesh.ts';
 import { meshBuilder } from '../models/model.ts';
-import { findMarks, findUse } from './finds.ts';
 import { EVENT } from '../combat/cues.ts';
-import type { GearState } from '../network/gearMessages.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -97,19 +95,6 @@ test('a wall already broken as the dungeon is first heard lies as rubble at once
   assert.equal(first.shown[0]?.fallen, 1);
   assert.deepEqual(first.broke, []);
   assert.ok(brokenAt([0b100, 1], 2) && brokenAt([0, 1], 8) && !brokenAt([1], 1));
-});
-
-test("the hidden vault's chest wears no mark and opens to no E while its walls stand, and once one is broken does", () => {
-  const chest = { number: 4, at: [1, 1, 0] as const, facing: 0, vault: true, hidden: true };
-  const shut = { chests: [{ ...chest, shut: true }] } as unknown as GearState;
-  assert.deepEqual(findMarks(shut), []);
-  assert.equal(
-    findUse([1, 1, 0], shut, () => undefined, false),
-    null,
-  );
-  const open = { chests: [chest] } as unknown as GearState;
-  assert.equal(findMarks(open).length, 1);
-  assert.equal(findUse([1, 1, 0], open, () => undefined, false)?.words, 'Hold to open the chest');
 });
 
 test("the page's break event and a shot's reach on a breakable are the room's", async () => {

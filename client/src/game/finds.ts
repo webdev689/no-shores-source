@@ -57,8 +57,7 @@ export function findUse(
   const [x, y, z] = feet;
   // Only finds on the player's own level, so one on a floor above never hides one beside them.
   const level = (foot: number) => z === null || Math.abs(z - foot) <= FIND_HEIGHT_M;
-  // The hidden vault's chest opens once a wall of its room is broken, as the room opens it.
-  const chests = (gear.chests ?? []).filter((each) => level(each.at[2]) && each.shut !== true);
+  const chests = (gear.chests ?? []).filter((each) => level(each.at[2]));
   const chest = nearest(chests, (each) => Math.hypot(each.at[0] - x, each.at[1] - y));
   if (chest && chest.off <= CHEST_REACH_M) {
     const { number } = chest.find;
@@ -136,11 +135,10 @@ const CHEST_TOP_M = 0.66;
 const OVER_TOP_M = 0.15;
 
 /** The marks over the finds standing for a player (overheadMarks.ts draws them): a chest over each chest's lid, on
- *  its own ground, but the hidden vault's while its walls stand; a glass over each container's top, over its box's
+ *  its own ground; a glass over each container's top, over its box's
  *  middle. */
 export function findMarks(gear: GearState | null): Marked[] {
-  const open = (gear?.chests ?? []).filter((each) => each.shut !== true);
-  const chests = open.map(({ at }): Marked => ({
+  const chests = (gear?.chests ?? []).map(({ at }): Marked => ({
     picture: CHEST_PICTURE,
     at: [at[0], at[1], at[2] + CHEST_TOP_M + OVER_HEAD_M],
   }));
