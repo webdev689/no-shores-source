@@ -1,7 +1,9 @@
 //! How a passage zone plays for its players: a respawn however a body fell, a lamp lit for a dive, a body left fallen,
 //! a Gauntlet run from the way in, and a vein gathered into the haul.
 
-use super::passages_tests::{BAND, ISLAND, dive, diver, kill_all, lit_lamp, run, stand_at, web, zone_room};
+use super::passages_tests::{
+    BAND, ISLAND, dive, diver, diver_on, kill_all, lit_lamp, refusal, run, stand_at, web, zone_room,
+};
 use crate::{Input, PlayerId, Room, Standing};
 use combat::fighter::Action;
 use gear::dive::Route;
@@ -609,4 +611,52 @@ fn a_lamps_guard_stands_beside_it_where_the_rock_closes_one_side() {
     let guard = room.zone().and_then(|zone| zone.round.guards.first().copied()).expect("a guard stands");
     let at = room.garrison[guard].at;
     assert!(combat::sight::apart([at[0], at[1]], lamp) < 8.0, "beside the lamp, at {at:?}");
+}
+
+#[test]
+fn a_company_lamps_guard_downed_before_a_reload_stands_down_in_its_room_stood_afresh() {
+    let (week, plan, mut room) = zone_room(Deal::Lamp, None, Route::Company);
+    let player = diver_on(&mut room, week, &plan, Route::Company);
+    kill_all(&mut room);
+    run(&mut room, 2);
+    assert!(dive(&room, player).is_some_and(|dive| dive.done && dive.lamp == 0), "the guard down, the lamp not lit");
+    let character = room.players[&player].character.to_json();
+    // Empty a minute, the company's room stands afresh, its guard with it.
+    let (_, _, mut fresh) = zone_room(Deal::Lamp, None, Route::Company);
+    let again = fresh.join().expect("joined");
+    assert!(fresh.restore_character(again, &character));
+    assert!(fresh.zone().is_some_and(|zone| zone.round.done_at.is_some()), "its guard stands down");
+    let lamp = plan.sites.lamp.expect("a lamp");
+    stand_at(&mut fresh, again, [lamp[0] + 2.0, lamp[1]]);
+    assert_eq!(fresh.ask_passage(again, crate::PassageAsk::LightLamp), 0, "the lamp may be lit");
+}
+
+#[test]
+fn a_company_member_away_as_the_deal_was_done_is_paid_for_their_part_as_they_come_back() {
+    let (week, plan, mut room) = zone_room(Deal::Vein, None, Route::Company);
+    let (away, stays) =
+        (diver_on(&mut room, week, &plan, Route::Company), diver_on(&mut room, week, &plan, Route::Company));
+    assert!(room.own(away, "away") && room.own(stays, "stays"));
+    let nodes = u8::try_from(room.resource_nodes.len()).expect("few");
+    room.vein_gathered(away, 0);
+    let character = room.players[&away].character.to_json();
+    room.leave(away);
+    for node in 1..nodes {
+        room.vein_gathered(stays, node);
+    }
+    run(&mut room, 1);
+    assert!(dive(&room, stays).is_some_and(|dive| dive.done), "done while the other was away");
+    let again = room.join().expect("joined");
+    assert!(room.restore_character(again, &character));
+    assert!(room.own(again, "away"), "owned after its character is given back, as the server does");
+    assert!(dive(&room, again).is_some_and(|dive| dive.done && dive.paid == [plan.zone.number]), "paid as they came");
+}
+
+#[test]
+fn one_who_came_after_a_public_lamps_fight_waits_for_the_next_round_to_light_it() {
+    let (week, plan, mut room, lighter) = lit_lamp();
+    let late = diver(&mut room, week, &plan);
+    let body = room.players[&lighter].fighter.body;
+    stand_at(&mut room, late, [body.x, body.y]);
+    assert_eq!(room.ask_passage(late, crate::PassageAsk::LightLamp), refusal(gear::Refusal::DealNotDone));
 }

@@ -419,13 +419,7 @@ impl Room {
     /// gauntlet.
     pub(crate) fn mouths_open(&self, player: PlayerId) -> bool {
         let Some(zone) = self.zone() else { return false };
-        let gauntlet = zone.zone.deal == Deal::Mission(Mission::Gauntlet);
-        let done = self
-            .players
-            .get(&player)
-            .and_then(|found| found.character.passage.as_ref())
-            .is_some_and(|dive| dive.zone == zone.zone.number && dive.done);
-        gauntlet || done
+        zone.zone.deal == Deal::Mission(Mission::Gauntlet) || self.dive_done_here(player)
     }
 
     /// Whether the clock's week is past the zone's web's: its ways lead elsewhere now.

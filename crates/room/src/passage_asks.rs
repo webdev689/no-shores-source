@@ -93,6 +93,8 @@ impl Room {
                     refused(Refusal::NoLamp)
                 } else if zone.round.done_at.is_none() {
                     refused(Refusal::LampGuarded)
+                } else if !self.dive_done_here(player) {
+                    refused(Refusal::DealNotDone)
                 } else {
                     self.begin_hold(player, body, Held::Lamp)
                 }
@@ -181,15 +183,16 @@ impl Room {
                 if dive.island == island && dive.week == week && dive.zone == number =>
             {
                 (dive.here, dive.depth) = (true, depth);
-                // Its deal done for the dive before it came is a lamp begun at, or lit before a reload.
-                let lit = dive.done && lamp.is_some_and(|lamp| dive.lamp == lamp);
+                // Its deal done for the dive before it came is a lamp begun at, lit, or its guard downed before a
+                // reload, after which a company's room may stand afresh.
+                let lit = dive.done && lamp.is_some();
                 dive.done |= done;
                 let clock = self.clock;
                 if let Some(zone) = self.zone_mut() {
                     zone.arrived.insert(player, clock);
                 }
                 self.first_arrival(player);
-                // Lit for them with the dive (`lamp_lit_for`), a company's guard there stands down.
+                // Done for them with the dive, a company's guard there stands down.
                 if lit {
                     self.stand_down_guard();
                 }
@@ -214,7 +217,8 @@ impl Room {
     }
 
     /// Holds an account's first arrival in the zone for the player it keeps now, as they come in or are owned, in
-    /// either order: a reload never begins a Gauntlet's 90 s again, nor loses what its account took of the round.
+    /// either order: a reload never begins a Gauntlet's 90 s again, nor loses what its account took of the round, a
+    /// round done while they were away paying them as they come back.
     pub(crate) fn first_arrival(&mut self, player: PlayerId) {
         let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
         let Some(zone) = self.zone_mut() else { return };
@@ -228,9 +232,14 @@ impl Room {
                 }
             }
         }
-        let Some(&now) = zone.arrived.get(&player) else { return };
-        let first = *zone.came.entry(owner).or_insert(now);
-        zone.arrived.insert(player, first);
+        let paid = round.done_at.is_some() && round.took_part.contains(&player);
+        if let Some(&now) = zone.arrived.get(&player) {
+            let first = *zone.came.entry(owner).or_insert(now);
+            zone.arrived.insert(player, first);
+        }
+        if paid {
+            self.deal_done_for(&[player]);
+        }
     }
 
     /// A player leaving: what they took of the round is kept for their account, so a reload's new number is paid as
