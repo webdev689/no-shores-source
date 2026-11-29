@@ -31,9 +31,11 @@ fn kinds_of(style: &str) -> &'static [(Kind, [f64; 2])] {
     }
 }
 
-/// A cell's hash, the same on every machine.
-fn hash(cell: usize, nth: usize) -> usize {
-    ((cell as u64).wrapping_mul(2_654_435_761).wrapping_add(nth as u64 * 40_503) >> 7) as usize
+/// A cell's hash below `count`, the same on every machine: taken whole in 64 bits before it is cut to a `usize`, which
+/// the page's WebAssembly holds in 32.
+fn hash(cell: usize, nth: usize, count: usize) -> usize {
+    let whole = (cell as u64).wrapping_mul(2_654_435_761).wrapping_add(nth as u64 * 40_503) >> 7;
+    (whole % count.max(1) as u64) as usize
 }
 
 /// The pieces a dungeon's rooms stand, each its kind and its box (min x, min y, max x, max y, bottom, top), clear of
@@ -53,7 +55,7 @@ pub(crate) fn pots_of(dungeon: &Dungeon, ground: &DungeonGround, kept: &[usize])
                 break;
             }
             let Some((one, other)) = corner_of(dungeon, cell) else { continue };
-            let count = 1 + hash(cell, 0) % 3;
+            let count = 1 + hash(cell, 0, 3);
             let pieces = cluster(dungeon, cell, (one, other), count, kinds);
             let storey = dungeon.storey_of(cell);
             let clear = |at: &[f64; 6], so_far: &[(Kind, [f64; 6])]| {
@@ -109,7 +111,7 @@ fn cluster(
     let corner = [middle_x + (one_x + other_x) * CELL_M / 2.0, middle_y + (one_y + other_y) * CELL_M / 2.0];
     (0..count)
         .map(|nth| {
-            let (kind, [half, tall]) = kinds[hash(cell, nth + 1) % kinds.len()];
+            let (kind, [half, tall]) = kinds[hash(cell, nth + 1, kinds.len())];
             let off = OFF_WALL_M + half;
             // Along the wall away from the corner, the second along `other`'s wall, the third along `one`'s.
             let further = if nth == 0 { 0.0 } else { 2.0 * half + GAP_M + 0.2 };
@@ -123,4 +125,17 @@ fn cluster(
             (kind, [x - half, y - half, x + half, y + half, floor, floor + tall])
         })
         .collect()
+}
+
+#[cfg(test)]
+#[test]
+fn a_cells_hash_is_cut_below_its_count_before_it_is_a_usize_so_32_bits_draw_alike() {
+    // A cell past 207 hashes past 2^32 before the cut: on 32 bits a `usize` would wrap first and draw another.
+    for cell in [208, 5_000, 40_000] {
+        for count in [2, 3] {
+            let whole = (cell as u64).wrapping_mul(2_654_435_761) >> 7;
+            assert!(whole > u64::from(u32::MAX), "{cell} hashes past 32 bits");
+            assert_eq!(hash(cell, 0, count) as u64, whole % count as u64);
+        }
+    }
 }

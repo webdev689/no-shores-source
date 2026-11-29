@@ -36,6 +36,8 @@ QA_ENCOUNTER = '''    pub fn qa_encounter(&mut self, what: u32, a: f64, b: f64) 
                 self.finds.breakables.list[nth].standing = false;
                 if let crate::Floor::Dungeon(ground) = &mut self.floor { ground.set_down(solid, true); }
             }
+            // The hidden vault's chest is sent again, now that its walls are down.
+            for found in self.players.values_mut() { found.gear_changed = true; }
             return;
         }
         if what == 10 {
