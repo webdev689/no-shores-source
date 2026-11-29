@@ -109,14 +109,15 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
   of it, and it stays hidden for the next map in this browser (`MapLegend`).
 - **The key** is one framed panel, a double rule of ink round a fill of the parchment's colour: "Waters" over the three
   holders' swatches ("Home waters", "The Grey Tithe", "The Lattice") and words in two columns, then "Foe levels" and the
-  difficulty ramp from "1" to "30", then "Marks" over every mark the chart draws, each beside its words in two columns
-  (`SEA_MARKS`): a port's anchor "Port", a ruin's faded one "Ruined port", the padlock "Locked sea" (halved to its row),
-  an island's ring with its tower "Island", a cove's small ring "Cove", the route's red-brown ring "Quest", the ship's
-  arrow "Your ship", the company's green dot "Your company", the players' blue "Other ships" and the hostile hull
-  "Hostile ship" ([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]).
-  Each swatch is its wash as the map shows it, over the map's parchment (`washedOver`), with the Tithe's and the
-  Lattice's hatching. It stands in a
-  corner of the map whose box covers no land (the coast field asked every 4 px across it), no name, no mark
+  difficulty ramp from "1" to "30"
+  ([[The Held Map Colours Each Water's Name by Its Difficulty]]), then "Marks" over every mark the chart draws, each
+  beside its words in two columns (`SEA_MARKS`): a port's anchor "Port", a ruin's faded one "Ruined port", the padlock
+  "Locked sea" (halved to its row), an island's ring with its tower "Island", a cove's small ring "Cove", the route's
+  red-brown ring "Quest", the ship's arrow "Your ship", the company's green dot "Your company", the players' blue "Other
+  ships" and the hostile hull "Hostile ship"
+  ([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). Each swatch is its
+  wash as the map shows it, over the map's parchment (`washedOver`), with the Tithe's and the Lattice's hatching. It
+  stands in a corner of the map whose box covers no land (the coast field asked every 4 px across it), no name, no mark
   and no hand: the corner it stands in while that stays clear, else the first clear one, lower left, lower right, upper
   left, upper right. With none clear it takes, of the place it stood, the corners and the places along the map's four
   edges half its size apart (`keyEdges`), one clear of the hands, the marks and the ports' and the chosen place's

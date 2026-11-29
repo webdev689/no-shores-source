@@ -12,4 +12,6 @@ status: in force
 - **A Normal piece drops as itself**, never sealed in a Vestige; a Vestige is Magic or finer
   ([[Every Drop Wears Its Content's Set, With Random Perks]]).
 
+Replaces in part [[Gear as Claude Shapes It]]: no Vestige is Normal.
+
 How it works: [[Gear]], "Vestiges".

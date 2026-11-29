@@ -433,11 +433,11 @@ test('no drum rings: a struck tone over 1.5 kHz dies within a tenth of a second,
         `${song.name}: key ${note.note}`,
       );
     }
-    // A recording a drum plays lasts no longer than its kit's drum, which may be a tone: past a low skin's, nothing
-    // rings past a tenth of a second after its peak.
-    for (const [key, sample] of song.kit.samples ?? []) {
+    // A drum on an instrument of the synthesiser's own lasts no longer than its kit's drum, which may be a tone: past
+    // a low skin's, nothing rings past a tenth of a second after its peak.
+    for (const [key, synth] of song.kit.synths ?? []) {
       const drum = { ...drumOf(key), ...song.kit.drums.get(key) };
-      assert.ok(drum.hz < RINGING_HZ || drum.decay <= RINGING_S, `${song.name}: ${sample.cue} rings ${drum.decay} s`);
+      assert.ok(drum.hz < RINGING_HZ || drum.decay <= RINGING_S, `${song.name}: ${synth} rings ${drum.decay} s`);
     }
   }
 });

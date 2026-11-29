@@ -261,7 +261,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
   150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
   navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So a room opens as quickly as before. How many territories the Saltgrass
+  keep's walls and floors within three. So no bake slows a room's opening. How many territories the Saltgrass
   Downs holds over its fourteen areas, beside its runs' beats, is unchecked. It is drawn as a
   patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
   raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
@@ -400,7 +400,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   Lattice foe's looks and wave (`rankSize`). Only the drawing grows: the rules' body, its hit box and its reach, stays
   its type's, and the crosshair rests on that body.
 - **Over each foe**, just over its head (1.9 m over a man-sized foe's feet, over its parry ring round the head), its
-  plate in the [[Interface]]'s kit: its level in a square at the left (empty for a foe of no level), and to its right
+  plate in the [[Interface]]'s kit: its level in a square at the left (empty for a foe of no level;
+  [[Foes Show Their Level, Patrol in Groups and Climb]]), and to its right
   its type's name above a thin bar of its health, red for a Minor, orange for a Major, yellow for an Elite and a
   Miniboss, over a dark trough with a hairline edge. An Elite has one brass chevron beside its name, a Miniboss two. A
   "?" stands before the name while it is suspicious or searching, and a "!" for a second when it turns alert ([[Foes]]).
@@ -413,7 +414,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   on, the nearest of them, else the foe in sight nearest it, within 6 degrees of its body (a Boss there takes the cone
   and shows none over its head); the foe the soft lock holds shows its plate wherever it is, and so do the foes fought
   in the last 6 s, theirs fading as the target plate does. None is seen through a block or the land, nor past 60 m; each
-  shrinks with distance as its figure does ([[Interface]]; Claude's calls in [[Plates as Claude Shows Them]]).
+  shrinks with distance as its figure does ([[Interface]]; [[Plates Stay Light and Bars Do What Enhanced Plus Does]];
+  Claude's calls in [[Plates as Claude Shows Them]]).
 - **Plates never overlap**, but for one fading out of the cone, which holds its place for its quarter second. The
   nearest foe's stays over it, in front; a farther one that would cover it is lifted just clear, and the plates hold
   still from frame to frame ([[Interface]]).

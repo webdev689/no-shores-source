@@ -367,3 +367,25 @@ fn a_shooter_at_its_post_steps_out_to_aim_whenever_its_turn_is_an_aimed_shot() {
     }
     assert!(aimed_out >= 3, "a third of its turns are aimed shots from its post: {aimed_out} in a minute");
 }
+
+#[test]
+fn a_shooter_knocked_off_its_post_walks_back_to_it_rather_than_giving_it_up() {
+    let mut room = crossbowman_by_the_wall(5);
+    room.run(400, &mut watching(10));
+    let post: Vec<[f64; 3]> = room.board.posts_but(0).collect();
+    assert_eq!(post.len(), 1, "it holds a post");
+    // Knocked 6 m off it, past where it steps straight back: it walks back. Knocked off again long after, it walks
+    // back again, its clock to come nearer counted afresh.
+    for knock in 0..2 {
+        room.set(10, |crossbowman| crossbowman.body.y -= 6.0);
+        for tick in 0..30 {
+            room.step(&mut watching(10));
+            assert_eq!(
+                room.board.posts_but(0).collect::<Vec<_>>(),
+                post,
+                "knock {knock}, tick {tick}: it keeps its post"
+            );
+        }
+        room.run(300, &mut watching(10));
+    }
+}

@@ -24,6 +24,21 @@ fn company_times(players: usize) -> f64 {
     1.0 + HEALTH_PER_PLAYER * (players.max(1) - 1) as f64
 }
 
+/// How far from where it stood an encounter's foe fights: to the farthest corner of the space it stood in, so it never
+/// gives up a player anywhere in its encounter's ground; the garrison's leash where that is farther, or where it stood
+/// in no space.
+fn ground_leash(plan: &super::plan::Plan, at: [f64; 3]) -> f64 {
+    let holds = |bounds: &navmesh::Bounds| {
+        (bounds.min_x..=bounds.max_x).contains(&at[0]) && (bounds.min_y..=bounds.max_y).contains(&at[1])
+    };
+    let space = plan.spaces.iter().filter_map(|space| plan.space_bounds(&space.key, 0.0)).find(holds);
+    let corners = space.map_or(Vec::new(), |bounds| {
+        let (xs, ys) = ([bounds.min_x, bounds.max_x], [bounds.min_y, bounds.max_y]);
+        xs.into_iter().flat_map(|x| ys.map(|y| [x, y])).collect()
+    });
+    corners.into_iter().map(|corner| combat::sight::apart(corner, [at[0], at[1]])).fold(::foes::tuning::LEASH, f64::max)
+}
+
 /// A great foe matched to the company: its number, whether it is matched to half of it (a Keeper), and the company it
 /// was last matched to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,8 +88,10 @@ impl Room {
         }
         let hunted = self.nearest_player([at[0], at[1]]);
         let clock = self.clock;
+        let leash = ground_leash(breach.plan, place);
         if let Some(foe) = self.foes.get_mut(&id) {
             foe.brain.posted_at(place, 0.0);
+            foe.brain.leashed(leash);
             if let Some((player, at)) = hunted {
                 foe.brain.hunt(player, at, clock);
             }

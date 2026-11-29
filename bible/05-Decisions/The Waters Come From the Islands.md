@@ -54,10 +54,11 @@ status: in force
 | 8 | 22–26 | Swamp | The Grey Tithe |
 | 9 | 26–30 | Tundra | The Grey Tithe: its seat, and Thule's Frigate at its sea strike |
 
-- The sea within about 100 km of the border between the fourth and eighth islands' waters is contested too.
+- The sea within about 100 km of the border between the fourth and eighth islands' waters is contested too (the
+  100 km is Claude's).
 - Minor and Major ships are most common in low waters, and Elite ships grow more common as a water's level rises.
-  Miniboss ships sail only in waters whose band starts at 13 or above. The Boss Frigate sails only at the Grey Tithe's
-  sea strike. Pirates keep near coves and wrecks; the Grey Tithe patrols the lanes.
+  Miniboss ships sail only in waters whose band starts at 13 or above (Claude's). The Boss Frigate sails only at the
+  Grey Tithe's sea strike. Pirates keep near coves and wrecks; the Grey Tithe patrols the lanes (Claude's).
 - A ship's rank picks its hull: Minor and Major the Sloop, Elite the Schooner, Miniboss the Brig, Boss the Frigate
   ([[The Ships as Claude Shapes Them]], [[Hulls]]).
 - Hostile ships still come to the player, now sighted about 5 km out at the helm. On a voyage that distance grows with

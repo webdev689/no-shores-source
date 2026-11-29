@@ -80,8 +80,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 - **Normal, Elite and Abyss** are the tiers in code, in the rooms' names (`--elite`, `--abyss`) and on every screen,
   the voyage's card included. The Roster says "Elite difficulty", so a voyage's tier is not read as a foe's rank.
 - **The seas chosen set the tier**, as the owner decided: a voyage set out at Abyss makes the patrols it reaches, and
-  the dungeons in them, Abyss. The sea itself, its ships and its islands sail at Normal whatever tier is chosen, as the
-  seas have lost their Elite and Abyss tiers for now
+  the dungeons in them, Abyss. The sea itself, its ships and its islands sail at Normal whatever tier is chosen
   ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]). Each tier adds 0, 2 or
   3 levels over the area's band, never past 32, and pays 1, 1.5 or 2 times (`gear::world::Difficulty`).
 - **The week's two dungeons have their own tier and level** (below), whatever the seas.
@@ -97,7 +96,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 | Abyss Dungeon of the week | Another of the 18, with three modifiers | Abyss, foes at 30 | Campaign's end, level 28 |
 | Elite Playlist | Any of the 18, drawn as each run starts, with the day's modifier | Elite, by bands of five levels | After the prologue, level 10 |
 | Abyss Playlist | Any of the 18, with the day's modifier and one more | Abyss, by bands of five levels | After the prologue, level 20 |
-| Breaches | The Drowned Vale, launched to the Sunken Gate ([[Breaches]]) | Normal, foes at 26; Hard, at 30 | Campaign's end, level 24; Hard at 28, once Normal is won |
+| Breaches | The Drowned Vale, launched to the Sunken Gate ([[Breaches]]) | Normal, foes at 26; Hard, at 30 | Campaign's end, level 25; Hard at 29, once Normal is won |
 
 - **Draws** are `gear::activities`, seeded by the clock's day or week number alone, so every room and page sees the
   same. Each island's dungeon of the day is one of its patrol zone's six dungeons (on Saltmere the Saltgrass
@@ -393,7 +392,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   no station and has no keeper. It holds the town's eight bounties and each faction's three, every one drawn by the
   day and the same for everyone
   ([[Standard and Faction Bounties Each Wear One Design, on a Board After the Bounty Tracker]],
-  [[The Bounty Board as Claude Shapes It]]).
+  [[The Game's Loop Runs From Town to the Land and the Sea]], [[The Bounty Board as Claude Shapes It]]).
 - **The town's eight** (`gear::bounties::board`): places 0 and 1 on land, 2 and 3 at sea, 4 and 5 in dungeons, and
   15 and 16 in the passages ([[Passages]]), after the factions' so that no place kept before the passages changes
   meaning (`town_places`); each pair two different ones of its pool. None names an island or a water, since the
@@ -474,8 +473,8 @@ count beside it, where no public event's or passage's steps stand; a toast says 
   the accounts do not hand over plays unkept, as a new character, and keeps nothing. The gate is `gear::gate::shut`,
   which reads a character's level and prologue into `shut_at`: a social space never shuts; a patrol, its dungeons
   and an Elite Dungeon (its node, its approach and its run at Normal) need the prologue; the week's two need it and
-  then their own level, 24 or 28, whatever the seas; a Breach's run and its gate's company need its tier's level, 24
-  or 28, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A room asks it
+  then their own level, 24 or 28, whatever the seas; a Breach's run and its gate's company need its tier's level, 25
+  or 29, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A room asks it
   before it gives a player their kept character, with the story they already hold in the room carried forward
   (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "Opens after the
   prologue.", "Opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at 29), "Win it at Normal

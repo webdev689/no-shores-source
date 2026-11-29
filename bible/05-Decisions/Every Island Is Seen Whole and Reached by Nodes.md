@@ -56,6 +56,9 @@ exception to [[Own Work]] (B), or are given our own plans, keys and palette (A):
 - **Port cities.** One major port city on each of the nine continents, each about half the size of DFO's Imperial
   City, all of them the same size. Each has its own design and motif, as DFO's Imperial City has its enormous tower.
   Overlook is Saltmere's. The sizes in metres are Claude's to choose ([[The World as Claude Shapes It]]).
+
+  Replaced in part by [[Three Port Cities Remain, and the Others Are Desolate and Destroyed]]: three port cities
+  remain, and the other six are desolate and destroyed.
 - **The social space**, the part of Overlook the player walks, is the size of Destiny 1's Tower.
 - **Building.** The models and the procedural texture system on DFO's branch `ccr-cab30c1a-oddrwb` come over whole
   and become a staple of the project, with the Daggerfall measures their plans are built on, the Daggerfall texture

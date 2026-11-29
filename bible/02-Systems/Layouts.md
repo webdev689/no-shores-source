@@ -54,7 +54,8 @@ no brief is open ground to arrive on and fight over; an outpost site's is a land
 The Plot, The Muster Ground), and it links to no patrol area. A plot is the ground a guild builds on: a square 64 m a
 side, axis-aligned round its middle, on flat dry ground within 250 m of the landing where the land allows. Nothing
 stands on it: no beacon or resource is marked there, a way ends at its rim, and four low stones stand just outside its
-corners. Of the 153 drawn nodes, the 72 that are not outpost sites each have their own. A brief may also carry hints:
+corners. Of the 153 drawn nodes, the 72 that are not outpost sites each have their own. A brief may also carry hints
+([[Saltmere's Detail Pass Goes Deep]]):
 `rock`, the shape its outcrops stand in where its climate's would not suit it (the Saltgrass Downs' whalebacks);
 `stone`, the stone its cliffs and rubble wear (the Downs' chalk); and `river`, that a river runs through it, which
 carries the claim along the river (below; no brief sets it). `heights` stands its places at heights (the Saltgrass

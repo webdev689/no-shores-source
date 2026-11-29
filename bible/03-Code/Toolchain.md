@@ -50,7 +50,8 @@ code:
   version and the checksum of its download, and refuses a download that does not match. It fetches the Linux build
   only.
 - **`npm run schema`** makes the Rust and the TypeScript from `crates/protocol/messages.fbs` (and `gear.fbs`) into
-  `generated/messages/` (not in git). On its first run on a machine it installs the pinned `flatc` into
+  `generated/messages/` (not in git; [[One Schema for Every Message]]).
+  On its first run on a machine it installs the pinned `flatc` into
   `target/flatc/`, so nothing is installed by hand, in a cloud session, CI or the Pages build; it refuses any other
   `flatc`. `cargo xtask check`, `dev` and `build` run it first.
 - **The runtimes**: the `flatbuffers` crate at exactly 25.12.19, and the `flatbuffers` npm package.

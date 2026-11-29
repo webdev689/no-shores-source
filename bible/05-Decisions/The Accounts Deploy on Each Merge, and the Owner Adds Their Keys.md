@@ -21,3 +21,7 @@ status: in force
   the rooms read it there.
 - **The owner adds the keys**: the Discord app's client ID and secret as the repository's `DISCORD_CLIENT_ID` and
   `DISCORD_CLIENT_SECRET`, which CI hands to the Worker as its secrets, never written to the repository or printed.
+
+Replaced in part by [[The Rooms Deploy When Their Code Changes]], which the accounts follow as they followed the rooms:
+a merge deploys them only when what they are built from changed since their own last deploy, and a hand run deploys
+only a commit whose CI check passed ([[The Audit's Leftovers Are Fixed as Claude Suggested]]).

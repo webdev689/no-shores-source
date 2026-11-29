@@ -36,12 +36,14 @@ code:
   - crates/foes/src/shoot.rs#ranged
   - crates/foes/src/shoot.rs#draw_ticks
   - crates/foes/src/cover.rs#hold
+  - crates/foes/src/tuning.rs#POST_STUCK
   - crates/foes/src/cover.rs#stances
   - crates/foes/src/noises.rs#stir_of
   - crates/foes/src/board.rs#claim
   - crates/foes/src/lib.rs#NoSpots
   - crates/foes/src/steer.rs#controls
   - crates/foes/src/steer.rs#across
+  - crates/foes/src/steer.rs#unstalled
   - crates/foes/src/tuning.rs#OFF_FLOOR_NEAR
   - crates/foes/src/tuning.rs#MELEE_TOKENS
   - crates/foes/src/tuning.rs#POST_SEEK
@@ -90,7 +92,8 @@ strikes ([[Public Events]]).
   defends more than the one below, under the ranks' cap of 85% ([[The Balance and Economy Pass as Claude Shapes It]]).
   A brute that bears a shield, the Bulwark, blocks as a swordsman does (35% as a Major), until its change, its second
   phase or half its health, drops the shield for its maul (`roster::standing`); its guard is drawn as its stance, the
-  shield held across its front.
+  shield held across its front
+  ([[The Bulwark Blocks, Supers Are Powerful, the Sea's Gaps Close and Level 30 Takes Breach Gear]]).
 
   A foe may have a level: its health is its rank's times 1.07 for each, and its blows on a player and theirs on it
   are made with the power of [[Gear]], its rank's might and its phase's on top. A player's blows on it strike half
@@ -122,7 +125,8 @@ strikes ([[Public Events]]).
 - **The veil.** A Veiled fighter ([[Combat]], "Statuses") is not one a foe sees, takes as a target, answers or aims at:
   a foe fighting one lets it go at once and swings or winds up at it no more, though a wind-up already under way still
   lands. Its noises still stir a foe. Its own blow ends the veil, and the foe it strikes takes it as its target.
-- **Sharing out.** Foes that see several fighters of another side share themselves out among them. A foe goes for
+- **Sharing out.** Foes that see several fighters of another side share themselves out among them
+  ([[Foes Spread Across the Players They Fight]]). A foe goes for
   the one it could strike soonest: its run there, and a beat for each other foe already fighting that one, as blows
   at one target land a beat apart. It leaves the nearest, or the one it fights, only for one it would strike half a
   beat sooner, and only for one its leash lets it fight. Alert with no target, it weighs every fighter it sees.
@@ -130,8 +134,8 @@ strikes ([[Public Events]]).
   only once it has fought its target 5 s. A fighter that strikes it draws it at once, unless the one it fights stands
   within its reach and 0.3 m (as DFO's foes keep a target in sight within 2 m), or a blow drew it in the last 5 s.
   Backing off or running, no blow draws it; mid-blow, winding up or reeling, it turns once free. With one fighter in
-  sight a foe fights as it always did; turns, the beat, the line, the flanker, the chase and the leash stay each
-  target's own.
+  sight a foe fights that one; turns, the beat, the line, the flanker, the chase and the leash stay each target's
+  own.
 - **Moving.** A foe walks and runs at three quarters of a player's pace, 3.3 and 5.7 m/s
   ([[Foes Walk and Run at Three Quarters of a Player's Pace]]). It asks no more of itself (`FOE_PACE`), crossing a
   climb or a drop too: its slower moves
@@ -145,8 +149,14 @@ strikes ([[Public Events]]).
   by its distance to the target, never to a route's corner. Foes of one side steer apart inside 1.2 m of each other,
   pushed at up to 0.7 of a walk, and the part of a foe's move that walks into an ally turns aside round it, all of it
   within 0.8 m, so a foe going in slips past an ally rather than through it. Each ally turns the move as asked, not as
-  another already turned it, so a foe between two is held back rather than tossed from one to the other. Nothing is
-  moved but by its own controls.
+  another already turned it, so a foe between two is held back rather than tossed from one to the other. A step the
+  [[Movement]] rules would cut short (they slide a body along a wall an axis at a time, so one square into a wall,
+  grazing a corner beside its way, a dungeon's rock or solid or a Breach's block, or pushed into one by an ally at the
+  same narrow gap makes under nearly half of it: 0.45) lets the allies' push go, unless the foe is still turning to
+  face its way: it steps its own way, or that way bent by the least of up to a quarter turn, by fifteen degrees, that
+  makes 0.45 of its step or more and walks off no edge. Of two turns alike it takes the side where half a metre's slide
+  frees its own way; bent in the last half second, it bends that side first while that side has any way, so along a
+  wall it keeps on round rather than turning back. Nothing is moved but by its own controls.
 - **Climbing.** A foe climbs and drops by the [[Movement]] rules, as a player does, where its way crosses one of the
   [[Navmesh]]'s links. At the link's start it turns square to the block's side, then walks on, neither running nor
   steered apart, pressing jump where the link goes over: the rules vault it, mantle it, catch the lip it jumps for, or
@@ -171,7 +181,9 @@ strikes ([[Public Events]]).
   in height: `storeys_apart`) is not home, however close across, so it walks on. Walking back it heeds nothing it sees
   or hears and shows as idle, so the one it gave up on cannot draw it out again at once. A blow on it brings it back,
   alert with the striker as its target; one struck from past its leash it gives up again. A foe a player asked for, or
-  one a Boss called, has no post and never leashes. A foe a page playing a course alone stands where it wants it
+  one a Boss called, has no post and never leashes. A Breach's encounter foe leashes to where it stood as far as its
+  encounter's ground reaches from there (the run's space to its farthest corner, the Waking's hollow), never less than
+  50 m ([[Breaches]]). A foe a page playing a course alone stands where it wants it
   ([[Server]], "A course a page plays alone") is posted where it stands and leashes to it; a Boss stood so calls no one
   in its phases, so a scene that places its own foes keeps them as it placed them. A target in the air, hanging,
   climbing or going over a lip is judged by its distance alone, so a foe fights on at one on a wall or over a ledge.
@@ -309,20 +321,25 @@ strikes ([[Public Events]]).
   of the tick it took the turn, is an aimed shot while it may throw one: it steps out at once, its weapon unraised, aims
   on the line and falls back after; hurt, it hides as it backs off. It picks again when its target moves 4 m from
   where it picked, when the line from its firing point closes or its hiding point opens; looking out and finding no one,
-  it picks once more where it believes its target is, and failing again, hunts. Out of sight behind its own cover, it
-  keeps its post. With no cover near it fights in the open: without a turn it stands off and holds its fire, never
-  circling. A target inside 6 m it walks away from at a full walk, one burst of at most 3 s, out to 7 m (a Marksman's
-  9 and 10.5), then shoots; out of time short of that, it shoots from there. Caught (its target inside 2.5 m as its
-  burst ends, or while it may not kite) or cornered, it fights close with its fists for 3 s, its post given up, and
-  kites again only 8 s after; between 2.5 m and its ring it shoots.
+  it picks once more where it believes its target is, and failing again, hunts. Walking to its post and coming no 0.5 m
+  nearer by its way left there (its route's length) in 2 s, its way there is blocked: it gives the post up, fights where
+  it stands, and seeks none for 2 s. The 2 s count afresh whenever it begins to walk there again (after a kite, a knock
+  or a look out) or it takes another post. Out of
+  sight behind its own cover, it keeps its post. With no cover near it fights in the open: without a turn it stands off
+  and holds its fire, never circling. A target inside 6 m it walks away from at a full walk, one burst of at most 3 s,
+  out to 7 m (a Marksman's 9 and 10.5), then shoots; out of time short of that, it shoots from there. Caught (its target
+  inside 2.5 m as its burst ends, or while it may not kite) or cornered, it fights close with its fists for 3 s, its
+  post given up, and kites again only 8 s after; between 2.5 m and its ring it shoots.
 
 ## Answers to blows
 
 A foe answers as a person would, no faster and no surer, at the fight's pace. Alert and seeing a swing begin at it (the
 striker within its reach and a metre, aiming at it, and in front of it: a blow from more than 110 degrees off its facing
 is not seen coming), it waits its reaction time (13 to 22 ticks by its role and rank, a person's 220 to 370 ms) at the
-swings' pace: every swing takes three quarters of its old time ([[Combat]]), and so does reading one, 10 to 17 ticks, so
-a foe answers a swing about as often as it did. Then it decides once, by its own shares and what it is doing. A parry
+swings' pace: a player's swing takes three quarters of the swing law's time ([[Combat]]), and so does reading one, 10
+to 17 ticks, so a foe answers a swing in time as often as at the law's own pace
+([[Foes Fight With Intelligence, Not by Rushing]]). Then it decides once, by its own
+shares and what it is doing. A parry
 presses the guard 2 to 14 ticks before the blow lands, by the dice, as a person's timing wanders: within 9 (a foe's
 parry window, shorter than a player's 15) the window spans the landing, earlier it has closed and the guard only
 blocks; never later than 2 ticks before. A block raises the guard only if its window will have closed before the blow

@@ -289,7 +289,7 @@ side's colours, its pose, its heel and its footprint on the water taken from its
   the mean of the water under its bow, stern, sides and middle at its drawn size, and its slope along and across it,
   felt through its inertia at its drawn length. Off the charts the sea is deep; over shallows the swell fades as the
   water's does.
-- **Its bow.** Its bow slams when, pitching down, the crest at its stem rises over it faster than 1 m/s; each slam
+- **Its bow.** Its bow slams when, pitching down, the crest at its stem rises over it faster than 0.8 m/s; each slam
   throws a burst of spray from its bow by its way and the sea state, fading in 0.8 s, over the spray a rough sea
   throws at way.
 - **Into a turn.** It heels as `turn_heel` has it, by its swing and a ship's own way under way, 12 m/s: the Sloop 3

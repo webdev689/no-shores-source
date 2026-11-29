@@ -20,7 +20,7 @@ decision, made in the same change as its entry here.
 | `client/src/canvasSize.ts` | A canvas's drawing buffer in device pixels, from its size on the page and the screen's pixel ratio, for every page's canvas |
 | `client/src/editorPage.ts` | The [[World Editor]]'s entry point: offers the editor a fleet room, through the combat layer, when its address carries `?room=`, and the game's drawing of the captains' plates, then starts it |
 | `client/src/game/` | The game layer: the [[Game]]'s flow from arriving to landing, on foot in a node, at sea in the [[Overworld]] (its close views sizing the ship and easing its pace to its true speed, `seaLaw.ts`), the scene every drawer draws into, and the heads-up display |
-| `client/src/game/audio/music/` | The [[Music]]: the FM voice bank, the song player, the score format with its layer roles, the scores (the sea's songs and fights, each climate's, Overlook's, the story's, the boss scores and the Drowned Vale's), the recorded instruments played as voices (`sampled.ts`), and the director that plays them as danger nears, with what it hears of the game on foot and at sea |
+| `client/src/game/audio/music/` | The [[Music]]: the FM voice bank, the song player, the score format with its layer roles, the scores (the sea's songs and fights, each climate's, Overlook's, the story's, the boss scores and the Drowned Vale's), the synthesiser's own instruments and their engine (`voices.ts`, `synth.ts`), and the director that plays them as danger nears, with what it hears of the game on foot and at sea |
 | `client/src/game/audio/ambience/ambience.ts`, `player.ts`, `graph.ts` | The [[Ambience]] the game calls each frame on foot and at sea, one place sounding, and its nodes: rooms, beds' ways out and calls' chains |
 | `client/src/game/audio/ambience/scapes.ts`, `law.ts`, `places.ts`, `recordings.ts` | The eleven ambiences as data, the recording each bed and call plays, and the pure laws: place to ambience, the time of day, breathing and gusts, call gaps, crossfades, and where each call stands |
 | `client/src/game/audio/ambience/dsp.ts` | The seeded die and the filters a place's room is cut from |
@@ -37,10 +37,14 @@ decision, made in the same change as its entry here.
 | `client/src/seeded.ts` | A seeded stream of numbers in [0, 1), the same in every engine, which any layer draws from |
 | `client/src/nearFade.ts` | How a billboard (a puff of smoke, a sea fight's puff) fades softly to nothing as the eye comes within a couple of metres of it, the same in the shaders |
 | `client/src/frameGuard.ts` | A frame's work kept from stopping the frames: what one part throws is reported once and the next frame is still drawn |
-| `client/src/gameWorker.ts` | The game in a thread of its own, WebGPU on the canvas the page hands it, with stand-ins for what the page keeps ([[Game]]) |
 | `client/src/gpuForTests.ts` | A GPU for tests that draws nothing and counts what is made and not destroyed |
 | `client/src/listener.ts` | The page's one audio listener, round which the world's sounds and the ambience place theirs in one frame |
 | `client/src/keptNames.ts` | Moves what a browser kept under the game's former name (`overlook.`) to `noshores.`, once, before any page reads it ([[The Game Is Named No Shores]]) |
+| `client/src/groundGrain.ts` | The ground's tile pictures and the grain they give a surface, which the land's terrain and the islands both wear |
+| `client/src/nearest.ts` | The few nearest of many, found each frame without sorting them: the lamps lit round the eye, the marks shown over what a player can use |
+| `client/src/oklab.ts` | OKLab, the colour space whose distances are near what the eye sees, for the forge snapping to its palette and the tests that keep colours apart |
+| `client/src/shadowCache.ts` | What keeps the sun's far shadow map from frame to frame: drawn again only when what its casters draw or the view it is drawn from changes, or after a second |
+| `client/src/standIns.ts` | What a frame drew in place of what is still coming (a figure, ground, a city, plants, a hull, a sound), and whether a trip's veil may lift |
 | `client/src/elementGlow.ts` | The [[Weapon Glow]]'s colours, outline field, shader and bursts, which the figures, the first person and the fight's effects draw with |
 | `client/editor/`, `client/src/editor/` | The [[World Editor]]: its page, and the layer that paints the continents and shapes the land, in 2D, in 3D and close up, and sails the Sloop alone or, through what its page offers, in a fleet room |
 | `client/src/terrain/` | The terrain layer: the land drawn in rings round the eye on WebGPU, and the land crate's worker, for the [[World Editor]] and the game |
@@ -192,7 +196,7 @@ decision, made in the same change as its entry here.
 | `tools/meadow/` | Writes the owner's meadow sprites into the client as pixel pictures ([[Meadow]]) |
 | `tools/forgedParts.mjs` | Writes the boxes each forged prop's drawn shape fills into `content/forged/parts.json` ([[Forged Models]]) |
 | `bible/` | This vault |
-| `.github/workflows/` | CI (`ci.yml`), which runs `cargo xtask check` and on `main` then calls `rooms.yml` to deploy the accounts and the rooms when their code changed, then `pages.yml` and `site.yml` to publish the client to GitHub Pages and the site, once the rooms deployed or had nothing to, while that commit is still `main`'s head or its own run deployed the rooms, and `bot.yml` to deploy the Discord bot; actions are pinned by commit |
+| `.github/workflows/` | CI (`ci.yml`), which runs `cargo xtask check` and on `main` then calls `rooms.yml` to deploy the accounts and the rooms when their code changed, then `pages.yml` and `site.yml` to publish the client to GitHub Pages and the site, once the rooms deployed or had nothing to, while that commit is still `main`'s head or its own run deployed the rooms, `bot.yml` to deploy the Discord bot when its code changed, and `desktop.yml` to release the desktop app when what its installers are built from changed ([[Desktop App]]); actions are pinned by commit |
 
 ## The client's layers
 
@@ -207,7 +211,7 @@ Node's modules (tests may) and never uses WebGL. As the code arrives, the layers
 - **The network** speaks to the server and knows nothing of drawing.
 - **The entry points** wire them together. They wire; they do not implement ([[Small Files]]).
 
-Declared so far: `rules`, `sky`, `forge`, `textures`, `models`, `overworld` and `plus` (each imports nothing),
+Declared so far: `rules`, `sky`, `art`, `forge`, `textures`, `models`, `overworld` and `plus` (each imports nothing),
 `network` and `water` (each imports `rules` and `sky`), `terrain` and `nature` (each imports `rules`, `water` and
 `sky`), `ships` (imports `rules`, the water's sun and samples, `textures`, `plus` and `sky`), `editor` (imports
 `rules`, `water`, `terrain`, `ships`, `islands`, `city`, `layout`, `sky` and `ui`, which draws its panel and the names

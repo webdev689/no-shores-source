@@ -14,8 +14,8 @@ use crate::steer::{Ask, way_to};
 use crate::tell::aim_ready;
 use crate::tuning::{
     AIMED_SHARE, ASIDE_STRIDE, ASIDE_WEIGHT, BAND_BOW, BAND_CROSSBOW, BAND_PISTOLET, BAND_THUNDERLOCK, BAND_WEIGHT,
-    COVER_WEIGHT, DEFEND_HIDE, EYE, FLANK_WEIGHT, HIDE, KITE_OUT, NEAR_WEIGHT, PEEK, POST_GAP, POST_LEAVE, POST_RETRY,
-    POST_SEEK, POST_TRIES, REPICK, ROUTE_TRIES, RUN_FROM, SHOOT_RANGE, STEP_ASIDE,
+    COVER_WEIGHT, DEFEND_HIDE, EYE, FLANK_WEIGHT, HIDE, KITE_OUT, NEAR_WEIGHT, PEEK, POST_GAP, POST_LEAVE, POST_NEARER,
+    POST_RETRY, POST_SEEK, POST_STUCK, POST_TRIES, REPICK, ROUTE_TRIES, RUN_FROM, SHOOT_RANGE, STEP_ASIDE,
 };
 use crate::tuning::{GUARD_RESERVE, HOME_REACHED};
 use combat::fighter::Action;
@@ -294,8 +294,26 @@ pub fn hold(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Board, sight: &S
     let distance = apart(here.at(), flat(goal));
     // Near its goal it steps straight there, unless its cover stands between: then it goes round by its routes.
     if distance > POST_LEAVE || !free(here.world.blocks, here.world.terrain, here.feet(), goal) {
+        // Its way left there, counted afresh for a new post or a walk there begun again (after a kite, a knock, a
+        // look); its look out and its hiding switching on the way, between two points of the one post, go on counting.
+        // Its way there first: the routes then measure the way left along the way they just walked.
+        let way = way_to(here, goal);
+        let left = here.world.routes.way_left(here.feet(), goal).unwrap_or(distance);
+        let bow = &mut brain.bow;
+        if bow.walking_to != post.spot || bow.walked_at + 1 < tick {
+            (bow.walking_to, bow.nearest, bow.nearing_at) = (post.spot, left, tick);
+        }
+        bow.walked_at = tick;
+        if left + POST_NEARER <= bow.nearest {
+            (bow.nearest, bow.nearing_at) = (left, tick);
+        } else if tick > bow.nearing_at + Here::ticks(POST_STUCK) {
+            // Its way there blocked, it gives the post up a while and fights where it stands.
+            leave_post(brain, board, here.me);
+            brain.bow.seek_at = tick + Here::ticks(POST_STUCK);
+            return None;
+        }
         let walk = |way: f64| Ask::walking(way, 1.0, distance > RUN_FROM);
-        return Some(way_to(here, goal).map_or_else(|| Ask::facing(sight.toward), walk));
+        return Some(way.map_or_else(|| Ask::facing(sight.toward), walk));
     }
     let shooting = if brain.bow.peeking {
         fire(brain, here, board, sight, has && !hurt, true, aim)

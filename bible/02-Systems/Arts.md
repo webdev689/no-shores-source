@@ -157,17 +157,16 @@ asks for a cast, and how each spell looks.
 - **Worn and kept.** A character wears one Art, Storm from the start, and keeps for each Art a Core (three slots,
   each holding a fragment's place in its Art's list or nothing), a level from 1 to 5, XP toward the next and the
   fragments it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
-  empty, one from before levels owns what its Cores held, and a broken one is made whole on reading ([[Gear]]).
+  empty, one from before levels owns what its Cores held
+  ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
+  on reading ([[Gear]]).
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a fragment of the
-  player's choice owned at each rise; the faction also sells fragments ([[Factions]]). The level weighs every spell:
-  its harm and healing, and how long it and everything it gives lasts (the Sunwell, the Duskraven and Dusk Daggers;
-  Haste, the Crits and the veil; Arc Lash's Charge, the Expose that Dusk Daggers, Searing and the Duskraven's bolts
-  give, the Sunwell's Linked linger, Overload's Expose with a Charge, and the seconds each fragment adds), at 0.6 of
-  the numbers below at level 1 up to the numbers below at level 5. A spell keeps its Art's
-  shares and Core from its cast: a spell still out after a swap keeps the Core of the Art that cast it, and Linked
-  heals by the share of the Sunwell that gave it, even after its caster leaves. The cards show each number with the
-  worn Core folded in, and a fragment's words name its seconds at the level worn. A Test Ground player starts every
-  Art at level 5 owning every fragment.
+  player's choice owned at each rise; the faction also sells fragments ([[Factions]]). The level weighs every spell's
+  harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
+  below at level 5 ([[Factions]], "Power by level"). A spell keeps its Art's shares and Core from its cast: a spell
+  still out after a swap keeps the Core of the Art that cast it, and Linked heals by the share of the Sunwell that gave
+  it, even after its caster leaves. The cards show each number with the worn Core folded in, and a fragment's words
+  name its seconds at the level worn. A Test Ground player starts every Art at level 5 owning every fragment.
 - **A room without Arts.** A room told to forbid them (`Room::forbid_arts`), as the prologue's wreck's is
   (`Room::story_wreck`), takes no cast and charges nothing, a kill's share included; no fragment of a Core works; a blow
   in an Art's element is no more than another; and the player's gear says Art 0, its Anima and Tenets empty.
@@ -354,7 +353,8 @@ The numbers are an Art's at level 5.
   second, edges it on alternate strikes and shakes it a pixel either way, and a foe throws 24 Volt sparks a second.
   Hasted lights the figure's edge in Volt, its light on the outline and its blue a pixel in, held still: no flicker,
   so it asks nothing of reduced motion. A figure both Charged and Hasted shows each.
-- **The birds** are drawn by the [[Sprite Forge]] in Blender (`artbirds.py`), each beat as light alone, which the
+- **The birds** are drawn by the [[Sprite Forge]] in Blender (`artbirds.py`,
+  [[The Arts' Birds Are Forged in Blender]]), each beat as light alone, which the
   page turns into its element's four steps, so a bird shows in whatever element its caster's Art is. Each is drawn in
   the forge's five views and turned to the eye as a figure is (eight directions, three of them mirrored), Dawnflare's
   by the way it flies and Duskraven's by its caster's aim; at its flight's end Dawnflare keeps the way it flew.

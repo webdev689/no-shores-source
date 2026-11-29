@@ -31,3 +31,4 @@ status: in force
 - A Boss that leashes goes back to its first phase as it heals, and the foes it called fall, so the next attempt is a
   fresh fight.
 - A garrison foe whose search finds nothing walks back to its post as after a leash, healing, and stands idle there.
+- Claude's numbers, not the owner's: the Miniboss's ×0.8 and the leash's 50 m.

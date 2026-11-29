@@ -143,8 +143,9 @@ number is one of [[Gear as Claude Shapes It]].
   before its last three 5 fragments and 10 of the resource, and its last three upgrades (every upgrade of an armour
   piece) 6 Essence each, an Atheric's 8 and a Breach's Legendary armour's 7; an Atheric's own, 2,500 Aurem, 4
   fragments, 10 of the resource and 1 Essence, so an Atheric never costs less of anything to finish than a Legendary
-  ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
-  gathered at its island's nodes, each drawn as the resource itself
+  ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass Is Claude's, After Destiny 1 Vanilla]],
+  [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
+  gathered at its island's nodes, each drawn as the forge's picture of the resource
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
   one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]).
@@ -161,7 +162,8 @@ number is one of [[Gear as Claude Shapes It]].
   and is refused while none of them can grow
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]).
 - **Level and Prestige.** XP alone reaches level 20. Past it, the Prestige of the four armour pieces worn sets the
-  level, to 30. A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
+  level, to 30 ([[Prestige Stays as Built, With a Costly Infusion]]).
+  A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
   from Hard, [[Breaches]]), an Atheric 21 to 30, each climbing by equal steps over its upgrades, however many its
   grid holds (a ship's guns five, armour three).
 - **Attack and Defense.** A Legendary weapon's Attack climbs from 248 to 300 over its upgrades, an Atheric's from
@@ -212,8 +214,10 @@ number is one of [[Gear as Claude Shapes It]].
   Test Ground) it is kept as an item found as itself is: in its slot's nine, else the vault, else the mail ("Items as
   themselves", "The mail"). The loot feed tells it as every new item, once it is the player's. A Vestige still
   opens below its colour as above, so a Magic one may open Normal. A Normal Vestige a save already holds is kept and
-  opens as before. A package is Rare or Legendary and a week's clear Legendary or Atheric, so neither ever rolls one.
-- **Names** ([[Everything Carries a Set Name, and Perks Roll by Pool]]). Every rolled armour piece and weapon is named
+  opens, to Normal or now and then Magic. A package is Rare or Legendary and a week's clear Legendary or Atheric, so
+  neither ever rolls one.
+- **Names** ([[Everything Carries a Set Name, and Perks Roll by Pool]],
+  [[The Set Names Stand as Claude Drafted Them]]). Every rolled armour piece and weapon is named
   by its set and its kind's word: "Portwatch Helm", "Wreckborn Sword and Shield" (`itemName`). Its set is the one its
   look is drawn in, before the forge's fallbacks: each look of each content carries its set's name in
   `content/gear/looks.json` (an armour set and the weapon metal of one look share it, the Breach's daedric is the
@@ -524,7 +528,8 @@ DFO's spoils ([[Pick - Loot Drops]]).
   page stops showing it, a Vestige among them goes to the mail, and an item is kept as an item found as itself is
   ("Items as themselves"), never lost. A Vestige or an item still lying as its player leaves the room goes the same
   way ("The mail"). An item flies and settles as a Vestige does, thrown or poured (`Dropped::Item`).
-- **Ammo full.** A box walked onto at full ammunition stays where it lies. The share kept is the character's own, worn
+- **Ammo full.** A box walked onto at full ammunition stays where it lies
+  ([[A Full Ammo Box Says Ammo Full]]). The share kept is the character's own, worn
   Ranged weapon or not: one with only Melee worn and a full share leaves the box, and one whose share is short takes it.
   The page works this out from what it holds (where the player stands, their drops and the share of ammunition kept) and
   says "Ammo full" on the player, once each time they step within reach of such a box at rest, never again while they
@@ -568,8 +573,9 @@ DFO's spoils ([[Pick - Loot Drops]]).
   - **Landing burst.** As it settles, a flash at it, a star of cells, and a ring spreading 1.5 m on the ground about
     it (ammunition's 0.8 m, pale and half as bright), both gone in 0.7 s; a drop told of already at rest does not
     burst. It lands with a sound in its rarity's weight, from the game's own recordings: ammunition's thud alone
-    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a tubular bell for a
-    Rare (`music.bell`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The rest").
+    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a small bell struck
+    for a Rare (`breach.bell.wake`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The
+    rest").
   - **Pillar.** Once settled, a pillar of light rises from its top over 0.4 s, a white heart in its colour's body
     with a dim edge, its light stepping down to its tip as a glint climbs it: Normal 1.4 m, Magic 2 m, Rare 3 m,
     Legendary and Atheric 4.5 m, pulsing; ammunition's 0.6 m, pale and half as bright. No end is flat: its foot fades
@@ -671,7 +677,7 @@ the factions' counters are in [[Factions]].
   content's set look and set name and rolls its traits, like every other Legendary ("Names" above). The Atherics are
   named, as every Atheric is. Why: the owner's "Everything recieves set names" and "Atherics remain unique" leave
   only Atherics their own names, so a vendor's Legendary is rolled as a drop's is (Claude's call, in
-  [[Gear as Claude Shapes It]]). They are sold
+  [[Gear as Claude Shapes It]]; [[Claude Finishes the Gear Calls on Its Own Word]]). They are sold
   from level 20 as a faction's are (his screen dims them "From level 20" below it). **Shapes** come only from the
   week's Abyss content ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]): the
   week's Abyss Dungeon's first clear pays 10 (`gear::clears`, [[Activities]]), and no kill gives any. A player holds

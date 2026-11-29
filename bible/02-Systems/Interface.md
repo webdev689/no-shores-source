@@ -223,6 +223,7 @@ code:
 # Interface
 
 The game's screens wear Enhanced Plus, DFO's own interface, brought over and adapted ([[Pick - Enhanced Plus UI]],
+[[The Gear Screens Follow Destiny, on Enhanced Plus]],
 [[The Ship Is Managed and Walked From the Sea's Panel]]): carved stone and brass, so every surface reads as one stone.
 Its words call a ship "it" ([[Ships Are It, Not Her]]), and the sea wears it too
 ([[The Sea's Screens Wear Enhanced Plus]]). The game draws every screen itself, and by the owner's word no HTML is laid
@@ -354,9 +355,9 @@ below).
   ones Pixelify lacks. It gives way to the fight's display as that says it shows, and to the dialogue box while a named
   speaker's words are up (`speaking`).
 - **The menu.** The menu's frame (its tabs, the account's mark, the banner, the footer and the world dimmed behind
-  it), the Character, Inventory, Ship, Social and Settings pages and the pages to come, an item's page, the hover card,
-  the holds and their bursts, what the player gains and the company on the heads-up display are one layer of the game's
-  drawing (`startGearWindow`).
+  it), the Character, Inventory, Journal, Compendium, Ship, Social, Guild and Settings pages, an item's page, the hover
+  card, the holds and their bursts, what the player gains and the company on the heads-up display are one layer of the
+  game's drawing (`startGearWindow`).
 - **A page of the menu** is a function of what the menu gives it (`MenuContext`) answering its nodes each frame: the
   gear and the way to ask of it, the pictures, the room its body leaves, the menu's sizes on this screen, the holds,
   the one hover card (shown beside a press while the pointer is over it or the keys gave it the focus, floated over
@@ -367,12 +368,12 @@ below).
   worn Art's screen, Appearance and the keepers' screens with the vault are drawn pages too; the Art's, Appearance and
   every station's (a keeper's, the Harbourmaster's, the board's) stand to the body's edges, the Art's scene a live
   picture the game paints a step at a time, and the figures, the horse and the keepers drawn from the forge's pixels,
-  kept whole. A page that needs no gear (Ship, Social, Settings and the pages to come) takes only the interface, the
-  room, the sizes and the holds (`PlainContext`); Social and Settings keep what the accounts answered while they show,
-  asked again each time they open, and the Roster takes Escape's step first while its panel or a player's details are
-  open. The page's own services a screen asks for are `ui/page.ts`: a link opened in a new tab, the address left or
-  loaded again, words copied, a file saved or opened from the player's chooser, a yes or no asked in the browser's
-  dialog; each borrows the page for a moment, and nothing of them is drawn interface.
+  kept whole. A page that needs no gear (the Journal, the Compendium, Social, the Guild and Settings) takes only the
+  interface, the room, the sizes and the holds (`PlainContext`); Social and Settings keep what the accounts answered
+  while they show, asked again each time they open, and the Roster takes Escape's step first while its panel or a
+  player's details are open. The page's own services a screen asks for are `ui/page.ts`: a link opened in a new tab, the
+  address left or loaded again, words copied, a file saved or opened from the player's chooser, a yes or no asked in the
+  browser's dialog; each borrows the page for a moment, and nothing of them is drawn interface.
 - **The story's screens** are layers of their own, each where the page stood it: the tap to start over everything,
   the cinema's screen (its veils, bars, darkening, flash, title, prompt, skip and loading screen) over the HUD and the
   menu, a boss's nameplate, the dialogue box and the barks over heads under every other layer, and the
@@ -425,7 +426,7 @@ below).
 - **Read and driven headless.** The interfaces that hear a page's canvas (the game's, the World Editor's, the Test
   Ground's panels) are listed by `__ui()`, on the page or in the game's worker (`ui/seen.ts`): each node shown with an
   id, words or a label, its box clipped to what shows, in the page's CSS pixels, and whether it presses, is disabled or
-  has focus. The picture driver finds words and ids through it, as it once read the page's HTML ([[Toolkit]]).
+  has focus. The picture driver finds words and ids through it ([[Toolkit]]).
 
 ## How it works
 
@@ -449,7 +450,8 @@ below).
   from the top left, an engraved line and a dark lip, with a brass fitting and its rivet at each corner. It reaches
   6 px outside its box, so it takes no room.
 - **The palette** names each tone for what it is: the stone from lit to dark, the brass from lit to dark, the grounds
-  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals.
+  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals
+  ([[The Bars and the Fight Wear the Plus Kit]]).
 - **Emblems and marks** are our own pictures, drawn pixel for pixel in the palette and shown at whole multiples: the
   Grey Tithe's balance in grey stone, by faction number (a friendly ship's plate bears none), on
   ships' plates (a foe's plate shows its level there instead); an Elite's brass chevron and a Miniboss's two.
@@ -623,7 +625,7 @@ below).
   one whose head the place's blocks or its land hide (`landBlocks`, the line tried every 2 m, only for a foe that could
   show a plate or take the cone): a plate showing goes once its line has stayed blocked 0.15 s, one not showing stays
   hidden from the moment it is; seen again it comes back at once. It is whole as near as 12 m through a 60 degree lens
-  and shrinks as its figure does farther off, never growing, its name never under 9 px.
+  and shrinks as its figure does farther off, never growing, its words never under the face's 11 px.
 - **A blow's words** stand where the blow met the body, in the face at 22 px with no box and a hard 2 px outline,
   thrown the way the stroke's blade went, its near edge 28 px from the blow (a crit's and a kill's 56; a number with
   no stroke one side and the other in turn), and kept on the screen. Each pops
@@ -715,7 +717,7 @@ below).
   left, as the notices are; at its head the moment's name in faint capitals beside a small brass diamond, over a rule;
   then a row a control, its keys on small caps in a column of their own, right-aligned so the words beside them line up,
   each control its first key or button as bound now (the sheet has the rest); and last All controls under a rule of its
-  own, its words faint. A key stands on its 17 px cap; an arrow key is drawn on its cap; a mouse button is drawn as a
+  own, its words faint. A key stands on its 16 px cap; an arrow key is drawn on its cap; a mouse button is drawn as a
   small pixel mouse with that button lit in brass, the wheel, a side button or a drag (the mouse with a two-headed
   arrow) likewise, a texel a pixel and edged dark (`keyIcons.ts`). While the pad was the last thing played, the strip
   shows the pad's buttons drawn instead (`padIcons.ts`), a stick's ways as the stick with those ways lit, and the pad's
@@ -886,10 +888,10 @@ goes; only its numbers wait for it. It opens with a short stepped rise; the worl
 the game's keys and the HUD under it rest, and the focus stays within it, marked in white. Its window is modal: Tab, the
 arrows and the pad walk only its presses, and Enter presses nothing under it; Escape or the pad's B steps back. A
 focused press that goes (dismantled, worn, sold, moved) gives the focus to the one beside it, else to the chosen tab. On
-a screen past 1440p the menu, its cards and the HUD's words stand at twice their size, the 1280 by 720 layout doubled.
-Escape steps back: a page's own step first (the Roster's panel, a player's details), then an item's page, then a slot's
-flyout, then the Art's screen, then the menu; with the room lost none of those is shown, and it closes the menu. A tile
-the focus is given back to (an item's, the Art's diamond) is forgotten once it has it. Gear shows as the
+a screen past 1440p the HUD's words stand at twice their size; the menu and its cards keep the 1280 by 720 layout's
+sizes. Escape steps back: a page's own step first (the Roster's panel, a player's details), then an item's page, then a
+slot's flyout, then the Art's screen, then the menu; with the room lost none of those is shown, and it closes the menu.
+A tile the focus is given back to (an item's, the Art's diamond) is forgotten once it has it. Gear shows as the
 player's room last sent it ([[Gear]]), built again only when that is new or the player moves within the menu, and
 never while a press is held. Each press is an ask the room answers.
 
@@ -942,7 +944,8 @@ never while a press is held. Each press is an ask the room answers.
   it may carry, toward the figure, upward from each side's two lowest slots, moved back inside the screen wherever it
   would run off it, at every size; a click there wears one, and F held over one dismantles it. A flyout closes once the
   mouse is off its slot and itself, a strip over the gap between them keeping it while the mouse crosses, or on a click
-  or Escape; a key's focus in it goes back to its slot.
+  or Escape ([[The Slot Grid Closes Off Hover, and the Inventory Shows Only Held Stacks]]);
+  a key's focus in it goes back to its slot.
 - **The Mount slot** ([[Horses Are Items Worn in a Mount Slot]]): the horse worn, its picture the horse in its coat
   from the side as the forge draws it, or a horse's head in grey while none is worn. Its flyout lists the horses
   carried, worn with a click and never dismantled (their cards offer no hold), and beside them BARDING, counting those
@@ -1024,7 +1027,8 @@ never while a press is held. Each press is an ask the room answers.
   take it out (at the vault's counter), and, held, dismantle it (never a horse, on its
   page, its vault cell or its flyout).
 - **Inventory.** Aurem and the Shapes held along the top, each named under its count; under it the Vestiges carried,
-  "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand, an empty place a dark Vestige, a
+  "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand
+  ([[The Inventory Keeps Vestiges, Holds Charge, Gains Show and the Menu Sounds]]), an empty place a dark Vestige, a
   click opening one at the Mage; then shelves, each counting what it holds: Consumables, and Materials, the Weapon and
   Armor Fragments and Essence first, then the islands' resources, then the ship's Timber, Canvas, Iron and Heartwood
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). Each shelf
@@ -1280,15 +1284,16 @@ chosen by pure rules (`combat/worldCues.ts`):
   foe turning alert, and the player standing again. A drink's heal plays the same sound as standing again, as the
   health comes: there is no drinking sound.
 
-Each is heard through a panner (equal power, none past 40 m), the listener at the player's head in either view, facing
-the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A fight's sounds are
-whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too, whole within 2 m at
-two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World volume passes
-through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest gives way to a
-nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to 4% in pitch. A
-figure first seen makes no sound for what it was already doing. In the game they play through the interface's engine at
-the World volume, beside the interface's in Settings (80% at first); nothing new plays while a menu is open on foot or
-the page is hidden, and nothing at sea but on a boarded deck.
+Each is heard through a panner (equal power, none past 40 m; a cue heard whole, as a
+Breach's toll and bells or an encounter's gong, to 160 m and never cut short), the listener at the player's head in
+either view, facing the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A
+fight's sounds are whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too,
+whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
+volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
+gives way to a nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to
+4% in pitch. A figure first seen makes no sound for what it was already doing. In the game they play through the
+interface's engine at the World volume, beside the interface's in Settings (80% at first); nothing new plays while a
+menu is open on foot or the page is hidden, and nothing at sea but on a boarded deck.
 The Test Ground makes its own sound at full volume on the first click into its view.
 
 ## At a dungeon's entrance
@@ -1552,7 +1557,7 @@ afresh), the prologue (`noshores.prologue`, played or cleared) and where it logs
 storm for a new character and one past it arrives where it left ([[Game]], "Arriving"). A character in the first slot
 with no look on the accounts, while the browser keeps one, has that look sent once (`PUT /v1/characters/look`), and
 the helm's creation keeps each look it makes with the character too. What the page keeps by account (the lore, the
-quests' begins) is kept by account and character (`keptFor`: the first slot's under the account alone, as before).
+quests' begins) is kept by account and character (`keptFor`: the first slot's under the account alone).
 
 **Switch character** stands in Settings above Exit to Menu, online alone, held as it is: it marks the tab
 (`noshores.characters.open`) and loads the page at its title, and the page loaded again opens the character screen at

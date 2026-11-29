@@ -45,6 +45,12 @@ pub struct Bow {
     pub turn_at: u64,
     pub seek_at: u64,
     pub closing: bool,
+    /// Walking to its post: which post (its spot), the least way left it has come to, when it last came that much
+    /// nearer, and the last tick it walked there.
+    pub walking_to: [f64; 3],
+    pub nearest: f64,
+    pub nearing_at: u64,
+    pub walked_at: u64,
 }
 
 /// An aimed shot as it leaves a foe's own weapon along `bearing`, its line `ahead` long: faster than a plain one, an

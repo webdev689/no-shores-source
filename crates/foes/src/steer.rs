@@ -8,12 +8,18 @@ use crate::senses::Here;
 use crate::tuning::{CLEAR, SPACING, SPACING_PACE, SQUARE, TURN, WALK_FACE};
 use combat::sight::{apart, bearing, off, turned, wrap};
 use combat::{CombatInput, Intent};
-use movement::blocks::wall_ahead;
+use movement::blocks::{slide, wall_ahead};
 use movement::step::{CLIMB_SQUARE, square_into};
 use movement::{Block, Body, Controls, Mode, TICK_SECONDS, TUNING};
 
 /// How far wider than the rules' square a foe looks to keep off a wall it is not to climb, in radians.
 const WIDE_OF_SQUARE: f64 = 0.02;
+/// How long a foe whose step bent round a wall bends that side first, seconds.
+const BEND_HOLD: f64 = 0.5;
+/// The share of its step a step must make not to be stalled.
+const MAKES: f64 = 0.45;
+/// How far along a turn a stalled foe looks for the side its way frees first, metres.
+const PROBE: f64 = 0.5;
 
 /// What a foe's thinking asks of its body and its arms this tick.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -153,6 +159,64 @@ fn off_edge(here: &Here<'_, '_>, share: [f64; 2], run: bool) -> bool {
     here.fighter.body.mode == Mode::Ground && here.world.routes.drops(feet, to)
 }
 
+/// The move a foe makes when the rules would leave it short: they slide a body along a wall an axis at a time, so a
+/// step square into a wall, along one into a corner it grazes beside its way (a dungeon's solid, a Breach's block), or
+/// pushed there by an ally at the same narrow gap, makes under nearly half its step. It then lets its allies' push go
+/// and goes its own way, or that way bent by the least of up to a quarter turn, by twelfths of a half turn, that makes
+/// nearly half its step or more and walks off no edge, the side its way frees within half a metre first; bent in the
+/// last half second, it bends that side first while that side has any way, so along a wall, its way leaning back as it
+/// goes, it keeps on round rather than turning back. With none it moves as asked. A foe still turning to face its way,
+/// moved only by the push, is left as it is.
+fn unstalled(brain: &mut Brain, here: &Here<'_, '_>, ask: &Ask, wish: [f64; 2], share: [f64; 2]) -> [f64; 2] {
+    let body = here.fighter.body;
+    let Some((way, _)) = ask.way.filter(|_| body.mode == Mode::Ground) else { return wish };
+    if ask.walk_facing && off(brain.heading, way) > WALK_FACE {
+        return wish;
+    }
+    let length = libm::sqrt(share[0] * share[0] + share[1] * share[1]);
+    let pace = if ask.run { TUNING.run } else { TUNING.walk } * TICK_SECONDS;
+    // Half its step, less a margin: square to a wall a step bent a sixth of a half turn makes half exactly, so a hair
+    // of lean in its way would choose its side for it each tick.
+    let makes = |[x, y]: [f64; 2], edge: bool| {
+        let (moved_x, moved_y) = slide(here.world.blocks, here.world.terrain, &body, x * pace, y * pace);
+        apart([body.x, body.y], [moved_x, moved_y]) >= MAKES * length * pace
+            && !(edge && off_edge(here, [x, y], ask.run))
+    };
+    // The step asked was found walking off no edge (`held`).
+    if makes(share, false) {
+        return wish;
+    }
+    let tick = here.tick();
+    let toward = |turn: f64| [libm::sin(way + turn), -libm::cos(way + turn)];
+    let bend = |side: f64, at: u32| side * f64::from(at) * core::f64::consts::PI / 12.0;
+    // Its own way free once it has slid PROBE along a turn: the side a wall's near end lies.
+    let frees = |turn: f64| {
+        let [x, y] = toward(turn);
+        let (probe_x, probe_y) = slide(here.world.blocks, here.world.terrain, &body, x * PROBE, y * PROBE);
+        let probed = Body { x: probe_x, y: probe_y, ..body };
+        let [own_x, own_y] = toward(0.0).map(|along| along * length * pace);
+        let (moved_x, moved_y) = slide(here.world.blocks, here.world.terrain, &probed, own_x, own_y);
+        apart([probe_x, probe_y], [moved_x, moved_y]) >= MAKES * length * pace
+    };
+    let held = brain.bent.filter(|&(_, until)| tick < until).map(|(side, _)| side);
+    // Bent of late it keeps that side; else of two turns alike, the side its way frees first.
+    let first = held.unwrap_or_else(|| if !frees(bend(1.0, 2)) && frees(bend(-1.0, 2)) { -1.0 } else { 1.0 });
+    let turns: Vec<f64> = match held {
+        Some(side) => (1..=6).map(|at| bend(side, at)).chain((1..=6).map(|at| bend(-side, at))).collect(),
+        None => (1..=6).flat_map(|at| [bend(first, at), bend(-first, at)]).collect(),
+    };
+    let Some(turn) =
+        core::iter::once(0.0).chain(turns).find(|&turn| makes(toward(turn).map(|along| along * length), true))
+    else {
+        return wish;
+    };
+    if turn != 0.0 {
+        brain.bent = Some((turn.signum(), tick + Here::ticks(BEND_HOLD)));
+    }
+    let whole = libm::sqrt(wish[0] * wish[0] + wish[1] * wish[1]);
+    toward(turn).map(|along| along * whole)
+}
+
 /// The intent an ask comes to: the heading turned toward what it faces, the move made relative to it.
 #[must_use]
 pub fn controls(brain: &mut Brain, here: &Here<'_, '_>, ask: &Ask) -> Intent {
@@ -185,6 +249,9 @@ pub fn controls(brain: &mut Brain, here: &Here<'_, '_>, ask: &Ask) -> Intent {
     let share = if whole > 1e-9 { [wish[0] / whole * length, wish[1] / whole * length] } else { [0.0, 0.0] };
     let held = length > 1e-9 && off_edge(here, share, ask.run);
     let length = if held { 0.0 } else { length };
+    let wish = if length > 1e-9 { unstalled(brain, here, ask, wish, share) } else { wish };
+    let whole = libm::sqrt(wish[0] * wish[0] + wish[1] * wish[1]);
+    let share = if whole > 1e-9 { [wish[0] / whole * length, wish[1] / whole * length] } else { [0.0, 0.0] };
     // Faced near square into a wall too high to grab that its step makes no way into, the rules would take hold of
     // it; only a crossing climbs, so this tick it looks just wide of square, and moves on as asked.
     let yaw = climbs_ahead(here, brain.heading, share, ask.run).map_or(brain.heading, |into| {

@@ -11,6 +11,11 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
+- #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
+  back to it
+- #278 Foes answer every blow, the Breach has a burning sky and music of its own, and the bible matches the code
+- #292 Hand-off: #285 merged and deployed
+- #293 Windows unfold and fold, as DFO's do
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -38,7 +43,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
   Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
-- **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones.
+- **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
+  Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
@@ -132,6 +138,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   browser's console (F12) the next time a frame throws (`FrameGuard` logs each error once) or a public event is not
   drawn (it names the meshes that failed); when walking or sprinting fails to happen on demand.
 - **The DFO Pick rows** for heraldry and for halls, works and decor: `proposed` until the owner approves them.
+- **The R2 bucket's own domain**: `noshores.online` is on Cloudflare, and the forge's renders are to use a name under
+  `daggerfalljs.dev` ([[The Forge's Renders Will Use daggerfalljs.dev]]); which the bucket takes is the owner's to say
+  ([[The Network Is Made Smaller and Readied for WebTransport]]).
 - **The keepers' two devices** (#282's audit): on the map each keeper wears their stall sign's device (a star, an
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
@@ -148,6 +157,25 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **#278, tested offline only** (an independent audit of the foes', the sky's and the music's changes, each finding
+  fixed; CI passed on cf117e06b, before the foes' third round):
+  - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
+    the Mending, and each answers. The Mending's Penitents answer no blow by its rules, and a foe under a ledge it
+    cannot climb waits beneath a player on it: if the owner's report meant either, it is theirs. The gate's ground is
+    baked as the zone room opens, one tick of 24 ms natively, unmeasured as WebAssembly.
+  - The Breach's sky: pictured headless, not seen on a real GPU; its frame cost unmeasured (the probe cannot reach a
+    run). Embers show only behind the run's pieces; the court's throne crystals poke into the interface (before this
+    change); a far piece over the horizon line still fades to the band in front of a black crag.
+  - The Breach's music: measured offline, heard by no one. The renders of each piece's first 30 s are not in the repo:
+    `node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them. The measure moves about 0.1 dB run to run
+    (the noise starts at random offsets). The 21 music picks' files stay on R2, referenced by nothing. The songs'
+    highpass (`songPlayer.ts` `makeFloor`) reads its Q as decibels as the lowpasses did, a small peak at its corner,
+    left as fixing it moves every family's loudness.
+  - Left for want of a statement to link: [[Attack Visuals Go Beyond the Limits]] from Arts and
+    [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from Lore.
+  - Dialogue's setting kept with the account: not run on D1 or in a deployed game; a pace kept only in a browser
+    reaches the account at the player's next change. Unmeasured since the bake grew: Server's 0.17 s median room
+    opening and its patrol file's 1.6 MB.
 - **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
   not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
   at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
@@ -405,13 +433,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the ship (the trip takes the door's point already, `SeaBack`); pictures of the landfall offer, E's prompts and
   washing up, in the game itself.
 - **The sea**: the fleet room has no burst (`crates/protocol/src/fleet.rs` sends `boost: false`); no ship opens its
-  cabin yet, and the Tithe Ram has no ram bow ([[Hulls]]); quays, and the land a fight is fought over;
-  [[Pick - Sailing and Naval Combat]]'s step 3 still lists boarding and crew as waiting; merchantmen, bounties, public
-  events and fleets at sea ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). Before any gear has come a tier's
-  seas show open, the server still refusing them. Unexplained: one voyage in
-  contested water held a ship in sight 89 s; under a player's fire a Frigate lasts about 5% longer than a Sloop of its
-  rank. Ships start and stop at 60 m/s at once; a ship behind an island still wears its mark; a ship's aim moves with
-  the eye in uneven steps when the room's answers come unevenly.
+  cabin yet, and the Tithe Ram and the Fluyt wait on the owner's "Not yet" ([[Hulls]]); quays, and the land a fight is
+  fought over; merchantmen, bounties, public events and fleets at sea
+  ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). Before any gear has come a tier's seas show open, the server
+  still refusing them. Unexplained: one voyage in contested water held a ship in sight 89 s; under a player's fire a
+  Frigate lasts about 5% longer than a Sloop of its rank. Ships start and stop at 60 m/s at once; a ship behind an
+  island still wears its mark; a ship's aim moves with the eye in uneven steps when the room's answers come unevenly.
 - **The ships' manifest** (660 KB) is imported by the client and embedded whole by the room: load each deck on its own
   before more ships join. A change to the shared builder is checked by rebuilding each published ship and comparing
   its dry-run mesh hash with the manifest's.

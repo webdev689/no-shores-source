@@ -37,7 +37,8 @@ status: in force
 - Every objective a player is on shows a waypoint on the compass, on land and at sea, wherever the player stands.
 - Far from it, the waypoint points at the next leg of the way: at sea, the landing of the objective's zone; in a
   social space or another land zone, across the water at that landing, the tracker saying to hold M to return to the
-  ship; in a zone whose gate leads to it, the gate; in its own zone, the objective.
+  ship; in a zone whose gate leads to it, the gate; in its own zone, the objective. Replaced in part by
+  [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]: the leave is held on N, not M.
 - An objective with no single place points at the nearest place it can be done.
 - An objective that can be done anywhere shows no waypoint, and the tracker says it can be done anywhere.
 - The waypoint shows its distance under its mark: metres, or kilometres at sea.

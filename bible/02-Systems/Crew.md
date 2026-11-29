@@ -91,7 +91,7 @@ Each post changes how it plays in a fight, its officer's strength times (`ship::
   faction's counter offers none.
 - **Taken**: a boarded deck won, each boarder rolls for its captain's officer to join them (`recruit::taken`): a
   Minor's 3%, a Major's 5%, an Elite's 10% (Seasoned), a Miniboss's 18% and a Boss's 30% (Veteran), at its level,
-  each times the sea's tier's reward (half again at Elite, twice at Abyss).
+  each times the sea's tier's reward, which leaves them as they are: the one sea sails at Normal ([[Activities]]).
 
 ## In the browser
 

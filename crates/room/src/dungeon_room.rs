@@ -420,6 +420,9 @@ fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Option<Cache> {
 }
 
 #[cfg(test)]
+#[path = "answer_tests.rs"]
+mod answer_tests;
+#[cfg(test)]
 #[path = "dungeon_room_tests.rs"]
 mod dungeon_room_tests;
 #[cfg(test)]

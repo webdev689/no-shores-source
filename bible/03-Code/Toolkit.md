@@ -11,7 +11,8 @@ code:
 # Toolkit
 
 How Claude uses the co-dev's toolkit in `tools/claude-toolkit/` ([[The Co-Dev's Toolkit, Whole]]). `CLAUDE.md` says
-when to install it and what each session does at its start and end; this note says how to use each tool.
+when to install it and what each session does at its start and end; this note says how to use each tool
+([[CLAUDE.md Points Into the Bible]]).
 
 ## Running the kit
 
@@ -116,8 +117,8 @@ when to install it and what each session does at its start and end; this note sa
 
 ## Workers
 
-Work that fans out goes to headless workers, each in its own git worktree. Workers run only targeted checks; the
-controller runs the one full check after merging.
+Work that fans out goes to headless workers, each in its own git worktree. Workers run only targeted checks; CI runs
+the one full check on the pull request.
 
 - Start one detached, `setsid nohup bash tools/claude-toolkit/workers/run-worker.sh <worktree> <brief> >/dev/null 2>&1
   </dev/null &`, and wait on it with `tools/claude-toolkit/workers/wait-worker.sh <name>` (Bash, in the background,

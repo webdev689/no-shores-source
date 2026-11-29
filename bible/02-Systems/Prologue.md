@@ -457,7 +457,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   only once they have struck him since. The throw overboard is framed so Thule and his crier stand on the view on any
   screen, a tall one from further back.
 - **Played** by `WreckRun` as `Foot` plays a node: the walker and the fight in a room of the game's own, in the rooms'
-  worker as alone a node's is ([[Game]], "The room for playing alone"), on the layout's blocks over open sea
+  worker as alone a node's is ([[Game]], "The room for playing alone";
+  [[The Wreck's Room Runs in the Rooms' Worker Too]]), on the layout's blocks over open sea
   (`RoomThread.openOverSea`: its foes' navmesh is the wreck's ground alone, so every wave fights and Thule strikes),
   its navmesh baked and its ticks run off the game's frame; the fight's marks drawn by the view on foot. What the run
   asks of the room (a wave's foes, the boarder, Thule, the crew, the arms, a checkpoint, a heap) is answered a moment
@@ -585,7 +586,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     of the menu's foot, over the menu and clear of its tiles and labels (`TaskTracker.inMenu`). The rest of the
     display stays under the menu, as on foot.
 - **The story's room.** Its room is told to play the story (`Room::story_wreck`): the player has no Art until the
-  wisp gives them the Storm (`Room::story_storm`), so until then no ability bar shows and no cast is taken; every
+  wisp gives them the Storm (`Room::story_storm`,
+  [[The Player Has No Art in the Prologue]]), so until then no ability bar shows and no cast is taken; every
   player wakes there, or joins, with no Melee weapon or armour carried or worn (the vault's kept), wearing the story's
   steel (torso, arms and legs, no helm), and at 55% of their health at most, the ram's harm (`WOKE_HEALTH`), once,
   however often the story is told; the story's sword and shield, a Normal Sword & Shield of level 1, and its bow, a
@@ -627,11 +629,11 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
 - Every ship is a Sloop by the naval rules, whatever is drawn: the Brig's guns and hull are the Sloop's in the fight.
 - Thule's ship is drawn as the Frigate, without the Tithe Ram's iron ram bow ([[Hulls]]): the Tithe Ram is not built.
 - The look and whether the story was played are kept with the character, and in the browser for a page with no
-  accounts. A character from before the four keeps only what its rooms wrote: a body kept before the story was is past
-  it, as the rules read it.
+  accounts. A character kept with no story keeps only what its rooms wrote, and the rules read it as past the
+  prologue.
 - The story's songs are written to its beats' lengths, not timed to their moments: a song begins on the director's
   bar line, so a moment can fall up to a bar from its music.
-- The decks are boxes half a metre across: a deck's camber and the slope of its sheer are steps of 5 cm, a mast or a
+- The decks are boxes laid in 0.3 m squares: a deck's camber and the slope of its sheer are steps of 5 cm, a mast or a
   gun inside its deck is walked through, and its hatches are walked over.
 - The heaps are not in the foes' navmesh: a foe that runs at one stops against it until it clears.
 - The sea fight has no touch controls.

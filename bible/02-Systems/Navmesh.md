@@ -15,6 +15,7 @@ code:
   - crates/navmesh/src/contours.rs#build
   - crates/navmesh/src/poly.rs#build
   - crates/navmesh/src/locate.rs#Mesh
+  - crates/navmesh/src/locate.rs#scan
   - crates/navmesh/src/path.rs#funnel
   - crates/navmesh/src/lib.rs#Way
   - crates/navmesh/src/obstacles.rs#Obstacles
@@ -38,11 +39,13 @@ Where a foe can walk, and the way there. A room bakes its course into a navmesh 
 it for paths, many times a second. It is DFO's own navmesh, Recast and Detour in spirit, in Rust, with the same
 steps and numbers, which were project-final's ([[Pick - project-final AI]]). A course's room bakes one over its
 course and 30 m of ground about it (a course laid over open sea, its blocks' tops alone); a node's room over a 70 m
-square of its own land by its first spawn, where its garrison stands ([[Enemies]]), and one more 70 m square round each
-place a house's road stands a group at ([[Quests]]), each among the boxes of its layout inside it, which its node file
-holds; a dungeon's room over the whole dungeon ([[Dungeons]]). Each foe finds its way on the mesh that holds its post,
-or with none the one whose square holds where it stands, and on the node's own otherwise. Its [[Foes]] find their way
-and their firing spots by it, and climb and drop where its links say.
+square of its own land by its first spawn, where its garrison stands ([[Enemies]]), one more 70 m square round each
+place a house's road stands a group at ([[Quests]]), and one round a Breach's gate's hollow, 47 m each way of its
+middle, where its patrol zone stands one ([[Breaches]]), each among the boxes of its layout inside it, which its node
+file holds; a dungeon's room over the whole dungeon ([[Dungeons]]). Each foe finds its way on the mesh that holds its
+post, or with none the one whose square holds where it stands, and on the node's own otherwise; a gate's foe on its
+gate's, once it is baked. Its [[Foes]] find their way and their firing spots by it, and climb and drop where its links
+say.
 
 ## How it works
 
@@ -126,19 +129,22 @@ It costs the metres a walk covers in the time crossing took: a mantle onto the T
 mantle onto its ledge 3.6 m, the climb of its tall wall 12.9 m, a drop off that wall 2.9 m. The regions keep the floors
 it joins (step 3). Ramps are not blocks the rules know: no link is tried over one.
 
-**A path** finds the poly under each end (by its height, where floors stand over each other, or the nearest within
-0.5 m), runs A* across the polys' neighbours and the links leaving them, each link at its cost, and pulls the line taut
-through the shared edges (the funnel), on either side of each link. A walker standing on a shared edge is already
-through it: the funnel opens past it, never back to the edge's far end. Its waypoints run from the start to the goal,
-both included, each on the surface walked there (a block's footprint its edges included to within a rounding of the
-waypoint's coordinates, a millionth of a millionth of them, so a waypoint on the cell's edge where a dungeon's slab
-ends rides the slab, never the ground sampled under that edge, halfway between the storeys; the bake's own lookups
-take the edge exactly), on the poly nearest the level of the waypoint before it, so a path
-that runs under a bridge and climbs onto it ends on its deck; a link's start and end stand in it, one after the other.
-There is no path when an end is off the mesh or nothing joins them. The bake numbers the islands of polys a walk or a
-link joins, so a goal on another island has no path without a search. A path's length, as a foe weighs a walk, counts
-each link at its cost rather than its leg across. The search keeps its buffers from one path to the next, so a path
-costs the polys it visits, not the whole mesh.
+**A path** finds the poly under each end: of the polys that hold it, the one whose mean level is nearest its height,
+where floors stand over each other; with that one's surface there (between its corners' heights) a body's height or
+more off it, or none holding it, the nearest within two cells (0.5 m, a dungeon's 0.8 m), one whose surface is within a
+body's height of the point before any other, so a point by a wall in the margin its floor's polys keep off it is on its
+own floor, not on one over it, and a long ramp's ends are on the ramp; runs A* across the
+polys' neighbours and the links leaving them, each link at its cost, and pulls the line taut through the shared edges
+(the funnel), on either side of each link. A walker standing on a shared edge is already through it: the funnel opens
+past it, never back to the edge's far end. Its waypoints run from the start to the goal, both included, each on the
+surface walked there (a block's footprint its edges included to within a rounding of the waypoint's coordinates, a
+millionth of a millionth of them, so a waypoint on the cell's edge where a dungeon's slab ends rides the slab, never the
+ground sampled under that edge, halfway between the storeys; the bake's own lookups take the edge exactly), on the poly
+nearest the level of the waypoint before it, so a path that runs under a bridge and climbs onto it ends on its deck; a
+link's start and end stand in it, one after the other. There is no path when an end is off the mesh or nothing joins
+them. The bake numbers the islands of polys a walk or a link joins, so a goal on another island has no path without a
+search. A path's length, as a foe weighs a walk, counts each link at its cost rather than its leg across. The search
+keeps its buffers from one path to the next, so a path costs the polys it visits, not the whole mesh.
 
 **Obstacles** are circles that can be laid over the mesh, such as a big foe's body; no room lays any yet, so they are
 held by the crate's own tests alone. Each blocks every poly it touches. A path goes round them where it can, and through
@@ -186,16 +192,19 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
 ## Limits
 
 - A node's room bakes a 70 m square of its [[Land]] (its first spawn 15 m inside the edge toward the middle of its
-  section), and a 70 m square round each place a kill goal stands a group at, each with only the boxes that reach into
-  it. Elsewhere a node has no mesh, so a foe leashed there gives up a fight with one more than 14 m from it
-  ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's, a defence's, a puzzle's,
-  an unseen step's watch, an escort's ambush, a foes' site's, a territory's among them: [[Enemies]], "Territories and
-  runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms of work in all
-  natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own square holds all
-  the step stands things in, it is used instead. WebAssembly's cost is unmeasured. A larger square would hold more of a
-  node, at a bake's cost. A zone that holds public events also bakes a rectangle round each of its grounds and joins it
-  to the node's square as a part of one mesh: a path runs within one part, never from one to another, and a point is
-  placed on whichever part has it nearest ([[Public Events]], with what it adds to the room's open).
+  section), a 70 m square round each place a kill goal stands a group at, and a square 47 m each way round a Breach's
+  gate (its Waking's foes stand and think on it, and its Ravagers climb down off their perches by it, baked from the
+  room's first ticks), each with only the
+  boxes that reach into it. Elsewhere a node has no mesh, so a foe leashed there gives up a fight with one more than
+  14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's, a defence's,
+  a puzzle's, an unseen step's watch, an escort's ambush, a foes' site's, a territory's among them: [[Enemies]],
+  "Territories and runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms
+  of work in all natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own
+  square holds all the step stands things in, it is used instead. WebAssembly's cost is unmeasured. A larger square
+  would hold more of a node, at a bake's cost. A zone that holds public events also bakes a rectangle round each of its
+  grounds and joins it to the node's square as a part of one mesh: a path runs within one part, never from one to
+  another, and a point is placed on whichever part has it nearest ([[Public Events]], with what it adds to the room's
+  open).
 - An underside between 1.75 and 1.8 m over a floor rounds up to 2 m, so the mesh may run a path under it that a body
   stoops for; within a voxel.
 - A path's corners can sit a little off the shortest way where the lattice cuts a poly thin.

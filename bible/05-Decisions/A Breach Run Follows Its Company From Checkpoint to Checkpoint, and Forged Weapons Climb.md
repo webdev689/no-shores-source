@@ -54,7 +54,7 @@ reach is held to the foe's level and the extra Attack did nothing, the owner cho
   ([[The Drowned Vale as Claude Builds It]]).
 - **Forged weapons climb further**, as Hard's armour does: weapons carry no Prestige, so theirs is Attack, 263 to 315
   against Normal's 248 to 300, and it counts at level 30 against Hard's foes too
-  ([[Breach Weapons Come Normal and Forged]]).
+  ([[Breach Weapons Come Normal and Forged]]). Claude's numbers, not the owner's: the 263 to 315.
 
 Built ([[Breaches]], [[Gear]]; Claude's calls in [[The Open Questions' Answers as Claude Builds Them]]). Already so: the
 Unlit Ways waited on every living player, and a run let in its company's members as the company stood; only its relaunch

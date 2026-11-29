@@ -102,10 +102,10 @@ export interface Landing {
 }
 
 /** The cues a drop lands with, from the game's own recordings: its thud, and a chime in its rarity's weight, a glass
- *  bell's tap for a Normal or a Magic, a tubular bell for a Rare, a deep bell for a Legendary or an Atheric. */
+ *  bell's tap for a Normal or a Magic, a small bell struck for a Rare, a deep bell for a Legendary or an Atheric. */
 export function landingCues(rarity: number | null): string[] {
   if (rarity === null) return ['drop.land'];
-  return ['drop.land', rarity <= 1 ? 'amb.breach.crystal' : rarity === 2 ? 'music.bell' : 'breach.toll'];
+  return ['drop.land', rarity <= 1 ? 'amb.breach.crystal' : rarity === 2 ? 'breach.bell.wake' : 'breach.toll'];
 }
 
 type Play = (audio: AudioContext, out: AudioNode, id: string, rate: number) => AudioBufferSourceNode | null;

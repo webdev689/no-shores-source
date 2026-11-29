@@ -13,6 +13,12 @@ items from Bosses and clears, the clears' pay, Shapes from the week's Abyss alon
 ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]), and a foe archer's 18
 ([[Ranged Weapons Aim and Fire]]).
 
+Replaces in part [[Arts and Loadouts as Claude Shapes Them]] (the greatsword, a player's bow, Exploit),
+[[Factions and Vendors as Claude Shapes Them]] (reputation's ranks, the packages, the cape, a faction's weapon, the
+Shapes' prices), [[Gear as Claude Shapes It]] (an Atheric's last upgrades and own node, the climb to Prestige),
+[[Public Events as Claude Builds Them]] (a chest's Essence), [[The Perk Pass as Claude Shapes It]] (an Atheric's own
+node) and [[The Ship's Power, Crew and Islands as Claude Shapes Them]] (a sinking's pay, a module's climb).
+
 ## How it was made
 
 - **Every number read.** Three ledgers, by area: the gear loop and its pay, the sea and its ships and crew, and the

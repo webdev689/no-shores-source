@@ -6,7 +6,7 @@
 
 import type { BossScore } from './director.ts';
 import { lay } from './score.ts';
-import { CHORDS, line } from './valeParts.ts';
+import { BOSS_LEVEL, CHORDS, line } from './valeParts.ts';
 import { defeatOf, fightSections, sting } from './valeScore.ts';
 import { type SectionSpec, type ValeSong, valeSong } from './valeTakes.ts';
 
@@ -25,6 +25,9 @@ interface Boss {
   readonly tempos: readonly [number, number, number, number];
   readonly march: string;
   readonly down: string;
+  /** Its level against BOSS_LEVEL: the two bosses' instruments sit apart, so each first phase is set mid-way in its
+   *  target on its own. */
+  readonly level: number;
 }
 const SCRIVENER: Boss = {
   name: 'vale-scrivener',
@@ -34,6 +37,7 @@ const SCRIVENER: Boss = {
   tempos: [112, 118, 126, 134],
   march: 'i | i | bII | i | iv | iv | bII | v',
   down: 'i | bVI | i | bVI | bII | bII | i | i',
+  level: 1.01,
 };
 const STEWARD: Boss = {
   name: 'vale-steward',
@@ -43,11 +47,12 @@ const STEWARD: Boss = {
   tempos: [120, 126, 132, 140],
   march: 'i | bII | i | bVII | i | bII | bVI | bII',
   down: 'i | i | bII | bII | iv | iv | bII | i',
+  level: 0.97,
 };
 
 /** A boss's score: its phases and last stand in takes, its wake, its fall and the player's end. */
 function bossScore(boss: Boss, fallen: (song: ValeSong) => ReturnType<typeof sting>): Required<BossScore> {
-  const song = (part: string, bpm: number, key: number, drive: 0 | 1 | 2, sections: ValeSong['sections']) =>
+  const song = (part: string, bpm: number, key: number, drive: 0 | 1 | 2, sections: ValeSong['sections'], rise = 1) =>
     ({
       name: `${boss.name}-${part}`,
       bpm,
@@ -56,15 +61,17 @@ function bossScore(boss: Boss, fallen: (song: ValeSong) => ReturnType<typeof sti
       drums: true,
       drive,
       full: boss.full,
+      level: BOSS_LEVEL * boss.level * rise,
       sections,
     }) as const;
   const [one, two, three, last] = boss.tempos;
   const phases = [
     song('1', one, boss.key, 1, fightSections(boss.march, boss.down)),
-    song('2', two, boss.key, 2, fightSections(boss.march, boss.down)),
-    song('3', three, boss.key + 1, 2, fightSections(boss.march, boss.down)),
+    // Each phase louder than the last, as a boss's later phases rise.
+    song('2', two, boss.key, 2, fightSections(boss.march, boss.down), 1.25),
+    song('3', three, boss.key + 1, 2, fightSections(boss.march, boss.down), 1.55),
   ];
-  const final = song('last', last, boss.key + 1, 2, LAST);
+  const final = song('last', last, boss.key + 1, 2, LAST, 1.8);
   // The wake: the boom under a riser and the choir's swell on the tonic, two bars, straight into the first phase.
   const wake = sting({ ...(phases[0] ?? final), name: boss.name }, 'wake', 'i | i', (w) => {
     for (let i = 0; i < 8; i++) w.note('timpani', 0, i * 0.5, 0.45, CHORDS.i.timp + boss.key, 56 + i * 8);

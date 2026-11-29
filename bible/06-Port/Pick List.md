@@ -31,9 +31,9 @@ Most "Cut" rows are ours apart from one of these. Replacing each once frees many
 | Bestiary, calendar, map grid, text system | Enemy and townsfolk tables (90 files), `gameDate`, `mapsFile`, `textManager` (181 files) | Our own tables | [[Our Own Keys for Materials, Places and Items]] |
 | Daggerfall-shaped world data | Capitals, World 2.0 towns and places past the Bay all become Daggerfall map and block records; the terrain sampler is Daggerfall Unity's | Our own world grid, scene format and terrain sampler over World 2.0's bakes | [[World 2.0 Feeds the World Map]] |
 | The quest machine | Daggerfall Unity's, translated line for line (about 17,000 lines); our quests are written in its script language | A new quest system, DFU's as reference | [[Quests Are Rebuilt, DFU's as Reference]] |
-| Ships inside Come Sail Away's structure | Every hull, ours and the owner's, wrapped in the mod's prefabs; the sailing runtime is a port of the mod | Our own ship format and sailing runtime | [[Naval, Living World, Professions and Synth Come Over Leaner]] |
-| Combat rules | Damage, weapons and enemy movement are Daggerfall Unity translations or mod ports | Rust combat from our own rules; DFO's duels, PvP and techniques are the original parts | Not yet |
-| Other authors' work | Mod ports (Come Sail Away, Horse Cart and Cargo, Snowfall, the sea and underwater from Iliac Puddle No More, mod settings) and the mods made for DFO | Our own systems ([[Own Work]]); the Arena, Raiding Parties and Warm Ashes come over rebuilt | [[Which Made-for-DFO Mods Come Over]] |
+| Ships inside Come Sail Away's structure | Every hull, ours and the owner's, wrapped in the mod's prefabs; the sailing runtime is a port of the mod | Our own ship format; the sailing runtime comes over, adapted to our water, land and Rust rules | [[Naval, Living World, Professions and Synth Come Over Leaner]], [[Come Sail Away's Sailing Comes Over]] |
+| Combat rules | Damage, weapons and enemy movement are Daggerfall Unity translations or mod ports | Rust combat from our own rules; DFO's duels, PvP and techniques are the original parts | [[Combat Is Soulframe's, With DFO's Enhanced AI]] |
+| Other authors' work | Mod ports (Come Sail Away, Horse Cart and Cargo, Snowfall, the sea and underwater from Iliac Puddle No More, mod settings) and the mods made for DFO | Our own systems ([[Own Work]]), but Come Sail Away's sailing (above); the Arena, Raiding Parties and Warm Ashes come over rebuilt | [[Which Made-for-DFO Mods Come Over]] |
 
 ## The best Clean pieces
 

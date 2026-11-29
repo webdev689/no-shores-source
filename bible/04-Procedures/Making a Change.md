@@ -20,7 +20,8 @@ type: procedure
    test, file and number they name exists on the head.
 7. **Ask the owner**, then merge with a merge commit once CI is green on the branch's latest commit, and delete the
    branch ([[Branches and Merging]]). Every merge into `main` and every deploy waits for the owner's yes
-   ([[Ask Before Deploying]]); a merge deploys the page, the website and, when their code changed, the rooms, the
+   ([[Review by the Owner and Claude]], [[Ask Before Deploying]]);
+   a merge deploys the page, the website and, when their code changed, the rooms, the
    Discord bot and the desktop app's release, so its yes covers them ([[The Rooms Deploy When Their Code Changes]],
    [[The Discord Bot Deploys on Each Merge]], [[The Desktop App Releases With Each Merge That Changes It]]).
 

@@ -5,7 +5,7 @@ export const LAMPS_MOST = 16;
 /** The ground's noise repeats every NOISE_CELLS cells: the clouds' shadows' cells (as wide as a cloud's patch) and the
  *  puddles' a 128th of them, so the eye's place is wrapped at WRAP_M with no seam. A cell of the clouds' own drift
  *  (some 7.5 km) is a whole number of shadow cells, so the shadows move as the clouds do. */
-const NOISE_CELLS = 1024;
+export const NOISE_CELLS = 1024;
 const DAPPLE_CELL_M = 384;
 const PUDDLE_CELL_M = DAPPLE_CELL_M / 128;
 /** How deep a hollow of the puddles' noise (0 to 1) holds water once the ground is soaked: only the deepest few. */
@@ -35,7 +35,7 @@ export const SKY_GROUP = 3;
 export const SKY_WGSL = /* wgsl */ `
 struct Sky {
   key: vec4f,
-  // w: underground, how far off all is the dark (fog's colour), metres; 0 under the open sky.
+  // w: underground, how far off all is lost in the run's air (run_air), metres; 0 under the open sky.
   key_light: vec4f,
   sun: vec4f,
   moon: vec4f,
@@ -63,6 +63,16 @@ struct Sky {
 fn key_toward() -> vec3f {
   let toward = sky_state.key.xyz;
   return normalize(vec3f(toward.xy, max(toward.z, 0.08)));
+}
+
+// Underground in a Breach's run (key_light.w over 0), its air toward 'direction' (east, south, up; any length): the
+// sky's colour under its smoke and what the run's far pieces fade into. A fire far off below lights it: the burning
+// band low all round (horizon), darkening to the smoke overhead (zenith), and under the horizon its ember glow (fog).
+// Twinned by runAir in breachLook.ts.
+fn run_air(direction: vec3f) -> vec3f {
+  let up = normalize(direction).z;
+  let over = mix(sky_state.horizon.rgb, sky_state.zenith.rgb, pow(smoothstep(0.0, 0.85, up), 0.6));
+  return mix(over, sky_state.fog.rgb, 1.0 - smoothstep(-0.35, 0.0, up));
 }
 
 // How bright the sky's light is against a clear noon's, for what a shader lit by a level once, as the water's body.
@@ -299,8 +309,8 @@ export interface SkyLook {
   readonly latitude: number;
   /** The moon's month, 0 new to a half full and back to 1. */
   readonly moonPhase: number;
-  /** Underground (a Breach's run), how far from the eye, metres, all is lost in the fog's colour, the dark: the
-   *  props fade into it from a third of the way. None under the open sky. */
+  /** Underground (a Breach's run), how far from the eye, metres, all is lost in the run's air (`run_air`, from the
+   *  zenith, horizon and fog colours): the props fade into it from a third of the way. None under the open sky. */
   readonly darkM?: number;
 }
 

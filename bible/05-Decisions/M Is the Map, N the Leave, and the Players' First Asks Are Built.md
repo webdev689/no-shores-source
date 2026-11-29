@@ -30,6 +30,9 @@ Asked which to build, the owner chose from Claude's options:
 ## What it settles
 
 - The map is on M, on foot and at the helm; the leave held is on N ([[Interface]], "The leave held"; [[Held Map]]).
+  Replaces in part [[Every Objective Has a Waypoint on the Compass, on Land and at Sea]],
+  [[Waypoints as Claude Builds Them]] and
+  [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]: the tracker says to hold N.
 - Tab binds as any key does, and the two side buttons bind any control ([[Interface]], "Binding a control").
 - Each row of the sheet of every control, and of Settings' Controls, reads its words first, its keys beside them
   ([[Interface]], "The sheet of every control").

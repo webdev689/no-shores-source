@@ -34,7 +34,8 @@ The audit found two fixes built otherwise than worded, and a weakness in the gue
 **Keys and deploys**
 
 1. Each asset workflow is split in two: the part that runs ffmpeg or Blender holds no secret, and a second job, which
-   only uploads what the first made, holds `R2_TOKEN`.
+   only uploads what the first made, holds `R2_TOKEN`. Replaced in part by
+   [[The Asset Workflows Publish to R2 With the Cloudflare Token]]: that job holds `CLOUDFLARE_TOKEN`.
 2. A hand run of the rooms' deploy is refused unless `main`'s CI check passed on that commit.
 3. `sloop.blend` is pinned by its SHA-256 and checked before use.
 4. New guests are capped at 500 an hour across every address, and 10 an hour from one IPv6 /48; a guest account

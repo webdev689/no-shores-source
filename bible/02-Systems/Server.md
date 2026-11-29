@@ -238,18 +238,8 @@ on Cloudflare.
   slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at once, and before the
   snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room hands out gear to
   try the loop with.
-- **The dead** lie where they fell until an ally revives them, holding Use beside them 2 s, or until they ask to respawn
-  once they have lain four seconds; then they stand whole with all three healing charges, the foes leaving them be for
-  three more unless they strike first (a blow, a shot or a spell) ([[Revives]]). A respawn stands them at their
-  activity's checkpoint, near where they fell in a patrol zone or a world boss's node, else at the spawn nearest (in a
-  dungeon before any checkpoint, at its way in, facing into the room); a room with no section stands its fallen again
-  unasked. A body lying in an Elite Dungeon's Court while its Boss stands, or anywhere in an Abyss run with no revive
-  left, takes no ask to respawn; a company all down while the Court's Boss stands, below Abyss, falls back to its
-  checkpoint as the Court starts over, once the last of them has lain four seconds. A dead foe is gone after ten
-  seconds. In an Abyss run each stand takes one of the company's five revives, and the fallen stay down once none is
-  left; when every player in it is down at once and it was never won, the run starts over (`abyss.rs`). A Breach's
-  fallen keep its own times instead, unasked: 10 s at Normal in a running encounter, never at Hard there, where each
-  revive spends one of the attempt's five, and 6 s outside one ([[Breaches]]).
+- **The dead** lie where they fell until an ally revives them or they respawn, as [[Revives]] says, a Breach's by its
+  own times ([[Breaches]]). A dead foe is gone after ten seconds.
 - **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (a patrol's by its number, an Elite Dungeon
   by its place, or a sea island's by its seed, style and continent), its tier and the Unix minute it opens, as
   `Room::dungeon_run` stands it ([[Dungeons]]); an ask no rule lays opens nothing. A patrol's dungeon's run also takes
@@ -531,10 +521,11 @@ region, [[World Map]], "Regions"); the host lets a player into a node from any n
 The index lists each node's id, kind, name,
 continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes no player, and
 so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's file. The bake
-takes about 14 s for the nine continents' 92 nodes, a few at a time, and writes about 35 MB in all, a patrol area's file
-the largest, its boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked.
-`server`, `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share
-an id, when one is called `index`, or when an id is too long for its rooms' longest name,
+takes about 16 s on a CI runner for the nine continents' 162 nodes (153 drawn, nine social spaces), a few at a time,
+and writes about 51 MB in all, a patrol area's file the largest, its boxes keeping to what is drawn ([[Layouts]],
+"Boxes"); the Saltgrass Downs' size is unchecked. `server`, `server:bundle` and `server:deploy` run it first. It fails,
+writing nothing, when two nodes of the world share an id, when one is called `index`, or when an id is too long for
+its rooms' longest name,
 `node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.
 
 ## Messages
@@ -717,7 +708,8 @@ so every decision is Rust and the shell only carries bytes and time.
 - The baked files are the Worker's static assets, bound as `NODES`, so a node's room reads only its own file and the
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
-- A WebSocket joins the room and is welcomed with the player's number; in a patrol's room, `?entrance=<number>` on
+- A WebSocket joins the room and is welcomed with the player's number
+  ([[WebSocket, Then WebTransport]]); in a patrol's room, `?entrance=<number>` on
   its address stands them before that entrance's door, and an entrance it does not have is an ordinary join. They
   stay there only once the room keeps their character as come out of that entrance's dungeon or its run: one whose
   character came from anywhere else, who sends no token within five seconds or who plays unkept is stood at the next
@@ -761,7 +753,8 @@ so every decision is Rust and the shell only carries bytes and time.
   look before it claims it, so one turned away stays with the room that plays it. A save keeps the keys a room does not
   know, at its top, in its materials, Arts, allegiance and cosmetics, in its day's activity and its story, and in each
   item and Vestige, so a room that knows fewer fields carries the newer ones through; a room built before this keeping
-  drops them, so a rollback to one loses them. A new value of a kind the room knows (a slot, a rarity) reads as a broken
+  drops them, so a rollback to one loses them ([[No Save-Keeping Lands on Main Before the Factions Round]]).
+  A new value of a kind the room knows (a slot, a rarity) reads as a broken
   save, which is left untouched, and a list longer than the room's Arts or factions is cut to them. At sea the room also
   tells the accounts the player is there and the water their ship is in (`room_water`, by the chart's waters,
   `sea_waters.rs`), again every 30 seconds and as soon as the water changes, and that they left, for the Roster and
@@ -932,7 +925,8 @@ so every decision is Rust and the shell only carries bytes and time.
   the one it names (players and foes changed, their changed numbers over theirs, those gone taken out) and hands on
   each event and stopped ball once; one older than the last, or built on one no longer held, is passed over. Each
   socket keeps its own, so a rejoin starts afresh.
-- **Inputs that survive a loss.** On a link that may lose a message, each input carries up to the 8 before it
+- **Inputs that survive a loss.** On a link that may lose a message
+  ([[The Network Is Made Smaller and Readied for WebTransport]]), each input carries up to the 8 before it
   (`RoomLink.resend`); a WebSocket loses none, so it carries none. An input carrying more is refused, and the server
   sends its socket away (1008). A browser's message is read under tight verifier limits (a few tables deep, the
   tables nine inputs need, twice a message's bytes), so one table pointed at again and again cannot stall a room.
@@ -1057,9 +1051,9 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
   [[Prologue]]'s wreck is played so.
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
   city's where any reach in, never its whole section; a foe that chases a player off it walks straight. A node's room
-  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the 90 garrisoned
+  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the garrisoned
   nodes (tested offline, on an idle machine); the Saltgrass Downs, baking its public events' grounds too, in
-  0.75 to 0.95 s (at commit 2f6ce090, [[Public Events]]). Their foes' sites, its territories and its runs' beats, stand
+  0.75 to 0.95 s ([[Public Events]]). Their foes' sites, its territories and its runs' beats, stand
   nothing as a room opens; a site's group stands once a player first comes within 150 m of it and its
   navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]], [[Enemies]],
   "Territories and runs").

@@ -64,7 +64,7 @@ banners.
 rectangle round each ground (the Fissure's circle and its growth's spot; the raid's circle, its approach and where its
 waves form) 16 m further, as far as a player shoots into the fight from, and joins them to the garrison's as parts of
 one mesh, with no way between them. Baking both grounds as the Saltgrass Downs' real node file opens, natively in a
-release build, measured once at commit 2b4cb9f1: 466 ms. In Node's WebAssembly the room opens in 0.75 to 0.95 s, as
+release build, measured once (tested offline): 466 ms. In Node's WebAssembly the room opens in 0.75 to 0.95 s, as
 "Limits" gives.
 
 **Its foes**, its growth and its tithe-taker among them, stand at the event's level (the top of the island's band,
@@ -283,9 +283,8 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   test, striking each foe once it lands, wins it heroic (`raid_tests.rs`), and so do the page's two bots beside its
   standing player (`server/public.test.ts`). The events'
   pacing ([[Public Events as Claude Builds Them]], "The Fissure's waves", "The raid's waves") comes from scripted runs
-  at levels 2 and 4 with plain and magic gear, two to four players, made at commit 6a483587: not kept in the
-  repository, and not made against the rules as they stand (the great foes' health, the leash, the heroic third
-  wave's easing).
+  at levels 2 and 4 with plain and magic gear, two to four players, made once: not kept in the repository, and not made
+  against the rules as they stand (the great foes' health, the leash, the heroic third wave's easing).
 - Built and tested but not pictured on the page: a store plundered, the tithe-taker counting and leaving, Marrow, the
   Tithe giving up, the raid's chest, the growth sinking unbroken, a lid swinging open, the scar risen, the Lattice's
   glow at night and the seal's wave in its picture's own texels.
@@ -305,8 +304,8 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   of them changes (a shard's life, the tithe-taker's step, a store's health) they come whole, every mark among them,
   24 bytes each. Over the door test's two players a raid's snapshots average 602 bytes and a Fissure's 610; waiting,
   the events cost a snapshot nothing.
-- Opening a zone's room bakes both its grounds' navmesh. Measured once in Node's WebAssembly, a release build of commit
-  2f6ce090 opening the bake's own node file, fresh each time, three times on a machine shared with other work:
+- Opening a zone's room bakes both its grounds' navmesh. Measured once in Node's WebAssembly, a release build
+  opening the bake's own node file, fresh each time, three times on a machine shared with other work:
   Saltgrass Downs 0.75 to 0.95 s (its garrison alone 0.21 s at most); the module's memory after it 48.8 MB (27.7 MB
   at most without the grounds), and a WebAssembly memory never shrinks. Under the isolate's 128 MB, so the grounds are
   still baked as the room opens.

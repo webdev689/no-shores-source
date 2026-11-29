@@ -8,7 +8,6 @@
 // stands (band.ts), and a calm piece gives way to it near it.
 
 import { SKY_NOW } from '../../../sky/skyDriver.ts';
-import { prefetchSamples, recordingOf, releaseSamples } from '../../../soundSamples.ts';
 import { duckAmbience, musicOutput } from '../../uiSounds.ts';
 import { Band, type BandHeard, themeUnder } from './band.ts';
 import { encounterCue } from './breachHearing.ts';
@@ -39,12 +38,16 @@ import { reckoningScore } from './reckoningScore.ts';
 import { ROLES, type Role, type Song, TICKS_PER_BEAT, songSeconds } from './score.ts';
 import { type SeaSong, seaSongs } from './seaScore.ts';
 import { socialPieces } from './socialPieces.ts';
-import type { Recordings } from './sampled.ts';
 import { START_LEAD_S, SongPlayer, songTail } from './songPlayer.ts';
 import { type StorySong, storyScores } from './storyScore.ts';
 import { wetScore } from './wetScore.ts';
-import { cuesOf, valeMusic } from './vale.ts';
+import { warmNote } from './synth.ts';
+import { notesOf, valeBuilt, valeMusic, valeSongs } from './vale.ts';
+import { VOICES } from './voices.ts';
 import { wrathScore } from './wrathScore.ts';
+
+/** How long the Vale's instruments are made ahead each frame, milliseconds (`Director.warm`). */
+const WARM_MS = 2;
 
 /** A family's fight score: one song in layers for every mood, written as takes its players string together, and its
  *  moments: the cadence a fight ends on, a fight won, a fight lost. */
@@ -217,11 +220,6 @@ export interface DirectorOptions {
   readonly clock?: (audio: BaseAudioContext) => number;
   readonly scores?: () => Scores;
   readonly random?: () => number;
-  /** Where the sampled voices' recordings come from: the game's picks. */
-  readonly recordings?: Recordings;
-  /** Fetches the Breach's instruments ahead of its first note, and lets them go again (soundSamples.ts). */
-  readonly prefetch?: (audio: BaseAudioContext, ids: readonly string[]) => void;
-  readonly release?: (ids: readonly string[]) => void;
 }
 
 /** The game's music, fed each frame with what the game hears. */
@@ -237,10 +235,6 @@ export class MusicDirector {
   private readonly songClock: SongClock;
   /** Chooses each fight song's takes for every player, remembering what each song played across fights. */
   private readonly arranger: Arranger;
-  private readonly recordings: Recordings;
-  private readonly fetching: Pick<DirectorOptions, 'prefetch' | 'release'>;
-  /** The Breach's instruments fetched and held while it is heard; none away from it. */
-  private held: readonly string[] | null = null;
   private bus: MusicOut | null = null;
   private players: SongPlayer[] = [];
   private stinger: SongPlayer | null = null;
@@ -257,6 +251,9 @@ export class MusicDirector {
   /** How many of each ending each family has played (by `family:kind`), so its two cadences and its two victories
    *  come in its own turn. */
   private readonly endings = new Map<string, number>();
+  /** The Vale's notes still to make ahead on this audio context: its instruments' waves and noise, a little a frame,
+   *  so the first notes of a Breach's fight build none on the frame it begins. */
+  private warming: { audio: BaseAudioContext; notes: ReturnType<typeof notesOf>; made: Set<string> } | null = null;
 
   constructor({
     output = musicOutput,
@@ -265,13 +262,8 @@ export class MusicDirector {
     clock = (audio) => audio.currentTime,
     scores = overlookScores,
     random = Math.random,
-    recordings = recordingOf,
-    prefetch = prefetchSamples,
-    release = releaseSamples,
   }: DirectorOptions = {}) {
     [this.output, this.duckTo, this.timed, this.clockOf, this.scores] = [output, duck, timed, clock, scores()];
-    this.recordings = recordings;
-    this.fetching = { prefetch, release };
     // A calm piece ends once its last note has rung, a bar line after it is asked for.
     const lengthOf = (cue: Cue) => {
       const song = songOf(this.scores, cue);
@@ -292,6 +284,24 @@ export class MusicDirector {
       });
   }
 
+  /** Once the Vale's scores are built (as a Breach's plan loads), makes ahead for `audio` what their notes will want,
+   *  for at most WARM_MS a frame. */
+  private warm(audio: BaseAudioContext): void {
+    if (!valeBuilt()) return;
+    if (this.warming?.audio !== audio) this.warming = { audio, notes: notesOf(valeSongs()), made: new Set() };
+    const { notes, made } = this.warming;
+    const until = performance.now() + WARM_MS;
+    while (performance.now() < until) {
+      const next = notes.next();
+      if (next.done) return;
+      const { name, hz } = next.value;
+      const key = `${name}:${hz}`;
+      if (!name || made.has(key)) continue;
+      made.add(key);
+      warmNote(audio, VOICES[name], hz);
+    }
+  }
+
   /** One frame, `seconds` after the last, the plaza's band heard by `band` where it plays. */
   frame(hearing: Hearing, seconds: number, band: BandHeard | null = null): void {
     // A moment asked while the music is cut is let go, never played late.
@@ -302,8 +312,8 @@ export class MusicDirector {
     const bus = this.output();
     if (!bus || verdict.cut) return this.hush();
     if (bus.out !== this.bus?.out) this.wire(bus);
-    this.holdBreach(bus.audio, !!hearing.breach);
     const now = this.clockOf(bus.audio);
+    this.warm(bus.audio);
     const social = verdict.cue.kind === 'social';
     // The band plays where it stands in the social space, through its silences between pieces as through a piece.
     const calmHere = hearing.place.kind === 'social' && (social || verdict.cue.kind === 'none');
@@ -336,19 +346,6 @@ export class MusicDirector {
     const under = !next ? 1 : whole || story ? SOCIAL_DUCK : MOOD_DUCK[verdict.mood];
     // A sting is music too: the ambience stays lowered under it.
     this.duck(now < this.holdUntil ? Math.min(under, MOOD_DUCK.combat) : under);
-  }
-
-  /** The Breach's instruments fetched as its gate or its run is first heard, so its fights open on recordings, not
-   *  switching from the synthesiser mid-take; let go of on leaving it. */
-  private holdBreach(audio: BaseAudioContext, heard: boolean): void {
-    if (heard && !this.held) {
-      const { breach, vale } = this.scores;
-      this.held = cuesOf([...Object.values(breach).map((fight) => fight.song), ...vale]);
-      this.fetching.prefetch?.(audio, this.held);
-    } else if (!heard && this.held) {
-      this.fetching.release?.(this.held);
-      this.held = null;
-    }
   }
 
   /** Plays a fight score's moment on the next frame, as a public event begins (its cadence), is won (its victory) or
@@ -392,8 +389,8 @@ export class MusicDirector {
     this.bus = bus;
     const clock = () => this.clockOf(bus.audio);
     const out = ceilingOn(bus.audio, bus.out);
-    const { timed, arranger, recordings } = this;
-    const make = () => new SongPlayer(bus.audio, out, { timed, clock, arranger, recordings });
+    const { timed, arranger } = this;
+    const make = () => new SongPlayer(bus.audio, out, { timed, clock, arranger });
     this.players = [make(), make(), make()];
     this.stinger = make();
     this.band.wire(bus.audio, out, { timed: this.timed, clock });

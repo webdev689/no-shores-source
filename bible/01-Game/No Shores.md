@@ -81,6 +81,8 @@ The owner's words, as the owner wrote them ([[The Game Is Named No Shores]]):
 
 ## Decisions so far
 
+A few of them; every decision is listed in [[Decisions]].
+
 - [[Overlook Is Our Own Game]]
 - [[Overlook Is a Shared World After Destiny 1]]
 - [[The Owner Sets the Vision]]

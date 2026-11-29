@@ -145,7 +145,8 @@ Nothing in it is a smooth gradient; smoke's cover comes in three steps. Only as 
 it fade softly to nothing, over the last 2.5 to 0.3 m to its near side (`nearFade.ts`), so a camera in or against a
 column never sees it as a flat sheet over the whole view. Its flicker is held in frames, ten a second as a
 sprite's are, and each fire turns its frames at a moment of its own, so a deck of fires never flickers in step: the
-game's one flicker ([[Sky]], "Lights at night"), seeded by the fire's seed. Its core tongue stands as tall as that
+game's one flicker ([[Sky]], "Lights at night";
+[[The Cinema May Import the Sky Layer]]), seeded by the fire's seed. Its core tongue stands as tall as that
 flicker and its glow burns as strong, so a fire and the light it casts as a lamp move together.
 
 Each frame of a fire comes from its seed and the clock. Its tongues of flame wander in height within a band, sway and

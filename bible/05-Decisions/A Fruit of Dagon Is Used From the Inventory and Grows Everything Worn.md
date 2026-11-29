@@ -22,4 +22,7 @@ Asked which pieces one Fruit grows (everything worn; worn and carried; or everyt
 - **One Fruit gives every piece worn 5,000 XP each**: the Melee and Ranged loadouts, the four armour pieces and the
   cloak, as the owner's choice named them.
 
+Replaces in part [[Gear and Power Follow Destiny 1 Vanilla]]: a Fruit is used from the inventory on every piece
+worn, not clicked and held on one.
+
 Links: [[Gear]], [[Interface]].

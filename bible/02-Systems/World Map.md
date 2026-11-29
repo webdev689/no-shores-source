@@ -62,7 +62,8 @@ relative to the camera. The server and its rules use the same units ([[Agree to 
 ## Continents and biomes
 
 Each continent is one biome ([[Each Continent Is One Biome]]). It carries a climate profile, starting from one of
-World 2.0's ten (temperature, rainfall, prevailing wind, seasons, ruggedness, wetness, rocks), and the profile is not
+World 2.0's ten (temperature, rainfall, prevailing wind, seasons, ruggedness, wetness, rocks;
+[[World 2.0 Feeds the World Map]]), and the profile is not
 varied across the continent into other biomes. Which biome each continent is: [[The Continents' Biomes]].
 
 ## Static isles and discoveries
@@ -110,10 +111,10 @@ has one), its anchorage, and its nodes, each in the region whose centre is neare
 from the centre that leaves the island's outline soonest, walked out in whole kilometres on bearings 5 degrees apart
 (the first such bearing from east, turning south, on a tie), 3 km past the first point off the land. The bake's tests
 hold the table to these rules. Each point of an island's land lies in the region of that island whose centre is
-nearest. Every island keeps one patrol zone, the one by its port city, in its first region, and its other two
-regions hold nodes alone. Saltmere's three are the Beacon Shore (Overlook and the Saltgrass Downs), the Weirlands
-(the Shrine of Tides, Kraken's Grotto and the Maw of the Shallows) and the Grey Reach (Tidewall and the Pearl Tomb).
-Each region holds three
+nearest. Every island keeps one patrol zone, the one by its port city, in its first region
+([[Each Island Keeps One Patrol Zone, the One by Its Port City]]), and its other two regions hold nodes alone.
+Saltmere's three are the Beacon Shore (Overlook and the Saltgrass Downs), the Weirlands (the Shrine of Tides, Kraken's
+Grotto and the Maw of the Shallows) and the Grey Reach (Tidewall and the Pearl Tomb). Each region holds three
 outpost sites, its outpost slots ([[Outposts]], "The slots"). An instance's gate leads only
 from a patrol zone of its own region ([[Layouts]], "How a layout is planned"); one in a region with no patrol zone is
 landed at from the sea.
@@ -173,7 +174,8 @@ The sea is split into nine waters, one an island ([[The Waters Come From the Isl
 ## Traffic
 
 Friendly ships sail between the port cities all the time, seen from land and sea (`traffic.rs`, `traffic_routes.rs`).
-The numbers are Claude's, under the owner's "Friendly ships should dynamically travel. Visible on land and sea".
+The numbers are Claude's ([[The Sea as Claude Shapes It]], "Friendly ships"), under
+[[The Waters Come From the Islands]].
 
 - **Main ports.** Three port cities remain: Overlook in home waters, Sunspire and Rimeholt in the Grey Tithe's
   ([[Three Port Cities Remain, and the Others Are Desolate and Destroyed]]). Sunspire's and Rimeholt's seas are locked

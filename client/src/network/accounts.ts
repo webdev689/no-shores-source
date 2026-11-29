@@ -520,16 +520,16 @@ export class AccountLink {
     return this.call('POST', `/v1/social/${path}`, body);
   }
 
-  /** The controls the player bound, as kept with their account (null for none kept yet), or why not; read as the
-   *  page reads them (`client/src/player/binds.ts`). */
-  async binds(): Promise<{ readonly binds: unknown } | string> {
+  /** The controls the player bound and their dialogue's pace, as kept with their account (null for none kept yet), or
+   *  why not; read as the page reads them (`client/src/player/binds.ts`, `client/src/speech/pace.ts`). */
+  async binds(): Promise<{ readonly binds: unknown; readonly pace?: unknown } | string> {
     const answer = await this.call('GET', '/v1/binds');
-    return typeof answer === 'string' ? answer : { binds: answer['binds'] ?? null };
+    return typeof answer === 'string' ? answer : { binds: answer['binds'] ?? null, pace: answer['pace'] ?? null };
   }
 
-  /** Keeps the controls the player bound with their account; why not, if it cannot. */
-  async keepBinds(binds: unknown): Promise<string | null> {
-    const answer = await this.call('PUT', '/v1/binds', { binds });
+  /** Keeps the controls the player bound, and their dialogue's pace, with their account; why not, if it cannot. */
+  async keepBinds(binds: unknown, pace?: string): Promise<string | null> {
+    const answer = await this.call('PUT', '/v1/binds', { binds, pace });
     return typeof answer === 'string' ? answer : null;
   }
 

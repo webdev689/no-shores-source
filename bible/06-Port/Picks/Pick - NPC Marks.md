@@ -1,6 +1,6 @@
 ---
 type: pick
-area: Presentation
+area: Presentation and Tooling
 verdict: Cut
 effort: S
 status: ported

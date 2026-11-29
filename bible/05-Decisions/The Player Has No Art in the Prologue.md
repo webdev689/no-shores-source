@@ -10,7 +10,8 @@ status: in force
 ## What it settles
 
 - Through the [[Prologue]] the player has no Art: no Anima, no Tenets, nothing an Art gives.
-- Arts are obtained after the prologue, with "the new faction system"; no decision sets that system out yet.
+- Arts are obtained after the prologue, with "the new faction system", which
+  [[Three Factions Keep the Arts, After Destiny 1]] sets out.
 
 [[Arts Are Overlook's Subclasses]].
 

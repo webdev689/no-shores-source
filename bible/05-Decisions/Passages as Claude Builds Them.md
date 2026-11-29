@@ -185,6 +185,9 @@ played to done about 202 s over about six foes, 38 s a foe, in 43 of 45 zones (`
 and the week's rewards spread over 14 hours a week; the haul's losses to death from 5 in a hundred at depth 1 to 25
 at depth 20. The two zones not done are each a foe that climbed a hollow's cliff ([[Passages]], "Limits").
 
+Replaces in part [[The Balance and Economy Pass as Claude Shapes It]] and
+[[The Ship's Power, Crew and Islands as Claude Shapes Them]]: what a sinking pays ("The sea", below).
+
 | Call | Choice |
 |---|---|
 | The band | Every activity's XP and Aurem an hour 0.7 to 2 of the patrol zone's, its loot (each colour weighed twice the one below) 0.75 to 5; a test fails for any outside it, for the passages paying the most XP at every level, and for the passages dropping the most loot at any |

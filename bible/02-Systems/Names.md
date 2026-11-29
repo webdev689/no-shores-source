@@ -14,7 +14,8 @@ code:
 
 Every name and line a player sets for others to read follows guidelines, and the accounts check it
 ([[Names Follow Guidelines, Checked by the Accounts]]). One judge in the [[Accounts]]' Worker reads each before it is
-kept: usernames, guild names, guild tags and guild mottos. Claude's calls for it are in that decision.
+kept: usernames, guild names, guild tags, guild mottos and guild descriptions. Claude's calls for it are in that
+decision.
 
 ## What a name may be
 
@@ -23,6 +24,8 @@ kept: usernames, guild names, guild tags and guild mottos. Claude's calls for it
   apostrophes between them.
 - **A guild tag**: 2 to 4 letters or digits.
 - **A motto**: one line of 80 characters at most, with no control characters or marks that turn the text's direction.
+- **A guild description**: one line of 300 characters at most, with no control characters or marks that turn the
+  text's direction.
 
 None of them may hold a slur, an obscenity or a sexual term. A username, guild name or tag may not claim to speak for
 the game. A new username or guild name may not look like one already kept.
@@ -55,6 +58,7 @@ like.
 | A blocked or reserved username or guild name | That name is not allowed. Choose another. |
 | A blocked or reserved tag | That tag is not allowed. Choose another. |
 | A motto with a blocked word | That motto is not allowed. |
+| A description with a blocked word | That description is not allowed. |
 | A username like another's | That name is too like another player's. |
 | A guild name like another's | That name is too like another guild's. |
 | The same name, however typed | That username is taken. That name or tag is taken. |

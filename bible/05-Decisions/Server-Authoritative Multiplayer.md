@@ -15,3 +15,6 @@ status: in force
   ([[Clients Predict With the Shared Rules]]).
 - Where it runs and what it stores: [[Servers on Dedicated-Core VPS]], [[PostgreSQL]]. How it talks:
   [[WebSocket, Then WebTransport]], [[One Schema for Every Message]].
+
+  Replaced in part by [[Servers on Cloudflare]] and [[Accounts Start as Guests, on Cloudflare D1]]: it runs on
+  Cloudflare and keeps its state in D1.

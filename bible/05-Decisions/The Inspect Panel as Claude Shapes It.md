@@ -16,6 +16,9 @@ Destiny 1's weapon page in the owner's two pictures where it can; where No Shore
 Claude's, and its reason says so. The owner can change any of them. How the screens draw them is [[Interface]], and
 where the numbers come from is [[Gear]].
 
+Replaces in part [[The Perk Pass as Claude Shapes It]]: an Atheric's intrinsic and its perks head the item page's perks,
+under "Perks".
+
 ### The stats
 
 | Choice | Chosen | Why |

@@ -166,7 +166,8 @@ off the view is left out, so no line runs out to it.
 
 The 3D view also draws the layouts' buildings, props and solids (plinths, set pieces, great works, rock) with the
 city layer, as the game draws them: the buildings walked into with their doorways open, near models dithering into
-masses and hulls further out. Only the layouts within 4 km of the camera are drawn, gathered again once it has moved
+masses and hulls further out ([[The World Editor Draws the Layouts' Buildings]]).
+Only the layouts within 4 km of the camera are drawn, gathered again once it has moved
 1.5 km or the layouts were planned again (after a stroke, a place change, an undo or a redo). The page asks the land
 worker for those layouts by name and parses only them, about 2 MB for the Saltgrass Downs and its two neighbours
 against about 8 MB for all of continent 1's, and builds them once a frame before any pass is recorded. Buildings (`K`)
@@ -243,7 +244,7 @@ fight's readout").
   3D view's 2 km close-up about 7 s in Node (3 s uncarved), so a node's carving fills in over a few seconds.
 - The layouts' streets and yards are not painted on the editor's ground, and nothing grows there: the game's
   ground paint and nature are the game's.
-- Building the layouts near the camera takes the page's thread about 0.25–0.6 s after each change (in Node, for the
+- Building the layouts near the camera takes the page's thread about 0.25 to 0.6 s after each change (in Node, for the
   Saltgrass Downs and its neighbours), on top of the worker's replanning, so the view stalls that long once.
 - All of a landmass's layouts are planned again after every change, not only those it touches.
 - A paragraph breaks only at spaces, never after a hyphen, and a control's words that reach the panel's edge run on

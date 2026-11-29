@@ -176,7 +176,8 @@ generated and shaped, before any city stands on it:
    ways are laid as flagstone walks, every corner where they meet curved, and its gardens' ground as lawn and the Forge
    Yard's as earth under them ([[The Hub's Paths Are Smooth and Rounded]]); each court is a scene of its own pieces
    ([[The Hub's Pieces Tell a Story, and Its Paths Are Paved Apart]]), its trees and bushes the land's own plants
-   ([[The Hub's Plants Are the World's Low-Poly Ones]], [[Nature]]). Its townsfolk walk its ways ([[Game]]), and in it
+   ([[The Hub's Plants Are the World's Low-Poly Ones]], [[Nature]]). Its townsfolk walk its ways ([[Game]],
+   [[The Hub Feels Lively, Its Ground Populated]]), and in it
    a fall of 6 m or more kills ([[Reach]]).
 10. **Ramps** (`ramps`): every avenue's terraces are joined by a ramp the road's width, and a switchback climbs at
    each avenue's head; Overlook's harbour way is laid down them to the quay, sealed at its head.
@@ -296,7 +297,7 @@ at that level shows over it. The plate alone does not hold against the land unde
 once the eye looks along it from a body's height some metres off: a place walked needs a floor of its own laid at its
 level, as Overlook's hub paves its plaza and its walks round the Beacon. Where a city or a layout is drawn, a
 figure's lowest quarter metre is pulled the same way, fading to none above it, and so is its contact shade, so the
-walks, lawns and paving under it no longer cut its soles off; nothing at a body's height (a hit's star, a weapon's
+walks, lawns and paving under it never cut its soles off; nothing at a body's height (a hit's star, a weapon's
 glow) moves in depth.
 
 **The pictures.** One texture array of at most 252 layers, each picture resampled to 128 texels square, sampled

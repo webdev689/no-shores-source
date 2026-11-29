@@ -19,6 +19,11 @@ impl Room {
     /// Moves a foe the room leaves be a step toward `to` along the navmesh, at `pace` metres a second, facing the
     /// way it goes: whether it stands there now. A foe no longer standing stands nowhere to move.
     pub(crate) fn walk_inert(&mut self, id: FighterId, to: [f64; 3], pace: f64) -> bool {
+        self.walk_inert_on(id, to, pace, 0)
+    }
+
+    /// `walk_inert` along one of the room's meshes by its number (`Room::mesh_by`): a Breach gate's Bulwark its gate's.
+    pub(crate) fn walk_inert_on(&mut self, id: FighterId, to: [f64; 3], pace: f64, mesh: usize) -> bool {
         let Some(foe) = self.foes.get(&id) else { return true };
         // Still being let down, it walks nowhere yet.
         if self.arriving(id) {
@@ -32,12 +37,15 @@ impl Room {
             }
             return true;
         }
+        // `mesh_by`, its fields borrowed apart from the ways kept.
+        let mesh =
+            mesh.checked_sub(1).and_then(|at| self.quests.grounds.get(at)).map_or(&self.nav, |(_, _, mesh)| mesh);
         let way = self.inert_ways.entry(id).or_default();
         // A walker standing on a corner of its way finds that corner again in the path: the next point is past it.
         let ahead = |path: Vec<[f64; 3]>| {
             path.into_iter().skip(1).find(|point| apart([point[0], point[1]], [from[0], from[1]]) > 1e-9)
         };
-        let next = self.nav.find_path_kept(way, from, to).and_then(ahead).unwrap_or(to);
+        let next = mesh.find_path_kept(way, from, to).and_then(ahead).unwrap_or(to);
         let leg = apart([from[0], from[1]], [next[0], next[1]]).max(1e-9);
         let share = (pace * TICK_SECONDS / leg).min(1.0);
         let (x, y) = (from[0] + (next[0] - from[0]) * share, from[1] + (next[1] - from[1]) * share);

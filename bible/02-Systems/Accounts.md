@@ -36,6 +36,7 @@ code:
   - client/src/network/accounts.ts#AccountLink
   - server/accounts/binds.ts#bindsAsk
   - server/accounts/migrations/20261121180000_binds.sql
+  - server/accounts/migrations/20261128190000_binds_pace.sql
   - client/src/game/bindsKept.ts#keepBinds
   - crates/gear/src/character_json.rs#from_json
   - crates/gear/src/last.rs#Last
@@ -82,12 +83,8 @@ they play in holds it while they are there.
   redirect. Without the app's keys, Discord sign-in says it is not set up. The app is the [[Discord Bot]]'s too, one
   application for both: the accounts read `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`, and the bot's keys and its
   own redirect are in its note ("One Discord application").
-- **What the Discord bot reads.** The bot reaches the accounts' `LinkedCharacters` through its service binding, never
-  a web address: given a Discord user id, the linked account's username, its character's level as its room kept it
-  to show (`shown.level`) and the faction it is pledged to, or null when that Discord account is linked to none
-  (`linked.ts`). Given up to 1000 Discord ids in one ask (`pledges`), the name of the faction each linked one is
-  pledged to, or null for none; an id linked to no account is left out, and more than 1000 answer nothing. Nothing
-  else: no account id, no email, no gear.
+- **What the Discord bot reads**: the accounts' `LinkedCharacters`, through its service binding and never a web
+  address (`linked.ts`; [[Discord Bot]], "The game module").
 - **Who is a developer** ([[Developers Launch Activities From a Test Room, in Max Gear]]): an account linked to a
   Discord account that holds a developer's role, as the bot answers through the accounts' binding to its `Members`
   ([[Discord Bot]], "The game module"). The rooms ask through `CharacterKeeper.developer`, with a session's token: its
@@ -97,10 +94,10 @@ they play in holds it while they are there.
   ([[The Audit's Leftovers Are Fixed as Claude Suggested]]), and one
   address register 10 times an hour, try 20 sign-ins in ten minutes, and start Discord 20 times in ten minutes;
   one username may be tried 10 times in ten minutes from one address and 100 times from everywhere; one account may
-  take 10 Discord tickets in ten minutes. Guessing is held down before a lockout is: a flood of guesses from many
-  networks can hold a name's sign-ins for the rest of its ten minutes, while a session already held and Discord still
-  sign its owner in. A name no account could hold is refused before it is kept, and a request's body is read only up
-  to 2 KB, however it is sent. States, tickets and codes past their time are let go.
+  take 10 Discord tickets in ten minutes. A name's tries are counted before its password is checked, so a flood of
+  guesses from many networks can shut its password sign-ins for the rest of its ten minutes; a session already held
+  and Discord still sign its owner in. A name no account could hold is refused before it is kept, and a request's body
+  is read only up to 2 KB, however it is sent. States, tickets and codes past their time are let go.
 - **Sign-in is limited at Cloudflare too**
   ([[Sign-In Is Rate-Limited, Two Checks Join the Repo, and Comments Stop Saying Who Chose]]). Before the database
   or a password's hash is reached, a sign-in is counted by Cloudflare's rate limit (`SIGN_INS` in `wrangler.jsonc`),
@@ -319,7 +316,7 @@ each playlist, never the Abyss Dungeon of the week, whose company forms it.
   alone, its Elite Dungeon drawn and kept for them as a found run is; no other seeker joins it, and it joins no group.
   Only a playlist and a Breach launch: on an Elite Dungeon's base a launch waits as any search does, held to the
   searches' 64 (`admits`). A Breach is only
-  launched ("Launch a Breach from the Playlist."): at its tier's level (24, Hard 28) and, at Hard,
+  launched ("Launch a Breach from the Playlist."): at its tier's level (25, Hard 29) and, at Hard,
   once the character has won it at Normal (`story.breaches`); its run is named for its zone's gate, and its company may
   come to the gate from anywhere for half an hour after (`LAUNCH_ARRIVES_MS`). Launched again by the account or anyone
   of its company as it is now within its gate's day (`BREACH_RELAUNCH_MS`), it is the company's newest run of that
@@ -354,16 +351,16 @@ each playlist, never the Abyss Dungeon of the week, whose company forms it.
 
 ## Chat
 
-The chat's one hall is a Durable Object of this Worker too, `ChatHall`, reached at `/v1/chat` by WebSocket ([[Chat]]):
-it signs a socket in with its session's token, asking again once a minute; places Local by the room in `presence` and
-Region by its water; keeps blocks as the Roster does, and mutes; and holds each account to four sockets and two lines a
-second across them, and each address to eight sockets waiting to sign in. Its questions of the database are `hallDeps`.
+The chat's one hall is a Durable Object of this Worker too, `ChatHall`, reached at `/v1/chat` by WebSocket, its
+questions of the database `hallDeps`; how it signs in, places and limits its players is [[Chat]]'s.
 
 ## Binds
 
 The controls a player binds are kept with their account, so they follow them to any browser
-([[Every Control Can Be Rebound, and the Pad Plays as Destiny's]], [[Interface]], "Binding a control"). The `binds`
-table holds one row an account: what differs from the game's defaults, as JSON, and when it was saved.
+([[Every Control Can Be Rebound, and the Pad Plays as Destiny's]], [[Interface]], "Binding a control"), and the
+dialogue's pace with them ([[Dialogue Waits for a Click by Default, With Auto as a Setting]], [[Speech]]). The `binds`
+table holds one row an account: what differs from the game's defaults, as JSON, the pace (`click` or `auto`, null
+until the page sends one), and when it was saved. A body without a pace keeps the pace kept, as an older page sends.
 
 - **`GET /v1/binds`** answers the signed-in player's binds, or null where none are kept; a guest is an account, so a
   guest's are kept too.

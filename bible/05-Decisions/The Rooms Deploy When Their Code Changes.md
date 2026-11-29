@@ -16,7 +16,8 @@ status: in force
   deploy all the same.
 - The page still publishes on every merge ([[The World Editor Is on GitHub Pages]]); the owner's yes to a merge
   covers both ([[Ask Before Deploying]]).
-- It replaces [[The Rooms Deploy on Each Merge]].
+- It replaces [[The Rooms Deploy on Each Merge]], and in part
+  [[The Accounts Deploy on Each Merge, and the Owner Adds Their Keys]], whose Worker deploys as the rooms do.
 
 Replaced in part by [[The Page Publishes Only After the Rooms Deploy]]: the page publishes on a merge once the rooms
 have deployed or had nothing to.

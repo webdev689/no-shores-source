@@ -461,49 +461,8 @@ node's entrances, and a sea island's from its door at sea, each through the Game
 **Its scene** (`DungeonScene`) has no land, sky, sea or sun: the dungeon and what stands in it, in one pass over a
 near-black, then the blows' arcs, the see-through marks and their light over the picture, and last death's grey, as
 the game's scene draws them. Wherever the player goes that is no dungeon, its pictures and the scene's targets are let
-go. Its floor's mesh is DFO's Forge's for one floor (`dungeonMesh`): each open cell's floor and ceiling; a wall wherever
-an open cell meets rock or the grid's edge, a trim band at its foot (0.4 m) and at its head (0.3 m); a wall from a lower
-ceiling up to a higher; each doorway's frame, its jambs exactly the boxes a body runs into and a lintel from 2.8 m up to
-the frame's height; a square pillar, trimmed, at each of a great room's corners; the exit door; the return portal, an
-arch of the end room's trim standing off its wall round a face of its wall darkened, which while the portal stands open
-glows bright, breathing and shimmering, and lights the room as a torch does; and the forged props the dungeon lays, each
-standing and turned as the city stands a prop. Every surface wears a picture the procedural textures paint: the brackets
-and the cache's bands the textures' ironwork (archive 93), the cache's wood the island's timber; only a flame and the
-open portal glow in a colour, as the city's braziers do. Its pictures are filed by role as the Forge files them: a room
-whose number leaves 2 over three wears the style's second set and any other its main one, as every corridor does; record
-0 for a wall (1 in a room whose number is odd), 2 the floor, 3 the ceiling and 4 the trim, each set turned to the
-island's climate and painted by the procedural textures as the city paints its own ([[Procedural Textures]]). Their UVs
-run in world metres, one picture to 3.2 m. The exit door wears the door picture its entrance's model wears.
-
-- **The light.** The 32 lights that reach nearest the eye each light round them in their kind's own colour and
-  reach, a fire's flickering and a glow's breathing, none in step, fading to nothing at their reach, a face turned
-  from one catching half: a torch warm to 8 m, a brazier deep orange to 9 m, candles pale to 4.5 m, crystals a
-  breathing blue-green to 7 m, a lantern warm to 8 m, a hearth's fire to 9.5 m, the open portal cold, and the torch
-  or lantern in the player's left hand at their hand
-  ([[Every Light Is Redesigned and Animated, and Each Casts Light]]). A faint light lies everywhere in the mood of the
-  style of each cell (`MOODS`): the crypt's cold grey-blue, the halls' grey, the cells' sickly green, the sanctum's pale
-  gold, the caverns' teal and the mines' dusty brown, enough that a room past every light still shows its walls. Each
-  torch is an iron bracket off its wall, plate, arm and cup, its flame a fire burning out of the cup, flickering with
-  its light ([[Dungeons]], "Its flames"); the props and the fixtures are lit by the same light as the walls.
-- **The fixtures** (`dungeonFixtures.ts`), each shaped by where it stands: a brazier, an iron bowl on three legs heaped
-  with embers under a fire; three to five candles of wax, each with its small fire; five to eight crystals leaning
-  out from where they grow, glowing; a lantern of glowing glass in an iron frame on its chain, a small fire behind the
-  glass; a hearth's embers and a fire along them.
-- **The ceilings** (`dungeonCeilings.ts`): a room's ceiling flat; a barrel vault across its narrower side, rising up to
-  1.6 m over its walls; a dome over its middle, up to 2.2 m; or a cave's rough rock a quarter to over a metre over its
-  walls, as are the corridors of the caverns. Where two cells' ceilings differ along their edge, the higher one's side
-  is closed up to it. A cave's walls bulge in and out by up to 0.22 m between their edges and meet each edge exactly.
-- **The looks.** Each cell wears its own look's pictures (`cellLooks`), so a dungeon whose last block lies in the style
-  below changes as the player goes down.
-- **Names.** The words under the place's name start with the room the player stands in: "The Ossuary · Dungeon ·
-  Saltmere".
-- **The figures**, the player's, the foes' and their fight's marks and blood, are drawn as on a node, but each figure
-  lit by the light where it stands, at its chest's height, in place of the sun.
-- **The cache** is the owner's chest from DFO ([[Pick - Chest]]), wood in the island's timber, its hinge and latch the
-  textures' ironwork, where the room's `Snapshot.cache` stands it and facing its way, its lid shut, or open to 77
-  degrees while it stands open.
-- **The chests to find** are the same chest, each where the room stands it for the player ([[Dungeons]], "In the
-  Game"), opened as a patrol's is (above).
+go. The figures, the player's, the foes' and their fight's marks and blood, are drawn as on a node. The dungeon, its
+light, its cache and its chests are drawn as [[Dungeons]] says ("In the Game").
 
 ## The edge
 
@@ -678,7 +637,7 @@ sails out from its berth ("Landings").
   within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port
   city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every
   ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite
-  or Abyss sails the one sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The
+  or Abyss sails the one sea, `sea`, at Normal, as every voyage does; its tier sets the places it lands at. The
   ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
   after a session, it lies where the room last kept it.
 - **Friendly ships** sail between the three port cities all the time ([[World Map]], "Traffic";
@@ -881,7 +840,8 @@ where it will fit; without it a raise is tried.
 
 **Measuring.** Where the adapter offers timestamps, the GPU device is made with them (`gpu.ts`). The page's address
 asks for a readout with `?perf`: the interface draws it in the top left corner, laid out again every 120 frames from
-their means. It says the frame's mean and worst time between frames, the script's mean time a frame, the GPU's mean
+their means ([[DFO's Performance Work Comes Over, Measured First]]).
+It says the frame's mean and worst time between frames, the script's mean time a frame, the GPU's mean
 time a frame and each zone's, heaviest first, and the scene's size and share of the canvas. The zones are the passes
 between the scene's marks: shadows, main, depth, water, over water, weather, light, atmosphere, upscale, hands, blur
 and drain, and the interface's own; in a dungeon main, over, light, depth, upscale, hands and drain. Each pass begun

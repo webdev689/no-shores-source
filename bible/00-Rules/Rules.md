@@ -5,12 +5,13 @@ type: index
 
 Twelve rules. Each is in force everywhere from the first commit: no baselines, no ratchets, no list of exceptions
 waiting to shrink. Most are checked by `cargo xtask check` ([[Checks]]); the rest are held in review. Each comes from
-something DFO Online taught us ([[Lessons from DFO]]). A new rule needs the owner's agreement.
+something DFO Online taught us ([[Lessons from DFO]]). A new rule needs the owner's agreement
+([[Organised and Tested Without Overburden]]).
 
 | Rule | In short | Checked by |
 |---|---|---|
 | [[Own Work]] | Everything in the repo is made by us or by our tools | assets check, review |
-| [[Agree to the Bit]] | The game's rules are one Rust crate; the server is the authority | lints, tests |
+| [[Agree to the Bit]] | The game's rules are written once, in Rust, and run the same on the server and in the browser | lints, tests |
 | [[Small Files]] | A source file holds 600 lines at most, a test file 800 | size check |
 | [[Names Say What They Are]] | Names are spelled out | clippy, ESLint |
 | [[Comments Say Why]] | Eight lines at most, and no history | comments check |

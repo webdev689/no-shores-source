@@ -13,6 +13,11 @@ Replaced in part by [[Kills Drop Four Times as Often, and a Miniboss Half the Ti
 The audit was of [[The Balance Pass Goes Halfway Back, and Loot Follows Destiny 1's Order]]. Its findings were put to
 the owner.
 
+Replaces in part [[The Balance Pass Goes Halfway Back, and Loot Follows Destiny 1's Order]],
+[[Overlook's Keepers Are the Mage, the Smiths, the Tailor, the Tack and Shape]],
+[[Factions and Vendors as Claude Shapes Them]] and [[Gear as Claude Shapes It]]: where Shapes come from, and what a
+kill, a Boss, a Miniboss and a dungeon's clear leave.
+
 > Told that at the top ranks the colours were only just in order (a Boss's Normal 300, Magic 280, Rare 250 in 1,000),
 > and asked whether each colour should be far rarer than the one below: "Each half or less (Recommended)", the option
 > that read: "Minor 750/188/47/12/3 … Boss 516/258/129/65/32 per 1,000. A Boss gives Legendary-or-better about 10% of

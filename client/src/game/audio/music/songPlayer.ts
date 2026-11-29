@@ -2,16 +2,17 @@
 // in the next quarter second at its exact time, so a stalled page never makes a note late (a stall past the window
 // skips the gap rather than playing the past all at once). A song loops on its bar line, to the tick; a song written
 // as takes plays the take its arranger chooses at each seam, also to the tick. Each note is built from the FM bank, in
-// unison copies for a song's own ensembles, each drum by drumVoice.ts; a track or drum played on a recording
-// (sampled.ts) plays it once it has come. Each layer role plays through a gain of its own, so the director brings
-// layers in and out on a bar line; a note is only built while its layer plays. Under the song's own level, its press
-// and a fader for fades, the whole stands at MUSIC_GAIN in the music's bus.
+// unison copies for a song's own ensembles, each drum by drumVoice.ts; one naming an instrument of the synthesiser's
+// own, by synth.ts. Each layer role plays through a gain of its own, so the director brings layers in and out on a
+// bar line; a note is only built while its layer plays. Under the song's own level, its press and a fader for fades,
+// the whole stands at MUSIC_GAIN in the music's bus.
 
 import { type Sounding, buildDrum } from './drumVoice.ts';
 import { type FmVoice, PERCUSSION_CHANNEL, drumOf, fmVoice, noteToHz, panPosition, velocityGain } from './fmBank.ts';
 import { Arranger } from './form.ts';
-import { type Recordings, lowpassInto, rateOf, sampledNote } from './sampled.ts';
 import { type Note, type Press, ROLES, type Role, type Song, TICKS_PER_BEAT, type Track } from './score.ts';
+import { PARTIALS_HZ, type Struck, type SynthVoice, bodyInto, lowpassInto, synthNote } from './synth.ts';
+import { VOICES } from './voices.ts';
 
 /** How far ahead each wake schedules, and how often it wakes: the window must outlast the wait. */
 export const LOOKAHEAD_S = 0.25;
@@ -23,9 +24,10 @@ export const MUSIC_GAIN = 0.22;
 /** How far ahead of now a song begins when asked to begin at once. */
 export const START_LEAD_S = 0.06;
 
-/** The highest a note's partials reach, hertz: its modulation is held under it, so a high note dulls rather than
- *  ringing, or folding back into the band as a whine. A note low or in the middle keeps its voice's whole depth. */
-export const PARTIALS_HZ = 6000;
+/** The highest a note's partials reach (PARTIALS_HZ): its modulation is held under it, so a high note dulls rather
+ *  than ringing, or folding back into the band as a whine. A note low or in the middle keeps its voice's whole
+ *  depth. */
+export { PARTIALS_HZ };
 /** A note's deepest modulation, hertz: its voice's, held so the carrier and its widest sidebands stay under
  *  PARTIALS_HZ. */
 export const depthOf = (spec: FmVoice, hertz: number): number =>
@@ -136,8 +138,8 @@ export class SongPlayer {
   private readonly layers = new Map<Role, { node: GainNode; ramp: Ramp }>();
   private readonly channels = new Map<string, GainNode>();
   private readonly panned = new Map<string, StereoPannerNode>();
-  /** Each channel's and layer's lowpass for its sampled voices, one for all its notes. */
-  private readonly lowpassed = new Map<string, AudioNode>();
+  /** Each channel's and layer's body and lowpass for its synthesised voices, one for all its notes. */
+  private readonly bodies = new Map<string, { readonly input: AudioNode; stop(): void }>();
   private press: { comp: DynamicsCompressorNode; drive: GainNode; top: GainNode } | null = null;
   private floor: BiquadFilterNode | null = null;
   private levelTo: AudioNode | null = null;
@@ -145,7 +147,6 @@ export class SongPlayer {
   private readonly timed: boolean;
   private readonly clock: () => number;
   private readonly arranger: Arranger;
-  private readonly recordings: Recordings;
   private playing: Song | null = null;
   private tracks: (Track | undefined)[] = [];
   private looping = true;
@@ -160,20 +161,13 @@ export class SongPlayer {
   private startedAt = 0;
 
   /** `timed`: pumped by its own timer, as in the game; `clock`: the time it schedules against (a render's own);
-   *  `arranger`: who chooses the takes, shared by players that should remember the same fights; `recordings`: where a
-   *  sampled voice's recording comes from (none, and every voice is the FM bank's, unless it says). */
+   *  `arranger`: who chooses the takes, shared by players that should remember the same fights. */
   constructor(
     audio: BaseAudioContext,
     out: AudioNode,
-    {
-      timed = true,
-      clock = () => audio.currentTime,
-      arranger = new Arranger(),
-      recordings = (() => null) as Recordings,
-    } = {},
+    { timed = true, clock = () => audio.currentTime, arranger = new Arranger() } = {},
   ) {
     this.audio = audio;
-    this.recordings = recordings;
     this.timed = timed;
     this.clock = clock;
     this.arranger = arranger;
@@ -257,11 +251,9 @@ export class SongPlayer {
     this.playing = song;
     this.tracks = [];
     for (const track of song.tracks) this.tracks[track.channel] = track;
-    for (const node of [...this.channels.values(), ...this.panned.values(), ...this.lowpassed.values()])
-      node.disconnect();
+    for (const node of [...this.channels.values(), ...this.panned.values()]) node.disconnect();
     this.channels.clear();
     this.panned.clear();
-    this.lowpassed.clear();
     this.level.gain.value = song.level;
     this.route(song.press);
     this.take = loop ? this.arranger.opening(song) : null;
@@ -288,6 +280,12 @@ export class SongPlayer {
         // Already stopped.
       }
     [this.sounding, this.playing, this.stopAt] = [[], null, null];
+    // The bodies' vowels sway no longer once nothing plays through them.
+    for (const body of this.bodies.values()) {
+      body.stop();
+      body.input.disconnect();
+    }
+    this.bodies.clear();
   }
 
   /** Moves the song's fader to `level` over `seconds` from `when`; at 0, the song stops once it gets there. */
@@ -418,16 +416,17 @@ export class SongPlayer {
     return node;
   }
 
-  /** A note's last gain into its channel, through the channel's panner for its place where it is not in the middle:
-   *  one panner a place, not a note, as a pan is the same sum either way. Answers what to let go of as it ends. */
-  private connect(gain: AudioNode, pan: number, note: Note, sampled = false): AudioNode {
-    const into = sampled ? this.lowpass(note) : this.channel(note.channel, note.role);
+  /** A note's last gain into its channel (through its instrument's body and lowpass, for a synthesised voice), through
+   *  the channel's panner for its place where it is not in the middle: one panner a place, not a note, as a pan is
+   *  the same sum either way. Answers what to let go of as it ends. */
+  private connect(gain: AudioNode, pan: number, note: Note, synth?: SynthVoice): AudioNode {
+    const into = synth ? this.bodied(note, synth) : this.channel(note.channel, note.role);
     if (!pan) {
       gain.connect(into);
       return gain;
     }
     const place = Math.max(-1, Math.min(1, pan));
-    const key = `${note.channel}:${note.role}:${place}:${sampled}`;
+    const key = `${note.channel}:${note.role}:${place}:${synth !== undefined}`;
     let panner = this.panned.get(key);
     if (!panner) {
       panner = this.audio.createStereoPanner();
@@ -439,15 +438,16 @@ export class SongPlayer {
     return gain;
   }
 
-  /** A channel's lowpass for a layer's sampled voices, into its gain. */
-  private lowpass(note: Note): AudioNode {
+  /** A channel's body and lowpass for a layer's synthesised voices, into its gain: the first note's instrument's
+   *  body, as a channel plays one instrument (a kit's drums have none). */
+  private bodied(note: Note, synth: SynthVoice): AudioNode {
     const key = `${note.channel}:${note.role}`;
-    let node = this.lowpassed.get(key);
-    if (!node) {
-      node = lowpassInto(this.audio, this.channel(note.channel, note.role));
-      this.lowpassed.set(key, node);
+    let made = this.bodies.get(key);
+    if (!made) {
+      made = bodyInto(this.audio, synth.body, lowpassInto(this.audio, this.channel(note.channel, note.role)));
+      this.bodies.set(key, made);
     }
-    return node;
+    return made.input;
   }
 
   /** Builds one note and schedules it. */
@@ -457,7 +457,13 @@ export class SongPlayer {
     if (note.channel === PERCUSSION_CHANNEL) return this.drum(note, when, amp);
     const track = this.tracks[note.channel];
     if (!track) return;
-    if (track.sample && this.sampled(track, note, when, seconds, amp)) return;
+    if (track.synth)
+      return this.synth(
+        VOICES[track.synth],
+        note,
+        { hz: noteToHz(note.note), when, held: seconds, amp },
+        panPosition(track.pan),
+      );
     const own = track.voice;
     const spec = { ...fmVoice(track.program), ...own };
     const audio = this.audio;
@@ -522,38 +528,22 @@ export class SongPlayer {
     this.sounding.push({ endsAt: end, stop: () => oscillators.forEach((oscillator) => oscillator.stop()) });
   }
 
-  /** Plays a note on its track's recording, answering whether it could: not until the recording has come, nor while
-   *  a pitched cue has no root. */
-  private sampled(track: Track, note: Note, when: number, seconds: number, amp: number): boolean {
-    const sample = track.sample;
-    const rate = sample ? rateOf(sample, note.note) : null;
-    const recording = sample && rate !== null ? this.recordings(this.audio, sample.cue) : null;
-    if (!sample || rate === null || !recording) return false;
-    const pan = panPosition(track.pan);
-    const played = { rate, when, held: seconds, amp };
-    const into = (gain: AudioNode) => this.connect(gain, pan, note, true);
-    this.sounding.push(sampledNote(this.audio, recording, sample, played, into));
-    return true;
+  /** Plays a note on an instrument of the synthesiser's own, at `pan`, a drum's shaped by its kit drum. */
+  private synth(voice: SynthVoice, note: Note, played: Struck, pan: number): void {
+    const into = (gain: AudioNode, offset: number) => this.connect(gain, pan + offset, note, voice);
+    this.sounding.push(synthNote(this.audio, voice, played, into));
   }
 
-  /** Builds one drum hit: on its recording where the kit samples it and it has come, lasting no longer than the kit's
-   *  drum and a swell landing where that drum's would; else the bank's, under the song's own drum for its key. */
+  /** Builds one drum hit: on its instrument where the kit names one, at its kit drum's pitch, loudness, attack and
+   *  decay; else the bank's, under the song's own drum for its key. */
   private drum(note: Note, when: number, amp: number): void {
-    const sample = this.playing?.kit.samples?.get(note.note);
-    const recording = sample ? this.recordings(this.audio, sample.cue) : null;
+    const synth = this.playing?.kit.synths?.get(note.note);
     const own = this.playing?.kit.drums.get(note.note);
-    if (sample && recording) {
+    if (synth) {
       const shape = { ...drumOf(note.note), ...own };
-      const rate = 2 ** ((sample.shift ?? 0) / 12);
-      // A swell's recording is started, or entered, so that it ends where the kit's own lands.
-      const early = sample.lands === undefined ? 0 : recording.buffer.duration / rate - sample.lands;
-      const [begins, offset] = early > 0 ? [when, early * rate] : [when - early, 0];
-      // A swell begun late rises for what is left of its attack.
-      const drum = { attack: Math.max(0, shape.attack - (begins - when)), decay: shape.decay };
-      const played = { rate, when: begins, held: 0, amp, drum, offset };
-      const into = (gain: AudioNode) => this.connect(gain, 0, note, true);
-      this.sounding.push(sampledNote(this.audio, recording, sample, played, into));
-      return;
+      const drum = { attack: shape.attack, decay: shape.decay };
+      const played = { hz: shape.hz, when, held: drum.attack + drum.decay, amp: amp * shape.gain, drum };
+      return this.synth(VOICES[synth], note, played, 0);
     }
     this.sounding.push(buildDrum(this.audio, note.note, own, when, amp, (gain) => this.connect(gain, 0, note)));
   }

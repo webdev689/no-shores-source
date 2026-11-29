@@ -29,7 +29,7 @@ needs to be perfect. Utilize icon glyphs and reduce text along with a table that
 
 ## What it settles
 
-- **The held map** ([[Held Map]]), which today is raised only at the ship's helm
+- **The held map** ([[Held Map]]), raised at the ship's helm
   ([[The Sea Is Navigated From the Helm With the Held Map]]), **is brought into the social spaces and every land
   area** as well.
 - **On land it is raised in the player's own hands, anywhere**, as at the helm: first person where they stand, the
