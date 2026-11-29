@@ -1975,7 +1975,9 @@ and two down) and the Tailor's wares.
 
 A title worn shows as Destiny 2 shows one ([[Titles Are Earned Through Triumphs and Seen by Everyone]], [[Titles]]): its
 name in capitals, spaced wide, in its seal's accent lightened a third toward white so it reads on a banner or the dusk
-(`titleLine.ts`, `titleInk`). It stands under the name on the menu's banner and Inspect's, under the house on a slot's
+(`titleLine.ts`, `titleInk`). On the menu's banner and Inspect's it stands under the name as a band of its seal's
+ground edged in that accent, its name in pale capitals (`titleBand`), and the same band heads the chosen character's
+plaque under the figure at character select, as Destiny 2's does; plain, it stands under the house on a slot's
 banner at character select, beside the name and tag on the Roster's rows, under the name in another player's details,
 and under the name on the plate over another player's head. None worn shows nothing. A title earned and a triumph done
 each toast in the feed at the right, under the seal's sign, as an emblem found does under its own.

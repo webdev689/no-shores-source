@@ -39,6 +39,8 @@ export interface Entry {
   readonly wear?: GearAsk | null;
   readonly icon: (size: number) => Node;
   readonly card?: () => Node;
+  /** Whether its tile leaves out its rarity's pips: a picture filling its tile, its frame alone naming its rarity. */
+  readonly bare?: boolean;
 }
 
 /** A section of a tab: its heading and its things. */
@@ -106,10 +108,11 @@ export function entryTile(context: CompendiumContext, entry: Entry, size: number
       !entry.found && { width: 'grow', height: 'grow', float: { to: 'parent', clipped: true }, fill: UNFOUND_SHADE },
       // Its rarity's pips at its foot, as the inventory's cells wear them, found or not, so a kind at each rarity reads
       // apart.
-      (entry.rarity ?? 0) > 0 && {
-        float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 4, y: -3, clipped: true },
-        children: [words(RARITIES[entry.rarity ?? 0]?.pips ?? '', 1, RARITIES[entry.rarity ?? 0]?.colour)],
-      },
+      !entry.bare &&
+        (entry.rarity ?? 0) > 0 && {
+          float: { to: 'parent', anchor: [0, 1], at: [0, 1], x: 4, y: -3, clipped: true },
+          children: [words(RARITIES[entry.rarity ?? 0]?.pips ?? '', 1, RARITIES[entry.rarity ?? 0]?.colour)],
+        },
       count !== null && {
         float: { to: 'parent', anchor: [1, 1], at: [1, 1], x: -4, y: -3, clipped: true },
         children: [words(count.toLocaleString(), 1, INK.word, { edge: 'shadow' })],

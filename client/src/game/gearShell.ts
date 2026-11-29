@@ -2,7 +2,7 @@
 // the account's mark at its right, the player's banner under it, the body, and the footer of the room's answer, what
 // the keys do and what may be done; and the world behind it dimmed. The menu (gearWindow.ts) says what fills them.
 
-import { titleLine } from './titleLine.ts';
+import { titleBand } from './titleLine.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -147,7 +147,7 @@ export function bannerNode(
                 children: [
                   words(named ?? level, 2, INK.word, shadow),
                   // The title worn stands under the name, as Destiny 2's banner holds it.
-                  titleLine(known?.title, 1, shadow),
+                  titleBand(known?.title),
                   power ? words(power, sizes.label, 'rgba(242,239,230,0.8)', shadow) : null,
                 ],
               },

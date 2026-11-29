@@ -3,7 +3,7 @@
 // plaque under it; down the right, the four slots as emblem banners, the chosen one lit a step larger; under them Play,
 // Delete held, and for a developer the Test Room; and the keys along the foot. Narrow, it stacks in one column.
 import { titleOf } from '../../plus/titles.ts';
-import { titleLine } from '../titleLine.ts';
+import { titleBand, titleLine } from '../titleLine.ts';
 import { SCREEN_Z } from '../../cinema/screen.ts';
 import type { Characters, Slot } from '../../network/characters.ts';
 import { LARGE_CAP } from '../../player/iconFit.ts';
@@ -162,6 +162,8 @@ function plaqueNode(said: SlotWords | null, fit: Fit): Node {
     gap: 8,
     padding: [12, 18, 14, 18],
     children: [
+      // The title worn, banded under the figure as Destiny 2's character select holds it.
+      titleBand(said.title, fit.large ? 2 : 1),
       {
         alignY: 'end',
         children: [

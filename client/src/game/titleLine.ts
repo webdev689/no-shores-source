@@ -10,3 +10,17 @@ export function titleLine(which: number | string | null | undefined, size = 1, m
   const title = titleOf(which);
   return title ? words(title.title.toUpperCase(), size, titleInk(title), { tracking: 2, ...more }) : null;
 }
+
+/** The title worn as Destiny 2 holds one under a name or a figure: a band of its seal's ground, edged in its accent,
+ *  its name in pale capitals spaced wide; none for none. */
+export function titleBand(which: number | string | null | undefined, size = 1): Node | null {
+  const title = titleOf(which);
+  if (!title) return null;
+  return {
+    width: 'fit',
+    padding: [3, 12],
+    fill: title.art.ground[0] ?? '#000000',
+    outline: { width: 1, colour: titleInk(title) },
+    children: [words(title.title.toUpperCase(), size, '#f2efe6', { tracking: 3, edge: 'shadow' })],
+  };
+}

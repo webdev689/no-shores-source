@@ -115,7 +115,7 @@ export const EMBER_RATE = 8;
  *  behind each. Seamless: frame 12 is frame 0. */
 export function embers(frame: number, wide: number, high: number): Map<number, Rgb> {
   const unit = high / 24;
-  const count = Math.ceil(wide / (9 * unit)) + 3;
+  const count = Math.ceil(wide / (4 * unit)) + 6;
   const lit = new Map<number, Rgb>();
   const set = (x: number, y: number, colour: Rgb) => {
     if (x >= 0 && y >= 0 && x < wide && y < high) lit.set(y * wide + x, colour);
@@ -132,6 +132,8 @@ export function embers(frame: number, wide: number, high: number): Map<number, R
     const up = Math.round(high - 1 - age * (high + 4 * unit));
     const across = Math.round(start * wide + age * 14 * unit + Math.sin((age * 1.5 + sway) * Math.PI * 2) * 1.5 * unit);
     if (age < 0.7) set(across - 1, up + 1, [190, 50, 28]);
+    // A young spark burns a cell wider at the fine drawing's size, so it reads as a glowing ember, not a speck.
+    if (age < 0.4 && unit >= 2) set(across + 1, up, [255, 186, 96]);
     set(across, up, age < 0.35 ? [255, 236, 170] : age < 0.7 ? [255, 138, 60] : [200, 40, 30]);
   }
   return lit;
