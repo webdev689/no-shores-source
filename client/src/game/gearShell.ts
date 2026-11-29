@@ -30,10 +30,8 @@ export const TAB_PRESSES: Readonly<
 const BANNER_SCALE = 3;
 /** The tabs' height, and the room the account's mark and the top line's gaps take beside them. */
 const TAB_HEIGHT = 48;
-/** How far the menu stands in from the screen's edges, and how long it takes to come in, seconds. */
+/** How far the menu stands in from the screen's edges. */
 const INSET: readonly [number, number] = [32, 24];
-const OPENING_S = 0.16;
-const DIMMING_S = 0.2;
 
 /** The id of a tab's press. */
 export const tabId = (tab: Tab): string => `tab-${tab}`;
@@ -196,29 +194,22 @@ export function footerNode(
   };
 }
 
-/** How far a thing `age` seconds old has come in over `seconds`, in four steps, as Enhanced Plus's sigils move. */
-const stepped = (age: number, seconds: number, still: boolean) =>
-  still ? 1 : Math.min(1, Math.floor((age / seconds) * 4 + 1e-9) / 4);
-
 /** The world dimmed behind the menu, taking the pointer, and the menu's window over it, holding the keys: `head`,
  *  `body` and `foot`. */
 export function screenNode(
-  ui: Interface,
   view: { readonly width: number; readonly height: number },
   head: readonly Child[],
   body: Node,
   foot: Node,
-  still: boolean,
 ): Node[] {
   const [across, down] = INSET;
-  const shown = stepped(ui.age('gear-screen'), OPENING_S, still);
   return [
     {
       id: 'gear-scrim',
       width: view.width,
       height: view.height,
       solid: true,
-      fill: `rgba(5,7,10,${0.6 * stepped(ui.age('gear-scrim'), DIMMING_S, still)})`,
+      fill: 'rgba(5,7,10,0.6)',
       float: { to: 'screen', z: 19 },
     },
     {
@@ -232,8 +223,6 @@ export function screenNode(
       width: view.width - 2 * across,
       height: view.height - 2 * down,
       padding: 2,
-      opacity: shown,
-      offset: [0, Math.round(8 * (1 - shown))],
       float: { to: 'screen', x: across, y: down, z: 20 },
       children: [
         { width: 'grow', direction: 'column', gap: 8, padding: [10, 0, 0, 0], children: head },

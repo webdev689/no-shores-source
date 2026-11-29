@@ -14,7 +14,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
-- #293 Windows unfold and fold, as DFO's do
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -59,6 +58,8 @@ yet played by hand or with other players in a deployed room.
   grass); the curved wake; the loading screen; everything the performance pass changed ([[Game]], "Limits").
 - **Seen on a real GPU**: Overlook's walks where they meet and the paving's seams beside the plaza, and a ship's
   stern on the water, the Frigate's under way (pictured headless only, #227).
+- **The windows' unfold and fold** ([[Windows Unfold and Fold as DFO's Do]]): seen on a real GPU, each window opened
+  and shut, the brightness at the seam and the afterimage over what opens under it; pictured headless only (the menu).
 - **#232's**: the held map at sea on a real GPU (its frame time with a voyage inked, the route's tiles, the arrow's
   repaint leaving no trace); a ship's flag flying on a settled rig and coming down its mast when struck; the far
   shadow map with traffic offshore; the bot panel's sign-in in a real browser with its new cookie.
@@ -151,6 +152,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
   Find a Company lets its oldest silent socket go for each new one past 64, from any address, where the rooms and the
   chat hold one address to a few (a number for the owner).
+- **DFO's repository**: [[Porting from DFO]] names `Lattymoy/dfo-online-source`, which this account cannot reach; the
+  window motion was read from `webdev689/dfo-online-reference` (`f0a0d06d`). Which one the procedure should name is the
+  owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
   as it stands; closing them is the owner's.
 
@@ -185,6 +189,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
   tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
   wiring of its fixes has no test, as neither object has one.
+- **The windows' motion (#293)**, tested offline only: the Journal's timers dim the Journal at once as they unfold
+  and lift the dimming at once as they fold, as that dimming stands beside their wrapper, not beside them
+  (`journalPage.ts`); laid beside the timers it would fade with them.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).

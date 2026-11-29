@@ -451,6 +451,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
+- [[Windows Unfold and Fold as DFO's Do]]
 
 ## Claude's calls
 

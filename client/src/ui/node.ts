@@ -147,6 +147,9 @@ export interface Node {
   /** While it is laid, the keys and the pad are its alone, as an open dialog's are: focus moves only among what acts
    *  inside it (the topmost such node, where several are laid), and Enter, Space and A press nothing outside it. */
   readonly modal?: boolean;
+  /** Opens unfolding and goes folding, as a window does (`windowMotion.ts`): every `modal` node does unless this is
+   *  false, as a screen filling the view. */
+  readonly unfolds?: boolean;
   readonly draw?: Drawing;
 }
 

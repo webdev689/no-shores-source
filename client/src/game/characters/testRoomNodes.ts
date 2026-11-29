@@ -95,6 +95,8 @@ export function testRoomNode(ui: Interface, shown: TestRoomShown): Child {
   const width = Math.min(fit.large ? 980 : 760, view.width - (fit.narrow ? 20 : 80));
   return {
     id: TEST_ROOM_SCREEN,
+    // A screen filling the view does not unfold; only framed windows do.
+    unfolds: false,
     label: 'Test Room',
     width: view.width,
     height: view.height,

@@ -4,7 +4,6 @@
 import bounties from '../../../../content/gear/atheric_bounties.json' with { type: 'json' };
 import { BINDS, keyNameOf } from '../../player/input.ts';
 import { RARITIES } from '../../player/gear.ts';
-import { motionReduced } from '../../plus/kit.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import type { Layer } from '../../ui/stack.ts';
 import type { Interface } from '../../ui/ui.ts';
@@ -193,7 +192,6 @@ export class MouthsCardView {
           direction: 'column',
           width: Math.min(WIDE * (size + 1), view.width - 32),
           padding: 2,
-          opacity: motionReduced() ? 1 : Math.min(1, 0.25 + ui.age('passage-card') * 4),
           float: { to: 'screen', anchor: [0.5, 0.5], at: [0.5, 0.5], z: 20 },
           children: [
             {
