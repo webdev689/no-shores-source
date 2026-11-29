@@ -186,8 +186,8 @@ export function entryTile(context: CompendiumContext, entry: Entry, size: number
 }
 
 /** A section's heading as Destiny's: its name in spaced capitals centred on its rule, how many of its things are
- *  found beside it. */
-export function headingNode(said: string, found: number, total: number): Node {
+ *  found beside it where it counts. */
+export function headingNode(said: string, found?: number, total?: number): Node {
   const rule: Node = { width: 'grow', height: 1, fill: 'rgba(163,152,128,0.3)' };
   return {
     width: 'grow',
@@ -197,7 +197,9 @@ export function headingNode(said: string, found: number, total: number): Node {
     children: [
       rule,
       words(said.toUpperCase(), 1, INK.word, { tracking: 3 }),
-      words(`${found}/${total}`, 1, found === total && total > 0 ? INK.brassLit : INK.faint, { tracking: 1 }),
+      found !== undefined &&
+        total !== undefined &&
+        words(`${found}/${total}`, 1, found === total && total > 0 ? INK.brassLit : INK.faint, { tracking: 1 }),
       rule,
     ],
   };
@@ -238,7 +240,7 @@ export function recentNode(context: CompendiumContext, entries: readonly Entry[]
     width: RECENT_WIDTH,
     direction: 'column',
     children: [
-      headingNode('Recently found', entries.length, entries.length),
+      headingNode('Recently found'),
       entries.length === 0
         ? { width: 'grow', text: { words: 'Nothing found yet.', size: context.sizes.label, colour: INK.faint } }
         : {

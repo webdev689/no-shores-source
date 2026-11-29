@@ -83,6 +83,15 @@ function mapSvg(rows: readonly string[], colours: readonly string[]): string {
 
 /** A tab's icon as an SVG picture, by the tab's name. */
 export function tabIconSvg(tab: string): string {
+  const known = ICONS.get(tab) ?? drawn(tab);
+  ICONS.set(tab, known);
+  return known;
+}
+
+/** Each tab's icon as first drawn. */
+const ICONS = new Map<string, string>();
+
+function drawn(tab: string): string {
   const map = MAPS[tab];
   if (map) return mapSvg(map, PALETTES[tab] ?? []);
   if (tab === 'weapons') return kindSvg(2) ?? '';

@@ -277,6 +277,15 @@ export function kindCells(kind: number): readonly number[] | null {
 
 /** A kind's glyph as an SVG picture, each cell a square; none for a kind with no glyph. */
 export function kindSvg(kind: number): string | null {
+  // Drawn once a kind: every tile of the Weapons and Armour asks each frame.
+  if (!DRAWN.has(kind)) DRAWN.set(kind, drawn(kind));
+  return DRAWN.get(kind) ?? null;
+}
+
+/** Each kind's glyph as first drawn. */
+const DRAWN = new Map<number, string | null>();
+
+function drawn(kind: number): string | null {
   const cells = kindCells(kind);
   if (!cells) return null;
   const rects = cells.flatMap((paint, place) =>

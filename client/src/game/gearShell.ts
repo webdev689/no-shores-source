@@ -59,6 +59,9 @@ export function tabsNode(
     (tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 2) + cap(TAB_PRESSES[tab].opens) + 16 <= each,
   );
   const size = view.width < 1100 || !fits ? 1 : 2;
+  // On a narrow view a name at 1x that would run past its tab sits closer to its edges, its letters tight.
+  const tight =
+    size === 1 && TABS.some((tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1) + 16 > each);
   const step = TABS.length > 1 ? Math.floor((width - each * TABS.length) / (TABS.length - 1)) : 0;
   return {
     width: 'grow',
@@ -68,7 +71,9 @@ export function tabsNode(
       const key = opens ? boundCap(opens) : '';
       const id = tabId(tab);
       const picked = tab === chosen;
-      const name = words(label.toUpperCase(), size, picked ? INK.brassLit : later ? INK.faint : undefined);
+      const name = words(label.toUpperCase(), size, picked ? INK.brassLit : later ? INK.faint : undefined, {
+        ...(tight && { tracking: 0 }),
+      });
       const soon = later !== undefined && words('Later', 1, INK.brass);
       return {
         id,
@@ -78,7 +83,7 @@ export function tabsNode(
         keys: ['ArrowLeft', 'ArrowRight'],
         width: each,
         height: TAB_HEIGHT,
-        padding: [0, 8],
+        padding: [0, tight ? 2 : 8],
         alignX: 'center',
         alignY: 'center',
         direction: keys ? 'row' : 'column',

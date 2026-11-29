@@ -16,15 +16,15 @@ Claude's choices in building [[The Compendium Becomes Destiny 2's Collections an
 
 | Call | Chosen | Why |
 |---|---|---|
-| Its tabs | Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials, in a row across its top | The owner's "Lore gets its own tab along with emblems, weapons, armor, materials, etc"; Titles first, as Destiny opens Triumphs on its seals |
-| A tab's page | Sections, each a heading with its count found and a grid of icon tiles, as Destiny's Collections lays a category | "Everything sorted icon based" |
-| Found and not | A thing found stands bright in its rarity's frame; one not found stands dark and dimmed, its shape shown, as Destiny's | The owner's "unobtained/obtained" |
-| A tile's card | Hovered or focused, a card names it, its rarity, whether it is found, and where it comes from | "It also shows source to aquire" |
+| Its tabs | Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials, in a row across its top, each an icon over its name | The owner's "Lore gets its own tab along with emblems, weapons, armor, materials, etc"; Titles first, as Destiny opens Triumphs on its seals |
+| A tab's page | Sections, each a heading centred on its rule with its count found and a grid of icon tiles, as Destiny's Collections lays a category; beside a mostly empty page on a wide menu, the things most recently found | "Everything sorted icon based" |
+| Found and not | A thing found stands on its rarity's ground in its rarity's frame; one not found is a dark silhouette with no rarity's colour, as Destiny's unknown items | The owner's "unobtained/obtained" |
+| A tile's card | Hovered or focused, a card beside the tile (never over it) names it, its rarity, whether it is found, and where it comes from where anything gives it | "It also shows source to aquire" |
 | Weapons | By where they come from: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons, the Breach, each holding the 18 kinds; then the houses' named weapons and the Atheric weapons | Most weapons are rolled, so a kind from a place is what is found; the named ones each are |
 | Armour | The same places, each its four pieces; then the houses' pieces and capes, the named armour and cloaks, and the Atheric armour | As weapons; no place rolls a cloak, so cloaks stand among the named pieces |
 | Ship | Its hulls, its modules' kinds from Normal to Atheric, the named modules, and its dress | What the Shipyard and salvage give |
 | Cosmetics | Dyes, horses' coats and bardings | What the Appearance screen wears |
-| Materials | Every currency and material: its icon, its name, how much is held, and where it comes from; one never held dimmed | The owner's "folding materials and currencies into this" |
+| Materials | Every currency and material: its icon, its name, how much is held on a strip under it, and where it comes from; one never held a silhouette | The owner's "folding materials and currencies into this" |
 | What counts as found | An emblem, a cosmetic, a hull or a piece of dress kept; a weapon or armour kind from a place once held at Magic or above; a named piece once held; a ship module's kind at a rarity once held; a material once held | Destiny's Collections remembers what was ever had; a rolled piece's look is its place's from Magic up |
 | The record | Kept on the character from the first time it holds the thing, so selling or dismantling loses nothing; what a character holds as this arrives counts at once | Destiny's Collections never forgets |
 | Emblems | Worn from their tile, as from the Appearance screen | One place to see them and wear them |
@@ -38,7 +38,8 @@ Claude's choices in building [[The Compendium Becomes Destiny 2's Collections an
 | A triumph | A task with a count, or a list of things each to be done once, its progress shown | Destiny 2's triumphs |
 | Progress | Kept on the character for ever; what the character had already done before this arrived counts where the game kept it (Breach clears, lore found) | Triumphs are lifetime |
 | Wearing | One title worn, or none; worn from its seal's page, a new character wearing none | Destiny 2 equips a title from its seal |
-| Where it shows | Under the name on the menu's banner and on Inspect, under the name at character select, on the roster's rows and details, and under the name over the player's head | The owner's "your character, character selection and by other players" |
+| A seal's look | A shield in pixels: gold on the seal's ground once earned, catching a glint now and then; gunmetal on grey before; in a grid of tiles the Lore's size | Destiny 2's seals are shields in a grid, as the owner's Titles picture shows |
+| Where it shows | One band of the seal's ground everywhere: under the name on the menu's banner and on Inspect, across the figure and on each slot at character select, on the roster's rows and details, and under the name over the player's head | The owner's "your character, character selection and by other players"; Destiny 2 lays the band across the figure at character select |
 | The first three | Fathomless (the Elite Dungeons at Elite and the Abyss), Valebreaker (the Drowned Vale) and Saltwarden (Saltmere) | The owner's "abyss/elite content, the breach, and the saltmire island", one seal each, as Destiny gives each place its own |
 
 Their triumphs are in `content/gear/triumphs.json`:

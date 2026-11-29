@@ -1,9 +1,10 @@
 // The menu's Compendium, drawn by the game, after Destiny 2's Collections and Triumphs: a row of tabs across its top
-// (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials), each with how many of its things are found of
-// all, the chosen one lit, pressed with the pointer, the arrows or the pad as the menu's own tabs are; Destiny's
-// diamond on Lore while a chapter found waits unread, and on Titles while a title earned waits unseen. Under it the
-// tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books (`loreTab.ts`), and every other tab's
-// sections of icon tiles (`collection.ts`). Escape steps back a level (a seal, a lore category), then leaves.
+// sorted by icon (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials), each its icon over its name and
+// how many of its things are found of all, the chosen one lit, pressed with the pointer, the arrows or the pad as the
+// menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on Titles while a title earned
+// waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books (`loreTab.ts`), and every
+// other tab's sections of icon tiles (`collection.ts`); beside the Titles, the Lore and the Armour on a wide menu, the
+// things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
 import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -72,6 +73,8 @@ export const compendiumTabId = (tab: CompendiumTab): string => `compendium-tab-$
 /** A tab's height, and its icon's side (12 cells at twice their size). */
 const TAB_HEIGHT = 58;
 const TAB_ICON = 24;
+/** About how wide a 1x letter stands spaced wide, as a tab reckons whether its name fits so. */
+const WIDE_LETTER_PX = 9;
 /** The tabs whose page stands mostly empty, and so keep the Recently found column beside it on a wide menu; and how
  *  wide the menu must be for it. */
 const RECENT_TABS: ReadonlySet<CompendiumTab> = new Set(['titles', 'lore', 'armour']);
@@ -265,7 +268,10 @@ export class Compendium {
           gap: 3,
           children: [
             { opacity: lit ? 1 : 0.7, children: [svgNode(`compendium tab ${tab}`, tabIconSvg(tab), TAB_ICON)] },
-            words(NAMES[tab].toUpperCase(), 1, lit ? INK.brassLit : INK.word, { tracking: 3 }),
+            // Spaced wide where the tab holds it so, else closer, so a long name never runs past its tab.
+            words(NAMES[tab].toUpperCase(), 1, lit ? INK.brassLit : INK.word, {
+              tracking: NAMES[tab].length * WIDE_LETTER_PX + 12 <= each ? 3 : 1,
+            }),
             words(`${found}/${total}`, 1, found === total && total > 0 ? INK.brassLit : INK.faint),
             chosen && {
               width: 'grow',

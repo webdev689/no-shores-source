@@ -539,7 +539,8 @@ export function characterPage(context: MenuContext, open: number | null, choose:
   const gap = sizes.short ? 10 : 14;
   const art = artNode(context);
   // The Art's row holds its 96 px diamond, so the heading under it stands clear; a short view lets its tip into the
-  // gap and the heading's top, and keeps the heading's foot close, so the page stands as tall as before.
+  // gap and the heading's top, and keeps the heading's foot close, so the page stands as tall as it would otherwise,
+  // its name then at the column's other end, clear of the tip.
   const artRow = sizes.short ? 84 : 96;
   const below = sizes.short ? 3 : 10;
   const left: Node = {
@@ -549,7 +550,7 @@ export function characterPage(context: MenuContext, open: number | null, choose:
     gap,
     children: [
       { height: artRow, alignY: 'center', children: [art] },
-      heading('Weapons', sizes.label, true, below),
+      heading('Weapons', sizes.label, !sizes.short, below),
       ...WEAPONS.map((slot, place) => slotNode(context, slot, open, choose, true, place >= WEAPONS.length - 1)),
       !context.inspected && appearanceNode(context),
     ],
