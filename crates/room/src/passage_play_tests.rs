@@ -505,7 +505,7 @@ fn a_gauntlet_runner_going_on_through_the_far_mouth_reached_it() {
     let far = room.far_mouth().expect("a far mouth");
     let mouth = plan.sites.far_mouth().expect("its place");
     let arrive = plan.sites.arrive;
-    let back = (arrive[0] - far[0]).hypot(arrive[1] - far[1]);
+    let back = combat::sight::apart(arrive, far);
     let short = 3.5 / back;
     stand_at(&mut room, runner, [far[0] + (arrive[0] - far[0]) * short, far[1] + (arrive[1] - far[1]) * short]);
     let gone = room.ask_passage(runner, crate::PassageAsk::GoOn { mouth: u8::try_from(mouth).expect("few") });

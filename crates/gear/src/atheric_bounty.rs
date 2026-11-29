@@ -200,12 +200,12 @@ impl Character {
             self.atheric_bounties.finished.insert(bounty.id.clone());
             let Some(named) = crate::catalogue::catalogue().named(&bounty.item) else { continue };
             let item = crate::vestige::named_item(0, named, named.kind.slot());
-            // Kept as found, never into a haul: the bounty is done.
-            let dive = self.passage.take();
-            if let Some(vestige) = self.keep_found(item, crate::item::NAMED_LEVEL) {
-                self.keep_paid(vestige);
+            // Kept as itself, never into a haul nor a Vestige, which opens to no bounty's item: the bounty is done, so
+            // the vault keeps it over its limit if it must.
+            if let Some(item) = self.stow(item) {
+                let id = self.take_id();
+                self.items.insert(id, (crate::Item { id, ..item }, crate::At::Vault));
             }
-            self.passage = dive;
         }
         moved
     }
