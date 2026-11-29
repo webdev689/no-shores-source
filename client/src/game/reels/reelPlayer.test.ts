@@ -171,3 +171,18 @@ test('a skip keeps the fades, each short, never a cut', async () => {
   assert.ok(said.some((line) => line.endsWith(`fade 0 ${SKIP_FADE_S}`)));
   await played;
 });
+
+test('Space still held as the view comes back leaves it coming back, and the next reel is not skipped by it', async () => {
+  const { reels, said, run } = staged();
+  const played = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === null, true);
+  await played;
+  assert.ok(said.at(-1)?.endsWith(`fade 0 ${SKIP_FADE_S}`), `the view back last: ${said.join('; ')}`);
+  const next = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === 'reel', true, 0.5);
+  assert.equal(reels.stage, 'into', 'the held key counts afresh');
+  reels.stop();
+  await next;
+});

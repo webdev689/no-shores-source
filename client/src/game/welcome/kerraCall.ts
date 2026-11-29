@@ -209,8 +209,9 @@ export class KerraCall {
     if (far <= 1e-6) return false;
     const share = Math.min(far, WALK_M_S * seconds) / far;
     const [x, y] = [her.x + (to[0] - her.x) * share, her.y + (to[1] - her.y) * share];
-    const ground = this.standOn(x, y, here);
-    if (ground === null || ground < 0) return false;
+    // Ground not yet known there keeps her height: only water stops her short.
+    const ground = this.standOn(x, y, here) ?? her.z;
+    if (ground < 0) return false;
     Object.assign(her, { x, y, z: ground, facing: bearing([her.x, her.y], to) });
     this.walking = true;
     return true;
@@ -286,7 +287,8 @@ export class KerraCall {
 
   /** What the music hears while she comes and speaks: the story's theme, quietly, over the town's own. */
   hearing(): Hearing | null {
-    return this.phase === 'coming' || this.phase === 'speaking' ? sung('theme', 'tension') : null;
+    const about = this.phase === 'coming' || this.phase === 'speaking' || (this.welcome?.holding ?? false);
+    return about ? sung('theme', 'tension') : null;
   }
 
   /** The town's folk heard of `folk`: all while she is not about; every other one, drawn back, while she comes and
@@ -310,7 +312,8 @@ export class KerraCall {
 }
 
 /** What she says a scene with: a talk's greeting (its own scene), its reel, its ask and the replies; another scene's
- *  lines alone. Each line waits for a press, unless it moves on by itself under Auto. */
+ *  lines alone. Each line waits for a press, unless it moves on by itself under Auto. `stop` ends a scene being said
+ *  where it stands, nothing more of it said, as the place is left. */
 export function callSay(parts: {
   readonly box: Pick<DialogueBox, 'play' | 'choose'>;
   readonly cast: Cast;
@@ -318,14 +321,24 @@ export function callSay(parts: {
   readonly talks: Readonly<Record<string, Talk>>;
   readonly playReel: PlayReel;
   readonly auto?: () => boolean;
-}): (scene: string) => Promise<void> {
+}): { readonly say: (scene: string) => Promise<void>; readonly stop: () => void } {
   const { box, cast, scenes, talks, playReel } = parts;
-  return async (scene) => {
+  let said = 0;
+  const say = async (scene: string) => {
+    const mine = said;
     const options = { auto: parts.auto?.() ?? movesOnByItself(false) };
     await box.play(scenes[scene] ?? [], cast, options);
     const talk = talks[scene];
-    if (talk) await playTalk(talk, box as DialogueBox, cast, scenes, playReel, options);
+    if (!talk || mine !== said) return;
+    // Stopped mid-talk, its reel's end lists no replies: a pick of none ends it.
+    const held = {
+      play: (...args: Parameters<DialogueBox['play']>) => (mine === said ? box.play(...args) : Promise.resolve()),
+      choose: (...args: Parameters<DialogueBox['choose']>) =>
+        mine === said ? box.choose(...args) : Promise.resolve(null),
+    };
+    await playTalk(talk, held as DialogueBox, cast, scenes, playReel, options);
   };
+  return { say, stop: () => void (said += 1) };
 }
 
 /** Kerra's call on the game's page: her words in a dialogue box of their own, the story's reels on the GPU over the
@@ -346,7 +359,7 @@ export function callOn(parts: {
     reels: reelsOf(story, PICTURE_KEYS),
     viewSize: () => ({ width: canvas.width, height: canvas.height }),
   });
-  const say = callSay({ box, cast, scenes, talks: talksOf(story, scenes), playReel: reels.playReel });
+  const { say, stop } = callSay({ box, cast, scenes, talks: talksOf(story, scenes), playReel: reels.playReel });
   const voice: CallVoice = {
     say,
     advance: () => box.advance(),
@@ -357,7 +370,11 @@ export function callOn(parts: {
     get after() {
       return reels.after;
     },
-    hush: () => box.skip(),
+    hush: () => {
+      stop();
+      box.skip();
+      reels.stop();
+    },
     get reeling() {
       // The town's sound comes back as the view fades back in.
       return reels.stage !== null && reels.stage !== 'back';

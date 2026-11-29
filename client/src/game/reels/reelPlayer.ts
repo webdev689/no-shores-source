@@ -99,7 +99,7 @@ interface Playing {
 
 export class ReelPlayer {
   private readonly parts: ReelParts;
-  private readonly skipping = new HoldToSkip(1);
+  private skipping = new HoldToSkip(1);
   private readonly ambience: Ambience;
   private playing: Playing | null = null;
   private seconds = 0;
@@ -119,6 +119,8 @@ export class ReelPlayer {
     const timed = timeReel(reel, typedSeconds);
     const last = timed.plates.at(-1)?.lines.at(-1);
     this.parts.screen.fade(1, INTO_S);
+    // Each reel's skip is its own: a hold that skipped the last skips nothing of this one.
+    this.skipping = new HoldToSkip(1);
     return new Promise<void>((done) => {
       const playing: Playing = {
         ...{ reel, clock: new ReelClock(timed), view: null, typing: null, typedStart: -1, told: false, heard: -1 },
@@ -133,8 +135,8 @@ export class ReelPlayer {
         this.parts.view ?? ((device: Gpu, shown: Reel, plates: Plates) => new PlateView(device, shown, plates));
       void (this.parts.draw ?? drawPlates)(reel, width, height)
         .then((plates) => {
-          // Ended while they were drawn: the plates are let go unshown.
-          if (this.playing !== playing)
+          // Ended or skipped while they were drawn: the plates are let go unshown.
+          if (this.playing !== playing || (playing.stage !== 'into' && playing.stage !== 'black'))
             return plates.forEach((plate) => plate.layers?.forEach((layer) => layer.close()));
           playing.view = view(gpu, reel, plates);
         })
@@ -168,8 +170,10 @@ export class ReelPlayer {
     const playing = this.playing;
     if (!playing) return;
     const { screen } = this.parts;
-    if (!playing.skipped && this.skipping.step(seconds, skipHeld)) this.skip(playing);
-    screen.showSkip(playing.skipped ? null : this.skipping.share);
+    // Only the way in and the plates are skipped: the black after and the view coming back are already the way out.
+    const skippable = !playing.skipped && playing.stage !== 'out' && playing.stage !== 'back';
+    if (skippable && this.skipping.step(seconds, skipHeld)) this.skip(playing);
+    screen.showSkip(skippable && !playing.skipped ? this.skipping.share : null);
     playing.inStage += seconds;
     const fade = (whole: number) => (playing.skipped ? SKIP_FADE_S : whole);
     switch (playing.stage) {
@@ -263,8 +267,9 @@ export class ReelPlayer {
     const playing = this.playing;
     const view = playing?.view;
     if (!playing || !view || playing.stage !== 'reel') return undefined;
+    // The frame that asked for it may end the reel before it draws: its plates let go, nothing is drawn.
     return (encoder, target, size) =>
-      view.draw(encoder, target, size, playing.clock.now, this.seconds, motionReduced());
+      playing.view === view && view.draw(encoder, target, size, playing.clock.now, this.seconds, motionReduced());
   }
 
   private voice(reel: Reel) {
@@ -318,14 +323,18 @@ export class ReelPlayer {
     };
   }
 
-  /** Ends any reel at once, the view given back, and takes the captions away. */
-  remove(): void {
+  /** Ends any reel at once, the view given back at once: the place it played in is left. */
+  stop(): void {
     const playing = this.playing;
-    if (playing) {
-      this.toOut(playing, true);
-      this.parts.screen.fade(0, 0);
-      this.finish(playing);
-    }
+    if (!playing) return;
+    this.toOut(playing, true);
+    this.parts.screen.fade(0, 0);
+    this.finish(playing);
+  }
+
+  /** Ends any reel at once and takes the captions away. */
+  remove(): void {
+    this.stop();
     this.ambience.stop();
     this.removeLayer();
   }

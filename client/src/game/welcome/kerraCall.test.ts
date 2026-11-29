@@ -133,7 +133,14 @@ test('her check says her greeting, then the reel, then her ask and the replies u
     },
   };
   const playReel = (key: string) => (heard.push(`reel ${key}`), Promise.resolve());
-  const say = callSay({ box, cast: read, scenes, talks: talksOf(story, scenes), playReel, auto: () => false });
+  const { say, stop } = callSay({
+    box,
+    cast: read,
+    scenes,
+    talks: talksOf(story, scenes),
+    playReel,
+    auto: () => false,
+  });
   await say('kerraCheck');
   assert.deepEqual(heard, [
     'play kerraCheck',
@@ -145,4 +152,10 @@ test('her check says her greeting, then the reel, then her ask and the replies u
   heard.length = 0;
   await say('kerraOrders');
   assert.deepEqual(heard, ['play kerraOrders'], 'her orders read, no reel nor replies');
+  heard.length = 0;
+  picks.push(0, 3);
+  const leaving = say('kerraCheck');
+  stop();
+  await leaving;
+  assert.deepEqual(heard, ['play kerraCheck'], 'the place left: nothing more of her talk');
 });
