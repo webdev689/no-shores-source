@@ -1909,8 +1909,10 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
 [[Rank-Ups and the XP Bar as Claude Builds Them]]):
 
 - **The notice** (`rankNotice.ts`): a large pale gold emblem (its lines a third opaque, a ship's wheel about a fifth),
-  its middle 30% down the view so it and the words stand above the crosshair, a soft gold glow behind it: for a
-  character a thin diamond with two rank chevrons pointing up in its upper half, for a ship a ship's wheel of eight
+  sized with the words by the HUD's step and zoom so the notice keeps one proportion at every view, its middle 30%
+  down the view where there is room and always under the compass's column and above the crosshair (smaller on a
+  phone), a soft glow behind it (a dark amber under a gold, so it reads over a bright sky and a dark ground alike): for
+  a character a thin diamond with two rank chevrons pointing up in its upper half, for a ship a ship's wheel of eight
   spokes behind one chevron. Across its middle "LEVEL UP" ("SHIP LEVEL UP") in wide-spaced capitals, a hairline gold
   rule running out from both sides of it well past the emblem and fading to nothing; the new level in a small framed box
   under it, and one line in smaller spaced capitals naming what the level opens. The emblem is cleared across each row
