@@ -72,7 +72,8 @@ pub fn set_ring(x: f64, y: f64, radius: f64) -> bool {
 pub fn set_dungeon(text: &[u8]) -> bool {
     let Some((seed, style, blocks)) = crate::dungeon_door::asked(text) else { return false };
     let laid = dungeon::Dungeon::forge_within(seed, style, blocks);
-    let Some(floor) = Floor::of_dungeon_room(&laid) else { return false };
+    let unbroken = crate::dungeon_door::unbroken_of(text, &laid);
+    let Some(floor) = Floor::of_dungeon_room(&laid, &unbroken) else { return false };
     let pads = crate::dungeon_door::pads_of(text, &laid);
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
     keep_course(movement::Blocks::new(pads));

@@ -3,11 +3,13 @@
 //! swing, a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the room's chests are
 //! drawn again, each only once no living player stands where it stands. Foes' blows never break one.
 
+use crate::drops::Dropped;
 use crate::judging::EventKind;
 use crate::{Floor, Room};
 use combat::fighter::{Attack, FighterId};
 use combat::sight::{bearing, off};
 use combat::{Fighter, strike};
+use gear::finds::Smashed;
 use movement::TUNING;
 
 /// How near a shot's stop a breakable is broken by it, metres: an arrow stops at its face.
@@ -47,7 +49,7 @@ impl Breakables {
     /// A dungeon room's: the solids its ground breaks, the hidden vault's walls first.
     #[must_use]
     pub fn of_dungeon(dungeon: &dungeon::Dungeon, ground: &crate::dungeon_ground::DungeonGround) -> Self {
-        let standing = |&(solid, kind): &(usize, Kind)| Breakable {
+        let standing = |&(solid, kind, _): &(usize, Kind, Option<usize>)| Breakable {
             kind,
             at: ground.solids()[solid],
             solid,
@@ -164,14 +166,46 @@ impl Room {
     fn break_one(&mut self, number: usize, by: FighterId) {
         let Some(each) = self.finds.breakables.list.get_mut(number) else { return };
         each.standing = false;
-        let (solid, kind) = (each.solid, each.kind);
+        let (solid, kind, at) = (each.solid, each.kind, each.at);
         if let Floor::Dungeon(ground) = &mut self.floor {
             ground.set_down(solid, true);
         }
+        self.tell(EventKind::Broke, None, by, by, number as f64);
         if kind == Kind::Wall {
             self.walls_changed();
+        } else {
+            self.smashed(by, at);
         }
-        self.tell(EventKind::Broke, None, by, by, number as f64);
+    }
+
+    /// A prop a player smashed: a container searchable for them pays its search as if searched, once, and is
+    /// searchable no more; and one time in five something more for them (`Character::smash`), thrown out of it as a
+    /// search's Vestige is, an Ammo box among the drops, a healing drink kept as a charge.
+    fn smashed(&mut self, by: FighterId, at: [f64; 6]) {
+        let same = |held: &crate::finds::Holder| held.iter().zip(at).all(|(one, other)| (one - other).abs() < 1e-6);
+        if let Some(holder) = self.finds.holders.iter().position(same) {
+            let searchable = self.finds.searchable.iter().find(|&&(each, _)| each == holder).map(|&(_, number)| number);
+            if let Some(number) = searchable.filter(|number| !self.opened_by(by).contains(number)) {
+                self.pay_find(by, number);
+            }
+            self.finds.searchable.retain(|&(each, _)| each != holder);
+        }
+        let (level, source, dice) = ((self.find_level(), self.difficulty), self.source, self.dice(by));
+        let Some(found) = self.players.get_mut(&by) else { return };
+        let smashed = found.character.smash(level, source, &dice);
+        found.gear_changed = true;
+        let body = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
+        let from = [f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3]), at[5]];
+        match smashed {
+            Smashed::Nothing | Smashed::Aurem(_) => {}
+            Smashed::Drink => found.fighter.charges = (found.fighter.charges + 1).min(combat::tuning::CHARGES),
+            Smashed::Ammo => self.lay(by, Dropped::AmmoBox, body, from),
+            Smashed::Vestiges(vestiges) => {
+                for what in crate::drops::spoils(vestiges, Vec::new()) {
+                    self.lay(by, what, body, from);
+                }
+            }
+        }
     }
 
     /// As the room's chests are drawn again: every broken breakable waits to stand again.

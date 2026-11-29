@@ -56,3 +56,5 @@ walls or a rare locked vault would reward exploring."
 - **The secrets come first**, before decorating.
 
 More that breaks: [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]].
+
+As Claude builds it: [[The Hidden Vaults and Breakables as Claude Builds Them]].

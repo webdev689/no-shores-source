@@ -39,7 +39,7 @@ pub struct DungeonGround {
     pub(crate) forged: usize,
     pub(crate) down: Vec<bool>,
     /// The solids a hit breaks, each its number and what it is, in the order the snapshot's bits name them.
-    pub(crate) breakable: Vec<(usize, breakables::Kind)>,
+    pub(crate) breakable: Vec<(usize, breakables::Kind, Option<usize>)>,
 }
 
 /// How far a point stands from a rectangle: outside, the distance to it; inside, less than nothing by the distance to
@@ -114,13 +114,23 @@ impl DungeonGround {
     }
 
     /// The ground of a dungeon as its room stands it: the Forge's, with the hidden vault's walls standing in its
-    /// doorways after its boxes.
+    /// doorways after its boxes; and what a hit breaks, those walls and then each light prop that smashes
+    /// (`models::smashed`) but in a room of `kept` (an Elite Dungeon's seals' and its Court's).
     #[must_use]
-    pub fn of_room(dungeon: &Dungeon) -> Option<Self> {
+    pub fn of_room(dungeon: &Dungeon, kept: &[usize]) -> Option<Self> {
         let mut ground = Self::of(dungeon)?;
         for wall in dungeon.hidden_walls() {
-            ground.breakable.push((ground.solids.len(), breakables::Kind::Wall));
+            ground.breakable.push((ground.solids.len(), breakables::Kind::Wall, None));
             ground.add_solid(wall, dungeon.storey_at(wall[4]));
+        }
+        // The props' solids follow the jambs and the pillars, in the props' order (`Dungeon::boxes`).
+        let first = dungeon.frames.len() * 2 + dungeon.pillars.len();
+        let solid = dungeon.props.iter().enumerate().filter(|(_, prop)| prop.solid.is_some());
+        for (solid, (number, prop)) in (first..).zip(solid) {
+            let room = dungeon.room_at(dungeon.cell_at(prop.at));
+            if dungeon::models::smashed(prop.model) && room.is_none_or(|room| !kept.contains(&room)) {
+                ground.breakable.push((solid, breakables::Kind::Wood, Some(number)));
+            }
         }
         Some(ground)
     }
@@ -141,9 +151,10 @@ impl DungeonGround {
         self.down.push(false);
     }
 
-    /// What a hit breaks here, each what it is and its box, in the order the snapshot's bits name them.
-    pub fn breakables(&self) -> impl Iterator<Item = (breakables::Kind, [f64; 6])> + '_ {
-        self.breakable.iter().map(|&(solid, kind)| (kind, self.solids[solid]))
+    /// What a hit breaks here, each what it is, its box, and a prop's number among the dungeon's, in the order the
+    /// snapshot's bits name them.
+    pub fn breakables(&self) -> impl Iterator<Item = (breakables::Kind, [f64; 6], Option<usize>)> + '_ {
+        self.breakable.iter().map(|&(solid, kind, prop)| (kind, self.solids[solid], prop))
     }
 
     /// Breaks down each breakable a bit says is broken and stands each other, a bit each in their order, eight to a

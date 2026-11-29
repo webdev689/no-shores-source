@@ -6,6 +6,7 @@ import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model
 import { randomFromSeed } from '../models/random.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
 import { box, COLOUR, face, lookAt } from './dungeonMesh.ts';
+import { layModel } from './entrances.ts';
 
 /** What a breakable is, as the room numbers it. */
 export const BREAKABLE = { wall: 0, wood: 1, clay: 2, cloth: 3 } as const;
@@ -27,14 +28,17 @@ const SPREAD_M = 0.9;
 const RUBBLE_M = 0.32;
 /** The cracks on each face of a standing wall, how many bends each takes, how far each bend wanders across, their
  *  width at the foot and at the head, and how far proud of the face they lie (m). */
-const CRACKS = 4;
-const BENDS = 7;
-const WANDER_M = 0.14;
+const CRACKS = 3;
+const BENDS = 8;
+const WANDER_M = 0.22;
 const CRACK_FOOT_M = 0.055;
 const CRACK_HEAD_M = 0.014;
 const PROUD_M = 0.004;
 /** The dust a falling wall raises: how many puffs, and how far they drift out (m). */
 const PUFFS = 12;
+/** How many planks a wooden prop smashes into, and shards a clay one. */
+const PLANKS = 9;
+const SHARDS = 14;
 const DRIFT_M = 1.1;
 const GRAVITY = 9.8;
 
@@ -42,14 +46,16 @@ type Point = readonly [number, number, number];
 type Picture = readonly [number, number];
 
 /** A breakable as the layout gives it: what it is and its box. */
-export type BreakableLaid = readonly [number, Box];
+export type BreakableLaid = readonly [number, Box] | readonly [number, Box, number];
 
-/** How a breakable is drawn now: standing, falling (0 to 1 of its crumble), or broken. */
+/** How a breakable is drawn now: standing, falling (0 to 1 of its crumble), or broken; a prop with its number among
+ *  the layout's props. */
 export interface BreakableShown {
   readonly kind: number;
   readonly solid: Box;
   readonly index: number;
   readonly fallen: number | null;
+  readonly prop?: number;
 }
 
 /** Whether a snapshot's bits say breakable `index` is broken: a bit each, eight to a byte, lowest bit first. */
@@ -94,10 +100,11 @@ export class BreaksSeen {
       if (!broken) this.fell.delete(index);
     });
     this.heard = now;
-    const shown = laid.map(([kind, solid], index): BreakableShown => {
-      if (!now[index]) return { kind, solid, index, fallen: null };
+    const shown = laid.map(([kind, solid, prop], index): BreakableShown => {
+      const which = prop === undefined ? { kind, solid, index } : { kind, solid, index, prop };
+      if (!now[index]) return { ...which, fallen: null };
       const since = this.fell.get(index);
-      return { kind, solid, index, fallen: since === undefined ? 1 : Math.min(1, (clock - since) / CRUMBLE_S) };
+      return { ...which, fallen: since === undefined ? 1 : Math.min(1, (clock - since) / CRUMBLE_S) };
     });
     return { shown, broke };
   }
@@ -125,17 +132,28 @@ export function doorwayOf(layout: DungeonLayout, solid: Box): { cell: number; ou
   return best;
 }
 
-/** A crack up one face of a wall: from its foot, at `start` across it, wandering up to `reach` of its height, a thin
- *  dark strip, wider at its foot, lying just proud of the face. `across` runs along the wall, `normal` out of the face
- *  at `plane` along it. */
+/** A crack up one face of a wall: from `foot` of its height (0 its foot), at `start` across it, wandering up to `reach`
+ *  of its height, a thin dark strip, wider at its foot and `thin` as wide on a branch, lying just proud of the face.
+ *  `across` runs along the wall, `normal` out of the face at `plane` along it. */
 function crack(
   mesh: MeshBuilder,
   wall: { readonly low: number; readonly high: number; readonly bottom: number; readonly top: number },
   frame: { readonly across: 0 | 1; readonly plane: number; readonly normal: Point },
-  path: { readonly start: number; readonly reach: number; readonly draw: () => number },
+  path: {
+    readonly start: number;
+    readonly foot?: number;
+    readonly reach: number;
+    readonly thin?: number;
+    readonly draw: () => number;
+  },
 ): void {
   const soot: Picture = [COLOUR.soot, 0];
-  const height = (wall.top - wall.bottom) * path.reach;
+  const tall = wall.top - wall.bottom;
+  const [from, height, thin] = [
+    wall.bottom + tall * (path.foot ?? 0),
+    tall * (path.reach - (path.foot ?? 0)),
+    path.thin ?? 1,
+  ];
   const outward = frame.across === 0 ? frame.normal[1] : frame.normal[0];
   const point = (along: number, up: number): Point => {
     const out = frame.plane + outward * PROUD_M;
@@ -144,12 +162,12 @@ function crack(
   // Wound as `box` winds the face it lies on: along the wall one way facing north or east, the other facing south or
   // west.
   const forward = frame.across === 0 ? outward < 0 : outward > 0;
-  let [along, up] = [path.start, wall.bottom];
+  let [along, up] = [path.start, from];
   for (let bend = 1; bend <= BENDS; bend += 1) {
     const share = bend / BENDS;
     const next = Math.min(wall.high - 0.05, Math.max(wall.low + 0.05, along + (path.draw() - 0.5) * 2 * WANDER_M));
-    const nextUp = wall.bottom + height * share;
-    const [halfLow, halfHigh] = [CRACK_FOOT_M, CRACK_HEAD_M].map((width) => width / 2);
+    const nextUp = from + height * share;
+    const [halfLow, halfHigh] = [CRACK_FOOT_M, CRACK_HEAD_M].map((width) => (width * thin) / 2);
     const lowHalf = halfLow + (halfHigh - halfLow) * (share - 1 / BENDS);
     const highHalf = halfLow + (halfHigh - halfLow) * share;
     const corners = [
@@ -184,7 +202,12 @@ function standingWall(mesh: MeshBuilder, picture: Picture, solid: Box, index: nu
     for (let nth = 0; nth < CRACKS; nth += 1) {
       const start = low + (high - low) * ((nth + 0.5) / CRACKS + (draw() - 0.5) * 0.12);
       const reach = 0.78 + draw() * 0.14;
-      crack(mesh, { low, high, bottom, top }, { across, plane: plane ?? 0, normal }, { start, reach, draw });
+      const frame = { across, plane: plane ?? 0, normal };
+      crack(mesh, { low, high, bottom, top }, frame, { start, reach, draw });
+      // A branch off it, from part way up, running out to one side.
+      const foot = 0.25 + draw() * 0.35;
+      const branch = { start: start + (draw() - 0.5) * 0.3, foot, reach: foot + 0.2 + draw() * 0.2, thin: 0.6, draw };
+      crack(mesh, { low, high, bottom, top }, frame, branch);
     }
   }
 }
@@ -266,11 +289,73 @@ function fallingWall(
   }
 }
 
-/** Every breakable as drawn now, as one mesh: a standing wall cracked, a broken one falling or lying as rubble. */
-export function breakablesMesh(layout: DungeonLayout, shown: readonly BreakableShown[]): ForgedModel {
+/** A smashed prop at `fallen` of its smash (1 settled): its planks or shards, in its own picture, thrown up and out
+ *  from its box and falling to lie flat round its foot, in a little dust while they fly. */
+function smashedProp(
+  mesh: MeshBuilder,
+  picture: Picture,
+  solid: Box,
+  index: number,
+  kind: number,
+  fallen: number,
+): void {
+  const [minX, minY, maxX, maxY, bottom, top] = solid;
+  const draw = randomFromSeed(7_919 + index * 13).next;
+  const middle = [(minX + maxX) / 2, (minY + maxY) / 2] as const;
+  const seconds = fallen * CRUMBLE_S;
+  const pieces = kind === BREAKABLE.wood ? PLANKS : SHARDS;
+  for (let piece = 0; piece < pieces; piece += 1) {
+    const turn = draw() * Math.PI * 2;
+    const speed = 0.8 + draw() * 1.6;
+    const lift = 1 + draw() * 2.2;
+    const [startX, startY, startUp] = [
+      minX + (maxX - minX) * draw(),
+      minY + (maxY - minY) * draw(),
+      bottom + (top - bottom) * draw(),
+    ];
+    const size =
+      kind === BREAKABLE.wood ? [0.3 + draw() * 0.35, 0.07, 0.025] : [0.09 + draw() * 0.08, 0.07 + draw() * 0.06, 0.03];
+    const lies = bottom + (size[2] ?? 0) / 2;
+    // Up and down under gravity, to land where it first comes back to the floor.
+    const landS = (lift + Math.sqrt(lift * lift + 2 * GRAVITY * Math.max(0, startUp - lies))) / GRAVITY;
+    const flying = Math.min(seconds, landS);
+    const x = startX + Math.sin(turn) * speed * flying + (startX - middle[0]) * 0.2;
+    const y = startY - Math.cos(turn) * speed * flying + (startY - middle[1]) * 0.2;
+    const up = Math.max(lies, startUp + lift * flying - 0.5 * GRAVITY * flying * flying);
+    const along = draw() < 0.5;
+    const [halfX, halfY] = along ? [(size[0] ?? 0) / 2, (size[1] ?? 0) / 2] : [(size[1] ?? 0) / 2, (size[0] ?? 0) / 2];
+    const halfUp = (size[2] ?? 0) / 2;
+    box(mesh, picture, [x - halfX, y - halfY, up - halfUp], [x + halfX, y + halfY, up + halfUp]);
+  }
+  if (fallen >= 1) return;
+  const dust: Picture = [COLOUR.dust, 0];
+  for (let puff = 0; puff < PUFFS / 2; puff += 1) {
+    const half = 0.08 * (1 - fallen) * (0.6 + draw() * 0.8);
+    const [x, y] = [middle[0] + (draw() - 0.5) * 1.6 * fallen, middle[1] + (draw() - 0.5) * 1.6 * fallen];
+    const up = bottom + 0.15 + draw() * 0.5;
+    if (half > 0.005) box(mesh, dust, [x - half, y - half, up - half], [x + half, y + half, up + half]);
+  }
+}
+
+/** Every breakable as drawn now, as one mesh: a standing wall cracked, a broken one falling or lying as rubble; a prop
+ *  standing as `models` (by its number among the layout's props) lays it, or smashed. */
+export function breakablesMesh(
+  layout: DungeonLayout,
+  shown: readonly BreakableShown[],
+  models: readonly (ForgedModel | null)[] = [],
+): ForgedModel {
   const mesh = meshBuilder();
-  for (const { kind, solid, index, fallen } of shown) {
-    if (kind !== BREAKABLE.wall) continue;
+  for (const { kind, solid, index, fallen, prop } of shown) {
+    if (kind !== BREAKABLE.wall) {
+      const model = prop === undefined ? null : models[prop];
+      const placed = prop === undefined ? undefined : layout.props[prop];
+      if (!model || !placed) continue;
+      const [, x, y, z, yaw] = placed;
+      const part = model.parts[0];
+      if (fallen === null) layModel(mesh, model, [x, y, z], yaw);
+      else if (part) smashedProp(mesh, [part.archive, part.record], solid, index, kind, fallen);
+      continue;
+    }
     const { cell, out } = doorwayOf(layout, solid);
     const look = lookAt(layout, cell);
     const picture: Picture = [look.set, look.wall];

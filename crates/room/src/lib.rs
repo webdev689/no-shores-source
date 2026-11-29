@@ -30,7 +30,7 @@ mod dungeon_gaps;
 pub mod dungeon_ground;
 mod dungeon_lines;
 mod dungeon_room;
-pub use dungeon_room::balustrade_blocks;
+pub use dungeon_room::{balustrade_blocks, unbroken_rooms};
 pub mod encounter_plan;
 pub mod encounters;
 mod entrances;

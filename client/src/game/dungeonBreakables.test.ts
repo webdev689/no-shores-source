@@ -14,7 +14,8 @@ import {
 import type { DungeonLayout } from './dungeonLayout.ts';
 import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
 import { readStoreys } from './dungeonMap/mapStoreys.ts';
-import { COLOUR, lookAt } from './dungeonMesh.ts';
+import { box, COLOUR, lookAt } from './dungeonMesh.ts';
+import { meshBuilder } from '../models/model.ts';
 import { findMarks, findUse } from './finds.ts';
 import { EVENT } from '../combat/cues.ts';
 import type { GearState } from '../network/gearMessages.ts';
@@ -135,4 +136,46 @@ test('the held map shows nothing of the hidden vault seen from before its walls,
   };
   assert.ok(seen({ ...layout, breakables: [] }) > 0, 'with no wall, sight reaches in');
   assert.equal(seen(layout), 0, 'its walls keep it off the map');
+});
+
+test('a prop that smashes stands as its own model, and smashed flies apart into its own planks that lie low at its foot', () => {
+  const props = (layout.breakables ?? []).filter(([kind]) => kind === BREAKABLE.wood);
+  assert.ok(props.length > 0, 'crates, chairs and tables smash');
+  const [kind, solid, prop] = props[0] ?? [0, [0, 0, 0, 0, 0, 0]];
+  assert.ok(prop !== undefined && layout.props[prop], 'it names its prop');
+  // A stand-in model: a box of the prop's own picture.
+  const stand = meshBuilder();
+  box(stand, [41, 3], [-0.3, -0.3, 0], [0.3, 0.3, 0.8]);
+  const models = layout.props.map(() => stand.model());
+  const shownAt = (fallen: number | null) => ({ kind, solid, index: walls.length, fallen, prop });
+  const standing = breakablesMesh(layout, [shownAt(null)], models);
+  assert.ok(
+    standing.parts.every((part) => part.archive === 41),
+    'its own model',
+  );
+  const flying = breakablesMesh(layout, [shownAt(0.2)], models);
+  assert.ok(
+    flying.parts.some((part) => part.archive === COLOUR.dust),
+    'a little dust',
+  );
+  const lying = breakablesMesh(layout, [shownAt(1)], models);
+  let top = -Infinity;
+  for (let vertex = 2; vertex < lying.positions.length; vertex += 3) top = Math.max(top, lying.positions[vertex] ?? 0);
+  assert.ok(top <= solid[4] + 0.1, `its pieces lie flat: ${top - solid[4]}`);
+  assert.ok(
+    lying.parts.every((part) => part.archive === 41),
+    'in its own picture, the dust settled',
+  );
+  const seen = new BreaksSeen();
+  const laid = layout.breakables ?? [];
+  seen.frame(laid, [], 0);
+  const index = laid.indexOf(props[0]!);
+  const bits = Array.from({ length: Math.ceil(laid.length / 8) }, (unused, byte) =>
+    byte === index >> 3 ? 1 << (index & 7) : 0,
+  );
+  assert.deepEqual(
+    seen.frame(laid, bits, 1).broke.map((each) => each.cue),
+    [BREAK_CUES[BREAKABLE.wood]],
+    'heard as wood',
+  );
 });

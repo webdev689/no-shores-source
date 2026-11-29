@@ -110,6 +110,13 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
     }
 }
 
+/// The rooms where nothing breaks: an Elite Dungeon's seals' and its Court's, whose pieces fill their floors.
+#[must_use]
+pub fn unbroken_rooms(dungeon: &Dungeon, plan: Option<&crate::encounter_plan::EncounterPlan>) -> Vec<usize> {
+    let Some(plan) = plan else { return Vec::new() };
+    plan.seals.iter().map(|seal| seal.room).chain([dungeon.end()]).collect()
+}
+
 /// A room's band size: as many foes as the cells its props leave free for them.
 fn band_size(cells: usize) -> usize {
     dungeon::posts_for(cells)
@@ -193,9 +200,9 @@ impl Room {
         end: (u8, Rank),
         run: Option<Run>,
     ) -> Option<Self> {
-        let floor = Floor::of_dungeon_room(dungeon)?;
         // An Elite Dungeon, whose end is its Boss, lays its encounters: an Ascent's pads are the blocks a body climbs.
         let plan = (end.1 == Rank::Boss).then(|| crate::encounter_plan::plan_encounters(dungeon));
+        let floor = Floor::of_dungeon_room(dungeon, &unbroken_rooms(dungeon, plan.as_ref()))?;
         let mut pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
         pads.extend(balustrade_blocks(dungeon));
         let (width, depth) = (dungeon.columns as f64 * CELL_M, dungeon.rows as f64 * CELL_M);

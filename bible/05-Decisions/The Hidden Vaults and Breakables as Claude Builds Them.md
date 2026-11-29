@@ -1,0 +1,54 @@
+---
+type: claude-calls
+date: 2026-11-29
+status: in force
+---
+# The Hidden Vaults and Breakables as Claude Builds Them
+
+> "I want you to build everything to 100% and take autonomy to make everything detailed and the best that it can be."
+
+## What it settles
+
+Claude's choices for the hidden vault every dungeon keeps behind cracked walls
+([[Every Dungeon Hides a Vault Behind a Cracked Wall]]) and for what else breaks when hit
+([[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]). The owner can change any of them.
+
+## The hidden vault
+
+| Choice | Chosen | Why |
+|---|---|---|
+| Which vault | The first of the dungeon's vaults whose walling off leaves every other room it walks to still reached from the way in (`Dungeon::sealable`, `hide_vault`) | A wall must never cut a dungeon in two |
+| Where none is | The off-way room that can be walled off, nearest the vaults' own order (deepest storey, a dead end, the farthest walk), takes the last vault's place, so a dungeon keeps its count | 13 of the 2000 test dungeons; the vaults' order is the owner's |
+| Where no room can be | A vault carved into the rock beside a room that is not the way in's nor the end's (beside the way in's in a dungeon of two rooms alone), one cell of corridor from its wall: 2 by 2 cells, else 1 by 2, else 1 by 1, a ring of rock round it, in that room's block and storey, before the dungeon is lit, so the forge lights, names and furnishes it as any vault; a torch on its first wall that takes one (`carve_vault`) | 31 of the 2000, all of two blocks, have no room off the main way; every dungeon has one |
+| The hand-made dungeons | None hidden: they hold no vault | Nothing there to seal |
+| The passages' dungeons | Their floors stand no walls: the hidden room is an open room | A passage holds no chests, and its sites may stand in any room |
+| Its walls | One in each doorway of its room, filling the 1.6 m between the jambs, as deep as they are (0.3 m) on the corridor's side, from the floor to the doorway's frame (`hidden_walls`) | Nothing passes over or beside it |
+| How a wall stands | A solid of the dungeon's ground after the Forge's boxes, as a jamb is, not a block | A block is climbed and a ground's solid is not: a body, a shot and a look stop at it as at a jamb, and the bake keeps it whole |
+| Nothing inside | The navmesh is baked with the walls standing, so no path runs in, and the vault stands no band | A foe waiting behind a wall no one has broken would never be met |
+| What breaks a wall | A player's swing whose stroke reaches the wall's face nearest them (the reach, arc and height a fighter gets, the line clear to just short of the face); a shot (arrow, bolt or ball) stopping within 0.15 m; each Art that strikes: Tempest's orb and the Duskraven's bolt that touch it (each spent on it), Arc Lash's cone, the Dawnflare's path and Dusk Daggers' ring that reach it. A foe's blow never | "A hit", any hit a player gives |
+| Mending | All stand again as the dungeon's chests are drawn again, when its end foe stands again; never at an Abyss wipe; a wall waits while a living player stands in its box or in the vault | As the chests, so one run's secret is the next run's too |
+| Its chest's grade | `HiddenChest`: 300 Aurem at level 5 (a vault's 150), a sure Vestige, an item one time in two (a vault's one in four), coloured a rank above a vault's (a Boss's), 5 to 7 of the resource (a vault's 4 to 6); no XP nor Essence | "Best in the dungeon"; weighed: it takes a Boss's colours but stays under a Boss's drop, whose item is sure |
+| Pays | Every run, each player once a run, counted in "Chests N of M" | "Each find pays, every run" |
+| Shut | Refused, with no mark and no E over it, while every wall of its room stands; open once one is broken | The secret is the wall |
+| Its lore | Each opening gives the first chapter not held of "What the Walls Kept" (twelve, in "Under the Islands"), in reading order; with all twelve, none; toasted as any chapter | "A lore page"; drafts for the owner's review |
+| On the wire | The snapshot's `broken`, last of its table: a bit each, the walls first, sent whole, empty in a room with nothing to break; `EventKind::Broke` (70) told to every player, its amount which broke; the chest's last number 3 shut, 2 open | Whole, as the cache is; the room's numbers, the page's copies checked against them |
+| The page's prediction | `fighter_broken` breaks down what the bits say in the dungeon predicted on | The page walks where the room's bodies walk |
+| Its look | The doorway room's own wall picture, with three dark jagged cracks and a branch off each on both faces, from the foot to 0.78 to 0.92 of its height | Zelda's plain cracks, read by any torch in any style |
+| Breaking | Its stones fall from the top course down under gravity and settle at its foot, out to either side, over 1.5 s, in pale dust; the rubble stays, low, blocking nothing, until it stands again; heard as the rock tumble (`amb.rock.fall`) | An existing recording; no new download |
+| The chest | The vault chest in silver with a pale sheen of its own where a vault's is gold; its gain is "Hidden vault" | Reads past gold by any style's light |
+| The held map | Sight stops at a wall, taken as thick as sight's step and as wide as its doorway's side, so the room is drawn only once walked into | A map must not tell the secret |
+
+## What else breaks
+
+| Choice | Chosen | Why |
+|---|---|---|
+| What smashes | The forged props of the families benches, chairs, tables, side tables, cabinets, shelves, step shelves, racks, wall racks, crates and small crates, a piece of them no more than 2 m across and 1.6 m high (`models::smashed`); all wood | The dungeons' own light furniture and boxes; no dungeon family holds pots, urns, jars, barrels, sacks or baskets |
+| What never does | Beds, wardrobes, cupboards, dressers, long tables and shelves, counters, great crates, troughs, hearths, ladders, logs, beams, posts, rock, rubble, standing stones, columns, pedestals, lecterns, thrones, statues, obelisks, ankhs, sarcophagi, tombs, grave slabs, headstones, hangings, every landmark's, fixture's and seal's piece, chests and doorways | Heavy, stone, or what a room, a puzzle or a find relies on |
+| Where | Every dungeon of every tier, but an Elite Dungeon's seals' rooms and its end room, where the Court is fought (`unbroken_rooms`) | A seal's floor and the Court's are their encounters' |
+| How it breaks | Any player's hit, as a wall: the same hooks, one call each | One layer for both |
+| Smashed | It drops out of the ground (one mask, the bits on the wire as the walls', after them), and the page draws its planks flying out and falling flat round its foot over 1.5 s in a little dust; they lie there, blocking nothing, until it stands again; heard as breaking wood (`sea.ship.break`) | An existing recording |
+| What it drops | One smash in five (`SMASH_FINDS`): of those, 55 in 100 a search's Aurem (8 at level 5, paid at once), 30 an Ammo box laid as a kill's is, 10 a healing drink kept as a charge (to the most a fighter carries), 5 a Vestige coloured as a Minor's, thrown out of it as a search's is (`Character::smash`) | "Sometimes dropping something", never more than a plain chest pays (30 Aurem, a Major's Vestige) and under a search's own colour |
+| A searchable one | Smashed by a player who has not searched it, it pays them its search, once, and is searchable no more until the containers are drawn again | "Pays its search as if searched" |
+| Standing again | With the walls, as the chests are drawn again; never on a living body | One rule for all |
+| On the wire | The same `broken` bits: 86 breakables at most over the 918 patrol dungeons, 11 bytes and the vector's 4-byte length a snapshot | Whole each snapshot, as the cache is |
+| The patrols | Not built yet: a patrol's props are blocks of its layout and drawn by the land's renderer, which this change does not reach | Left for its own change |

@@ -180,3 +180,33 @@ fn the_hidden_vaults_chest_is_the_best_a_dungeon_holds_and_still_under_a_bosss_d
     character.find(Find::HiddenChest, (20, Difficulty::Abyss), Some(0), Source::Dungeon, &DICE);
     assert_eq!((character.materials.weapon_essence, character.materials.armor_essence), before, "no Essence");
 }
+
+#[test]
+fn a_smashed_prop_turns_up_something_one_time_in_five_mostly_aurem_or_ammo_never_more_than_a_plain_chest() {
+    use crate::finds::{SMASH_AMMO, SMASH_AUREM, SMASH_DRINK, SMASH_FINDS, Smashed};
+    let (mut aurem, mut ammo, mut drink, mut vestiges, mut nothing) = (0, 0, 0, 0, 0);
+    for tick in 0..4_000 {
+        let mut character = Character::starting();
+        let dice = Dice { tick, ..DICE };
+        match character.smash((5, Difficulty::Normal), Source::Dungeon, &dice) {
+            Smashed::Nothing => nothing += 1,
+            Smashed::Aurem(paid) => {
+                assert!(paid == SEARCH.aurem && paid < CHEST.aurem, "a search's Aurem: {paid}");
+                assert_eq!(character.materials.aurem, Character::starting().materials.aurem + paid, "paid at once");
+                aurem += 1;
+            }
+            Smashed::Ammo => ammo += 1,
+            Smashed::Drink => drink += 1,
+            Smashed::Vestiges(found) => {
+                assert!(found.len() <= 1, "one at most");
+                vestiges += 1;
+            }
+        }
+    }
+    let share = |count: i32| f64::from(count) / 4_000.0;
+    assert!((share(4_000 - nothing) - SMASH_FINDS).abs() < 0.02, "one in five");
+    assert!((share(aurem) - SMASH_FINDS * SMASH_AUREM).abs() < 0.02);
+    assert!((share(ammo) - SMASH_FINDS * SMASH_AMMO).abs() < 0.02);
+    assert!((share(drink) - SMASH_FINDS * SMASH_DRINK).abs() < 0.015);
+    assert!(vestiges > 0 && vestiges < drink * 2, "a Vestige rarely: {vestiges}");
+}

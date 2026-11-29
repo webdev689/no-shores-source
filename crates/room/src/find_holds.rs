@@ -103,7 +103,7 @@ impl Room {
     }
 
     /// Opens a find for a player: kept as theirs and their account's, then paid at the room's level for finds.
-    fn pay_find(&mut self, player: PlayerId, number: u32) {
+    pub(crate) fn pay_find(&mut self, player: PlayerId, number: u32) {
         let Some(standing) = self.finds.standing(number) else { return };
         let (level, resource, difficulty, source) =
             (self.find_level(), self.resource_here(), self.difficulty, self.source);

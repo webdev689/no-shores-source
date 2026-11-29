@@ -73,7 +73,8 @@ fn broke(room: &Room) -> Vec<f64> {
 fn a_cracked_wall_walls_a_body_a_shot_and_a_look_until_a_players_swing_breaks_it_and_a_foes_never_does() {
     let (mut room, laid, player) = dungeon_room();
     let (wall, before, behind) = before_and_behind(&laid);
-    assert_eq!(room.finds.breakables.list.len(), laid.hidden_walls().len(), "a breakable for each wall");
+    let walls = room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wall).count();
+    assert_eq!(walls, laid.hidden_walls().len(), "a breakable for each wall");
     assert!(room.finds.breakables.hidden_shut());
     assert!(!clear_line(&room.blocks, &room.floor, chest(before), chest(behind)), "no look through it");
     assert!(room.floor.walled_at((before[0], before[1]), (wall[0], wall[1]), before[2]), "no body into it");
@@ -105,7 +106,7 @@ fn a_cracked_wall_walls_a_body_a_shot_and_a_look_until_a_players_swing_breaks_it
     assert!(!room.finds.breakables.hidden_shut());
     assert!(clear_line(&room.blocks, &room.floor, chest(before), chest(behind)), "a look through it now");
     assert!(!room.floor.walled_at((before[0], before[1]), (wall[0], wall[1]), before[2]), "a body through it");
-    assert_eq!(room.broken_bits(), vec![1], "the snapshot's bits");
+    assert_eq!(room.broken_bits().first(), Some(&1), "the snapshot's bits, the first wall's the lowest");
 }
 
 #[test]
@@ -237,4 +238,71 @@ fn opening_the_hidden_vaults_chest_pays_its_grade_and_the_walls_books_first_chap
     assert_eq!(paid, worth(gear::finds::Find::HiddenChest), "its grade");
     assert!(paid > worth(gear::finds::Find::VaultChest), "more than a vault's");
     assert!(character.finds_lore("what-the-walls-kept/the-masons-mark"), "the book's first chapter");
+}
+
+#[test]
+fn a_dungeons_light_props_smash_never_in_an_elite_dungeons_seals_or_court_and_its_heavy_ones_never() {
+    let (room, laid, _) = dungeon_room();
+    let props: Vec<&Breakable> = room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wood).collect();
+    assert!(!props.is_empty(), "crates, chairs and tables smash");
+    assert_eq!(room.finds.breakables.list[0].kind, Kind::Wall, "the hidden vault's walls first");
+    let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
+    for (_, _, prop) in ground.breakables().filter(|(kind, _, _)| *kind == Kind::Wood) {
+        let model = laid.props[prop.expect("a prop's")].model;
+        assert!(dungeon::models::smashed(model), "{model} is light");
+        assert!(dungeon::models::holder(model).is_none_or(|_| dungeon::models::smashed(model)));
+    }
+    let elite = gear::activities::elite_dungeons().next().expect("an Elite Dungeon");
+    let room = crate::encounters::encounters_tests::elite_room(elite.id);
+    let laid = crate::encounters::encounters_tests::laid_dungeon(elite.id);
+    let plan = crate::encounter_plan::plan_encounters(&laid);
+    let kept = crate::unbroken_rooms(&laid, Some(&plan));
+    let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
+    for (_, at, _) in ground.breakables() {
+        let cell = laid.cell_at([f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3]), at[4]]);
+        assert!(laid.room_at(cell).is_none_or(|room| !kept.contains(&room)), "nothing breaks in a seal's room");
+    }
+}
+
+#[test]
+fn a_players_swing_smashes_a_crate_which_walls_no_one_after_and_a_searchable_one_pays_its_search_once() {
+    let (mut room, _, player) = dungeon_room();
+    let (number, crate_box) = room
+        .finds
+        .breakables
+        .list
+        .iter()
+        .enumerate()
+        .find(|(_, each)| each.kind == Kind::Wood)
+        .map(|(number, each)| (number, each.at))
+        .expect("a prop that smashes");
+    let middle = [f64::midpoint(crate_box[0], crate_box[2]), f64::midpoint(crate_box[1], crate_box[3]), crate_box[4]];
+    // Beside it, 0.5 m past its west side, facing it.
+    let beside = [crate_box[0] - 0.5 - movement::TUNING.radius, middle[1], crate_box[4]];
+    assert!(room.floor.walled_at((beside[0], beside[1]), (middle[0], middle[1]), beside[2]), "solid while it stands");
+    stand(&mut room, player, beside, middle);
+    let striker = *room.fighter(player).expect("in");
+    room.happened(player, &striker, Some(Happening::Struck(crate::arts::arts_tests::chop())), &[]);
+    assert!(!room.finds.breakables.list[number].standing, "smashed by the swing");
+    assert!(broke(&room).contains(&(number as f64)));
+    assert!(
+        !room.floor.walled_at((beside[0], beside[1]), (middle[0], middle[1]), beside[2]),
+        "nothing stands there now"
+    );
+    // A container searchable when it is smashed pays its search to the one who smashed it, once.
+    let (mut room, _, player) = dungeon_room();
+    let holder = room.finds.searchable.iter().find_map(|&(holder, number)| {
+        let held = room.finds.holders[holder];
+        let smashes = room.finds.breakables.list.iter().any(|each| {
+            each.kind == Kind::Wood && each.at.iter().zip(held).all(|(one, other)| (one - other).abs() < 1e-6)
+        });
+        smashes.then_some((held, number))
+    });
+    let (held, searched) = holder.expect("a searchable container that smashes");
+    let before = room.players[&player].character.materials.aurem;
+    let at = [f64::midpoint(held[0], held[2]), f64::midpoint(held[1], held[3]), held[4] + 0.3];
+    assert!(room.break_at(player, at, 0.15));
+    assert!(room.opened_by(player).contains(&searched), "searched as it smashed");
+    assert!(room.players[&player].character.materials.aurem > before, "its search paid");
+    assert!(room.searchables_for(player).iter().all(|&(number, _)| number != searched), "searchable no more");
 }

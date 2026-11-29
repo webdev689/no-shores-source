@@ -64,11 +64,14 @@ pub fn dungeon_json(text: &[u8]) -> String {
     }
     let laid = Dungeon::forge_within(seed, style, blocks);
     let mut layout = layout_json(&laid, &name);
-    // What a hit breaks there, as its room stands it: each its kind (0 a cracked wall, 1 wood, 2 clay, 3 cloth) and
-    // its box, in the order the snapshot's bits name them.
-    let ground = room::dungeon_ground::DungeonGround::of_room(&laid);
-    let breakables: Vec<Value> =
-        ground.iter().flat_map(|ground| ground.breakables()).map(|(kind, at)| json!([kind as u8, at])).collect();
+    // What a hit breaks there, as its room stands it: each its kind (0 a cracked wall, 1 wood, 2 clay, 3 cloth), its
+    // box and a prop's number among the layout's, in the order the snapshot's bits name them.
+    let ground = room::dungeon_ground::DungeonGround::of_room(&laid, &unbroken_of(text, &laid));
+    let breakables: Vec<Value> = ground
+        .iter()
+        .flat_map(|ground| ground.breakables())
+        .map(|(kind, at, prop)| prop.map_or_else(|| json!([kind as u8, at]), |prop| json!([kind as u8, at, prop])))
+        .collect();
     layout["breakables"] = Value::Array(breakables);
     // An Elite Dungeon's encounters, laid by the room's own rules from the same dungeon.
     if found.place.is_some() {
@@ -242,6 +245,13 @@ pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
     let mut pads = if placed { room::encounter_plan::plan_encounters(laid).pads() } else { Vec::new() };
     pads.extend(room::balustrade_blocks(laid));
     pads
+}
+
+/// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
+pub(crate) fn unbroken_of(text: &[u8], laid: &Dungeon) -> Vec<usize> {
+    let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
+    let plan = placed.then(|| room::encounter_plan::plan_encounters(laid));
+    room::unbroken_rooms(laid, plan.as_ref())
 }
 
 /// Why a locked node's room takes no player, in the words the page shows; None while it is open.

@@ -69,6 +69,8 @@ type Drawn = {
   readonly spaces: Spaces;
   readonly book: SmallBook;
   readonly wood: readonly [number, number];
+  /** The forged props, by their number among the layout's: what smashes is laid from them each time it is built. */
+  readonly props: readonly (ForgedModel | null)[];
   readonly painter: CityPainter;
   readonly view: GPUBuffer;
   readonly lights: GPUBuffer;
@@ -179,6 +181,8 @@ export class DungeonView {
     const [timberArchive, timberRecord] = MATERIALS[climate.climate].timber;
     const wood = [timberArchive, timberRecord] as const;
     const forged = layout.props.map(([id]) => propModel(props, id));
+    // What smashes is drawn as it stands each frame (`setBreakables`), not baked with the rest.
+    const smashing = new Set((layout.breakables ?? []).flatMap(([, , prop]) => (prop === undefined ? [] : [prop])));
     // Each storey is furnished from its own floor, with its own props, fixtures and seals.
     const forgedOn = (plane: StoreyPlane) => plane.props.map((index) => forged[index] ?? null);
     const dressing = dressingOf(layout, packs, climate.climate, (plane) => propPlans(plane.layout, forgedOn(plane)));
@@ -190,7 +194,7 @@ export class DungeonView {
         const models = forgedOn(plane);
         plane.layout.props.forEach(([, x, y, z, yaw], index) => {
           const prop = models[index];
-          if (prop) layModel(mesh, prop, [x, y, z], yaw);
+          if (prop && !smashing.has(plane.props[index] ?? -1)) layModel(mesh, prop, [x, y, z], yaw);
         });
         for (const fixture of plane.layout.fixtures) fixtureMesh(mesh, fixture, bedOf(plane.layout, fixture));
         dressing.lay(mesh, plane);
@@ -201,6 +205,12 @@ export class DungeonView {
     );
     const laid = meshBuilder();
     pieces?.(laid);
+    // The pictures of what smashes, in the book as the rest's are.
+    for (const prop of smashing) {
+      const [, x, y, z, yaw] = layout.props[prop] ?? [0, 0, 0, 0, 0];
+      const model = forged[prop];
+      if (model) layModel(laid, model, [x, y, z], yaw);
+    }
     const book = dungeonBook(layout, climate, door, [...model.parts, ...laid.model().parts]);
     const painter = new CityPainter(this.gpu, book, () => undefined);
     const view = device.createBuffer({
@@ -269,6 +279,7 @@ export class DungeonView {
       spaces,
       book,
       wood,
+      props: forged,
       painter,
       view,
       lights,
@@ -343,7 +354,8 @@ export class DungeonView {
     if (key === drawn.breaksShown) return;
     drawn.breaksShown = key;
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
-    drawn.breaks = shown.length > 0 ? this.buffersOf(breakablesMesh(drawn.layout, shown), drawn.book) : null;
+    drawn.breaks =
+      shown.length > 0 ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props), drawn.book) : null;
   }
 
   /** An Elite Dungeon's encounters as the room last said: its drowned floors' water built again only as a seal over

@@ -518,6 +518,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Breach's Music as Claude Builds It]]
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[The Text Pass as Claude Makes It]]
+- [[The Hidden Vaults and Breakables as Claude Builds Them]]
 
 ## Replaced
 

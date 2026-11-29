@@ -17,3 +17,5 @@ Said while choosing what breaks a dungeon's cracked wall ([[Every Dungeon Hides 
 - **More things break when hit**, inside the dungeons and outside them.
 - **As in Zelda and Diablo**: pots, crates, barrels and furniture smash when hit, sometimes dropping something.
 - What breaks, and what it drops, is still the owner's to say.
+
+As Claude builds it: [[The Hidden Vaults and Breakables as Claude Builds Them]].
