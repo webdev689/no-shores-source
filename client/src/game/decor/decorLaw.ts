@@ -94,14 +94,40 @@ export function goldMove(was: Placed | null, now: Placed | null): number {
 /** Whether a number is a whole count of hundredths. */
 const hundredths = (value: number) => Number.isFinite(value) && Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 
+/** A point a piece's own frame holds (x across, y toward its front), turned `turn` degrees clockwise seen from over
+ *  it (its front, south at 0, toward the west at 90), sized, and stood at (`x`, `y`). */
+export function turnedPoint(
+  stood: readonly [number, number],
+  turn: number,
+  size: number,
+  local: readonly [number, number],
+) {
+  const angle = (turn * Math.PI) / 180;
+  const [cosine, sine] = [Math.cos(angle), Math.sin(angle)];
+  const [across, toward] = [local[0] * size, local[1] * size];
+  return [stood[0] + across * cosine - toward * sine, stood[1] + across * sine + toward * cosine] as const;
+}
+
+/** The rect a piece covers in its own frame at size 1: its foot's middle at its origin, but one that hangs, whose
+ *  origin is on the wall behind it. */
+export function ownRect(piece: Pick<CataloguePiece, 'size' | 'hangs'>): Rect {
+  const [across, deep] = piece.size;
+  return piece.hangs ? [-across / 2, 0, across / 2, deep] : [-across / 2, -deep / 2, across / 2, deep / 2];
+}
+
 /** The rect a placed piece covers on the floor, turned and sized. */
 export function footprintOf(placed: Pick<Placed, 'piece' | 'x' | 'y' | 'turn' | 'size'>): Rect {
-  const [across, deep] = cataloguePiece(placed.piece)?.size ?? [0, 0];
-  const angle = (placed.turn * Math.PI) / 180;
-  const [cosine, sine] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))];
-  const east = ((across * cosine + deep * sine) / 2) * placed.size;
-  const south = ((across * sine + deep * cosine) / 2) * placed.size;
-  return [placed.x - east, placed.y - south, placed.x + east, placed.y + south];
+  const piece = cataloguePiece(placed.piece);
+  if (!piece) return [placed.x, placed.y, placed.x, placed.y];
+  const [west, north, east, south] = ownRect(piece);
+  const corners = [
+    [west, north],
+    [east, north],
+    [east, south],
+    [west, south],
+  ].map((corner) => turnedPoint([placed.x, placed.y], placed.turn, placed.size, corner as [number, number]));
+  const [eastings, southings] = [corners.map((corner) => corner[0]), corners.map((corner) => corner[1])];
+  return [Math.min(...eastings), Math.min(...southings), Math.max(...eastings), Math.max(...southings)];
 }
 
 /** Whether two rects overlap. */
