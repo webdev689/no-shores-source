@@ -83,7 +83,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   or anyone; a home no one owns lets anyone in to buy it. Inside, E by the door leaves: a home back before its door in
   Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
 - **Rooms and stores.** Each home and cabin is a room of its own (`home-<key>`, `cabin-<owner's account key>`): a flat
-  floor walled in to its ceiling, so no run, jump or climb leaves it, its kept pieces standing as blocks. Its host
+  floor walled in above its ceiling, so no run, jump or climb leaves it, one arriving stood on its floor, its kept
+  pieces standing as blocks; the camera's boom keeps inside its walls, over its floor and under its ceiling. Its host
   (`server/dwellingHost.ts`) reads its pieces, who owns a home and who may come in from the accounts ([[Accounts]],
   `homes` and `dwellings`). The page and the host speak JSON words on the room's socket, and every ask is answered,
   one that does not read with "That could not be read."

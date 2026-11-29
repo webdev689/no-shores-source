@@ -13,6 +13,17 @@ const rules = await startMovementRules(
   }),
 );
 
+test('one arriving stands on the floor: no block over it, as a room stands an arrival on the highest top under it', () => {
+  for (const dwelling of [HOME, CABIN]) {
+    const [x, y] = dwelling.arrive;
+    const under = wallsOf(dwelling).filter(
+      (block) => block.minX <= x && x <= block.maxX && block.minY <= y && y <= block.maxY,
+    );
+    assert.equal(Math.max(0, ...under.map((block) => block.top)), 0, `${dwelling.arrive.join(', ')}`);
+    assert.ok(under.length > 0, 'a floor under it, which opens the room over the sea to walk');
+  }
+});
+
 test('no one runs, jumps or climbs out of a home or the cabin: its walls rise into its ceiling', () => {
   for (const [name, dwelling] of [
     ['home', HOME],

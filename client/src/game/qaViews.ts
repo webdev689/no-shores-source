@@ -91,8 +91,8 @@ export function installQaViews(
   Object.assign(target, { __qaEye: qaEye });
   // `whole`: the last frames drew the place with nothing standing in, a layout's city built among it.
   hook.__qaWhere = () => {
-    const { body } = host.walker.player;
-    return { x: body.x, y: body.y, dead: host.dead?.() ?? false, whole: drawnWhole() };
+    const { body, pitch, view } = host.walker.player;
+    return { x: body.x, y: body.y, z: body.z, pitch, view, dead: host.dead?.() ?? false, whole: drawnWhole() };
   };
   if (!dev) return;
   // A development build's alone: turning the camera to a view without arriving again, so the room (and an event it
