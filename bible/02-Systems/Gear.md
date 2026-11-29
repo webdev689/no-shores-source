@@ -573,8 +573,8 @@ DFO's spoils ([[Pick - Loot Drops]]).
   - **Landing burst.** As it settles, a flash at it, a star of cells, and a ring spreading 1.5 m on the ground about
     it (ammunition's 0.8 m, pale and half as bright), both gone in 0.7 s; a drop told of already at rest does not
     burst. It lands with a sound in its rarity's weight, from the game's own recordings: ammunition's thud alone
-    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a tubular bell for a
-    Rare (`music.bell`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The rest").
+    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a small bell struck for
+    a Rare (`breach.bell.wake`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The rest").
   - **Pillar.** Once settled, a pillar of light rises from its top over 0.4 s, a white heart in its colour's body
     with a dim edge, its light stepping down to its tip as a glint climbs it: Normal 1.4 m, Magic 2 m, Rare 3 m,
     Legendary and Atheric 4.5 m, pulsing; ammunition's 0.6 m, pale and half as bright. No end is flat: its foot fades
