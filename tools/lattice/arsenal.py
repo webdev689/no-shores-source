@@ -173,6 +173,8 @@ def sword(short=False):
 
 
 DAGGER = (0.025, 0.36, 0.03)   # the dagger's blade: from its root to its tip, and its widest half-width
+DAGGER_GRIP = (-0.11, 0.015)   # the dagger's grip, from its pommel to its guard
+GUARD_UNDER = 0.035   # the sword's guard's underside, the fist's top under it
 
 
 def dagger(drawn=True):
@@ -191,7 +193,7 @@ def dagger(drawn=True):
           centre=(0, 0, 0.03))
     for x in (1.0, -1.0):
         fan(m, (x * 0.02, 0, 0.02), [(x, 0, 0.5), (x * 0.7, 0, 1.0)], (0.075, 0.05), 0.018, curve=0.012)
-    grip(m, -0.11, 0.015, 0.013, turns=4)
+    grip(m, *DAGGER_GRIP, 0.013, turns=4)
     crystal(m, (0, 0, -0.11), (0, 0, -1), 0.035, 0.019, sides=5)
     return m
 

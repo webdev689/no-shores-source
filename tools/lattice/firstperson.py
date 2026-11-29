@@ -190,7 +190,85 @@ def crossbow():
     return fpheldforge.main
 
 
-WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff, 'axe': axe, 'crossbow': crossbow}
+# ---- the dagger and the sword, each in its own layer over the hand (fplayers.py) ------------------------------------
+
+def dagger():
+    """The dagger's forge handed the Lattice's (fpdaggers.py `design`): the whole dagger in the blade's place, its
+    grip's middle in the fist's (the dagger's frame), its crystal graded as the blade."""
+    import fpdagger as D
+    import fpdaggers
+    import fpforge
+    import fpmodel
+    design = fpdaggers.design
+    roles = {A.S_PLATE: D.BLADE, A.S_TRIM: D.BLADE, A.S_GLOW: D.GLOW, A.S_LEATHER: D.GRIP, A.S_STRAP: D.GRIP,
+             A.S_DARK: D.GRIP}
+    middle = (arsenal.DAGGER_GRIP[0] + arsenal.DAGGER_GRIP[1]) / 2
+    centred = lambda v: (v - (0.0, 0.0, middle), False)  # noqa: E731
+
+    def lattice_design(metal):
+        if metal != METAL:
+            return design(metal)
+        saved = dict(D.DESIGN), fpmodel.palette, fpforge.load
+        D.DESIGN.update(blade=lambda S: arrays(arsenal.dagger(), roles, centred), hilt=lambda S: [])
+        base, load = fpmodel.palette, fpforge.load
+        fpmodel.palette = lambda: {**base(), **stuffs({'dagger_blade': 'crystal', 'dagger_glow': 'glow',
+                                                       'dagger_grip': 'leather'})}
+        fpforge.load = graded(load, ('dagger_blade',))
+        return saved
+    fpdaggers.design = lattice_design
+    import fplayers
+    sys.argv[1:1] = ['--weapon', 'dagger', '--sets', '']
+    return fplayers.main
+
+
+def sword():
+    """The sword's forge handed the Lattice's (fpsword.py `sword`): the long sword or the short, its guard's underside
+    on the fist's top as the forge sets its own, its crystal graded as the blade, its guard with it."""
+    import fparm
+    import fpmetals
+    import fpsword as W
+    names = fparm.mats() + W.SWORD_MATS
+    roles = {A.S_PLATE: names.index('sword_blade'), A.S_TRIM: names.index('sword_blade'),
+             A.S_GLOW: names.index('sword_glow'), A.S_LEATHER: names.index('sword_grip'),
+             A.S_STRAP: names.index('sword_grip'), A.S_DARK: names.index('sword_grip')}
+    ours = (METAL, METAL + W.SHORT)
+    sword_, mats_, palette_, own_, own_load = W.sword, W.mats, W.palette, W.own_mats, fpmetals.own_load
+
+    def lattice_sword(S, metal=None):
+        metal = metal or W.DESIGN['metal']
+        if metal not in ours:
+            return sword_(S, metal)
+        lift = lambda v: (v + (0.0, 0.0, W.fist_top(S) + W.GAP - arsenal.GUARD_UNDER), False)  # noqa: E731
+        return arrays(arsenal.sword(short=metal != METAL), roles, lift)
+    W.sword = lattice_sword
+    W.mats = lambda metal=None: names if (metal or W.DESIGN['metal']) in ours else mats_(metal)
+    W.own_mats = lambda metal: () if metal in ours else own_(metal)   # no hilt material past the sword's own
+    W.palette = lambda metal=None: stuffs({'sword_blade': 'crystal', 'sword_glow': 'glow', 'sword_groove': 'crystal',
+                                           'sword_inlay': 'crystal', 'sword_fit': 'crystal', 'sword_grip': 'leather',
+                                           'sword_blade_glow': 'glow'}) \
+        if (metal or W.DESIGN['metal']) in ours else palette_(metal)
+    fpmetals.own_load = lambda weapon, metal, load: graded(load, ('sword_blade',)) if metal in ours \
+        else own_load(weapon, metal, load)
+    import fplayers
+    sys.argv[1:1] = ['--weapon', 'sword', '--sets', '']
+    return fplayers.main
+
+
+def graded(load, names):
+    """`load` (fpforge.py's) with the crystal's grade laid over each of `names` in the archive's, every record's and
+    every frame's grades."""
+    import fpforge
+
+    def crystal_load(path):
+        spec = load(path)
+        for table in (fpforge.GRADE, *fpforge.RECORD_GRADE.values(), *fpforge.FRAME_GRADE.values()):
+            table.update(dict.fromkeys(names, CRYSTAL))
+        return spec
+    return crystal_load
+
+
+WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff, 'axe': axe, 'crossbow': crossbow, 'dagger': dagger,
+           'sword': sword}
 
 
 def main():
@@ -199,7 +277,8 @@ def main():
     known, rest = asked.parse_known_args()
     arsenal.register()
     arsenal.EDGE = EDGE
-    sys.argv[1:] = [] if known.weapon == 'crossbow' else ['--metals', METAL]
+    sys.argv[1:] = [] if known.weapon == 'crossbow' else ['--metals', 'Lattice,LatticeShort' if known.weapon == 'sword'
+                                                          else METAL]
     sys.argv += rest
     run = WEAPONS[known.weapon]()   # a kind's own forge may take arguments of its own
     run()
