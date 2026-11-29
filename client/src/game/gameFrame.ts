@@ -1,7 +1,7 @@
 // The game's frames: each one steps and draws the mode the flow is in, on foot or at sea, with the friendly ships round
 // the eye, the held map over the sea while it is up, and the veil lifted once a place has loaded. `game.ts` boots the
 // pieces and keeps the travel; this draws what they hold, as `Playing` has it this frame.
-import { placingStrip } from './guild/decorPlacing.ts';
+import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { IDLE, type InputFrame, axis, handsFree, pressTakenBy } from '../player/input.ts';
 import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
@@ -181,11 +181,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
-    const underground = !!here.dungeon || !!here.run;
+    const underground = !!here.dungeon || !!here.run || here.node.dwelling !== undefined;
     const band = { musicians: musiciansOf(here.folk), listener };
     parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
-    // An outpost's structures and decoration are drawn as the events' props are.
-    parts.eventProps.set(here.outpost?.props(shown.props, listener) ?? shown.props ?? []);
+    // An outpost's plot, and a home's or a cabin's room and pieces, are drawn as the events' props are.
+    parts.eventProps.set(propsHere(here, shown.props, listener, walker.player.facing));
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
@@ -290,9 +290,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     });
     const carried = { left: walker.you.dress.outfit.left, feet: [body.x, body.y, body.z] as const };
     const ownShip = { docked: parts.docked(), lies: playing.sea?.passage.ship, hull: parts.builtShip()?.hull };
-    // A dungeon and a Breach's run draw no sea, so no ship lies by them.
-    const lying =
-      here.dungeon || here.run ? [] : shipsLying(here.node, playing.landmass.plan, ownShip, here.held.ships);
+    // A dungeon, a Breach's run, a home and a cabin draw no sea, so no ship lies by them.
+    const lying = underground ? [] : shipsLying(here.node, playing.landmass.plan, ownShip, here.held.ships);
     const moored = mooredShips(lying, clock, water);
     const more = {
       after: hands,
@@ -321,7 +320,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
     const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
     if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more.drain, carried, you);
-    else if (here.run) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more.drain, carried);
+    else if (underground)
+      parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more.drain, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
     const run = here.run && runPlaceWords(here.run.plan, here.held.breach, here.run.tier);

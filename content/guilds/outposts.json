@@ -16,11 +16,6 @@
   "storesTakeADay": 20,
   "storesHoldDays": 3,
   "strongboxHours": 48,
-  "decorAurem": {
-    "perMetre": 50,
-    "least": 25,
-    "most": 500
-  },
   "decorCaps": [
     40,
     80,

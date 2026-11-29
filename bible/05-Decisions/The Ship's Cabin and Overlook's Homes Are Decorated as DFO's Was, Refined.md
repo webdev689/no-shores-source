@@ -24,3 +24,5 @@ Said while choosing what a dungeon's secret holds
 - **Overlook's buildings with doors may be bought by players** as homes.
 - **Furniture drops from the dungeons' secrets** once decorating is built.
 - **It comes after the secrets.**
+
+Built as [[Decorating]] says; the calls Claude made are in [[Decorating and Homes as Claude Builds Them]].

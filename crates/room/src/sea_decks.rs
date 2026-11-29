@@ -53,6 +53,18 @@ impl Sea {
         self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck)
     }
 
+    /// The player leaves the helm as they come back up from their cabin: standing at its doors on their deck, facing
+    /// her bow (`leave_helm`).
+    pub fn leave_helm_at_cabin(&mut self, player: PlayerId) -> Result<(), super::HelmRefused> {
+        self.leave_helm(player)?;
+        let [x, y] = self.deck_of(player).cabin;
+        let body = self.deck_of(player).heights.standing(x, y);
+        if let Some(aboard) = self.aboard.get_mut(&player) {
+            aboard.body = body;
+        }
+        Ok(())
+    }
+
     /// The decks of each hull a boarded captain or a player may sail, by its hull's number.
     pub fn set_hull_decks(&mut self, decks: Vec<Deck>) {
         self.decks.hulls = decks;

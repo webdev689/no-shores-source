@@ -230,10 +230,10 @@ export class Sea {
     if (!this.combat && this.view.kind === 'sail') this.aboard.manage();
   }
 
-  /** The player leaves the helm to walk its deck; answers whether they did. */
-  leaveHelm(): boolean {
+  /** The player leaves the helm to walk its deck, at its cabin's doors back up from it; answers whether they did. */
+  leaveHelm(atCabin = false): boolean {
     if (this.combat || this.view.kind !== 'sail' || !this.room) return false;
-    return this.aboard.leaveHelm(this.room);
+    return this.aboard.leaveHelm(this.room, atCabin);
   }
 
   /** The player takes the helm again, at its wheel. */

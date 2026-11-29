@@ -46,9 +46,9 @@ export function chaseBytes(ship: number | null): Uint8Array<ArrayBuffer> {
 }
 
 /** Leaving the helm (`leave`), or taking it again at the wheel, as its bytes, in a course's message. */
-export function helmBytes(leave: boolean): Uint8Array<ArrayBuffer> {
+export function helmBytes(leave: boolean, atCabin = false): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(32);
-  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, leave ? 1 : 2, 0, 0, 0, false));
+  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, leave ? (atCabin ? 4 : 1) : 2, 0, 0, 0, false));
   return builder.asUint8Array().slice();
 }
 

@@ -2,6 +2,7 @@
 // door the player went in by, facing away from it; a sea island's from its door on the sea, back out onto the island;
 // and a run launched or found from the Playlist, from the sea and back out onto it where the ship lies. Every dungeon
 // at Elite or Abyss and every Elite Dungeon is a run: the company's where a member is in one.
+import type { DwellingInto } from './decor/dwellingHere.ts';
 import { delveInstance, delveWeek, regionDungeonRoom, seaDungeonRoom } from '../../../server/roomNames.ts';
 import { type RegionDungeon, regionDungeonBase, regionDungeons } from '../../../server/regionDungeons.ts';
 import { activitiesAt, eliteRun } from './activities.ts';
@@ -62,9 +63,11 @@ export interface TripGame {
     patrol: NodeInfo,
     facing: number,
     seas: Difficulty,
-    arriving?: AtEntrance,
+    arriving?: AtEntrance | 'relog',
     guild?: string | null,
   ) => Promise<void>;
+  /** Into a home's or a cabin's room (`decor/dwellingTrip.ts`). */
+  readonly intoDwelling?: (into: DwellingInto) => Promise<void>;
   /** Into a Breach's run, from its gate or a company member's place. */
   readonly intoBreach?: (into: InBreach) => Promise<void>;
   readonly ontoSea: (back?: SeaBack) => Promise<void>;

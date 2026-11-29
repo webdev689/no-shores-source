@@ -18,6 +18,7 @@ import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
 import { STRIDE, packLips, packModule } from './eventPropsPack.ts';
 import { LOOK, PROPS_CAST_SHADER, PROPS_SHADER } from './eventPropsShader.ts';
 import { PYLON_MODULE, pylonModule } from './bossRingLook.ts';
+import { codeModule, codedLamps, codedModule } from './codedModules.ts';
 
 /** The most lip stations the drawer holds, over every module that opens. */
 const LIPS_MOST = 256;
@@ -42,8 +43,8 @@ const VERTEX_LAYOUT: GPUVertexBufferLayout = {
   ],
 };
 
-/** The modules made on the page rather than baked, by name: a boss ring's pylon. */
-const CODED: Readonly<Record<string, () => ReturnType<typeof pylonModule>>> = { [PYLON_MODULE]: pylonModule };
+// A boss ring's pylon is made on the page, as the dwellings' shells and furniture are (`codedModules.ts`).
+codeModule(PYLON_MODULE, pylonModule);
 
 /** A module's surfaces made ready to draw: its vertices and triangles (its crystal's last, from `crystalFrom`), its
  *  height and half its width across, and where its lips stand in the lips' list, if it opens the land. */
@@ -185,7 +186,7 @@ export class EventPropsDraw implements Drawer {
   /** The props the next frames draw (eventProps.ts), and the lamps their crystal lights. */
   set(props: readonly EventProp[]): void {
     this.props = props;
-    EVENT_LAMPS.current = props.length > 0 ? propLamps(props) : NO_LAMPS;
+    EVENT_LAMPS.current = props.length > 0 ? [...propLamps(props), ...codedLamps(props)] : NO_LAMPS;
   }
 
   /** Lets go of the modules `gone` names, made ready to draw before: a Breach's run's, once the player is out of it. */
@@ -203,9 +204,9 @@ export class EventPropsDraw implements Drawer {
   private madeOf(name: EventProp['module']): Made | null {
     const known = this.made.get(name);
     if (known) return known;
-    if (!this.ready && !CODED[name]) return null;
+    if (!this.ready && !codedModule(name)) return null;
     const number = moduleNumber(name);
-    const coded = CODED[name]?.() ?? null;
+    const coded = codedModule(name)?.() ?? null;
     const packed = coded ?? (number >= 0 ? packModule(number) : null);
     if (!packed) {
       // A group of its that failed to come is asked for again, a while after it failed.

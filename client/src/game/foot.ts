@@ -155,7 +155,7 @@ export class Foot {
     people.held.entrances.namesFrom(people.module, node);
     const felt = opened.dungeon?.layout && feltAt(opened.dungeon.layout, () => context.walker.player.body.z);
     const land = opened.groundAt ?? context.groundAt;
-    [this.groundAt, this.camera] = felt ? [felt.line, felt] : [land, { ground: land, roof: null }];
+    [this.groundAt, this.camera] = felt ? [felt.line, felt] : [land, { ground: land, roof: opened.roof ?? null }];
     this.link = parts.link;
     this.fight = parts.fight;
     this.player = new PlayerFight(parts.fight, parts.combat, context.walker);

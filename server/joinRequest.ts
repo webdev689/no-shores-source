@@ -1,6 +1,7 @@
 // What a join's request says to the rooms' host (`worker.ts`): the room it asks for, the entrance it stands at, and
 // the hash a session's token is known by at sea.
 
+import { dwellingOf } from '../client/src/game/decor/dwellings.ts';
 import { healthAnswer } from './health.ts';
 import {
   canonicalRoom,
@@ -27,10 +28,10 @@ export function roomName(request: Request): string | null {
 }
 
 /** Whether a name is spelled as a room the host opens (`RoomHost.openRoom`): the sea, a node's, a sea island's or its
- *  dungeon's, a region's dungeon's run, a passage zone's, a fleet's or the Test Ground's. Each object holds a room's
- *  WebAssembly, so a name of none is refused before an object is made for it. */
+ *  dungeon's, a region's dungeon's run, a passage zone's, a fleet's, a home's or a cabin's, or the Test Ground's. Each
+ *  object holds a room's WebAssembly, so a name of none is refused before an object is made for it. */
 function opens(name: string): boolean {
-  if (name.startsWith('fleet-') || name.startsWith(TEST_GROUND)) return true;
+  if (name.startsWith('fleet-') || name.startsWith(TEST_GROUND) || dwellingOf(name) !== null) return true;
   if (seaRoom(name) !== null || passageRoom(name) !== null || seaDungeonRoom(name) !== null) return true;
   if (regionDungeonRoom(name) !== null) return true;
   if (name.startsWith('isle-')) return isleRoom(name.slice('isle-'.length)) !== null;

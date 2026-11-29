@@ -20,6 +20,7 @@ code:
   - content/world/social.json
   - crates/city/src/courtyard.rs#courtyard
   - crates/city/src/hub/mod.rs#overlook
+  - crates/city/src/hub/homes.rs#homes
   - crates/city/src/hub/ground.rs#walks
   - crates/city/src/hub/walks.rs#floors
   - crates/city/src/hub/dress.rs#dress
@@ -398,6 +399,16 @@ SwiftShader at 1280 x 720:
 | The Beacon, 280 m off | 462,486 | 153 |
 | The sea, 3 km off the harbour | 413,188 | 3 |
 | 400 m up, 8 km out | 415,338 | 3 |
+
+## Homes
+
+Overlook's homes are the plank doors under the arcades of the hub's two stone ranges (`hub::homes`): each plain range
+(`tools/modules/ranges.py`) sets a door under every other arch on its arcade's back wall, three to a range, three
+ranges a side, eighteen in all. They are named by their range, `west` on the West Court's side and `east` on the Forge
+Yard's, and numbered from the sea landward, `west-1` to `east-9`; the plan holds each door's middle, where one stands
+1.2 m before it on the walked floor under the arcade, and the way they face to it, which the page reads to offer it
+and the city crate's test checks stands clear on the ring. Each is bought, entered and decorated as [[Decorating]]
+says.
 
 ## Ruins
 

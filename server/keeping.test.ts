@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { NO_WAY_HERE } from './arrival.ts';
-import { GUILD_EVERY_MS, Keeper, leftByWayOut, partFrom, SAVE_AFTER_CHANGE_MS, SAVE_UNCHANGED_MS } from './keeping.ts';
+import { GUILD_EVERY_MS, Keeper, leftByWayOut, SAVE_AFTER_CHANGE_MS, SAVE_UNCHANGED_MS } from './keeping.ts';
+import { partFrom } from './partFrom.ts';
 import { roomOf, world } from './keepingForTests.ts';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 

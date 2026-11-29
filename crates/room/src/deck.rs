@@ -16,6 +16,8 @@ pub const WHEEL_REACH_M: f64 = 0.8;
 pub struct Deck {
     pub heights: Heights,
     pub helm: [f64; 2],
+    /// Where a player stands to open the doors of her cabin, and comes back up from it.
+    pub cabin: [f64; 2],
     pub bounds: [[f64; 2]; 2],
 }
 
@@ -129,7 +131,7 @@ pub fn test_deck() -> Deck {
     let mut heights = vec![Some(0.8); columns * rows];
     heights[35 * columns + 10] = None;
     let heights = Heights::new(-1.0, -3.5, 0.1, columns, rows, heights).unwrap_or_else(|| unreachable!());
-    Deck { heights, helm: [0.0, 2.7], bounds: [[-1.0, -3.5], [1.0, 3.5]] }
+    Deck { heights, helm: [0.0, 2.7], cabin: [0.0, 1.0], bounds: [[-1.0, -3.5], [1.0, 3.5]] }
 }
 
 #[cfg(test)]

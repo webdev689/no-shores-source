@@ -45,6 +45,22 @@ export function watersOnce(module: Promise<WebAssembly.Module>, world: WorldData
     .then((compiled) => openWaters(compiled, world));
 }
 
+/** The waters opened once (`watersOnce`), each told to `told` as they open, and `whenOpen` running what needs them now
+ *  only once they are. */
+export function keptWaters(module: Promise<WebAssembly.Module>, world: WorldData, told: (open: OpenWaters) => void) {
+  const waters = watersOnce(module, world);
+  let opened: OpenWaters | null = null;
+  waters.then(
+    (open) => {
+      opened = open;
+      told(open);
+    },
+    (error: unknown) => console.error('the waters could not be opened:', error),
+  );
+  const whenOpen = (use: (open: OpenWaters) => void) => void (opened && use(opened));
+  return { waters, whenOpen };
+}
+
 /** The locked seas, those of the islands not yet named (`ISLANDS`), which no voyage is planned into: whether a point
  *  lies in one by the waters' exact rule, the room's own, for a course's end; and by the grid of 4.8 km cells, cheap
  *  enough for every cell of a route's mask, for a route's way there. */

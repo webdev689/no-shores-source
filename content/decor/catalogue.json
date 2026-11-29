@@ -1,0 +1,513 @@
+{
+  "aurem": {
+    "perMetre": 50,
+    "least": 25,
+    "most": 500
+  },
+  "pieces": [
+    {
+      "id": "bed",
+      "name": "Bed",
+      "forged": 41000,
+      "rank": 1,
+      "size": [
+        2.205,
+        1.619,
+        0.483
+      ]
+    },
+    {
+      "id": "bed-wide",
+      "name": "Wide Bed",
+      "forged": 41001,
+      "rank": 1,
+      "size": [
+        2.067,
+        1.045,
+        0.613
+      ]
+    },
+    {
+      "id": "bed-canopy",
+      "name": "Canopy Bed",
+      "forged": 41002,
+      "rank": 2,
+      "size": [
+        2.412,
+        1.331,
+        2.127
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "name": "Wardrobe",
+      "forged": 41003,
+      "rank": 1,
+      "size": [
+        1.8,
+        0.95,
+        2.3
+      ]
+    },
+    {
+      "id": "wardrobe-double",
+      "name": "Double Wardrobe",
+      "forged": 41004,
+      "rank": 2,
+      "size": [
+        3.4,
+        0.95,
+        2.3
+      ]
+    },
+    {
+      "id": "cupboard",
+      "name": "Cupboard",
+      "forged": 41032,
+      "rank": 1,
+      "size": [
+        0.876,
+        0.451,
+        1.802
+      ]
+    },
+    {
+      "id": "dresser",
+      "name": "Dresser",
+      "forged": 41033,
+      "rank": 1,
+      "size": [
+        0.854,
+        0.402,
+        0.85
+      ]
+    },
+    {
+      "id": "cabinet",
+      "name": "Cabinet",
+      "forged": 41007,
+      "rank": 0,
+      "size": [
+        0.838,
+        0.546,
+        0.608
+      ]
+    },
+    {
+      "id": "shelf",
+      "name": "Shelf",
+      "forged": 41005,
+      "rank": 0,
+      "size": [
+        1.3,
+        0.3,
+        1.851
+      ]
+    },
+    {
+      "id": "shelf-wide",
+      "name": "Wide Shelf",
+      "forged": 41006,
+      "rank": 0,
+      "size": [
+        2.25,
+        0.3,
+        1.7
+      ]
+    },
+    {
+      "id": "table",
+      "name": "Table",
+      "forged": 41108,
+      "rank": 0,
+      "size": [
+        1.772,
+        1.182,
+        0.768
+      ]
+    },
+    {
+      "id": "table-long",
+      "name": "Long Table",
+      "forged": 41109,
+      "rank": 1,
+      "size": [
+        3.0,
+        1.275,
+        0.825
+      ]
+    },
+    {
+      "id": "table-small",
+      "name": "Small Table",
+      "forged": 41111,
+      "rank": 0,
+      "size": [
+        1.772,
+        1.181,
+        0.655
+      ]
+    },
+    {
+      "id": "table-banquet",
+      "name": "Banquet Table",
+      "forged": 41121,
+      "rank": 2,
+      "size": [
+        4.074,
+        1.2,
+        0.775
+      ]
+    },
+    {
+      "id": "chair",
+      "name": "Chair",
+      "forged": 41100,
+      "rank": 0,
+      "size": [
+        0.825,
+        0.75,
+        1.25
+      ]
+    },
+    {
+      "id": "chair-high",
+      "name": "High-Backed Chair",
+      "forged": 41101,
+      "rank": 1,
+      "size": [
+        0.675,
+        0.825,
+        1.375
+      ]
+    },
+    {
+      "id": "armchair",
+      "name": "Armchair",
+      "forged": 41009,
+      "rank": 2,
+      "size": [
+        0.45,
+        1.45,
+        1.35
+      ]
+    },
+    {
+      "id": "throne",
+      "name": "Great Chair",
+      "forged": 41120,
+      "rank": 2,
+      "size": [
+        1.6,
+        0.6,
+        2.707
+      ]
+    },
+    {
+      "id": "stool-bench",
+      "name": "Plain Bench",
+      "forged": 41105,
+      "rank": 0,
+      "size": [
+        1.8,
+        0.5,
+        0.55
+      ]
+    },
+    {
+      "id": "hearth",
+      "name": "Hearth",
+      "forged": 41116,
+      "rank": 1,
+      "size": [
+        1.6,
+        0.5,
+        1.25
+      ]
+    },
+    {
+      "id": "hearth-great",
+      "name": "Great Hearth",
+      "forged": 41117,
+      "rank": 2,
+      "size": [
+        2.192,
+        1.096,
+        1.55
+      ]
+    },
+    {
+      "id": "lectern",
+      "name": "Lectern",
+      "forged": 41021,
+      "rank": 1,
+      "size": [
+        0.65,
+        0.502,
+        1.417
+      ]
+    },
+    {
+      "id": "rack",
+      "name": "Rack",
+      "forged": 41115,
+      "rank": 0,
+      "size": [
+        1.2,
+        0.214,
+        0.8
+      ]
+    },
+    {
+      "id": "counter",
+      "name": "Counter",
+      "forged": 41126,
+      "rank": 1,
+      "size": [
+        2.0,
+        0.675,
+        0.95
+      ]
+    },
+    {
+      "id": "crate",
+      "name": "Crate",
+      "forged": 41816,
+      "rank": 0,
+      "size": [
+        0.8,
+        0.778,
+        0.402
+      ]
+    },
+    {
+      "id": "lantern-hung",
+      "name": "Hanging Lantern",
+      "module": "lantern-hung",
+      "rank": 0,
+      "size": [
+        0.296,
+        1.776,
+        1.1
+      ],
+      "hangs": true
+    },
+    {
+      "id": "sconce",
+      "name": "Sconce",
+      "module": "sconce",
+      "rank": 0,
+      "size": [
+        0.16,
+        0.736,
+        1.172
+      ],
+      "hangs": true
+    },
+    {
+      "id": "wall-brazier",
+      "name": "Wall Brazier",
+      "module": "wall-brazier",
+      "rank": 1,
+      "size": [
+        0.871,
+        1.48,
+        1.65
+      ],
+      "hangs": true
+    },
+    {
+      "id": "banner-overlook",
+      "name": "Banner of Overlook",
+      "module": "banner-overlook",
+      "rank": 1,
+      "size": [
+        1.96,
+        0.417,
+        4.18
+      ],
+      "hangs": true
+    },
+    {
+      "id": "banner-stormcallers",
+      "name": "Banner of the Stormcallers",
+      "module": "banner-stormcallers",
+      "rank": 2,
+      "size": [
+        2.16,
+        0.417,
+        5.68
+      ],
+      "hangs": true
+    },
+    {
+      "id": "banner-lamplighters",
+      "name": "Banner of the Lamplighters",
+      "module": "banner-lamplighters",
+      "rank": 2,
+      "size": [
+        2.16,
+        0.417,
+        5.68
+      ],
+      "hangs": true
+    },
+    {
+      "id": "banner-veiled",
+      "name": "Banner of the Veiled",
+      "module": "banner-veiled",
+      "rank": 2,
+      "size": [
+        2.16,
+        0.417,
+        5.68
+      ],
+      "hangs": true
+    },
+    {
+      "id": "shield-wall",
+      "name": "Shields on a Wall",
+      "module": "shield-wall",
+      "rank": 1,
+      "size": [
+        3.6,
+        0.44,
+        1.4
+      ],
+      "hangs": true
+    },
+    {
+      "id": "weapon-rack-wall",
+      "name": "Weapon Rack",
+      "module": "weapon-rack-wall",
+      "rank": 1,
+      "size": [
+        3.1,
+        0.6,
+        2.84
+      ],
+      "hangs": true
+    },
+    {
+      "id": "planter",
+      "name": "Planter",
+      "module": "planter",
+      "rank": 0,
+      "size": [
+        1.9,
+        0.8,
+        0.63
+      ]
+    },
+    {
+      "id": "potted-tree",
+      "name": "Potted Tree",
+      "module": "potted-tree",
+      "rank": 1,
+      "size": [
+        1.36,
+        1.326,
+        0.82
+      ]
+    },
+    {
+      "id": "crates-barrels",
+      "name": "Crates and Barrels",
+      "module": "crates-barrels",
+      "rank": 0,
+      "size": [
+        2.976,
+        1.8,
+        1.3
+      ]
+    },
+    {
+      "id": "barrel-stack",
+      "name": "Barrel Stack",
+      "module": "barrel-stack",
+      "rank": 0,
+      "size": [
+        3.6,
+        1.9,
+        1.657
+      ]
+    },
+    {
+      "id": "sacks-grain",
+      "name": "Grain Sacks",
+      "module": "sacks-grain",
+      "rank": 0,
+      "size": [
+        2.04,
+        1.614,
+        1.203
+      ]
+    },
+    {
+      "id": "amphorae",
+      "name": "Amphorae",
+      "module": "amphorae",
+      "rank": 1,
+      "size": [
+        3.396,
+        1.3,
+        1.25
+      ]
+    },
+    {
+      "id": "table-benches",
+      "name": "Table and Benches",
+      "module": "table-benches",
+      "rank": 1,
+      "size": [
+        2.4,
+        2.02,
+        1.12
+      ]
+    },
+    {
+      "id": "bench",
+      "name": "Garden Bench",
+      "module": "bench",
+      "rank": 0,
+      "size": [
+        2.4,
+        0.7,
+        0.951
+      ]
+    },
+    {
+      "id": "woodpile",
+      "name": "Woodpile",
+      "module": "woodpile",
+      "rank": 0,
+      "size": [
+        5.0,
+        1.583,
+        2.26
+      ]
+    },
+    {
+      "id": "statue-keeper",
+      "name": "Statue of a Keeper",
+      "module": "statue-keeper",
+      "rank": 2,
+      "size": [
+        1.804,
+        1.804,
+        5.702
+      ]
+    },
+    {
+      "id": "statue-sentinel",
+      "name": "Statue of a Sentinel",
+      "module": "statue-sentinel",
+      "rank": 2,
+      "size": [
+        1.709,
+        1.78,
+        5.55
+      ]
+    }
+  ]
+}

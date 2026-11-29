@@ -7,6 +7,15 @@ export type NodeKind = 'social' | 'patrol' | 'mission' | 'dungeon' | 'boss' | 'o
 
 type Point = readonly [number, number];
 
+/** A home's door in Overlook: its key, the middle of its door's foot, where one stands before it, and the way they
+ *  face to it (radians clockwise from north). */
+export interface HomeDoor {
+  readonly key: string;
+  readonly door: Point;
+  readonly stand: Point;
+  readonly facing: number;
+}
+
 /** A node: one section of a continent's land a player lands in, and its spawns. */
 export interface NodeInfo {
   readonly id: string;
@@ -25,6 +34,10 @@ export interface NodeInfo {
    *  crate's `board`). */
   readonly board?: Point | null;
   readonly boardAt?: Point | null;
+  /** Overlook's homes, each by its door under its ranges' arcades (the city crate's `hub::homes`). */
+  readonly homes?: readonly HomeDoor[];
+  /** A home's or a cabin's room played as a node: which it is (`decor/dwellingTrip.ts`). */
+  readonly dwelling?: 'home' | 'cabin';
   /** A social space's ways its townsfolk walk, and the posts they keep and visit (`life/`). */
   readonly ways?: Ways;
   readonly posts?: readonly Post[];

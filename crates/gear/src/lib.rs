@@ -31,6 +31,7 @@ pub mod emblems;
 pub mod errand;
 pub mod factions;
 pub mod finds;
+pub mod furniture;
 pub mod gate;
 pub mod gifts;
 pub mod grid;

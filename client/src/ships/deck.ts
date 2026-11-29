@@ -15,6 +15,8 @@ export interface Deck {
   readonly rows: number;
   readonly heights: readonly (number | null)[];
   readonly helm: readonly [number, number];
+  /** Where a player stands to open her cabin's doors (`Cabin.Entrance`), behind her wheel where she has none. */
+  readonly cabin: readonly [number, number];
 }
 
 interface DeckEntry {
@@ -25,6 +27,7 @@ interface DeckEntry {
   readonly rows: number;
   readonly heights_cm: readonly (readonly (number | null)[])[];
   readonly helm: readonly number[];
+  readonly cabin?: readonly number[];
 }
 
 /** A deck from the manifest's entry; throws where its rows do not hold its cells. */
@@ -33,6 +36,7 @@ export function deckOf(entry: DeckEntry): Deck {
   if (entry.heights_cm.length !== rows || entry.heights_cm.some((row) => row.length !== columns))
     throw new Error(`a deck is not ${rows} rows of ${columns} cells`);
   const [helmX = 0, helmY = 0] = entry.helm;
+  const [cabinX = helmX, cabinY = helmY] = entry.cabin ?? [];
   return {
     west: entry.west_m,
     north: entry.north_m,
@@ -42,6 +46,7 @@ export function deckOf(entry: DeckEntry): Deck {
     // Centimetres to metres as the room's door divides them, so both hold the same numbers to the bit.
     heights: entry.heights_cm.flat().map((centimetres) => (centimetres === null ? null : centimetres / 100)),
     helm: [helmX, helmY],
+    cabin: [cabinX, cabinY],
   };
 }
 
