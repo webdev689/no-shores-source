@@ -14,6 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #270 A test holds the accounts' health answer to the deploy's commit
 - #281 The dungeon's map is held in the hands on the held map's parchment, still in 3D
+- #283 A big fight reads only the boxes near each look, ray and step, in the page and the room
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
@@ -135,6 +136,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
+  footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
+  read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
+  Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
+  own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
+  room that falls behind holds every player's snapshots back.
 - **The cloaks, the guild armour and the crossbow (#268)**: tested offline, their strips pictured headless; not yet
   seen in a running game. Unchecked: hair's cloaked styles against the narrower cloak; whether the merge's forge run
   draws the gear screens' large cloaks again (`forge.yml`'s armour step, or by hand with `armour`), drawn before the
