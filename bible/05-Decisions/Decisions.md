@@ -441,6 +441,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]
 - [[The Sea Fight's Camera Keeps Its Zoom, and a Hostile Ship Seen by Night Is One to Click]]
 - [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]]
+- [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
 
 ## Claude's calls
 

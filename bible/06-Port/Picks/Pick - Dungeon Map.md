@@ -51,5 +51,5 @@ with the player, the way in, the company and the stairs on it, and only what was
 
 ## Our version
 
-[[Dungeon Map]]: opened with the land map's key in a dungeon, over the whole view, drawn from the dungeon's own mesh
-on the game's device.
+[[Dungeon Map]]: opened with the land map's key in a dungeon, inked on the held map's parchment in the player's hands
+([[The Dungeon's Map Is Held in the Hands, as the Land's Is]]), drawn from the dungeon's own mesh on the game's device.

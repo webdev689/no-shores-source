@@ -211,13 +211,11 @@ test("a named island is lettered at its outline's middle with its water's level 
 });
 
 test("the pointer over a port's anchor shows its name on a card, before the region under it", () => {
-  const map = Object.create(HeldMap.prototype) as HeldMap;
   const place = { id: 'overlook-port', name: 'Overlook', kind: 'port', at: [140, 50], sail: [140, 50] };
   const ask = new MapAsk();
   ask.pointer = { x: 143, y: 52 };
-  Object.assign(map, { ink: { x: 0, y: 0, width: 600, height: 100 }, placed: [{ place, x: 140, y: 50 }], ask });
-  const said = (map as unknown as { portUnder(): unknown }).portUnder();
-  assert.deepEqual(said, { line: 'Overlook', x: 140, y: 50, card: true });
+  const [ink, placed] = [{ x: 0, y: 0, width: 600, height: 100 }, [{ place, x: 140, y: 50 }]];
+  assert.deepEqual(ask.portUnder(placed, ink), { line: 'Overlook', x: 140, y: 50, card: true });
   ask.pointer = { x: 300, y: 50 };
-  assert.equal((map as unknown as { portUnder(): unknown }).portUnder(), null, 'none away from every anchor');
+  assert.equal(ask.portUnder(placed, ink), null, 'none away from every anchor');
 });

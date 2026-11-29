@@ -244,7 +244,8 @@ on ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
 The map on land speaks in icon glyphs, with little text, and a table on it says what each glyph is
 ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
 
-- **Raising.** On foot, M anywhere but in a dungeon (where it opens the [[Dungeon Map]]; a passage zone's under ground
+- **Raising.** On foot, M anywhere but in a dungeon (where it rises bare, the [[Dungeon Map]] inked on it:
+  [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]; a passage zone's under ground
   among the places it rises, the web its sheet: [[Passages]], "The passages' map"), under no land (with no menu or gear
   screen up): the view goes into the player's eyes (from third person too), and there the same painting rises in their
   gauntlets as it does at the helm. The pointer is let go to pan it. The world goes on: the player stands still and
