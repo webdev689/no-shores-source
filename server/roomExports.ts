@@ -96,4 +96,6 @@ export interface RoomExports {
   room_outpost_stood(): number;
   room_outpost_parting(player: number): number;
   room_outpost_gate(x: number, y: number, facing: number): number;
+  room_dwelling_purse(player: number): bigint;
+  room_dwelling_settle(player: number, address: number, length: number): number;
 }

@@ -59,6 +59,8 @@ pub enum Purpose {
     HouseDrop = 3_000,
     /// Which task a patrol beacon gives (`room::patrol_tasks`).
     PatrolTask = 3_100,
+    /// Which piece a find of furniture is (`furniture::furniture_find`).
+    Furniture = 3_400,
 }
 
 /// One player's dice for one tick of one room.

@@ -258,6 +258,9 @@ pub struct Character {
     /// level: laid for their player, never kept here nor saved.
     #[serde(skip)]
     pub laid: Option<Vec<(crate::item::Item, u8)>>,
+    /// The furniture they own to decorate with, by its catalogue id, each with how many (`furniture.rs`).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub furniture: std::collections::BTreeMap<String, u16>,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
     /// this one or later keeps them.
     #[serde(flatten)]
@@ -362,6 +365,7 @@ impl Character {
             last: None,
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
+            furniture: std::collections::BTreeMap::new(),
             laid: None,
             unknown: UnknownKeys::new(),
         };

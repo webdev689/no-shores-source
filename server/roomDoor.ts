@@ -278,6 +278,25 @@ export interface RoomDoor {
   /** Says where the plot's Delve Gate stands, as x east, y south and the way out from it (radians clockwise from
    *  north), or null for none: one out of the guild dungeon joins before it as entrance 0 (`joinAt`). */
   outpostGate(gate: readonly [number, number, number] | null): boolean;
+  /** A player's purse in a home's or a cabin's room: their Aurem and the furniture they own; null for no such
+   *  player. */
+  dwellingPurse(player: number): Purse | null;
+  /** Settles a dwelling's change on a player, all of it or none (`gear::furniture`): 0 when done, else why not. */
+  dwellingSettle(player: number, settling: Settling): number;
+}
+
+/** What a player holds to furnish with: their Aurem, and their furniture by its catalogue id. */
+export interface Purse {
+  readonly aurem: number;
+  readonly furniture: Readonly<Record<string, number>>;
+}
+
+/** A dwelling's change on its player: Aurem paid and given back, owned pieces taken and given back. */
+export interface Settling {
+  readonly pay: number;
+  readonly back: number;
+  readonly takes: Readonly<Record<string, number>>;
+  readonly gives: Readonly<Record<string, number>>;
 }
 
 /** A seed's low and high 32 bits, from its decimal string. */
@@ -499,5 +518,13 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
     outpostStood: () => exports.room_outpost_stood() === 1,
     outpostParting: (player) => exports.room_outpost_parting(player) === 1,
     outpostGate: (gate) => exports.room_outpost_gate(...(gate ?? [Number.NaN, 0, 0])) === 1,
+    dwellingPurse: (player) => {
+      const words = new TextDecoder().decode(take(exports.room_dwelling_purse(player)));
+      return words ? (JSON.parse(words) as Purse) : null;
+    },
+    dwellingSettle: (player, settling) => {
+      const bytes = new TextEncoder().encode(JSON.stringify(settling));
+      return lend(bytes, (address) => exports.room_dwelling_settle(player, address, bytes.length));
+    },
   };
 }
