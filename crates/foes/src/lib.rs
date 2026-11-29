@@ -130,7 +130,7 @@ pub struct World<'a> {
     pub tick: u64,
     pub seed: u64,
     pub fighters: &'a [(FighterId, Fighter)],
-    pub blocks: &'a [movement::Block],
+    pub blocks: &'a movement::Blocks,
     pub terrain: &'a dyn movement::Terrain,
     pub routes: &'a dyn Routes,
     pub spots: &'a dyn Spots,

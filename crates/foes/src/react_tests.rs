@@ -18,7 +18,7 @@ fn thought(brain: &Brain, fighters: &[(FighterId, Fighter)], tick: u64) -> Brain
         tick,
         seed: 0,
         fighters,
-        blocks: &[],
+        blocks: &movement::Blocks::default(),
         terrain: &movement::Flat,
         routes: &Straight,
         spots: &NoSpots,

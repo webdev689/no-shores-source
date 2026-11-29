@@ -89,3 +89,31 @@ fn every_block_a_point_could_meet_is_near_it_in_the_lists_order() {
     assert_eq!(Blocks::new(Vec::new()).near(0.0, 0.0).count(), 0, "no blocks, none near");
     assert_eq!(Blocks::default().near(1e9, f64::NAN).count(), 0, "a course not yet set holds none");
 }
+
+#[test]
+fn every_block_a_plan_could_meet_is_answered_once() {
+    let mut numbers = Numbers(13);
+    let mut list = scattered(&mut numbers);
+    // One turned inside out, which no cell holds: a plan reads it all the same.
+    list.push(Block { min_x: 5.0, min_y: 5.0, max_x: 2.0, max_y: 6.0, top: 2.0, bottom: 0.0 });
+    let grid = Blocks::new(list.clone());
+    for _ in 0..5_000 {
+        let (west, north) = (numbers.next() * 260.0 - 130.0, numbers.next() * 260.0 - 130.0);
+        let reach = if numbers.next() < 0.2 { numbers.next() * 60.0 } else { numbers.next() * 5.0 };
+        let (east, south) = (west + reach, north + numbers.next() * reach);
+        let meets = |block: &&Block| {
+            !(block.max_x < west || block.min_x > east || block.max_y < north || block.min_y > south)
+                || block.min_x > block.max_x
+        };
+        let answered: Vec<&Block> = grid.near_area(west, north, east, south).collect();
+        let could: Vec<&Block> = list.iter().filter(meets).collect();
+        assert!(
+            could.iter().all(|block| answered.contains(block)),
+            "every one, in ({west}, {north}) to ({east}, {south})"
+        );
+        let once = answered.iter().all(|block| answered.iter().filter(|other| *other == block).count() == 1);
+        assert!(once, "each once, in ({west}, {north}) to ({east}, {south})");
+        assert!(answered.len() < list.len() / 4 || reach > 30.0, "only those near, not {}", answered.len());
+    }
+    assert_eq!(grid.near_area(f64::NAN, 0.0, 1.0, 1.0).count(), list.len(), "a plan not finite reads every block");
+}

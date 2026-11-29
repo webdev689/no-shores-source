@@ -11,6 +11,13 @@ use crate::body::TUNING;
 pub trait Near {
     fn near(&self, x: f64, y: f64) -> impl Iterator<Item = &Block>;
 
+    /// Every block whose footprint could meet the plan from (west, north) to (east, south), each once in no set order,
+    /// and any others it likes: what a straight line between two points asks. A plan not finite is answered every
+    /// block.
+    fn near_area(&self, _west: f64, _north: f64, _east: f64, _south: f64) -> impl Iterator<Item = &Block> {
+        self.all().iter()
+    }
+
     /// Every block, in the order given.
     fn all(&self) -> &[Block];
 }
@@ -64,16 +71,28 @@ pub struct Blocks {
     /// Where each cell's list starts in `members`; one more than there are cells.
     starts: Vec<u32>,
     members: Vec<u32>,
+    /// The blocks a plan cannot find by the cells: inside out or not finite, answered to every plan.
+    apart: Vec<u32>,
+}
+
+/// A block's footprint grown by a body's radius: the cells it is listed in.
+fn grown(block: &Block) -> [f64; 4] {
+    let reach = TUNING.radius;
+    [block.min_x - reach, block.min_y - reach, block.max_x + reach, block.max_y + reach]
+}
+
+/// Whether a block lies apart from the cells: its grown footprint not finite, or inside out.
+fn lies_apart(block: &Block) -> bool {
+    let [min_x, min_y, max_x, max_y] = grown(block);
+    !(min_x.is_finite() && min_y.is_finite() && max_x.is_finite() && max_y.is_finite())
+        || min_x > max_x
+        || min_y > max_y
 }
 
 impl Blocks {
     /// The grid over `list`.
     #[must_use]
     pub fn new(list: Vec<Block>) -> Self {
-        let grown = |block: &Block| {
-            let reach = TUNING.radius;
-            [block.min_x - reach, block.min_y - reach, block.max_x + reach, block.max_y + reach]
-        };
         let finite = list.iter().map(grown).filter(|edges| edges.iter().all(|edge| edge.is_finite()));
         let [west, north, east, south] = finite.fold(
             [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY],
@@ -90,6 +109,7 @@ impl Blocks {
             rows: 1,
             starts: Vec::new(),
             members: Vec::new(),
+            apart: Vec::new(),
         };
         if west <= east && north <= south {
             let (width, depth) = (east - west, south - north);
@@ -99,7 +119,11 @@ impl Blocks {
             index.columns = cells_across(width, index.cell);
             index.rows = cells_across(depth, index.cell);
         }
-        index.fill(grown);
+        index.fill();
+        index.apart = (0..index.list.len())
+            .filter(|&number| lies_apart(&index.list[number]))
+            .map(|number| u32::try_from(number).expect("fewer than 4 billion blocks"))
+            .collect();
         index
     }
 
@@ -119,7 +143,7 @@ impl Blocks {
     }
 
     /// Lists each block in every cell its grown footprint reaches, counting first so the lists sit in one array.
-    fn fill(&mut self, grown: impl Fn(&Block) -> [f64; 4]) {
+    fn fill(&mut self) {
         let spans: Vec<[usize; 4]> = self
             .list
             .iter()
@@ -167,6 +191,23 @@ impl Near for Blocks {
         let cell = self.row(y) * self.columns + self.column(x);
         let (start, end) = (self.starts[cell] as usize, self.starts[cell + 1] as usize);
         self.members[start..end].iter().map(|&number| &self.list[number as usize])
+    }
+
+    fn near_area(&self, west: f64, north: f64, east: f64, south: f64) -> impl Iterator<Item = &Block> {
+        let whole = !(west.is_finite() && north.is_finite() && east.is_finite() && south.is_finite());
+        let (first, last) = if whole { (0, self.columns - 1) } else { (self.column(west), self.column(east)) };
+        let (top, bottom) = if whole { (0, self.rows - 1) } else { (self.row(north), self.row(south)) };
+        let cells = (top..=bottom).flat_map(move |row| (first..=last).map(move |column| (row, column)));
+        let listed = cells.flat_map(move |(row, column)| {
+            let cell = row * self.columns + column;
+            let (start, end) = (self.starts[cell] as usize, self.starts[cell + 1] as usize);
+            self.members[start..end].iter().map(|&number| &self.list[number as usize]).filter(move |block| {
+                // Each block is answered once, in the first of the plan's cells that it is listed in.
+                let [min_x, min_y, ..] = grown(block);
+                !lies_apart(block) && self.column(min_x).max(first) == column && self.row(min_y).max(top) == row
+            })
+        });
+        self.apart.iter().map(|&number| &self.list[number as usize]).chain(listed)
     }
 
     fn all(&self) -> &[Block] {
