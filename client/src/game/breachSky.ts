@@ -15,6 +15,13 @@ export const RUN_TURN_S = 1200;
 /** How long the smoke's churn takes to cross the noise's whole repeat, seconds: about a fiftieth of a cell a second. */
 export const RUN_CHURN_S = 51_200;
 
+/** The horizon's shapes, display values: the near crags and spires, and the far range a shade lighter. Black against
+ *  the burning band above the horizon line; under it they fade into the run's air. */
+export const RUN_SHAPE = [0.012, 0.005, 0.005] as const;
+export const RUN_SHAPE_FAR = [0.018, 0.007, 0.007] as const;
+/** The smoke's own colour, display values: its masses are this at the horizon and seven tenths of it overhead. */
+export const RUN_SMOKE = [0.075, 0.02, 0.017] as const;
+
 export const BREACH_SKY_WGSL = /* wgsl */ `
 ${SKY_WGSL}
 struct RunView {
@@ -25,8 +32,11 @@ struct RunView {
 @group(0) @binding(0) var<uniform> run: RunView;
 
 const TURN_S = ${RUN_TURN_S}.0;
-const SMOKE = vec3f(0.045, 0.012, 0.012);
-const SHAPE = vec3f(0.012, 0.005, 0.005);
+const SMOKE = vec3f(${RUN_SMOKE.join(', ')});
+const SHAPE = vec3f(${RUN_SHAPE.join(', ')});
+const SHAPE_FAR = vec3f(${RUN_SHAPE_FAR.join(', ')});
+// How far the smoke's arms wind round the point overhead, radians, from the horizon to the zenith.
+const SWIRL = 2.2;
 const EMBER = vec3f(1.0, 0.42, 0.08);
 const ASH = vec3f(0.32, 0.27, 0.25);
 
@@ -107,30 +117,40 @@ fn run_specks(bearing: f32, up: f32, rows: f32, speed: f32, share: f32, seed: u3
   // The far fires breathe along the horizon, slowly, one bearing at a time.
   let fires = 0.82 + 0.3 * sky_noise(vec2f(cos(bearing), sin(bearing)) * 5.0 + churn + vec2f(60.0, 0.0));
   colour *= mix(1.0, fires, exp(-abs(up) * 7.0));
-  // The deck of smoke overhead, turning about the zenith, its thin edges and its undersides low down lit by the fire.
+  // The deck of smoke overhead: heavy dark masses wound in a vortex round the point overhead, the whole of it turning;
+  // through its gaps the fire's glow, and each mass lit by it on the face turned out toward it and along its edges,
+  // darker toward the zenith but never black.
   if up > 0.0 {
-    let turn = run.clock.y;
-    let flat = vec2f(dir.x * cos(turn) - dir.y * sin(turn), dir.x * sin(turn) + dir.y * cos(turn)) / (up + 0.18);
-    let smoke = run_smoke(flat * 2.4, churn);
-    let thick = smoothstep(0.3, 0.72, smoke);
-    let under = exp(-up * 2.4) * (0.3 + 0.7 * (1.0 - thick)) + 0.12 * (1.0 - thick);
-    // Each billow's edge catches the fire, so the deck shows its form even overhead.
-    let rim = 4.0 * thick * (1.0 - thick) * (0.35 + 0.65 * exp(-up * 1.5));
-    let lit = mix(SMOKE, sky_state.horizon.rgb * 1.15, clamp(under, 0.0, 1.0)) + sky_state.horizon.rgb * 0.3 * rim;
-    colour = mix(colour, lit, thick * smoothstep(0.03, 0.25, up) * 0.92);
+    let deck = smoothstep(0.02, 0.2, up);
+    // From the zenith (0) to the horizon (1), by the eye's angle from straight up.
+    let out = acos(min(up, 1.0)) / 1.5707963;
+    let level = dir.xy + vec2f(1e-6, 0.0);
+    let angle = atan2(level.y, level.x) + run.clock.y + SWIRL * (1.0 - out) * (1.0 - out);
+    let place = vec2f(cos(angle), sin(angle)) * out * 5.0;
+    let smoke = run_smoke(place, churn);
+    // A little farther out, toward the fire: where the smoke thins that way, the face here is turned to it.
+    let beyond = run_smoke(place * 1.05, churn);
+    let thick = smoothstep(0.42, 0.6, smoke);
+    let facing = clamp((smoke - beyond) * 9.0 + 0.1, 0.0, 1.0);
+    let rim = 4.0 * thick * (1.0 - thick);
+    let fire = sky_state.horizon.rgb * (0.25 + 0.75 * exp(-up * 1.8));
+    colour += fire * 0.5 * (1.0 - thick) * deck;
+    let mass = SMOKE * (0.7 + 0.3 * out) + fire * (0.7 * facing * thick + 0.6 * rim);
+    colour = mix(colour, mass, thick * deck);
   }
-  // Black torn shapes on the horizon: a far range in the haze, nearer crags and spires before it, a rim of the fire's
-  // light along their tops.
+  // Black torn shapes on the horizon: a far range, nearer crags and spires before it.
   let far_top = 0.01 + 0.055 * run_ridge(bearing, 12.0, vec2f(40.0, 40.0));
   let near_top = max(-0.04 + 0.075 * pow(run_ridge(bearing, 6.0, vec2f(90.0, 10.0)), 2.0), run_spire(bearing));
   let edge = fwidth(up) * 1.5;
-  // The shapes rise out of the glow under the horizon, their feet lost in it, and stand half in the run's haze, so a
-  // far piece faded into the air is never cut out against a black wall.
-  let feet = smoothstep(-0.09, -0.035, up);
-  let far_in = (1.0 - smoothstep(far_top - edge, far_top, up)) * feet;
-  colour = mix(colour, mix(SHAPE, run_air(dir), 0.55) + sky_state.horizon.rgb * 0.5 * (1.0 - smoothstep(0.0, 0.006, far_top - up)), far_in);
-  let near_in = (1.0 - smoothstep(near_top - edge, near_top, up)) * feet;
-  colour = mix(colour, mix(SHAPE, run_air(dir), 0.3) + sky_state.horizon.rgb * 0.35 * (1.0 - smoothstep(0.0, 0.004, near_top - up)), near_in);
+  // Black above the horizon line, a thin rim of the fire's light along each top; under it they fade into the glow
+  // (the run's haze), so a far piece faded into the air there is not cut out against them.
+  let haze = 1.0 - smoothstep(-0.06, 0.0, up);
+  let far_in = 1.0 - smoothstep(far_top - edge, far_top, up);
+  let far_rim = sky_state.horizon.rgb * 0.25 * (1.0 - smoothstep(0.0, 0.004, far_top - up));
+  colour = mix(colour, mix(SHAPE_FAR + far_rim, run_air(dir), haze), far_in);
+  let near_in = 1.0 - smoothstep(near_top - edge, near_top, up);
+  let near_rim = sky_state.horizon.rgb * 0.2 * (1.0 - smoothstep(0.0, 0.003, near_top - up));
+  colour = mix(colour, mix(SHAPE + near_rim, run_air(dir), haze), near_in);
   // Embers rising, near and far, and a little ash falling.
   // Thinning out toward the zenith, where the bearing's cells close to a point.
   let thin = 1.0 - smoothstep(0.55, 0.85, up);

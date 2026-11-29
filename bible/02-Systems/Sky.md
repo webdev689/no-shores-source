@@ -94,11 +94,14 @@ draws under none of it (`BreachSky`, one full-screen triangle in WGSL, no textur
   overhead, and under the horizon the deeper ember glow of a fire far off below. Never black: its darkest, overhead, has
   a luminance over 0.025. The run's pieces and figures fade into it along their own line from 40 m, wholly at 120 m,
   so a far space sits in the sky's colour behind it.
-- **The smoke**: a deck of three octaves of noise overhead, turning once about the zenith in 20 minutes and churning
-  slowly, its thin edges and its undersides low down lit from below by the fire's red; it thins away toward the
-  horizon, where the far fires breathe slowly along the band.
-- **The horizon's shapes**: rising out of the glow under the horizon, a far range of torn dark peaks half lost in the
-  haze, nearer crags before it and a few tall spires, each with a rim of the fire's light along its top.
+- **The smoke**: heavy dark masses (three octaves of noise) wound in a vortex round the point overhead, the whole deck
+  turning once in 20 minutes and churning slowly. Each mass is lit by the fire on the face turned out toward it and
+  along its edges, and the fire's glow shows through the gaps; darker toward the zenith, never black (the masses' own
+  colour has a luminance of at least 0.02). The deck thins away toward the horizon, where the far fires breathe slowly
+  along the band.
+- **The horizon's shapes**: a far range of torn peaks, nearer crags before it and a few tall spires, black against the
+  burning band above the horizon line (a luminance under 0.012), each with a thin rim of the fire's light along its
+  top; under the line they fade into the glow, so a far piece faded into the air there is not cut out against them.
 - **Embers and ash**: two layers of embers rising and twinkling, brightest low down, and a little grey ash falling.
   They are drawn in the sky only, behind the pieces.
 - **Reduced motion** holds it still: the smoke, the fires, the embers and the ash stand where they are.

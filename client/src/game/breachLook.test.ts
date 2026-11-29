@@ -5,7 +5,7 @@ import type { BreachSeen } from '../network/breachMessages.ts';
 import { RUN_DARK_M, idleBells, runAir, runLightAt, runSky, shoresShown } from './breachLook.ts';
 import { PROPS_SHADER } from './eventPropsShader.ts';
 import { SHADER as FIGURE_SHADER } from './figureView.ts';
-import { BREACH_SKY_WGSL } from './breachSky.ts';
+import { BREACH_SKY_WGSL, RUN_SHAPE, RUN_SHAPE_FAR, RUN_SMOKE } from './breachSky.ts';
 import { breachPlanOf, spaceSocket } from './breachPlan.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
@@ -80,4 +80,18 @@ test('the run fades at its far end into the colour its sky draws there, never to
     [0.3, -1, -0.4],
   ] as const)
     assert.ok(luminance(runAir(sky, toward)) > 0.05, `the far air toward ${toward} is not dark`);
+});
+
+test("the horizon's shapes stand black against the burning band, hazed only under the horizon line", () => {
+  const band = luminance(runSky(0).horizon);
+  for (const shape of [RUN_SHAPE, RUN_SHAPE_FAR]) {
+    assert.ok(luminance(shape) < 0.012, `a silhouette's luminance ${luminance(shape)} under 0.012`);
+    assert.ok(luminance(shape) < band / 20, 'a twentieth of the band behind it at most');
+  }
+  assert.match(BREACH_SKY_WGSL, /let haze = 1\.0 - smoothstep\(-0\.06, 0\.0, up\);/, 'no haze over the line');
+});
+
+test("the smoke's darkest, overhead, is never black: a luminance of at least 0.02", () => {
+  assert.ok(luminance(RUN_SMOKE.map((part) => part * 0.7)) >= 0.02);
+  assert.match(BREACH_SKY_WGSL, /SMOKE \* \(0\.7 \+ 0\.3 \* out\)/, 'seven tenths of it overhead');
 });
