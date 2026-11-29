@@ -1,13 +1,9 @@
-"""The Lattice's weapons and shields, in Daedric's place: grown plate, as its armour is. Each is faceted crystal, keeled
-down its middle, its edges broken into points raked toward its tip and rolled in the purple crystal's light; crystal
-clustered only where the hand meets it (a guard, a collar, a pommel); its grip leather over a dark core. Each is made
-in its kind's own frame (the forge's builders: the right fist at the origin, the head up +Z) at the size of the forge's
-own of that kind, so it sits in the same hands, and in the suit's materials (armoury.py), so it is graded as the suit
-is. Run from tools/forge/ with Blender's module:
+"""The Lattice's weapons and shields, in Daedric's place: grown plate, as its armour is. Each is made in
+its kind's own frame at the size of the forge's own, so it sits in the same hands, and in the suit's materials, so it
+is graded as the suit is. Run from tools/forge/ with Blender's module:
 
-    python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice,shield_kite_lattice]
-
-draws each drawn large, as the forge's weapon pictures are (weaponart.py)."""
+    python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice]   # drawn large (weaponart.py)
+    python -I ../lattice/arsenal.py --held --body male --anims idle --layers sword_lattice --out <folder>"""
 import argparse
 import math
 import os
@@ -176,16 +172,21 @@ def sword(short=False):
     return m
 
 
-def dagger():
+DAGGER = (0.025, 0.36, 0.03)   # the dagger's blade: from its root to its tip, and its widest half-width
+
+
+def dagger(drawn=True):
     """A leaf of crystal keeled down its middle, one point broken out of each edge; a guard of two blades swept up; a
-    leather grip and a crystal pommel."""
+    leather grip and a crystal pommel. Not `drawn`, its hilt alone, as it shows over its sheath."""
     m = Mesh()
-    zs = np.linspace(0.025, 0.36, 36)
-    s = (zs - 0.025) / 0.335
+    root, tip, _ = DAGGER
+    zs = np.linspace(root, tip, 36)
+    s = (zs - root) / (tip - root)
     half = 0.022 + 0.008 * np.sin(np.clip(s / 0.75, 0, 1) * math.pi * 0.8)
     half = np.where(s > 0.66, half * ((1 - s) / 0.34) ** 0.9, half) + 0.0006
     left, right = broken(zs, half, 2, 0.01, 0.08, 0.24)
-    blade(m, zs, (left, right), 0.007, 0.0035, seam=(0.04, 0.2))
+    if drawn:
+        blade(m, zs, (left, right), 0.007, 0.0035, seam=(0.04, 0.2))
     plate(m, [(-0.03, 0, 0.012), (0.03, 0, 0.012), (0.018, 0, 0.04), (0.0, 0, 0.06), (-0.018, 0, 0.04)], 0.005, 0.009,
           centre=(0, 0, 0.03))
     for x in (1.0, -1.0):
@@ -347,6 +348,54 @@ def bow(half, grip_at=0.045):
         crystal(m, (0, 0, s * half), (0, -0.4, s), 0.05, 0.01, sides=4, face=(1, 0, 0))
     return m
 
+def crossbow():
+    """In the owner's crossbows' held frame (gear.py `CROSSBOWS`: the supporting fist at the origin under the
+    forestock, +X along the aim, +Y across the prod, +Z up, as long as theirs): a dark stock, keeled plates of crystal
+    grown along its sides and a rail along its top, leather where the fists hold it; a prod of two faceted crystal
+    limbs swept back from its nose, each lit along its front with a blade rising off it; a point of crystal at its
+    nose and points at its butt; its string cocked back to the nut; a bolt laid on the rail, headed in crystal."""
+    m = Mesh()
+    z = 0.01
+    tube(m, [(-0.42, 0, z), (0.13, 0, z + 0.012)], 0.028, DARK, n=6)   # the stock
+    for y in (1.0, -1.0):   # its side plates, a long keeled plate along each
+        o = [(-0.4, y * 0.028, z - 0.03), (-0.26, y * 0.03, z - 0.035), (-0.12, y * 0.03, z - 0.02),
+             (0.1, y * 0.03, z - 0.012), (0.13, y * 0.03, z + 0.01), (0.1, y * 0.03, z + 0.03), (-0.3, y * 0.03, z + 0.03),
+             (-0.42, y * 0.028, z + 0.02)]
+        plate(m, np.array(o, float), 0.004, 0.006, face=(0, y, 0))
+    rail = [(-0.36, -0.03, z + 0.03), (-0.2, -0.036, z + 0.032), (0.12, -0.03, z + 0.034), (0.15, 0.0, z + 0.034),
+            (0.12, 0.03, z + 0.034), (-0.2, 0.036, z + 0.032), (-0.36, 0.03, z + 0.03), (-0.4, 0.0, z + 0.028)]
+    plate(m, np.array(rail, float), 0.005, 0.01, face=(0, 0, 1))   # its top, broad, keeled down the bolt's line
+    for x0, x1 in ((-0.33, -0.2), (-0.06, 0.06)):   # leather where the fists hold it
+        t = np.linspace(0.0, 1.0, 40)
+        tube(m, np.stack([x0 + (x1 - x0) * t, 0.031 * np.cos(TAU * 5 * t), z + 0.031 * np.sin(TAU * 5 * t)], 1),
+             0.008, LEATHER, n=4)
+    for y in (1.0, -1.0):   # the prod's limbs: from the nose out and swept back, faceted, lit along their front
+        ys = np.linspace(0.02, 0.265, 14)
+        xs = 0.1 - 0.13 * (ys / 0.265) ** 1.6
+        d = np.linspace(0.03, 0.012, len(ys))   # broad along the aim, its face up, as the owner's prods are
+        w = np.linspace(0.011, 0.005, len(ys))
+        c = np.stack([xs, y * ys, np.full_like(ys, z + 0.04)], 1)
+        rings = np.stack([c + np.stack([d, 0 * d, 0 * d], 1), c + np.stack([0 * d, 0 * d, w], 1),
+                          c - np.stack([d * 0.6, 0 * d, 0 * d], 1), c - np.stack([0 * d, 0 * d, w], 1)], 1)
+        solid(m, rings, 0.003, PLATE, closed=True, inward=lambda gg, c=c: np.broadcast_to(c[:, None], gg.shape))
+        tube(m, rings[:, 0], EDGE * 0.8, GLOW, n=4)
+        k = 6
+        root = c[k] + (d[k], 0, 0)
+        crystal(m, root, (1.0, y * 0.5, 0.15), 0.06, 0.012, sides=4, face=(0, 0, 1))
+        crystal(m, c[-1], (-0.3, y, 0), 0.04, 0.009, sides=4, face=(0, 0, 1))
+        tube(m, [c[-1], (-0.227, 0.0, z + 0.04)], 0.002, STRAP, n=4)   # the string, cocked
+    crystal(m, (0.14, 0, z + 0.016), (1, 0, 0.05), 0.08, 0.02, sides=5)   # the nose's point
+    for y in (0.6, -0.6):
+        crystal(m, (-0.42, 0, z), (-1, y, -0.2), 0.05, 0.016, sides=4)
+    b = z + 0.05   # the bolt, over the rail's keel
+    tube(m, [(-0.22, 0, b), (0.11, 0, b)], 0.004, DARK, n=5)
+    crystal(m, (0.11, 0, b), (1, 0, 0), 0.05, 0.009, sides=4)
+    for y in (1.0, -1.0):
+        plate(m, np.array([(-0.22, 0, b), (-0.12, 0, b), (-0.2, y * 0.02, b + 0.002)], float), 0.002, 0.002,
+              face=(0, 0, 1))
+    return m
+
+
 
 # ---- the shields -----------------------------------------------------------------------------------------------------
 
@@ -386,7 +435,7 @@ def shield(kind):
 
 
 MAKES = {'sword': sword, 'dagger': dagger, 'mace': mace, 'flail': flail, 'warhammer': warhammer, 'axe': axe,
-         'staff': staff}
+         'staff': staff, 'crossbow': crossbow}
 
 
 def make(layer, chain=None):
@@ -406,66 +455,95 @@ def make(layer, chain=None):
     return MAKES[words[0]]()
 
 
-def object_of(layer, palette, chain=None):
+def object_of(layer, palette, chain=None, name=None):
     """The look as one object named as the forge names its kind's (so shape.py sizes a sword or an axe, and bends a
-    bow, as it does the forge's), in the suit's materials."""
+    bow, as it does the forge's), or `name`, in the suit's materials."""
     words = layer.split('_')
-    name = {'sword': 'sword_lattice', 'axe': 'axe_lattice', 'bow': f'bow_{words[1]}'}.get(words[0], layer)
+    name = name or {'sword': 'sword_lattice', 'axe': 'axe_lattice', 'bow': f'bow_{words[1]}'}.get(words[0], layer)
     return make(layer, chain).object(name, A._mats(A.palette(METAL, palette)), SPLIT)
+
+def register():
+    """The Lattice beside the forge's metals, before its layers load (they list each metal's weapons as they load):
+    its name in each list of metals, and each builder handed the Lattice's make for it, its own for every other
+    metal. The suit's set first (armoury.py), whose materials and grade the weapons wear."""
+    import blunts3p
+    import bows
+    import daggers3p
+    import gear
+    import shields3p
+    armoury.register()
+    bows.METALS = bows.METALS + (METAL,)
+    daggers3p.METALS = daggers3p.METALS + (METAL,)
+    daggers3p.LAYERS = daggers3p.LAYERS + ('dagger_lattice',)
+    blunts3p.METALS = blunts3p.METALS + (METAL,)
+    own = tuple(f'{kind}_lattice' for kind in blunts3p.KINDS)
+    blunts3p.LAYERS = blunts3p.LAYERS + own
+    blunts3p.HELD = {**blunts3p.HELD, **{name: blunts3p.KINDS[name.split('_')[0]][1] for name in own}}
+    shields3p.METALS = shields3p.METALS + (METAL,)
+    gear.CROSSBOW_METALS = gear.CROSSBOW_METALS + ('lattice',)
+
+    def mine(metal, theirs, layer):
+        return lambda *a, **k: [object_of(layer(*a, **k), materials_())] if metal(*a, **k) == METAL else theirs(*a, **k)
+    sword_, axe_, staff_, bow_ = gear.build_sword, gear.build_axe, gear.build_staff, gear.build_metal_bow
+    gear.build_sword = mine(lambda M, metal='Steel', short=False: metal, sword_,
+                            lambda M, metal='Steel', short=False: 'sword_lattice' + ('_short' if short else ''))
+    gear.build_axe = mine(lambda M, metal=None: metal, axe_, lambda M, metal=None: 'axe_lattice')
+    gear.build_staff = mine(lambda M, metal=None: metal, staff_, lambda M, metal=None: 'staff_lattice')
+    gear.build_metal_bow = mine(lambda M, metal, kind: metal, bow_, lambda M, metal, kind: f'bow_{kind}_lattice')
+    crossbow_ = gear.build_crossbow
+    gear.build_crossbow = mine(lambda metal: METAL if metal == 'lattice' else metal, crossbow_,
+                               lambda metal: 'crossbow_lattice')
+    owner = gear.owner_sword   # the short sword a Shortsword is held as: the Lattice draws its own
+    gear.owner_sword = lambda metal, short=False: 'lattice' if metal == METAL and short else owner(metal, short)
+    daggers3p.build = mine(lambda metal: metal, daggers3p.build, lambda metal: 'dagger_lattice')
+    blunt = blunts3p.build
+    blunts3p.build = lambda kind, metal, name=None, chain=blunts3p.CHAIN: (
+        [object_of(f'{kind}_lattice', materials_(), chain, name)] if metal == METAL else blunt(kind, metal, name, chain))
+    shield_ = shields3p.build
+    shields3p.build = lambda kind, metal, M, A_: (
+        [object_of(f'shield_{kind}_lattice', M)] if metal == METAL else shield_(kind, metal, M, A_))
+    import sheaths   # the dagger worn: its hilt over a sheath fitted to its blade, as the forge fits its own
+    worn = sheaths._dagger
+
+    def dagger_worn(metal, A_):
+        if metal != METAL:
+            return worn(metal, A_)
+        root, tip, half = DAGGER
+        hilt = dagger(drawn=False).object('dagger_lattice', A._mats(A.palette(METAL, materials_())), SPLIT)
+        girth = half * 0.75 + 0.003   # as sheaths.py rounds its sheath over a blade's flat
+        return (sheaths._scabbard('sheath_dagger_lattice', tip - root + 0.01, girth, A_, root), [hilt],
+                sheaths._scabbard('scabbard_dagger_lattice', tip - root + 0.01, girth, A_, root))
+    sheaths._dagger = dagger_worn
+    import dollrender   # the pictures' blunt weapons, a flail's chain hung as asked
+    doll = dollrender._blunt
+    dollrender._blunt = lambda kind, metal, chain=None: (
+        [object_of(f'{kind}_lattice', materials_(), chain)] if metal == METAL else doll(kind, metal, chain))
+
+
+_MATERIALS = []
+
+
+def materials_():
+    """The body's palette (materials.py `palette`), made once in the scene the weapons are built in."""
+    import materials
+    if not _MATERIALS:
+        _MATERIALS.append(materials.palette())
+    return _MATERIALS[0]
+
 
 
 def pictures(out, wanted):
-    """Each look drawn large, as weaponart.py draws the forge's."""
-    import tempfile
-    import forge
-    import layers
-    import materials
-    import shape
-    import stage
+    """Each look drawn large, by the forge's own weapon pictures (weaponart.py), the Lattice registered."""
+    sys.argv[1:] = ['--out', out, '--looks', ','.join(name for name in looks() if not wanted or name in wanted)]
     import weaponart
-    layers.load_body(weaponart.BODY)
-    forge.GRADE.setdefault('leather', A.LEATHER_GRADE)
-    pixels_a_metre = stage.PX_PER_M * shape.SHAPE['scale'] * weaponart.SIZE
-    stage.ELEVATION = 0.0
-    stage.PX_PER_M = pixels_a_metre
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    stage.setup(weaponart.SAMPLES)
-    palette = materials.palette()
-    own = weaponart.build
-    weaponart.build = lambda layer, kind, metal, pal: (
-        held(layer, pal, weaponart.HANGING) if metal == METAL else own(layer, kind, metal, pal))
-    os.makedirs(out, exist_ok=True)
-    tmp = os.path.join(tempfile.mkdtemp(), 'weapon.png')
-    for layer in looks():
-        if wanted and layer not in wanted:
-            continue
-        kind = layer.split('_')[0]
-        picture = weaponart.render(layer, kind, METAL, palette, pixels_a_metre, tmp)
-        stage.write_png(os.path.join(out, f'{layer}.png'), picture)
-        print(f'{layer}: {picture.shape[1]} x {picture.shape[0]}', flush=True)
-
-
-def held(layer, palette, chain=None):
-    """The look as it is held (weaponart.py `build`): sized and bent by shape.py as the forge's of its kind are, a
-    bow strung braced."""
-    import gear
-    import shape
-    from body import coords
-    ob = object_of(layer, palette, chain)
-    ob.data.vertices.foreach_set('co', shape.transform(ob.name, coords(ob.data)).ravel())
-    ob.data.update()
-    obs = [ob]
-    if layer.startswith('bow_'):
-        tip, foot = gear.bow_tips(0.0, layer.split('_')[1])
-        obs.append(gear.string_mesh(palette, tip, (tip + foot) / 2, foot))
-    return obs
+    weaponart.main()
 
 
 def looks():
     """Every look of the Lattice's: each weapon kind, the short sword, each bow's make and each shield's."""
     import gear
     import shields3p
-    out = [f'{kind}_lattice' for kind in ('sword', 'dagger', 'mace', 'flail', 'warhammer', 'axe', 'staff')]
+    out = [f'{kind}_lattice' for kind in ('sword', 'dagger', 'mace', 'flail', 'warhammer', 'axe', 'staff', 'crossbow')]
     out += ['sword_lattice_short'] + [f'bow_{make}_lattice' for make in gear.BOW_KINDS]
     return out + [f'shield_{make}_lattice' for make in shields3p.KINDS]
 
@@ -474,13 +552,20 @@ def main():
     asked = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     asked.add_argument('--out', required=True)
     asked.add_argument('--looks', default='', help='only these, by layer name')
-    args = asked.parse_args()
-    out = os.path.abspath(args.out)
+    asked.add_argument('--held', action='store_true',
+                       help="held by the figure: the rest go to the forge's layers.py (--body, --anims, --layers)")
+    known, rest = asked.parse_known_args()
+    out = os.path.abspath(known.out)
     if os.path.commonpath([out, FORGE]) == FORGE:
-        sys.exit(f'--out {args.out} is inside tools/forge/, which a Lattice render never writes into')
-    armoury.register()
-    pictures(out, {name for name in args.looks.split(',') if name})
-
+        sys.exit(f'--out {known.out} is inside tools/forge/, which a Lattice render never writes into')
+    register()
+    if not known.held:
+        pictures(out, {name for name in known.looks.split(',') if name})
+        return
+    import layers   # after the Lattice is registered: the forge lists each metal's weapons as it loads
+    layers.LOOKS = os.path.join(out, 'forgeLooks.json')
+    sys.argv[1:] = ['--set', 'classic', '--out', out, *rest]
+    layers.main()
 
 if __name__ == '__main__':
     main()
