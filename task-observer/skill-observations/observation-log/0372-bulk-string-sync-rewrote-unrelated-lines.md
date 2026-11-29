@@ -1,5 +1,5 @@
 ---
-id: 369
+id: 372
 title: A bulk sync of old to new strings rewrote unrelated lines through short or empty pairs
 date: 2026-11-29
 status: open
