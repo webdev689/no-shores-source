@@ -24,7 +24,7 @@ Everything below is Claude's, and the owner may change any of it.
 | Call | Choice |
 |---|---|
 | How she comes | Once the story's first task is due and the player stands in Overlook with nothing else being said, Kerra comes to them, as she did after the shore, and checks up on them |
-| The replies | Listed under her line, three at most and carry on last; one asked is shown asked; each answer is a scene of its own |
+| The replies | Listed under her line, carry on last; one asked is shown asked; each answer is a scene of its own |
 | The introduction | Her talk opens it, then goes on to the mission |
 | How many | Two to four replies; carry on is the last and the only one that ends the talk |
 | The look | Rows under her words over a rule, each with its number dim at its left; the one chosen lit in brass with a brass bar at its edge; one asked faded |
