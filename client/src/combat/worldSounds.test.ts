@@ -13,6 +13,7 @@ import {
   type HeardFight,
   type WorldFrame,
   WorldSounds,
+  heardAs,
   landingCues,
   voiceToDrop,
 } from './worldSounds.ts';
@@ -111,11 +112,22 @@ function fakeSound() {
       return gain;
     },
   } as unknown as AudioContext;
-  const played: { id: string; rate: number; at: readonly number[]; until: number | null }[] = [];
+  const played: {
+    id: string;
+    rate: number;
+    at: readonly number[];
+    until: number | null;
+    near?: number;
+    level?: number;
+  }[] = [];
   const stopped: string[] = [];
   const play = (_audio: AudioContext, out: AudioNode, id: string, rate: number) => {
-    const panner = ((out as unknown as { to?: unknown }).to ?? out) as ReturnType<typeof place>;
-    const one = { id, rate, at: [panner.positionX.value, panner.positionY.value, panner.positionZ.value], until: null };
+    const panner = ((out as unknown as { to?: unknown }).to ?? out) as ReturnType<typeof place> & {
+      refDistance?: number;
+    };
+    const level = (out as unknown as { gain?: { value?: number } }).gain?.value ?? 1;
+    const placed = [panner.positionX.value, panner.positionY.value, panner.positionZ.value];
+    const one = { id, rate, at: placed, until: null, near: panner.refDistance, level };
     played.push(one);
     const source = {
       stop: (when?: number) => (when === undefined ? stopped.push(id) : void (one.until = when as never)),
@@ -486,4 +498,35 @@ test('a death is never kept back: a foe killed just after two others cried out i
   for (let frame = 0; frame < 18; frame++) sounds.frame(fight);
   sounds.frame({ ...fight, events: [hit({ kind: EVENT.killed, defender: FOE + 2 })] });
   assert.deepEqual(foeVoices(played), ['foe.tithe.hurt', 'foe.tithe.hurt', 'foe.tithe.death']);
+});
+
+/** How loud a cue is heard `distance` metres off, a share of its recording, as an inverse panner hears it. */
+function heardAt(cue: string, distance: number, heard = false): number {
+  const { near, level } = heardAs(cue, heard);
+  return (level * near) / Math.max(near, distance);
+}
+
+test('heard from the head, steps sound as the third-person camera heard them and blows half again as loud', () => {
+  // The camera stood 2 m behind and 0.5 m over a head 1.7 m up, and heard every cue whole within 2 m.
+  const camera = (ahead: number, up: number) => 2 / Math.max(2, Math.hypot(ahead + 2, 2.2 - up));
+  const head = (ahead: number, up: number) => Math.hypot(ahead, 1.7 - up);
+  for (const [cue, ahead] of [
+    ['step.stone', 0],
+    ['step.wood', 6],
+    ['horse.trot.ground', 0.5],
+  ] as const) {
+    const ratio = heardAt(cue, head(ahead, 0)) / camera(ahead, 0);
+    assert.ok(Math.abs(20 * Math.log10(ratio)) < 1.5, `${cue} ${ahead} m ahead as it was, within 1.5 dB: ${ratio}`);
+  }
+  assert.ok(heardAt('hit.blade', head(3, 1.2)) / camera(3, 1.2) > 3, 'a foe struck 3 m ahead, about 10 dB louder');
+  assert.ok(heardAt('swing.blade', head(0.6, 1.2)) / camera(0.6, 1.2) > 1.5, 'and the player swinging');
+  assert.deepEqual(heardAs('event.horn', true), { near: 2, level: 1 }, "a public event's cue as it was");
+  assert.deepEqual(heardAs('horse.snort', false), heardAs('hit.blade', false), 'a horse snorting is no step');
+});
+
+test("a fight's blow is heard through its level, whole within a blow's reach", () => {
+  const { output, play, played } = fakeSound();
+  new WorldSounds(() => output, play).frame(frameOf({ events: [hit()] }));
+  const blow = played.find((one) => one.id === 'hit.blade');
+  assert.deepEqual([blow?.near, blow?.level], [4, 1.5]);
 });

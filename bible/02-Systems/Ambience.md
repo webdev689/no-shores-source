@@ -33,9 +33,24 @@ its every sound a Freesound recording the owner picked
 ## How it works
 
 - **Where the player is.** Each frame the game tells the ambience where the camera is: on foot in a node, or at sea
-  aboard the ship. `placeOf` names the place; each place is one ambience. On foot the listener stands at the eye; at
-  sea it stands on its deck and everything placed rides with it. In a dungeon ([[Dungeons]]) none of the open air is
-  heard, not its wind, birds, rain or thunder: the island's ambience fades out as behind a veil.
+  aboard the ship. `placeOf` names the place; each place is one ambience. On foot the listener stands at the
+  player's head in either view, or at a tour's or a way's own eye while one holds the view
+  ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]); at sea it stands on its deck and
+  everything placed rides with it. In a dungeon ([[Dungeons]]) none of the open air is
+  heard, not its wind, birds, rain or thunder: the island's ambience fades out as behind a veil, and the dungeon's
+  comes in.
+- **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
+  as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
+  great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air
+  with water running out of sight, the mines' close rock and settling timbers), the passages' chalk as the caverns
+  and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
+  longest. Its voices are placed round the listener: drops falling, stones trickling, dust sifting down, rubble far
+  off, the rock groaning, chains, timbers, metal and a heavy door far down the halls, rats, steps of no one seen and
+  a moan far off. Where the listener stands drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the
+  top to 1 five down) the louder the drone and the wind from below and the more often the rubble, the groaning, the
+  steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
+  (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
+  fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
 - **A Breach's run.** Underground too, but heard as its own: the space under the listener (its plan's `spaceAt`) is
   the place, so walking from one into the next crossfades as places do; between spaces the last stays. Every space
   has the cave's air and a low drone under its own bed, voices of the rock and the water placed round the listener
@@ -48,8 +63,9 @@ its every sound a Freesound recording the owner picked
 - **The story.** While the [[Prologue]] plays, its beats at sea and on the wreck are heard as the open sea round the
   Brig or the wreck, and its shore at dawn as Saltmere's coast, under the sky the story tells ([[Sky]]): its rain,
   its wind and the thunder of its strikes. The story's own beds keep only the fire, the deep and its moments.
-- **Beds.** A recording played over and over, each play fading into the next over 4 s at equal power; one shorter
-  than 8 s loops on itself instead, so no copies of it overlap. A bed is wide
+- **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
+  the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
+  from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide
   about the ear or stands at a point through a panner: the nearest shore, the harbour, the nearest river within 400 m,
   or a city's streets; where there is no such place near, it is silent. Each breathes on slow waves that never come
   round within an hour. Wind, grass and leaves gust: a gust swells them, wandering without a beat.

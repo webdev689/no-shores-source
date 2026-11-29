@@ -80,6 +80,86 @@ const ANSWER = tune('r:3 | r:3 | B4:.5 A4:.5 G4:.5 F#4:1 E4:.5 | E4:3 | r:3 | r:
 const VAMP_LINE = tune('B4:1.5 G4:1.5 | E4:3 | E4:1.5 G4:1.5 | F#4:1.5 A4:1.5');
 const DOWN_LINE = tune('E4:1.5 B4:1.5 | A4:1 G4:.5 E4:1.5 | r:3 | r:3 | E4:1.5 B4:1.5 | D5:1 B4:.5 A4:1.5 | r:3 | r:3');
 
+/** A fight's tune: its sections' harmonies and the lines laid over them, at its own tempo. The family's first and its
+ *  second share the band, the feels, the grooves and the fills (`SECOND`). */
+interface FightTune {
+  readonly name: string;
+  readonly bpm: number;
+  readonly sections: typeof SECTIONS;
+  readonly theme: Phrase;
+  readonly counter: Phrase;
+  readonly hornTune: Phrase;
+  readonly hornHold: Phrase;
+  readonly hornHoldLate: Phrase;
+  readonly call: Phrase;
+  readonly answer: Phrase;
+  readonly vampLine: Phrase;
+  readonly downLine: Phrase;
+}
+type Phrase = ReturnType<typeof tune>;
+const FIRST: FightTune = {
+  name: 'green-fight',
+  bpm: BPM,
+  sections: SECTIONS,
+  theme: THEME,
+  counter: COUNTER,
+  hornTune: HORN_TUNE,
+  hornHold: HORN_HOLD,
+  hornHoldLate: HORN_HOLD_LATE,
+  call: CALL,
+  answer: ANSWER,
+  vampLine: VAMP_LINE,
+  downLine: DOWN_LINE,
+};
+
+/** The second tune: the march to the first one's jig, slower (138) and heavier, its tune climbing by step from the
+ *  low B where the first's leaps from its call. Its vamp rocks between E minor and D; its halves walk down from G; its
+ *  horn's tune opens on A minor; its break's call is the first's leap, turned. Every note held a beat or more keeps a
+ *  tone of both its own chord and the turned one under it. */
+const SECOND: FightTune = {
+  name: 'green-fight-march',
+  bpm: 138,
+  sections: {
+    vamp: { harmony: 'Em | D | Em | D | Em | D | Em | D', next: ['a1', 'b1'], opens: true },
+    a1: {
+      harmony: 'Em | D | C | D | Em | G | Am | Bm',
+      turn: 'Em | Bm | C | D | Em | G | C | Bm',
+      next: ['a2'],
+    },
+    a2: {
+      harmony: 'G | D | Em | C | Am | D | Em/D | Em',
+      turn: 'G | Bm | Em | Am | C | D | C/D | Em',
+      next: ['b1', 'break', 'down', 'a1'],
+    },
+    b1: { harmony: 'Am | Em | D | G | Am | Em | C/D | Em', next: ['b2'] },
+    b2: { harmony: 'C | G | D | Em | C | Am | Bm | Em', next: ['a1', 'break', 'down'] },
+    break: { harmony: 'Em | D | Em | D | Em | C | D | D', next: ['a1', 'b1', 'vamp'], opens: true },
+    down: { harmony: 'Em | Em | D | D | C | C | D | D', next: ['a1', 'b1', 'break', 'vamp'] },
+  },
+  theme: tune(
+    'B4:1.5 E5:1.5 | D5:1 E5:.5 F#5:1.5 | G5:1 F#5:.5 E5:1.5 | D5:1 B4:.5 A4:1.5' +
+      ' | B4:.5 A4:.5 G4:.5 E4:1.5 | D5:1.5 B4:1.5 | C5:1 D5:.5 E5:1.5 | D5:1 C#5:.5 B4:1.5' +
+      ' | G5:1.5 D5:1.5 | F#5:1 E5:.5 D5:1.5 | E5:1 G5:.5 B5:1.5 | A5:1 G5:.5 E5:1.5' +
+      ' | C5:1 E5:.5 A5:1.5 | F#5:.5 G5:.5 F#5:.5 E5:1.5 | D5:1 E5:.5 A4:1.5 | E5:3',
+  ),
+  counter: tune(
+    'G3:3 | F#3:1.5 A3:1.5 | E4:1.5 C4:1.5 | A3:1.5 F#3:1.5 | G3:1.5 B3:1.5 | B3:1.5 D4:1.5 | E4:1.5 C4:1.5' +
+      ' | D4:1.5 B3:1.5 | B3:1.5 D4:1.5 | A3:3 | G3:1.5 B3:1.5 | C4:1.5 E4:1.5 | E4:1.5 C4:1.5 | D4:1.5 A3:1.5' +
+      ' | G3:1.5 F#3:1.5 | E4:3',
+  ),
+  hornTune: tune(
+    'E4:1.5 A4:1.5 | G4:1.5 E4:1.5 | F#4:1 E4:.5 D4:1.5 | G4:3 | A4:1.5 C5:1.5 | B4:1.5 G4:1.5 | E4:1.5 D4:1.5' +
+      ' | E4:3 | G4:1.5 C5:1.5 | B4:1.5 D5:1.5 | A4:1 B4:.5 A4:1.5 | G4:1.5 E4:1.5 | E4:1.5 G4:1.5' +
+      ' | A4:1 C5:.5 E5:1.5 | D5:1 C#5:.5 B4:1.5 | E4:3',
+  ),
+  hornHold: tune('C4:3 | B3:3 | A3:3 | B3:3 | C4:3 | G3:3 | E4:1.5 D4:1.5 | B3:3'),
+  hornHoldLate: tune('E4:3 | D4:3 | F#4:3 | G4:3 | E4:3 | C4:3 | D4:3 | B3:3'),
+  call: tune('B4:1 B4:.5 E5:1.5 | D5:3 | r:3 | r:3 | B4:1 A4:.5 E5:1.5 | C5:3 | r:3 | r:3'),
+  answer: tune('r:3 | r:3 | G4:.5 A4:.5 B4:.5 E4:1.5 | F#4:3 | r:3 | r:3 | A4:.5 G4:.5 F#4:.5 D4:1.5 | A3:3'),
+  vampLine: tune('E4:1.5 G4:1.5 | F#4:1.5 A4:1.5 | B4:3 | A4:3'),
+  downLine: tune('B4:1.5 E5:1.5 | D5:1 B4:.5 G4:1.5 | r:3 | r:3 | C5:1.5 E5:1.5 | D5:1 C5:.5 A4:1.5 | r:3 | r:3'),
+};
+
 /** A feel: the gate's sixteenths (beat, weight) and the heartbeat under them, the bars the high tremolo holds, the
  *  cellos' gallop (beat, lift over the root, velocity), the bass's figure and the strings' voicing (its top an octave
  *  down, or its root an octave up). The drums' groove is the feel's too. */
@@ -273,7 +353,12 @@ interface Line {
 
 /** The bars under the tunes: the bed in the feel's bass and voicing, the gate, the heartbeat and the tremolo, the
  *  gallop, the drums and timpani, and the peak's choir, stabs and the swell into the next take. */
-function underneath(w: Write, bars: readonly Held<Chord>[][], { section, feel, drive, voice }: Line): void {
+function underneath(
+  w: Write,
+  bars: readonly Held<Chord>[][],
+  { section, feel, drive, voice }: Line,
+  bpm: number,
+): void {
   const { gate, heart, trem, gallop, bass, voicing } = FEELS[feel] ?? FEELS[0]!;
   // A take voiced as another feel strikes its bed again each bar, so no bar of it sounds as its feel's other take.
   for (const { chord: name, bar, beat, beats } of runsOf(bars, BEATS, voice !== undefined)) {
@@ -309,7 +394,7 @@ function underneath(w: Write, bars: readonly Held<Chord>[][], { section, feel, d
     if (trem.includes(bar)) for (const n of chordOn(0).trem) w.note('trem', bar, 0, 3, n - 24, 58);
     if (bar === bars.length - 1) {
       roll((beat, velocity) => w.note('timpani', bar, beat, 0.22, chordOn(1.5).timp, velocity), 1.5, 1.5, 50, 96);
-      w.hit('riser', bars.length, -(1.6 * BPM) / 60, 84);
+      w.hit('riser', bars.length, -(1.6 * bpm) / 60, 84);
     }
     if (bar === 0 && driven > 0) w.hit('crash', bar, 0, 100);
     if (bar % 2 === 0 && section !== 'vamp' && driven > 0)
@@ -328,7 +413,9 @@ function descant(w: Write, bar: number, held: readonly Held<Chord>[]): void {
  *  its second four bars an octave under while the fiddle takes the counter-line over; or in octaves over the turned
  *  chords. The horn's tune under the fiddle's descant, or the fiddle an octave over it, or the fiddle taking it over
  *  the horn held low. The break's calls, the horn's or the fiddle's; the breakdown's call alone; a vamp's entry. */
-function tunes(w: Write, bars: readonly Held<Chord>[][], { section, lead }: Line): void {
+function tunes(w: Write, bars: readonly Held<Chord>[][], { section, lead }: Line, tuned: FightTune): void {
+  const { theme: THEME, counter: COUNTER, hornTune: HORN_TUNE, call: CALL, answer: ANSWER } = tuned;
+  const { hornHold: HORN_HOLD, hornHoldLate: HORN_HOLD_LATE, vampLine: VAMP_LINE, downLine: DOWN_LINE } = tuned;
   const half = section === 'a2' || section === 'b2' ? 8 : 0;
   const part = { from: half, to: half + 8 };
   if (section === 'vamp') {
@@ -388,12 +475,12 @@ const TAKES: readonly Line[] = [
   { section: 'down', feel: 2, lead: 0, drive: 0 },
 ];
 
-/** The fight: every take, every layer in its role. */
-const fight = (): Song =>
+/** A fight in `tuned`: every take, every layer in its role. */
+const fight = (tuned: FightTune): Song =>
   makeForm(
-    { ...SONG, name: 'green-fight', level: LEVEL },
+    { ...SONG, name: tuned.name, bpm: tuned.bpm, level: LEVEL },
     TAKES.map((line): TakeSpec<Track, Drum> => {
-      const { harmony: text, turn, next, opens } = SECTIONS[line.section];
+      const { harmony: text, turn, next, opens } = tuned.sections[line.section];
       const bars = harmony(line.turn && turn ? turn : text);
       return {
         section: line.section,
@@ -401,8 +488,8 @@ const fight = (): Song =>
         next,
         opens,
         write: (w) => {
-          underneath(w, bars, line);
-          tunes(w, bars, line);
+          underneath(w, bars, line, tuned.bpm);
+          tunes(w, bars, line, tuned);
         },
       };
     }),
@@ -476,9 +563,11 @@ const secondVictory = (): Song =>
     w.hit('crash', 2, 0, 108);
   });
 
-/** Green's fight score: the fight, its two cadences and two victories, heard in turn, and its defeat. */
+/** Green's fight score: its two fights, heard in turn by fight, its two cadences and two victories, heard in turn, and
+ *  its defeat. */
 export const greenScore = () => ({
-  song: fight(),
+  song: fight(FIRST),
+  second: fight(SECOND),
   cadence: cadence(),
   victory: victory(),
   defeat: defeat(),
