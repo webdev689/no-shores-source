@@ -15,7 +15,7 @@ import {
   trace,
   wash,
 } from '../inkKit.ts';
-import { contour, follow, lightPool, rowsBetween, solid, strokes } from '../inkForm.ts';
+import { contour, follow, lay, lightPool, rowsBetween, solid, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
 import type { PlateLayers } from './layers.ts';
 import { hazed } from './coast.ts';
@@ -42,10 +42,19 @@ export function balanceFlag(context: Ink2D, corner: Point, wide: number, tall: n
   const cloth = [...top, ...[...foot].reverse()];
   context.save();
   context.globalCompositeOperation = 'source-over';
-  context.fillStyle = css([168, 168, 162]);
+  context.fillStyle = css([150, 150, 144]);
   trace(context, cloth, true);
   context.fill();
   context.restore();
+  // Grey canvas, not a white board: weathered darker toward its fly and its foot, the weave hatched across it.
+  wash(context, cloth, [70, 70, 68], random, {
+    alpha: 0.5,
+    layers: 1,
+    grains: 3,
+    edge: 0,
+    fade: [foot[8] as Point, [x, y]],
+  });
+  lay(context, cloth, random, { angle: 0.15, spacing: Math.max(1.2, wide * 0.025), colour: [60, 60, 58], alpha: 0.3 });
   // Its folds: shade in the troughs of the ripple, running down the cloth.
   follow(
     context,
@@ -242,7 +251,8 @@ export function drawTithe(layers: PlateLayers, width: number, height: number, se
       canvas: [96, 96, 94],
       light: sun,
       lantern: 'dark',
-      rise: 0.92,
+      // Her masthead and flag held under the reel's top bar at every framing.
+      rise: 0.8,
       unit,
     },
     random,

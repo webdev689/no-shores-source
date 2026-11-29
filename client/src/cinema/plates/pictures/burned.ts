@@ -1,15 +1,16 @@
 // A great port burning at night, seen across its harbour over the rail of a ship standing off: its towers and roofs
 // in perspective along the far quay, fire in their windows and breaking out of their roofs, smoke rolling up from it
-// in great billows lit red from beneath; ships burning at the quay, their sails in rags of flame; the water black,
-// the fire's reflection laid on it in strokes broken by the swell; embers in the air. Near the eye, the rail with its
-// pins, the shrouds rising from it, a coil of rope, all black against the glow.
+// in great billows lit red from beneath; ships burning at the quay, what is left of their sails hanging burned
+// through from the yards, some still alight; the water black, the fire's reflection laid on it in strokes broken by
+// the swell; embers in the air. Near the eye, the rail with its pins and the shrouds rising from it, and a man leaning
+// on it with his back to the eye, all black against the glow.
 import { between, css, darker, INK, type Ink2D, type Point, randomOf, type Random, spatter, wash } from '../inkKit.ts';
-import { follow, lay, lightPool, planks, rowsBetween, strokes } from '../inkForm.ts';
+import { ellipseArc, follow, lay, lightPool, planks, rim, rowsBetween, solid, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
-import { ridge } from '../shapes.ts';
+import { ridge, smoothed } from '../shapes.ts';
 import type { PlateLayers } from './layers.ts';
 import { inkedEdges, knockOut, nightOver } from './scenery.ts';
-import { person } from './figures.ts';
+import { limb, person } from './figures.ts';
 import { drawShip } from './ships.ts';
 import { FIRE, FLAME, flames, smoke } from './fire.ts';
 import { building, tower } from './town.ts';
@@ -224,7 +225,7 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
   context = layers.near;
   // The ship's rail the eye looks over: a heavy timber along the foot, its pins, the shrouds rising from its chains
   // at the left to deadeyes, a coil of rope hung on a pin, all black with the glow along their tops.
-  const railTop = height * 0.86;
+  const railTop = height * 0.76;
   const rail: Point[] = [
     [-9, railTop + height * 0.02],
     [width * 0.5, railTop],
@@ -326,12 +327,15 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
     unit * 0.0015,
     { colour: [190, 96, 48], alpha: 0.5, mode: 'screen' },
   );
-  // A man at the rail, his back to the eye, watching it burn, black against it, the glow along his edge.
-  person(
+  // A man at the rail, his back to the eye, watching it burn: his weight on one leg and leaning to the rail, his right
+  // hand on it, black against the fire and its light along the side turned to it.
+  const railAt = (x: number) =>
+    railTop + (x / width < 0.5 ? (0.5 - x / width) * 0.04 : (x / width - 0.5) * 0.06) * height;
+  const watcher = person(
     context,
     {
-      foot: [width * 0.88, height * 1.12],
-      tall: height * 0.5,
+      foot: [width * 0.74, height * 1.06],
+      tall: height * 0.52,
       facing: 'back',
       dress: 'coat',
       light,
@@ -339,9 +343,41 @@ export function drawBurned(layers: PlateLayers, width: number, height: number, s
       ink: INK,
       hat: true,
       skin: [40, 28, 22],
+      lean: 0.16,
+      bow: 0.25,
+      rim: [236, 128, 56],
+      without: 1,
     },
     random,
   );
+  const shoulder = watcher.shoulders[1];
+  const grip: Point = [shoulder[0] + unit * 0.06, railAt(shoulder[0] + unit * 0.06) + unit * 0.004];
+  const elbow: Point = [shoulder[0] + unit * 0.075, (shoulder[1] + grip[1]) / 2 - unit * 0.01];
+  const arm = limb(shoulder, elbow, [grip[0], grip[1] - unit * 0.012], unit * 0.045);
+  solid(context, arm, [26, 20, 18]);
+  follow(context, [smoothed([shoulder, elbow, grip], 2, true)], random, {
+    width: unit * 0.003,
+    colour: [12, 8, 8],
+    alpha: 0.7,
+  });
+  rim(context, arm, unit * 0.003, light, [236, 128, 56], 0.6);
+  // The hand over the rail's top, its fingers curled down the far side, the knuckles catching the glow.
+  const fist = ellipseArc([grip[0], grip[1] - unit * 0.006], unit * 0.016, unit * 0.011, 0, Math.PI * 2, 12);
+  solid(context, fist, [34, 24, 20]);
+  strokes(
+    context,
+    [0, 1, 2, 3].map((finger): Point[] => {
+      const x = grip[0] - unit * 0.012 + finger * unit * 0.008;
+      return [
+        [x, grip[1] - unit * 0.012],
+        [x + unit * 0.003, grip[1] - unit * 0.004],
+        [x + unit * 0.002, grip[1] + unit * 0.004],
+      ];
+    }),
+    unit * 0.004,
+    { colour: [30, 22, 18], alpha: 1, mode: 'source-over' },
+  );
+  strokes(context, [fist.slice(6, 11)], unit * 0.002, { colour: [236, 128, 56], alpha: 0.7, mode: 'screen' });
   lay(context, rail, random, { angle: 0.3, spacing: unit * 0.006, alpha: 0.4 });
   // Embers in the air, and ash.
   const embers: Point[][] = [];

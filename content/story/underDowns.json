@@ -225,12 +225,12 @@
           "seconds": 9,
           "from": [
             0.5,
-            0.5,
-            1.18
+            0.54,
+            1.12
           ],
           "to": [
             0.5,
-            0.46,
+            0.5,
             1.0
           ],
           "lines": [
@@ -339,13 +339,13 @@
           "seconds": 12,
           "from": [
             0.5,
-            0.45,
+            0.4,
             1.0
           ],
           "to": [
             0.56,
-            0.4,
-            1.15
+            0.38,
+            1.12
           ],
           "lines": [
             "And Overlook. The one port that gives them nothing.",

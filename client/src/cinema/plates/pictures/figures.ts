@@ -266,13 +266,14 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
     const way = index ? 1 : -1;
     const raised = arms === 'raise' && index === (side >= 0 ? 1 : 0);
     const hand: Point = raised
-      ? [shoulder[0] + way * tall * 0.08, shoulder[1] - tall * 0.22]
+      ? [shoulder[0] + way * tall * 0.06, shoulder[1] - tall * 0.21]
       : arms === 'carry'
         ? [hips[0] + way * tall * 0.05 + side * tall * 0.09, hips[1] - tall * 0.04]
         : [shoulder[0] + way * tall * between(random, 0.005, 0.025) + side * tall * 0.03, hips[1] + tall * 0.03];
     // A hanging arm is never a rod: its elbow kept back and out, the hand easing in toward the thigh.
+    // A raised arm bends hard at the elbow, held out from the body, the forearm up.
     const elbow: Point = raised
-      ? [shoulder[0] + way * tall * 0.1, shoulder[1] - tall * 0.06]
+      ? [shoulder[0] + way * tall * 0.14, shoulder[1] - tall * 0.03]
       : [shoulder[0] + way * tall * 0.055 + side * tall * 0.01, (shoulder[1] + hand[1]) / 2 + tall * 0.01];
     hands[index] = hand;
     if (asked.without === index) continue;
@@ -310,16 +311,18 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
     const palm = ellipseArc(hand, tall * 0.022, tall * 0.03, 0, Math.PI * 2, 12);
     knockOut(context, palm);
     wash(context, palm, skin, random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.3 });
-    if (tall > 80) {
+    // A raised hand is open, its fingers spread up, and seen from further off than a hanging one.
+    if (tall > (raised ? 30 : 80)) {
+      const down = raised ? -1 : 1;
       const fingers: Point[][] = [];
       for (let finger = -1.5; finger <= 1.5; finger++)
         fingers.push([
-          [hand[0] + finger * tall * 0.008, hand[1] + tall * 0.015],
-          [hand[0] + finger * tall * 0.01, hand[1] + tall * 0.042],
+          [hand[0] + finger * tall * 0.008, hand[1] + down * tall * 0.015],
+          [hand[0] + finger * tall * (raised ? 0.014 : 0.01), hand[1] + down * tall * 0.042],
         ]);
       fingers.push([
         [hand[0] - way * tall * 0.015, hand[1]],
-        [hand[0] - way * tall * 0.03, hand[1] + tall * 0.02],
+        [hand[0] - way * tall * 0.03, hand[1] + down * tall * 0.02],
       ]);
       strokes(context, fingers, Math.max(0.6, tall * 0.009), {
         colour: darker(skin, 0.15),

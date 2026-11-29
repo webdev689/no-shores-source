@@ -1,7 +1,8 @@
-// Thule's orders, as they are taken from Bailiff Hask and as Kerra reads them: the paper held up in a gloved hand by
-// a lamp's light in the dark of the dig, folded in three and broken open, its creases still in it; the Tithe's
-// balance pressed in grey wax at its foot, the seal cracked through; Thule's hand down it in dense strokes faded past
-// reading but for one line gone over darker and underlined; the dig's dust on it all, and in the lamp's light.
+// Thule's orders, as they are taken from Bailiff Hask and as Kerra reads them: the sheet alone, laid flat on a crate's
+// lid by a lamp's light in the dark of the dig, folded in three and broken open, its creases still in it, the cord
+// that tied it slipped off beside it; the Tithe's balance pressed in grey wax at its foot, the seal cracked through
+// and crumbs of its wax about; Thule's hand down it in dense strokes faded past reading but for one line gone over
+// darker and underlined twice; the dig's dust on it all, and in the lamp's light.
 import {
   between,
   type Colour,
@@ -14,20 +15,17 @@ import {
   spatter,
   wash,
 } from '../inkKit.ts';
-import { contour, ellipseArc, follow, lay, lightPool, rowsBetween, solid, stipple, strokes } from '../inkForm.ts';
+import { contour, ellipseArc, follow, lightPool, solid, stipple, strokes } from '../inkForm.ts';
 import { paper } from '../inkPaper.ts';
 import { smoothed } from '../shapes.ts';
 import type { PlateLayers } from './layers.ts';
-import { oilLamp } from './desk.ts';
-import { limb } from './figures.ts';
+import { oilLamp, table } from './desk.ts';
 import { inkedEdges, nightOver } from './scenery.ts';
 import { script } from './writing.ts';
 
 const SHEET: Colour = [214, 196, 160];
 const FADED: Colour = [92, 74, 56];
 const WAX: Colour = [120, 118, 116];
-const LEATHER: Colour = [46, 36, 30];
-const IRON: Colour = [82, 84, 88];
 
 /** A point on the sheet with corners `corners` (top left, top right, foot right, foot left), `across` and `down` as
  *  shares of it; the folds bow the sheet a little toward the eye between its creases. */
@@ -95,90 +93,23 @@ function seal(context: Ink2D, middle: Point, size: number, random: Random): void
   contour(context, blob, size * 0.03, [middle[0] - size, middle[1] - size], random);
 }
 
-/** The gloved hand holding the sheet's right edge at `grip`, `size` its length: a leather glove with its cuff and an
- *  iron plate over its knuckles, the grey tunic's sleeve, and its fingers, all behind the sheet (`part` 'behind', drawn
- *  before it); or the thumb over the paper, pressing it (`part` 'thumb', drawn after). */
-function glove(
-  context: Ink2D,
-  grip: Point,
-  size: number,
-  light: Point,
-  random: Random,
-  part: 'behind' | 'thumb',
-): void {
-  const spot = (x: number, y: number): Point => [grip[0] + x * size, grip[1] + y * size];
-  if (part === 'thumb') {
-    const thumb = limb(spot(0.24, -0.3), spot(0.04, -0.4), spot(-0.16, -0.34), size * 0.15);
-    const tip = ellipseArc(spot(-0.16, -0.34), size * 0.07, size * 0.065, 0, Math.PI * 2, 12);
-    for (const shape of [thumb, tip]) solid(context, shape, LEATHER);
-    lay(context, thumb, random, { angle: 0.8, spacing: Math.max(1.2, size * 0.018), alpha: 0.5 });
-    for (const shape of [thumb, tip]) contour(context, shape, size * 0.016, light, random);
-    strokes(context, [[spot(0.18, -0.36), spot(0.0, -0.43), spot(-0.16, -0.41)]], size * 0.012, {
-      colour: [210, 160, 100],
-      alpha: 0.5,
-      mode: 'screen',
-    });
-    return;
-  }
-  // The sleeve and the cuff, coming in from the right edge of the plate.
-  const sleeve: Point[] = [spot(0.55, -0.32), spot(1.5, -0.5), spot(1.55, 0.58), spot(0.6, 0.38)];
-  solid(context, sleeve, [58, 58, 60]);
-  follow(
-    context,
-    rowsBetween([sleeve[0] as Point, sleeve[1] as Point], [sleeve[3] as Point, sleeve[2] as Point], 9),
-    random,
-    {
-      width: size * 0.012,
-      colour: INK,
-      alpha: 0.7,
-    },
-  );
-  const cuff: Point[] = [spot(0.35, -0.36), spot(0.68, -0.4), spot(0.74, 0.42), spot(0.4, 0.38)];
-  solid(context, cuff, LEATHER);
-  lay(context, cuff, random, { angle: 1.4, spacing: Math.max(1.2, size * 0.02), alpha: 0.6 });
-  contour(context, cuff, size * 0.014, light, random);
-  // The fingers under the sheet, their ends showing past its edge below.
-  for (const [down, long] of [
-    [0.1, 0.26],
-    [0.22, 0.24],
-    [0.33, 0.2],
-  ] as const) {
-    const finger = limb(spot(0.3, down), spot(0.12, down + 0.05), spot(0.0 - long * 0.2, down + 0.1), size * 0.13);
-    solid(context, finger, darker(LEATHER, 0.15));
-    contour(context, finger, size * 0.012, light, random);
-  }
-  // The back of the glove, its seams stitched, the iron plate over the knuckles riveted.
-  const back: Point[] = smoothed(
-    [spot(0.38, -0.32), spot(0.12, -0.3), spot(0.04, -0.12), spot(0.1, 0.12), spot(0.4, 0.22)],
-    1,
-  );
-  solid(context, back, LEATHER);
-  wash(context, back, darker(LEATHER, 0.5), random, {
-    alpha: 0.8,
-    layers: 1,
-    grains: 1,
-    edge: 0,
-    fade: [spot(0.1, -0.3), spot(0.3, 0.2)],
-  });
-  const stitches: Point[][] = [];
-  for (let stitch = 0; stitch < 10; stitch++) {
-    const share = stitch / 9;
-    const stitchAt = spot(0.36 - share * 0.26, -0.24 + share * 0.04);
-    stitches.push([stitchAt, [stitchAt[0] + size * 0.012, stitchAt[1] + size * 0.008]]);
-  }
-  strokes(context, stitches, size * 0.008, { colour: [150, 130, 100], alpha: 0.7, mode: 'source-over' });
-  const plate: Point[] = [spot(0.1, -0.2), spot(0.24, -0.24), spot(0.27, 0.12), spot(0.12, 0.14)];
-  solid(context, plate, IRON);
-  lay(context, plate, random, { angle: 0.3, spacing: Math.max(1.2, size * 0.015), alpha: 0.5 });
-  for (const rivet of [spot(0.14, -0.15), spot(0.22, -0.18), spot(0.15, 0.08), spot(0.23, 0.06)])
-    solid(context, ellipseArc(rivet, size * 0.012, size * 0.012, 0, Math.PI * 2, 8), [170, 168, 164]);
-  strokes(context, [[spot(0.11, -0.21), spot(0.24, -0.25)]], size * 0.012, {
-    colour: [220, 170, 110],
-    alpha: 0.6,
-    mode: 'screen',
-  });
-  contour(context, plate, size * 0.012, light, random);
-  contour(context, back, size * 0.016, light, random);
+/** The sheet's corners as shares of the plate (top left, top right, foot right, foot left): laid flat on the lid. */
+const CORNERS: readonly Point[] = [
+  [0.31, 0.2],
+  [0.77, 0.19],
+  [0.82, 0.72],
+  [0.27, 0.74],
+];
+
+/** A point on the sheet on a plate `width` by `height`, `across` and `down` it as shares. */
+function onPlate(width: number, height: number, across: number, down: number): Point {
+  const corners = CORNERS.map(([x, y]): Point => [width * x, height * y]);
+  return onSheet(corners, across, down, Math.min(width, height) * 0.014);
+}
+
+/** The broken seal's middle and size on a plate `width` by `height`: at the sheet's foot. */
+export function sealOf(width: number, height: number): { middle: Point; size: number } {
+  return { middle: onPlate(width, height, 0.5, 0.93), size: Math.min(width, height) * 0.1 };
 }
 
 export function drawOrders(layers: PlateLayers, width: number, height: number, seed: number): void {
@@ -186,51 +117,53 @@ export function drawOrders(layers: PlateLayers, width: number, height: number, s
   const random = randomOf(seed);
   const unit = Math.min(width, height);
   paper(context, width, height, random, { age: 0.8 });
-  // The dig's dark: rock behind, a lamp hung on the timber at the left throwing its light.
-  wash(
-    context,
-    [
-      [-9, -9],
-      [width + 9, -9],
-      [width + 9, height + 9],
-      [-9, height + 9],
-    ],
-    [22, 18, 16],
-    random,
-    { alpha: 0.95, layers: 1, grains: 3, edge: 0 },
-  );
-  const rock: Point[][] = [];
-  for (let seam = 0; seam < 26; seam++) {
-    const y = height * between(random, 0, 1);
-    const x = width * between(random, -0.1, 0.9);
-    rock.push(
-      Array.from({ length: 6 }, (_none, step): Point => [
-        x + step * unit * 0.06,
-        y + Math.sin(step + seam) * unit * 0.02,
-      ]),
+  // A crate's lid in the dig, its planks worn, and the lamp standing on it at the left.
+  table(context, width, height, random, unit);
+  // Each plank its own tone, its upper edge catching the lamp, the lid's dust in its seams.
+  for (let row = 0; row < 7; row++) {
+    const [top, foot] = [(row * height) / 7 + unit * 0.004, ((row + 1) * height) / 7 - unit * 0.004];
+    const board: Point[] = [
+      [-9, top],
+      [width + 9, top],
+      [width + 9, foot],
+      [-9, foot],
+    ];
+    wash(context, board, random() < 0.5 ? [120, 86, 52] : [30, 20, 12], random, {
+      alpha: 0.3,
+      layers: 1,
+      grains: 4,
+      edge: 0,
+    });
+    strokes(
+      context,
+      [
+        [
+          [-9, top + unit * 0.003],
+          [width + 9, top + unit * 0.003],
+        ],
+      ],
+      unit * 0.003,
+      { colour: [200, 150, 96], alpha: 0.35, mode: 'screen' },
     );
   }
-  strokes(context, rock, unit * 0.004, { colour: [60, 48, 40], alpha: 0.5, mode: 'screen' });
-  const post: Point[] = [
-    [width * 0.08, -9],
-    [width * 0.13, -9],
-    [width * 0.14, height + 9],
-    [width * 0.09, height + 9],
-  ];
-  solid(context, post, [40, 30, 22]);
-  lay(context, post, random, { angle: 1.52, spacing: unit * 0.006, alpha: 0.7 });
-  const flame = oilLamp(context, [width * 0.16, height * 0.36], unit * 0.2, random);
-  lightPool(context, flame, unit * 1.1, [236, 180, 110], 0.5);
+  const nails: Point[][] = [];
+  for (let row = 1; row < 8; row++)
+    for (const across of [0.04, 0.5, 0.96]) {
+      const [x, y] = [width * (across + between(random, -0.01, 0.01)), (row * height) / 7 + unit * 0.012];
+      nails.push(ellipseArc([x, y], unit * 0.005, unit * 0.004, 0, Math.PI * 2, 8));
+    }
+  for (const head of nails) solid(context, head, [24, 20, 18], 0.9);
+  strokes(
+    context,
+    nails.map((head) => head.slice(1, 4).map(([x, y]): Point => [x, y - unit * 0.001])),
+    unit * 0.0015,
+    { colour: [180, 160, 130], alpha: 0.5, mode: 'screen' },
+  );
+  lightPool(context, [width * 0.15, height * 0.45], unit * 1.2, [236, 180, 110], 0.45);
+  const flame = oilLamp(context, [width * 0.15, height * 0.7], unit * 0.38, random);
   context = layers.middle;
-  // The sheet, held up toward the lamp, a little turned: folded in three and opened, its creases across it.
-  const corners: Point[] = [
-    [width * 0.27, height * 0.1],
-    [width * 0.79, height * 0.15],
-    [width * 0.77, height * 0.93],
-    [width * 0.3, height * 0.96],
-  ];
-  const bow = unit * 0.035;
-  const spot = (across: number, down: number) => onSheet(corners, across, down, bow);
+  // The sheet laid flat on the lid, seen a little from the front: folded in three and opened, its creases across it.
+  const spot = (across: number, down: number) => onPlate(width, height, across, down);
   const edge = (from: number, to: number, down: number) =>
     Array.from({ length: 13 }, (_none, step) => spot(from + ((to - from) * step) / 12, down));
   const outline = [...edge(0, 1, 0), ...edge(1, 0, 1)].map(([x, y], index): Point => {
@@ -238,14 +171,34 @@ export function drawOrders(layers: PlateLayers, width: number, height: number, s
     const torn = index > 13 && index < 20 ? between(random, -1, 1) * unit * 0.004 : 0;
     return [x, y + torn];
   });
-  // The hand holding it, behind it, past its right edge.
-  glove(context, spot(0.95, 0.45), unit * 0.46, flame, random, 'behind');
-  // Its shadow on the dark behind, away from the lamp.
+  // The cord that tied it, slipped off and lying under its foot.
+  const cord = smoothed(
+    [
+      spot(0.56, 0.9),
+      spot(0.7, 1.04),
+      [width * 0.84, height * 0.8],
+      [width * 0.93, height * 0.74],
+      [width * 0.9, height * 0.66],
+    ],
+    3,
+    true,
+  );
+  strokes(context, [cord.map(([x, y]): Point => [x + unit * 0.006, y + unit * 0.006])], unit * 0.008, {
+    colour: INK,
+    alpha: 0.5,
+  });
+  strokes(context, [cord], unit * 0.007, { colour: [96, 92, 86], alpha: 1, mode: 'source-over' });
+  follow(context, [cord.map(([x, y], index): Point => [x, y + Math.sin(index * 1.7) * unit * 0.0015])], random, {
+    width: unit * 0.0018,
+    colour: [40, 36, 32],
+    alpha: 0.8,
+  });
+  // Its shadow on the wood, away from the lamp, close under it as it lies.
   solid(
     context,
-    outline.map(([x, y]): Point => [x + unit * 0.03, y + unit * 0.03]),
+    outline.map(([x, y]): Point => [x + unit * 0.014, y + unit * 0.012]),
     INK,
-    0.45,
+    0.55,
   );
   solid(context, outline, SHEET);
   wash(context, outline, [170, 140, 100], random, { alpha: 0.5, layers: 2, grains: 4, edge: 0.6 });
@@ -253,11 +206,11 @@ export function drawOrders(layers: PlateLayers, width: number, height: number, s
   for (let third = 0; third < 3; third++) {
     const panel = [...edge(0, 1, third / 3 + 0.001), ...edge(1, 0, (third + 1) / 3 - 0.001)];
     wash(context, panel, [90, 66, 44], random, {
-      alpha: 0.55,
+      alpha: 0.45,
       layers: 1,
       grains: 0,
       edge: 0,
-      fade: [spot(0.2, third / 3 + 0.05), spot(0.9, (third + 1) / 3)],
+      fade: [spot(0.15, third / 3 + 0.05), spot(1, (third + 1) / 3)],
     });
   }
   const creases = [1 / 3, 2 / 3].map((down) => edge(0, 1, down));
@@ -272,43 +225,50 @@ export function drawOrders(layers: PlateLayers, width: number, height: number, s
   const faded: Point[][] = [];
   let underlined: Point[][] = [];
   const kept = 12;
+  let keptReach = 0.9;
   for (let row = 0; row < 21; row++) {
-    const down = 0.08 + row * 0.038;
+    const down = 0.07 + row * 0.038;
     const from = spot(0.08 + (row === 0 ? 0.04 : 0), down);
-    const to = spot(0.9 - between(random, 0, 0.2), down);
+    const reach = 0.92 - between(random, 0, 0.2);
+    const to = spot(reach, down);
     const words = script(from, to[0] - from[0], unit * 0.016, random, row % 5 === 0).map((word) =>
       word.map(([x, y]): Point => [x, y + ((x - from[0]) / Math.max(1, to[0] - from[0])) * (to[1] - from[1])]),
     );
-    if (row === kept) underlined = words;
+    if (row === kept) [underlined, keptReach] = [words, reach];
     else faded.push(...words);
   }
   strokes(context, faded, unit * 0.0022, { colour: FADED, alpha: 0.4 });
   strokes(context, underlined, unit * 0.003, { colour: [30, 20, 14], alpha: 0.95 });
-  const lineDown = 0.08 + kept * 0.038 + 0.012;
+  const lineDown = 0.07 + kept * 0.038 + 0.012;
   const rule = (lift: number) =>
     Array.from({ length: 9 }, (_none, step): Point => {
-      const along = spot(0.08 + step * 0.09, lineDown + lift);
+      const along = spot(0.07 + (step * (keptReach - 0.05)) / 8, lineDown + lift);
       return [along[0], along[1] + Math.sin(step * 1.3) * unit * 0.002];
     });
   strokes(context, [rule(0), rule(0.012)], unit * 0.003, { colour: [30, 20, 14], alpha: 0.9 });
-  // The seal at the foot, broken; a smear of wax on the paper round it.
-  seal(context, spot(0.5, 0.93), unit * 0.11, random);
+  // The seal at the foot, broken, and crumbs of its wax on the paper and the wood.
+  const { middle: sealAt, size: sealSize } = sealOf(width, height);
+  seal(context, sealAt, sealSize, random);
+  for (let crumb = 0; crumb < 7; crumb++) {
+    const [x, y] = [sealAt[0] + between(random, -1, 1) * unit * 0.1, sealAt[1] + between(random, 0.02, 0.09) * unit];
+    const size = unit * between(random, 0.004, 0.009);
+    solid(context, ellipseArc([x, y], size, size * 0.7, random(), Math.PI * 2 + random(), 6), WAX);
+    contour(context, ellipseArc([x, y], size, size * 0.7, 0, Math.PI * 2, 6), unit * 0.001, flame, random);
+  }
   // The dig's dust on it: grit, a thumb's smudge, a drift along the lower crease.
   stipple(context, outline, 2600, unit * 0.0014, random, {
     colour: [96, 84, 70],
     alpha: 0.6,
     density: (x, y) => 0.3 + 0.7 * Math.max(0, 1 - Math.abs(y - (spot(0.5, 2 / 3)[1] ?? 0)) / (unit * 0.08)),
   });
-  wash(context, ellipseArc(spot(0.2, 0.5), unit * 0.05, unit * 0.035, 0, Math.PI * 2, 14), [110, 92, 72], random, {
-    alpha: 0.35,
+  wash(context, ellipseArc(spot(0.74, 0.22), unit * 0.05, unit * 0.035, 0, Math.PI * 2, 14), [110, 92, 72], random, {
+    alpha: 0.2,
     layers: 1,
     grains: 2,
     edge: 0.6,
   });
   contour(context, outline, unit * 0.003, flame, random);
   context = layers.near;
-  // The gloved hand holding it, coming in from the right.
-  glove(context, spot(0.95, 0.45), unit * 0.46, flame, random, 'thumb');
   // Dust hanging in the lamp's light.
   const motes: Point[][] = [];
   for (let mote = 0; mote < 160; mote++) {
@@ -322,7 +282,7 @@ export function drawOrders(layers: PlateLayers, width: number, height: number, s
     ]);
   }
   strokes(context, motes, unit * 0.002, { colour: [230, 200, 150], alpha: 0.55, mode: 'screen' });
-  nightOver(layers, width, height, flame, width * 0.72, 0.92);
+  nightOver(layers, width, height, flame, width * 0.85, 0.85);
   inkedEdges(context, width, height, random, 0.9);
   spatter(context, width, height, random, 6, darker(INK, 0));
 }

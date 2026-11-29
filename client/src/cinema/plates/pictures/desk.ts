@@ -1,10 +1,9 @@
 // What lies on the table under the plates of charts and books: the table itself, dark planks with their grain; a
-// candle burning down in its dish, wax run down its side and pooled; a quill and its inkpot; a hand holding a pen to
-// the page. Each drawn for a light falling across it from one side.
+// candle burning down in its dish, wax run down its side and pooled; a quill and its inkpot; an oil lamp. Each
+// drawn for a light falling across it from one side.
 import { between, type Colour, darker, INK, type Ink2D, type Point, type Random, scrape, wash } from '../inkKit.ts';
-import { contour, ellipseArc, follow, lay, lightPool, rowsBetween, solid, strokes } from '../inkForm.ts';
+import { contour, ellipseArc, follow, lay, lightPool, solid, strokes } from '../inkForm.ts';
 import { smoothed } from '../shapes.ts';
-import { limb } from './figures.ts';
 
 const WAX: Colour = [222, 208, 176];
 const BRASS: Colour = [150, 112, 56];
@@ -181,6 +180,10 @@ export function candle(context: Ink2D, base: Point, tall: number, random: Random
  *  thrown wide round it. Answers the flame's middle. */
 export function oilLamp(context: Ink2D, base: Point, tall: number, random: Random): Point {
   const wide = tall * 0.32;
+  // Its light laid first, round the flame, so the brass stands solid in it rather than washed through.
+  const lit: Point = [base[0], base[1] - tall * 0.65];
+  lightPool(context, lit, tall * 3, [236, 176, 96], 0.5);
+  lightPool(context, lit, tall * 0.5, [252, 220, 160], 0.7);
   const foot = ellipseArc(base, wide * 0.8, wide * 0.18, 0, Math.PI * 2, 24);
   solid(
     context,
@@ -248,8 +251,6 @@ export function oilLamp(context: Ink2D, base: Point, tall: number, random: Rando
     2,
   );
   const flame: Point = [base[0], neck - tall * 0.1];
-  lightPool(context, flame, tall * 3, [236, 176, 96], 0.5);
-  lightPool(context, flame, tall * 0.5, [252, 220, 160], 0.7);
   solid(context, glass, [250, 236, 200], 0.35);
   solid(
     context,
@@ -376,148 +377,4 @@ export function inkpot(context: Ink2D, spot: Point, size: number, light: Point, 
     [230, 222, 200],
   );
   contour(context, body, Math.max(0.8, size * 0.02), light, random);
-}
-
-/** A hand coming in from the right holding a pen to the page at `nib`, `size` the hand's length: the cuff of a dark
- *  sleeve, the back of the hand with its knuckles, the fingers closed on the pen, the pen's shaft up past them. */
-export function writingHand(context: Ink2D, nib: Point, size: number, light: Point, random: Random): void {
-  const skin: Colour = [190, 160, 128];
-  const spot = (x: number, y: number): Point => [nib[0] + x * size, nib[1] + y * size];
-  const wrist = spot(1.05, -0.15);
-  // A finger from its knuckle through its middle joint to its tip, `thick` at the knuckle, washed, hatched along its
-  // underside and inked; its joints creased.
-  const finger = (joints: readonly Point[], thick: number, tone: number) => {
-    const [knuckle, middle, tip] = joints as [Point, Point, Point];
-    // Rounded at the joint and the tip, as a finger is, never a box.
-    const shape = limb(knuckle, middle, tip, size * thick);
-    solid(
-      context,
-      ellipseArc(middle, size * thick * 0.52, size * thick * 0.52, 0, Math.PI * 2, 10),
-      darker(skin, tone),
-    );
-    solid(context, ellipseArc(tip, size * thick * 0.42, size * thick * 0.42, 0, Math.PI * 2, 10), darker(skin, tone));
-    solid(context, limb(knuckle, middle, tip, size * thick), darker(skin, tone));
-    lay(context, shape, random, {
-      angle: 0.9,
-      spacing: Math.max(1.2, size * 0.016),
-      colour: [80, 54, 40],
-      alpha: 0.45,
-      density: (_atX, y) => Math.max(0, (y - middle[1]) / (size * 0.12) + 0.3),
-    });
-    contour(context, shape, size * 0.011, light, random);
-    strokes(
-      context,
-      [ellipseArc(middle, size * thick * 0.4, size * thick * 0.18, Math.PI * 1.1, Math.PI * 1.9, 6)],
-      size * 0.006,
-      { colour: [110, 76, 56], alpha: 0.75 },
-    );
-  };
-  const back: Point[] = smoothed(
-    [
-      spot(1.05, -0.36),
-      spot(0.8, -0.42),
-      spot(0.56, -0.47),
-      spot(0.5, -0.3),
-      spot(0.5, -0.16),
-      spot(0.55, 0.0),
-      spot(0.8, 0.0),
-      spot(1.05, -0.02),
-    ],
-    1,
-  );
-  // Its shadow on the page, toward the side from the light.
-  solid(
-    context,
-    back.map(([x, y]): Point => [x - size * 0.12, y + size * 0.18]),
-    INK,
-    0.2,
-  );
-  // The thumb on the pen's far side, its tip pressed to it above the first finger's.
-  finger([spot(0.66, -0.5), spot(0.4, -0.54), spot(0.2, -0.38)], 0.14, 0.35);
-  // The pen's shaft from the nib up past the hand, a light along it.
-  const penTop = spot(0.75, -1.25);
-  strokes(context, [[nib, penTop]], size * 0.05, { colour: [30, 24, 20], alpha: 1, mode: 'source-over' });
-  strokes(context, [[spot(0.02, -0.04), penTop]], size * 0.012, { colour: [150, 120, 90], alpha: 0.7, mode: 'screen' });
-  // The sleeve from off the plate to the wrist, its cuff turned back.
-  const sleeve: Point[] = [
-    [wrist[0] + size * 0.05, wrist[1] - size * 0.4],
-    [wrist[0] + size * 1.6, wrist[1] - size * 0.6],
-    [wrist[0] + size * 1.7, wrist[1] + size * 0.45],
-    [wrist[0] + size * 0.1, wrist[1] + size * 0.35],
-  ];
-  solid(context, sleeve, [44, 34, 30]);
-  follow(
-    context,
-    rowsBetween([sleeve[0] as Point, sleeve[1] as Point], [sleeve[3] as Point, sleeve[2] as Point], 8),
-    random,
-    { width: size * 0.012, colour: [14, 10, 10], alpha: 0.8 },
-  );
-  // The middle finger under the pen, the last two curled under the palm onto the page, each knuckle in its row.
-  finger([spot(0.5, -0.3), spot(0.32, -0.19), spot(0.14, -0.05)], 0.14, 0.25);
-  finger([spot(0.5, -0.17), spot(0.36, -0.04), spot(0.44, 0.07)], 0.13, 0.3);
-  finger([spot(0.55, -0.04), spot(0.46, 0.06), spot(0.54, 0.13)], 0.11, 0.32);
-  // The back of the hand, sloping from the wrist down to its knuckles, washed from the lit side, its tendons.
-  solid(context, back, skin);
-  wash(context, back, darker(skin, 0.55), random, {
-    alpha: 0.75,
-    layers: 1,
-    grains: 0,
-    edge: 0,
-    fade: [spot(0.7, 0.2), spot(0.7, -0.3)],
-  });
-  lay(context, back, random, {
-    angle: 0.7,
-    spacing: Math.max(1.2, size * 0.02),
-    colour: [80, 54, 40],
-    alpha: 0.45,
-    density: (_atX, y) => Math.max(0, (y - nib[1]) / (size * 0.25)),
-  });
-  strokes(
-    context,
-    [
-      [spot(0.98, -0.38), spot(0.58, -0.4)],
-      [spot(0.98, -0.28), spot(0.56, -0.28)],
-      [spot(0.98, -0.18), spot(0.56, -0.15)],
-      [spot(0.98, -0.08), spot(0.6, -0.03)],
-    ],
-    size * 0.006,
-    { colour: [130, 100, 76], alpha: 0.55 },
-  );
-  for (const [knuckleX, knuckleY] of [
-    [0.56, -0.43],
-    [0.52, -0.3],
-    [0.52, -0.17],
-    [0.57, -0.05],
-  ] as const)
-    strokes(
-      context,
-      [ellipseArc(spot(knuckleX, knuckleY), size * 0.035, size * 0.025, Math.PI * 0.6, Math.PI * 1.4, 6)],
-      size * 0.008,
-      {
-        colour: [110, 80, 60],
-        alpha: 0.75,
-      },
-    );
-  contour(context, back, size * 0.014, light, random);
-  // The first finger over the pen, bent at its middle joint, its nail catching the light at the tip.
-  finger([spot(0.55, -0.43), spot(0.33, -0.43), spot(0.12, -0.2)], 0.15, 0);
-  solid(context, ellipseArc(spot(0.15, -0.23), size * 0.035, size * 0.022, 0, Math.PI * 2, 10), [226, 200, 176]);
-  // The cuff over the wrist.
-  const cuff: Point[] = [
-    [wrist[0] - size * 0.02, wrist[1] - size * 0.4],
-    [wrist[0] + size * 0.22, wrist[1] - size * 0.44],
-    [wrist[0] + size * 0.28, wrist[1] + size * 0.38],
-    [wrist[0] + size * 0.02, wrist[1] + size * 0.36],
-  ];
-  solid(context, cuff, [214, 206, 188]);
-  follow(
-    context,
-    Array.from({ length: 5 }, (_none, fold): Point[] => [
-      [wrist[0] + size * 0.04 * fold, wrist[1] - size * 0.4],
-      [wrist[0] + size * 0.05 * fold, wrist[1] + size * 0.36],
-    ]),
-    random,
-    { width: size * 0.008, colour: [120, 110, 96], alpha: 0.7 },
-  );
-  contour(context, cuff, size * 0.012, light, random);
 }
