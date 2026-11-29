@@ -8,7 +8,7 @@ use crate::senses::Here;
 use crate::tuning::{CLEAR, SPACING, SPACING_PACE, SQUARE, TURN, WALK_FACE};
 use combat::sight::{apart, bearing, off, turned, wrap};
 use combat::{CombatInput, Intent};
-use movement::blocks::wall_ahead;
+use movement::blocks::{slide, wall_ahead};
 use movement::step::{CLIMB_SQUARE, square_into};
 use movement::{Block, Body, Controls, Mode, TICK_SECONDS, TUNING};
 
@@ -153,6 +153,37 @@ fn off_edge(here: &Here<'_, '_>, share: [f64; 2], run: bool) -> bool {
     here.fighter.body.mode == Mode::Ground && here.world.routes.drops(feet, to)
 }
 
+/// The move a foe makes when the terrain would leave it where it stands: the rules slide a body along a wall an axis at
+/// a time, so a step square into a dungeon's rock, or along it into a solid's corner it grazes beside its way, or one
+/// pushed there by an ally at the same narrow gap, makes no way at all. It then lets its allies' push go and goes its
+/// own way, or that way bent by the least of up to a quarter turn either way, by twelfths of a half turn, that makes
+/// half its step or more, so it slips round the corner or through the gap; with none it moves as asked. A block in the
+/// way is left to the rules for blocks: a crossing climbs it, and a wall too high to grab turns it wide of square.
+fn unstalled(here: &Here<'_, '_>, ask: &Ask, heading: f64, wish: [f64; 2], share: [f64; 2]) -> [f64; 2] {
+    let body = here.fighter.body;
+    let Some((way, _)) = ask.way.filter(|_| body.mode == Mode::Ground) else { return wish };
+    // Only a step of its own: one still turning to face its way, moved only by its allies' push, is left as it is.
+    if ask.walk_facing && off(heading, way) > WALK_FACE {
+        return wish;
+    }
+    let length = libm::sqrt(share[0] * share[0] + share[1] * share[1]);
+    let pace = if ask.run { TUNING.run } else { TUNING.walk } * TICK_SECONDS;
+    let makes = |blocks: &[Block], [x, y]: [f64; 2]| {
+        let (moved_x, moved_y) = slide(blocks, here.world.terrain, &body, x * pace, y * pace);
+        apart([body.x, body.y], [moved_x, moved_y]) >= 0.5 * length * pace && !off_edge(here, [x, y], ask.run)
+    };
+    if makes(&[], share) || makes(here.world.blocks, share) {
+        return wish;
+    }
+    let toward = |turn: f64| [libm::sin(way + turn), -libm::cos(way + turn)];
+    let whole = libm::sqrt(wish[0] * wish[0] + wish[1] * wish[1]);
+    let turns = (1..=6).flat_map(|step| [1.0, -1.0].map(|side| side * f64::from(step) * core::f64::consts::PI / 12.0));
+    core::iter::once(0.0)
+        .chain(turns)
+        .find(|&turn| makes(here.world.blocks, toward(turn).map(|along| along * length)))
+        .map_or(wish, |turn| toward(turn).map(|along| along * whole))
+}
+
 /// The intent an ask comes to: the heading turned toward what it faces, the move made relative to it.
 #[must_use]
 pub fn controls(brain: &mut Brain, here: &Here<'_, '_>, ask: &Ask) -> Intent {
@@ -185,6 +216,7 @@ pub fn controls(brain: &mut Brain, here: &Here<'_, '_>, ask: &Ask) -> Intent {
     let share = if whole > 1e-9 { [wish[0] / whole * length, wish[1] / whole * length] } else { [0.0, 0.0] };
     let held = length > 1e-9 && off_edge(here, share, ask.run);
     let length = if held { 0.0 } else { length };
+    let wish = if length > 1e-9 { unstalled(here, ask, brain.heading, wish, share) } else { wish };
     // Faced near square into a wall too high to grab that its step makes no way into, the rules would take hold of
     // it; only a crossing climbs, so this tick it looks just wide of square, and moves on as asked.
     let yaw = climbs_ahead(here, brain.heading, share, ask.run).map_or(brain.heading, |into| {

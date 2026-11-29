@@ -36,12 +36,14 @@ code:
   - crates/foes/src/shoot.rs#ranged
   - crates/foes/src/shoot.rs#draw_ticks
   - crates/foes/src/cover.rs#hold
+  - crates/foes/src/tuning.rs#POST_STUCK
   - crates/foes/src/cover.rs#stances
   - crates/foes/src/noises.rs#stir_of
   - crates/foes/src/board.rs#claim
   - crates/foes/src/lib.rs#NoSpots
   - crates/foes/src/steer.rs#controls
   - crates/foes/src/steer.rs#across
+  - crates/foes/src/steer.rs#unstalled
   - crates/foes/src/tuning.rs#OFF_FLOOR_NEAR
   - crates/foes/src/tuning.rs#MELEE_TOKENS
   - crates/foes/src/tuning.rs#POST_SEEK
@@ -147,8 +149,13 @@ strikes ([[Public Events]]).
   by its distance to the target, never to a route's corner. Foes of one side steer apart inside 1.2 m of each other,
   pushed at up to 0.7 of a walk, and the part of a foe's move that walks into an ally turns aside round it, all of it
   within 0.8 m, so a foe going in slips past an ally rather than through it. Each ally turns the move as asked, not as
-  another already turned it, so a foe between two is held back rather than tossed from one to the other. Nothing is
-  moved but by its own controls.
+  another already turned it, so a foe between two is held back rather than tossed from one to the other. A step the
+  [[Movement]] rules would leave where it stands for the ground's walls (they slide a body along a wall an axis at a
+  time, so one square into a dungeon's rock, grazing a solid's corner beside its way, or pushed into one by an ally at
+  the same narrow gap makes no way) lets the allies' push go: it steps its own way, or that way bent by the least of up
+  to a quarter turn either way, by fifteen degrees, that makes half its step or more and walks off no edge, so it slips
+  round the corner or through the gap. A block in its way is left to the climbing rules below. Nothing is moved but by
+  its own controls.
 - **Climbing.** A foe climbs and drops by the [[Movement]] rules, as a player does, where its way crosses one of the
   [[Navmesh]]'s links. At the link's start it turns square to the block's side, then walks on, neither running nor
   steered apart, pressing jump where the link goes over: the rules vault it, mantle it, catch the lip it jumps for, or
@@ -173,7 +180,9 @@ strikes ([[Public Events]]).
   in height: `storeys_apart`) is not home, however close across, so it walks on. Walking back it heeds nothing it sees
   or hears and shows as idle, so the one it gave up on cannot draw it out again at once. A blow on it brings it back,
   alert with the striker as its target; one struck from past its leash it gives up again. A foe a player asked for, or
-  one a Boss called, has no post and never leashes. A foe a page playing a course alone stands where it wants it
+  one a Boss called, has no post and never leashes. A Breach's encounter foe leashes to where it stood as far as its
+  encounter's ground reaches from there (the run's space to its farthest corner, the Waking's hollow), never less than
+  50 m ([[Breaches]]). A foe a page playing a course alone stands where it wants it
   ([[Server]], "A course a page plays alone") is posted where it stands and leashes to it; a Boss stood so calls no one
   in its phases, so a scene that places its own foes keeps them as it placed them. A target in the air, hanging,
   climbing or going over a lip is judged by its distance alone, so a foe fights on at one on a wall or over a ledge.
@@ -311,12 +320,13 @@ strikes ([[Public Events]]).
   of the tick it took the turn, is an aimed shot while it may throw one: it steps out at once, its weapon unraised, aims
   on the line and falls back after; hurt, it hides as it backs off. It picks again when its target moves 4 m from
   where it picked, when the line from its firing point closes or its hiding point opens; looking out and finding no one,
-  it picks once more where it believes its target is, and failing again, hunts. Out of sight behind its own cover, it
-  keeps its post. With no cover near it fights in the open: without a turn it stands off and holds its fire, never
-  circling. A target inside 6 m it walks away from at a full walk, one burst of at most 3 s, out to 7 m (a Marksman's
-  9 and 10.5), then shoots; out of time short of that, it shoots from there. Caught (its target inside 2.5 m as its
-  burst ends, or while it may not kite) or cornered, it fights close with its fists for 3 s, its post given up, and
-  kites again only 8 s after; between 2.5 m and its ring it shoots.
+  it picks once more where it believes its target is, and failing again, hunts. Walking to its post and coming no 0.5 m
+  nearer in 2 s, its way there is blocked: it gives the post up, fights where it stands, and seeks none for 2 s. Out of
+  sight behind its own cover, it keeps its post. With no cover near it fights in the open: without a turn it stands off
+  and holds its fire, never circling. A target inside 6 m it walks away from at a full walk, one burst of at most 3 s,
+  out to 7 m (a Marksman's 9 and 10.5), then shoots; out of time short of that, it shoots from there. Caught (its target
+  inside 2.5 m as its burst ends, or while it may not kite) or cornered, it fights close with its fists for 3 s, its
+  post given up, and kites again only 8 s after; between 2.5 m and its ring it shoots.
 
 ## Answers to blows
 
