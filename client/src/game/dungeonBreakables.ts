@@ -162,9 +162,6 @@ function crack(
     const out = frame.plane + outward * PROUD_M;
     return frame.across === 0 ? [along, out, up] : [out, along, up];
   };
-  // Wound as `box` winds the face it lies on: along the wall one way facing north or east, the other facing south or
-  // west.
-  const forward = frame.across === 0 ? outward < 0 : outward > 0;
   let [along, up] = [path.start, from];
   for (let bend = 1; bend <= BENDS; bend += 1) {
     const share = bend / BENDS;
@@ -173,14 +170,14 @@ function crack(
     const [halfLow, halfHigh] = [CRACK_FOOT_M, CRACK_HEAD_M].map((width) => (width * thin) / 2);
     const lowHalf = halfLow + (halfHigh - halfLow) * (share - 1 / BENDS);
     const highHalf = halfLow + (halfHigh - halfLow) * share;
+    // The mesh winds each face toward its normal itself.
     const corners = [
       point(along - lowHalf, up),
       point(along + lowHalf, up),
       point(next + highHalf, nextUp),
       point(next - highHalf, nextUp),
     ];
-    const [first, second, third, fourth] = corners as [Point, Point, Point, Point];
-    face(mesh, soot, forward ? corners : [second, first, fourth, third], frame.normal, wall.top);
+    face(mesh, soot, corners, frame.normal, wall.top);
     [along, up] = [next, nextUp];
   }
 }
