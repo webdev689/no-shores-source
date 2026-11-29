@@ -1,5 +1,5 @@
 ---
-id: 367
+id: 368
 title: A wording change's tests were run by changed file only, missing tests that render the words through other files
 date: 2026-11-29
 status: open
