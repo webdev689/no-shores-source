@@ -313,13 +313,7 @@ impl NavMesh {
         }
         let corridor = self.search(self.locate(from)?, self.locate(to)?, None)?;
         let points = self.walk(&corridor, from, to)?;
-        let across = |one: [f64; 3], other: [f64; 3]| {
-            let (east, south) = (other[0] - one[0], other[1] - one[1]);
-            libm::sqrt(east * east + south * south)
-        };
-        let legs: f64 = points.windows(2).map(|pair| across(pair[0], pair[1])).sum();
-        let links = corridor.iter().filter_map(|&node| self.mesh.link_of(node));
-        Some(links.fold(legs, |length, laid| length + laid.link.cost - across(laid.link.from, laid.link.to)))
+        Some(self.length_of(&corridor, &points))
     }
 
     /// Lays a circle at (x, y) over the mesh that blocks every poly it touches, or moves the one with this id.
@@ -432,12 +426,18 @@ impl NavMesh {
     /// on, as far as the goal's, or one step on to it. Anything else searches afresh.
     #[must_use]
     pub fn find_path_kept(&self, way: &mut Way, from: [f64; 3], to: [f64; 3]) -> Option<Vec<[f64; 3]>> {
+        self.walked_kept(way, from, to).map(|(points, _)| points)
+    }
+
+    /// `find_path_kept`, and how far the path walks as `path_length` counts it, each link at its cost.
+    #[must_use]
+    pub fn walked_kept(&self, way: &mut Way, from: [f64; 3], to: [f64; 3]) -> Option<(Vec<[f64; 3]>, f64)> {
         let (place, part) = self.holding(from, to)?;
         if place != 0 {
             let mut kept = if way.part == place { Way { part: 0, ..core::mem::take(way) } } else { Way::default() };
-            let points = part.find_path_kept(&mut kept, from, to);
+            let walked = part.walked_kept(&mut kept, from, to);
             *way = Way { part: place, ..kept };
-            return points;
+            return walked;
         }
         if way.part != 0 {
             *way = Way::default();
@@ -447,12 +447,28 @@ impl NavMesh {
         }
         let (start, goal) = (self.locate(from)?, self.locate(to)?);
         if let Some(corridor) = self.kept(way, start, goal, to) {
-            return self.walk(corridor, from, to);
+            let points = self.walk(corridor, from, to)?;
+            let length = self.length_of(corridor, &points);
+            return Some((points, length));
         }
         let corridor = self.search(start, goal, None)?;
-        let points = self.walk(&corridor, from, to);
+        let walked = self.walk(&corridor, from, to).map(|points| {
+            let length = self.length_of(&corridor, &points);
+            (points, length)
+        });
         *way = Way { corridor, goal: to, epoch: self.epoch(), part: 0 };
-        points
+        walked
+    }
+
+    /// How far a corridor's walked points go across the ground, each link on it counted at its cost.
+    fn length_of(&self, corridor: &[usize], points: &[[f64; 3]]) -> f64 {
+        let across = |one: [f64; 3], other: [f64; 3]| {
+            let (east, south) = (other[0] - one[0], other[1] - one[1]);
+            libm::sqrt(east * east + south * south)
+        };
+        let legs: f64 = points.windows(2).map(|pair| across(pair[0], pair[1])).sum();
+        let links = corridor.iter().filter_map(|&node| self.mesh.link_of(node));
+        links.fold(legs, |length, laid| length + laid.link.cost - across(laid.link.from, laid.link.to))
     }
 
     /// The part of a way's corridor from the start's poly to the goal's, if the way still serves.

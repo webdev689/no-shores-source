@@ -158,8 +158,8 @@ impl ::foes::Routes for MeshRoutes<'_> {
     fn next_point(&self, from: [f64; 3], to: [f64; 3]) -> Option<[f64; 3]> {
         let mut ways = self.ways.borrow_mut();
         let way = ways.entry(self.asking.get()).or_default();
-        if let Some(points) = self.mesh.find_path_kept(way, from, to) {
-            self.walked.set(Some((self.asking.get(), from, to, legs(&points))));
+        if let Some((points, length)) = self.mesh.walked_kept(way, from, to) {
+            self.walked.set(Some((self.asking.get(), from, to, length)));
             return Some(self.onward(way, &points, from, to));
         }
         let Some(reachable) = self.placed(to) else { return Some(to) };
@@ -207,7 +207,7 @@ impl ::foes::Routes for MeshRoutes<'_> {
             return Some(left);
         }
         let mut ways = self.ways.borrow_mut();
-        self.mesh.find_path_kept(ways.entry(asking).or_default(), from, to).map(|points| legs(&points))
+        self.mesh.walked_kept(ways.entry(asking).or_default(), from, to).map(|(_, length)| length)
     }
 
     fn walkable(&self, from: [f64; 3], point: [f64; 3]) -> bool {
@@ -215,11 +215,6 @@ impl ::foes::Routes for MeshRoutes<'_> {
         let near = self.mesh.nearest_point_from(from, point);
         near.is_some_and(|near| combat::sight::apart([near[0], near[1]], [point[0], point[1]]) <= ON_MESH)
     }
-}
-
-/// How far a way's points walk, across.
-fn legs(points: &[[f64; 3]]) -> f64 {
-    points.windows(2).map(|pair| combat::sight::apart([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]])).sum()
 }
 
 /// The corner to walk for: the first past the start farther than a tick's run, so a corner underfoot never holds a
