@@ -129,6 +129,16 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
     calls(cue('amb.ice.crack'), 0.6, [0.45, 0.9], { every: [5, 9] }),
     calls(cue('amb.ice.ping'), 0.5, [0.35, 0.9], { every: [7, 11] }),
   ],
+  // Thule's orders by a lamp in the dig: the mine's air and its low hum, water dripping, the lamp near on the left,
+  // the paper unfolded and opened, dust falling now and then.
+  orders: [
+    bed(cue('amb.dungeon.mine'), 0.6, 0.3),
+    bed(made('hum'), 0.5, -0.1, 'grows'),
+    bed(made('candle'), 0.6, -0.45),
+    calls(cue('amb.breach.drip'), 0.5, [0.3, 0.8], { every: [3, 6] }),
+    calls(made('paper'), 0.8, [-0.1, 0.2], { at: [0.12, 0.26] }),
+    calls(cue('amb.dungeon.dust'), 0.45, [-0.6, 0.6], { every: [5, 8] }),
+  ],
   // Overlook from the water at night: the sea, the beacon's fire high and far, a ship's bell coming in.
   overlook: [
     bed(cue('amb.shore.surf'), 0.7, -0.3),

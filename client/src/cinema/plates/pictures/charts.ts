@@ -261,7 +261,7 @@ export function drawCharts(layers: PlateLayers, width: number, height: number, s
   );
   inkpot(context, [width * 0.2, height * 0.9], unit * 0.12, lamp, random);
   quill(context, [width * 0.8, height * 0.68], [width * 1.02, height * 0.35], lamp, random);
-  nightOver(layers, width, height, lamp, width * 0.95, 0.85);
+  nightOver(layers, width, height, lamp, width * 0.72, 0.92);
   inkedEdges(context, width, height, random, 0.8);
   spatter(context, width, height, random, 6);
 }

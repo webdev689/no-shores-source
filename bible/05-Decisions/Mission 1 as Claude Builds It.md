@@ -71,6 +71,28 @@ Everything below is Claude's, and the owner may change any of it.
 | The game's own art | The plates draw their ships and people with their own pen rather than the ships' meshes or the sprite forge's frames: the cinema may not import them, and a drawer stays a pure function a test can run |
 | Skipping | Space or a touch held for a second, as every cutscene |
 | Coming and going | It rises from the black over 2 seconds and falls back into it over 2; while its plates are drawn the black shows the loading screen |
+| Fire | Never a cut-out shape: each tongue laid in layered brush strokes up its flow, dull red at its edge to pale at its heart, ink licking its shadowed side, wisps torn off above, its own smoke rising from it in soft billows lit red beneath, and its light on the faces and roofs round it |
+| The changed | Each stands with weight: on one leg, the hips and shoulders tilted against each other, leaning a little, the head bowed, hanging arms bent at the elbow, the cloth creased at the elbow and dragged from shoulder to hip, the face in its own shadow against the light; the crystal comes out of them through a torn wound in the clothes, red veins run out under the cloth from it, the torn edges laid back over the shards' roots |
+| Overlook's town | Rows of houses up the headland, each its own (gable on, eaves on, a tall narrow house under a pyramid roof, a lean-to, a flat roof behind a parapet) on its row's retaining wall, each showing the side turned to the citadel, smaller up the slope and climbing its flanks beside the citadel's base; the beacon's fire larger, its smoke rising, its glow warm on the cloud over it |
+| The caravan | Camels in profile, one hump under a fringed blanket with bundles lashed on, the neck dipping low and rising to a long head, thin legs with knobbed knees and padded feet mid-stride, a rope tail; each led on a rope by a driver in a robe and head-wrap with a staff |
+| The ledger's hand | A hand from above and the right: the thumb on the pen's far side, the first finger over it bent at its joint, its nail lit, the middle finger under, the last two curled onto the page, each knuckle in its row and every finger rounded |
+| How dark | The chart and Saltmere's chart nearly half near-black (49% and 53%), the candle's and the lamp's light falling off faster |
+| Thule's orders | A reel of one plate, `orders`, with no lines of its own: the paper held up in Hask's gloved hand (leather, an iron plate riveted over the knuckles, the grey tunic's sleeve; the thumb over the paper, the rest behind it) by a lamp hung on the dig's timber, folded in three and opened, its creases in it; the Tithe's balance pressed in grey wax at its foot, cracked through; Thule's hand dense and faded past reading; the dig's dust on it and in the lamp's light |
+| Its one line | Gone over darker and underlined twice, but still a hand's shapes, not words: what it says is Kerra's to say |
+| When the orders show | After Bailiff Hask's fall is said, where the player stands in the dig (the reel names `haskFalls` as what it follows); and again in Overlook, Kerra's reading of them (`kerraOrders`) typed and heard over the same plate, her call staged as before |
+| The orders heard | The dig's air and its hum growing, water dripping, the lamp, the paper opened, dust falling; the drone low, the Tithe's motif on the cello alone, the ruin's wrong glass high over it, one bell, the fifth left open |
+| A late music bus | A score whose music is asleep as the plates rise begins as soon as it wakes, in the plates' own time, so the introduction is never left without its music |
+
+## The tile
+
+| Call | Choice |
+|---|---|
+| When it stands | From the way down to Bailiff Hask's fall: while a goal of the story's task is at the cave mouth or in the run, so a company member who left the run finds the way back; not before the stranger's word, nor once his orders are taken |
+| Where | Saltmere's screen, first among the tiles, in the region holding the Saltgrass Downs, docked or ashore |
+| Its press | Lands at the Downs' landing zone nearest the cave mouth as the room lays it on the bake's ground, Shingle Landing, named in the mission's file; no map to choose on |
+| Its picture | The Downs at dusk and the Tithe's works over the cave mouth: the head-frame and its winch wheel, lanterns, a cart of spoil, a tally board, two guards and the grey banner with its balance, the dig's cold light within |
+| The compass | From the sea or another land it points at that landing; on the Downs at the mouth (the room's mark, else the mouth among the zone's entrances), and at the mouth too for a post of the run from outside it |
+| The held map | At the helm it rings the Saltgrass Downs for every task of the mission, the run's included |
 
 ## The run
 

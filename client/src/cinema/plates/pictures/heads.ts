@@ -36,7 +36,8 @@ export function drawHead(context: Ink2D, placed: HeadAt, asked: PersonAsked, ran
     return [head[0] + (x - head[0]) * (1 - below * 0.28), y + below * headSize * 0.12];
   });
   knockOut(context, skull);
-  wash(context, skull, skin, random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.4 });
+  // Against the light, the face lies in its own shadow.
+  wash(context, skull, asked.rim ? darker(skin, 0.45) : skin, random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.4 });
   // The face's far side in shadow: a wash across from the lit cheek, hatching over the darkest of it.
   wash(context, skull, darker(skin, 0.6), random, {
     alpha: 0.9,

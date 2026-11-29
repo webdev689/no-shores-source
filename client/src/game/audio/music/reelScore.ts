@@ -203,6 +203,15 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     pulse(come, go, 1, (nth, time) => w.note('ostinato', 0, time + 0.5, 0.2, nth % 4 === 3 ? 'Eb3' : 'D3', 56));
     phrase(w, 'cello', come + 1, { tune: TITHE_MOTIF, beat: 1.5, until: go, stop: close, loud: 70 });
   },
+  // Thule's orders: the drone low, the Tithe's motif on the cello alone and slow, the ruin's wrong glass high over it,
+  // a single bell as the seal gives, the fifth left open.
+  orders(w, { open, come, go, close }) {
+    hold(w, 'drone', open, close, 'D2', 70);
+    w.note('bells', 0, come + 0.3, 3, 'D5', 36);
+    phrase(w, 'cello', come + 0.8, { tune: TITHE_MOTIF, beat: 1.4, until: go, stop: close, loud: 68 });
+    hold(w, 'glass', come + 2, close, 'Eb5', 30);
+    hold(w, 'bass', go - 1, close, 'D2 A2', 56);
+  },
   // The two ports: grand and far, the choir's wide chords moving, the high voices over them, the horn's theme soft.
   ports(w, { open, come, go, close }) {
     const chords = ['Bb1 F2 D3', 'F1 C2 A2', 'G1 D2 Bb2', 'A1 E2 C#3'];

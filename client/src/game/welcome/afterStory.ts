@@ -179,6 +179,11 @@ export class AfterStory {
     return this.call?.after;
   }
 
+  /** A scene of the roads was said: the reel that follows it plays, if one does. */
+  afterScene(scene: string): void {
+    this.call?.afterScene(scene);
+  }
+
   /** The keys the player's own play hears this frame of those pressed (`controls`): none while she speaks, Continue
    *  moving her words on apart from them (`gameKeys`). */
   heard(controls: InputFrame): InputFrame {

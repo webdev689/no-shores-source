@@ -66,7 +66,7 @@ export async function drawPlates(reel: Reel, width: number, height: number): Pro
 
 /** A plate's life as the pass reads it: water, fog, specks, their colour, light, its colour, reds. */
 function lifeFloats(life: PlateLife | undefined, shape: number): number[] {
-  const { water, fog, specks, light, reds } = life ?? { sound: {} };
+  const { water, fog, specks, light, reds } = life ?? {};
   return [
     ...(water ?? [2, 2, 2, 2]),
     ...(fog ?? [0, 1, 0]),

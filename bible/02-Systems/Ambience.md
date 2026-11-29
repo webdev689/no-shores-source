@@ -76,15 +76,16 @@ its every sound a Freesound recording the owner picked
   all round, oars in their stroke, a slap, one bell and no voice; the ledger the room, a candle, a quill scratching
   on, coins let fall twice, a page; the two ports the desert's sand and a far call on the left, snow, ice cracking and
   singing and a cold sea on the right; Overlook the surf and the swell at night, the beacon's fire high and far, a
-  ship's bell twice as she comes in. Every recording is a pick of the world's, the sea's or the story's; the room,
-  the candle, the hum, paper, the quill, dividers, coins, an oar's stroke and the far call are made by the game's
-  own synthesis (`madeSound`: noise through the ambience's filters, struck partials), each the same for its seed, a
-  bed looping without a seam. A bed is levelled to 0.1 over its whole and a call to 0.063 over its loudest 0.4 s,
-  made or recorded, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that: each plate's beds sum to -30 to -36
-  dBFS at the full world volume. Each plate's sounds come in at equal power as it bleeds in and go as it bleeds away,
-  the first rising out of the black before its plate does, the last falling with the music into the black; they fall
-  8 dB under each of the teller's lines. While a reel plays the world's own ambience is drawn back to 0.15, and comes
-  back as the view does.
+  ship's bell twice as she comes in; Thule's orders the mine's air and the dig's low hum growing, water dripping,
+  the lamp near on the left, the paper unfolded and opened, dust falling now and then. Every recording is a pick of the
+  world's, the sea's or the story's; the room, the candle, the hum, paper, the quill, dividers, coins, an oar's stroke
+  and the far call are made by the game's own synthesis (`madeSound`: noise through the ambience's filters, struck
+  partials), each the same for its seed, a bed looping without a seam. A bed is levelled to 0.1 over its whole and a
+  call to 0.063 over its loudest 0.4 s, made or recorded, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that:
+  each plate's beds sum to -30 to -36 dBFS at the full world volume. Each plate's sounds come in at equal power as it
+  bleeds in and go as it bleeds away, the first rising out of the black before its plate does, the last falling with the
+  music into the black; they fall 8 dB under each of the teller's lines. While a reel plays the world's own ambience is
+  drawn back to 0.15, and comes back as the view does.
 - **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
   the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
   from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide

@@ -32,7 +32,7 @@ export interface Talk {
 }
 
 /** Plays the reel named `key` and resolves once it has ended. */
-export type PlayReel = (key: string) => Promise<void>;
+export type PlayReel = (key: string, over?: readonly string[]) => Promise<void>;
 
 /** The reel hook until the story's pictures are drawn: ends at once. */
 export const noReel: PlayReel = () => Promise.resolve();

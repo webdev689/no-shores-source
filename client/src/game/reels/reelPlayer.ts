@@ -118,10 +118,14 @@ export class ReelPlayer {
   }
 
   /** Plays the reel `key` as a scene, resolving once the view is back from it (or it was skipped, or could not be
-   *  drawn); a key no story holds ends at once. Its plates are drawn as the view fades to black. */
-  readonly playReel = (key: string): Promise<void> => {
-    const reel = this.parts.reels[key];
-    if (!reel || this.playing) return Promise.resolve();
+   *  drawn); a key no story holds ends at once. Its plates are drawn as the view fades to black. Lines given `over` it
+   *  are typed and heard under its first plate, in place of the plate's own. */
+  readonly playReel = (key: string, over?: readonly string[]): Promise<void> => {
+    const kept = this.parts.reels[key];
+    if (!kept || this.playing) return Promise.resolve();
+    // A scene said over the reel: its lines typed and heard under the first plate, in place of the plate's own.
+    const [first, ...rest] = kept.plates;
+    const reel = over && first ? { ...kept, plates: [{ ...first, lines: over }, ...rest] } : kept;
     const timed = timeReel(reel, typedSeconds);
     const last = timed.plates.at(-1)?.lines.at(-1);
     const hold = last ? Math.max(0, LAST_HOLD_S - LINE_GAP_S) : 0;

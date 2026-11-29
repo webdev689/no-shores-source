@@ -405,10 +405,14 @@ on, and the sky over it.
   The two ports: grand and far, the choir's wide chords moving (B flat, F, G minor, A), the high voices over them, the
   horn's theme soft. Overlook: the one warm resolution, the theme whole and raised to D major on the horn with the
   cello under it, its pace set so it lands home on D as the last fall into the black begins, the choir's D major
-  chord ringing on. Its level (`musicLevelAt`): rising from the black over the first plate's 2.5 s rise; falling 14 dB
-  under each of the teller's lines from just before its first letter to its last, rising again over a second after
-  it; from the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). A skip falls to nothing over
-  1.2 s, through the fade to black and the black, never cut; a reel stopped falls in a tenth of a second.
+  chord ringing on. Thule's orders, a reel of one plate (in the dig, and again as Kerra reads them): the drone low, the
+  Tithe's motif on the cello alone and slow, the ruin's wrong glass high over it, one bell, the fifth left open. A
+  score whose music bus is asleep as the first plate shows (no sound yet woken, or the music's volume at nothing) is
+  begun as soon as the bus answers, in the plates' own time. Its level (`musicLevelAt`): rising from the black over the
+  first plate's 2.5 s rise; falling 14 dB under each of the teller's lines from just before its first letter to its
+  last, rising again over a second after it; from the last fall to nothing as the black after it ends (2 s falling,
+  0.8 s held). A skip falls to nothing over 1.2 s, through the fade to black and the black, never cut; a reel stopped
+  falls in a tenth of a second.
 - **The Drowned Vale** (`valeParts.ts`, `valeTakes.ts`, `valeScore.ts`, `valeBosses.ts`, `valeCalm.ts`;
   [[The Drowned Vale as Claude Builds It]], "Its music"). One theme for the whole raid in D Phrygian, low (D, E
   flat, F, G and home; then up to B flat and down through the mode), carried by the choir and the organ, its second
@@ -469,7 +473,7 @@ with the plates' sounds under her (reelSound.ts), at least 5 dB over both.
   bank alone (the Drowned Vale's recordings are on R2, which answers no other port), so on the recordings each
   section may sit some decibels apart from those numbers. The score follows the reel by the frames' clock, so a page
   that stalls for long may put a section's notes a stall behind its plate.
-- A reel's score begins only if the music's bus answers as its first plate shows: a reel begun with the music
-  asleep plays its sounds without it.
+- A score whose music bus wakes late (the music's volume raised mid-reel) comes in where the plates stand, its notes
+  before that passed over and any held note begun before it unheard until its next.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

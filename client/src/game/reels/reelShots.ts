@@ -4,7 +4,7 @@ import { type Gpu, TEXTURE_USAGE } from '../../gpu.ts';
 import { PICTURE_KEYS, PICTURES } from '../../cinema/plates/pictures/pictures.ts';
 import { BLEED_S, reelsOf, timeReel } from '../../cinema/plates/reel.ts';
 import { Screen } from '../../cinema/screen.ts';
-import { castOf } from '../../speech/cast.ts';
+import { castOf, scenesOf } from '../../speech/cast.ts';
 import { readFace } from '../../ui/faceReader.ts';
 import { pngOf } from '../../ui/shot.ts';
 import { Stack } from '../../ui/stack.ts';
@@ -43,13 +43,16 @@ export async function plateShot(picture: string, seed: number, width: number, he
 
 /** The reel `key` of the mission's story as the player sees it, `width` by `height`: the whole player (plates, bars,
  *  captions) over a texture, played on to plate `plate` and, for `bleed` from 0 to 1, that far into its bleed into the
- *  next; for a `bleed` under 0, its first line typed whole. */
+ *  next; for a `bleed` under 0, its line `line` typed whole. With `over`, the scene the reel names as said over it is
+ *  typed under it, as Kerra reads Thule's orders. */
 export async function reelShot(
   key: string,
   plate: number,
   bleed: number,
   width: number,
   height: number,
+  line = 0,
+  over = false,
 ): Promise<string> {
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) throw new Error('no GPU adapter');
@@ -70,8 +73,11 @@ export async function reelShot(
   const story = (await import('../../../../content/story/underDowns.json')).default;
   const cast = castOf((await import('../../../../content/story/cast.json')).default);
   const reels = reelsOf(story, PICTURE_KEYS);
-  const reel = reels[key];
-  if (!reel) throw new Error(`no reel "${key}"`);
+  const kept = reels[key];
+  if (!kept) throw new Error(`no reel "${key}"`);
+  const said = over && kept.over ? (scenesOf(story, cast)[kept.over] ?? []).map((each) => each.say) : undefined;
+  const [first, ...rest] = kept.plates;
+  const reel = said && first ? { ...kept, plates: [{ ...first, lines: said }, ...rest] } : kept;
   const player = new ReelPlayer({
     gpu,
     stack,
@@ -81,7 +87,7 @@ export async function reelShot(
     soundOut: () => null,
     viewSize: () => ({ width, height }),
   });
-  void player.playReel(key);
+  void player.playReel(key, said);
   // Through the scene's fade to black and its black, the plates drawn meanwhile, to the plates themselves.
   while (!player.after) {
     now += 1 / 30;
@@ -93,7 +99,7 @@ export async function reelShot(
   const following = timed.plates[plate + 1];
   if (!shown) throw new Error(`no plate ${plate}`);
   const seconds =
-    bleed < 0 || !following ? (shown.lines[0]?.end ?? shown.open + 3) + 0.4 : following.open + bleed * BLEED_S;
+    bleed < 0 || !following ? (shown.lines[line]?.end ?? shown.open + 3) + 0.4 : following.open + bleed * BLEED_S;
   const step = 1 / 30;
   for (let played = 0; played < seconds; played += step) {
     now += step;

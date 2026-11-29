@@ -22,8 +22,9 @@ export interface PersonAsked {
   readonly cloth?: Colour;
   readonly ink?: Colour;
   readonly light: Point;
-  /** How far it leans, radians, and whether it wears a hat. */
+  /** How far it leans, radians, how far its head hangs forward (0 upright to 1 bowed), and whether it wears a hat. */
   readonly lean?: number;
+  readonly bow?: number;
   readonly hat?: boolean;
   /** Its skin: a face and hands in the light, or dark against one. */
   readonly skin?: Colour;
@@ -81,14 +82,19 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
     foot[1] - tall * share,
   ];
   const headSize = tall * 0.068;
-  const head = up(0.9, side * 0.012);
+  // Its weight on one leg: the hips tilt up on that side and the shoulders down, as a body stands at rest.
+  const weight = random() < 0.5 ? -1 : 1;
+  const tilt = tall * between(random, 0.008, 0.018);
+  const bow = asked.bow ?? 0;
+  const bowed = up(0.9, side * 0.012);
+  const head: Point = [bowed[0] + (side || weight * 0.4) * bow * tall * 0.035, bowed[1] + bow * tall * 0.03];
   const neck = up(0.82);
   const shoulderHalf = tall * 0.13 * broad;
   const shoulders: [Point, Point] = [
-    [neck[0] - shoulderHalf, neck[1] + tall * 0.035],
-    [neck[0] + shoulderHalf, neck[1] + tall * 0.035],
+    [neck[0] - shoulderHalf, neck[1] + tall * 0.035 + weight * tilt * 0.6],
+    [neck[0] + shoulderHalf, neck[1] + tall * 0.035 - weight * tilt * 0.6],
   ];
-  const hips = up(0.5);
+  const hips: Point = [up(0.5)[0] + weight * tall * 0.012, up(0.5)[1]];
   const hemDrop = dress === 'jacket' ? 0.4 : dress === 'cloak' ? 0.1 : 0.2;
   const hemHalf =
     tall * (dress === 'jacket' ? 0.125 : dress === 'cloak' ? 0.18 : dress === 'skirt' ? 0.17 : 0.145) * broad;
@@ -98,7 +104,12 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
   for (const way of [-1, 1]) {
     const hip: Point = [hips[0] + way * tall * 0.05 * broad, hips[1]];
     const ankle: Point = [foot[0] + way * tall * 0.045 * broad, foot[1] - tall * 0.03];
-    const knee: Point = [(hip[0] + ankle[0]) / 2 + side * tall * 0.01, (hip[1] + ankle[1]) / 2];
+    // The leg it stands on straight; the other easy, its knee turned in a little.
+    const easy = way !== weight ? 1 : 0;
+    const knee: Point = [
+      (hip[0] + ankle[0]) / 2 + side * tall * 0.01 - way * easy * tall * 0.012,
+      (hip[1] + ankle[1]) / 2 - easy * tall * 0.01,
+    ];
     legs.push(limb(hip, knee, ankle, tall * 0.075));
     const toe: Point = [ankle[0] + (side === 0 ? way * tall * 0.02 : side * tall * 0.07), foot[1]];
     legs.push([
@@ -235,6 +246,20 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
       colour: ink,
       alpha: 0.85,
     });
+  // The cloth dragged across from the shoulder it hangs from to the hip it rests on, in a few long creases.
+  if (tall > 60) {
+    const drags: Point[][] = [];
+    for (let crease = 0; crease < 4; crease++) {
+      const from = shoulders[weight > 0 ? 0 : 1];
+      const down = 0.25 + crease * 0.15;
+      drags.push([
+        [from[0] + (hips[0] - from[0]) * down, from[1] + (hips[1] - from[1]) * down],
+        [hips[0] - weight * tall * 0.03, hips[1] - tall * (0.12 - crease * 0.03)],
+        [hips[0] + weight * tall * 0.05, hips[1] - tall * (0.05 - crease * 0.015)],
+      ]);
+    }
+    strokes(context, drags, Math.max(0.5, tall * 0.005), { colour: ink, alpha: 0.5 });
+  }
   // The arms and hands.
   const hands: [Point, Point] = [shoulders[0], shoulders[1]];
   for (const [index, shoulder] of shoulders.entries()) {
@@ -244,10 +269,11 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
       ? [shoulder[0] + way * tall * 0.08, shoulder[1] - tall * 0.22]
       : arms === 'carry'
         ? [hips[0] + way * tall * 0.05 + side * tall * 0.09, hips[1] - tall * 0.04]
-        : [shoulder[0] + way * tall * 0.03 + side * tall * 0.02, hips[1] + tall * 0.02];
+        : [shoulder[0] + way * tall * between(random, 0.005, 0.025) + side * tall * 0.03, hips[1] + tall * 0.03];
+    // A hanging arm is never a rod: its elbow kept back and out, the hand easing in toward the thigh.
     const elbow: Point = raised
       ? [shoulder[0] + way * tall * 0.1, shoulder[1] - tall * 0.06]
-      : [shoulder[0] + way * tall * 0.035 + side * tall * 0.03, (shoulder[1] + hand[1]) / 2 + tall * 0.02];
+      : [shoulder[0] + way * tall * 0.055 + side * tall * 0.01, (shoulder[1] + hand[1]) / 2 + tall * 0.01];
     hands[index] = hand;
     if (asked.without === index) continue;
     // An arm on the far side of a body turned away is hidden by it.
@@ -266,6 +292,18 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
         colour: ink,
         alpha: 0.5,
       });
+    // The sleeve gathered at the elbow in a few short folds.
+    if (tall > 60)
+      strokes(
+        context,
+        [-1, 0, 1].map((fold): Point[] => [
+          [elbow[0] - way * tall * 0.02, elbow[1] + fold * tall * 0.012 - tall * 0.006],
+          [elbow[0] + way * tall * 0.008, elbow[1] + fold * tall * 0.012],
+          [elbow[0] - way * tall * 0.016, elbow[1] + fold * tall * 0.012 + tall * 0.008],
+        ]),
+        Math.max(0.5, tall * 0.005),
+        { colour: ink, alpha: 0.7 },
+      );
     contour(context, arm, Math.max(0.6, tall * 0.008), light, random, { colour: ink });
     if (asked.rim) rim(context, arm, Math.max(0.5, tall * 0.0035), light, asked.rim, 0.6);
     // The hand: a palm and, near enough to see, its fingers and thumb.

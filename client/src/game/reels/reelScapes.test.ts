@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import listed from '../../../../content/audio/freesound.json' with { type: 'json' };
 import story from '../../../../content/story/underDowns.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
+import { SCORED_PICTURES } from '../audio/music/reelScore.ts';
 import { reelsOf } from '../../cinema/plates/reel.ts';
 import { MADE_BED_RMS, MADE_BEDS, MADE_CALLS } from './madeSounds.ts';
 import { REEL_SCAPES, type ScapeVoice, scapeCues } from './reelScapes.ts';
@@ -89,5 +90,12 @@ test("each plate's beds together stand some 30 to 36 dB under full scale, a quie
       .reduce((sum, voice) => sum + (MADE_BED_RMS * SCAPE_BED_SHARE * voice.gain) ** 2, 0);
     const level = dbfs(Math.sqrt(power));
     assert.ok(level > -36.5 && level < -30, `${picture} at ${level.toFixed(1)} dBFS`);
+  }
+});
+
+test('every picture a reel may name has its soundscape and its section of the score', () => {
+  for (const picture of PICTURE_KEYS) {
+    assert.ok((REEL_SCAPES[picture] ?? []).length > 0, `${picture}: its scape`);
+    assert.ok(SCORED_PICTURES.has(picture), `${picture}: its section`);
   }
 });

@@ -4,6 +4,7 @@
 import { between, type Colour, darker, INK, type Ink2D, type Point, type Random, scrape } from '../inkKit.ts';
 import { contour, courses, ellipseArc, follow, lay, lightPool, rowsBetween, solid, strokes } from '../inkForm.ts';
 import { box, ridge, smoothed } from '../shapes.ts';
+import { camel, driver } from './caravan.ts';
 import { type Panel, panelSky } from './panels.ts';
 
 const SUN: Colour = [236, 186, 110];
@@ -253,103 +254,13 @@ export function sunspireNear(context: Ink2D, panel: Panel, random: Random, unit:
   }
   strokes(context, ripples, unit * 0.0022, { colour: [180, 128, 70], alpha: 0.55, mode: 'screen' });
   strokes(context, lees, unit * 0.003, { colour: [14, 8, 6], alpha: 0.7 });
-  // The caravan along the crest: beasts laden with packs and walkers between them, black against the sky.
+  // The caravan along the crest, walking right: camels laden with packs, each led by its driver walking beside it.
   for (let beast = 0; beast < 5; beast++) {
-    const share = 0.22 + beast * 0.11;
-    const index = Math.floor(share * (crest.length - 1));
-    const [x, y] = crest[index] ?? [left, top];
-    const size = unit * 0.03;
-    // A beast of burden: a long body with its hump and the pack lashed on it, a long neck curving forward and down
-    // to its head, four thin legs mid-stride.
-    const body: Point[] = smoothed(
-      [
-        [x - size * 1.1, y - size * 1.7],
-        [x - size * 0.5, y - size * 2.5],
-        [x + size * 0.1, y - size * 2.2],
-        [x + size * 0.8, y - size * 1.9],
-        [x + size * 1.25, y - size * 2.6],
-        [x + size * 1.6, y - size * 2.7],
-        [x + size * 1.75, y - size * 2.45],
-        [x + size * 1.45, y - size * 2.35],
-        [x + size * 1.05, y - size * 1.5],
-        [x - size * 0.9, y - size * 1.3],
-      ],
-      1,
-    );
-    solid(context, body, [22, 16, 14]);
-    const legs: Point[][] = [
-      [
-        [x - size * 0.8, y - size * 1.4],
-        [x - size * 1.0, y - size * 0.7],
-        [x - size * 0.9, y],
-      ],
-      [
-        [x - size * 0.5, y - size * 1.4],
-        [x - size * 0.4, y - size * 0.7],
-        [x - size * 0.6, y],
-      ],
-      [
-        [x + size * 0.6, y - size * 1.5],
-        [x + size * 0.8, y - size * 0.7],
-        [x + size * 0.7, y],
-      ],
-      [
-        [x + size * 0.85, y - size * 1.5],
-        [x + size * 1.0, y - size * 0.7],
-        [x + size * 1.1, y],
-      ],
-    ];
-    strokes(context, legs, size * 0.16, { colour: [22, 16, 14], alpha: 1, mode: 'source-over' });
-    strokes(
-      context,
-      [
-        [
-          [x - size * 0.6, y - size * 2.45],
-          [x - size * 0.4, y - size * 2.9],
-          [x + size * 0.2, y - size * 2.4],
-        ],
-      ],
-      size * 0.25,
-      { colour: [22, 16, 14], alpha: 1, mode: 'source-over' },
-    );
-    strokes(
-      context,
-      [
-        [
-          [x - size * 0.9, y - size * 2.0],
-          [x + size * 0.6, y - size * 2.1],
-        ],
-      ],
-      size * 0.06,
-      { colour: SUN, alpha: 0.6, mode: 'screen' },
-    );
-    // Its driver walking ahead, staff in hand.
-    const walker: Point = [x + size * 2.4, y];
-    solid(
-      context,
-      [
-        [walker[0] - size * 0.3, walker[1]],
-        [walker[0] - size * 0.18, walker[1] - size * 1.5],
-        [walker[0] + size * 0.18, walker[1] - size * 1.5],
-        [walker[0] + size * 0.3, walker[1]],
-      ],
-      [22, 16, 14],
-    );
-    solid(
-      context,
-      ellipseArc([walker[0], walker[1] - size * 1.72], size * 0.2, size * 0.24, 0, Math.PI * 2, 10),
-      [22, 16, 14],
-    );
-    strokes(
-      context,
-      [
-        [
-          [walker[0] + size * 0.3, walker[1] - size * 1.9],
-          [walker[0] + size * 0.45, walker[1]],
-        ],
-      ],
-      size * 0.07,
-      { colour: [22, 16, 14], alpha: 1, mode: 'source-over' },
-    );
+    const share = 0.2 + beast * 0.12;
+    const [x, y] = crest[Math.floor(share * (crest.length - 1))] ?? [left, top];
+    const size = unit * 0.033;
+    const halter = camel(context, [x, y + size * 0.1], size, beast * 0.37, SUN, random);
+    const [walkX, walkY] = crest[Math.floor((share + 0.06) * (crest.length - 1))] ?? [x, y];
+    driver(context, [walkX, walkY + size * 0.08], size * 2.1, halter, SUN, random);
   }
 }

@@ -141,17 +141,23 @@ export class ReelSound {
 
   /** The plates show: the score begins, its scene's second 0 now. */
   start(): void {
-    const { plan, song } = this;
-    if (!plan || !song || this.started) return;
+    if (!this.plan || !this.song || this.started) return;
     [this.started, this.time] = [true, 0];
+    this.wake();
+  }
+
+  /** The score on the music's bus, once the bus answers: begun as the plates show, or later in the plates' own time
+   *  (its notes up to now passed over), so a bus asleep as the first plate shows never leaves the reel without it. */
+  private wake(): void {
+    const song = this.song;
     const bus = this.parts.musicOut();
-    if (!bus || this.fell) return;
+    if (!song || !bus || this.fell || this.music) return;
     const level = bus.audio.createGain();
     level.gain.value = 0;
     if (this.ceiling?.bus !== bus.out) this.ceiling = { bus: bus.out, node: ceilingOn(bus.audio, bus.out) };
     level.connect(this.ceiling.node);
     const player = new SongPlayer(bus.audio, level, { recordings: this.parts.recordings });
-    player.play(song, bus.audio.currentTime + START_LEAD_S, { loop: false });
+    player.play(song, bus.audio.currentTime + START_LEAD_S - this.time, { loop: false });
     this.music = { audio: bus.audio, player, level };
   }
 
@@ -172,6 +178,7 @@ export class ReelSound {
       this.duckedAt = this.elapsed;
       this.parts.duck(WORLD_UNDER_REEL, Math.max(0.1, this.duckedBy - this.elapsed));
     }
+    if (this.started && this.time < plan.end) this.wake();
     const engine = this.live();
     const now = engine?.audio.currentTime ?? 0;
     if (this.music && !this.fell)

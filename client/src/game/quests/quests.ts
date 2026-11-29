@@ -89,6 +89,8 @@ export class Quests {
   private readonly waiting: string[] = [];
   /** The scene being said, if one is. */
   private saying: string | null = null;
+  /** The scenes said since last taken, in order, for what follows one (a reel). */
+  private readonly said: string[] = [];
   /** The Art a horde holds unbounded in the room the player is in, while it runs. */
   private unbounded: Art | null = null;
   /** Where what the roads give is noticed (obtained.ts). */
@@ -202,13 +204,21 @@ export class Quests {
     const lines = this.scenes[scene];
     if (!lines) return console.error(`the roads' scene ${scene} is in no story file`);
     this.saying = scene;
-    const said = () => void (this.saying = null);
+    const said = () => {
+      this.saying = null;
+      this.said.push(scene);
+    };
     if (onScreen) return void onScreen.then(said);
     this.spoken ??= this.voice();
     this.spoken.play(lines, this.cast, { auto: movesOnByItself(fight) }).then(said, (error: unknown) => {
       console.error(`the roads' scene ${scene} could not be played:`, error);
       said();
     });
+  }
+
+  /** The scenes said since this was last asked, in the order they were said. */
+  takeSaid(): string[] {
+    return this.said.splice(0);
   }
 
   /** Where the compass points for the quest walked from where the player stands (`standing`), over `chart`, kept for

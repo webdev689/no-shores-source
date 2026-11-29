@@ -23,6 +23,10 @@ export interface Reel {
   /** The speaker who tells it, a key of the cast. */
   readonly who: string;
   readonly plates: readonly Plate[];
+  /** The scene it plays after, once that scene is said; and the scene said over it, its lines typed under its first
+   *  plate in place of its own. */
+  readonly after?: string;
+  readonly over?: string;
 }
 
 /** How long one plate bleeds into the next, seconds. */
@@ -73,12 +77,17 @@ export function reelsOf(json: unknown, pictures: ReadonlySet<string>): Record<st
   const reels: Record<string, Reel> = {};
   const listed = objectOf(json, 'the story file').reels;
   for (const [key, value] of Object.entries(listed === undefined ? {} : objectOf(listed, 'the reels'))) {
-    const { who, plates } = objectOf(value, `reel "${key}"`);
+    const { who, plates, after, over } = objectOf(value, `reel "${key}"`);
     if (typeof who !== 'string' || !who) throw new Error(`reel "${key}" is told by no one`);
     if (!Array.isArray(plates) || plates.length === 0) throw new Error(`reel "${key}" shows no plates`);
+    for (const [name, scene] of Object.entries({ after, over }))
+      if (scene !== undefined && (typeof scene !== 'string' || !scene))
+        throw new Error(`reel "${key}": its "${name}" names no scene`);
     reels[key] = {
       who,
       plates: plates.map((plate, place) => plateOf(plate, `reel "${key}" plate ${place + 1}`, pictures)),
+      ...(typeof after === 'string' && { after }),
+      ...(typeof over === 'string' && { over }),
     };
   }
   return reels;

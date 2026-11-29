@@ -8,7 +8,7 @@
 import castJson from '../../../../content/story/cast.json' with { type: 'json' };
 import story from '../../../../content/story/underDowns.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
-import { reelsOf } from '../../cinema/plates/reel.ts';
+import { type Reel, reelsOf } from '../../cinema/plates/reel.ts';
 import { Screen } from '../../cinema/screen.ts';
 import type { Gpu } from '../../gpu.ts';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
@@ -62,6 +62,8 @@ export interface CallVoice {
   hush(): void;
   /** Whether a reel holds the view, its fades into it and out of it included. */
   readonly reeling: boolean;
+  /** Plays the reel that follows `scene`, once that scene is said, where a reel does. */
+  follow(scene: string): void;
 }
 
 /** Where the player stands as she comes: the place, the floor a figure stands on, the solids the lines must clear, this
@@ -263,9 +265,16 @@ export class KerraCall {
     return this.phase !== 'coming' && this.holding ? (this.welcome?.last ?? null) : null;
   }
 
-  /** Whether the player's keys are held: from the moment she sets off until the view is theirs again. */
+  /** Whether the player's keys are held: from the moment she sets off until the view is theirs again, and while a
+   *  reel holds the view. */
   get holding(): boolean {
-    return this.phase === 'coming' || (this.welcome?.holding ?? false);
+    return this.phase === 'coming' || (this.welcome?.holding ?? false) || this.voice.reeling;
+  }
+
+  /** A scene of the roads was said where the player stands: the reel that follows it plays, if one does (Thule's
+   *  orders, as they are taken from Bailiff Hask). */
+  afterScene(scene: string): void {
+    this.voice.follow(scene);
   }
 
   /** The keys the player's own play hears of those pressed: none while she comes and speaks. */
@@ -311,6 +320,10 @@ export class KerraCall {
   }
 }
 
+/** The reel that plays once `scene` is said, by its key; null for none. */
+export const reelAfter = (reels: Readonly<Record<string, Reel>>, scene: string): string | null =>
+  Object.entries(reels).find(([, reel]) => reel.after === scene)?.[0] ?? null;
+
 /** What she says a scene with: a talk's greeting (its own scene), its reel, its ask and the replies; another scene's
  *  lines alone. Each line waits for a press, unless it moves on by itself under Auto. `stop` ends a scene being said
  *  where it stands, nothing more of it said, as the place is left. */
@@ -321,12 +334,21 @@ export function callSay(parts: {
   readonly talks: Readonly<Record<string, Talk>>;
   readonly playReel: PlayReel;
   readonly auto?: () => boolean;
+  /** The reels, for a scene said over one. */
+  readonly reels?: Readonly<Record<string, Reel>>;
 }): { readonly say: (scene: string) => Promise<void>; readonly stop: () => void } {
   const { box, cast, scenes, talks, playReel } = parts;
   let said = 0;
   const say = async (scene: string) => {
     const mine = said;
     const options = { auto: parts.auto?.() ?? movesOnByItself(false) };
+    // A scene said over a reel (Kerra reading Thule's orders) is typed and heard under its plate.
+    const over = Object.entries(parts.reels ?? {}).find(([, reel]) => reel.over === scene)?.[0];
+    if (over)
+      return playReel(
+        over,
+        (scenes[scene] ?? []).map((line) => line.say),
+      );
     await box.play(scenes[scene] ?? [], cast, options);
     const talk = talks[scene];
     if (!talk || mine !== said) return;
@@ -353,13 +375,15 @@ export function callOn(parts: {
   const cast = castOf(castJson);
   const scenes = scenesOf(story, cast);
   const box = new DialogueBox(stack, worldOutput, continueCap);
+  const shown = reelsOf(story, PICTURE_KEYS);
   const reels = new ReelPlayer({
     ...{ gpu, stack, cast, soundOut: worldOutput },
     screen: new Screen(stack, canvas),
-    reels: reelsOf(story, PICTURE_KEYS),
+    reels: shown,
     viewSize: () => ({ width: canvas.width, height: canvas.height }),
   });
-  const { say, stop } = callSay({ box, cast, scenes, talks: talksOf(story, scenes), playReel: reels.playReel });
+  const talks = talksOf(story, scenes);
+  const { say, stop } = callSay({ box, cast, scenes, talks, playReel: reels.playReel, reels: shown });
   const voice: CallVoice = {
     say,
     advance: () => box.advance(),
@@ -374,6 +398,10 @@ export function callOn(parts: {
       stop();
       box.skip();
       reels.stop();
+    },
+    follow: (scene) => {
+      const following = reelAfter(shown, scene);
+      if (following) void reels.playReel(following);
     },
     get reeling() {
       // The town's sound comes back as the view fades back in.

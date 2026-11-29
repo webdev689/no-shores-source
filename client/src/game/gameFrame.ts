@@ -239,6 +239,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     quests.hear(here.gear?.gear);
     playing.lore.hear(here.gear?.gear);
     quests.frame(seconds, playing.after.past, paused, parts.music.fighting);
+    for (const scene of quests.takeSaid()) playing.after.afterScene(scene);
     // The roads' waypoint on the compass, step by step from where the player stands, and the ward a step defends
     // among the plates, as a companion's.
     const named = new Map(quests.roster.map((type) => [type.type, type.name]));
@@ -255,6 +256,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       foes: seen,
       inside: here.dungeon !== null,
       spent: here.gear?.gear?.scavenged ?? [],
+      entrances: here.held.entrances.entrances.map((entrance) => [entrance.x, entrance.y] as const),
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
     // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows.
