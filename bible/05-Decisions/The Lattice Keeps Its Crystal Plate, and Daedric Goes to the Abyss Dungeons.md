@@ -46,3 +46,10 @@ status: in force
 - The suit's back is closed: no gaps show through its backplate.
 - The full render runs on the public forge mirror ([[Heavy Forge Renders May Run on the Public Forge Mirror]]).
 - First person draws the Lattice's weapons too.
+
+## Claude's calls
+
+| Call | Why |
+|---|---|
+| A Lattice weapon's swing burns in the purple crystal's light (`swingCourse.ts`) | Its edges are lit purple, as the suit's are. |
+| The Abyssal set's lines (`content/gear/words.json`) are Claude's draft, after Daedric's look: black, seamed in red, toothed | Every set has a line for each kind; the owner's yes is asked with the merge. |

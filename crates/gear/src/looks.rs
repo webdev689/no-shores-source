@@ -53,7 +53,7 @@ struct Drawn {
 }
 
 /// The forge's armour sets by worth, as the page falls along them (`gearLooks.ts` `SETS`).
-const SETS: [&str; 14] = [
+const SETS: [&str; 15] = [
     "leather",
     "thieves",
     "chain",
@@ -68,10 +68,11 @@ const SETS: [&str; 14] = [
     "adamantium",
     "ebony",
     "daedric",
+    "lattice",
 ];
 /// The forge's weapon metals by worth (`gear.ts` `WORTH`).
-const WORTH: [&str; 10] =
-    ["iron", "steel", "silver", "elven", "dwarven", "orcish", "mithril", "adamantium", "ebony", "daedric"];
+const WORTH: [&str; 11] =
+    ["iron", "steel", "silver", "elven", "dwarven", "orcish", "mithril", "adamantium", "ebony", "daedric", "lattice"];
 /// Where a world Rare piece starts on the world's sets: past its Magic leather and the thieves'.
 const WORLD_RARE_FROM: usize = 2;
 

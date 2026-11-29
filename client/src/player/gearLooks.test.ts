@@ -84,7 +84,7 @@ const finest = [
   'elven',
   'dwarven',
   'orcish',
-].concat(['mithril', 'adamantium', 'ebony', 'daedric']);
+].concat(['mithril', 'adamantium', 'ebony', 'daedric', 'lattice']);
 const every: Wardrobe = {
   ...wardrobe,
   sets: {
@@ -165,8 +165,8 @@ test("a rolled Rare piece climbs the world's sets with its level, and any other 
   assert.deepEqual([cuirasses(0, 1), cuirasses(0, 20)], ['chain iron chain', 'steel steel steel'], 'the world');
   // Every look of a content past the world is seen at every level it drops: the Abyss Dungeons' all drop at 20.
   assert.deepEqual([cuirasses(2, 1), cuirasses(2, 20)], ['knights silver knights', 'knights silver knights']);
-  assert.deepEqual([cuirasses(3, 20), cuirasses(4, 20)], ['orcish mithril orcish', 'adamantium ebony adamantium']);
-  assert.deepEqual([cuirasses(5, 20), cuirasses(6, 1)], ['elven dwarven elven', 'daedric daedric daedric']);
+  assert.deepEqual([cuirasses(3, 20), cuirasses(4, 20)], ['orcish mithril orcish', 'adamantium ebony daedric']);
+  assert.deepEqual([cuirasses(5, 20), cuirasses(6, 1)], ['elven dwarven elven', 'lattice lattice lattice']);
   const magic = (source: number) =>
     gearOutfit(state([item({ kind: 13, rarity: 1, at: 4, source, name: 6 })]), every, plain);
   assert.deepEqual([magic(0).armour.helm, magic(3).armour.helm], ['thieves', 'orcish'], "a Magic helm, its content's");

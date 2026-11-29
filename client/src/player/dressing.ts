@@ -139,7 +139,7 @@ export function figureOf(dress: Dress, drawn: ForgeBody['layers'], anim?: string
 /** One of the forge's dressed looks as an outfit: its armour by piece and set, its garments, its weapon drawn. */
 export function lookOutfit(look: IndexLook, keep: Outfit): Outfit {
   const pieces =
-    /^(helm|pauldrons|cuirass|gauntlets|greaves|boots)_(iron|steel|silver|elven|dwarven|mithril|adamantium|ebony|orcish|daedric|leather|chain|brotherhood|fighters|knights|mages|thieves)$/;
+    /^(helm|pauldrons|cuirass|gauntlets|greaves|boots)_(iron|steel|silver|elven|dwarven|mithril|adamantium|ebony|orcish|daedric|lattice|leather|chain|brotherhood|fighters|knights|mages|thieves)$/;
   const armour: Partial<Record<ArmourPiece, string>> = {};
   const garments: string[] = [];
   const dyes: Record<string, string> = {};
