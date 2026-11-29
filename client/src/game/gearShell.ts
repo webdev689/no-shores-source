@@ -27,8 +27,10 @@ export const TAB_PRESSES: Readonly<
   guild: { label: 'Guild' },
   settings: { label: 'Settings' },
 };
-/** How many pixels each of the banner's cells takes: three, so its 24 cells stand 72 px tall. */
-const BANNER_SCALE = 3;
+/** How many pixels each of the banner's small cells takes: four, so it stands 96 px tall in its fine drawing, 48 cells
+ *  at two pixels each. */
+const BANNER_SCALE = 4;
+export const BANNER_HEIGHT = SIGN_CELLS * BANNER_SCALE;
 /** The tabs' height, and the room the account's mark and the top line's gaps take beside them. */
 const TAB_HEIGHT = 48;
 /** How far the menu stands in from the screen's edges. */
@@ -104,7 +106,7 @@ export function tabsNode(
   };
 }
 
-/** The player's banner, after Destiny's: their emblem drawn to its width at three times its cells, their name, the
+/** The player's banner, after Destiny's: their emblem drawn to its width at four times its small cells, their name, the
  *  title they wear, their level and power over it, and their Aurem at its end, left blank where the inventory shows
  *  it. */
 export function bannerNode(
@@ -124,18 +126,18 @@ export function bannerNode(
   return {
     id: 'gear-banner',
     width: 'grow',
-    height: 72,
+    height: BANNER_HEIGHT,
     children: [
       {
         ...(cells >= SIGN_CELLS
-          ? emblemNode(emblem, 'banner', cells, cells * BANNER_SCALE, 72)
-          : { width: 'grow', height: 72 }),
+          ? emblemNode(emblem, 'banner', cells, cells * BANNER_SCALE, BANNER_HEIGHT)
+          : { width: 'grow', height: BANNER_HEIGHT }),
         // The emblem fills the banner; its words stand clear of the emblem's sign.
         children: [
           {
             width: 'grow',
             height: 'grow',
-            padding: [0, 40, 0, 102],
+            padding: [0, 40, 0, 108],
             alignY: 'center',
             children: [
               {

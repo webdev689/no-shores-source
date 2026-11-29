@@ -13,7 +13,17 @@ import { BINDS } from '../player/input.ts';
 import type { Child, Node, Text } from '../ui/node.ts';
 import { colourOf } from '../ui/quads.ts';
 import { elementSvg } from '../player/elementGlyphs.ts';
-import { BAND_CELLS, type Emblem, SIGN_CELLS, type Shape, emblemPixels, plateEnd } from '../plus/emblemArt.ts';
+import {
+  BAND_CELLS,
+  type Emblem,
+  FINE_CELLS,
+  SIGN_CELLS,
+  type Shape,
+  emblemFrame,
+  emblemPixels,
+  plateEnd,
+} from '../plus/emblemArt.ts';
+import { motionReduced } from '../plus/kit.ts';
 import type { Glyph } from './gearCards.ts';
 import { keyName } from './controls.ts';
 import { fineGlyph, glyphSvg, growthSvg, nodeGlyphSvg } from './gearGlyphs.ts';
@@ -443,15 +453,29 @@ export function tileLabel(name: string, rarity: number | null, what = ''): strin
   return said ? `${name}, ${said}` : name;
 }
 
-/** An emblem in its shape at `cells` across, its cells kept whole, drawn `width` by `height` pixels. */
+/** The largest side up to `side` px at which a sign stands whole: a multiple of 48 from 48 up, else of 24. */
+export const wholeSide = (side: number): number =>
+  side >= FINE_CELLS
+    ? Math.floor(side / FINE_CELLS) * FINE_CELLS
+    : SIGN_CELLS * Math.max(1, Math.floor(side / SIGN_CELLS));
+
+/** An emblem in its shape at `cells` across (in the small drawing's cells), drawn `width` by `height` pixels: a height
+ *  a whole multiple of 48 shows the fine drawing, any other the small one, so a caller keeps it whole by asking for a
+ *  height a whole multiple of 24. */
 export function emblemNode(emblem: Emblem, shape: Shape, cells: number, width: number, height: number): Node {
+  // A sign asked for at any size stands at the most whole size it holds, the fine drawing from 48 px up.
+  if (shape === 'sign') [width, height] = Array(2).fill(wholeSide(height)) as [number, number];
+  // The fine drawing where the height holds its 48 cells whole, else the small one; each shown at a whole multiple.
+  const size = height % FINE_CELLS === 0 ? FINE_CELLS : SIGN_CELLS;
+  // One that moves shows the frame of the moment; each frame is its own picture, laid in the atlas once and kept.
+  const frame = emblemFrame(emblem, performance.now() / 1000, motionReduced());
   return {
     width,
     height,
     picture: {
-      key: `emblem ${emblem.id} ${shape} ${cells}`,
-      source: { pixels: () => new Uint8Array(emblemPixels(emblem, shape, cells).buffer) },
-      pixel: { width: Math.max(SIGN_CELLS, Math.round(cells)), height: SIGN_CELLS },
+      key: `emblem ${emblem.id} ${shape} ${cells} ${size} ${frame}`,
+      source: { pixels: () => new Uint8Array(emblemPixels(emblem, shape, cells, size, frame).buffer) },
+      pixel: { width: (Math.max(SIGN_CELLS, Math.round(cells)) * size) / SIGN_CELLS, height: size },
     },
   };
 }
@@ -469,7 +493,7 @@ export function plateNode(
     width: 'grow',
     height,
     clip: true,
-    fill: plateEnd(emblem),
+    fill: plateEnd(emblem, height % FINE_CELLS === 0 ? FINE_CELLS : SIGN_CELLS),
     children: [
       emblemNode(emblem, 'band', BAND_CELLS, (BAND_CELLS * height) / SIGN_CELLS, height),
       {
