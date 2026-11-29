@@ -14,11 +14,14 @@ export class Conversation {
   private readonly lines: readonly Line[];
   private readonly cast: Cast;
   private auto: boolean;
+  /** Whether its last line ends in the player's choice, the replies listed under it: it then waits for a pick. */
+  private readonly endsInChoice: boolean;
 
-  constructor(lines: readonly Line[], cast: Cast, auto: boolean) {
+  constructor(lines: readonly Line[], cast: Cast, auto: boolean, endsInChoice = false) {
     this.lines = lines;
     this.cast = cast;
     this.auto = auto;
+    this.endsInChoice = endsInChoice;
     this.typing = this.typingOf(0);
   }
 
@@ -40,9 +43,15 @@ export class Conversation {
     return this.line?.kind === 'bark';
   }
 
-  /** Whether its lines are moved on by a press, not by themselves: the press is then theirs while one stands. */
+  /** Whether its lines are moved on by a press, not by themselves: the press is then theirs while one stands. A
+   *  choice waits for its pick under either pace. */
   get takesPresses(): boolean {
-    return !this.movesOnByItself && !this.finished;
+    return !this.finished && (!this.movesOnByItself || this.choosing);
+  }
+
+  /** Whether the last line stands typed whole with the replies under it, waiting for the player to pick one. */
+  get choosing(): boolean {
+    return this.endsInChoice && this.index === this.lines.length - 1 && this.typing.done;
   }
 
   /** A bark is shouted and gone: it moves on by itself, as the barks over heads do, under either pace. */
@@ -60,18 +69,18 @@ export class Conversation {
     this.auto = true;
   }
 
-  /** A press: finishes the typing, or moves to the next line. */
+  /** A press: finishes the typing, or moves to the next line; a choice is moved on only by its pick. */
   advance(): void {
     if (this.finished) return;
     if (!this.typing.done) this.typing.finish();
-    else this.next();
+    else if (!this.choosing) this.next();
   }
 
   /** Types on by `seconds`, moving on by itself where it does; true when a syllable should sound now. */
   step(seconds: number): boolean {
     if (this.finished) return false;
     const voiced = this.typing.step(seconds);
-    if (this.movesOnByItself && this.typing.done) {
+    if (this.movesOnByItself && this.typing.done && !this.choosing) {
       this.heldS += seconds;
       if (this.heldS >= AUTO_HOLD_S) this.next();
     }

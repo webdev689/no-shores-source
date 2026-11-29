@@ -223,3 +223,142 @@ fn the_emotes_and_the_shortest_syllable_are_the_speech_systems() {
     assert_eq!(listed, EMOTES);
     assert!(cast.contains(&format!("SHORTEST_SYLLABLE_S = {SHORTEST_SYLLABLE_S};")));
 }
+
+/// A story file of the scenes a talk needs, with `more` (its talks and reels) beside them.
+fn story_with(more: &str) -> Vec<String> {
+    let scenes = r#""scenes": {"ask": [{"who": "mate", "say": "Well?"}], "why": [{"who": "mate", "say": "Because."}],
+        "bye": [{"who": "mate", "say": "Go well."}]}"#;
+    let files =
+        vec![(CAST.to_owned(), cast_text()), ("content/story/one.json".to_owned(), format!("{{{scenes}, {more}}}"))];
+    check(&files).into_iter().map(|found| found.message).collect()
+}
+
+const REPLIES: &str = r#"[{"kind": "details", "say": "Tell me more.", "scene": "why"},
+    {"kind": "carry", "say": "Let us go.", "scene": "bye", "ends": true}]"#;
+
+#[test]
+fn a_talk_with_replies_and_a_reel_before_it_passes() {
+    let reel = r#""reels": {"world": {"who": "mate", "plates": [{"picture": "chart", "seed": 3, "seconds": 9,
+        "from": [0.5, 0.5, 1], "to": [0.4, 0.5, 1.2], "lines": ["The sea is wide.", "The sea is cold."]}]}}"#;
+    let talks = format!(r#""talks": {{"meet": {{"reel": "world", "ask": "ask", "replies": {REPLIES}}}}}"#);
+    assert_eq!(story_with(&format!("{talks}, {reel}")), Vec::<String>::new());
+}
+
+#[test]
+fn a_talk_naming_no_scene_or_reel_is_refused() {
+    let talks = r#""talks": {"meet": {"reel": "nowhere", "ask": "gone", "replies": [
+        {"kind": "seek", "say": "Where?", "scene": "lost"}, {"kind": "carry", "say": "Go.", "scene": "bye", "ends": true}]}}"#;
+    assert_eq!(
+        story_with(talks),
+        [
+            "talk \"meet\" plays the reel \"nowhere\", which no story holds",
+            "talk \"meet\" asks with the scene \"gone\", which no story holds",
+            "talk \"meet\", reply 1 answers with the scene \"lost\", which no story holds",
+        ]
+    );
+}
+
+#[test]
+fn a_talks_replies_are_two_to_four_with_one_carry_on_last() {
+    let reply = |kind: &str, ends: bool| {
+        format!(r#"{{"kind": "{kind}", "say": "Aye.", "scene": "why"{}}}"#, if ends { r#", "ends": true"# } else { "" })
+    };
+    let talk =
+        |replies: &[String]| format!(r#""talks": {{"meet": {{"ask": "ask", "replies": [{}]}}}}"#, replies.join(","));
+    let carry = reply("carry", true);
+    let one = story_with(&talk(std::slice::from_ref(&carry)));
+    assert_eq!(one, ["talk \"meet\" lists 1 replies; a talk lists 2 to 4"]);
+    let five: Vec<String> = (0..4).map(|_| reply("seek", false)).chain([carry.clone()]).collect();
+    assert_eq!(story_with(&talk(&five)), ["talk \"meet\" lists 5 replies; a talk lists 2 to 4"]);
+    let first = story_with(&talk(&[carry.clone(), reply("seek", false)]));
+    assert_eq!(first, ["talk \"meet\": the one reply that ends it, carry on, is listed last"]);
+    let none = story_with(&talk(&[reply("seek", false), reply("details", false)]));
+    assert_eq!(none, ["talk \"meet\": the one reply that ends it, carry on, is listed last"]);
+    let odd = story_with(&talk(&[reply("carry", false), reply("seek", true)]));
+    assert_eq!(
+        odd,
+        [
+            "talk \"meet\", reply 1: only the reply that ends the talk is \"carry\"",
+            "talk \"meet\", reply 2: only the reply that ends the talk is \"carry\"",
+        ]
+    );
+}
+
+#[test]
+fn a_reply_is_a_short_plain_choice_of_a_known_kind() {
+    let long = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen";
+    let talks = format!(
+        r#""talks": {{"meet": {{"ask": "ask", "replies": [{{"kind": "shout", "say": "{long}", "scene": "why"}},
+        {{"kind": "seek", "say": "Wait...", "scene": "why"}}, {{"kind": "carry", "say": " ", "scene": "bye", "ends": true}}]}}}}"#
+    );
+    assert_eq!(
+        story_with(&talks),
+        [
+            "talk \"meet\", reply 1: kind \"shout\" is not one of details, seek, carry",
+            "talk \"meet\", reply 1 holds 15 words; a reply holds 14",
+            "talk \"meet\", reply 2 holds an ellipsis: a pause is a full stop",
+            "talk \"meet\", reply 3 says nothing: every reply has its words in \"say\"",
+        ]
+    );
+}
+
+#[test]
+fn a_reels_lines_may_run_past_a_scenes_eight_but_each_keeps_to_a_line() {
+    let lines: Vec<String> = (0..12).map(|_| "\"The Tithe came.\"".to_owned()).collect();
+    let reel = |who: &str, lines: &str| {
+        format!(
+            r#""reels": {{"world": {{"who": "{who}", "plates": [{{"picture": "chart", "seed": 1, "seconds": 6,
+            "from": [0.5, 0.5, 1], "to": [0.5, 0.5, 1.1], "lines": [{lines}]}}]}}}}"#
+        )
+    };
+    assert_eq!(
+        story_with(&reel("mate", &lines.join(","))),
+        Vec::<String>::new(),
+        "twelve in a row, by the owner's word"
+    );
+    let long = "\"one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen\"";
+    assert_eq!(
+        story_with(&reel("stranger", &format!("{long}, \"Wait \u{2014} there.\", \"\""))),
+        [
+            "reel \"world\" is told by \"stranger\", who is not a speaker in the cast with a voice",
+            "reel \"world\", plate 1, line 1 holds 15 words; a line holds 14",
+            "reel \"world\", plate 1, line 2 holds an em dash: a pause is a full stop",
+            "reel \"world\", plate 1, line 3 says nothing",
+        ]
+    );
+}
+
+#[test]
+fn a_reels_plates_are_pictures_timed_and_framed() {
+    let reel = |plates: &str| format!(r#""reels": {{"world": {{"who": "mate", "plates": {plates}}}}}"#);
+    assert_eq!(story_with(&reel("[]")), ["reel \"world\" shows no plates"]);
+    let bad = r#"[{"picture": "", "seed": 1.5, "seconds": 0, "from": [0.5, 0.5], "to": [0.5, 0.5, 0], "lines": []}]"#;
+    assert_eq!(
+        story_with(&reel(bad)),
+        [
+            "reel \"world\", plate 1 names no picture",
+            "reel \"world\", plate 1 has no whole seed",
+            "reel \"world\", plate 1 lasts no seconds",
+            "reel \"world\", plate 1: \"from\" is not [x, y, zoom] with the zoom above zero",
+            "reel \"world\", plate 1: \"to\" is not [x, y, zoom] with the zoom above zero",
+        ]
+    );
+}
+
+#[test]
+fn talks_and_reels_cannot_hold_the_prototype_key() {
+    let found = story_with(r#""talks": {"__proto__": {}}, "reels": {"__proto__": {}}"#);
+    assert_eq!(found, ["the talks cannot hold the key \"__proto__\"", "the reels cannot hold the key \"__proto__\""]);
+}
+
+/// The check's copy of a talk's shape stays the client's own (client/src/speech/talk.ts).
+#[test]
+fn the_reply_kinds_and_counts_are_the_talks() {
+    let talk = include_str!("../../../../client/src/speech/talk.ts");
+    let kinds = talk.split("REPLY_KINDS = [").nth(1).and_then(|rest| rest.split(']').next()).expect("REPLY_KINDS");
+    let listed: Vec<&str> = kinds.split(',').map(|kind| kind.trim().trim_matches('\'')).collect();
+    assert_eq!(listed, REPLY_KINDS);
+    assert!(talk.contains(&format!("LEAST_REPLIES = {LEAST_REPLIES};")));
+    assert!(talk.contains(&format!("MOST_REPLIES = {MOST_REPLIES};")));
+    assert!(talk.contains(&format!("kind === '{CARRY_ON}'")));
+}

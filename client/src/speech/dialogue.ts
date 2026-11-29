@@ -2,8 +2,9 @@
 // words, typed as they are heard. A speaker with no name is a voice from nowhere, its words alone in the middle of the
 // screen. Drawn by the game as a layer of its interface under every other, so the HUD, the menu and every window stand
 // over the words; a screen reader hears each line once it is typed whole. Once a line is typed and waits for a press, a
-// small prompt to continue stands in the box, naming the key or button bound to it. The pacing is the conversation's
-// (conversation.ts); this file shows it, sounds it, and hands it the press that moves it on.
+// small prompt to continue stands in the box, naming the key or button bound to it. A talk's last line may list the
+// player's replies under it instead (`replies.ts`), which Continue picks from as the arrows move it. The pacing is the
+// conversation's (conversation.ts); this file shows it, sounds it, and hands it the press that moves it on.
 import { TONES } from '../plus/tones.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node, Span } from '../ui/node.ts';
@@ -12,6 +13,7 @@ import type { Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
 import type { Cast, Line } from './cast.ts';
 import { Conversation } from './conversation.ts';
+import { type Reply, repliesHeard, repliesNode, replyId, replyKey } from './replies.ts';
 import { speakSyllable } from './voice.ts';
 
 /** Where speech is heard: the game's world sound, or null while sound sleeps or is silenced, when words still show. */
@@ -64,6 +66,12 @@ export function continueDialogue(): void {
   [...liveBoxes].find((box) => box.takesPresses)?.advance();
 }
 
+/** Whether a box lists the player's replies now, which the pointer picks among and the keys and the pad walk. */
+export const dialogueChoosing = (): boolean => [...liveBoxes].some((box) => box.choosing);
+
+/** A key heard while a box lists replies (arrows, W and S, 1 to 4): theirs, true, where it moved or picked one. */
+export const chooseReplyBy = (key: string): boolean => [...liveBoxes].some((box) => box.key(key));
+
 /** The prompt to continue under a typed line that waits: the cap of the key or button bound to it, then its word. */
 const promptNode = (cap: Child): Node => ({
   gap: 8,
@@ -73,13 +81,15 @@ const promptNode = (cap: Child): Node => ({
 
 /** The box for `name`'s words, their name in `colour` (the kit's brass for none), or the voice from nowhere's words
  *  alone for a speaker with no name, in a view `width` wide; `prompt`, the key's cap, once the line waits for it: at
- *  the right of the name's band, or under the voice from nowhere's words, as faint as they are. */
+ *  the right of the name's band, or under the voice from nowhere's words, as faint as they are; `below`, the player's
+ *  replies (`replies.ts`), under the words. */
 export function dialogueNode(
   name: string,
   words: readonly Span[],
   width: number,
   colour: string | null = null,
   prompt: Child = null,
+  below: Child = null,
 ): Node {
   if (name === '')
     return {
@@ -94,6 +104,7 @@ export function dialogueNode(
           width: 'grow',
           text: { words, size: 2, leading: 33, colour: TONES.wordDim, edge: 'halo', align: 'center' },
         },
+        below,
         prompt && promptNode(prompt),
       ],
     };
@@ -130,6 +141,7 @@ export function dialogueNode(
         minHeight: 66,
         children: [{ width: 'grow', text: { words, size: 2, leading: 33, edge: 'shadow', edgeColour: TONES.outline } }],
       },
+      below,
     ],
   };
 }
@@ -146,6 +158,12 @@ export class DialogueBox {
   private told = '';
   private onLine: ((line: Line, index: number) => void) | undefined;
   private resolve: (() => void) | null = null;
+  /** The player's replies listed under the last line, the one chosen, what hears the pick, and the row the pointer
+   *  was last over, so a pointer at rest leaves the keys' choice be. */
+  private replies: readonly Reply[] = [];
+  private focus = 0;
+  private onPick: ((index: number) => void) | null = null;
+  private hovered: number | null = null;
   /** The cap of the key or button that moves a line on, as the player last played, for the prompt. */
   private readonly promptCap: () => Child;
 
@@ -171,14 +189,65 @@ export class DialogueBox {
     cast: Cast,
     options: { auto?: boolean; onLine?: (line: Line, index: number) => void } = {},
   ): Promise<void> {
+    return this.start(lines, cast, options, [], null);
+  }
+
+  /** Plays the lines as `play` does, then lists `replies` under the last once it is typed, as it waits under either
+   *  pace; resolves with the reply the player picks, or null if the box was skipped first. */
+  choose(
+    lines: readonly Line[],
+    cast: Cast,
+    replies: readonly Reply[],
+    options: { auto?: boolean; onLine?: (line: Line, index: number) => void } = {},
+  ): Promise<number | null> {
+    let picked: number | null = null;
+    return this.start(lines, cast, options, replies, (index) => (picked = index)).then(() => picked);
+  }
+
+  private start(
+    lines: readonly Line[],
+    cast: Cast,
+    options: { auto?: boolean; onLine?: (line: Line, index: number) => void },
+    replies: readonly Reply[],
+    onPick: ((index: number) => void) | null,
+  ): Promise<void> {
     this.skip();
-    this.talk = new Conversation(lines, cast, options.auto ?? false);
+    this.talk = new Conversation(lines, cast, options.auto ?? false, replies.length > 0);
     this.cast = cast;
     this.onLine = options.onLine;
     this.shownIndex = -1;
+    this.replies = replies;
+    this.focus = Math.max(
+      0,
+      replies.findIndex((reply) => !reply.asked),
+    );
+    this.onPick = onPick;
     const done = new Promise<void>((resolve) => (this.resolve = resolve));
     this.show();
     return done;
+  }
+
+  /** Whether the player's replies are listed now, waiting for a pick. */
+  get choosing(): boolean {
+    return this.talk?.choosing ?? false;
+  }
+
+  /** A key while the replies are listed: the arrows or W and S move the choice, a number picks; true where it was
+   *  theirs. */
+  key(key: string): boolean {
+    const does = this.choosing ? replyKey(key, this.replies.length) : null;
+    if (!does) return false;
+    if ('pick' in does) this.pick(does.pick);
+    else this.focus = Math.min(this.replies.length - 1, Math.max(0, this.focus + does.move));
+    return true;
+  }
+
+  /** The player picks reply `index`: the box ends, its promise answering it. */
+  private pick(index: number): void {
+    const onPick = this.onPick;
+    this.onPick = null;
+    onPick?.(index);
+    this.skip();
   }
 
   /** A fight begun while its lines are said: from now they move on by themselves and take no press. */
@@ -189,6 +258,7 @@ export class DialogueBox {
 
   /** A press: finishes the typing, or moves to the next line. */
   advance(): void {
+    if (this.choosing) return this.pick(this.focus);
     this.talk?.advance();
     this.show();
   }
@@ -197,6 +267,9 @@ export class DialogueBox {
   skip(): void {
     this.talk = null;
     this.told = '';
+    this.replies = [];
+    this.onPick = null;
+    this.hovered = null;
     shownBoxes.delete(this);
     const resolve = this.resolve;
     this.resolve = null;
@@ -225,9 +298,23 @@ export class DialogueBox {
   node(ui: Interface): Child {
     const talk = this.talk;
     if (!talk?.line) return null;
+    const choosing = talk.choosing;
+    if (choosing) {
+      const over = this.replies.findIndex((_reply, index) => ui.hovered(replyId(index)));
+      if (over >= 0 && over !== this.hovered) this.focus = over;
+      this.hovered = over >= 0 ? over : null;
+      const clicked = this.replies.findIndex((_reply, index) => ui.clicked(replyId(index)));
+      if (clicked >= 0) {
+        this.pick(clicked);
+        return null;
+      }
+    }
     const words = typedSpans(talk.typing.visible, talk.typing.hidden);
-    const box = dialogueNode(this.name, words, ui.size.width, this.colour, talk.waits ? this.promptCap() : null);
-    return { width: 'grow', height: 'grow', through: true, children: [box] };
+    const prompt = talk.waits && !choosing ? this.promptCap() : null;
+    const below = choosing && repliesNode(this.replies, this.focus);
+    const box = dialogueNode(this.name, words, ui.size.width, this.colour, prompt, below);
+    // Listing replies, the box takes the pointer, so a click on it never falls through to the world.
+    return { width: 'grow', height: 'grow', through: !choosing, children: [box] };
   }
 
   /** Brings the box up to the conversation: a new line's speaker, the line told once typed whole, or the end. */
@@ -249,7 +336,8 @@ export class DialogueBox {
       if (this.talk !== talk) return;
     }
     // Read aloud whole, not letter by letter as the words type.
-    const whole = talk.typing.done ? `${this.name === '' ? '' : `${this.name}: `}${talk.typing.text}` : '';
+    const said = talk.typing.done ? `${this.name === '' ? '' : `${this.name}: `}${talk.typing.text}` : '';
+    const whole = said && talk.choosing ? `${said} ${repliesHeard(this.replies)}` : said;
     if (whole !== this.told) {
       this.told = whole;
       if (whole) announce(whole);

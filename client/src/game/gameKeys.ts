@@ -17,7 +17,7 @@ import type { SeaLandings } from './seaLandings.ts';
 import type { StoryHost } from './prologue/host.ts';
 import { deckKey, fightAsk } from './seaWord.ts';
 import { chatOpen, openChat, socialUp } from './social/social.ts';
-import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
+import { chooseReplyBy, continueDialogue, dialogueChoosing, dialogueWaits } from '../speech/dialogue.ts';
 
 /** What the controls reach: the game as it plays, its input, interface and display, the story, and its deeds. */
 export interface Controlled {
@@ -86,7 +86,8 @@ export function withoutTaken(frame: InputFrame): InputFrame {
  *  click is the line's. A locked pointer's click is heard in the frame, as any button's press is. */
 export function clickedOnLine(locked: boolean): boolean {
   if (locked || !dialogueWaits()) return false;
-  if (BINDS.now.continue.keys.includes('mouse0')) continueDialogue();
+  // Off a talk's replies a click picks none: only a click on a reply does (`dialogue.ts`).
+  if (BINDS.now.continue.keys.includes('mouse0') && !dialogueChoosing()) continueDialogue();
   return true;
 }
 
@@ -170,6 +171,8 @@ export function listenForControls(game: Controlled): void {
     // goes on turning or panning it, but never shuts it again.
     if (DUNGEON_MAP.key(key, event.repeat ? [] : BINDS.now.landMap.keys)) return;
     if (event.repeat) return;
+    // A talk's replies listed, the arrows, W and S and the numbers are theirs.
+    if (chooseReplyBy(key)) return;
     const continues = BINDS.now.continue.keys.includes(key);
     if (continues && dialogueWaits()) return;
     if (playing.flow.mode === 'story') return void story?.key(key, true);
@@ -185,6 +188,9 @@ export function listenForControls(game: Controlled): void {
   input.onPad((pressed, buttons) => {
     // A button being bound in the sheet is the sheet's alone.
     if (hud.controls.rebinding.slot) return;
+    // A talk's replies listed, the D-pad's up and down walk them, and do nothing else.
+    const way = buttons.has('Up') ? 'arrowup' : buttons.has('Down') ? 'arrowdown' : '';
+    if (way && chooseReplyBy(way)) return;
     const waits = dialogueWaits() && pressed.has('continue');
     const welcome = playing.after.holding;
     if (welcome && !waits && pressed.has('continue')) playing.after.press();

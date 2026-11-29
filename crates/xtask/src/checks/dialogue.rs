@@ -21,6 +21,11 @@ const LINE_WORDS: usize = 14;
 const BARK_WORDS: usize = 4;
 const TURN_LINES: usize = 2;
 const SCENE_LINES: usize = 8;
+/// A talk's replies (client/src/speech/talk.ts): how many, their kinds, and the kind of the one that ends the talk.
+const LEAST_REPLIES: usize = 2;
+const MOST_REPLIES: usize = 4;
+const REPLY_KINDS: [&str; 3] = ["details", "seek", "carry"];
+const CARRY_ON: &str = "carry";
 
 /// What the speech system reads (client/src/speech/cast.ts), so the check refuses all it would refuse: a story it
 /// cannot read would not start at all. The emotes it knows, a voice's numbers (all but the spread above zero), and
@@ -135,14 +140,123 @@ fn check_line(at: &str, line: &Value, speakers: &[String]) -> Vec<String> {
         found.push(format!("{at} says nothing: every line has its words in \"say\""));
         return found;
     };
-    let (words, most) = (said.split_whitespace().count(), if bark { BARK_WORDS } else { LINE_WORDS });
+    let (kind, most) = if bark { ("a bark", BARK_WORDS) } else { ("a line", LINE_WORDS) };
+    found.extend(check_words(at, said, kind, most));
+    found
+}
+
+/// Words said or shown held to the rule: `most` words at most (`kind` names what holds them), and no dash or ellipsis.
+fn check_words(at: &str, said: &str, kind: &str, most: usize) -> Vec<String> {
+    let mut found = Vec::new();
+    let words = said.split_whitespace().count();
     if words > most {
-        let kind = if bark { "a bark" } else { "a line" };
         found.push(format!("{at} holds {words} words; {kind} holds {most}"));
     }
     for (mark, name) in BANNED {
         if said.contains(mark) {
             found.push(format!("{at} holds {name}: a pause is a full stop"));
+        }
+    }
+    found
+}
+
+/// The words of `value`, when it holds any but spaces.
+fn words_of(value: Option<&Value>) -> Option<&str> {
+    value.and_then(Value::as_str).filter(|said| !said.trim_matches(blank).is_empty())
+}
+
+/// A talk as the client plays it (client/src/speech/talk.ts): an optional reel first, the scene that asks, then 2 to 4
+/// replies, the player's choices, never voiced, each answered by a scene; the one that ends the talk, carry on, last.
+fn check_talk(key: &str, talk: &Value, scenes: &BTreeMap<String, &Value>, reels: &[&String]) -> Vec<String> {
+    let at = format!("talk \"{key}\"");
+    let mut found = Vec::new();
+    if let Some(reel) = talk.get("reel") {
+        let reel = reel.as_str().unwrap_or_default();
+        if !reels.iter().any(|known| *known == reel) {
+            found.push(format!("{at} plays the reel \"{reel}\", which no story holds"));
+        }
+    }
+    let ask = talk.get("ask").and_then(Value::as_str).unwrap_or_default();
+    if !scenes.contains_key(ask) {
+        found.push(format!("{at} asks with the scene \"{ask}\", which no story holds"));
+    }
+    let replies = talk.get("replies").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    if !(LEAST_REPLIES..=MOST_REPLIES).contains(&replies.len()) {
+        found.push(format!("{at} lists {} replies; a talk lists {LEAST_REPLIES} to {MOST_REPLIES}", replies.len()));
+    }
+    let ends = |reply: &Value| reply.get("ends").and_then(Value::as_bool) == Some(true);
+    if replies.iter().filter(|reply| ends(reply)).count() != 1 || !replies.last().is_some_and(ends) {
+        found.push(format!("{at}: the one reply that ends it, carry on, is listed last"));
+    }
+    for (index, reply) in replies.iter().enumerate() {
+        let at = format!("{at}, reply {}", index + 1);
+        if !reply.is_object() {
+            found.push(format!("{at} is not an object"));
+            continue;
+        }
+        let kind = reply.get("kind").and_then(Value::as_str).unwrap_or_default();
+        if !REPLY_KINDS.contains(&kind) {
+            found.push(format!("{at}: kind \"{kind}\" is not one of {}", REPLY_KINDS.join(", ")));
+        } else if (kind == CARRY_ON) != ends(reply) {
+            found.push(format!("{at}: only the reply that ends the talk is \"{CARRY_ON}\""));
+        }
+        match words_of(reply.get("say")) {
+            Some(said) => found.extend(check_words(&at, said, "a reply", LINE_WORDS)),
+            None => found.push(format!("{at} says nothing: every reply has its words in \"say\"")),
+        }
+        let scene = reply.get("scene").and_then(Value::as_str).unwrap_or_default();
+        if !scenes.contains_key(scene) {
+            found.push(format!("{at} answers with the scene \"{scene}\", which no story holds"));
+        }
+    }
+    found
+}
+
+/// Whether `value` frames a plate as `[x, y, zoom]`, the zoom above zero.
+fn framed(value: Option<&Value>) -> bool {
+    match value.and_then(Value::as_array).map(Vec::as_slice) {
+        Some([x, y, zoom]) => x.is_number() && y.is_number() && zoom.as_f64().is_some_and(|zoom| zoom > 0.0),
+        _ => false,
+    }
+}
+
+/// A reel, the pictures a talk may play first: told by one voiced speaker, plate after plate, each a picture, its seed,
+/// its seconds, the frame it pans from and to, and the lines heard over it. By the owner's word its lines may run past
+/// a scene's 8 and a turn's 2; each still keeps to a line's words and marks.
+fn check_reel(key: &str, reel: &Value, speakers: &[String]) -> Vec<String> {
+    let at = format!("reel \"{key}\"");
+    let mut found = Vec::new();
+    let who = reel.get("who").and_then(Value::as_str).unwrap_or_default();
+    if !speakers.iter().any(|speaker| speaker == who) {
+        found.push(format!("{at} is told by \"{who}\", who is not a speaker in the cast with a voice"));
+    }
+    let plates = reel.get("plates").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    if plates.is_empty() {
+        found.push(format!("{at} shows no plates"));
+    }
+    for (index, plate) in plates.iter().enumerate() {
+        let at = format!("{at}, plate {}", index + 1);
+        if words_of(plate.get("picture")).is_none() {
+            found.push(format!("{at} names no picture"));
+        }
+        if plate.get("seed").and_then(Value::as_u64).is_none() {
+            found.push(format!("{at} has no whole seed"));
+        }
+        if !plate.get("seconds").and_then(Value::as_f64).is_some_and(|seconds| seconds > 0.0) {
+            found.push(format!("{at} lasts no seconds"));
+        }
+        for end in ["from", "to"] {
+            if !framed(plate.get(end)) {
+                found.push(format!("{at}: \"{end}\" is not [x, y, zoom] with the zoom above zero"));
+            }
+        }
+        let lines = plate.get("lines").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+        for (place, line) in lines.iter().enumerate() {
+            let at = format!("{at}, line {}", place + 1);
+            match words_of(Some(line)) {
+                Some(said) => found.extend(check_words(&at, said, "a line", LINE_WORDS)),
+                None => found.push(format!("{at} says nothing")),
+            }
         }
     }
     found
@@ -172,7 +286,7 @@ fn check_scene(file: &str, scene: &str, lines: &Value, speakers: &[String]) -> V
 }
 
 /// Every scene in the story's files keeps to the Dialogue rule's numbers and marks, spoken by a voiced speaker, and
-/// the cast and scenes are all the speech system can read.
+/// the cast and scenes are all the speech system can read; each talk names scenes and a reel the story holds.
 pub fn check(files: &[(String, String)]) -> Vec<Problem> {
     let parsed: Vec<(&str, Result<Value, String>)> = files
         .iter()
@@ -190,6 +304,8 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
         None => Vec::new(),
     };
     let mut named = BTreeMap::new();
+    let (mut talks, mut reels) = (Vec::new(), Vec::new());
+    let empty = Map::new();
     for (path, value) in &parsed {
         let value = match value {
             Ok(value) => value,
@@ -215,6 +331,23 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
             found.extend(check_scene(path, scene, lines, &speakers));
             named.insert(scene.clone(), lines);
         }
+        for part in ["talks", "reels"] {
+            let held = value.get(part).and_then(Value::as_object).unwrap_or(&empty);
+            if held.contains_key(PROTOTYPE_KEY) {
+                found.push(problem(path, format!("the {part} cannot hold the key \"{PROTOTYPE_KEY}\"")));
+            }
+            for (key, each) in held.iter().filter(|(key, _)| *key != PROTOTYPE_KEY) {
+                if part == "reels" {
+                    found.extend(check_reel(key, each, &speakers).into_iter().map(|message| problem(path, message)));
+                    reels.push(key);
+                } else {
+                    talks.push((*path, key, each));
+                }
+            }
+        }
+    }
+    for (path, key, talk) in talks {
+        found.extend(check_talk(key, talk, &named, &reels).into_iter().map(|message| problem(path, message)));
     }
     if let Some((_, text)) = files.iter().find(|(path, _)| path == QUESTS) {
         match serde_json::from_str::<Value>(text) {
