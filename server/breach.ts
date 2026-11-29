@@ -251,7 +251,8 @@ export function breachHeard(room: RoomDoor, kind: 'opened' | 'inside', text: str
 
 /** A room's opening, its Breach (`breach`, once made) given back what it kept as the room opens: whether it opened.
  *  One that did not open is let go (`failed`), as nothing opened is lost by asking again; one whose WebAssembly
- *  trapped cannot be trusted again, so `trapped` lets the whole object go first. */
+ *  trapped, or ran out of stack (V8's `RangeError`), cannot be trusted again, so `trapped` lets the whole object go
+ *  first. */
 export async function restoring(
   opening: Promise<boolean>,
   breach: () => Breach | null,
@@ -259,7 +260,7 @@ export async function restoring(
   trapped: () => void = () => undefined,
 ): Promise<boolean> {
   const opened = await opening.catch((error: unknown) => {
-    if (error instanceof WebAssembly.RuntimeError) trapped();
+    if (error instanceof WebAssembly.RuntimeError || error instanceof RangeError) trapped();
     return false;
   });
   if (opened) await breach()?.restore();

@@ -344,8 +344,10 @@ test('a room whose WebAssembly trapped as it opened lets its object go; one that
       () => told.push('trapped'),
     );
   assert.equal(await open(new WebAssembly.RuntimeError('unreachable')), false);
+  // Its stack run out, as V8 throws a WebAssembly call's that overflows.
+  assert.equal(await open(new RangeError('Maximum call stack size exceeded')), false);
   assert.equal(await open(new Error('no file')), false);
-  assert.deepEqual(told, ['trapped', 'again', 'again']);
+  assert.deepEqual(told, ['trapped', 'again', 'trapped', 'again', 'again']);
 });
 
 test('the room module keeps a run’s checkpoint and gives it back to a run opened afresh, never a gate’s runs', async () => {
