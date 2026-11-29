@@ -3,7 +3,7 @@
 // from the light in hatching that runs down the cloth. Small on a quay, they are a few strokes that still read as
 // people; near, a face is there, its eyes in shadow.
 import { between, type Colour, darker, INK, type Ink2D, type Point, type Random, wash } from '../inkKit.ts';
-import { contour, ellipseArc, follow, lay, rowsBetween, strokes } from '../inkForm.ts';
+import { contour, ellipseArc, follow, lay, rim, rowsBetween, strokes } from '../inkForm.ts';
 import { smoothed } from '../shapes.ts';
 import { knockOut } from './scenery.ts';
 
@@ -26,6 +26,11 @@ export interface PersonAsked {
   readonly hat?: boolean;
   /** Its skin: a face and hands in the light, or dark against one. */
   readonly skin?: Colour;
+  /** The light's rim along the edges turned to it, when it stands against the light; a glint in its eyes; an arm not
+   *  drawn (0 its left, 1 its right), where something else has taken its place. */
+  readonly rim?: Colour;
+  readonly eyes?: Colour;
+  readonly without?: 0 | 1;
 }
 
 export interface DrawnPerson {
@@ -84,7 +89,8 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
   ];
   const hips = up(0.5);
   const hemDrop = dress === 'jacket' ? 0.4 : dress === 'cloak' ? 0.1 : 0.2;
-  const hemHalf = tall * (dress === 'jacket' ? 0.12 : dress === 'cloak' ? 0.19 : 0.17) * broad;
+  const hemHalf =
+    tall * (dress === 'jacket' ? 0.125 : dress === 'cloak' ? 0.18 : dress === 'skirt' ? 0.17 : 0.145) * broad;
   const hem = up(hemDrop);
   // The legs under the hem, the feet turned the way it faces.
   const legs: Point[][] = [];
@@ -113,12 +119,12 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
       [neck[0], neck[1] - (dress === 'cloak' ? tall * 0.1 : 0)],
       [shoulders[1][0] - tall * 0.03, shoulders[1][1] - tall * 0.02],
       [shoulders[1][0] + tall * 0.01, shoulders[1][1] + tall * 0.01],
-      [hips[0] + tall * 0.1 * broad, hips[1]],
+      [hips[0] + tall * 0.125 * broad, hips[1]],
       [hem[0] + hemHalf, hem[1]],
       [hem[0] + hemHalf * 0.3, hem[1] + tall * 0.012],
       [hem[0] - hemHalf * 0.3, hem[1] - tall * 0.005],
       [hem[0] - hemHalf, hem[1]],
-      [hips[0] - tall * 0.1 * broad, hips[1]],
+      [hips[0] - tall * 0.125 * broad, hips[1]],
     ],
     1,
   );
@@ -190,9 +196,32 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
   follow(context, downs, random, {
     width: Math.max(0.5, tall * 0.006),
     colour: ink,
-    alpha: 0.75,
-    density: (x) => shade(x),
+    alpha: 0.85,
+    density: (x) => 0.25 + shade(x) * 0.75,
   });
+  lay(context, body, random, {
+    angle: 1.25,
+    spacing: Math.max(1.3, tall * 0.008),
+    colour: ink,
+    alpha: 0.6,
+    density: (x, y) => shade(x) * (0.5 + ((y - neck[1]) / (hem[1] - neck[1])) * 0.5),
+    cross: [2.4],
+  });
+  // The deep folds: long S-curves of shadow hanging from the shoulders and the belt to the hem.
+  if (tall > 60) {
+    const deep: Point[][] = [];
+    for (let fold = 0; fold < 4; fold++) {
+      const start = between(random, -0.7, 0.7);
+      deep.push(
+        Array.from({ length: 8 }, (_none, step): Point => {
+          const down = step / 7;
+          const half = shoulderHalf + (hemHalf - shoulderHalf) * (0.4 + down * 0.6);
+          return [neck[0] + (start + Math.sin(down * 3 + fold) * 0.08) * half, hips[1] + (hem[1] - hips[1]) * down];
+        }),
+      );
+    }
+    strokes(context, deep, Math.max(0.8, tall * 0.012), { colour: ink, alpha: 0.7 });
+  }
   if (tall > 60)
     follow(context, folds, random, {
       width: Math.max(0.4, tall * 0.004),
@@ -219,6 +248,7 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
       ? [shoulder[0] + way * tall * 0.1, shoulder[1] - tall * 0.06]
       : [shoulder[0] + way * tall * 0.035 + side * tall * 0.03, (shoulder[1] + hand[1]) / 2 + tall * 0.02];
     hands[index] = hand;
+    if (asked.without === index) continue;
     // An arm on the far side of a body turned away is hidden by it.
     if (side !== 0 && way !== side && !raised) continue;
     const arm = limb(shoulder, elbow, hand, tall * 0.068);
@@ -236,6 +266,7 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
         alpha: 0.5,
       });
     contour(context, arm, Math.max(0.6, tall * 0.008), light, random, { colour: ink });
+    if (asked.rim) rim(context, arm, Math.max(0.5, tall * 0.0035), light, asked.rim, 0.6);
     // The hand: a palm and, near enough to see, its fingers and thumb.
     const palm = ellipseArc(hand, tall * 0.022, tall * 0.03, 0, Math.PI * 2, 12);
     knockOut(context, palm);
@@ -262,6 +293,7 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
   }
   contour(context, body, Math.max(0.7, tall * 0.011), light, random, { colour: ink });
   for (const leg of legs) contour(context, leg, Math.max(0.5, tall * 0.008), light, random, { colour: ink });
+  if (asked.rim) rim(context, body, Math.max(0.6, tall * 0.004), light, asked.rim, 0.6);
   // The head: a skull on its neck, the face to the eye or turned, its hair or hood or hat.
   const neckShape: Point[] = [
     [neck[0] - tall * 0.022, neck[1] + tall * 0.03],
@@ -270,7 +302,7 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
     [neck[0] + tall * 0.022, neck[1] + tall * 0.03],
   ];
   knockOut(context, neckShape);
-  wash(context, neckShape, darker(skin, 0.15), random, { alpha: 0.9, layers: 1, grains: 0, edge: 0 });
+  wash(context, neckShape, darker(skin, 0.4), random, { alpha: 0.9, layers: 1, grains: 0, edge: 0 });
   const skull = ellipseArc(head, headSize * 0.82, headSize, 0, Math.PI * 2, 22);
   knockOut(context, skull);
   wash(context, skull, skin, random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.4 });
@@ -356,6 +388,22 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
     for (const eye of eyes) {
       const hollow = ellipseArc(eye, headSize * 0.2, headSize * 0.12, 0, Math.PI * 2, 10);
       wash(context, hollow, [40, 28, 22], random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.2 });
+      if (asked.eyes)
+        strokes(
+          context,
+          [
+            [
+              [eye[0] - headSize * 0.03, eye[1]],
+              [eye[0] + headSize * 0.03, eye[1]],
+            ],
+          ],
+          headSize * 0.08,
+          {
+            colour: asked.eyes,
+            alpha: 0.95,
+            mode: 'source-over',
+          },
+        );
     }
     const nose: Point = [head[0] + side * headSize * 0.8, head[1] + headSize * 0.35];
     strokes(
@@ -376,6 +424,7 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
     );
   }
   contour(context, skull, Math.max(0.6, tall * 0.009), light, random, { colour: ink });
+  if (asked.rim) rim(context, skull, Math.max(0.5, tall * 0.0035), light, asked.rim, 0.6);
   return { head, headSize, shoulders, hands, hips, body };
 }
 

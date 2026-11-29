@@ -143,15 +143,28 @@ function overgrown(
   growth: number,
   light: Point,
   random: Random,
+  armless: boolean,
 ): void {
   const [leftShoulder, rightShoulder] = drawn.shoulders;
+  // An arm the crystal has taken: shards along where it hung, each grown out of the last, the hand gone to a cluster.
+  if (armless) {
+    const hand = drawn.hands[1];
+    for (let step = 0; step < 5; step++) {
+      const share = step / 4;
+      const root: Point = [
+        rightShoulder[0] + (hand[0] - rightShoulder[0]) * share,
+        rightShoulder[1] + (hand[1] - rightShoulder[1]) * share,
+      ];
+      cluster(context, root, tall * (0.12 + share * 0.1), 0.3 + share * 0.9, 3, light, random, step === 4 ? 0.3 : 0);
+    }
+  }
   const roots: [Point, number, number][] = [
     [rightShoulder, -1.2, 0.35],
-    [drawn.hands[1], 0.4, 0.28],
     [drawn.hips, 0.2, 0.3],
     [[drawn.hips[0], drawn.hips[1] + tall * 0.3], 0.9, 0.3],
     [[drawn.head[0] + drawn.headSize * 0.6, drawn.head[1]], -1.0, 0.25],
     [leftShoulder, -2.2, 0.22],
+    [drawn.hands[0], 1.8, 0.18],
   ];
   for (const [index, [root, angle, size]] of roots.entries()) {
     if (index / roots.length > growth) break;
@@ -174,6 +187,13 @@ function overgrown(
     light,
     random,
   );
+}
+
+/** The crystal grown out of a person's back, rising over their shoulder: drawn before them, so they stand in front of
+ *  it, from where their shoulders will be for a person `tall` standing at `foot`. */
+function grownBehind(context: Ink2D, foot: Point, tall: number, light: Point, random: Random): void {
+  const back: Point = [foot[0] + tall * 0.06, foot[1] - tall * 0.7];
+  cluster(context, back, tall * 0.42, -1.75 + between(random, -0.3, 0.3), 5, light, random, 0.3);
 }
 
 export function drawChanged(layers: PlateLayers, width: number, height: number, seed: number): void {
@@ -359,27 +379,50 @@ export function drawChanged(layers: PlateLayers, width: number, height: number, 
     [0.5, 0.56, 'back', 0.5, 'hang', 'coat'],
     [0.4, 0.6, 'left', 0.6, 'raise', 'skirt'],
     [0.58, 0.63, 'right', 0.7, 'hang', 'cloak'],
+    [0.46, 0.68, 'front', 0.4, 'hang', 'skirt'],
     [0.33, 0.78, 'back', 0.85, 'carry', 'jacket'],
+    [0.6, 0.74, 'left', 0.55, 'raise', 'coat'],
     [0.72, 0.97, 'front', 0.75, 'hang', 'coat'],
   ];
-  for (const [x, y, facing, growth, arms, dress] of standing) {
+  for (const [index, [x, y, facing, growth, arms, dress]] of standing.entries()) {
     const foot: Point = [width * x, height * y];
     const tall = height * 0.66 * ((foot[1] - vanish[1]) / (height - vanish[1]));
-    // Their shadows, long on the setts toward the eye, and the red the crystal casts round them.
+    const nearest = index === standing.length - 1;
+    const cast = Math.min(tall * 0.55, height * 1.15 - foot[1]);
+    // Their shadows thrown long down the setts toward the eye from the light behind them, and the red the crystal
+    // casts on the stones round their feet.
     wash(
       context,
-      ellipseArc([foot[0] + tall * 0.12, foot[1] + tall * 0.03], tall * 0.3, tall * 0.05, 0, Math.PI * 2),
+      [
+        [foot[0] - tall * 0.08, foot[1]],
+        [foot[0] + tall * 0.08, foot[1]],
+        [foot[0] + (foot[0] - light[0]) * 0.25 + tall * 0.18, foot[1] + cast],
+        [foot[0] + (foot[0] - light[0]) * 0.25 - tall * 0.12, foot[1] + cast],
+      ],
       INK,
       random,
-      { alpha: 0.6, layers: 1, grains: 0, edge: 0 },
+      { alpha: 0.55, layers: 1, grains: 0, edge: 0, fade: [foot, [foot[0], foot[1] + cast]] },
     );
-    lightPool(context, [foot[0], foot[1] - tall * 0.3], tall * 0.6, [150, 36, 40], 0.35, 1);
+    lightPool(context, [foot[0], foot[1] - tall * 0.2], tall * 0.7, [150, 36, 40], 0.35, 0.5);
+    if (growth > 0.6) grownBehind(context, foot, tall, light, random);
     const drawn = person(
       context,
-      { foot, tall, facing, arms, dress, light, cloth: [76, 72, 68], skin: [150, 140, 128], lean: 0 },
+      {
+        foot,
+        tall,
+        facing,
+        arms,
+        dress,
+        light,
+        cloth: [54, 52, 50],
+        skin: [92, 84, 78],
+        lean: 0,
+        rim: [170, 164, 150],
+        ...(nearest ? { eyes: [200, 70, 64] as const, without: 1 as const } : {}),
+      },
       random,
     );
-    overgrown(context, drawn, tall, growth, light, random);
+    overgrown(context, drawn, tall, growth, light, random, nearest);
   }
   context = layers.near;
   // A broken doorway at the left near the eye, its jamb and a fallen lintel; rubble and a cluster at the right.

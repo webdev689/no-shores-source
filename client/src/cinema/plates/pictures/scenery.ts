@@ -387,62 +387,67 @@ export function cloudBank(
   glow: Colour,
   random: Random,
 ): void {
-  const lobes = 4 + Math.floor(random() * 4);
+  const lobes = 5 + Math.floor(random() * 5);
   const tops: Point[] = [];
   for (let lobe = 0; lobe <= lobes; lobe++) {
     const share = lobe / lobes;
-    const rise = thick * Math.sin(share * Math.PI) * between(random, 0.5, 1.1);
+    const rise = thick * Math.sin(share * Math.PI) ** 0.7 * between(random, 0.4, 1.1);
     tops.push([spot[0] + long * share, spot[1] - rise]);
   }
+  // Each lobe its own size, flattened, so the bank heaps unevenly rather than in a row of scallops.
+  const sizes = tops.slice(1).map((to, lobe) => {
+    const from = tops[lobe] as Point;
+    return {
+      middle: [(from[0] + to[0]) / 2, Math.min(from[1], to[1])] as Point,
+      radius: Math.max(4, (to[0] - from[0]) * between(random, 0.5, 1.15)),
+    };
+  });
   const outline: Point[] = [];
-  for (let lobe = 0; lobe < lobes; lobe++) {
-    const [from, to] = [tops[lobe] as Point, tops[lobe + 1] as Point];
-    const middle: Point = [(from[0] + to[0]) / 2, Math.min(from[1], to[1])];
-    const radius = Math.max(4, (to[0] - from[0]) * 0.6);
+  for (const { middle, radius } of sizes)
     for (let step = 0; step <= 6; step++) {
       const angle = Math.PI + (step / 6) * Math.PI;
-      outline.push([middle[0] + Math.cos(angle) * radius, middle[1] + Math.sin(angle) * radius * 0.7]);
+      outline.push([middle[0] + Math.cos(angle) * radius, middle[1] + Math.sin(angle) * radius * 0.55]);
     }
-  }
-  outline.push([spot[0] + long, spot[1]], [spot[0] + long * 0.5, spot[1] + thick * 0.15], spot);
-  wash(context, outline, colour, random, { alpha: 0.85, layers: 2, grains: 2, edge: 0.7 });
+  outline.push([spot[0] + long, spot[1]], [spot[0] + long * 0.5, spot[1] + thick * 0.12], spot);
+  wash(context, outline, colour, random, { alpha: 0.85, layers: 2, grains: 2, edge: 0.6 });
+  // Its underside dragged out in dry brush, its body hatched along its length.
   dryBrush(
     context,
     [spot, [spot[0] + long * 0.5, spot[1] + thick * 0.1], [spot[0] + long, spot[1]]],
-    thick * 0.5,
+    thick * 0.45,
     random,
     {
       colour: darker(colour, 0.4),
       alpha: 0.7,
-      dryness: 0.6,
+      dryness: 0.65,
     },
   );
-  // Each lobe's round hatched toward its shadowed side, and the rim toward the light lit.
+  const streaks: Point[][] = [];
+  for (let streak = 0; streak < 5; streak++) {
+    const y = spot[1] - thick * between(random, 0.05, 0.6);
+    const from = spot[0] + long * between(random, 0, 0.4);
+    streaks.push([
+      [from, y],
+      [from + long * between(random, 0.3, 0.6), y + between(random, -1, 1) * thick * 0.05],
+    ]);
+  }
+  strokes(context, streaks, Math.max(0.5, thick * 0.03), { colour: darker(colour, 0.6), alpha: 0.35 });
+  // Where it lies toward the light, a few of its lobes' edges caught, broken, never the whole rim.
   const above = light[1] < spot[1] - thick;
-  for (let lobe = 0; lobe < lobes; lobe++) {
-    const [from, to] = [tops[lobe] as Point, tops[lobe + 1] as Point];
-    const middle: Point = [(from[0] + to[0]) / 2, Math.min(from[1], to[1])];
-    const radius = Math.max(4, (to[0] - from[0]) * 0.6);
-    const arcs: Point[][] = [];
-    for (let ring = 0.5; ring < 1; ring += 0.16)
-      arcs.push(
-        Array.from({ length: 8 }, (_none, step): Point => {
-          const angle = Math.PI * (above ? 0.15 : 1.15) + (step / 7) * Math.PI * 0.7;
-          return [middle[0] + Math.cos(angle) * radius * ring, middle[1] + Math.sin(angle) * radius * ring * 0.7];
-        }),
-      );
-    strokes(context, arcs, Math.max(0.5, thick * 0.02), { colour: darker(colour, 0.6), alpha: 0.35 });
-    const near = Math.hypot(middle[0] - light[0], middle[1] - light[1]) < long * 1.4;
-    if (near)
+  if (Math.hypot(spot[0] + long / 2 - light[0], spot[1] - light[1]) < long * 1.6)
+    for (const { middle, radius } of sizes) {
+      if (random() < 0.45) continue;
+      const start = Math.PI * (above ? 1.15 : 0.15) + between(random, 0, 0.3) * Math.PI;
+      const sweep = between(random, 0.2, 0.45) * Math.PI;
       pen(
         context,
-        Array.from({ length: 7 }, (_none, step): Point => {
-          const angle = Math.PI * (above ? 1.1 : 0.1) + (step / 6) * Math.PI * 0.8;
-          return [middle[0] + Math.cos(angle) * radius * 0.98, middle[1] + Math.sin(angle) * radius * 0.69];
+        Array.from({ length: 6 }, (_none, step): Point => {
+          const angle = start + (step / 5) * sweep;
+          return [middle[0] + Math.cos(angle) * radius * 0.97, middle[1] + Math.sin(angle) * radius * 0.53];
         }),
-        Math.max(0.8, thick * 0.05),
+        Math.max(0.6, thick * 0.035),
         random,
-        { colour: glow, alpha: 0.7, mode: 'screen' },
+        { colour: glow, alpha: 0.5, mode: 'screen' },
       );
-  }
+    }
 }

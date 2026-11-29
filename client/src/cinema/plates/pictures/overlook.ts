@@ -20,7 +20,7 @@ import { contour, courses, ellipseArc, follow, lay, lightPool, solid, strokes } 
 import { paper } from '../inkPaper.ts';
 import { ridge, smoothed } from '../shapes.ts';
 import type { PlateLayers } from './layers.ts';
-import { inkedEdges, knockOut, lightOver, nightOver } from './scenery.ts';
+import { cloudBank, inkedEdges, knockOut, lightOver, nightOver } from './scenery.ts';
 import { drawShip } from './ships.ts';
 import { flames } from './fire.ts';
 import { LIT_WINDOW, tower } from './town.ts';
@@ -117,7 +117,7 @@ function terraces(
       left + (right - left) * (0.42 + (turn % 2 ? 0.08 : -0.06) + turn * 0.01),
       foot - ((foot - top) * turn) / 6,
     ]);
-  strokes(context, [stair], unit * 0.0025, { colour: [110, 84, 52], alpha: 0.6, mode: 'screen' });
+  strokes(context, [stair], unit * 0.002, { colour: [110, 84, 52], alpha: 0.3, mode: 'screen' });
   for (const lamp of stair) lightPool(context, lamp, unit * 0.025, [240, 190, 110], 0.6);
 }
 
@@ -163,24 +163,21 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
     },
   );
   lightPool(context, fire, unit * 0.9, GOLD, 0.45);
-  for (let bank = 0; bank < 18; bank++) {
-    const y = between(random, 0.04, 0.45) * height;
-    const x = between(random, -0.1, 1) * width;
-    const long = width * between(random, 0.12, 0.3);
-    const thick = height * between(random, 0.015, 0.04);
+  // Banks of night cloud, lit from beneath where the fire reaches them, long thin streaks of mist between.
+  for (let bank = 0; bank < 9; bank++) {
+    const y = between(random, 0.08, 0.42) * height;
+    const long = width * between(random, 0.16, 0.32);
+    const x = between(random, -0.1, 1.05 - long / width) * width;
+    cloudBank(context, [x, y], long, height * between(random, 0.03, 0.07), [30, 30, 36], fire, GOLD, random);
+  }
+  for (let streak = 0; streak < 10; streak++) {
+    const y = between(random, 0.1, 0.5) * height;
+    const x = between(random, -0.1, 0.9) * width;
     const line: Point[] = Array.from({ length: 7 }, (_none, step): Point => [
-      Math.min(width * 1.1, x + (long * step) / 6),
-      y + Math.sin(step + bank) * thick * 0.3,
+      Math.min(width * 1.1, x + step * width * 0.04),
+      y + Math.sin(step + streak) * height * 0.003,
     ]);
-    dryBrush(context, line, thick, random, { colour: [26, 26, 32], alpha: 0.75, dryness: 0.6 });
-    const near = Math.hypot(x + long / 2 - fire[0], y - fire[1]) < unit * 0.6;
-    if (near)
-      strokes(
-        context,
-        [line.map(([pointX, pointY]): Point => [pointX, pointY + thick * 0.45])],
-        Math.max(1, thick * 0.18),
-        { colour: GOLD, alpha: 0.6, mode: 'screen' },
-      );
+    dryBrush(context, line, height * 0.008, random, { colour: [24, 24, 30], alpha: 0.6, dryness: 0.7 });
   }
   const stars: Point[][] = [];
   for (let star = 0; star < 70; star++) {
@@ -342,6 +339,48 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
     windows: 'lit',
     slits: 7,
   });
+  // The citadel's dress: buttresses up its round, a gallery of arches near its crown on a row of corbels, the light
+  // of the fire running down its lit edges.
+  const [towerWide, towerFoot] = [width * 0.13, height * 0.33];
+  const buttresses: Point[][] = [];
+  for (const share of [-0.78, -0.32, 0.32, 0.78]) {
+    const x = middle + share * towerWide * 0.5;
+    const sink = Math.sqrt(1 - share * share) * towerWide * 0.5 * 0.18;
+    buttresses.push([
+      [x, towerFoot + sink],
+      [x, crown[1] + height * 0.04 + sink],
+    ]);
+  }
+  strokes(context, buttresses, towerWide * 0.05, { colour: [40, 34, 30], alpha: 0.85 });
+  strokes(
+    context,
+    buttresses.map((line) => line.map(([x, y]): Point => [x - towerWide * 0.022, y])),
+    towerWide * 0.008,
+    { colour: GOLD, alpha: 0.55, mode: 'screen' },
+  );
+  const gallery = crown[1] + height * 0.025;
+  const corbels: Point[][] = [];
+  const arches: Point[][] = [];
+  for (let bay = 0; bay < 11; bay++) {
+    const angle = Math.PI - ((bay + 0.5) / 11) * Math.PI;
+    const x = middle + Math.cos(angle) * towerWide * 0.5;
+    const sink = Math.sin(angle) * towerWide * 0.5 * 0.18;
+    corbels.push([
+      [x, gallery + sink + height * 0.012],
+      [x, gallery + sink + height * 0.022],
+    ]);
+    arches.push(
+      ellipseArc([x, gallery + sink - height * 0.004], towerWide * 0.018, height * 0.012, Math.PI, Math.PI * 2, 6),
+    );
+  }
+  strokes(
+    context,
+    [ellipseArc([middle, gallery + height * 0.012], towerWide * 0.53, towerWide * 0.1, 0, Math.PI, 24)],
+    height * 0.006,
+    { colour: [36, 30, 26], alpha: 0.95 },
+  );
+  strokes(context, corbels, towerWide * 0.02, { colour: [30, 26, 22], alpha: 0.95, cap: 'butt' });
+  strokes(context, arches, towerWide * 0.012, { colour: [250, 200, 120], alpha: 0.85, mode: 'screen' });
   const lantern: Point[] = [
     ...ellipseArc([middle, crown[1]], width * 0.042, height * 0.008, 0, Math.PI),
     ...ellipseArc([middle, crown[1] - height * 0.04], width * 0.042, height * 0.008, Math.PI, 0),

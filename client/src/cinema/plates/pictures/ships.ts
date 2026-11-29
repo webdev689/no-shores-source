@@ -18,7 +18,7 @@ import {
   scrape,
   wash,
 } from '../inkKit.ts';
-import { contour, follow, lay, lightPool, rowsBetween, strokes } from '../inkForm.ts';
+import { contour, ellipseArc, follow, lay, lightPool, rowsBetween, strokes } from '../inkForm.ts';
 import { smoothed } from '../shapes.ts';
 import { furled, headsail, rags, setSail } from './sails.ts';
 import { knockOut } from './scenery.ts';
@@ -64,30 +64,38 @@ function hullOf(spot: Point, length: number, facing: 1 | -1) {
   const half = length / 2;
   const along = (share: number) => x + facing * share * half;
   const up = (share: number) => y - share * length;
+  // The sheer from the taffrail aft, stepping down from the quarterdeck to the waist, rising again to the forecastle
+  // and the head; then the stem curving down from the beak to the forefoot, the keel, and the stern post raked aft
+  // up to the counter and the transom.
   const sheer: Point[] = [
-    [along(-1.0), up(0.215)],
-    [along(-0.9), up(0.21)],
-    [along(-0.68), up(0.2)],
-    [along(-0.62), up(0.165)],
-    [along(-0.2), up(0.145)],
-    [along(0.3), up(0.145)],
-    [along(0.62), up(0.155)],
-    [along(0.68), up(0.18)],
-    [along(0.94), up(0.19)],
+    [along(-1.0), up(0.235)],
+    [along(-0.9), up(0.23)],
+    [along(-0.7), up(0.215)],
+    [along(-0.65), up(0.175)],
+    [along(-0.2), up(0.15)],
+    [along(0.3), up(0.15)],
+    [along(0.62), up(0.16)],
+    [along(0.67), up(0.19)],
+    [along(0.9), up(0.2)],
+    [along(0.99), up(0.215)],
   ];
   const below: Point[] = [
-    [along(1.06), up(0.175)],
-    [along(1.02), up(0.09)],
-    [along(0.9), up(0.015)],
+    [along(1.12), up(0.2)],
+    [along(1.08), up(0.165)],
+    [along(1.02), up(0.1)],
+    [along(0.94), up(0.035)],
+    [along(0.8), up(-0.005)],
     [along(0.6), up(-0.02)],
     [along(-0.6), up(-0.02)],
-    [along(-0.88), up(0.02)],
-    [along(-0.97), up(0.09)],
-    [along(-1.03), up(0.19)],
+    [along(-0.84), up(-0.005)],
+    [along(-0.94), up(0.05)],
+    [along(-1.0), up(0.12)],
+    [along(-1.05), up(0.17)],
+    [along(-1.06), up(0.235)],
   ];
-  const outline = smoothed([...sheer, ...below], 2);
+  const outline = smoothed([...sheer, ...below], 1);
   const waterline: Point[] = sheer.map(([pointX]): Point => [pointX, y]);
-  return { outline, sheer: smoothed(sheer, 2, true), waterline, along, up };
+  return { outline, sheer: smoothed(sheer, 1, true), waterline, along, up };
 }
 
 /** Draws a ship; answers where things on it are. */
@@ -191,7 +199,7 @@ export function drawShip(context: Ink2D, asked: ShipAsked, random: Random): Draw
     for (const yard of own) {
       strokes(context, [yard], Math.max(0.8, length * 0.007), { colour: ink, alpha: 0.95 });
       if (sails === 'furled')
-        furled(context, yard, Math.max(1.2, length * 0.026 * scale), darker(canvas, 0.2), ink, random);
+        furled(context, yard, Math.max(1.2, length * 0.018 * scale), darker(canvas, 0.4), ink, random);
       // The lifts, from the yard's ends up to the mast.
       if (!tiny) for (const end of yard) rope.push([end, [foot[0], yard[0][1] - length * 0.06]]);
     }
@@ -235,13 +243,20 @@ export function drawShip(context: Ink2D, asked: ShipAsked, random: Random): Draw
   const mizzen = heads.at(-1);
   if (mizzen && masts > 1 && !tiny && sails === 'set') {
     const footY = deckAt(-1) - length * 0.04;
-    const throat: Point = [mizzen[0], footY - length * rise * 0.36];
-    const peak: Point = [mizzen[0] - facing * length * 0.24, throat[1] - length * 0.1];
-    const clew: Point = [mizzen[0] - facing * length * 0.3, footY];
+    const throat: Point = [mizzen[0], footY - length * rise * 0.3];
+    const peak: Point = [mizzen[0] - facing * length * 0.16, throat[1] - length * 0.07];
+    const clew: Point = [mizzen[0] - facing * length * 0.2, footY];
     // The spanker: its luff on the mast, its head on the gaff, its leech down to the boom's end.
     const spanker: Point[] = [[mizzen[0], footY], throat, peak, clew];
     knockOut(context, spanker);
     wash(context, spanker, canvas, random, { alpha: 0.8, layers: 1, grains: 2, edge: 0.5 });
+    wash(context, spanker, darker(canvas, 0.55), random, {
+      alpha: 0.7,
+      layers: 1,
+      grains: 0,
+      edge: 0,
+      fade: [clew, throat],
+    });
     follow(context, rowsBetween([throat, [mizzen[0], footY]], [peak, clew], 6), random, {
       width: Math.max(0.4, length * 0.0025),
       colour: ink,
@@ -349,6 +364,61 @@ export function drawShip(context: Ink2D, asked: ShipAsked, random: Random): Draw
     );
   }
   contour(context, outline, Math.max(0.8, length * 0.007), light, random, { colour: ink });
+  if (near) {
+    // The cap rail along her sheer, the channels at each mast with their deadeyes and the chain plates down from
+    // them, the head rails sweeping from the beak, the quarter gallery bulging at her stern.
+    strokes(context, [sheer], Math.max(1, length * 0.008), { colour: ink, alpha: 0.95 });
+    const fittings: Point[][] = [];
+    const eyes: Point[][] = [];
+    for (const place of places) {
+      const middleX = along(place * 2);
+      const level = deckAt(place * 2) + length * 0.035;
+      fittings.push([
+        [middleX - facing * length * 0.09, level],
+        [middleX + facing * length * 0.05, level],
+      ]);
+      for (let eye = 0; eye < 4; eye++) {
+        const eyeX = middleX - facing * length * (0.07 - eye * 0.035);
+        eyes.push(ellipseArc([eyeX, level - length * 0.008], length * 0.006, length * 0.005, 0, Math.PI * 2, 8));
+        fittings.push([
+          [eyeX, level],
+          [eyeX - facing * length * 0.01, level + length * 0.05],
+        ]);
+      }
+    }
+    strokes(context, fittings, Math.max(0.8, length * 0.005), { colour: ink, alpha: 0.95 });
+    strokes(context, eyes, Math.max(0.5, length * 0.002), { colour: [150, 120, 84], alpha: 0.8, mode: 'screen' });
+    const head: Point[][] = [
+      [
+        [along(1.1), up(0.195)],
+        [along(1.0), up(0.17)],
+        [along(0.9), up(0.19)],
+      ],
+      [
+        [along(1.08), up(0.17)],
+        [along(0.98), up(0.13)],
+        [along(0.88), up(0.15)],
+      ],
+    ];
+    strokes(context, head, Math.max(0.8, length * 0.005), { colour: [150, 120, 84], alpha: 0.7, mode: 'screen' });
+    const gallery: Point[] = [
+      [along(-0.96), up(0.23)],
+      [along(-0.84), up(0.225)],
+      [along(-0.82), up(0.17)],
+      [along(-0.88), up(0.12)],
+      [along(-0.98), up(0.13)],
+    ];
+    strokes(context, [gallery], Math.max(0.8, length * 0.006), { colour: ink, alpha: 0.95 });
+    strokes(
+      context,
+      [0.19, 0.155].map((level): Point[] => [
+        [along(-0.95), up(level)],
+        [along(-0.86), up(level)],
+      ]),
+      Math.max(1, length * 0.01),
+      { colour: lantern === 'lit' ? [214, 150, 70] : [120, 104, 84], alpha: 0.8, mode: 'source-over', cap: 'butt' },
+    );
+  }
   // The ensign at the stern, the flag at the main.
   const staff: Point = [along(-1.06), up(0.34)];
   strokes(context, [[[along(-1.0), up(0.24)], staff]], Math.max(0.6, length * 0.004), { colour: ink });

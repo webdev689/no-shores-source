@@ -506,3 +506,22 @@ export function solid(context: Ink2D, shape: readonly Point[], colour: Colour, a
     context.fill();
   });
 }
+
+/** The light's rim round `shape`: a pale line along the parts of its edge turned toward `light`, as a figure stands
+ *  against a bright sky or a fire behind it. */
+export function rim(context: Ink2D, shape: readonly Point[], width: number, light: Point, colour: Colour, alpha = 0.8) {
+  const [left, top, right, bottom] = boundsOf(shape);
+  const middle: Point = [(left + right) / 2, (top + bottom) / 2];
+  const lit: Point[][] = [];
+  const line = [...shape, shape[0] as Point];
+  for (let index = 1; index < line.length; index++) {
+    const [from, to] = [line[index - 1] as Point, line[index] as Point];
+    const mid: Point = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+    const [outX, outY] = [mid[0] - middle[0], mid[1] - middle[1]];
+    const [lightX, lightY] = [light[0] - mid[0], light[1] - mid[1]];
+    const facing =
+      (outX * lightX + outY * lightY) / ((Math.hypot(outX, outY) || 1) * (Math.hypot(lightX, lightY) || 1));
+    if (facing > 0.25) lit.push([from, to]);
+  }
+  strokes(context, lit, width, { colour, alpha, mode: 'screen' });
+}

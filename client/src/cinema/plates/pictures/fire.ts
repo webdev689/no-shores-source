@@ -87,8 +87,21 @@ export function smoke(context: Ink2D, base: Point, wide: number, tall: number, d
     wash(context, rim, [92, 76, 68], random, { alpha: 0.85 - share * 0.3, layers: 2, grains: 2, edge: 0.7 });
     // Its round hatched in arcs, the lower half lit by what burns under it.
     const arcs: Point[][] = [];
-    for (let ring = 0.55; ring < 1; ring += 0.15)
-      arcs.push(ellipseArc(spot, radius * ring, radius * ring * 0.78, Math.PI * 1.05, Math.PI * 1.95, 12));
+    // A few broken arcs round the billow's shadowed side, each starting and ending somewhere of its own.
+    for (let ring = 0; ring < 2; ring++) {
+      const start = Math.PI * between(random, 1.0, 1.4);
+      const reach = radius * between(random, 0.6, 0.95);
+      arcs.push(
+        ellipseArc(
+          [spot[0] + between(random, -0.1, 0.1) * radius, spot[1]],
+          reach,
+          reach * 0.78,
+          start,
+          start + Math.PI * between(random, 0.3, 0.6),
+          8,
+        ),
+      );
+    }
     follow(context, arcs, random, {
       width: Math.max(0.6, radius * 0.015),
       colour: INK,

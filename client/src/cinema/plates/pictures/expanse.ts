@@ -342,7 +342,8 @@ export function drawExpanse(layers: PlateLayers, width: number, height: number, 
     { colour: CHART_INK, alpha: 0.6 },
   );
   compassRose(context, rose, unit * 0.11, unit, random);
-  cartouche(context, [width - inset - unit * 0.26, inset + unit * 0.13], unit * 0.4, unit * 0.14, random, unit);
+  // The cartouche in the sheet's top corner, breaking its border, as an old chart's title does.
+  cartouche(context, [width * 0.155, height * 0.16], unit * 0.28, unit * 0.1, random, unit);
   scaleBar(context, [width - inset - unit * 0.32, height - inset - unit * 0.07], unit * 0.24, unit, random);
   border(context, width, height, inset + unit * 0.012, unit, random);
   // The sheet torn at its edges, the table showing past the tear; the candle's light falling across it from beyond

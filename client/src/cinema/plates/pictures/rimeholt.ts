@@ -1,8 +1,8 @@
 // Rimeholt's panel: a dark harbour, its sea wall across the mouth, and from the wall's ends two great curved tusks of
 // whalebone rising to meet some two hundred and fifty metres up, ships passing under them small as toys, the town
 // white with snow behind, snow falling, the moon broken through behind the arch; ice floes near the eye.
-import { between, type Colour, type Ink2D, type Point, type Random, scrape } from '../inkKit.ts';
-import { birds, contour, courses, follow, lay, rowsBetween, solid, strokes } from '../inkForm.ts';
+import { between, type Colour, type Ink2D, type Point, type Random, scrape, wash } from '../inkKit.ts';
+import { birds, contour, courses, follow, lay, rowsBetween, solid, strokes, within } from '../inkForm.ts';
 import { box, smoothed } from '../shapes.ts';
 import { water } from './scenery.ts';
 import { drawShip } from './ships.ts';
@@ -30,18 +30,25 @@ export function rimeholt(context: Ink2D, panel: Panel, random: Random, unit: num
       2,
     );
     solid(context, cliff, [40, 44, 52]);
-    follow(
-      context,
-      Array.from({ length: 30 }, (_none, line): Point[] => {
-        const x = middle + side * wide * (0.27 + line * 0.012);
-        return [
-          [x, top + tall * 0.36],
-          [x, sea],
-        ];
-      }),
-      random,
-      { width: unit * 0.0018, colour: [140, 150, 160], alpha: 0.5, mode: 'screen', density: () => 0.45 },
-    );
+    // The cliff's strata stepping across it, snow lying on each ledge, the rock between hatched down into the dark.
+    within(context, cliff, () => {
+      lay(context, cliff, random, {
+        angle: 1.45,
+        spacing: unit * 0.004,
+        colour: [14, 16, 22],
+        alpha: 0.7,
+        cross: [2.1],
+      });
+      for (let ledge = 0; ledge < 14; ledge++) {
+        const y = top + tall * (0.36 + ledge * 0.022) + between(random, -1, 1) * tall * 0.005;
+        const from = middle + side * wide * between(random, 0.26, 0.45);
+        const line: Point[] = Array.from({ length: 6 }, (_none, step): Point => [
+          from + side * step * wide * 0.035,
+          y + step * tall * 0.002 * side + Math.sin(step + ledge) * tall * 0.002,
+        ]);
+        strokes(context, [line], unit * 0.003, { colour: SNOW, alpha: 0.7, mode: 'screen' });
+      }
+    });
     for (let house = 0; house < 16; house++) {
       const x = middle + side * wide * between(random, 0.3, 0.55);
       const y = top + tall * between(random, 0.38, 0.6);
@@ -124,7 +131,13 @@ export function rimeholt(context: Ink2D, panel: Panel, random: Random, unit: num
       random,
       { width: unit * 0.0018, colour: [90, 84, 72], alpha: 0.7, density: () => 0.8 },
     );
-    follow(context, rowsBetween(outer, spine, 5), random, { width: unit * 0.002, colour: [40, 40, 44], alpha: 0.8 });
+    follow(context, rowsBetween(outer, spine, 7), random, { width: unit * 0.0025, colour: [40, 40, 44], alpha: 0.85 });
+    wash(context, [...outer, ...[...spine].reverse()], [60, 58, 54], random, {
+      alpha: 0.7,
+      layers: 1,
+      grains: 0,
+      edge: 0,
+    });
     lay(context, tusk, random, {
       angle: side > 0 ? 2.3 : 0.8,
       spacing: unit * 0.003,

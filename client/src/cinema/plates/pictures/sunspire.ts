@@ -161,8 +161,8 @@ export function sunspire(context: Ink2D, panel: Panel, random: Random, unit: num
         [x + size, y - size * 0.08],
         [x + size * 0.75, y],
       ];
-      solid(context, front, darker(SAND, 0.3 + row * 0.04));
-      solid(context, side, darker(SAND, 0.62));
+      solid(context, front, darker(SAND, 0.5 + row * 0.05));
+      solid(context, side, darker(SAND, 0.75));
       lay(context, side, random, { angle: 1.3, spacing: unit * 0.0022, alpha: 0.7 });
       strokes(
         context,
@@ -237,6 +237,22 @@ export function sunspireNear(context: Ink2D, panel: Panel, random: Random, unit:
     { width: unit * 0.0018, colour: [120, 84, 50], alpha: 0.6, mode: 'screen', density: () => 0.5 },
   );
   strokes(context, [crest], unit * 0.003, { colour: SUN, alpha: 0.7, mode: 'screen' });
+  // The wind's ripples across the dune's face, each lit on its crest toward the sun and dark in its lee.
+  const ripples: Point[][] = [];
+  const lees: Point[][] = [];
+  for (let ripple = 0; ripple < 40; ripple++) {
+    const y = top + tall * between(random, 0.88, 1.0);
+    const x = left + wide * between(random, -0.05, 0.95);
+    const long = wide * between(random, 0.08, 0.22);
+    const line: Point[] = Array.from({ length: 7 }, (_none, step): Point => [
+      x + (long * step) / 6,
+      y + Math.sin((step / 6) * Math.PI) * tall * -0.006,
+    ]);
+    ripples.push(line);
+    lees.push(line.map(([pointX, pointY]): Point => [pointX, pointY + tall * 0.004]));
+  }
+  strokes(context, ripples, unit * 0.0022, { colour: [180, 128, 70], alpha: 0.55, mode: 'screen' });
+  strokes(context, lees, unit * 0.003, { colour: [14, 8, 6], alpha: 0.7 });
   // The caravan along the crest: beasts laden with packs and walkers between them, black against the sky.
   for (let beast = 0; beast < 5; beast++) {
     const share = 0.22 + beast * 0.11;
