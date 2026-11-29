@@ -44,3 +44,13 @@ Everything below is Claude's, and the owner may change any of it.
 | The pictures | Plates in ink and wash, drawn by the game's own code from the world's own data (the islands' outlines, the ports, the Grey Tithe's sails), shown full screen with slow pans and zooms, ink bleeding from one plate into the next over grained paper |
 | The words | Kerra's, heard as they are typed under the plates; each line one breath, as the [[Dialogue]] rule asks, but with no limit of 8 a scene or 2 in a row |
 | Again later | A reel is content of its own, so a later story beat is one more reel |
+| The look | After Darkest Dungeon's ink and wash: heavy near-black ink, rough contours, hatching in the shadows, muted washes of sepia, grey-green and a cold sea grey, dull red for fire and the Lattice's crystal alone, on the chart's parchment stained and foxed, spatter at the edges |
+| The nine plates | An old chart of the Pale Expanse from the nine lands' own coasts; a harbour crowded with masts; a port burning at night from the sea; a ruin grown over with crystal, figures half grown into it; two charts of Saltmere one over the other, the old one's coast short past its town; the Grey Tithe's ships out of fog; a ledger with its seal, coins and a candle; Sunspire and Rimeholt as two panels; Overlook's fire at night with one ship coming in |
+| How a plate moves | It pans and zooms from its first framing to its last across all the time it shows, bleeds in and out included, slow out of rest and slow into it |
+| The bleed | 2.6 seconds: the next plate's own dark takes the paper first, then a ragged front spreads through the rest, ringed darker where the ink runs |
+| Holding for the words | A plate's lines wait 0.7 seconds once it has come; each typed line stands 1.3 seconds, one breath, before the next; a plate is held until its last line has stood, however short its seconds |
+| The captions | Kerra's lines in the middle of the bottom bar, centred, in the dialogue's type, typed as she is heard; no name over them |
+| The pen's boil | The whole drawing shifts a fraction of a pixel eight times a second, as lines traced again frame by frame; none under reduced motion |
+| Under it | The sea's swell and wind low, gulls far off; the story's theme in its quiet layers |
+| Skipping | Space or a touch held for a second, as every cutscene |
+| Coming and going | It rises from the black over 2 seconds and falls back into it over 2; while its plates are drawn the black shows the loading screen |
