@@ -26,7 +26,7 @@
     "reeve": { "name": "Tithe Reeve", "voice": "reeve", "colour": "#97b0b8" },
     "postmaster": { "name": "The Postmaster", "voice": "postmaster", "colour": "#e7d6b3" },
     "harbourmaster": { "name": "The Harbourmaster", "voice": "harbourmaster", "colour": "#6dbbe8" },
-    "kerra": { "name": "Kerra Penrose", "voice": "stranger", "colour": "#61e4cd" },
+    "kerra": { "name": "Kerra Penrose", "voice": "stranger", "colour": "#86eedc" },
     "hask": { "name": "Bailiff Hask", "voice": "hask", "colour": "#d0a98c" }
   },
   "voices": {
