@@ -8,7 +8,7 @@ import type { GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Card, CardAt, Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { CARRIED, KINDS, MELEE, RANGED_SLOT, VAULTED, WORN } from '../../player/gear.ts';
-import { PX_PER_M } from '../../player/figures.ts';
+import { LARGE_ART_SIZE, PX_PER_M } from '../../player/figures.ts';
 import { ItemPictures } from '../../player/itemPictures.ts';
 import type { Arms } from './tutorial.ts';
 import { pointAlong, topAt, type WreckLayout } from './wreckLayout.ts';
@@ -59,9 +59,8 @@ export const BOW = KINDS.indexOf('bow');
 export const BOW_ITEM: GearItem = { ...ARMS_ITEM, kind: BOW, bucket: RANGED_SLOT };
 /** The Storm's number among the Arts, which the wisp gives (`Room::story_storm`). */
 export const STORM = 1;
-/** The forge draws a weapon's picture this many times as many pixels a metre as a figure's (weaponart.py `SIZE`): a
- *  card of it at this share stands true to size. */
-const TRUE_SIZE = 1 / 4;
+/** A card of a weapon's large picture at this share stands true to size. */
+const TRUE_SIZE = 1 / LARGE_ART_SIZE;
 /** The bow, a thin line at its true size, is drawn half again as large so it reads where it fell, metres off. */
 const BOW_SIZE = TRUE_SIZE * 1.5;
 /** The seed of their pop and first turn, as a drop's is drawn from its number. */

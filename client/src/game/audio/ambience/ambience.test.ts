@@ -287,6 +287,28 @@ function heardKeys(context: { after: (done: () => void) => void }) {
   return { keys, last };
 }
 
+test("in a dungeon its style's ambience is heard, driven by where the listener stands; with none, silence", (context) => {
+  const { keys, last } = heardKeys(context);
+  const fake = fakeAudio();
+  const ambience = new Ambience(world, () => fake, { random: seeded(5) });
+  const ear = { eye: [10, 10, -16] as const, yaw: 0 };
+  const step = (seconds: number, dungeon: { style: string; deep: number; dread: number; lit: number } | null) => {
+    for (let time = 0; time < seconds; time += 0.1) {
+      keys.push([]);
+      ambience.onFoot(patrol, land, ear, [], true, dungeon);
+      ambience.frame(0.1);
+      (fake.audio as { currentTime: number }).currentTime += 0.1;
+    }
+  };
+  step(CROSSFADE_S + 1, { style: 'mines', deep: 0.6, dread: 1, lit: 0 });
+  assert.deepEqual(keys.at(-1), ['dungeon.mines']);
+  const drives = last.heard?.drives;
+  assert.deepEqual([drives?.deep, drives?.dread, drives?.lit, drives?.rain], [0.6, 1, 0, 0], 'its drives, no rain');
+  assert.deepEqual(last.heard?.phases, { dawn: 0, day: 1, dusk: 0, night: 0 }, 'no hour is told');
+  step(CROSSFADE_S + 1, { style: 'chalk', deep: 0.2, dread: 0, lit: 1 });
+  assert.deepEqual(keys.at(-1), ['dungeon.caverns'], "a passage's chalk sounds as the caverns");
+});
+
 test("in a Breach's run the space under the ear is heard, kept between spaces, and no strike thunders", (context) => {
   const thundered = mock.method(ScapePlayer.prototype, 'thunder', () => undefined);
   context.after(() => {
@@ -367,9 +389,25 @@ test("a room's response is built once for its room and sample rate, not again at
 });
 
 test('a bed recording shorter than two fades loops whole; a longer one fades into its next play', () => {
-  assert.deepEqual(bedPlayOf(5, 1, 10), { loop: true, endsAt: Infinity });
-  assert.deepEqual(bedPlayOf(5, 0.5, 10), { loop: false, endsAt: 20 }, 'played slower, it lasts ten seconds');
-  assert.deepEqual(bedPlayOf(30, 1, 10), { loop: false, endsAt: 40 });
+  assert.deepEqual(bedPlayOf(5, 1, 10), { loop: true, from: 0, endsAt: Infinity });
+  assert.deepEqual(bedPlayOf(5, 0.5, 10), { loop: false, from: 0, endsAt: 20 }, 'played slower, it lasts ten seconds');
+  assert.deepEqual(bedPlayOf(30, 1, 10), { loop: false, from: 0, endsAt: 40 });
+});
+
+test("a bed's play is a stretch from a point drawn anew, so a short rain is never heard coming round again", () => {
+  assert.deepEqual(bedPlayOf(38, 1, 10, 0.5, 20), { loop: false, from: 9, endsAt: 30 }, 'halfway along the 18 s left');
+  assert.deepEqual(
+    bedPlayOf(38, 1, 10, 1, 20),
+    { loop: false, from: 18, endsAt: 30 },
+    'it ends where the recording does',
+  );
+  assert.deepEqual(
+    bedPlayOf(38, 0.5, 10, 0.5, 20),
+    { loop: false, from: 14, endsAt: 30 },
+    'played slower, by its time',
+  );
+  assert.deepEqual(bedPlayOf(38, 1, 10, 0.5, 60), { loop: false, from: 0, endsAt: 48 }, 'never past its end');
+  assert.equal(bedPlayOf(38, 1, 10, 0.5, 2).endsAt, 18, 'never shorter than two fades');
 });
 
 test("a Breach's gate's hollow is let go with everything when the ambience may not sound", (context) => {

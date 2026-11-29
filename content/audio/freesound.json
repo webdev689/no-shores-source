@@ -3338,6 +3338,149 @@
       "picked": 389735
     },
     {
+      "id": "amb.dungeon.crypt",
+      "use": "A crypt's air under the ground, looped: still, hollow stone round the dead",
+      "query": "crypt ambience",
+      "seconds": [
+        20.0,
+        300.0
+      ],
+      "picked": 855641
+    },
+    {
+      "id": "amb.dungeon.cells",
+      "use": "A gaol's cells under the ground, looped: damp stone, far drips and a low draught",
+      "query": "dungeon ambience",
+      "seconds": [
+        20.0,
+        300.0
+      ],
+      "picked": 166187
+    },
+    {
+      "id": "amb.dungeon.mine",
+      "use": "A mine's tunnels, looped: close rock, timbers settling, a far rumble",
+      "query": "mine ambience",
+      "seconds": [
+        20.0,
+        300.0
+      ],
+      "skip": [
+        476318
+      ],
+      "picked": 593511
+    },
+    {
+      "id": "amb.dungeon.stream",
+      "use": "Water running through a cavern out of sight, looped",
+      "query": "underground stream",
+      "seconds": [
+        20.0,
+        300.0
+      ],
+      "picked": 552485
+    },
+    {
+      "id": "amb.dungeon.torch",
+      "use": "A torch burning on a wall close by, looped",
+      "query": "small fire crackling",
+      "seconds": [
+        5.0,
+        120.0
+      ],
+      "skip": [
+        872960,
+        244229,
+        765135,
+        426207
+      ],
+      "picked": 637523
+    },
+    {
+      "id": "amb.dungeon.rubble",
+      "use": "Stones and grit coming down somewhere in the ruin",
+      "query": "rubble falling",
+      "seconds": [
+        0.5,
+        5.0
+      ],
+      "picked": 398698
+    },
+    {
+      "id": "amb.dungeon.door",
+      "use": "A heavy door shutting far off, its echo running down the halls",
+      "query": "heavy door slam echo",
+      "seconds": [
+        1.0,
+        6.0
+      ],
+      "picked": 338287
+    },
+    {
+      "id": "amb.dungeon.rats",
+      "use": "Rats squeaking and scrabbling in the dark",
+      "query": "rats squeaking",
+      "seconds": [
+        0.5,
+        5.0
+      ],
+      "picked": 536753
+    },
+    {
+      "id": "amb.dungeon.bones",
+      "use": "Bones knocking together, as if something stirred among them",
+      "query": "skeleton bones",
+      "seconds": [
+        0.3,
+        4.0
+      ],
+      "skip": [
+        865679,
+        623701
+      ],
+      "picked": 202091
+    },
+    {
+      "id": "amb.dungeon.metal",
+      "use": "Metal clanking far off, its echo hanging",
+      "query": "metal clank echo",
+      "seconds": [
+        0.3,
+        4.0
+      ],
+      "picked": 396634
+    },
+    {
+      "id": "amb.dungeon.moan",
+      "use": "Something moaning far off in the dark, not quite a voice",
+      "query": "zombie moan",
+      "seconds": [
+        1.0,
+        8.0
+      ],
+      "picked": 445995
+    },
+    {
+      "id": "amb.dungeon.steps",
+      "use": "Footsteps far off on stone, of no one in sight",
+      "query": "footsteps echo",
+      "seconds": [
+        1.0,
+        8.0
+      ],
+      "picked": 422856
+    },
+    {
+      "id": "amb.dungeon.dust",
+      "use": "Dust and sand sifting down from a ceiling",
+      "query": "dust falling",
+      "seconds": [
+        0.5,
+        6.0
+      ],
+      "picked": 326304
+    },
+    {
       "id": "music.cello",
       "use": "A cello's long bowed note, for the Drowned Vale's scores",
       "query": "cello long note",

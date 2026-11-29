@@ -212,6 +212,11 @@ export class SongPlayer {
     return this.playing !== null && this.startedAt > now;
   }
 
+  /** The level its fader stands at, at `time`, as scheduled. */
+  levelAt(time: number): number {
+    return this.fader.valueAt(time);
+  }
+
   /** When its song begins (or began). */
   get startsAt(): number {
     return this.startedAt;
@@ -237,11 +242,16 @@ export class SongPlayer {
   }
 
   /** Begins `song` at `when` (its first bar line there), with `roles` playing, at `level` of its own level; looping, or
-   *  once. */
+   *  once; from silence over `fadeIn` seconds from `when`, or at once. */
   play(
     song: Song,
     when: number,
-    { roles = ALL, level = 1, loop = true }: { roles?: ReadonlySet<Role>; level?: number; loop?: boolean } = {},
+    {
+      roles = ALL,
+      level = 1,
+      loop = true,
+      fadeIn = 0,
+    }: { roles?: ReadonlySet<Role>; level?: number; loop?: boolean; fadeIn?: number } = {},
   ): void {
     this.stop();
     this.playing = song;
@@ -261,7 +271,8 @@ export class SongPlayer {
     const now = this.clock();
     this.changes = [{ at: -Infinity, roles }];
     for (const [role, layer] of this.layers) layer.ramp.to(roles.has(role) ? 1 : 0, now, 0.005, now);
-    this.fader.to(level, now, 0.005, now);
+    this.fader.to(fadeIn > 0 ? 0 : level, now, 0.005, now);
+    if (fadeIn > 0) this.fader.to(level, when, fadeIn, now);
     this.pump(now);
     if (this.timed) this.timer = setInterval(() => this.pump(), PUMP_MS);
   }

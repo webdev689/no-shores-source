@@ -4,7 +4,7 @@
 // Underground the sky's hours and weather never reach, so every rate is the same at every hour and nothing is driven
 // by wind, rain or sand. Data only; ambience.ts plays them as it plays the world's.
 
-import { type AmbienceKey, type BreachKey, always } from './law.ts';
+import { type BreachKey, always } from './law.ts';
 import { type BedLayer, type Room, SCAPES, type Scape, type Voice, bed, recordedOnly } from './scapes.ts';
 
 /** How loud a scape's beds stand together where nothing drives them: its level times the power sum of the gains of
@@ -19,7 +19,7 @@ export function bedLoudness(scape: Pick<Scape, 'level' | 'beds'>): number {
 const LOUDNESS = bedLoudness(SCAPES['temperate-coast']);
 
 /** A space's ambience, its level set so that its beds stand as loud as the downs'. */
-const space = (title: string, room: Room, beds: readonly BedLayer[], voices: readonly Voice[]): Scape => ({
+export const space = (title: string, room: Room, beds: readonly BedLayer[], voices: readonly Voice[]): Scape => ({
   title,
   level: LOUDNESS / bedLoudness({ level: 1, beds }),
   room,
@@ -35,7 +35,7 @@ const UNDER = (cave: number, drone: number) => [
 
 /** A voice of the rock or the water round the listener: its cue, calls a minute at every hour, how far (m), how high
  *  over or under the ear (m), and how loud. */
-const rock = (
+export const rock = (
   cue: string,
   perMinute: number,
   distance: readonly [number, number],
@@ -120,11 +120,3 @@ export const GATE_SCAPE: Scape = {
   ],
   voices: [],
 };
-
-/** Any ambience's scape: the world's, a Breach's space's, or the gate's hollow. */
-export function scapeOf(key: AmbienceKey): Scape {
-  if (key === 'breach.gate') return GATE_SCAPE;
-  return isBreach(key) ? BREACH_SCAPES[key] : SCAPES[key];
-}
-
-const isBreach = (key: AmbienceKey): key is BreachKey => key in BREACH_SCAPES;

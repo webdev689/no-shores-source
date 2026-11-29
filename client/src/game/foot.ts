@@ -17,7 +17,7 @@ import { crosshairPoint, type GroundAt, shotBodies } from '../player/crosshair.t
 import type { Placed } from '../player/figures.ts';
 import { Glides } from '../player/glide.ts';
 import { IDLE, type InputFrame } from '../player/input.ts';
-import { cameraFollowed, playerCamera, shownBody, withBlocks } from '../player/player.ts';
+import { cameraFollowed, headOf, playerCamera, shownBody, withBlocks } from '../player/player.ts';
 import { AIM, handsZoom } from '../player/playerCamera.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import { type OtherPlayers, ridersOf } from '../player/others.ts';
@@ -384,6 +384,7 @@ export class Foot {
     const { x: fallX, y: fallY, z: fallZ } = walker.player.body;
     const orbit = shotOfOrbit(kicked, WALK_LENS, cameraGround, CAMERA_CLEARANCE_M);
     const shot = this.follow.following === null ? this.falling.shot(orbit, [fallX, fallY, fallZ], seconds) : orbit;
+    const ear = headOf(this.follow.viewed(walker.player), movement);
     const eye = figuresEye(cutscene, shot.eye, firstPerson);
     const { x: eyeX, y: eyeY, nearest } = eye;
     const frameTicks = seconds / movement.tickSeconds;
@@ -455,7 +456,7 @@ export class Foot {
       events,
       foreseen: effects.foreseen,
       shots: effects.shotsHeard,
-      eye: shot.eye,
+      eye: ear,
       yaw: shot.yaw,
       walker: {
         feet: [body.x, body.y, body.z],
@@ -476,7 +477,7 @@ export class Foot {
     });
     const playerFall = { id: fight.player, feet, tumbling: !!walker.fall?.tumbling };
     const heard = { ...playerFall, lying: walker.fall?.tumbling === false };
-    this.falling.hear(heard, fight.others, this.otherPlayers.placed, { seconds, eye: shot.eye, quiet: paused });
+    this.falling.hear(heard, fight.others, this.otherPlayers.placed, { seconds, eye: ear, quiet: paused });
     // Every blow being struck, its arc following its striker's figure as drawn; none through the eyes.
     const yours = { dress: walker.shownDress, looks: walker.glowing };
     const strikers = strikersOf(fight, yours, foes, otherViews, this.otherPlayers.placed);
@@ -499,8 +500,7 @@ export class Foot {
       ? this.outpost.uses(x, y, (asked) => fight.askGear(asked), walker.player.facing, controls.held('use'))
       : ((this.uses ?? this.context.passageUses?.())?.(x, y, (asked) => fight.askGear(asked)) ?? null);
     const counters = countersOf(this.node);
-    // A fallen ally beside the player comes first, as Destiny's revive does, but for a Breach's Lodestone lying
-    // counting down; then a public event's chest, then a find.
+    // A fallen ally beside the player first (as Destiny's revive) but a Breach's counting Lodestone; a chest; a find.
     const urgent = this.publicView.urgent(feet, (asked) => fight.askGear(asked));
     const [own, may] = [[x, y, walker.player.body.z] as const, this.publicView.mayRevive];
     const revive = reviveHere(fight, this.held, own, able && !mounted && !urgent, controls, this.nameOf, may);
@@ -549,7 +549,7 @@ export class Foot {
     const { quest, sting } = shownPublic;
     const props = [...(shownPublic.props ?? []), ...found.props];
     const map = () => mapMarksOf(fight.public, this.otherPlayers);
-    const framed = { shot, figures, standing, marks, lit, hidden, swings, fight: fought, hints, dark };
+    const framed = { shot, ear, figures, standing, marks, lit, hidden, swings, fight: fought, hints, dark };
     return { ...framed, props, quest, sting, map };
   }
 
