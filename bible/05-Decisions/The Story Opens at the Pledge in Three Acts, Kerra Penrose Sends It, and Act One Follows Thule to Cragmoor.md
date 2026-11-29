@@ -192,6 +192,21 @@ answered:
 
 > "How it currently works. Wherever region the mission takes place"
 
+Asked what Thule's orders tell the player, from where to look next, about the dig, or the owner's own, the owner
+chose:
+
+> "Where to look next"
+
+Asked how many fights the player goes through under the Downs before Bailiff Hask, from two, three or four, the owner
+chose:
+
+> "Four"
+
+Asked what the player gets for finishing the first mission, from gear as in Destiny 1, gear and Aurem, or only the
+story, the owner chose:
+
+> "Gear and Aurem"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -221,7 +236,10 @@ answered:
   to Thule.
 - **Its boss is a new Grey Tithe officer, Bailiff Hask**, whose fight is like High Assessor Corvane's: three stages,
   each with attacks of its own, calling Tithe soldiers to his side as he weakens
-  ([[The Enemies as Claude Builds Them]]). From him the player takes **orders from Thule**, which point toward him.
+  ([[The Enemies as Claude Builds Them]]). The player goes through **four fights** under the Downs before him. From
+  him the player takes **orders from Thule**, which point toward him: they tell the player where to look next, and
+  not why.
+- **Finishing the first mission gives a piece of gear and Aurem.**
 - **The mission panel is a tile on the island screen**, opened as the island screen opens now, among the tiles of the
   region the mission takes place in ([[Interface]], "The island's tiles").
 - **The first act's second mission takes place on Saltmere.**
