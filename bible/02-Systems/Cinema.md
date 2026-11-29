@@ -235,7 +235,9 @@ with no lines of its own is a picture held under someone's words.
   planks, roof tiles. Light pools and fills are laid only within the canvas.
 - **What the plates are drawn from.** Kits shared between them: a ship broadside on, planked, with wales, ports,
   channels and deadeyes, a beak and a quarter gallery, three-piece masts with their yards, shrouds and ratlines, and
-  sails furled, set and shaded down their cloths, burned to rags or black against a light (`ships.ts`, `sails.ts`);
+  sails furled, set and shaded down their cloths, burned (lengths of canvas still bent to the yards, hanging in folds,
+  burned through in holes and off at the foot, the charred edges glowing and some still alight) or black against a
+  light (`ships.ts`, `sails.ts`);
   buildings gable on with their long sides running to the plate's vanishing point, in stone, timber framing or
   planks, with tiled or broken roofs, windows dark, shuttered, lit or burning, chimneys, signs and hoists, and round
   towers coursed round their curve (`town.ts`); fire never a filled shape but layered strokes up each tongue's flow,
@@ -243,18 +245,24 @@ with no lines of its own is a picture held under someone's words.
   off above, its glow round it and its own smoke rising from its tips in soft billows lit from below, and smoke rolling
   in great billows (`fire.ts`); people with heads (`heads.ts`), hands and clothes, turned any way, standing with their
   weight on one leg, the hips and shoulders tilted against each other, the head bowed as asked, hanging arms bent at
-  the elbow, the sleeve gathered there and the cloth dragged from shoulder to hip, a face against the light in its own
-  shadow (`figures.ts`); the Lattice's crystal in faceted shards and clusters that cast their red (`crystal.ts`), coming
-  out of the changed through a torn wound in their clothes, red veins run out under the cloth round it and its torn
-  edges laid back over the shards' roots; Overlook's town as rows of houses each its own (gable on or eaves on, a tall
-  house under a pyramid roof, a lean-to, a flat roof), on their own retaining walls up the headland, each showing the
-  side turned to the citadel, smaller up the slope (`headlandTown.ts`); Sunspire's caravan as camels in profile over one
-  hump with their blankets and bundles, the neck dipping and rising, knobbed knees and padded feet, led by drivers in
-  robes and head-wraps (`caravan.ts`); the desk's table, candle, lamp, quill, inkpot and a hand holding a pen, its
-  fingers each jointed and rounded, the last two curled under (`desk.ts`); and a clerk's hand and figures
-  (`writing.ts`). Thule's orders are a plate of their own (`orders.ts`): the paper held up in Hask's gloved hand by a
-  lamp in the dig, folded in three and opened, the Tithe's balance pressed in grey wax and cracked through, the hand on
-  it faded past reading but for one line gone over darker and underlined twice, and the dig's dust on it.
+  the elbow, a raised arm bent hard there with its hand open and fingers spread, the sleeve gathered there and the cloth
+  dragged from shoulder to hip, a face against the light in its own shadow (`figures.ts`); the Lattice's crystal in
+  many-faceted shards, each face inked in hatching from the lit red to the dark and the light caught broken along its
+  ridge, in clusters that cast their red (`crystal.ts`), breaking out of the changed in rows of small clusters through a
+  torn wound in their clothes, red veins run out under the cloth round it and its torn edges laid back over the shards'
+  roots; Overlook's town as rows of houses each its own (gable on or eaves on, a tall house under a pyramid roof, a
+  lean-to, a flat roof), on their own retaining walls up the headland, each showing the side turned to the citadel,
+  smaller up the slope, the stair up through them seen only as a climbing line of its lamps, each its own post, pane and
+  pool of light (`headlandTown.ts`); Sunspire's caravan as camels in profile over one hump with their blankets and
+  bundles, the neck dipping and rising, knobbed knees and padded feet, led by drivers in robes and head-wraps, the lead
+  rope to each halter lit along its top (`caravan.ts`); the desk's table, candle, oil lamp, quill and inkpot
+  (`desk.ts`); and a clerk's hand and figures (`writing.ts`). No plate draws a hand or an arm on a page: the ledger lies
+  open with the pen laid down across it by the last entry, its ink still wet. Thule's orders are a plate of their own
+  (`orders.ts`): the sheet alone, laid flat on a crate's lid by a lamp in the dig, folded in three and opened, the cord
+  that tied it slipped off beside it, the Tithe's balance pressed in grey wax and cracked through, wholly between the
+  bars at every framing of its pan, the writing faded past reading but for one line gone over darker and underlined
+  twice, and the dig's dust on it. The two ports are one sheet torn down its middle by hand, Sunspire to the left of the
+  tear and Rimeholt to the right, on one layer so the tear holds as the eye pans.
 - **Each plate's life** (`PlateLife`): what moves in it while it shows; what is heard under it is the reel's own
   soundscape ([[Ambience]], "A reel's plates"). Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and

@@ -361,6 +361,7 @@ export function drawExpanse(layers: PlateLayers, width: number, height: number, 
     unit,
   );
   quill(context, [width * 0.58, height * 0.98], [width * 0.98, height * 0.72], flame, random);
-  nightOver(layers, width, height, flame, width * 0.78, 0.95);
+  // Dark at the sheet's far corner, but the lamp's reach carried across, so the chart's right half still reads.
+  nightOver(layers, width, height, flame, width * 0.95, 0.96);
   lightOver(layers, [width * 0.08, height * 0.08], unit * 0.7, [240, 200, 140], 0.35);
 }

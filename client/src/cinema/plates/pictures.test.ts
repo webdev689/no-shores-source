@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { type InkLog, inkLog } from './inkForTests.ts';
+import { sealOf } from './pictures/orders.ts';
 import { PICTURE_KEYS, PICTURES } from './pictures/pictures.ts';
-import { reelsOf } from './reel.ts';
+import { DEPTH, framingAtDepth } from './plateView.ts';
+import { OVERSCAN, reelsOf, viewRect } from './reel.ts';
 
 const [WIDTH, HEIGHT] = [384, 216];
 
@@ -55,3 +57,27 @@ for (const [key, { draw }] of Object.entries(PICTURES))
     for (const [layer, log] of Object.entries({ far, middle, near }))
       assert.ok(log.points.length > 0, `${key} draws something on its ${layer} layer`);
   });
+
+test("Thule's broken seal lies wholly between the reel's bars all through the orders' pan", async () => {
+  const story = JSON.parse(
+    await readFile(new URL('../../../../content/story/underDowns.json', import.meta.url), 'utf8'),
+  );
+  const plate = reelsOf(story, PICTURE_KEYS).orders?.plates[0];
+  assert.ok(plate, 'the orders reel has its plate');
+  const [width, height] = [1920, 1080];
+  const { middle, size } = sealOf(width, height);
+  // The wax runs out to about 0.63 of its size from its middle.
+  const reach = size * 0.65;
+  for (let share = 0; share <= 1; share += 0.1) {
+    const framing = plate.from.map((from, index) => from + ((plate.to[index] ?? from) - from) * share) as [
+      number,
+      number,
+      number,
+    ];
+    const [left, top, wide, tall] = viewRect(framingAtDepth(framing, DEPTH.middle), OVERSCAN, 16 / 9, 16 / 9);
+    // The screen's bars each take 0.11 of the view's height.
+    const [shownTop, shownFoot] = [top + tall * 0.11, top + tall * 0.89];
+    assert.ok(middle[0] - reach >= left * width && middle[0] + reach <= (left + wide) * width, `across at ${share}`);
+    assert.ok(middle[1] - reach >= shownTop * height && middle[1] + reach <= shownFoot * height, `down at ${share}`);
+  }
+});

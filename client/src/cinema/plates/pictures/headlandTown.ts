@@ -2,7 +2,7 @@
 // retaining walls, each house its own (gable on or eaves on, a tall narrow house under a pyramid roof, a lean-to, a
 // flat roof behind a parapet), seen a little from below so each shows the side turned toward the citadel's middle,
 // smaller and closer packed the higher and farther the row; their windows mostly lit, chimneys smoking, and the stair
-// that zigzags up through them, a lamp at every turn.
+// that zigzags up through them seen only as a climbing line of its lamps.
 import { between, type Colour, type Ink2D, type Point, type Random, wash } from '../inkKit.ts';
 import { contour, courses, lay, lightPool, strokes } from '../inkForm.ts';
 import { knockOut } from './scenery.ts';
@@ -236,7 +236,28 @@ export function terraces(
       y,
     ]);
   }
-  // The stair up through the town, a lamp at every turn.
-  strokes(context, [stairs], unit * 0.003, { colour: [150, 110, 64], alpha: 0.45, mode: 'screen' });
-  for (const lamp of stairs) lightPool(context, lamp, unit * 0.022, [240, 190, 110], 0.6);
+  // The stair up through the town, seen only by its lamps: a climbing line of them, each its own post and pane and
+  // its own small pool of light, smaller the higher they stand.
+  const posts: Point[][] = [];
+  const panes: Point[][] = [];
+  for (let turn = 1; turn < stairs.length; turn++) {
+    const [from, to] = [stairs[turn - 1] as Point, stairs[turn] as Point];
+    const count = Math.max(2, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / (unit * 0.035)));
+    for (let lamp = turn === 1 ? 0 : 1; lamp <= count; lamp++) {
+      const share = lamp / count;
+      const [x, y] = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+      const size = unit * 0.012 * (0.45 + (0.55 * (y - top)) / Math.max(1, foot - top));
+      posts.push([
+        [x, y],
+        [x, y - size],
+      ]);
+      panes.push([
+        [x, y - size],
+        [x, y - size * 1.25],
+      ]);
+      lightPool(context, [x, y - size * 1.1], size * 1.6, [240, 190, 110], 0.45);
+    }
+  }
+  strokes(context, posts, unit * 0.0016, { colour: [20, 16, 14], alpha: 0.9, mode: 'source-over' });
+  strokes(context, panes, unit * 0.003, { colour: [255, 226, 160], alpha: 0.95, mode: 'source-over' });
 }

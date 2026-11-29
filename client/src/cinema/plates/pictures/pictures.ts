@@ -56,7 +56,8 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   },
   coast: {
     draw: drawCoast,
-    life: { water: [0, 0.5, 1, 1] },
+    // The harbour's water only, past the quay's lip, so the quay, its crane and its people stand still.
+    life: { water: [0.55, 0.47, 1, 1] },
   },
   burned: {
     draw: drawBurned,
@@ -90,8 +91,8 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   ports: {
     draw: drawPorts,
     life: {
-      water: [0.5, 0.64, 0.97, 0.94],
-      specks: { within: [0.5, 0.06, 0.97, 0.94], colour: [236, 236, 230], rise: -1 },
+      water: [0.54, 0.54, 1, 1],
+      specks: { within: [0.54, 0, 1, 1], colour: [236, 236, 230], rise: -1 },
     },
   },
   overlook: {
@@ -105,7 +106,7 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   orders: {
     draw: drawOrders,
     life: {
-      light: { at: [0.16, 0.25], reach: 0.6, colour: LAMP, strength: 0.3 },
+      light: { at: [0.15, 0.45], reach: 0.6, colour: LAMP, strength: 0.3 },
       specks: { within: [0, 0, 0.6, 1], colour: [210, 186, 150], rise: -1 },
     },
   },

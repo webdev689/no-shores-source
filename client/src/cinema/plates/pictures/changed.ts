@@ -185,7 +185,27 @@ function emerging(
     return [root[0] + (x - root[0]) * rough, root[1] + (y - root[1]) * rough];
   });
   wash(context, wound, [26, 10, 12], random, { alpha: 0.95, layers: 1, grains: 0, edge: 0.4 });
-  cluster(context, root, size, angle, count, light, random, 0.25);
+  // Breaking through in rows, small and many, rather than one great growth.
+  const [acrossX, acrossY] = [-Math.sin(angle), Math.cos(angle)];
+  for (let row = 0; row < Math.min(3, Math.ceil(count / 2)); row++)
+    for (let place = -1; place <= 1; place++) {
+      if (random() < 0.2) continue;
+      const spot: Point = [
+        root[0] + acrossX * place * size * 0.2 + Math.cos(angle) * row * size * 0.12,
+        root[1] + acrossY * place * size * 0.2 + Math.sin(angle) * row * size * 0.12,
+      ];
+      const small = size * between(random, 0.32, 0.46) * (1 - row * 0.2);
+      cluster(
+        context,
+        spot,
+        small,
+        angle + place * 0.35,
+        2 + Math.floor(random() * 2),
+        light,
+        random,
+        row || place ? 0 : 0.2,
+      );
+    }
   // The torn cloth's edges laid back over the shards' roots, ragged, pointing out the way they grew.
   for (let flap = 0; flap < 5; flap++) {
     const turn = angle + between(random, -1.3, 1.3);
@@ -222,7 +242,7 @@ function overgrown(
         rightShoulder[0] + (hand[0] - rightShoulder[0]) * share,
         rightShoulder[1] + (hand[1] - rightShoulder[1]) * share,
       ];
-      cluster(context, root, tall * (0.12 + share * 0.1), 0.3 + share * 0.9, 3, light, random, step === 4 ? 0.3 : 0);
+      cluster(context, root, tall * (0.06 + share * 0.05), 0.3 + share * 0.9, 3, light, random, step === 4 ? 0.3 : 0);
     }
     emerging(context, drawn, [rightShoulder, tall * 0.16, -0.6, 3], light, random);
   }
@@ -258,7 +278,7 @@ function overgrown(
  *  it, from where their shoulders will be for a person `tall` standing at `foot`. */
 function grownBehind(context: Ink2D, foot: Point, tall: number, light: Point, random: Random): void {
   const back: Point = [foot[0] + tall * 0.06, foot[1] - tall * 0.7];
-  cluster(context, back, tall * 0.42, -1.75 + between(random, -0.3, 0.3), 5, light, random, 0.3);
+  cluster(context, back, tall * 0.24, -1.75 + between(random, -0.3, 0.3), 4, light, random, 0.3);
 }
 
 export function drawChanged(layers: PlateLayers, width: number, height: number, seed: number): void {
@@ -530,7 +550,17 @@ export function drawChanged(layers: PlateLayers, width: number, height: number, 
     lay(context, rock, random, { angle: 0.9, spacing: unit * 0.004, alpha: 0.7, cross: [2.2] });
     contour(context, rock, unit * 0.003, light, random);
   }
-  cluster(context, [width * 0.97, height * 1.0], unit * 0.32, -2.0, 7, light, random, 0.4);
+  for (let growth = 0; growth < 5; growth++)
+    cluster(
+      context,
+      [width * (0.86 + growth * 0.03), height * (1.0 - growth * 0.012)],
+      unit * between(random, 0.08, 0.14),
+      -2.0 + between(random, -0.4, 0.4),
+      3,
+      light,
+      random,
+      growth === 2 ? 0.4 : 0,
+    );
   follow(
     context,
     [

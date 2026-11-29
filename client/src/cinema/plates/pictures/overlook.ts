@@ -231,7 +231,7 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
     contour(context, block, unit * 0.003, fire, random);
   }
   // The citadel: a round tower, massive, galleried, its windows lit, the fire in its crown.
-  const crown = tower(context, [middle, height * 0.33], width * 0.13, height * 0.19, fire, random, {
+  const crown = tower(context, [middle, height * 0.33], width * 0.13, height * 0.14, fire, random, {
     roof: 'battlement',
     wall: [82, 72, 62],
     windows: 'lit',
@@ -292,15 +292,18 @@ export function drawOverlook(layers: PlateLayers, width: number, height: number,
       [middle + pillar * width * 0.012, crown[1]],
       [middle + pillar * width * 0.012, crown[1] - height * 0.045],
     ]);
+  // The chamber full of the fire's light between the pillars, then the fire itself burning up out of it, over the
+  // pillars and their cap, seen whole against the cloud.
   lightPool(context, [fire[0], crown[1] - height * 0.03], unit * 0.05, [255, 244, 214], 0.9);
-  flames(context, [middle, crown[1] - height * 0.005], width * 0.09, height * 0.2, random);
-  strokes(context, pillars, width * 0.005, { colour: [24, 20, 18], alpha: 1, mode: 'source-over' });
+  wash(context, lantern, [250, 200, 120], random, { alpha: 0.7, layers: 1, grains: 0, edge: 0 });
+  strokes(context, pillars, width * 0.004, { colour: [24, 20, 18], alpha: 1, mode: 'source-over' });
   strokes(
     context,
     [ellipseArc([middle, crown[1] - height * 0.047], width * 0.045, height * 0.008, 0, Math.PI * 2)],
     width * 0.004,
     { colour: [24, 20, 18], alpha: 1, mode: 'source-over' },
   );
+  flames(context, [middle, crown[1] - height * 0.042], width * 0.08, height * 0.085, random);
   // The ship coming in along the road of gold, black against it, her lantern lit.
   context = layers.near;
   drawShip(

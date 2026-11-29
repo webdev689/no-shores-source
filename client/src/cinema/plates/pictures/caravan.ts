@@ -183,11 +183,18 @@ export function driver(context: Ink2D, foot: Point, tall: number, halter: Point 
     mode: 'source-over',
   });
   if (halter) {
+    // The rope sagging from hand to halter, dark, the sky's light along its top so it reads against the dune.
     const sag: Point = [(hand[0] + halter[0]) / 2, Math.max(hand[1], halter[1]) + tall * 0.08];
-    strokes(context, [smoothed([hand, sag, halter], 3, true)], tall * 0.01, {
+    const rope = smoothed([hand, sag, halter], 3, true);
+    strokes(context, [rope], Math.max(1.2, tall * 0.018), {
       colour: DARK,
       alpha: 1,
       mode: 'source-over',
+    });
+    strokes(context, [rope.map(([x, y]): Point => [x, y - Math.max(0.6, tall * 0.008)])], Math.max(0.7, tall * 0.008), {
+      colour: rim,
+      alpha: 0.85,
+      mode: 'screen',
     });
   }
   strokes(context, [[spot([-0.05, 0.98]), spot([0.05, 0.99]), spot([0.1, 0.8]), spot([0.14, 0.5])]], tall * 0.014, {

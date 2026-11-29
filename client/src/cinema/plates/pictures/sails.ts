@@ -3,6 +3,7 @@
 import { between, type Colour, darker, type Ink2D, type Point, type Random, wash } from '../inkKit.ts';
 import { contour, follow, lay, rowsBetween, solid, strokes } from '../inkForm.ts';
 import { smoothed } from '../shapes.ts';
+import { flames } from './fire.ts';
 import { knockOut } from './scenery.ts';
 import type { SailState } from './ships.ts';
 
@@ -159,35 +160,119 @@ export function setSail(
   }
 }
 
-/** What is left of a sail burned off its yard: strips of canvas hanging from `yard`, up to `drop` long, their
- *  ragged ends charred and their edges lit by the fire under them. */
+/** What is left of a sail burned off its yard: lengths of canvas still bent to `yard`, hanging in folds up to `drop`
+ *  long, burned through in holes and off at the foot, the charred edges glowing and some still burning. */
 export function rags(context: Ink2D, yard: [Point, Point], drop: number, ink: Colour, random: Random): void {
-  const strips = 5 + Math.floor(random() * 4);
-  const lit: Point[][] = [];
-  for (let strip = 0; strip < strips; strip++) {
-    if (random() < 0.3) continue;
-    const [from, to] = [strip / strips, (strip + between(random, 0.6, 1)) / strips];
-    const spot = (share: number): Point => [
-      yard[0][0] + (yard[1][0] - yard[0][0]) * share,
-      yard[0][1] + (yard[1][1] - yard[0][1]) * share,
+  const along = (share: number): Point => [
+    yard[0][0] + (yard[1][0] - yard[0][0]) * share,
+    yard[0][1] + (yard[1][1] - yard[0][1]) * share,
+  ];
+  const span = Math.hypot(yard[1][0] - yard[0][0], yard[1][1] - yard[0][1]);
+  // One or two lengths of canvas still bent to the yard, the rest burned away.
+  const lengths = random() < 0.4 ? 2 : 1;
+  for (let piece = 0; piece < lengths; piece++) {
+    const from = piece / lengths + between(random, 0, 0.06);
+    const to = (piece + 1) / lengths - between(random, 0.02, 0.12);
+    const long = drop * between(random, 0.45, 1);
+    const [left, right] = [along(from), along(to)];
+    const wide = right[0] - left[0];
+    // Its sides hang in a little and sag; its foot burned off ragged, licks bitten up into it.
+    const side = (share: number, toward: number): Point => [
+      left[0] + wide * toward + Math.sin(share * Math.PI) * wide * 0.04 * (toward < 0.5 ? 1 : -1),
+      left[1] + (right[1] - left[1]) * toward + long * share,
     ];
-    const long = drop * between(random, 0.2, 1);
-    const left = spot(from);
-    const right = spot(to);
-    const tear: Point[] = Array.from({ length: 5 }, (_none, step): Point => {
-      const share = 1 - step / 4;
-      return [
-        left[0] + (right[0] - left[0]) * share + between(random, -1, 1) * drop * 0.02,
-        Math.max(left[1], right[1]) + long * between(random, 0.6, 1),
-      ];
+    const foot: Point[] = Array.from({ length: 14 }, (_none, step): Point => {
+      const toward = 1 - step / 13;
+      const bite = random() < 0.3 ? between(random, 0.15, 0.45) : between(random, 0, 0.1);
+      return [left[0] + wide * toward + between(random, -1, 1) * wide * 0.02, left[1] + long * (1 - bite)];
     });
-    const shape: Point[] = [left, right, ...tear];
+    const shape: Point[] = [
+      left,
+      right,
+      ...[0.3, 0.6, 0.85].map((share) => side(share, 1)),
+      ...foot,
+      ...[0.85, 0.6, 0.3].map((share) => side(share, 0)),
+    ];
+    // Holes burned through, the night showing in them.
+    const holes: Point[][] = [];
+    for (let hole = 0, count = Math.floor(between(random, 1, 4)); hole < count; hole++) {
+      // Kept above the burned foot, which may be bitten up to 0.45 of the drop.
+      const middle: Point = [left[0] + wide * between(random, 0.2, 0.8), left[1] + long * between(random, 0.2, 0.4)];
+      const reach = Math.min(wide * between(random, 0.07, 0.17), long * 0.11);
+      holes.push(
+        Array.from({ length: 11 }, (_none, step): Point => {
+          const angle = (step / 11) * Math.PI * 2;
+          const ragged = reach * between(random, 0.55, 1.1);
+          return [middle[0] + Math.cos(angle) * ragged, middle[1] + Math.sin(angle) * ragged * 1.3];
+        }),
+      );
+    }
+    context.save();
+    context.beginPath();
+    context.rect(-9, -9, context.canvas.width + 18, context.canvas.height + 18);
+    for (const hole of holes) {
+      context.moveTo(...(hole[0] as Point));
+      for (const point of hole.slice(1)) context.lineTo(...point);
+      context.closePath();
+    }
+    context.clip('evenodd');
     knockOut(context, shape);
-    wash(context, shape, [62, 44, 32], random, { alpha: 1, layers: 1, grains: 0, edge: 0.5 });
-    lay(context, shape, random, { angle: Math.PI / 2, spacing: Math.max(1.5, drop * 0.03), colour: ink, alpha: 0.6 });
-    lit.push([right, tear[0] as Point], tear);
+    solid(context, shape, [120, 78, 50]);
+    wash(context, shape, [190, 110, 58], random, {
+      alpha: 0.55,
+      layers: 1,
+      grains: 3,
+      edge: 0,
+      fade: [
+        [left[0], left[1] + long],
+        [left[0], left[1] - long * 0.2],
+      ],
+    });
+    // The folds it hangs in, down from the yard, shadowed on one side.
+    const folds: Point[][] = [];
+    for (let fold = 1; fold < 6; fold++) {
+      const toward = fold / 6 + between(random, -0.03, 0.03);
+      folds.push(
+        smoothed(
+          [0, 0.35, 0.7, 1].map((share): Point => [
+            left[0] + wide * toward + Math.sin(share * 3 + fold) * wide * 0.015,
+            left[1] + (right[1] - left[1]) * toward + long * share,
+          ]),
+          2,
+          true,
+        ),
+      );
+    }
+    follow(context, folds, random, { width: Math.max(0.8, wide * 0.02), colour: ink, alpha: 0.45 });
+    lay(context, shape, random, {
+      angle: Math.PI / 2,
+      spacing: Math.max(1.5, drop * 0.025),
+      colour: ink,
+      alpha: 0.25,
+    });
+    // Scorched toward the burned foot and round each hole.
+    wash(context, shape, [30, 16, 10], random, {
+      alpha: 0.85,
+      layers: 1,
+      grains: 2,
+      edge: 0,
+      fade: [
+        [left[0], left[1] + long],
+        [left[0], left[1] + long * 0.55],
+      ],
+    });
+    for (const hole of holes)
+      strokes(context, [[...hole, hole[0] as Point]], Math.max(1, span * 0.03), { colour: [26, 14, 10], alpha: 0.8 });
+    contour(context, shape, Math.max(0.6, span * 0.006), [left[0], left[1] + long * 2], random, { colour: ink });
+    context.restore();
+    // The charred edges still glowing in places, and a few still burning.
+    const embers = [foot, ...holes.map((hole) => [...hole, hole[0] as Point])];
+    strokes(context, embers, Math.max(0.6, span * 0.008), { colour: [236, 120, 46], alpha: 0.7, mode: 'screen' });
+    if (random() < 0.45) {
+      const lowest = foot.reduce((most, point) => (point[1] > most[1] ? point : most));
+      flames(context, lowest, wide * 0.3, long * between(random, 0.3, 0.55), random, false);
+    }
   }
-  strokes(context, lit, Math.max(0.8, drop * 0.025), { colour: [214, 104, 46], alpha: 0.8, mode: 'screen' });
 }
 
 /** A triangle of canvas (a jib, a staysail, a spanker): shaded in rows from its luff. */

@@ -1,8 +1,8 @@
 // The Tithe's ledger open on a table in a dark room, a candle burning down beside it and its light falling off into
 // the dark: the book seen a little from the front, its pages curving up into the gutter and their edges thick under
 // them; ruled in columns, names and cargoes down them in a close hand, sums beside, some struck through, the Tithe's
-// balance stamped in black at a page's foot. A hand holds the pen to the page, an entry half made; coins lie spilled
-// at the book's foot, the inkpot by them.
+// balance stamped in black at a page's foot. The pen is laid down across the page by the last entry, half made and its
+// ink still wet, a blot where the nib rests; coins lie spilled at the book's foot, the inkpot by them.
 import {
   between,
   type Colour,
@@ -20,7 +20,7 @@ import { contour, ellipseArc, follow, lay, lightPool, nightfall, rowsBetween, so
 import { paper } from '../inkPaper.ts';
 import { smoothed } from '../shapes.ts';
 import type { PlateLayers } from './layers.ts';
-import { candle, inkpot, table, writingHand } from './desk.ts';
+import { candle, inkpot, quill, table } from './desk.ts';
 import { inkedEdges, nightOver } from './scenery.ts';
 import { figures, script } from './writing.ts';
 
@@ -41,7 +41,14 @@ function onPage(page: readonly Point[], uShare: number, vShare: number, gutterU:
 }
 
 /** One page of the book, its corners `page`, its gutter toward `gutterU`: ruled, columned, written. */
-function writtenPage(context: Ink2D, page: readonly Point[], gutterU: number, unit: number, random: Random): void {
+function writtenPage(
+  context: Ink2D,
+  page: readonly Point[],
+  gutterU: number,
+  unit: number,
+  random: Random,
+  stop = 22,
+): Point {
   const spot = (uShare: number, vShare: number) => onPage(page, uShare, vShare, gutterU, unit * 0.03);
   const outline = [
     ...Array.from({ length: 13 }, (_none, step) => spot(step / 12, 0)),
@@ -65,13 +72,21 @@ function writtenPage(context: Ink2D, page: readonly Point[], gutterU: number, un
   const size = unit * 0.011;
   const ink: Point[][] = [];
   const heavy: Point[][] = [];
+  let wet: Point[][] = [];
+  let last = spot(0.1, 3 / rows);
   for (const word of script(spot(0.12, 1.6 / rows), unit * 0.12, size * 1.3, random, true)) heavy.push(word);
   // The entries: a ship's name, its cargo, the tenth taken in figures, the running count; some struck through.
-  for (let row = 3; row < rows - 1; row++) {
-    if (random() < 0.08) continue;
+  for (let row = 3; row < Math.min(stop, rows - 1); row++) {
+    if (random() < 0.08 && row < stop - 1) continue;
     const base = spot(0.1, (row + 0.78) / rows);
     const end = spot(0.53, (row + 0.78) / rows);
     const words = script(base, (end[0] - base[0]) * between(random, 0.5, 0.98), size, random, true);
+    // The last entry is the one just written: its ink still wet, and stopped at the name.
+    if (row === stop - 1) {
+      wet = words;
+      last = words.at(-1)?.at(-1) ?? base;
+      break;
+    }
     ink.push(...words);
     if (random() < 0.12 && words.length) ink.push([base, [end[0] - (end[0] - base[0]) * 0.2, base[1] - size * 0.5]]);
     const sum = spot(0.58, (row + 0.78) / rows);
@@ -82,7 +97,15 @@ function writtenPage(context: Ink2D, page: readonly Point[], gutterU: number, un
   }
   strokes(context, ink, Math.max(0.6, unit * 0.0013), { colour: BROWN_INK, alpha: 0.85 });
   strokes(context, heavy, Math.max(0.8, unit * 0.002), { colour: BROWN_INK, alpha: 0.9 });
+  strokes(context, wet, Math.max(0.8, unit * 0.0017), { colour: [24, 14, 8], alpha: 1 });
+  strokes(
+    context,
+    wet.map((word) => word.map(([x, y]): Point => [x - unit * 0.0006, y - unit * 0.0006])),
+    Math.max(0.4, unit * 0.0006),
+    { colour: [220, 200, 170], alpha: 0.55, mode: 'screen' },
+  );
   contour(context, outline, unit * 0.002, [0, 0], random, { colour: darker(PARCHMENT, 0.5) });
+  return last;
 }
 
 /** The Tithe's balance stamped in black at `middle`, `size` across, the ring round it broken where the stamp ran
@@ -217,7 +240,7 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
     [gutterX, near + unit * 0.01],
   ];
   writtenPage(context, leftPage, 1, unit, random);
-  writtenPage(context, rightPage, 0, unit, random);
+  const written = writtenPage(context, rightPage, 0, unit, random, 12);
   strokes(
     context,
     [
@@ -257,9 +280,18 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
     colour: [40, 16, 12],
     alpha: 0.8,
   });
+  // The pen laid down across the page, its nib by the last entry and a wet blot under it.
+  const nib: Point = [written[0] + unit * 0.025, written[1] + unit * 0.012];
+  const blot = ellipseArc(nib, unit * 0.007, unit * 0.005, 0, Math.PI * 2, 10).map(([x, y]): Point => [
+    x + between(random, -1, 1) * unit * 0.0015,
+    y,
+  ]);
+  solid(context, blot, [20, 12, 8]);
+  strokes(context, [blot.slice(6, 9)], unit * 0.0012, { colour: [230, 210, 180], alpha: 0.6, mode: 'screen' });
+  quill(context, nib, [width * 0.99, height * 0.9], flame, random);
   candle(context, [width * 0.19, height * 0.6], unit * 0.3, random);
   context = layers.near;
-  // The coins spilled at the book's foot and a stack beside them; the inkpot; the hand with the pen at the page.
+  // The coins spilled at the book's foot and a stack beside them; the inkpot.
   for (let piece = 0; piece < 8; piece++)
     coin(
       context,
@@ -271,7 +303,6 @@ export function drawLedger(layers: PlateLayers, width: number, height: number, s
   for (let stacked = 0; stacked < 7; stacked++)
     coin(context, [width * 0.08, height * 0.72 - stacked * unit * 0.01], unit * 0.032, flame, random);
   inkpot(context, [width * 0.2, height * 0.8], unit * 0.1, flame, random);
-  writingHand(context, onPage(rightPage, 0.36, 0.55, 0, unit * 0.03), unit * 0.2, flame, random);
   nightOver(layers, width, height, flame, width * 0.9, 0.7);
   inkedEdges(context, width, height, random, 0.9);
   spatter(context, width, height, random, 6);
