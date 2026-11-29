@@ -10,6 +10,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
+- [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
+- [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]
 - [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
 - [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
