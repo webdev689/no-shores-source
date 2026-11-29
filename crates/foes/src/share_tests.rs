@@ -26,7 +26,7 @@ fn thinks(brain: &mut Brain, fighters: &[(FighterId, Fighter)], board: &Board, t
         tick,
         seed: 0,
         fighters,
-        blocks: &[],
+        blocks: &movement::Blocks::default(),
         terrain: &movement::Flat,
         routes: &Straight,
         spots: &NoSpots,

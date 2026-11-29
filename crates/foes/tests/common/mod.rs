@@ -178,13 +178,15 @@ impl Room {
     pub fn step(&mut self, script: Script<'_>) {
         let tick = self.tick;
         let mut intents: Vec<(FighterId, Intent)> = Vec::new();
+        // The blocks gridded as a room grids them, so the brains read them as they do in a room.
+        let blocks = movement::Blocks::new(self.blocks.clone());
         for index in 0..self.brains.len() {
             let (id, brain) = self.brains[index].clone();
             let world = World {
                 tick,
                 seed: self.seed,
                 fighters: &self.fighters,
-                blocks: &self.blocks,
+                blocks: &blocks,
                 terrain: &movement::Flat,
                 routes: &*self.routes,
                 spots: &*self.spots,
