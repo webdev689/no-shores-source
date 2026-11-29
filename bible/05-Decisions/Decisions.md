@@ -450,6 +450,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
 - [[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]
+- [[Dialogue Never Reads as if AI Wrote It]]
 
 ## Claude's calls
 

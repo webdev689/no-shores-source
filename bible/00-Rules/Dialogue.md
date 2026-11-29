@@ -17,6 +17,8 @@ line; dialogue holds to more, because a player hears it while they play.
    voice is only ever heard with its words.
 7. **Nothing the owner has not set.** No line names a place, a people or a past the owner has not named. A mystery
    stays one.
+8. **Never as if AI wrote it.** No quip in every line and no tidy list of three: a line reads as its speaker would
+   say it ([[Dialogue Never Reads as if AI Wrote It]]).
 
 **Replies and reels.** A reply in a talk ([[Speech]], "Talks and replies") is the player's choice, not a line: it is
 never voiced, and rule 6 asks no voice for it; it keeps to rules 1 and 4. Picking one is the player acting, so each
@@ -27,6 +29,7 @@ rules 1, 4 and 6.
 
 **Why.** The owner set it, with the first story mission ([[The Game Opens With a Story Mission at Sea]]): "Ensure
 dialouge is not overbearing, bloated, has em dashes, and develop a rule standard for current and future dialouge."
+Rule 8 the owner added after reading the first mission's lines: "It just reads like AI wrote it".
 
 **Checked by.** The dialogue check, on every scene in `content/story/` (rules 1 to 4 and 6), on its talks' replies
 and reels' lines (rules 1 and 4, and each reel told by a voiced speaker), and on the quests'
