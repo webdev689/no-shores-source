@@ -163,11 +163,12 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   pocket no room reaches. A flight's cells are rock on every storey of its block, so nothing stands over or under one;
   the rock beside them only on its own two storeys, the rest free for rooms and ways. Its landings are ways on their
   storeys.
-- **The way down.** On a lane of its own (`deeper:<seed>`), one dungeon in two lays its last block in the style below
-  its first: the halls and the sanctum break into a crypt, the cells into mines, the crypt and the mines into
-  caverns, the caverns into a crypt. The dungeon keeps its first style's name. Each part wears a look, its block's
-  style: the first block's is the first look, and a deeper last block's the second. Its rooms, their purposes,
-  props and lights, and its pictures are its block's style's.
+- **The way down.** On a lane of its own (`deeper:<seed>`), one dungeon in two of two blocks or more lays its last
+  block in the style below its first (one of a single block, a passage's small zone, keeps its own): the halls and the
+  sanctum break into a crypt, the cells into mines, the crypt and the mines into caverns, the caverns into a crypt. The
+  dungeon keeps its first style's name. Each part wears a look, its block's style: the first block's is the first look,
+  and a deeper last block's the second. Its rooms, their purposes, props and lights, and its pictures are its block's
+  style's.
 - **A block storey** is 16 by 16 cells of 3.2 m, rock to begin with but its plan's doorways, landings and gallery.
   The square inside its rim is split, the largest part first, into parts no smaller than five cells, and a room is
   carved in each, a cell of rock kept round it. A style asks for as many rooms as the Forge's does (a crypt 3 to 5,

@@ -695,3 +695,17 @@ fn a_joiner_not_yet_let_in_toughens_no_foe() {
     run(&mut room, 1);
     assert_eq!((great(&room), room.zone_foes_most()), (Some(alone), most), "one player kept, one counted");
 }
+
+#[test]
+fn a_kindle_laid_with_fewer_dead_lamps_is_done_once_those_are_lit() {
+    let (week, mut plan) = plan_where(|zone| zone.deal == Deal::Mission(Mission::Kindle));
+    plan.pieces.retain(|piece| piece.kind != PieceKind::Kindle(2));
+    let mut room = room_of(week, &plan);
+    let player = diver(&mut room, week, &plan);
+    assert_eq!(room.zone().map(|zone| zone.round.lit.len()), Some(2), "a dead lamp for each the plan stands");
+    for lit in &mut room.zone_mut().expect("a zone").round.lit {
+        *lit = true;
+    }
+    run(&mut room, 1);
+    assert!(room.passage_seen(player).is_some_and(|seen| seen.done), "both lit, done");
+}

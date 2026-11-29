@@ -49,7 +49,11 @@ impl Room {
         let spots = zone.sites.spots.clone();
         let mut round = Round { guards: zone.round.guards.clone(), number: zone.round.number, ..Round::default() };
         match deal {
-            Deal::Mission(Mission::Kindle) => round.lit = vec![false; passage::plan::KINDLES],
+            // As many dead lamps as the plan stands, so a laying with fewer spots is still finished.
+            Deal::Mission(Mission::Kindle) => {
+                let kindles = pieces.iter().filter(|piece| matches!(piece.kind, PieceKind::Kindle(_))).count();
+                round.lit = vec![false; kindles];
+            }
             Deal::Mission(Mission::Reckoning) => {
                 for (nth, at) in (0..).zip(spots.iter().take(passage::plan::COLLECTORS)) {
                     let target = self.stand_deal_foe((COLLECTOR, Major), *at, 0.0, 100 + nth);
