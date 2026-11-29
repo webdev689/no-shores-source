@@ -17,7 +17,7 @@ import { emblemOf } from '../../plus/emblemArt.ts';
 import { Holds } from '../gearHold.ts';
 import { INK, pressNode, sizesOf, words } from '../gearNodes.ts';
 import { bannerNode } from '../gearShell.ts';
-import { cardFloat } from '../gearWindow.ts';
+import { cardFloat } from '../gearCardFloat.ts';
 import type { MenuContext } from '../menuPage.ts';
 import { inspectedGear } from './inspectGear.ts';
 
