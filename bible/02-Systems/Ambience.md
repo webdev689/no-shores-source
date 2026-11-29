@@ -50,7 +50,7 @@ its every sound a Freesound recording the owner picked
   top to 1 five down) the louder the drone and the wind from below and the more often the rubble, the groaning, the
   steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
   (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
-  fit; the rest are Freesound's, each the owner's pick on the sound sheet, silent until picked.
+  fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
 - **A Breach's run.** Underground too, but heard as its own: the space under the listener (its plan's `spaceAt`) is
   the place, so walking from one into the next crossfades as places do; between spaces the last stays. Every space
   has the cave's air and a low drone under its own bed, voices of the rock and the water placed round the listener

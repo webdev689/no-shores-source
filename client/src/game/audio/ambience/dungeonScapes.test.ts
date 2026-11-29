@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import listed from '../../../../../content/audio/freesound.json' with { type: 'json' };
 import { DREAD_ROLES, coldRooms } from '../../dungeonDread.ts';
 import { askLayout, storeysOf } from '../../dungeonLayout.ts';
+import { recorded } from '../../../soundSamples.ts';
 import { scapeOf } from './scapeOf.ts';
 import { dungeonHeardAt } from './dungeonHeard.ts';
 import { DUNGEON_SCAPES } from './dungeonScapes.ts';
@@ -42,10 +43,13 @@ test("each style's ambience is detailed: its own air, the drone and the torch, m
   );
 });
 
-test('every sound a dungeon plays is a Freesound cue, and every amb.dungeon cue is played', () => {
+test('every sound a dungeon plays is a Freesound cue the owner picked, and every amb.dungeon cue is played', () => {
   const cues = new Map(listed.cues.map((cue) => [cue.id, cue]));
   const played = new Set(scapes.flatMap(recordingsOf));
-  for (const recorded of played) assert.ok(cues.has(recorded), `${recorded} is listed`);
+  for (const id of played) {
+    assert.ok(cues.has(id), `${id} is listed`);
+    assert.ok(recorded(id), `${id} is picked and published, so it sounds`);
+  }
   for (const id of cues.keys()) if (id.startsWith('amb.dungeon.')) assert.ok(played.has(id), `${id} is played`);
 });
 

@@ -34,6 +34,9 @@ the dungeons' ambience may go ahead without asking each time, the owner chose "A
 | A dungeon's ambience | Each style its own air and room, ten voices or more round the listener, driven by the storey's depth, a room of dread and a torch burning near; the Breach's underground sounds where they fit, thirteen more sought on Freesound | "Skyrim's ruins": a low room tone for each kind of place, creaks, dripping, distant rumbles, wind through cracks |
 | No calm piece in a dungeon | None begins underground but in a Breach's run, and one playing ends going down | "Instead of music for dungeons" |
 
+On the sound sheet the owner then picked one candidate for each of the thirteen. For the far door they picked
+"Piano Pedal Pressed / Organ Pull Stop Sound" (338287) and, asked whether that was meant, said "yep".
+
 Builds on [[Sounds Come From Freesound, Judged on a Test Sheet]],
 [[Every Sound Comes From Freesound, and the Music Rests Between Pieces]] and
 [[The Music Repeats Less, Patrol Zones First]]. How it works: [[Ambience]] and [[Music]].
