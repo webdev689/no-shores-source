@@ -97,10 +97,10 @@ function gateOpened(level: number, rules: LevelRules): string | null {
   return rules.prologue && first?.opens === level ? `A BREACH AT ${first.name.toUpperCase()} OPENS` : null;
 }
 
-/** The emblem a character earns at `level`, as its source says; none for none. */
-const emblemAt = (level: number): string | null => {
+/** The emblem a character (`level`) or its ship (`ship_level`) earns at `level`, as its source says; none for none. */
+const emblemAt = (level: number, kind: 'level' | 'ship_level' = 'level'): string | null => {
   const earned = emblems.emblems.find(
-    ({ source }) => source.kind === 'level' && 'level' in source && source.level === level,
+    ({ source }) => source.kind === kind && 'level' in source && source.level === level,
   );
   return earned ? `${earned.name.toUpperCase()} EMBLEM EARNED` : null;
 };
@@ -119,10 +119,16 @@ export function characterLine(from: number, to: number, rules: LevelRules | null
   return 'ATTACK AND DEFENCE RISE';
 }
 
-/** A ship's notice's last line: the finest hull the shipyard sells from a level risen to; else the plain rise. */
+/** A ship's notice's last line: the finest hull the shipyard sells from a level risen to; else the highest ship's
+ *  emblem earned; else the plain rise. */
 export function shipLine(from: number, to: number): string {
   const hull = SHIPYARD.hulls.findLast((each) => each.level > from && each.level <= to && each.level > 1);
-  return hull ? `THE SHIPYARD SELLS THE ${hull.name.toUpperCase()}` : 'SHIP POWER RISES';
+  if (hull) return `THE SHIPYARD SELLS THE ${hull.name.toUpperCase()}`;
+  return (
+    risen(from, to)
+      .map((level) => emblemAt(level, 'ship_level'))
+      .find(Boolean) ?? 'SHIP POWER RISES'
+  );
 }
 
 const kept = (share: number): number => Math.min(1, Math.max(0, share));

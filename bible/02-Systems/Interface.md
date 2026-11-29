@@ -2008,7 +2008,8 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
 - **The last line** (`rankUps.ts`) names only what this character can now enter, from the rules: a sea or the week's
   dungeon the gates opened at the level (the room module's `room_gates`, at the character's prologue), a Breach's
   first tier that opens there once the prologue is played (its plan), else the emblem earned at it
-  (`content/gear/emblems.json`); for a ship, the hull the shipyard sells from it (`content/gear/shipyard.json`); else
+  (`content/gear/emblems.json`); for a ship, the hull the shipyard sells from it (`content/gear/shipyard.json`), else
+  the ship's emblem earned at it; else
   "ATTACK AND DEFENCE RISE" or "SHIP POWER RISES". The playlists open with the seas, which are named first; a
   Breach's Hard needs its Normal won, which the page is not told, so neither is ever named. In a narrow view the words
   shrink to stand 16 px clear of the edges.
