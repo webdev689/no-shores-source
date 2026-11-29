@@ -184,10 +184,17 @@ test("Thule's orders: their plate follows Hask's fall where it is said, and Kerr
   const followed: string[] = [];
   const voice = {
     ...{ say: () => Promise.resolve(), advance: () => undefined, frame: () => undefined, after: undefined },
-    ...{ follow: (scene: string) => void followed.push(scene), hush: () => undefined, reeling: true },
+    ...{ follow: (scene: string) => void followed.push(scene), reeling: true },
+    hush: () => void followed.push('hushed'),
   };
   const call = new KerraCall(voice, () => []);
   call.afterScene('haskFalls');
   assert.deepEqual(followed, ['haskFalls']);
   assert.equal(call.holding, true, "the player's keys held while the reel holds the view");
+  call.leave();
+  assert.deepEqual(
+    followed,
+    ['haskFalls', 'hushed'],
+    'the place left, the reel goes with it, though she was not about',
+  );
 });

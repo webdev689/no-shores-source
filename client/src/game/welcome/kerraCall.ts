@@ -314,7 +314,8 @@ export class KerraCall {
 
   /** The place is left: she goes at once, her words hushed, and a word not yet heard may be said again on return. */
   leave(): void {
-    if (this.phase !== 'idle') this.voice.hush();
+    // A reel that follows a scene plays while she is not about: it goes with the place too.
+    if (this.phase !== 'idle' || this.voice.reeling) this.voice.hush();
     this.letGo();
     this.asked.clear();
   }
@@ -344,10 +345,11 @@ export function callSay(parts: {
     const options = { auto: parts.auto?.() ?? movesOnByItself(false) };
     // A scene said over a reel (Kerra reading Thule's orders) is typed and heard under its plate.
     const over = Object.entries(parts.reels ?? {}).find(([, reel]) => reel.over === scene)?.[0];
-    if (over)
+    const lines = scenes[scene] ?? [];
+    if (over && lines.length > 0)
       return playReel(
         over,
-        (scenes[scene] ?? []).map((line) => line.say),
+        lines.map((line) => line.say),
       );
     await box.play(scenes[scene] ?? [], cast, options);
     const talk = talks[scene];

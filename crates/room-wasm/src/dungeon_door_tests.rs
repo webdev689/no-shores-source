@@ -283,7 +283,7 @@ fn a_missions_run_reads_as_the_layout_its_room_plays_with_its_fights_where_the_r
 
 /// The landing a mission's tile lands at is its patrol zone's landing zone nearest its mouth, as the room lays the
 /// mouth on the bake's own ground. Run after `npm run bake`:
-/// `cargo test -p room-wasm --release landing_nearest -- --ignored`.
+/// `cargo test -p room-wasm --release landing_zone_nearest -- --ignored`.
 #[test]
 #[ignore = "reads the bake's node files: run after `npm run bake`"]
 fn each_missions_landing_is_its_zones_landing_zone_nearest_its_mouth_as_the_room_lays_it() {
