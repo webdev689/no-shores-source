@@ -9,6 +9,7 @@ use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, OUT_OF_REACH};
 use crate::{PlayerId, Room, Standing};
 use ::foes::Rank;
 use combat::fighter::FighterId;
+use movement::blocks::ground_at;
 use std::collections::BTreeMap;
 
 /// How many of its crew are left standing as its captain comes up, to give up once every goal is met.
@@ -35,24 +36,25 @@ struct Cutting {
 }
 
 /// A deck's goals: its crew stood on it and how many of them must fall, its captain (none for a crew with none),
-/// where its colours' mast stands and whether they are cut, each cut under way, and whether every goal is met.
+/// where its colours' mast stands and whether they are cut, each cut under way, and whether the crew left gave up,
+/// every goal met.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Goals {
     pub crew: Vec<FighterId>,
     pub needed: usize,
     pub captain: Option<Captain>,
-    pub colours: [f64; 2],
+    pub mast: [f64; 2],
     pub cut: bool,
     cutting: BTreeMap<PlayerId, Cutting>,
-    pub met: bool,
+    pub gave_up: bool,
 }
 
 impl Goals {
-    /// A deck's goals for its `crew` stood on it, its `captain` below, and its colours' mast at `colours`.
+    /// A deck's goals for its `crew` stood on it, its `captain` below, and its colours' `mast`.
     #[must_use]
-    pub fn new(crew: Vec<FighterId>, captain: Option<Captain>, colours: [f64; 2]) -> Self {
+    pub fn new(crew: Vec<FighterId>, captain: Option<Captain>, mast: [f64; 2]) -> Self {
         let needed = crew.len().saturating_sub(CREW_SPARED);
-        Self { crew, needed, captain, colours, cut: false, cutting: BTreeMap::new(), met: false }
+        Self { crew, needed, captain, mast, cut: false, cutting: BTreeMap::new(), gave_up: false }
     }
 }
 
@@ -85,15 +87,17 @@ impl Room {
         }
     }
 
-    /// Whether every goal of its deck is met; in a room with no goals, whether every foe has fallen.
+    /// Whether every goal of its deck is met, as it stands now (a captain felled late in a tick counts that tick); in
+    /// a room with no goals, whether every foe has fallen.
     #[must_use]
     pub fn goals_met(&self) -> bool {
-        self.goals.as_ref().map_or_else(|| self.cleared(), |goals| goals.met)
+        let Some(goals) = &self.goals else { return self.cleared() };
+        goals.cut && self.crew_fallen() >= goals.needed && self.captain_state() == CAPTAIN_FALLEN
     }
 
     /// Whether a foe is one of its deck's crew who gave up, every goal met.
     pub(crate) fn gave_up(&self, id: FighterId) -> bool {
-        self.goals.as_ref().is_some_and(|goals| goals.met && goals.crew.contains(&id))
+        self.goals.as_ref().is_some_and(|goals| goals.gave_up && goals.crew.contains(&id))
     }
 
     /// Whether nothing touches a foe: one still arriving (`arrivals.rs`), or a deck's crewman who gave up.
@@ -122,7 +126,7 @@ impl Room {
             return Some(OUT_OF_REACH);
         };
         let dead = fighter.dead() || matches!(found.standing, Standing::Dead { .. });
-        let far = libm::hypot(fighter.body.x - goals.colours[0], fighter.body.y - goals.colours[1]) > CUT_REACH_M;
+        let far = libm::hypot(fighter.body.x - goals.mast[0], fighter.body.y - goals.mast[1]) > CUT_REACH_M;
         (dead || far).then_some(OUT_OF_REACH)
     }
 
@@ -142,23 +146,24 @@ impl Room {
         self.bring_up_captain();
         self.keep_cutting();
         let Some(goals) = &self.goals else { return };
-        let met = goals.cut && self.crew_fallen() >= goals.needed && self.captain_state() == CAPTAIN_FALLEN;
-        if met && !goals.met {
+        if self.goals_met() && !goals.gave_up {
             let standing: Vec<FighterId> = goals
                 .crew
                 .iter()
                 .copied()
                 .filter(|id| self.foes.get(id).is_some_and(|foe| !foe.fighter.dead()))
                 .collect();
-            // One that thinks no more steps no more: each stands still where it gave up, at rest.
+            // One that thinks no more steps no more: each stands at rest where it gave up, on the planks under it.
             for id in &standing {
-                if let Some(foe) = self.foes.get_mut(id) {
-                    (foe.fighter.action, foe.fighter.body.vx, foe.fighter.body.vy) = (combat::Action::Idle, 0.0, 0.0);
-                }
+                let Some(foe) = self.foes.get_mut(id) else { continue };
+                let body = &mut foe.fighter.body;
+                body.z = ground_at(&self.blocks, &self.floor, body.x, body.y, body.z);
+                (body.vx, body.vy, body.vz, body.mode) = (0.0, 0.0, 0.0, movement::Mode::Ground);
+                foe.fighter.action = combat::Action::Idle;
             }
             self.inert.extend(standing);
             if let Some(goals) = self.goals.as_mut() {
-                goals.met = true;
+                goals.gave_up = true;
             }
         }
     }
@@ -187,7 +192,12 @@ impl Room {
         let Some(goals) = &self.goals else { return };
         let under_way: Vec<(PlayerId, Cutting)> = goals.cutting.iter().map(|(&id, &cutting)| (id, cutting)).collect();
         for (player, cutting) in under_way {
-            let Some(fighter) = self.fighter(player).copied() else { continue };
+            let Some(fighter) = self.fighter(player).copied() else {
+                if let Some(goals) = self.goals.as_mut() {
+                    goals.cutting.remove(&player);
+                }
+                continue;
+            };
             let stirred = libm::hypot(fighter.body.x - cutting.at[0], fighter.body.y - cutting.at[1]);
             let broken = self.cut_refused(player).is_some() || fighter.health < cutting.health;
             let left = (cutting.since + CUT_TICKS).saturating_sub(self.clock);

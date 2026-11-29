@@ -2,7 +2,8 @@
 // a snapshot, and a foe's own arrival among its packed numbers. The page draws them from these alone.
 import type { Snapshot } from '../../../generated/messages/ts/overlook/wire/snapshot.ts';
 
-/** What brings a foe: a Grey Tithe airship, a Lattice crown, or a Boss's call (`room::Bringer`). */
+/** What brings a foe: a Grey Tithe airship, a Lattice crown, a Boss's call, or the climb up from below a deck
+ *  (`room::Bringer`). */
 export const BRINGER = { airship: 1, crown: 2, called: 3, below: 4 } as const;
 
 /** An airship or a crown bringing foes: its number; what it is; the point on the ground it brings them to; the way an

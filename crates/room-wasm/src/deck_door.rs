@@ -31,7 +31,7 @@ struct Entry {
 /// Where the mast its colours fly from stands on its deck (x, y in its frame): the mast of its highest sail, each sail
 /// stood as the page's `mastsOf` stands it (a square sail by its head, a gaff by its luff, a staysail by its head),
 /// the manifest's x running to its bow.
-fn colours_of(sails: &[BTreeMap<String, serde_json::Value>]) -> [f64; 2] {
+fn flag_mast_of(sails: &[BTreeMap<String, serde_json::Value>]) -> [f64; 2] {
     let corner = |sail: &BTreeMap<String, serde_json::Value>, name: &str, axis: usize| {
         sail.get(name).and_then(|point| point.get(axis)).and_then(serde_json::Value::as_f64)
     };
@@ -63,7 +63,7 @@ struct DeckEntry {
 /// The doorstep of each hull's companionway, where its captain comes up from below (x, y in its deck's frame): on its
 /// middle line just forward of the opening before its raised stern deck, measured off its deck's grid (the Sloop's
 /// opens down through its deck; the others' cabin entrance stands on it); behind its wheel for any other.
-fn companionway(name: &str) -> Option<[f64; 2]> {
+fn companionway_of(name: &str) -> Option<[f64; 2]> {
     let along = match name {
         "sloop" => 3.6,
         "schooner" => 4.4,
@@ -86,8 +86,8 @@ pub fn deck_of(text: &str, name: &str) -> Result<Deck, String> {
     let heights = Heights::new(deck.west_m, deck.north_m, deck.cell_m, deck.columns, deck.rows, heights)
         .ok_or_else(|| format!("{name}'s deck grid does not hold its heights"))?;
     let east_south = [deck.west_m + deck.cell_m * deck.columns as f64, deck.north_m + deck.cell_m * deck.rows as f64];
-    let (colours, below) = (colours_of(&entry.sails), companionway(name).unwrap_or(deck.helm));
-    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south], colours, below })
+    let (flag_mast, companionway) = (flag_mast_of(&entry.sails), companionway_of(name).unwrap_or(deck.helm));
+    Ok(Deck { heights, helm: deck.helm, bounds: [[deck.west_m, deck.north_m], east_south], flag_mast, companionway })
 }
 
 /// The Sloop's deck, the first of the hulls' decks.
@@ -187,7 +187,7 @@ mod tests {
     #[test]
     fn each_hulls_colours_fly_from_a_mast_on_its_middle_line() {
         for deck in hull_decks() {
-            let [x, y] = deck.colours;
+            let [x, y] = deck.flag_mast;
             let near = (-10..=10).flat_map(|east| (-10..=10).map(move |south| (east, south)));
             let mast = near.into_iter().any(|(east, south)| {
                 let (east, south) = (f64::from(east) * 0.1, f64::from(south) * 0.1);
@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn each_hulls_companionway_opens_just_aft_of_its_doorstep_on_its_deck() {
         for deck in hull_decks() {
-            let [x, y] = deck.below;
+            let [x, y] = deck.companionway;
             assert!(deck.heights.stands_at(x, y), "its doorstep is deck: {y}");
             let floor = deck.heights.height_at(x, y);
             for side in [-0.4, 0.4] {

@@ -30,7 +30,7 @@ export function coloursUse(
   ask: (asked: GearAsk) => void,
   flying: () => boolean,
 ): Use | null {
-  if (!goals || goals.cut || Math.hypot(x - goals.colours[0], y - goals.colours[1]) > CUT_REACH_M) return null;
+  if (!goals || goals.cut || Math.hypot(x - goals.mast[0], y - goals.mast[1]) > CUT_REACH_M) return null;
   const hold = { kind: 'colours', index: 0, seconds: CUT_S, stands: flying } as const;
   return { words: 'Hold to cut their flag', run: () => ask({ kind: ASKS.cutColours }), hold };
 }

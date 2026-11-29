@@ -399,31 +399,32 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
     Major's 4, 4 of an Elite's or a Miniboss's 5, 5 of a Boss's 6).
   - **Its captain fallen**. Its captain waits below deck, unseen, and once that many have fallen climbs up at its
     companionway (the opening before its raised stern deck: the Sloop's down through its deck, the others' cabin
-    entrance), on the doorstep facing its bow (`deck_door::companionway`, set for each hull and tested against its
+    entrance), on the doorstep facing its bow (`deck_door::companionway_of`, set for each hull and tested against its
     deck grid). It climbs for 0.9 s (`Bringer::Below`), drawn rising from 1.8 m under the planks to where it stands, a
     step on wood heard as it begins, untouched meanwhile as any foe arriving is. It is the Tithe-Mate at the ship's rank
     (a Major's for a Minor's ship), Captain Brannoc Thule on a Boss's.
   - **Its colours cut**: by a player, E held for 3 s within 2 m of the mast they fly from (its highest sail's, found
-    from the manifest's sails, `deck_door::colours_of`); a hurt or a fall stops it at any time, and a stir past 0.3 m,
+    from the manifest's sails, `deck_door::flag_mast_of`); a hurt or a fall stops it at any time, and a stir past 0.3 m,
     leaving its reach or E let go before its last quarter second, as a find's opening is stopped. Cut, each player's
     view of its fight names it so (`cut`, kept while a fight holds that captain), and every page in it lowers its flag,
     one that joins later too.
 
-  Every goal met, the crew left give up: they stand at rest where they were, thinking and fighting no more (the room's
-  `inert`); no foe fights them (`left_be`) and no blow, shot or cast touches them (`untouched`); and the page draws
-  them with empty hands, their weapons dropped, and no plate over them (`FoeFigures.disarm`). Its hold opens: what
-  floats, twice over, for each boarder, every chest's salvage a rank higher still, and its drop what a foe one rank
-  above the ship would leave; on top of the lot every player who fought it takes when it is scuttled. A boarder leaves
-  its deck (back aboard their own ship) once its goals are met, and a minute after they are met every boarder still
-  aboard is sent back; it is scuttled when the last one has left it. A boarder's own ship takes no orders or course
-  while they stand on the struck ship's deck: as they board, its helm, brace and lay let go and its sails are furled, so
-  it drifts to a stop beside the struck ship; as they come back aboard, its sails are set again at the rung they stood
-  at when they boarded. Its deck room fights with the boarder's character, the real one even when the accounts answer
-  after boarding, and gives it back with what was won aboard. The sea's snapshot carries each deck to its boarders
-  alone: their numbers there, the ship's hull, its deck room's own snapshot, the ticks its won deck holds them yet, and
-  its goals; their gear while aboard is its deck room's, at the sea's minute, sent through the sea's link, and the sea's
-  once more as they step off; and every boarder's dress is sent again as each one comes over its side, who had no
-  welcome to bring it.
+  Every goal met (judged as it stands, so a captain felled on the tick the last boarder falls wins it), the crew
+  left give up at the next tick: they stand at rest where they were, on the planks under them, thinking and fighting no
+  more (the room's `inert`); no foe fights them (`left_be`) and no blow, shot or cast touches them (`untouched`); and
+  the page draws them with empty hands, their weapons dropped, and no plate over them (`FoeFigures.disarm`). Its hold
+  opens: what floats, twice over, for each boarder, every chest's salvage a rank higher still, and its drop what a foe
+  one rank above the ship would leave; on top of the lot every player who fought it takes when it is scuttled. A boarder
+  leaves its deck (back aboard their own ship) once its goals are met, and a minute after they are met every boarder
+  still aboard is sent back; it is scuttled when the last one has left it. A boarder's own ship takes no orders or
+  course while they stand on the struck ship's deck: as they board, its helm, brace and lay let go and its sails are
+  furled, so it drifts to a stop beside the struck ship; as they come back aboard, its sails are set again at the rung
+  they stood at when they boarded. Its deck room fights with the boarder's character, the real one even when the
+  accounts answer after boarding, and gives it back with what was won aboard. The sea's snapshot carries each deck to
+  its boarders alone: their numbers there, the ship's hull, its deck room's own snapshot, the ticks its won deck holds
+  them yet, and its goals; their gear while aboard is its deck room's, at the sea's minute, sent through the sea's link,
+  and the sea's once more as they step off; and every boarder's dress is sent again as each one comes over its side, who
+  had no welcome to bring it.
 - **The fight on a struck deck, on the page** (`deckBoarding.ts`, `deckFight.ts`). Once the sea says the player stands
   on the struck ship's deck, the page plays on foot there exactly as on land: the same `Foot`, controls, first and third
   person, display, bars and marks, its crew drawn as the land's foes and the other boarders as players. Its link is the

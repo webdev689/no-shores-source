@@ -49,7 +49,7 @@ export interface DeckGoals {
   readonly needed: number;
   readonly captain: (typeof CAPTAIN_AT)[number];
   readonly cut: boolean;
-  readonly colours: readonly [number, number];
+  readonly mast: readonly [number, number];
 }
 
 /** The isles' kinds by their number on the wire (isle crate's `Kind::number`). */
@@ -142,7 +142,7 @@ export function harbourOf(snapshot: Snapshot): HarbourPart {
       needed: deck.crewNeeded(),
       captain: CAPTAIN_AT[deck.captain()] ?? 'fallen',
       cut: deck.coloursCut(),
-      colours: [deck.coloursX(), deck.coloursY()],
+      mast: [deck.mastX(), deck.mastY()],
     };
     return { aboard, hull: deck.hull(), snapshot: deck.snapshotArray() ?? new Uint8Array(), holdLeft, goals };
   });

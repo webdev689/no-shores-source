@@ -13,7 +13,7 @@ use crate::{PlayerId, Refused, Room};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A boarded captain's deck: its ship as it sailed at sea, where it lies, its deck room, each boarder's number in it,
-/// whether its crew has fallen, and its fight's wind.
+/// whether its goals are met, and its fight's wind.
 #[derive(Debug)]
 pub struct Boarded {
     pub hostile: Hostile,
@@ -21,11 +21,11 @@ pub struct Boarded {
     pub wind: [f64; 2],
     pub room: Room,
     pub aboard: BTreeMap<PlayerId, PlayerId>,
-    /// The sea's tick its crew fell on, once it has.
+    /// The sea's tick its goals were met on, once they are.
     pub won_at: Option<u64>,
 }
 
-/// How long its boarders have to take its hold once its crew has fallen, in the sea's ticks of 1/60 s: a minute.
+/// How long its boarders have to take its hold once its goals are met, in the sea's ticks of 1/60 s: a minute.
 pub const HOLD_TICKS: u64 = 3_600;
 
 /// Every deck boarded, and each hull's deck (the Sloop's, the Schooner's, the Brig's and the Frigate's) to board.
@@ -154,8 +154,8 @@ impl Sea {
         deck.room.input(boarder, input)
     }
 
-    /// A boarder goes back to their own ship once the captain's crew has fallen; the captain is scuttled when the last
-    /// has gone.
+    /// A boarder goes back to their own ship once the captain's deck's goals are met; the captain is scuttled when the
+    /// last has gone.
     pub fn leave_deck(&mut self, player: PlayerId) -> Result<(), LeaveRefused> {
         let index = self.decks.boarded.iter().position(|deck| deck.aboard.contains_key(&player));
         let index = index.ok_or(LeaveRefused::NotAboard)?;
@@ -253,7 +253,7 @@ impl Sea {
                 self.harbour.changed.extend(joined);
             }
             let deck = &self.decks.boarded[index];
-            // Its hold taken or not, its boarders go back aboard their own ships `HOLD_TICKS` after its crew fell.
+            // Its hold taken or not, its boarders go back aboard their own ships `HOLD_TICKS` after its goals were met.
             if deck.won_at.is_some_and(|at| self.clock >= at + HOLD_TICKS) {
                 for player in deck.aboard.keys().copied().collect::<Vec<_>>() {
                     self.step_off(index, player);

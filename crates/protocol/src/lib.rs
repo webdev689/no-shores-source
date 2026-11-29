@@ -236,7 +236,7 @@ pub enum SeaInput {
     Repair,
     /// To board a captain who struck.
     Board,
-    /// To leave its deck once its crew has fallen.
+    /// To leave its deck once its goals are met.
     LeaveDeck,
     /// The held map raised at the helm, which only the page sees.
     Chart,

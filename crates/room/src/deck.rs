@@ -18,8 +18,8 @@ pub struct Deck {
     pub heights: Heights,
     pub helm: [f64; 2],
     pub bounds: [[f64; 2]; 2],
-    pub colours: [f64; 2],
-    pub below: [f64; 2],
+    pub flag_mast: [f64; 2],
+    pub companionway: [f64; 2],
 }
 
 /// Why a step on deck was refused.
@@ -132,7 +132,13 @@ pub fn test_deck() -> Deck {
     let mut heights = vec![Some(0.8); columns * rows];
     heights[35 * columns + 10] = None;
     let heights = Heights::new(-1.0, -3.5, 0.1, columns, rows, heights).unwrap_or_else(|| unreachable!());
-    Deck { heights, helm: [0.0, 2.7], bounds: [[-1.0, -3.5], [1.0, 3.5]], colours: [0.05, 0.05], below: [0.0, 2.0] }
+    Deck {
+        heights,
+        helm: [0.0, 2.7],
+        bounds: [[-1.0, -3.5], [1.0, 3.5]],
+        flag_mast: [0.05, 0.05],
+        companionway: [0.0, 2.0],
+    }
 }
 
 #[cfg(test)]

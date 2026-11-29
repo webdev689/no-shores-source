@@ -116,8 +116,8 @@ pub fn sea_snapshot_bytes(
             let (players, boarders) = (Some(builder.create_vector(&players)), Some(builder.create_vector(&boarders)));
             let snapshot = Some(builder.create_vector(snapshot));
             let hold_left = hold_left.map_or(-1, |ticks| i16::try_from(ticks).unwrap_or(i16::MAX));
-            let DeckGoalsSeen { fallen: crew_fallen, needed: crew_needed, captain, cut: colours_cut, colours } = *goals;
-            let [colours_x, colours_y] = colours;
+            let DeckGoalsSeen { fallen: crew_fallen, needed: crew_needed, captain, cut: colours_cut, mast } = *goals;
+            let [mast_x, mast_y] = mast;
             let args = messages::DeckArgs {
                 players,
                 boarders,
@@ -128,8 +128,8 @@ pub fn sea_snapshot_bytes(
                 crew_needed,
                 captain,
                 colours_cut,
-                colours_x,
-                colours_y,
+                mast_x,
+                mast_y,
             };
             messages::Deck::create(&mut builder, &args)
         })
@@ -258,7 +258,7 @@ pub struct DeckGoalsSeen {
     pub needed: u8,
     pub captain: u8,
     pub cut: bool,
-    pub colours: [f64; 2],
+    pub mast: [f64; 2],
 }
 
 impl DeckGoalsSeen {
@@ -270,6 +270,6 @@ impl DeckGoalsSeen {
         };
         let small = |count: usize| u8::try_from(count).unwrap_or(u8::MAX);
         let (fallen, needed) = (small(room.crew_fallen()), small(goals.needed));
-        Self { fallen, needed, captain: room.captain_state(), cut: goals.cut, colours: goals.colours }
+        Self { fallen, needed, captain: room.captain_state(), cut: goals.cut, mast: goals.mast }
     }
 }

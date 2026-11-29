@@ -19,7 +19,7 @@ import type { FootFrame } from './foot.ts';
 import { SeaRoom } from './seaRoom.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const GOALS: SeenDeck['goals'] = { fallen: 0, needed: 2, captain: 'below', cut: false, colours: [0, 0.2] };
+const GOALS: SeenDeck['goals'] = { fallen: 0, needed: 2, captain: 'below', cut: false, mast: [0, 0.2] };
 const compiled = new WebAssembly.Module(
   await readFile(MODULE).catch(() => {
     throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');

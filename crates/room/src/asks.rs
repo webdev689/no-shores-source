@@ -379,7 +379,7 @@ impl Room {
         let Some(found) = self.players.get_mut(&player) else { return };
         // E let go of is heard at once, and lets go of every gather asked before it, so none outlives the key.
         if asked == Asked::StopGather {
-            found.asks.retain(|held| !matches!(held, Asked::Gather { .. } | Asked::Find { .. }));
+            found.asks.retain(|held| !matches!(held, Asked::Gather { .. } | Asked::Find { .. } | Asked::CutColours));
             if let Some(gathering) = found.gathering.as_mut() {
                 gathering.let_go = true;
             }

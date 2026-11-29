@@ -147,3 +147,38 @@ fn every_goal_met_the_crew_left_give_up_spared_by_blows_and_foes_and_its_deck_is
     assert!(!room.cleared(), "a crewman still stands, but the deck is won");
     assert!(!harmed(&mut room, player, stood[3]) && room.left_be(stood[3]), "no blow lands on it, no foe fights it");
 }
+
+#[test]
+fn letting_go_of_e_drops_a_cut_still_waiting_its_turn_so_a_double_tap_cuts_nothing() {
+    let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Minor, 3);
+    clear(&mut room);
+    let player = room.board_at(rail_spot(&test_deck(), 1.0)).expect("aboard");
+    room.take_ask(player, crate::Asked::CutColours);
+    room.take_ask(player, crate::Asked::CutColours);
+    room.take_ask(player, crate::Asked::StopGather);
+    for _ in 0..2 * CUT_TICKS {
+        room.tick();
+    }
+    assert!(!room.goals.as_ref().is_some_and(|goals| goals.cut), "E let go of, no cut begins after it");
+}
+
+#[test]
+fn its_goals_are_met_the_moment_the_last_falls_and_the_crew_left_give_up_on_the_planks_at_the_next_tick() {
+    let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Major, 6);
+    let stood = crew(&room);
+    for id in &stood[..3] {
+        fell(&mut room, *id);
+    }
+    room.tick();
+    let Some(Captain::Up(captain)) = room.goals.as_ref().and_then(|goals| goals.captain) else { panic!("up") };
+    room.goals.as_mut().expect("a deck").cut = true;
+    let left = room.foes.get_mut(&stood[3]).expect("the one left");
+    (left.fighter.body.z, left.fighter.body.vz, left.fighter.body.mode) = (2.0, 3.0, movement::Mode::Air);
+    fell(&mut room, captain);
+    assert!(room.goals_met(), "met as its captain falls, not a tick after");
+    assert!(!room.gave_up(stood[3]));
+    room.tick();
+    let body = room.foes[&stood[3]].fighter.body;
+    assert!(room.gave_up(stood[3]) && body.mode == movement::Mode::Ground, "given up, it stands: {body:?}");
+    assert!((body.z - 0.8).abs() < 1e-9 && body.vz == 0.0, "on the planks, not held in the air: {body:?}");
+}

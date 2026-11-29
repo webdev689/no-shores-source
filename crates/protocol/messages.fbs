@@ -69,7 +69,7 @@ table Input {
 // its deck instead: its controls in the movement crate's order and its number, 1, 2, 3 and so on from the helm left. Or
 // the helm left (1), or taken again at the wheel (2), or a chase (3): the hostile ship it chases by that ship's number,
 // `chase`, 0 for none. Or an ask: its repair by a port city (1), to board a captain who struck (2), to leave the
-// captain's deck once its crew has fallen (3), or the held map raised at the helm (4), told to a sailing lesson. A
+// captain's deck once its goals are met (3), or the held map raised at the helm (4), told to a sailing lesson. A
 // course asked with `travel` takes the ship anywhere at sea by the held map (crates/room/src/sea_travel.rs).
 table Course {
   points: [double];
@@ -132,8 +132,8 @@ table Deck {
   crew_needed: ubyte;
   captain: ubyte;
   colours_cut: bool;
-  colours_x: double;
-  colours_y: double;
+  mast_x: double;
+  mast_y: double;
 }
 
 // What the sea tells one player this tick beside their fight's view: one event in the naval crate's numbers
@@ -231,7 +231,8 @@ table Seen {
 // 1 suspicious, 2 alert, 3 searching). Then the ticks left of its Expose and its Charge, and of the immunity a Charge
 // leaves after it. Then, for a companion (an officer ashore), its leader's number (0 for a foe), its officer's given
 // and family names' places in content/gear/crew.json, and its officer's post (0 First Mate to 4 Lookout), which it is
-// dressed by. Then, while it arrives, what brings it (1 a Grey Tithe airship, 2 a Lattice crown, 3 a Boss's call), the
+// dressed by. Then, while it arrives, what brings it (1 a Grey Tithe airship, 2 a Lattice crown, 3 a Boss's call, 4 the climb up
+// from below a deck), the
 // number of the Arrival that brings it (0 for a call), the tick it is let down and the tick it lands (0 each once
 // landed). All of it but the name below crosses `packed`, after its glance and in this order (crates/protocol/src/land.rs,
 // `foe_numbers`); the fields between `id` and `packed` are kept deprecated only so the table's field numbers hold.

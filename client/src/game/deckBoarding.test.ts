@@ -116,7 +116,7 @@ const INPUT = {
 };
 const CONTEXT = { walker: { inFirstPerson: false }, movement: { tickSeconds: 1 / 60 } } as unknown as FootContext;
 const settle = () => new Promise((done) => setTimeout(done, 0));
-const GOALS: SeenDeck['goals'] = { fallen: 0, needed: 2, captain: 'below', cut: false, colours: [0, 0.2] };
+const GOALS: SeenDeck['goals'] = { fallen: 0, needed: 2, captain: 'below', cut: false, mast: [0, 0.2] };
 
 test('a struck captain alongside is boarded with E: the boarder stands on its deck, which rides its ship', async () => {
   const foot = standOnFoot();
@@ -295,7 +295,7 @@ test('on its deck the sea’s own controls wait: Use asks, Respawn respawns, Esc
   assert.deepEqual([asked, foot.used], [['leave-deck'], 1]);
 });
 
-test('within 2 m of its mast, E held cuts its colours while they fly, and only then', async () => {
+test('within 1.8 m of its mast, E held cuts its colours while they fly, and only then', async () => {
   const foot = standOnFoot();
   const { sea } = seaRoom();
   const boarding = new Boarding(CONTEXT, foot.stand);
