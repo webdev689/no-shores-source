@@ -176,9 +176,11 @@ fn check_talk(key: &str, talk: &Value, scenes: &BTreeMap<String, &Value>, reels:
             found.push(format!("{at} plays the reel \"{reel}\", which no story holds"));
         }
     }
+    // A scene with no lines would end the talk unheard.
+    let said = |name: &str| scenes.get(name).and_then(|lines| lines.as_array()).is_some_and(|lines| !lines.is_empty());
     let ask = talk.get("ask").and_then(Value::as_str).unwrap_or_default();
-    if !scenes.contains_key(ask) {
-        found.push(format!("{at} asks with the scene \"{ask}\", which no story holds"));
+    if !said(ask) {
+        found.push(format!("{at} asks with the scene \"{ask}\", which no story holds with a line"));
     }
     let replies = talk.get("replies").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     if !(LEAST_REPLIES..=MOST_REPLIES).contains(&replies.len()) {
@@ -205,8 +207,8 @@ fn check_talk(key: &str, talk: &Value, scenes: &BTreeMap<String, &Value>, reels:
             None => found.push(format!("{at} says nothing: every reply has its words in \"say\"")),
         }
         let scene = reply.get("scene").and_then(Value::as_str).unwrap_or_default();
-        if !scenes.contains_key(scene) {
-            found.push(format!("{at} answers with the scene \"{scene}\", which no story holds"));
+        if !said(scene) {
+            found.push(format!("{at} answers with the scene \"{scene}\", which no story holds with a line"));
         }
     }
     found
@@ -332,7 +334,14 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
             named.insert(scene.clone(), lines);
         }
         for part in ["talks", "reels"] {
-            let held = value.get(part).and_then(Value::as_object).unwrap_or(&empty);
+            let held = match value.get(part).map(Value::as_object) {
+                Some(Some(held)) => held,
+                Some(None) => {
+                    found.push(problem(path, format!("the {part} are not an object")));
+                    &empty
+                }
+                None => &empty,
+            };
             if held.contains_key(PROTOTYPE_KEY) {
                 found.push(problem(path, format!("the {part} cannot hold the key \"{PROTOTYPE_KEY}\"")));
             }

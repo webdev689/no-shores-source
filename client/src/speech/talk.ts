@@ -42,12 +42,15 @@ const objectOf = (value: unknown, what: string): Record<string, unknown> => {
   return value as Record<string, unknown>;
 };
 
+/** Whether `scenes` holds `name` with a line in it. */
+const said = (scenes: Readonly<Record<string, readonly Line[]>>, name: string): boolean =>
+  Object.hasOwn(scenes, name) && (scenes[name]?.length ?? 0) > 0;
+
 function replyOf(value: unknown, where: string, scenes: Readonly<Record<string, readonly Line[]>>): TalkReply {
   const { kind, say, scene, ends } = objectOf(value, where);
   if (!REPLY_KINDS.includes(kind as ReplyKind)) throw new Error(`${where}: kind "${String(kind)}" is not known`);
   if (typeof say !== 'string' || say.trim() === '') throw new Error(`${where}: a reply needs words`);
-  if (typeof scene !== 'string' || !Object.hasOwn(scenes, scene))
-    throw new Error(`${where}: no scene "${String(scene)}"`);
+  if (typeof scene !== 'string' || !said(scenes, scene)) throw new Error(`${where}: no scene "${String(scene)}"`);
   if ((kind === 'carry') !== (ends === true)) throw new Error(`${where}: only carry on ends the talk`);
   return { kind: kind as ReplyKind, say, scene, ends: ends === true };
 }
@@ -60,12 +63,12 @@ export function talksOf(json: unknown, scenes: Readonly<Record<string, readonly 
   for (const [key, value] of Object.entries(listed === undefined ? {} : objectOf(listed, 'the talks'))) {
     const { reel, ask, replies } = objectOf(value, `talk "${key}"`);
     if (reel !== undefined && typeof reel !== 'string') throw new Error(`talk "${key}": its reel is not a key`);
-    if (typeof ask !== 'string' || !Object.hasOwn(scenes, ask))
-      throw new Error(`talk "${key}": no scene "${String(ask)}"`);
+    if (typeof ask !== 'string' || !said(scenes, ask)) throw new Error(`talk "${key}": no scene "${String(ask)}"`);
     if (!Array.isArray(replies) || replies.length < LEAST_REPLIES || replies.length > MOST_REPLIES)
       throw new Error(`talk "${key}" lists ${LEAST_REPLIES} to ${MOST_REPLIES} replies`);
     const read = replies.map((reply, place) => replyOf(reply, `talk "${key}" reply ${place + 1}`, scenes));
-    if (!read.at(-1)?.ends) throw new Error(`talk "${key}": carry on is listed last`);
+    if (read.findIndex((reply) => reply.ends) !== read.length - 1)
+      throw new Error(`talk "${key}": carry on is listed last, and only there`);
     talks[key] = { reel: reel ?? null, ask, replies: read };
   }
   return talks;
@@ -73,7 +76,8 @@ export function talksOf(json: unknown, scenes: Readonly<Record<string, readonly 
 
 /** Plays `talk` in `box`: its reel through `playReel`, its asking scene, then the replies under its last line, each
  *  answer's scene with the replies again under its last, until carry on, whose scene ends it. Resolves once it has
- *  ended, or as soon as the box is taken for something else. */
+ *  ended, or as soon as the box is taken for something else while the replies wait; the box is the talk's while the
+ *  reel plays. */
 export async function playTalk(
   talk: Talk,
   box: DialogueBox,

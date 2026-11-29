@@ -147,19 +147,54 @@ test('under Auto the replies still wait; the keys walk them, kept within the lis
   box.remove();
 });
 
+test('a pointer resting over a reply as they are listed leaves the choice on the first not yet asked', async () => {
+  const { ui, box, frame } = staged();
+  const replies = [
+    { say: 'Why?', asked: true },
+    { say: 'Where?', asked: false },
+    { say: 'Enough.', asked: false },
+  ];
+  const picked = box.choose([say('Well?')], CAST, replies);
+  box.advance();
+  frame();
+  const row = ui.boxOf(replyId(0));
+  assert.ok(row);
+  // The pointer lies where the first row is drawn, as the replies are listed again.
+  box.skip();
+  frame([{ kind: 'pointer', x: row.x + 4, y: row.y + 4 }]);
+  const again = box.choose([say('Well?')], CAST, replies);
+  box.advance();
+  for (let step = 0; step < 3; step++) frame();
+  continueDialogue();
+  assert.equal(await again, 1, 'not the asked row the pointer rests on');
+  assert.equal(await picked, null);
+  const moved = box.choose([say('Well?')], CAST, replies);
+  box.advance();
+  frame();
+  frame([{ kind: 'pointer', x: row.x + 6, y: row.y + 4 }]);
+  frame();
+  continueDialogue();
+  assert.equal(await moved, 0, 'a pointer that moves chooses');
+  box.remove();
+});
+
 test('a talk the story cannot play is refused as the dialogue check refuses it', () => {
   const talk = (more: object) => ({ scenes: SCENES, talks: { meet: { ask: 'ask', ...more } } });
   const carry = { kind: 'carry', say: 'Go.', scene: 'bye', ends: true };
   const seek = { kind: 'seek', say: 'Where?', scene: 'where' };
   assert.deepEqual(talksOf({ scenes: SCENES }, SCENES), {}, 'a file with no talks');
+  const none = { ...SCENES, none: [] };
+  assert.throws(() => talksOf(talk({ replies: [{ ...seek, scene: 'none' }, carry] }), none), /no scene "none"/);
   for (const [broken, why] of [
-    [talk({ replies: [carry] }), 'one reply'],
-    [talk({ replies: [carry, seek] }), 'carry on first'],
-    [talk({ replies: [seek, { ...seek, kind: 'shout' }] }), 'an unknown kind'],
-    [talk({ replies: [{ ...seek, scene: 'gone' }, carry] }), 'an answer no scene holds'],
-    [talk({ replies: [{ ...seek, ends: true }, carry] }), 'a seek that ends it'],
-    [talk({ replies: [{ ...seek, say: ' ' }, carry] }), 'no words'],
-    [{ scenes: SCENES, talks: { meet: { ask: 'gone', replies: [seek, carry] } } }, 'an ask no scene holds'],
+    [talk({ replies: [carry] }), /lists 2 to 4/],
+    [talk({ replies: [carry, seek] }), /listed last/],
+    [talk({ replies: [carry, carry, carry] }), /listed last/],
+    [talk({ replies: [seek, { ...seek, kind: 'shout' }] }), /kind "shout"/],
+    [talk({ replies: [{ ...seek, scene: 'gone' }, carry] }), /no scene "gone"/],
+    [talk({ replies: [{ ...seek, ends: true }, carry] }), /only carry on/],
+    [talk({ replies: [{ ...seek, say: ' ' }, carry] }), /needs words/],
+    [{ scenes: SCENES, talks: { meet: { ask: 'gone', replies: [seek, carry] } } }, /no scene "gone"/],
+    [{ scenes: SCENES, talks: [] }, /not an object/],
   ] as const)
-    assert.throws(() => talksOf(broken, SCENES), Error, why);
+    assert.throws(() => talksOf(broken, SCENES), why);
 });

@@ -252,8 +252,8 @@ fn a_talk_naming_no_scene_or_reel_is_refused() {
         story_with(talks),
         [
             "talk \"meet\" plays the reel \"nowhere\", which no story holds",
-            "talk \"meet\" asks with the scene \"gone\", which no story holds",
-            "talk \"meet\", reply 1 answers with the scene \"lost\", which no story holds",
+            "talk \"meet\" asks with the scene \"gone\", which no story holds with a line",
+            "talk \"meet\", reply 1 answers with the scene \"lost\", which no story holds with a line",
         ]
     );
 }
@@ -349,6 +349,31 @@ fn a_reels_plates_are_pictures_timed_and_framed() {
 fn talks_and_reels_cannot_hold_the_prototype_key() {
     let found = story_with(r#""talks": {"__proto__": {}}, "reels": {"__proto__": {}}"#);
     assert_eq!(found, ["the talks cannot hold the key \"__proto__\"", "the reels cannot hold the key \"__proto__\""]);
+}
+
+#[test]
+fn talks_and_reels_not_objects_and_a_talk_on_an_empty_scene_are_refused() {
+    assert_eq!(
+        story_with(r#""talks": [], "reels": "x""#),
+        ["the talks are not an object", "the reels are not an object"]
+    );
+    let empty = r#""talks": {"meet": {"ask": "none", "replies": [{"kind": "seek", "say": "Where?", "scene": "none"},
+        {"kind": "carry", "say": "Go.", "scene": "bye", "ends": true}]}}, "more": {}"#;
+    let files = vec![
+        (CAST.to_owned(), cast_text()),
+        (
+            "content/story/one.json".to_owned(),
+            format!(r#"{{"scenes": {{"none": [], "bye": [{{"who": "mate", "say": "Go."}}]}}, {empty}}}"#),
+        ),
+    ];
+    let found: Vec<String> = check(&files).into_iter().map(|found| found.message).collect();
+    assert_eq!(
+        found,
+        [
+            "talk \"meet\" asks with the scene \"none\", which no story holds with a line",
+            "talk \"meet\", reply 1 answers with the scene \"none\", which no story holds with a line",
+        ]
+    );
 }
 
 /// The check's copy of a talk's shape stays the client's own (client/src/speech/talk.ts).

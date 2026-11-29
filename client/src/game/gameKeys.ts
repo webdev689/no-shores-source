@@ -69,16 +69,22 @@ export function interfaceKeys(
   return ((over.window || mode === 'landing') && !over.binding) || over.sheet;
 }
 
-/** What the pad's B pressed as it let go of a piece being placed, taken from the next frame's controls. */
+/** What the pad's B pressed as it let go of a piece being placed, and what a talk's reply took, taken from the next
+ *  frame's controls. */
 let taken: ReadonlySet<Action> = new Set();
 
-/** The frame's controls without the presses the pad's B made as it let go of a piece: the letting go takes the press,
- *  so the player does not dodge as well. */
+/** The frame's controls without the presses taken: the letting go of a piece takes the pad's B, so the player does not
+ *  dodge as well, and a talk's reply takes its key, so 3 picks the third and does not heal. */
 export function withoutTaken(frame: InputFrame): InputFrame {
   const took = taken;
   if (took.size === 0) return frame;
   taken = new Set();
   return { ...frame, pressed: (action) => !took.has(action) && frame.pressed(action) };
+}
+
+/** Takes every control `bound` names from the next frame's presses, as a talk's reply took its key or button. */
+function takeFrom(bound: (id: Action) => boolean): void {
+  taken = new Set([...taken, ...(Object.keys(BINDS.now) as Action[]).filter(bound)]);
 }
 
 /** A click on the view while a line of the dialogue box waits (`locked`, whether the pointer is the game's): a free
@@ -171,8 +177,9 @@ export function listenForControls(game: Controlled): void {
     // goes on turning or panning it, but never shuts it again.
     if (DUNGEON_MAP.key(key, event.repeat ? [] : BINDS.now.landMap.keys)) return;
     if (event.repeat) return;
-    // A talk's replies listed, the arrows, W and S and the numbers are theirs.
-    if (chooseReplyBy(key)) return;
+    // A talk's replies listed with nothing over them, the arrows, W and S and the numbers are theirs alone.
+    if (dialogueChoosing() && !overGame() && !hud.controls.open && chooseReplyBy(key))
+      return takeFrom((id) => BINDS.now[id].keys.includes(key));
     const continues = BINDS.now.continue.keys.includes(key);
     if (continues && dialogueWaits()) return;
     if (playing.flow.mode === 'story') return void story?.key(key, true);
@@ -188,13 +195,14 @@ export function listenForControls(game: Controlled): void {
   input.onPad((pressed, buttons) => {
     // A button being bound in the sheet is the sheet's alone.
     if (hud.controls.rebinding.slot) return;
-    // A talk's replies listed, the D-pad's up and down walk them, and do nothing else.
-    const way = buttons.has('Up') ? 'arrowup' : buttons.has('Down') ? 'arrowdown' : '';
-    if (way && chooseReplyBy(way)) return;
+    const covered = gearScreenOpen() || hud.controls.open || socialUp() || chatOpen();
+    // A talk's replies listed with nothing over them, the D-pad's up and down walk them, and do nothing else.
+    const button = buttons.has('Up') ? 'Up' : buttons.has('Down') ? 'Down' : '';
+    if (button && !covered && chooseReplyBy(button === 'Up' ? 'arrowup' : 'arrowdown'))
+      return takeFrom((id) => BINDS.now[id].pad.includes(button));
     const waits = dialogueWaits() && pressed.has('continue');
     const welcome = playing.after.holding;
     if (welcome && !waits && pressed.has('continue')) playing.after.press();
-    const covered = gearScreenOpen() || hud.controls.open || socialUp() || chatOpen();
     const asking = playing.flow.mode === 'sea' && !!game.landings.asking;
     const escape =
       buttons.has('B') && (playing.helmMap.busy || playing.flow.mode === 'landing' || !!placingNow() || asking);

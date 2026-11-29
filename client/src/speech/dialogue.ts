@@ -163,7 +163,7 @@ export class DialogueBox {
   private replies: readonly Reply[] = [];
   private focus = 0;
   private onPick: ((index: number) => void) | null = null;
-  private hovered: number | null = null;
+  private pointerWas: string | undefined = undefined;
   /** The cap of the key or button that moves a line on, as the player last played, for the prompt. */
   private readonly promptCap: () => Child;
 
@@ -238,7 +238,10 @@ export class DialogueBox {
     const does = this.choosing ? replyKey(key, this.replies.length) : null;
     if (!does) return false;
     if ('pick' in does) this.pick(does.pick);
-    else this.focus = Math.min(this.replies.length - 1, Math.max(0, this.focus + does.move));
+    else {
+      this.focus = Math.min(this.replies.length - 1, Math.max(0, this.focus + does.move));
+      announce(this.replies[this.focus]?.say ?? '');
+    }
     return true;
   }
 
@@ -250,7 +253,8 @@ export class DialogueBox {
     this.skip();
   }
 
-  /** A fight begun while its lines are said: from now they move on by themselves and take no press. */
+  /** A fight begun while its lines are said: from now they move on by themselves and take no press, but for replies
+   *  listed, which wait for their pick. */
   fightBegins(): void {
     this.talk?.fightBegins();
     this.show();
@@ -269,7 +273,7 @@ export class DialogueBox {
     this.told = '';
     this.replies = [];
     this.onPick = null;
-    this.hovered = null;
+    this.pointerWas = undefined;
     shownBoxes.delete(this);
     const resolve = this.resolve;
     this.resolve = null;
@@ -299,10 +303,14 @@ export class DialogueBox {
     const talk = this.talk;
     if (!talk?.line) return null;
     const choosing = talk.choosing;
+    // Only a pointer that moves chooses, so one at rest leaves the choice on the first not yet asked.
+    const where = ui.pointerAt;
+    const pointer = where ? `${where.x},${where.y}` : '';
+    const moved = this.pointerWas !== undefined && pointer !== this.pointerWas;
+    this.pointerWas = pointer;
     if (choosing) {
       const over = this.replies.findIndex((_reply, index) => ui.hovered(replyId(index)));
-      if (over >= 0 && over !== this.hovered) this.focus = over;
-      this.hovered = over >= 0 ? over : null;
+      if (over >= 0 && moved) this.focus = over;
       const clicked = this.replies.findIndex((_reply, index) => ui.clicked(replyId(index)));
       if (clicked >= 0) {
         this.pick(clicked);
