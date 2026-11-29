@@ -97,9 +97,9 @@ export class FoeFigures {
   /** Each Lattice foe's telegraphed blow, held in its tell or played on past it. */
   private readonly blows = new Map<number, HeldBlow>();
   /** When each Bulwark began its change (page seconds). */
+  private readonly changes = new Map<number, number>();
   /** The foes that gave up (`disarm`), by the room's number. */
   private readonly gaveUp = new Set<number>();
-  private readonly changes = new Map<number, number>();
   /** When each Lattice foe died (page seconds): its wave burst then, and its figure fades from then. */
   private readonly dying = new Map<number, number>();
   /** The room (by the fight's joins) whose foes a frame has drawn: those there on the first frame of a room, joined
@@ -166,12 +166,14 @@ export class FoeFigures {
     });
   }
 
-  /** Draws the foe the room numbers `id`, of roster type `type`, with no weapon in hand or at its side: a deck's crew
-   *  that gave up, their weapons dropped, who wear no plate as they fight no more. */
-  disarm(id: number, type: number): void {
-    const dress = this.dresses.get(type);
-    if (dress) this.dressed.set(id, { ...dress, outfit: { ...dress.outfit, right: null, left: null, drawn: false } });
-    this.gaveUp.add(id);
+  /** Draws a foe in its own dress with no weapon in hand or at its side, once: a deck's crewman who gave up, their
+   *  weapons dropped, who wears no plate as they fight no more. */
+  disarm(kept: KeptFoe): void {
+    if (this.gaveUp.has(kept.id)) return;
+    this.gaveUp.add(kept.id);
+    const dress = this.dressOf(kept);
+    if (dress)
+      this.dressed.set(kept.id, { ...dress, outfit: { ...dress.outfit, right: null, left: null, drawn: false } });
   }
 
   /** Every foe's card as an eye at `eye` sees it: gliding toward where the room last saw it (`frameTicks` the frame's

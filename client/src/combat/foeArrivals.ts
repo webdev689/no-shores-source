@@ -1,9 +1,8 @@
 // How a foe arriving is drawn (crates/room/src/arrivals.rs): not at all before it is let down from its airship or
 // begins forming under its crown; then built in its look, a Grey Tithe foe from the feet up as a player arriving is,
 // a Lattice foe from the head down in its crystal, or one from below a deck climbing up through it; whole once it has
-// landed. The room's ticks run on between its
-// snapshots by the page's clock (`RoomTicks`), eased onto each snapshot's and never stepped back, so a build and a
-// ship's flight run smoothly whatever the snapshots' pace.
+// landed. The room's ticks run on between its snapshots by the page's clock (`RoomTicks`), eased onto each snapshot's
+// and never stepped back, so a build and a ship's flight run smoothly whatever the snapshots' pace.
 import { ARRIVING } from '../player/cardLooks.ts';
 import { BRINGER, type FoeArrival } from '../network/arrivalMessages.ts';
 

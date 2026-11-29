@@ -17,10 +17,10 @@ import type { Use } from './footGear.ts';
 import type { NodeInfo } from './worldData.ts';
 import { GREY_TITHE } from '../rules/roster.ts';
 
-/** How long E is held at its mast to cut its colours, seconds, and how near their mast, metres
- *  (crates/room/src/deck_goals.rs `CUT_TICKS`, `CUT_REACH_M`). */
+/** How long E is held at its mast to cut its colours, seconds (crates/room/src/deck_goals.rs `CUT_TICKS`), and how
+ *  near their mast the page offers it, metres: inside the room's 2 m, for a body the room may have a step behind. */
 export const CUT_S = 3;
-export const CUT_REACH_M = 2;
+export const CUT_REACH_M = 1.8;
 
 /** What E does at (x, y) on a deck whose `goals` say its colours still fly: within reach of their mast, held, cuts
  *  them down, for as long as `flying` says they still fly. */
@@ -257,7 +257,7 @@ export class DeckFight {
     return this.sea.deck?.goals ?? null;
   }
 
-  /** What its hold laid for the player once its crew fell, as the room gave it; null before. */
+  /** What its hold laid for the player once its goals were met, as the room gave it; null before. */
   get take(): readonly SeenFlotsam[] | null {
     return this.taken;
   }
@@ -269,13 +269,16 @@ export class DeckFight {
     clock: number,
     how: { paused: boolean; hands: boolean; aspect: number },
   ): FootFrame {
-    // Its hold lays its pieces the tick its crew falls: those new since then are its take.
+    // Its hold lays its pieces the tick its goals are met: those new since then are its take.
     if (this.holdLeft === null) this.before = new Set(this.sea.flotsam.map((piece) => piece.id));
     else this.taken ??= this.sea.flotsam.filter((piece) => !this.before.has(piece.id));
-    // Its deck won, the crew left gave up: their weapons dropped.
+    // Its deck won, the crew left gave up: their weapons dropped, and no blow of the player's is foreseen on them.
     if (this.holdLeft !== null)
       for (const kept of this.foot.fight.foes.values())
-        if (kept.faction === GREY_TITHE) this.foot.foes.disarm(kept.id, kept.type);
+        if (kept.faction === GREY_TITHE && kept.view.action.kind !== 'dead') {
+          this.foot.foes.disarm(kept);
+          this.foot.fight.spared.add(kept.id);
+        }
     return this.foot.frame(controls, seconds, clock, how);
   }
 

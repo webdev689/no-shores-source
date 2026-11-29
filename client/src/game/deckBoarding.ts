@@ -77,7 +77,7 @@ export class Boarding {
     return this.shown?.captain.id ?? null;
   }
 
-  /** Whether its crew has fallen: the player may go back aboard their own ship (E). */
+  /** Whether its goals are met: the player may go back aboard their own ship (E). */
   get won(): boolean {
     return this.shown !== null && this.shown.fight.holdLeft !== null;
   }

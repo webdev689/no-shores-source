@@ -385,16 +385,17 @@ will take it, by the room's own tick.
   crate's numbers, or the sea's own: washed up, what a piece held, who joined with its hull, moored; their codes one
   export on the page, `seaHarbour.ts` `TOLD`), whether each fighting player may board now (`may_board`), whether
   their fight is the Harbourmaster's hulk's (`lesson`) and its captains whose colours a boarder cut (`cut`, by its
-  view's numbers), and each deck boarded with its boarders and its room's own
-  snapshot. The host takes the snapshot once a tick (`room_snapshot_prepare`) and sends each socket its own cut
-  (`room_snapshot_for`): what floats, kept hurts, what is told and a deck's own snapshot reach only the players they are
-  for, and each player is sent only the ships near them: the hostile ships within 1.1 times the distance each is sighted
-  from (the share that keeps it at sea), the other players' and the ships lying parked within 60 km (the page's farthest
-  view at sea), and every player in their fight. Once in each second of the sea's clock, however many ticks the host
-  stepped at once, every player is also sent the sea's chart (`charted`): every ship in the room, their own among them,
-  where it lies and its captain's name, and with it every hostile ship, sailing or still in a player's fight, and
-  standing island in the water their own ship lies in (`chart_marks`), for the [[Held Map]];
-  the snapshots between carry none. Every snapshot of that tick carries it, however many times it is
+  view's numbers), and each deck boarded with its boarders, its room's own
+  snapshot and its goals (its crew fallen of those that must fall, its captain below, up or fallen, whether its
+  colours are cut, and where their mast stands). The host takes the snapshot once a tick (`room_snapshot_prepare`) and
+  sends each socket its own cut (`room_snapshot_for`): what floats, kept hurts, what is told and a deck's own snapshot
+  reach only the players they are for, and each player is sent only the ships near them: the hostile ships within
+  1.1 times the distance each is sighted from (the share that keeps it at sea), the other players' and the ships lying
+  parked within 60 km (the page's farthest view at sea), and every player in their fight. Once in each second of the
+  sea's clock, however many ticks the host stepped at once, every player is also sent the sea's chart (`charted`): every
+  ship in the room, their own among them, where it lies and its captain's name, and with it every hostile ship, sailing
+  or still in a player's fight, and standing island in the water their own ship lies in (`chart_marks`), for the
+  [[Held Map]]; the snapshots between carry none. Every snapshot of that tick carries it, however many times it is
   prepared, and a sea opened again charts its first. A boarding is refused when its deck would hold no crew.
 - **Measured** (`room-wasm/src/load_tests.rs`, by hand in release): the tick and every player's snapshot, players 60 km
   apart with three wary ships each: 432, 568 and 590 bytes a player a tick at 1, 8 and 16 players (tested offline).
@@ -594,16 +595,16 @@ input names): the players and foes that changed, each as only its numbers that c
 own fighter likewise but whole, and those gone. The fight's events, dresses changed and balls stopped since that
 tick go each time until a later one is shown, so a snapshot lost on the way costs nothing the next does not carry.
 A player whose screen is further behind is sent everything. A foe's packed numbers end with its companion's four (0
-for a foe) and last, while it arrives, what brings it (1 an airship, 2 a crown, 3 a call), the number of what brings
-it, the tick it is let down and the tick it lands (0 each once it has landed); every airship and crown bringing foes
-crosses whole in each snapshot while it lasts (`Arrival`: its number, what it is, its ground, its heading, how high it
-hangs and the ticks it set out, hangs, leaves and is gone; none in a room with none; [[Enemies]], "Arrivals"). An
-island's room measures from its middle, floored to whole metres; a course's from the world's middle. A deck boarded at
-sea sends each boarder their own snapshot inside the sea's: their fighter whole, the rest packed, and all of it each
-tick, since the sea's snapshot is not built on another. At sea, each player is sent their own fight alone. An input may
-carry the inputs before it, which the room takes when it has not had them (`read_inputs`); a boarder's input on a deck
-is taken alone (`read_input`), and one that comes once they are off it, sent before the page heard, is dropped
-(`REFUSED`), its socket kept.
+for a foe) and last, while it arrives, what brings it (1 an airship, 2 a crown, 3 a call, 4 the climb up from below a
+deck), the number of what brings it, the tick it is let down and the tick it lands (0 each once it has landed); every
+airship and crown bringing foes crosses whole in each snapshot while it lasts (`Arrival`: its number, what it is, its
+ground, its heading, how high it hangs and the ticks it set out, hangs, leaves and is gone; none in a room with none;
+[[Enemies]], "Arrivals"). An island's room measures from its middle, floored to whole metres; a course's from the
+world's middle. A deck boarded at sea sends each boarder their own snapshot inside the sea's: their fighter whole, the
+rest packed, and all of it each tick, since the sea's snapshot is not built on another. At sea, each player is sent
+their own fight alone. An input may carry the inputs before it, which the room takes when it has not had them
+(`read_inputs`); a boarder's input on a deck is taken alone (`read_input`), and one that comes once they are off it,
+sent before the page heard, is dropped (`REFUSED`), its socket kept.
 
 A fight at sea crosses as the naval crate's numbers (`naval::wire`). Orders, sixteen: the helm's steer (-1 port to 1
 starboard), a tap for a burst (1 or 0, acting once) and climb; whether a look is laid, its bearing off its bow

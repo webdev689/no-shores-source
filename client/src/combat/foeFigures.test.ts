@@ -83,7 +83,7 @@ test('a foe that gave up is drawn with empty hands and wears no plate', () => {
   figures.cards(fight, forge, { x: 0, y: 0 }, 0, 1, 1 / 60, new Flashes());
   const kept = fight.foes.get(7);
   assert.equal(kept && figures.dressOf(kept)?.outfit.right, 'sword_iron', 'fighting, armed');
-  figures.disarm(7, COLLECTOR);
+  if (kept) figures.disarm(kept);
   const outfit = kept && figures.dressOf(kept)?.outfit;
   assert.deepEqual([outfit?.right, outfit?.left, outfit?.drawn], [null, null, false], 'its weapons dropped');
   assert.deepEqual(figures.marked(fightWith(3, -4, 10)), [], 'out of the fight');

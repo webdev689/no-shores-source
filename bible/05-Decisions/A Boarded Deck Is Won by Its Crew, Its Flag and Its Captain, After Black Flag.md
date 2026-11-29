@@ -38,15 +38,15 @@ status: in force
 
 ## What it settles
 
-- Boarding still begins as it did: a ship gives up, the player comes alongside and presses E, and the view cuts to its
-  deck. No one shoots across before boarding.
+- Boarding begins with the cut: a ship gives up, the player comes alongside and presses E, and the view cuts to its
+  deck. The player does not shoot the enemy's crew from their own deck: the fight starts once they are aboard.
 - A ship that gives up stops firing but keeps its flag flying, until a boarder cuts it down.
 - A deck is won by three goals: a number of its crew cut down (more on a bigger ship), its flag cut, and its captain
   fallen.
 - The flag is cut at its mast: E held there for a few seconds, and a hit from their crew stops it.
 - Its captain waits below deck, unseen, and comes up once enough of its crew have fallen.
 - Once every goal is met, the crew left drop their weapons, and the deck is the boarders'.
-- The deck won, its hold is taken and the ship scuttled, as before.
+- The deck won, its hold is taken and the ship scuttled.
 - The numbers are Claude's: [[Boarded Decks as Claude Builds Them]].
 
 Links: [[Naval Combat]], [[Crew]], [[The Sea's Fights, Waves and Close Views Get a Detailed Pass]].

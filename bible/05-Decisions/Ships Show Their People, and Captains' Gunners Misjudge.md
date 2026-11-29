@@ -21,7 +21,7 @@ status: in force
 | The captain's look | Minor to Miniboss the faction's mate (the Tithe-Mate, or the pirates' Captain); a Grey Tithe Boss is Captain Brannoc Thule; a pirate Boss the pirates' Captain | The roster has no deck captain below Elite |
 | Other players' Sloops and lane ships | A master in plain dress at the wheel and plain hands | Another player's look is not known at sea |
 | How many show in a fight | The hull's hands times the share of its men left, rounded up, at least one while any live; the whole crew out of a fight | A crew cut down reads at a glance |
-| Struck, sinking, sunk (replaced in part: a ship that may be boarded keeps its captain below once struck, [[Boarded Decks as Claude Builds Them]]) | Struck, the hands stay and the captain stands off the wheel; going down or sunk, no one aboard | An empty wheel reads as struck |
+| Struck, sinking, sunk | Struck, the hands stay and the captain stands off the wheel; going down or sunk, no one aboard | An empty wheel reads as struck |
 | Guns run out | Half the hands seen go to that side's upper guns, one a gun, facing out | The tell is seen on deck as well as at the ports |
 | How far they are drawn | While a figure stands 4 or more pixels tall; at most 40 figures a frame on other ships, nearest first | Smaller is never seen; the cap keeps the cards bounded |
 | What the gunners misjudge | Each volley, drawn as its side runs out: where the mark stands across their line (up to 80 m at the mark), its speed (up to 80%) and course (up to 40°) as they lead it, their elevation (up to 3°), at their whole want of skill and a Major's rank, scaled by both, most often small | Their lay was exact: the mark's true way, a gate that let fire only what would strike, and errors too small to tell at 40 m, where a Sloop abeam spans 30°. The miss across is held within the 13° off its beam a ship fires within, so the broadside stays square ([[Ship Guns Keep Square Broadsides]]) |
@@ -31,3 +31,6 @@ status: in force
 Links: [[Naval Combat]], [[Game]], [[Crew]].
 
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: every hostile ship's people are the Grey Tithe's.
+
+Replaced in part by [[Boarded Decks as Claude Builds Them]]: a ship that may be boarded keeps its captain below once
+struck.

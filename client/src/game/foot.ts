@@ -131,7 +131,7 @@ export class Foot {
   readonly finds = new FootFinds();
   /** A node being gathered, or a find opened, while E is held. */
   readonly hold = new GatherHold(
-    () => this.gear?.ask({ kind: ASKS.stopGather }),
+    () => this.fight.askGear({ kind: ASKS.stopGather }),
     () => ({
       at: [this.context.walker.player.body.x, this.context.walker.player.body.y],
       health: this.fight.own?.health ?? 0,

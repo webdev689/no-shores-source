@@ -114,6 +114,7 @@ test("a press names its control's key as bound now, on the keys or the pad playe
     kinds: new Map(),
     ports: [],
     nameOf: () => null,
+    boardable: () => true,
   });
   assert.deepEqual(lines, ['It gives up. Come alongside and press X to board.']);
   BINDS.device = 'keys';

@@ -74,6 +74,7 @@ function standOnFoot() {
     hands: false,
     used: 0,
     disarmed: [] as number[],
+    spared: [] as number[],
     uses: null as Uses | null,
     stand: null as unknown as StandOnDeck,
   };
@@ -82,14 +83,16 @@ function standOnFoot() {
     kept.camera = context.cameraBlocks?.length ?? 0;
     kept.uses = place?.uses ?? null;
     open(() => undefined);
-    // A Tithe crewman (faction 1) and a hand of the boarder's.
+    // A Tithe crewman (faction 1) standing, another fallen, and a hand of the boarder's.
+    const standing = { view: { action: { kind: 'idle' } } };
     const crew = new Map([
-      [7, { id: 7, type: 8, faction: 1 }],
-      [9, { id: 9, type: 18, faction: 0 }],
+      [7, { id: 7, type: 8, faction: 1, ...standing }],
+      [8, { id: 8, type: 8, faction: 1, view: { action: { kind: 'dead' } } }],
+      [9, { id: 9, type: 18, faction: 0, ...standing }],
     ]);
     const foot = {
-      fight: { foes: crew },
-      foes: { disarm: (id: number) => void kept.disarmed.push(id) },
+      fight: { foes: crew, spared: { add: (id: number) => void kept.spared.push(id) } },
+      foes: { disarm: (foe: { id: number }) => void kept.disarmed.push(foe.id) },
       use: () => void (kept.used += 1),
       frame: (_controls: unknown, _seconds: number, _time: number, how: { hands: boolean }) => (
         (kept.frames += 1),
@@ -163,7 +166,7 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
   await settle();
   boarding.frame(sea, view, INPUT);
   assert.equal(boarding.won, false);
-  // Its crew falls: the room lays its hold for the boarder and holds them 60 s.
+  // Its goals met: the room lays its hold for the boarder and holds them 60 s.
   sea.deck = { ...sea.deck, holdLeft: 3_541 };
   sea.flotsam.push(
     { player: 1, id: 2, at: [20, 0], kind: 'crate' },
@@ -173,7 +176,8 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
   assert.equal(foot.disarmed.length, 0, 'its crew fight on');
   boarding.frame(sea, view, INPUT);
   assert.equal(boarding.won, true);
-  assert.ok(foot.disarmed.includes(7) && !foot.disarmed.includes(9), 'the crew left gave up, their weapons dropped');
+  assert.deepEqual([foot.disarmed[0], foot.spared[0]], [7, 7], 'the crewman left gave up: weapons dropped, spared');
+  assert.ok(![8, 9].some((id) => foot.disarmed.includes(id)), 'not the fallen, nor the boarder’s hands');
   assert.equal(boarding.words?.place, 'Its deck is yours');
   assert.equal(boarding.words?.line, 'Its hold: 2 crates, a chest');
   assert.deepEqual(boarding.words?.hints.hints[0], ['use', 'Back to your ship · 60 s left']);

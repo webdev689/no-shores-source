@@ -14,7 +14,11 @@ const FACTS = {
 
 test('the sea’s word becomes the player’s lines: washing up, a piece that gave nothing, a ship joining, its colours struck', () => {
   const kinds = new Map([[8, 'chest']]);
-  const names = new Map([[1, 'Tithe Brig']]);
+  const names = new Map([
+    [1, 'Tithe Brig'],
+    [2, 'Overlook Brig'],
+  ]);
+  const boardable = (ship: number) => ship === 1;
   const lines = linesOf(
     [
       [20, 100, 1, 1],
@@ -26,12 +30,14 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
     [
       { kind: 'Struck', tick: 99, ship: 1 },
       { kind: 'Boarding', tick: 100, ship: 1 },
+      { kind: 'Struck', tick: 100, ship: 2 },
     ],
-    { kinds, ports: ['Overlook', 'Sunspire', 'Rimeholt'], nameOf: (ship) => names.get(ship) ?? null },
+    { kinds, ports: ['Overlook', 'Sunspire', 'Rimeholt'], nameOf: (ship) => names.get(ship) ?? null, boardable },
   );
   assert.deepEqual(lines, [
     'The Tithe Brig gives up. Come alongside and press E to board.',
     'Boarders away to the Tithe Brig.',
+    'The Overlook Brig gives up.',
     'Your ship went down. Washed up at Sunspire. Your ship lies in its roadstead.',
     'Gathered a chest: nothing fit.',
     'The Tithe Schooner joined the fight.',
@@ -40,7 +46,7 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
 });
 
 test('a piece gathered that held anything is left to the feed, which tells it from the gear', () => {
-  const words = { kinds: new Map(), ports: [], nameOf: () => null };
+  const words = { kinds: new Map(), ports: [], nameOf: () => null, boardable: () => false };
   for (const held of [
     [21, 1, 7, 5, 0, 0, 0, 0, 0, 0, 0],
     [21, 1, 7, 0, 0, 0, 4, 0, 0, 0, 0],
@@ -86,7 +92,12 @@ test('washed up, the player walks into the social space of the port city they wa
 });
 
 test('washed up on a found island, the player is told so and walks ashore there, taken once', () => {
-  const lines = linesOf([[20, 100, -1, 1, 9]], [], { kinds: new Map(), ports: ['Overlook'], nameOf: () => null });
+  const lines = linesOf([[20, 100, -1, 1, 9]], [], {
+    kinds: new Map(),
+    ports: ['Overlook'],
+    nameOf: () => null,
+    boardable: () => false,
+  });
   assert.deepEqual(lines, [`Your ship went down. ${washedUpWords('an island you found', true)}`]);
   const word = new SeaWord([], FACTS);
   const room = {

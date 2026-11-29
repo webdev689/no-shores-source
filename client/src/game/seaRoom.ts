@@ -79,9 +79,9 @@ export class SeaRoom {
   private told: number[][] = [];
   /** Whether the sea would take a boarding the player asked now, as its last word said. */
   mayBoard = false;
-  /** Whether the player's fight is the Harbourmaster's hulk's, and its captains whose colours a boarder cut, as the
-   *  sea's last word said. */
+  /** Whether the player's fight is the Harbourmaster's hulk's, as the sea's last word said. */
   hulk = false;
+  /** The captains of the player's fight whose colours a boarder cut, by its view's numbers, as the sea last said. */
   cut: readonly number[] = [];
   /** Their ship's kept hurts and repair, what floats for them, and the deck they stand on, as the room last said. */
   kept: SeenKept | null = null;
@@ -225,7 +225,6 @@ export class SeaRoom {
     return washed;
   }
 
-  /** The name of a ship of the player's fight, by the number its events give it; null for one not in it. */
   /** Whether a captain of the player's fight may be boarded once it strikes: a Grey Tithe ship's, never the lesson's
    *  hulk. Struck, its captain is below deck to meet its boarders, and its colours fly until one cuts them. */
   boardable(captain: Pick<FightCaptain, 'faction'>): boolean {
@@ -237,10 +236,21 @@ export class SeaRoom {
     return this.boardable(captain) && !this.cut.includes(captain.id);
   }
 
+  /** The name of a ship of the player's fight, by the number its events give it; null for one not in it. */
   shipNamed(ship: number): string | null {
+    return this.captainNumbered(ship)?.name ?? null;
+  }
+
+  /** Whether a ship of the player's fight, by the number its events give it, may be boarded once it strikes. */
+  mayBeBoarded(ship: number): boolean {
+    const captain = this.captainNumbered(ship);
+    return !!captain && this.boardable(captain);
+  }
+
+  /** A captain of the player's fight by the number its events give it; none for one not in it. */
+  private captainNumbered(ship: number): FightCaptain | undefined {
     const view = this.fight;
-    if (!view) return null;
-    return [view.captain, ...(view.others ?? [])].find((captain) => captain.id === ship)?.name ?? null;
+    return view ? [view.captain, ...(view.others ?? [])].find((captain) => captain.id === ship) : undefined;
   }
 
   /** Every other player's ship. */

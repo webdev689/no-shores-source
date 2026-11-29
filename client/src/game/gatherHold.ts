@@ -24,7 +24,6 @@ interface Held {
 
 /** Whether the room still stands what a hold does for the player: its node, or its chest or container. */
 function stands(gear: GearState, use: HeldUse): boolean {
-  if (use.stands) return use.stands();
   if (use.kind === 'node') return gear.nodes.some((node) => node.index === use.index);
   const finds = [...(gear.chests ?? []), ...(gear.searchables ?? [])];
   return finds.some((find) => find.number === use.index);
@@ -75,7 +74,8 @@ export class GatherHold {
     const { at, health } = this.holder();
     const stirred = Math.hypot(at[0] - held.at[0], at[1] - held.at[1]) > GATHER_STIR_M;
     const refused = gear !== null && gear.answered !== held.answered && gear.answer !== 0;
-    if (refused || !(gear !== null && stands(gear, held.use)) || share > 1.5) {
+    const standing = held.use.stands?.() ?? (gear !== null && stands(gear, held.use));
+    if (refused || !standing || share > 1.5) {
       this.held = null;
       this.quiet();
     } else if (!able || stirred || health < held.health) this.release();
