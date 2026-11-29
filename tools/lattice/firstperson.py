@@ -18,9 +18,9 @@ import numpy as np  # noqa: E402
 import armour as A  # noqa: E402
 
 METAL = arsenal.METAL
-# the crystal's grade by brightness: as the suit's (armoury.py `CRYSTAL`), held off grey, its brightness lifted first,
-# as the first person's lamp leaves it darker than the figure's light does
-CRYSTAL = {'lum': [[0.0, 20.0, 50.0, 100.0, 180.0, 255.0], [60.0, 135.0, 175.0, 210.0, 240.0, 255.0]],
+# the crystal's grade: each frame's own light, share for share, onto a fixed spread of the suit's colours
+# (armoury.py `CRYSTAL`), so it reads the same red under every archive's lamp; held off grey
+CRYSTAL = {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [70.0, 120.0, 160.0, 185.0, 205.0, 228.0, 248.0]],
            'colours': armoury.CRYSTAL}
 EDGE = 0.002   # a lit edge seen this close: a third person's would be a band
 
@@ -182,7 +182,8 @@ def crossbow():
     list is the Lattice's alone."""
     import fpcrossbow
     import fpheldforge
-    crystal_ramp = {'ramp': [CRYSTAL['lum'][0], CRYSTAL['lum'][1], *armoury.CRYSTAL]}
+    crystal_ramp = {'ramp': [[0.0, 20.0, 50.0, 100.0, 180.0, 255.0], [60.0, 135.0, 175.0, 210.0, 240.0, 255.0],
+                             *armoury.CRYSTAL]}   # a held object's grade has no share: its light lifted as a ramp
     fpcrossbow.METALS = ('lattice',)
     fpcrossbow.variant_grade = lambda variant: {'xbow0': crystal_ramp, 'xbow1': crystal_ramp}
     sys.argv[1:1] = ['--spec', os.path.join(os.path.dirname(fpheldforge.__file__), 'specs', 'CROSSBOW.json'),
@@ -267,8 +268,43 @@ def graded(load, names):
     return crystal_load
 
 
+# ---- the flail ------------------------------------------------------------------------------------------------------
+
+def flail():
+    """The flail's forge (fpflails.py) handed the Lattice's: its handle up to the fitted flail's eye, its chain made
+    again at each pose's swing, curl and sway, its crystal graded as the head."""
+    import fpflails
+    import fpforge
+    import fpmodel
+    import fpsword
+    import flails
+    wield = fpflails.wield
+    mats = ('flail_head', 'flailwood', 'flail_grip', 'flail_core')
+    roles = {A.S_PLATE: 0, A.S_TRIM: 0, A.S_DARK: 1, A.S_LEATHER: 2, A.S_STRAP: 2, A.S_GLOW: 3}
+
+    def made(S, pose=None):
+        p = pose or {}
+        eye = flails.chain_curve(S)[0][0][2]
+        return arrays(arsenal.flail(p.get('swing', 0.0), p.get('curl', 0.0), p.get('sway', 0.0), eye=eye), roles)
+
+    def lattice_wield(metal):
+        if metal != METAL:
+            return wield(metal)
+        base, palette, design = dict(fpmodel.WEAPONS['flail']), fpmodel.palette, dict(fpsword.DESIGN)
+        load, classes = fpforge.load, dict(fpforge.CLASSES)
+        fpmodel.WEAPONS['flail'] = {**base, 'parts': {'flail': made}, 'mats': mats,
+                                    'posed_joints': lambda S, v, pose: made(S, pose)[0]}
+        fpmodel.palette = lambda: {**palette(), **stuffs({'flail_head': 'crystal', 'flailwood': 'dark',
+                                                          'flail_grip': 'leather', 'flail_core': 'glow'})}
+        fpforge.load = graded(load, ('flail_head',))
+        fpforge.CLASSES.update({'flail_head': 5})
+        return (base, palette, design), load, classes
+    fpflails.wield = lattice_wield
+    return fpflails.main
+
+
 WEAPONS = {'mace': mace, 'warhammer': warhammer, 'staff': staff, 'axe': axe, 'crossbow': crossbow, 'dagger': dagger,
-           'sword': sword}
+           'sword': sword, 'flail': flail}
 
 
 def main():

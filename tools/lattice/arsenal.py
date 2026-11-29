@@ -276,27 +276,27 @@ def warhammer(low=0.12):
     return m
 
 
-def flail(swing=40.0, curl=40.0, sway=0.0):
-    """A short dark handle wound in leather under a collar of crystal; links of crystal from an eye at its top, out
-    and curling as the forge's chain lies at `swing`, `curl` and `sway` (blunts3p.py `CHAIN`); at its end a head of
-    crystal, a ball of facets studded with points."""
+def flail(swing=40.0, curl=40.0, sway=0.0, eye=0.31):
+    """A dark handle wound in leather under a collar of crystal, up to an eye at `eye`; links of crystal from it, out
+    and curling as the forge's chain lies at `swing`, `curl` and `sway` (flails.py `chain_curve`); at its end a head
+    of crystal, a ball of facets studded with points."""
     m = Mesh()
-    haft(m, -0.08, 0.3, 0.017, wraps=[(-0.06, 0.12)], bands=(0.2,))
-    collar(m, 0.26, 0.017, count=5, length=0.05, up=1.0)
+    haft(m, -0.08, eye - 0.01, 0.017, wraps=[(-0.06, 0.12)], bands=(eye - 0.11,))
+    collar(m, eye - 0.05, 0.017, count=5, length=0.05, up=1.0)
     crystal(m, (0, 0, -0.08), (0, 0, -1), 0.03, 0.02, sides=5)
-    # the chain: from the eye up +Z, turned `swing` toward +X, curling `curl` more along its length, turned `sway`
-    # about the handle
+    # the chain: from the eye up +Z, turned `swing` toward +X, curling `curl` more along its length and leaning
+    # `sway` out of that plane toward +Y, as the forge's
     sw, cu, sy = (math.radians(a) for a in (swing, curl, sway))
-    at, links, length = np.array((0.0, 0.0, 0.31)), 6, 0.04
-    rot = np.array(((math.cos(sy), -math.sin(sy), 0.0), (math.sin(sy), math.cos(sy), 0.0), (0.0, 0.0, 1.0)))
+    at, links, length = np.array((0.0, 0.0, eye)), 6, 0.04
+
+    def way(u):
+        th, ph = sw + cu * u, sy * u
+        return np.array((math.sin(th) * math.cos(ph), math.sin(ph), math.cos(th) * math.cos(ph)))
     for k in range(links):
-        a = sw + cu * (k + 0.5) / links
-        d = rot @ np.array((math.sin(a), 0.0, math.cos(a)))
+        d = way((k + 0.5) / links)
         crystal(m, at, d, length, 0.012, sides=4, widest=0.5, spin=(k % 2) * math.pi / 4, lit=k % 2 == 0)
         at = at + d * length * 0.92
-    a = sw + cu
-    d = rot @ np.array((math.sin(a), 0.0, math.cos(a)))
-    centre = at + d * 0.06
+    centre = at + way(1.0) * 0.06
     for k, n in enumerate(_ico()):   # a ball of facets, each a short point
         crystal(m, centre + n * 0.026, n, 0.04 if k % 2 else 0.055, 0.026, sides=4, widest=0.3, spin=k)
     return m
