@@ -102,7 +102,7 @@ export interface DungeonLayout {
   readonly glows: readonly (readonly [number, number, number, number])[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
-  /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 wood, 2 clay, 3 cloth), its box and
+  /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop), its box and
    *  a prop's number among `props`, in the order the snapshot's bits name them; none in a passage zone. */
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
 }

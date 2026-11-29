@@ -9,15 +9,13 @@ import { box, COLOUR, face, lookAt } from './dungeonMesh.ts';
 import { layModel } from './entrances.ts';
 
 /** What a breakable is, as the room numbers it. */
-export const BREAKABLE = { wall: 0, wood: 1, clay: 2, cloth: 3 } as const;
+export const BREAKABLE = { wall: 0, wood: 1 } as const;
 /** How long a broken wall takes to fall and settle, seconds. */
 export const CRUMBLE_S = 1.5;
 /** Each break's sound by what broke, an existing recording each (content/audio/sounds.json). */
 export const BREAK_CUES: Readonly<Record<number, string>> = {
   [BREAKABLE.wall]: 'amb.rock.fall',
   [BREAKABLE.wood]: 'sea.ship.break',
-  [BREAKABLE.clay]: 'amb.dungeon.rubble',
-  [BREAKABLE.cloth]: 'story.thud',
 };
 
 /** A wall's stones as it falls: so many across and so many up. */
@@ -36,9 +34,8 @@ const CRACK_HEAD_M = 0.014;
 const PROUD_M = 0.004;
 /** The dust a falling wall raises: how many puffs, and how far they drift out (m). */
 const PUFFS = 12;
-/** How many planks a wooden prop smashes into, and shards a clay one. */
+/** How many planks a wooden prop smashes into. */
 const PLANKS = 9;
-const SHARDS = 14;
 const DRIFT_M = 1.1;
 const GRAVITY = 9.8;
 
@@ -293,22 +290,14 @@ function fallingWall(
   }
 }
 
-/** A smashed prop at `fallen` of its smash (1 settled): its planks or shards, in its own picture, thrown up and out
+/** A smashed prop at `fallen` of its smash (1 settled): its planks, in its own picture, thrown up and out
  *  from its box and falling to lie flat round its foot, in a little dust while they fly. */
-function smashedProp(
-  mesh: MeshBuilder,
-  picture: Picture,
-  solid: Box,
-  index: number,
-  kind: number,
-  fallen: number,
-): void {
+function smashedProp(mesh: MeshBuilder, picture: Picture, solid: Box, index: number, fallen: number): void {
   const [minX, minY, maxX, maxY, bottom, top] = solid;
   const draw = randomFromSeed(7_919 + index * 13).next;
   const middle = [(minX + maxX) / 2, (minY + maxY) / 2] as const;
   const seconds = fallen * CRUMBLE_S;
-  const pieces = kind === BREAKABLE.wood ? PLANKS : SHARDS;
-  for (let piece = 0; piece < pieces; piece += 1) {
+  for (let piece = 0; piece < PLANKS; piece += 1) {
     const turn = draw() * Math.PI * 2;
     const speed = 0.8 + draw() * 1.6;
     const lift = 1 + draw() * 2.2;
@@ -317,8 +306,7 @@ function smashedProp(
       minY + (maxY - minY) * draw(),
       bottom + (top - bottom) * draw(),
     ];
-    const size =
-      kind === BREAKABLE.wood ? [0.3 + draw() * 0.35, 0.07, 0.025] : [0.09 + draw() * 0.08, 0.07 + draw() * 0.06, 0.03];
+    const size = [0.3 + draw() * 0.35, 0.07, 0.025];
     const lies = bottom + (size[2] ?? 0) / 2;
     // Up and down under gravity, to land where it first comes back to the floor.
     const landS = (lift + Math.sqrt(lift * lift + 2 * GRAVITY * Math.max(0, startUp - lies))) / GRAVITY;
@@ -357,7 +345,7 @@ export function breakablesMesh(
       const [, x, y, z, yaw] = placed;
       const part = model.parts[0];
       if (fallen === null) layModel(mesh, model, [x, y, z], yaw);
-      else if (part) smashedProp(mesh, [part.archive, part.record], solid, index, kind, fallen);
+      else if (part) smashedProp(mesh, [part.archive, part.record], solid, index, fallen);
       continue;
     }
     const { cell, out } = doorwayOf(layout, solid);

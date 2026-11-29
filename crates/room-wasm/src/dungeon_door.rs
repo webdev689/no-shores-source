@@ -64,7 +64,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
     }
     let laid = Dungeon::forge_within(seed, style, blocks);
     let mut layout = layout_json(&laid, &name);
-    // What a hit breaks there, as its room stands it: each its kind (0 a cracked wall, 1 wood, 2 clay, 3 cloth), its
+    // What a hit breaks there, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop), its
     // box and a prop's number among the layout's, in the order the snapshot's bits name them.
     let ground = room::dungeon_ground::DungeonGround::of_room(&laid, &unbroken_of(text, &laid));
     let breakables: Vec<Value> = ground

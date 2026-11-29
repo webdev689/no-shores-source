@@ -1,7 +1,7 @@
-//! What a player's hit breaks, as in Zelda and Diablo: the hidden vault's cracked walls, and the pots, crates and light
+//! What a player's hit breaks, as in Zelda and Diablo: the hidden vault's cracked walls, and the crates and light
 //! furniture a room stands. Each is a solid of the room's ground while it stands; any player's hit that reaches it, a
 //! swing, a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the room's chests are
-//! drawn again, each only once no living player stands where it stands. Foes' blows never break one.
+//! drawn again, each only once no living body stands where it stands. Foes' blows never break one.
 
 use crate::drops::Dropped;
 use crate::judging::EventKind;
@@ -18,13 +18,11 @@ pub const SHOT_REACH_M: f64 = 0.15;
 /// strikes (m).
 const SHORT_M: f64 = 0.05;
 
-/// What a breakable is: a cracked wall of the hidden vault, or a prop of a material; numbered for the page.
+/// What a breakable is: a cracked wall of the hidden vault, or a wooden prop; numbered for the page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Wall = 0,
     Wood = 1,
-    Clay = 2,
-    Cloth = 3,
 }
 
 /// A breakable: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's number among its ground's,
