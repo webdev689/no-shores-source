@@ -20,6 +20,7 @@ code:
   - tools/lattice/heart_moves.py
   - tools/lattice/armoury.py
   - tools/lattice/arsenal.py
+  - tools/lattice/firstperson.py
   - tools/lattice/wave.py
   - tools/lattice/props.py
   - tools/lattice/jobs.py
@@ -89,7 +90,19 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   right fist at the origin), and named as the forge names its kind's, so shape.py sizes a sword or an axe and bends a
   bow as it does the forge's. The sword and short sword, dagger, great axe, warhammer, mace, flail (its chain laid as
   the forge's lies), staff, long and short bows, and the buckler, round, kite and tower shields. They are drawn large
-  so far, not yet held: `python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice]`.
+  large and held: `python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice]`, and with `--held` the
+  forge's figure layers (`layers.py`'s own arguments) draw them in hand. It registers the Lattice beside the forge's
+  metals before the forge's layers load: its name in each list of metals, and each builder handed the Lattice's make
+  for it, so the figure holds every kind, a pair's left hand too, and the worn dagger sits in a sheath fitted to its
+  blade. The crossbow is built in the owner's crossbows' held frame.
+- **In first person** (`firstperson.py`): each kind's own first-person forge run for the metal `Lattice` (the mace's,
+  the warhammer's, the staff's, the battleaxe's, the crossbow's carry, the dagger's and the swords' layers over the
+  hand, the flail's, the bows' and the shields'), handed the Lattice's mesh in that forge's frame, every facet its
+  own, and its materials on that forge's roles. Its crystal is graded from each frame's own light onto the suit's
+  colours, never grey, so no dye touches it; the flail's chain and the bows' limbs are made again at each pose. A
+  shield shows no wear in any condition tier. `python -I ../lattice/firstperson.py --weapon mace --out <folder>`.
+- **The forge's cache does not see `tools/lattice/`**: a strip whose forge inputs did not change is kept, though the
+  Lattice's code did; the full render draws every Lattice strip afresh (`--force`).
 - **Its props** (`props.py`), for the places it corrupts and for world events
   ([[The Lattice Has Props of Its Own, Made in Blender]]): each built in Blender at the origin, in metres, in either
   crystal, from the same shards its foes are grown with, on its own patch of blackened ground crusted with crystal.
