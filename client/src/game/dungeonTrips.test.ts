@@ -6,6 +6,8 @@ import type { Happening } from './flow.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { NodeInfo } from './worldData.ts';
 import { BEFORE_DOOR_M } from './entrances.ts';
+import { askLayout } from './dungeonLayout.ts';
+import { PER_PATROL } from './missions.ts';
 import { activitiesAt } from './activities.ts';
 import { WORLD_CLOCK, roomNow } from '../sky/worldClock.ts';
 import type { AccountLink } from '../network/accounts.ts';
@@ -553,4 +555,11 @@ test('a story mission’s mouth goes into its run, the company’s or a new one,
   joining.trips.join(patrol, member);
   await joining.settled();
   assert.deepEqual(joining.ways, [['into', '', member, 'Under the Downs', 'normal']]);
+});
+
+test('the page counts a patrol zone’s dungeons as the rules lay them, so its missions’ mouths come after', async () => {
+  const laying = await module;
+  const ask = (number: number) => ({ patrol: patrol.id, name: patrol.name, number });
+  assert.ok(askLayout(laying, ask(PER_PATROL - 1)).name, 'its last dungeon');
+  assert.throws(() => askLayout(laying, ask(PER_PATROL)), 'no dungeon past them: the first mouth is a mission’s');
 });

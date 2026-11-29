@@ -149,7 +149,10 @@ fn each_fight_cleared_is_told_to_every_player_in_the_run_and_again_in_order_to_o
     assert_eq!(task(&room, second), Some((story, 2)), "the one away from it told too");
     let late = joined(&mut room, &character, [0.0, 0.0]);
     assert_eq!(task(&room, late), Some((story, 2)), "one who comes late caught up, in order");
-    // A fight cleared never stands again, however long the run waits.
+    // A fight cleared never stands again, however long the run waits, even with no one in it to hold its ground.
+    for player in [first, second, late] {
+        room.leave(player);
+    }
     for _ in 0..(crate::garrison::STAND_AGAIN + 60) {
         room.tick();
     }
@@ -221,4 +224,18 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
     let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
     elsewhere.start_patrol("highwater-fells", 2, &[]);
     assert_eq!(elsewhere.entrances().len(), dungeon::PER_PATROL, "a zone with no mission lays no mouth");
+}
+
+#[test]
+fn every_mission_in_the_file_opens_its_run_with_a_fight_for_each_place_and_every_foe_the_rosters() {
+    for def in &gear::missions::missions().missions {
+        let room = Room::dungeon_run(&RunOf::Mission { id: def.id.clone() }, gear::Difficulty::Normal, MINUTE);
+        let room = room.unwrap_or_else(|| panic!("{} opens", def.id));
+        assert_eq!(room.mission().unwrap().places().count(), def.places().count(), "{}", def.id);
+        for fight in &def.fights {
+            assert_eq!(crate::quests::foes_of(fight.foes.iter()).len(), fight.foes.len(), "{}: {fight:?}", def.id);
+        }
+        let boss = [(def.boss.foe.clone(), "Boss".to_owned())];
+        assert_eq!(crate::quests::foes_of(boss.iter()).len(), 1, "{}: its boss is the roster's", def.id);
+    }
 }

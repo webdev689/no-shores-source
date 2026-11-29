@@ -24,7 +24,7 @@ const QUESTS: readonly QuestLine[] = [
 ];
 
 /** The story's place: on task `task`, its counts `counts`. */
-const at = (task: number, counts: readonly number[]): Kept => ({
+const onTask = (task: number, counts: readonly number[]): Kept => ({
   quest: 1,
   task,
   counts,
@@ -40,9 +40,11 @@ const at = (task: number, counts: readonly number[]): Kept => ({
 });
 
 test('a mission’s boss cleared gives its notice, Thule’s orders, and a fight before it gives none', () => {
-  assert.deepEqual(ordersBetween(at(0, [0]), at(1, [0]), QUESTS), [], 'a fight before the boss gives nothing');
-  assert.deepEqual(ordersBetween(at(1, [0]), { ...at(1, [1]), done: [1] }, QUESTS), [
+  assert.deepEqual(ordersBetween(onTask(0, [0]), onTask(1, [0]), QUESTS), [], 'a fight before the boss gives nothing');
+  assert.deepEqual(ordersBetween(onTask(1, [0]), { ...onTask(1, [1]), done: [1] }, QUESTS), [
     { title: mission.orders.title, line: mission.orders.line, icon: null },
   ]);
-  assert.deepEqual(ordersBetween(at(1, [1]), at(1, [1]), QUESTS), [], 'once, as it is met');
+  assert.deepEqual(ordersBetween(onTask(1, [1]), onTask(1, [1]), QUESTS), [], 'once, as it is met');
+  // A latecomer told every clear at once passes both tasks in one word, and is given it too.
+  assert.equal(ordersBetween(onTask(0, [0]), { ...onTask(1, [1]), done: [1] }, QUESTS).length, 1);
 });

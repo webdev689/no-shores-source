@@ -108,9 +108,16 @@ export function metBetween(before: Kept, after: Kept): string[] {
 }
 
 /** The notice of what a story mission's boss gave as it fell, its fight's `clear` met between `before` and `after`
- *  in `quests` (the file's unless a test gives its own): Bailiff Hask's, Thule's orders. A notice, not a piece. */
+ *  in `quests` (the file's unless a test gives its own), in the task still walked or any the word saw done, as a
+ *  latecomer's catching up passes several: Bailiff Hask's, Thule's orders. A notice, not a piece. */
 export function ordersBetween(before: Kept, after: Kept, quests: readonly QuestLine[] = QUESTS): Notice[] {
-  const fallen = goalsMet(before, after, quests).flatMap((goal) =>
+  const moved = before.quest !== after.quest || before.task !== after.task;
+  const passed = tasksDone(before, after, quests)
+    .slice(1)
+    .flatMap((task) => task.goals);
+  const now = moved ? (quests[after.quest - 1]?.tasks[after.task]?.goals ?? []) : [];
+  const metNow = now.filter((goal, index) => met(goal, after.counts[index]));
+  const fallen = [...goalsMet(before, after, quests), ...passed, ...metNow].flatMap((goal) =>
     goal.kind === 'clear' ? [bossAt(goal.place ?? '')] : [],
   );
   return fallen.flatMap((mission) => (mission ? [{ ...mission.orders, icon: null }] : []));
