@@ -1,5 +1,5 @@
 ---
-id: 388
+id: 392
 title: "A worker's diff against origin/main pulled in files it never touched, as main moved under the shared refs"
 status: open
 type: friction

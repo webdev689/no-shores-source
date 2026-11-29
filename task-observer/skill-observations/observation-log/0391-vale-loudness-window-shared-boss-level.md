@@ -1,5 +1,5 @@
 ---
-id: 387
+id: 391
 title: "The Vale's loudness test holds two bosses sharing one level to a 0.5 dB window that run-to-run noise nearly fills"
 status: open
 type: friction

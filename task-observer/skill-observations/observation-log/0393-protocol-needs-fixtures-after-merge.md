@@ -1,5 +1,5 @@
 ---
-id: 389
+id: 393
 title: "After a merge of main, the protocol crate will not compile until npm run -s fixtures regenerates it"
 status: open
 type: friction
