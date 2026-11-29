@@ -222,6 +222,15 @@ the owner's own, the owner chose:
 
 > "One fight on top"
 
+Asked who speaks to the player in the scenes between the fights, from Kerra from afar, only the Tithe, or both, the
+owner chose:
+
+> "Kerra, from afar"
+
+Asked how the first mission ends, from back to Kerra in Overlook or on the spot at Hask's fall, the owner chose:
+
+> "Back to Kerra"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -256,6 +265,8 @@ the owner's own, the owner chose:
   ([[The Enemies as Claude Builds Them]]). The player goes through **four fights** under the Downs before him. From
   him the player takes **orders from Thule**, which point toward him: they tell the player where to look next, and
   not why.
+- **Kerra speaks to the player from afar** in the scenes between the fights, as the houses' keepers do on their roads.
+- **It ends back with Kerra in Overlook**: the player brings her Thule's orders, and she reads where to look next.
 - **Finishing the first mission gives a piece of gear and Aurem.**
 - **The mission panel is a tile on the island screen**, opened as the island screen opens now, among the tiles of the
   region the mission takes place in ([[Interface]], "The island's tiles").
