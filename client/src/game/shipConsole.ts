@@ -62,10 +62,7 @@ const BAR_GROUND = 'rgba(5,6,8,0.55)';
 const WINDS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
 /** A bearing (radians clockwise from north) as whole degrees, 0 to 359. */
-export const degreesOf = (bearing: number): number => {
-  const degrees = Math.round((((bearing * 180) / Math.PI) % 360) + 360) % 360;
-  return degrees === 360 ? 0 : degrees;
-};
+export const degreesOf = (bearing: number): number => Math.round((((bearing * 180) / Math.PI) % 360) + 360) % 360;
 
 /** The wind of the sixteen nearest a bearing. */
 export const windOf = (bearing: number): string => WINDS[Math.round(degreesOf(bearing) / 22.5) % 16] ?? 'N';

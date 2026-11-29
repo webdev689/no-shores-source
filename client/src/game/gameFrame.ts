@@ -460,8 +460,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
     charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');
     parts.isleFrame();
-    // Washed up, ashore only once the fight's view has panned home and the ship lies where the room moored it.
-    const ashore = flow.mode === 'sea' && !here.fight ? seaWord?.ashore(landmass) : null;
+    // Washed up, ashore only once the fight's view has panned home and the ship lies where the room moored it, and
+    // never while another landmass opens (as `free` holds every other way off the sea).
+    const ashore = flow.mode === 'sea' && !here.fight && !charting.busy ? seaWord?.ashore(landmass) : null;
     if (ashore)
       parts.travel(ashore.washUp, () =>
         parts.goFoot(ashore.node, arrivalFacing(ashore.node, playing.landmass.plan, null)),
