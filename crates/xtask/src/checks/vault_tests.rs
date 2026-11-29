@@ -109,6 +109,21 @@ fn a_symbol_only_imported_called_or_commented_on_is_not_defined() {
 }
 
 #[test]
+fn a_rust_name_on_a_line_of_its_own_defines_only_in_a_types_body() {
+    let rust = "fn sail() {\n    hoist(\n        gust,\n        reef(1, 2),\n    );\n    let sheet = Sheet {\n        luff: 1,\n    };\n}\n";
+    for symbol in ["gust", "reef", "luff"] {
+        assert!(!holds_symbol("crates/core/src/sail.rs", rust, symbol), "a call's argument or a literal's field");
+    }
+    let typed = "pub struct Sheet<T>\nwhere\n    T: Copy,\n{\n    pub luff: T,\n}\nenum Wind {\n    Squall { gust: u8 },\n    Gale {\n        reef: u8,\n    },\n    Calm = 3,\n}\n";
+    for symbol in ["luff", "Squall", "Gale", "reef", "Calm"] {
+        assert!(holds_symbol("crates/core/src/wind.rs", typed, symbol), "{symbol}");
+    }
+    let hidden = "const OPEN: &str = \"{ // }\";\nconst SHUT: char = '}';\n/* { */\nfn sail() {\n    let raw = r#\"\" }\"#;\n    hoist(\n        gust,\n    );\n}\nstruct Sail {\n    reef: u8,\n}\n";
+    assert!(!holds_symbol("crates/core/src/sail.rs", hidden, "gust"), "braces in literals and comments open nothing");
+    assert!(holds_symbol("crates/core/src/sail.rs", hidden, "reef"), "nor shut the body after them");
+}
+
+#[test]
 fn a_note_line_past_the_width_is_refused_but_front_matter_code_and_tables_are_not() {
     let long = "word ".repeat(30);
     let text = format!("---\ntags: [{long}]\n---\n{long}\n```\n{long}\n```\n| {long} |\n- {long}\n# {long}\n");
