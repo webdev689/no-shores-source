@@ -47,6 +47,8 @@ test('words that are no batch, or a batch with a change that does not read, are 
     '{"decor":[null]}',
     '{"decor":[{"put":null}]}',
     '{"decor":[{"put":{"id":"aaaaaaaa"}}]}',
+    '{"decor":[{"drop":"x","put":null}]}',
+    '{"decor":[{"drop":"bbbbbbbb","put":{"id":"aaaaaaaa","piece":"chair","x":1,"y":1,"z":0,"turn":0,"size":1}}]}',
     'nonsense',
   ])
     assert.equal(askOf(words), null, words);

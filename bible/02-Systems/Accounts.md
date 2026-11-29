@@ -4,7 +4,7 @@ status: live
 code:
   - server/accounts/accounts.ts#handle
   - server/accounts/characters.ts#characters
-  - server/accounts/homes.ts#claimHome
+  - server/accounts/homes.ts#dwellingKeeping
   - server/accounts/companies.ts#companionsOf
   - server/accounts/discord.ts#callback
   - server/accounts/discord.ts#taken
@@ -289,9 +289,15 @@ username, as a player is found by theirs; a guest is told to add one in Settings
 - **Homes** ([[Decorating]]): the `homes` table keeps each of Overlook's homes bought by its key (`west-1` to
   `east-9`), its one owner (an account owns one home at most, `UNIQUE`), who else may come in (`private`, `company`,
   `guild` or `open`), what it cost and when; deleting the account lets its home go. `GET /v1/homes` gives anyone signed
-  in every home owned, each with its owner's username, its entry and whether it is theirs. A home's room asks the rest
-  over its binding: `home`, `claimHome` (one insert guarded on the key and the account, so two claims at once give
-  one home), `releaseHome` (only by its owner, answering what it cost) and `homeEntry`.
+  in every home owned, each with its owner's username, its entry and whether it is theirs. The `dwellings` table keeps
+  each home's and cabin's pieces by its room's name, a cabin's entry, and the id of the change kept last. A home's or a
+  cabin's room asks over its binding: `home`, `dwelling`, and `settleDwelling`, which keeps a change in one batch with
+  its asker's character and vault as they stand after paying for it. The batch's first statement marks the dwelling
+  with the change's id only while all of it holds: the room's holder still holds the character, the dwelling is as the
+  room read it, and the home is free to buy (an account owns one) or the asker's own. Every statement after it (the
+  home's row bought, sold or its entry set, the vault, the character) waits on that mark, so all land or none does. It
+  answers `kept`, `refused` (nothing saved) or `lost` (another holds the character); a room whose answer was lost reads
+  the mark to learn whether its change was kept.
 
 ## Find a Company
 

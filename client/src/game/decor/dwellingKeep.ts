@@ -80,11 +80,11 @@ export function askOf(words: string): DwellingAsk | null {
 }
 
 /** Whether words read as one change of a batch: a piece put, every field of the kind the law reads, or one taken
- *  down by its id. */
+ *  down by its id, and nothing else beside it. */
 function isChange(read: unknown): boolean {
-  if (typeof read !== 'object' || read === null) return false;
+  if (typeof read !== 'object' || read === null || Object.keys(read).length !== 1) return false;
   const change = read as Record<string, unknown>;
-  if (typeof change['drop'] === 'string') return true;
+  if ('drop' in change) return typeof change['drop'] === 'string';
   const put = change['put'];
   if (typeof put !== 'object' || put === null) return false;
   const piece = put as Record<string, unknown>;

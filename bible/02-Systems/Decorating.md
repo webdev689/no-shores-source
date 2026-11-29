@@ -83,13 +83,20 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
 - **Rooms and stores.** Each home and cabin is a room of its own (`home-<key>`, `cabin-<owner's account key>`): a flat
   floor walled in to its ceiling, so no run, jump or climb leaves it, its kept pieces standing as blocks. Its host
-  (`server/dwellingHost.ts`) keeps its pieces and a cabin's entry in the room's own storage; the accounts keep who owns
-  each home ([[Accounts]], `homes`). The page and the host speak JSON words on the room's socket. Played alone, the same
+  (`server/dwellingHost.ts`) reads its pieces, who owns a home and who may come in from the accounts ([[Accounts]],
+  `homes` and `dwellings`). The page and the host speak JSON words on the room's socket, and every ask is answered,
+  one that does not read with "That could not be read."
+- **Kept as one.** An ask is settled on the asker's character in the room, then kept at the accounts in one batch with
+  the character as it stands after paying: the home bought or sold, the pieces and the Aurem stand together or not at
+  all, so no crash pays a take-down twice and no second tab keeps a refund whose sale did not stand. A batch refused is
+  given back in the room. One the accounts never answer sends the player away unsaved: they come back as the accounts
+  kept them. A player who leaves mid-ask is saved last only once it is answered.
+- **Who reaches a cabin.** Its room lets a character in only from the sea or back from the cabin itself; that the ship
+  is at rest and its owner by its companionway, the page alone judges. Played alone, the same
   law judges in the page, its homes, pieces and purse (20,000 Aurem, a bed and two chairs) kept for the page's session.
 
 ## Limits
 
-- Leaving the cabin goes back to the ship at her helm, not onto her deck at her companionway.
 - While a piece is held, 1 to 3 are also the game's own keys.
 - The placer's keys are the keyboard's alone: no pad binds them.
 - A home's interior is a room of its own, not the inside of the range behind its door.

@@ -1,19 +1,22 @@
 /**
- * The host's side of a home's room (`home-<key>`) or a ship's cabin's (`cabin-<owner>`): it keeps the dwelling's
- * pieces in the room's own storage, reads who owns a home and who may come in from the accounts (a cabin's owner is
- * in its name, who may come in in its storage), stands each piece as a block, and answers its players' asks in JSON
- * words over their sockets (`dwellingKeep.ts`). An ask that pays or gives back is settled on the asker's character
- * by the room first, all of it or none; only then is the space kept, and a keep that fails gives it all back. A home
- * is claimed at the accounts before it is paid for, and let go again should the payment not settle, so two players
- * buying one home at once never both have it.
+ * The host's side of a home's room (`home-<key>`) or a ship's cabin's (`cabin-<owner>`): it reads the dwelling from
+ * the accounts (its pieces, who owns a home, who may come in; a cabin's owner is in its name), stands each piece as a
+ * block, and answers its players' asks in JSON words over their sockets (`dwellingKeep.ts`), every ask answered. An
+ * ask is settled on the asker's character by the room, all of it or none, then kept at the accounts in one batch
+ * with the character as it stands after paying (`homes.ts`): the home's row, the pieces and the Aurem are kept
+ * together or not at all, and only a batch not kept is given back in the room. Two players buying one home at once
+ * never both have it, and no crash or lost answer pays for a change twice or keeps one unpaid.
  */
 
 import type { Characters } from './accounts/characters.ts';
+import type { DwellingChange } from './accounts/homes.ts';
+import type { Keep } from './keeping.ts';
 import { cataloguePiece } from '../client/src/game/decor/catalogue.ts';
 import type { Placed } from '../client/src/game/decor/decorLaw.ts';
 import {
   type DwellingAsk,
   type DwellingBlock,
+  type Judged,
   type Kept,
   type Purse,
   askOf,
@@ -26,34 +29,37 @@ import {
 } from '../client/src/game/decor/dwellingKeep.ts';
 import { type Entry, dwellingIn, dwellingOf } from '../client/src/game/decor/dwellings.ts';
 import type { RoomDoor } from './roomDoor.ts';
+import { seaRoom } from './roomNames.ts';
 
 /** What the host asks of the accounts. */
-export type DwellingAccounts = Pick<
-  Characters,
-  'home' | 'claimHome' | 'releaseHome' | 'homeEntry' | 'companions' | 'guild'
->;
-
-/** The room's own storage, as much of it as the host uses. */
-export interface DwellingStorage {
-  get<T>(key: string): Promise<T | undefined>;
-  put(key: string, value: unknown): Promise<void>;
-}
+export type DwellingAccounts = Pick<Characters, 'home' | 'dwelling' | 'settleDwelling' | 'companions' | 'guild'>;
 
 /** What the host needs of the room it runs in. */
 export interface DwellingParts {
   readonly name: string;
   readonly room: Pick<RoomDoor, 'dwellingPurse' | 'dwellingSettle' | 'standBlock' | 'takeBlock' | 'open'>;
   readonly accounts: DwellingAccounts;
-  readonly storage: DwellingStorage;
   /** Sends words to a player, if they are still here. */
   readonly send: (player: number, words: string) => void;
-  /** Saves a player's character now, with what was settled on it. */
-  readonly saveNow: (player: number) => Promise<boolean>;
+  /** Saves a player's character in one call with a change kept with it (`Keeper.saveWith`). */
+  readonly saveWith: (player: number, keep: Keep) => Promise<boolean | 'refused' | null>;
+  /** How the host waits between asks of a change whose answer was lost; a timer's by default. */
+  readonly wait?: (millis: number) => Promise<void>;
 }
+
+/** How long a change whose answer was lost waits before each ask of whether it was kept. */
+const ASKED_AGAIN_MS = [0, 1_000, 4_000, 15_000];
+const TRY_AGAIN = 'That could not be done. Try again.';
 
 /** A cabin's owner's account id from its room's key: its 32 hex digits hyphenated again. */
 export const accountOfKey = (key: string): string =>
   `${key.slice(0, 8)}-${key.slice(8, 12)}-${key.slice(12, 16)}-${key.slice(16, 20)}-${key.slice(20)}`;
+
+/** Whether a kept character may come into a cabin from the room that held it last: from the sea, aboard the ship it
+ *  is the cabin of, or back into the cabin itself. Its ship at rest, and its owner by its doors, the page alone judges:
+ *  the sea's room keeps neither on the character. */
+export const cabinArrives = (cabin: string) => (from: string | null) =>
+  from === cabin || (from !== null && seaRoom(from) !== null);
 
 /** Why a player is not let in, by who the dwelling lets in. */
 const SHUT_WORDS: Readonly<Record<Exclude<Entry, 'open'>, string>> = {
@@ -67,12 +73,17 @@ export class DwellingHost {
   readonly kind: 'home' | 'cabin';
   private readonly key: string;
   private kept: Kept = { owner: null, ownerName: null, entry: 'private', paid: 0, pieces: [] };
+  /** The id of the change the dwelling was kept with last, and whether it must be read again before the next ask:
+   *  a change whose answer never came may have been kept. */
+  private txn = '';
+  private stale = false;
   /** The blocks the pieces stand as now. */
   private stood: DwellingBlock[] = [];
   /** Each player's account, once the keeper knows it. */
   private readonly accounts = new Map<number, string>();
-  /** Whether an ask of a player's is being answered, so a second waits for none and is refused. */
-  private readonly busy = new Set<number>();
+  /** The ask of a player's being answered, so a second waits for none and is refused, and their last save waits for
+   *  it (`settled`). */
+  private readonly asking = new Map<number, Promise<void>>();
 
   constructor(parts: DwellingParts) {
     const named = dwellingOf(parts.name);
@@ -81,21 +92,21 @@ export class DwellingHost {
     [this.kind, this.key] = [named.kind, named.key];
   }
 
-  /** Reads the dwelling as kept: a home's owner from the accounts, its pieces and a cabin's entry from storage. A
-   *  home no one owns any longer holds no pieces. */
+  /** Reads the dwelling as the accounts keep it: a home's owner, entry and price, a cabin's entry, and its pieces. A
+   *  home no one owns holds none. */
   async read(): Promise<void> {
-    const { storage, accounts } = this.parts;
-    const pieces = (await storage.get<Placed[]>('pieces')) ?? [];
-    if (this.kind === 'cabin') {
-      const entry = (await storage.get<Entry>('entry')) ?? 'private';
-      this.kept = { owner: accountOfKey(this.key), ownerName: null, entry, paid: 0, pieces };
-    } else {
-      const home = await accounts.home(this.key);
-      const kept = home ? pieces : [];
-      if (!home && pieces.length > 0) await storage.put('pieces', []);
-      const owner = home ? { owner: home.account, ownerName: home.owner, entry: home.entry, paid: home.paid } : null;
-      this.kept = { ...(owner ?? { owner: null, ownerName: null, entry: 'private' as const, paid: 0 }), pieces: kept };
-    }
+    const { accounts, name } = this.parts;
+    const [kept, home] = await Promise.all([
+      accounts.dwelling(name),
+      this.kind === 'home' ? accounts.home(this.key) : Promise.resolve(null),
+    ]);
+    const pieces = kept ? (JSON.parse(kept.pieces) as Placed[]) : [];
+    if (this.kind === 'cabin')
+      this.kept = { owner: accountOfKey(this.key), ownerName: null, entry: kept?.entry ?? 'private', paid: 0, pieces };
+    else if (home)
+      this.kept = { owner: home.account, ownerName: home.owner, entry: home.entry, paid: home.paid, pieces };
+    else this.kept = { owner: null, ownerName: null, entry: 'private', paid: 0, pieces: [] };
+    [this.txn, this.stale] = [kept?.txn ?? '', false];
     this.stand();
   }
 
@@ -122,84 +133,90 @@ export class DwellingHost {
   /** A player left. */
   left(player: number): void {
     this.accounts.delete(player);
-    this.busy.delete(player);
   }
 
-  /** Words a player sent: an ask answered, or nothing for words that are none. */
+  /** Once the ask of a player's being answered is, so their last save holds what it kept or gave back. */
+  settled(player: number): Promise<void> {
+    return this.asking.get(player) ?? Promise.resolve();
+  }
+
+  /** Words a player sent: every ask answered, words that are none with why. */
   async heard(player: number, words: string): Promise<void> {
-    const ask = askOf(words);
     const account = this.accounts.get(player);
-    if (!ask || account === undefined) return;
-    if (this.busy.has(player)) return this.say(player, { busy: 'Wait for the last to go through.' });
-    this.busy.add(player);
-    try {
-      await this.answer(player, account, ask);
-    } finally {
-      this.busy.delete(player);
-    }
+    if (account === undefined) return;
+    const ask = askOf(words);
+    if (!ask) return this.say(player, { said: 'That could not be read.' });
+    if (this.asking.has(player)) return this.say(player, { busy: 'Wait for the last to go through.' });
+    const asking = this.answer(player, account, ask)
+      .catch((error: unknown) => {
+        console.error(`dwelling ${this.parts.name}:`, error);
+        this.say(player, { said: TRY_AGAIN });
+      })
+      .finally(() => this.asking.delete(player));
+    this.asking.set(player, asking);
+    await asking;
   }
 
-  /** Answers an ask: judged, settled on the asker, then kept, or refused with nothing changed. */
+  /** Answers an ask: judged, settled on the asker, then kept at the accounts with their character, or refused with
+   *  nothing changed. */
   private async answer(player: number, account: string, ask: DwellingAsk): Promise<void> {
-    const purse = this.parts.room.dwellingPurse(player);
-    if (!purse) return;
+    if (this.stale) await this.read();
+    const { accounts, room } = this.parts;
+    const purse = room.dwellingPurse(player);
+    if (!purse) return this.say(player, { said: TRY_AGAIN });
     // A cabin's owner is known by their account, not until they come in by their name.
     const judged = judge(dwellingIn(this.kind), this.kind, this.kept, { account, name: null, purse }, ask);
     if ('refusal' in judged) return this.say(player, { said: judged.refusal });
-    const { accounts, room } = this.parts;
-    if (judged.done === 'buy') {
-      const claim = await accounts.claimHome(this.key, account, judged.after.paid);
-      if (claim !== 'claimed')
-        return this.say(player, { said: claim === 'one' ? 'You own a home already.' : 'This home is owned already.' });
-    }
-    if (judged.done === 'sell' && (await accounts.releaseHome(this.key, account)) === null)
-      return this.say(player, { said: 'That could not be done. Try again.' });
     const settled = judged.settling ? room.dwellingSettle(player, judged.settling) : 0;
-    if (settled !== 0) {
-      await this.undoAccounts(judged.done, account);
-      return this.say(player, { said: unsettledWords(settled) });
-    }
-    // The character is saved with what it paid before the space keeps it, so nothing lost between the two is free.
-    const saved = judged.settling ? await this.parts.saveNow(player).catch(() => false) : true;
-    const kept =
-      saved &&
-      (await this.keep(judged.done, judged.after, account).then(
-        () => true,
-        () => false,
-      ));
-    if (!kept) {
-      if (judged.settling) room.dwellingSettle(player, undone(judged.settling));
-      if (judged.settling && saved) await this.parts.saveNow(player).catch(() => false);
-      await this.undoAccounts(judged.done, account);
-      return this.say(player, { said: 'That could not be done. Try again.' });
+    if (settled !== 0) return this.say(player, { said: unsettledWords(settled) });
+    const rid = crypto.randomUUID();
+    const kept = await this.parts.saveWith(player, (holder, saved) => this.keep(rid, judged, account, holder, saved));
+    // Given back only when not kept. A player gone already took nothing with them: while a change is asked, another
+    // tab takes on the character as last saved (`Keeper.saveWith`). Unanswered, it is left paid (`stale`).
+    if (kept !== true && kept !== null && judged.settling) room.dwellingSettle(player, undone(judged.settling));
+    if (kept !== true) {
+      if (kept === null) this.stale = true;
+      else await this.read().catch(() => (this.stale = true));
+      const taken = this.kept.owner !== null && this.kept.owner !== account;
+      const buying = judged.done === 'buy' && kept !== null;
+      const words = buying ? (taken ? 'This home is owned already.' : 'You own a home already.') : TRY_AGAIN;
+      return this.say(player, { said: words });
     }
     const named =
       judged.done === 'buy' ? ((await accounts.home(this.key).catch(() => null))?.owner ?? null) : this.kept.ownerName;
-    this.kept = { ...judged.after, ownerName: judged.after.owner === null ? null : named };
+    [this.txn, this.kept] = [rid, { ...judged.after, ownerName: judged.after.owner === null ? null : named }];
     this.stand();
     this.say(player, { done: judged.done });
     for (const each of this.accounts.keys()) this.tell(each);
   }
 
-  /** Keeps what an ask changed: a home's entry in the accounts, a cabin's and the pieces in the room's storage. */
-  private async keep(done: 'decor' | 'buy' | 'sell' | 'entry', after: Kept, account: string): Promise<void> {
-    const { accounts, storage } = this.parts;
-    if (done === 'entry' && this.kind === 'home') {
-      if (!(await accounts.homeEntry(this.key, account, after.entry))) throw new Error('entry unset');
-    } else if (done === 'entry') await storage.put('entry', after.entry);
-    if (done === 'decor' || done === 'sell') await storage.put('pieces', after.pieces);
-  }
-
-  /** Puts the accounts back as they were before an ask whose payment did not settle or keep: a home sold is its
-   *  owner's again as it was, who it let in with it. */
-  private async undoAccounts(done: 'decor' | 'buy' | 'sell' | 'entry', account: string): Promise<void> {
-    const { accounts } = this.parts;
-    if (done === 'buy') await accounts.releaseHome(this.key, account).catch(() => null);
-    if (done !== 'sell') return;
-    const claim = await accounts.claimHome(this.key, account, this.kept.paid).catch(() => null);
-    if (claim === 'claimed') await accounts.homeEntry(this.key, account, this.kept.entry).catch(() => false);
-    else
-      console.error(`home ${this.key}: its sale undone, it could not be its owner's again (${claim ?? 'no answer'})`);
+  /** Keeps a judged change at the accounts in one batch with its asker's character as saved (`Keep`). One whose
+   *  answer was lost is asked after by its id until the accounts answer: null if they never do. */
+  private async keep(
+    rid: string,
+    { done, after }: Exclude<Judged, { refusal: string }>,
+    account: string,
+    holder: string,
+    { body, vault }: { body: string; vault: string },
+  ): Promise<boolean | 'refused' | null> {
+    const { accounts, name } = this.parts;
+    const deal = done === 'buy' || done === 'sell' ? done : 'own';
+    const change: DwellingChange = {
+      ...{ account, holder, body, vault, space: name, rid, was: this.txn },
+      ...{ pieces: JSON.stringify(after.pieces), entry: after.entry },
+      home: this.kind === 'home' ? { key: this.key, deal, paid: after.paid } : null,
+    };
+    const answered = await accounts.settleDwelling(change).catch(() => null);
+    if (answered !== null) return answered === 'kept' ? true : answered === 'lost' ? false : 'refused';
+    for (const millis of ASKED_AGAIN_MS) {
+      await (this.parts.wait ?? ((after) => new Promise<void>((done) => setTimeout(done, after))))(millis);
+      const txn = await accounts.dwelling(name).then(
+        (kept) => kept?.txn ?? '',
+        () => null,
+      );
+      if (txn !== null) return txn === rid ? true : 'refused';
+    }
+    return null;
   }
 
   /** Stands the pieces as blocks anew, those of the pieces before taken down. */

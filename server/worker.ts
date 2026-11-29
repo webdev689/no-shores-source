@@ -10,10 +10,11 @@ import { Breach, breachAsked, breachRoom, restoring, toldBreach } from './breach
 import { type Count, MESSAGE_MOST, admitsFrom, counted, tellsTaken } from './budget.ts';
 import { delveAsk } from './delveHost.ts';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
-import { Keeper, partFrom, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
+import { type Keep, Keeper, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
+import { partFrom } from './partFrom.ts';
 import { keptRoomOn } from './keptRoom.ts';
 import { landOn } from './islandLanding.ts';
-import { type DwellingHost, openDwelling } from './dwellingHost.ts';
+import { type DwellingHost, cabinArrives, openDwelling } from './dwellingHost.ts';
 import { dwellingOf } from '../client/src/game/decor/dwellings.ts';
 import {
   AGAIN,
@@ -333,10 +334,10 @@ export class RoomHost extends DurableObject<Env> {
     if (dwellingOf(name)) {
       const send = (player: number, words: string) =>
         [...this.players].find(([, held]) => held.player === player)?.[0].send(words);
-      const saveNow = (player: number) => this.keeper?.saveNow(player) ?? Promise.resolve(false);
-      const { ACCOUNTS: accounts } = this.env;
-      this.dwelling = await openDwelling({ name, room: this.room, accounts, storage: this.ctx.storage, send, saveNow });
+      const saveWith = (player: number, keep: Keep) => this.keeper?.saveWith(player, keep) ?? Promise.resolve(false);
+      this.dwelling = await openDwelling({ name, room: this.room, accounts: this.env.ACCOUNTS, send, saveWith });
       this.keeper?.behindGate((account) => this.dwelling?.gate(account) ?? Promise.resolve(''));
+      if (dwellingOf(name)?.kind === 'cabin') this.keeper?.judgingArrivals(cabinArrives(name));
       return this.dwelling !== null && this.room.reseed(seeds);
     }
     const node = /^node-(.+)$/.exec(name)?.[1];
@@ -484,8 +485,9 @@ export class RoomHost extends DurableObject<Env> {
       void (held.presenting ?? Promise.resolve()).then(() => this.env.ACCOUNTS.present(token, null)).catch(() => false);
     const keeper = this.tester ?? this.keeper;
     const part = () => partFrom(this.room, keeper, held.player, (call) => this.guarded(call, undefined));
-    // At an outpost, the last save waits for what the player's errands give back.
-    if (this.outpost) void this.outpost.settled(held.player).then(part);
+    // At an outpost, the last save waits for what the player's errands give back; in a dwelling, for their ask.
+    const settling = this.outpost?.settled(held.player) ?? this.dwelling?.settled(held.player);
+    if (settling) void settling.then(part);
     else part();
     this.breach?.left(held.player);
     const others = this.open().filter((each) => each !== socket);

@@ -103,16 +103,12 @@ export class CharacterKeeper extends WorkerEntrypoint<Env> implements Characters
     return this.kept.home(...asked);
   }
 
-  claimHome(...asked: Parameters<Characters['claimHome']>): ReturnType<Characters['claimHome']> {
-    return this.kept.claimHome(...asked);
+  dwelling(...asked: Parameters<Characters['dwelling']>): ReturnType<Characters['dwelling']> {
+    return this.kept.dwelling(...asked);
   }
 
-  releaseHome(...asked: Parameters<Characters['releaseHome']>): ReturnType<Characters['releaseHome']> {
-    return this.kept.releaseHome(...asked);
-  }
-
-  homeEntry(...asked: Parameters<Characters['homeEntry']>): ReturnType<Characters['homeEntry']> {
-    return this.kept.homeEntry(...asked);
+  settleDwelling(...asked: Parameters<Characters['settleDwelling']>): ReturnType<Characters['settleDwelling']> {
+    return this.kept.settleDwelling(...asked);
   }
 }
 

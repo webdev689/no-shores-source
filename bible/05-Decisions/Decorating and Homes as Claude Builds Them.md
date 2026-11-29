@@ -42,7 +42,12 @@ building it ([[Decorating]]); each is the owner's to change.
 - **Who comes in** is one of: only its owner (the first), their company, their guild, anyone; a cabin keeps the same.
 - **The cabin** opens only at rest, no voyage under way: docked, anchored, or stopped at sea; within 1.2 m of
   her companionway's doors (the Sloop's spot set on her main deck before her hatch, 3.5 m aft of her middle). Its
-  leaving goes back to the ship. Until the ships' workflow publishes the cabin's mesh, the game draws it from the build
-  scripts' numbers: its sides, beams, six stern windows, stairs, built furniture and three lanterns.
+  leaving stands the player on her deck at those doors, facing out. Until the ships' workflow publishes the cabin's
+  mesh, the game draws it from the build scripts' numbers: its sides, beams, six stern windows, stairs and three
+  lanterns, its built furniture as the forged furniture pieces. The server lets a character into its cabin only from
+  the sea or back from the cabin; the ship at rest and the player by her doors the page alone judges, as the sea's
+  room keeps neither on the character.
+- **A change the accounts never answer** sends its asker away unsaved, "Something went wrong. Try again.": they come
+  back as the accounts kept them, the change with its payment or neither.
 - **Played alone** (offline), the home's and cabin's keeper runs in the page with the same law, the player holding
   20,000 Aurem, a bed and two chairs for the page's session.
