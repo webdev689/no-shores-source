@@ -463,14 +463,22 @@ back, to the patrol zone from a zone, or to the hub, told why (`wayOut`, `tripOr
 ### The passages' map
 
 Held in a passage zone, under ground or above, the held map shows the web as a land sheet (`passageSheet`,
-[[Held Map]], "On land") in place of the land's: every zone a mark at its place by its deal's glyph, each mission by
-its kind's own (the map's table saying each), named beside its mark by its foes' levels alone ("15-18"; a lamp by its
-number too, "Lamp 2 lit · 7-10" once lit this week), in the loss's ink where they stand too strong for the player; the
-patrol zone by its name; every way of the web washed faint, the week's public way inked from zone to zone, the way come
-this dive a track and the ways on from the player's zone footpaths; "You" at the player's zone. It opens on the whole
+[[Held Map]], "On land") in place of the land's: every zone a mark at its place by its deal's glyph, each deal by its
+kind's own on the passages' ringed disc (a Vault a strongbox, a Reliquary a casket under a peaked lid, a Reckoning
+three heads, an Ambush three waves, a Sever three tallies struck through), a Skirmish the land's crossed blades, a Vein
+its resource's mark, a lamp its lamp, burning gold once lit this week; the map's table saying each. Each zone is named
+beside its mark by its foes' levels as its sign says them ("Foes 15-18"; a lamp by its number too, "Lamp 2 lit · Foes
+7-10" once lit this week), in the loss's ink where they stand too strong for the player, the table keying that red
+"Foes too strong for you". The patrol zone is the way in, the passages' mouths' mark ("Way in"), its name lettered
+beside it. Every way of the web is washed faint ("Other ways"), the week's public way inked from zone to zone ("Public
+way"), the way come this dive a track ("The way you came") and the ways on from the player's zone footpaths ("Ways
+on"); "You" at the player's zone. The table keys the way in first, then the lamps and the deals, then the ways, and
+has no bar of lengths: the zones are gone between through mouths, never walked
+([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). It opens on the whole
 web, every mark inside it; a zone's name stands under, over or beside its mark or not at all, and those too close to be
 lettered at that scale come as the wheel draws in. Over the island, the way's places are every zone's and the patrol
-zone's.
+zone's. On the patrol zone's own map, each run whose door the passages lead down from is marked as their way in
+("Way into the passages", what E there offers in a noun's form), its run named beside it.
 
 ### The Journal and the board
 
