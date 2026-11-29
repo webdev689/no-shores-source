@@ -178,7 +178,9 @@ export class DungeonDrawers {
   ): void {
     this.view.setCarried(carriedLight(carried?.left), carried?.feet ?? [0, 0, 0]);
     if (you) this.mapFrame(foot, you, size);
-    this.view.setCache(foot.held.cache);
+    // A story mission's run stands no chest at its end: its cache is the portal home alone, and Kerra pays the mission.
+    const mission = !!foot.dungeon && 'mission' in foot.dungeon.ask;
+    this.view.setCache(mission ? null : foot.held.cache);
     this.view.setFinds(foot.finds.drawn);
     const laid = this.piecesLaid();
     this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);

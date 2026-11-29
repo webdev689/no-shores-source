@@ -5,7 +5,7 @@
 use crate::asks::{Here, Refusal};
 use crate::character::Character;
 use crate::kinds::Kind;
-use crate::quests::{Event, Kill, LANES, Lane, QuestsDef, STRANGER, quests_with};
+use crate::quests::{Event, Kill, LANES, Lane, Place, QuestsDef, STRANGER, quests_with};
 use crate::rarity::Rarity;
 
 const SOCIAL: Here = Here { social: true, day: 0, pledge: 0, rank: 0, week: 0 };
@@ -23,9 +23,12 @@ fn story() -> serde_json::Value {
     })
 }
 
-/// The file's quests and the story's, its place among them.
+/// The file's quests but its own story, and the test's story, its place among them: the lane's rules seen on the
+/// test's story alone.
 fn defs() -> (&'static QuestsDef, usize) {
-    let defs = quests_with(&[story().to_string()]);
+    let mut defs = quests_with(&[story().to_string()]).clone();
+    defs.quests.retain(|quest| !quest.story || quest.id == "fixture-story");
+    let defs: &'static QuestsDef = Box::leak(Box::new(defs));
     (defs, defs.quests.len() - 1)
 }
 
@@ -185,4 +188,41 @@ fn a_mission_fight_cleared_in_its_run_meets_its_clear_goal_and_no_other_place_do
         quest["tasks"][1]["goals"][0][field] = wrong.into();
         assert!(!quests_with(&[quest.to_string()]).problems().is_empty(), "a clear of no mission's {field}");
     }
+}
+
+#[test]
+fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_orders_which_pay_its_reward() {
+    let defs = crate::quests::quests();
+    let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
+    let mut character = Character::starting();
+    character.quests = std::mem::take(&mut character.quests).kept_in(defs);
+    character.allegiance.pledge = 1;
+    assert_eq!(character.now_in(defs, Lane::Story), Some((story, 0)), "the story's first task from the pledge");
+    character.speak_in(defs, STRANGER, SOCIAL).expect("the stranger heard");
+    let downs = "saltgrass-downs";
+    assert!(character.tell_in(defs, &Event::Reach { node: downs, place: "The cave mouth" }), "the way down found");
+    let mouth = [Place { name: "The cave mouth".to_owned(), at: [10.0, 10.0], radius: 20.0 }];
+    let guard = Event::Kill(Kill {
+        node: Some(downs),
+        at: [12.0, 9.0],
+        places: &mouth,
+        foe: "Collector",
+        rank: 1,
+        island: None,
+    });
+    for _ in 0..3 {
+        assert!(character.tell_in(defs, &guard), "a guard felled at the mouth");
+    }
+    let run = "saltgrass-downs--mission-1";
+    for place in ["The first post", "The second post", "The third post", "The fourth post"] {
+        assert!(character.tell_in(defs, &Event::Cleared { node: run, place }), "{place} cleared");
+    }
+    assert!(character.tell_in(defs, &Event::Cleared { node: run, place: "The Bailiff's dig" }), "Hask down");
+    assert_eq!(character.now_in(defs, Lane::Story), Some((story, 8)), "his orders to take home");
+    let (aurem, xp) = (character.materials.aurem, character.xp);
+    character.speak_in(defs, STRANGER, SOCIAL).expect("her orders read");
+    assert!(character.quests.roads["under-the-downs"].done, "the story's first mission done");
+    assert!(character.xp > xp && character.materials.aurem >= aurem + 90, "its clear and its Aurem");
+    let torso = |item: &crate::item::Item| item.kind == Kind::Torso && item.rarity == Rarity::Rare;
+    assert_eq!(character.items.values().filter(|(item, _)| torso(item)).count(), 1, "its Rare torso");
 }

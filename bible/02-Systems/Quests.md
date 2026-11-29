@@ -146,7 +146,8 @@ or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made a
 rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
 given once whatever the place reads as. A save kept before the story walks it from its first task as it is read, its
 place kept by id as every quest's is. The rules, the room and the wire are each tested with a story quest of
-a test's own (`quests_with`, and `Room::set_quest_defs` for a room).
+a test's own (`quests_with`, and `Room::set_quest_defs` for a room), and the file's own story is walked whole in the
+rules and down its run in a room.
 
 A story mission's run is reached by its mouth in its patrol zone, a quest place the zone's room adds to its file's
 (`content/quests/missions.json`'s `mouth`), so a `kill` goal with a `spawn` there stands the guard on the way down,
@@ -154,6 +155,29 @@ and a `reach` goal at it marks the mouth. In the run its fights are `clear` goal
 are the run's own quest places, which `reach` and the marks read as any node's ([[Dungeons]], "A story mission's run").
 As the boss's `clear` is met, the page notices what the boss gave (`ordersBetween`): Bailiff Hask's, "Thule's orders",
 a notice and no piece carried.
+
+### Under the Downs
+
+The file's story quest is `under-the-downs`, appended last: Act One's first mission (its lines in
+`content/story/underDowns.json`, Claude's calls in [[Mission 1 as Claude Builds It]], "The story quest"). Its tasks, in
+order:
+
+1. **Hear the stranger out**: a `talk` with the stranger, its scene `kerraCheck`, which is her talk: her greeting, the
+   introduction's reel, her ask and the player's replies. Its `begin` names the same scene.
+2. **Find the Tithe's way down**: a `reach` at "The cave mouth" on the Saltgrass Downs; `downsTop` as it is done.
+3. **Get past the guards**: a `kill` of three with a `spawn` at the mouth; `downsClear` as it is done.
+4. **Take the first post** to **Take the fourth post**: one `clear` each, alone in its task, so a latecomer catching up
+   on the fights cleared walks every one; `caveFirst`, `caveThird` and `caveFourth` as theirs begin, and each post's
+   `...Won` scene as it is done.
+5. **Bring down Bailiff Hask**: `haskWakes` as it begins, his fight's `clear` at "The Bailiff's dig", `haskFalls` as
+   it is done.
+6. **Take Thule's orders to Kerra**: a `talk` with the stranger, its scene `kerraOrders`; it pays a Rare torso piece and
+   90 Aurem beside the mission's clear.
+
+A story's word with the stranger is said by Kerra's call in Overlook, face to face ([[Interface]], "Kerra's call"),
+never by the roads' lines: the page's lines leave out each story quest's `begin` and the scene of each of its `talk`
+goals to the stranger (`calledScenes`). Every other scene of the story is said as a road's is, from the story's own
+file.
 
 ## The opening
 

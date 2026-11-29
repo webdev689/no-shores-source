@@ -4,7 +4,7 @@
 import { placingStrip } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
-import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
+import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
@@ -182,7 +182,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const listener = [walker.player.body.x, walker.player.body.y] as const;
     const underground = !!here.dungeon || !!here.run;
     const band = { musicians: musiciansOf(here.folk), listener };
-    parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
+    // While Kerra's call holds the view the story's theme rises softly over the town, whose murmur draws back.
+    const sung = playing.after.hearing();
+    if (sung) parts.music.frame(sung, seconds);
+    else parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
     // An outpost's structures and decoration are drawn as the events' props are.
     parts.eventProps.set(here.outpost?.props(shown.props, listener) ?? shown.props ?? []);
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
@@ -192,7 +195,14 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
     // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
     const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;
-    parts.ambience.onFoot(here.node, playing.landmass, ear, here.folk, underground, dungeonHeard);
+    parts.ambience.onFoot(
+      here.node,
+      playing.landmass,
+      ear,
+      playing.after.folkHeard(here.folk),
+      underground,
+      dungeonHeard,
+    );
     const { body } = walker.player;
     // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
     const bare = parts.passages.hollowAir();
@@ -219,6 +229,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The held map, or the player's own hands in first person, over the finished picture; while she speaks the view
     // is the tour's, never through the player's eyes.
     const hands =
+      playing.after.reel ??
       mapDraw ??
       (walker.inFirstPerson && !told && here.followable === null
         ? (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => firstPerson.draw(encoder, view, over)
@@ -286,6 +297,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       held: paused,
       gear: here.gear?.gear ?? null,
       ask: (asked) => here.gear?.ask(asked),
+      ground: (x, y) => scene.groundAt(x, y),
+      centre: here.node.centre,
+      quiet: !speaking() && !parts.music.fighting,
+      light: (lamps) => void (scene.lamps = lamps),
+      skip: controls.held('continue'),
     });
     const carried = { left: walker.you.dress.outfit.left, feet: [body.x, body.y, body.z] as const };
     const ownShip = { docked: parts.docked(), lies: playing.sea?.passage.ship, hull: parts.builtShip()?.hull };

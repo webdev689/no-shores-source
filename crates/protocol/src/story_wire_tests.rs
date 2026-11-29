@@ -31,6 +31,9 @@ fn the_story_walked_beside_the_road_goes_out_with_its_task_counts_and_mark_and_i
     character.allegiance.pledge = 1;
     let road = gear::quests::Road { task: "go".to_owned(), counts: vec![0], ..Default::default() };
     character.quests.roads.insert("fixture-story".to_owned(), road);
+    // The file's own story done, so the test's is the one walked.
+    let done = gear::quests::Road { done: true, ..Default::default() };
+    character.quests.roads.insert("under-the-downs".to_owned(), done);
     let player = room.join().expect("a room with space");
     assert!(room.restore_character(player, &character.to_json()));
     let bytes = gear_bytes(&room, player).expect("a player of the room");
