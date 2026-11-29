@@ -29,11 +29,11 @@ const RUBBLE_M = 0.32;
 const CRACKS = 3;
 const BENDS = 8;
 const WANDER_M = 0.22;
-const CRACK_FOOT_M = 0.055;
-const CRACK_HEAD_M = 0.014;
+const CRACK_FOOT_M = 0.04;
+const CRACK_HEAD_M = 0.01;
 const PROUD_M = 0.004;
 /** The dust a falling wall raises: how many puffs, and how far they drift out (m). */
-const PUFFS = 12;
+const PUFFS = 20;
 /** How many planks a wooden prop smashes into. */
 const PLANKS = 9;
 const DRIFT_M = 1.1;
@@ -278,7 +278,7 @@ function fallingWall(
     const side = draw() < 0.5 ? -1 : 1;
     const outward = (deepLow + deepHigh) / 2 + side * DRIFT_M * fallen * (0.4 + draw() * 0.6);
     const up = bottom + 0.2 + draw() * (top - bottom) * 0.6 + fallen * 0.4;
-    const half = 0.12 * (1 - fallen) * (0.6 + draw() * 0.8);
+    const half = 0.05 * (1 - fallen) * (0.6 + draw() * 0.8);
     if (half <= 0.005) continue;
     const middle = place(along, outward, up);
     box(
@@ -322,7 +322,7 @@ function smashedProp(mesh: MeshBuilder, picture: Picture, solid: Box, index: num
   if (fallen >= 1) return;
   const dust: Picture = [COLOUR.dust, 0];
   for (let puff = 0; puff < PUFFS / 2; puff += 1) {
-    const half = 0.08 * (1 - fallen) * (0.6 + draw() * 0.8);
+    const half = 0.04 * (1 - fallen) * (0.6 + draw() * 0.8);
     const [x, y] = [middle[0] + (draw() - 0.5) * 1.6 * fallen, middle[1] + (draw() - 0.5) * 1.6 * fallen];
     const up = bottom + 0.15 + draw() * 0.5;
     if (half > 0.005) box(mesh, dust, [x - half, y - half, up - half], [x + half, y + half, up + half]);
