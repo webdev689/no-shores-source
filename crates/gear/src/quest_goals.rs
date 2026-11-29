@@ -38,6 +38,7 @@ pub enum GoalKind {
     Ride,
     Sail,
     Use,
+    Clear,
 }
 
 impl GoalKind {
@@ -60,7 +61,8 @@ impl GoalKind {
             | Self::Wear
             | Self::Ride
             | Self::Sail
-            | Self::Use => false,
+            | Self::Use
+            | Self::Clear => false,
         }
     }
 }
@@ -270,6 +272,8 @@ pub enum Goal {
     Ride(Ride),
     Sail(Sail),
     Use(Use),
+    /// A mission's fight cleared in its run: its run's node (`MissionDef::run_node`) and its place.
+    Clear(Reach),
 }
 
 /// One goal: the tracker's words, how many times it is met (1 when left out), the scene said as it is met, what it
@@ -330,6 +334,7 @@ impl Goal {
             Goal::Ride(_) => GoalKind::Ride,
             Goal::Sail(_) => GoalKind::Sail,
             Goal::Use(_) => GoalKind::Use,
+            Goal::Clear(_) => GoalKind::Clear,
         }
     }
 
@@ -338,6 +343,7 @@ impl Goal {
     pub fn node(&self) -> Option<&str> {
         match self {
             Goal::Reach(Reach { node, .. })
+            | Goal::Clear(Reach { node, .. })
             | Goal::Enter(Arrival { node })
             | Goal::Escort(Escort { node, .. })
             | Goal::Tail(Tail { node, .. })
@@ -366,6 +372,7 @@ impl Goal {
     pub fn place(&self) -> Option<&str> {
         match self {
             Goal::Reach(Reach { place, .. })
+            | Goal::Clear(Reach { place, .. })
             | Goal::Defend(Defend { place, .. })
             | Goal::Puzzle(Puzzle { place, .. })
             | Goal::Unseen(Unseen { place, .. }) => Some(place),
@@ -412,7 +419,8 @@ impl Goal {
             | Goal::Wear(_)
             | Goal::Ride(_)
             | Goal::Sail(_)
-            | Goal::Use(_) => None,
+            | Goal::Use(_)
+            | Goal::Clear(_) => None,
         }
     }
 
@@ -439,7 +447,8 @@ impl Goal {
             | Goal::Wear(_)
             | Goal::Ride(_)
             | Goal::Sail(_)
-            | Goal::Use(_) => Box::new(core::iter::empty()),
+            | Goal::Use(_)
+            | Goal::Clear(_) => Box::new(core::iter::empty()),
         }
     }
 
@@ -467,7 +476,8 @@ impl Goal {
             | Goal::Wear(_)
             | Goal::Ride(_)
             | Goal::Sail(_)
-            | Goal::Use(_) => Vec::new(),
+            | Goal::Use(_)
+            | Goal::Clear(_) => Vec::new(),
         };
         lines.into_iter().filter_map(Option::as_deref).collect()
     }
@@ -508,6 +518,9 @@ impl Goal {
             Goal::Ride(ride) => matches!(event, Event::Ride { act, at } if ride.met_by(*act, *at)),
             Goal::Sail(sail) => matches!(event, Event::Sail(act) if *act == sail.act),
             Goal::Use(done) => matches!(event, Event::Used(act) if *act == done.act),
+            Goal::Clear(clear) => {
+                matches!(event, Event::Cleared { node, place } if *node == clear.node && *place == clear.place)
+            }
         }
     }
 }

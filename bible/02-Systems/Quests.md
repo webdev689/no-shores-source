@@ -106,6 +106,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `race` | Passing checkpoints in order before the clock runs out; the clock starts as the player leaves the first's reach; late, it starts again from the first. A race is run over the ground, not along the paths | `node`, `checkpoints` (places, two or more), `seconds`, `late` (its line) |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter in the saddle | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
+| `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<zone>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
 it comes in. A player on that goal coming within 150 m of the place stands the group there, at the node's island levels
@@ -146,6 +147,13 @@ rolled, carried, else in the vault, else posted, and kept given by `quest/task` 
 given once whatever the place reads as. A save kept before the story walks it from its first task as it is read, its
 place kept by id as every quest's is. The rules, the room and the wire are each tested with a story quest of
 a test's own (`quests_with`, and `Room::set_quest_defs` for a room).
+
+A story mission's run is reached by its mouth in its patrol zone, a quest place the zone's room adds to its file's
+(`content/quests/missions.json`'s `mouth`), so a `kill` goal with a `spawn` there stands the guard on the way down,
+and a `reach` goal at it marks the mouth. In the run its fights are `clear` goals, and its fights' and boss's places
+are the run's own quest places, which `reach` and the marks read as any node's ([[Dungeons]], "A story mission's run").
+As the boss's `clear` is met, the page notices what the boss gave (`ordersBetween`): Bailiff Hask's, "Thule's orders",
+a notice and no piece carried.
 
 ## The opening
 
@@ -338,10 +346,10 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The quest walked**: with no pledge, the opening, until it is done; pledged, the pledged house's road, until it is
   done; else none. A switch walks the new house's road from where it was left; every road keeps its place.
 - **Goals are judged by events** the rooms tell the character's quest log: a counter spoken at, a pledge, a place
-  reached, a foe's kill, a resource gathered, a spell cast, a ship beaten, an island landed on, a wreck searched, a
-  node entered, a smith's ware bought, a piece worn. Only the quests walked take them, the road's and the story's, and
-  only their tasks now. A goal stops counting at its count. When every goal of the task is met its reward is given and
-  the next task begins at once, its counts at nothing.
+  reached, a mission's fight cleared, a foe's kill, a resource gathered, a spell cast, a ship beaten, an island landed
+  on, a wreck searched, a node entered, a smith's ware bought, a piece worn. Only the quests walked take them, the
+  road's and the story's, and only their tasks now. A goal stops counting at its count. When every goal of the task is
+  met its reward is given and the next task begins at once, its counts at nothing.
 - **The Arts earned** (`gear`, `arts.rs`): for each Art, whether the Art, its first Tenet and its second are earned,
   one bit each. A character made before keeps all three of every Art. A new character has none, and wears none: the
   room casts nothing it has not earned, and refuses to wear an Art not earned. The Test Ground's player earns every one.

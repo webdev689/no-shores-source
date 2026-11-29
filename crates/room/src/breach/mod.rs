@@ -17,7 +17,7 @@ mod rejoin;
 pub mod seen;
 mod shores;
 mod steward;
-mod waves;
+pub(crate) mod waves;
 mod ways;
 
 use crate::floor::Floor;

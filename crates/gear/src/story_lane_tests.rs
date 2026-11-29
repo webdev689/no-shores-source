@@ -162,3 +162,27 @@ fn a_piece_worn_before_a_story_task_asks_it_counts_as_the_task_begins() {
     character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
     assert!(character.quests.roads["fixture-story"].done, "the torso worn met the next task as it began");
 }
+
+#[test]
+fn a_mission_fight_cleared_in_its_run_meets_its_clear_goal_and_no_other_place_does() {
+    let mut quest = story();
+    let clear = serde_json::json!({ "kind": "clear", "text": "Fixture post", "node": "saltgrass-downs--mission-1",
+        "place": "The first post" });
+    quest["tasks"][1]["goals"][0] = clear.clone();
+    let defs = quests_with(&[quest.to_string()]);
+    assert_eq!(defs.problems(), Vec::<String>::new(), "a clear of a mission's own place reads");
+    let mut character = pledged_past_the_roads(defs);
+    character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
+    let elsewhere = Event::Cleared { node: "saltgrass-downs--mission-1", place: "The second post" };
+    assert!(!character.tell_in(defs, &elsewhere), "another fight's clear counts for nothing");
+    assert!(!character.tell_in(defs, &Event::Reach { node: "saltgrass-downs--mission-1", place: "The first post" }));
+    let cleared = Event::Cleared { node: "saltgrass-downs--mission-1", place: "The first post" };
+    assert!(character.tell_in(defs, &cleared), "its own fight's clear meets it");
+    assert!(character.quests.roads["fixture-story"].done);
+    for (field, wrong) in [("node", "saltgrass-downs--mission-9"), ("place", "The fifth post")] {
+        let mut quest = story();
+        quest["tasks"][1]["goals"][0] = clear.clone();
+        quest["tasks"][1]["goals"][0][field] = wrong.into();
+        assert!(!quests_with(&[quest.to_string()]).problems().is_empty(), "a clear of no mission's {field}");
+    }
+}

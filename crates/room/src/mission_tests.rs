@@ -1,0 +1,224 @@
+//! A story mission's run: its way down five blocks one after another, each fight deeper than the last and its boss
+//! in the mines' look at the end; nothing standing until a living player comes into a fight's room, then as many foes
+//! as the company calls for; each fight cleared told to every player there and again, in order, to one who comes
+//! late; Bailiff Hask matched to the company and fighting in Corvane's phases; and its mouth laid in its patrol zone
+//! as one more entrance, its door a quest place. The story quest is one of the test's own (`quests_with`).
+
+use super::{fight_rooms, mission_laid};
+use crate::quests::quests_tests::joined;
+use crate::{Floor, PlayerId, Room, RunOf, Section};
+use ::foes::roster::{BAILIFF, COLLECTOR, CROSSBOWMAN};
+use combat::fighter::Action;
+use gear::Character;
+use gear::missions::mission;
+use gear::quests::{Lane, QuestsDef, quests_with};
+
+/// The Unix minute the runs open at.
+const MINUTE: u64 = 29_000_000;
+
+fn run() -> Room {
+    Room::dungeon_run(&RunOf::Mission { id: "mission-1".to_owned() }, gear::Difficulty::Normal, MINUTE)
+        .expect("the first mission's run opens")
+}
+
+/// A story quest of the test's own: a task for each of the first mission's places, each its clear.
+fn story_defs() -> &'static QuestsDef {
+    let def = mission("mission-1").expect("the first mission");
+    let tasks: Vec<serde_json::Value> = def
+        .places()
+        .enumerate()
+        .map(|(nth, place)| {
+            serde_json::json!({ "id": format!("fight-{nth}"), "task": "Fixture fight", "goals": [{ "kind": "clear",
+                "text": "Fixture clear", "node": def.run_node(), "place": place }] })
+        })
+        .collect();
+    let quest = serde_json::json!({ "id": "fixture-mission", "name": "Fixture mission", "faction": 0, "story": true,
+        "begin": "fixtureBegin", "tasks": tasks });
+    quests_with(&[quest.to_string()])
+}
+
+/// A character pledged with every road done, so the test's story alone is walked.
+fn on_the_story(defs: &QuestsDef) -> Character {
+    let mut character = Character::starting();
+    character.story.prologue = true;
+    character.allegiance.pledge = 1;
+    character.quests = std::mem::take(&mut character.quests).kept_in(defs);
+    for (id, road) in &mut character.quests.roads {
+        road.done = id != "fixture-mission";
+    }
+    character
+}
+
+/// Stands a player in the middle of the run's fight `nth`, on its storey.
+fn into_fight(room: &mut Room, player: PlayerId, nth: usize) {
+    let place = room.quests.places[nth].clone();
+    let floor = room.mission().expect("a mission").fights[nth].floor;
+    let mut there = *room.fighter(player).expect("in");
+    (there.body.x, there.body.y, there.body.z) = (place.at[0], place.at[1], floor);
+    room.set_fighter(player, there);
+}
+
+/// Fells every foe standing at fight `nth` and ticks once.
+fn fell_fight(room: &mut Room, nth: usize) {
+    for id in room.fight_standing(nth) {
+        let foe = room.foes.get_mut(&id).expect("standing");
+        (foe.fighter.health, foe.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
+    }
+    room.tick();
+}
+
+#[test]
+fn the_way_down_is_five_blocks_one_after_another_each_fight_deeper_and_the_boss_in_the_mines_at_its_end() {
+    let def = mission("mission-1").expect("the first mission");
+    let laid = mission_laid(def).expect("its style is the generator's");
+    assert_eq!((laid.squares.len(), laid.storeys), (5, 2), "five blocks over two storeys");
+    let rooms = fight_rooms(&laid);
+    assert_eq!(rooms.len(), 5, "four fights and the boss");
+    assert_eq!(rooms.last(), Some(&laid.end()), "the boss in the end room");
+    let block = |room: usize| {
+        let found = &laid.rooms[room];
+        let square = (found.x / dungeon::BLOCK_CELLS, found.y / dungeon::BLOCK_CELLS);
+        laid.squares.iter().position(|&each| each == square)
+    };
+    assert_eq!(rooms.iter().map(|&room| block(room)).collect::<Vec<_>>(), [0, 1, 2, 3, 4].map(Some));
+    for pair in rooms.windows(2) {
+        let (before, after) = (&laid.rooms[pair[0]], &laid.rooms[pair[1]]);
+        assert!(after.walk > before.walk && after.storey >= before.storey, "each fight farther down the way");
+    }
+    assert!(rooms.iter().all(|room| laid.rooms[*room].cells.iter().any(|cell| laid.main_way.contains(cell))));
+    assert_eq!(laid.rooms[laid.end()].look, 1, "the boss in the last block's look");
+    assert_eq!(laid.looks[1].key, "mines");
+    let storeys: Vec<usize> = rooms.iter().map(|&room| laid.rooms[room].storey).collect();
+    assert!(storeys[0] == 0 && storeys[2..].iter().all(|&storey| storey == 1), "down a storey from the second block");
+}
+
+#[test]
+fn a_run_opens_at_normal_alone_its_fights_its_places_with_nothing_standing_until_a_player_comes_in() {
+    let mut room = run();
+    let elite = RunOf::Mission { id: "mission-1".to_owned() };
+    assert!(Room::dungeon_run(&elite, gear::Difficulty::Elite, MINUTE).is_none(), "a mission is at Normal alone");
+    assert!(
+        Room::dungeon_run(&RunOf::Mission { id: "mission-9".to_owned() }, gear::Difficulty::Normal, MINUTE).is_none()
+    );
+    let def = mission("mission-1").unwrap();
+    let names: Vec<&str> = room.quests.places.iter().map(|place| place.name.as_str()).collect();
+    assert_eq!(names, def.places().collect::<Vec<_>>(), "its quest places, in the way's order");
+    assert_eq!(room.quests.node.as_deref(), Some("saltgrass-downs--mission-1"));
+    assert!(room.foes.is_empty(), "nothing stands");
+    assert_eq!(room.cache().map(|cache| cache[4]), Some(0.0), "its cache by the boss's post, shut");
+    let first = room.join().expect("in");
+    room.tick();
+    assert!(room.foes.is_empty(), "the way in stands nothing");
+    into_fight(&mut room, first, 0);
+    room.tick();
+    let one = room.fight_standing(0);
+    assert_eq!(one.len(), def.fights[0].foes.len(), "alone, the fight's own foes");
+    assert!(room.fight_standing(1).is_empty(), "the next stands as it is reached");
+    // A company of three: one more foe for every two of them.
+    let mut company = run();
+    let players: Vec<PlayerId> = (0..3).map(|_| company.join().expect("in")).collect();
+    for &player in &players {
+        into_fight(&mut company, player, 1);
+    }
+    company.tick();
+    assert_eq!(company.fight_standing(1).len(), def.fights[1].foes.len() + 1);
+}
+
+#[test]
+fn each_fight_cleared_is_told_to_every_player_in_the_run_and_again_in_order_to_one_who_comes_late() {
+    let defs = story_defs();
+    let story = defs.quests.len() - 1;
+    let mut room = run();
+    room.set_quest_defs(defs);
+    let character = on_the_story(defs);
+    let (first, second) = (joined(&mut room, &character, [0.0, 0.0]), joined(&mut room, &character, [0.0, 0.0]));
+    let task = |room: &Room, player| room.player(player).expect("in").character.now_in(defs, Lane::Story);
+    let mark = room.quests.places[0].clone();
+    assert_eq!(room.story_at(first), Some([mark.at[0], mark.at[1], mark.radius]), "the first fight marked");
+    into_fight(&mut room, first, 0);
+    room.tick();
+    assert_eq!(task(&room, first), Some((story, 0)), "standing, not yet cleared");
+    fell_fight(&mut room, 0);
+    room.tick();
+    assert_eq!((task(&room, first), task(&room, second)), (Some((story, 1)), Some((story, 1))), "told to both");
+    into_fight(&mut room, first, 1);
+    room.tick();
+    fell_fight(&mut room, 1);
+    room.tick();
+    assert_eq!(room.mission().unwrap().cleared, [0, 1]);
+    assert_eq!(task(&room, second), Some((story, 2)), "the one away from it told too");
+    let late = joined(&mut room, &character, [0.0, 0.0]);
+    assert_eq!(task(&room, late), Some((story, 2)), "one who comes late caught up, in order");
+    // A fight cleared never stands again, however long the run waits.
+    for _ in 0..(crate::garrison::STAND_AGAIN + 60) {
+        room.tick();
+    }
+    assert!(room.fight_standing(0).iter().all(|id| room.foes.get(id).is_none_or(|foe| foe.fighter.dead())));
+}
+
+#[test]
+fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three_phases_and_calls() {
+    let boss = mission("mission-1").unwrap().fights.len();
+    let hask_in = |players: usize| {
+        let mut room = run();
+        let joined: Vec<PlayerId> = (0..players).map(|_| room.join().expect("in")).collect();
+        for &player in &joined {
+            into_fight(&mut room, player, boss);
+        }
+        room.tick();
+        room.tick();
+        let standing = room.fight_standing(boss);
+        assert_eq!(standing.len(), 1, "Hask alone");
+        (room, standing[0])
+    };
+    let (mut alone, hask) = hask_in(1);
+    let (mut pair, paired) = hask_in(2);
+    let most = |room: &Room, id| room.foes[&id].fighter.health_max;
+    assert_eq!((alone.foes[&hask].brain.foe_type.number, alone.foes[&hask].brain.rank), (BAILIFF, ::foes::Rank::Boss));
+    assert!((most(&pair, paired) / most(&alone, hask) - 1.45).abs() < 1e-9, "0.45 more for the second player");
+    let third = pair.join().expect("in");
+    pair.tick();
+    assert!(pair.player(third).is_some());
+    assert!((most(&pair, paired) / most(&alone, hask) - 1.9).abs() < 1e-9, "grown as the company grows");
+    // His phases: two Minor Crossbowmen called at two thirds, two Major Collectors at one third.
+    let called = |room: &Room, number: u8| {
+        room.foes.values().filter(|foe| foe.caller == Some(hask) && foe.brain.foe_type.number == number).count()
+    };
+    let wound = |room: &mut Room, share: f64| {
+        let foe = room.foes.get_mut(&hask).expect("Hask");
+        foe.fighter.health = share * foe.fighter.health_max;
+        for _ in 0..240 {
+            room.tick();
+        }
+    };
+    wound(&mut alone, 0.6);
+    assert_eq!((alone.foes[&hask].brain.phase(), called(&alone, CROSSBOWMAN)), (2, 2), "the summons");
+    wound(&mut alone, 0.3);
+    assert_eq!((alone.foes[&hask].brain.phase(), called(&alone, COLLECTOR)), (3, 2), "the seizure");
+    assert_eq!(alone.cache().map(|cache| cache[4]), Some(0.0), "the cache shut while he stands");
+    fell_fight(&mut alone, boss);
+    alone.tick();
+    assert_eq!(alone.cache().map(|cache| cache[4]), Some(1.0), "and open, its portal home with it, as he falls");
+    assert!(alone.run.as_ref().is_some_and(|run| run.won) && alone.mission().unwrap().cleared == [boss]);
+}
+
+#[test]
+fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose_door_is_a_quest_place() {
+    let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
+    let section = Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false };
+    let mut room = Room::node(Floor::Flat, Vec::new(), section);
+    room.start_patrol("saltgrass-downs", 2, &[]);
+    let def = mission("mission-1").unwrap();
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 1, "each dungeon's entrance, then the mouth");
+    let mouth = room.entrances()[dungeon::PER_PATROL];
+    let caverns = dungeon::style_of("caverns").unwrap();
+    assert_eq!(mouth.model, crate::entrances::model_of(&caverns, def.seed), "a cave mouth");
+    let place = room.quests.places.iter().find(|place| place.name == def.mouth).expect("its door a quest place");
+    assert_eq!(place.at, mouth.door().0);
+    for other in &room.entrances()[..dungeon::PER_PATROL] {
+        assert!(combat::sight::apart([other.at[0], other.at[1]], [mouth.at[0], mouth.at[1]]) >= 100.0);
+    }
+    let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
+    elsewhere.start_patrol("highwater-fells", 2, &[]);
+    assert_eq!(elsewhere.entrances().len(), dungeon::PER_PATROL, "a zone with no mission lays no mouth");
+}

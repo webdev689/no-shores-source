@@ -11,7 +11,8 @@ import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
 import { TIERS } from './activityWords.ts';
-import { askDungeon, askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
+import { askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
+import { missionAt } from './missions.ts';
 import { cacheOf } from './dungeonChest.ts';
 import { DOOR_REACH_M, type Entrance, entranceAt, type EntranceLook, entrancesOf } from './entrances.ts';
 import type { PropTable } from '../models/tables.ts';
@@ -207,8 +208,8 @@ export class Entrances {
     for (const number of this.entrances.keys()) this.namer?.(number);
   }
 
-  /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, or a patrol's dungeon's. Its look
-   *  is kept for the facade: an Elite Dungeon's laid once for all its doors. */
+  /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, a story mission's, or a patrol's
+   *  dungeon's. Its look is kept for the facade: an Elite Dungeon's laid once for all its doors. */
   nameOf(module: WebAssembly.Module, patrol: NodeInfo, number: number): string {
     if (patrol.kind === 'dungeon') {
       const laid = this.looks.values().next().value ?? askLayout(module, { place: patrol.id, name: patrol.name });
@@ -218,7 +219,11 @@ export class Entrances {
     }
     const known = this.names.get(number);
     if (known) return known;
-    const { name, style, pictures } = askDungeon(module, patrol.id, patrol.name, number);
+    const mission = missionAt(patrol.id, number);
+    const ask = mission
+      ? { mission: mission.id, name: mission.name }
+      : { patrol: patrol.id, name: patrol.name, number };
+    const { name, style, pictures } = askLayout(module, ask);
     this.names.set(number, name);
     this.looks.set(number, { style, pictures });
     return name;

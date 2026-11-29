@@ -110,7 +110,7 @@ pub use players::{
 };
 pub use power::{allowed_arms, arms_allowed, loadout_arms};
 pub use revive::{REVIVE_REACH_M, REVIVE_RISE_M, REVIVE_TICKS, Reviving};
-pub use run::{REVIVES, RunOf, elite_laid};
+pub use run::{Mission, REVIVES, RunOf, elite_laid, fight_rooms, mission_laid};
 pub use spells::{BOLT, SpellSeen};
 pub use steps::{StepSeen, way_between, way_length};
 

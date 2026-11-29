@@ -54,6 +54,8 @@ pub struct Run {
     pub cleared_for: (u64, std::collections::BTreeSet<String>),
     /// The accounts a playlist's clear was counted for in this run: once a run each (`pay_playlist`).
     pub playlist_counted: std::collections::BTreeSet<String>,
+    /// A story mission's run, its fights as they go (`mission.rs`).
+    pub mission: Option<mission::Mission>,
 }
 
 impl Run {
@@ -170,3 +172,7 @@ mod abyss;
 
 #[path = "playlist_run.rs"]
 mod playlist_run;
+
+#[path = "mission.rs"]
+mod mission;
+pub use mission::{Mission, fight_rooms, mission_laid};

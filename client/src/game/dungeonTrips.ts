@@ -1,5 +1,6 @@
-// Going into a dungeon and out again: a patrol's or an Elite Dungeon's from its node's entrance, back out before the
-// door the player went in by, facing away from it; a sea island's from its door on the sea, back out onto the island;
+// Going into a dungeon and out again: a patrol's or an Elite Dungeon's from its node's entrance, and a story mission's
+// run from its mouth, back out before the door the player went in by, facing away from it; a sea island's from its
+// door on the sea, back out onto the island;
 // and a run launched or found from the Playlist, from the sea and back out onto it where the ship lies. Every dungeon
 // at Elite or Abyss and every Elite Dungeon is a run: the company's where a member is in one.
 import { delveInstance, delveWeek, regionDungeonRoom, seaDungeonRoom } from '../../../server/roomNames.ts';
@@ -19,6 +20,7 @@ import type { DungeonDoor } from './isleLaw.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { PropTable } from '../models/tables.ts';
 import { dungeonRoom, nodeOfRoom, nodeRoom, runInstance, runOf, sharedRun, startedAtSea } from './rooms.ts';
+import { MISSIONS, missionAt, missionRoom, mouthOf } from './missions.ts';
 import type { NodeInfo } from './worldData.ts';
 import type { InBreach } from './breachView.ts';
 import type { GearAsk, GearState } from '../network/gearMessages.ts';
@@ -202,6 +204,17 @@ export function dungeonTrips(
       const fits = (base: string) => found === undefined || sharedRun(base, [found]) !== null;
       const roomFor = (base: string, tier: Difficulty, always: boolean) =>
         found === undefined ? roomOf(base, tier, always) : async () => found;
+      // A mission's mouth: always a run, the company's or a new one, at Normal, and out again to its zone at Normal.
+      const mission = node.kind === 'patrol' ? missionAt(node.id, number) : null;
+      if (mission) {
+        const base = missionRoom(mission);
+        if (!fits(base)) return;
+        const ask = { mission: mission.id, name: mission.name };
+        const away = toNode(node, 'normal', number, entrance);
+        const work = into(outside, { number, ask }, 'normal', roomFor(base, 'normal', true), away, entrance);
+        game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name }, work);
+        return;
+      }
       if (node.kind !== 'dungeon') {
         // Gone into at its drawn tier, and out again to the patrol at the seas the player stands in.
         const metAt = tier ?? seas;
@@ -249,6 +262,23 @@ export function dungeonTrips(
           return into({ node: laid, text: '' }, { number: 0, ask }, where.seas, async () => place, away)();
         });
         game.travel({ kind: 'join', node: `${node.id}--delve`, name: node.name }, work);
+        return;
+      }
+      // A member's mission run is joined by its name, and left back to its zone at Normal.
+      const mission = MISSIONS.find((each) => each.id === where.mission && each.node === node.id);
+      const mouth = mission ? mouthOf(node.id, mission.id) : null;
+      if (mission && mouth !== null) {
+        const ask = { mission: mission.id, name: mission.name };
+        const work = opened((laid) =>
+          into(
+            { node: laid, text: '' },
+            { number: mouth, ask },
+            'normal',
+            async () => place,
+            toNode(laid, 'normal', mouth),
+          )(),
+        );
+        game.travel({ kind: 'join', node: `${node.id}--${mission.id}`, name: mission.name }, work);
         return;
       }
       const number = where.dungeon ?? 0;

@@ -33,6 +33,8 @@ export type Boss = 'boarding' | 'reckoning' | 'wrath' | 'scrivener' | 'steward';
 export const BOSS_SCORES: Readonly<Record<string, Boss>> = {
   'Captain Brannoc Thule': 'boarding',
   'High Assessor Corvane': 'reckoning',
+  // Bailiff Hask fights in Corvane's phases, so his fight is scored as Corvane's.
+  'Bailiff Hask': 'reckoning',
   'The Scrivener': 'scrivener',
   'The Steward': 'steward',
 };

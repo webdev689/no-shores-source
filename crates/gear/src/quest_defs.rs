@@ -336,6 +336,13 @@ impl GoalDef {
             Goal::Puzzle(puzzle) => puzzled(puzzle),
             Goal::Unseen(unseen) => (!(unseen.within > 0.0 && unseen.within <= PLACE_SQUARE)).then_some("within"),
             Goal::Race(race) => raced(race),
+            Goal::Clear(clear) => {
+                let missions = &crate::missions::missions().missions;
+                match missions.iter().find(|mission| mission.run_node() == clear.node) {
+                    Some(mission) => (!mission.places().any(|place| place == clear.place)).then_some("place"),
+                    None => Some("node"),
+                }
+            }
             Goal::Ride(ride) => {
                 // A keeper's counter to ride up to: the stranger keeps none.
                 let keeper = ride.to.as_deref().is_none_or(|to| keeper_number(to).is_some_and(|key| key != STRANGER));

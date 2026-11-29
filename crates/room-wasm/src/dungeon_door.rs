@@ -10,10 +10,12 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// Which dungeon: its place's name, and either its patrol's id and its number among the patrol's, an Elite Dungeon's
-/// place (its node's id), or the seed and the style's key it is laid by where no patrol lays it (a sea island's).
+/// place (its node's id), the seed and the style's key it is laid by where no patrol lays it (a sea island's), or a
+/// story mission's id (`content/quests/missions.json`).
 #[derive(Deserialize)]
 struct Asked {
     patrol: Option<String>,
+    mission: Option<String>,
     name: String,
     #[serde(default)]
     number: usize,
@@ -51,10 +53,69 @@ pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))
     Some((seed, style, BLOCKS))
 }
 
+/// The dungeon an ask names, laid: a story mission's as its run lays it, any other as `asked` names it; none for
+/// an ask neither reads.
+pub(crate) fn laid(text: &[u8]) -> Option<Dungeon> {
+    let mission = serde_json::from_slice::<Asked>(text).ok().and_then(|asked| asked.mission);
+    if let Some(id) = mission {
+        return room::mission_laid(gear::missions::mission(&id)?);
+    }
+    asked(text).map(|(seed, style, blocks)| Dungeon::forge_within(seed, style, blocks))
+}
+
+/// A story mission's run as JSON, under its own name (`layout_json`), with what the page hangs its dressing on
+/// (`mission_json`); null for a mission the file has not.
+fn mission_layout(id: &str, name_only: bool) -> Value {
+    let Some(def) = gear::missions::mission(id) else { return Value::Null };
+    let laid = (!name_only).then(|| room::mission_laid(def)).flatten();
+    let Some(laid) = laid else { return if name_only { json!({ "name": def.name }) } else { Value::Null } };
+    let mut layout = layout_json(&laid, &def.name);
+    layout["mission"] = mission_json(def, &laid);
+    layout
+}
+
+/// What a story mission's run lays for the page: its id and the quest place its mouth's door is, each block's storeys
+/// and look, and its fights in the way's order, its boss's last: each its quest place, the dungeon room it stands in
+/// (by its number, its name and its storey there), its block, and its foes (the roster's names and ranks; its boss's
+/// type alone).
+fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
+    let rooms = room::fight_rooms(laid);
+    let fights: Vec<Value> = def
+        .places()
+        .zip(&rooms)
+        .enumerate()
+        .map(|(nth, (place, &number))| {
+            let found = &laid.rooms[number];
+            let square = (found.x / dungeon::BLOCK_CELLS, found.y / dungeon::BLOCK_CELLS);
+            let foes = def.fights.get(nth).map_or_else(|| json!([[def.boss.foe, "Boss"]]), |fight| json!(fight.foes));
+            json!({
+                "place": place,
+                "room": number,
+                "roomName": found.name,
+                "storey": found.storey,
+                "block": laid.squares.iter().position(|&each| each == square),
+                "foes": foes,
+                "boss": nth == def.fights.len(),
+            })
+        })
+        .collect();
+    json!({
+        "id": def.id,
+        "mouth": def.mouth,
+        "blockStoreys": laid.block_storeys,
+        "blockLooks": laid.block_looks,
+        "fights": fights,
+    })
+}
+
 /// The dungeon asked for as JSON, or null for an ask that does not read (`layout_json`).
 #[must_use]
 pub fn dungeon_json(text: &[u8]) -> String {
-    let (Ok(found), Some((seed, style, blocks))) = (serde_json::from_slice::<Asked>(text), asked(text)) else {
+    let found = serde_json::from_slice::<Asked>(text).ok();
+    if let Some((id, name_only)) = found.as_ref().and_then(|found| Some((found.mission.as_deref()?, found.name_only))) {
+        return mission_layout(id, name_only).to_string();
+    }
+    let (Some(found), Some((seed, style, blocks))) = (found, asked(text)) else {
         return Value::Null.to_string();
     };
     // An Elite Dungeon has a name of its own; any other is named by its seed and style.

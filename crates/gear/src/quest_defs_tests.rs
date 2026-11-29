@@ -34,6 +34,8 @@ fn places_of(goal: &GoalDef) -> Vec<&str> {
         | Goal::Ride(_)
         | Goal::Sail(_)
         | Goal::Use(_) => goal.goal.place().into_iter().collect(),
+        // A mission's run's places are its own, which the file's check holds to (`GoalDef::problem`).
+        Goal::Clear(_) => Vec::new(),
     }
 }
 
@@ -53,6 +55,13 @@ fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_tha
     let drawn = continent["nodes"].as_array().unwrap().iter().filter_map(|node| node["id"].as_str());
     // A goal may name an open city's social space as a node: a player docking there enters it.
     let nodes: Vec<&str> = drawn.chain(socials.iter().map(String::as_str)).collect();
+    let missions = &crate::missions::missions().missions;
+    let runs: Vec<String> = missions.iter().map(|mission| mission.run_node()).collect();
+    // A mission's run's places are its own; its zone's are its node file's and its mouth.
+    let run_place = |node: &str, place: &str| {
+        missions.iter().any(|it| it.run_node() == node && it.places().any(|own| own == place))
+    };
+    let mouth = |node: &str, place: &str| missions.iter().any(|it| it.node == node && it.mouth == place);
     let named = |node: &str, place: &str| {
         let brief = &briefs[node];
         ["areas", "runs"].iter().any(|list| {
@@ -66,9 +75,11 @@ fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_tha
             for goal in &task.goals {
                 said.extend(goal.scene.as_deref().into_iter().chain(goal.goal.lines()));
                 if let Some(node) = goal.goal.node() {
-                    assert!(nodes.contains(&node), "{node} is a node of continent-1 or an open social space");
+                    let known = nodes.contains(&node) || runs.iter().any(|run| run == node);
+                    assert!(known, "{node} is a node of continent-1, an open social space or a mission's run");
                     for place in places_of(goal) {
-                        assert!(named(node, place), "{place} is a place of {node}");
+                        let found = named(node, place) || run_place(node, place) || mouth(node, place);
+                        assert!(found, "{place} is a place of {node}");
                     }
                 }
             }
