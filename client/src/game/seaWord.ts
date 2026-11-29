@@ -46,8 +46,8 @@ export function deckKey(
 
 /** Washing up at `port`, or at an island the player found (`isle`), said one way wherever it is said. */
 export function washedUpWords(port: string, isle = false): string {
-  if (isle) return `You washed up at ${port}; your ship lies off it, unrepaired.`;
-  return `You washed up at ${port}; your ship lies at its roadstead.`;
+  if (isle) return `Washed up at ${port}. Your ship lies offshore, unrepaired.`;
+  return `Washed up at ${port}. Your ship lies in its roadstead.`;
 }
 
 /** What the lines are told with: each piece's look by its number, the port cities' names in the sea's order, and a
@@ -68,9 +68,12 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
   for (const event of naval) {
     if (event.kind === 'Struck')
       lines.push(
-        capital(`${whose(event.ship)} colours are down: come alongside and press ${boundWord('use')} to board it.`),
+        capital(`${whose(event.ship)} colours are down. Come alongside and press ${boundWord('use')} to board.`),
       );
-    if (event.kind === 'Boarding') lines.push(`Boarders away: ${whose(event.ship)} crew stands to meet them.`);
+    if (event.kind === 'Boarding') {
+      const name = words.nameOf(event.ship);
+      lines.push(name ? `Boarders away to the ${name}.` : 'Boarders away.');
+    }
   }
   for (const numbers of told) {
     const [code, , first = 0, second = 0, , fourth = 0] = numbers;
@@ -79,10 +82,10 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
       // An island they found is told by its number after the rest; a port city by its place among the ports.
       const isle = (numbers[4] ?? 0) > 0;
       const place = isle ? 'an island you found' : (words.ports[first] ?? 'the nearest port city');
-      lines.push(`${why}: ${washedUpWords(place, isle).replace(/^You/, 'you')}`);
+      lines.push(`${why}. ${washedUpWords(place, isle)}`);
     } else if (code === TOLD.HELD && numbers.slice(3).every((held) => held === 0)) {
       // What a piece held the feed tells, from the gear; one that gave nothing is said here.
-      lines.push(`Gathered a ${words.kinds.get(first) ?? 'crate'}: nothing you had room for.`);
+      lines.push(`Gathered a ${words.kinds.get(first) ?? 'crate'}: nothing fit.`);
     } else if (code === TOLD.JOINED) {
       lines.push(first > 0 ? `Player ${first} joined the fight.` : `The ${shipName(second, fourth)} joined the fight.`);
     }
@@ -185,9 +188,9 @@ export class SeaWord {
 
   /** The repair's line for Manage's panel. */
   repairWords(repair: RepairShown | null): string {
-    if (!repair) return 'Repairs are made at sea, by a port city';
-    if (repair.left > 0) return `Repairing it: ${Math.ceil(repair.left)} s left`;
+    if (!repair) return 'Repair at sea, near a port city';
+    if (repair.left > 0) return `Repairing · ${Math.ceil(repair.left)} s`;
     const reach = `${Number((this.facts.repairReachM / 1000).toFixed(1))} km`;
-    return repair.whole ? 'The ship is whole' : `Repair: free, lying at rest within ${reach} of a port city`;
+    return repair.whole ? 'The ship is whole' : `Repair: free, at rest within ${reach} of a port city`;
   }
 }

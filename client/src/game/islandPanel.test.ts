@@ -211,7 +211,7 @@ test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources,
   const rows = Object.fromEntries(patrol?.rows ?? []);
   assert.equal(rows['Dungeons'], "Three; today's is second");
   assert.equal(rows['Resources'], '3 places: iron, herbs');
-  assert.equal(rows['Foes'], '2 sites of the Grey Tithe');
+  assert.equal(rows['Foes'], '2 Grey Tithe sites');
   assert.deepEqual([rows['Elite seas'], rows['Abyss seas']], ['Levels 10 to 14', 'Levels 20 to 24']);
   assert.equal(rows['Today'], 'Burn (Shadow)');
   assert.deepEqual(
@@ -219,7 +219,7 @@ test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources,
     [
       ['dungeon', "Dungeons: Three; today's is second"],
       ['resources', 'Resources: 3 places: iron, herbs'],
-      ['foes', 'Foes: 2 sites of the Grey Tithe'],
+      ['foes', 'Foes: 2 Grey Tithe sites'],
       ['seas-elite', 'Elite seas: Levels 10 to 14'],
       ['seas-abyss', 'Abyss seas: Levels 20 to 24'],
       ['burn', 'Today: Burn (Shadow)'],
@@ -571,6 +571,9 @@ test('a shut tile does nothing; the pointer on a tile lights it for Enter', () =
   );
 });
 
+/** No patrol zone's map is opened by these. */
+const NO_ZONE_MAP = { sheet: () => assert.fail('no zone map is opened'), parchment: () => null };
+
 test('Enter does the lit tile’s press, the first’s with none lit: a landing chosen first, the dungeon’s card, the Playlist', () => {
   const done: string[] = [];
   let chosen: string | null = null;
@@ -580,6 +583,7 @@ test('Enter does the lit tile’s press, the first’s with none lit: a landing 
     chosen: () => chosen,
     facts: () => ({ activities: DRAWN, gates: null }),
     named: (id) => id,
+    zoneMap: NO_ZONE_MAP,
     choose: (id) => {
       chosen = id;
       done.push(`choose ${id}`);
@@ -610,6 +614,7 @@ test('Enter does the lit tile’s press, the first’s with none lit: a landing 
     chosen: () => null,
     facts: () => ({ activities: DRAWN, gates: null }),
     named: (id) => id,
+    zoneMap: NO_ZONE_MAP,
     choose: () => undefined,
     back: () => undefined,
     does: {
@@ -631,6 +636,7 @@ test('the screen shows the region the ship lies off: off the Weirlands, Enter go
     chosen: () => null,
     facts: () => ({ activities: DRAWN, gates: null }),
     named: (id) => id,
+    zoneMap: NO_ZONE_MAP,
     choose: () => undefined,
     back: () => undefined,
     does: {

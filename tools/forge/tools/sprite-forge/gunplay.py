@@ -13,9 +13,10 @@ view.
   (`braceshot`), the chest turning to each shot.
 - At a sprint each is carried as it is held at the ready, on the captured run (poses.py `captured`): the Thunderlock at
   port arms (`gunrun`), a Pistolet up by the right shoulder with the left arm pumping (`pistolrun`), a brace up by both
-  (`bracerun`). The hold rides the chest, the gun taking half its lean and turn. A crossbow is carried at port arms
-  in its own sprint (`xbowrun`): its stock through the right fist behind the lock, its butt by the right hip, its prod
-  up by the left shoulder over the left fist (`xbow`).
+  (`bracerun`), each Pistolet held out clear of the body. The hold rides the chest, a Pistolet taking half its lean
+  and turn, the Thunderlock all of it, so its barrel lies across the chest as at the ready. A crossbow is carried at
+  port arms in its own sprint (`xbowrun`): its stock through the right fist behind the lock, its butt by the right
+  hip, its prod up by the left shoulder over the left fist (`xbow`).
 
 A key is where the gun's grip is, the way its muzzle points and the way its top faces. The fist is solved onto the
 grip, closed round it (guns3p.py `RAKE`), and the gun is laid where the fist holds it, so it never floats off
@@ -178,17 +179,19 @@ def _in_chest(p, joint, off):
 FISTS = {'L': True, 'R': True}
 
 
-CHEST_TURN = 0.5   # the share of the chest's lean and turn the gun takes: the muzzle stays up as the body leans in
+CHEST_TURN = 0.5   # the share of the chest's lean and turn a pistol takes: the muzzle stays up as the body leans in
+# the Thunderlock takes all of it: its long barrel kept up as the sprint's chest leans in would pass back through it
+RIFLE_TURN = 1.0
 
 
-def _on_chest(p, key, yaw):
+def _on_chest(p, key, yaw, share=CHEST_TURN):
     """A ready hold (grip, muzzle's way, top's way, body space) carried by the chest: where it sits on the standing
-    chest (READY), laid on `p`'s; its ways turned CHEST_TURN of the chest's own turn."""
+    chest (READY), laid on `p`'s; its ways turned `share` of the chest's own turn."""
     q = _stance(READY, yaw)
     Rp, Rq = poses.root_matrix(p), poses.root_matrix(q)
     move = Rp.inverted() @ p.world()['chest'] @ q.world()['chest'].inverted() @ Rq
     at, aim, top = key
-    rot = Quaternion().slerp(move.to_quaternion(), CHEST_TURN).to_matrix()
+    rot = Quaternion().slerp(move.to_quaternion(), share).to_matrix()
     return tuple(move @ Vector(at)), tuple(rot @ Vector(aim)), tuple(rot @ Vector(top))
 
 
@@ -251,7 +254,7 @@ def gunreload(frame, view, yaw):
 def gunrun(frame, view, yaw):
     """The sprint at port arms."""
     p = poses.captured('run', frame, yaw)
-    M = gun_at(p, 'R', *_on_chest(p, PORT, yaw), POLE_R)
+    M = gun_at(p, 'R', *_on_chest(p, PORT, yaw, RIFLE_TURN), POLE_R)
     _hold_forestock(p, M)
     return p, {'axe': M, 'fist': dict(FISTS)}
 
@@ -297,9 +300,11 @@ def pistolwalk(frame, view, yaw):
 
 
 def pistolrun(frame, view, yaw):
-    """The sprint with the Pistolet up by the right shoulder, the left arm pumping as captured."""
+    """The sprint with the Pistolet up by the right shoulder, held out clear of the body as a brace's right is
+    (`RUN_HIGH`), the left arm pumping as captured."""
     p = poses.captured('run', frame, yaw)
-    return p, {'axe': gun_at(p, 'R', *_on_chest(p, HIGH, yaw), POLE_R, kind='pistolet'), 'fist': {'L': True, 'R': True}}
+    return p, {'axe': gun_at(p, 'R', *_on_chest(p, RUN_HIGH, yaw), POLE_R, kind='pistolet'),
+               'fist': {'L': True, 'R': True}}
 
 
 def pistol_aimed(p, deg, side='R'):
@@ -383,8 +388,8 @@ def anims_of(layer):
     return [*own, 'hurt', 'spell', *poses.OWN]
 
 
-# the brace up at a sprint: each Pistolet by its shoulder as at rest (HIGH, HIGH_L), held out clear of the body and a
-# little ahead, its muzzle splayed out with it (the owner's)
+# a Pistolet up at a sprint, alone or in a brace: each by its shoulder as at rest (HIGH, HIGH_L), held out clear of the
+# body and a little ahead, its muzzle splayed out with it (the owner's)
 RUN_HIGH = ((-0.43, -0.25, 1.28), (-0.22, -0.24, 0.94), (0.0, 1.0, 0.1))
 RUN_HIGH_L = ((0.45, -0.29, 1.24), (0.26, -0.28, 0.92), (0.0, 1.0, 0.1))
 

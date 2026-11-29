@@ -124,7 +124,7 @@ test("the notice's band is a translucent grey the screen shows through, its word
 test("on a phone a notice's long line wraps inside the view, none of it cut off at the right", () => {
   const view = { width: 412, height: 915 };
   const lines = [
-    notice('Quest acquired', { line: 'A House of Your Own. Follow its steps in the tracker.' }),
+    notice('Quest acquired', { line: 'A House of Your Own' }),
     notice('Your horse', { key: 'mount', line: 'Press {key} to call your horse wherever you stand.', opens: 'Mount' }),
   ];
   for (const one of lines)

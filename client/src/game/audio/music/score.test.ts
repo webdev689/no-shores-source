@@ -24,7 +24,9 @@ const wrath = wrathScore();
 const reckoning = reckoningScore();
 const boarding = boardingScore();
 const families = { green: greenScore(), dry: dryScore(), wet: wetScore(), cold: coldScore() };
-const familySongs = Object.values(families).map((score) => score.song);
+const familySongs = Object.values(families).flatMap((score) =>
+  'second' in score && score.second ? [score.song, score.second] : [score.song],
+);
 const stings = Object.values(families).flatMap(({ cadence, victory, defeat, secondCadence, secondVictory }) => [
   cadence,
   victory,

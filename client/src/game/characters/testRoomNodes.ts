@@ -139,7 +139,7 @@ export function testRoomNode(ui: Interface, shown: TestRoomShown): Child {
             label: shown.said,
           },
           ...(shown.entries === null
-            ? [words('Reading the rules...', 1, INK.faint, SHADOW)]
+            ? [words('Loading…', 1, INK.faint, SHADOW)]
             : shown.entries.map((entry, index) => entryNode(ui, entry, index, fit.large))),
         ],
       },

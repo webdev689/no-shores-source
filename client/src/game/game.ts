@@ -33,7 +33,7 @@ import { islePlanWorker } from '../network/islePlans.ts';
 import { islesDrawing } from './islesDrawing.ts';
 import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
-import { islandScreen } from './islandPanel.ts';
+import { islandScreen, zoneMapOf } from './islandPanel.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
@@ -433,7 +433,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
         // Still aboard, at sea: the veil lifts on the ship, as no load is under way.
         playing.flow = { mode: 'sea' };
         hud.veil(null);
-        tell(`You could not go ashore: ${error instanceof Error ? error.message : String(error)}.`);
+        tell(`Could not go ashore: ${error instanceof Error ? error.message : String(error)}.`);
         if (rooms) await enterSea().catch(() => undefined); // the island's room may have taken the character
         return;
       }
@@ -459,7 +459,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     const sea = playing.sea;
     landings.frame(playing.flow.mode === 'sea');
     if (!sea || playing.flow.mode !== 'sea') return;
-    if (sea.sighted?.letOff) return getOff('Your company member left the sea.');
+    if (sea.sighted?.letOff) return getOff('They left the sea.');
     if (aboard !== null && sea.roomLost) return getOff('Their ship could not be boarded.');
     // An island new in sight bends the voyage ahead round it.
     if (isles.update(sea.sighted?.islands ?? [])) sea.bendRound();
@@ -544,7 +544,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const island = islandScreen({
     ...{ landmass: () => playing.landmass, sea: () => playing.sea, facts: screens.facts },
     named: (id) => world.nodes.find((node) => node.id === id)?.name ?? id,
-    dungeonName: screens.dungeonName,
+    ...{ dungeonName: screens.dungeonName, zoneMap: zoneMapOf(store, () => playing.landmass, groundAt, land) },
     chosen: () => (playing.flow.mode === 'landing' ? playing.flow.chosen : null),
     choose: (node) => change({ kind: 'choose', node }),
     back: () => (playing.sea?.view.backToSea(), change({ kind: 'back' })),

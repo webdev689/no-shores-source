@@ -5,7 +5,7 @@ import type { PixelPicture } from './dropPictures.ts';
 import { PILLAR_M } from './dropLight.ts';
 import { DropsShown, PIXEL_M } from './drops.ts';
 import { KINDS } from '../player/gear.ts';
-import { PX_PER_M } from '../player/figures.ts';
+import { LARGE_ART_SIZE, PX_PER_M } from '../player/figures.ts';
 import { VESTIGE_M, lyingPicture, lyingPixelM } from './itemDrops.ts';
 import { MARK_FLOATS } from './marks.ts';
 
@@ -56,8 +56,19 @@ test("an armour piece lies at its worn size, not stretched to a weapon's length"
   const laid = lyingPicture(helm, lyingPixelM(KINDS.indexOf('head')));
   assert.equal(laid.pixelM, 1 / PX_PER_M, "its pixel the figure's, so it is drawn twice as large as worn");
   assert.deepEqual([laid.rows.length, laid.rows[0]?.length], [16, 20], 'still cropped');
-  for (const kind of ['head', 'torso', 'arms', 'legs', 'cloak'] as const)
+  const large = { ...picture(96, 80, 8), upright: true };
+  for (const kind of ['head', 'torso', 'arms', 'legs', 'cloak'] as const) {
     assert.equal(lyingPixelM(KINDS.indexOf(kind)), 1 / PX_PER_M, kind);
+    assert.equal(
+      lyingPixelM(KINDS.indexOf(kind), large),
+      1 / (PX_PER_M * LARGE_ART_SIZE),
+      `${kind}'s large picture, drawn at the forge's four times a figure's pixels, lies at its worn size too`,
+    );
+  }
+  const torso = lyingPicture(large, lyingPixelM(KINDS.indexOf('torso'), large));
+  const cutOut = lyingPicture(picture(24, 20, 2), lyingPixelM(KINDS.indexOf('torso')));
+  const wide = (laid: PixelPicture) => (laid.rows[0]?.length ?? 0) * (laid.pixelM ?? PIXEL_M);
+  assert.ok(Math.abs(wide(torso) - wide(cutOut)) < 1e-9, 'the large picture as wide as the cut-out of the same piece');
   for (const kind of ['sword', 'bow', 'pistolet', 'greatsword'] as const)
     assert.equal(lyingPixelM(KINDS.indexOf(kind)), undefined, `${kind} keeps a Vestige's length`);
   assert.equal(lyingPixelM(0), undefined, 'no kind, no worn size');

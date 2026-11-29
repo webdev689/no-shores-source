@@ -306,12 +306,12 @@ export function socketsMost(room: string): number {
  *  theirs, or a public passage zone's room more than PASSAGE_MOST; null for a room with room, or one that is
  *  neither. */
 export function runFull(room: string, accounts: number): string | null {
-  if (privateRun(room)) return accounts > runMost(room) ? 'This run is full.' : null;
+  if (privateRun(room)) return accounts > runMost(room) ? 'Run full.' : null;
   return passageRoom(room) && accounts > PASSAGE_MOST ? PASSAGE_FULL : null;
 }
 
 /** Why a public passage zone's room sends away a ninth account: the page joins the next copy on it. */
-export const PASSAGE_FULL = 'This passage is full.';
+export const PASSAGE_FULL = 'Passage full.';
 
 /** Why a room at its most sockets or players turns a socket away: a passage zone's says it is full, so the page tries
  *  its next copy. */

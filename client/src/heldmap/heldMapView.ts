@@ -213,7 +213,7 @@ fn route_at(world: vec2f, at: vec2f) -> f32 {
 
 /** What one frame of the held map draws, screen pixels. */
 /** The forge's held-map art: the parchment, and the gauntlets' strips of 17 frames, one a set and one bare. */
-const SHEET_PATH = '@art/held-map-forge-sheet.png';
+export const SHEET_PATH = '@art/held-map-forge-sheet.png';
 export const HANDS_FRAMES = 17;
 const handsPath = (gauntlets: string | null) =>
   `@art/held-map-forge-hands${gauntlets ? `-${forgeName(gauntlets)}` : ''}.png`;

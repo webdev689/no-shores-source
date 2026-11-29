@@ -212,7 +212,7 @@ test('a seeker under the week’s Elite Dungeon’s level finds no company for i
   const { tokens, finderOf } = await world(['Ada', 'Ben'], 23);
   for (const base of ['node-forsaken-cistern--elite', 'node-forsaken-cistern--elite--sea']) {
     const finder = finderOf(base);
-    assert.deepEqual((await seeking(finder, tokens['Ada'] ?? '')).closed, [4003, 'This dungeon opens at level 24.']);
+    assert.deepEqual((await seeking(finder, tokens['Ada'] ?? '')).closed, [4003, 'Opens at level 24.']);
   }
   const { tokens: older, finderOf: at24 } = await world(['Cal'], 24);
   const finder = at24('node-forsaken-cistern--elite');
@@ -243,7 +243,7 @@ test('one who has not played the prologue finds no company, as no run a finder s
   for (const base of ['node-krakens-grotto', 'playlist-elite']) {
     const finder = finderOf(base);
     const socket = await seeking(finder, tokens['Ada'] ?? '');
-    assert.deepEqual(socket.closed, [4003, 'This place opens after the prologue.'], base);
+    assert.deepEqual(socket.closed, [4003, 'Opens after the prologue.'], base);
     assert.equal(finder.waiting, 0, 'in no queue');
   }
 });
@@ -281,7 +281,7 @@ test('a socket with no session, or anything but its token, is let go, and a seco
   await finder.heard(twice, tokens['Ada'] ?? '');
   assert.deepEqual(again.closed, [1008, 'not a token'], 'a second message');
   const second = await seeking(finder, tokens['Ada'] ?? '');
-  assert.deepEqual(first.closed, [4003, 'You are finding a company in another tab.']);
+  assert.deepEqual(first.closed, [4003, 'Already finding in another tab.']);
   assert.deepEqual([second.closed, finder.waiting], [[], 1]);
 });
 
@@ -363,6 +363,23 @@ test('signed Launch sockets fill their own room: a full search queue never shuts
   assert.equal(finder.launchesFull, true, 'as many signed Launches as a finder takes fill it to more');
 });
 
+test('a Launch at a base that launches no run is held to the searches’ most, as it waits in their queue', async () => {
+  const finderAt = (base: string) =>
+    new Finder(base, {
+      seeker: (token) => Promise.resolve({ account: token, level: 30, prologue: true, apart: [] }),
+      found: () => Promise.resolve(true),
+      now: () => 0,
+      instance: () => 'k3j4h5g6',
+    });
+  const tokenOf = (number: number) => number.toString(16).padStart(64, '0');
+  const [elite, playlist] = [finderAt('node-krakens-grotto'), finderAt('playlist-elite')];
+  for (const finder of [elite, playlist])
+    for (let number = 0; number < FINDING_MOST; number++)
+      await finder.heard(finder.opened(new FakeSocket()), tokenOf(number));
+  assert.deepEqual([elite.admits(false), elite.admits(true)], [false, false], 'an Elite Dungeon launches none');
+  assert.deepEqual([playlist.admits(false), playlist.admits(true)], [false, true], 'a playlist’s Launch has room');
+});
+
 test('a second tab that searches while its account’s run is being started joins no second group', async () => {
   const names = ['Ada', 'Ben', 'Cal', 'Dee'];
   const { made, tokens } = await world(names);
@@ -377,7 +394,7 @@ test('a second tab that searches while its account’s run is being started join
   for (const name of names) all.push(await seeking(finder, tokens[name] ?? ''));
   const ticking = finder.tick();
   const again = await seeking(finder, tokens['Ada'] ?? '');
-  assert.deepEqual(again.closed, [4003, 'You are finding a company in another tab.']);
+  assert.deepEqual(again.closed, [4003, 'Already finding in another tab.']);
   assert.equal(finder.waiting, 0, 'in no queue');
   keep(true);
   await ticking;
@@ -418,7 +435,7 @@ test('of two searches of one account looked up at once, the newer socket is kept
   const asked = finder.heard(first, tokens['Ada'] ?? '');
   await finder.heard(second, tokens['Ada'] ?? '');
   await asked;
-  assert.deepEqual([older.closed, newer.closed], [[4003, 'You are finding a company in another tab.'], []]);
+  assert.deepEqual([older.closed, newer.closed], [[4003, 'Already finding in another tab.'], []]);
 });
 
 test('whom a run was found for admits them for a day after it was found, and no one after', async () => {
@@ -506,6 +523,7 @@ test('a Breach is launched from its own zone at its tier’s level, Hard once No
   const hard = new FakeSocket();
   await unwon.heard(unwon.opened(hard, true), hardy['Eve'] ?? '');
   assert.deepEqual(hard.closed, [4003, BREACH_HARD_SHUT], 'Normal never won');
+  assert.equal(BREACH_HARD_SHUT, 'Win it at Normal to open Hard.', 'the gate’s own words (gate_tests.rs)');
   const launched = new FakeSocket();
   await unwon.heard(unwon.opened(launched, true), hardy['Cal'] ?? '');
   await unwon.tick();

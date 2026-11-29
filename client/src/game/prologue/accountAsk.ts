@@ -15,7 +15,7 @@ export type Accounts = Pick<AccountLink, 'session' | 'register' | 'login'>;
 export type AccountAsk = 'create' | 'sign in' | 'guest';
 
 /** The accounts' own words when they cannot be reached, as the account link says them. */
-export const OUT_OF_REACH = 'The accounts could not be reached.';
+export const OUT_OF_REACH = 'No answer. Try again.';
 
 /** What the accounts answer to a press: how the step ends, or their words for why it cannot yet. */
 export async function askAccounts(
@@ -51,9 +51,9 @@ export function goingOn(
   if (account.guest) return null;
   const { username } = account;
   return username === null
-    ? { words: 'You are signed in with Discord.', press: 'Go on', outcome: { kind: 'account', username } }
+    ? { words: 'Signed in with Discord.', press: 'Go on', outcome: { kind: 'account', username } }
     : {
-        words: `You are signed in as ${username}.`,
+        words: `Signed in as ${username}.`,
         press: `Go on as ${username}`,
         outcome: { kind: 'account', username },
       };

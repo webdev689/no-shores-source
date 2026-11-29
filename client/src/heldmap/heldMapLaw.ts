@@ -23,7 +23,7 @@ export const SPRITE = { width: 1648, height: 1086 } as const;
 /** The parchment on the painting, as shares of its width and height (the sheet's opaque extent). */
 export const SHEET = { x0: 330 / 1648, x1: 1320 / 1648, y0: 168 / 1086, y1: 804 / 1086 } as const;
 /** The share of the parchment's size left bare round the map, for its torn edge. */
-const INK_INSET = 0.035;
+export const INK_INSET = 0.035;
 /** The parchment's fit: at most this share of the screen's width or height, under a head and over a foot of these
  *  shares, and at least these many pixels. */
 const FIT = { width: 0.9, height: 0.84, head: 0.1, headPx: 78, foot: 0.06, footPx: 52 } as const;

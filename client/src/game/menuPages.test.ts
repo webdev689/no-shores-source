@@ -30,7 +30,7 @@ test('a page to come says so, and the Ship lists its papers or says it is loadin
 test('offline, Social says the Roster needs an account', () => {
   const social = drawn((context) => socialPage(context, null));
   social.frame();
-  assert.equal(social.shows(), 'The Roster needs an account. You are playing offline.');
+  assert.equal(social.shows(), 'The Roster needs an account.');
 });
 
 test('a row opens its panel beside it, focused on its first press; Escape closes it and gives the row the focus back', async () => {
@@ -107,7 +107,7 @@ test('a player’s details open from their row and close back to it', async () =
   social.frame();
   assert.ok(asked.includes('details Bo'));
   assert.match(social.shows(), /Bo \| Level 3 · Overlook \| WHERE \| Overlook/);
-  assert.match(social.shows(), /They have not played online yet\./);
+  assert.match(social.shows(), /Not played online yet\./);
   social.click('roster-back');
   social.frame();
   assert.match(social.shows(), /FRIENDS/);

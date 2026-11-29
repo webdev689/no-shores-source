@@ -73,5 +73,5 @@ const DIFFICULTIES: readonly Difficulty[] = ['normal', 'elite', 'abyss'];
 /** The veil's words for walking ashore on an island: anchored off it, or washed up on its beach. */
 export function ashoreWords(held: IsleHeld, washed = false): string {
   const isle = isleWords(held.seen);
-  return washed ? `Washed up on ${isle} you found. Your ship lies off it.` : `Going ashore on ${isle}`;
+  return washed ? `Washed up on ${isle}. Your ship lies offshore.` : `Going ashore on ${isle}`;
 }

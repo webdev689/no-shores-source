@@ -191,7 +191,7 @@ test("watched close it eases down the ladder to the world's own time a step each
     name: [],
     emblem: 0,
   };
-  assert.equal(passage.note, 'Sailing straight on · Sailing at true speed while you watch close.');
+  assert.equal(passage.note, 'Sailing straight on · True speed while you watch close.');
   word.settledShip = null;
   asked.length = 0;
   for (let frame = 0; frame < 60; frame++) passage.advance(0.05, false);
@@ -274,7 +274,7 @@ const eastLocked = { at: ([x]: readonly [number, number]) => x >= 60_000, cell: 
 test('a course into a locked sea is refused, and one in the open sea keeps out of it and off its edge', () => {
   const passage = new Passage([], () => openWater, [10_000, 10_000], 0);
   passage.locked = eastLocked;
-  assert.deepEqual(passage.planTo([70_000, 10_000]), { ok: false, why: 'That sea is locked.' });
+  assert.deepEqual(passage.planTo([70_000, 10_000]), { ok: false, why: 'Sea locked.' });
   const course = passage.planTo([54_000, 10_000]);
   assert.ok(course.ok && course.points.every(([x]) => x < 60_000), 'within the open sea');
   passage.sailTo([70_000, 10_000]);
@@ -295,9 +295,9 @@ test('a way that winds past what the sea room takes in one course is not set, an
   const { room, asked } = fakeRoom();
   passage.room = room;
   const planned = passage.planTo(end);
-  assert.ok(!planned.ok && /winds too much/.test(planned.why), JSON.stringify(planned).slice(0, 120));
+  assert.ok(!planned.ok && /Too winding/.test(planned.why), JSON.stringify(planned).slice(0, 120));
   passage.sailTo(end);
-  assert.match(passage.note, /winds too much/);
+  assert.match(passage.note, /Too winding/);
   assert.deepEqual(asked, [], 'nothing sent for the room to refuse');
   // Half the channel is within the course, and sailed.
   const near = passage.planTo(place(5_500, 40_500));

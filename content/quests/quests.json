@@ -6,7 +6,7 @@
       "name": "A House of Your Own",
       "faction": 0,
       "begin": "roundBegin",
-      "offer": {"keeper": "weaponsmith", "at": "find-your-way", "kind": "A welcome to Overlook", "rarity": 2, "words": "Hear each keeper round Overlook and take their gifts. Learn to ride the Tack's horse, then take your ship from the Harbourmaster and learn its helm. Put on what you were given, and choose a house.", "quote": "Everyone here has something for you. Go and hear them all.", "story": "roundOffer"},
+      "offer": {"keeper": "weaponsmith", "at": "find-your-way", "kind": "A welcome to Overlook", "rarity": 2, "words": "Meet Overlook's keepers and take their gifts. Learn to ride and to sail, put on your gear, and choose a house.", "quote": "Everyone here has something for you. Go and hear them all.", "story": "roundOffer"},
       "kept": "hear-three-houses",
       "tasks": [
         {
@@ -145,32 +145,32 @@
             {
               "kind": "wear",
               "slot": "melee",
-              "text": "Your Melee weapon"
+              "text": "Melee weapon"
             },
             {
               "kind": "wear",
               "slot": "head",
-              "text": "Your head armour"
+              "text": "Head armour"
             },
             {
               "kind": "wear",
               "slot": "torso",
-              "text": "Your torso armour"
+              "text": "Torso armour"
             },
             {
               "kind": "wear",
               "slot": "arms",
-              "text": "Your arm armour"
+              "text": "Arm armour"
             },
             {
               "kind": "wear",
               "slot": "legs",
-              "text": "Your leg armour"
+              "text": "Leg armour"
             },
             {
               "kind": "wear",
               "slot": "ranged",
-              "text": "Your Ranged weapon"
+              "text": "Ranged weapon"
             }
           ]
         },

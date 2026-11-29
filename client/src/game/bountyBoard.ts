@@ -20,12 +20,12 @@ import type { MenuContext } from './menuPage.ts';
 import { reputationOf } from './npc/factionRows.ts';
 import { bodyWidth, crestNode, keeperFrame, stageOf } from './npc/keeperFrame.ts';
 
-const SHUT = 'The bounty board opens after the prologue.';
-const LOCKED = 'Pledge to a faction at its counter in Overlook to take its bounties.';
+const SHUT = 'Opens after the prologue.';
+const LOCKED = 'Pledge at a faction’s counter to take its bounties.';
 /** The board's screen's name, as the menu's header and its stage show it: no keeper keeps it. */
 export const BOARD_TITLE = 'The Bounty Board';
 /** What the board says of itself, as a keeper's words. */
-const BOARD_WORDS = 'When Overlook needs a hand, it posts a bounty here. The factions post their own.';
+const BOARD_WORDS = 'Bounties from Overlook and its factions.';
 /** How many bounties a faction posts a day. */
 const FACTION_BOUNTIES = 3;
 /** The cloak's slot, where a faction's cape is worn. */
@@ -117,7 +117,7 @@ function heard(gear: GearState, row: BountyRow, shut: boolean): string {
   const counts = faction
     ? serves(gear, row.faction)
       ? ' Counts now.'
-      : ' Counts only while pledged to them and wearing their cape.'
+      : ' Counts while pledged and wearing their cape.'
     : '';
   const press = row.press ? ` Press to ${row.press.label === 'Take' ? 'take it' : 'turn it in'}.` : '';
   return `Pays ${pay.xp.toLocaleString('en')} XP and ${earned}.${counts}${press}`;

@@ -100,3 +100,7 @@ be; the calls below are the work after it. Claude's choices for
 | A beam near the eye | Fades away within 4 m of the camera along the ground, gone within 1.5 m; the rings on the floor stay | A beam beside the camera never stands across the view as a wall of colour |
 | A first look along the climb | None: the foul water harms from the first step into the Ascent's room, so a glide would take the camera away mid-hazard | Control stays the player's where it can cost them |
 | Sound | A victory sting as a seal or a ward breaks, a cadence as the Boss wakes, a sting of its own as a ward rises, a thud as the Boss slams, the refused sound for a wrong rune or a relic falling past 30%, a hurt cue in the foul water; the music tense while a seal runs, and in the Court its Boss part rising with each ward broken | Every moment heard, from the game's own cues |
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: the rules read "A random Elite Dungeon each run." (at Abyss,
+"A random Elite Dungeon at Abyss each run."), the daily "First clear each day: a Boss's XP and Aurem, and a Boss
+Vestige.", and a gate "Opens at level 24."

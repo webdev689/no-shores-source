@@ -68,7 +68,7 @@ export function mapEventOf(
  *  Marrow. */
 function objectiveOf(event: PublicEvent): string {
   if (event.kind === PUBLIC_KIND.fissure)
-    return event.stage >= 2 ? 'Kill the Warden of the Fissure' : 'Carry shards to the fissure to seal it';
+    return event.stage >= 2 ? 'Kill the Warden of the Fissure' : 'Carry shards to the fissure';
   const marrow = event.heroic === HEROIC.met && event.stages === 4 && event.stage === 4;
   return marrow
     ? 'Break Reeve Ancel Marrow, the Tithe’s Hand'
@@ -80,16 +80,15 @@ function objectiveOf(event: PublicEvent): string {
 function chestWords(event: PublicEvent, hasChest: boolean): string {
   if (!hasChest) return event.kind === PUBLIC_KIND.raid ? 'The Tithe gave up' : 'The fissure is sealed';
   const heroic = event.heroic === HEROIC.met;
-  const parts = [heroic ? 'heroic' : '', event.bonus ? (heroic ? 'with the bonus' : 'the bonus met') : ''];
+  const parts = [heroic ? 'heroic' : '', event.bonus ? (heroic ? 'with bonus' : 'bonus met') : ''];
   const said = parts.filter(Boolean).join(', ');
-  return said ? `Your chest waits at the ground: ${said}` : 'Your chest waits at the ground';
+  return said ? `Chest ready: ${said}` : 'Chest ready';
 }
 
 /** Why an event failed: its countdown ran out, or (the raid) every store fell. */
 function failedWords(event: PublicEvent): string {
-  if (event.kind === PUBLIC_KIND.raid)
-    return event.progress <= 0 ? 'Every store fell' : 'Time ran out: the Tithe marched out';
-  return 'Time ran out: the Lattice sank back into the earth';
+  if (event.kind === PUBLIC_KIND.raid) return event.progress <= 0 ? 'Every store fell' : 'Time ran out';
+  return 'Time ran out';
 }
 
 /** The banner for the zone's event `event` in `zone`, running or showing its result (its chest's words only where

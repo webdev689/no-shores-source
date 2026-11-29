@@ -26,12 +26,12 @@ export interface ShipAsker {
 /** The answers the room gives a return to the ship: yes, or why not. */
 const ANSWERS: readonly number[] = [TO_SHIP, NOT_YET, FALLEN, FIGHTING, NO_SHIP];
 /** What the page says when its room gave no answer: out of reach, or yet to send the player's gear. */
-const UNANSWERED = 'Your room did not answer. Try again.';
+const UNANSWERED = 'No answer. Try again.';
 
 /** Why the room refused a return to the ship, in words; null where it answered yes. */
 export function refusedWords(answer: number): string | null {
   if (answer === TO_SHIP) return null;
-  return ANSWERS.includes(answer) ? answerText(answer) : 'You cannot return to your ship now.';
+  return ANSWERS.includes(answer) ? answerText(answer) : 'Cannot return now.';
 }
 
 /** Asks the room whether the player may return to their ship: null once it says yes, or with no room to ask (offline,

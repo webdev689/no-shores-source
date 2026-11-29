@@ -14,11 +14,11 @@ export function notYet(
   place: string,
   now: { readonly free: boolean; readonly fighting: boolean; readonly fallen: boolean },
 ): string | null {
-  if (!now.free) return 'You are in their company. Choose Go to them once nothing else is under way.';
+  if (!now.free) return 'Choose Go to them once you are free.';
   // As other games keep travel out of a fight, and the fallen respawn before they go anywhere.
-  if (now.fighting) return 'You are in their company. Go to them once the fight is over.';
-  if (now.fallen) return 'You are in their company. Go to them once you respawn.';
-  return passageRoom(place) ? 'They are in the passages: go in at a mouth on your company’s route.' : null;
+  if (now.fighting) return 'Go to them after the fight.';
+  if (now.fallen) return 'Go to them once you respawn.';
+  return passageRoom(place) ? 'They are in the passages. Enter a mouth on your company’s route.' : null;
 }
 
 /** A join's work made from what it does with the member's node as its landmass lays it, once that landmass is open. */

@@ -32,7 +32,7 @@ import { zoneIsle, zoneLayout } from './passageZone.ts';
 import { type InZone, lampsLit, type Pieces, ZoneStood } from './zoneStood.ts';
 import type { ZoneFoe } from './passageWaypoint.ts';
 
-const NOT_LAID = 'The zone beyond could not be laid, so the way on stays shut.';
+const NOT_LAID = 'The next zone failed to load. The way on stays shut.';
 
 /** What the passages ask of the game. */
 export interface PassageHost {

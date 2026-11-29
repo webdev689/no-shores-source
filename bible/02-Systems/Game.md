@@ -186,7 +186,7 @@ aboard their ship, on the island's beach (online or alone,
 node at its arrival spot ([[The Audit's Leftovers Are Fixed as Claude Suggested]]; `travel.ts`, `tripBack.ts`). Should
 that fail too, or should the trip be one that sent them out of where they stood (a gate shut on them, their company
 fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. The veil says
-why while they go ("You could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
+why while they go ("Could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
 a toast for 8 s. Only when the hub fails too does the trip stay on the veil, saying why, and Enter tries it again; so
 does the first arrival, which has nowhere to go back to. A room past its sockets takes the join only to close it, saying
 the room is full, as a browser's WebSocket never reads a refused join's status.
@@ -220,7 +220,7 @@ and the city's name ([[Cities]], "Ruins"), on the veil too (the game waits for t
 ports, `mainPortsOf`), and on foot the line under its name says "Ruins" (`placeWords`). Online, a node's room lets a
 kept character in only by a way that leads there ([[Server]], "Where a character comes from";
 [[The Server Is the Authority Over Everything]]), so any other room than Overlook's sends it back to its ship, the veil
-saying "You cannot reach this place from where you were.". With `&spawn=<east>,<south>[,<bearing in degrees>]` too, the
+saying "Unreachable from here.". With `&spawn=<east>,<south>[,<bearing in degrees>]` too, the
 player stands at that point instead of the node's spawn, offline (`&offline`): a way to look at one place.
 
 ## On foot
@@ -251,8 +251,9 @@ third person, the forge's figure and the first person's hands, and the Test Grou
 - **The world goes on.** The body is stepped every frame, with the pointer locked or not; while a menu is open,
   with nothing pressed. Click the view to look round with the mouse; the last window over the game shut where the
   mouse looks round (on foot, walking a deck, a scene of the story that wants it) takes the mouse back at once, the
-  keys and mouse played last (`Input.onShut`). A browser may still refuse it where the player freed the mouse with
-  Escape first; the [[Desktop App]] takes it for the page.
+  keys and mouse played last (`Input.onShut`). A browser lets a page take it only a few seconds after a press, and
+  Escape is none, so a window shut with Escape after a while is refused it: the lock is then owed, and taken at the
+  player's next key but Escape with no window up (`lookRound.ts`); the [[Desktop App]] takes it for the page.
 - **The room.** The node's room is the authority, always. Alone, the room crate runs in the game's worker, ticked by its
   clock, on a node file made from the same window and boxes, as the sea's does ([[Server]]); online, the server's.
 - **The fight.** The player fights as on the Test Ground, by its keys and its modules ([[Combat]]): Z readies the
@@ -422,8 +423,8 @@ node's entrances, and a sea island's from its door at sea, each through the Game
   "Go to them" for a member in a dungeon goes into the very room they are in, at their seas, the veil saying "Joining
   your company at" its name. "Go to them" for a member at sea, online, boards their ship: the page joins the sea asking
   to travel aboard it (`?aboard=<username>`), the veil saying "Boarding Ann's ship", and is sent the captain's ship as
-  its own ([[Shipyard]], "Limits"). Let off as the captain leaves the sea (`SeaRoom.letOff`), the page says "Your
-  company member left the sea." and goes back to the player's own ship, or, keeping none, to Overlook (`getOff`).
+  its own ([[Shipyard]], "Limits"). Let off as the captain leaves the sea (`SeaRoom.letOff`), the page says "They left
+  the sea." and goes back to the player's own ship, or, keeping none, to Overlook (`getOff`).
 - **A sea island's dungeon** is entered by E at its door on the island ([[Islands]], "The door") by its room's name
   (`enterSeaDungeon(room, back)`, `sea-dungeon-<continent>-<style>-<seed>`) at its island's tier, the one the voyage
   set out at, as a node's dungeon is entered at its node's, though every sea sails at Normal
@@ -562,8 +563,7 @@ sails out from its berth ("Landings").
   the ship at the room's pace until it takes the next. Once the room's word on the ship comes and its pace is not the
   one the ship is sailed at, a step it refused, the game asks it again with the ship's course, until the two agree
   (`paceToAskAgain`); a slower word with a hostile ship within 2.75 km is the room holding the ship, not a refusal.
-  While the pace is eased, and the room sails the ship at it, the voyage's line adds "Sailing at true speed while you
-  watch close."
+  While the pace is eased, and the room sails the ship at it, the voyage's line adds "True speed while you watch close."
 - **Sailing.** In the Oversea view a click on the sea plans a route round the land (`planSeaRoute`): on the open
   landmass's 2 km mask when both ends lie in its window, else on the whole frame's, and sails it at ×60. A destination
   set on the held map sails at ×200. There is no pace to choose. At sea level a click on the sea sets no course: the
@@ -666,21 +666,20 @@ sails out from its berth ("Landings").
   it sails on where the room has it, for its port.
 - **The sea's word** (`seaWord.ts`, [[Naval Combat]], "How a fight ends"). Each line stands as a notice (DFO's toast,
   `plus/notices.ts`) for 6 s, several at once: who joins the fight ("Player 4 joined the fight.", "The Tithe Schooner
-  joined the fight.", its hull as the room tells it), a captain's colours struck ("The Tithe Brig's colours are down:
-  …"), the boarding ("Boarders away: the Tithe Brig's crew stands to meet them."), a piece of what floats gathered that
-  gave nothing ("Gathered a chest: nothing you had room for."; what one held goes to the Acquired feed, [[Interface]]),
-  and washing up ("Your ship went down: you washed up at Sunspire; your ship lies at its roadstead.", or "Beaten aboard
-  the ship: …"). Washed up, the fight's view goes back up, the ship lies where the room moored it, and once the landmass
-  of that port city is open the player walks into its social space behind the veil, in the same words ("You washed up at
-  Sunspire; your ship lies at its roadstead."), standing there as on arriving (`flow.ts`, `wash-up`). Manage's panel
-  shows the ship's hull, canvas and men (men only once its build has a crew) as the sea keeps them, its voyage's state
-  under "Now", and a Repair part: R asks for its repair, which the panel shows with its seconds left ("Repairing it:
-  13 s left"), "The ship is whole", or where it is had ("Repair: free, lying at rest within 3 km of a port city", the
-  rules' own reach from the waters' table; out of the sea, "Repairs are made at sea, by a port city"). The chase's
-  meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every ship's name as well,
-  which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite or Abyss sails the one
-  sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The ship's
-  voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
+  joined the fight.", its hull as the room tells it), a captain's colours struck ("The Tithe Brig’s colours are down.
+  …"), the boarding ("Boarders away."), a piece of what floats gathered that gave nothing ("No room for the chest.";
+  what one held goes to the Acquired feed, [[Interface]]), and washing up ("Your ship went down. Washed up at Sunspire.
+  Your ship lies in its roadstead.", or "Beaten aboard the ship. …"). Washed up, the fight's view goes back up, the ship
+  lies where the room moored it, and once the landmass of that port city is open the player walks into its social space
+  behind the veil, in the same words ("Washed up at Sunspire. Your ship lies in its roadstead."), standing there as on
+  arriving (`flow.ts`, `wash-up`). Manage's panel shows the ship's hull, canvas and men (men only once its build has a
+  crew) as the sea keeps them, its voyage's state under "Now", and a Repair part: R asks for its repair, which the panel
+  shows with its seconds left ("Repairing · 13 s"), "The ship is whole", or where it is had ("Repair: free, at rest
+  within 3 km of a port city", the rules' own reach from the waters' table; out of the sea, "Repair at sea, near a port
+  city"). The chase's meeting reach and the voyage's hold reach come from that table too (`SeaFacts`); it holds every
+  ship's name as well, which the page's own names (`shipBars.ts` `shipName`) are tested against. A voyage set at Elite
+  or Abyss sails the one sea, `sea`, at Normal, as every voyage does for now; its tier sets the places it lands at. The
+  ship's voyage sails at the way its kept canvas leaves it, as the room sails it (`seaLaw.ts` `followed`). Back at sea
   after a session, it lies where the room last kept it.
 - **Friendly ships** sail between the three port cities all the time ([[World Map]], "Traffic";
   `friendlyShips.ts`). The game asks the waters' rules where they are at world time, seconds since the Unix epoch by

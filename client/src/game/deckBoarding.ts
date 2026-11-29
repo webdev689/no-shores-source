@@ -156,11 +156,11 @@ export class Boarding {
     const left = fight.holdLeft;
     const take = fight.take;
     const hints = withoutLeave(frame.hints);
-    if (left === null) return { place: captain.name, line: 'Aboard: its crew stands to meet you', hints };
+    if (left === null) return { place: captain.name, line: 'Defeat the crew', hints };
     // The take on one line under its name, as the place's line holds it; the minute left with the key that ends it,
     // which a fallen boarder cannot press.
     const line = take ? `Its hold: ${holdWords(take)}` : 'Its hold is open';
-    const back: StripHint = ['use', `Back aboard your ship · ${left} s left`];
+    const back: StripHint = ['use', `Back to your ship · ${left} s left`];
     const fallen = frame.standing.kind === 'dead';
     return { place: 'Its deck is yours', line, hints: fallen ? hints : { ...hints, hints: [back, ...hints.hints] } };
   }

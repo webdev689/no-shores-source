@@ -46,7 +46,7 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
 - **Riding** ([[Horses Are Items Worn in a Mount Slot]]): the mount key mounts only with a horse worn in the Mount
   slot, as the room allows (`mountAsked`). The walker rides only once the gear the room sends says a horse is worn
   (`ridesIn`, on foot, in the prologue's wreck and on the Test Ground alike); one taken off under its rider sets them
-  on foot. With none, a press does nothing and the frame it was pressed in says "You have no horse." once for it,
+  on foot. With none, a press does nothing and the frame it was pressed in says "No horse." once for it,
   ashore or at sea; the story says nothing. Getting down is never refused. A new character's first horse is the
   Bay the Tack gives on the opening's round ([[Gear]]), and the opening's next task teaches riding it: getting up,
   a walk, a gallop, the boost, getting down, and riding up to the Harbourmaster's stall, each ticked by the room from
@@ -75,7 +75,8 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
   the first person's weapon keeps its size, zoomed by aiming alone (`handsZoom`)
   ([[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]). Where a block or the ground stands
   between the head and the boom's end, the boom comes in to stand 0.25 m short of it, eased in fast and let out slowly
-  so it never snaps (`boomFollowed`, `boom.ts`); however it eases it stands no nearer a block or the ground than 0.12 m,
+  so it never snaps (`boomFollowed`, `boom.ts`), reading only the blocks near the boom ([[Blood]], "The boxes a drop
+  meets"); however it eases it stands no nearer a block or the ground than 0.12 m,
   so the near plane never cuts through a wall, and indoors it shows the room from inside. A block the head stands in, as
   a room's volume, does not hold it. The page draws from it. An address asks for a camera to arrive with, as for a
   spawn: `&view=first` or `&view=third,<metres>`.

@@ -31,7 +31,7 @@ test("a channel's command alone sets the field to it, and one that is none is re
   assert.deepEqual(readTyped('/help', 'local'), { kind: 'help' });
   const unknown = readTyped('/dance', 'local');
   assert.deepEqual(unknown, { kind: 'unknown', name: 'dance' });
-  if (unknown.kind === 'unknown') assert.equal(refusedWords(unknown), 'There is no /dance command. /help lists them.');
+  if (unknown.kind === 'unknown') assert.equal(refusedWords(unknown), 'No /dance command. See /help.');
   assert.deepEqual(readTyped('/r', 'local'), { kind: 'empty', name: 'r' });
 });
 

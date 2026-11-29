@@ -22,7 +22,7 @@ test('the Mage holds each Vestige carried to open it, and shows what one opened 
   );
   assert.equal(shown?.heading, 'Opened');
   assert.deepEqual(shown?.wares[0]?.picture, { kind: 'item', item: opened });
-  assert.equal(rowsOf('mage', state({}))[0]?.empty, 'Bring your Vestiges from the sea.');
+  assert.equal(rowsOf('mage', state({}))[0]?.empty, 'No Vestiges carried.');
 });
 
 test('the smiths sell their starter stock under To start, then six of the day’s wares, red when short', () => {
@@ -60,7 +60,7 @@ test('the smiths sell their starter stock under To start, then six of the day’
   assert.deepEqual(weapons?.wares[0]?.ask, { kind: ASKS.vend, column: 1, node: 0 });
   assert.equal(
     supplies?.wares[0]?.note,
-    'All five',
+    'Ammo crates full',
     'five crates is as many as are carried, said in a line its tile holds',
   );
   assert.equal(supplies?.wares[0]?.ask, null);
@@ -122,7 +122,7 @@ test('Shape sells his week’s wares for Shapes while here, each asked for by th
   assert.deepEqual(row?.wares[1]?.price, { amount: 23, currency: 'shapes' });
   assert.equal(row?.wares[1]?.short, true);
   assert.deepEqual(rowsOf('shape', state({ shape: null })), [
-    { heading: 'Wares', wares: [], empty: 'Shape is away. He comes on Fridays.' },
+    { heading: 'Wares', wares: [], empty: 'Away until Friday.' },
   ]);
   assert.deepEqual(purseOf('shape', here), [{ glyph: 'shapes', amount: 10, name: 'Shapes' }]);
 });
@@ -131,7 +131,7 @@ test('a ware that cannot be asked for says why under its price, not "Not enough"
   const poor = state({ aurem: 0, cratePrice: 300, crates: 5, cosmeticsSold: [6], level: 1 });
   const crate = rowsOf('weaponsmith', poor).find((row) => row.heading === 'Supplies')?.wares[0];
   const low = rowsOf('tailor', poor)[0]?.wares[0];
-  assert.deepEqual(crate && priceWord(crate), { words: 'All five', short: false });
+  assert.deepEqual(crate && priceWord(crate), { words: 'Ammo crates full', short: false });
   assert.deepEqual(low && priceWord(low), { words: 'From level 5', short: false });
   const able = rowsOf('weaponsmith', state({ aurem: 0, cratePrice: 300, crates: 1 })).find(
     (row) => row.heading === 'Supplies',

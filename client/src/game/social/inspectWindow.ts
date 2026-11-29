@@ -129,8 +129,8 @@ export class InspectWindow {
   /** What the window says in the page's place: waiting on the accounts, why they could not say, or that the player
    *  has kept nothing yet. */
   private why(details: Details | string | null): string {
-    if (details === null) return 'Asking the accounts...';
-    return typeof details === 'string' ? details : 'They have not played online yet.';
+    if (details === null) return 'Loading…';
+    return typeof details === 'string' ? details : 'Not played online yet.';
   }
 
   /** The Character page's context for another player: their gear, their pictures, and nothing that asks or opens. */

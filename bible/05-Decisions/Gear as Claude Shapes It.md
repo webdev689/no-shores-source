@@ -342,3 +342,6 @@ The call [[Weapons and Armour Carry Flavour Text]] leaves open, made on the owne
 | A named piece | Keeps its own words; a faction's piece with none reads its faction's | The named pieces' words were written for them |
 | The voice | One or two short sentences, each about that set and that kind: the content it comes from (the ports and roads, the barrows, the sea dungeons, the Elite and Abyss Dungeons, the ruined ports a Breach overtook), what the piece was for, or someone who carried it. No metal word, no new name, no line twice | [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]]: shown, never explained, and nothing new named |
 | The cloak, a horse | Unchanged: a rolled cloak has no set, a horse reads its coat's words | The owner asked for weapons and armour |
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: the Mage's role reads "Vestiges", and a Vestige's line names
+its slot ("Head, level 20, from an Abyss Dungeon.").

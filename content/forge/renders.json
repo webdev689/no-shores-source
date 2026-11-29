@@ -1,8 +1,8 @@
 {
   "base": "https://pub-d12f498b9e8d40e7a180531f21e17c18.r2.dev/",
-  "index": "index/cdff5303bc716c7f19a349259d65d6acee5f682e2d7197cd843ffcd7e516b97c.json",
+  "index": "index/0586863e0c67e7cdedb76d50add307fb164a273094fd0559af7e327151e8af28.json",
   "tables": {
-    "looks": "tables/3f9dcb48153da3786a947a7f690edc482834ff1566fede645ec4e603c20651a2.json",
+    "looks": "tables/3c34f92e20a803e72257675dd0d9b2599eb9ee777b35b23c15b889e4ec38b5ba.json",
     "skins": "tables/536b8c79c7ec714df318bbb7934e17213b211d93c75adc06d3db00912820c2bd.json",
     "hair": "tables/cf7d5c8c092def912cf1b7a10389cbb9319b5ba5f5426fa31f74b9aadc6a19f0.json",
     "points-male": "tables/06a1b8a287f9bafd75fabce6604e6ba09c7282b63d8011f70dac401c0543237e.json",

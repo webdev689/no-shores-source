@@ -198,9 +198,7 @@ test('what a road gives is noticed: its Art, each Tenet, a fragment to choose, a
 test('a quest acquired, a step done and a quest done are noticed', () => {
   const round = QUESTS[0]?.tasks.findIndex((task) => task.id === 'find-your-way') ?? -1;
   const watch = heard(gear(1, round, { offered: 13 }));
-  assert.deepEqual(noticed(watch.look(gear(1, round), true)), [
-    'Quest acquired: A House of Your Own. Follow its steps in the tracker.',
-  ]);
+  assert.deepEqual(noticed(watch.look(gear(1, round), true)), ['Quest acquired: A House of Your Own']);
   const last = (QUESTS[STORM - 1]?.tasks.length ?? 1) - 1;
   const ending = heard(gear(STORM, last, { pledge: 1 }));
   const ended = ending.look(gear(STORM + 1, 0, { pledge: 1, done: [1, 1, 0, 0] }), true);

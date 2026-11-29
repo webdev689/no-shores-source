@@ -65,3 +65,7 @@ change any of them.
 | A Launch | Passes the title with no character put in play, arrives where the character in play last was, then goes into the test room behind its own veil once on foot; waits while the character in play is none or before the prologue | Uses the game's own ways into a run and to a gate, which start from where a player stands; arriving would mark that character past a prologue it never played |
 | Leaving a test run | Any way out of the test rooms loads the page again at the Test Room; while in one, Exit to Menu and Switch character open the Test Room too | Where it was launched from, whichever way the developer leaves |
 | A narrow screen | Under 600 px wide, one column that scrolls: a smaller figure, its plaque, the banners, the presses | The four banners and Play stay large enough to press |
+
+Replaced in part by [[The Text Pass as Claude Makes It]]: a character still leaving its last room says "Still leaving
+the last room. Try again."; the accounts out of reach, "No answer. Try again."; Launch waiting, "A test run starts from
+your character in play. Finish its prologue first."

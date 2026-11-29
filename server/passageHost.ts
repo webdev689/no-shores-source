@@ -21,6 +21,15 @@ export function passagesOf(room: Pick<RoomDoor, 'passageWeb'>, body: string | nu
   return { body, week: weekOf(now), web: (island, week) => webOf(room, island, week) };
 }
 
+/** The room's passage webs, each asked through the host's `guarded`, which starts the room's object over if it
+ *  traps: a trapped room lays none. */
+export function websOn(
+  room: Pick<RoomDoor, 'passageWeb'>,
+  guarded: <T>(call: () => T, fallback: T) => T,
+): Pick<RoomDoor, 'passageWeb'> {
+  return { passageWeb: (island, week) => guarded(() => room.passageWeb(island, week), '') };
+}
+
 /** Opens the passage zone's room `name` at Unix minute `minute`: '' when it opened, else why it did not. */
 export function openPassageRoom(room: Pick<RoomDoor, 'openPassage'>, name: string, minute: number): string {
   const asked = passageAsk(name, minute);

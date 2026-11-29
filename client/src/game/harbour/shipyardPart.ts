@@ -98,7 +98,7 @@ function why(offer: HullOffer): string {
     case 'shipless':
       return 'Take your first ship from the Harbourmaster.';
     case 'short':
-      return 'Not enough to pay for it';
+      return 'Not enough';
     default:
       return '';
   }

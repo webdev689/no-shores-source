@@ -29,7 +29,7 @@ export type Spot =
 /** What scales a bed or a voice besides the hour: a ship's way, its stillness, the coast's nearness, the deck's
  *  nearness to the ear, the wind's strength, how hard rain falls, how hard sand blows, and how full a Breach's Spire
  *  stands for the listener's company. */
-export type Drive = 'way' | 'still' | 'coast' | 'deck' | 'wind' | 'rain' | 'sand' | 'fill';
+export type Drive = 'way' | 'still' | 'coast' | 'deck' | 'wind' | 'rain' | 'sand' | 'fill' | 'deep' | 'dread' | 'lit';
 
 /** A bed: wide about the listener, or standing at a point (the sea's edge, the harbour, the nearest river, the city
  *  below, a Breach's gate or its Spire) through a panner. */

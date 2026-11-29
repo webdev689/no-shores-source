@@ -167,7 +167,8 @@ function wake(): void {
   master.connect(all);
   world = context.createGain();
   world.gain.value = worldVolume();
-  world.connect(all);
+  // A fight's many sounds at once are held under a ceiling rather than clipped.
+  world.connect(ceilingOf(context)).connect(all);
   music = context.createGain();
   music.gain.value = musicVolume();
   music.connect(all);
@@ -188,6 +189,21 @@ function wake(): void {
     quick = 0.57 * quick + white * 1.0526;
     airy[index] = (slow + middle + quick + white * 0.1848) * 0.2;
   }
+}
+
+/** A limiter: whatever peaks past about half of full scale is held there, at once, and let go over a fifth of a
+ *  second. */
+function ceilingOf(audio: AudioContext): DynamicsCompressorNode {
+  const limit = audio.createDynamicsCompressor();
+  for (const [param, value] of [
+    [limit.threshold, -6],
+    [limit.knee, 3],
+    [limit.ratio, 20],
+    [limit.attack, 0.002],
+    [limit.release, 0.2],
+  ] as const)
+    param.value = value;
+  return limit;
 }
 
 /** The synthesiser, if it is awake and may sound now. */

@@ -120,7 +120,7 @@ export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds
                     'Motto',
                     'Set the motto',
                     size,
-                    (motto) => ask('guild/motto', { motto }, 'The motto is set.'),
+                    (motto) => ask('guild/motto', { motto }, 'Motto set.'),
                     face.motto,
                   ),
                   fieldRow(
@@ -129,7 +129,7 @@ export function detailsNode(context: PlainContext, face: GuildFace, holds: Holds
                     'Description',
                     'Set the description',
                     size,
-                    (description) => ask('guild/description', { description }, 'The description is set.'),
+                    (description) => ask('guild/description', { description }, 'Description set.'),
                     face.description,
                   ),
                   // The field holds one line; the description is read whole under it, as the home shows it.

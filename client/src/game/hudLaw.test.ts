@@ -63,12 +63,12 @@ test('where a place stands its falls again later, or never, Respawn waits for it
 });
 
 test("where the place stands the fallen again itself, the death's words say when", () => {
-  assert.equal(deathWords(true, true), 'You fell. You stand again once the encounter is won or your company falls.');
+  assert.equal(deathWords(true, true), 'You fell. You stand again when the encounter ends.');
 });
 
 test('death by a fall reads "You fell."; by straying, that the player strayed', () => {
   assert.equal(deathWords(true), 'You fell.');
-  assert.equal(deathWords(false), 'You strayed too far from the area.');
+  assert.equal(deathWords(false), 'You strayed too far.');
 });
 
 test('until Respawn may be pressed, the death words count the seconds left, as a death in the fight does', () => {
@@ -78,7 +78,7 @@ test('until Respawn may be pressed, the death words count the seconds left, as a
   assert.equal(deathWords(fell.fell, fell.waits, fell.respawnIn), 'You fell. Respawn in 5 s');
   const strayed = standingOf('dead', 4 * 60);
   assert.ok(strayed.kind === 'dead' && strayed.canRespawn && strayed.respawnIn === 0);
-  assert.equal(deathWords(strayed.fell, strayed.waits, strayed.respawnIn), 'You strayed too far from the area.');
+  assert.equal(deathWords(strayed.fell, strayed.waits, strayed.respawnIn), 'You strayed too far.');
   const waits = standingOf('dead', 90, true, true, null);
   assert.ok(waits.kind === 'dead' && waits.respawnIn === 0);
 });

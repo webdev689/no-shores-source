@@ -10,7 +10,11 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
+- [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
+- [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
 - [[The Lesson's Hulk Waits at Sea to Be Engaged, and Its Line Says to Hit It]]
+- [[The Game's Words Come Down to One Word or One Statement]]
 - [[Bosses in the World Fight Inside a Ring Like DFO's Ghostfence]]
 - [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]
 - [[Other Players' Weapons Glow in Their Element]]
@@ -311,6 +315,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
 - [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
+- [[A Cloak's Inside Is as Bright as Its Outside]]
 - [[Maces, Warhammers and Flails Are Worn When Put Away]]
 - [[The Crossbow Rests in the Right Hand]]
 
@@ -502,6 +507,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]
 - [[The Sea's Polish as Claude Builds It]]
 - [[The Dungeon Overhaul as Claude Builds It]]
+- [[The Text Pass as Claude Makes It]]
 
 ## Replaced
 

@@ -467,7 +467,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The tracker and the waypoint show on foot and at sea**; at sea a sea fight's task takes the tracker while it runs.
   The held map rings only nodes the player has found.
 - **A keeper's lines are said as the room meets the goal**, a moment after the press; speaking with a keeper no goal
-  asks for is refused ("They have nothing more to say to you now").
+  asks for is refused ("Nothing more to say.").
 - **"Within 150 m"** is measured from the place's middle. **Enter** and **Land** are told on joining and again when the
   kept character is given back to the room.
 - **The sea**: a ship counts as struck if its captain struck before it went down, a won deck as boarded, and a boarded

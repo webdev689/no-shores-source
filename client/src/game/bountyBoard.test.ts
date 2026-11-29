@@ -210,13 +210,7 @@ test('a tile’s card floats beside it while pointed at: its name, kind, task, c
   assert.ok(card().includes('BROADSIDE') && card().includes('Sea bounty') && card().includes('3/3'));
   assert.ok(card().includes('Turn in'));
   point('bounty-9');
-  for (const words of [
-    'LAMP OIL',
-    'Lamplighters bounty',
-    '3/8',
-    '+2,500 reputation',
-    'Counts while pledged to them and wearing their cape',
-  ])
+  for (const words of ['LAMP OIL', 'Lamplighters bounty', '3/8', '+2,500 reputation', 'Pledged and wearing their cape'])
     assert.ok(card().includes(words), words);
   click(ui, frame, 'bounty-0');
   // Pointed at after the click, Broadside's card shows, and E on the tile still focused turns in the card's bounty.
@@ -257,7 +251,7 @@ test('pledged to none, the faction’s row is three locked slots whose card says
   assert.ok(!wordsIn(tree()).includes('Rank 1'), 'no faction’s rank to show');
   point('bounty-locked-0');
   const card = wordsIn(byId(tree(), 'bounty-card'));
-  assert.ok(card.includes('Pledge to a faction at its counter in Overlook to take its bounties.'));
+  assert.ok(card.includes('Pledge at a faction’s counter to take its bounties.'));
   click(ui, frame, 'bounty-locked-1');
   assert.deepEqual(asked, [], 'nothing asked');
 });
@@ -265,7 +259,7 @@ test('pledged to none, the faction’s row is three locked slots whose card says
 test('before the prologue the tiles rest grey, their cards say why, and nothing is asked', () => {
   const { ui, asked, frame, point, tree } = boardOf({ ...PLEDGED, prologueDone: false });
   point('bounty-0');
-  assert.ok(wordsIn(byId(tree(), 'bounty-card')).includes('The bounty board opens after the prologue.'));
+  assert.ok(wordsIn(byId(tree(), 'bounty-card')).includes('Opens after the prologue.'));
   const tint = nodesOf(byId(tree(), 'bounty-0')).find((node) => node.picture)?.picture?.tint;
   assert.equal(tint, 'rgb(110,110,110)', 'greyed');
   click(ui, frame, 'bounty-0');
@@ -382,11 +376,8 @@ test('a tile reads to a screen reader what it pays and what pressing it does, an
   assert.match(label(PLEDGED, 'bounty-2'), /Press to turn it in\./);
   assert.match(label(PLEDGED, 'bounty-10'), /Pays 5,250 XP and 3,750 Lamplighters reputation\./);
   assert.match(label(PLEDGED, 'bounty-10'), /Counts now\./);
-  assert.match(
-    label({ ...PLEDGED, items: [] }, 'bounty-10'),
-    /Counts only while pledged to them and wearing their cape\./,
-  );
-  assert.match(label({ ...PLEDGED, prologueDone: false }, 'bounty-0'), /The bounty board opens after the prologue\./);
+  assert.match(label({ ...PLEDGED, items: [] }, 'bounty-10'), /Counts while pledged and wearing their cape\./);
+  assert.match(label({ ...PLEDGED, prologueDone: false }, 'bounty-0'), /Opens after the prologue\./);
 });
 
 test('a faction’s kind drops its name’s “The”: Veiled bounty, Stormcallers bounty', () => {
