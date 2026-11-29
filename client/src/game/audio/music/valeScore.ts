@@ -85,6 +85,8 @@ export const VALE_FIGHTS: Readonly<Record<BreachSong, ValeSong>> = {
     colour: 'bells',
     drums: true,
     drive: 2,
+    // Its drive the hardest but the Mending's, a touch under the others' level so it sits as loud as they do.
+    level: LEVEL * 0.97,
     sections: fightSections('i | bII | i | bII | i | bII | bVII | bII', 'bII | i | bII | i | bVI | bVII | bII | i'),
   },
 };

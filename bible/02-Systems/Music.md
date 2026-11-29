@@ -40,10 +40,11 @@ code:
   - client/src/game/audio/music/storyScore.ts#storyScores
   - client/src/game/audio/music/storyStorm.ts#stormSong
   - client/src/game/audio/music/storyBand.ts#THEME
-  - client/src/game/audio/music/sampled.ts#sampledNote
-  - client/src/game/audio/music/sampled.ts#rateOf
-  - client/src/game/audio/music/sampled.ts#playsOf
-  - client/src/soundSamples.ts#recordingOf
+  - client/src/game/audio/music/synth.ts#synthNote
+  - client/src/game/audio/music/synth.ts#planOf
+  - client/src/game/audio/music/synth.ts#bodyInto
+  - client/src/game/audio/music/synth.ts#bandOf
+  - client/src/game/audio/music/voices.ts#VOICES
   - client/src/game/audio/music/valeTakes.ts#valeSong
   - client/src/game/audio/music/valeScore.ts#valeFights
   - client/src/game/audio/music/valeBosses.ts#valeBosses
@@ -52,15 +53,16 @@ code:
   - client/src/game/audio/music/breachHearing.ts#momentOf
   - client/src/game/audio/music/director.ts#askedSting
   - client/src/game/audio/music/vale.ts#valeMusic
-  - client/src/game/audio/music/sampled.ts#lowpassInto
-  - tools/freesound/root.py
+  - client/src/game/audio/music/synth.ts#lowpassInto
+  - tools/music/measure.mjs
+  - tools/music/render.mjs
 ---
 # Music
 
 The game's music: DFO's own FM synthesiser playing scores written as notes in code, synthesised while the game runs
-([[Music and Ambience Come From DFO's Synthesiser]], [[Pick - Music]]); the Drowned Vale's scores are written for
-instruments recorded on Freesound ([[The Drowned Vale Has Its Own Music and Ambience From Freesound]]), each played on
-the recording the owner picked, and on the synthesiser until it has come. Out of danger a calm piece comes now and then,
+([[Music and Ambience Come From DFO's Synthesiser]], [[Pick - Music]]); the Drowned Vale's scores play on instruments
+of the synthesiser's own, built by an engine of their own, no recording
+([[The Breach's Music Is Played on the Game's Own Sound]]). Out of danger a calm piece comes now and then,
 at sea, in the social space and on the islands, with minutes of silence between pieces
 ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); music comes as danger nears, grows into the
 fight a layer at a time on the bar line, and falls back to silence when it ends. A fight's music never plays the same
@@ -84,22 +86,22 @@ over B5, no note's partials reach past 6 kHz, no struck tone over
   beater's click or a skin's body. Every song is high-passed at 30 Hz. A song may play through a press: a compressor
   under a soft ceiling. The whole plays at 0.22 into the Music bus ([[Interface]]), under a soft ceiling of the
   music's own at -1 dBFS, so songs crossing and stings over them never clip.
-- **Sampled voices** (`sampled.ts`). A track may name a `music.*` cue of `content/audio/freesound.json`, its
-  envelope (attack, release) and its gain; a drum of a kit may too. Each note plays the pick's recording, fetched as
-  the world's recordings are (`recordingOf`), at playbackRate 2^((note - root)/12), into the track's level and place
-  as an FM note goes. The root is the pick's measured pitch with its cents ("C3-38", 38 cents flat of C3), which
-  `tools/freesound/root.py` finds by YIN over the preview's steady middle; it is written on the cue in
-  freesound.json and `publish.py` copies it onto the pick in `sounds.json`, where the page reads it. A textural or
-  percussive cue has none and plays from the note its score names its home. A note longer than the recording plays
-  on in further plays of its middle (from a quarter in), each crossfaded into the last at equal power. A drum plays
-  its recording `shift` semitones off, shaped as its kit drum is (rising over its attack, dying over its decay), the
-  high ones (metal, the bowed cymbal, the riser) cut a tenth of a second after their peak; a swell is started, or
-  entered part way, so its recording ends on the beat the kit drum's lands on. Each channel's sampled voices pass two
-  lowpasses in a row at 5.6 kHz (24 dB an octave; 8 kHz some 20 dB down), so no partial of a recording played high
-  passes the music's ceiling; the score's B5 ceiling, the 30 Hz high-pass and the soft ceilings hold for it as for
-  the FM bank. Until a recording has come, or while a pitched cue has no pick or no root, the track plays its FM
-  program, the drum the kit's own. The Breach's instruments are fetched as its gate or its run is first heard, and
-  let go on leaving it, so its fights open on recordings.
+- **The synthesiser's own instruments** (`synth.ts`, `voices.ts`). A track or a kit's drum may name one in place of its
+  program; the Drowned Vale's all do. One engine builds every one, each instrument only data naming which of its parts
+  it is made of and how they move: a harmonic tone, its harmonics written out (an organ's ranks, a plucked string's) or
+  falling by a slope, built as one wave a note that holds only the harmonics under 6 kHz, in unison copies a few cents
+  apart; partials of its own, each a sine at a ratio of the note (a bell's, a kettle's or a skin's modes) ringing out on
+  its own time, one beating against a twin a hertz off; bands of noise (breath, a bow's hair, a hammer's felt, a skin's
+  slap, a cymbal's shimmer), each a second of noise filtered once for the page and looped, no filter of its own a note;
+  a pitch moving at the start (a skin's fall, a lip's scoop), a vibrato, a tremolo, a lowpass opening or closing over
+  the note, the louder the brighter; and a body its channel's notes all sound through, resonances in parallel (a
+  cello's wood, a choir's formants swaying between vowels). A sine over 1.5 kHz dies within a tenth of a second, a
+  partial or a harmonic over 6 kHz is never built, and each channel's instruments pass two lowpasses in a row at 5.6
+  kHz (24 dB an octave), so no noise passes the ceiling either. A struck instrument (no sustain) dies over its decay
+  whether held or not, its release only damping it; a held one sustains until its note ends and its release has run,
+  and nothing of a note sounds past that. A drum on one takes its kit drum's pitch, loudness, attack and decay: a swell
+  rises over its attack to the beat it lands on and is cut a tenth of a second after. Each instrument's gain sets one
+  note of it as loud as the FM voice its track was written and balanced for, so the score's mix holds.
 - **The score format.** A score lays notes with `note(track, bar, beat, beats, pitch, velocity)` and drums with
   `hit(drum, bar, beat, velocity)`, beats in quarter notes. `tune` reads a line as text (`'A4:1.5 D5:.5 | r:1'`).
   Each track names its program, level, place and layer role, and may name its own voice. A drum may have a role of
@@ -393,12 +395,32 @@ on, and the sky over it.
   the cello in D over the felt piano and a singing bowl, the choir's counter-line), the Broken Stair (A, in 3/4 at
   56, the piano over the harp) and After the Bells (the theme on the choir in G at 54), each closing on the world's
   leitmotif.
+- **The Drowned Vale's instruments** (`voices.ts`), each made for a dark, drowned chapel
+  ([[The Breach's Music as Claude Builds It]]): the choir three voices of a breathy throat through the formants of
+  a dark "oh" swaying to "ah", the high choir an "ah" closing to "oo"; the organ its ranks (principal, octave,
+  twelfth, fifteenth, a soft mixture) on two ranks beating as a celeste, each pipe's chiff and the wind; the double
+  bass, the low cellos and the cello bowed strings through a body's resonances, the bow's bite and hair, the cello
+  scooping into each note with a late vibrato; the horn a brass tone opening as it is blown, brighter the harder; the
+  drone a hollow tone in three wide voices opening over six seconds and breathing, over the deep water's rumble; the
+  bells a chapel bell's partials (the hum, the prime, the minor third, the quint, the nominal and over it), the low
+  ones warbling; the Lattice's glass a glass harmonica's near-pure beating tone; the waterphone a bowed rod's
+  inharmonic partials bending as the water tips; the timpani a kettle's tuned modes; the taiko and the frame drums
+  skins' modes falling in pitch over their body's thud and their slap; the boom a sub falling over a rumble; struck
+  metal a girder's clang, gone in a tenth of a second; the bowed cymbal and the riser noise swelling through a
+  plate's modes or an opening lowpass; the felt piano a muffled hammer's tone dulling as it dies; the harp a string
+  plucked near its end; the singing bowl's partials rubbed and beating. Each fight's stings play at its level; the
+  bosses' phases play quieter, each louder than the last.
 
 Loudness at the full Music volume, measured: the boss scores' first phases -18 to -18.5 dBFS, their later phases
 rising to -16, peaks -4 to -8 dBFS under a soft ceiling at -3; the families' fights -17.5 to -18 dBFS, peaks about
 -5 dBFS under a soft ceiling at -3, their peak layers half a decibel over the fight; the sea's fights -20 to -22
 dBFS, peaks -2 to -6; a tension 4 to 6 dB under its fight; Saltmere's theme -21.7 dBFS, 3.7 dB under a fight; the
-story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells.
+story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells. The Drowned Vale's,
+measured offline through the song player in headless Chromium over 60 s of each (`tools/music/measure.mjs`, which
+reads green's fight 0.3 dB under the figure above): its fights -17.6 to -17.8 dBFS (the Unlit Ways -18.9), peaks -3.5 to
+-3.8 (the Ways -6.2), their peak layers 0.7 to 0.9 dB over the fight and their tension 4.2 to 4.3 dB under it (the Ways
+3.3); the bosses' first phases -18 and -18.4, each later phase louder, to -15.5 and -16 at the last stand, peaks
+-3.3 to -3.9; the calm pieces -21 to -22.1, peaks -5.3 to -8.4.
 
 ## Limits
 
@@ -420,9 +442,13 @@ story's songs -20 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as 
   chords, their third breaks and breakdowns and their second endings are checked by their notes (their lengths,
   metres, ranges, the ceiling, the leitmotif, their variety), not yet heard by the owner.
 - The arranger's memory lasts while the game runs; a new session's first fight may open as the last session's did.
-- **The Drowned Vale's music is not yet measured on its recordings.** All 21 of its `music.*` cues are picked, the
-  14 pitched ones with their `root`, so it plays on recordings once they have come. Its levels against the FM songs,
-  the sampled voices' gains and the loudness of every Vale song are not measured, and no take has been heard by the
-  owner.
+- **The Drowned Vale's instruments are not yet heard by anyone.** Each is checked by its parts, its band, its
+  envelope and its silence after its note (`synth.test.ts`), and each Vale piece's loudness measured offline
+  (`valeLoudness.test.ts` holds the figures `tools/music/measure.mjs` wrote, and fails once the music changes until
+  they are measured again); the first 30 s of each piece is rendered as an MP3 for the owner, none heard yet.
+- The Vale measured on a busy machine: a fight's dense bars render 7 to 15 (5 to 10 with every layer in) times
+  faster than they play in headless Chromium, near an FM family's fight there (12, 9 with every layer); scheduling a
+  second of a fight takes 1 to 6 ms of the page's time, its slowest wake up to 44 ms, its first on a new audio context,
+  where each instrument's waves and noise are made; after it, a wake rarely passes 10 ms.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

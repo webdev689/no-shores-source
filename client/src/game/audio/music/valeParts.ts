@@ -1,5 +1,5 @@
-// The Drowned Vale's band and harmony: every track a Freesound recording once picked (a `music.*` cue) over the FM
-// program it plays until then; the kit's skins and swells on recordings too; the chords voiced by hand in D Phrygian,
+// The Drowned Vale's band and harmony: every track and every drum an instrument of the synthesiser's own (voices.ts),
+// the kit's skins and swells shaped as its drums are; the chords voiced by hand in D Phrygian,
 // low, each song set in its own key by a shift; and the raid's one theme. The fights' takes are written over these
 // (valeTakes.ts), the songs in valeScore.ts, the bosses in valeBosses.ts.
 
@@ -13,7 +13,7 @@ export const TRACKS = {
     pan: 64,
     role: 'bed',
     voice: { attack: 0.2, release: 0.6, index: 1.2, sub: 0.3 },
-    sample: { cue: 'music.bass', attack: 0.15, release: 0.6 },
+    synth: 'bass',
   },
   organ: {
     program: 19,
@@ -21,7 +21,7 @@ export const TRACKS = {
     pan: 60,
     role: 'bed',
     voice: { attack: 0.5, release: 1.2, index: 0.8, unison: 2, cents: 6, spread: 0.4 },
-    sample: { cue: 'music.organ', attack: 0.4, release: 1.2, gain: 0.8 },
+    synth: 'organ',
   },
   drone: {
     program: 89,
@@ -29,7 +29,7 @@ export const TRACKS = {
     pan: 64,
     role: 'bed',
     voice: { attack: 2.5, release: 3, index: 0.5, idxDecay: 3, unison: 2, cents: 7, spread: 0.6 },
-    sample: { cue: 'music.drone', attack: 2, release: 3, gain: 0.7 },
+    synth: 'drone',
   },
   bells: {
     program: 14,
@@ -37,7 +37,7 @@ export const TRACKS = {
     pan: 82,
     role: 'tension',
     voice: { release: 1.4 },
-    sample: { cue: 'music.bell', attack: 0.005, release: 1.6, gain: 0.7 },
+    synth: 'bells',
   },
   glass: {
     program: 92,
@@ -45,7 +45,7 @@ export const TRACKS = {
     pan: 40,
     role: 'tension',
     voice: { attack: 1.2, release: 1.6, index: 0.4, idxDecay: 2 },
-    sample: { cue: 'music.glass', attack: 0.8, release: 1.6, gain: 0.6 },
+    synth: 'glass',
   },
   water: {
     program: 99,
@@ -53,7 +53,7 @@ export const TRACKS = {
     pan: 90,
     role: 'tension',
     voice: { attack: 0.6, release: 1.8, index: 0.9, idxDecay: 1.5 },
-    sample: { cue: 'music.waterphone', attack: 0.3, release: 1.8, gain: 0.6, home: midiNote('D4') },
+    synth: 'water',
   },
   ostinato: {
     program: 42,
@@ -61,7 +61,7 @@ export const TRACKS = {
     pan: 54,
     role: 'pulse',
     voice: { attack: 0.006, decay: 0.12, sustain: 0.4, release: 0.08, index: 2.2, idxDecay: 0.1, unison: 2, cents: 6 },
-    sample: { cue: 'music.cello.short', attack: 0.005, release: 0.12 },
+    synth: 'ostinato',
   },
   timpani: {
     program: 47,
@@ -69,7 +69,7 @@ export const TRACKS = {
     pan: 64,
     role: 'combat',
     voice: { decay: 0.8, release: 0.5 },
-    sample: { cue: 'music.timpani', attack: 0.003, release: 0.6 },
+    synth: 'timpani',
   },
   choir: {
     program: 52,
@@ -77,7 +77,7 @@ export const TRACKS = {
     pan: 68,
     role: 'lead',
     voice: { mod: 1, index: 1.1, idxDecay: 2, attack: 0.3, release: 0.8, unison: 2, cents: 12, spread: 0.4 },
-    sample: { cue: 'music.choir.low', attack: 0.25, release: 0.9 },
+    synth: 'choir',
   },
   cello: {
     program: 42,
@@ -85,7 +85,7 @@ export const TRACKS = {
     pan: 46,
     role: 'lead',
     voice: { attack: 0.12, decay: 0.3, sustain: 0.85, release: 0.5, index: 1.4, idxDecay: 0.9, unison: 2, cents: 5 },
-    sample: { cue: 'music.cello', attack: 0.1, release: 0.5 },
+    synth: 'cello',
   },
   horn: {
     program: 60,
@@ -93,7 +93,7 @@ export const TRACKS = {
     pan: 38,
     role: 'lead',
     voice: { attack: 0.08, index: 1.9, idxDecay: 0.7, release: 0.5, unison: 2, cents: 5, spread: 0.2 },
-    sample: { cue: 'music.horn', attack: 0.08, release: 0.5 },
+    synth: 'horn',
   },
   high: {
     program: 53,
@@ -101,7 +101,7 @@ export const TRACKS = {
     pan: 72,
     role: 'peak',
     voice: { mod: 1, index: 0.9, idxDecay: 2, attack: 0.5, release: 1, unison: 2, cents: 12, spread: 0.5 },
-    sample: { cue: 'music.choir.high', attack: 0.4, release: 1 },
+    synth: 'high',
   },
 } as const satisfies Readonly<Record<string, TrackSpec>>;
 export type Track = keyof typeof TRACKS;
@@ -121,20 +121,20 @@ export const KIT = {
     tap: { hz: 180, decay: 0.08, gain: 0.5, click: 0.35 },
     heart: { hz: 52, decay: 0.5, gain: 1.1, drop: 0.75, click: 0.12 },
     boom: { hz: 38, decay: 1.4, gain: 1.2, drop: 0.6, click: 0.1 },
-    // The high ones' tails are cut a tenth of a second after their peak, so a recording of struck metal never rings.
+    // The high ones' tails are cut a tenth of a second after their peak, so struck metal never rings.
     metal: { hz: 3200, q: 0.7, decay: 0.1, gain: 0.5 },
     bowed: { hz: 2400, q: 0.5, attack: 2.4, decay: 0.1, gain: 0.35 },
     riser: { hz: 2600, q: 0.6, attack: RISER_S, decay: 0.1, gain: 0.55 },
   },
-  samples: {
-    taiko: { cue: 'music.taiko' },
-    frame: { cue: 'music.frame' },
-    tap: { cue: 'music.frame', shift: 7, gain: 0.5 },
-    heart: { cue: 'music.taiko', shift: -7, gain: 0.8 },
-    boom: { cue: 'music.boom' },
-    metal: { cue: 'music.metal', gain: 0.6 },
-    bowed: { cue: 'music.bowed', gain: 0.6 },
-    riser: { cue: 'music.riser', gain: 0.7, lands: RISER_S },
+  synths: {
+    taiko: 'taiko',
+    frame: 'frame',
+    tap: 'frame',
+    heart: 'taiko',
+    boom: 'boom',
+    metal: 'metal',
+    bowed: 'bowed',
+    riser: 'riser',
   },
 } as const;
 export type Drum = keyof typeof KIT.keys;
@@ -195,6 +195,9 @@ export const STRAIN = line(
 
 /** How the Vale's songs are pressed: gently, their peaks held under a soft ceiling three decibels under the clip. */
 export const PRESS: Press = { threshold: -20, knee: 12, ratio: 3, attack: 0.012, release: 0.25, out: 2.2, ceiling: -3 };
-export const LEVEL = 1.4;
+/** How loud the Vale's songs play over the music's own level: its fights and stings; a boss's phases at BOSS_LEVEL, so
+ *  its first phase sits half a decibel under a fight and its later ones rise over it. */
+export const LEVEL = 2.55;
+export const BOSS_LEVEL = 1.58;
 /** A sting plays once: nothing wraps round, and a held note stops at its end. */
 export const ONCE: Edge = { wrap: false, clip: true, hold: true, restrike: true };

@@ -15,7 +15,7 @@ export type Connect = (gain: AudioNode) => AudioNode;
 
 const noises = new WeakMap<BaseAudioContext, AudioBuffer>();
 /** One second of white noise, made once for an audio context and shared by every drum on it. */
-function noiseOf(audio: BaseAudioContext): AudioBuffer {
+export function noiseOf(audio: BaseAudioContext): AudioBuffer {
   const made = noises.get(audio);
   if (made) return made;
   const length = Math.floor(audio.sampleRate);

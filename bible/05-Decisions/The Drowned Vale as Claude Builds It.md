@@ -103,7 +103,8 @@ punished what play could not prevent.
 Asked for "proper thematic music", and whether the Drowned Vale's music should be played on recorded instruments, the
 synthesiser or Freesound's own pieces, the owner answered "Plenty of sounds come from freesound": read as scores
 written for the Drowned Vale and played on instruments recorded on Freesound, picked on the sound sheet. Claude's
-musical calls, built in [[Music]]:
+musical calls, built in [[Music]]. Replaced in part by [[The Breach's Music as Claude Builds It]]: the scores play on
+the synthesiser's own instruments, so the rows "The drums' recordings" and "Until a pick comes" no longer hold:
 
 | Call | Chosen | Why |
 |---|---|---|
