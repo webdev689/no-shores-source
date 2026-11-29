@@ -129,6 +129,35 @@ owner chose:
 
 > "Between the acts"
 
+Asked what kind of place the first mission leads into past the Downs, from under the Downs, the cliffs and shore below
+them, or a Grey Tithe stronghold past their edge, the owner chose:
+
+> "Under the Downs"
+
+Asked who is the boss at its end, from a new Tithe officer, a Reeve made a boss, or High Assessor Corvane, the owner
+chose:
+
+> "A new Tithe officer"
+
+From Comptroller Vell, Bailiff Hask, Exciser Durran and Tallyman Grist, the owner chose:
+
+> "Bailiff Hask"
+
+Asked what the Grey Tithe are doing under the Downs, the owner answered:
+
+> "Digging for an unknown lattice artifact, kept a mystery from the player. The goal is seeking the tithes higher
+> rankings for information that will lead to the captain"
+
+Asked whether going after the Tithe's higher ranks is the first mission's goal only or the whole first act's, the owner
+chose:
+
+> "Mission 1 only"
+
+Asked what the player sees of the artifact, from only the digging, the artifact unexplained, or the space it was taken
+from, the owner chose:
+
+> "Only the digging"
+
 ## What it settles
 
 - **The story opens at the pledge.** The first of the nine story missions can be started as soon as the player
@@ -150,7 +179,13 @@ owner chose:
 - **A story mission is played alone or with a company**, each player's progress their own.
 - **The first mission.** Kerra Penrose checks up on the player and tells them what they might want to know. She
   describes the Grey Tithe's doings in the Saltgrass Downs, and the mission starts in the Downs, crosses part of it
-  and goes on into a place of its own that the open zone cannot reach, as Destiny 1's missions do.
+  and goes on into a place of its own that the open zone cannot reach, as Destiny 1's missions do. That place lies
+  **under the Downs**.
+- **Under the Downs the Grey Tithe dig for a Lattice artifact**, unknown. The player sees only the digging, never
+  the artifact, and what it is stays a mystery to them.
+- **The first mission's goal**, its own alone: the player goes after the Tithe's higher ranks for word that will lead
+  to Thule.
+- **Its boss is a new Grey Tithe officer, Bailiff Hask.**
 - **Replies, new with it.** In a talk, the player's replies are listed under the speaker's line: to ask for details,
   to seek information, or to carry on. What the player picks changes only what is said, never what happens.
 - **A reply is never spoken.** The player picks it and the speaker answers; the player's character stays silent, as
@@ -164,5 +199,5 @@ The owner's to change:
 
 - **Each answer is its own scene** under the [[Dialogue]] rule, of 8 lines at most, so asking more hears more.
 
-Still open: the first act's second and third missions, the first mission's place, the second and third acts, and the
+Still open: Bailiff Hask's fight, the first act's second and third missions, the second and third acts, and the
 questions on the Heart, the Axis, the Covenant and the call in the deep ([[Open Questions]]).
