@@ -6,7 +6,6 @@ import type { CourseBlock } from '../../../../server/roomDoor.ts';
 import { RoomConnection } from '../../network/roomConnection.ts';
 import { RoomThread } from '../../network/roomThread.ts';
 import { worldText } from '../../terrain/landTexts.ts';
-import { blocksGround } from '../breachPlan.ts';
 import { Foot, type FootContext } from '../foot.ts';
 import { stand } from '../footPlace.ts';
 import { rulesOf } from '../footRoom.ts';
@@ -28,6 +27,13 @@ import { codeCabin, codeDwellings } from './dwellingLooks.ts';
 import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 import { contentBytes } from '../../contentCache.ts';
 import { readShipMesh } from '../../ships/shipMesh.ts';
+
+/** The ground and the ceiling a dwelling's camera keeps between: its floor, flat at 0 under every piece, and a hand's
+ *  breadth under its ceiling. */
+export function dwellingCamera(kind: 'home' | 'cabin') {
+  const { height } = dwellingIn(kind).space;
+  return { groundAt: () => 0, roof: () => height - 0.15 };
+}
 
 /** The node a dwelling's room is played as: no land, its floor its ring. */
 export function dwellingNode(into: DwellingInto): NodeInfo {
@@ -91,8 +97,7 @@ export async function enterDwelling(
   movement.setGround(null);
   rules.combat.setGround(null);
   const [x, y, facing] = dwelling.arrive;
-  // The camera keeps under the ceiling, a hand's breadth below it.
-  const roof = () => dwelling.space.height - 0.15;
+  const { groundAt, roof } = dwellingCamera(into.kind);
   stand(context, x, y, facing, false);
   const foot = await Foot.start(context, dwellingNode(into), rules, async (heard, session) => {
     const spawn = { x, y };
@@ -107,7 +112,7 @@ export async function enterDwelling(
         text: '',
         dungeon: null,
         seas: 'normal',
-        groundAt: blocksGround(blocks),
+        groundAt,
         roof,
       };
     }
@@ -127,7 +132,7 @@ export async function enterDwelling(
       text: '',
       dungeon: null,
       seas: 'normal',
-      groundAt: blocksGround(blocks),
+      groundAt,
       roof,
     };
   });

@@ -57,3 +57,31 @@ test('words that are no batch, or a batch with a change that does not read, are 
   assert.deepEqual(askOf('{"entry":"guild"}'), { entry: 'guild' });
   assert.equal(askOf('{"entry":"everyone"}'), null);
 });
+
+test("the third person's camera stays inside a home's and the cabin's walls, over its floor and under its ceiling", async () => {
+  const { cameraOrbit } = await import('../../player/playerCamera.ts');
+  const { forwardOf } = await import('../../overworld/overworldCamera.ts');
+  const { dwellingCamera } = await import('./dwellingTrip.ts');
+  for (const [name, dwelling] of [
+    ['home', HOME],
+    ['cabin', CABIN],
+  ] as const) {
+    const { groundAt, roof } = dwellingCamera(name);
+    const [west, north, east, south] = dwelling.space.floor;
+    const blocks = wallsOf(dwelling);
+    for (const [x, y] of [dwelling.arrive, [west + 0.6, north + 0.6], [east - 0.6, south - 0.6]] as const)
+      for (let yaw = -Math.PI; yaw < Math.PI; yaw += Math.PI / 6)
+        for (const pitch of [-0.6, 0, 0.5, 1.2]) {
+          const view = { firstPerson: false, distance: 4, shown: 4 } as const;
+          const orbit = cameraOrbit([x, y, 1.6], yaw, pitch, view as never, blocks, 0, undefined, groundAt, roof);
+          const [ahead, across, up] = forwardOf(yaw, pitch);
+          const eye = [orbit.targetX - ahead, orbit.targetY - across, orbit.targetZ - up];
+          const [eyeX = 0, eyeY = 0, eyeZ = 0] = eye;
+          const inside = eyeX > west && eyeX < east && eyeY > north && eyeY < south;
+          assert.ok(
+            inside && eyeZ > 0 && eyeZ < dwelling.space.height,
+            `${name} from ${x}, ${y} at ${yaw}, ${pitch}: ${eye}`,
+          );
+        }
+  }
+});
