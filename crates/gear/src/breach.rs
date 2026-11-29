@@ -186,7 +186,7 @@ impl Character {
         self.keep_by_chance(of, 1.0, 0.0)
     }
 
-    /// Keeps the emblem of every Breach tier the character has won, a win from before its emblem among them.
+    /// Keeps the emblem of every Breach tier the character has won (`story.breaches`), as it is read and as it earns.
     pub(crate) fn keep_breach_emblems_won(&mut self) {
         for (breach, tier) in BREACHES.iter().flat_map(|breach| Tier::ALL.map(|tier| (breach, tier))) {
             if self.breach_won(breach, tier) {

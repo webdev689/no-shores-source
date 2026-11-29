@@ -290,3 +290,14 @@ fn a_modules_bought_node_that_no_longer_fits_is_given_back_in_its_own_materials_
     assert_eq!(kept.bought & kept.node_bit(column, 0).unwrap_or(0), 0, "the node unbought");
     assert_eq!(kept.chosen[column], crate::item::NONE_CHOSEN, "and unchosen");
 }
+
+#[test]
+fn the_sinking_that_raises_the_ship_to_level_10_keeps_the_captains_emblem_with_it() {
+    let mut character = captain();
+    character.earn_ship_xp(u32::try_from(power::xp_for_level(10) - 1).expect("fits"));
+    character.earn_due();
+    assert!(character.ship_level() < 10 && !character.keeps_emblem("captain"), "one XP short");
+    character.reward_sinking(Foe::Brute, 2, 10, Difficulty::Normal);
+    assert!(character.ship_level() >= 10);
+    assert!(character.keeps_emblem("captain"), "kept with the sinking that reached it, not the next");
+}

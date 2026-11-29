@@ -170,12 +170,13 @@ impl Character {
         self.lore.iter().any(|kept| kept == key)
     }
 
-    /// Keeps a chapter found, once; answers whether it is new.
+    /// Keeps a chapter found, once, and any title its book's triumph completes; answers whether it is new.
     pub fn keep_lore(&mut self, key: &str) -> bool {
         if self.finds_lore(key) {
             return false;
         }
         self.lore.push(key.to_owned());
+        self.keep_titles_due();
         true
     }
 

@@ -108,7 +108,7 @@
         },
         {
           "id": "seal-breaker",
-          "name": "Seal Breaker",
+          "name": "Fifty Seals",
           "words": "Break 50 seals at Elite or in the Abyss.",
           "moment": "seal",
           "when": {
@@ -184,7 +184,7 @@
         },
         {
           "id": "forged-in-the-deep",
-          "name": "Forged in the Deep",
+          "name": "The Hard Way",
           "words": "Lay the Steward to rest at Hard.",
           "moment": "breach",
           "when": {
@@ -349,7 +349,7 @@
         {
           "id": "under-the-downs",
           "name": "Under the Downs",
-          "words": "Clear 15 of the Saltgrass Downs' dungeons.",
+          "words": "Clear dungeons in the Saltgrass Downs 15 times.",
           "moment": "run",
           "when": {
             "kind": [

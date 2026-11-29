@@ -52,7 +52,7 @@ Their triumphs are in `content/gear/triumphs.json`:
 - **Valebreaker**: lay the Steward to rest at Normal; at Hard; win every encounter at Hard; open the four hidden
   chests; lay the Steward to rest 10 times; find the Drowned Vale's ten lore chapters; defeat 300 foes in the Vale.
 - **Saltwarden**: finish Saltmere's four missions; defeat High Assessor Corvane; clear the Kraken's Grotto and the
-  Pearl Tomb; clear 15 of the Saltgrass Downs' dungeons; win 10 public events there; win a public event's heroic;
+  Pearl Tomb; clear dungeons in the Saltgrass Downs 15 times; win 10 public events there; win a public event's heroic;
   defeat 1,000 foes on Saltmere; gather 50 brineglass; light 10 lamps in the Passages; finish a house's road.
 
 ## The emblems, where the owner left it to Claude

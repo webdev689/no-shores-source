@@ -219,7 +219,7 @@ impl Room {
 
     /// Pays a foe's kill to every player who struck it within its last ten seconds, or whose companion did, throwing
     /// out what it drops for each, and tells each one's quest log and triumphs, with the chance at the island's emblem
-    /// off a ship's deck; off a ship's deck its XP also pays their officers
+    /// off a ship's deck and out of a sea dungeon; off a ship's deck its XP also pays their officers
     /// ashore and the Abyss boon's share, and the kill counts toward their bounties. On a boarded deck, or from a
     /// defence tried again, a kill drops no Vestige or item: the hold, or the first try, is the loot. A foe of the
     /// room's own garrison, not a wave's or a quest's, counts each player paid as having fought it, for its clear
@@ -244,12 +244,14 @@ impl Room {
             crate::run::Pays::Week { weekly, .. } => Some(weekly),
             _ => None,
         });
-        // The triumphs' moment: on the island unless on a ship's deck, and in a Breach's run, the Breach's.
-        let island = self.island.filter(|_| !deck);
+        // The triumphs' moment and the island's emblem: on the island unless on a ship's deck or in a sea dungeon,
+        // which is none of the named islands; in a Breach's run or its gate's Waking, the Breach's.
+        let island = self.island.filter(|_| !deck && self.source != gear::Source::Sea);
         let mut fields = vec![("difficulty", self.difficulty.name()), ("rank", brain.rank.name())];
         fields.extend(island.map(|island| ("island", island)));
+        let waking = self.breach_gate.as_ref().is_some_and(|gate| gate.foes.contains(&defender));
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
-        fields.extend(self.breach.as_ref().map(|_| ("breach", gear::breach::DROWNED_VALE.id)));
+        fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
         for (player, (tick, hand)) in struck_by {
             if self.clock.saturating_sub(tick) > SHARE_TICKS {
                 continue;

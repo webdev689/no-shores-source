@@ -713,11 +713,12 @@ and its art (`gear::emblems`).
 - **Where each comes from** (`EmblemSource`): the Plain Sail at the start; the Founder's to every character while
   the file's `open` is true, kept once it closes; the character's levels 10, 20 and 30 and the ship's (`ship_level`);
   each island's, a rare drop for every foe a player is paid a kill of there, 1 in 500 and 1 in 50 for a Miniboss or a
-  Boss (`felled_on`, from `Room::pay_kill`); the Elite and Abyss playlists', 1 in 8 for each run of theirs finished
-  where it pays (`playlist_finished`); each faction's, 1 in 10 for each of its packages collected ([[Factions]]); the
-  Breach's Normal and Hard emblems at their last encounter's first clear at each tier ([[Breaches]]); and the Tailor,
-  who sells all six of his every day, at 2,500 Aurem, some from a level. Levels are earned as they happen
-  (`earn_due`); a new emblem shows in the gains feed as any other gain.
+  Boss (`felled_on`, from `Room::pay_kill`; none on a ship's deck or in a sea dungeon, which is none of the islands);
+  the Elite and Abyss playlists', 1 in 8 for each run of theirs finished where it pays (`playlist_finished`); each
+  faction's, 1 in 10 for each of its packages collected ([[Factions]]); the Breach's Normal and Hard emblems at their
+  last encounter's first clear at each tier ([[Breaches]]); and the Tailor, who sells all six of his every day, at
+  2,500 Aurem, some from a level. Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as
+  any other gain.
 - **Asks**: wearing one kept, anywhere; buying one of the day's at the Tailor's counter. A kept character carries what
   others see of it beside it (`shown`): level, Defense, the Melee loadout's Attack (the Ranged one's without one),
   the emblem worn, and each piece worn.

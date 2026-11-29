@@ -57,6 +57,9 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
     }
     assert_eq!(count(&room, gatherer, 0), Some(1));
     assert_eq!(gear::triumphs::progress_of(&room.players[&gatherer].character, "brineglass"), 1, "toward Saltwarden");
+    let brineglass = &gear::catalogue::catalogue().resources[0].id;
+    let key = format!("material:resource:{brineglass}");
+    assert!(room.players[&gatherer].character.collected.contains(&key), "in the Compendium as it is gathered");
     let mut dungeon = Room::dungeon("saltgrass-downs", 0, Some((1, 4))).expect("a patrol's dungeon");
     assert_eq!(dungeon.island, Some("continent-1"));
     dungeon.set_minute(thursday);
@@ -198,4 +201,43 @@ fn a_foe_felled_counts_toward_a_factions_bounty_only_for_the_player_wearing_its_
     room.pay_kill(foe);
     let held = |player: PlayerId| room.players[&player].character.activity.today.faction_bounties.get(&place).copied();
     assert_eq!([held(caped), held(bare)], [Some(1), Some(0)], "the cape worn, and none without it");
+}
+
+/// Reseeds the room's loot so its next roll for `player`, the emblem's `nth` drop roll, falls in `range`.
+pub(crate) fn rolling_next(room: &mut Room, player: PlayerId, nth: u32, range: std::ops::Range<f64>) {
+    let tick = room.clock ^ ((room.rolls + 1) << 32);
+    let roll = |seed| gear::dice::Dice { seed, tick, player }.roll(gear::dice::Purpose::EmblemDrop, nth);
+    let seed = (0..100_000).find(|&seed| range.contains(&roll(seed))).expect("a seed rolls in range");
+    room.reseed(seed, room.world_seed);
+}
+
+/// A Boss standing in the room, struck by `player` this tick, felled and paid.
+fn boss_felled(room: &mut Room, player: PlayerId) {
+    let foe = crate::arts::arts_tests::stand_foe(room, 2.0, 0.0, 1.0);
+    let clock = room.clock;
+    let standing = room.foes.get_mut(&foe).expect("standing");
+    standing.brain.rank = ::foes::Rank::Boss;
+    standing.struck_by.insert(player, (clock, gear::Slot::Melee));
+    room.pay_kill(foe);
+}
+
+#[test]
+fn a_boss_felled_on_an_island_rolls_its_emblem_and_counts_on_it_and_one_in_a_sea_dungeon_on_its_continent_does_not() {
+    let mut island = Room::new(Vec::new(), (0.0, 0.0));
+    island.set_island("continent-1");
+    let player = island.join().expect("in");
+    rolling_next(&mut island, player, 0, 0.0..gear::emblems::ISLAND_CHANCE.1);
+    boss_felled(&mut island, player);
+    let character = &island.players[&player].character;
+    assert!(character.keeps_emblem("isle_saltmere"), "Saltmere's, under a Boss's 1 in 50");
+    assert_eq!(gear::triumphs::progress_of(character, "tithe-unpaid"), 1, "felled on Saltmere");
+    let sea = crate::RunOf::Sea { seed: 7, style: "crypt".into(), continent: "continent-1".into() };
+    let mut cove = Room::dungeon_run(&sea, gear::Difficulty::Normal, FRIDAY_NINE).expect("a sea dungeon");
+    assert_eq!(cove.island, Some("continent-1"), "its bounties count on its continent");
+    let player = cove.join().expect("in");
+    rolling_next(&mut cove, player, 0, 0.0..gear::emblems::ISLAND_CHANCE.1);
+    boss_felled(&mut cove, player);
+    let character = &cove.players[&player].character;
+    assert!(!character.keeps_emblem("isle_saltmere"), "a sea's cove is none of the nine named islands");
+    assert_eq!(gear::triumphs::progress_of(character, "tithe-unpaid"), 0, "nor felled on Saltmere");
 }

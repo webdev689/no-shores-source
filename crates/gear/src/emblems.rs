@@ -195,9 +195,14 @@ impl Character {
     /// it is open, and each level of the character and the ship reached; one worn that is gone gives way to the
     /// starting one. Then the cosmetics, ship, gifts, lore, Compendium record and titles due with them.
     pub fn earn_due(&mut self) {
+        self.earn_due_by(emblems());
+    }
+
+    /// `earn_due` by the emblems of `defs`, the catalogue as the file has it.
+    pub(crate) fn earn_due_by(&mut self, defs: &[EmblemDef]) {
         self.emblems.retain(|id| number_of(id).is_some());
         let (level, ship_level) = (self.level(), self.ship_level());
-        let due: Vec<String> = emblems()
+        let due: Vec<String> = defs
             .iter()
             .filter(|emblem| due_now(&emblem.source, level, ship_level))
             .map(|emblem| emblem.id.clone())
