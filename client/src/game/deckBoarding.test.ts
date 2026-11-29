@@ -170,7 +170,7 @@ test('its deck won holds the boarder a minute, its time left and its hold’s ta
     { player: 1, id: 3, at: [20, 0], kind: 'crate' },
     { player: 1, id: 4, at: [20, 0], kind: 'chest' },
   );
-  assert.deepEqual(foot.disarmed, [], 'its crew fight on');
+  assert.equal(foot.disarmed.length, 0, 'its crew fight on');
   boarding.frame(sea, view, INPUT);
   assert.equal(boarding.won, true);
   assert.ok(foot.disarmed.includes(7) && !foot.disarmed.includes(9), 'the crew left gave up, their weapons dropped');
