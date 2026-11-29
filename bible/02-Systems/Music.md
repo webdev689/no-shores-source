@@ -469,5 +469,7 @@ with the plates' sounds under her (reelSound.ts), at least 5 dB over both.
   bank alone (the Drowned Vale's recordings are on R2, which answers no other port), so on the recordings each
   section may sit some decibels apart from those numbers. The score follows the reel by the frames' clock, so a page
   that stalls for long may put a section's notes a stall behind its plate.
+- A reel's score begins only if the music's bus answers as its first plate shows: a reel begun with the music
+  asleep plays its sounds without it.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

@@ -2,14 +2,23 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../../../../content/story/underDowns.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
-import { reelsOf } from '../../cinema/plates/reel.ts';
+import { LINE_GAP_S, reelsOf, timeReel } from '../../cinema/plates/reel.ts';
 import { countingGpu } from '../../gpuForTests.ts';
 import type { playSample } from '../../soundSamples.ts';
 import { Stack } from '../../ui/stack.ts';
-import { ReelPlayer } from './reelPlayer.ts';
+import {
+  BLACK_IN_S,
+  BLACK_OUT_S,
+  INTO_S,
+  LAST_HOLD_S,
+  RISE_S,
+  ReelPlayer,
+  SKIP_FADE_S,
+  typedSeconds,
+} from './reelPlayer.ts';
 import { REEL_SCAPES } from './reelScapes.ts';
-import { WORLD_UNDER_REEL } from './reelSound.ts';
-import { MUSIC_UNDER_LINE } from './reelSoundPlan.ts';
+import { ReelSound, WORLD_UNDER_REEL } from './reelSound.ts';
+import { MUSIC_UNDER_LINE, soundPlan } from './reelSoundPlan.ts';
 
 /** A stand-in audio context that makes any node asked of it, each remembering what was set on it and every value
  *  its parameters were sent, with the clock the test moves. */
@@ -188,4 +197,52 @@ test('a skip ends the score and the sounds with a short fall, never a cut', asyn
   assert.equal(master.sent.filter((sent) => sent.how === 'ramp').at(-1)?.value, 0, 'the sounds too');
   run(() => player.stage === null);
   await played;
+});
+
+/** The introduction's sound alone on stand-ins, its plan as the player makes it, every fetch and release counted. */
+function soundAlone() {
+  const world = fakeAudio('world');
+  const ducks: number[] = [];
+  const fetched: string[][] = [];
+  const released: string[][] = [];
+  const reel = reels.expanse;
+  assert.ok(reel);
+  const timed = timeReel(reel, typedSeconds);
+  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const sound = new ReelSound({
+    soundOut: () => ({ audio: world.audio, out: world.out }) as never,
+    musicOut: () => null,
+    duck: (level) => void ducks.push(level),
+    play: (() => null) as never,
+    prefetch: (_audio, ids) => void fetched.push([...ids]),
+    release: (ids) => void released.push([...ids]),
+  });
+  const frames = (seconds: number) => {
+    for (let time = 0; time < seconds; time += 1 / 20) sound.frame(1 / 20);
+  };
+  return { sound, plan: soundPlan(reel, timed, scene), ducks, fetched, released, frames };
+}
+
+test('a skip in the black, before the plates show, still falls silent and lets everything go', () => {
+  const { sound, plan, fetched, released, frames } = soundAlone();
+  sound.begin(plan, INTO_S + BLACK_IN_S);
+  frames(1.6);
+  sound.end(3 * SKIP_FADE_S, 2 * SKIP_FADE_S);
+  frames(2);
+  assert.equal(sound.playing, false, 'let go');
+  assert.equal(fetched.length, 1);
+  assert.deepEqual(released, fetched, 'every recording fetched is let go');
+});
+
+test("the town's ambience stays drawn back under the reel, though the music director writes the same duck", () => {
+  const { sound, plan, ducks, frames } = soundAlone();
+  sound.begin(plan, INTO_S + BLACK_IN_S);
+  // The director, hearing the reel's silence, lets its own duck go.
+  ducks.push(1);
+  frames(0.6);
+  assert.equal(ducks.at(-1), WORLD_UNDER_REEL, 'drawn back again within half a second');
+  sound.end(BLACK_OUT_S);
+  frames(1);
+  assert.equal(ducks.at(-1), 1, 'and back once the plates have gone');
+  sound.stop();
 });

@@ -5,6 +5,7 @@
 // through it and is heard whole, raised to D major, only over Overlook. Played once, through the reel's own player
 // (game/reels/reelSound.ts), on the Drowned Vale's recorded band where its recordings have come.
 
+import { BLEED_S } from '../../../cinema/plates/reel.ts';
 import { type Song, type TrackSpec, type Tune, type Writer, makeSong, midiNote, tune } from './score.ts';
 import { TRACKS } from './valeParts.ts';
 
@@ -23,8 +24,8 @@ export interface ScorePlan {
   readonly end: number;
 }
 
-/** How long a plate takes to bleed in, seconds, as the plates' own bleed (cinema/plates/reel.ts). */
-export const SCORE_BLEED_S = 2.6;
+/** How long a plate takes to bleed in, seconds: the plates' own bleed. */
+export const SCORE_BLEED_S = BLEED_S;
 /** How far over the music's own level the score plays: measured offline on the FM bank, its loudest sections
  *  between lines some -27 dBFS at the first Music volume, the chart's and the ledger's some -35. */
 const SCORE_LEVEL = 2;

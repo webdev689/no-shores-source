@@ -102,14 +102,19 @@ export class ReelSound {
   /** The scene's seconds: below zero in the black before the plates, held at zero while they are still drawn. */
   private time = 0;
   private started = false;
-  /** When it has fallen silent and is let go, scene seconds; null while it plays on. */
+  /** Seconds since it began, never held; when it has fallen silent and is let go, on that clock (null while it
+   *  plays on); and when the world's ambience was last drawn back, and when that first fall ends. */
+  private elapsed = 0;
   private silentAt: number | null = null;
+  private duckedAt = 0;
+  private duckedBy = 0;
+  /** The soft ceiling over the music's bus, made once for each bus and kept. */
+  private ceiling: { readonly bus: AudioNode; readonly node: AudioNode } | null = null;
   private engine: Engine | null = null;
   private music: {
     readonly audio: BaseAudioContext;
     readonly player: SongPlayer;
     readonly level: GainNode;
-    readonly out: AudioNode;
   } | null = null;
   private takes = 0;
   private fetched: string[] = [];
@@ -128,8 +133,10 @@ export class ReelSound {
    *  ambience drawn back over the fade. */
   begin(plan: SoundPlan, lead: number): void {
     this.teardown();
-    [this.plan, this.song, this.time] = [plan, reelScore(plan), -lead];
-    this.parts.duck(WORLD_UNDER_REEL, Math.max(0.1, lead - plan.scene.blackIn));
+    [this.plan, this.song, this.time, this.elapsed] = [plan, reelScore(plan), -lead, 0];
+    this.duckedBy = Math.max(0.1, lead - plan.scene.blackIn);
+    this.duckedAt = 0;
+    this.parts.duck(WORLD_UNDER_REEL, this.duckedBy);
   }
 
   /** The plates show: the score begins, its scene's second 0 now. */
@@ -141,11 +148,11 @@ export class ReelSound {
     if (!bus || this.fell) return;
     const level = bus.audio.createGain();
     level.gain.value = 0;
-    const out = ceilingOn(bus.audio, bus.out);
-    level.connect(out);
+    if (this.ceiling?.bus !== bus.out) this.ceiling = { bus: bus.out, node: ceilingOn(bus.audio, bus.out) };
+    level.connect(this.ceiling.node);
     const player = new SongPlayer(bus.audio, level, { recordings: this.parts.recordings });
     player.play(song, bus.audio.currentTime + START_LEAD_S, { loop: false });
-    this.music = { audio: bus.audio, player, level, out };
+    this.music = { audio: bus.audio, player, level };
   }
 
   /** Whether it still sounds. */
@@ -158,7 +165,13 @@ export class ReelSound {
     const plan = this.plan;
     if (!plan) return;
     this.time = this.started ? this.time + seconds : Math.min(0, this.time + seconds);
-    if (this.silentAt !== null && this.time >= this.silentAt) return this.teardown();
+    this.elapsed += seconds;
+    if (this.silentAt !== null && this.elapsed >= this.silentAt) return this.teardown();
+    // The music director writes the same duck as it hears the reel's silence: drawn back again, so the reel's holds.
+    if (!this.fell && this.silentAt === null && this.elapsed - this.duckedAt >= 0.5) {
+      this.duckedAt = this.elapsed;
+      this.parts.duck(WORLD_UNDER_REEL, Math.max(0.1, this.duckedBy - this.elapsed));
+    }
     const engine = this.live();
     const now = engine?.audio.currentTime ?? 0;
     if (this.music && !this.fell)
@@ -189,7 +202,7 @@ export class ReelSound {
     if (!plan || this.fell || this.silentAt !== null) return;
     this.parts.duck(1, back);
     if (fall === undefined) {
-      this.silentAt = Math.max(this.time, plan.end + plan.scene.blackOut) + 0.2;
+      this.silentAt = this.elapsed + Math.max(0, plan.end + plan.scene.blackOut - this.time) + 0.2;
       return;
     }
     this.falling(fall);
@@ -215,7 +228,7 @@ export class ReelSound {
       gain.setValueAtTime(gain.value, now);
       gain.linearRampToValueAtTime(0, now + fall);
     }
-    this.silentAt = this.time + fall + 0.05;
+    this.silentAt = this.elapsed + fall + 0.05;
   }
 
   /** The engine on the world's output as it answers now; null while there is no sound. */
@@ -232,6 +245,12 @@ export class ReelSound {
     const cues = plan ? scapeCues(plan.plates.map((plate) => plate.picture)) : [];
     this.fetched = [...cues, ...(song ? cuesOf([song]) : [])];
     this.parts.prefetch(output.audio, this.fetched);
+    // The made sounds are made now, under the black, rather than mid-reel as a plate first sounds one.
+    for (const plate of plan?.plates ?? [])
+      for (const voice of REEL_SCAPES[plate.picture] ?? [])
+        if ('made' in voice.sound)
+          for (let take = 0; take < (voice.kind === 'bed' ? 1 : MADE_TAKES); take++)
+            madeBuffer(output.audio, voice.sound.made, take);
     return this.engine;
   }
 
@@ -253,7 +272,7 @@ export class ReelSound {
       } else if (plate) {
         const span = plate.close - plate.open;
         const next = voice.at
-          ? voice.at.map((share) => plate.open + share * span)
+          ? voice.at.map((share) => plate.open + share * span).filter((when) => when >= this.time)
           : [Math.max(plate.open, this.time) + between(this.random, voice.every ?? [4, 8]) * this.random()];
         calls.push({ voice: voice as CallClock['voice'], next });
       }
@@ -360,7 +379,7 @@ export class ReelSound {
       const { audio } = music;
       if (after > 0) music.player.fade(0, audio.currentTime, after);
       else music.player.stop();
-      letGoAt(audio, audio.currentTime + after + 0.1, [music.level, music.out]);
+      letGoAt(audio, audio.currentTime + after + 0.1, [music.level]);
     }
     [this.plan, this.song, this.started, this.silentAt, this.fell] = [null, null, false, null, false];
   }
