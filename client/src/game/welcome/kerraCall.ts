@@ -27,7 +27,7 @@ import { continueCap } from '../hudParts.ts';
 import { FIRST_NODE } from '../nodes.ts';
 import { type Actor, actorCards } from '../prologue/actors.ts';
 import { inSight } from '../prologue/epilogue.ts';
-import { sung } from '../prologue/music.ts';
+import { hushed, sung } from '../prologue/music.ts';
 import { STRANGER_DRESS, STRANGER_ID } from '../prologue/shore.ts';
 import { COUNTERS } from '../quests/questBook.ts';
 import { ReelPlayer } from '../reels/reelPlayer.ts';
@@ -288,7 +288,7 @@ export class KerraCall {
   /** What the music hears while she comes and speaks: the story's theme, quietly, over the town's own. */
   hearing(): Hearing | null {
     const about = this.phase === 'coming' || this.phase === 'speaking' || (this.welcome?.holding ?? false);
-    return about ? sung('theme', 'tension') : null;
+    return this.voice.reeling ? hushed() : about ? sung('theme', 'tension') : null;
   }
 
   /** The town's folk heard of `folk`: all while she is not about; every other one, drawn back, while she comes and

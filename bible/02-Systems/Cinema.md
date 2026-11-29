@@ -46,6 +46,8 @@ code:
   - client/src/cinema/plates/plateShader.ts#PLATE_WGSL
   - client/src/cinema/plates/plateView.ts#PlateView
   - client/src/game/reels/reelPlayer.ts#ReelPlayer
+  - client/src/game/reels/reelSound.ts#ReelSound
+  - client/src/game/reels/reelSoundPlan.ts#soundPlan
 ---
 # Cinema
 
@@ -238,8 +240,7 @@ introduction"). A talk plays one before its first line through its reel hook (`R
   hand holding a pen (`desk.ts`); and a clerk's hand and figures (`writing.ts`).
 - **Each plate's life** (`PlateLife`): what moves in it while it shows, and what is heard under it. Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
-  the plate's reds flicker as fire or pulse slowly as the Lattice's crystal; each plate sets the sea's and the storm's
-  beds as it comes (`Ambience`: the harbour's gulls and timbers, the fire, the deep's hum under the crystal).
+  the plate's reds flicker as fire or pulse slowly as the Lattice's crystal.
 - **Drawing them** (`PlateView`). Behind the black and its loading screen every plate is drawn once, its layers at the
   view's shape and 1.2 times past it (2048 pixels on its longest side at most, the far at half that), one plate a task
   so the page keeps breathing. Two plates at a time are on the device: the one shown and the one bleeding into it, the
@@ -251,9 +252,10 @@ introduction"). A talk plays one before its first line through its reel hook (`R
   pixel eight times a second; a sepia vignette; the black. Under reduced motion neither the boil nor any life moves.
 - **The player** (`ReelPlayer`): the black and its loading while the plates are drawn, then the bars; the lines typed
   as captions in the middle of the bottom bar in the dialogue's type, voiced in the teller's voice and told to a screen
-  reader once typed whole; each plate's sounds under it and the story's theme in its quiet layers (`hearing()`, for the
-  music director); a second's hold of Space or a touch skips. At its end the black holds, the bars go and the game's
-  view comes back over 1.2 s.
+  reader once typed whole; the reel's own score and each plate's soundscape under it (`ReelSound`: [[Music]], "The
+  introduction's score", and [[Ambience]], "A reel's plates"), timed by `soundPlan` from the reel's own timing, the
+  music director hearing a silence meanwhile (`hearing()`); a second's hold of Space or a touch skips. At its end the
+  black holds, the bars go and the game's view comes back over 1.2 s.
 - **Pictures of it.** `plateShot` draws one plate whole and `reelShot` the whole player over a texture at a moment of
   a reel (`client/src/game/reels/reelShots.ts`, through `tools/uiShot.mjs`).
 
@@ -278,7 +280,7 @@ starts at any beat with `?prologue=<beat>` ([[Prologue]]), each in its own weath
 - Fire does not spread, die down or burn anything: a fire burns as it was lit until it is put out.
 - Ships are posed on the rules' swell, so in a storm's gained sea a hull may sit into a drawn crest.
 - A reel's plates are drawn for the view's shape when it begins; a view reshaped while it plays crops them.
-- A reel's sounds are the cinema's beds alone (sea, wind, fire, gulls, timbers, the deep): no quill or coin of its own.
+- Each picture's life still names the cinema's beds (`sound`), which nothing plays: a reel's soundscapes are its own.
 - Every plate of a reel is drawn before it starts and held until sent to the device: about 190 MB at the most for nine
   plates, let go plate by plate as they are shown.
 - The plates draw their ships and people with their own pen, not the ships' meshes or the sprite forge's frames: the

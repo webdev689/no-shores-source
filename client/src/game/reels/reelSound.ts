@@ -1,0 +1,402 @@
+// A reel's music and sounds as they play: its own score (reelScore.ts) on a song player of its own into the music's
+// bus under a soft ceiling, and each plate's soundscape (reelScapes.ts) into the world's, beds looped and calls placed
+// left and right, every level as reelSoundPlan.ts says at the scene's time. While it plays the world's own ambience
+// is drawn back, so the town the reel is told in is not heard under the harbour or the fire. A recording not yet come
+// is silent and asked for again; the synthesised sounds are made once a sample rate and kept.
+
+import { ceilingOn, type MusicOut } from '../audio/music/director.ts';
+import { reelScore } from '../audio/music/reelScore.ts';
+import type { Recordings } from '../audio/music/sampled.ts';
+import type { Song } from '../audio/music/score.ts';
+import { START_LEAD_S, SongPlayer } from '../audio/music/songPlayer.ts';
+import { cuesOf } from '../audio/music/vale.ts';
+import { between, seeded } from '../audio/ambience/dsp.ts';
+import { bedPlayOf } from '../audio/ambience/player.ts';
+import type { SoundOut } from '../../cinema/ambience.ts';
+import { playSample, prefetchSamples, recordingOf, releaseSamples } from '../../soundSamples.ts';
+import { MADE_BED_RMS, MADE_CALL_LOUD, MADE_PEAK, CALL_WINDOW_S, type Made, madeSound } from './madeSounds.ts';
+import { REEL_SCAPES, type ScapeSound, type ScapeVoice, scapeCues } from './reelScapes.ts';
+import { type SoundPlan, musicLevelAt, plateLevelAt, scapeLevelAt, shapeAt } from './reelSoundPlan.ts';
+
+/** A bed at gain 1 stands at this share of its levelled loudness, a call at this: a bed at -34 dBFS, a call's
+ *  loudest 0.4 s at -36, at the full world volume. */
+export const SCAPE_BED_SHARE = 0.2;
+export const SCAPE_CALL_SHARE = 0.25;
+/** How far the world's own ambience is drawn back while a reel plays. */
+export const WORLD_UNDER_REEL = 0.15;
+/** A recording levelled as a bed (its whole) and as a call (its loudest 0.4 s), as the made sounds are. */
+const BED_LIKE = { measured: { peak: Infinity, loud: MADE_BED_RMS }, windowS: Infinity, most: Infinity };
+const CALL_LIKE = { measured: { peak: MADE_PEAK, loud: MADE_CALL_LOUD }, windowS: CALL_WINDOW_S };
+/** A recorded bed's plays: each 14 to 30 s from a point drawn anew, fading into the next over BED_FADE_S. */
+const BED_STRETCH_S: readonly [number, number] = [14, 30];
+const BED_FADE_S = 3;
+/** A gain written to the audio clock eases to it over this, so no level change clicks. */
+const EASE_S = 0.05;
+/** How many takes of each made call there are, played in turn. */
+const MADE_TAKES = 4;
+/** How long `stop` takes to fall silent. */
+const STOP_S = 0.1;
+
+export interface ReelSoundParts {
+  /** Where the scapes play (the world's output) and where the score plays (the music's). */
+  readonly soundOut: SoundOut;
+  readonly musicOut: () => MusicOut | null;
+  /** Draws the world's own ambience back to `level` over `seconds`. */
+  readonly duck: (level: number, seconds: number) => void;
+  readonly play?: typeof playSample;
+  readonly prefetch?: typeof prefetchSamples;
+  readonly release?: typeof releaseSamples;
+  readonly recordings?: Recordings;
+}
+
+interface BedPlaying {
+  readonly voice: ScapeVoice;
+  readonly gain: GainNode;
+  play: { readonly fade: GainNode; readonly source: AudioBufferSourceNode; readonly endsAt: number } | null;
+}
+
+interface CallClock {
+  readonly voice: ScapeVoice & { kind: 'call' };
+  /** The scene's times it sounds next, in order: one for a call with gaps, its moments for one that has them. */
+  next: number[];
+}
+
+interface PlateSound {
+  readonly gain: GainNode;
+  readonly beds: BedPlaying[];
+  readonly calls: CallClock[];
+}
+
+interface Engine {
+  readonly audio: AudioContext;
+  readonly out: AudioNode;
+  readonly master: GainNode;
+  readonly plates: Map<number, PlateSound>;
+}
+
+/** The made sounds, by sample rate and name: each call's takes, a bed's one. */
+const madeBuffers = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
+function madeBuffer(audio: BaseAudioContext, made: Made, take: number): AudioBuffer {
+  const kept = madeBuffers.get(audio) ?? new Map<string, AudioBuffer>();
+  madeBuffers.set(audio, kept);
+  const key = `${made}:${take}`;
+  const held = kept.get(key);
+  if (held) return held;
+  const samples = madeSound(made, audio.sampleRate, 0x5eed + take * 7919 + made.length);
+  const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
+  buffer.getChannelData(0).set(samples);
+  kept.set(key, buffer);
+  return buffer;
+}
+
+const FADE_IN = Float32Array.from({ length: 64 }, (unused, step) => Math.sin((Math.PI / 2) * (step / 63)));
+const FADE_OUT = FADE_IN.slice().reverse();
+
+export class ReelSound {
+  private readonly parts: Required<ReelSoundParts>;
+  private readonly random = seeded(0x2ee1);
+  private plan: SoundPlan | null = null;
+  private song: Song | null = null;
+  /** Whether it is falling to nothing ahead of its plan (skipped, or stopped). */
+  private fell = false;
+  /** The scene's seconds: below zero in the black before the plates, held at zero while they are still drawn. */
+  private time = 0;
+  private started = false;
+  /** Seconds since it began, never held; when it has fallen silent and is let go, on that clock (null while it
+   *  plays on); and when the world's ambience was last drawn back, and when that first fall ends. */
+  private elapsed = 0;
+  private silentAt: number | null = null;
+  private duckedAt = 0;
+  private duckedBy = 0;
+  /** The soft ceiling over the music's bus, made once for each bus and kept. */
+  private ceiling: { readonly bus: AudioNode; readonly node: AudioNode } | null = null;
+  private engine: Engine | null = null;
+  private music: {
+    readonly audio: BaseAudioContext;
+    readonly player: SongPlayer;
+    readonly level: GainNode;
+  } | null = null;
+  private takes = 0;
+  private fetched: string[] = [];
+
+  constructor(parts: ReelSoundParts) {
+    this.parts = {
+      play: playSample,
+      prefetch: prefetchSamples,
+      release: releaseSamples,
+      recordings: recordingOf,
+      ...parts,
+    };
+  }
+
+  /** The scene begins: `lead` seconds to the first plate's rise (the fade to black and the black), the world's own
+   *  ambience drawn back over the fade. */
+  begin(plan: SoundPlan, lead: number): void {
+    this.teardown();
+    [this.plan, this.song, this.time, this.elapsed] = [plan, reelScore(plan), -lead, 0];
+    this.duckedBy = Math.max(0.1, lead - plan.scene.blackIn);
+    this.duckedAt = 0;
+    this.parts.duck(WORLD_UNDER_REEL, this.duckedBy);
+  }
+
+  /** The plates show: the score begins, its scene's second 0 now. */
+  start(): void {
+    const { plan, song } = this;
+    if (!plan || !song || this.started) return;
+    [this.started, this.time] = [true, 0];
+    const bus = this.parts.musicOut();
+    if (!bus || this.fell) return;
+    const level = bus.audio.createGain();
+    level.gain.value = 0;
+    if (this.ceiling?.bus !== bus.out) this.ceiling = { bus: bus.out, node: ceilingOn(bus.audio, bus.out) };
+    level.connect(this.ceiling.node);
+    const player = new SongPlayer(bus.audio, level, { recordings: this.parts.recordings });
+    player.play(song, bus.audio.currentTime + START_LEAD_S, { loop: false });
+    this.music = { audio: bus.audio, player, level };
+  }
+
+  /** Whether it still sounds. */
+  get playing(): boolean {
+    return this.plan !== null;
+  }
+
+  /** One frame, `seconds` on: every level written, the scapes' beds kept going and their calls sounded. */
+  frame(seconds: number): void {
+    const plan = this.plan;
+    if (!plan) return;
+    this.time = this.started ? this.time + seconds : Math.min(0, this.time + seconds);
+    this.elapsed += seconds;
+    if (this.silentAt !== null && this.elapsed >= this.silentAt) return this.teardown();
+    // The music director writes the same duck as it hears the reel's silence: drawn back again, so the reel's holds.
+    if (!this.fell && this.silentAt === null && this.elapsed - this.duckedAt >= 0.5) {
+      this.duckedAt = this.elapsed;
+      this.parts.duck(WORLD_UNDER_REEL, Math.max(0.1, this.duckedBy - this.elapsed));
+    }
+    const engine = this.live();
+    const now = engine?.audio.currentTime ?? 0;
+    if (this.music && !this.fell)
+      this.music.level.gain.setTargetAtTime(musicLevelAt(plan, this.time), this.music.audio.currentTime, EASE_S);
+    if (!engine) return;
+    if (!this.fell) engine.master.gain.setTargetAtTime(scapeLevelAt(plan, this.time), now, EASE_S);
+    plan.plates.forEach((plate, nth) => {
+      const level = plateLevelAt(plan, nth, this.time);
+      const built = engine.plates.get(nth);
+      if (level <= 0) return built && this.time > plate.close && this.letGo(engine, nth);
+      const sound = built ?? this.buildPlate(engine, nth);
+      sound.gain.gain.setTargetAtTime(level, now, EASE_S);
+      for (const bed of sound.beds) {
+        const shape = shapeAt(bed.voice.shape ?? 'held', plan, nth, this.time);
+        bed.gain.gain.setTargetAtTime(bed.voice.gain * SCAPE_BED_SHARE * shape, now, EASE_S);
+        this.keepBed(engine, bed, now);
+      }
+      for (const call of sound.calls) this.callsDue(engine, sound, call, nth, level, now);
+    });
+  }
+
+  /** The plates are gone: with `fall`, everything falls to nothing over that many seconds (a skip); without, the
+   *  score and the last plate's sounds resolve into the black as planned. The world's ambience comes back over
+   *  `back` seconds. */
+  end(back: number, fall?: number): void {
+    const plan = this.plan;
+    // Already ending: a skip's fall is kept as the plates go after it.
+    if (!plan || this.fell || this.silentAt !== null) return;
+    this.parts.duck(1, back);
+    if (fall === undefined) {
+      this.silentAt = this.elapsed + Math.max(0, plan.end + plan.scene.blackOut - this.time) + 0.2;
+      return;
+    }
+    this.falling(fall);
+  }
+
+  /** Stops at once: a tenth of a second's fall, never a cut; the world's ambience back as fast. */
+  stop(): void {
+    if (!this.plan) return;
+    this.parts.duck(1, STOP_S);
+    this.falling(STOP_S);
+    this.teardown(STOP_S);
+  }
+
+  /** Everything falling to nothing over `seconds` from now, and let go once it is there. */
+  private falling(seconds: number): void {
+    const fall = Math.max(0.05, seconds);
+    this.fell = true;
+    for (const gain of [this.music?.level.gain, this.engine?.master.gain]) {
+      if (!gain) continue;
+      const now =
+        gain === this.engine?.master.gain ? this.engine.audio.currentTime : (this.music?.audio.currentTime ?? 0);
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(gain.value, now);
+      gain.linearRampToValueAtTime(0, now + fall);
+    }
+    this.silentAt = this.elapsed + fall + 0.05;
+  }
+
+  /** The engine on the world's output as it answers now; null while there is no sound. */
+  private live(): Engine | null {
+    const output = this.parts.soundOut();
+    if (!output) return null;
+    if (this.engine?.audio === output.audio && this.engine.out === output.out) return this.engine;
+    this.dropScapes();
+    const master = output.audio.createGain();
+    master.gain.value = 0;
+    master.connect(output.out);
+    this.engine = { audio: output.audio, out: output.out, master, plates: new Map() };
+    const { plan, song } = this;
+    const cues = plan ? scapeCues(plan.plates.map((plate) => plate.picture)) : [];
+    this.fetched = [...cues, ...(song ? cuesOf([song]) : [])];
+    this.parts.prefetch(output.audio, this.fetched);
+    // The made sounds are made now, under the black, rather than mid-reel as a plate first sounds one.
+    for (const plate of plan?.plates ?? [])
+      for (const voice of REEL_SCAPES[plate.picture] ?? [])
+        if ('made' in voice.sound)
+          for (let take = 0; take < (voice.kind === 'bed' ? 1 : MADE_TAKES); take++)
+            madeBuffer(output.audio, voice.sound.made, take);
+    return this.engine;
+  }
+
+  private buildPlate(engine: Engine, nth: number): PlateSound {
+    const plan = this.plan;
+    const plate = plan?.plates[nth];
+    const gain = engine.audio.createGain();
+    gain.gain.value = 0;
+    gain.connect(engine.master);
+    const voices = REEL_SCAPES[plate?.picture ?? ''] ?? [];
+    const beds: BedPlaying[] = [];
+    const calls: CallClock[] = [];
+    for (const voice of voices) {
+      if (voice.kind === 'bed') {
+        const level = engine.audio.createGain();
+        level.gain.value = 0;
+        level.connect(pannerAt(engine.audio, voice.pan)).connect(gain);
+        beds.push({ voice, gain: level, play: null });
+      } else if (plate) {
+        const span = plate.close - plate.open;
+        const next = voice.at
+          ? voice.at.map((share) => plate.open + share * span).filter((when) => when >= this.time)
+          : [Math.max(plate.open, this.time) + between(this.random, voice.every ?? [4, 8]) * this.random()];
+        calls.push({ voice: voice as CallClock['voice'], next });
+      }
+    }
+    const sound = { gain, beds, calls };
+    engine.plates.set(nth, sound);
+    return sound;
+  }
+
+  /** A bed's sound kept going: a made one loops whole; a recording plays a stretch of itself from a point drawn anew,
+   *  each fading into the next at equal power. */
+  private keepBed(engine: Engine, bed: BedPlaying, now: number): void {
+    const playing = bed.play;
+    if (playing && now < playing.endsAt - BED_FADE_S) return;
+    const { audio } = engine;
+    const fade = audio.createGain();
+    const share = this.random();
+    const stretch = between(this.random, BED_STRETCH_S);
+    let source: AudioBufferSourceNode | null;
+    if ('made' in bed.voice.sound) {
+      source = audio.createBufferSource();
+      source.buffer = madeBuffer(audio, bed.voice.sound.made, 0);
+      source.loop = true;
+      source.connect(fade);
+      source.start(now);
+    } else
+      source = this.parts.play(audio, fade, bed.voice.sound.cue, 1, {
+        when: now,
+        like: BED_LIKE,
+        from: (seconds) => bedPlayOf(seconds, 1, now, share, stretch).from,
+      });
+    const buffer = source?.buffer;
+    if (!source || !buffer) return;
+    const shape =
+      'made' in bed.voice.sound ? { loop: true, endsAt: Infinity } : bedPlayOf(buffer.duration, 1, now, share, stretch);
+    if (shape.loop) source.loop = true;
+    fade.connect(bed.gain);
+    fade.gain.setValueCurveAtTime(FADE_IN, now, BED_FADE_S);
+    if (playing) {
+      playing.fade.gain.cancelScheduledValues(now);
+      playing.fade.gain.setValueCurveAtTime(FADE_OUT, now, BED_FADE_S);
+      playing.source.stop(now + BED_FADE_S + 0.05);
+    }
+    source.addEventListener('ended', () => fade.disconnect());
+    bed.play = { fade, source, endsAt: shape.endsAt };
+  }
+
+  /** A call's sounding now, where it is due and its plate is heard: placed anew within its span, at its level. */
+  private callsDue(engine: Engine, sound: PlateSound, call: CallClock, nth: number, level: number, now: number): void {
+    const plan = this.plan;
+    const due = call.next[0];
+    if (!plan || due === undefined || this.time < due) return;
+    call.next.shift();
+    if (call.voice.every) call.next.push(due + between(this.random, call.voice.every));
+    // A call due while its plate is barely heard is let pass.
+    if (level < 0.2) return;
+    const { audio } = engine;
+    const gain = audio.createGain();
+    gain.gain.value = call.voice.gain * SCAPE_CALL_SHARE * shapeAt(call.voice.shape ?? 'held', plan, nth, this.time);
+    gain.connect(pannerAt(audio, between(this.random, call.voice.pan))).connect(sound.gain);
+    const source = this.callSource(audio, gain, call.voice.sound, now);
+    if (source) source.addEventListener('ended', () => gain.disconnect());
+    else gain.disconnect();
+  }
+
+  private callSource(audio: AudioContext, into: GainNode, sound: ScapeSound, now: number) {
+    if ('cue' in sound) return this.parts.play(audio, into, sound.cue, 1, { when: now, like: CALL_LIKE });
+    const source = audio.createBufferSource();
+    source.buffer = madeBuffer(audio, sound.made, this.takes++ % MADE_TAKES);
+    source.connect(into);
+    source.start(now);
+    return source;
+  }
+
+  /** A plate gone: its sounds stopped and let go. */
+  private letGo(engine: Engine, nth: number): void {
+    const sound = engine.plates.get(nth);
+    engine.plates.delete(nth);
+    if (!sound) return;
+    const end = engine.audio.currentTime + 0.05;
+    for (const bed of sound.beds) bed.play?.source.stop(end);
+    sound.gain.disconnect();
+  }
+
+  /** The scapes let go `after` seconds from now, once their fall is done. */
+  private dropScapes(after = 0): void {
+    const engine = this.engine;
+    this.engine = null;
+    if (!engine) return;
+    const end = engine.audio.currentTime + after;
+    for (const sound of engine.plates.values()) for (const bed of sound.beds) bed.play?.source.stop(end + 0.05);
+    const nodes: AudioNode[] = [engine.master, ...[...engine.plates.values()].map((sound) => sound.gain)];
+    letGoAt(engine.audio, end, nodes);
+    if (this.fetched.length > 0) this.parts.release(this.fetched);
+    this.fetched = [];
+  }
+
+  /** Everything let go `after` seconds from now, once it is silent. */
+  private teardown(after = 0): void {
+    this.dropScapes(after);
+    const music = this.music;
+    this.music = null;
+    if (music) {
+      const { audio } = music;
+      if (after > 0) music.player.fade(0, audio.currentTime, after);
+      else music.player.stop();
+      letGoAt(audio, audio.currentTime + after + 0.1, [music.level]);
+    }
+    [this.plan, this.song, this.started, this.silentAt, this.fell] = [null, null, false, null, false];
+  }
+}
+
+/** A stereo panner standing at `pan`, -1 left to 1 right. */
+function pannerAt(audio: BaseAudioContext, pan: number): StereoPannerNode {
+  const panner = audio.createStereoPanner();
+  panner.pan.value = Math.min(1, Math.max(-1, pan));
+  return panner;
+}
+
+/** Disconnects `nodes` at `when` on the audio clock, as a silent source ends there. */
+function letGoAt(audio: BaseAudioContext, when: number, nodes: readonly AudioNode[]): void {
+  const marker = audio.createConstantSource();
+  marker.offset.value = 0;
+  marker.addEventListener('ended', () => [marker, ...nodes].forEach((node) => node.disconnect()));
+  marker.start(when);
+  marker.stop(when);
+}

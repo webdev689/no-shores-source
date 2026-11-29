@@ -4,9 +4,7 @@
 // it and the story's song; then black again and the view fading back. Held Space (or a held touch) skips, keeping the
 // fades. The talk's reel hook (`PlayReel`, speech/talk.ts) is `playReel`. The game hands it each frame (`frame`),
 // draws `after` over its finished picture while the plates show, and hands the music director `hearing()`.
-import { Ambience } from '../../cinema/ambience.ts';
 import { HoldToSkip } from '../../cinema/cues.ts';
-import { PICTURES } from '../../cinema/plates/pictures/pictures.ts';
 import { drawPlates, PlateView } from '../../cinema/plates/plateView.ts';
 import { LINE_GAP_S, type Reel, ReelClock, timeReel } from '../../cinema/plates/reel.ts';
 import { type Screen, SCREEN_Z } from '../../cinema/screen.ts';
@@ -21,10 +19,13 @@ import { announce } from '../../ui/announce.ts';
 import type { Child } from '../../ui/node.ts';
 import type { Stack } from '../../ui/stack.ts';
 import type { Interface } from '../../ui/ui.ts';
+import type { MusicOut } from '../audio/music/director.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
-import { sung } from '../prologue/music.ts';
+import { hushed } from '../prologue/music.ts';
+import { duckAmbience, musicOutput } from '../uiSounds.ts';
+import { ReelSound, type ReelSoundParts } from './reelSound.ts';
+import { soundPlan } from './reelSoundPlan.ts';
 
-const QUIET = { waves: 0, wind: 0, gulls: 0, creak: 0, rain: 0, fire: 0, deep: 0 };
 const CAPTION_WIDTH_PX = 900;
 /** The scene round a reel, seconds, as the owner asked it: the view fades to black (`INTO_S`), the black holds as the
  *  reel's sound comes in (`BLACK_IN_S`), and the first plate rises out of it, its pan already moving (`RISE_S`); after
@@ -55,6 +56,12 @@ export interface ReelParts {
   /** How the plates are drawn and shown: `drawPlates` and a `PlateView` unless a test's own. */
   readonly draw?: (reel: Reel, width: number, height: number) => Promise<Plates>;
   readonly view?: (gpu: Gpu, reel: Reel, plates: Plates) => View;
+  /** Where the reel's score plays, and how the world's own ambience is drawn back under it: the music's bus and
+   *  the ambience's duck unless a test's own. */
+  readonly musicOut?: () => MusicOut | null;
+  readonly duck?: (level: number, seconds: number) => void;
+  /** How a picked recording plays: playSample unless a test's own. */
+  readonly play?: ReelSoundParts['play'];
 }
 
 /** How long the dialogue's typewriter takes over `text`, its stops held, seconds: how long a reel's line is typed. */
@@ -82,8 +89,6 @@ interface Playing {
   /** When the line typed began, and whether a screen reader has been told it. */
   typedStart: number;
   told: boolean;
-  /** The plate whose sound is heard under it now. */
-  heard: number;
   stage: ReelStage;
   /** Seconds in the stage, and the reel's own time. */
   inStage: number;
@@ -100,14 +105,15 @@ interface Playing {
 export class ReelPlayer {
   private readonly parts: ReelParts;
   private skipping = new HoldToSkip(1);
-  private readonly ambience: Ambience;
+  private readonly sound: ReelSound;
   private playing: Playing | null = null;
   private seconds = 0;
   private readonly removeLayer: () => void;
 
   constructor(parts: ReelParts) {
     this.parts = parts;
-    this.ambience = new Ambience(parts.soundOut);
+    const { soundOut, musicOut = musicOutput, duck = duckAmbience, play } = parts;
+    this.sound = new ReelSound({ soundOut, musicOut, duck, ...(play && { play }) });
     this.removeLayer = parts.stack.add((ui) => this.captionNode(ui));
   }
 
@@ -118,12 +124,15 @@ export class ReelPlayer {
     if (!reel || this.playing) return Promise.resolve();
     const timed = timeReel(reel, typedSeconds);
     const last = timed.plates.at(-1)?.lines.at(-1);
+    const hold = last ? Math.max(0, LAST_HOLD_S - LINE_GAP_S) : 0;
+    const scene = { hold, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+    this.sound.begin(soundPlan(reel, timed, scene), INTO_S + BLACK_IN_S);
     this.parts.screen.fade(1, INTO_S);
     // Each reel's skip is its own: a hold that skipped the last skips nothing of this one.
     this.skipping = new HoldToSkip(1);
     return new Promise<void>((done) => {
       const playing: Playing = {
-        ...{ reel, clock: new ReelClock(timed), view: null, typing: null, typedStart: -1, told: false, heard: -1 },
+        ...{ reel, clock: new ReelClock(timed), view: null, typing: null, typedStart: -1, told: false },
         ...{ stage: 'into', inStage: 0, time: 0, skipped: false, fading: null, done },
         holdAt: last ? last.end + LINE_GAP_S : Number.POSITIVE_INFINITY,
         held: Math.max(0, LAST_HOLD_S - LINE_GAP_S),
@@ -153,9 +162,10 @@ export class ReelPlayer {
     return this.playing !== null;
   }
 
-  /** What the music director hears while a reel plays: the story's theme, quietly. */
+  /** What the music director hears while a reel plays: its silence, what it played let ring out, as the reel plays
+   *  its own score. */
   hearing(): Hearing | null {
-    return this.playing ? sung('theme', 'tension') : null;
+    return this.playing ? hushed() : null;
   }
 
   /** Where the reel's scene stands, null while none plays. */
@@ -166,7 +176,7 @@ export class ReelPlayer {
   /** Steps the scene by a frame: the fades and blacks round the reel, and the reel itself, its lines typed and voiced;
    *  held Space or a touch for a second skips it, keeping every fade. */
   frame(seconds: number, skipHeld: boolean): void {
-    this.ambience.frame(seconds);
+    this.sound.frame(seconds);
     const playing = this.playing;
     if (!playing) return;
     const { screen } = this.parts;
@@ -178,9 +188,8 @@ export class ReelPlayer {
     const fade = (whole: number) => (playing.skipped ? SKIP_FADE_S : whole);
     switch (playing.stage) {
       case 'into':
-        // Black: the first plate's sound and the story's song come in under it.
+        // Black: the first plate's sounds come in under it (reelSound.ts), its score as the plate rises.
         if (playing.inStage < fade(INTO_S)) return;
-        this.ambience.set(this.soundOf(playing, 0), BLACK_IN_S);
         return this.enter(playing, 'black');
       case 'black':
         if (playing.inStage < BLACK_IN_S) return;
@@ -190,7 +199,7 @@ export class ReelPlayer {
         screen.fade(1, 0);
         screen.fade(0, RISE_S);
         screen.bars(true);
-        playing.heard = 0;
+        this.sound.start();
         return this.enter(playing, 'reel');
       case 'reel':
         this.reelFrame(playing, seconds);
@@ -215,6 +224,8 @@ export class ReelPlayer {
   private skip(playing: Playing): void {
     playing.skipped = true;
     this.parts.screen.fade(1, SKIP_FADE_S);
+    // The music and the sounds fall through the fade to black and the black after it, never cut.
+    this.sound.end(3 * SKIP_FADE_S, 2 * SKIP_FADE_S);
     if (playing.stage === 'reel') playing.fading = SKIP_FADE_S;
     else if (playing.stage === 'into' || playing.stage === 'black') this.toOut(playing);
   }
@@ -230,12 +241,7 @@ export class ReelPlayer {
     }
     playing.clock.step(step);
     playing.time += step;
-    const { line, plate } = playing.clock.now;
-    // Each plate's own sounds glide in under it as it comes.
-    if (plate !== playing.heard) {
-      playing.heard = plate;
-      this.ambience.set(this.soundOf(playing, plate), 2.5);
-    }
+    const { line } = playing.clock.now;
     // A line is known by when it begins, so the same words said twice are typed and heard twice.
     if ((line?.start ?? -1) !== playing.typedStart) {
       const voice = this.voice(playing.reel);
@@ -253,12 +259,6 @@ export class ReelPlayer {
       playing.told = true;
       announce(typing.text);
     }
-  }
-
-  /** A plate's own sounds. */
-  private soundOf(playing: Playing, plate: number) {
-    const picture = PICTURES[playing.reel.plates[plate]?.picture ?? ''];
-    return { ...QUIET, ...picture?.life.sound };
   }
 
   /** Draws the reel over the finished picture while its plates show; else nothing. */
@@ -285,7 +285,8 @@ export class ReelPlayer {
     screen.bars(false);
     screen.showSkip(null);
     screen.showLoading(false);
-    this.ambience.set(QUIET, playing.skipped ? SKIP_FADE_S : BLACK_OUT_S);
+    // Played out, the score resolves into the black as it was laid; a reel that could not be drawn falls quickly.
+    this.sound.end(BLACK_OUT_S + BACK_IN_S, now ? SKIP_FADE_S : undefined);
     playing.view?.destroy();
     [playing.view, playing.typing] = [null, null];
     this.enter(playing, 'out');
@@ -328,6 +329,7 @@ export class ReelPlayer {
     const playing = this.playing;
     if (!playing) return;
     this.toOut(playing, true);
+    this.sound.stop();
     this.parts.screen.fade(0, 0);
     this.finish(playing);
   }
@@ -335,7 +337,6 @@ export class ReelPlayer {
   /** Ends any reel at once and takes the captions away. */
   remove(): void {
     this.stop();
-    this.ambience.stop();
     this.removeLayer();
   }
 }

@@ -19,6 +19,9 @@ code:
   - client/src/game/audio/ambience/recordings.ts#BED_RECORDINGS
   - client/src/game/audio/ambience/recordings.ts#CALL_RECORDINGS
   - client/src/game/audio/place.ts#placeOf
+  - client/src/game/reels/reelScapes.ts#REEL_SCAPES
+  - client/src/game/reels/madeSounds.ts#madeSound
+  - client/src/game/reels/reelSoundPlan.ts#plateLevelAt
 ---
 # Ambience
 
@@ -63,6 +66,25 @@ its every sound a Freesound recording the owner picked
 - **The story.** While the [[Prologue]] plays, its beats at sea and on the wreck are heard as the open sea round the
   Brig or the wreck, and its shore at dawn as Saltmere's coast, under the sky the story tells ([[Sky]]): its rain,
   its wind and the thunder of its strikes. The story's own beds keep only the fire, the deep and its moments.
+- **A reel's plates** ([[Cinema]], "Story pictures"; `reelScapes.ts`). Each picture has a soundscape of its own under
+  its music, beds held under the plate and calls over them, each placed left or right (a call drawn anew within its
+  span each time): the chart a room's quiet, a candle, paper moved and old timbers settling; the harbour water at the
+  quay, the rigging and its blocks, a halyard, ropes, gulls, a bell, the crowd far off; the burning port its roar,
+  timbers giving way, stones falling, a far bell, the swell below; the changed ruin a cold wind down the street falling
+  to a hush, a low drone and hum growing under it, the crystal ringing faintly, a crow before the hush; Saltmere's
+  chart the room, the lamp, a quill, dividers set down twice; the Grey Tithe the fog's wind, the swell, hulls creaking
+  all round, oars in their stroke, a slap, one bell and no voice; the ledger the room, a candle, a quill scratching
+  on, coins let fall twice, a page; the two ports the desert's sand and a far call on the left, snow, ice cracking and
+  singing and a cold sea on the right; Overlook the surf and the swell at night, the beacon's fire high and far, a
+  ship's bell twice as she comes in. Every recording is a pick of the world's, the sea's or the story's; the room,
+  the candle, the hum, paper, the quill, dividers, coins, an oar's stroke and the far call are made by the game's
+  own synthesis (`madeSound`: noise through the ambience's filters, struck partials), each the same for its seed, a
+  bed looping without a seam. A bed is levelled to 0.1 over its whole and a call to 0.063 over its loudest 0.4 s,
+  made or recorded, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that: each plate's beds sum to -30 to -36
+  dBFS at the full world volume. Each plate's sounds come in at equal power as it bleeds in and go as it bleeds away,
+  the first rising out of the black before its plate does, the last falling with the music into the black; they fall
+  8 dB under each of the teller's lines. While a reel plays the world's own ambience is drawn back to 0.15, and comes
+  back as the view does.
 - **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
   the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
   from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide
@@ -156,4 +178,8 @@ its every sound a Freesound recording the owner picked
 - Thunder rolls from one point on its bearing; a long bolt's parts do not each come from their own place.
 - Townsfolk step only through Saltmere's plaza.
 - A Breach's spaces and gate are levelled by their beds' gains, not yet by measuring their recordings: none is picked.
+- A reel's sounds are not yet heard, by the owner or by Claude: their levels are set by the recordings' measured
+  loudness and the made sounds' own, not measured as they play together. Some would be better recorded than made (a
+  quill on paper, coins on a ledger, dividers set down, oars and their tholes, a far call over the dunes): each is
+  one for the owner to pick on the sound sheet, if a recording is wanted.
 - Not tested in a running game with WebGPU: tested offline, through the same code, in an offline audio context.
