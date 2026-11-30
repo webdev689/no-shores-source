@@ -602,7 +602,7 @@ fn the_bytes_for_the_clients_test_are_written() {
         dark: true,
     };
     // The first ship a dressed and named Brig, the second as built: none the room knows the look of.
-    let look = room::sea::ShipLook { hull: 2, dress: [1, 11, 21, 31], name: [255, 3], emblem: 4 };
+    let look = room::sea::ShipLook { hull: 2, dress: [1, 11, 21, 31, 45], name: [255, 3], emblem: 4 };
     let looks = vec![(SHIPS[0].0, look)];
     // The sea's chart: a named captain's ship, and a guest's, whose name is none.
     let charted = vec![(4, [4_000_000.5, 90_000.25], "Wren".to_owned()), (9, [-5.0, 7.0], String::new())];

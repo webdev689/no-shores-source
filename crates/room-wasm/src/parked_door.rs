@@ -34,7 +34,7 @@ struct Named {
 struct NamedWord {
     account: String,
     hull: u8,
-    dress: [u16; 4],
+    dress: [u16; 5],
     name: [u8; 2],
     emblem: u16,
     level: u8,
@@ -56,7 +56,7 @@ struct ParkedWord {
     y: f64,
     heading: f64,
     hull: u8,
-    dress: [u16; 4],
+    dress: [u16; 5],
     name: [u8; 2],
     emblem: u16,
 }

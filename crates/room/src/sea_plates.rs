@@ -56,7 +56,7 @@ impl Sea {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShipLook {
     pub hull: u8,
-    pub dress: [u16; 4],
+    pub dress: [u16; 5],
     pub name: [u8; 2],
     pub emblem: u16,
 }

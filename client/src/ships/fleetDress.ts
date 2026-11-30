@@ -1,14 +1,15 @@
 // How a player's ship is dressed (content/gear/ship_dress.json, which the rules read too): its hull's paint, the stripe
-// along its gunports, its canvas (a colour, or two laid on alternate cloths) and its flag (a ground, a device in its
-// ink, or the emblem its player wears), each part's dress by its number in the file. What the ship shader lays of it
+// along its gunports, its canvas (a colour, or two laid on alternate cloths), its flag (a ground, a device in its ink,
+// or the emblem its player wears) and its guns (the finish of its ironwork), each part's dress by its number in the
+// file. What the ship shader lays of it
 // is a `Painted`, a side's as its colours have it (`dress.ts`) or a player's own.
 import catalogue from '../../../content/gear/ship_dress.json' with { type: 'json' };
 import { EMBLEMS } from '../plus/emblemArt.ts';
 import { SHIP_PARTS } from '../textures/shipPictures.ts';
 import { type Colour, colourOf, DRESSES, SHIP_SIDES, type ShipLook, type ShipSide } from './dress.ts';
 
-/** The parts a dress is laid on, in the order the wire carries each ship's four. */
-export const DRESS_PARTS = ['paint', 'stripe', 'canvas', 'flag'] as const;
+/** The parts a dress is laid on, in the order the wire carries each ship's five. */
+export const DRESS_PARTS = ['paint', 'stripe', 'canvas', 'flag', 'guns'] as const;
 export type DressPart = (typeof DRESS_PARTS)[number];
 
 /** A dress as the catalogue holds it. */
@@ -42,13 +43,15 @@ export const FLAG_DESIGNS: readonly DressEntry[] = SHIP_DRESSES.filter(
 );
 
 /** A ship's paint as the shader lays it: its hull's, its stripe's and its canvas's colours (null where its pictures
- *  stand as painted), its canvas's second colour on alternate cloths (null for none), and its flag's picture layer. */
+ *  stand as painted), its canvas's second colour on alternate cloths (null for none), its flag's picture layer, and
+ *  its ironwork's colour (null where the iron stands as painted). */
 export interface Painted {
   readonly hull: Colour | null;
   readonly stripe: Colour | null;
   readonly canvas: Colour | null;
   readonly ink: Colour | null;
   readonly flagLayer: number;
+  readonly iron: Colour | null;
 }
 
 /** The first flag layer after the parts' pictures: the sides' flags, then each design's, then each emblem's. */
@@ -65,7 +68,7 @@ export function emblemFlagLayer(emblem: number): number {
 export function sidePainted(side: ShipSide): Painted {
   const dress = DRESSES[side];
   const flagLayer = SIDES_FLAGS_AT + SHIP_SIDES.indexOf(side);
-  return { hull: dress.hull, stripe: dress.stripe, canvas: dress.canvas, ink: null, flagLayer };
+  return { hull: dress.hull, stripe: dress.stripe, canvas: dress.canvas, ink: null, flagLayer, iron: null };
 }
 
 /** How a friendly ship of the traffic is drawn, by its id: in the friendly side's colours, flying the colours of the
@@ -87,10 +90,10 @@ export function dressOn(part: DressPart, number: number | undefined): DressEntry
   return SHIP_DRESSES.find((entry) => entry.part === part && entry.source.kind === 'start') ?? null;
 }
 
-/** A player's ship's paint from its four dresses by number (paint, stripe, canvas, flag) and the emblem its player
- *  wears: a part with none, or one not of its part, as built. */
+/** A player's ship's paint from its five dresses by number (paint, stripe, canvas, flag, guns) and the emblem its
+ *  player wears: a part with none, or one not of its part, as built. */
 export function paintedOf(dress: readonly number[], emblem: number): Painted {
-  const [paint, stripe, canvas, flag] = DRESS_PARTS.map((part, index) => dressOn(part, dress[index]));
+  const [paint, stripe, canvas, flag, guns] = DRESS_PARTS.map((part, index) => dressOn(part, dress[index]));
   const flown = FLAG_DESIGNS.findIndex((design) => design.id === flag?.id);
   const flagLayer =
     flag?.device === EMBLEM_DEVICE
@@ -104,5 +107,6 @@ export function paintedOf(dress: readonly number[], emblem: number): Painted {
     canvas: asColour(canvas?.colour),
     ink: canvas?.device === 'cloths' ? asColour(canvas.ink) : null,
     flagLayer,
+    iron: asColour(guns?.colour),
   };
 }

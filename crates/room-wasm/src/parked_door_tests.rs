@@ -14,7 +14,7 @@ const SQUARE_SEA: &str = r#"{ "continents": [{ "id": "continent-2", "outline": [
 
 /// The sea's answer to the word naming Ann ashore on the square, pinned: the WebAssembly answers the same
 /// (server/parked.test.ts). It has taken no traffic ship off its route.
-pub const ANSWER: &str = r#"{"ships":[{"account":"ann","number":1,"x":98000.0,"y":150000.0,"heading":0.0,"hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0}],"taken":[]}"#;
+pub const ANSWER: &str = r#"{"ships":[{"account":"ann","number":1,"x":98000.0,"y":150000.0,"heading":0.0,"hull":0,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0}],"taken":[]}"#;
 /// The sea's answer telling of no ship parked there and none taken.
 const NONE: &str = r#"{"ships":[],"taken":[]}"#;
 
@@ -45,7 +45,7 @@ fn ann_left() -> (PlayerId, PlayerId) {
 }
 
 /// Ann as a room names her while her character sails the Sloop as built, unnamed, at level 1: as her ship lies parked.
-const ANN: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":1}"#;
+const ANN: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0,"level":1}"#;
 
 /// A room on the square's continent naming its players (`named`, each as a room names them) to the sea at the host's
 /// `seconds`.
@@ -117,7 +117,7 @@ fn an_islands_room_sends_everyone_every_ship_parked_at_it_their_own_too_whole_an
     assert!(gear_door::own(ann, b"ann") && gear_door::own(bea, b"bea"));
     let ship = |account: &str, number: u32| {
         format!(
-            r#"{{"account":"{account}","number":{number},"x":700100.0,"y":300200.0,"heading":1.5,"hull":1,"dress":[1,2,3,4],"name":[5,6],"emblem":7}}"#
+            r#"{{"account":"{account}","number":{number},"x":700100.0,"y":300200.0,"heading":1.5,"hull":1,"dress":[1,2,3,4,44],"name":[5,6],"emblem":7}}"#
         )
     };
     let both = format!(r#"{{"ships":[{},{}],"taken":[]}}"#, ship("ann", 7), ship("bea", 8));
@@ -188,11 +188,11 @@ fn a_ship_whose_player_sails_another_tiers_sea_is_let_go_here_as_that_sea_says()
 
 /// Ann as an island's room names her once her character sails the Brig at a higher level, before the accounts have
 /// told it her username or guild tag, pinned: the WebAssembly names her the same (server/parked.test.ts).
-pub const REFIT: &str = r#"{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}"#;
+pub const REFIT: &str = r#"{"account":"ann","hull":2,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}"#;
 
 /// Ann as a room names her once the accounts have told it her username, Ann, and her guild's tag, SD, pinned: the
 /// WebAssembly names her the same (server/parked.test.ts).
-pub const RENAMED: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":1,"username":"Ann","tag":"SD","title":""}"#;
+pub const RENAMED: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0,"level":1,"username":"Ann","tag":"SD","title":""}"#;
 
 /// The name and the tag on the plate over `player`'s ship in `near`'s snapshot.
 fn plate_in(near: PlayerId, player: PlayerId) -> Option<(String, String)> {

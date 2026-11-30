@@ -28,7 +28,7 @@ export interface GearOfficer {
 
 /** A ship kept (protocol's `GearKeptShip`): its hull's number (0 the Sloop to 3 the Frigate), its name's two words by
  *  their places in content/gear/shipyard.json's lists (255 for none), whether it has been named once, and each part's
- *  dress by its number in content/gear/ship_dress.json (paint, stripe, canvas, flag). */
+ *  dress by its number in content/gear/ship_dress.json (paint, stripe, canvas, flag, guns). */
 export interface GearKeptShip {
   readonly hull: number;
   readonly name: readonly number[];
