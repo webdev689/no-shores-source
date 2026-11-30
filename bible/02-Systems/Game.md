@@ -351,16 +351,16 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   0.2 m over its door's lintel and a mark's width out from its face, once the forged props say where its door is.
   Every use with no mark of its own wears the searchable container's glass
   ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]; `glassOver`, and each place's own
-  through its uses' `marks`): each resource node standing for the player of a resource they are not full of, 1.2 m over
-  its ground, its picture standing under it; each patrol beacon, over its brazier; each quest puzzle point not yet lit,
-  at a crown's height; a dungeon's portal once it opens; a found island's wrecks not spent for them and, over its
-  dungeon's door, the door a patrol's entrance wears ([[Islands]]); a passage zone's lamp, each dead lamp unlit, its
-  reliquary while the deal is undone and its mouths on once open, and a patrol zone's mouths into the passages
-  ([[Passages]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate to a guest
-  too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at a crown's
-  height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's company,
-  and in the run its way in and, once every encounter is won, the court's portal; and the player's own horse standing
-  while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over
+  through its uses' `marks`): each resource node standing for the player of a resource the room does not say they are
+  full of, 1.2 m over its ground, its picture standing under it; each patrol beacon, over its brazier; each quest puzzle
+  point not yet lit, at a crown's height; a dungeon's portal once it opens; a found island's wrecks not spent for them
+  and, over its dungeon's door, the door a patrol's entrance wears ([[Islands]]); a passage zone's lamp, each dead lamp
+  unlit, its reliquary while the deal is undone and its mouths on once open, and a patrol zone's mouths into the
+  passages ([[Passages]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate to a
+  guest too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at a
+  crown's height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's
+  company, and in the run its way in and, once every encounter is won, the court's portal; and the player's own horse
+  standing while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over
   its lintel. A public event's chest keeps its gold pillar. As
   DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned to the eye, never narrower on the screen than
   0.017 radians either side so a keeper across the plaza still shows one; it bobs 6 cm once a second on a phase of its
@@ -406,8 +406,8 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   event's chest (`findUse`). The finds are read from the room's word on the gear online or alone, as a public event's
   chests are, so a page playing alone stands, marks and opens them too. Letting go of E before the ring is full asks the
   room to stop, as does leaving or the page losing its focus; a step or a blow stops it there, and a refusal ends it. A
-  node is not offered while its resource is full. Every use is offered on horseback too, a revive among them, and E
-  there gets the rider down first, so it is done on foot (`Foot.use`;
+  node is not offered while the room says its resource is full (`full`). Every use is offered on horseback too, a revive
+  among them, and E there gets the rider down first, so it is done on foot (`Foot.use`;
   [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). On a
   patrol or an Elite Dungeon's node within 2.5 m of an entrance's door E goes into its dungeon, and in a dungeon within
   2.5 m of its exit door it goes out ([[#A dungeon]]). None is offered while a menu is up or the player lies dead, past
