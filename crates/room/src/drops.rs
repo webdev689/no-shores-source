@@ -171,6 +171,7 @@ impl Room {
                 };
             if taken {
                 found.gear_changed = true;
+                found.character.boxes_taken += u32::from(drop.what == Dropped::AmmoBox);
                 found.fighter = found.armed(found.fighter);
             } else {
                 kept.push(drop);

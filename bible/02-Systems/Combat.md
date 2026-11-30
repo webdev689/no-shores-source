@@ -208,12 +208,12 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
   ([[Aiming, the Figure Faces Straight Ahead]]). A fresh pull fires onto the aim's mark, the point under its player's
   crosshair, an arrow laid for its fall; with no mark, along the look, and with one inside the fighter's own
   round across the ground (looking straight down at its feet), down onto it along the look's bearing. A player's
-  quick shot strikes three fifths of its weapon's damage (`QUICK_POWER`), so every Ranged weapon's quick shots strike
-  less a second than any Melee loadout's blows; an aimed shot strikes twice a quick one: a crossbow's or a gun's at
-  once, a bow's by its draw, from a quick shot's power at none to twice it at a full second
-  ([[Ranged Picks Off and Melee Kills, After Vermintide]]). A foe's shot, quick or drawn, strikes the weapon's whole
-  damage times its might. A player's bow strikes two thirds of the bow's damage before those shares, quick or aimed
-  (`PLAYER_BOW`): its quick shots
+  quick shot strikes three fifths of its weapon's damage (`QUICK_POWER`), so without perks every Ranged weapon's quick
+  shots strike less a second than any Melee loadout's blows; an aimed shot strikes twice a quick one: a crossbow's or a
+  gun's at once, a bow's by its draw, from a quick shot's power at none to twice it at a full second
+  ([[Ranged Picks Off and Melee Kills, After Vermintide]]). A foe's drawn shot strikes the weapon's whole damage
+  times its might (a ball two thirds of it, below). A player's bow strikes two thirds of the bow's damage before those
+  shares, quick or aimed (`PLAYER_BOW`): its quick shots
   come every 0.6 s and would otherwise outstrike every gun. Letting the aim go lowers the weapon
   unfired.
 - **In flight.** An arrow flies at 45 m/s and a bolt at 55, each falling 6 m/s² as it flies, until a block, the

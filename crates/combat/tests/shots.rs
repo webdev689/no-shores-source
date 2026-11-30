@@ -100,7 +100,7 @@ fn a_foe_archers_drawn_arrow_strikes_as_a_quick_shot() {
     let (drawn, _) = run(foe, asking(0.0, AIMING), 61, None);
     assert!(matches!(drawn.action, Action::Draw { elapsed } if elapsed == DRAW_FULL), "{:?}", drawn.action);
     let (_, happenings) = run(drawn, asking(0.0, CombatInput { shoot: true, ..AIMING }), 1, None);
-    assert!((only_shot(&happenings).1.damage - 18.0).abs() < 1e-9, "the bow's 18, never half again");
+    assert!((only_shot(&happenings).1.damage - 18.0).abs() < 1e-9, "the bow's 18, never more");
     let mighty = Fighter { might: 1.5, ..drawn };
     let (_, happenings) = run(mighty, asking(0.0, CombatInput { shoot: true, ..AIMING }), 1, None);
     assert!((only_shot(&happenings).1.damage - 27.0).abs() < 1e-9, "times its might, as its blows are");

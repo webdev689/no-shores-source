@@ -307,6 +307,8 @@ table Gear {
   title: ubyte;
   triumphs: [uint];
   collected: [string];
+  // The Ammo boxes they have walked over and taken in this room, which their page plays the ammo pickup by.
+  boxes_taken: uint;
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

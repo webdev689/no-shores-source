@@ -172,6 +172,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         title: gear::triumphs::number_of(&character.title).map_or(0, |number| number.saturating_add(1)),
         triumphs,
         collected,
+        boxes_taken: character.boxes_taken,
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);

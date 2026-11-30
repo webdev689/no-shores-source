@@ -502,7 +502,7 @@ async function start(): Promise<void> {
       foes: foes.placed,
       ground: { blocks: STOOD, wooden: WOODEN },
       landed: dropped.landed,
-      boxTaken: dropsShown.boxTaken(gear?.drops ?? [], [body.x, body.y, body.z], gear?.ammoShare ?? null),
+      boxesTaken: gear?.boxesTaken ?? null,
     });
     effects.showEdges();
     scene.setMarks(marks);

@@ -152,6 +152,7 @@ fn a_players_own_gear_crosses_whole_with_every_column_spelled_out() {
     assert!(message.snapshot().is_none() && message.joined().is_none());
     assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 6, 0, true));
     assert_eq!((gear.ammo(), gear.ammo_most(), gear.ammo_share()), (0, 0, 0.5), "no Ranged worn, half kept");
+    assert_eq!(gear.boxes_taken(), 0, "a box lying is not one taken");
     assert_eq!(gear.spent().map(|spent| spent.iter().collect::<Vec<_>>()), Some(vec![0]));
     assert_eq!(gear.resources().map(|resources| resources.get(4)), Some(3), "three gathered");
     let items: Vec<_> = gear.items().expect("items").iter().collect();

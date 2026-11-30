@@ -1366,8 +1366,8 @@ chosen by pure rules (`combat/worldCues.ts`):
   Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
-  (the ammo pickup, as a box the player's feet reached goes while the ammunition kept rises, so no perk, grant or
-  rejoin plays it: [[Ranged Picks Off and Melee Kills, After Vermintide]]), a
+  (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],
+  "Drops"), a
   foe turning alert, and the player standing again. A drink's heal plays the same sound as standing again, as the
   health comes: there is no drinking sound.
 

@@ -212,6 +212,8 @@ fn a_kills_drops_are_thrown_out_in_a_fan_toward_the_player_and_taken_at_rest() {
         room.tick();
     }
     assert_eq!(lying(&room, player, Dropped::AmmoBox), 1, "full, the box stays where it lies");
+    let taken = room.player(player).expect("in").character.boxes_taken;
+    assert_eq!(taken, 1, "the box taken counted, the one left lying not");
 }
 
 #[test]
@@ -256,6 +258,7 @@ fn a_player_walking_over_a_kills_ammo_box_takes_it_and_their_bow_holds_its_shots
     assert_eq!(lying(&room, player, Dropped::AmmoBox), 0, "taken");
     assert_eq!(found.character.ammo, gear::ammo::BOX_SHARE, "a quarter back");
     assert_eq!(found.fighter.ammo, Some(7), "the bow holds a quarter of its 30, seven and a half read as seven");
+    assert_eq!(found.character.boxes_taken, 1, "counted for the page's pickup sound");
 }
 
 #[test]

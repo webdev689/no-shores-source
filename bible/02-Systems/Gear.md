@@ -247,16 +247,16 @@ number is one of [[Gear as Claude Shapes It]].
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
   damage (a pair's at its pair's share), blows a second, how far the blow reaches from the feet to a body's middle, the
-  poise it fills and the stamina a swing costs. A Ranged one's: a quick shot's damage (a bow's two thirds) and a full
-  draw's, shots a second (the tick a reload ends begins nothing, so the next shot comes a tick after it; a pair of
-  pistolets fires twice, the left a brace's gap and a tick after the right, then reloads), the poise a shot fills (its
-  weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the
-  share of the pace kept aiming. How either is held: a hand free (the page says nothing of it), a shield, a pair, or
-  both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's body numbers, which armour shows: the
-  stamina back a second resting, a dodge's cost, the poise held before a stagger and a healing charge's share; a
-  weapon's with its finish's trims while it is drawn. The browser asks them of the room's module (`fighter_item_stats`),
-  as it predicts the player's fighter; an Atheric's intrinsic counts only at its catalogue entry's rarity, as the room
-  counts it.
+  poise it fills and the stamina a swing costs. A Ranged one's: a quick shot's damage (three fifths of its weapon's, a
+  bow's two fifths) and a full draw's, shots a second (the tick a reload ends begins nothing, so the next shot comes a
+  tick after it; a pair of pistolets fires twice, the left a brace's gap and a tick after the right, then reloads), the
+  poise a shot fills (its weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow or a bolt flies (a
+  ball at once) and the share of the pace kept aiming. How either is held: a hand free (the page says nothing of it), a
+  shield, a pair, or both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's body numbers, which
+  armour shows: the stamina back a second resting, a dodge's cost, the poise held before a stagger and a healing
+  charge's share; a weapon's with its finish's trims while it is drawn. The browser asks them of the room's module
+  (`fighter_item_stats`), as it predicts the player's fighter; an Atheric's intrinsic counts only at its catalogue
+  entry's rarity, as the room counts it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -527,7 +527,8 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   bounces), and is otherwise as any drop. An event's chest that lapses unopened, or is opened as its player leaves,
   puts its Vestige in the ten, else the vault, else on the ground.
 - **Taken.** Walking within 1.5 m of a piece at rest takes it: a Vestige while fewer than ten are carried, an item
-  while its slot's nine or the vault has room, a box while the ammunition is not full. A piece not taken stays two
+  while its slot's nine or the vault has room, a box while the ammunition is not full, counted for the player's page
+  to play the ammo pickup by (`Character::boxes_taken`, [[Interface]], "World sounds"). A piece not taken stays two
   minutes; then the room sends the player's gear again without it, so their page stops showing it, a Vestige among them
   goes to the mail, and an item is kept as an item found as itself is ("Items as themselves"), never lost. A Vestige or
   an item still lying as its player leaves the room goes the same way ("The mail"). An item flies and settles as a
@@ -983,6 +984,8 @@ Officers ashore fight beside their player, as DFO's crew companions did
 
 ## Limits
 
+- A character holds at most 50,000 Aurem (`AUREM_MOST`, [[Ranged Picks Off and Melee Kills, After Vermintide]]): what
+  would take it past is lost, a crate refund among it.
 - A loadout's traits work whichever of its hands strikes, and every trait worn counts once however many pieces give
   it. Until a drawn loadout's new trim reaches the browser, the player's own screen predicts them by the old one.
 - A swing's kill gives the stamina of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,

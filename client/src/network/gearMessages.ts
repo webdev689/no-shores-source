@@ -295,6 +295,8 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   /** What the Compendium counts found that no other list keeps: `item:<source>:<kind>` for a rolled piece from a place
    *  held at Magic or above, `named:<id>` for a named piece, `material:<name>` for a material once held. */
   readonly collected?: readonly string[];
+  /** The Ammo boxes they have walked over and taken in this room: a rise plays the ammo pickup. */
+  readonly boxesTaken?: number;
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
   /** The shots left in the Ranged loadout worn and its capacity (0 with none worn), and the share of a full capacity
@@ -506,6 +508,7 @@ export function gearOf(gear: Gear): GearState {
     ...(gear.title() > 0 ? { title: gear.title() - 1 } : {}),
     triumphs: Array.from(gear.triumphsArray() ?? []),
     collected: Array.from({ length: gear.collectedLength() }, (unused, index) => gear.collected(index)),
+    boxesTaken: gear.boxesTaken(),
     arts: artsOf(gear),
     ammo: gear.ammo(),
     ammoMost: gear.ammoMost(),

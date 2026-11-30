@@ -51,7 +51,8 @@ a crate refund that would take a player past the most Aurem held:
   kill giving back two shots, stays as the one exception.
 - **Half the shots:** a bow carries 30, a crossbow 15, a pistolet 12, a double pistolet 18, a thunderlock 8.
 - **A quick shot still seeks the locked foe**, and strikes less than it did ([[Combat]], "Shots").
-- **Every shot strikes a little less hard**, the same against every foe; an aimed one may still keep pace with a blade.
+- **Every shot strikes a little less hard**, the same against every foe, and a quick one much less; an aimed one may
+  still keep pace with a blade.
 - **An aimed shot strikes twice as hard as a quick one.**
 - **The most Aurem held is 50,000.**
 - **An Ammo box taken plays the ammo pickup** the crate played ([[Interface]], "World sounds").
@@ -62,11 +63,11 @@ a crate refund that would take a player past the most Aurem held:
 
 | Call | Choice | Why |
 |---|---|---|
-| A quick shot | Strikes three fifths of what it did: a bow's 7.2, a crossbow's 15.6, a pistolet's 18, a double pistolet's 15.3 each, a thunderlock's 27 | Every Ranged weapon's quick shots then strike less a second than any Melee loadout's blows, a dagger beside a shield's the least |
+| A quick shot | Strikes three fifths of what it did: a bow's 7.2, a crossbow's 15.6, a pistolet's 18, a double pistolet's 15.3 each, a thunderlock's 27 | Without perks, every Ranged weapon's quick shots then strike less a second than any Melee loadout's blows, a dagger beside a shield's the least |
 | An aimed shot | The owner's twice a quick one, a fifth less than before: a bow's full draw 14.4, a crossbow's 31.2, a pistolet's 36, a double pistolet's 30.6 each, a thunderlock's 54 | An aimed crossbow or gun strikes about what a sword does a second, a thunderlock about a two-handed blade, at half pace and with 8 shots |
 | The swap's time | Stays 0.4 s: a trigger pulled in it fires as it ends | A shot at the instant of the swap would stack a blade's blow and a gun's shot with no gap between, against "the blade does most of the killing" |
-| When a swing is cut | On its blow's tick, hit or miss, by any swap (the other loadout, a weapon put away, the Lodestone taken up), and a swap asked in the wind-up begins as the blow lands | As the guard and the dodge cut it; "lands" read as the guard reads it |
-| The pickup sound | Plays when a box the player's feet reached is gone as the ammunition rises | Encore's shots, the Test Ground's grant and a rejoin's first gear raise it too, and none is a box walked over |
+| When a swing is cut | On the tick after its blow, hit or miss, by any swap (the other loadout, a weapon put away, the Lodestone taken up), and a swap asked in the wind-up begins as the blow lands | As the guard and the dodge cut it; "lands" read as the guard reads it |
+| The pickup sound | Plays as the room's count of the boxes a player has walked over and taken rises, sent with their gear | The ammunition alone cannot tell: Encore and the Test Ground's grant raise it too, and a shot spent in the same tick hides a box's |
 | A Miniboss or a Boss | Drops its sure Ammo box, and nothing in the crate's place | The least change: boxes are the one way back |
 | The Weaponsmith | Sells weapons only: the Supplies row goes | Nothing is left in it |
 
@@ -74,7 +75,8 @@ Replaces in part [[Loot Drops Are Seen, and Ranged Weapons Carry Ammo]] (no Ammo
 [[Ranged Weapons Aim and Fire]] (an aimed shot twice a quick one), [[Arts and Loadouts as Claude Shapes Them]] (the
 capacities, the Ammo crate and a swap only at rest), [[Factions and Vendors as Claude Shapes Them]] (the Weaponsmith's
 crate), [[The Balance and Economy Pass as Claude Shapes It]] (a player's shots and the crate's price),
-[[Gear as Claude Shapes It]] (the most Aurem held), [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]],
+[[Gear as Claude Shapes It]] and [[The Ships at the Harbourmaster as Claude Shapes Them]] (the most Aurem held),
+[[Drops Are Larger and Brighter, and Weapons Lie on the Ground]],
 [[Vestiges Are project-final's Crystals, and Physical Pictures Are Baked]],
 [[The Balance Pass Goes Halfway Back, and Loot Follows Destiny 1's Order]] and [[The Text Pass as Claude Makes It]]
 (each, the Ammo crate).
