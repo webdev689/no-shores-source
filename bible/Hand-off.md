@@ -17,7 +17,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #301 Dungeon secrets, breakables, homes and the cabin, and textured props (draft)
 - #311 Unique furniture across the game, a furniture keeper in Overlook, and a Compendium tab (draft)
-- #319 Dialogue, lore and flavour text read as people wrote them
 
 ## Built
 
@@ -205,11 +204,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   deployed room: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the Tithe's
   dig, Hask's phases, Thule's orders, the Test Room's three walks. Left:
   - The owner's walk in the Test Room and word to ship it live (under Waiting on the owner).
-  - The owner's ask in [[Dialogue Never Reads as if AI Wrote It]], a comprehensive pass on all dialogue, lore and
-    flavour text: done in #319, open for the owner's read; the felids' and anoles' origins a mystery, the owner's
-    answer recorded and shown there in two touches.
-  - The kit's hooks are copied once, at a session's start: a merge of `main` that changes them leaves the session on
-    the old ones (observation 0418, its fix the owner's to agree).
+- **The dialogue, lore and flavour pass (#319, merged on the owner's yes)**, the owner's ask in
+  [[Dialogue Never Reads as if AI Wrote It]]: tested offline only, not read in the game, the Compendium or on a hover
+  card. The felids' and anoles' origins are a mystery ([[Where Felid and Anole Came From Is a Mystery]]), shown in two
+  touches; the races' lore holds no more than that yet.
+- **The kit's hooks follow `main`** ([[Kit Hooks Follow Main]]): post-merge and post-checkout lay them again from
+  `origin/main`. A session whose install predates this gets the two new git hooks only from its next install.
 - **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
   unchecked)**, on the owner's "Make the best and most detailed decisions"
   ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline

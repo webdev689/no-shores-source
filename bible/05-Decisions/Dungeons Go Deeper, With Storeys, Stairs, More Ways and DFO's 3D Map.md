@@ -25,7 +25,8 @@ status: in force
 - **Dungeons have floor layers**, one over another, joined by real staircases.
 - **More pathways, larger rooms, more varied layouts, and more reason to explore** a dungeon.
 - **DFO's 3D dungeon map comes over** into the dungeons ([[Pick List - Presentation and Tooling]], `src/ui/automap/`).
-- **Dungeon chests pay more.**
+- **Dungeon chests pay more.** (Replaced in part: of the island's resource a patrol zone's chest gives more,
+  [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]].)
 - **Blender is used where it is needed**, and the work is Claude's to shape ("make this your own"), researched in
   detail and built in full before it comes back to the owner. Claude's choices are in
   [[Dungeons as Claude Builds Them]], and the owner can change any of them.

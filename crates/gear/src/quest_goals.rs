@@ -75,6 +75,13 @@ pub type Foes = Vec<(String, String)>;
 #[serde(deny_unknown_fields)]
 pub struct Plain {}
 
+/// A resource node gathered: of the resource named by its id, or of any where none is.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Gathered {
+    pub resource: Option<String>,
+}
+
 /// Speaking with a keeper, by their counter's key.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -255,7 +262,7 @@ pub enum Goal {
     Pledge(Plain),
     Reach(Reach),
     Kill(Slay),
-    Gather(Plain),
+    Gather(Gathered),
     Cast(Spell),
     Sea(Beaten),
     Land(Landing),
@@ -506,7 +513,9 @@ impl Goal {
                 }
                 _ => false,
             },
-            Goal::Gather(_) => matches!(event, Event::Gather),
+            Goal::Gather(gather) => {
+                matches!(event, Event::Gather(resource) if gather.resource.as_deref().is_none_or(|wanted| wanted == *resource))
+            }
             Goal::Cast(cast) => matches!(event, Event::Cast(spell) if *spell == cast.spell),
             Goal::Sea(sea) => matches!(
                 event,

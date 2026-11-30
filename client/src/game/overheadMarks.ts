@@ -21,7 +21,6 @@ import { shapeSpot } from './townsfolk.ts';
 import type { NodeInfo } from './worldData.ts';
 import { LORE_PICTURE } from './compendium/loreArt.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
-import { STOCK_MOST } from './footGear.ts';
 import { puzzlePoints } from './quests/questBook.ts';
 
 type Point = readonly [number, number, number];
@@ -205,8 +204,7 @@ export function glassOver(
   dungeon: { readonly layout: DungeonLayout; readonly passage?: boolean } | null = null,
   portalOpen = false,
 ): Marked[] {
-  const resource = (index: number) => gear?.resources[index] ?? 0;
-  const nodes = (gear?.nodes ?? []).filter((node) => resource(node.resource) < STOCK_MOST);
+  const nodes = (gear?.nodes ?? []).filter((node) => !gear?.full?.includes(node.resource));
   const marked = [
     ...nodes.map(({ x, y }) => glassAt(x, y, floor(x, y), OVER_NODE_M)),
     ...(gear?.beacons ?? []).map(({ x, y }) => glassAt(x, y, floor(x, y), BEACON_TOP_M)),

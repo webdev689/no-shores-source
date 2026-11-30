@@ -512,11 +512,12 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   wall its furnishing kept clear (`stand_vault`), and no plain chest there; the hidden vault's chest is the best a
   dungeon holds, refused and sent to no page while every wall of its room stands, as is any container searchable in it.
   Each draw rolls on a lane of its own, wider than the most chests a dungeon stands. A dungeon's chest pays more than a
-  patrol's, a vault's the most ([[Gear]], "A find"). Each player's gear counts the chests they have opened of all it
-  stands, and the screen names them under the place's name ("Chests 2 of 5"). It makes one of its props of the holding
-  families in four searchable, 16 at most, none in a seal's room nor one that rock and solids leave no body room to
-  stand beside. All are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each
-  player opens each once, as a patrol's ([[Server]], "Chests and containers").
+  patrol's, a vault's the most, but of the island's resource less, half what it held ([[Gear]], "A find";
+  [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). Each player's gear counts
+  the chests they have opened of all it stands, and the screen names them under the place's name ("Chests 2 of 5"). It
+  makes one of its props of the holding families in four searchable, 16 at most, none in a seal's room nor one that rock
+  and solids leave no body room to stand beside. All are drawn again as the cache shuts, when the end foe stands again,
+  never at an Abyss wipe. Each player opens each once, as a patrol's ([[Server]], "Chests and containers").
 - **The hidden vault's walls** (`breakables.rs`): solids of the room's ground after the Forge's boxes, so a body, a
   shot and a look stop at them, and the navmesh is baked with them standing. Any player's hit breaks one: a swing
   whose stroke reaches its face nearest them, a shot stopping within 0.15 m of it, and each Art that strikes (an orb

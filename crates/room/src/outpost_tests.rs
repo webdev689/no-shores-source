@@ -108,17 +108,18 @@ fn the_island_s_own_resource_is_its_continent_s() {
 #[test]
 fn a_take_asks_only_for_room_held_and_gives_what_the_stores_gave() {
     let (mut room, player) = outpost();
-    room.players.get_mut(&player).expect("in").character.materials.ship.iron = 195;
+    let most = gear::character::STOCK_MOST;
+    room.players.get_mut(&player).expect("in").character.materials.ship.iron = most - 5;
     assert_eq!(ask(&mut room, player, OutpostAsk::Take { slot: 2, count: 20 }), PENDING);
     let errand = room.outpost_errands().remove(0);
     assert_eq!(errand.what, What::Take { stuff: Material::Ship(ShipMaterial::Iron), amount: 5 });
     room.outpost_answered(errand.id, Some(4));
-    assert_eq!((room.players[&player].character.materials.ship.iron, room.players[&player].answer), (199, 0));
+    assert_eq!((room.players[&player].character.materials.ship.iron, room.players[&player].answer), (most - 1, 0));
     ask(&mut room, player, OutpostAsk::Take { slot: 1, count: 3 });
     let errand = room.outpost_errands().remove(0);
     room.outpost_answered(errand.id, Some(0));
     assert_eq!(room.players[&player].answer, answer_code(Err(Refusal::StoresEmpty)));
-    room.players.get_mut(&player).expect("in").character.materials.ship.iron = gear::character::STOCK_MOST;
+    room.players.get_mut(&player).expect("in").character.materials.ship.iron = most;
     assert_eq!(ask(&mut room, player, OutpostAsk::Take { slot: 2, count: 3 }), STOCK_FULL);
 }
 

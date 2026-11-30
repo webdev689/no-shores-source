@@ -154,7 +154,13 @@ number is one of [[Gear as Claude Shapes It]].
   gathered at its island's nodes, each drawn as the forge's picture of the resource
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
   one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]).
+  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). A character
+  carries at most 999 of each resource, as of every material
+  ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]); full, they gather no
+  more of it, unless a gather still counts toward a quest's
+  goal, a bounty, a guild bounty or a patrol task they hold, when the node is worked and counted and what the stock
+  cannot hold is lost. The room says which resources they are full of (`Room::full_of`), and the page offers and marks
+  no node of those ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **A kill's pay.** XP and Aurem are the foe's kind's as a Major at level 5 (Skirmisher 80 and 7, Archer 85 and 7,
   Swordsman 95 and 7, Brute 110 and 8, Captain 120 and 8), times its rank's health against a Major's (Minor 0.6,
   Elite 2.2, Miniboss 4, Boss 7; `rewards::RANK_PAY`), times (5 + its level) ÷ 10, times the voyage's tier. The kinds
@@ -281,17 +287,18 @@ number is one of [[Gear as Claude Shapes It]].
   cache").
 - **A find** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], `gear::finds`): a chest
   opened in a patrol pays 30 Aurem at level 5, grown with the level as a kill's worth is, 2 to 4 of the island's
-  resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 3 to 5 of the
+  resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 1 to 3 of the
   resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's vault's chest 150
-  Aurem, 4 to 6 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
-  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 5 to 7 of the resource, a sure Vestige
+  Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
+  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure Vestige
   coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
   smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
-  a Minor's Vestige; a
-  container searched 8 Aurem, one of the resource one time in two and a
-  Vestige one time in twenty, coloured as a Minor's. A harder voyage raises the Aurem and the chances of a Vestige and
-  an item by its reward, as a kill's. None pays XP or Essence. It is of the island's band's middle, raised by
-  the room's seas, and a full stock takes none of the resource while the rest is paid
+  a Minor's Vestige; a container searched 8 Aurem, one of the resource one time in two (one time in
+  four in a dungeon, `DUNGEON_SEARCH`) and a Vestige one time in twenty, coloured as a Minor's. A dungeon's finds hold
+  half the island's resource they held, so a dungeon run again is no easy farm of it
+  ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
+  the Aurem and the chances of a Vestige and an item by its reward, as a kill's. None pays XP or Essence. It is of the
+  island's band's middle, raised by the room's seas, and a full stock takes none of the resource while the rest is paid
   ([[Chests and Searchable Containers as Claude Builds Them]]). A chest's Vestige is poured out of it ("Drops",
   below); a container's is thrown to the searcher's feet.
 - **Asks.** Wearing, taking off, buying and choosing nodes, dismantling, identifying, feeding Fruit, and the vault;
