@@ -5,6 +5,7 @@ import type { LaidRun } from '../../layout/layouts.ts';
 import { HOLDING_LAMP, HOLDING_RELIQUARY } from '../../network/passageMessages.ts';
 import type { PassagePlan, PassageWeb } from '../../rules/passageRules.ts';
 import type { NodeInfo } from '../worldData.ts';
+import { reachesStanding } from '../reach.ts';
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 
 /** How near a mouth's middle, and a dead lamp or the lamp, a player stands to use it, metres. */
@@ -43,15 +44,19 @@ export function onwardAt(plan: PassagePlan, x: number, y: number): number | null
 }
 
 /** What a player at (x, y) of a zone holds E at: the lamp, a dead lamp by its number, or the reliquary; null with
- *  none near. */
+ *  none near. Where their feet's height `feet` is said, only one reached as the room judges it (`reach.ts`). */
 export function holdAt(
   plan: PassagePlan,
   x: number,
   y: number,
+  feet?: number,
 ): { readonly lamp: true } | { readonly kindle: number } | { readonly reliquary: true } | null {
   const held = ['lamp', 'kindle', 'reliquary'];
   const piece = plan.pieces.find(
-    (each) => held.includes(each.kind) && near([each.at[0], each.at[1]], x, y, HOLD_REACH_M),
+    (each) =>
+      held.includes(each.kind) &&
+      near([each.at[0], each.at[1]], x, y, HOLD_REACH_M) &&
+      (feet === undefined || reachesStanding([x, y, feet], [each.at[0], each.at[1], each.at[2]])),
   );
   if (!piece) return null;
   if (piece.kind === 'reliquary') return { reliquary: true };
