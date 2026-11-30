@@ -317,7 +317,9 @@ third person, the forge's figure and the first person's hands, and the Test Grou
 - **A social space's people** (`PlazaLife`, `life/`): its keepers stand behind their counters and at their stalls and
   work, and its townsfolk walk the plan's ways (the city crate's `life`) from post to post, looking out, browsing,
   drinking, talking or carrying, keeping to the right; each keeps a routine laid on the world clock from the plan and a
-  seed, so every browser and every visit has the same people in the same places. Each walk is found by A* over the ways;
+  seed, so every browser and every visit has the same people in the same places. Each wears any hair style their body
+  has in any of the twelve colours, a man bearded half the time, an Anole none
+  ([[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]). Each walk is found by A* over the ways;
   the walk's frames go at the pace they stroll, each in a step of its own. Each walker stands on the ground, or on the
   highest top under them whose underside is within a step of the floor so far, climbed in turn (`floorOver`): a
   podium or a landing, never a roof over them; it is found again only once they have walked a step. Shape, the

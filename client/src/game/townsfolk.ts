@@ -6,6 +6,7 @@
 import type { Dress, Race } from '../player/dressing.ts';
 import type { Outfit } from '../forge/outfit.ts';
 import { MIDDLE_SHADE } from '../forge/skins.ts';
+import { BEARDS, HAIR_COLOURS, hairStylesOf } from './prologue/look.ts';
 import { KEEPERS, keeperOf } from './keepers.ts';
 import { seeded } from './life/seeded.ts';
 import { TownLife } from './life/townLife.ts';
@@ -88,14 +89,14 @@ export function plazaPoint({ middle, seaward }: PlazaFrame, toward: number, acro
   return [middle[0] + seaward[0] * toward - seaward[1] * across, middle[1] + seaward[1] * toward + seaward[0] * across];
 }
 
-const outfit = (garments: string[], dyes: Record<string, string>, armour: Outfit['armour'] = {}): Outfit => ({
-  armour,
+const outfit = (garments: string[], dyes: Record<string, string>, hair: Outfit['hair']): Outfit => ({
+  armour: {},
   garments,
   dyes,
   right: null,
   left: null,
   drawn: false,
-  hair: { style: 'crop', colour: 'brown' },
+  hair,
 });
 
 /** The townsfolk's clothes by body, worn in turn and dyed in turn: only garments the forge draws on that body in
@@ -125,12 +126,17 @@ export function dressOf(index: number, random: () => number): Dress {
   const garments = [...(worn[Math.floor(index / 2) % worn.length] ?? [])];
   const dyes = Object.fromEntries(garments.map((garment) => [garment, DYES[Math.floor(random() * DYES.length)]]));
   const tone = random();
+  // Any style their body has and any colour, a man bearded half the time; an Anole has no hair, as a player's has none.
+  const pick = <Kind>(from: readonly Kind[]) => from[Math.floor(random() * from.length)];
+  const style = pick(hairStylesOf(body)) ?? 'crop';
+  const colour = pick(HAIR_COLOURS) ?? 'brown';
+  const beard = body === 'male' && random() < 0.5 ? (pick(BEARDS) ?? null) : null;
   // A Felid or an Anole is drawn in its race's own colours, its middle shade; only a Human's skin is varied.
   return {
     body,
     race,
     tone: race === 'human' ? tone : MIDDLE_SHADE,
-    outfit: outfit(garments, dyes as Record<string, string>),
+    outfit: outfit(garments, dyes as Record<string, string>, race === 'anole' ? null : { style, colour, beard }),
   };
 }
 

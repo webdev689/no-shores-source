@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
 - [[Every Figure With Hair Wears One Standard Brow]]
 - [[Character Creation Gains Skyrim's Hair, Beards and Brows]]
 - [[A Player's Feedback Is Claude's to Act On, in Full]]
