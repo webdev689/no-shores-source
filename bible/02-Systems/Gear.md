@@ -231,8 +231,8 @@ number is one of [[Gear as Claude Shapes It]].
   [[The Set Names Stand as Claude Drafted Them]]). Every rolled armour piece and weapon is named
   by its set and its kind's word: "Portwatch Helm", "Wreckborn Sword and Shield" (`itemName`). Its set is the one its
   look is drawn in, before the forge's fallbacks: each look of each content carries its set's name in
-  `content/gear/looks.json` (an armour set and the weapon metal of one look share it, the Breach's daedric is the
-  Lattice); a Normal piece, and a Magic one drawn as clothes, is Homespun. Each kind's word is in
+  `content/gear/looks.json` (an armour set and the weapon metal of one look share it, the Abyss's daedric is the
+  Abyssal); a Normal piece, and a Magic one drawn as clothes, is Homespun. Each kind's word is in
   `content/gear/rolled.json` (a weapon's as the game words its kind, "Twin Daggers", "Brace of Pistolets"; armour
   Helm, Hauberk, Gauntlets, Greaves). A faction's pieces are named in `content/gear/items.json` by its faction's set:
   Stormcaller, Lamplighter, Veiled. An Atheric keeps its own name, and so does any other named piece. The named
@@ -898,8 +898,9 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   dungeon, an Elite Dungeon and an Abyss Dungeon is wholly above the one before, a sea dungeon's apart: the world
   leather, the thieves', chain, iron and steel, in iron and steel; a dungeon the knights' and silver, in silver; a sea
   dungeon elven and dwarven, in elven and dwarven; an Elite Dungeon orcish and mithril, in orcish and mithril; an Abyss
-  Dungeon adamantium and ebony, in adamantium and ebony; a Breach daedric, in daedric; a faction its guild set. No
-  armour set is two contents'; a faction's weapons share a metal with another content's but wear their faction's colour.
+  Dungeon adamantium, ebony and daedric, in the same; a Breach the Lattice's, in the Lattice's; a faction its guild set.
+  No armour set is two contents'; a faction's weapons share a metal with another content's but wear their faction's
+  colour.
 - **Magic** pieces are light armour or clothes by the sixths of their look roll (`numberOf`): the head and arms its
   content's lightest sets (the world's leather or the thieves', another content's first), the torso and legs clothes (a
   shirt with a tunic or vest over it, breeches, trousers or a skirt, and tall boots or shoes, in brighter dyes) or those
@@ -914,13 +915,15 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   Rare does; another content's drops at its own
   levels (an Abyss Dungeon's all at 20), so its set is chosen by its look roll alone, and each of its sets is seen at
   every level it drops. A named piece wears the set written on it in `content/gear/items.json` (`look`), one of
-  its own content's (a test holds every one to it). Daedric's
-  armour and weapons are to give way to the Lattice's own, on hold for now
-  ([[The Lattice's Armour and Weapons Take Daedric's Place]]). A faction's armour is its guild's set instead, in the
-  faction's own colour over any dye ([[Factions]], "Its own colour"). A torso wears its set's cuirass, with its
-  pauldrons where the forge draws them (chain has none); the legs wear its greaves and boots. A set the forge does not
-  draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of every set by worth
-  (leather to daedric); a faction's straight to the ladder.
+  its own content's (a test holds every one to it). A Breach's
+  pieces wear the Lattice's own armour and weapons, and Daedric's drop in the Abyss Dungeons as Abyssal
+  ([[The Lattice's Armour and Weapons Take Daedric's Place]],
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]); until the forge publishes the
+  Lattice's, they fall to daedric as any set not drawn falls. A faction's armour is its guild's
+  set instead, in the faction's own colour over any dye ([[Factions]], "Its own colour"). A torso wears its set's
+  cuirass, with its pauldrons where the forge draws them (chain has none); the legs wear its greaves and boots. A set
+  the forge does not draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of
+  every set by worth (leather to the Lattice's); a faction's straight to the ladder.
 - **The cloak** is a casual cloak, or a formal one from Rare up, in the rarity's dye; a faction's cape is the formal
   cloak in its faction's rank-2 dye whatever its rarity, laid on its greys as any garment dye is. It hangs from the
   neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a mace, a warhammer
@@ -937,8 +940,8 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   written on it; a faction's weapon its faction's metal and colour, its shield and bow their make by its name. A metal
   the forge does not draw for a kind (a crossbow past mithril) falls to the nearest of its content's that it does, then
   to the nearest on the metals by worth (iron, steel, silver, elven, dwarven, orcish, mithril, adamantium, ebony,
-  daedric); a faction's and a Normal one's straight to the metals by worth. The figure, the other players, first person
-  and the item pictures all draw the same layers.
+  daedric, the Lattice's); a faction's and a Normal one's straight to the metals by worth. The figure, the other
+  players, first person and the item pictures all draw the same layers.
 - **Cosmetics** ("Cosmetics", above) ride the dress (`Outfit.dye`, `coat`, `barding`), so every player sees them. A
   dye's four colours are laid as a 16-step ramp (`rampOf`: its anchors at steps 0, 5, 10 and 15) and snapped once to the
   game's palette where it is made, so the figure, first person, the Appearance tiles and the keepers' swatches draw the

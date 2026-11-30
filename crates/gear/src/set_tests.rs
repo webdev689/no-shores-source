@@ -111,7 +111,8 @@ fn every_look_of_every_content_carries_a_set_name_and_none_is_a_metals() {
             }
         }
     }
-    assert_eq!(table["sources"][Source::Breach as usize]["sets"]["daedric"], "Lattice");
+    assert_eq!(table["sources"][Source::Breach as usize]["sets"]["lattice"], "Lattice");
+    assert_eq!(table["sources"][Source::Abyss as usize]["sets"]["daedric"], "Abyssal");
 }
 
 #[test]
