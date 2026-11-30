@@ -140,7 +140,12 @@ The story is walked as a second lane beside the house's road, from the pledge
 ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]];
 Claude's calls in [[Mission 1 as Claude Builds It]], "The story beside the road"). A quest with `"story": true` is the
 story's: the story quest walked is the first in the file of the story's not done whose `after` are all done, once the
-player has pledged to any house; before the pledge there is none. The road's lane never walks a story quest. Both lanes
+player has pledged to any house; before the pledge there is none. A story quest with a goal at the mouth or in the run
+of a mission not yet live (`"live": false` in content/quests/missions.json, `missions::live_for`) is walked by the
+test character alone (`Character::testing`, set by `max_test` and written only when set), so players see none of it
+until the mission ships ([[Mission 1 Plays in the Test Room Before It Ships Live]]): no call, no tile, no card; the
+mouth of such a mission is held back from every room but a test room (`unshipped`), and its run opens only as a test
+run (`roomNames.ts`). The road's lane never walks a story quest. Both lanes
 are told of everything the player does, so one kill may count for the road and the story at once, and a keeper's word
 is answered when a talk goal of either asks it.
 

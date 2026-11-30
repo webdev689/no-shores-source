@@ -287,7 +287,7 @@ impl Character {
         let done = |id: &String| self.quests.roads.get(id).is_some_and(|road| road.done);
         let ours = |quest: &QuestDef| match lane {
             Lane::Road => quest.faction == faction && !quest.story,
-            Lane::Story => faction != 0 && quest.story,
+            Lane::Story => faction != 0 && quest.story && (self.testing || crate::missions::live_for(quest)),
         };
         let quests = &defs.quests;
         quests.iter().position(|quest| ours(quest) && !done(&quest.id) && quest.after.iter().all(done))

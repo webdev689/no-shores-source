@@ -37,9 +37,11 @@ fn story_defs() -> &'static QuestsDef {
     quests_with(&[quest.to_string()])
 }
 
-/// A character pledged with every road done, so the test's story alone is walked.
+/// A character pledged with every road done, so the test's story alone is walked; walked as the test character walks
+/// it, as the first mission is not yet live.
 fn on_the_story(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
+    character.testing = true;
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
@@ -304,12 +306,17 @@ fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three
 }
 
 #[test]
-fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose_door_is_a_quest_place() {
+fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose_door_is_a_quest_place_held_back_from_players_until_live()
+ {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
     let section = Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
     room.start_patrol("saltgrass-downs", 2, &[]);
     let def = mission("mission-1").unwrap();
+    assert!(!def.live, "the first mission is not yet live");
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its mouth held back from players");
+    assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "and its door is no place of theirs");
+    room.make_test();
     assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 1, "each dungeon's entrance, then the mouth");
     let mouth = room.entrances()[dungeon::PER_PATROL];
     let caverns = dungeon::style_of("caverns").unwrap();
@@ -321,6 +328,7 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
     }
     let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
     elsewhere.start_patrol("highwater-fells", 2, &[]);
+    elsewhere.make_test();
     assert_eq!(elsewhere.entrances().len(), dungeon::PER_PATROL, "a zone with no mission lays no mouth");
 }
 
@@ -343,6 +351,8 @@ fn the_files_story_walks_down_the_run_to_hasks_fall_which_pours_no_cache_and_lea
     let defs = gear::quests::quests();
     let story = defs.quests.iter().position(|quest| quest.id == "under-the-downs").expect("the file's story");
     let mut character = Character::starting();
+    // The first mission is not yet live: its story is walked as the test character walks it.
+    character.testing = true;
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
@@ -458,4 +468,25 @@ fn hask_is_posted_at_the_pits_kerb_across_it_from_the_chambers_way_in() {
     assert!(off > 0.3 && off < 1.6, "beside the kerb, {off} m off it");
     let across = (x - middle[0]) * (doorway[0] - middle[0]) + (y - middle[1]) * (doorway[1] - middle[1]);
     assert!(across < 0.0, "across the pit from the way in: at ({x}, {y}), the doorway {doorway:?}");
+}
+
+#[test]
+fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mission_s_launch() {
+    let defs = gear::quests::quests();
+    let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
+    let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
+    let section = Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false };
+    let mut room = Room::node(Floor::Flat, Vec::new(), section);
+    room.start_patrol("saltgrass-downs", 2, &[]);
+    room.make_test();
+    room.set_test_story(1);
+    let tester = room.join().expect("in");
+    let character = &room.player(tester).expect("in").character;
+    assert_ne!(character.allegiance.pledge, 0, "pledged, so the story is walked");
+    assert_eq!(character.now_in(defs, Lane::Story), Some((story, 1)), "at the way down");
+    let mut plain = run();
+    plain.make_test();
+    let unstoried = plain.join().expect("in");
+    let walked = plain.player(unstoried).expect("in").character.now_in(defs, Lane::Story);
+    assert!(walked.is_none_or(|(_, task)| task == 0), "a test room with no story task leaves the story at its start");
 }

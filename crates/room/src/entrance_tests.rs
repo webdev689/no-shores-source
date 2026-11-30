@@ -12,7 +12,8 @@ fn ring() -> Vec<[f64; 2]> {
     vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]
 }
 const SPAWNS: [[f64; 2]; 2] = [[-700.0, 700.0], [700.0, -700.0]];
-/// The Downs' entrances: its dungeons', then its first mission's mouth (`mission_tests.rs`).
+/// The Downs' entrances: its dungeons', then its first mission's mouth (`mission_tests.rs`), as a test room lays it
+/// while the mission is not yet live.
 const LAID: usize = dungeon::PER_PATROL + 1;
 /// Its layout's twelve resource places.
 const PLACES: [[f64; 2]; 12] = [
@@ -33,6 +34,7 @@ const PLACES: [[f64; 2]; 12] = [
 fn patrol(floor: Floor) -> Room {
     let mut room = Room::node(floor, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
     room.start_patrol("saltgrass-downs", 2, &PLACES);
+    room.make_test();
     room
 }
 
@@ -258,6 +260,7 @@ fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
     room.set_landings(&[ZONE]);
     room.set_beacons(vec![BEACON]);
     room.start_patrol("saltgrass-downs", 2, &PLACES);
+    room.make_test();
     room
 }
 
@@ -303,6 +306,7 @@ fn an_entrances_facade_stands_clear_of_every_box_round_its_door_up_to_its_height
         let mut room = Room::node(Floor::Flat, walls.clone(), section);
         room.set_paths(ways());
         room.start_patrol("saltgrass-downs", 2, &PLACES);
+        room.make_test();
         assert!(!room.entrances().is_empty());
         for entrance in room.entrances() {
             let ([x, y], _) = entrance.door();

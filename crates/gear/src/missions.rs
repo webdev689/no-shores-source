@@ -47,6 +47,9 @@ pub struct MissionDef {
     pub name: String,
     pub node: String,
     pub mouth: String,
+    /// Whether players walk it: one not yet live is laid, entered and walked in developers' test rooms alone.
+    #[serde(default)]
+    pub live: bool,
     /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
     pub landing: String,
     pub seed: u32,
@@ -65,10 +68,26 @@ impl MissionDef {
         format!("{}--{}", self.node, self.id)
     }
 
+    /// Whether a quest's goal is this mission's: at its mouth on its patrol zone, or in its run.
+    #[must_use]
+    pub fn holds(&self, goal: &crate::quests::Goal) -> bool {
+        let node = goal.node();
+        node == Some(self.run_node().as_str())
+            || (node == Some(self.node.as_str()) && goal.place() == Some(self.mouth.as_str()))
+    }
+
     /// Its places under ground in the order the way meets them: each fight's, then its boss's.
     pub fn places(&self) -> impl Iterator<Item = &str> {
         self.fights.iter().map(|fight| fight.place.as_str()).chain(core::iter::once(self.boss.place.as_str()))
     }
+}
+
+/// Whether players walk a quest: none of its goals is a mission's not yet live (`MissionDef::live`).
+#[must_use]
+pub fn live_for(quest: &crate::quests::QuestDef) -> bool {
+    let unshipped = || missions().missions.iter().filter(|mission| !mission.live);
+    let goals = || quest.tasks.iter().flat_map(|task| &task.goals);
+    !goals().any(|goal| unshipped().any(|mission| mission.holds(&goal.goal)))
 }
 
 /// The file as it reads.

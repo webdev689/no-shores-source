@@ -397,9 +397,11 @@ impl Room {
     /// Lays the mouths of the story missions under this patrol zone after its dungeons' entrances, each drawn as theirs
     /// are from its mission's id, clear of them all: each a cave mouth (its style's), its door a quest place by the
     /// mission's `mouth`, which a guard's kill goal stands at. A mouth the ground leaves no room for is never laid, and
-    /// neither is one after it, so each mouth keeps its number.
+    /// neither is one after it, so each mouth keeps its number; and one of a mission not yet live, and every one after
+    /// it, is held back until the room is a test room (`unshipped`).
     pub(crate) fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
         let Some(section) = self.section.clone() else { return };
+        let mut held = false;
         for mission in gear::missions::of_node(node) {
             let Some(style) = dungeon::style_of(&mission.style) else { return };
             let dry = |x: f64, y: f64| dry(&self.floor, x, y);
@@ -410,12 +412,14 @@ impl Room {
                 return;
             };
             let (door, _) = mouth.door();
-            self.entrances.push(mouth);
-            self.quests.places.push(gear::quests::Place {
-                name: mission.mouth.clone(),
-                at: door,
-                radius: MOUTH_REACH_M,
-            });
+            let place = gear::quests::Place { name: mission.mouth.clone(), at: door, radius: MOUTH_REACH_M };
+            held |= !mission.live && !self.test;
+            if held {
+                self.unshipped.push((mouth, place));
+            } else {
+                self.entrances.push(mouth);
+                self.quests.places.push(place);
+            }
         }
     }
 

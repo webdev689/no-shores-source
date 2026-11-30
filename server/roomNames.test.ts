@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COMPANY_MOST } from './accounts/companies.ts';
 import { ELITE_DUNGEONS } from './accounts/playlists.ts';
+import { MISSIONS } from '../client/src/game/missions.ts';
 import { roomName } from './joinRequest.ts';
 import { dayOf, regionAsk, regionDungeons } from './regionDungeons.ts';
 import {
@@ -603,7 +604,12 @@ test("a region's three dungeons each take a style of their own, and change with 
 });
 
 test('a story mission’s run names its patrol zone and its id before its instance, at Normal alone, and opens from its ask', () => {
-  const run = 'node-saltgrass-downs--mission-1--run-k3j4h5g6';
+  // A mission not yet live opens in developers' test rooms alone: its test run, named as its run but for its last part.
+  const live = MISSIONS.find((mission) => mission.id === 'mission-1')?.live === true;
+  const real = 'node-saltgrass-downs--mission-1--run-k3j4h5g6';
+  const run = live ? real : 'node-saltgrass-downs--mission-1--test-k3j4h5g6';
+  assert.equal(nodeRoom(real.slice('node-'.length)) !== null, live, 'players walk it once it is live, not before');
+  assert.equal(testRoom(run), !live);
   assert.deepEqual(nodeRoom(run.slice('node-'.length)), {
     id: 'saltgrass-downs',
     seas: 0,
@@ -613,6 +619,7 @@ test('a story mission’s run names its patrol zone and its id before its instan
     guild: null,
     breach: null,
     mission: 'mission-1',
+    ...(live ? {} : { test: true }),
   });
   assert.deepEqual(JSON.parse(runAsk(run, 29_919_420) ?? 'null'), {
     dungeon: { mission: 'mission-1' },
@@ -629,4 +636,35 @@ test('a story mission’s run names its patrol zone and its id before its instan
     'saltgrass-downs--mission-1--dungeon-0--run-k3j4h5g6',
   ])
     assert.equal(nodeRoom(other), null, `${other} is no mission’s run`);
+});
+
+test("a test copy on the story's way names the story's task its test character begins at: Overlook's, a mission's zone's or its run", () => {
+  const copy = {
+    seas: 0,
+    dungeon: null,
+    run: null,
+    playlist: null,
+    guild: null,
+    breach: null,
+    mission: null,
+    test: true,
+  };
+  assert.deepEqual(nodeRoom('overlook--story-0--test-k3j4h5g6'), { ...copy, id: 'overlook', story: 0 });
+  assert.deepEqual(nodeRoom('saltgrass-downs--story-1--test-k3j4h5g6'), { ...copy, id: 'saltgrass-downs', story: 1 });
+  assert.equal(testRoom('node-overlook--story-8--test-k3j4h5g6'), true, 'for developers alone');
+  assert.deepEqual(nodeRoom('saltgrass-downs--mission-1--story-1--test-k3j4h5g6'), {
+    ...copy,
+    id: 'saltgrass-downs',
+    run: 'k3j4h5g6',
+    mission: 'mission-1',
+    story: 1,
+  });
+  for (const other of [
+    'highwater-fells--story-1--test-k3j4h5g6',
+    'overlook--story-1',
+    'overlook--story-x--test-k3j4h5g6',
+    'saltgrass-downs--elite--story-1--test-k3j4h5g6',
+    'krakens-grotto--elite--playlist-12--story-1--test-k3j4h5g6',
+  ])
+    assert.equal(nodeRoom(other), null, `${other} is no copy on the story's way`);
 });

@@ -54,6 +54,11 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         let def = &quests().quests[key[0]];
         let file = nodes.iter().find(|file| file.id == *node).unwrap_or_else(|| panic!("{node} is baked"));
         let mut room = opened(file);
+        // A story whose mission is not yet live stands in a test room alone, walked by its test character.
+        let live = gear::missions::live_for(def);
+        if !live {
+            room.make_test();
+        }
         let place = room.quests.places.iter().find(|place| place.name == *name).cloned();
         let place = place.unwrap_or_else(|| panic!("{name} is a place of {node}"));
         let player = room.join().expect("a room with space");

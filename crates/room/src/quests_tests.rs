@@ -89,6 +89,8 @@ pub(crate) fn on_road(quest: usize, task: usize) -> Character {
     // The story is walked from the pledge to any house, beside the house's road.
     let story = quests().quests[quest].story;
     character.allegiance.pledge = if story { 1 } else { quests().quests[quest].faction };
+    // A story whose mission is not yet live is walked by the test character alone.
+    character.testing = story && !gear::missions::live_for(&quests().quests[quest]);
     character.quests.set_task(quest, task);
     let character = Character::from_json(&character.to_json()).expect("made whole");
     let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };

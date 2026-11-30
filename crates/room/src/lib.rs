@@ -238,6 +238,11 @@ pub struct Room {
     pub(crate) finds: finds::Finds,
     /// A patrol's dungeons' entrances, or an Elite Dungeon's node's one (`entrances.rs`).
     pub(crate) entrances: Vec<entrances::Entrance>,
+    /// The mouths of story missions not yet live, laid as a patrol starts but held back, each with its door's place,
+    /// until the room is made a test room (`test_room.rs`).
+    pub(crate) unshipped: Vec<(entrances::Entrance, gear::quests::Place)>,
+    /// The task of the file's story a test room's test character begins at, by its number (`test_room.rs`).
+    pub(crate) test_story: Option<usize>,
     /// What the gates know it as (`gear::gate`): none for a course, which no gate shuts.
     pub(crate) place: Option<gear::gate::Place>,
     /// A dungeon's run (`run.rs`): what its clear pays, its modifiers and its revives; none in any other room.
@@ -353,6 +358,8 @@ impl Room {
             gathered: std::collections::BTreeMap::new(),
             finds: finds::Finds::default(),
             entrances: Vec::new(),
+            unshipped: Vec::new(),
+            test_story: None,
             place: None,
             source: gear::Source::World,
             run: None,
@@ -425,7 +432,7 @@ impl Room {
     pub(crate) fn join_standing(&mut self, body: Body) -> PlayerId {
         let id = self.next_id();
         let character = if self.test {
-            gear::Character::max_test()
+            self.on_test_story(gear::Character::max_test())
         } else if self.is_test_ground() {
             gear::Character::test_grounds()
         } else {

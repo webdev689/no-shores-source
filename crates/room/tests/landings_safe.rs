@@ -85,7 +85,9 @@ fn off_ways(paths: &[Vec<[f64; 2]>], at: [f64; 2]) -> (f64, [f64; 2]) {
 fn a_patrol_zone_s_dungeon_entrances_stand_beside_its_ways_clear_of_them_and_of_every_box() {
     for node in nodes().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
-        let room = patrol_room(node);
+        let mut room = patrol_room(node);
+        // Laid as a test room lays them, so a mission not yet live is checked too.
+        room.make_test();
         let mouths = gear::missions::of_node(&node.id).count();
         let laid = room.entrances().len();
         assert_eq!(
@@ -143,7 +145,9 @@ fn each_missions_tile_lands_at_its_zones_landing_zone_nearest_its_mouth_as_the_r
     let nodes = nodes();
     for def in &gear::missions::missions().missions {
         let node = nodes.iter().find(|node| node.id == def.node).expect("the mission's patrol zone bakes");
-        let room = patrol_room(node);
+        let mut room = patrol_room(node);
+        // Laid as a test room lays it, so a mission not yet live is checked too.
+        room.make_test();
         let mouth = room.place(&def.mouth).unwrap_or_else(|| panic!("{}: its mouth laid", def.id)).at;
         let off = |at: [f64; 2]| libm::hypot(at[0] - mouth[0], at[1] - mouth[1]);
         let nearest = node.landings.iter().min_by(|one, other| off(one.at).total_cmp(&off(other.at)));

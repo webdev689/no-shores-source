@@ -175,6 +175,8 @@ fn a_mission_fight_cleared_in_its_run_meets_its_clear_goal_and_no_other_place_do
     let defs = quests_with(&[quest.to_string()]);
     assert_eq!(defs.problems(), Vec::<String>::new(), "a clear of a mission's own place reads");
     let mut character = pledged_past_the_roads(defs);
+    // The first mission is not yet live: its story is walked as the test character walks it.
+    character.testing = true;
     character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
     let elsewhere = Event::Cleared { node: "saltgrass-downs--mission-1", place: "The second post" };
     assert!(!character.tell_in(defs, &elsewhere), "another fight's clear counts for nothing");
@@ -199,6 +201,8 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
     let mut character = Character::starting();
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
     character.allegiance.pledge = 1;
+    // The first mission is not yet live: its story is walked as the test character walks it.
+    character.testing = true;
     assert_eq!(character.now_in(defs, Lane::Story), Some((story, 0)), "the story's first task from the pledge");
     character.speak_in(defs, STRANGER, SOCIAL).expect("the stranger heard");
     let downs = "saltgrass-downs";
@@ -227,4 +231,21 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
     assert!(character.xp > xp && character.materials.aurem >= aurem + 90, "its clear and its Aurem");
     let torso = |item: &crate::item::Item| item.kind == Kind::Torso && item.rarity == Rarity::Rare;
     assert_eq!(character.items.values().filter(|(item, _)| torso(item)).count(), 1, "its Rare torso");
+}
+
+#[test]
+fn a_story_whose_mission_is_not_live_is_walked_by_the_test_character_alone() {
+    let defs = crate::quests::quests();
+    let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
+    assert!(crate::missions::missions().missions.iter().any(|mission| !mission.live), "a mission not yet shipped");
+    let mut player = Character::starting();
+    player.quests = std::mem::take(&mut player.quests).kept_in(defs);
+    player.allegiance.pledge = 1;
+    assert_eq!(player.now_in(defs, Lane::Story), None, "a player walks no story whose mission is not live");
+    assert!(!player.tell_in(defs, &Event::Reach { node: "saltgrass-downs", place: "The cave mouth" }), "nor counts it");
+    let mut tester = Character::max_test();
+    tester.quests = std::mem::take(&mut tester.quests).kept_in(defs);
+    tester.allegiance.pledge = 1;
+    assert_eq!(tester.now_in(defs, Lane::Story), Some((story, 0)), "the test character walks it");
+    assert!(!serde_json::to_string(&player).expect("kept").contains("testing"), "a player's save never says testing");
 }
