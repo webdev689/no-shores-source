@@ -163,7 +163,7 @@ test('where a player stands crosses as the server wrote it, away from Shape and 
     [...[0, 1, 2, 3, 4, 5, 15, 16].map((place) => [place, 0]), [9, 2], [10, 2], [11, 2]],
     'the town’s eight, then the Lamplighters’ three at their own places',
   );
-  assert.deepEqual(here.cosmetics, [23, 24, 14, 0], 'Ember Plate bought and the Lamplighters’ gold earned');
+  assert.deepEqual(here.cosmetics, [23, 24, 0], 'Ember Plate bought; the Lamplighters’ gold is their packages’ now');
   assert.deepEqual(here.worn, { dye: 0, coat: 0, barding: 24 });
   assert.equal(here.cosmeticsSold?.length, 9, 'four the Tailor’s, four the Tack’s and its Bay Horse');
   assert.equal(here.shapes, 9);
