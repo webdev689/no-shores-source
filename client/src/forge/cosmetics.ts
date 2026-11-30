@@ -10,13 +10,17 @@ import { oklab } from '../oklab.ts';
 /** The three kinds of cosmetic. */
 export type CosmeticKind = 'dye' | 'coat' | 'barding';
 
-/** How a cosmetic is had: from the start, sold (its price and the level it is sold from), or a faction's rank. */
+/** How a cosmetic is had: from the start, sold (its price and the level it is sold from), a faction's rank or its
+ *  packages, a Breach (at a tier, or either), or found in play: a dungeon's run, a playlist's at its tier, a public
+ *  event won or a foe felled in a zone. */
 export interface CosmeticSource {
   readonly kind: string;
   readonly aurem?: number;
   readonly level?: number;
   readonly faction?: number;
   readonly rank?: number;
+  readonly tier?: string;
+  readonly zone?: string;
 }
 
 /** One cosmetic as the catalogue keeps it. */

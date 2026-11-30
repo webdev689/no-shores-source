@@ -15,6 +15,18 @@ use std::sync::OnceLock;
 /// How many of its cosmetics each seller shows a day.
 pub const SOLD_A_DAY: usize = 4;
 
+/// How often a dye found in play drops, each roll once (the owner's "now and then" and "very rare", Claude's numbers):
+/// as a dungeon's run is finished;
+pub const DUNGEON_CHANCE: f64 = 1.0 / 10.0;
+/// as a playlist's run is finished;
+pub const PLAYLIST_CHANCE: f64 = 1.0 / 30.0;
+/// as a public event is won;
+pub const EVENT_CHANCE: f64 = 1.0 / 40.0;
+/// on a foe felled, and on a Miniboss or a Boss (a tenth as rare as an island's emblem, `emblems::ISLAND_CHANCE`);
+pub const FELLED_CHANCE: (f64, f64) = (1.0 / 2_000.0, 1.0 / 200.0);
+/// in a faction's package collected.
+pub const PACKAGE_CHANCE: f64 = 1.0 / 40.0;
+
 /// What a cosmetic dresses.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -385,5 +397,47 @@ impl Character {
             self.keep_cosmetic(&found.id);
         }
         Ok(None)
+    }
+}
+
+impl Character {
+    /// Keeps the first dye `wanted` names that the player does not keep yet, when `roll` falls under `chance`: the dye
+    /// kept, if one was.
+    fn find_by_chance(&mut self, wanted: impl Fn(&Source) -> bool, chance: f64, roll: f64) -> Option<String> {
+        let id = cosmetics().iter().find(|found| wanted(&found.source) && !self.keeps_cosmetic(&found.id))?.id.clone();
+        (roll < chance).then(|| {
+            self.keep_cosmetic(&id);
+            id
+        })
+    }
+
+    /// A dungeon's dye's chance as a run of any dungeon is finished, rolled on `dice`.
+    pub fn dungeon_finished(&mut self, dice: &Dice) -> Option<String> {
+        self.find_by_chance(|source| *source == Source::Dungeon, DUNGEON_CHANCE, dice.roll(Purpose::CosmeticDrop, 0))
+    }
+
+    /// A playlist's dye's chance as its run is finished at `tier` (its name, as the emblems take it).
+    pub(crate) fn playlist_dye(&mut self, tier: &str, dice: &Dice) -> Option<String> {
+        let of = |source: &Source| matches!(source, Source::Playlist { tier: at } if at == tier);
+        self.find_by_chance(of, PLAYLIST_CHANCE, dice.roll(Purpose::CosmeticDrop, 1))
+    }
+
+    /// A zone's dye's chance as a public event is won in `zone` (its node's id), rolled on `dice`.
+    pub fn event_won(&mut self, zone: &str, dice: &Dice) -> Option<String> {
+        let of = |source: &Source| matches!(source, Source::Event { zone: at } if at == zone);
+        self.find_by_chance(of, EVENT_CHANCE, dice.roll(Purpose::CosmeticDrop, 2))
+    }
+
+    /// A zone's dye's chance for a foe of `rank` (1 Minor to 5 Boss) felled in `zone` (its node's id).
+    pub fn felled_in(&mut self, zone: &str, rank: u8, dice: &Dice) -> Option<String> {
+        let chance = if rank >= 4 { FELLED_CHANCE.1 } else { FELLED_CHANCE.0 };
+        let of = |source: &Source| matches!(source, Source::Felled { zone: at } if at == zone);
+        self.find_by_chance(of, chance, dice.roll(Purpose::CosmeticDrop, 3))
+    }
+
+    /// A faction's dye's chance as one of its packages is collected.
+    pub(crate) fn package_dye(&mut self, faction: u8, dice: &Dice) -> Option<String> {
+        let of = |source: &Source| *source == Source::Package { faction };
+        self.find_by_chance(of, PACKAGE_CHANCE, dice.roll(Purpose::CosmeticDrop, 4))
     }
 }

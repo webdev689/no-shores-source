@@ -252,6 +252,8 @@ impl Room {
         let waking = self.breach_gate.as_ref().is_some_and(|gate| gate.foes.contains(&defender));
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
         fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
+        // A patrol zone's own room is the one whose public events are its zone's.
+        let zone = self.public.as_ref().map(|public| public.zone);
         for (player, (tick, hand)) in struck_by {
             if self.clock.saturating_sub(tick) > SHARE_TICKS {
                 continue;
@@ -264,6 +266,9 @@ impl Room {
             character.count(&Moment::new("felled", &fields));
             if let Some(island) = island {
                 character.felled_on(island, rank, &dice);
+            }
+            if let Some(zone) = zone {
+                character.felled_in(zone, rank, &dice);
             }
             let looted = deck || spoilless;
             let source = self.source;

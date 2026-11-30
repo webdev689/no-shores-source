@@ -328,6 +328,13 @@ impl Room {
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
                     self.count_run(player);
+                    // A dungeon's dye's chance, once a room for each account, as its triumphs count.
+                    let dice = self.dice(player);
+                    if let Some(found) = self.players.get_mut(&player)
+                        && found.character.dungeon_finished(&dice).is_some()
+                    {
+                        found.gear_changed = true;
+                    }
                 }
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);

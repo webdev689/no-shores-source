@@ -65,11 +65,26 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
     const rank = source.rank ?? 1;
     return `Reach ${factionOwn(source.faction ?? 0)} ${ORDINALS[rank - 1] ?? `${rank}th`} rank.`;
   }
-  // A Breach's dye and horse come by chance with its last encounter's first clear a week, likelier at Hard
-  // (crates/gear/src/breach.rs `rewards_chance`).
-  if (source.kind === 'breach') return "A chance with the Steward's first clear each week, likelier at Hard.";
+  if (source.kind === 'package') return `Found very rarely in ${factionOwn(source.faction ?? 0)} packages.`;
+  // A Breach's dyes come by chance with its last encounter's first clear a week, each at its tier, its horse at either,
+  // likelier at Hard (crates/gear/src/breach.rs `rewards_chance`).
+  if (source.kind === 'breach')
+    return source.tier
+      ? `A chance with the Steward's first clear each week, on ${capitalised(source.tier)}.`
+      : "A chance with the Steward's first clear each week, likelier at Hard.";
+  // Found in play, each by its chance (crates/gear/src/cosmetics.rs).
+  if (source.kind === 'dungeon') return "Found now and then as a dungeon's run is finished.";
+  if (source.kind === 'playlist')
+    return `Found very rarely as ${source.tier === 'abyss' ? 'an Abyss' : 'an Elite'} Dungeon's run is finished.`;
+  if (source.kind === 'event') return `Found very rarely as a public event is won in ${zoneName(source.zone)}.`;
+  if (source.kind === 'felled') return `Found very rarely on a foe felled in ${zoneName(source.zone)}.`;
   return 'Yours from the start.';
 }
+
+const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** A zone named from its node's id: saltgrass-downs, the Saltgrass Downs. */
+const zoneName = (zone = ''): string => `the ${zone.split('-').map(capitalised).join(' ')}`;
 
 /** The screen's rows for the gear the room last sent: every emblem and every dye, those kept to be worn and the rest
  *  dim. A start piece is always kept; with no word of what is worn, the start piece is. */

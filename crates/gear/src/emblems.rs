@@ -16,7 +16,7 @@ use std::sync::OnceLock;
 pub const SOLD_A_DAY: usize = 6;
 
 /// Where a cosmetic or a ship's piece comes from (`cosmetics.rs`, `ship::fleet`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Source {
     Start,
@@ -29,8 +29,29 @@ pub enum Source {
         faction: u8,
         rank: u32,
     },
-    /// Won in a Breach: its dye and its horse by chance at its last encounter (`crate::breach`).
-    Breach,
+    /// Won in a Breach by chance at its last encounter (`crate::breach`): at a tier, by its key, or at either.
+    Breach {
+        #[serde(default)]
+        tier: Option<String>,
+    },
+    /// Found now and then as any dungeon's run is finished (`cosmetics::DUNGEON_CHANCE`).
+    Dungeon,
+    /// Found very rarely as a playlist's run is finished, by its tier's name (`cosmetics::PLAYLIST_CHANCE`).
+    Playlist {
+        tier: String,
+    },
+    /// Found very rarely as a public event is won in a zone, by its node's id (`cosmetics::EVENT_CHANCE`).
+    Event {
+        zone: String,
+    },
+    /// Found very rarely on a foe felled in a zone, by its node's id (`cosmetics::FELLED_CHANCE`).
+    Felled {
+        zone: String,
+    },
+    /// Found very rarely in a faction's package, by its number (`cosmetics::PACKAGE_CHANCE`).
+    Package {
+        faction: u8,
+    },
 }
 
 /// Where an emblem comes from.
@@ -188,6 +209,7 @@ impl Character {
     /// A playlist's emblem's chance for a run finished at `tier` (a difficulty's name), rolled on `dice`.
     pub fn playlist_finished(&mut self, tier: &str, dice: &Dice) -> Option<String> {
         let of = |source: &EmblemSource| matches!(source, EmblemSource::Playlist { tier: at } if at == tier);
+        self.playlist_dye(tier, dice);
         self.keep_by_chance(of, PLAYLIST_CHANCE, dice.roll(Purpose::EmblemDrop, 1))
     }
 
@@ -215,6 +237,7 @@ impl Character {
             self.emblem = starting();
         }
         self.earn_cosmetics_due();
+        self.give_rank_vestiges_due();
         self.give_ship_due();
         self.give_gifts_due();
         self.find_lore_due(crate::lore::lore());

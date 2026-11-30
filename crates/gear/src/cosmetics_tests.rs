@@ -2,7 +2,10 @@
 
 use crate::asks::{Ask, Here, Refusal};
 use crate::character::Character;
-use crate::cosmetics::{CosmeticKind, SOLD_A_DAY, Seller, cosmetics, number_of, sold_on};
+use crate::cosmetics::{
+    CosmeticKind, DUNGEON_CHANCE, EVENT_CHANCE, FELLED_CHANCE, PACKAGE_CHANCE, PLAYLIST_CHANCE, SOLD_A_DAY, Seller,
+    cosmetics, number_of, sold_on,
+};
 use crate::dice::Dice;
 use crate::emblems::Source;
 
@@ -49,13 +52,14 @@ fn each_seller_shows_a_few_of_its_own_the_same_all_day() {
 #[test]
 fn a_cosmetic_is_bought_at_its_counter_once_and_worn_in_its_kind() {
     let mut character = Character::starting();
+    character.xp = crate::power::xp_for_level(5);
     character.materials.aurem = 25_000;
     let sold = sold_on(Seller::Tailor, AT_COUNTER.day);
     let cheap = sold
         .iter()
         .copied()
-        .find(|number| matches!(cosmetics()[usize::from(*number)].source, Source::Sold { level: 1, .. }));
-    let number = cheap.expect("a dye for any level that day");
+        .find(|number| matches!(cosmetics()[usize::from(*number)].source, Source::Sold { level: 5, .. }));
+    let number = cheap.expect("a dye from level 5 that day");
     let found = &cosmetics()[usize::from(number)];
     assert_eq!(character.ask(Ask::WearCosmetic { cosmetic: number }, AT_COUNTER, &DICE), Err(Refusal::NotKept));
     let afield = Here { social: false, ..AT_COUNTER };
@@ -178,4 +182,40 @@ fn a_dress_shows_armour_and_hands_only_of_the_pieces_worn() {
     let start = relayed(sent, &Character::kitted());
     assert_eq!(start["armour"], serde_json::json!({}), "a kitted character's Normal pieces are clothes");
     assert_eq!(relayed(lit, &Character::kitted())["right"], serde_json::json!("sword_iron"), "and its iron sword");
+}
+
+#[test]
+fn each_dye_found_in_play_drops_only_from_its_own_place_by_its_chance_and_once() {
+    type Find = fn(&mut Character, &Dice) -> Option<String>;
+    let finds: [(&str, f64, Find); 8] = [
+        ("saltmere_sand", DUNGEON_CHANCE, |found, dice| found.dungeon_finished(dice)),
+        ("brine_white", PLAYLIST_CHANCE, |found, dice| found.playlist_dye("elite", dice)),
+        ("ink_black", PLAYLIST_CHANCE, |found, dice| found.playlist_dye("abyss", dice)),
+        ("storm_slate", EVENT_CHANCE, |found, dice| found.event_won("saltgrass-downs", dice)),
+        ("pale_gold", FELLED_CHANCE.0, |found, dice| found.felled_in("saltgrass-downs", 1, dice)),
+        ("pale_gold", FELLED_CHANCE.1, |found, dice| found.felled_in("saltgrass-downs", 5, dice)),
+        ("stormcaller_blue", PACKAGE_CHANCE, |found, dice| found.package_dye(1, dice)),
+        ("veiled_dusk", PACKAGE_CHANCE, |found, dice| found.package_dye(3, dice)),
+    ];
+    let starting = Character::starting();
+    for (id, chance, find) in finds {
+        // Some 200 drops expected, enough to tell a chance from one twice or half as likely.
+        let rolls = (200.0 / chance) as u64;
+        let dropped = (0..rolls.min(8_000))
+            .filter(|seed| find(&mut starting.clone(), &Dice { seed: *seed, ..DICE }).is_some())
+            .count();
+        let expected = chance * rolls.min(8_000) as f64;
+        assert!(
+            (dropped as f64 - expected).abs() < 4.0 * expected.sqrt() + 2.0,
+            "{id}: {dropped}, {expected} expected"
+        );
+        let mut character = starting.clone();
+        let first = (0..rolls * 4).find_map(|seed| find(&mut character, &Dice { seed, ..DICE }));
+        assert_eq!(first.as_deref(), Some(id));
+        assert!((0..2_000).all(|seed| find(&mut character, &Dice { seed, ..DICE }).is_none()), "{id} once");
+    }
+    let mut found = starting.clone();
+    let dice = |seed| Dice { seed, ..DICE };
+    assert!((0..2_000).all(|seed| found.event_won("burned-mill", &dice(seed)).is_none()), "no other zone's events");
+    assert!((0..2_000).all(|seed| found.felled_in("burned-mill", 5, &dice(seed)).is_none()), "nor its foes");
 }
