@@ -104,6 +104,8 @@ export class SeaFightReadout {
   private readonly since: Record<'low', number | null> = { low: null };
   /** The battery the warning was last on, so another's is said as it comes. */
   private warned: string | null = null;
+  /** The helm's step last shown, none out of a fight: said as it changes. */
+  private helmed: string | null = null;
   private readonly face: CapFace | null;
   private layout = { length: 0, wide: false, zoom: 1 };
   /** The ship's abilities at the bottom left. */
@@ -156,6 +158,10 @@ export class SeaFightReadout {
     const warn = model?.warn ?? null;
     if (warn && warn.id !== this.warned) announce(seaWarnWords(warn).said);
     this.warned = warn?.id ?? null;
+    // The helm's step is said as it changes, not as a fight first shows it.
+    const helm = model?.ship?.helm ?? null;
+    if (helm && this.helmed !== null && helm !== this.helmed) announce(`Helm: ${helm}`);
+    this.helmed = helm;
     // The warning under the card, or the compass while none shows: clear of the sight and the ship aimed at; the
     // ships' plates under both.
     this.under = UNDER_COMPASS + (model && card ? cardTall(card.band === 'ally') + CARD_GAP : 0);
@@ -214,7 +220,7 @@ export class SeaFightReadout {
     );
   }
 
-  /** The ship's plate at the top left: the thin bars, the helm's step under them, and the fire's chip while it
+  /** The ship's plate at the top left: the thin bars, and under them the helm's step and the fire's chip while it
    *  burns. */
   private plateNode(ship: NonNullable<SeaFightModel['ship']>): Node {
     const { length, wide, zoom } = this.layout;
@@ -250,11 +256,16 @@ export class SeaFightReadout {
         bar('hull', 'Hull', FILLS.health),
         bar('sail', 'Sails', FILLS.sails),
         bar('crew', 'Crew', FILLS.stamina),
-        { label: `Helm: ${ship.helm}`, text: { ...words(ship.helm, TONES.wordDim), size: zoom } },
-        ship.fire && {
+        // The helm's step, and the fire's chip beside it while it burns: one row, so a fire lays the plate no deeper.
+        (!!ship.helm || ship.fire) && {
           direction: 'row',
+          gap: 6 * zoom,
+          alignY: 'center',
           padding: [4 * zoom, 0, 0, 0],
-          children: [chip('On fire', INKS.fire)],
+          children: [
+            !!ship.helm && { label: `Helm: ${ship.helm}`, text: { ...words(ship.helm, TONES.wordDim), size: zoom } },
+            ship.fire && chip('On fire', INKS.fire),
+          ],
         },
       ],
     };

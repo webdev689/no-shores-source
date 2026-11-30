@@ -80,8 +80,9 @@ exposure and how long it lasts. As the rules build them (`hull_builds_json`, whi
 
 ## Measured
 
-A plain player of each hull under full sail against one bold Grey Tithe captain of each rank, 12 fights a row in the
-world's hostile waters, standing off at 300 m or closing to 150 m (`measure_fights_by_hull`, run by hand in release):
+A plain player of each hull under full sail against one bold Grey Tithe Major, Elite or Miniboss, 12 fights a row in
+the world's hostile waters, standing off at 300 m or closing to 150 m (`measure_fights_by_hull`, run by hand in
+release):
 
 | Hull, captain | Stand-off: won / sunk, median length, hull kept | Closing to 150 m: the same |
 |---|---|---|

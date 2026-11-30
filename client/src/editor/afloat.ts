@@ -9,7 +9,7 @@ import type { Orbit } from './orbit.ts';
 /** Its deck and a little over, metres above its waterline: where the camera looks at it. */
 const LOOK_AT_M = 4.5;
 /** The helm's rungs its sails are set at, half then full (crates/sailing/src/ship.rs). */
-export const HALF_SAIL_RUNG = 2;
+const HALF_SAIL_RUNG = 2;
 export const FULL_SAIL_RUNG = 3;
 /** How its sails stand at `rung`, as its rig draws them: set from half sail up, hauled half up at half sail. */
 export const sailsAt = (rung: number): { readonly set: boolean; readonly half: boolean } => ({

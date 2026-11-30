@@ -179,6 +179,10 @@ fn bare_yards_set_no_sail() {
     let events = run(&mut fight, &climb, 1);
     assert!(events.contains(&Event::NoSail { ship: PLAYER }));
     assert_eq!(player(&fight).ship.rung, 1);
+    // Under full sail as its canvas goes, it drops to its oars at once, never through half sail.
+    player_mut(&mut fight).ship.rung = FULL_SAIL;
+    run(&mut fight, &IDLE, 1);
+    assert_eq!(player(&fight).ship.rung, 1, "on its oars in one tick");
 }
 
 #[test]

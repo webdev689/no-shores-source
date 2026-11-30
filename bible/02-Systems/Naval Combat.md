@@ -198,7 +198,7 @@ sea's soundscape ([[Ambience]]).
   [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
   and it swings twice as fast and answers its helm twice as soon (`FIGHT_TURN`): with the usual breeze on its quarter
   the Sloop makes about 9.6 m/s at full sail, 4.8 at half sail and 3.6 rowing; with it on its beam it swings at about
-  23 degrees a second at full sail, past the way its steerage is best at, 32 at half sail and 40 on its oars; and from
+  25 degrees a second at full sail, past the way its steerage is best at, 34 at half sail and 40 on its oars; and from
   slow its rudder takes hold twice as fast. A captain reckons its own pace and swing at a fight's (`pace`,
   `swing_rate`), and chooses half sail as it chooses any step, by the way it wants.
 - **The burst** (`boost.rs`, [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]): a tap of Shift
@@ -273,11 +273,12 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
 - **When they break off.** A captain runs below their rank's share of their hull (a Major's 30%); a wary one runs from a
   ship that outguns them. A chase in which they neither fire nor, out of their fighting range (1.8 times the range
   they keep), close by a tenth in 150 s is given up, and its quarry spared for 5 minutes, till it strikes them: so a
-  ship that sails away gets clear, by its way or by keeping its stern to them. A quarry that struck them in the last 5
-  minutes is never given up, the 150 s counted from when its blow is let go: one that strikes and runs is chased at
-  least 7 and a half minutes after its last blow. A Sloop sailing away under full sail from an Elite, which runs it
-  down at 1.1 times its way, is not struck and is clear of the fight within 20 minutes; a Miniboss or a Boss, at 1.2
-  or 1.3 times, does not give it up (`fight_ending_tests`, one wind). A lone Sloop that stands and fights a Boss under
+  ship that sails away gets clear, by its way or by keeping its stern to them, unless they run it down and fire. A
+  quarry that struck them in the last 5 minutes is never given up, the 150 s counted from when its blow is let go: one
+  that strikes and runs is chased at least 7 and a half minutes after its last blow. A Sloop sailing away under full
+  sail from an Elite, which runs it down at 1.1 times its way, comes through afloat and is clear of the fight within
+  20 minutes (`fight_ending_tests`, one wind); a Miniboss or a Boss, at 1.2 or 1.3 times, did not give it up within
+  20 minutes in the same chase run by hand. A lone Sloop that stands and fights a Boss under
   full sail is sunk in 11 fights of 12 standing off and in all 12 closing to 150 m (`measure_fights_by_rank`, the
   world's hostile waters, twelve fights a row). They leave the fight when they have
   sunk, or, not fighting, lie past 1.9 km from every ship they may fight (each player's, and each afloat captain's of
@@ -788,7 +789,9 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   kept while a player is within 1.1 times its sight and gone at its port or once none is. Two that parted meet again
   only once they have been 750 m apart. None meets a friendly ship lying in Overlook's home waters, which hold no
   hostile ship. A fight with no ship a player past home waters keeps at sea leaves the sea, as a ship does. Two Tithe
-  ships never meet.
+  ships never meet. Its ships sail at a fight's pace: one running away at full sail makes 9.6 m/s in the usual breeze
+  and up to 19.2 in the strongest, past the 12 m/s at most a player's ship near it is held to (×1), so in a strong wind
+  a player may not come up with it.
 - **Joining.** A player not fighting, and not in Overlook's home waters, who comes within 750 m of any ship of such a
   fight (by night as far as her lanterns show her, "Night sight"), or of a fight with players in it, joins it: their
   ship heaves to there and is put into it with the hurts it keeps, beside the friendly ship, and

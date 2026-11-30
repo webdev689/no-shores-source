@@ -271,8 +271,8 @@ Boat's sizes; a spanker is a gaff sail:
 Any published hull is drawn by its number (`openHull`: its mesh and its sails' corners from `ships.json`), as the
 story draws the Brig and the Frigate.
 
-In the editor its sails are set on the helm's top rung; at sea, while it is under way. They are drawn in the wind
-the rules sail it in, where it is, which the page reads from the sky's law.
+In the editor its sails are set at the helm's sail rungs, half set at half sail; at sea, while it is under way. They are
+drawn in the wind the rules sail it in, where it is, which the page reads from the sky's law.
 
 Sail (`B`) puts it to sea at the camera's target, heading where the camera looks; the rules refuse it where the
 water is shallower than its draught, and the camera stands back off. Each frame owes it its time in whole ticks, one

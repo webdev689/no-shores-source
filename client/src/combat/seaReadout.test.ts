@@ -2,7 +2,7 @@
 // the Arts' bar, the card the target plate, so the sea reads as the same display.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { VITAL_SIZES } from '../plus/barFrame.ts';
+import { COMPANY_TOP, VITAL_SIZES } from '../plus/barFrame.ts';
 import { UNDER_COMPASS } from '../plus/compass.ts';
 import type { SeaFightModel, SeaWarning, ShipAbility } from '../plus/seaFight.ts';
 import { FILLS, TONES } from '../plus/tones.ts';
@@ -95,9 +95,9 @@ test("the ship's plate is the vitals' thin bars, Hull over Sails over Crew, each
       ['Hull: 20%', VITAL_SIZES.base.health],
       ['Sails: 50%', VITAL_SIZES.base.stamina],
       ['Crew: 100%', VITAL_SIZES.base.stamina],
-      ['Helm: Sail 100%', undefined],
     ],
   );
+  assert.equal(labelled(plate, 'Helm')?.text?.words, 'Sail 100%', 'the helm in words under them');
   assert.deepEqual(plate?.float && [plate.float.x, plate.float.y], [28, 14], "at the vitals' corner");
   readout.lay({ length: 333, wide: true, zoom: 1 });
   const wide = labelled(readout.node(), 'Hull');
@@ -115,6 +115,54 @@ test("the plate keeps only its bars, the helm's step and the fire's chip: the bu
     false,
     'no boost ring, brace chip or battery rose',
   );
+});
+
+test("on fire, the plate's foot stays over the company's nameplates at the base step and the wide one", () => {
+  assert.ok(MODEL.ship);
+  const readout = readoutOf({ ...MODEL, ship: { ...MODEL.ship, fire: true } });
+  for (const [width, height, wide] of [
+    [1280, 720, false],
+    [1920, 1080, true],
+  ] as const) {
+    readout.lay({ length: 333, wide, zoom: 1 });
+    const plate = laidOf(readout.node() as Node, width, height).find((each) => each.node.label === 'Your ship');
+    assert.ok(plate, `${width} by ${height}: the plate`);
+    assert.ok(
+      plate.box.y + plate.box.height < COMPANY_TOP,
+      `${width} by ${height}: ends at ${plate.box.y + plate.box.height}`,
+    );
+  }
+});
+
+test('a step the helm has no words for lays no line on the plate', () => {
+  assert.ok(MODEL.ship);
+  const plate = labelled(readoutOf({ ...MODEL, ship: { ...MODEL.ship, helm: '' } }).node(), 'Your ship');
+  assert.equal(labelled(plate, 'Helm'), null);
+});
+
+test("the helm's step is said to a screen reader as it changes, not as a fight first shows it", () => {
+  const said: string[] = [];
+  const page = globalThis as { document?: unknown };
+  const was = page.document;
+  page.document = { ariaNotify: (words: string) => said.push(words) };
+  try {
+    assert.ok(MODEL.ship);
+    const helmAt = (helm: string): SeaFightModel => ({
+      ...MODEL,
+      ship: { ...(MODEL.ship as NonNullable<SeaFightModel['ship']>), helm },
+    });
+    const readout = readoutOf(helmAt('Sail 100%'), 0);
+    readout.update(helmAt('Sail 100%'), 0.1);
+    assert.deepEqual(said, [], 'nothing said as the fight shows it');
+    readout.update(helmAt('Sail 50%'), 0.2);
+    readout.update(helmAt('Sail 50%'), 0.3);
+    assert.deepEqual(said, ['Helm: Sail 50%'], 'once, as it changes');
+    readout.update(null, 0.4);
+    readout.update(helmAt('Stop'), 0.5);
+    assert.deepEqual(said, ['Helm: Sail 50%'], 'a new fight shown without a word');
+  } finally {
+    page.document = was;
+  }
 });
 
 test("the ship's bar stands at the Arts' corner at the bottom left, at each step and doubled, its abilities in order", () => {

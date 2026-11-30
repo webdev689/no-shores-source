@@ -214,7 +214,12 @@ fn its_rung_is_the_one_whose_way_is_nearest_its_share_of_sail() {
     mind.sails = 1.0;
     assert_eq!(mind.helm(&deck.own(), 0.0, 0.0).climb, 0, "sails set, as it wants");
     mind.sails = 0.6;
-    assert_eq!(mind.helm(&deck.own(), 0.0, 0.0).climb, -1, "nearer its oars' way");
+    assert_eq!(mind.helm(&deck.own(), 0.0, 0.0).climb, -1, "down toward half sail's way");
+    let mut half = Deck::new();
+    half.ship.rung = sailing::ship::HALF_SAIL;
+    assert_eq!(mind.helm(&half.own(), 0.0, 0.0).climb, 0, "half sail, nearest six tenths of its sail");
+    mind.sails = 0.3;
+    assert_eq!(mind.helm(&half.own(), 0.0, 0.0).climb, -1, "three tenths nearer its oars' way");
     mind.sails = 0.0;
     let mut torn = Deck::new();
     torn.damage.apply(Hurt { hull: 0.0, sail: 96.0, crew: 0.0, fire: false }, 0.0, 0.0);
