@@ -81,7 +81,7 @@ Each is the owner's to change.
 | Their arms | Bare, a fist's reach and damage | Plain bites, claws and stings; no new kind of weapon for teeth |
 | A pack | One kind: rats 3 to 4, bats 2 to 3, spiders 2 to 3, scorpions 1 to 2; a pack of spiders or scorpions led by a Major, the rest Minor | Fodder in numbers by size, as the patrol's smaller groups lead with a Major |
 | Where packs roam | Dens on the zone's ways, every 150 m along, clear of its places, the Tithe's sites and its landings; three dens hold a pack at a time, each walking its way | Where players travel, so a pack crosses their path |
-| A pack replaced | 120 s after its last falls (a patrol group's wait), at a den no player is within 150 m of; it stands already on the ground as a player comes near | Unseen, and no timer |
+| A pack replaced | 120 s after its last falls (a patrol group's wait), at another den no player is within 150 m of, or its own once none is near it where no other is free; it stands already on the ground as a player comes near | Unseen, and no timer |
 | In a dungeon | One room in four of those that hold bands, never the end room; each band there a pack of its count | A few rooms, the Tithe's draws elsewhere unchanged |
 | Their deaths | Posed new: the rat rolled on its side, the bat falling to lie, the spider's legs drawn in, the scorpion slumped flat | The forge's beasts had none |
 | Where a bar sits | Just over the animal: the rat's top at 0.8 m, the bat's body in flight at 1.5 m, the spider's at 1.35 m, the scorpion's at 1 m | The owner's answer, each by its drawing |

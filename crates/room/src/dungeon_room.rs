@@ -8,7 +8,7 @@
 //! clear pays (`run_room.rs`).
 
 use crate::dungeon_lines::clear_of;
-use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed};
+use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed, room_pack};
 use crate::run::Run;
 use crate::{Floor, NODE_FOES_MOST, PlayerId, Room};
 use ::foes::Rank::{self, Miniboss};
@@ -241,9 +241,9 @@ impl Room {
     }
 
     /// Posts the end foe alone at the end room's middle, facing the way in, and a band drawn from the dungeon garrison
-    /// in each room `band_rooms` names, each foe on a cell nearest its room's middle facing out from it; then girds and
-    /// stands them as any garrison, and lays the cache by the end foe. Answers each band's post by its number, with its
-    /// room.
+    /// in each room `band_rooms` names (one time in four Wildlife's pack of as many, `packs.rs`), each foe on a cell
+    /// nearest its room's middle facing out from it; then girds and stands them as any garrison, and lays the cache by
+    /// the end foe. Answers each band's post by its number, with its room.
     pub(crate) fn stand_dungeon_garrison(
         &mut self,
         dungeon: &Dungeon,
@@ -278,13 +278,19 @@ impl Room {
                 (found.y as f64 + found.depth as f64 / 2.0) * CELL_M,
             ];
             let places = self.placed(dungeon, room, band_size(found.cells.len()));
-            let members: Vec<(u8, Rank, [f64; 3], f64)> = places
+            let mut members: Vec<(u8, Rank, [f64; 3], f64)> = places
                 .iter()
                 .map(|&place| {
                     let (number, rank) = DUNGEON[index(&mut draws, DUNGEON.len())];
                     (number, rank, place, bearing(middle, [place[0], place[1]]))
                 })
                 .collect();
+            // Drawn after the band, from a stream of its own, so every other room's band stays as it was.
+            if let Some(pack) = room_pack(self.world_seed, room, members.len()).filter(|_| room != end) {
+                for (member, (number, rank)) in members.iter_mut().zip(pack.members) {
+                    (member.0, member.1) = (number, rank);
+                }
+            }
             let at = places.first().copied().unwrap_or([middle[0], middle[1], dungeon::storey_floor(found.storey)]);
             bands.push((self.garrison.len(), room));
             self.garrison.push(Post {

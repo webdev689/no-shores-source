@@ -100,6 +100,9 @@ pub fn open_node(text: &[u8]) -> bool {
         room.start_patrol(&node.id, u8::try_from(resource).unwrap_or_default(), &node.resources);
         finds_door::lay(&mut room, node.finds);
     }
+    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set; and
+    // after its dungeons' entrances, which keep clear of its sites, so the dens move none of them.
+    room.lay_dens();
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }

@@ -190,3 +190,34 @@ fn a_patrol_s_node_file_names_its_foes_sites_and_its_room_stands_a_group_at_one_
     });
     assert!(stood, "its group stands round it");
 }
+
+#[test]
+fn a_patrol_s_node_file_lays_dens_on_its_ways_and_a_pack_of_wildlife_stands_at_one_as_a_player_comes_near() {
+    // One way along the north of the section: dens 150 m along it, at -30 and 120 m east.
+    let way: Vec<[f64; 2]> = (-18..=18).map(|step| [f64::from(step) * 10.0, -170.0]).collect();
+    let patrol = GARRISON_NODE.replacen(r#""kind": "mission""#, r#""kind": "patrol""#, 1);
+    let node = patrol.replacen(r#""bounds""#, &format!(r#""paths": {}, "bounds""#, serde_json::json!([way])), 1);
+    assert!(open_node(node.as_bytes()));
+    let den = [-30.0, -170.0];
+    let animals = || {
+        with_open(|opened| {
+            let Opened::Land { room, .. } = opened else { panic!("a node's room") };
+            let feet = |foe: &room::FoeSeen| combat::sight::apart([foe.fighter.body.x, foe.fighter.body.y], den);
+            let wild = |foe: &room::FoeSeen| foes::foe_type(foe.foe_type).is_some_and(|found| found.faction == 4);
+            room.foes_seen().filter(|foe| wild(foe) && feet(foe) <= 10.0).count()
+        })
+        .unwrap()
+    };
+    let player = room_join();
+    room_tick();
+    assert_eq!(animals(), 0, "none stands while the player is far");
+    with_open(|opened| {
+        let Opened::Land { room, .. } = opened else { panic!("a node's room") };
+        assert!(room.put_player(player, den[0], den[1] + 100.0));
+    });
+    let stood = (0..120).any(|_| {
+        room_tick();
+        animals() >= 1
+    });
+    assert!(stood, "its pack stands at the den");
+}

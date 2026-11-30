@@ -95,7 +95,8 @@ fn a_dungeons_room_stands_its_reeve_alone_in_the_end_room_and_its_bands_past_the
                 assert!(band != dungeon.way_in.room && band != dungeon.end(), "{patrol} {number}: room {band}");
                 assert!(post.members.iter().all(|member| room_at(&dungeon, member.2) == Some(band)));
                 assert!((2..=4).contains(&post.members.len()));
-                assert!(post.members.iter().all(|member| DUNGEON.contains(&(member.0, member.1))));
+                let animal = |number: u8| ::foes::foe_type(number).is_some_and(|found| found.faction == 4);
+                assert!(post.members.iter().all(|member| DUNGEON.contains(&(member.0, member.1)) || animal(member.0)));
                 rooms.push(band);
             }
             assert!(rooms.iter().enumerate().all(|(at, band)| !rooms[..at].contains(band)), "one band a room");
