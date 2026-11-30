@@ -314,6 +314,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Heal Is a Subtle Swirl]]
 - [[Heavy Renders Run on the Owner's PC, Not on Actions]]
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
+- [[Forge Work Is Audited on a Page of Pictures Before Its Render]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
 - [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
 - [[A Cloak's Inside Is as Bright as Its Outside]]
@@ -453,7 +454,6 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
 - [[Windows Unfold and Fold as DFO's Do]]
-- [[Forge Work Is Audited on a Page of Pictures Before Its Render]]
 
 ## Claude's calls
 
