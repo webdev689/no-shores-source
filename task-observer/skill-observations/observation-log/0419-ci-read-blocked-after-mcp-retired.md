@@ -1,7 +1,7 @@
 ---
 id: 419
 title: "With the GitHub MCP tools retired, the kit's Bash guard leaves no way to read a pull request's CI"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "no-shores-source, reading CI in a cloud session"
 date: 2026-11-30
 session_context: "Mid-session the harness retired the built-in GitHub MCP server and said CI is read with `gh api repos/{owner}/{repo}/commits/{sha}/check-runs`. The kit's Bash guard refused that one read ('Do not poll CI with gh ... read its check runs once with the GitHub MCP tools'), naming tools that no longer exist; subscribe_pr_activity had failed earlier for #301."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-11-30
+resolution: "On the owner's answer (Allow single reads), rtk-guard.py passes one gh read of a pull request's checks or a run's state and refuses a loop, sleep, watch or --watch around it, judged over the whole command; its message names the one-read form; check_tools.py pins both; Toolkit.md's Bash guard row and the decision One Read of CI Passes the Toolkit's Guard say so (PR 299, merged)."
 reference:
 commands_verified: "gh api repos/webdev689/no-shores-source/commits/4c1896634a/check-runs (run: refused by the kit's PreToolUse guard)"
 ---
