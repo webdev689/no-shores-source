@@ -275,7 +275,7 @@ test("a foe faction's voice is its own at each moment, its alert the shared one 
 
 test('each of Wildlife sounds as its own animal, a faction of people as its faction', () => {
   assert.deepEqual(
-    [49, 50, 51, 52].map((type) => voiceOf(type, 4)),
+    [50, 51, 52, 53].map((type) => voiceOf(type, 4)),
     ['rat', 'bat', 'spider', 'scorpion'],
   );
   assert.equal(voiceOf(2, 1), 'tithe', 'a Collector');

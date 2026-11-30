@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import type { QuestState } from '../../network/questMessages.ts';
 import { BINDS } from '../../player/input.ts';
 import type { NodeInfo } from '../worldData.ts';
-import { QUESTS } from './questBook.ts';
+import { PER_PATROL } from '../missions.ts';
+import { goalNodes, QUESTS } from './questBook.ts';
 import { type Chart, LEGS, type Standing, guideOf } from './waypoint.ts';
 
 /** The room's word on a character at the task `task` of the quest `quest`, its goals' counts `counts`. */
@@ -182,4 +183,38 @@ test('a keeper or materials are never sought in a zone locked to the player', ()
   const locked = node({ id: 'sunspire-social', kind: 'social', name: 'Sunspire', spawns: [[0, 50]], locked: true });
   const chart = { ...CHART, nodes: [...CHART.nodes, locked] };
   assert.deepEqual(guide(onTask('house', 'find-your-way'), sea([0, 0]), chart).at, [1000, 0], 'Overlook, not Sunspire');
+});
+
+test("the story's mission is pointed at its mouth: from the sea at the Downs' landing nearest it, then the mouth", () => {
+  const landings = ['Shingle Landing', 'Hollow Coven'].map((name, nth) => ({
+    name,
+    at: [5000 + nth * 500, 0] as const,
+    radius: 0,
+  }));
+  const downs = { ...SALTGRASS, landings };
+  const chart = { ...CHART, nodes: [OVERLOOK, downs, GULLWING, MAW, MILL] };
+  const mouth = [5700, 600] as const;
+  const entrances = [...Array.from({ length: PER_PATROL }, () => [0, 0] as const), mouth];
+  const wayDown = onTask('under-the-downs', 'the-way-down');
+  assert.deepEqual(guide(wayDown, sea([0, -2000]), chart), { at: [5500, 0], notes: [LEGS.sail('Saltgrass Downs')] });
+  assert.deepEqual(guide(wayDown, land(OVERLOOK, [1000, 0]), chart), { at: [5500, 0], notes: [LEGS.ship] });
+  assert.deepEqual(guide(wayDown, land(downs, [5000, 0], { entrances }), chart).at, mouth, 'the mouth, unmarked');
+  assert.deepEqual(guide(wayDown, land(downs, [5000, 0], { marked: [5710, 590] }), chart).at, [5710, 590]);
+  // A post of its run, from outside the run: the mouth again; from the sea, the same landing.
+  const post = onTask('under-the-downs', 'the-first-post');
+  assert.deepEqual(guide(post, land(downs, [5000, 0], { entrances }), chart).at, mouth);
+  assert.deepEqual(guide(post, sea([0, -2000]), chart).at, [5500, 0]);
+  assert.deepEqual(goalNodes(post), ['saltgrass-downs'], "the held map rings the run's patrol zone");
+});
+
+test("inside the mission's run each post and the dig point at the room's mark for them", () => {
+  const chart = { ...CHART, nodes: [OVERLOOK, SALTGRASS, GULLWING, MAW, MILL] };
+  const ids = ['the-first-post', 'the-second-post', 'the-third-post', 'the-fourth-post', 'bring-down-hask'];
+  const story = QUESTS.find((line) => line.id === 'under-the-downs');
+  const runTasks = story?.tasks.filter((task) => task.goals.some((goal) => goal.node?.includes('--mission-'))) ?? [];
+  assert.equal(runTasks.length, ids.length, `the five tasks of the run: ${runTasks.map((task) => task.id).join()}`);
+  for (const task of runTasks) {
+    const inRun = land(SALTGRASS, [10, 10], { inside: true, marked: [40, 60] });
+    assert.deepEqual(guide(onTask('under-the-downs', task.id), inRun, chart).at, [40, 60], task.id);
+  }
 });

@@ -21,7 +21,7 @@ export const BREACH_AMBIENCES = [
   'breach.shore',
 ] as const;
 export type BreachKey = (typeof BREACH_AMBIENCES)[number];
-/** A dungeon's ambiences, one for each of its six styles. */
+/** A dungeon's ambiences, one for each of its six styles, and a story mission's dig in the two styles it is dug in. */
 export const DUNGEON_AMBIENCES = [
   'dungeon.crypt',
   'dungeon.halls',
@@ -29,6 +29,8 @@ export const DUNGEON_AMBIENCES = [
   'dungeon.sanctum',
   'dungeon.caverns',
   'dungeon.mines',
+  'dungeon.caverns.dig',
+  'dungeon.mines.dig',
 ] as const;
 export type DungeonKey = (typeof DUNGEON_AMBIENCES)[number];
 /** Every ambience: the world's, the run's spaces', the gate's hollow heard over its zone's (`breach.gate`), and a
@@ -36,10 +38,12 @@ export type DungeonKey = (typeof DUNGEON_AMBIENCES)[number];
 export type AmbienceKey = WorldKey | BreachKey | 'breach.gate' | DungeonKey;
 
 /** The ambience a dungeon's style sounds as: the passages' chalk as the caverns, their barrow as the crypt, as their
- *  facades are built; an unknown style as the crypt. */
-export function dungeonAmbienceOf(style: string): DungeonKey {
+ *  facades are built; an unknown style as the crypt. In a story mission's `dig`, its style's dig, where it has one, so
+ *  no other dungeon lays (and fetches) the dig's beds. */
+export function dungeonAmbienceOf(style: string, dig = false): DungeonKey {
   const heardAs = style === 'chalk' ? 'caverns' : style === 'barrow' ? 'crypt' : style;
-  return DUNGEON_AMBIENCES.find((key) => key === `dungeon.${heardAs}`) ?? 'dungeon.crypt';
+  const key = DUNGEON_AMBIENCES.find((each) => each === `dungeon.${heardAs}`) ?? 'dungeon.crypt';
+  return (dig && DUNGEON_AMBIENCES.find((each) => each === `${key}.dig`)) || key;
 }
 
 /** The ambience a space of a Breach's run sounds as, by its plan's key: each its own, the shores (`hall-was`,
@@ -62,7 +66,7 @@ export const ambienceOf = (place: Place): AmbienceKey =>
       : place.kind === 'breach'
         ? breachAmbienceOf(place.space)
         : place.kind === 'dungeon'
-          ? dungeonAmbienceOf(place.style)
+          ? dungeonAmbienceOf(place.style, (place.tithe ?? 0) > 0)
           : place.climate;
 
 /** The day's four phases. */

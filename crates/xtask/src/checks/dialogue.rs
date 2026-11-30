@@ -8,6 +8,10 @@ const CAST: &str = "content/story/cast.json";
 /// The quests, whose lines are scenes of the story: every scene they name is checked with the rest, and so is the text
 /// they put on the screen.
 pub const QUESTS: &str = "content/quests/quests.json";
+/// The story missions, whose boss's moments are scenes of the story: the line he wakes with and the bark he calls his
+/// foes with (`boss.wakes`, `boss.calls`).
+pub const MISSIONS: &str = "content/quests/missions.json";
+const MISSION_SCENE_FIELDS: [&str; 2] = ["wakes", "calls"];
 /// The fields of a quest, a task or a goal that name a scene, a speaker, or words shown on the screen.
 const SCENE_FIELDS: [&str; 13] =
     ["begin", "start", "end", "scene", "greet", "shout", "mount", "lost", "late", "wrong", "noticed", "seen", "story"];
@@ -21,6 +25,11 @@ const LINE_WORDS: usize = 14;
 const BARK_WORDS: usize = 4;
 const TURN_LINES: usize = 2;
 const SCENE_LINES: usize = 8;
+/// A talk's replies (client/src/speech/talk.ts): how many, their kinds, and the kind of the one that ends the talk.
+const LEAST_REPLIES: usize = 2;
+const MOST_REPLIES: usize = 4;
+const REPLY_KINDS: [&str; 3] = ["details", "seek", "carry"];
+const CARRY_ON: &str = "carry";
 
 /// What the speech system reads (client/src/speech/cast.ts), so the check refuses all it would refuse: a story it
 /// cannot read would not start at all. The emotes it knows, a voice's numbers (all but the spread above zero), and
@@ -135,14 +144,125 @@ fn check_line(at: &str, line: &Value, speakers: &[String]) -> Vec<String> {
         found.push(format!("{at} says nothing: every line has its words in \"say\""));
         return found;
     };
-    let (words, most) = (said.split_whitespace().count(), if bark { BARK_WORDS } else { LINE_WORDS });
+    let (kind, most) = if bark { ("a bark", BARK_WORDS) } else { ("a line", LINE_WORDS) };
+    found.extend(check_words(at, said, kind, most));
+    found
+}
+
+/// Words said or shown held to the rule: `most` words at most (`kind` names what holds them), and no dash or ellipsis.
+fn check_words(at: &str, said: &str, kind: &str, most: usize) -> Vec<String> {
+    let mut found = Vec::new();
+    let words = said.split_whitespace().count();
     if words > most {
-        let kind = if bark { "a bark" } else { "a line" };
         found.push(format!("{at} holds {words} words; {kind} holds {most}"));
     }
     for (mark, name) in BANNED {
         if said.contains(mark) {
             found.push(format!("{at} holds {name}: a pause is a full stop"));
+        }
+    }
+    found
+}
+
+/// The words of `value`, when it holds any but spaces.
+fn words_of(value: Option<&Value>) -> Option<&str> {
+    value.and_then(Value::as_str).filter(|said| !said.trim_matches(blank).is_empty())
+}
+
+/// A talk as the client plays it (client/src/speech/talk.ts): an optional reel first, the scene that asks, then 2 to 4
+/// replies, the player's choices, never voiced, each answered by a scene; the one that ends the talk, carry on, last.
+fn check_talk(key: &str, talk: &Value, scenes: &BTreeMap<String, &Value>, reels: &[&String]) -> Vec<String> {
+    let at = format!("talk \"{key}\"");
+    let mut found = Vec::new();
+    if let Some(reel) = talk.get("reel") {
+        let reel = reel.as_str().unwrap_or_default();
+        if !reels.iter().any(|known| *known == reel) {
+            found.push(format!("{at} plays the reel \"{reel}\", which no story holds"));
+        }
+    }
+    // A scene with no lines would end the talk unheard.
+    let said = |name: &str| scenes.get(name).and_then(|lines| lines.as_array()).is_some_and(|lines| !lines.is_empty());
+    let ask = talk.get("ask").and_then(Value::as_str).unwrap_or_default();
+    if !said(ask) {
+        found.push(format!("{at} asks with the scene \"{ask}\", which no story holds with a line"));
+    }
+    let replies = talk.get("replies").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    if !(LEAST_REPLIES..=MOST_REPLIES).contains(&replies.len()) {
+        found.push(format!("{at} lists {} replies; a talk lists {LEAST_REPLIES} to {MOST_REPLIES}", replies.len()));
+    }
+    let ends = |reply: &Value| reply.get("ends").and_then(Value::as_bool) == Some(true);
+    if replies.iter().filter(|reply| ends(reply)).count() != 1 || !replies.last().is_some_and(ends) {
+        found.push(format!("{at}: the one reply that ends it, carry on, is listed last"));
+    }
+    for (index, reply) in replies.iter().enumerate() {
+        let at = format!("{at}, reply {}", index + 1);
+        if !reply.is_object() {
+            found.push(format!("{at} is not an object"));
+            continue;
+        }
+        let kind = reply.get("kind").and_then(Value::as_str).unwrap_or_default();
+        if !REPLY_KINDS.contains(&kind) {
+            found.push(format!("{at}: kind \"{kind}\" is not one of {}", REPLY_KINDS.join(", ")));
+        } else if (kind == CARRY_ON) != ends(reply) {
+            found.push(format!("{at}: only the reply that ends the talk is \"{CARRY_ON}\""));
+        }
+        match words_of(reply.get("say")) {
+            Some(said) => found.extend(check_words(&at, said, "a reply", LINE_WORDS)),
+            None => found.push(format!("{at} says nothing: every reply has its words in \"say\"")),
+        }
+        let scene = reply.get("scene").and_then(Value::as_str).unwrap_or_default();
+        if !said(scene) {
+            found.push(format!("{at} answers with the scene \"{scene}\", which no story holds with a line"));
+        }
+    }
+    found
+}
+
+/// Whether `value` frames a plate as `[x, y, zoom]`, the zoom above zero.
+fn framed(value: Option<&Value>) -> bool {
+    match value.and_then(Value::as_array).map(Vec::as_slice) {
+        Some([x, y, zoom]) => x.is_number() && y.is_number() && zoom.as_f64().is_some_and(|zoom| zoom > 0.0),
+        _ => false,
+    }
+}
+
+/// A reel, the pictures a talk may play first: told by one voiced speaker, plate after plate, each a picture, its seed,
+/// its seconds, the frame it pans from and to, and the lines heard over it. One teller narrates it over the pictures,
+/// so its lines may run past a scene's 8 and a turn's 2; each still keeps to a line's words and marks.
+fn check_reel(key: &str, reel: &Value, speakers: &[String]) -> Vec<String> {
+    let at = format!("reel \"{key}\"");
+    let mut found = Vec::new();
+    let who = reel.get("who").and_then(Value::as_str).unwrap_or_default();
+    if !speakers.iter().any(|speaker| speaker == who) {
+        found.push(format!("{at} is told by \"{who}\", who is not a speaker in the cast with a voice"));
+    }
+    let plates = reel.get("plates").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    if plates.is_empty() {
+        found.push(format!("{at} shows no plates"));
+    }
+    for (index, plate) in plates.iter().enumerate() {
+        let at = format!("{at}, plate {}", index + 1);
+        if words_of(plate.get("picture")).is_none() {
+            found.push(format!("{at} names no picture"));
+        }
+        if plate.get("seed").and_then(Value::as_u64).is_none() {
+            found.push(format!("{at} has no whole seed"));
+        }
+        if !plate.get("seconds").and_then(Value::as_f64).is_some_and(|seconds| seconds > 0.0) {
+            found.push(format!("{at} lasts no seconds"));
+        }
+        for end in ["from", "to"] {
+            if !framed(plate.get(end)) {
+                found.push(format!("{at}: \"{end}\" is not [x, y, zoom] with the zoom above zero"));
+            }
+        }
+        let lines = plate.get("lines").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+        for (place, line) in lines.iter().enumerate() {
+            let at = format!("{at}, line {}", place + 1);
+            match words_of(Some(line)) {
+                Some(said) => found.extend(check_words(&at, said, "a line", LINE_WORDS)),
+                None => found.push(format!("{at} says nothing")),
+            }
         }
     }
     found
@@ -172,7 +292,7 @@ fn check_scene(file: &str, scene: &str, lines: &Value, speakers: &[String]) -> V
 }
 
 /// Every scene in the story's files keeps to the Dialogue rule's numbers and marks, spoken by a voiced speaker, and
-/// the cast and scenes are all the speech system can read.
+/// the cast and scenes are all the speech system can read; each talk names scenes and a reel the story holds.
 pub fn check(files: &[(String, String)]) -> Vec<Problem> {
     let parsed: Vec<(&str, Result<Value, String>)> = files
         .iter()
@@ -190,6 +310,8 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
         None => Vec::new(),
     };
     let mut named = BTreeMap::new();
+    let (mut talks, mut reels) = (Vec::new(), Vec::new());
+    let empty = Map::new();
     for (path, value) in &parsed {
         let value = match value {
             Ok(value) => value,
@@ -215,6 +337,30 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
             found.extend(check_scene(path, scene, lines, &speakers));
             named.insert(scene.clone(), lines);
         }
+        for part in ["talks", "reels"] {
+            let held = match value.get(part).map(Value::as_object) {
+                Some(Some(held)) => held,
+                Some(None) => {
+                    found.push(problem(path, format!("the {part} are not an object")));
+                    &empty
+                }
+                None => &empty,
+            };
+            if held.contains_key(PROTOTYPE_KEY) {
+                found.push(problem(path, format!("the {part} cannot hold the key \"{PROTOTYPE_KEY}\"")));
+            }
+            for (key, each) in held.iter().filter(|(key, _)| *key != PROTOTYPE_KEY) {
+                if part == "reels" {
+                    found.extend(check_reel(key, each, &speakers).into_iter().map(|message| problem(path, message)));
+                    reels.push(key);
+                } else {
+                    talks.push((*path, key, each));
+                }
+            }
+        }
+    }
+    for (path, key, talk) in talks {
+        found.extend(check_talk(key, talk, &named, &reels).into_iter().map(|message| problem(path, message)));
     }
     if let Some((_, text)) = files.iter().find(|(path, _)| path == QUESTS) {
         match serde_json::from_str::<Value>(text) {
@@ -223,6 +369,41 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
                 found.extend(check_seams(&quests, &named));
             }
             Err(why) => found.push(problem(QUESTS, format!("not JSON the check can read: {why}"))),
+        }
+    }
+    if let Some((_, text)) = files.iter().find(|(path, _)| path == MISSIONS) {
+        match serde_json::from_str::<Value>(text) {
+            Ok(missions) => found.extend(check_missions(&missions, &named)),
+            Err(why) => found.push(problem(MISSIONS, format!("not JSON the check can read: {why}"))),
+        }
+    }
+    found
+}
+
+/// The missions' bosses' moments: every scene a boss names for its waking or its calls is one of the story's.
+fn check_missions(value: &Value, scenes: &BTreeMap<String, &Value>) -> Vec<Problem> {
+    let missions = value.get("missions").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+    let mut found = Vec::new();
+    for mission in missions {
+        let id = mission.get("id").and_then(Value::as_str).unwrap_or_default();
+        for field in MISSION_SCENE_FIELDS {
+            let named = mission.get("boss").and_then(|boss| boss.get(field));
+            match named.map(Value::as_str) {
+                None => {}
+                Some(Some(scene)) if scenes.contains_key(scene) => {}
+                Some(Some(scene)) => found.push(problem(
+                    MISSIONS,
+                    format!(
+                        "mission \"{id}\": its boss's \"{field}\" names the scene \"{scene}\", which no story holds"
+                    ),
+                )),
+                Some(None) => {
+                    found.push(problem(
+                        MISSIONS,
+                        format!("mission \"{id}\": its boss's \"{field}\" is not a scene's name"),
+                    ));
+                }
+            }
         }
     }
     found
@@ -308,235 +489,5 @@ fn check_seams(value: &Value, scenes: &BTreeMap<String, &Value>) -> Vec<Problem>
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    const VOICE: &str = r#"{"pitchHz": 100, "spreadHz": 0, "muffleHz": 1500, "volume": 0.3, "syllableS": 0.1}"#;
-
-    fn cast_text() -> String {
-        format!(r#"{{"speakers": {{"mate": {{"name": "Mate", "voice": "low"}}}}, "voices": {{"low": {VOICE}}}}}"#)
-    }
-
-    fn checked_with(cast: &str, scene: &str) -> Vec<String> {
-        let files = vec![
-            (CAST.to_owned(), cast.to_owned()),
-            ("content/story/one.json".to_owned(), format!(r#"{{"scenes": {{"deck": {scene}}}}}"#)),
-        ];
-        check(&files).into_iter().map(|found| found.message).collect()
-    }
-
-    fn checked(scene: &str) -> Vec<String> {
-        checked_with(&cast_text(), scene)
-    }
-
-    #[test]
-    fn short_plain_lines_pass() {
-        let scene = r#"[{"who": "mate", "say": "Hold fast.", "emote": "fear"},
-            {"who": "mate", "say": "Ships!", "kind": "bark", "emote": "alert"}]"#;
-        assert_eq!(checked(scene), Vec::<String>::new());
-    }
-
-    #[test]
-    fn the_story_as_it_stands_passes() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../");
-        let story = ["content/story/cast.json", "content/story/prologue.json", "content/story/houses.json", QUESTS];
-        let files: Vec<(String, String)> = story
-            .iter()
-            .map(|path| ((*path).to_owned(), std::fs::read_to_string(format!("{root}{path}")).expect(path)))
-            .collect();
-        assert_eq!(check(&files).into_iter().map(|found| found.message).collect::<Vec<_>>(), Vec::<String>::new());
-    }
-
-    #[test]
-    fn a_quests_offer_names_a_scene_for_its_story_and_its_card_keeps_the_marks_out_and_its_quote_to_a_line() {
-        let long = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen";
-        let quests = format!(
-            "{{\"quests\": [{{\"begin\": \"deck\", \"offer\": {{\"story\": \"nowhere\", \"kind\": \"A road...\", \
-             \"words\": \"Go.\", \"quote\": \"{long}\"}}, \"tasks\": []}}]}}"
-        );
-        let story = r#"{"scenes": {"deck": [{"who": "mate", "say": "Ready."}]}}"#;
-        let files = vec![
-            (CAST.to_owned(), cast_text()),
-            ("content/story/one.json".to_owned(), story.to_owned()),
-            (QUESTS.to_owned(), quests),
-        ];
-        let mut found: Vec<String> = check(&files).into_iter().map(|found| found.message).collect();
-        found.sort();
-        assert_eq!(
-            found,
-            [
-                "\"A road...\" shows an ellipsis (...)".to_owned(),
-                format!("\"{long}\" is over 14 words"),
-                "\"story\" names the scene \"nowhere\", which no story holds".to_owned(),
-            ]
-        );
-    }
-
-    #[test]
-    fn a_quest_naming_a_scene_no_story_holds_a_speaker_not_in_the_cast_or_a_dash_on_the_screen_is_refused() {
-        let quests = "{\"quests\": [{\"begin\": \"deck\", \"tasks\": [{\"task\": \"Hold \u{2014} fast\", \"goals\": \
-                      [{\"kind\": \"talk\", \"scene\": \"nowhere\", \"who\": \"stranger\"}]}]}]}";
-        let story = r#"{"scenes": {"deck": [{"who": "mate", "say": "Ready."}]}}"#;
-        let files = vec![
-            (CAST.to_owned(), cast_text()),
-            ("content/story/one.json".to_owned(), story.to_owned()),
-            (QUESTS.to_owned(), quests.to_owned()),
-        ];
-        let mut found: Vec<String> = check(&files).into_iter().map(|found| found.message).collect();
-        found.sort();
-        assert_eq!(
-            found,
-            [
-                "\"Hold \u{2014} fast\" shows an em dash (\u{2014})",
-                "\"scene\" names the scene \"nowhere\", which no story holds",
-                "\"who\" names \"stranger\", who is not in the cast",
-            ]
-        );
-    }
-
-    #[test]
-    fn one_speaker_saying_more_than_two_lines_across_a_quests_seam_is_refused() {
-        let cast = format!(
-            r#"{{"speakers": {{"mate": {{"name": "Mate", "voice": "low"}}, "bosun": {{"name": "Bosun", "voice": "low"}}}},
-            "voices": {{"low": {VOICE}}}}}"#
-        );
-        let story = r#"{"scenes": {"one": [{"who": "mate", "say": "Go."}], "hand": [{"who": "bosun", "say": "Aye."}],
-            "two": [{"who": "mate", "say": "Up."}, {"who": "mate", "say": "Now."}],
-            "three": [{"who": "mate", "say": "Up."}, {"who": "mate", "say": "Now."}, {"who": "mate", "say": "Go."}]}}"#;
-        let quests = r#"{"quests": [{"id": "deck", "begin": "two", "tasks": [{"start": "one", "end": "two"},
-            {"start": "hand", "end": "two"}, {"start": "one"}]}, {"id": "hold", "begin": "one", "tasks": [{"start": "one", "end": "three"}, {"start": "hand"}]}]}"#;
-        let files = vec![
-            (CAST.to_owned(), cast),
-            ("content/story/one.json".to_owned(), story.to_owned()),
-            (QUESTS.to_owned(), quests.to_owned()),
-        ];
-        let found: Vec<String> = check(&files).into_iter().map(|found| found.message).collect();
-        assert_eq!(
-            found,
-            [
-                "scene \"three\", line 3: \"mate\" says more than 2 lines in a row",
-                "quest \"deck\": \"mate\" says 3 lines in a row across \"two\" and \"one\"",
-                "quest \"deck\": \"mate\" says 3 lines in a row across \"two\" and \"one\"",
-            ],
-            "the begin's seam and the third task's; another speaker's start, two lines across a seam, and a run told \
-             within its own scene are not told again",
-        );
-    }
-
-    #[test]
-    fn dashes_and_ellipses_are_refused() {
-        let dashes = ["Wait \u{2014} there.", "Wait \u{2013} there.", "Wait \u{2012} there.", "Wait \u{2015} there."];
-        let more = ["Wait \u{2E3A} there.", "Wait \u{FE58} there.", "Wait - listen.", "Wait -- there."];
-        for said in dashes.into_iter().chain(more).chain(["Wait\u{2026}", "Wait..."]) {
-            let found = checked(&format!(r#"[{{"who": "mate", "say": "{said}"}}]"#));
-            assert_eq!(found.len(), 1, "{said}: {found:?}");
-            assert!(found.iter().all(|message| message.contains("a pause is a full stop")));
-        }
-    }
-
-    #[test]
-    fn long_lines_and_long_barks_are_refused() {
-        let long = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen";
-        assert_eq!(checked(&format!(r#"[{{"who": "mate", "say": "{long}"}}]"#)).len(), 1);
-        let bark = r#"[{"who": "mate", "say": "Ships off the port bow!", "kind": "bark"}]"#;
-        assert!(checked(bark)[0].contains("a bark holds 4"));
-    }
-
-    #[test]
-    fn a_speaker_not_in_the_cast_or_a_story_without_a_cast_is_refused() {
-        assert_eq!(checked(r#"[{"who": "stranger", "say": "Hello."}]"#).len(), 1, "not in the cast");
-        let alone = vec![("content/story/one.json".to_owned(), r#"{"scenes": {}}"#.to_owned())];
-        assert_eq!(check(&alone).len(), 1, "a story without its cast");
-    }
-
-    #[test]
-    fn a_cast_the_speech_system_would_refuse_is_refused() {
-        let line = r#"[{"who": "mate", "say": "Aye."}]"#;
-        let with_speaker =
-            |speaker: &str| format!(r#"{{"speakers": {{"mate": {speaker}}}, "voices": {{"low": {VOICE}}}}}"#);
-        let unvoiced = checked_with(&with_speaker(r#"{"name": "Mate", "voice": "high"}"#), line);
-        assert!(
-            unvoiced.iter().any(|message| message.contains("\"high\" is not in the cast's voices")),
-            "{unvoiced:?}"
-        );
-        assert!(unvoiced.iter().any(|message| message.contains("not a speaker in the cast with a voice")));
-        let nameless = checked_with(&with_speaker(r#"{"voice": "low"}"#), line);
-        assert_eq!(nameless, vec!["speaker \"mate\" has no name".to_owned()]);
-        let quick = VOICE.replace("0.1}", "0.03}");
-        let rushed = checked_with(&cast_text().replace(VOICE, &quick), line);
-        assert_eq!(rushed.len(), 1, "{rushed:?}");
-        assert!(rushed[0].contains("syllableS under 0.04"));
-        for (number, value) in [("pitchHz", "0"), ("volume", "-1"), ("muffleHz", "\"loud\""), ("spreadHz", "-2")] {
-            let broken = VOICE.replace(&format!(r#""{number}": "#), &format!(r#""{number}": {value}, "was": "#));
-            let found = checked_with(&cast_text().replace(VOICE, &broken), line);
-            assert_eq!(found, vec![format!("voice \"low\" has no usable {number}")], "{number} {value}");
-        }
-        assert_eq!(checked_with(r#"{"speakers": {}}"#, "[]"), vec!["the cast's voices are not an object".to_owned()]);
-    }
-
-    #[test]
-    fn a_key_that_would_set_a_prototype_is_refused_as_a_speaker_a_voice_or_a_scene() {
-        let line = r#"[{"who": "mate", "say": "Aye."}]"#;
-        let speaker = format!(
-            r#"{{"speakers": {{"__proto__": {{"name": "Mate", "voice": "low"}}}}, "voices": {{"low": {VOICE}}}}}"#
-        );
-        let found = checked_with(&speaker, r#"[{"who": "__proto__", "say": "Aye."}]"#);
-        assert!(found.iter().any(|message| message.contains("speakers cannot hold the key")), "{found:?}");
-        let voice = format!(
-            r#"{{"speakers": {{"mate": {{"name": "Mate", "voice": "__proto__"}}}}, "voices": {{"__proto__": {VOICE}}}}}"#
-        );
-        let found = checked_with(&voice, line);
-        assert!(found.iter().any(|message| message.contains("voices cannot hold the key")), "{found:?}");
-        assert!(found.iter().any(|message| message.contains("not a speaker in the cast with a voice")), "{found:?}");
-        let files = vec![
-            (CAST.to_owned(), cast_text()),
-            ("content/story/one.json".to_owned(), format!(r#"{{"scenes": {{"__proto__": {line}}}}}"#)),
-        ];
-        let found: Vec<String> = check(&files).into_iter().map(|found| found.message).collect();
-        assert_eq!(found, vec!["the scenes cannot hold the key \"__proto__\"".to_owned()]);
-    }
-
-    #[test]
-    fn long_turns_and_long_scenes_are_refused() {
-        let three =
-            r#"[{"who": "mate", "say": "One."}, {"who": "mate", "say": "Two."}, {"who": "mate", "say": "Three."}]"#;
-        assert_eq!(checked(three).len(), 1);
-        let nine: Vec<String> =
-            (0..9).map(|turn| format!(r#"{{"who": "{}", "say": "Aye."}}"#, ["mate", "x"][turn % 2])).collect();
-        let found = checked(&format!("[{}]", nine.join(",")));
-        assert!(found.iter().any(|message| message.contains("holds 9 lines")), "{found:?}");
-    }
-
-    #[test]
-    fn a_line_with_no_words_and_a_file_with_no_scenes_are_refused() {
-        assert_eq!(checked(r#"[{"who": "mate"}]"#).len(), 1);
-        assert_eq!(checked(r#"[{"who": "mate", "say": ""}]"#).len(), 1, "empty words");
-        assert_eq!(checked(r#"[{"who": "mate", "say": "   "}]"#).len(), 1, "only spaces");
-        assert_eq!(checked("[{\"who\": \"mate\", \"say\": \"\u{feff}\"}]").len(), 1, "a byte-order mark");
-        let bare = vec![(CAST.to_owned(), cast_text()), ("content/story/two.json".to_owned(), "{}".to_owned())];
-        assert_eq!(check(&bare).len(), 1);
-        let broken = vec![(CAST.to_owned(), cast_text()), ("content/story/two.json".to_owned(), "{".to_owned())];
-        assert_eq!(check(&broken).len(), 1);
-    }
-
-    #[test]
-    fn a_scene_not_a_list_a_line_not_an_object_and_an_unknown_kind_or_emote_are_refused() {
-        assert_eq!(checked(r#"{"who": "mate", "say": "Aye."}"#), vec!["scene \"deck\" is not a list of lines"]);
-        assert_eq!(checked(r#"["Aye."]"#), vec!["scene \"deck\", line 1 is not an object"]);
-        let shout = checked(r#"[{"who": "mate", "say": "Aye.", "kind": "shout"}]"#);
-        assert_eq!(shout, vec!["scene \"deck\", line 1: kind \"shout\" is not \"bark\""]);
-        let glee = checked(r#"[{"who": "mate", "say": "Aye.", "emote": "glee"}]"#);
-        assert_eq!(glee.len(), 1);
-        assert!(glee[0].contains("emote \"glee\" is not one of alert"), "{glee:?}");
-    }
-
-    /// The check's copy of what the speech system knows stays the speech system's own.
-    #[test]
-    fn the_emotes_and_the_shortest_syllable_are_the_speech_systems() {
-        let cast = include_str!("../../../../client/src/speech/cast.ts");
-        let kinds = cast.split("EMOTE_KINDS = [").nth(1).and_then(|rest| rest.split(']').next()).expect("EMOTE_KINDS");
-        let listed: Vec<&str> = kinds.split(',').map(|kind| kind.trim().trim_matches('\'')).collect();
-        assert_eq!(listed, EMOTES);
-        assert!(cast.contains(&format!("SHORTEST_SYLLABLE_S = {SHORTEST_SYLLABLE_S};")));
-    }
-}
+#[path = "dialogue_tests.rs"]
+mod tests;

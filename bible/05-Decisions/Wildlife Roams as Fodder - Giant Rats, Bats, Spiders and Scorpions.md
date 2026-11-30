@@ -76,7 +76,7 @@ Each is the owner's to change.
 | Call | Chosen | Why |
 |---|---|---|
 | The faction | Wildlife, number 4 | The owner's word; number 2 stays free, as a test holds it |
-| The types | 49 Giant Rat, 50 Giant Bat, 51 Giant Spider, 52 Giant Scorpion | The roster's next numbers |
+| The types | 50 Giant Rat, 51 Giant Bat, 52 Giant Spider, 53 Giant Scorpion | The roster's next numbers |
 | How each fights | The rat, the bat and the spider as skirmishers (light and quick, dodging, a Major's one telegraphed blow a lunge, fleeing once at a fifth of their health); the scorpion as a brute (heavy, never guarding, its slam the sting) | The roles that fit each; the brute's slam is the heavy sting the owner kept |
 | Their arms | Bare, a fist's reach and damage | Plain bites, claws and stings; no new kind of weapon for teeth |
 | A pack | One kind: rats 3 to 4, bats 2 to 3, spiders 2 to 3, scorpions 1 to 2; a pack of spiders or scorpions led by a Major, the rest Minor | Fodder in numbers by size, as the patrol's smaller groups lead with a Major |

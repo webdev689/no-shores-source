@@ -355,7 +355,8 @@ impl Room {
             | Goal::Wear(_)
             | Goal::Ride(_)
             | Goal::Sail(_)
-            | Goal::Use(_) => return false,
+            | Goal::Use(_)
+            | Goal::Clear(_) => return false,
         };
         if matches!(kind, Stepping::Figure(_)) {
             self.quests.arrived.remove(&player);
@@ -458,7 +459,8 @@ impl Room {
             | Goal::Wear(_)
             | Goal::Ride(_)
             | Goal::Sail(_)
-            | Goal::Use(_) => {}
+            | Goal::Use(_)
+            | Goal::Clear(_) => {}
         }
     }
 }

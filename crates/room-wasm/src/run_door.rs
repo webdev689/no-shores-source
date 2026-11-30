@@ -1,7 +1,8 @@
 //! A dungeon's run for its host, and what is on for a page. A run's room opens from a JSON ask naming its dungeon (a
-//! patrol's by its number, an Elite Dungeon by its place, or a sea island's by its seed, style and continent), its
-//! tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's run also reads its patrol's
-//! node file, whose lock it keeps. What is on is `gear::activities`' draws at a minute, as JSON.
+//! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, or a story
+//! mission's by its id), its tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's
+//! run also reads its patrol's node file, whose lock it keeps. What is on is `gear::activities`' draws at a minute, as
+//! JSON.
 
 use crate::{Opened, hand_over, keep};
 use gear::Difficulty;
@@ -21,6 +22,7 @@ enum DungeonAsked {
     Patrol { patrol: String, number: usize },
     Place { place: String },
     Seed { seed: u32, style: String, continent: String },
+    Mission { mission: String },
 }
 
 /// A run's ask: its dungeon, its tier (0 Normal, 1 Elite, 2 Abyss) and the Unix minute it opens; for a playlist's run
@@ -64,6 +66,7 @@ pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
             None => (RunOf::Elite { place }, None),
         },
         DungeonAsked::Seed { seed, style, continent } => (RunOf::Sea { seed, style, continent }, None),
+        DungeonAsked::Mission { mission } => (RunOf::Mission { id: mission }, None),
     };
     let guild = asked.guild.filter(|_| matches!(of, RunOf::Sea { .. }));
     let Some(mut room) = Room::dungeon_run(&of, tier, asked.minute) else { return false };
@@ -93,10 +96,17 @@ pub unsafe extern "C" fn room_open_run(
 }
 
 /// Makes the open room on land a developer's test room (`Room::make_test`), before anyone joins it: a test run, opened
-/// as its run is, or the zone copy whose Breach's gate opens one, opened as its node is. 1 if a room on land is open.
+/// as its run is, or a zone copy, opened as its node is; one on the story's way has each test character begin at task
+/// `story` of the file's story (`Room::set_test_story`), u32::MAX for none. 1 if a room on land is open.
 #[unsafe(no_mangle)]
-pub extern "C" fn room_make_test() -> u32 {
-    u32::from(crate::on_land(Room::make_test).is_some())
+pub extern "C" fn room_make_test(story: u32) -> u32 {
+    let made = |room: &mut Room| {
+        room.make_test();
+        if story != u32::MAX {
+            room.set_test_story(story as usize);
+        }
+    };
+    u32::from(crate::on_land(made).is_some())
 }
 
 /// The week's Elite or Abyss Dungeon, its modifiers' keys, the level its foes stand at and the level that opens it.

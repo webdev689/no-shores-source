@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COLOUR_LAYERS } from '../city/pictures.ts';
-import { FOUL_FLAG, PORTAL_FLAG, smallBook, WATER_FLAG } from './dungeonBook.ts';
-import { COLOUR, ROLE } from './dungeonMesh.ts';
+import { readFileSync } from 'node:fs';
+import type { PropTable } from '../models/tables.ts';
+import { propModel } from '../models/props.ts';
+import { DUNGEON_LAYERS, dungeonBook, FOUL_FLAG, PORTAL_FLAG, smallBook, WATER_FLAG } from './dungeonBook.ts';
+import { digOf } from './dungeonDig.ts';
+import { layDig } from './dungeonDigMesh.ts';
+import { fixtureMesh } from './dungeonFixtures.ts';
+import { askLayout, type StyleKey } from './dungeonLayout.ts';
+import { COLOUR, dungeonMesh, ROLE } from './dungeonMesh.ts';
+import { layModel } from './entrances.ts';
 
 test("a dungeon set's pictures turn to the island's climate, each once, and a flame keeps the city's glow", () => {
   const book = smallBook({ climate: 'temperate', season: 'summer' }, [
@@ -47,4 +55,39 @@ test("still water is drawn over its bed, the floor of the set it lies in, by a f
   assert.equal(FOUL_FLAG & (WATER_FLAG | PORTAL_FLAG), 0);
   assert.equal(WATER_FLAG & PORTAL_FLAG, 0);
   assert.ok(WATER_FLAG > PORTAL_FLAG);
+});
+
+test("a dungeon's own pictures, a mission's dig among them, stay under the dungeon's first colour layer", (context) => {
+  const roomModule = (() => {
+    try {
+      return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
+    } catch {
+      return null;
+    }
+  })();
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const props = JSON.parse(readFileSync('content/forged/props.json', 'utf8')) as PropTable;
+  const first = Math.min(...Object.values(DUNGEON_LAYERS));
+  const styles: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];
+  const layouts = [
+    askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' }),
+    ...styles.map((style) => askLayout(roomModule, { seed: 3, style, name: '' })),
+  ];
+  let most = 0;
+  for (const layout of layouts) {
+    const dig = digOf(layout);
+    const model = dungeonMesh(layout, [37, 0], (mesh, plane) => {
+      for (const [id, x, y, z, yaw] of plane.layout.props) {
+        const prop = propModel(props, id);
+        if (prop) layModel(mesh, prop, [x, y, z], yaw);
+      }
+      for (const fixture of plane.layout.fixtures) fixtureMesh(mesh, fixture);
+      const here = dig?.storeys[plane.storey];
+      if (here) layDig(mesh, plane, here, { timber: [67, 0] }, props);
+    });
+    const book = dungeonBook(layout, { climate: 'temperate', season: 'summer' }, [37, 0], model.parts);
+    most = Math.max(most, book.pictures.length);
+    assert.ok(book.pictures.length <= first, `${layout.name}: ${book.pictures.length} pictures past layer ${first}`);
+  }
+  assert.ok(most > 10, `the most a dungeon wore: ${most}`);
 });

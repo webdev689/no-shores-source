@@ -13,6 +13,7 @@ import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
 import { DungeonScene } from './dungeonScene.ts';
+import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
 import type { Gpu } from '../gpu.ts';
 import type { PropTable } from '../models/tables.ts';
@@ -47,6 +48,7 @@ export type PiecesNow = () => {
 
 export class DungeonDrawers {
   private readonly scene: DungeonScene;
+  private readonly breath: DungeonBreath;
   private readonly view: DungeonView;
   private readonly entranceView: EntranceView;
   private readonly figureView: FigureView;
@@ -83,6 +85,7 @@ export class DungeonDrawers {
     this.canvas = canvas;
     if (canvas) listenToMap(canvas);
     this.scene = new DungeonScene(gpu);
+    this.breath = new DungeonBreath(gpu);
     this.view = new DungeonView(gpu);
     this.entranceView = new EntranceView(gpu);
     this.figureView = figureView;
@@ -100,7 +103,7 @@ export class DungeonDrawers {
       this.shownEntrances = entrances.entrances;
       this.shownLooks = entrances.looked;
       const lookOf = (number: number) => entrances.lookOf(number);
-      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf);
+      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf, foot.land);
     }
     return this.entranceView;
   }
@@ -178,7 +181,9 @@ export class DungeonDrawers {
   ): void {
     this.view.setCarried(carriedLight(carried?.left), carried?.feet ?? [0, 0, 0]);
     if (you) this.mapFrame(foot, you, size);
-    this.view.setCache(foot.held.cache);
+    // A story mission's run stands no chest at its end: its cache is the portal home alone, and Kerra pays the mission.
+    const mission = !!foot.dungeon && 'mission' in foot.dungeon.ask;
+    this.view.setCache(mission ? null : foot.held.cache);
     this.view.setFinds(foot.finds.drawn);
     const laid = this.piecesLaid();
     this.view.setPieces(laid?.lay ?? null, laid?.key ?? '', laid?.lights);
@@ -194,6 +199,15 @@ export class DungeonDrawers {
       },
       fight.over,
     ];
+    // The players' breath in the cold of the dig.
+    const layout = foot.dungeon?.layout;
+    // Only a story mission's last block is cold enough to show it: nothing is made anywhere else.
+    const breathers = layout?.mission
+      ? breathersOf(layout, foot.fight.own, foot.fight.player, foot.fight.others, shown.fight.firstPerson)
+      : NO_BREATH;
+    const breath =
+      layout && breathers.length > 0 && this.breath.drawer(breathMarks(layout, breathers, time, light), shown.shot.eye);
+    if (breath) drawers.push(breath);
     // What the eye holds is lit as a figure is, held under the sky's 1.2 so a torch beside it does not burn it white.
     const held = light(shown.shot.eye).map((part) => Math.min(1.2, part)) as [number, number, number];
     const over = { width: size.width, height: size.height, light: held };

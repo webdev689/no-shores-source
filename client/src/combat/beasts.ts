@@ -5,7 +5,7 @@ import { TELL_SHARE } from './lattice.ts';
 import { HEAD_M } from './plateSight.ts';
 
 /** Each Wildlife type's body by its number (the rules' roster), as tools/beasts/ draws it. */
-export const BEASTS: Readonly<Record<number, string>> = { 49: 'rat', 50: 'bat', 51: 'spider', 52: 'scorpion' };
+export const BEASTS: Readonly<Record<number, string>> = { 50: 'rat', 51: 'bat', 52: 'spider', 53: 'scorpion' };
 const BODIES: ReadonlySet<string> = new Set(Object.values(BEASTS));
 
 /** How tall each beast stands, metres, its top over the ground as tools/beasts/ draws it (the bat's body in flight, not
