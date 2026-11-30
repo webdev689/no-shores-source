@@ -28,6 +28,9 @@ made under that word, and the owner may change any of it. Numbers reference Dest
 | Named pieces | One Legendary for each kind; the old ones keep their names under their new kind (The Reefwall becomes an Atheric Sword & Shield); new ones for the new kinds |
 | Vendors | The Armsmith sells four Melee pieces and two Ranged a day |
 
+Replaces in part [[Gear as Claude Shapes It]] ("Wearing", Hands): the two slots, Melee and Ranged, take the hands'
+place.
+
 Replaced in part by [[The Balance and Economy Pass as Claude Shapes It]]: the greatsword deals 21 at a weight of 1.2 ×
 1.15, the longest reach of the three heavy weapons and the lightest blow; a player's bow strikes two thirds of its
 damage, quick or aimed.

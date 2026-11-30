@@ -83,3 +83,18 @@ test('E where nothing is gathered begins nothing', () => {
   hold.begin(undefined, standing(true));
   assert.equal(hold.share(1, true, standing(true)), null);
 });
+
+test('a hold the gear does not list stands by its own word, gear or none, and is let go of as any', () => {
+  const { hold, said } = holding();
+  let flying = true;
+  const colours: HeldUse = { kind: 'colours', index: 0, seconds: 3, stands: () => flying };
+  hold.share(0, true, null);
+  hold.begin(colours, null);
+  assert.equal(hold.share(1.5, true, null), 0.5, 'held on a deck, where no gear is heard');
+  hold.release();
+  assert.equal(said.letGo, 1, 'let go early, the room is told');
+  hold.begin(colours, null);
+  flying = false;
+  assert.equal(hold.share(2, true, null), null, 'cut by anyone, it is done');
+  assert.equal(said.letGo, 1);
+});

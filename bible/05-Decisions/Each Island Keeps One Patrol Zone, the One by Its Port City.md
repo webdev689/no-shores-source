@@ -49,5 +49,7 @@ you.think would work into saltgrass and/or fold their items into passageways"
 Replaced in part by [[Each Island Has Three Regions, and Saltmere's Three Patrol Zones Stay, Linked]]: on Saltmere the
 three patrol zones stay, linked, and the houses' tasks stay where they were; the other islands' excess zones go.
 
+Replaces in part [[The World as Claude Shapes It]]: each island keeps one patrol zone, the one by its port city.
+
 It builds on [[Every Island Is Seen Whole and Reached by Nodes]] and
 [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]].

@@ -63,7 +63,7 @@ fn a_kept_ship_is_fitted_once_and_its_modules_once_taken_off_stay_off() {
 #[test]
 fn its_level_climbs_by_its_own_experience_then_by_its_modules_prestige() {
     let mut character = captain();
-    character.earn_ship_xp(u32::try_from(power::xp_for_level(12)).expect("fits"));
+    character.earn_ship_xp(u32::try_from(power::crew_xp_for_level(12)).expect("fits"));
     assert_eq!(character.ship_level(), 12);
     assert_eq!(character.level(), 1, "the ship's experience is not the player's");
     character.earn_ship_xp(u32::MAX);
@@ -185,7 +185,7 @@ fn salvage_taken_fills_its_stocks_to_their_most_and_carries_its_module() {
 #[test]
 fn the_shipwright_sells_modules_at_its_level_and_a_sinking_pays_the_ship_and_its_player_as_twenty_one_kills() {
     let mut character = captain();
-    character.earn_ship_xp(u32::try_from(power::xp_for_level(9)).expect("fits"));
+    character.earn_ship_xp(u32::try_from(power::crew_xp_for_level(9)).expect("fits"));
     let wares = vendor::wares(Vendor::Shipwright, 3, character.ship_level());
     assert_eq!(wares.len(), vendor::WARES);
     assert!(wares.iter().all(|ware| ware.kind.module() && ware.level == 9));
@@ -289,4 +289,15 @@ fn a_modules_bought_node_that_no_longer_fits_is_given_back_in_its_own_materials_
     );
     assert_eq!(kept.bought & kept.node_bit(column, 0).unwrap_or(0), 0, "the node unbought");
     assert_eq!(kept.chosen[column], crate::item::NONE_CHOSEN, "and unchosen");
+}
+
+#[test]
+fn the_sinking_that_raises_the_ship_to_level_10_keeps_the_captains_emblem_with_it() {
+    let mut character = captain();
+    character.earn_ship_xp(u32::try_from(power::crew_xp_for_level(10) - 1).expect("fits"));
+    character.earn_due();
+    assert!(character.ship_level() < 10 && !character.keeps_emblem("captain"), "one XP short");
+    character.reward_sinking(Foe::Brute, 2, 10, Difficulty::Normal);
+    assert!(character.ship_level() >= 10);
+    assert!(character.keeps_emblem("captain"), "kept with the sinking that reached it, not the next");
 }

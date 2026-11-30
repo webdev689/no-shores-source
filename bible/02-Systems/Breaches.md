@@ -6,8 +6,12 @@ code:
   - crates/gear/src/breach.rs#breach_cleared
   - crates/gear/src/gate.rs#BreachHard
   - crates/room/src/breach/mod.rs#breach_run
+  - client/src/game/breachLook.ts#runSky
+  - client/src/game/breachSky.ts#BreachSky
   - crates/room/src/breach/plan.rs#drowned_vale
   - crates/room/src/breach/gate.rs#open_breach_gate
+  - crates/room/src/breach/gate.rs#keep_breach_gate
+  - crates/room/src/breach/waves.rs#ground_leash
   - crates/room/src/breach/kept.rs#Kept
   - crates/room/src/breach/fallen.rs#stands_after
   - crates/room/src/breach/fallen.rs#breach_lets_revive
@@ -36,7 +40,8 @@ Normal and Hard ([[The First Breach Follows the Vault of Glass, at Normal and Ha
 Vale**, the Gullwing Vale as it was, drowned and written over, opened at the Sunken Gate in the Saltgrass Downs
 ([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]); its opening is fought in the patrol zone
 and the rest in its own run ([[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]]). What the
-owner did not decide is Claude's ([[The Drowned Vale as Claude Builds It]]).
+owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude's Autonomy]],
+[[The Drowned Vale as Claude Builds It]]).
 
 ## How it works
 
@@ -84,7 +89,11 @@ owner did not decide is Claude's ([[The Drowned Vale as Claude Builds It]]).
   a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two and one
   more for every two of the company's living holders, six at most, each growth's foes forming under a crown of the
   Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
-  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). The Spire woken, the gate opens to that
+  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a navmesh
+  baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it ([[Navmesh]]), so
+  each comes from its growth to any mooring and the Ravagers climb down off their perches to the company, and each
+  fights anyone anywhere in the hollow, its leash reaching from its growth to the hollow's far side, as each encounter's
+  foes fight over their whole space in the run ([[Foes]], "The leash"). The Spire woken, the gate opens to that
   company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the gate again (a
   run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut outlive an
   eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened opens the
@@ -155,8 +164,11 @@ alone:
   Hard's armour does: a Normal weapon's Attack 248 to 300 as any Legendary's, a Forged one's 263 to 315, and a
   Forged one's blow is a level harder than a Normal one's even on Hard's level 30 foes, whose level caps a Normal
   one's reach ([[Gear]]).
-- **The Steward's first clear ever** keeps the banner, the emblem The Drowned Vale; by chance the dye Drowned Vale
-  (1 in 5 at Normal, 1 in 3 at Hard) and the horse barding Drowned (1 in 20, 1 in 8), each once.
+- **The Steward's first clear ever** at a tier keeps that tier's emblem: Stewardfall at Normal, Forged in the Vale at
+  Hard. Each encounter won and each hidden chest first opened in a week counts toward the Valebreaker's triumphs
+  ([[Titles]]). Each week's first clear of it at a
+  tier rolls the dye Drowned Vale (1 in 5 at Normal, 1 in 3 at Hard) and the horse barding Drowned (1 in 20, 1 in 8),
+  each until kept.
 - **Hidden chests** pay Essence once a week; every find keeps its lore chapter of the book *Soundings* ([[Lore]]).
 
 ## On the page
@@ -181,25 +193,29 @@ alone:
   hidden is not heard on its return.
 - **In the run**: its spaces drawn over the dark from the plan (`room_breach`), only the Breach's modules loaded while
   there and let go on any way out (the seal's in the gate's zone too); heard underground, each space by its own
-  ambience ([[Ambience]]). It is lit as underground (`breachLook.ts`, `drawRun`): a sky of its own, with no sun or
-  moon, a cool light from above about three quarters of a clear noon's (so its floor reads, a median of at least 0.12
-  in sRGB where no lamp reaches), and everything fading into the dark from 40 m to black at 120 m; the lamps nearest
+  ambience ([[Ambience]]). It is lit as underground (`breachLook.ts`, `drawRun`), with no sun or moon, a cool light
+  from above about three quarters of a clear noon's (so its floor reads, a median of at least 0.12 in sRGB where no
+  lamp reaches), under a sky of its own ([[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]], [[Sky]], "The
+  Breach's run"): a burning red band low all round under a deck of dark smoke turning slowly, lit from below by a fire
+  far off, black torn shapes on the horizon, embers rising and ash falling; everything fades from 40 m into the run's
+  air, wholly at 120 m, so the far spaces at and under the horizon line sit in the sky's own colour (above it a far
+  piece's faded colour is the air's, not that of the shapes or the smoke behind it); the lamps nearest
   the eye (16, none too faint to show) of those its pieces give, each read from where the piece's crystal, fire and
   glass lie (red at the seals, bells, the Seam and the clusters, as bright as the square of their glow; warm at the
   Choir's candles and rose window, the shore's hearth and sconces, the Heart's lantern), pooling round what burns at
   least twice as bright as the floor, and a carried torch or lantern; the figures in the same light as the stone,
-  fading into the dark with it. Every frame of the dungeons' scene writes the sky it is drawn under, so a dungeon
-  entered straight from the run draws under none of the run's. A shore is drawn only while a player stands in it, a
-  rift to it is opening or open, or the Steward's taken are there. Its seals while shut, its slabs fading in and out
-  over a second, its bells (a dim one asleep at each bell socket no bell foe holds), the hidden chests (the plain
-  chest dim while it will not pay, the heroic chest, its crystal alight, once it will, thrown open once it has),
-  the Lodestone (lying, on its plinth, or turning 2.3 m over its bearer); each encounter's banner from the snapshot's
-  Breach, with its limits and its clocks (fusions of 4, Hard 3; the round of 5; a desk's marking, a bell's ringing,
-  the Scrivener's fury; the takings of 4; the court's mooring "held 1 of 2"); a teaching line as each encounter begins
-  and a won line as it ends; the Rewritten ringed at their feet and named on their plates; the revives left at Hard.
-  The call over the banner is a short word that settles ("Seen!", "Take the stone!", "Stranded!"). The page predicts,
-  aims and sees on the run's blocks as its room stands them (`fighter_breach`). The way out is Use at the Descent's
-  entry, or at the court's portal once won.
+  fading into the air with it. Every frame of the dungeons' scene writes the sky it is drawn under, and draws the
+  run's sky only under the run's reach, so a dungeon entered straight from the run draws under none of it. A shore is
+  drawn only while a player stands in it, a rift to it is opening or open, or the Steward's taken are there. Its seals
+  while shut, its slabs fading in and out over a second, its bells (a dim one asleep at each bell socket no bell foe
+  holds), the hidden chests (the plain chest dim while it will not pay, the heroic chest, its crystal alight, once it
+  will, thrown open once it has), the Lodestone (lying, on its plinth, or turning 2.3 m over its bearer); each
+  encounter's banner from the snapshot's Breach, with its limits and its clocks (fusions of 4, Hard 3; the round of 5; a
+  desk's marking, a bell's ringing, the Scrivener's fury; the takings of 4; the court's mooring "held 1 of 2"); a
+  teaching line as each encounter begins and a won line as it ends; the Rewritten ringed at their feet and named on
+  their plates; the revives left at Hard. The call over the banner is a short word that settles ("Seen!", "Take the
+  stone!", "Stranded!"). The page predicts, aims and sees on the run's blocks as its room stands them
+  (`fighter_breach`). The way out is Use at the Descent's entry, or at the court's portal once won.
 - **Its marks** (`breachMarks.ts`): the compass's stage reached, way on, way out and Lodestone; rings on the ground for
   the open seams and their overtaken reach, the font lit or resting, the marked desk, each Watcher's cone (14 m, 40°)
   and its hearing (8 m), the moorings' reach, each rift's mouth and way back (open, filling or shut) and the court's
@@ -219,6 +235,9 @@ alone:
   Lodestone lay too long.", only when the stone ran out while it lay), and the company unwritten is told in words; the
   gate shutting a player out tells them alone, naming no tier (the room does not say which); a revive is told as the
   game tells it ([[Revives]]).
+- **Its music** is the run's own scores ([[Music]], "The Drowned Vale"), every instrument of them synthesised as the
+  game runs on the voice bank's own engine, no recording
+  ([[The Breach's Music Is Played on the Game's Own Sound]]); its moments' and its ambience's sounds are Freesound's.
 - **The Lodestone's bearer** is drawn bare handed with no crosshair; its key strip reads Strike, Hold True and Ground;
   any Art key Grounds it once charged. Use takes up the Lodestone before a revive while it lies counting down.
 - **Falling, reviving and following**: the game's death screen and revive prompt ([[Revives]], "On the page") say the

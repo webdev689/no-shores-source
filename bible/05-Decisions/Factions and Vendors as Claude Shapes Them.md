@@ -15,6 +15,11 @@ owner's later "Do a comprehensive audit and detailed pass", and the owner may ch
 `content/gear/factions.json`, `content/arts/arts.json` (`levels`) and `content/gear/cosmetics.json`, which the rules and
 the page both read.
 
+Replaces in part [[Arts and Loadouts as Claude Shapes Them]], [[Gear as Claude Shapes It]],
+[[The Face Is Mended Whole, and the Gauge Counts Upgrades]] and [[The Roster and Emblems as Claude Shapes Them]]: who
+sells the weapons, the armour and the Ammo crate, where a Vestige opens, the factions' capes, and where emblems are
+had.
+
 ## Destiny 1's factions, and what came over
 
 Destiny 1 had three factions in the Tower (Dead Orbit, Future War Cult, New Monarchy), each with a vendor. A Guardian
@@ -71,7 +76,7 @@ Replaced in part by [[The Balance and Economy Pass as Claude Shapes It]]: a fact
 | Call | Choice |
 |---|---|
 | XP | Every kill's XP goes to the worn Art too (before Scholar's share, which is the gear's), until its bar is full |
-| Bars | Level 1 to 2: 8,000; 2 to 3: 16,000; 3 to 4: 32,000; 4 to 5: 64,000 (120,000 in all, as much as a player's own XP to level 16) |
+| Bars | Level 1 to 2: 8,000; 2 to 3: 16,000; 3 to 4: 32,000; 4 to 5: 64,000 (120,000 in all, as much as a player's own XP to level 11 on its slower climb) |
 | Rising | At the Art's faction's counter, its bar full; no pledge needed. Level 2: 1,000 Aurem; 3: 2,500; 4: 5,000 and 10 Weapon and 10 Armor Fragments; 5: 10,000 and 2 Weapon and 2 Armor Essence |
 | A core each level | Each rise owns one of the Art's six fragments of the player's choice; four by level 5 |
 | Fragments owned | A Core slot holds only a fragment owned. The faction sells the others for 7,500 Aurem each, from its first rank (Destiny's rank-gated faction wares) |
@@ -149,10 +154,10 @@ Sunday 21:00 UTC ([[Activities]], "The clock").
 | Dyes | Twelve sold (five Magic at 1,000, five Rare at 2,500 from level 5 or 10, two Legendary at 5,000 from level 20) and three faction dyes at rank 2. A dye is four colours laid as a 16-step ramp, as the forge's metals and cloth are, and snapped once to the game's palette, so each view draws the same sixteen; each keeps ten steps at least and stands apart from every other. The palette has no violet, so the Veiled's dye is a dusky mauve and the second Legendary dye Heather, a dusky pink |
 | Ramps | A dye's and a coat's snapped ramp never steps darker (a step the snap would darken takes the nearest kept colour no darker); Brine White and the White coat end at the palette's lightest neutral with a shaded top third. A faction's colour keeps its steps as snapped, as the owner chose it |
 | Coats | Six sold: Chestnut, Dun and Grey at 1,500; Black and White at 3,000 from level 5; Palomino at 3,000 from level 10 |
+| Bardings | The four the forge already draws over its horse (DFO's shop looks): Ember Plate, Wraith Mist, Dawnfire and Clockwork, 9,000 each from level 15 or 20 |
 
 Replaced in part by [[Horses Are Items Worn in a Mount Slot]]: each coat is a horse, an item worn in the Mount slot;
 no one starts with the Bay, which the Tack always sells.
-| Bardings | The four the forge already draws over its horse (DFO's shop looks): Ember Plate, Wraith Mist, Dawnfire and Clockwork, 9,000 each from level 15 or 20 |
 
 ## The plaza's people
 
@@ -221,12 +226,12 @@ player, and the opening quest walks them round the counters.
 | Worn | Set in brass with a brass corner; a dim piece's card says how it is had |
 | A dye | Takes the armour's padding with the armour |
 | A coat | Takes only the hide (the forge publishes no mane mask), so the mane stays grey |
-
-Replaced in part by [[Horses Are Items Worn in a Mount Slot]]: the Appearance screen draws the figure alone, with Emblem
-and Dye; the horse and its barding are chosen in the Mount slot.
 | A barding | Over the horse's own texels where it lies no more than 0.15 m behind them, so its far side and its inside stay hidden; depth decides between it and the rider |
 | The Art's level | Five pips by its name; the bar under the three diamonds; brass when full or at the highest |
 | Before the room's word | Every Art shows level 1 with every fragment owned, so the screen locks nothing the room would allow |
+
+Replaced in part by [[Horses Are Items Worn in a Mount Slot]]: the Appearance screen draws the figure alone, with Emblem
+and Dye; the horse and its barding are chosen in the Mount slot.
 
 ## Saves
 
@@ -251,3 +256,6 @@ Replaced in part by [[The Text Pass as Claude Makes It]]: a refusal names only i
 pledged.", "Rank too low."); a full mailbox's letter says "Mailbox full: an old letter was let go."; the keepers' roles
 and words are one short line each. Shape away reads "Away until Friday."; a piece not kept or kept already, "Not owned."
 and "Already owned."
+
+Replaced in part by [[The Emblems Are Gone Through One by One]]: a faction's emblem is a rare drop from its packages,
+no longer kept at rank 1.

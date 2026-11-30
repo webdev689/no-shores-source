@@ -42,13 +42,18 @@ pub(super) fn zone_room(deal: Deal, under: Option<bool>, route: Route) -> (u64, 
 
 /// A player in the zone on a dive of it, past the prologue, standing at its arrival.
 pub(super) fn diver(room: &mut Room, week: u64, plan: &Plan) -> PlayerId {
+    diver_on(room, week, plan, Route::Public)
+}
+
+/// A player in the zone on a dive of it by `route`, past the prologue, standing at its arrival.
+pub(super) fn diver_on(room: &mut Room, week: u64, plan: &Plan, route: Route) -> PlayerId {
     let player = room.join().expect("joined");
     let mut character = gear::Character::starting();
     character.story.prologue = true;
     let start = Start {
         island: ISLAND,
         week,
-        route: Route::Public,
+        route,
         mouth: 0,
         zone: plan.zone.number,
         depth: plan.zone.depth,
@@ -624,4 +629,10 @@ fn a_kindles_next_wave_waits_for_the_last_to_be_down_and_a_zone_stands_nine_at_m
         let (_, _, room) = zone_room(deal, None, Route::Public);
         assert!(room.living_foes() <= room.zone_foes_most(), "{deal:?}: {}", room.living_foes());
     }
+}
+
+#[test]
+fn a_lamp_lit_counts_once_a_week_toward_lighting_saltmeres_lamps() {
+    let (_, _, room, player) = lit_lamp();
+    assert_eq!(gear::triumphs::progress_of(&room.players[&player].character, "lamplit-ways"), 1);
 }

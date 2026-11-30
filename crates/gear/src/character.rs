@@ -166,6 +166,10 @@ pub type UnknownKeys = serde_json::Map<String, serde_json::Value>;
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Character {
     pub xp: u64,
+    /// Whether `xp` is read on a character's slower climb to level 20; a save kept before it is moved onto it as it is
+    /// read, at its level and as far toward the next (`power::slowed`).
+    #[serde(default)]
+    pub slower_climb: bool,
     /// The Fruit of Dagon XP past level 20 has grown so far.
     pub fruit_grown: u64,
     pub items: BTreeMap<u32, (Item, At)>,
@@ -233,6 +237,16 @@ pub struct Character {
     /// The lore's chapters found, by their keys (`lore.rs`), in the order found; one the file no longer holds kept.
     #[serde(default)]
     pub lore: Vec<String>,
+    /// The titles earned, by id, the one worn (empty for none), each triumph's progress by its id, and the
+    /// Compendium's record of what has been held (`triumphs.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub titles: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub triumphs: BTreeMap<String, crate::triumphs::Progress>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub collected: std::collections::BTreeSet<String>,
     /// Their part in their guild's week (`guild.rs`).
     #[serde(default)]
     pub guild: crate::guild::GuildWeek,
@@ -331,6 +345,7 @@ impl Character {
     fn new_player(kit: bool) -> Self {
         let mut character = Self {
             xp: 0,
+            slower_climb: true,
             fruit_grown: 0,
             items: BTreeMap::new(),
             vestiges: BTreeMap::new(),
@@ -355,6 +370,10 @@ impl Character {
             quests: crate::quests::QuestLog::begun(),
             mail: Vec::new(),
             lore: Vec::new(),
+            titles: Vec::new(),
+            title: String::new(),
+            triumphs: BTreeMap::new(),
+            collected: std::collections::BTreeSet::new(),
             guild: crate::guild::GuildWeek::default(),
             boons: crate::guild::Boons::default(),
             left: None,

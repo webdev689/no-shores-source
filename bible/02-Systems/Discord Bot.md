@@ -1,6 +1,6 @@
 ---
 type: system
-status: planned
+status: live
 code:
   - server/bot/worker.ts#handle
   - server/bot/worker.ts#tick
@@ -214,7 +214,8 @@ id, email or gear leaves the accounts. A member not linked, or any member when t
 do not answer, gets the module's words for "not linked" in all three (empty by default). A linked character with no
 username, no level kept yet or no pledge shows nothing in that one. Welcome, goodbye, level-up and tag messages offer
 the three placeholders; where the module is off they show nothing. For up to 1000 Discord ids in one ask (`pledges`),
-the accounts also answer each linked one's faction name, or null for none; an id linked to none is left out.
+the accounts also answer each linked one's faction name, or null for none; an id linked to none is left out, and more
+than 1000 answer nothing.
 
 **House roles** name a role for each house, each house at most once. A linked member who joins gets their house's role
 at once. At minute 5 of every ten the bot sweeps each server where the module is on: it lists the members a page of

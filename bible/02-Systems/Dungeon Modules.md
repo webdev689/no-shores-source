@@ -170,8 +170,8 @@ its look's floor as its bed, wet rock's included. A `stair.side` is sheared as i
 rises by the slope times its x, and its normal leans back against the shear, so a course modelled level follows its
 flight. Where and when they are laid is in [[Dungeons]] ("In the Game"): a `stair.head` at each end of a flight on its
 landing's side, a `stair.side` on each side wall of each of its cells at the slope's height at the cell's middle, a
-`balustrade` on each gallery edge over open air (`dungeonStoreyKits.ts`). A pack that holds none of them, as one
-published before them, leaves the page drawing its own arch, trim band and rail in their place.
+`balustrade` on each gallery edge over open air (`dungeonStoreyKits.ts`). A pack that holds none of them leaves the
+page drawing its own arch, trim band and rail in their place.
 
 ## Contact sheets
 

@@ -57,6 +57,9 @@ a kill's chance of a Vestige by rank.
   cost stays.
 - It touches [[Gear]], [[Naval Combat]], [[Ship Power]], [[Foes]] and [[Enemies]].
 
+Replaces in part [[Gear as Claude Shapes It]] (a kill's XP and Aurem, a Vestige's chance and colour, an Atheric's
+Essence) and [[The Sea as Claude Shapes It]] (a ship's drop).
+
 ## Destiny 1 vanilla, as found
 
 - Any enemy could drop an engram, Majors and Ultras more often; players counted about one Rare in 200 kills of

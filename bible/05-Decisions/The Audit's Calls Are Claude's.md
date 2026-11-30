@@ -1,5 +1,5 @@
 ---
-type: decision
+type: claude-calls
 date: 2026-11-18
 status: in force
 ---
@@ -21,7 +21,7 @@ among them: those still need the owner ([[Ask Before Deploying]]).
 | Sessions | One with a username or Discord lapses after 30 days unseen; a guest's never does; any account with a way back in may sign out everywhere | A guest's token is its only way back, so it cannot lapse; the rest can sign in again |
 | The Workers plan | A sign-in keeps PBKDF2 at 100,000 iterations | The most a Worker derives; fewer would weaken every password to save a plan's CPU |
 | Held presses | Dismantle, buying and a node's purchase are held; so are signing out and a guest signing in | Destiny 1 held what could not be undone, and an upgrade |
-| Storm seas | Three levels higher, not four | Four is the gap at which a player's blows do nothing: a player at the top of an island's band must still strike its foes |
+| Storm seas | Three levels higher, not four; Storm is named Abyss ([[The Tiers Are Normal, Elite and Abyss]]) | Four is the gap at which a player's blows do nothing: a player at the top of an island's band must still strike its foes |
 | Rarity colours | Replaced in part: Magic is green and Legendary red ([[Vestiges Are project-final's Crystals, and Physical Pictures Are Baked]]). The owner's: Normal white, Magic blue, Rare yellow, Legendary gold, Atheric cyan blue | [[Gear and Power Follow Destiny 1 Vanilla]] names them; Normal's frame is the kit's plain stone, so it never outshines a finer piece |
 | The typeface | Replaced: the owner chose [[Pixelify Sans Is Overlook's Font]] | |
 | Its sizes | Whole multiples of its 11 px grid: 11 for words, 22 for names, 33 to 66 for numbers; one weight | Between them it blurs, and its C, G and B run together |

@@ -12,7 +12,7 @@ hand-made model lives on R2 beside its mesh ([[Ship Models Live on R2]]). No fil
 
 The exception is the small pixel pictures a tool writes into the client as rows of letters: the [[Item Pictures]]
 baked in Blender, and `shipGlyphs.ts`, where the ship's baked materials and modules stand beside the officers' posts
-its writer draws by hand, as that file was kept before
+its writer draws by hand
 ([[Vestiges Are project-final's Crystals, and Physical Pictures Are Baked]]). On the owner's word, two more: the
 meadow's sprites (`client/src/nature/meadowArt.ts`), and the props' parts (`content/forged/parts.json`), written from
 the forge so the bake and the browser read the same

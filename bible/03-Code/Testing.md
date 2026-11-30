@@ -8,11 +8,10 @@ request's head, in three parts at once; before a push, the tests of what changed
 ([[CI Is the Check Before a Merge]], [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]).
 But the asset pipelines' tests run in their own workflows, as their tools change: `tools/flora`'s, `tools/islands`',
 `tools/dungeon`'s, `tools/modules`', `tools/freesound`'s and the Lattice's (`tools/test_forge_lattice.py`, whose
-`MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py` ([[Item Pictures]]) and
-`tools/freesound/test_root.py` run in no workflow. The build tools' own tests beside them (`tools/*.test.mjs`) run with
-the TypeScript tests. `client/src/ships/shipTags.test.ts` reads the published ship meshes, fetched from R2 once into the
-machine's temporary folder (`overlook-ships`); CI keeps that folder between runs (`actions/cache`, keyed by
-`content/ships/ships.json`, which names each mesh by its content).
+`MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py` ([[Item Pictures]]) runs in no workflow. The build
+tools' own tests beside them (`tools/*.test.mjs`) run with the TypeScript tests. `client/src/ships/shipTags.test.ts`
+reads the published ship meshes, fetched from R2 once into the machine's temporary folder (`overlook-ships`); CI keeps
+that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, which names each mesh by its content).
 
 ## Where tests live
 
@@ -36,7 +35,7 @@ machine's temporary folder (`overlook-ships`); CI keeps that folder between runs
   `crates/protocol/src/protocol_tests.rs` writes a welcome and a snapshot into `target/protocol/`, and
   `client/src/network/messages.test.ts` reads them back to the bit; `server/roomDoor.test.ts` hands the room, in
   WebAssembly, the bytes the browser's own code writes, and reads its snapshots back with the browser's. It also holds
-  the fingerprint of a sea clash, the value `crates/room-wasm/src/door_tests.rs` holds as `SEA_CLASH_HASH`.
+  the fingerprint of a sea clash (`sea.clash`), which `crates/room-wasm/src/door_tests.rs` holds too.
   Before a pinned fingerprint or scripted outcome moves, grep its old value across the crates, client and server.
   Find the change that moves it by reverting each change alone, and measure what the pin guards with and without that
   change (Measuring). Put the numbers in the commit and the pull request.
@@ -47,8 +46,10 @@ machine's temporary folder (`overlook-ships`); CI keeps that folder between runs
   projecting their output. A gated feature is checked live in the player's plainest mode: no account, a fresh
   character.
 - **What the page's and server's tests read is built, not committed**: the messages, the WebAssembly and the files
-  `cargo test -p protocol` writes. `npm run -s fixtures` refreshes all three: run it after any change under `crates/`
-  or to a `.fbs`, and after every merge, or a test fails on the stale copy (a server test's "entry is not a function").
+  the Rust tests write into `target/`. `npm run -s fixtures` refreshes the messages, the WebAssembly and the protocol's
+  files: run it after any change under `crates/` or to a `.fbs`, and after every merge, or a test fails on the stale
+  copy (a server test's "entry is not a function"). The rest (the schedule, the arts' first levels, the rooms'
+  numbers, the Elite Dungeons' answers) come from the `room` and `room-wasm` crates' tests ([[Checks]], step 6).
   The type check is `npm run -s types`, which covers the server's, the site's and the desktop app's; a bare
   `tsc -p tsconfig.json` covers only the client.
 - **GPU code** is checked in a browser with WebGPU; the pure parts around it (sizes, layouts, maths) are unit-tested.

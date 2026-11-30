@@ -1,9 +1,9 @@
 ---
 type: pick
-area: Gameplay
+area: project-final
 verdict: Clean trees and navmesh; Cut perception, firing positions and director
 effort: L
-status: approved
+status: ported
 source: project-final
 source_paths:
   - src/game/enemy.js

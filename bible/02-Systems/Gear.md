@@ -74,7 +74,7 @@ code:
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
   - crates/room/src/asks.rs#answer
-  - crates/protocol/src/gear_wire.rs#gear_bytes
+  - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/player/gear.ts#gearHands
   - client/src/player/gearLooks.ts#gearOutfit
   - client/src/testground/gearPanel.ts#GearPanel
@@ -143,8 +143,9 @@ number is one of [[Gear as Claude Shapes It]].
   before its last three 5 fragments and 10 of the resource, and its last three upgrades (every upgrade of an armour
   piece) 6 Essence each, an Atheric's 8 and a Breach's Legendary armour's 7; an Atheric's own, 2,500 Aurem, 4
   fragments, 10 of the resource and 1 Essence, so an Atheric never costs less of anything to finish than a Legendary
-  ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
-  gathered at its island's nodes, each drawn as the resource itself
+  ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass Is Claude's, After Destiny 1 Vanilla]],
+  [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
+  gathered at its island's nodes, each drawn as the forge's picture of the resource
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
   one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]).
@@ -160,8 +161,14 @@ number is one of [[Gear as Claude Shapes It]].
   worn (the loadouts, the armour and the cloak, never a ship's module or a horse) 5,000 XP each, up to its last column,
   and is refused while none of them can grow
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]).
+- **The climb to level 20.** A character's level asks 1,000 times the level for each to 5 (10,000 XP), then more
+  each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
+  ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
+  an officer's levels keep the old climb, 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save kept
+  before the slower climb is moved onto it as it is read, at its level and as far toward the next (`power::slowed`).
 - **Level and Prestige.** XP alone reaches level 20. Past it, the Prestige of the four armour pieces worn sets the
-  level, to 30. A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
+  level, to 30 ([[Prestige Stays as Built, With a Costly Infusion]]).
+  A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
   from Hard, [[Breaches]]), an Atheric 21 to 30, each climbing by equal steps over its upgrades, however many its
   grid holds (a ship's guns five, armour three).
 - **Attack and Defense.** A Legendary weapon's Attack climbs from 248 to 300 over its upgrades, an Atheric's from
@@ -212,8 +219,10 @@ number is one of [[Gear as Claude Shapes It]].
   Test Ground) it is kept as an item found as itself is: in its slot's nine, else the vault, else the mail ("Items as
   themselves", "The mail"). The loot feed tells it as every new item, once it is the player's. A Vestige still
   opens below its colour as above, so a Magic one may open Normal. A Normal Vestige a save already holds is kept and
-  opens as before. A package is Rare or Legendary and a week's clear Legendary or Atheric, so neither ever rolls one.
-- **Names** ([[Everything Carries a Set Name, and Perks Roll by Pool]]). Every rolled armour piece and weapon is named
+  opens, to Normal or now and then Magic. A package is Rare or Legendary and a week's clear Legendary or Atheric, so
+  neither ever rolls one.
+- **Names** ([[Everything Carries a Set Name, and Perks Roll by Pool]],
+  [[The Set Names Stand as Claude Drafted Them]]). Every rolled armour piece and weapon is named
   by its set and its kind's word: "Portwatch Helm", "Wreckborn Sword and Shield" (`itemName`). Its set is the one its
   look is drawn in, before the forge's fallbacks: each look of each content carries its set's name in
   `content/gear/looks.json` (an armour set and the weapon metal of one look share it, the Breach's daedric is the
@@ -524,7 +533,8 @@ DFO's spoils ([[Pick - Loot Drops]]).
   page stops showing it, a Vestige among them goes to the mail, and an item is kept as an item found as itself is
   ("Items as themselves"), never lost. A Vestige or an item still lying as its player leaves the room goes the same
   way ("The mail"). An item flies and settles as a Vestige does, thrown or poured (`Dropped::Item`).
-- **Ammo full.** A box walked onto at full ammunition stays where it lies. The share kept is the character's own, worn
+- **Ammo full.** A box walked onto at full ammunition stays where it lies
+  ([[A Full Ammo Box Says Ammo Full]]). The share kept is the character's own, worn
   Ranged weapon or not: one with only Melee worn and a full share leaves the box, and one whose share is short takes it.
   The page works this out from what it holds (where the player stands, their drops and the share of ammunition kept) and
   says "Ammo full" on the player, once each time they step within reach of such a box at rest, never again while they
@@ -568,8 +578,9 @@ DFO's spoils ([[Pick - Loot Drops]]).
   - **Landing burst.** As it settles, a flash at it, a star of cells, and a ring spreading 1.5 m on the ground about
     it (ammunition's 0.8 m, pale and half as bright), both gone in 0.7 s; a drop told of already at rest does not
     burst. It lands with a sound in its rarity's weight, from the game's own recordings: ammunition's thud alone
-    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a tubular bell for a
-    Rare (`music.bell`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The rest").
+    (`drop.land`), and with it a glass bell's tap for a Normal or a Magic (`amb.breach.crystal`), a small bell struck
+    for a Rare (`breach.bell.wake`), a deep bell for a Legendary or an Atheric (`breach.toll`) ([[Interface]], "The
+    rest").
   - **Pillar.** Once settled, a pillar of light rises from its top over 0.4 s, a white heart in its colour's body
     with a dim edge, its light stepping down to its tip as a glint climbs it: Normal 1.4 m, Magic 2 m, Rare 3 m,
     Legendary and Atheric 4.5 m, pulsing; ammunition's 0.6 m, pale and half as bright. No end is flat: its foot fades
@@ -659,8 +670,8 @@ the factions' counters are in [[Factions]].
   Legendary or Atheric gear: it is earned, had from Shape, or a faction's own bought at its counter by rank
   ([[Factions]]).
 - **The Mage** identifies Vestiges, free.
-- **The Tailor** sells six emblems a day ("Emblems") and four dyes; **the Tack** four a day of horses and bardings
-  ("Horses", "Cosmetics").
+- **The Tailor** sells his six emblems every day ("Emblems") and four dyes; **the Tack** four a day of horses and
+  bardings ("Horses", "Cosmetics").
 - A day runs from 09:00 UTC to 09:00 UTC (`gear::clock`): the smiths' wares, the Tailor's and the Tack's turn then.
 - **Shape** comes to Overlook from Friday 09:00 to Sunday 21:00 UTC and stands at one of eight places on the plaza,
   the week's (`gear::shape`, in the clock's weeks from Tuesday 09:00 UTC). He sells six pieces for the week, four
@@ -671,7 +682,7 @@ the factions' counters are in [[Factions]].
   content's set look and set name and rolls its traits, like every other Legendary ("Names" above). The Atherics are
   named, as every Atheric is. Why: the owner's "Everything recieves set names" and "Atherics remain unique" leave
   only Atherics their own names, so a vendor's Legendary is rolled as a drop's is (Claude's call, in
-  [[Gear as Claude Shapes It]]). They are sold
+  [[Gear as Claude Shapes It]]; [[Claude Finishes the Gear Calls on Its Own Word]]). They are sold
   from level 20 as a faction's are (his screen dims them "From level 20" below it). **Shapes** come only from the
   week's Abyss content ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]): the
   week's Abyss Dungeon's first clear pays 10 (`gear::clears`, [[Activities]]), and no kill gives any. A player holds
@@ -696,14 +707,18 @@ it heads, shown beside a player's name wherever others see it ([[Interface]], "E
 and its art (`gear::emblems`).
 
 - **Kept and worn.** A player keeps every emblem they have had, as Destiny's kiosks kept them, and wears one, both in
-  their character; a character kept before emblems reads with the starting one, and one wearing an emblem it does not
-  keep wears the starting one.
-- **Where each comes from**: Overlook's own at the start; one at each of levels 5, 10, 15, 20, 25 and 30; deeds
-  (a piece fully upgraded, a Vestige opened to a Legendary or an Atheric, a foe's shield broken, a foe slain at Abyss
-  difficulty, a resource gathered); each faction's first rank ([[Factions]]); a Breach's banner, at its last
-  encounter's first clear ([[Breaches]]); and the Tailor, who sells six a day of
-  twelve, the same for everyone that day, at 500 Aurem for Magic and 2,500 for Rare, some from a level. Levels, ranks
-  and a piece fully upgraded are earned as they happen.
+  their character; a character kept before emblems reads with the starting one, one wearing an emblem it does not
+  keep wears the starting one, and an emblem gone from the file is let go of as the character is read (a worn one
+  giving way to the Plain Sail) ([[The Emblems Are Gone Through One by One]]).
+- **Where each comes from** (`EmblemSource`): the Plain Sail at the start; the Founder's to every character while
+  the file's `open` is true, kept once it closes; the character's levels 10, 20 and 30 and the ship's (`ship_level`);
+  each island's, a rare drop for every foe a player is paid a kill of there, 1 in 500 and 1 in 50 for a Miniboss or a
+  Boss (`felled_on`, from `Room::pay_kill`; none on a ship's deck or in a sea dungeon, which is none of the islands);
+  the Elite and Abyss playlists', 1 in 8 for each run of theirs finished where it pays (`playlist_finished`); each
+  faction's, 1 in 10 for each of its packages collected ([[Factions]]); the Breach's Normal and Hard emblems at their
+  last encounter's first clear at each tier ([[Breaches]]); and the Tailor, who sells all six of his every day, at
+  2,500 Aurem, some from a level. Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as
+  any other gain.
 - **Asks**: wearing one kept, anywhere; buying one of the day's at the Tailor's counter. A kept character carries what
   others see of it beside it (`shown`): level, Defense, the Melee loadout's Attack (the Ranged one's without one),
   the emblem worn, and each piece worn.

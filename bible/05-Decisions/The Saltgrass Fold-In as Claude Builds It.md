@@ -47,3 +47,6 @@ Drowned Vale's book below the gate, keep the Vale and the Moors as land far off 
 | The dungeon of the day | One of the Downs' three dungeons | The island's one patrol zone |
 | The hulks' middle | Its salvage heaped there with the scavengers' fire, the hulls 44 to 64 m out round it, each mast askew by its hull | A way ends at a place's middle; the great hull standing on it, its neighbours' bounds overlapping it, left the Saltbreaker Hulks with no way at all |
 | The gate's model | Kept as built, its mill stones and mooring stones as they were | The Sunken Gate is a door into the Vale as it was, so the Vale's stone suits it |
+
+Replaces in part [[The Houses' Roads as Claude Shapes Them]]: the tasks set in the Gullwing Vale and on the
+Driftwood Moors stand on the Saltgrass Downs, their lines reworded for its places.

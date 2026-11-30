@@ -11,7 +11,9 @@ import { QA_SHIP } from './qaShip.ts';
 import { QA_AHEAD } from './lateTicks.ts';
 import type { Ring } from './bossRingLook.ts';
 import { QA_RING } from './bossRingView.ts';
+import { QA_RANK } from './rankLayer.ts';
 import type { NodeInfo } from './worldData.ts';
+import type { GearState } from '../network/gearMessages.ts';
 
 /** East and south in metres, the bearing in degrees, and the camera: `first`, or `third,<m>[,<degrees looking
  *  down>]`. */
@@ -68,10 +70,10 @@ export function qaEye(eye: readonly number[] | null): boolean {
 
 /** Puts `__qaView(view)`, `__qaEye(eye)` and `__qaWhere()` on `target` for the picture driver, when the page plays
  *  alone (`offline`) and asks for a spawn, and on a development page (`dev`) `__qaLook(view)`, `__qaSea()`,
- *  `__qaSky(weather)`, `__qaShip(look)`, `__qaRing(ring)`, `__qaBoss(staged)` and `__qaClock(seconds)` too; a
- *  development page lends `__qaGame` whether it plays alone or in a live room. A view arrives again in the same node
- *  with its point as the spawn, as `&spawn=` does, then sets the camera. Each hook answers whether it did, and one that
- *  did nothing says why on the console. */
+ *  `__qaSky(weather)`, `__qaShip(look)`, `__qaRing(ring)`, `__qaRank(gear, clock)`, `__qaBoss(staged)` and
+ *  `__qaClock(seconds)` too; a development page lends `__qaGame` whether it plays alone or in a live room. A view
+ *  arrives again in the same node with its point as the spawn, as `&spawn=` does, then sets the camera. Each hook
+ *  answers whether it did, and one that did nothing says why on the console. */
 export function installQaViews(
   target: object,
   search: string,
@@ -141,7 +143,15 @@ export function installQaViews(
     Number.isFinite(seconds) && seconds > 0
       ? ((QA_AHEAD.seconds += seconds), true)
       : refused('__qaClock', `${seconds} is not seconds ahead`);
+  // The gear the rank-ups read in the room's place: its level, shares and ship (`{ level: 10, toNext: 0.4, ship: {
+  // level: 7, toNext: 0.5 } }`), each call a message of its own, and the seconds their clock stands at (the page's
+  // own unless given); null lets it go.
+  const rank = (gear: GearState | null, clock: number | null = null) => (
+    Object.assign(QA_RANK, { gear: gear && { ...gear }, clock }),
+    true
+  );
   Object.assign(target, {
+    __qaRank: rank,
     __qaLook: lookAt,
     __qaSea: toSea,
     __qaSky: tellSky,

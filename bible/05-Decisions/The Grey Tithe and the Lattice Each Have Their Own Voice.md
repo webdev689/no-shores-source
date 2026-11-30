@@ -32,6 +32,10 @@ ground's until a recording turns up or stay silent: "yes play a sound in their p
 - **A hoofbeat with no recording of its own is never silent**: on stone or in water, a sound plays in its place until
   it has its own.
 
+Replaces in part
+[[Other Ships Wear Their Players' Marks, the Sea Map Has No Fog, and New Players Ride a Bay That Bursts]]: a horse's
+strides are heard back to back, not one each 1.7, 3.4 or 4.6 m.
+
 ## Claude's calls
 
 | Call | Chosen | Why |

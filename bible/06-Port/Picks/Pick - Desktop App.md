@@ -45,9 +45,9 @@ the Vulkan opt-in and its guard, the crash and hang answers, and the release tha
 - Everything that finds, judges or serves Daggerfall's ARENA2 files, and the saves kept as Daggerfall Unity's files.
 - The launcher page, the per-file game channel and its store, the self-swap of the portable and Mac builds, the
   private server, the VSync switch and the GPU cache's turning: the app plays the live game and draws its interface
-  in WebGPU, so none has work to do.
-- Releases on every merge, patch notes in the release, and releases on GitHub: the game updates with the site, and the
-  repository is private.
+  in WebGPU, so none has work to do. The launcher is drawn by the game's own interface instead.
+- Patch notes in the release, and releases on GitHub: the launcher reads each merged pull request's notes from the
+  site, and the installers are served from R2.
 
 ## Our version
 

@@ -18,4 +18,5 @@ that deploys the servers.
   do ([[Toolchain]]).
 - In each, only the job that uploads holds it, and that job installs and runs no one else's code
   ([[The Audit's Leftovers Are Fixed as Claude Suggested]]).
-- It replaces [[The Asset Workflows Publish to R2 With a Token for R2 Alone]].
+- It replaces [[The Asset Workflows Publish to R2 With a Token for R2 Alone]], and in part
+  [[The Audit's Leftovers Are Fixed as Claude Suggested]]: the uploading job holds `CLOUDFLARE_TOKEN`, not `R2_TOKEN`.

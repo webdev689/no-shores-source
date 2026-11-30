@@ -30,6 +30,8 @@ status: in force
   until the measures show the WebSocket's stalls hurt play ([[Claude Makes the Four Points' Open Calls]]). Safari and
   iOS stay on the WebSocket until WebKit's open bugs are fixed.
 - The game's files stay on `r2.dev`, which is rate-limited and meant for development, until the owner has a domain on
-  Cloudflare; then the bucket takes it as its own address ([[Claude Makes the Four Points' Open Calls]]).
+  Cloudflare; then the bucket takes it as its own address ([[Claude Makes the Four Points' Open Calls]]). Which domain
+  the bucket takes is the owner's to say: `noshores.online` is on Cloudflare, and the forge's renders are to use a name
+  under `daggerfalljs.dev` ([[The Forge's Renders Will Use daggerfalljs.dev]]).
 
 [[Server]], [[Platform Research]].

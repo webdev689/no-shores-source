@@ -3,7 +3,7 @@
 // under its own sky and lamps.
 import { cityClimate } from '../city/plan.ts';
 import { EVENT_LAMPS, carriedLight, lampsRound } from '../sky/lamps.ts';
-import { runLightAt, runSky } from './breachLook.ts';
+import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
@@ -209,7 +209,7 @@ export class DungeonDrawers {
     const held = light(shown.shot.eye).map((part) => Math.min(1.2, part)) as [number, number, number];
     const over = { width: size.width, height: size.height, light: held };
     // The dungeon's torches light its own shaders; the sky only says it is underground, with no dark to fade into.
-    const sky = { look: { ...runSky(time), darkM: 0 }, lamps: [] };
+    const sky = { look: undergroundSky(time), lamps: [] };
     this.scene.draw(
       shown.shot,
       size,

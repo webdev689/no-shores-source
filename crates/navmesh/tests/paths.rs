@@ -331,3 +331,41 @@ fn a_slab_thinner_than_a_voxel_at_a_body_s_chest_is_no_way_under() {
     let over = path(&bake(&[slab]), [-5.0, 0.0, 0.0], [5.0, 0.0, 0.0]);
     assert!(over.iter().any(|point| point[2] == slab.top), "a body's chest meets it: {over:?}");
 }
+
+#[test]
+fn a_goal_by_a_wall_under_an_upper_floor_is_found_on_its_own_floor_not_the_one_over_it() {
+    // A floor 3 m up over the ground west of a wall it rests on: the ground's mesh keeps a body's radius off the wall,
+    // the floor over it holds a point in that margin.
+    let wall = block(0.0, -10.0, 0.5, 10.0, 2.5);
+    let floor = Block { bottom: 2.5, ..block(-6.0, -4.0, 2.0, 4.0, 3.0) };
+    let goal = [-0.2, 0.0, 0.0];
+    let route = path(&bake(&[wall, floor]), [-8.0, 0.0, 0.0], goal);
+    assert!(route.iter().all(|point| point[2].abs() < 1e-9), "along the ground beneath the floor: {route:?}");
+    assert!((route.last().expect("a way")[0] - goal[0]).abs() < 0.5, "to the wall: {route:?}");
+}
+
+#[test]
+fn a_goal_by_a_wall_off_every_poly_beside_a_decks_rim_over_it_is_set_on_its_own_floor() {
+    // A deck 3 m up runs to a tall wall over a floor that runs to it too: by the wall both keep a body's radius off it,
+    // so a point there is on no poly, as near the deck's rim above as the floor's beneath.
+    let wall = block(0.0, -10.0, 0.5, 10.0, 4.0);
+    let deck = Block { bottom: 2.5, ..block(-6.0, -4.0, 0.0, 4.0, 3.0) };
+    let route = path(&bake(&[wall, deck]), [-8.0, 0.0, 0.0], [-0.2, 0.0, 0.0]);
+    assert!(route.iter().all(|point| point[2].abs() < 1e-9), "along the floor beneath the deck: {route:?}");
+}
+
+#[test]
+fn both_ends_of_a_long_narrow_ramp_are_found_on_it() {
+    // 14 m long and 1.4 m wide, 4 m up at its high end: a poly along it is far longer than a body is tall in rise.
+    let ramp = Ramp { min_x: -8.0, min_y: -0.7, max_x: 6.0, max_y: 0.7, rises: Rise::East, low: 0.0, high: 4.0 };
+    let colliders = [Collider::Ramp(ramp), Collider::Block(block(6.0, -2.0, 9.0, 2.0, 4.0))];
+    let navmesh = NavMesh::bake_colliders(&colliders, FIELD, &AGENT);
+    let along = |x: f64| 4.0 * (x + 8.0) / 14.0;
+    for x in [-7.6, 5.6] {
+        let goal = [x, 0.0, along(x)];
+        let route = path(&navmesh, [-9.5, 0.0, 0.0], goal);
+        ends_at(&route, goal);
+        let end = route.last().expect("a way");
+        assert!((end[2] - along(x)).abs() < 0.3, "on the ramp at {x}: {route:?}");
+    }
+}

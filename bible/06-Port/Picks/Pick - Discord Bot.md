@@ -1,9 +1,9 @@
 ---
 type: pick
-area: Platform
+area: Network and Platform
 verdict: Cut
 effort: L
-status: approved
+status: ported
 dfo_paths:
   - server-bot/src/
   - server-bot/migrations/

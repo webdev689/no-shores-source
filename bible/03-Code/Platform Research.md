@@ -3,11 +3,10 @@ type: reference
 ---
 # Platform Research
 
-What the browsers and Cloudflare offer for the game's interface, its threads and its network, as researched on
-2026-11-20, and what Electron and Chromium offer the [[Desktop App]], with the sources each
-finding rests on. The decisions built on it: [[The Interface Uses No HTML, Now or Later]],
-[[Work Leaves the Main Thread Where It Can]], [[The Network Is Made Smaller and Readied for WebTransport]],
-[[The Desktop App as Claude Builds It]].
+What the browsers and Cloudflare offer for the game's interface, its threads and its network, and what Electron and
+Chromium offer the [[Desktop App]], with the sources each finding rests on. The decisions built on it:
+[[The Interface Uses No HTML, Now or Later]], [[Work Leaves the Main Thread Where It Can]],
+[[The Network Is Made Smaller and Readied for WebTransport]], [[The Desktop App as Claude Builds It]].
 
 ## The interface
 

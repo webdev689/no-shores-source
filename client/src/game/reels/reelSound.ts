@@ -6,14 +6,15 @@
 
 import { ceilingOn, type MusicOut } from '../audio/music/director.ts';
 import { reelScore } from '../audio/music/reelScore.ts';
-import type { Recordings } from '../audio/music/sampled.ts';
 import type { Song } from '../audio/music/score.ts';
 import { START_LEAD_S, SongPlayer } from '../audio/music/songPlayer.ts';
-import { cuesOf } from '../audio/music/vale.ts';
+import { notesOf } from '../audio/music/vale.ts';
+import { warmNote } from '../audio/music/synth.ts';
+import { VOICES } from '../audio/music/voices.ts';
 import { between, seeded } from '../audio/ambience/dsp.ts';
 import { bedPlayOf } from '../audio/ambience/player.ts';
 import type { SoundOut } from '../../cinema/ambience.ts';
-import { playSample, prefetchSamples, recordingOf, releaseSamples } from '../../soundSamples.ts';
+import { playSample, prefetchSamples, releaseSamples } from '../../soundSamples.ts';
 import { REEL_SCAPES, type ScapeSound, type ScapeVoice, scapeCues } from './reelScapes.ts';
 import { type SoundPlan, musicLevelAt, plateLevelAt, scapeLevelAt, shapeAt } from './reelSoundPlan.ts';
 
@@ -42,6 +43,8 @@ const OUT_OF_STEP_S = 0.3;
 /** The plates' sounds held under this, dBFS, about the loudest call's peak: a recording's pop or click (the burning
  *  wreck's crackle, turned up with its bed to the bed's loudness) is held there, never leaping 30 dB over the scene. */
 export const SCAPE_LIMIT_DB = -18;
+/** How long the score's instruments are made ahead each frame, milliseconds, from the fade into the reel on. */
+const WARM_MS = 2;
 
 export interface ReelSoundParts {
   /** Where the scapes play (the world's output) and where the score plays (the music's). */
@@ -52,7 +55,6 @@ export interface ReelSoundParts {
   readonly play?: typeof playSample;
   readonly prefetch?: typeof prefetchSamples;
   readonly release?: typeof releaseSamples;
-  readonly recordings?: Recordings;
 }
 
 interface BedPlaying {
@@ -109,6 +111,12 @@ export class ReelSound {
     readonly level: GainNode;
   } | null = null;
   private fetched: string[] = [];
+  /** The score's notes still to be made ahead on the music's bus, and those made. */
+  private warming: {
+    readonly audio: BaseAudioContext;
+    readonly notes: ReturnType<typeof notesOf>;
+    readonly made: Set<string>;
+  } | null = null;
   /** The music's clock at the last frame, and how far it has run ahead of the reel's time since the score began. */
   private audioAt: number | null = null;
   private drift = 0;
@@ -118,7 +126,6 @@ export class ReelSound {
       play: playSample,
       prefetch: prefetchSamples,
       release: releaseSamples,
-      recordings: recordingOf,
       ...parts,
     };
   }
@@ -128,6 +135,7 @@ export class ReelSound {
   begin(plan: SoundPlan, lead: number): void {
     this.teardown();
     [this.plan, this.song, this.time, this.elapsed] = [plan, reelScore(plan), -lead, 0];
+    this.warming = null;
     this.duckedBy = Math.max(0.1, lead - plan.scene.blackIn);
     this.duckedAt = 0;
     this.parts.duck(WORLD_UNDER_REEL, this.duckedBy);
@@ -150,10 +158,30 @@ export class ReelSound {
     level.gain.value = 0;
     if (this.ceiling?.bus !== bus.out) this.ceiling = { bus: bus.out, node: ceilingOn(bus.audio, bus.out) };
     level.connect(this.ceiling.node);
-    const player = new SongPlayer(bus.audio, level, { recordings: this.parts.recordings });
+    const player = new SongPlayer(bus.audio, level);
     player.play(song, bus.audio.currentTime + START_LEAD_S - this.time, { loop: false });
     this.music = { audio: bus.audio, player, level };
     [this.audioAt, this.drift] = [null, 0];
+  }
+
+  /** Makes ahead on the music's bus what the score's notes will want, for at most WARM_MS a frame, from the fade into
+   *  the reel on, so its first notes never wait on their instruments' making. */
+  private warm(): void {
+    const bus = this.song && this.parts.musicOut();
+    if (!bus || !this.song) return;
+    if (this.warming?.audio !== bus.audio)
+      this.warming = { audio: bus.audio, notes: notesOf([this.song]), made: new Set() };
+    const { notes, made } = this.warming;
+    const until = performance.now() + WARM_MS;
+    while (performance.now() < until) {
+      const next = notes.next();
+      if (next.done) return;
+      const { name, hz } = next.value;
+      const key = `${name}:${hz}`;
+      if (!name || made.has(key)) continue;
+      made.add(key);
+      warmNote(bus.audio, VOICES[name], hz);
+    }
   }
 
   /** The score kept in step with the reel's time: once the music's clock has run apart from it (a menu held the reel,
@@ -194,6 +222,7 @@ export class ReelSound {
       this.parts.duck(WORLD_UNDER_REEL, Math.max(0.1, this.duckedBy - this.elapsed));
     }
     if (!this.fell) this.keepStep(seconds);
+    this.warm();
     if (this.started && this.time < plan.end) this.wake();
     const engine = this.live();
     const now = engine?.audio.currentTime ?? 0;
@@ -268,9 +297,9 @@ export class ReelSound {
     const limit = ceilingOn(output.audio, output.out, SCAPE_LIMIT_DB);
     master.connect(limit);
     this.engine = { audio: output.audio, out: output.out, master, limit, plates: new Map() };
-    const { plan, song } = this;
+    const { plan } = this;
     const cues = plan ? scapeCues(plan.plates.map((plate) => plate.picture)) : [];
-    this.fetched = [...cues, ...(song ? cuesOf([song]) : [])];
+    this.fetched = cues;
     this.parts.prefetch(output.audio, this.fetched);
     return this.engine;
   }

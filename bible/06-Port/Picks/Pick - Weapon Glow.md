@@ -1,6 +1,6 @@
 ---
 type: pick
-area: Gameplay
+area: Gameplay Systems
 verdict: Cut
 effort: M
 status: ported

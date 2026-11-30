@@ -41,9 +41,10 @@ Other ships show their hands and captain on deck ([[Ships Show Their People, and
   hull's class sends (two from a Sloop or a Schooner, three from a Brig, four from a Frigate) and as many more as the
   player's First Mate and perks lead aboard, never more than their ship has left. They fight the struck ship's crew on
   the players' side with a foe's own brain, as swordsmen of the deck roster at their ship's level, by gear's power as a
-  matched player's; a kill they have a hand in is their player's, and the deck is won once that crew is down whoever of
-  them stands. Each who falls is a man the player's ship has lost once the player is back aboard, or once they leave the
-  sea from that deck.
+  matched player's; a kill they have a hand in is their player's, and a crewman they fell counts toward its deck's goals
+  as one a player fells, though only a player cuts its colours ([[Naval Combat]], "Its goals";
+  [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]). Each who falls is a man the
+  player's ship has lost once the player is back aboard, or once they leave the sea from that deck.
 
 ## Officers
 
@@ -91,7 +92,7 @@ Each post changes how it plays in a fight, its officer's strength times (`ship::
   faction's counter offers none.
 - **Taken**: a boarded deck won, each boarder rolls for its captain's officer to join them (`recruit::taken`): a
   Minor's 3%, a Major's 5%, an Elite's 10% (Seasoned), a Miniboss's 18% and a Boss's 30% (Veteran), at its level,
-  each times the sea's tier's reward (half again at Elite, twice at Abyss).
+  each times the sea's tier's reward, which leaves them as they are: the one sea sails at Normal ([[Activities]]).
 
 ## In the browser
 

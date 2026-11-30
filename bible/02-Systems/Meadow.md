@@ -88,6 +88,5 @@ no meadow at all ([[Interface]], "Graphics").
 ## Limits
 
 - Not on an island's ground, which no grid can read yet, the Test Ground or a dungeon.
-- No setting turns it down or off: the Graphics tab holds the resolution alone.
 - Its cost on a real GPU is unmeasured (some 180,000 tufts within the reach on open grass).
 - The baked grass of [[Flora]] grows on beside it.

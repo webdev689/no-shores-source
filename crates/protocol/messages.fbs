@@ -69,7 +69,7 @@ table Input {
 // its deck instead: its controls in the movement crate's order and its number, 1, 2, 3 and so on from the helm left. Or
 // the helm left (1), or taken again at the wheel (2), or a chase (3): the hostile ship it chases by that ship's number,
 // `chase`, 0 for none. Or an ask: its repair by a port city (1), to board a captain who struck (2), to leave the
-// captain's deck once its crew has fallen (3), or the held map raised at the helm (4), told to a sailing lesson. A
+// captain's deck once its goals are met (3), or the held map raised at the helm (4), told to a sailing lesson. A
 // course asked with `travel` takes the ship anywhere at sea by the held map (crates/room/src/sea_travel.rs).
 table Course {
   points: [double];
@@ -126,6 +126,14 @@ table Deck {
   hull: ubyte;
   snapshot: [ubyte];
   hold_left: short = -1;
+  // Its goals: how many of its crew have fallen of those that must, its captain (0 below deck, 1 up, 2 fallen),
+  // whether its colours are cut, and where their mast stands on its deck (x, y in its frame).
+  crew_fallen: ubyte;
+  crew_needed: ubyte;
+  captain: ubyte;
+  colours_cut: bool;
+  mast_x: double;
+  mast_y: double;
 }
 
 // What the sea tells one player this tick beside their fight's view: one event in the naval crate's numbers
@@ -174,6 +182,8 @@ table Plate {
   level: ubyte;
   menu: bool;
   tag: string;
+  // The title they wear, by its id in content/gear/triumphs.json; empty for none.
+  title: string;
 }
 
 // The room's welcome: the joining player's number, everyone's dress so far, and in a node's room the node's id and
@@ -223,7 +233,8 @@ table Seen {
 // 1 suspicious, 2 alert, 3 searching). Then the ticks left of its Expose and its Charge, and of the immunity a Charge
 // leaves after it. Then, for a companion (an officer ashore), its leader's number (0 for a foe), its officer's given
 // and family names' places in content/gear/crew.json, and its officer's post (0 First Mate to 4 Lookout), which it is
-// dressed by. Then, while it arrives, what brings it (1 a Grey Tithe airship, 2 a Lattice crown, 3 a Boss's call), the
+// dressed by. Then, while it arrives, what brings it (1 a Grey Tithe airship, 2 a Lattice crown, 3 a Boss's call, 4 the climb up
+// from below a deck), the
 // number of the Arrival that brings it (0 for a call), the tick it is let down and the tick it lands (0 each once
 // landed). All of it but the name below crosses `packed`, after its glance and in this order (crates/protocol/src/land.rs,
 // `foe_numbers`); the fields between `id` and `packed` are kept deprecated only so the table's field numbers hold.
@@ -373,7 +384,8 @@ table Hostile {
 // each one's numbers (the number its events name it by, its faction and rank, its ship and its mind; none when
 // there are none), which the view leaves out so a page that knows one captain reads it whole. Last, whether the player
 // may board a captain of it now: the sea would take the boarding they asked (crates/room/src/battle.rs `alongside`);
-// and whether it is the fight of the Harbourmaster's hulk, the sailing lesson's (crates/room/src/sea_lessons.rs).
+// whether it is the fight of the Harbourmaster's hulk, the sailing lesson's (crates/room/src/sea_lessons.rs); and the
+// captains of it whose colours a boarder cut down, by the numbers the view names them by (crates/room/src/deck_goals.rs).
 table SeaFight {
   player: uint;
   view: [double];
@@ -383,6 +395,7 @@ table SeaFight {
   hull: ubyte;
   may_board: bool;
   lesson: bool;
+  cut: [uint];
 }
 
 // One ship in a fleet room: its number; whether a captain sails it; its helm's numbers in the sailing crate's order

@@ -46,6 +46,8 @@ Appearance button stands where the Emblem slot was, and they show in its corner 
 Replaced in part by [[Chat Comes From DFO With Local, World and Whisper]]: Overlook has text chat, Local, World and
 Whisper. By [[A Player May Mute Another]]: a player may mute another.
 
+Replaced in part by [[The Drowned Vale as Claude Builds It]]: a company holds up to eight, as a Breach's run is for.
+
 Links: [[Accounts]], [[Interface]], [[Gear]], [[Gear as Claude Shapes It]].
 
 Replaced in part by [[Guilds Gain Banners, Levels, Bounties and Outposts]]: the Guild tab is built, and founds a guild
@@ -54,3 +56,7 @@ as well as the Roster ([[Guilds and Outposts as Claude Shapes Them]]).
 The owner's answers on it:
 
 - [[The Story's Mark Stays With the Character, the Page Plays Online, and a Join Reaches Any Landmass]]
+
+Replaced in part by [[The Emblems Are Gone Through One by One]]: where emblems come from, the Tailor's six of
+twelve a day, and the emblems' sizes and art (drawn in finer pixel art, a 48-cell sign at 48 px and up, a 24-cell one
+below).

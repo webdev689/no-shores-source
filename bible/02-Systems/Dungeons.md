@@ -167,11 +167,12 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   pocket no room reaches. A flight's cells are rock on every storey of its block, so nothing stands over or under one;
   the rock beside them only on its own two storeys, the rest free for rooms and ways. Its landings are ways on their
   storeys.
-- **The way down.** On a lane of its own (`deeper:<seed>`), one dungeon in two lays its last block in the style below
-  its first: the halls and the sanctum break into a crypt, the cells into mines, the crypt and the mines into
-  caverns, the caverns into a crypt. The dungeon keeps its first style's name. Each part wears a look, its block's
-  style: the first block's is the first look, and a deeper last block's the second. Its rooms, their purposes,
-  props and lights, and its pictures are its block's style's.
+- **The way down.** On a lane of its own (`deeper:<seed>`), one dungeon in two of two blocks or more lays its last
+  block in the style below its first (one of a single block, a passage's small zone, keeps its own): the halls and the
+  sanctum break into a crypt, the cells into mines, the crypt and the mines into caverns, the caverns into a crypt. The
+  dungeon keeps its first style's name. Each part wears a look, its block's style: the first block's is the first look,
+  and a deeper last block's the second. Its rooms, their purposes, props and lights, and its pictures are its block's
+  style's.
 - **A block storey** is 16 by 16 cells of 3.2 m, rock to begin with but its plan's doorways, landings and gallery.
   The square inside its rim is split, the largest part first, into parts no smaller than five cells, and a room is
   carved in each, a cell of rock kept round it. A style asks for as many rooms as the Forge's does (a crypt 3 to 5,
@@ -586,7 +587,8 @@ break before its Boss stands, and a Court round the Boss
   its run at each leap from the far side of its pad and jumping at the edge, reaches the stone without touching the foul
   floor; and from each pad the next is reached by a running jump and never by a run with no jump without touching the
   floor.
-- **The Holdfast** (a defence), only in a room five cells or more each way (16 m, `HOLDFAST_ROOM_CELLS`): a relic over
+- **The Holdfast** (a defence), only in a room five cells or more each way (16 m, `HOLDFAST_ROOM_CELLS`;
+  [[The Holdfast Stands Only in a Larger Room, With a Larger Ring and Fewer Elites]]): a relic over
   the spot nearest its room's middle whose ring, 5 m round, lies whole on the room's floor (no cell it reaches is rock,
   a corridor or another room: `ring_whole`), every doorway's middle a metre or more past it, so its waves come in
   outside the ring and a company has floor to fight on round it. It is held each tick a living player stands in the
@@ -667,10 +669,14 @@ as standing none (`readDungeon`).
   member's run is joined by its name.
 
 - **Its look** (`dungeonMesh`) is a port of DFO's Forge mesh for one floor, in the dungeon's own frame: floors,
-  ceilings, walls with trim at foot and head, walls up from a lower ceiling, doorways' frames whose jambs are the
-  layout's `boxes`, trimmed pillars, torches' brackets, the exit door and the return portal. Over a doorway between
+  ceilings, walls with trim at foot (0.4 m) and head (0.3 m), walls up from a lower ceiling, doorways' frames whose
+  jambs are the layout's `boxes`, trimmed pillars, torches' brackets, the exit door and the return portal, an arch of
+  the end room's trim round a face shown dark while it is shut and glowing while it is open. Over a doorway between
   two caves the edge over its frame is closed up to the rock (`frameTops`), so no gap shows under the roof. Each cell
   wears its look (`cellLooks`): the style of its floor of the dungeon, with that style's two sets of pictures by role.
+  A room whose number leaves 2 over three wears the second set, any other room and every corridor the main one: record
+  0 for a wall (1 in a room whose number is odd), 2 the floor, 3 the ceiling and 4 the trim. Their UVs run in world
+  metres, one picture to 3.2 m.
 - **Its storeys** (`dungeonStoreyPlanes.ts`): each storey is cut out as a one-storey dungeon of its own, z from its
   floor: its plane of cells, and the torches, fixtures, glows, props, pillars, doorways and their jambs, solids,
   landmarks (by their first solid's bottom) and seals standing on it, each by the storey whose floor lies at or
@@ -740,15 +746,18 @@ as standing none (`readDungeon`).
   and rises). The wall is cut at those edges, each piece within one of its lattice's triangles, so everywhere else the
   rock bulges exactly as its lattice lays it.
   Where two cells' ceilings differ along an edge, the higher one's side is closed up to it.
-- **Its light** (`dungeonLight.ts`): each torch, fixture and landmark's glow burns in its own colour and reach
-  (`LIGHT_KINDS`): a torch to `torchReach`, a brazier, candles, crystals, a lantern, a hearth and fungus, and a
-  glow's spirit, daylight, water and rune. A fire's kind flickers and the rest breathe, by the game's one flicker and
+- **Its light** (`dungeonLight.ts`): each torch, fixture and landmark's glow, and the open portal, burns in its own
+  colour and reach (`LIGHT_KINDS`): a torch to `torchReach` (8 m), a brazier to 9 m, candles 4.5 m, crystals 7 m, a
+  lantern 8 m, a hearth 9.5 m and fungus 5.5 m, the open portal cold to 8 m, and a glow's spirit, daylight, water and
+  rune. A fire's kind flickers and the rest breathe, by the game's one flicker and
   one breath ([[Sky]], "Lights at night"), each seeded by its light's number (`burns`). The torch or lantern in the
   player's left hand is a light among them, at their hand, a torch's or a lantern's kind
   ([[Every Light Is Redesigned and Animated, and Each Casts Light]]). Each look has its own faint light,
-  its mood (`MOODS`), enough that a room past every light's reach still shows its walls. The shader takes the 32
-  lights that reach farthest past the eye (`NearestLights`), and the figures are lit by the same 32, so the walls and
-  the figures sum the same light (`lightAt`). Each channel of the sum
+  its mood (`MOODS`: the crypt's cold grey-blue, the halls' grey, the cells' sickly green, the sanctum's pale gold,
+  the caverns' teal, the mines' dusty brown, the chalk's pale cream and the barrow's grey-green), enough that a room
+  past every light's reach still shows its walls. The shader takes the 32 lights that reach farthest past the eye
+  (`NearestLights`), and the figures are lit by the same 32, each at 1.2 m over its feet in place of the sun, so the
+  walls and the figures sum the same light (`lightAt`). Each channel of the sum
   stays as it is up to 0.8 and past that eases toward 1.4 (`shoulder`), so a room lit by many lights at once keeps
   its walls' colour and pictures rather than clipping to flat.
 - **Light by storey** (`dungeonSpaces.ts`): a light lights its own storey, and the storey beside it only inside
@@ -898,7 +907,7 @@ as standing none (`readDungeon`).
 - **Its rooms' names**: the room the player stands in names the place on the screen, before the patrol's own
   (`roomNameAt`, `placeWords`), and its chests counted end the line ("Chests 2 of 5", `chestsCounted`).
 - **The cache** (`chestMesh`): the owner's chest from DFO ([[Pick - Chest]]) in wood and iron at the room's
-  `Snapshot.cache`, fitted to 0.9 by 0.5 m, its lid shut or open.
+  `Snapshot.cache` and facing its way, fitted to 0.9 by 0.5 m, its lid shut or open to 77 degrees.
 - **The chests to find** (`chestsMesh`, `finds.ts`): the cache's chest at each the room stands for the player, centred
   where it stands, built in one mesh, lit by the torches, a vault's with its hinge and latch in the heroic chest's
   gold (`COLOUR.gold`, lit as a surface) where a plain one's are iron; one the player opens swings its lid over 0.6 s

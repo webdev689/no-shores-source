@@ -107,6 +107,9 @@ its nodes, and a node's card listing its costs as held against needed.
   - **Weapon Essence** and **Armor Essence**, the rare materials the rarest upgrades need.
   - **Fruit of Dagon**, as Destiny 1's Mote of Light: clicked and held to consume it, granting XP to a weapon or an
     armour piece.
+
+    Replaced in part by [[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]: a Fruit is used
+    from the inventory and gives every piece worn 5,000 XP each.
 - **The rarities:** Normal (white), Magic (blue), Rare (yellow), Legendary (gold) and Atheric (cyan blue). Atheric
   and Aurem are spelled as written: DFO's names put to new uses.
 
@@ -115,6 +118,8 @@ its nodes, and a node's card listing its costs as held against needed.
 - **What a player wears:**
   - **Weapons:** one set, a main hand and an off hand. The off hand holds a second weapon, which carries Attack, or a
     shield, which carries Defense but no Prestige.
+
+    Replaced in part by [[Weapons Are a Melee and a Ranged Loadout]]: the two weapon slots are Melee and Ranged.
   - **One type per weapon.** Each weapon kind is a single type, with no archetypes within it.
   - **Armour:** head, torso, arms and legs.
   - **The cloak** is cosmetic and adds to its faction's reputation while worn.

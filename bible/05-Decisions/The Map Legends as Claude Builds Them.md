@@ -51,5 +51,5 @@ after two audits of the maps' legends. Each is the owner's to change.
   session owns it.
 - A keeper's device on the map (their stall sign's) differs from the mark over them in the world for most keepers;
   which set to keep is the owner's.
-- The passages' E words ("Light the dead lamp" at a Kindle, "Kindle the lamp" at a lamp still cold) are the interface's,
+- The passages' E words ("Kindle the dead lamp" at a Kindle, "Light the lamp" at a lamp still cold) are the interface's,
   not the legends'.

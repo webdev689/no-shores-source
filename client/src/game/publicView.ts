@@ -92,10 +92,9 @@ const BEATS: Readonly<Record<number, BannerBeat>> = {
   [EVENT.publicWon]: 'won',
   [EVENT.publicFailed]: 'failed',
 };
-/** The music's moment for a beat: the fight score's cadence as one begins, its victory for heroic met and won, its
- *  defeat for failed. */
+/** The music's moment for a beat heard on the event's ground: the fight score's victory for heroic met and won, its
+ *  defeat for failed. A start is no fight's end, so it stings nothing. */
 const STINGS: Partial<Record<BannerBeat, 'cadence' | 'victory' | 'defeat'>> = {
-  begun: 'cadence',
   heroic: 'victory',
   won: 'victory',
   failed: 'defeat',
@@ -128,6 +127,8 @@ export interface PublicFrame {
   /** The interface's cue for a beat heard by the player alone (played as the frame is worked out): a heroic task
    *  missed, a chest opened, their own shard taken. */
   readonly chime: 'refused' | 'open' | 'shard' | null;
+  /** Whether the last ten seconds' tick played this frame (on the event's ground alone). */
+  readonly tick: boolean;
 }
 
 /** An Elite Dungeon's layout and its encounters as its room last said, for a frame in it. */
@@ -295,10 +296,12 @@ export class PublicView {
     const moments = this.moments.frame(event, stale ? [] : events, bodies.feet, bodies.where, chests, clock, wall);
     const beat = events.reduce<BannerBeat | null>((last, each) => BEATS[each.kind] ?? last, null) ?? moments.beat;
     const sounds = stale ? [] : [...this.sounds(event, events, bodies, clock), ...moments.sounds];
-    // The event's own interface sounds are not played while the game is paused, as the world's are not.
+    // The event's own interface sounds are not played while the game is paused, as the world's are not; its stings,
+    // its countdown's tick and its heroic task missed are heard on its ground alone, where its banner tells them.
     const loud = !stale && !quiet;
-    if (loud && moments.chime !== null) rarityChime(moments.chime);
-    if (loud && moments.tick) play('tab');
+    const here = inEvent(event, bodies.feet);
+    const tick = loud && here && moments.tick;
+    if (tick) play('tab');
     if (!stale && moments.tremor > 0) this.feel.tremor(moments.tremor);
     this.lay(event, marks, floor, clock, bodies.shot.eye);
     this.moments.lay(event, moments, chests, bodies.player, bodies.feet, marks, clock, bodies.shot.eye);
@@ -325,7 +328,7 @@ export class PublicView {
     const setBack = events.some((each) => each.kind === EVENT.runeWrong || each.kind === EVENT.relicDrained);
     const chime = !loud
       ? null
-      : events.some((each) => each.kind === EVENT.heroicMissed) || setBack
+      : (here && events.some((each) => each.kind === EVENT.heroicMissed)) || setBack
         ? 'refused'
         : events.some((each) => each.kind === EVENT.chestOpened && each.striker === bodies.player)
           ? 'open'
@@ -342,7 +345,6 @@ export class PublicView {
       : [];
     const waiting = chests.filter((chest) => chest.opened === null);
     // The panel and the tracker's steps show only on the event's ground; the map marks it elsewhere.
-    const here = inEvent(event, bodies.feet);
     const shown: PublicShown | null = event && {
       banner: here ? this.bannerOf(event, chests.length > 0, bodies, moments) : null,
       beat,
@@ -370,8 +372,9 @@ export class PublicView {
         (waiting.length > 0 ? chestQuestOf(left, this.zone, this.lastKind) : null),
       props,
       sounds: [...sounds, ...heard],
-      sting: stale ? null : ((beat && STINGS[beat]) ?? sealed?.sting ?? breached?.sting ?? null),
+      sting: stale ? null : ((here && beat ? STINGS[beat] : null) ?? sealed?.sting ?? breached?.sting ?? null),
       chime,
+      tick,
     };
   }
 

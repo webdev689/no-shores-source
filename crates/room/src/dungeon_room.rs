@@ -342,10 +342,15 @@ impl Room {
             let (cleared, day) =
                 (gear::objectives::Feat::Cleared { island: self.island, tier: self.difficulty }, self.day());
             for player in players {
+                // Toward the triumphs once a room for each account, however often its cache opens again.
+                let owner = self.players.get(&player).and_then(|found| found.owner.clone());
+                let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
+                if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
+                    self.count_run(player);
+                }
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
                 // Counted as the clear pays, for those the room keeps, once a day each however often the cache opens.
-                let owner = self.players.get(&player).and_then(|found| found.owner.clone());
                 let first =
                     owner.is_some_and(|owner| self.run.as_mut().is_some_and(|run| run.count_clear(&owner, day)));
                 if first {
@@ -358,6 +363,25 @@ impl Room {
             self.finds.drawn = false;
         }
         self.cache = Some(Cache { open, ..cache });
+    }
+
+    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon.
+    fn count_run(&mut self, player: PlayerId) {
+        let Some(run) = self.run.as_ref() else { return };
+        let kind = match (&run.pays, self.source) {
+            (crate::run::Pays::Playlist { .. }, _) => "playlist",
+            (_, gear::Source::Elite | gear::Source::Abyss) => "elite",
+            (_, gear::Source::Sea) => "sea",
+            _ => "patrol",
+        };
+        let place = run.place.clone();
+        let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];
+        fields.extend(self.island.map(|island| ("island", island)));
+        fields.extend(place.as_deref().map(|place| ("place", place)));
+        if let Some(found) = self.players.get_mut(&player) {
+            found.character.count(&gear::triumphs::Moment::new("run", &fields));
+            found.gear_changed = true;
+        }
     }
 
     /// A dungeon's clear for a player as its cache opens, at the Reeve's level, the pay for a dungeon's
@@ -438,6 +462,9 @@ pub(crate) fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Opti
     Some(Cache { at: [at[0], at[1], height], facing, vestige: [vestige[0], vestige[1], height], post: 0, open: false })
 }
 
+#[cfg(test)]
+#[path = "answer_tests.rs"]
+mod answer_tests;
 #[cfg(test)]
 #[path = "dungeon_room_tests.rs"]
 mod dungeon_room_tests;

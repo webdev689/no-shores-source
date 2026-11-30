@@ -507,3 +507,17 @@ fn a_kill_goals_group_no_player_in_the_room_pursues_and_fighting_no_one_is_sent_
     assert_eq!(living(&room).len(), group.len(), "one on its goal back: it stands for them afresh");
     assert!(room.player(back).is_some());
 }
+
+#[test]
+fn a_houses_road_finished_at_its_keepers_counter_counts_toward_its_triumph() {
+    let mut room = node_room("harbour-social", &[]);
+    room.counters = Some(vec![Counter { kind: CounterKind::Faction(1), at: [10.0, 0.0] }]);
+    let quest = quests().quests.iter().position(|quest| quest.id == "stormcallers").expect("the Stormcallers' road");
+    let last = quests().quests[quest].tasks.len() - 1;
+    let player = joined(&mut room, &on_road(quest, last), [10.0, 1.0]);
+    let road = |room: &Room| gear::triumphs::progress_of(&room.player(player).expect("in").character, "a-houses-road");
+    assert_eq!(road(&room), 0);
+    room.answer(player, Asked::Gear(Ask::Speak { keeper: 1 }));
+    assert_eq!(room.player(player).expect("in").answer, 0);
+    assert_eq!(road(&room), 1, "the road done");
+}

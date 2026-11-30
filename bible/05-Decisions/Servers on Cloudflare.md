@@ -17,7 +17,8 @@ status: in force
 ## What it settles
 
 - The game servers ([[Server-Authoritative Multiplayer]]) run on Cloudflare, not on dedicated-core VPS.
-  [[Servers on Dedicated-Core VPS]] is replaced.
+  [[Servers on Dedicated-Core VPS]] is replaced, and so in part is [[Server-Authoritative Multiplayer]], where it
+  runs.
 - The rooms run on Durable Objects, one for each shared space ([[Server]]). Containers, running the native server,
   are measured again when mission instances with enemies are built.
 - Each deploy still waits for the owner's yes ([[Ask Before Deploying]]).

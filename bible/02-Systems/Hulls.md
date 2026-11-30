@@ -41,16 +41,17 @@ Every hull keeps what the Sloop's model holds, at its detail:
 
 ## The hulls
 
-Chosen by Claude, to be built one at a time in this order ([[The Ships as Claude Shapes Them]]). One model serves
-every side, dressed in its colours by the game's painter.
+Chosen by Claude ([[The Ships as Claude Shapes Them]]). The Schooner, the Brig and the Frigate are built, one at a
+time in that order; the Tithe Ram and the Fluyt wait, as the owner said not yet to them ([[Open Questions]], "The
+ships"). One model serves every side, dressed in its colours by the game's painter.
 
-| Hull | Length | Rig | Guns a side | Sails as | Needs |
-|---|---|---|---|---|---|
-| Schooner | About 26 m | Two gaff sails and a staysail | 5 | Elite ships; the player's fast ship | Today's sails |
-| Brig | About 32 m | Two masts, square sails | 7 | Miniboss ships; the player's heavy ship | Square sails |
-| Frigate | About 40 m | Three masts, square sails, two gun decks | 10 | Boss ships, a sea strike's flagship; the player's last ship | Square sails, a second gun deck |
-| The Tithe Ram | About 40 m | The Frigate's, with an iron ram bow | 8 | Captain Brannoc Thule's flagship | The ram |
-| Fluyt | About 28 m | Two masts, square sails; a broad belly and a high stern | 2 | Merchantmen, and the Grey Tithe's tribute ships | Square sails |
+| Hull | Length | Rig | Guns a side | Sails as |
+|---|---|---|---|---|
+| Schooner | About 26 m | Two gaff sails and a staysail | 5 | Elite ships; the player's fast ship |
+| Brig | About 32 m | Two masts, square sails | 7 | Miniboss ships; the player's heavy ship |
+| Frigate | About 40 m | Three masts, square sails, two gun decks | 10 | Boss ships, a sea strike's flagship; the player's last ship |
+| The Tithe Ram | About 40 m | The Frigate's, with an iron ram bow | 8 | Captain Brannoc Thule's flagship |
+| Fluyt | About 28 m | Two masts, square sails; a broad belly and a high stern | 2 | Merchantmen, and the Grey Tithe's tribute ships |
 
 The Sloop, built and the smallest, sails as Minor and Major ships and is the player's first ship.
 

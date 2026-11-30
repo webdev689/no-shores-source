@@ -1,6 +1,6 @@
 ---
 type: system
-status: planned
+status: live
 code:
   - desktop/package.json
   - desktop/src/main.ts

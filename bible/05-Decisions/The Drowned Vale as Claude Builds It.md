@@ -103,7 +103,8 @@ punished what play could not prevent.
 Asked for "proper thematic music", and whether the Drowned Vale's music should be played on recorded instruments, the
 synthesiser or Freesound's own pieces, the owner answered "Plenty of sounds come from freesound": read as scores
 written for the Drowned Vale and played on instruments recorded on Freesound, picked on the sound sheet. Claude's
-musical calls, built in [[Music]]:
+musical calls, built in [[Music]]. Replaced in part by [[The Breach's Music as Claude Builds It]]: the scores play on
+the synthesiser's own instruments, so the rows "The drums' recordings" and "Until a pick comes" no longer hold:
 
 | Call | Chosen | Why |
 |---|---|---|
@@ -173,7 +174,12 @@ Claude's calls building [[A Breach Run Follows Its Company From Checkpoint to Ch
 | What is not kept | The Waking under way and who stands in which run's company at the gate | Its foes and players are the room's; players are held again as they rejoin with their run |
 | Forged weapons' climb | Attack 263 to 315, Normal's 248 to 300: a level's Attack (15) further at each end | Hard's armour reaches the level past Normal's; a Forged weapon's blow reaches a level further |
 
+Replaces in part [[The Roster and Emblems as Claude Shapes Them]]: a company holds up to eight.
+
 The owner's answers on it:
 
 - [[A Breach Run Follows Its Company From Checkpoint to Checkpoint, and Forged Weapons Climb]]
 - [[What the Owner Kept, Walking the Open Questions]]
+
+Replaced in part by [[The Emblems Are Gone Through One by One]]: the banner The Drowned Vale is retired; Normal's
+first clear keeps Stewardfall and Hard's Forged in the Vale.

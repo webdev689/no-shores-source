@@ -3,7 +3,16 @@ import { test } from 'node:test';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
-import { type PlatedPlayer, SOCIAL_REACH_M, aimedPlayer, levelInk, plateNode, plateWords } from './playerPlates.ts';
+import { bandWidth } from '../ui/titleBand.ts';
+import {
+  type PlatedPlayer,
+  SOCIAL_REACH_M,
+  aimedPlayer,
+  levelInk,
+  plateBox,
+  plateNode,
+  plateWords,
+} from './playerPlates.ts';
 
 const plate = (more: Partial<PlayerPlate> = {}): PlayerPlate => ({
   player: 7,
@@ -95,3 +104,50 @@ test('a plate is laid as wide as every word it draws after its square, the Rewri
     assert.equal(plateWords(player), words(plateNode(player, 1)).slice(1).join(' '), `player ${player.id}`);
   }
 });
+
+test('the title a player wears stands under their name in its band, readable, and the plate is laid taller for it', () => {
+  const texts = (node: Node): NonNullable<Node['text']>[] =>
+    [node.text, ...(node.children ?? []).flatMap((child) => (child ? texts(child) : []))].filter(
+      (each): each is NonNullable<Node['text']> => each !== undefined,
+    );
+  const filled = (node: Node, holding: string): string | null =>
+    node.fill && texts(node).some((text) => text.words === holding)
+      ? node.fill
+      : ((node.children ?? []).map((child) => (child ? filled(child, holding) : null)).find(Boolean) ?? null);
+  const wearing = placed(1, 2, { title: 'fathomless' });
+  const worn = texts(plateNode(wearing, 1));
+  assert.deepEqual(
+    worn.map((text) => text.words),
+    ['6', 'Mariner', 'FATHOMLESS'],
+  );
+  const ground = filled(plateNode(wearing, 1), 'FATHOMLESS');
+  assert.ok(ground, 'the title stands on its band');
+  assert.ok(
+    contrast(worn[2]?.colour ?? '', ground) >= 4.5,
+    `the title reads on its band: ${worn[2]?.colour} on ${ground}`,
+  );
+  const bare = placed(1, 2, { title: '' });
+  assert.deepEqual(
+    texts(plateNode(bare, 1)).map((text) => text.words),
+    ['6', 'Mariner'],
+    'none worn shows nothing',
+  );
+  assert.ok(plateBox(wearing, 1).height > plateBox(bare, 1).height, 'laid taller');
+  assert.ok(plateBox(wearing, 1).width >= bandWidth('fathomless') + SIDE_LAID, 'laid wide enough for the whole band');
+});
+
+/** The square's room beside a plate's words, at scale 1. */
+const SIDE_LAID = 6;
+
+/** The contrast of two `#rrggbb` colours, as the web's guidelines reckon it. */
+function contrast(a: string, b: string): number {
+  const light = (hex: string) => {
+    const [red, green, blue] = [1, 3, 5].map((from) => {
+      const channel = Number.parseInt(hex.slice(from, from + 2), 16) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0);
+  };
+  const [high, low] = [light(a), light(b)].sort((x, y) => y - x);
+  return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
+}

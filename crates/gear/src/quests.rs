@@ -427,6 +427,9 @@ impl Character {
         if let Some(piece) = done.reward.piece {
             self.give_quest_piece(format!("{}/{}", def.id, done.id), piece);
         }
+        if lane == Lane::Road && last {
+            self.count(&crate::triumphs::Moment::new("road", &[("quest", def.id.as_str())]));
+        }
         self.find_lore_due(crate::lore::lore());
         // The next task counts the pieces held as it begins, whatever met this one: a docking as much as an ask.
         self.tell_held_in(defs);

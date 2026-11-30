@@ -188,12 +188,11 @@ fn a_ship_whose_player_sails_another_tiers_sea_is_let_go_here_as_that_sea_says()
 
 /// Ann as an island's room names her once her character sails the Brig at a higher level, before the accounts have
 /// told it her username or guild tag, pinned: the WebAssembly names her the same (server/parked.test.ts).
-pub const REFIT: &str =
-    r#"{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":""}"#;
+pub const REFIT: &str = r#"{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}"#;
 
 /// Ann as a room names her once the accounts have told it her username, Ann, and her guild's tag, SD, pinned: the
 /// WebAssembly names her the same (server/parked.test.ts).
-pub const RENAMED: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":1,"username":"Ann","tag":"SD"}"#;
+pub const RENAMED: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":1,"username":"Ann","tag":"SD","title":""}"#;
 
 /// The name and the tag on the plate over `player`'s ship in `near`'s snapshot.
 fn plate_in(near: PlayerId, player: PlayerId) -> Option<(String, String)> {
@@ -239,7 +238,7 @@ fn a_parked_ships_looks_and_level_follow_its_players_character_as_a_room_names_t
     let mut character = gear::Character::starting();
     assert!(character.give_first_ship());
     character.fleet.ships.push(gear::ship::fleet::KeptShip::new(2));
-    (character.fleet.sailed, character.xp) = (2, 40_000);
+    (character.fleet.sailed, character.xp) = (2, gear::power::xp_for_level(9));
     assert!(gear_door::restore_character(ashore, character.to_json().as_bytes()));
     assert_eq!(land_named(ashore), REFIT, "as her character has it now");
     assert_eq!(land_named(guest), "", "a player of no account is named by none");
@@ -253,4 +252,35 @@ fn a_parked_ships_looks_and_level_follow_its_players_character_as_a_room_names_t
     let hull = snapshot.ships().unwrap().iter().find(|ship| ship.player() == ann).map(|ship| ship.hull());
     let level = snapshot.plates().unwrap().iter().find(|plate| plate.player() == ann).map(|plate| plate.level());
     assert_eq!((hull, level), (Some(2), Some(character.level())), "seen at sea as she has it now");
+}
+
+/// The title on the plate over `player`'s ship in `near`'s snapshot.
+fn title_in(near: PlayerId, player: PlayerId) -> Option<String> {
+    snapshot_door::prepare();
+    let snapshot = snapshot_door::snapshot_for(near);
+    let snapshot = messages::root_as_from_room(&snapshot).unwrap().snapshot().unwrap();
+    let plate = snapshot.plates()?.iter().find(|plate| plate.player() == player)?;
+    Some(plate.title().unwrap_or_default().to_owned())
+}
+
+#[test]
+fn a_parked_ships_plate_carries_the_title_its_player_wears_as_a_room_names_them() {
+    let island = r#"{"seed":"41","climate":"desert","at":[700000,300000],"guards":0,"levels":null}"#;
+    assert!(isle_door::open_island(island.as_bytes()));
+    let ashore = room_join();
+    assert!(gear_door::own(ashore, b"ann"));
+    let mut character = gear::Character::starting();
+    character.titles.push("saltwarden".to_owned());
+    character.title = "saltwarden".to_owned();
+    assert!(gear_door::restore_character(ashore, character.to_json().as_bytes()));
+    let titled = land_named(ashore);
+    assert!(titled.contains(r#""title":"saltwarden""#), "as her character wears it: {titled}");
+    let (ann, near) = ann_left();
+    assert_ne!(sea_ashore(&word(ANN, NOW)), "");
+    assert_eq!(title_in(near, ann).as_deref(), Some(""), "parked as she sailed, none told");
+    assert_ne!(sea_ashore(&word(&titled, NOW)), "");
+    assert_eq!(title_in(near, ann).as_deref(), Some("saltwarden"), "the title she wears now");
+    let off = titled.replace(r#""title":"saltwarden""#, r#""title":"""#);
+    assert_ne!(sea_ashore(&word(&off, NOW)), "");
+    assert_eq!(title_in(near, ann).as_deref(), Some(""), "taken off, none");
 }

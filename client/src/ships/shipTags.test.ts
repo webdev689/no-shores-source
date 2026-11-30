@@ -11,6 +11,7 @@ import { readShipMesh, type ShipMesh, VERTEX_BYTES } from './shipMesh.ts';
 import { mastsOf } from './shipHarm.ts';
 import { GLASS_SHELL } from './lanternMesh.ts';
 import { braced, tagShip } from './shipTags.ts';
+import { mastheadOf } from './shipView.ts';
 
 /** A published hull's mesh, fetched from R2 once and kept by its content's name in the machine's temporary folder. */
 async function published(hull: number): Promise<ShipMesh> {
@@ -202,5 +203,21 @@ test("every hull's rig high over its deck is tagged to a mast, so nothing of one
         assert.equal(view.getUint8(byte + 27), 0, `${HULL_NAMES[hull]}: a ${part} vertex is tagged to a mast`);
     }
     assert.equal([...above.keys()].filter((mast) => mast > 0).length, mastsOf(hullSails(hull)).masts.length);
+  }
+});
+
+test('each hull flies its flag from the mast a boarder cuts it at: the mast of its highest sail', async () => {
+  for (const [hull, name] of HULL_NAMES.entries()) {
+    const corners = hullSails(hull);
+    const { masts, sailMast } = mastsOf(corners);
+    const top = (sail: (typeof corners)[number]) =>
+      Math.max(...Object.values(sail).flatMap((point) => (Array.isArray(point) ? [point[2] ?? 0] : [])));
+    const highest = corners.reduce((best, sail, index) => (top(sail) > top(corners[best] ?? sail) ? index : best), 0);
+    const [x] = mastheadOf(await published(hull));
+    const flown = masts.reduce(
+      (best, mast, index) => (Math.abs(mast - x) < Math.abs((masts[best] ?? 0) - x) ? index : best),
+      0,
+    );
+    assert.equal(flown, sailMast[highest], `${name}: its flag's masthead over the mast its colours are cut at`);
   }
 });

@@ -106,7 +106,7 @@ out among them ([[Foes]]).
 | 8 | Hookman | Swordsman | `axe_iron` (two hands) | | Minor, Major |
 | 9 | Pistoleer | Archer | `pistolet` | | Minor, Major |
 | 10 | Bosun | Brute | `warhammer_iron` | | Major, Elite |
-| 11 | Tithe-Mate | Captain | `sword_steel` | | Elite, Miniboss, Major (the prologue's wreck alone stands it so) |
+| 11 | Tithe-Mate | Captain | `sword_steel` | | Elite, Miniboss, Major (the prologue's wreck, and the captain below a Minor's or a Major's boarded deck) |
 | 12 | Captain Brannoc Thule | Captain | `sword_ebony` | | Boss |
 | 13 | Skirmisher (the crew's) | Skirmisher | `dagger_iron` | `dagger_iron_l` | Minor, Major |
 | 14 | Swordsman (the crew's) | Swordsman | `sword_steel` | `shield_kite_steel` | Minor, Major |
@@ -270,7 +270,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
   150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
   navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So a room opens as quickly as before. How many territories the Saltgrass
+  keep's walls and floors within three. So no bake slows a room's opening. How many territories the Saltgrass
   Downs holds over its fourteen areas, beside its runs' beats, is unchecked. It is drawn as a
   patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
   raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
@@ -392,6 +392,7 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
   over 1.2 s; each foe begins forming 0.25 s after the one before and forms over 1.3 s; it holds 0.6 s after the last
   and breaks over 0.8 s.
 - **Called**: a Boss's called foes are built where they stand, over 0.6 s.
+- **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Naval Combat]], "Its goals").
 
 A foe arriving neither thinks, steps nor hears (no noise reaches its brain), breaks with no fallen leader, and holds
 its group's beat, is in no foe's sight, and no blow, shot, spell or telegraphed blow touches it until it lands; it
@@ -409,7 +410,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   Lattice foe's looks and wave (`rankSize`). Only the drawing grows: the rules' body, its hit box and its reach, stays
   its type's, and the crosshair rests on that body.
 - **Over each foe**, just over its head (1.9 m over a man-sized foe's feet, over its parry ring round the head), its
-  plate in the [[Interface]]'s kit: its level in a square at the left (empty for a foe of no level), and to its right
+  plate in the [[Interface]]'s kit: its level in a square at the left (empty for a foe of no level;
+  [[Foes Show Their Level, Patrol in Groups and Climb]]), and to its right
   its type's name above a thin bar of its health, red for a Minor, orange for a Major, yellow for an Elite and a
   Miniboss, over a dark trough with a hairline edge. An Elite has one brass chevron beside its name, a Miniboss two. A
   "?" stands before the name while it is suspicious or searching, and a "!" for a second when it turns alert ([[Foes]]).
@@ -422,7 +424,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   on, the nearest of them, else the foe in sight nearest it, within 6 degrees of its body (a Boss there takes the cone
   and shows none over its head); the foe the soft lock holds shows its plate wherever it is, and so do the foes fought
   in the last 6 s, theirs fading as the target plate does. None is seen through a block or the land, nor past 60 m; each
-  shrinks with distance as its figure does ([[Interface]]; Claude's calls in [[Plates as Claude Shows Them]]).
+  shrinks with distance as its figure does ([[Interface]]; [[Plates Stay Light and Bars Do What Enhanced Plus Does]];
+  Claude's calls in [[Plates as Claude Shows Them]]).
 - **Plates never overlap**, but for one fading out of the cone, which holds its place for its quarter second. The
   nearest foe's stays over it, in front; a farther one that would cover it is lifted just clear, and the plates hold
   still from frame to frame ([[Interface]]).
@@ -455,7 +458,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   aimed shot on the page, until it lands. A
   Grey Tithe foe is built from the feet up as a player arriving is, each 2 by 2 cell white as it lands and then a
   moment ember, in a beam from its airship's hatch, a ring of light at its feet and dust thrown up as it lands; a
-  Lattice foe forms from the head down, its cells landing in its crystal, a thread of its crown's light down to it.
+  Lattice foe forms from the head down, its cells landing in its crystal, a thread of its crown's light down to it. A
+  captain from below a deck rises through its planks from 1.8 m under, a step on wood heard as it begins.
   The airship and the crown are the [[Modules]] `tithe-airship` and `lattice-crown`, drawn by the event props' drawer
   as `arrivalsView.ts` flies and grows them (`airshipFlight.ts`, `crownLife.ts`): the ship banks, pitches and bobs, its
   thrusters burn and its stacks smoke as hard as it drives (`arrivalLooks.ts`), its fires light the ground round it at

@@ -50,3 +50,6 @@ this is 100% developed. You got this. Dont come back until finished".
 
 How each loadout fights, what becomes of the shields and off-hand pieces already carried, and the rest are Claude's,
 in [[Arts and Loadouts as Claude Shapes Them]].
+
+Replaces in part [[Gear and Power Follow Destiny 1 Vanilla]] and [[Gear as Claude Shapes It]]: the two weapon slots
+are Melee and Ranged.

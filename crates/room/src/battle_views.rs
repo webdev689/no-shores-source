@@ -8,7 +8,8 @@ use naval::wire::view_numbers;
 impl Fights {
     /// Each fighting player's view of their fight (the naval crate's numbers, their ship as its player's), its lay
     /// over the fight's waters now, its first captain's commission, whether they may board (`alongside`) and whether
-    /// it is a lesson's hulk; then the kept last views of fights that ended unseen.
+    /// it is a lesson's hulk (the captains whose colours were cut the sea adds); then the kept last views of fights
+    /// that ended unseen.
     pub(crate) fn views<'fights>(
         &'fights self,
         coasts: &'fights [Coast],
@@ -31,8 +32,22 @@ impl Fights {
             let numbers = view_numbers(&fought.fight, crew.ship, &fought.events, aim.as_ref(), &waters, time);
             let may_board = self.alongside(*player).is_ok();
             let lesson = crate::sea::lessons::hulk_in(fought).is_some();
-            FightSeen { player: *player, numbers, captain: fought.first_captain(), may_board, lesson }
+            FightSeen { player: *player, numbers, captain: fought.first_captain(), may_board, lesson, cut: Vec::new() }
         })
+    }
+
+    /// The number `player`'s view of their fight names the captain who sailed at sea as `hostile` by, while that fight
+    /// holds them both.
+    pub(crate) fn seen_number(&self, player: crate::PlayerId, hostile: u32) -> Option<u32> {
+        let (fought, crew) = self.list.iter().find_map(|fought| Some((fought, fought.crews.get(&player)?)))?;
+        let (id, _) = fought.hostiles.iter().find(|(_, held)| held.id == hostile)?;
+        let first = fought.fight.ships.iter().find(|(_, vessel)| vessel.command().is_some()).map(|(id, _)| *id)?;
+        Some(naval::wire::seen_in(crew.ship, first, *id))
+    }
+
+    /// Whether a fight holds the captain who sailed at sea as `hostile`.
+    pub(crate) fn holds(&self, hostile: u32) -> bool {
+        self.list.iter().any(|fought| fought.hostiles.values().any(|held| held.id == hostile))
     }
 
     /// The views were taken into a snapshot: each fight ended by now was seen ended, and the unseen ones' kept views

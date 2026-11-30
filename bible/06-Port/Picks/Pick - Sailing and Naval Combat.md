@@ -3,7 +3,7 @@ type: pick
 area: Gameplay Systems
 verdict: Clean, Cut and Can't, brought over by the owner's choices
 effort: L
-status: approved
+status: ported
 dfo_paths:
   - src/systems/comeSailAway/
   - src/scenes/comeSailAway/
@@ -52,9 +52,10 @@ DFO's sailing (its port of Come Sail Away, [[Come Sail Away's Sailing Comes Over
     strike marks; the puffs' blends), `src/systems/naval/navalEffects.js` (the fight's puffs, the smoke and the balls'
     trails on the wind), `src/scenes/naval/aimCamera.js` and `src/player/seaZoom.js` ([[Naval Combat]], "How it
     looks").
-- **Pirates at sea**: DFO's director, trimmed to pirates alone
-  ([[The Sloop Is Painted, Sails the Overworld and Meets Pirates]]): they come over the horizon round a player on the
-  [[Overworld]] and go once far off, and an encounter pans the view down to the fight.
+- **Hostile ships at sea**: DFO's director, trimmed to the Grey Tithe's ships alone
+  ([[The Sloop Is Painted, Sails the Overworld and Meets Pirates]], [[Pirates Are Replaced by the Grey Tithe]]): they
+  come over the horizon round a player on the [[Overworld]] and go once far off, and an encounter pans the view down
+  to the fight.
 
 ## How it is adapted
 
@@ -75,9 +76,10 @@ DFO's sailing (its port of Come Sail Away, [[Come Sail Away's Sailing Comes Over
 
 1. Sailing on the swell: one hull, boarded and sailed in the World Editor's 3D view. Built: [[Sailing]], with the
    owner's Sloop.
-2. The naval combat core: broadsides between the player's hull and one captain. Built: [[Naval Combat]], a pirate
+2. The naval combat core: broadsides between the player's hull and one captain. Built: [[Naval Combat]], a Grey Tithe
    captain on a second Sloop.
-3. Boarding, ramming, crew, quays and ports. Built so far: ramming and hulls kept apart, by DFO's `navalRam.js` and
+3. Boarding, ramming, crew, quays and ports. Built: ramming and hulls kept apart, by DFO's `navalRam.js` and
    `navalRams.js` ([[Naval Combat]]); the fight of many ships in a fleet room on the [[Server]]; boarding a struck
-   ship ([[Naval Combat]], "Striking, and boarding"); and [[Crew]]. Waiting: quays and ports.
-4. Pirates on the Overworld, and the pan to combat when one comes for the player.
+   ship ([[Naval Combat]], "Striking, and boarding"); [[Crew]]; and the port cities, where a ship docks, moors and is
+   repaired ([[Sailing]], [[Naval Combat]]).
+4. Hostile ships on the Overworld, and the pan to combat when one comes for the player. Built: [[Naval Combat]].

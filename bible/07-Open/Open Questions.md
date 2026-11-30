@@ -6,121 +6,157 @@ type: index
 Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]]. Where the
 owner has said "later" or "not now", the owner's words follow the question.
 
-- **Night sight's last places.** By night hostile ships on the sea map show at any range (the sea map's decision)
-  while other players' ships keep to night sight; a bold hostile still meets a player, and a player joins other
-  players' fight, from 750 m. Whether night sight reaches these
-  ([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]).
-- **The lights' look.** The lanterns' glass and the stern windows burn a flat orange, by day too as #233's lanterns
-  do, and a dark ship's panes read pale; far facades from the sea read as a warm wash; a burning ship's flames read
-  weakly by day; a broadside's flashes read as a row of dots. Each is the owner's to judge ([[Sky]], [[Hulls]]).
-- **Where dialogue's pace is kept.** In the browser, as the volumes are, not with the account as the binds are
-  ([[Dialogue Waits for a Click by Default, With Auto as a Setting]]).
-- **A clock in the fading tracker.** The quest box fades 10 s after it comes up and comes back with progress, which a
-  running clock is not, so a race's time left and a public event's "Open your chest (1:48)" fade and stay gone:
-  whether a running clock keeps the box up
-  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
-- **Being the pirate.** Whether a player may attack merchantmen for their cargo, and what notoriety it brings
-  ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
-- **The Covenant.** How deep the Covenant under the Grey Tithe goes, and when the player learns it
+- **Night sight's last places**
+  ([[Night Sight Reaches Every Sighting at Sea, Stern Windows Burn, and Fight Effects Improve]]):
+  - By night the sea map shows hostile ships at any range, and other players' ships only within night sight. Should
+    hostile ships on the map keep to night sight too?
+  - By night a hostile ship that comes for a player still meets them from 750 m. Should it keep to night sight?
+  - By night a player still joins other players' fight from 750 m. Should that keep to night sight?
+- **The lights' look** ([[Sky]], [[Hulls]]). Each is the owner's to judge:
+  - The lanterns' glass and the stern windows burn a flat orange, by day too. Is that how they should look?
+  - A dark ship's panes read pale. Is that how they should look?
+  - Far town fronts seen from the sea read as a warm wash. Is that how they should look?
+  - By day a burning ship's flames read weakly. How strong should they be?
+  - A broadside's flashes read as a row of dots. Is that how they should look?
+- **A clock in the fading tracker**
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]): the quest
+  box fades 10 s after it comes up and comes back when progress is made, so a race's time left and a public event's
+  chest timer fade and stay gone. Should a running clock keep the box up?
+- **Being the pirate** ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
+  - May a player attack merchant ships for their cargo?
+  - What notoriety should it bring?
+- **The Covenant**
   ([[The Prologue Shows the Chart That Disagrees, and the Grey Tithe Sail Under Their Colours]]). The owner:
   "Covenant later".
+  - How deep does the Covenant under the Grey Tithe go?
+  - When does the player learn of it?
 - **The Lattice at sea** ([[The Lattice as Claude Shapes It]]). The owner: "Skip for now".
-- **The Lattice's armour and weapons.** How its red and purple share the set, and its shapes; whether the Atheric
-  gear keeps it where Daedric stood; what the horse's Daedric barding becomes, since the set leaves it out and its
-  name is Bethesda's ([[The Lattice's Armour and Weapons Take Daedric's Place]], [[Gear]]). The owner: "Keep on hold".
+  - Will Lattice ships sail the seas, beside the Grey Tithe's?
+- **The Lattice's armour and weapons** ([[The Lattice's Armour and Weapons Take Daedric's Place]], [[Gear]]). The
+  owner: "Keep on hold".
+  - How should its red and its purple crystal share the set?
+  - Should the Atheric gear wear it?
+  - What should the horse's armour look like, since the set leaves the horse out?
 - **The Lattice's places and events**, to be talked through with the owner
-  ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]): where the Heart falls and how near the
-  ninth mission comes to the Axis; where its corrupted areas lie and where its props stand
-  ([[The Lattice Has Props of Its Own, Made in Blender]]). The owner: "Talk it through later". The story's shape, the
-  act the Lattice is first met in and who gives the side quests are answered
+  ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]). The owner: "Talk it through later". The
+  story's shape, the act the Lattice is first met in and who gives the side quests are answered
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]).
+  - Where does the Heart fall?
+  - How near does the ninth mission come to the Axis?
+  - Where do its corrupted areas lie?
+  - Where do its props stand ([[The Lattice Has Props of Its Own, Made in Blender]])?
 - **The story's missions**, being talked through with the owner, not rushed
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
-  the first act's second mission beyond its island (Saltmere), its third mission, and the second and third acts.
-- **The public events** ([[Public Events as Claude Builds Them]]): the Heart not yet rendered; the events at the top of
-  Saltmere's band; other players' numbers crowding an event; a leaver's vault past its
-  20; on the held map, the compass still marking an event's ground from
-  anywhere in the zone, and the tracker still counting a chest left lying.
-- **The one mystery.** How long the Axis stays unseen, and what calls in the deep
+  - Where does the first act's second mission go beyond Saltmere?
+  - What is the first act's third mission?
+  - What happens in the second act?
+  - What happens in the third act?
+- **The public events** ([[Public Events as Claude Builds Them]]), each built on Claude's call:
+  - The Lattice's Heart is not drawn yet, and no event holds it. Should it be drawn now?
+  - An event's foes stand at the top of the island's levels (level 4 on Saltmere). Is that the level wanted?
+  - An event grows harder with each player at it beyond the first. Is that how a crowd should change it?
+  - A player who leaves with a full vault has their chest's pieces put in it past its 20, so it shows more than its
+    limit until they take some out. Should it?
+  - Away from an event, the compass still marks its ground from anywhere in the zone. Should it?
+  - Away from an event, the tracker still counts down a chest left lying there. Should it?
+- **The one mystery**
   ([[The Mystery Is Called the Axis, the Keepers Are Named, and Each Bounty Carries a Line of Its Tale]]); the owner's
   premise ([[No Shores]]) is "for later".
-- **The Abyss Dungeons' crossbows.** The forge draws no adamantium or ebony crossbow, so they show the nearest metal it
-  draws (mithril). The owner: "Still not now".
+  - How long does the Axis stay unseen?
+  - What calls in the deep?
+- **The Abyss Dungeons' crossbows.** The forge draws no crossbow in the Abyss Dungeons' two metals, so theirs show the
+  nearest metal it draws. Should they have a look of their own? The owner: "Still not now".
 - **Signing the desktop app.** Unsigned, its Windows installer meets "Windows protected your PC" and its Mac app opens
-  only from Privacy & Security, and cannot update itself. Signing takes the owner's accounts and keys: Apple's
-  Developer Program for a Mac (a Developer ID and notarizing), and for Windows a code-signing certificate or Azure's
-  Artifact Signing ([[Desktop App]], "Releases and downloads"). The owner: "Not yet".
+  only from Privacy & Security, and cannot update itself. Should the app be signed? Signing takes the owner's accounts
+  and keys: Apple's Developer Program for a Mac (a Developer ID and notarizing), and for Windows a code-signing
+  certificate or Azure's Artifact Signing ([[Desktop App]], "Releases and downloads"). The owner: "Not yet".
 - **Foe arrivals** ([[Foe Arrivals as Claude Builds Them]]):
-  - The airship's and the crown's look and flight, once seen in the game: their size, the airship's 16 m hang and
-    8 s flight in, the crown's claw and its 6.4 m height.
-  - Whether a site's group may be one of the smaller groups too: a smaller group up a run's ledge, facing away, is
-    not met by a player walking the run (`sites_held`), so sites stand bands.
+  - Once seen in the game, is the airship's size right? Its 16 m hang? Its 8 s flight in?
+  - Once seen in the game, is the crown's claw right? Its 6.4 m height?
+  - May a site hold one of the smaller groups too? A smaller group up on a run's ledge, facing away, is not met by a
+    player walking the run, so sites hold bands.
   - Whether the heroic raid is as hard as wanted: the room door's scripted pair loses its last wave (Marrow); the
     room's own raid test and the page's two bots beside its player win it ([[Public Events]], "Limits"). The owner:
     "Judge once played".
 - **Claude's calls.** Each is the owner's to change: listed in [[Decisions]] under "Claude's calls", with
-  [[The Audit's Calls Are Claude's]] and [[Claude Makes the Four Points' Open Calls]]; older merged pull requests'
-  descriptions list the rest (#59, #61, #68, #69, #95, #98, #99, #141). Among them: a horse's card names no content it
-  came from, as a ship's module's does not; a room holds eight unsigned sockets from one address at most, in every
-  room, which the owner may narrow to the sea; the auto-mod rules' prefix `No Shores: ` and "The bot" on the bot's own
-  cases; each of the 139 perks' short line on a hover card (`short` and `short_takes` in `content/gear/traits.json`);
-  the item pictures baked in Blender, a first pass ([[Item Pictures]]); the houses' three lore books, a chapter for each
-  task of each road ([[Each House's Lore Book Tells Its Art's Origin]]). The owner: "Review them later".
-- **Character slots and the Test Room** ([[Character Slots and the Test Room as Claude Builds Them]]): a Launch passes
-  through the character in play's place first (and waits for one past the prologue); a switch counts the guild's week
-  from the chosen character on. The owner has not yet seen the Test Room with a Discord account linked.
-- **The sea fight** ([[Game]], "Limits"): the crew re-laid when a fight starts; the view outside the aim, which the
-  owner says "could still use some tweaking along with better design", its specifics the owner's
-  ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]).
+  [[The Audit's Calls Are Claude's]] and [[Claude Makes the Four Points' Open Calls]], and in the Claude's calls
+  tables of the decisions. The owner: "Review them later". Among them:
+  - A horse's card names no content it came from, as a ship's module's does not. Should it name one?
+  - From one address, a room lets in at most eight players not yet signed in, in every room. Should that hold at sea
+    alone?
+  - The Discord rules the bot keeps are named "No Shores: ", and its own cases "The bot". Are those the names wanted?
+  - Each of the 139 perks has a short line on its hover card. Does each read right?
+  - The item pictures baked in Blender are a first pass ([[Item Pictures]]). Do they look right?
+  - The houses' three lore books hold a chapter for each task of each road
+    ([[Each House's Lore Book Tells Its Art's Origin]]). Do they read right?
+- **Character slots and the Test Room** ([[Character Slots and the Test Room as Claude Builds Them]]):
+  - Launch takes the player through the place of the character in play first, and waits for one past the prologue.
+    Is that the way in wanted?
+  - A switch of character counts the guild's week from the chosen character on. Should it?
+  - Is the Test Room right with a Discord account linked? The owner has not yet seen it so.
+- **The sea fight** ([[Game]], "Limits"):
+  - When a fight with a captain's ship begins or ends, the people aboard it are laid out afresh, each from a spot of
+    its own. Should they keep their places?
+  - The view outside the aim: the owner says it "could still use some tweaking along with better design". What
+    should it look like ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]])?
 - **The sea map, travel and home waters**
   ([[Hostile Ships and Islands Show on the Sea Map, Travel Goes Anywhere at Sea, and Home Waters End 10 km Out]]):
-  - Lantern Sea islands carry continent-1's resource, brineglass, Saltmere's own.
-  - A click on an island the map marks but the room has not told of still asks to travel, and the room refuses it
-    ("The way there crosses land.").
-  - A gunnery lesson's hulk off Overlook is a captain in a player's fight, so every map in the Lantern Sea marks it.
-- **The ships** ([[The Ships as Claude Shapes Them]]): the Tithe Ram and the Fluyt. The owner: "Not yet".
-- **DFO's Travel Options encounter** on the Sloop. The owner: "Not now".
-- **The Drowned Vale at Hard**: the owner's "no respawn" read as within a running encounter, the fallen standing
-  again between encounters ([[The Drowned Vale as Claude Builds It]]).
-- **Chests**: DFO's chest model, `Low_Poly_Chest_Mimic.fbx`, is recorded there as the owner's supplied model: whether
-  it is.
-- **The first Breach's new mechanics**, proposed by the audits and not built: Keepers warded at Hard (so the crossing
-  rule binds), Hard's seams in a drawn order, the Steward taking into both shores, the Spire keeping each third, a pad
-  way to call the Steward's order without voice, a new danger sound; and sinking the Sunken Gate's area into the
-  Saltgrass Downs ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
-- **The dungeons**: #97's three, in its description (dungeon interiors and #102's encounters, the timers' borrowed row
-  layout, and the fight director's heat with a run's modifiers) ([[Dungeons as Claude Builds Them]]). The owner:
-  "Later".
-- **Patrol zones**: whether sections may overlap (0.3 m on continent 2, greystone-tors and hollow-crypt; 4.2 m before,
-  highwater-fells and wreckwood); the owner: "Leave for now". Saltmere's heights
-  ([[Zones Rise and Fall, Above and Below Ground]]), before the other islands' eight patrol zones take heights and
-  runs; the owner: "Wait for my look".
-- **The fight on foot** ([[Combat]]): whether the one-second reset of the swings' chain and the foes' pace feel right
-  in play (the owner: "Judge once played"); whether players may harm one another (the owner: "Later").
+  - The Lantern Sea's islands yield brineglass, Saltmere's own resource. Should they yield one of their own?
+  - A click on an island the map marks but the sea has not yet told of still asks to travel there, and the trip is
+    refused ("The way there crosses land."). What should that click do?
+  - A gunnery lesson's hulk off Overlook counts as a captain in a player's fight, so every player's map in the Lantern
+    Sea marks it. Should it?
+- **The ships** ([[The Ships as Claude Shapes Them]]): should the Tithe Ram and the Fluyt come? The owner: "Not yet".
+- **A voyage stopped by a hostile ship**: should a voyage near one stop, with a roll to slip past it, as DFO's Travel
+  Options encounter does ([[Naval Combat]], "Limits")? The owner: "Not now".
+- **The Drowned Vale at Hard** ([[The Drowned Vale as Claude Builds It]]): the owner's "no respawn" is read as within a
+  running encounter, so the fallen stand again between encounters. Is that the reading meant?
+- **Chests** ([[Pick - Chest]]): the chest model from DFO is recorded as one the owner supplied. Is it?
+- **The first Breach's new mechanics**, proposed by the audits and not built
+  ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
+  - Should the Keepers be warded at Hard, so the crossing's rule binds?
+  - Should Hard's seams come in a drawn order?
+  - Should the Steward take into both shores?
+  - Should the Spire keep each third?
+  - Should a pad have a way to call the Steward's order without voice?
+  - Should a new sound warn of danger?
+  - Should the Sunken Gate's area sink into the Saltgrass Downs?
+- **The dungeons** ([[Dungeons as Claude Builds Them]]). The owner: "Later".
+  - Are the dungeons' rooms and their encounters as wanted?
+  - Should the timers keep the rows DFO's timers window laid?
+  - How should a run's modifiers bear on how hard its foes press?
+- **Patrol zones**:
+  - May two sections of a patrol zone overlap a little? Two on the Cairn Straits' island overlap by 0.3 m. The owner:
+    "Leave for now".
+  - Are Saltmere's heights right ([[Zones Rise and Fall, Above and Below Ground]]), before the other islands' eight
+    patrol zones take heights and runs? The owner: "Wait for my look".
+- **The fight on foot** ([[Combat]]):
+  - Does the one-second reset of the swings' chain feel right in play? The owner: "Judge once played".
+  - Does the foes' pace feel right in play? The owner: "Judge once played".
+  - May players harm one another on land? At sea they do not
+    ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Later".
 - **The attack feel** plays at the [[Test Ground]]'s defaults with the light layer on
-  ([[Attack Visuals Go Beyond the Limits]]): which effects stay, and at what settings (`FEEL` in
-  `combat/attackFeel.ts`); the owner: "Judge once played". The mirrored view: a drawn sword, dagger or mace changes
-  hands through the walk, the rest and a blow, as the forge draws none in the left fist there; the owner: "Later".
+  ([[Attack Visuals Go Beyond the Limits]]):
+  - Which of its effects stay, and at what settings? The owner: "Judge once played".
+  - In the mirrored view a drawn sword, dagger or mace changes hands through the walk, the rest and a blow, as the forge
+    draws none in the left fist there. Should it? The owner: "Later".
 - **From building the Open Questions' answers** ([[The Open Questions' Answers as Claude Builds Them]]):
-  - A Miniboss and a Boss are drawn 1.25 and 1.5 times as large, but the rules strike them as a man-sized body
-    (1.8 m), so a shot at a drawn Boss's head may pass over it: whether their body and reach grow too.
-  - Whether the foes of a public event carry shields, as the patrols' do; they carry none.
-  - What reporting a chat line does (which line, how it is picked, the reasons offered, what the accounts keep), so
-    the keys, the mouse and the pad can each do it; none can yet.
-  - The voyage card still reads "Seas" though it now sets only the tier of the places landed at: whether to name it
-    anew; and whether the Playlist's other runs, not only the week's, need the ship docked at a port.
-  - The owner's premise ([[No Shores]]) and the website's copy of it still say "Its unmarked vessels", while the
-    Grey Tithe now fly their colours.
-  - The arrivals' own sounds: the owner's picks from the sound sheet (`arrival.*` in `content/audio/freesound.json`).
-  - At Normal an Elite Dungeon's Court is no darkness zone, so a company down there stands again by its own asks and
-    the Court runs on as it stood, its Boss's health with it; at Elite and Abyss a company wiped falls back and the
-    Court starts over. Whether a wipe at Normal should start the Court over too.
-  - A Breach space's foe paths are baked as it is first reached and never again, so no foe paths through a seal
-    opened since: whether a space should be baked again as its seal opens, which changes how its foes move.
-- **The Roster** ([[The Roster and Emblems as Claude Shapes Them]]): more emblems and where they come from.
-- **Docking with no way in.** Yes to a landing within reach sails the ship in to its berth, but where no way in to
-  the berth can be planned the ship stays at sea, the voyage's line saying why, and no landing is made. What it
-  should do then is the owner's to say
-  ([[A Ship Docks in Sight, Undocks as Its Player Leaves, and Lies Parked Where Others See It]]).
-- **A parked ship's plate.** It follows its player's level while they are ashore, but not a username or guild tag
-  changed meanwhile, which come from the accounts and not the character: whether those should follow too.
+  - A Miniboss and a Boss are drawn larger than a man, but the rules strike them as a man-sized body, so a shot at a
+    drawn Boss's head may pass over it. Should the body the rules strike be the one drawn?
+  - Should a Miniboss's and a Boss's reach grow with their size?
+  - Should a public event's foes carry shields, as the patrols' foes do? They carry none.
+  - Reporting a chat line cannot be done yet, by the keys, the mouse or the pad. How should a player pick the line?
+  - What reasons should a report offer?
+  - What should be kept of a report?
+  - The voyage card's "Seas" sets only the tier of the places landed at. Should it be named anew?
+  - The week's run needs the ship docked at a port. Should the Playlist's other runs need it too?
+  - The owner's premise ([[No Shores]]) and the website's copy of it say "Its unmarked vessels", yet the Grey Tithe
+    fly their colours. Should those words change?
+  - Which of the sound sheet's sounds should the foes' arrivals make?
+  - At Normal a company wiped in an Elite Dungeon's Court stands again and fights on, the Boss's health as it was; at
+    Elite and Abyss the Court starts over. Should a wipe at Normal start the Court over too?
+  - A Breach space's foes never walk through a seal opened after the space was first reached. Should they, once it
+    opens?
+- **The Roster** ([[The Roster and Emblems as Claude Shapes Them]]):
+  - Should there be more emblems?
+  - Where should they come from?

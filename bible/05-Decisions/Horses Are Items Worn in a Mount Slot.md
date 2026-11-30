@@ -23,6 +23,8 @@ Replaced in part by
 [[Other Ships Wear Their Players' Marks, the Sea Map Has No Fog, and New Players Ride a Bay That Bursts]]: the
 stranger gives a new character the Bay, worn in the Mount slot, as the welcome tour begins.
 
-Replaces in part [[The Character Page Opens Appearance From an Icon Button]] (the mount on the Appearance screen).
+Replaces in part [[The Character Page Opens Appearance From an Icon Button]] and
+[[Factions and Vendors as Claude Shapes Them]] (the mount on the Appearance screen, the coats), and
+[[The Audit's Leftovers Are Fixed as Claude Suggested]] (riding needs a horse worn in the Mount slot).
 How it is built: [[Gear]], [[Interface]], [[Player]]; Claude's calls in
 [[The Prologue, Horses and the Welcome to Overlook as Claude Builds Them]].

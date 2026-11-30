@@ -64,7 +64,7 @@ banners.
 rectangle round each ground (the Fissure's circle and its growth's spot; the raid's circle, its approach and where its
 waves form) 16 m further, as far as a player shoots into the fight from, and joins them to the garrison's as parts of
 one mesh, with no way between them. Baking both grounds as the Saltgrass Downs' real node file opens, natively in a
-release build, measured once at commit 2b4cb9f1: 466 ms. In Node's WebAssembly the room opens in 0.75 to 0.95 s, as
+release build, measured once (tested offline): 466 ms. In Node's WebAssembly the room opens in 0.75 to 0.95 s, as
 "Limits" gives.
 
 **Its foes**, its growth and its tithe-taker among them, stand at the event's level (the top of the island's band,
@@ -251,13 +251,14 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   as one begins and at each stage; a shard taken (`element.cosmic`, and the player's own chimes) and set
   (`finish.cosmic`); the growth broken (`shield.break`) or the tithe-taker killed (`kill`); the seal's burst
   (`story.crash`); a store plundered (`sea.ship.break`); a chest opened (`ship.ready` and the interface's open); a
-  heroic task missed (the interface's refusal); the heroic chance (`cast.charge` at its target); the next a minute off
-  and the start (`drop.land` at the player and a chime); the Warden climbing out (`amb.ice.crack` and `story.crash`); a
-  chest coming (`drop.land`); the last ten seconds (the interface's `tab`); a Fissure failed (`amb.ice.crack`); a raid
-  won (`story.flash`) or failed (`story.crash`). The interface's own (the chimes, the `tab`, the refusal) are not played
-  while the game is paused. A chest opened shows in the reward feed with its tier as four pips,
-  its XP and its reputation. **Stings**, through the music director's `moment`, in the place's own fight score: its
-  cadence as one begins, its victory for heroic met and won, its defeat for failed.
+  heroic task missed (the interface's refusal, in its ring alone); the heroic chance (`cast.charge` at its target); the
+  Warden climbing out (`amb.ice.crack` and `story.crash`); a chest coming (`drop.land`); the last ten seconds (the
+  interface's `tab`, in its ring alone); a Fissure failed (`amb.ice.crack`); a raid won (`story.flash`) or failed
+  (`story.crash`). The next a minute off and the start make no sound of their own: the pickup's thud and chime are a
+  pickup's alone ([[No Sound in the Patrol Zone Plays at Random]]). The interface's own (the chimes, the `tab`, the
+  refusal) are not played while the game is paused. A chest opened shows in the reward feed with its tier as four pips,
+  its XP and its reputation. **Stings**, through the music director's `moment`, in the place's own fight score, for a
+  player in the event's ring alone: its victory for heroic met and won, its defeat for failed; a start stings nothing.
 - **Alone**, the page asks its land worker for the node's grounds (`land_grounds`, from
   `layout::grounds::grounds_of`, which the bake calls too, on the same layouts), so a room in the page runs the
   events the server's does. Under `npm run dev` (or a build made with `NODE_ENV=development`),
@@ -283,9 +284,8 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   test, striking each foe once it lands, wins it heroic (`raid_tests.rs`), and so do the page's two bots beside its
   standing player (`server/public.test.ts`). The events'
   pacing ([[Public Events as Claude Builds Them]], "The Fissure's waves", "The raid's waves") comes from scripted runs
-  at levels 2 and 4 with plain and magic gear, two to four players, made at commit 6a483587: not kept in the
-  repository, and not made against the rules as they stand (the great foes' health, the leash, the heroic third
-  wave's easing).
+  at levels 2 and 4 with plain and magic gear, two to four players, made once: not kept in the repository, and not made
+  against the rules as they stand (the great foes' health, the leash, the heroic third wave's easing).
 - Built and tested but not pictured on the page: a store plundered, the tithe-taker counting and leaving, Marrow, the
   Tithe giving up, the raid's chest, the growth sinking unbroken, a lid swinging open, the scar risen, the Lattice's
   glow at night and the seal's wave in its picture's own texels.
@@ -305,8 +305,8 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   of them changes (a shard's life, the tithe-taker's step, a store's health) they come whole, every mark among them,
   24 bytes each. Over the door test's two players a raid's snapshots average 602 bytes and a Fissure's 610; waiting,
   the events cost a snapshot nothing.
-- Opening a zone's room bakes both its grounds' navmesh. Measured once in Node's WebAssembly, a release build of commit
-  2f6ce090 opening the bake's own node file, fresh each time, three times on a machine shared with other work:
+- Opening a zone's room bakes both its grounds' navmesh. Measured once in Node's WebAssembly, a release build
+  opening the bake's own node file, fresh each time, three times on a machine shared with other work:
   Saltgrass Downs 0.75 to 0.95 s (its garrison alone 0.21 s at most); the module's memory after it 48.8 MB (27.7 MB
   at most without the grounds), and a WebAssembly memory never shrinks. Under the isolate's 128 MB, so the grounds are
   still baked as the room opens.

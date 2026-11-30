@@ -4,6 +4,7 @@ import type { Gpu } from '../gpu.ts';
 import type { SkyLook } from '../sky/skyUniform.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { DungeonDrawers } from './dungeonDrawers.ts';
+import { DARK_RGB } from './dungeonScene.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { STOREYED } from './dungeonMap/mapStoreys.test.ts';
@@ -11,9 +12,16 @@ import type { FigureView } from './figureView.ts';
 import type { Foot, FootFrame } from './foot.ts';
 
 test('each frame writes the sky it is drawn under: a dungeon entered straight from a run draws under none of the run', () => {
-  // A device whose every call answers another such stand-in.
+  // A device whose every call answers another such stand-in, but a pipeline built off the frame, which never comes.
   const stand: object = new Proxy(function stub() {}, {
-    get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => 0 : stand),
+    get: (_target, key) =>
+      key === 'then'
+        ? undefined
+        : key === Symbol.toPrimitive
+          ? () => 0
+          : key === 'createRenderPipelineAsync'
+            ? () => new Promise(() => undefined)
+            : stand,
     apply: () => stand,
   });
   const device = stand as unknown as GPUDevice;
@@ -37,6 +45,7 @@ test('each frame writes the sky it is drawn under: a dungeon entered straight fr
   drawers.draw(foot, shown, size, 2, fight);
   assert.equal(written.length, 2, 'the dungeon frame writes its own sky');
   assert.equal(written.at(-1)?.darkM ?? 0, 0, "with none of the run's dark");
+  assert.deepEqual([...(written.at(-1)?.horizon ?? [])], [...DARK_RGB], "nor the run's colours");
 });
 
 test('a player who falls with the map open has it shut, so the death screen shows', () => {

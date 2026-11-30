@@ -1,0 +1,988 @@
+{
+  "fingerprint": "23bc79d1",
+  "songs": {
+    "waking": {
+      "tension": {
+        "name": "waking",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.745523289692613,
+        "peak": -8.485652445538264,
+        "over6k": 0.0000011653082537468692,
+        "scheduleMs": {
+          "perSecond": 1.6950000000166863,
+          "worstWake": 38,
+          "wakes": 600,
+          "slow": [
+            [0, 38],
+            [7.7, 8]
+          ]
+        },
+        "renderSpeed": 14.134275618374557
+      },
+      "combat": {
+        "name": "waking",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.53993704605039,
+        "peak": -3.790626163234152,
+        "over6k": 9.703450670939691e-7,
+        "scheduleMs": {
+          "perSecond": 3.6083333333197514,
+          "worstWake": 20.900000000023283,
+          "wakes": 600,
+          "slow": [
+            [0, 21],
+            [7.7, 11],
+            [41.6, 10]
+          ]
+        },
+        "renderSpeed": 8.140339452155207
+      },
+      "peak": {
+        "name": "waking",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.827919504953442,
+        "peak": -3.483371655383387,
+        "over6k": 9.937383069186597e-7,
+        "scheduleMs": {
+          "perSecond": 3.8583333333352736,
+          "worstWake": 32,
+          "wakes": 600,
+          "slow": [[0, 32]]
+        },
+        "renderSpeed": 5.061369100341643
+      }
+    },
+    "mending": {
+      "tension": {
+        "name": "mending",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -22.0145219332853,
+        "peak": -8.703134784226558,
+        "over6k": 0.000001677878014664055,
+        "scheduleMs": {
+          "perSecond": 1.5816666666534729,
+          "worstWake": 16.29999999993015,
+          "wakes": 600,
+          "slow": [[0, 16]]
+        },
+        "renderSpeed": 11.352885525070954
+      },
+      "combat": {
+        "name": "mending",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.658320309473247,
+        "peak": -3.751448643442605,
+        "over6k": 0.000001774012304153702,
+        "scheduleMs": {
+          "perSecond": 4.095000000001164,
+          "worstWake": 26.800000000046566,
+          "wakes": 600,
+          "slow": [
+            [0, 27],
+            [7.1, 10],
+            [38.3, 9]
+          ]
+        },
+        "renderSpeed": 7.39116509399094
+      },
+      "peak": {
+        "name": "mending",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.96901640668851,
+        "peak": -3.513148656664934,
+        "over6k": 0.0000016016711196726867,
+        "scheduleMs": {
+          "perSecond": 4.923333333358944,
+          "worstWake": 39,
+          "wakes": 600,
+          "slow": [[0, 39]]
+        },
+        "renderSpeed": 5.32755589494062
+      }
+    },
+    "choir": {
+      "tension": {
+        "name": "choir",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.698725670002162,
+        "peak": -8.628208677803531,
+        "over6k": 0.0000010408153946302607,
+        "scheduleMs": {
+          "perSecond": 1.3433333333329454,
+          "worstWake": 15.70000000006985,
+          "wakes": 600,
+          "slow": [
+            [0, 16],
+            [8.4, 9]
+          ]
+        },
+        "renderSpeed": 12.416190712689287
+      },
+      "combat": {
+        "name": "choir",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.56928005790358,
+        "peak": -3.6583825254248974,
+        "over6k": 8.572216048232392e-7,
+        "scheduleMs": {
+          "perSecond": 3.2549999999891344,
+          "worstWake": 54.5,
+          "wakes": 600,
+          "slow": [
+            [0, 55],
+            [8.4, 10]
+          ]
+        },
+        "renderSpeed": 7.403385815112863
+      },
+      "peak": {
+        "name": "choir",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.89898168886852,
+        "peak": -3.3695821658242093,
+        "over6k": 0.0000010515932816303902,
+        "scheduleMs": {
+          "perSecond": 3.401666666668219,
+          "worstWake": 40.800000000046566,
+          "wakes": 600,
+          "slow": [[0, 41]]
+        },
+        "renderSpeed": 5.137426149499101
+      }
+    },
+    "ways": {
+      "tension": {
+        "name": "ways",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -22.066972323199636,
+        "peak": -9.259032824282022,
+        "over6k": 8.395797386799385e-7,
+        "scheduleMs": {
+          "perSecond": 1.1799999999968955,
+          "worstWake": 33,
+          "wakes": 600,
+          "slow": [[0, 33]]
+        },
+        "renderSpeed": 14.334177457117159
+      },
+      "combat": {
+        "name": "ways",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -18.77762628318385,
+        "peak": -6.144628027946829,
+        "over6k": 7.979223695365203e-7,
+        "scheduleMs": {
+          "perSecond": 0.9416666666783082,
+          "worstWake": 16.099999999976717,
+          "wakes": 600,
+          "slow": [
+            [0, 16],
+            [10.8, 9]
+          ]
+        },
+        "renderSpeed": 14.639145073927764
+      },
+      "peak": {
+        "name": "ways",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -18.0658213009436,
+        "peak": -4.695491423630606,
+        "over6k": 0.0000010231737303806219,
+        "scheduleMs": {
+          "perSecond": 1.1816666666612339,
+          "worstWake": 24.599999999976717,
+          "wakes": 600,
+          "slow": [[0, 25]]
+        },
+        "renderSpeed": 8.54372249989326
+      }
+    },
+    "shores": {
+      "tension": {
+        "name": "shores",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.884893936737775,
+        "peak": -8.576649565531048,
+        "over6k": 0.000001214023753363982,
+        "scheduleMs": {
+          "perSecond": 1.661666666669771,
+          "worstWake": 16.5,
+          "wakes": 600,
+          "slow": [[0, 17]]
+        },
+        "renderSpeed": 11.229015776767314
+      },
+      "combat": {
+        "name": "shores",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.565296046696005,
+        "peak": -3.5621170683443744,
+        "over6k": 9.201705640254952e-7,
+        "scheduleMs": {
+          "perSecond": 4.668333333327125,
+          "worstWake": 33.300000000046566,
+          "wakes": 600,
+          "slow": [[0, 33]]
+        },
+        "renderSpeed": 6.306628266307936
+      },
+      "peak": {
+        "name": "shores",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.969013182486556,
+        "peak": -3.3733961440976366,
+        "over6k": 0.0000011162216466672629,
+        "scheduleMs": {
+          "perSecond": 4.873333333353124,
+          "worstWake": 25.400000000023283,
+          "wakes": 600,
+          "slow": [[0, 25]]
+        },
+        "renderSpeed": 4.517357947914871
+      }
+    },
+    "scrivener1": {
+      "tension": {
+        "name": "scrivener1",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -23.210492225152542,
+        "peak": -9.939086227419336,
+        "over6k": 0.0000011239692452934288,
+        "scheduleMs": {
+          "perSecond": 1.6683333333426467,
+          "worstWake": 19.400000000023283,
+          "wakes": 600,
+          "slow": [
+            [0, 19],
+            [6.3, 9]
+          ]
+        },
+        "renderSpeed": 13.089005235602095
+      },
+      "combat": {
+        "name": "scrivener1",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -18.758479539738442,
+        "peak": -3.929941450226073,
+        "over6k": 9.229458867003728e-7,
+        "scheduleMs": {
+          "perSecond": 3.733333333360497,
+          "worstWake": 20.099999999976717,
+          "wakes": 600,
+          "slow": [[0, 20]]
+        },
+        "renderSpeed": 7.5646779968732885
+      },
+      "peak": {
+        "name": "scrivener1",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -18.30386808577668,
+        "peak": -3.903331471194486,
+        "over6k": 0.0000010492852257914298,
+        "scheduleMs": {
+          "perSecond": 4.279999999994955,
+          "worstWake": 29.5,
+          "wakes": 600,
+          "slow": [
+            [0, 30],
+            [34.1, 12]
+          ]
+        },
+        "renderSpeed": 5.183764449743414
+      }
+    },
+    "scrivener2": {
+      "tension": {
+        "name": "scrivener2",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -22.268455556615887,
+        "peak": -9.583954450782471,
+        "over6k": 0.0000011524394200664752,
+        "scheduleMs": {
+          "perSecond": 1.8399999999868062,
+          "worstWake": 40.5,
+          "wakes": 600,
+          "slow": [
+            [0, 41],
+            [6, 12]
+          ]
+        },
+        "renderSpeed": 13.06022942469696
+      },
+      "combat": {
+        "name": "scrivener2",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.89598771626721,
+        "peak": -3.9520166251579125,
+        "over6k": 0.000001016479936612311,
+        "scheduleMs": {
+          "perSecond": 4.241666666649205,
+          "worstWake": 19.599999999976717,
+          "wakes": 600,
+          "slow": [
+            [0, 20],
+            [6, 11]
+          ]
+        },
+        "renderSpeed": 6.843768178759244
+      },
+      "peak": {
+        "name": "scrivener2",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -17.495440231821625,
+        "peak": -3.6029199389736313,
+        "over6k": 0.0000011760648428935245,
+        "scheduleMs": {
+          "perSecond": 4.803333333342258,
+          "worstWake": 25,
+          "wakes": 600,
+          "slow": [
+            [0, 25],
+            [3.9, 9]
+          ]
+        },
+        "renderSpeed": 4.847779716889692
+      }
+    },
+    "scrivener3": {
+      "tension": {
+        "name": "scrivener3",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.36150239686021,
+        "peak": -8.477949730570506,
+        "over6k": 0.0000011074126219067834,
+        "scheduleMs": {
+          "perSecond": 1.6516666666565774,
+          "worstWake": 25.0999999998603,
+          "wakes": 600,
+          "slow": [[0, 25]]
+        },
+        "renderSpeed": 12.676681244849847
+      },
+      "combat": {
+        "name": "scrivener3",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.080268142237582,
+        "peak": -3.4930382978063164,
+        "over6k": 0.000001185908031503107,
+        "scheduleMs": {
+          "perSecond": 4.856666666637951,
+          "worstWake": 21.600000000093132,
+          "wakes": 600,
+          "slow": [
+            [0, 22],
+            [30.3, 11]
+          ]
+        },
+        "renderSpeed": 6.311072777187668
+      },
+      "peak": {
+        "name": "scrivener3",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.714050195166287,
+        "peak": -3.4059950159201993,
+        "over6k": 0.000001345574635285209,
+        "scheduleMs": {
+          "perSecond": 5.048333333258052,
+          "worstWake": 25.100000000093132,
+          "wakes": 600,
+          "slow": [
+            [0, 25],
+            [5.6, 10]
+          ]
+        },
+        "renderSpeed": 4.580012824035859
+      }
+    },
+    "scrivenerLast": {
+      "tension": {
+        "name": "scrivenerLast",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.10269505494226,
+        "peak": -8.662666854560818,
+        "over6k": 0.0000014655638766783862,
+        "scheduleMs": {
+          "perSecond": 1.5433333333775712,
+          "worstWake": 17.600000000093132,
+          "wakes": 600,
+          "slow": [[0, 18]]
+        },
+        "renderSpeed": 12.957563977972143
+      },
+      "combat": {
+        "name": "scrivenerLast",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -16.38043647619042,
+        "peak": -3.502468529570874,
+        "over6k": 0.000002227584597251609,
+        "scheduleMs": {
+          "perSecond": 5.653333333348079,
+          "worstWake": 24.199999999953434,
+          "wakes": 600,
+          "slow": [[0, 24]]
+        },
+        "renderSpeed": 5.231949773282176
+      },
+      "peak": {
+        "name": "scrivenerLast",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.015372988008238,
+        "peak": -3.302990981337426,
+        "over6k": 0.0000022552203425871746,
+        "scheduleMs": {
+          "perSecond": 6.268333333346527,
+          "worstWake": 30.199999999953434,
+          "wakes": 600,
+          "slow": [[0, 30]]
+        },
+        "renderSpeed": 3.783507689979369
+      }
+    },
+    "steward1": {
+      "tension": {
+        "name": "steward1",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -23.972626232010224,
+        "peak": -9.415231362210294,
+        "over6k": 0.000001624474917660942,
+        "scheduleMs": {
+          "perSecond": 1.9466666666363988,
+          "worstWake": 19.899999999906868,
+          "wakes": 600,
+          "slow": [
+            [0, 20],
+            [5.9, 11]
+          ]
+        },
+        "renderSpeed": 9.135479155881985
+      },
+      "combat": {
+        "name": "steward1",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -18.713897625799227,
+        "peak": -3.928856538233567,
+        "over6k": 6.441147936347757e-7,
+        "scheduleMs": {
+          "perSecond": 4.946666666679084,
+          "worstWake": 31.100000000093132,
+          "wakes": 600,
+          "slow": [
+            [0, 31],
+            [15.9, 11]
+          ]
+        },
+        "renderSpeed": 5.032797060846496
+      },
+      "peak": {
+        "name": "steward1",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -18.100683239643683,
+        "peak": -3.914709748985376,
+        "over6k": 8.65728732130072e-7,
+        "scheduleMs": {
+          "perSecond": 5.163333333268141,
+          "worstWake": 39.89999999990687,
+          "wakes": 600,
+          "slow": [
+            [0, 40],
+            [5.9, 8],
+            [15.9, 12]
+          ]
+        },
+        "renderSpeed": 3.8044994546884
+      }
+    },
+    "steward2": {
+      "tension": {
+        "name": "steward2",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -22.7535435892935,
+        "peak": -8.786903485641307,
+        "over6k": 0.0000013738441027610902,
+        "scheduleMs": {
+          "perSecond": 2.38833333333799,
+          "worstWake": 41.0999999998603,
+          "wakes": 600,
+          "slow": [
+            [0, 41],
+            [5.6, 8]
+          ]
+        },
+        "renderSpeed": 8.29955874012693
+      },
+      "combat": {
+        "name": "steward2",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -17.731758717451818,
+        "peak": -4.108910855047848,
+        "over6k": 6.847046514610209e-7,
+        "scheduleMs": {
+          "perSecond": 5.71666666669771,
+          "worstWake": 32.89999999990687,
+          "wakes": 600,
+          "slow": [[0, 33]]
+        },
+        "renderSpeed": 4.618439891004769
+      },
+      "peak": {
+        "name": "steward2",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -17.21324989176668,
+        "peak": -3.728248705054835,
+        "over6k": 7.905355185980962e-7,
+        "scheduleMs": {
+          "perSecond": 6.048333333296856,
+          "worstWake": 30.199999999953434,
+          "wakes": 600,
+          "slow": [
+            [0, 30],
+            [15.1, 10],
+            [30.3, 11]
+          ]
+        },
+        "renderSpeed": 3.6084582260819156
+      }
+    },
+    "steward3": {
+      "tension": {
+        "name": "steward3",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.786180673235194,
+        "peak": -8.67214317448254,
+        "over6k": 0.0000014871341565520098,
+        "scheduleMs": {
+          "perSecond": 1.845000000014746,
+          "worstWake": 21.4000000001397,
+          "wakes": 600,
+          "slow": [[0, 21]]
+        },
+        "renderSpeed": 8.313588560502302
+      },
+      "combat": {
+        "name": "steward3",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -16.952007663591893,
+        "peak": -3.7734739435292344,
+        "over6k": 8.173289594579293e-7,
+        "scheduleMs": {
+          "perSecond": 5.388333333334109,
+          "worstWake": 22.9000000001397,
+          "wakes": 600,
+          "slow": [
+            [0, 23],
+            [5.3, 9],
+            [29, 9]
+          ]
+        },
+        "renderSpeed": 4.843162262079618
+      },
+      "peak": {
+        "name": "steward3",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -16.480422619499087,
+        "peak": -3.5004688709968423,
+        "over6k": 9.73919261848921e-7,
+        "scheduleMs": {
+          "perSecond": 8.008333333364378,
+          "worstWake": 31.199999999953434,
+          "wakes": 600,
+          "slow": [
+            [0, 31],
+            [43.5, 13],
+            [56.2, 13],
+            [58, 10]
+          ]
+        },
+        "renderSpeed": 3.3097969991173875
+      }
+    },
+    "stewardLast": {
+      "tension": {
+        "name": "stewardLast",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -21.366224197368165,
+        "peak": -8.334557630577827,
+        "over6k": 0.0000017960299457817476,
+        "scheduleMs": {
+          "perSecond": 2.064999999986806,
+          "worstWake": 16.399999999906868,
+          "wakes": 600,
+          "slow": [[0, 16]]
+        },
+        "renderSpeed": 8.8383466399554
+      },
+      "combat": {
+        "name": "stewardLast",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -16.035646292485602,
+        "peak": -3.5914486211179746,
+        "over6k": 0.0000010440090546155589,
+        "scheduleMs": {
+          "perSecond": 7.4083333332751256,
+          "worstWake": 21.100000000093132,
+          "wakes": 600,
+          "slow": [
+            [0, 21],
+            [5, 9]
+          ]
+        },
+        "renderSpeed": 3.540219847652568
+      },
+      "peak": {
+        "name": "stewardLast",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -15.659076025593137,
+        "peak": -3.3400643203243052,
+        "over6k": 0.0000010884099190961233,
+        "scheduleMs": {
+          "perSecond": 7.898333333405511,
+          "worstWake": 45.200000000186265,
+          "wakes": 600,
+          "slow": [
+            [0, 45],
+            [5, 10],
+            [13.6, 23],
+            [27.3, 13]
+          ]
+        },
+        "renderSpeed": 2.797515805964322
+      }
+    },
+    "vale-descent": {
+      "calm": {
+        "name": "vale-descent",
+        "mood": "calm",
+        "seconds": 60,
+        "rms": -20.816397670105168,
+        "peak": -8.225504423471147,
+        "over6k": 6.75388637767211e-8,
+        "scheduleMs": {
+          "perSecond": 1.2033333333480793,
+          "worstWake": 13.199999999953434,
+          "wakes": 600,
+          "slow": [[15.9, 13]]
+        },
+        "renderSpeed": 13.547993767922296
+      }
+    },
+    "vale-stair": {
+      "calm": {
+        "name": "vale-stair",
+        "mood": "calm",
+        "seconds": 60,
+        "rms": -21.154736300440998,
+        "peak": -5.7159566848627925,
+        "over6k": 1.9848600527341828e-8,
+        "scheduleMs": {
+          "perSecond": 1.3783333333403183,
+          "worstWake": 9.600000000093132,
+          "wakes": 600,
+          "slow": [[12.7, 10]]
+        },
+        "renderSpeed": 14.629151021601883
+      }
+    },
+    "vale-after-bells": {
+      "calm": {
+        "name": "vale-after-bells",
+        "mood": "calm",
+        "seconds": 60,
+        "rms": -22.117601688859626,
+        "peak": -8.442965685760665,
+        "over6k": 2.6910743877143962e-8,
+        "scheduleMs": {
+          "perSecond": 1.1016666666565773,
+          "worstWake": 9.799999999813735,
+          "wakes": 600,
+          "slow": [
+            [17.6, 10],
+            [53.2, 9]
+          ]
+        },
+        "renderSpeed": 14.072944763691805
+      }
+    },
+    "bank-green": {
+      "tension": {
+        "name": "bank-green",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -23.31080725035195,
+        "peak": -10.496404753531731,
+        "over6k": 0.000004836213032073319,
+        "scheduleMs": {
+          "perSecond": 2.330000000004657,
+          "worstWake": 10.899999999906868,
+          "wakes": 600,
+          "slow": [[0, 11]]
+        },
+        "renderSpeed": 13.806751501483634
+      },
+      "combat": {
+        "name": "bank-green",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -18.270341663118856,
+        "peak": -5.431034221846609,
+        "over6k": 0.0006106903691697457,
+        "scheduleMs": {
+          "perSecond": 4.216666666631742,
+          "worstWake": 3.699999999953434,
+          "wakes": 600,
+          "slow": []
+        },
+        "renderSpeed": 8.886650769435906
+      },
+      "peak": {
+        "name": "bank-green",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -17.95364140059176,
+        "peak": -5.284498140797055,
+        "over6k": 0.0008295557455067376,
+        "scheduleMs": {
+          "perSecond": 4.449999999972836,
+          "worstWake": 6.800000000046566,
+          "wakes": 600,
+          "slow": []
+        },
+        "renderSpeed": 7.16571919935015
+      }
+    },
+    "bank-wrath1": {
+      "tension": {
+        "name": "bank-wrath1",
+        "mood": "tension",
+        "seconds": 60,
+        "rms": -22.954137133021494,
+        "peak": -12.68689220033394,
+        "over6k": 7.285375284665297e-9,
+        "scheduleMs": {
+          "perSecond": 0.5433333333271245,
+          "worstWake": 1.8999999999068677,
+          "wakes": 600,
+          "slow": []
+        },
+        "renderSpeed": 21.52157537931669
+      },
+      "combat": {
+        "name": "bank-wrath1",
+        "mood": "combat",
+        "seconds": 60,
+        "rms": -18.994882765719424,
+        "peak": -8.552301803475483,
+        "over6k": 0.00004365475248685535,
+        "scheduleMs": {
+          "perSecond": 1.4766666666643384,
+          "worstWake": 3.3999999999068677,
+          "wakes": 600,
+          "slow": []
+        },
+        "renderSpeed": 16.63939654455134
+      },
+      "peak": {
+        "name": "bank-wrath1",
+        "mood": "peak",
+        "seconds": 60,
+        "rms": -18.65085206271865,
+        "peak": -7.624371103481248,
+        "over6k": 0.000035755555661617276,
+        "scheduleMs": {
+          "perSecond": 1.466666666631742,
+          "worstWake": 3.199999999953434,
+          "wakes": 600,
+          "slow": []
+        },
+        "renderSpeed": 13.740667796454614
+      }
+    }
+  },
+  "voices": {
+    "choir": {
+      "rms": -3.6482921224716818,
+      "peak": 10.029717588038938,
+      "end": 1.9,
+      "afterEnd": -200,
+      "over6k": 4.433321164611957e-7
+    },
+    "high": {
+      "rms": -5.098232749597534,
+      "peak": 7.912359827397159,
+      "end": 2,
+      "afterEnd": -200,
+      "over6k": 6.838931346728003e-7
+    },
+    "organ": {
+      "rms": -15.551233931765818,
+      "peak": -4.200531955629806,
+      "end": 1.9,
+      "afterEnd": -200,
+      "over6k": 1.0435947388235035e-7
+    },
+    "bass": {
+      "rms": -15.341904511636322,
+      "peak": -3.8338764511894246,
+      "end": 1.5,
+      "afterEnd": -200,
+      "over6k": 1.3248142421751581e-10
+    },
+    "ostinato": {
+      "rms": -13.49007578990583,
+      "peak": 1.4684376604222058,
+      "end": 1.1,
+      "afterEnd": -200,
+      "over6k": 1.3076204798117084e-8
+    },
+    "cello": {
+      "rms": -10.251253180645561,
+      "peak": 2.1003429974823775,
+      "end": 1.5,
+      "afterEnd": -200,
+      "over6k": 1.1114480683572337e-8
+    },
+    "horn": {
+      "rms": -12.117257180560376,
+      "peak": -1.3173620606109124,
+      "end": 1.45,
+      "afterEnd": -200,
+      "over6k": 2.83851758525933e-15
+    },
+    "drone": {
+      "rms": -17.28757973342614,
+      "peak": -4.374017442718923,
+      "end": 6.5,
+      "afterEnd": -200,
+      "over6k": 9.328012261384708e-12
+    },
+    "bells": {
+      "rms": -19.111220499095825,
+      "peak": 5.0318308513210965,
+      "end": 3.5,
+      "afterEnd": -200,
+      "over6k": 4.7907758142351315e-8
+    },
+    "glass": {
+      "rms": -17.11136921659859,
+      "peak": -4.043156675422189,
+      "end": 3,
+      "afterEnd": -200,
+      "over6k": 2.4121475053388216e-8
+    },
+    "water": {
+      "rms": -20.985663548672413,
+      "peak": -6.657148488504051,
+      "end": 2.9000000000000004,
+      "afterEnd": -200,
+      "over6k": 8.613393549686236e-8
+    },
+    "timpani": {
+      "rms": -21.367022876124903,
+      "peak": 3.4205307441119617,
+      "end": 1.6,
+      "afterEnd": -200,
+      "over6k": 4.278699003393295e-7
+    },
+    "taiko": {
+      "rms": -19.57895462182463,
+      "peak": 1.993719111213692,
+      "end": 0.602,
+      "afterEnd": -200,
+      "over6k": 0.0000013466610834320083
+    },
+    "frame": {
+      "rms": -22.075992475573113,
+      "peak": 1.150422605221693,
+      "end": 0.302,
+      "afterEnd": -200,
+      "over6k": 0.000009559696577053532
+    },
+    "boom": {
+      "rms": -17.58537087025378,
+      "peak": 3.249208435677657,
+      "end": 1.402,
+      "afterEnd": -200,
+      "over6k": 6.479545632675402e-7
+    },
+    "metal": {
+      "rms": -34.967683688823286,
+      "peak": -4.119077672937223,
+      "end": 0.10200000000000001,
+      "afterEnd": -200,
+      "over6k": 0.0001247463680175686
+    },
+    "bowed": {
+      "rms": -21.229854709093907,
+      "peak": -3.910491397554173,
+      "end": 2.5,
+      "afterEnd": -200,
+      "over6k": 0.0008807492805145089
+    },
+    "riser": {
+      "rms": -23.778173590635816,
+      "peak": -5.2153809987022814,
+      "end": 1.7000000000000002,
+      "afterEnd": -200,
+      "over6k": 0.0011493046232190966
+    },
+    "piano": {
+      "rms": -12.856248431555226,
+      "peak": 0.7867865327434482,
+      "end": 1.6,
+      "afterEnd": -200,
+      "over6k": 4.129903611621085e-11
+    },
+    "harp": {
+      "rms": -21.429649429595727,
+      "peak": -1.1409824867676148,
+      "end": 1.9,
+      "afterEnd": -200,
+      "over6k": 2.0514786280293694e-8
+    },
+    "bowl": {
+      "rms": -19.81176247710276,
+      "peak": -5.014991788963227,
+      "end": 4.4,
+      "afterEnd": -200,
+      "over6k": 3.3767641912817877e-10
+    }
+  }
+}

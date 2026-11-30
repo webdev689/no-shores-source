@@ -58,6 +58,8 @@ export interface Texels extends Box {
 export class QuadList {
   private floats = new Float32Array(QUAD_FLOATS * 256);
   count = 0;
+  /** How many times brighter each quad added is drawn, as CSS's `brightness()` makes it. */
+  bright = 1;
 
   /** Starts a frame. */
   clear(): void {
@@ -88,9 +90,9 @@ export class QuadList {
     floats[start + 5] = texels?.y ?? 0;
     floats[start + 6] = texels?.width ?? 0;
     floats[start + 7] = texels?.height ?? 0;
-    floats[start + 8] = colour[0];
-    floats[start + 9] = colour[1];
-    floats[start + 10] = colour[2];
+    floats[start + 8] = colour[0] * this.bright;
+    floats[start + 9] = colour[1] * this.bright;
+    floats[start + 10] = colour[2] * this.bright;
     floats[start + 11] = colour[3];
     floats[start + 12] = clip.x;
     floats[start + 13] = clip.y;

@@ -197,7 +197,7 @@ fn a_held_players_inputs_are_taken_in_order_and_stand_still_until_they_are_let_p
 fn a_plate_carries_its_players_name_level_and_menu_and_goes_once_each_time_it_changes() {
     let mut room = room();
     let (first, second) = (room.join().expect("a room with space"), room.join().expect("a room with space"));
-    let plate = |name: &str, menu| Plate { name: name.to_owned(), level: 1, menu, tag: String::new() };
+    let plate = |name: &str, menu| Plate { name: name.to_owned(), level: 1, menu, ..Plate::default() };
     assert_eq!(room.take_plate_changes(), vec![(first, plate("", false)), (second, plate("", false))]);
     assert_eq!(room.take_plate_changes(), vec![], "a plate goes once");
     assert!(room.name_player(first, "Wooden_Osprey"));
@@ -212,7 +212,7 @@ fn a_plate_carries_its_players_name_level_and_menu_and_goes_once_each_time_it_ch
     );
     room.input(second, input(2, WALK)).unwrap();
     assert_eq!(room.take_plate_changes(), vec![(second, plate("", false))], "a menu closed shows at once");
-    room.players.get_mut(&first).unwrap().character.xp = 190_000;
+    room.players.get_mut(&first).unwrap().character.xp = gear::power::xp_for_level(20);
     let raised = room.take_plate_changes();
     assert_eq!(raised.iter().map(|(player, plate)| (*player, plate.level)).collect::<Vec<_>>(), vec![(first, 20)]);
 }
@@ -232,4 +232,24 @@ fn a_plate_carries_its_players_guild_tag_and_goes_again_when_it_changes() {
     assert!(room.take_plate_changes().is_empty(), "the tag kept as it was");
     assert!(room.tag_player(player, ""), "leaving a guild takes the tag away");
     assert_eq!(room.take_plate_changes().iter().map(|(_, plate)| plate.tag.as_str()).collect::<Vec<_>>(), [""]);
+}
+
+#[test]
+fn a_plate_carries_the_title_its_player_wears_and_goes_again_when_it_changes() {
+    let mut room = room();
+    let player = room.join().expect("a room with space");
+    room.take_plate_changes();
+    room.players.get_mut(&player).expect("in").character.titles.push("saltwarden".to_owned());
+    let wear = |room: &mut Room, title| {
+        room.answer(player, crate::asks::Asked::Gear(gear::Ask::WearTitle { title }));
+        room.tick();
+    };
+    wear(&mut room, gear::triumphs::number_of("saltwarden").expect("in the file") + 1);
+    let titles =
+        |room: &mut Room| room.take_plate_changes().into_iter().map(|(_, plate)| plate.title).collect::<Vec<_>>();
+    assert_eq!(titles(&mut room), ["saltwarden"]);
+    assert_eq!(titles(&mut room), Vec::<String>::new(), "a title goes once");
+    assert_eq!(room.plates().map(|(_, plate)| plate.title).collect::<Vec<_>>(), ["saltwarden"], "and to one who joins");
+    wear(&mut room, 0);
+    assert_eq!(titles(&mut room), [""], "taken off, the plate goes again with none");
 }

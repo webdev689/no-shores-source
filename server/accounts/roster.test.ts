@@ -31,10 +31,10 @@ async function world(...names: string[]) {
     () => made.clock.now,
     () => Promise.resolve(),
   );
-  const play = async (name: string, room: string, level = 7) => {
+  const play = async (name: string, room: string, level = 7, title?: string) => {
     const holder = `${room}:${name}`;
     const claimed = await kept.claim(tokens[name] ?? '', holder);
-    const shown = { level, emblem: 'overlook', worn: [] };
+    const shown = { level, emblem: 'overlook', ...(title ? { title } : {}), worn: [] };
     await kept.save(claimed?.account ?? '', holder, JSON.stringify({ shown }), '{}');
   };
   return { ...made, tokens, player, play, kept };
@@ -117,7 +117,7 @@ test('a company lets go of a member away from the game ten minutes', async () =>
 test('the Roster lists those in the same room beside the company, each with where they are and what they wear', async () => {
   const { player, play, kept, tokens, ask } = await world('Ada', 'Ben', 'Cal');
   await play('Ada', 'node-overlook-social', 12);
-  await play('Ben', 'node-overlook-social', 9);
+  await play('Ben', 'node-overlook-social', 9, 'saltwarden');
   await play('Cal', 'node-saltgrass--elite');
   const guest = (await ask('POST', '/v1/guest')).body['token'] as string;
   const held = await kept.claim(guest, 'node-overlook-social:guest');
@@ -127,10 +127,12 @@ test('the Roster lists those in the same room beside the company, each with wher
     name: 'Ada',
     tag: null,
     emblem: 'overlook',
+    title: null,
     level: 12,
     place: 'node-overlook-social',
   });
   assert.deepEqual(names(roster.nearby), ['Ben'], 'Cal is elsewhere');
+  assert.equal(roster.nearby[0]?.title, 'saltwarden', 'the title Ben wears');
   assert.equal(roster.guests, 1, 'a guest is counted, not named');
   assert.equal(await kept.present(tokens['Cal'] ?? '', 'sea'), true);
   const cal = await kept.claim(tokens['Cal'] ?? '', 'node-saltgrass--elite:Cal');

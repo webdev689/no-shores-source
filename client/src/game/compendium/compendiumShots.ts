@@ -11,15 +11,20 @@ import { startGearWindow } from '../gearWindow.ts';
 import { Lore } from './lore.ts';
 import { LORE, type LoreFile } from './loreBook.ts';
 import { SAMPLE_LORE } from './loreForTests.ts';
+import { TRIUMPHS } from '../../plus/titles.ts';
 
 /** The menu as the game starts it, opened at the Compendium, the player having found `found` of `lore`: built afresh
  *  for each interface a shot draws with. */
-function compendiumShot(found: readonly number[], lore: LoreFile): (ui: Interface) => Node {
+function compendiumShot(
+  found: readonly number[],
+  lore: LoreFile,
+  more: Partial<GearState> = {},
+): (ui: Interface) => Node {
   const layers = new WeakMap<Interface, Layer>();
   return (ui) => {
     let layer = layers.get(ui);
     if (!layer) {
-      const gear: GearState = state({ level: 12, prologueDone: true, lore: found });
+      const gear: GearState = state({ level: 12, prologueDone: true, lore: found, ...more });
       const here = { gear, ask: () => undefined, forge: null, dress: null };
       const source = { week: () => null, kept: () => gear };
       const read = new Lore(
@@ -57,3 +62,45 @@ export const housesShot = compendiumShot([...range(0, 4), ...range(11, 4), ...ra
 export const stormBookShot = compendiumShot(range(0, 4), LORE);
 export const lampBookShot = compendiumShot(range(11, 11), LORE);
 export const veilBookShot = compendiumShot(range(22, 11), LORE);
+
+/** Each triumph's progress: the Deep's whole, the Vale's along, Saltmere's begun. */
+const PROGRESS = TRIUMPHS.map(({ title, triumph }, place) =>
+  title === 0
+    ? triumph.target
+    : title === 1
+      ? Math.min(triumph.target, place % 3 === 0 ? triumph.target : 3)
+      : place % 4,
+);
+/** A character some way along: a title earned and worn, triumphs along, emblems kept, pieces collected and held,
+ *  cosmetics and a ship's materials kept. */
+const ALONG: Partial<GearState> = {
+  titles: [0],
+  title: 0,
+  triumphs: PROGRESS,
+  emblems: [2, 3, 5, 8, 16, 18, 23],
+  emblem: 18,
+  collected: [
+    'item:world:sword',
+    'item:world:bow',
+    'item:elite:greatsword',
+    'item:abyss:staff',
+    'item:breach:torso',
+    'item:world:head',
+    'named:the_drowned_oath',
+    'named:stormcallers_helm',
+    'material:Brineglass',
+  ],
+  aurem: 18_450,
+  shapes: 9,
+  stocks: [140, 96, 12, 4, 1],
+  resources: [0, 22, 0, 5],
+  cosmetics: [1, 4, 16, 17, 24],
+  crates: 2,
+  ship: {
+    fleet: [{ hull: 0, name: [], named: false, dress: [0, 0, 0, 0] }],
+    dresses: [2, 5],
+    stocks: [30, 12, 8, 1],
+  } as never,
+};
+/** The Compendium over a character some way along, for every tab and a seal's page (clicked open by the shots). */
+export const collectionShot = compendiumShot([0, 1, 2, 11, 12], LORE, ALONG);

@@ -46,6 +46,8 @@ pub const SHUT_HARD: f64 = 3.0;
 /// its living players before the gate is let go, ticks.
 pub const HOLLOW_M: f64 = 45.0;
 pub const LEFT_TICKS: u64 = 30 * 60;
+/// How far each way of the gate's middle the ground its foes walk reaches, metres: its hollow's and a little more.
+const GATE_GROUND_M: f64 = HOLLOW_M + 2.0;
 /// How long the Spire may stand empty before the Waking is lost, ticks: a minute, so one who cannot fill it never holds
 /// the gate from the rest.
 pub const EMPTY_TICKS: u64 = 60 * 60;
@@ -83,6 +85,8 @@ pub struct Gate {
     pub claims: [Option<FighterId>; 3],
     pub claimers: Vec<(FighterId, usize)>,
     pub foes: Vec<FighterId>,
+    /// The room's mesh its foes walk, once baked (`Room::mesh_by`).
+    pub ground: Option<usize>,
     pub next_wave: u64,
     pub waves: usize,
     pub bulwarks: u8,
@@ -126,6 +130,12 @@ impl Gate {
     #[must_use]
     pub fn holds(&self, player: PlayerId) -> bool {
         self.held_by.as_deref().is_some_and(|run| self.run_of(player) == Some(run))
+    }
+
+    /// How far from a point of its hollow a foe of the gate fights: to the hollow's far side, as the run's foes do in
+    /// their space (`waves::ground_leash`); never under a garrison's leash.
+    fn leash_from(&self, at: [f64; 3]) -> f64 {
+        (apart([at[0], at[1]], [self.at[0], self.at[1]]) + HOLLOW_M).max(::foes::tuning::LEASH)
     }
 
     /// Whether a point lies in the gate's hollow.
@@ -213,6 +223,13 @@ impl Room {
     /// Each tick in a room with a Breach's gate: the Waking, its foes, its fallen, and the word from runs gone stale.
     pub(crate) fn keep_breach_gate(&mut self) {
         let Some(mut gate) = self.breach_gate.take() else { return };
+        // The ground its foes walk and think on: the node's own navmesh where its square holds the whole hollow, else
+        // one baked round the hollow, a slice a tick until it is whole.
+        if gate.ground.is_none() {
+            let hollow =
+                gear::quests::Place { name: "breach gate".to_owned(), at: [gate.at[0], gate.at[1]], radius: 0.0 };
+            gate.ground = self.ground_round(&hollow, GATE_GROUND_M, GATE_GROUND_M);
+        }
         let clock = self.clock;
         let past: Vec<(String, u64)> = gate
             .opened
@@ -404,7 +421,7 @@ impl Room {
                 continue;
             }
             let Some(&at) = moorings.get(mooring) else { continue };
-            if !self.walk_inert(id, at, 2.6) {
+            if !self.walk_inert_on(id, at, 2.6, gate.ground.unwrap_or(0)) {
                 gate.claimers.push((id, mooring));
                 continue;
             }
@@ -414,8 +431,10 @@ impl Room {
                 gate.claims[mooring] = Some(id);
                 self.tell_all(EventKind::Claimed, mooring as f64);
             }
+            let leash = gate.leash_from(at);
             if let Some(foe) = self.foes.get_mut(&id) {
                 foe.brain.posted_at(at, foe.fighter.body.facing);
+                foe.brain.leashed(leash);
             }
         }
     }
@@ -457,14 +476,17 @@ impl Room {
         }
         let tier = gate.held_by.as_ref().and_then(|run| gate.companies.get(run)).and_then(|company| company.tier);
         let level = tier.unwrap_or(Tier::Normal).foes_at();
-        let place = self.nav.nearest_point(at).unwrap_or(at);
+        let ground = gate.ground.unwrap_or_else(|| self.mesh_index([at[0], at[1]]));
+        let place = self.mesh_by(ground).nearest_point(at).unwrap_or(at);
         let id = self.stand_foe(::foes::foe_type(number)?, rank, place, 0.0, None);
         self.gird(id, level, self.breach_shield(id, (number, rank)));
         self.quests.spoilless.insert(id);
         let hunted = self.nearest_player([at[0], at[1]]);
         let clock = self.clock;
+        let leash = gate.leash_from(place);
         if let Some(foe) = self.foes.get_mut(&id) {
             foe.brain.posted_at(place, 0.0);
+            foe.brain.leashed(leash);
             if let Some((player, at)) = hunted {
                 foe.brain.hunt(player, at, clock);
             }

@@ -81,7 +81,7 @@ try {
           args: one.args ?? [],
           view: { width, height, scale },
           events: one.events ?? [],
-          frames: one.frames ?? asked.frames ?? 4,
+          frames: one.frames ?? asked.frames ?? 9,
           at: one.at ?? 1,
         },
       );

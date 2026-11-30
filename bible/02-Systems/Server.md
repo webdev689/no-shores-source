@@ -238,18 +238,8 @@ on Cloudflare.
   slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at once, and before the
   snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room hands out gear to
   try the loop with.
-- **The dead** lie where they fell until an ally revives them, holding Use beside them 2 s, or until they ask to respawn
-  once they have lain four seconds; then they stand whole with all three healing charges, the foes leaving them be for
-  three more unless they strike first (a blow, a shot or a spell) ([[Revives]]). A respawn stands them at their
-  activity's checkpoint, near where they fell in a patrol zone or a world boss's node, else at the spawn nearest (in a
-  dungeon before any checkpoint, at its way in, facing into the room); a room with no section stands its fallen again
-  unasked. A body lying in an Elite Dungeon's Court while its Boss stands, or anywhere in an Abyss run with no revive
-  left, takes no ask to respawn; a company all down while the Court's Boss stands, below Abyss, falls back to its
-  checkpoint as the Court starts over, once the last of them has lain four seconds. A dead foe is gone after ten
-  seconds. In an Abyss run each stand takes one of the company's five revives, and the fallen stay down once none is
-  left; when every player in it is down at once and it was never won, the run starts over (`abyss.rs`). A Breach's
-  fallen keep its own times instead, unasked: 10 s at Normal in a running encounter, never at Hard there, where each
-  revive spends one of the attempt's five, and 6 s outside one ([[Breaches]]).
+- **The dead** lie where they fell until an ally revives them or they respawn, as [[Revives]] says, a Breach's by its
+  own times ([[Breaches]]). A dead foe is gone after ten seconds.
 - **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (a patrol's by its number, an Elite Dungeon
   by its place, or a sea island's by its seed, style and continent), its tier and the Unix minute it opens, as
   `Room::dungeon_run` stands it ([[Dungeons]]); an ask no rule lays opens nothing. A patrol's dungeon's run also takes
@@ -383,17 +373,19 @@ will take it, by the room's own tick.
   asks for a repair (1), a boarding (2) or leaving its deck (3). The sea's snapshot carries what floats for each player,
   each ship's kept hurts and its repair's seconds left, what each player is told beside their fight's view (the naval
   crate's numbers, or the sea's own: washed up, what a piece held, who joined with its hull, moored; their codes one
-  export on the page, `seaHarbour.ts` `TOLD`), whether each fighting player may board now (`may_board`) and whether
-  their fight is the Harbourmaster's hulk's (`lesson`), and each deck boarded with its boarders and its room's own
-  snapshot. The host takes the snapshot once a tick (`room_snapshot_prepare`) and sends each socket its own cut
-  (`room_snapshot_for`): what floats, kept hurts, what is told and a deck's own snapshot reach only the players they are
-  for, and each player is sent only the ships near them: the hostile ships within 1.1 times the distance each is sighted
-  from (the share that keeps it at sea), the other players' and the ships lying parked within 60 km (the page's farthest
-  view at sea), and every player in their fight. Once in each second of the sea's clock, however many ticks the host
-  stepped at once, every player is also sent the sea's chart (`charted`): every ship in the room, their own among them,
-  where it lies and its captain's name, and with it every hostile ship, sailing or still in a player's fight, and
-  standing island in the water their own ship lies in (`chart_marks`), for the [[Held Map]];
-  the snapshots between carry none. Every snapshot of that tick carries it, however many times it is
+  export on the page, `seaHarbour.ts` `TOLD`), whether each fighting player may board now (`may_board`), whether
+  their fight is the Harbourmaster's hulk's (`lesson`) and its captains whose colours a boarder cut (`cut`, by its
+  view's numbers), and each deck boarded with its boarders, its room's own
+  snapshot and its goals (its crew fallen of those that must fall, its captain below, up or fallen, whether its
+  colours are cut, and where their mast stands). The host takes the snapshot once a tick (`room_snapshot_prepare`) and
+  sends each socket its own cut (`room_snapshot_for`): what floats, kept hurts, what is told and a deck's own snapshot
+  reach only the players they are for, and each player is sent only the ships near them: the hostile ships within
+  1.1 times the distance each is sighted from (the share that keeps it at sea), the other players' and the ships lying
+  parked within 60 km (the page's farthest view at sea), and every player in their fight. Once in each second of the
+  sea's clock, however many ticks the host stepped at once, every player is also sent the sea's chart (`charted`): every
+  ship in the room, their own among them, where it lies and its captain's name, and with it every hostile ship, sailing
+  or still in a player's fight, and standing island in the water their own ship lies in (`chart_marks`), for the
+  [[Held Map]]; the snapshots between carry none. Every snapshot of that tick carries it, however many times it is
   prepared, and a sea opened again charts its first. A boarding is refused when its deck would hold no crew.
 - **Measured** (`room-wasm/src/load_tests.rs`, by hand in release): the tick and every player's snapshot, players 60 km
   apart with three wary ships each: 432, 568 and 590 bytes a player a tick at 1, 8 and 16 players (tested offline).
@@ -531,10 +523,11 @@ region, [[World Map]], "Regions"); the host lets a player into a node from any n
 The index lists each node's id, kind, name,
 continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes no player, and
 so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's file. The bake
-takes about 14 s for the nine continents' 92 nodes, a few at a time, and writes about 35 MB in all, a patrol area's file
-the largest, its boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked.
-`server`, `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share
-an id, when one is called `index`, or when an id is too long for its rooms' longest name,
+takes about 16 s on a CI runner for the nine continents' 162 nodes (153 drawn, nine social spaces), a few at a time,
+and writes about 51 MB in all, a patrol area's file the largest, its boxes keeping to what is drawn ([[Layouts]],
+"Boxes"); the Saltgrass Downs' size is unchecked. `server`, `server:bundle` and `server:deploy` run it first. It fails,
+writing nothing, when two nodes of the world share an id, when one is called `index`, or when an id is too long for
+its rooms' longest name,
 `node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.
 
 ## Messages
@@ -549,7 +542,7 @@ WebAssembly door. A table gains fields only at its end, so an older reader skips
 | Input | A browser, on land | Its number, one tick's controls and the fight's buttons (with a ranged weapon's aim, the point an aimed shot is laid on and a drink asked), the look of the player's figure on their own screen (its move, frame and facing), their dress when it changed, what their hands hold, the room tick their screen showed, a foe asked for (0 none, 255 every foe sent away) with its type and rank (a page from before the roster asks by role alone, 1 to 5, taken as the Grey Tithe's type in that role, a foe, a Major or its first rank), its level and the element of its shield, whether they ask to respawn, an ask of their gear: what, and the item or Vestige, slot, node, rarity, level, count, kind or named item it names, and a spell cast that tick (1 Tempest to 9 Vanish) with where it is aimed (Dusk Daggers' ring while held and as it is let go), whether a menu is open on their screen, and whether they hold Use to revive a fallen ally |
 | Course | A browser, at sea | The points its ship sails through, x then y, and its pace, or no points and the one heading it faces at rest; in a fight, its orders instead, in the naval crate's numbers (`naval::wire`); off the helm, a step of the walk on deck instead, its controls and its number; or the helm left (1) or taken again (2) |
 | Orders | A browser, in a fleet | Its number; the helm (rudder, a rung); while aiming, the look's bearing and range, then its ray (2 or 8 numbers); the fire and the brace; a load to take; where the ship puts to sea (3 numbers, heeded once); and a captain called (with its faction and rank; 0 for both is the Grey Tithe's Major) or every one sent off |
-| Joined | The room | The joining player's number, every dress in the room, in a node's room the node's id and its window's rect (west, north, east, south), so the browser cuts the same window (none in a dungeon's room, which stands on no land), and the protocol's version: the hash of the schema, of the files laying out the fights' numbers that cross as plain lists (`FLOATS` in `server/protocolVersion.ts`: a fighter with its body, statuses and trim, an intent and a glance, the sea fight's view and lay, the foes' list and how others' numbers are packed) and of the content and rules the wire numbers by place (`tools/numbered.json`, `server/protocolVersion.ts`: cosmetics, emblems, factions, items, resources, rolled names, the ships' dresses, the shipyard's hulls and name words, the Arts, the lore's chapters, the quests' tasks, the keepers spoken with and their counters' numbers, the cast's speakers, the items' kinds and slots, the smiths' stock, the passages' mouths and the Atheric bounties' steps), so a page built from another schema, other layouts or another order of that content loads again, once; and everyone's plate |
+| Joined | The room | The joining player's number, every dress in the room, in a node's room the node's id and its window's rect (west, north, east, south), so the browser cuts the same window (none in a dungeon's room, which stands on no land), and the protocol's version: the hash of the schema, of the files laying out the fights' numbers that cross as plain lists (`FLOATS` in `server/protocolVersion.ts`: a fighter with its body, statuses and trim, an intent and a glance, the sea fight's view and lay, the foes' list and how others' numbers are packed) and of the content and rules the wire numbers by place (`tools/numbered.json`, `server/protocolVersion.ts`: cosmetics, emblems, factions, items, resources, rolled names, the ships' dresses, the shipyard's hulls and name words, the Arts, the lore's chapters, the quests' tasks, the keepers spoken with and their counters' numbers, the cast's speakers, the titles and their triumphs, the items' kinds and slots, the smiths' stock, the passages' mouths and the Atheric bounties' steps), so a page built from another schema, other layouts or another order of that content loads again, once; and everyone's plate |
 | Snapshot | The room | Cut for each player (under this table): the room's tick, the snapshot it is built on (0 for whole), the room's middle, the players and foes gone since; each player whole or as what changed: their number, their fighter without its gear's trim (its first 24 numbers their body, its rider's boost's two clocks among them, its healing charges and meter after its action's numbers and the shots its Ranged weapon has left, then its statuses' ticks left, a Veiled player's among them), the number of their last input taken, the look that came with it, and their standing (0 inside, 1 warned with the ticks left, 2 dead with the ticks since); the dresses changed since the screen's snapshot; the plates changed since it, each player's newest alone; each foe whole or as what changed: its number, role, a glance at its fighter, its level and its shield (its element, what it holds and held whole; none for a foe without one), type, rank, faction, phase (1 to 3), alert state (0 idle, 1 suspicious, 2 alert, 3 searching), and the ticks left of its Expose, its Charge and the immunity a Charge leaves, and for a companion (an officer ashore) its leader's number, its officer's given and family names' places and its post; and the name a foe stands under, if it has one (an event's great foe's); the fight's events since the screen's snapshot (each its kind, how the blow was struck, who struck whom, how much it did, its stroke, whether it was a crit and the element it carried); the shots in flight with the ticks each has flown, and each ball that stopped since the screen's snapshot as its last segment with the point it left its gun; in a dungeon's room its cache: where it stands, the way it faces, and whether it is open; in an Abyss run the revives its company has left (-1 in any other room); in a Breach's run, or a zone that holds its gate, the Breach whole (`breach`, `BreachSeen`: each
 encounter's phase, the stage reached, the seals open, the attempt's revives, the Lodestone, the Rewritten, the chests
 open and the encounter under way; at its gate, the Waking, the company holding it, who it is open to and the companies
@@ -575,12 +568,14 @@ passage zone its deal as it stands for the player (`passage`, [[Passages]], "On 
 
 **Plates.** On land each player's plate, what others read over their head ([[Interface]], "Players"), crosses as a table
 of its own: their number, their username (none for a guest), their level, whether a menu is open on their screen, as
-their last input said, and their guild's tag (none in no guild). Every plate goes in the welcome, and a plate that
-changed goes in every snapshot until a later one is shown, as a dress does, the newest of each player's alone
-(`plates.rs`, `take_plate_changes`). At sea every snapshot carries the plate of each other player's ship it sends,
-whole, as the sea's ships are sent whole: their username, their character's level (a new character's for one who plays
-unkept), their guild's tag as the keeper told it (`Sea::tag_player`; [[Ships at Sea Wear Their Guild's Tag]]), and never
-a menu, which the sea hears nothing of; and none of the player's own (`Sea::plate`;
+their last input said, their guild's tag (none in no guild) and the title they wear (its id, none for none). Every plate
+goes in the welcome, and a plate that changed goes in every snapshot until a later one is shown, as a dress does, the
+newest of each player's alone (`plates.rs`, `take_plate_changes`). At sea every snapshot carries the plate of each other
+player's ship it sends, whole, as the sea's ships are sent whole: their username, their character's level (a new
+character's for one who plays unkept), their guild's tag as the keeper told it (`Sea::tag_player`;
+[[Ships at Sea Wear Their Guild's Tag]]), the title their character wears (a ship lying parked, the one its player wears
+as a room on land names them, `Sea::refit`), and never a menu, which the sea hears nothing of; and none of the player's
+own (`Sea::plate`;
 [[Other Ships Wear Their Players' Marks, the Sea Map Has No Fog, and New Players Ride a Bay That Bursts]]). A deck
 boarded draws none.
 
@@ -593,16 +588,16 @@ input names): the players and foes that changed, each as only its numbers that c
 own fighter likewise but whole, and those gone. The fight's events, dresses changed and balls stopped since that
 tick go each time until a later one is shown, so a snapshot lost on the way costs nothing the next does not carry.
 A player whose screen is further behind is sent everything. A foe's packed numbers end with its companion's four (0
-for a foe) and last, while it arrives, what brings it (1 an airship, 2 a crown, 3 a call), the number of what brings
-it, the tick it is let down and the tick it lands (0 each once it has landed); every airship and crown bringing foes
-crosses whole in each snapshot while it lasts (`Arrival`: its number, what it is, its ground, its heading, how high it
-hangs and the ticks it set out, hangs, leaves and is gone; none in a room with none; [[Enemies]], "Arrivals"). An
-island's room measures from its middle, floored to whole metres; a course's from the world's middle. A deck boarded at
-sea sends each boarder their own snapshot inside the sea's: their fighter whole, the rest packed, and all of it each
-tick, since the sea's snapshot is not built on another. At sea, each player is sent their own fight alone. An input may
-carry the inputs before it, which the room takes when it has not had them (`read_inputs`); a boarder's input on a deck
-is taken alone (`read_input`), and one that comes once they are off it, sent before the page heard, is dropped
-(`REFUSED`), its socket kept.
+for a foe) and last, while it arrives, what brings it (1 an airship, 2 a crown, 3 a call, 4 the climb up from below a
+deck), the number of what brings it, the tick it is let down and the tick it lands (0 each once it has landed); every
+airship and crown bringing foes crosses whole in each snapshot while it lasts (`Arrival`: its number, what it is, its
+ground, its heading, how high it hangs and the ticks it set out, hangs, leaves and is gone; none in a room with none;
+[[Enemies]], "Arrivals"). An island's room measures from its middle, floored to whole metres; a course's from the
+world's middle. A deck boarded at sea sends each boarder their own snapshot inside the sea's: their fighter whole, the
+rest packed, and all of it each tick, since the sea's snapshot is not built on another. At sea, each player is sent
+their own fight alone. An input may carry the inputs before it, which the room takes when it has not had them
+(`read_inputs`); a boarder's input on a deck is taken alone (`read_input`), and one that comes once they are off it,
+sent before the page heard, is dropped (`REFUSED`), its socket kept.
 
 A fight at sea crosses as the naval crate's numbers (`naval::wire`). Orders, sixteen: the helm's steer (-1 port to 1
 starboard), a tap for a burst (1 or 0, acting once) and climb; whether a look is laid, its bearing off its bow
@@ -647,7 +642,7 @@ seeing the last one that did. A browser takes
 another player's dress only when it has a dress's shape, and their move only where the forge draws it for that
 figure; otherwise it shows the move their body is in.
 
-| Gear | The room, to one player alone, whenever theirs changes | Their XP, level, Prestige and Defense; their Aurem, fragments, Essence, Fruit of Dagon and each island's resource; every item they hold (its number, kind, rarity, level, name, island resource, XP and most, nodes bought and chosen, where it is, its Attack, Defense and Prestige, each column of its nodes with its traits, the XP that unlocks it and its cost, so the browser draws them without the rules, a weapon's element, and a ware's price); in a social space the day's wares; their Vestiges, and the drops lying for them (a Vestige, an Ammo box or an Ammo crate, where it lies, where it was thrown from and the ticks it still flies); the resource nodes they have spent; on a sea island, the wrecks they have scavenged there (`scavenged`); whether they stand where a Vestige opens (the Mage's counter, or the stall); the answer to their last ask; their fighter's trim, which their browser puts back on the fighter a snapshot gives before it predicts them; the arms their gear lets them take up, which their browser predicts them with, bare hands for any other; how far they are to their next level and their next Fruit of Dagon; the emblems they keep, the one they wear, and in a social space the Tailor's of the day; the Art they wear, each Art's Core, and how far their Anima and each Tenet have charged; and the Ranged loadout's ammunition (the shots left and the capacity of the one worn, the share of a full capacity kept), the Ammo crates carried and, in a social space, the Weaponsmith's price for one; where they stand with the factions (the pledge, each faction's reputation and packages waiting) and each Art's level, XP and fragments owned; the cosmetics they keep and wear and, in a social space, those the Tailor and the Tack sell that day; their Shapes, and while Shape is in their social space his place and wares; in a social space every faction's wares ([[Factions]]); the clock's day the room's word is of (each beginning at 09:00 UTC), which a smith's ware and a bounty's ask are asked by; in a patrol or an Elite Dungeon's node, its dungeons' entrances, each where it stands, the ground's height there, its model's yaw and which model it is; whether they have finished the prologue; their day's and week's record as kept (the day it is for and the tiers of the dungeon of the day cleared then, the week it is for, the week's two cleared and the Abyss boon), sent raw for the page to judge against its own day and week; and the day's bounties on the board as they stand for them, the town's eight (its six, then the passages' two at places 15 and 16), then the pledged faction's three, then any other faction's held that day (each one's words, target, count, whether held and whether turned in, none held from another day), each one's pool (on land, at sea, in dungeons or in the passages), name, tier, place on the board and the faction that posts it, and what a first tier's pays them at their level; and their ship's part (`GearShip`, [[Ship Power]]), with the ships they keep (each one's hull, name and dress), the hull sailed and every dress kept ([[Shipyard]]); and their dive in an island's passages with its haul and whether it is homeward, the lamps lit this week on each island and its day's lamp, and their Atheric bounties ([[Passages]]) |
+| Gear | The room, to one player alone, whenever theirs changes | Their XP, level, Prestige and Defense; their Aurem, fragments, Essence, Fruit of Dagon and each island's resource; every item they hold (its number, kind, rarity, level, name, island resource, XP and most, nodes bought and chosen, where it is, its Attack, Defense and Prestige, each column of its nodes with its traits, the XP that unlocks it and its cost, so the browser draws them without the rules, a weapon's element, and a ware's price); in a social space the day's wares; their Vestiges, and the drops lying for them (a Vestige, an Ammo box or an Ammo crate, where it lies, where it was thrown from and the ticks it still flies); the resource nodes they have spent; on a sea island, the wrecks they have scavenged there (`scavenged`); whether they stand where a Vestige opens (the Mage's counter, or the stall); the answer to their last ask; their fighter's trim, which their browser puts back on the fighter a snapshot gives before it predicts them; the arms their gear lets them take up, which their browser predicts them with, bare hands for any other; how far they are to their next level and their next Fruit of Dagon; the emblems they keep, the one they wear, and in a social space the Tailor's of the day; the titles they have earned (by their place in `content/gear/triumphs.json`), the one they wear (its place plus one, 0 none), each triumph's progress in the file's order, and the Compendium's record (`collected`, [[Titles]]); the Art they wear, each Art's Core, and how far their Anima and each Tenet have charged; and the Ranged loadout's ammunition (the shots left and the capacity of the one worn, the share of a full capacity kept), the Ammo crates carried and, in a social space, the Weaponsmith's price for one; where they stand with the factions (the pledge, each faction's reputation and packages waiting) and each Art's level, XP and fragments owned; the cosmetics they keep and wear and, in a social space, those the Tailor and the Tack sell that day; their Shapes, and while Shape is in their social space his place and wares; in a social space every faction's wares ([[Factions]]); the clock's day the room's word is of (each beginning at 09:00 UTC), which a smith's ware and a bounty's ask are asked by; in a patrol or an Elite Dungeon's node, its dungeons' entrances, each where it stands, the ground's height there, its model's yaw and which model it is; whether they have finished the prologue; their day's and week's record as kept (the day it is for and the tiers of the dungeon of the day cleared then, the week it is for, the week's two cleared and the Abyss boon), sent raw for the page to judge against its own day and week; and the day's bounties on the board as they stand for them, the town's eight (its six, then the passages' two at places 15 and 16), then the pledged faction's three, then any other faction's held that day (each one's words, target, count, whether held and whether turned in, none held from another day), each one's pool (on land, at sea, in dungeons or in the passages), name, tier, place on the board and the faction that posts it, and what a first tier's pays them at their level; and their ship's part (`GearShip`, [[Ship Power]]), with the ships they keep (each one's hull, name and dress), the hull sailed and every dress kept ([[Shipyard]]); and their dive in an island's passages with its haul and whether it is homeward, the lamps lit this week on each island and its day's lamp, and their Atheric bounties ([[Passages]]) |
 | Taken | The room's host, to one socket alone, every 30th message it takes from it | How many messages the room has taken from that socket, by which the page holds what it sends ("The host") |
 
 ## The host
@@ -721,7 +716,8 @@ so every decision is Rust and the shell only carries bytes and time.
 - The baked files are the Worker's static assets, bound as `NODES`, so a node's room reads only its own file and the
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
-- A WebSocket joins the room and is welcomed with the player's number; in a patrol's room, `?entrance=<number>` on
+- A WebSocket joins the room and is welcomed with the player's number
+  ([[WebSocket, Then WebTransport]]); in a patrol's room, `?entrance=<number>` on
   its address stands them before that entrance's door, and an entrance it does not have is an ordinary join. They
   stay there only once the room keeps their character as come out of that entrance's dungeon or its run: one whose
   character came from anywhere else, who sends no token within five seconds or who plays unkept is stood at the next
@@ -765,7 +761,8 @@ so every decision is Rust and the shell only carries bytes and time.
   look before it claims it, so one turned away stays with the room that plays it. A save keeps the keys a room does not
   know, at its top, in its materials, Arts, allegiance and cosmetics, in its day's activity and its story, and in each
   item and Vestige, so a room that knows fewer fields carries the newer ones through; a room built before this keeping
-  drops them, so a rollback to one loses them. A new value of a kind the room knows (a slot, a rarity) reads as a broken
+  drops them, so a rollback to one loses them ([[No Save-Keeping Lands on Main Before the Factions Round]]).
+  A new value of a kind the room knows (a slot, a rarity) reads as a broken
   save, which is left untouched, and a list longer than the room's Arts or factions is cut to them. At sea the room also
   tells the accounts the player is there and the water their ship is in (`room_water`, by the chart's waters,
   `sea_waters.rs`), again every 30 seconds and as soon as the water changes, and that they left, for the Roster and
@@ -936,7 +933,8 @@ so every decision is Rust and the shell only carries bytes and time.
   the one it names (players and foes changed, their changed numbers over theirs, those gone taken out) and hands on
   each event and stopped ball once; one older than the last, or built on one no longer held, is passed over. Each
   socket keeps its own, so a rejoin starts afresh.
-- **Inputs that survive a loss.** On a link that may lose a message, each input carries up to the 8 before it
+- **Inputs that survive a loss.** On a link that may lose a message
+  ([[The Network Is Made Smaller and Readied for WebTransport]]), each input carries up to the 8 before it
   (`RoomLink.resend`); a WebSocket loses none, so it carries none. An input carrying more is refused, and the server
   sends its socket away (1008). A browser's message is read under tight verifier limits (a few tables deep, the
   tables nine inputs need, twice a message's bytes), so one table pointed at again and again cannot stall a room.
@@ -1061,9 +1059,9 @@ set no swing on: every difference came within 2 s of a blow by or on the player,
   [[Prologue]]'s wreck is played so.
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
   city's where any reach in, never its whole section; a foe that chases a player off it walks straight. A node's room
-  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the 90 garrisoned
+  opens in 0.15 to 0.34 s of WebAssembly, garrison and beats and all, 0.17 s at the median over the garrisoned
   nodes (tested offline, on an idle machine); the Saltgrass Downs, baking its public events' grounds too, in
-  0.75 to 0.95 s (at commit 2f6ce090, [[Public Events]]). Their foes' sites, its territories and its runs' beats, stand
+  0.75 to 0.95 s ([[Public Events]]). Their foes' sites, its territories and its runs' beats, stand
   nothing as a room opens; a site's group stands once a player first comes within 150 m of it and its
   navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]], [[Enemies]],
   "Territories and runs").

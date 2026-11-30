@@ -1,11 +1,10 @@
 import type { Account, AccountLink } from '../network/accounts.ts';
-import type { GearItem, GearState } from '../network/gearMessages.ts';
+import type { GearAsk, GearItem, GearState } from '../network/gearMessages.ts';
 import { RARITIES, itemName } from '../player/gear.ts';
 import type { Cards } from '../player/cards.ts';
 import type { Picture } from '../player/picture.ts';
 import { ItemPictures } from '../player/itemPictures.ts';
 import { BINDS, keyNameOf } from '../player/input.ts';
-import { motionReduced } from '../plus/kit.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
@@ -37,11 +36,12 @@ import {
   type View,
   setGearScreenOpen,
 } from './gearScreen.ts';
+import { cardFloat } from './gearCardFloat.ts';
 import { TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNode } from './gearShell.ts';
 import { inventoryPage } from './inventoryPage.ts';
 import { Comparing, ITEM_NAME, itemPage } from './itemPage.ts';
 import { HOURGLASS, Journal, type JournalSource } from './journalPage.ts';
-import { Compendium } from './compendium/compendiumPage.ts';
+import { Compendium, type CompendiumMore } from './compendium/compendiumPage.ts';
 import type { Lore } from './compendium/lore.ts';
 import type { MenuContext, PlainContext } from './menuPage.ts';
 import { laterPage, shipPage } from './menuPages.ts';
@@ -218,9 +218,9 @@ export function startGearWindow(
   addEventListener(ACCOUNT_CHANGED, nameAgain);
 
   /** A page that needs no gear: the Journal, the Compendium, a page to come, Social or Settings. */
-  const plainPage = (shown: View, plain: PlainContext): Node => {
+  const plainPage = (shown: View, plain: PlainContext, more: CompendiumMore): Node => {
     if (shown === 'journal') return journal.page(plain);
-    if (shown === 'compendium') return compendium.page(plain);
+    if (shown === 'compendium') return compendium.page(plain, more);
     const later = isTab(shown) ? TAB_PRESSES[shown].later : undefined;
     if (later !== undefined) return laterPage(TAB_PRESSES[shown as Tab].label, later);
     if (shown === 'social') return socialPage(plain, link ? (roster ??= new RosterPage({ link, travel })) : null);
@@ -304,8 +304,11 @@ export function startGearWindow(
     let aside: readonly Hint[] | null = null;
     let answer = '';
     let colour: string = INK.answer;
-    if (!ofGear(shown)) page = plainPage(shown, { ui: frame, room, sizes, holds, card: cardFor });
-    else if (!now || !gear) {
+    if (!ofGear(shown)) {
+      // The Compendium wears an emblem or a title, and draws pieces, while a room holds the player.
+      const more = now ? { ask: (asked: GearAsk) => now.ask(asked), picture, forge: now.forge ?? null, dress } : {};
+      page = plainPage(shown, { ui: frame, room, sizes, holds, card: cardFor }, more);
+    } else if (!now || !gear) {
       // A room lost after the gear showed says so; with none yet, where gear is kept.
       const lost = bannerGear !== null ? 'Connection lost. Your gear returns once you reconnect.' : null;
       const why = now ? 'Loading…' : (lost ?? 'Your gear shows here on foot, online.');
@@ -430,8 +433,8 @@ export function startGearWindow(
               (frame.boxOf('gear-top')?.width ?? layer.width - 64) - 36 - 60,
               layer,
               sizes.label,
-              // The Compendium wears Destiny's diamond while a chapter found waits unread.
-              (tab) => tab === 'compendium' && (lore?.unread(source?.kept()?.lore ?? []) ?? false),
+              // The Compendium wears Destiny's diamond while a chapter found waits unread, or a title earned unseen.
+              (tab) => tab === 'compendium' && compendium.marked(),
             ),
         // On the Journal DFO's hourglass stands in the account mark's place.
         shown === 'journal'
@@ -456,14 +459,7 @@ export function startGearWindow(
       padding: bleed ? 0 : [10, 20, 14, 20],
       children: [page, item?.page],
     };
-    const screen = screenNode(
-      frame,
-      layer,
-      head,
-      bodyNode,
-      footerNode(answer, colour, hints ?? [], actions, sizes),
-      motionReduced(),
-    );
+    const screen = screenNode(layer, head, bodyNode, footerNode(answer, colour, hints ?? [], actions, sizes));
     const shownCard: { beside: string; content: () => Node } | null = card;
     return [...screen, shownCard && cardFloat(frame, shownCard, sizes.card, layer)];
   };
@@ -569,32 +565,4 @@ export function startGearWindow(
   addEventListener('blur', () => holds.blur());
   document.addEventListener('visibilitychange', () => holds.blur());
   return layer;
-}
-
-/** The hover card beside what it describes, kept on the screen and above the footer, whose keys stay readable. */
-export function cardFloat(
-  ui: Interface,
-  card: { readonly beside: string; readonly content: () => Node },
-  width: number,
-  view: { readonly width: number; readonly height: number },
-): Node | null {
-  const near = ui.boxOf(card.beside);
-  if (!near) return null;
-  const gap = 10;
-  // As last laid, so a card only as wide as its words stands as near as a full one.
-  const height = ui.boxOf('gear-card')?.height ?? 0;
-  const wide = ui.boxOf('gear-card')?.width ?? width;
-  const right = near.x + near.width + gap;
-  const left = right + wide + gap > view.width ? near.x - gap - wide : right;
-  const floor = ui.boxOf('gear-foot')?.y ?? view.height;
-  const top = Math.min(Math.max(gap, near.y), floor - height - gap);
-  return {
-    id: 'gear-card',
-    // Measured once laid, it shows from the next frame, where it fits.
-    opacity: height > 0 ? 1 : 0,
-    // Where it must cover what it describes, the pointer stays on that, or the card would go and come each frame.
-    through: true,
-    float: { to: 'screen', x: Math.max(gap, left), y: Math.max(gap, top), z: 40 },
-    children: [card.content()],
-  };
 }

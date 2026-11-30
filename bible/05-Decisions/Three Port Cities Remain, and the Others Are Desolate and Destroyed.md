@@ -24,5 +24,8 @@ status: in force
 - Friendly ships sail only between the three port cities. How they run between them is Claude's call
   ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]).
 
+Replaces in part [[Every Island Is Seen Whole and Reached by Nodes]]: three port cities remain, and the other six are
+desolate and destroyed.
+
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: Sunspire's waters are the Grey Tithe's, as the pirates'
 were.

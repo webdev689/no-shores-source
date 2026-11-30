@@ -42,7 +42,9 @@ for (Destiny 1, Star Trek Online, Black Desert, Deadfire, DFO's own crew), and t
   experience from fights at sea and on land, a grid of nodes and perks of their own.
 - **Companions** follow DFO's own: each officer ashore fights as a pirate of their post's role at their own level, by
   the power a player matched to it has; knocked out, never killed, they rest eight minutes; a kill they had a hand in
-  is their player's, and its XP pays the officers ashore ([[Gear]], "Companions").
+  is their player's, and its XP pays the officers ashore ([[Gear]], "Companions"). Replaced in part by
+  [[Pirates Are Replaced by the Grey Tithe]]: there are no pirates; an officer fights as the crew's own type of their
+  post's role.
 - **Recruited** at the player's faction's counter in a port city (Overlook's while only its social space is open);
   **taken** rarely when a boarded deck is won, its captain's officer joining the winner.
 

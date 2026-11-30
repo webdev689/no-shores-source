@@ -1,6 +1,6 @@
 ---
 type: system
-status: planned
+status: live
 code:
   - site/vite.config.ts
   - site/src/siteMap.ts#SITE_PAGES

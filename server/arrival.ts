@@ -325,6 +325,8 @@ interface Diving {
     readonly lamp?: unknown;
     readonly homeward?: unknown;
     readonly seas?: unknown;
+    /** The zone it went on from, its number first, until it comes into the zone it went on to. */
+    readonly from?: unknown;
   } | null;
 }
 
@@ -341,19 +343,26 @@ function divingOf(body: string | null): Diving {
  *  and zone, by its route (a company's route's room for a company's dive, a public room for a public one); from the
  *  island's patrol zone, at the seas the dive began at, where it begins at the mouth leading to the zone or at the
  *  zone's lamp; from a passage zone of the same web and route whose ways on lead to it, as the dive went
- *  on from it once its deal was done there; or from another public copy of its zone. */
+ *  on from it once its deal was done there; or from another public copy of its zone. A dive gone on but not yet come
+ *  into the zone it went to comes back into the zone it went on from, from that zone's room or a public copy of it,
+ *  as a way on that fails stands the player where they were (`step_back`). */
 function intoPassage(room: string, from: string | null, passages: Passages): boolean {
   const to = passageRoom(room);
   const diving = divingOf(passages.body);
   const dive = diving.passage;
-  if (!to || !dive || dive.island !== to.island || dive.week !== to.week || dive.zone !== to.zone) return false;
+  const back = Array.isArray(dive?.from) && dive.from[0] === to?.zone && dive?.homeward !== true;
+  if (!to || !dive || dive.island !== to.island || dive.week !== to.week || (dive.zone !== to.zone && !back))
+    return false;
   // Once the week turns, the web's ways lead elsewhere: no dive goes on into last week's.
   if ((dive.route === 'company') !== (to.run !== null) || to.week !== passages.week) return false;
   if (room === from) return true;
+  const was = passageRoom(from);
+  // Back into the zone gone on from: from its room, above, or another public copy of it.
+  if (dive.zone !== to.zone)
+    return was !== null && was.island === to.island && was.week === to.week && was.zone === to.zone && to.run === null;
   const web = passages.web(to.island, to.week);
   const zone = web?.zones.find((each) => each.number === to.zone);
   if (!web || !zone) return false;
-  const was = passageRoom(from);
   if (was)
     return (
       was.island === to.island &&

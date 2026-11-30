@@ -82,7 +82,8 @@ next task begins, and its `reward`, given as it is done. Any goal may name a `sc
 may name the quests it comes `after` (by id); a house may have several. A quest may name the task a character kept
 before it held any place in it reads at (`kept`). The quest walked is the first in the file of the pledged house's (the
 opening's, unpledged) not done whose `after` are all done. A task may list the ids it had (`was`); a save at one reads
-as that task, its counts at nothing. A goal has its tracker words (`text`), a `count` (1 when left out) and its kind:
+as that task, its counts at nothing. A goal has its tracker words (`text`), a `count` (1 when left out) and its kind
+([[Missions Are Varied, Not Only Simple Tasks]]):
 
 | Kind | Met by | Its fields |
 |---|---|---|
@@ -110,10 +111,10 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
 it comes in. A player on that goal coming within 150 m of the place stands the group there, at the node's island levels
-raised by its seas, as a garrison's group that never stands again once it falls; while the goal is unmet and none of
-the group stands, the next to come near stands it again; once no player in the room is on its goal and it fights no
-one, it is sent away. Anyone may fight it, and each kill counts for every player who struck it. The room bakes a navmesh
-square round each such place the first time it is wanted ([[Navmesh]]), so the group holds its
+raised by its seas, as a garrison's group stands; while the goal is unmet and none of the group stands, the next to
+come near stands it again, but not within 120 s of its fall; once no player in the room is on its goal and it fights
+no one, it is sent away. Anyone may fight it, and each kill counts for every player who struck it. The room bakes a
+navmesh square round each such place the first time it is wanted ([[Navmesh]]), so the group holds its
 place, fights there and walks back to its post as a garrison's group does.
 
 A reward gives Aurem (`aurem`, any quest's), the Art (`art`, its Anima with it, worn at once), a Tenet (`tenet`: 1 or

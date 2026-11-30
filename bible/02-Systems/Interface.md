@@ -3,6 +3,10 @@ type: system
 status: live
 code:
   - client/src/ui/paint.ts#PaintedRole
+  - client/src/game/rankLayer.ts#rankLayer
+  - client/src/game/rankUps.ts#RankWatch
+  - client/src/game/rankNotice.ts#rankNoticeNode
+  - client/src/game/xpBar.ts#XpBar
   - client/src/game/playlistScreen.ts#PlaylistView
   - client/src/game/playlistCrest.ts#drawCrest
   - client/src/game/shipConsole.ts#shipConsoleNode
@@ -54,6 +58,9 @@ code:
   - client/src/game/bountyTiles.ts#bountyCardNode
   - client/src/game/journalIcons.ts#iconSvg
   - client/src/game/compendium/compendiumPage.ts#Compendium
+  - client/src/game/compendium/titlesTab.ts#TitlesTab
+  - client/src/game/compendium/collection.ts#sectionsNode
+  - client/src/ui/titleBand.ts#titleBand
   - client/src/game/compendium/loreArt.ts#coverPixels
   - client/src/game/entranceCard.ts#EntranceCardView
   - client/src/plus/barLayout.ts#BarLayout
@@ -93,6 +100,7 @@ code:
   - client/src/combat/barDraw.ts#barFrame
   - client/src/plus/meter.ts#Meter
   - client/src/ui/stack.ts#Stack
+  - client/src/ui/windowMotion.ts#WindowMotion
   - client/src/plus/compass.ts#compassPlace
   - client/src/plus/compass.ts#markPlace
   - client/src/game/seaHud.ts#seaShipMarks
@@ -223,6 +231,7 @@ code:
 # Interface
 
 The game's screens wear Enhanced Plus, DFO's own interface, brought over and adapted ([[Pick - Enhanced Plus UI]],
+[[The Gear Screens Follow Destiny, on Enhanced Plus]],
 [[The Ship Is Managed and Walked From the Sea's Panel]]): carved stone and brass, so every surface reads as one stone.
 Its words call a ship "it" ([[Ships Are It, Not Her]]), and the sea wears it too
 ([[The Sea's Screens Wear Enhanced Plus]]). The game draws every screen itself, and by the owner's word no HTML is laid
@@ -336,6 +345,18 @@ below).
 - **Modal.** A node marked `modal` (the menu, and each window that stands over the game while it is up) holds the
   keys and the pad while it is laid: focus walks only among what acts inside the topmost one, focus left outside it
   is let go, and Enter, Space and A press nothing outside it. Its scrim still takes the pointer.
+- **Windows unfold and fold** (`windowMotion.ts`, [[Windows Unfold and Fold as DFO's Do]], [[Pick - Window Motion]]).
+  Each framed window (a node marked `modal`, and the landing's question at sea, which `unfolds`) opens from a seam
+  across its middle in eight steps over 0.24 s, the band reaching 24 px past its box so its frame and shadow come with
+  it, drawn 1.9 times as bright at first and as painted by its end; it and the world's dimming behind it (a solid fill
+  that holds it, or stands beside it over the screen) fade in over 0.18 s. Once it goes, its afterimage as last drawn
+  folds back to the seam in six steps over 0.18 s, brightening and fading, over what is laid there now; it is drawn but
+  never laid, so nothing in it takes the pointer or the keys, and the window itself takes both from its first frame. A
+  window inside another (the Journal's timers) moves on its own. One gone for a frame and back while its afterimage
+  folds (the menu between two tabs) stands as far open as it was; one shut as it unfolds folds from as far as it had
+  come. With motion reduced it only fades, in over 0.12 s and out over 0.1 s. A screen filling the view says
+  `unfolds: false` and keeps its own fade: the character select, the Test Room list, the Playlist, and the launcher,
+  which shows at once.
 - **Controls.** A press with words, a toggle, a slider (dragged, or stepped by its arrows or the pad's left and right,
   each step said to a screen reader) and a choice from a list that opens under it and shuts on Escape or a press
   anywhere else are built once, for every screen (`controls.ts`).
@@ -354,9 +375,9 @@ below).
   ones Pixelify lacks. It gives way to the fight's display as that says it shows, and to the dialogue box while a named
   speaker's words are up (`speaking`).
 - **The menu.** The menu's frame (its tabs, the account's mark, the banner, the footer and the world dimmed behind
-  it), the Character, Inventory, Ship, Social and Settings pages and the pages to come, an item's page, the hover card,
-  the holds and their bursts, what the player gains and the company on the heads-up display are one layer of the game's
-  drawing (`startGearWindow`).
+  it), the Character, Inventory, Journal, Compendium, Ship, Social, Guild and Settings pages, an item's page, the hover
+  card, the holds and their bursts, what the player gains and the company on the heads-up display are one layer of the
+  game's drawing (`startGearWindow`).
 - **A page of the menu** is a function of what the menu gives it (`MenuContext`) answering its nodes each frame: the
   gear and the way to ask of it, the pictures, the room its body leaves, the menu's sizes on this screen, the holds,
   the one hover card (shown beside a press while the pointer is over it or the keys gave it the focus, floated over
@@ -367,12 +388,12 @@ below).
   worn Art's screen, Appearance and the keepers' screens with the vault are drawn pages too; the Art's, Appearance and
   every station's (a keeper's, the Harbourmaster's, the board's) stand to the body's edges, the Art's scene a live
   picture the game paints a step at a time, and the figures, the horse and the keepers drawn from the forge's pixels,
-  kept whole. A page that needs no gear (Ship, Social, Settings and the pages to come) takes only the interface, the
-  room, the sizes and the holds (`PlainContext`); Social and Settings keep what the accounts answered while they show,
-  asked again each time they open, and the Roster takes Escape's step first while its panel or a player's details are
-  open. The page's own services a screen asks for are `ui/page.ts`: a link opened in a new tab, the address left or
-  loaded again, words copied, a file saved or opened from the player's chooser, a yes or no asked in the browser's
-  dialog; each borrows the page for a moment, and nothing of them is drawn interface.
+  kept whole. A page that needs no gear (the Journal, the Compendium, Social, the Guild and Settings) takes only the
+  interface, the room, the sizes and the holds (`PlainContext`); Social and Settings keep what the accounts answered
+  while they show, asked again each time they open, and the Roster takes Escape's step first while its panel or a
+  player's details are open. The page's own services a screen asks for are `ui/page.ts`: a link opened in a new tab, the
+  address left or loaded again, words copied, a file saved or opened from the player's chooser, a yes or no asked in the
+  browser's dialog; each borrows the page for a moment, and nothing of them is drawn interface.
 - **The story's screens** are layers of their own, each where the page stood it: the tap to start over everything,
   the cinema's screen (its veils, bars, darkening, flash, title, prompt, skip and loading screen) over the HUD and the
   menu, a boss's nameplate, the dialogue box and the barks over heads under every other layer, and the
@@ -419,13 +440,13 @@ below).
   `inspectCompare` draws Inspect with each piece set against that gear. A shot may hear its events on a later frame
   (`at`), once a screen has put its focus where it wants it, each event on a frame of its own where it says one, and a
   pointer's event may name a node (`on`) in place of a place, heard at the middle of where it was laid; it may take
-  more frames (`frames`) for many pictures to come; the page asks for reduced motion, so a screen stands settled, unless
-  the shots ask for `"motion": true`. The
+  more frames than its nine (`frames`) for many pictures to come; the page asks for reduced motion, so a screen stands
+  settled by then, a window faded in, unless the shots ask for `"motion": true`. The
   tool serves on port 5173 where it is free, the only origin R2 answers, so the forge's pictures come.
 - **Read and driven headless.** The interfaces that hear a page's canvas (the game's, the World Editor's, the Test
   Ground's panels) are listed by `__ui()`, on the page or in the game's worker (`ui/seen.ts`): each node shown with an
   id, words or a label, its box clipped to what shows, in the page's CSS pixels, and whether it presses, is disabled or
-  has focus. The picture driver finds words and ids through it, as it once read the page's HTML ([[Toolkit]]).
+  has focus. The picture driver finds words and ids through it ([[Toolkit]]).
 
 ## How it works
 
@@ -449,7 +470,8 @@ below).
   from the top left, an engraved line and a dark lip, with a brass fitting and its rivet at each corner. It reaches
   6 px outside its box, so it takes no room.
 - **The palette** names each tone for what it is: the stone from lit to dark, the brass from lit to dark, the grounds
-  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals.
+  and the words; and each bar's fill (`FILLS`): red, orange and yellow by rank, and the three vitals
+  ([[The Bars and the Fight Wear the Plus Kit]]).
 - **Emblems and marks** are our own pictures, drawn pixel for pixel in the palette and shown at whole multiples: the
   Grey Tithe's balance in grey stone, by faction number (a friendly ship's plate bears none), on
   ships' plates (a foe's plate shows its level there instead); an Elite's brass chevron and a Miniboss's two.
@@ -469,15 +491,16 @@ below).
   - sailing: the ship's console (window, rail), the status line (chip), the place line and the hints (the on-foot
     words, outlined), the landing's confirmation (window) and Take the helm (primary); a sighting's hostile marks wear
     its rank's colour and emblem; the status line keeps the state alone ("Under way", "Fighting"), and the sea's word (a
-    ship sighted, another water or the Lantern Sea's 10 km line crossed, who joins, colours struck, boarders away, what
-    floats gathered, washing up) stands as notices, DFO's toasts;
+    ship sighted, another water or the Lantern Sea's 10 km line crossed, who joins, a captain giving up, boarders away,
+    what floats gathered, washing up) stands as notices, DFO's toasts;
   - the fight: the player's plate (the vitals' thin bars), the ship's bar (the Arts' rings and keycaps) and the card
     (the target plate), the bars (track and meter), the tally and the broadside warning directly under the card at the
     top's middle (under the compass while no card shows), never over the sight or the ship aimed at, written over the
     sea with no panel as the game's other warnings are, each captain's plate over its masthead; DFO's messages are
     notices (`plus/notices.ts`: a panel at the top right, under the status line, its right edge 28 px in as the chip's,
     its edge in the toast's yellow, three at most, sliding in from the edge in steps), and the hints the fight's keys;
-  - the ship's deck: the place line (the ship's hold's take on its second line) and the hints, as on foot;
+  - the ship's deck: the place line (its goals, then once they are met its hold's take, on its second line) and the
+    hints, as on foot;
   - washing up: its notice, then the veil's own words; on land the sea's own pieces go (`seaHud.ts` `hideSeaHud`):
     the ships' plates and the sight, the readout, Manage's panel and the wheel's offer, and the sea's own layer with
     its console;
@@ -623,7 +646,7 @@ below).
   one whose head the place's blocks or its land hide (`landBlocks`, the line tried every 2 m, only for a foe that could
   show a plate or take the cone): a plate showing goes once its line has stayed blocked 0.15 s, one not showing stays
   hidden from the moment it is; seen again it comes back at once. It is whole as near as 12 m through a 60 degree lens
-  and shrinks as its figure does farther off, never growing, its name never under 9 px.
+  and shrinks as its figure does farther off, never growing, its words never under the face's 11 px.
 - **A blow's words** stand where the blow met the body, in the face at 22 px with no box and a hard 2 px outline,
   thrown the way the stroke's blade went, its near edge 28 px from the blow (a crit's and a kill's 56; a number with
   no stroke one side and the other in turn), and kept on the screen. Each pops
@@ -715,7 +738,7 @@ below).
   left, as the notices are; at its head the moment's name in faint capitals beside a small brass diamond, over a rule;
   then a row a control, its keys on small caps in a column of their own, right-aligned so the words beside them line up,
   each control its first key or button as bound now (the sheet has the rest); and last All controls under a rule of its
-  own, its words faint. A key stands on its 17 px cap; an arrow key is drawn on its cap; a mouse button is drawn as a
+  own, its words faint. A key stands on its 16 px cap; an arrow key is drawn on its cap; a mouse button is drawn as a
   small pixel mouse with that button lit in brass, the wheel, a side button or a drag (the mouse with a two-headed
   arrow) likewise, a texel a pixel and edged dark (`keyIcons.ts`). While the pad was the last thing played, the strip
   shows the pad's buttons drawn instead (`padIcons.ts`), a stick's ways as the stick with those ways lit, and the pad's
@@ -757,6 +780,8 @@ below).
   over 0.3 s and nothing happens. Held through, it acts once until let go: the room is asked, as a return to the
   ship always is (`toShip.ts`; refused while fallen or within 10 s of a foe's blow, said in a toast), and on its yes
   the veil comes up, "Returning to your ship", unless the player has gone elsewhere on foot while the room answered.
+  Back aboard with the ship within reach of a landing on the island left, the veil lifts over that island, its tiles
+  up ([[Game]], "The flow").
   Fallen, the prompt says so while the key is held, on the keys and the pad alike, and fills nothing. On the pad the
   hold counts from the 0.3 s that tells View held from a tap. It is not offered under a window, the sheet of every
   control, the held map or the chat, behind a veil, in the story or while the stranger speaks (`leaveOffered`), and
@@ -871,8 +896,8 @@ stands the piece's ghost a metre past its own reach before the player, green or 
 the use key, let go with Escape or the pad's B, which then does nothing else) and
 its Treasury page (the ledger in words in four columns, each as wide as its words), both headed and framed as the
 Journal is ([[Outposts]]). The chosen tab is a lit brass press; a tab with something new on it (the Compendium, while a
-chapter found waits unread) wears Destiny's small diamond at its top right, and its name is read with ", new"; the arrow
-keys move between tabs. At the top line's right stands the account's mark, after DFO's
+chapter found waits unread or a title earned waits unseen) wears Destiny's small diamond at its top right, and its name
+is read with ", new"; the arrow keys move between tabs. At the top line's right stands the account's mark, after DFO's
 ([[The HUD Drops Its Room Line, and the Account Mark Comes From DFO]]): a round well rimmed in brass with the player's
 face in it, a hooded silhouette until their figure is drawn, and a gem on its rim, filled for an account kept with a
 username or Discord and hollow for a guest's; pressed, it opens Settings at its Account tab. On the Journal its place is
@@ -880,16 +905,17 @@ DFO's timer hourglass in a sunk well, edged in brass under the pointer, which st
 down; pressed, or T, it drops the timers from the Journal's top
 ([[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]). Under them, the whole width of
 the menu, stands the player's banner ([[The Menu's Tabs Fill Its Top, Its Banner Under Them]]): their emblem drawn to
-the banner's width at three times its cells, so it is never cut off, their name, level, Prestige and Defense over it,
+the banner's width at four times its small cells (its fine drawing at twice, 96 px high), so it is never cut off,
+their name, the title they wear under it ([[Titles]]), and their level, Prestige and Defense over it,
 and their Aurem at its end, left blank on the Inventory, which shows it. Once shown it stays, though the room's word
-goes; only its numbers wait for it. It opens with a short stepped rise; the world behind is dimmed, the pointer is free,
+goes; only its numbers wait for it. It unfolds as every window does; the world behind is dimmed, the pointer is free,
 the game's keys and the HUD under it rest, and the focus stays within it, marked in white. Its window is modal: Tab, the
 arrows and the pad walk only its presses, and Enter presses nothing under it; Escape or the pad's B steps back. A
 focused press that goes (dismantled, worn, sold, moved) gives the focus to the one beside it, else to the chosen tab. On
-a screen past 1440p the menu, its cards and the HUD's words stand at twice their size, the 1280 by 720 layout doubled.
-Escape steps back: a page's own step first (the Roster's panel, a player's details), then an item's page, then a slot's
-flyout, then the Art's screen, then the menu; with the room lost none of those is shown, and it closes the menu. A tile
-the focus is given back to (an item's, the Art's diamond) is forgotten once it has it. Gear shows as the
+a screen past 1440p the HUD's words stand at twice their size; the menu and its cards keep the 1280 by 720 layout's
+sizes. Escape steps back: a page's own step first (the Roster's panel, a player's details), then an item's page, then a
+slot's flyout, then the Art's screen, then the menu; with the room lost none of those is shown, and it closes the menu.
+A tile the focus is given back to (an item's, the Art's diamond) is forgotten once it has it. Gear shows as the
 player's room last sent it ([[Gear]]), built again only when that is new or the player moves within the menu, and
 never while a press is held. Each press is an ask the room answers.
 
@@ -942,7 +968,8 @@ never while a press is held. Each press is an ask the room answers.
   it may carry, toward the figure, upward from each side's two lowest slots, moved back inside the screen wherever it
   would run off it, at every size; a click there wears one, and F held over one dismantles it. A flyout closes once the
   mouse is off its slot and itself, a strip over the gap between them keeping it while the mouse crosses, or on a click
-  or Escape; a key's focus in it goes back to its slot.
+  or Escape ([[The Slot Grid Closes Off Hover, and the Inventory Shows Only Held Stacks]]);
+  a key's focus in it goes back to its slot.
 - **The Mount slot** ([[Horses Are Items Worn in a Mount Slot]]): the horse worn, its picture the horse in its coat
   from the side as the forge draws it, or a horse's head in grey while none is worn. Its flyout lists the horses
   carried, worn with a click and never dismantled (their cards offer no hold), and beside them BARDING, counting those
@@ -1024,7 +1051,8 @@ never while a press is held. Each press is an ask the room answers.
   take it out (at the vault's counter), and, held, dismantle it (never a horse, on its
   page, its vault cell or its flyout).
 - **Inventory.** Aurem and the Shapes held along the top, each named under its count; under it the Vestiges carried,
-  "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand, an empty place a dark Vestige, a
+  "Vestiges 3/10" over ten places in two rows of five, as Destiny 2's engrams stand
+  ([[The Inventory Keeps Vestiges, Holds Charge, Gains Show and the Menu Sounds]]), an empty place a dark Vestige, a
   click opening one at the Mage; then shelves, each counting what it holds: Consumables, and Materials, the Weapon and
   Armor Fragments and Essence first, then the islands' resources, then the ship's Timber, Canvas, Iron and Heartwood
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). Each shelf
@@ -1134,14 +1162,75 @@ never while a press is held. Each press is an ask the room answers.
     takes it up, the focus going back to the hourglass, and it goes up as the Journal is left; the page under it rests,
     dimmed and out of the keys' and the pointer's reach.
   - It reads the rules and the last word of the character a room sent, so it reads the same at sea.
-- **Compendium** ([[Lore]], [[The Compendium Holds the Lore Books, After Destiny's]]): the lore books, laid as Destiny's
-  Collections and Lore screens.
-  - **Its front**: "LORE" with how many of its chapters are found of all ("3/6"), then a tile for each category, in rows
-    that fit the menu (176 by 168 px, 224 by 208 where the names are larger): its motif in brass, 64 px (80 px), dim
-    stone while nothing of it is found; its name; how many of its chapters are found, in lit brass once all are; and a
-    bar of that share in brass. Pressed, it opens the category. With no lore in the game it says "No lore found yet."
-    under three faint stone covers. `compendium/compendiumShots.ts` pictures it over sample lore (`loreForTests.ts`)
-    with `tools/uiShot.mjs`.
+- **Compendium** ([[The Compendium Becomes Destiny 2's Collections and Triumphs]],
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
+  Triumphs in one page (`compendium/`).
+  - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
+    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot) and Materials
+    (a fragment), each its icon (12 cells at twice their size) over its name in small capitals, spaced wide where the
+    tab holds it so and closer where it would not, and how many of its things are found of all ("8/30", in lit brass
+    once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or the arrows (the pad's
+    cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a chapter found waits
+    unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read, `title:<id>`). It
+    opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu. The counts are
+    made again only as the character's gear changes.
+  - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
+    Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
+    last added to the character's record (`collected`, in the order found), newest first.
+  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each its
+    heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"), then its
+    tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's ground (its
+    hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at its foot; one
+    not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A tile hovered
+    or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark strip at its
+    foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else under or
+    over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are held) or
+    "Not found yet.", and where it comes from where anything gives it.
+    - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
+      playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
+      words), with where it comes from only where that says more than its words (an island's, the Breach's and the
+      playlists'); a kept one is worn with a click (`wearEmblem`) where the room can be asked, its card then saying
+      Click to wear, the one worn set in brass with a brass corner.
+    - **Weapons**: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons and the Breach, each holding the
+      18 kinds, found once one from there was held at Magic or above (the rules' `collected`, `item:<source>:<kind>`, or
+      one held now), on the finest rarity of it held; then the houses' weapons, the Atheric weapons and the named
+      weapons, each found once held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind
+      where one is ready, else its kind drawn (`kindGlyphs.ts`: a blade, a haft and head, a bow, a gun, two crossed for
+      a pair, a shield at the foot of one with a shield). Each place's card says where its pieces drop; a house's piece,
+      its counter; an Atheric, its Vestige and Shape's wares, or its bounty's find; a named piece no source gives yet
+      says only "Not found yet."
+    - **Armour**: the same places, each its four pieces (a cloak is never rolled from a place), drawn as a helm, a
+      cuirass, a gauntlet and greaves; then the houses' pieces and capes, the Atheric armour, and the named armour and
+      cloaks.
+    - **Ship**: the hulls (found once kept in the fleet, each drawn at twice its cells with its number in the yard's
+      order), a section for each module kind (Guns, Hull, Sails, Rigging) holding its five rarities (found once held:
+      the rules' `module:<kind>:<rarity>`, or one held now), the named modules, and each part's dress (found once
+      kept).
+    - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
+      head plated over brow and nose until the forge draws the barding), found once kept.
+    - **Materials**: Aurem and Shapes; the fragments, Essence, Fruit of Dagon and Ammo crates; the islands' resources;
+      the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
+      (`material:<name>` not collected and none held) a silhouette.
+  - **Titles** (`titlesTab.ts`): the seals in a grid of the Lore's tiles (176 by 168 px, 224 by 208 where the names are
+    larger), each its seal as a shield (`sealShield.ts`, 36 by 44 cells at twice their size): flat across its top, its
+    sides straight then curving to a point, a two-cell rim lit at its top left and shaded at its foot and right, an
+    inner bevel sunk inside it, and the seal's sign embossed in three tones; earned, a gold rim on the seal's own
+    ground, catching a glint (a band of light crossing it every four seconds, none under reduced motion); not earned, a
+    gunmetal rim on grey. Under it its name, a thin line of its triumphs done in its accent with the count, and once
+    earned its title in its band ("Not yet earned" before), "WORN" at its top right while worn, and Destiny's diamond
+    at its top middle while the title waits unseen, pulsing between two frames (still under reduced motion). Opened,
+    its page as Destiny's: at the left "‹ TITLES", the shield at four times its cells (three on a narrow menu), its name
+    and words, "Title progress" and the count over a bar 32 px tall under a lit line, holding the title's name in pale
+    capitals, and once earned a press to wear the title or take it off (`wearTitle`) where the room can be asked; at
+    the right, centred beside it, its triumphs as cards 76 px tall in two columns of one width, each a small diamond
+    in the accent (filled once done), its name, its words, and a bar of its count to its target, or a tick on a lit
+    ground once done. Narrow, the shield stands over its triumphs.
+  - **The Lore tab's front**: a heading "CATEGORIES" with how many categories are whole, then a tile for each
+    category, in rows that fit the menu (176 by 168 px, 224 by 208 where the names are larger, a hovered one lifted a
+    pixel): its motif in brass, 64 px (80 px), dim stone while nothing of it is found; its name; how many of its
+    chapters are found, in lit brass once all are; and a bar of that share in brass. Pressed, it opens the category.
+    With no lore in the game it says "No lore found yet." under three faint stone covers.
+    `compendium/compendiumShots.ts` pictures it over sample lore (`loreForTests.ts`) with `tools/uiShot.mjs`.
   - **A category open**: "‹ LORE" (a press back to the front, as Escape steps), the category's name in capitals and how
     much of it is found; then, side by side: its books, covers in rows of three (48 px wide, 96 px larger), each found
     one a press edged in brass while chosen, one not found an empty slot outlined in dots that does nothing; the book
@@ -1176,15 +1265,16 @@ never while a press is held. Each press is an ask the room answers.
   their own), then those in the same room; over it the company's privacy. Friends holds those asking, then friends
   playing, those asked, and friends away; over it a press to add a friend. Guild holds its members playing, then away,
   each with their rank, then those invited; over it the guild's name, motto and presses, or, with none, a press to found
-  one and the invites. Each row is a player's emblem and its nameplate behind their name and tag, at twice the emblem's
-  cells; one away is grey and bare. A long name gives way before its tag. Choosing a row opens a panel beside it, or
-  over it near the page's foot: who and where, then all that may be done with them, what cannot be undone held and
-  saying so ("Hold to …"), blocking and reporting apart under a rule. A member of the company playing elsewhere can be
-  gone to. Details shows another player's nameplate, guild, power and worn pieces, each under its slot's name (a horse
-  under MOUNT, with its rarity and no power). A join goes to them on any landmass, on foot or in a dungeon or run, at
-  their seas (`companyJoin.ts`): one not open is opened behind the join's veil first, as a trip to the hub opens
-  Overlook's, and the one left put back should the join fail; the ship stays where it lies. In a fight at sea or fallen,
-  the player goes to them once it is over. The Roster is asked for again every 15 seconds while it is seen.
+  one and the invites. Each row is a player's emblem and its nameplate behind their name and tag and the title they
+  wear ([[Titles]]), at twice the emblem's cells; one away is grey and bare. A long name gives way before its tag.
+  Choosing a row opens a panel beside it, or over it near the page's foot: who and where, then all that may be done with
+  them, what cannot be undone held and saying so ("Hold to …"), blocking and reporting apart under a rule. A member of
+  the company playing elsewhere can be gone to. Details shows another player's nameplate, guild, power and worn pieces,
+  each under its slot's name (a horse under MOUNT, with its rarity and no power). A join goes to them on any landmass,
+  on foot or in a dungeon or run, at their seas (`companyJoin.ts`): one not open is opened behind the join's veil first,
+  as a trip to the hub opens Overlook's, and the one left put back should the join fail; the ship stays where it lies.
+  In a fight at sea or fallen, the player goes to them once it is over. The Roster is asked for again every 15 seconds
+  while it is seen.
 - **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
   and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
@@ -1280,15 +1370,16 @@ chosen by pure rules (`combat/worldCues.ts`):
   foe turning alert, and the player standing again. A drink's heal plays the same sound as standing again, as the
   health comes: there is no drinking sound.
 
-Each is heard through a panner (equal power, none past 40 m), the listener at the player's head in either view, facing
-the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A fight's sounds are
-whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too, whole within 2 m at
-two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World volume passes
-through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest gives way to a
-nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to 4% in pitch. A
-figure first seen makes no sound for what it was already doing. In the game they play through the interface's engine at
-the World volume, beside the interface's in Settings (80% at first); nothing new plays while a menu is open on foot or
-the page is hidden, and nothing at sea but on a boarded deck.
+Each is heard through a panner (equal power, none past 40 m; a cue heard whole, as a
+Breach's toll and bells or an encounter's gong, to 160 m and never cut short), the listener at the player's head in
+either view, facing the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A
+fight's sounds are whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too,
+whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
+volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
+gives way to a nearer one. One fighter's cue plays once in 0.1 s, and a step, a swing, a blow and a horse's stray up to
+4% in pitch. A figure first seen makes no sound for what it was already doing. In the game they play through the
+interface's engine at the World volume, beside the interface's in Settings (80% at first); nothing new plays while a
+menu is open on foot or the page is hidden, and nothing at sea but on a boarded deck.
 The Test Ground makes its own sound at full volume on the first click into its view.
 
 ## At a dungeon's entrance
@@ -1421,9 +1512,10 @@ its question in brass at the face's larger size ("Dock at Overlook?"), what yes 
 ## The island's tiles
 
 Over an island docked at or gone ashore on, no node is marked on the map; the island's tiles hold them
-(`islandPanel.ts`, `islandWords.ts`, `islandArt.ts`, `islandScenes.ts`, `islandDepths.ts`, `islandFrame.ts`;
+(`islandPanel.ts`, `islandWords.ts`, `islandArt.ts`, `islandEmblems.ts`, `islandFrame.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]],
 [[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]],
+[[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]],
 [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]],
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
@@ -1438,49 +1530,45 @@ wide (narrower only on a view too narrow for one of 280), as many a row as fit u
 the island at their foot. They rise into place one after another as the view opens, each 0.04 s after the one before,
 over 0.35 s from 14 px below (none under reduced motion).
 
-Each is a pixel scene painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the
-tile's size, each texel two pixels across, dithered in one of the sheet's lights and seeded by its place, so no two
-are alike, drawn 90% opaque so the island shows through a little; its foot darkens, dithered, where its words
-stand:
+Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
+texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
+words stand, dithered from 60% of its height to solid at 95%:
 
 - **The island's own**: the island charted on the night sea, its land rising inland in bands with contours, its rock
   at the coast and shoals dithered round it, the harbour's lantern and the ship; its name in brass at the larger size,
   where the ship lies, naming its region ("Docked at Overlook, on the Beacon Shore", "Ashore on the Weirlands"), and
   Back (Esc, or the pad's B while the pad is in use).
-- **The port**, docked at a living port: Overlook by night, its town stepping up the rock to its beacon, the quay's
-  lanterns streaking the water, a ship at anchor, the moon. A click lands in its plaza.
-- **The Playlist**, docked at a living port: a crystal night thick with stars and a pale nebula, its four crests
-  (`playlistCrest.ts`) set over it as a constellation joined by dotted brass, the week's grey while shut. A click opens
-  the Playlist ([[Interface]], "The Playlist").
-- **A patrol zone**: under dawn, a clear night or the Tithe's mist, its hills fading into the distance, its landmark
-  on the highest (a windmill, its sails whole or broken, a watchtower, or standing stones), a hamlet's windows, trees
-  and a fence on the near downs, the path winding up, and its three landing zones, each a lantern on a post with a
-  brass pennant. A click lands there.
-- **An Elite Dungeon**: a stone gate in a hillside, braziers either side, steps down into the dark and its light within
-  (blue, green or amber; violet for the week's Abyss), trees on its hill. A click opens its card to go in from the sea
-  ([[Activities]], "The Elite Dungeons").
-- **A region's dungeon of the day** ([[Activities]], "A region's dungeons"): the way down its style builds above ground,
-  set in a hillside under the sky its tier brings (dawn, night or mist at Normal; ember red at Elite; the Abyss's
-  violet), its light within: a crypt's mausoleum among leaning graves, the halls' gatehouse between two towers, the
-  cells' barred grate under a gibbet, the sanctum's broken portico, the caverns' jagged mouth hung with roots, the
-  mines' timbered adit under its headframe; at Elite and Abyss something looks back out of the dark. Its name is the
-  dungeon's own, and its kind its tier ("Elite dungeon"). A click opens its card to go in from the sea at that tier
-  ([[Activities]], "A region's dungeons").
-- **The story's mission** ([[Mission 1 as Claude Builds It]], "The tile"): the Downs at dusk and the Grey Tithe's works
-  over the cave mouth in a hillside, a timber head-frame and its winch wheel over the dark, lanterns on its legs, a cart
-  of spoil on its rails, spoil heaped, a tally board on its post, two guards black against the cold light within, and
-  the Tithe's grey banner with its balance. Its name is the mission's ("Under the Downs"), its kind "Mission", its
-  details its caves (Caverns of raw rock, then worked-out mines), its company and its landing. A click lands at the
-  Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names
-  (`content/quests/missions.json` `landing`, `missionLanding`), with no map to choose on.
+- **Every place's** is its kind's emblem on a dark ground in its tier's tone (`islandEmblems.ts`): steel for Normal,
+  gold for Elite and every Elite Dungeon, violet for Abyss (the week's Abyss Elite Dungeon too), a duller bronze for a
+  place of no tier, so it
+  never passes for the Elite's gold. The ground fades darker to its foot and its corners, light gathers behind the
+  emblem, two rings are engraved round it at 48% of the emblem's side (a bright dotted inner one; an outer one cut as a
+  dark groove with a lit lip a texel outside it, ticked every 10°, longer every 30°, a diamond at each quarter, the top
+  one under the frame's jewel), and a few motes are scattered over it, seeded by the place. The emblem is drawn at the
+  sheet's own texels, its side 82% of the tile's height, its middle a little above the tile's: shapes shaded as metal in
+  the tier's tone, lit from the top left, with a bevel at each edge, a dithered face and an outline, laid over the
+  ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (a gem, a chevron, a
+  pennant) 72% wherever they stand, and fire and braziers solid. The port bears an anchor (a click lands in
+  its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
+  Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
+  an Elite Dungeon a stone door under a chevron between two braziers held out from its sides on brackets,
+  clear of the words, their fire in its own colours (a click opens its
+  card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
+  voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
+  tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
+  dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") the region's dungeon's
+  arch, its name the mission's ("Under the Downs"), its kind "Story mission", its details its caves (Caverns of raw
+  rock, then worked-out mines), its company and its landing (a click lands at the Downs' landing zone nearest the cave
+  mouth as the room lays it, which the mission's file names, `content/quests/missions.json` `landing` and
+  `missionLanding`, with no map to choose on).
 
-A tile's words are its name in brass at the larger size and under it its levels in short and its kind ("Lv 1–5 ·
-Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's tier),
-the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand its
-tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
+A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
+1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
+tier), the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand
+its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
 wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
-other
-detail is a glyph at its head, each saying its words in the tile's label; with the pointer or the focus on a tile one
+other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's
+head, each saying its words in the tile's label; with the pointer or the focus on a tile one
 card stands beside it (toward the grid's middle: to its right in the grid's left half, else to its left), never
 clipped by the list: its name and skulls, its levels and kind, each glyph beside what it means at 24 px (a padlock
 "Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A"
@@ -1496,13 +1584,14 @@ it out: its name, its line, every glyph's meaning and its details. Each tile sta
 (`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at
 each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a
 point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger
-hairline at rest (steel for Normal, gold for Elite, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
-darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
-its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
-the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
-focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
-rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
-lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
+hairline at rest (steel for Normal, gold for Elite and every Elite Dungeon, violet for Abyss, the week's Abyss Elite
+Dungeon too), any other its darker brass. The tile the keys or the pad have focused is lit, else the one under the
+pointer, else the first place's: its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its
+chevron is bright. Over the tiles the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk
+them, and Enter or A presses the one focused, the game's own Enter then yielding to it; with none focused, Enter does
+what the lit tile does. A tile still rising takes no click. A shut tile's name is dim and a click on it does nothing. A
+landing chooses its node before it lands, as the flow lands only at the node chosen. A desolate city's social space is
+listed nowhere.
 
 A patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles' place as the Outposts tile opens
 its sites (`landingsNode` in `landingZones.ts`): a panel 104 px down, its name in brass and "Choose where to land", the
@@ -1524,16 +1613,20 @@ chosen (`TitleGate` in `intro.ts`). Its parts are drawn after Destiny 1's charac
   the account's Aurem with its glyph and "Vault and Aurem shared by all four".
 - **The figure**: the chosen slot's character standing large, about 60% of the view's height, on a pool of light,
   drawn by the forge in its look and the pieces its room kept to show, as Inspect draws another player
-  (`slotFigures.ts`: one picture a slot, drawn one at a time, drawn again only as what it shows changes). Under it a
+  (`slotFigures.ts`: one picture a slot, drawn one at a time, drawn again only as what it shows changes). The title it
+  wears is banded across the figure at four fifths of its height, as Destiny 2's character select lays it: 240 px wide
+  (320 where the names are larger, 160 narrow), wider than its words ([[Titles]]). Under it a
   plaque: the level large in brass, Prestige in its pale steel, Defense, the house in its own colour (its dye's lighter
   tone that reads on the dark; "No house" faint), where it last was ("Overlook", "At sea"), and "The prologue waits"
   for one not past it. An empty slot shows the first look in shadow on an unlit floor, and "A new character begins with
   the prologue."
-- **The banners**: the four slots down the right, each its emblem's banner (`emblemNode` 'banner') with the house and
-  place on its left and the level large on its right, Prestige under it; one not chosen sits back under a shade. The
-  chosen one is a step larger (12 px taller, its full width where the others stand 18 px in) with a brass edge; one
-  under the pointer is lit with a brass edge. An empty slot is a dim banner with "+" and "Create character". While the
-  four are asked for, four quiet wells stand in their place and "Loading characters…".
+- **The banners**: the four slots down the right, each its emblem's banner (`emblemNode` 'banner') with the house, the
+  title it wears under it in its band ([[Titles]]) and the place on its left, and the level large on its right with
+  Prestige on its line before it; one not chosen sits back under a shade. Each stands 72 px high (48 on a short or
+  narrow view), the chosen one a step larger (96 px high where the others stand 72, its full width where the others
+  stand 18 px in) with a brass edge; one under the pointer is lit with a brass edge. An empty slot is a dim banner with
+  "+" and "Create character". While the four are asked for, four quiet wells stand in their place and "Loading
+  characters…".
 - **The presses**, under the banners: Play (primary; "Create" on an empty slot), Delete on a filled slot (warn, held two
   seconds with its charge filling; while held, under it: "Its gear, ships, house and story are lost. The vault and
   Aurem stay with the account."), and Test Room for a developer. Along the foot, the keys as the player plays: "Up /
@@ -1561,7 +1654,7 @@ afresh), the prologue (`noshores.prologue`, played or cleared) and where it logs
 storm for a new character and one past it arrives where it left ([[Game]], "Arriving"). A character in the first slot
 with no look on the accounts, while the browser keeps one, has that look sent once (`PUT /v1/characters/look`), and
 the helm's creation keeps each look it makes with the character too. What the page keeps by account (the lore, the
-quests' begins) is kept by account and character (`keptFor`: the first slot's under the account alone, as before).
+quests' begins) is kept by account and character (`keptFor`: the first slot's under the account alone).
 
 **Switch character** stands in Settings above Exit to Menu, online alone, held as it is: it marks the tab
 (`noshores.characters.open`) and loads the page at its title, and the page loaded again opens the character screen at
@@ -1666,8 +1759,8 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
 - **The card**, centred under the compass, is the target's plate (as `combat/foePlate.ts` builds it), light and never a
   box, on the ship the look is on (while the Sloop's guns are laid, the captain nearest where they fall; else the
   nearest captain): its faction's emblem framed, its name, one hull bar in its rank's colour (an ally's blue), and as
-  small words its class and how far ("Brig - 70 m") and its state: "Hostile", "Colours struck", "Colours struck - E:
-  board" once it can be boarded, or "Going down". The name keeps its first three letters, cut short after them, however
+  small words its class and how far ("Brig - 70 m") and its state: "Hostile", "Gave up", "Gave up - E: board" once
+  it can be boarded, or "Going down". The name keeps its first three letters, cut short after them, however
   long its class and state. The ships' plates keep under it while it shows, as under the compass.
 - **The broadside warning** stands under the card while a hostile captain afloat has a battery run out at the Sloop
   (the Sloop within 45° of that side's beam), written over the sea with no panel, as "Return to the area" is, in three
@@ -1755,7 +1848,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   still owed at no price: its tile says "Free" in place of the price, its card says "My gift to you: one Melee weapon
   and one Ranged, your choice.", and holding it takes it as a purchase would ([[Quests]], "The opening"). Eighteen
   pieces fill the screen, so once the gift is taken the day's wares lead. The Tailor: DYES, the day's four, each a
-  swatch of its ramp, then EMBLEMS, the day's six. The Tack: MOUNT, the Bay Horse first, then the day's four horses and
+  swatch of its ramp, then EMBLEMS, his six. The Tack: MOUNT, the Bay Horse first, then the day's four horses and
   bardings, a horse as any item ware is, its picture, its card and "Normal Horse", kept once a horse in its coat is
   held. A piece kept says so.
 - **A faction's rows** (`factionRows`), the faction's own services first and its wares after, so a short screen scrolls
@@ -1833,7 +1926,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
 
 - **A plate over each other player's head** ([[Other Players Wear a Nameplate, Their Level or Prestige in a Square]],
   [[A Player's Square Shows Their Level, Gold Past 20]]): a square and their username beside it, after the owner's
-  pictures of Destiny's, and after it their guild's tag in brackets, a shade fainter ([[Guilds]]). The square shows
+  pictures of Destiny's, and after it their guild's tag in brackets, a shade fainter ([[Guilds]]); under it the title
+  they wear ([[Titles]]). The square shows
   their level, 21 to 30, the levels Prestige raises, in gold (`levelInk`, `TONES.brassHi`); while a menu is open on
   their screen (the menu's window, a player's menu or Inspect)
   a speech bubble's three dots stand in its place. Square and name are the company's green (`FILLS.green`,
@@ -1869,25 +1963,127 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   ([[A Player May Mute Another]]); Close or Escape shuts the menu. While it is up the player stands as in a menu, the
   pointer free and the keys the menu's alone.
 - **Inspect** ([[Inspect Opens the Character Tab]], [[Inspect Shows the Player's Emblem Banner]]) shows the player as
-  the menu shows the player's own: their emblem's banner across its head, their name and guild's tag, level, Prestige
-  and Defense over it, and under it the Character tab: their figure in the dress they wear here, each piece they wear in
-  its slot with its card, their level and Prestige, their power and the Art they wear, from what their room kept for
-  others to see. Each piece's card is set against the player's own in that slot (at sea, the sea's word on their
-  gear), "Against your" it, "not counting nodes": the room tells no one another player's nodes, so neither's chosen
-  nodes count in the rows. Each piece keeps its own id there, so its pictures make the look's choices its figure makes.
-  Nothing on it can be asked or changed: no hints, no XP meter and no Appearance. Back or Escape goes back to their
-  menu.
+  the menu shows the player's own: their emblem's banner across its head, their name and guild's tag, the title they
+  wear, level, Prestige and Defense over it, and under it the Character tab: their figure in the dress they wear here,
+  each piece they wear in its slot with its card, their level and Prestige, their power and the Art they wear, from what
+  their room kept for others to see. Each piece's card is set against the player's own in that slot (at sea, the sea's
+  word on their gear), "Against your" it, "not counting nodes": the room tells no one another player's nodes, so
+  neither's chosen nodes count in the rows. Each piece keeps its own id there, so its pictures make the look's choices
+  its figure makes. Nothing on it can be asked or changed: no hints, no XP meter and no Appearance. Back or Escape goes
+  back to their menu.
 - **Settings**' Account tab lists the muted under the blocked, each with Unmute.
 
 ## Emblems
 
-An emblem is a sign 24 cells square and the nameplate it heads, 120 by 24, whose left square is the sign's own ground,
-as Destiny's are ([[Cosmetics Follow Destiny, Shown in Many Places]]). Each is drawn in the page from its colours, a
-pattern and a sign of up to 16 cells (`emblemArt.ts`, `emblemMotifs.ts`), never from a picture, and shown only at whole
-multiples. Behind a row or a header, its band runs the nameplate on, unframed, and the colour it ends in fills on past
-it; the menu's banner carries its pattern the whole way, as Destiny 2's heads its character screen. It shows on the
-Roster's rows, the menu's banner and Inspect's, another player's details, the company on the heads-up display, the
-Appearance button's corner and screen, and the Tailor's wares.
+An emblem is a sign and the nameplate it heads, whose left square is the sign's own ground, as Destiny's are
+([[Cosmetics Follow Destiny, Shown in Many Places]]). Each is drawn in the page, never from a picture, at two sizes from
+the same art ([[The Emblems Are Gone Through One by One]]): the fine, a sign 48 cells square and a nameplate 240 by 48,
+wherever it stands 48 px high or more in whole multiples of 48, and the small, a sign 24 square and a nameplate 120 by
+24, everywhere else; each is shown only at whole multiples of its cells, so a sign asked for at another size stands at
+the most whole size it holds (`emblemNode`). Its art (`emblems.json`, a seal's in `triumphs.json`) is its two ground
+colours, its ink and accent, a texture, an icon, and a scene where it has one:
+  - **The sign** (`emblemSign.ts`): its icon is pixel art 32 cells square (`emblemIcons.ts`, `emblemLandmarks.ts`):
+    the plain sail, the Founder's laurel and star, crossed oars, a ship's bell, a spyglass, a wheel, a star, a crown,
+    each island's landmark ([[Cities]]), the Steward's spire for the Breach's two, a broken wax seal, the deep's
+    maelstrom, the three houses' marks (a thunderhead and its bolt, a ship's lantern, the veiled moon) and the Tailor's
+    six (a kraken, a barbed trident, a red sun, a moon on its wake, crossed cutlasses, a skull and crossbones). The
+    small sign folds it two cells to one, keeping every line and glint, except where a fold would thin a line to a
+    cell: the spyglass, the oars, the cutlasses and Cairnwatch's aqueduct each have a small drawing of their own, 16
+    cells square, every stroke two cells wide (`emblemSmall.ts`). Lit from the upper left: an outline, a rim of warm
+    light along its edges toward the light and a cool shade along those away from it, its body falling through three
+    tones from a warm light to a cool shade, a shadow cast down and right, and a soft light behind it in dithered steps.
+  - **The ground** (`emblemGround.ts`): its two colours fall through five bands whose edges are dithered, darkening
+    in dithered steps toward the nameplate's end; over it a fine texture (waves, stars, grain, weave, planks, stone,
+    scales, rays, mist, stripes or chevrons), each lit and shaded in more than one tone, its lights leaning toward the
+    accent and its shades cool. Every cell of the ground is kept dark enough that the game's light words over it read
+    at 4.5 to 1 or better.
+  - **The scene** (`emblemScenes.ts`): across the right side of every nameplate and banner, faint behind the words, a
+    scene of its own for each emblem and seal, tied to its icon and where it is had: the plain sail far out on a calm
+    sea; the Founder's harbour at first light; the level emblems a ship's deck, rigged grander from Deckhand to First
+    Mate; the ship's from Captain to Admiral a fleet growing on the horizon; each island its landmark and coast;
+    Stewardfall the Drowned Vale's spires under still water, Forged in the Vale the same burning; Sealbreaker an Elite
+    Dungeon's sealed doors; Lightless a lightless deep; the houses' storm, lamps on a quay and hanging veils; the
+    Tailor's six a kraken rising round a ship, curling waves, red clouds at dusk, a moonlit wake, a fighting deck and a
+    black flag; the three seals' fathoms, the Vale's drained bed and Saltmere's watch fires. It never draws a sun or
+    moon of its own. Its marks only shade the ground toward a cool dark or light it faintly; its few bright ones (a
+    lamp, a beam, a fire) are bright only clear of the words (`clearOfWords`: past the name, title and level by the
+    sign, 72 cells and a margin, and short of the Aurem at the end, 52 and a margin), and faint everywhere else. It
+    comes in from the left through a dithered edge. A sign and a band have none.
+  - **The frame**: a cell wide, a second finer one inside it in the fine drawing, lit along its top and left, shaded
+    along its foot and right.
+  - **The Hard Breach's emblem moves** (Forged in the Vale): red embers rise from its foot and drift right across its
+    banner, a loop of twelve frames at eight a second, kept off its icon and clear of the words, in the room between
+    them and in the strips above and below them (`emberRoom`); each frame is its own picture, laid in the atlas once
+    and kept, and with reduced motion it stands on its first.
+
+Behind a row or a header, its band runs the nameplate on, unframed, its texture and darkening ending short of its end,
+so the colour it ends in fills on past it with no seam; the menu's banner carries its texture the whole way, as Destiny
+2's heads its character screen, 96 px high in its fine drawing. It shows on the Roster's rows, the menu's banner and
+Inspect's, character select's slots (72 px, the chosen 96), another player's details, the company on the heads-up
+display, the Appearance button's corner and screen, the Compendium's Emblems and Titles tabs, the keepers' crests (48 or
+72 px), toasts, bounty posters, quest cards, the Arts page, overhead marks (the sign's middle, cell for cell), a ship's
+flag (the small sign, a texel a cell across and two down) and the Tailor's wares.
+
+
+## Titles
+
+A title worn shows as Destiny 2 shows one ([[Titles Are Earned Through Triumphs and Seen by Everyone]], [[Titles]]), the
+same band everywhere it stands (`titleBand`, `ui/titleBand.ts`): its name in pale capitals, spaced wide, with a dark
+shadow, on its seal's ground lifted a little toward its accent so the words read at 4.5 to 1 or better, between two
+lines of the accent lightened a third toward white (`titleInk`), the band's ends fading out over 8 px (16 at twice the
+size) in three dithered steps. Laid afresh it wipes in from the left over 150 ms (at once under reduced motion). It
+stands under the name on the menu's banner and Inspect's, across the figure at character select and under the house
+on each slot's banner there, beside the name and tag on the Roster's rows (the name giving way to it), and under the
+name on the plate over another player's head, which is laid wide and tall enough to hold it. None worn shows nothing.
+A title earned and a triumph done each toast in the feed at the right, under the seal's sign, as an emblem found does
+under its own; a character's record landing whole (a blank record, then more than one triumph finished at once or a
+title) is no gain and toasts nothing.
+
+## Rank-ups and the XP bar
+
+A character's level rising, or their ship's, shows a notice after Destiny 2's level-up
+([[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]], built as
+[[Rank-Ups and the XP Bar as Claude Builds Them]]):
+
+- **The notice** (`rankNotice.ts`): a large pale gold emblem (its lines a third opaque, a ship's wheel about a fifth),
+  sized with the words by the HUD's step and zoom so the notice keeps one proportion at every view, its middle 30%
+  down the view where there is room and always under the compass's column and above the crosshair (smaller on a
+  phone), a soft glow behind it (a dark amber under a gold, so it reads over a bright sky and a dark ground alike): for
+  a character a thin diamond with two rank chevrons pointing up in its upper half, for a ship a ship's wheel of eight
+  spokes behind one chevron. Across its middle "LEVEL UP" ("SHIP LEVEL UP") in wide-spaced capitals, a hairline gold
+  rule running out from both sides of it well past the emblem and fading to nothing; the new level in a small framed box
+  under it, and one line in smaller spaced capitals naming what the level opens. The emblem is cleared across each row
+  of the words, so none of its lines crosses a letter. The emblem grows in from a little larger as it fades in and a
+  thin light sweeps across it once; the words follow, their spacing closing in; it holds three seconds and fades. The
+  rule draws outward from the words as they come. Under reduced motion it only fades. Each plays its own sound as it
+  appears, the owner's picks: a character's "Level Up" (`ui.rankup`), a ship's "Ship Bell Two Chimes"
+  (`ui.rankup.ship`).
+- **The last line** (`rankUps.ts`) names only what this character can now enter, from the rules: a sea or the week's
+  dungeon the gates opened at the level (the room module's `room_gates`, at the character's prologue), a Breach's
+  first tier that opens there once the prologue is played (its plan), else the emblem earned at it
+  (`content/gear/emblems.json`); for a ship, the hull the shipyard sells from it (`content/gear/shipyard.json`), else
+  the ship's emblem earned at it; else
+  "ATTACK AND DEFENCE RISE" or "SHIP POWER RISES". The playlists open with the seas, which are named first; a
+  Breach's Hard needs its Normal won, which the page is not told, so neither is ever named. In a narrow view the words
+  shrink to stand 16 px clear of the edges.
+- **When** (`RankWatch`): the level is read from two gear messages of one room, so none shows for a room's first
+  message, after a reconnect, on loading (a character chosen loads the page again), or for the player's own
+  character's first word after the stand-in a land room joins with; and only for a level above the highest heard
+  since the page loaded, as levels past 20 come and go with the armour and modules worn. A level the story's room
+  gives on the wreck shows once the play view returns. Levels gained before a notice shows show once, at the last; a
+  character's and a ship's in one message show the character's first. Under the menu, the map, a cutscene, the
+  dialogue, the controls' sheet or a loading screen (a fast travel's veil among them) it waits, and shows when the play
+  view returns; a hidden page holds it. It takes no input.
+- **The bar** (`xpBar.ts`): very thin (3 px at 1080 pixels of view, never under 2), the whole width at the view's very
+  foot, with no words. A near-black track a little seen through; a gold fill from brass to pale gold, a lighter line
+  along its top, quiet notches at each tenth, a soft light rising from its foot at its leading edge and a light passing
+  along it every 8 s (held under reduced motion); no point while it stands empty or full. A gain eases on over 0.6 s,
+  its stretch glowing whiter and fading over a second; a level by XP runs the fill to its end, flashes it there across
+  the whole bar and starts it again from the new share, and past 20 a Fruit of Dagon grown does the same, a level from
+  the armour moving it not at all. On land it is the character's, toward the next level to 20 and past it toward the
+  next Fruit; at sea the ship's, aboard the player's own, toward its next level, and past its XP levels full and still.
+  It hides with the rest of the play view, its run waiting with the notice.
+- A development page playing alone stages the gear both read with `__qaRank` ([[Browser QA]]).
 
 ## Kerra's call
 

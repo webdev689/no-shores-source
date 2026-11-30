@@ -11,7 +11,14 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
+- #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
+  back to it
+- #292 Hand-off: #285 merged and deployed
+- #297 Characters and ships rank up with a notice of their own, over a thin gold XP bar
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #298 Hand-off: #295 merged and deployed; a format check waits on the owner
+- #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
+- #304 Each island tile bears its kind's emblem on engraved rings; leaving a place goes back to the tiles
 
 ## Built
 
@@ -38,8 +45,10 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
   Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
-- **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones.
-- **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]).
+- **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
+  Breach's music on the game's own instruments.
+- **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
+  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
@@ -54,6 +63,8 @@ yet played by hand or with other players in a deployed room.
   grass); the curved wake; the loading screen; everything the performance pass changed ([[Game]], "Limits").
 - **Seen on a real GPU**: Overlook's walks where they meet and the paving's seams beside the plaza, and a ship's
   stern on the water, the Frigate's under way (pictured headless only, #227).
+- **The windows' unfold and fold** ([[Windows Unfold and Fold as DFO's Do]]): seen on a real GPU, each window opened
+  and shut, the brightness at the seam and the afterimage over what opens under it; pictured headless only (the menu).
 - **#232's**: the held map at sea on a real GPU (its frame time with a voyage inked, the route's tiles, the arrow's
   repaint leaving no trace); a ship's flag flying on a settled rig and coming down its mast when struck; the far
   shadow map with traffic offshore; the bot panel's sign-in in a real browser with its new cookie.
@@ -65,6 +76,8 @@ yet played by hand or with other players in a deployed room.
   foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
   the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
   window shut with Escape.
+- **#302's**: heard in the Downs, away from a public event, no fight-music ending, pickup sound or ticking rustle; on
+  its ground the countdown's tick and its stings; a Breach's own instruments, now made on the page (traced, not heard).
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
   from the helm; a hostile ship coming out 1 km off at the helm (#235); a clash of a Tithe ship and a merchant, joined;
   the welcome's tour with its 400 Aurem and a starter
@@ -132,6 +145,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   browser's console (F12) the next time a frame throws (`FrameGuard` logs each error once) or a public event is not
   drawn (it names the meshes that failed); when walking or sprinting fails to happen on demand.
 - **The DFO Pick rows** for heraldry and for halls, works and decor: `proposed` until the owner approves them.
+- **The R2 bucket's own domain**: `noshores.online` is on Cloudflare, and the forge's renders are to use a name under
+  `daggerfalljs.dev` ([[The Forge's Renders Will Use daggerfalljs.dev]]); which the bucket takes is the owner's to say
+  ([[The Network Is Made Smaller and Readied for WebTransport]]).
 - **The keepers' two devices** (#282's audit): on the map each keeper wears their stall sign's device (a star, an
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
@@ -143,11 +159,53 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
   Find a Company lets its oldest silent socket go for each new one past 64, from any address, where the rooms and the
   chat hold one address to a few (a number for the owner).
+- **DFO's repository**: [[Porting from DFO]] names `Lattymoy/dfo-online-source`, which this account cannot reach; the
+  window motion was read from `webdev689/dfo-online-reference` (`f0a0d06d`). Which one the procedure should name is the
+  owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
   as it stands; closing them is the owner's.
+- **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
+  formatting a push let through; adding it is a new check, the owner's to agree.
 
 ## Next
 
+- **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
+  four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
+  [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
+  [[Titles Are Earned Through Triumphs and Seen by Everyone]],
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Titles]]). Not seen on a real GPU or in a deployed
+  room: the Compendium's weapon and armour tiles with the forge's renders (headless shows the kinds' drawn glyphs),
+  Forged in the Vale's embers, the scenes on the darkest banners (Lightless, Fathomless, Bone Mark, Forged, faint by the
+  owner's "Subtle"), a title over another player's head and at character select, an island's or a playlist's emblem
+  dropping in play (1 in 500 foes, 1 in 50 a Miniboss or Boss; 1 in 8 runs), and the triumphs counting from real fights.
+  Left: the four hulls share one sprite in the Ship tab and the bardings one plated head; Recently found lists only the
+  record's keys (no emblems, cosmetics or titles); a short character-select banner has no room clear of its words, so
+  its scene is a silhouette; the menu's words' clear room is set in cells from the banner's layout (`emblemScenes.ts`),
+  not read from the words' boxes. The Founder emblem is given while `open` is true on its source in
+  `content/gear/emblems.json`: turning it off is a one-word change when the owner says.
+- **#297, tested offline only**: the rank-up notices and the XP bar pictured headless at 1080, 2160 and 360x640,
+  audited and fixed, not seen on a real GPU or heard in the game. The character's diamond reads broken where the
+  words' rows are cleared; Hard's Breach is never named at 29 (the page is not told Normal was won); at 360 px the
+  place name at the top right runs off the view (the HUD's own, before this).
+- **#278, merged and deployed** (the rooms, the site and game, the Pages copy and the accounts with their migration;
+  tested offline only, an independent audit of the foes', the sky's and the music's changes, each finding fixed):
+  - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
+    the Mending, and each answers. The Mending's Penitents answer no blow by its rules, and a foe under a ledge it
+    cannot climb waits beneath a player on it: if the owner's report meant either, it is theirs. The gate's ground is
+    baked as the zone room opens, one tick of 24 ms natively, unmeasured as WebAssembly.
+  - The Breach's sky: pictured headless, not seen on a real GPU; its frame cost unmeasured (the probe cannot reach a
+    run). Embers show only behind the run's pieces; the court's throne crystals poke into the interface (before this
+    change); a far piece over the horizon line still fades to the band in front of a black crag.
+  - The Breach's music: measured offline, heard by no one. The renders of each piece's first 30 s are not in the repo:
+    `node tools/music/measure.mjs <figures.json> <mp3 folder>` makes them. The measure moves about 0.1 dB run to run
+    (the noise starts at random offsets). The 21 music picks' files stay on R2, referenced by nothing. The songs'
+    highpass (`songPlayer.ts` `makeFloor`) reads its Q as decibels as the lowpasses did, a small peak at its corner,
+    left as fixing it moves every family's loudness.
+  - Left for want of a statement to link: [[Attack Visuals Go Beyond the Limits]] from Arts and
+    [[The Grey Tithe Take a Tenth, and Overlook Does Not Pay]] from Lore.
+  - Dialogue's setting kept with the account: not run on D1 or in a deployed game; a pace kept only in a browser
+    reaches the account at the player's next change. Unmeasured since the bake grew: Server's 0.17 s median room
+    opening and its patrol file's 1.6 MB.
 - **The codebase audit (#288)** (its pull request says each fix and its test): tested offline only. Left, each found and
   not changed: a draw trimmed slower than a bow's own (`trim.draw` above 1) never reaches full power, its ticks stopping
   at 60 before they are shared (no perk sets one yet); a status given again keeps the longer time but names the latest
@@ -158,12 +216,23 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   there; 366 TypeScript exports read only in their own file (knip). Its answers' new numbers (116 to 118) reach no
   tab open across its deploy until it reloads, as the protocol hashes no answer; `RoomHost`'s and `CompanyFinder`'s
   wiring of its fixes has no test, as neither object has one.
+- **The windows' motion (#293)**, tested offline only: the Journal's timers dim the Journal at once as they unfold
+  and lift the dimming at once as they fold, as that dimming stands beside their wrapper, not beside them
+  (`journalPage.ts`); laid beside the timers it would fade with them.
 - **A big fight's cost (#283)**: a player reported hangs in heavy combat. The page's blood, plates' sight, boom,
   footsteps and shot marks, and the room's foes, read every one of a patrol area's 15,600 to 29,500 boxes; they now
   read only those near (measured offline, natively: 24 foes on the Saltgrass Downs from 10.6 ms a tick to 0.9 ms).
   Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
   own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
   room that falls behind holds every player's snapshots back.
+- **Boarding after Black Flag (#295, merged and deployed on the owner's yes)**
+  ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
+  [[Boarded Decks as Claude Builds Them]]; an independent audit of its server, page and bible, each finding fixed):
+  tested offline only, and played through with the room's own brains in a scratch run. Not seen in a running game, on a
+  real GPU or in a deployed room: the flag flying on a struck ship and coming down when cut (for a page that joins later
+  too), the hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands
+  and no plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner
+  chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
   a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for
@@ -405,13 +474,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the ship (the trip takes the door's point already, `SeaBack`); pictures of the landfall offer, E's prompts and
   washing up, in the game itself.
 - **The sea**: the fleet room has no burst (`crates/protocol/src/fleet.rs` sends `boost: false`); no ship opens its
-  cabin yet, and the Tithe Ram has no ram bow ([[Hulls]]); quays, and the land a fight is fought over;
-  [[Pick - Sailing and Naval Combat]]'s step 3 still lists boarding and crew as waiting; merchantmen, bounties, public
-  events and fleets at sea ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). Before any gear has come a tier's
-  seas show open, the server still refusing them. Unexplained: one voyage in
-  contested water held a ship in sight 89 s; under a player's fire a Frigate lasts about 5% longer than a Sloop of its
-  rank. Ships start and stop at 60 m/s at once; a ship behind an island still wears its mark; a ship's aim moves with
-  the eye in uneven steps when the room's answers come unevenly.
+  cabin yet, and the Tithe Ram and the Fluyt wait on the owner's "Not yet" ([[Hulls]]); quays, and the land a fight is
+  fought over; merchantmen, bounties, public events and fleets at sea
+  ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). Before any gear has come a tier's seas show open, the server
+  still refusing them. Unexplained: one voyage in contested water held a ship in sight 89 s; under a player's fire a
+  Frigate lasts about 5% longer than a Sloop of its rank. Ships start and stop at 60 m/s at once; a ship behind an
+  island still wears its mark; a ship's aim moves with the eye in uneven steps when the room's answers come unevenly.
 - **The ships' manifest** (660 KB) is imported by the client and embedded whole by the room: load each deck on its own
   before more ships join. A change to the shared builder is checked by rebuilding each published ship and comparing
   its dry-run mesh hash with the manifest's.

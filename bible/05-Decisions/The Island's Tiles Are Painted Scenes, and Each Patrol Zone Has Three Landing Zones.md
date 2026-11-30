@@ -51,7 +51,9 @@ tiles' look and their text, and what a patrol zone's tile does; and it changes, 
 | Motion | The tiles rise into place one after another as the view opens; a lit tile steps up 2 px with a brass edge | One moment as the island opens; still under reduced motion |
 
 Its words are replaced in part by [[Each Region Has an Outposts Tile, Opening Its Procedural Outpost Slots]]: each
-tile's title, level and kind.
+tile's title, level and kind. Its painted vignettes are replaced by
+[[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]: each place's tile
+bears its kind's emblem.
 
 How it works: [[Interface]], "The island's tiles"; [[Game]], "Landings".
 

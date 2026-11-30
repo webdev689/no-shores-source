@@ -50,6 +50,7 @@ function fakeAudio(label: string) {
       start: () => undefined,
       stop: () => undefined,
       addEventListener: () => undefined,
+      setPeriodicWave: () => undefined,
     };
     for (const name of PARAMS) node[name] = param();
     for (const name of ['attack', 'release']) node[name] = param();
@@ -75,6 +76,7 @@ function fakeAudio(label: string) {
       copyToChannel: () => undefined,
       getChannelData: () => new Float32Array(length),
     }),
+    createPeriodicWave: () => ({}),
   };
   return { audio, nodes, out: make('out') };
 }

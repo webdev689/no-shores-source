@@ -66,16 +66,18 @@ fn an_encounters_first_clear_in_a_week_pays_a_legendary_breach_vestige_at_its_ti
 }
 
 #[test]
-fn the_last_encounter_pays_two_vestiges_and_the_banner_once_ever_and_marks_the_tier_won() {
+fn the_last_encounter_pays_two_vestiges_and_the_tiers_emblem_once_ever_and_marks_the_tier_won() {
     let mut character = Character::starting();
     assert!(!character.breach_won(&DROWNED_VALE, Tier::Normal));
     let paid = character.breach_cleared(&DROWNED_VALE, Tier::Normal, WEEK, LAST, &DICE);
     assert_eq!(paid.vestiges.len(), 2);
-    assert_eq!(paid.emblem.as_deref(), Some("drowned-vale"));
-    assert!(character.keeps_emblem("drowned-vale") && character.breach_won(&DROWNED_VALE, Tier::Normal));
+    assert_eq!(paid.emblem.as_deref(), Some("stewardfall"));
+    assert!(character.keeps_emblem("stewardfall") && character.breach_won(&DROWNED_VALE, Tier::Normal));
     assert_eq!(essence(&character), 4);
     let next_week = character.breach_cleared(&DROWNED_VALE, Tier::Normal, WEEK + 1, LAST, &DICE);
-    assert_eq!((next_week.vestiges.len(), next_week.emblem), (2, None), "the banner once");
+    assert_eq!((next_week.vestiges.len(), next_week.emblem), (2, None), "the emblem once");
+    let hard = character.breach_cleared(&DROWNED_VALE, Tier::Hard, WEEK + 1, LAST, &DICE);
+    assert_eq!(hard.emblem.as_deref(), Some("forged_in_the_vale"), "Hard's own");
 }
 
 #[test]

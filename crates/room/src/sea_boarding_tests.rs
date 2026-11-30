@@ -126,6 +126,7 @@ fn two_boarders_one_beaten_both_take_its_hold_when_its_crew_falls_and_both_step_
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
         foe.fighter.action = combat::Action::Dead { elapsed: 0 };
     }
+    sea.decks.boarded[0].room.take_deck();
     sea.tick();
     assert_eq!((floating_for(&sea, one).count(), floating_for(&sea, two).count()), (6, 6), "its hold for each");
     ticks(&mut sea, HOLD_TICKS as usize + 1);
@@ -161,6 +162,7 @@ fn a_hand_who_falls_on_a_deck_is_lost_from_its_sea_fights_count_which_the_fight_
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     let crew_before = sea.fights.hurts_of(player).expect("in its fight").0[2];
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
@@ -210,6 +212,7 @@ fn an_officer_who_joins_at_sea_while_its_player_fights_a_deck_never_shares_an_id
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
@@ -292,6 +295,7 @@ fn a_tithe_ships_deck_taken_tells_its_boarder_it_was_boarded() {
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
@@ -322,6 +326,7 @@ fn a_boarders_vestige_lying_on_the_deck_goes_to_their_mail_as_they_leave_the_sea
                     foe.fighter.action = combat::Action::Dead { elapsed: 0 };
                 }
             }
+            room.take_deck();
             sea.tick();
             ticks(&mut sea, HOLD_TICKS as usize + 1);
             assert!(!sea.on_deck(player), "stepped off");
@@ -350,6 +355,7 @@ fn a_ship_sunk_toward_a_bounty_while_its_player_fights_a_deck_is_still_counted_w
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
@@ -398,6 +404,7 @@ fn a_boarder_who_steps_off_is_sent_their_gear_from_the_sea_again() {
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
         foe.fighter.action = combat::Action::Dead { elapsed: 0 };
     }
+    sea.decks.boarded[0].room.take_deck();
     sea.tick();
     // Whatever the sea held to send them before is sent: only stepping off is left to send.
     sea.harbour.changed.clear();
@@ -478,6 +485,7 @@ fn a_boarder_back_aboard_finds_their_sails_set_as_they_left_them() {
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
         foe.fighter.action = combat::Action::Dead { elapsed: 0 };
     }
+    sea.decks.boarded[0].room.take_deck();
     sea.tick();
     sea.leave_deck(player).unwrap();
     assert_eq!(vessel_mut(&mut sea, player, PLAYER).ship.rung, 2, "set again as they come back aboard");
@@ -504,6 +512,7 @@ fn what_a_sinking_pays_a_player_fighting_on_a_deck_is_still_theirs_when_they_ste
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
@@ -544,6 +553,7 @@ fn a_ship_sunk_toward_a_guild_bounty_while_its_player_fights_a_deck_is_still_cou
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
@@ -573,8 +583,31 @@ fn a_sinking_paid_by_a_ship_risen_since_boarding_pays_the_boarder_too() {
             foe.fighter.action = combat::Action::Dead { elapsed: 0 };
         }
     }
+    room.take_deck();
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
     assert!(sea.harbour.characters[&player].xp > before, "three levels below her now, so she pays");
+}
+
+#[test]
+fn its_hold_waits_on_its_captain_and_its_colours_and_their_cut_is_in_each_view_of_its_fight() {
+    let (mut sea, player) = met(20.0, Rank::Minor);
+    strike(&mut sea, player);
+    let ship = sea.fights.of_mut(player).unwrap().1.ship;
+    vessel_mut(&mut sea, player, ship).ship.ahead = 0.0;
+    sea.board(player).unwrap();
+    for foe in sea.decks.boarded[0].room.foes.values_mut() {
+        foe.fighter.action = combat::Action::Dead { elapsed: 0 };
+    }
+    sea.tick();
+    assert_eq!(sea.decks()[0].room.captain_state(), crate::deck_goals::CAPTAIN_UP, "its captain up from below");
+    sea.tick();
+    assert_eq!(floating_for(&sea, player).count(), 0, "its hold shut while its captain stands");
+    let cut = |sea: &Sea| sea.fight_views().into_iter().find(|seen| seen.player == player).map(|seen| seen.cut);
+    assert_eq!(cut(&sea), Some(Vec::new()), "its colours fly");
+    sea.decks.boarded[0].room.take_deck();
+    sea.tick();
+    assert_eq!(cut(&sea), Some(vec![CAPTAIN]), "its view names it as cut, for any page that joins later");
+    assert_eq!(floating_for(&sea, player).count(), 6, "every goal met, its hold");
 }

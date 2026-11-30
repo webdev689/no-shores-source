@@ -47,8 +47,7 @@ composes a figure from them.
 
 - The forge viewer page and DFO's game code it runs on: the [[Test Ground]] takes its place.
 - The weapon-glow and depth stores the game kept for its own drawing, and the archives it recycles.
-- The horse's coats, tack and mount looks, and the held map's and the gathering tools' hands: nothing here uses them
-  yet.
+- The gathering tools' hands: nothing here uses them yet.
 
 ## Our version
 

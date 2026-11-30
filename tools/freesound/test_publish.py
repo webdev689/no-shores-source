@@ -2,8 +2,7 @@
 pick written whole with its credit, a cue of several written as its variations with each one's credit, DFO's own
 kept, and a cue no longer picked dropped; a download of some cues keeping the others as published; a pick already on
 R2 kept there, beside a new one sent, as a single pick becomes several; a cut cue of several published from each
-pick's own cut; and a music cue's root checked by its pattern. Nothing goes to R2: its door is stood in for by a
-counter.
+pick's own cut. Nothing goes to R2: its door is stood in for by a counter.
 
     python3 -I tools/freesound/test_publish.py"""
 import json
@@ -88,7 +87,7 @@ class Picks(unittest.TestCase):
         self.assertTrue(sounds['strides']['changes'].startswith('Cut to 0.5 s from 1 s in, made mono'))
 
 
-class RootsWithoutNumpy(unittest.TestCase):
+class PublishedBesideTheKept(unittest.TestCase):
     def test_a_download_of_some_cues_keeps_the_others_as_published_and_one_neither_read_nor_published_stops(self):
         cues = [{'id': 'one', 'picked': 11}, {'id': 'kept', 'picked': [21, 22]}]
         before = {'kept': {'keys': ['sounds/k21.mp3', 'sounds/k22.mp3'],
@@ -99,17 +98,6 @@ class RootsWithoutNumpy(unittest.TestCase):
         with self.assertRaises(SystemExit):
             published(cues, {'kept': dict(before['kept'], credits=[{'freesound': 21}])},
                       [pick('one', 11, 'picks/one.mp3')])
-
-    def test_a_music_cue_keeps_its_root(self):
-        self.assertEqual(publish.root_of('music.harp', {'root': 'C3-38'}), {'root': 'C3-38'})
-
-    def test_a_cue_with_no_root_gets_none(self):
-        self.assertEqual(publish.root_of('music.harp', {}), {})
-
-    def test_a_root_not_written_as_root_py_writes_it_stops_the_publish(self):
-        with self.assertRaises(SystemExit):
-            publish.root_of('music.harp', {'root': 'middle C'})
-
 
 if __name__ == '__main__':
     unittest.main()

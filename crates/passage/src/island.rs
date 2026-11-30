@@ -35,10 +35,17 @@ struct IslandFile {
 /// Every island's passages' file, by the island it lays.
 const FILES: [&str; 1] = [include_str!("../../../content/passages/saltmere.json")];
 
-fn read(text: &str) -> Result<Island, String> {
+pub(crate) fn read(text: &str) -> Result<Island, String> {
     let file: IslandFile = serde_json::from_str(text).map_err(|error| error.to_string())?;
     let (id, patrol, climate, mouths, spine) = (file.island, file.patrol, file.climate, file.mouths, file.spine);
     let places = file.places.into_iter().map(|(x, y, name)| ([x, y], name)).collect();
+    // The web's lanes lie across the spine's way, which two points apart give.
+    if spine.len() < 2 {
+        return Err(format!("{id}: a spine of two points at least"));
+    }
+    if spine.windows(2).any(|pair| pair[0][0] == pair[1][0] && pair[0][1] == pair[1][1]) {
+        return Err(format!("{id}: a spine point repeated"));
+    }
     Ok(Island { id, patrol, climate, mouths, places, spine })
 }
 

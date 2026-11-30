@@ -201,3 +201,27 @@ fn with_no_seal_the_boss_its_garrison_stood_is_awake_and_stands_alone() {
     assert_eq!((room.living_foes(), room.garrison[0].standing.len()), (standing, 1), "no second Boss");
     assert!(room.boss().is_some(), "awake");
 }
+
+#[test]
+fn a_seal_broken_and_an_elite_dungeon_cleared_count_toward_each_players_triumphs() {
+    let mut room = elite_room("krakens-grotto");
+    let player = hardy(&mut room);
+    assert!(room.own(player, "ada"), "a kept player, whose clear counts");
+    let mut encounters = room.encounters.take().expect("encounters");
+    let first = encounters.plan.seals[0].kind;
+    room.break_seal(&mut encounters, 0);
+    room.encounters = Some(encounters);
+    let progress = |room: &Room, id| gear::triumphs::progress_of(&room.players[&player].character, id);
+    assert_eq!(progress(&room, "every-rite"), 1, "a {first:?} broken");
+    assert_eq!(progress(&room, "seal-breaker"), 0, "at Normal");
+    unseal(&mut room);
+    let post = room.cache.expect("a cache").post;
+    for id in room.garrison[post].standing.clone() {
+        let found = room.foes.get_mut(&id).expect("standing");
+        (found.fighter.health, found.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
+    }
+    ticks(&mut room, 2);
+    assert_eq!(room.cache().map(|cache| cache[4]), Some(1.0), "open");
+    assert_eq!(progress(&room, "grotto-and-tomb"), 1, "the Kraken's Grotto, by its id");
+    assert_eq!(progress(&room, "below-the-waterline"), 0, "at Normal, not Elite");
+}

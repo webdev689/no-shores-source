@@ -5,7 +5,7 @@
 // bleed in to the moment it has bled away, so each hands over to the next under the bleed and none is cut; each swells
 // into its bleed. The song is laid at a beat a second, so a note's beat is its second in the reel. The story's theme
 // (D, A, B flat, A) runs through it and is heard whole, raised to D major, only over Overlook. Played once, through the
-// reel's own player (game/reels/reelSound.ts), on the Drowned Vale's recorded band and the reel's own harp and strings.
+// reel's own player (game/reels/reelSound.ts), on the Drowned Vale's synthesised band and the reel's harp and strings.
 
 import { BLEED_S } from '../../../cinema/plates/reel.ts';
 import { type Song, type TrackSpec, type Tune, type Writer, makeSong, midiNote, tune } from './score.ts';
@@ -30,7 +30,7 @@ export interface ScorePlan {
 export const SCORE_BLEED_S = BLEED_S;
 /** How far over the music's own level the score plays. */
 const SCORE_LEVEL = 2;
-/** How far each picture's section is lifted, dB: measured as the introduction plays on the recorded band, so each
+/** How far each picture's section is lifted, dB: measured as the introduction plays on its instruments, so each
  *  section stands level with its plate's sounds, the burning port and Overlook a few decibels over them. */
 export const SECTION_LIFT_DB: Readonly<Record<string, number>> = {
   expanse: -3,
@@ -54,7 +54,7 @@ const HARP: TrackSpec = {
   pan: 34,
   role: 'bed',
   voice: { release: 0.5 },
-  sample: { cue: 'music.harp', attack: 0.003, release: 0.5 },
+  synth: 'harp',
 };
 /** The second cello: the strings' inner voice moving under the lead, placed apart from it. */
 const STRINGS: TrackSpec = {
@@ -63,7 +63,7 @@ const STRINGS: TrackSpec = {
   pan: 84,
   role: 'bed',
   voice: { attack: 0.3, decay: 0.3, sustain: 0.85, release: 0.8, index: 1.2, idxDecay: 0.9, unison: 2, cents: 7 },
-  sample: { cue: 'music.cello', attack: 0.25, release: 0.8 },
+  synth: 'cello',
 };
 const SCORE_TRACKS = { ...TRACKS, harp: HARP, strings: STRINGS };
 type Track = keyof typeof SCORE_TRACKS;
@@ -84,11 +84,11 @@ const KIT = {
     taiko: VALE_KIT.drums.taiko,
     frame: VALE_KIT.drums.frame,
   },
-  samples: {
-    boom: VALE_KIT.samples.boom,
-    heart: VALE_KIT.samples.heart,
-    taiko: VALE_KIT.samples.taiko,
-    frame: VALE_KIT.samples.frame,
+  synths: {
+    boom: VALE_KIT.synths.boom,
+    heart: VALE_KIT.synths.heart,
+    taiko: VALE_KIT.synths.taiko,
+    frame: VALE_KIT.synths.frame,
   },
 } as const;
 

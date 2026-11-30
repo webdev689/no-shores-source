@@ -2,6 +2,7 @@
 // accounts' details): each piece they wear in its slot, their level, Defense and Prestige, the emblem they wear, and
 // the Art they wear at its level. What only its own player sees (XP, the next level's meter, Fruit of Dagon, their
 // bags and vault) stays empty, and nothing in it can be asked of a room.
+import { TITLES } from '../../plus/titles.ts';
 import type { Details } from '../../network/accounts.ts';
 import type { GearColumn, GearItem, GearState } from '../../network/gearMessages.ts';
 import { WORN } from '../../player/gear.ts';
@@ -43,6 +44,7 @@ export function inspectedGear(found: Details): GearState | null {
   }));
   const art = shown.art ?? 0;
   const emblem = EMBLEMS.findIndex((each) => each.id === shown.emblem);
+  const title = TITLES.findIndex((each) => each.id === shown.title);
   return {
     xp: 0n,
     level: shown.level,
@@ -62,6 +64,7 @@ export function inspectedGear(found: Details): GearState | null {
     nodes: [],
     wares: [],
     ...(emblem >= 0 && { emblem }),
+    ...(title >= 0 && { title }),
     ...(art !== 0 && { arts: { art, cores: [], anima: 0, tenets: [0, 0] as const } }),
     standing: {
       pledge: 0,

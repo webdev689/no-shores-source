@@ -5,7 +5,7 @@
 //! holds that place and else on one baked round it the first time, and again `STAND_AGAIN` after it fell while the goal
 //! is unmet.
 
-use crate::garrison::{Post, SPREAD, STAND_AGAIN, draws_of, gird_of, ground_middle, square_baking, square_of};
+use crate::garrison::{Post, SPREAD, STAND_AGAIN, draws_of, gird_of, ground_middle, square_of};
 use crate::players::Player;
 use crate::{Floor, PlayerId, Room};
 use ::foes::Rank;
@@ -171,6 +171,11 @@ impl Room {
     /// ms, so it is made a slice a tick (`navmesh::Baking`), the one under way stepped whichever place asks: none until
     /// it is whole, and none for another place meanwhile, which asks again on a later tick.
     pub(crate) fn ground_of(&mut self, place: &Place, reach: f64) -> Option<usize> {
+        self.ground_round(place, reach, crate::garrison::NODE_AROUND)
+    }
+
+    /// `ground_of`, its square baked `around` each way of the place's middle where one is baked.
+    pub(crate) fn ground_round(&mut self, place: &Place, reach: f64, around: f64) -> Option<usize> {
         let at = place.at;
         if let Some(had) = self.ground_had(at, reach) {
             return Some(had);
@@ -181,7 +186,19 @@ impl Room {
         self.quests.baked_at = Some(self.clock);
         let (floor, blocks) = (&self.floor, &self.blocks);
         let (_, _, baking) = self.quests.baking.get_or_insert_with(|| {
-            let (bounds, baking) = square_baking(floor, blocks, (at[0], at[1]));
+            let bounds = navmesh::Bounds {
+                min_x: at[0] - around,
+                min_y: at[1] - around,
+                max_x: at[0] + around,
+                max_y: at[1] + around,
+            };
+            let walked: Vec<movement::Block> = blocks
+                .iter()
+                .filter(|block| block.min_x < bounds.max_x && block.max_x > bounds.min_x)
+                .filter(|block| block.min_y < bounds.max_y && block.max_y > bounds.min_y)
+                .copied()
+                .collect();
+            let baking = crate::garrison::over(floor, &walked, bounds);
             (place.name.clone(), bounds, baking)
         });
         let mesh = baking.step(floor)?;

@@ -17,14 +17,14 @@ import { emblemOf } from '../../plus/emblemArt.ts';
 import { Holds } from '../gearHold.ts';
 import { INK, pressNode, sizesOf, words } from '../gearNodes.ts';
 import { bannerNode } from '../gearShell.ts';
-import { cardFloat } from '../gearWindow.ts';
+import { cardFloat } from '../gearCardFloat.ts';
 import type { MenuContext } from '../menuPage.ts';
 import { inspectedGear } from './inspectGear.ts';
 
 /** Inspect's Back press. */
 export const INSPECT_BACK = 'inspect-back';
 /** The window's most, and the room its header and footer take, in CSS pixels. */
-const WINDOW = { width: 1240, height: 860, around: 32, header: 72, footer: 56 } as const;
+const WINDOW = { width: 1240, height: 860, around: 32, header: 96, footer: 56 } as const;
 
 /** Who is inspected: their name, their details once the accounts answer (or why not), and the dress they wear here. */
 export interface Inspected {

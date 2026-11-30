@@ -16,7 +16,7 @@ import type { Interface } from '../../ui/ui.ts';
 import type { DungeonLayout } from '../dungeonLayout.ts';
 import type { Quest } from '../tasks.ts';
 import type { NodeInfo } from '../worldData.ts';
-import { NO_WAY_HERE, passageRoom, passageRoomName, runInstance, sharedRun } from '../rooms.ts';
+import { passageRoom, passageRoomName, runInstance, sharedRun } from '../rooms.ts';
 import type { IsleShown } from '../../islands/islePlan.ts';
 import type { Difficulty } from '../../heldmap/heldMap.ts';
 import type { LandSheet } from '../../heldmap/landSheet.ts';
@@ -27,7 +27,7 @@ import { enterZone, onwardOrBack } from './passageEnter.ts';
 import { MouthsCard } from './mouthsCard.ts';
 import { heldTarget, holdAt, homeSpot, onwardAt } from './passageReach.ts';
 import { WayBetween, type WayHost, type WayPlayed } from './wayBetween.ts';
-import { inSentence, lampPrompt, onwardSign, type OnwardSign, type Route } from './passageWords.ts';
+import { inSentence, lampPrompt, onwardSign, type OnwardSign, type Route, SHIFTED } from './passageWords.ts';
 import { zoneIsle, zoneLayout } from './passageZone.ts';
 import { type InZone, lampsLit, type Pieces, ZoneStood } from './zoneStood.ts';
 import type { ZoneFoe } from './passageWaypoint.ts';
@@ -145,11 +145,18 @@ export class PassageGame {
     this.letGo = !!seen?.holding && !this.useHeld;
     const held = holdAt(plan, x, y);
     const share = held && seen?.holding?.target === heldTarget(held) ? seen.holding.share : undefined;
+    // Its week's web turned: every ask but Home at a lamp lit is refused so, and none is offered.
+    const shifted = weekOf(this.host.now()) > zone.entry.week;
+    const lit = seen?.lampLit ?? false;
+    if (shifted && !(held && 'lamp' in held && lit))
+      return held || onwardAt(plan, x, y) !== null ? { words: SHIFTED, run: () => undefined, idle: true } : null;
     if (held && 'lamp' in held) {
-      const lit = seen?.lampLit ?? false;
       const cold = lampCold(gearOf(this.host.foot())?.athericBounties, zone.web.island, plan.zone.lamp ?? 0);
       const prompt = lampPrompt(lit, !lit && !(seen?.done ?? false), cold, plan.zone.onward.length > 0);
       if (lit) return { words: prompt.deed, under: prompt.under, run: () => this.home(ask) };
+      // Its fight done before they came, it waits for the next round's (`may_hold`).
+      if (!lit && (seen?.done ?? false) && !(seen?.open ?? false))
+        return { words: 'Done before you came', run: () => undefined, idle: true };
       if (prompt.under === 'Not while its guard stands')
         return { words: prompt.under, run: () => undefined, idle: true };
       const light = () => this.hold({ kind: ASKS.lightLamp }, ask);
@@ -158,7 +165,7 @@ export class PassageGame {
     // A dead lamp lit already is used no more: a mouth beside it is.
     if (held && 'kindle' in held && !(((seen?.lit ?? 0) >> held.kindle) & 1)) {
       const kindle = { kind: ASKS.kindle, column: held.kindle };
-      return { words: 'Light the dead lamp', run: () => this.hold(kindle, ask), held: share };
+      return { words: 'Kindle the dead lamp', run: () => this.hold(kindle, ask), held: share };
     }
     if (held && 'reliquary' in held && !(seen?.done ?? false)) {
       return { words: 'Open the reliquary', run: () => this.hold({ kind: ASKS.open }, ask), held: share };
@@ -195,7 +202,7 @@ export class PassageGame {
     const runs = this.host.land().layouts.find((layout) => layout.id === foot.node.id)?.runs;
     const door = runs?.find((each) => each.name === web.mouths[mouth]?.run)?.door;
     const asked = { kind: ASKS.beginDive, column: mouth, slot: route === 'public' ? 0 : 1, node: lamp ?? 0 };
-    this.asks.ask(foot, asked, (dive) => this.onward(dive, foot.node, { plan, mouth: door }));
+    this.asks.ask(foot, asked, (dive) => this.onward(dive, foot.node, { plan, week: web.week, mouth: door }));
   }
 
   /** Zone `number` of `island`'s web in `week` laid, or null with the player told why: a way is asked of the room only
@@ -216,7 +223,7 @@ export class PassageGame {
     if (!foot || !entry) return;
     const plan = this.laidOrTold(entry.island, entry.week, entry.plan.zone.onward[mouth]);
     if (!plan) return;
-    const laid = { plan, mouth: entry.plan.sites.onward[mouth]?.at };
+    const laid = { plan, week: entry.week, mouth: entry.plan.sites.onward[mouth]?.at };
     this.asks.ask(foot, { kind: ASKS.goOn, column: mouth }, (dive) => this.onward(dive, entry.patrol, laid), ask);
   }
 
@@ -234,17 +241,19 @@ export class PassageGame {
   }
 
   /** Into the zone the dive is in now, the way played from the patrol zone or the zone left: `laid` is the zone laid
-   *  before the ask, and the mouth walked into, in the frame the player stands in. */
+   *  before the ask and its week, and the mouth walked into, in the frame the player stands in. */
   private onward(
     dive: DiveState<GearItem> | null,
     patrol: NodeInfo,
-    laid: { readonly plan: PassagePlan; readonly mouth?: readonly [number, number] },
+    laid: { readonly plan: PassagePlan; readonly week: number; readonly mouth?: readonly [number, number] },
   ): void {
     if (!dive || !this.door) return;
     const web = this.webOf(dive.island, dive.week);
     let plan: PassagePlan | null = laid.plan;
     try {
-      if (laid.plan.zone.number !== dive.zone) plan = this.door.plan(dive.island, dive.week, dive.zone);
+      // The dive's own zone of its own week: at the week's turn the page's clock and the room's may differ.
+      if (laid.plan.zone.number !== dive.zone || laid.week !== dive.week)
+        plan = this.door.plan(dive.island, dive.week, dive.zone);
     } catch (error) {
       console.warn(`zone ${dive.zone} of the passages of ${dive.island} in week ${dive.week} does not lay:`, error);
       plan = null;
@@ -275,12 +284,12 @@ export class PassageGame {
       };
       const isle = heights && zoneIsle(plan, heights);
       const warmed = isle && this.host.isles.warm(isle);
-      const wentOn = await onwardOrBack(
+      const why = await onwardOrBack(
         () => this.standIn({ web, entry, isle, passed }),
         left && (() => this.standIn(left)),
       );
       // Back in the zone left, the player is told why in the zone gone to's own words.
-      if (!wentOn) this.host.tell(NO_WAY_HERE);
+      if (why !== null) this.host.tell(why);
       await warmed;
     };
     const happening = { kind: 'onward', node: passageRoomName(dive.island, dive.week, dive.zone) } as const;
@@ -288,6 +297,12 @@ export class PassageGame {
     const more = { place, back: left ? patrol : undefined, mouth: laid.mouth, open: plan.ground.kind === 'open' };
     this.pass(happening, web, come, zone.at, work, more);
   }
+
+  /** The zone stood in joined again, as a way out of it that failed takes the player back; none outside one. */
+  readonly rejoin = (): (() => Promise<void>) | null => {
+    const zone = this.stood.zone;
+    return zone && this.host.foot()?.node.id === zone.entry.room ? () => this.standIn(zone) : null;
+  };
 
   /** Joins the zone `zone` stands for and stands the player there, its dungeon shown under ground. */
   private async standIn(zone: InZone): Promise<void> {

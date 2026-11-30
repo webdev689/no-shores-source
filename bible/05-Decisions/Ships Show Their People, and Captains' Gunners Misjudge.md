@@ -10,7 +10,8 @@ status: in force
 ## What it settles
 
 - Every other ship carries its crew on deck and its captain, seen as the player's own hands are.
-- Captains' ships hit less often: a Minor's balls 14 to 33 times in a hundred, a Boss's about 56.
+- Captains' ships hit less often. Claude's numbers, not the owner's: a Minor's balls 14 to 33 times in a hundred, a
+  Boss's about 56.
 
 ## Claude's calls
 
@@ -31,3 +32,6 @@ status: in force
 Links: [[Naval Combat]], [[Game]], [[Crew]].
 
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: every hostile ship's people are the Grey Tithe's.
+
+Replaced in part by [[Boarded Decks as Claude Builds Them]]: a ship that may be boarded keeps its captain below once
+struck.

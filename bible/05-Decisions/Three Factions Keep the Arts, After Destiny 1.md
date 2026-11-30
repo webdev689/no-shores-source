@@ -37,3 +37,6 @@ status: in force
 - **Destiny 1's factions are the reference.**
 - The numbers and everything else left open are Claude's, the owner's to change:
   [[Factions and Vendors as Claude Shapes Them]].
+
+Replaces in part [[Arts and Loadouts as Claude Shapes Them]]: a fragment is set only once owned, had by rising the Art
+at its faction or bought there.

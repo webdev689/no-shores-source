@@ -2,6 +2,7 @@
 type: decision
 date: 2026-11-22
 status: replaced
+replaced_by: "[[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]"
 ---
 # Elder Maren Hale Walks at Three Quarters of a Player's Pace
 

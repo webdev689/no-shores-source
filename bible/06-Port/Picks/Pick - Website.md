@@ -1,9 +1,9 @@
 ---
 type: pick
-area: Presentation
+area: Presentation and Tooling
 verdict: Cut
 effort: M
-status: approved
+status: ported
 dfo_paths:
   - website.df.source (its own repository), branches main and bot-panel
 dfo_commit: 375ba209 (main), 4d2863b2 (bot-panel)

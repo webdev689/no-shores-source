@@ -10,6 +10,7 @@ How a pick comes over depends on where it lands ([[TypeScript and Rust]]):
 - **GPU code**: rewritten for WebGPU and WGSL, with DFO's WebGL2 code as the specification ([[WebGPU Only]]). DFO
   stores a picture bottom row first and No Shores top row first, so a v ported from DFO's UVs comes out flipped.
 - **Server and rules code**: rebuilt in Rust, with DFO's version as the specification.
+
 What may come is in the [[Pick List]]; why we draw on DFO at all is [[Built From What DFO Taught Us]].
 DFO's source is the repository `Lattymoy/dfo-online-source`: a cloud session attaches it and clones it shallow,
 read-only, beside this one.

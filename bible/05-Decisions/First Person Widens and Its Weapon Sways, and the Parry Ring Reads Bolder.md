@@ -27,6 +27,8 @@ status: in force
   views.
 - Its rings are bold, with a dark edge, larger, and a gold band on the fixed ring shows the parry window.
 - The blow's direction on the ring and a new iron mark were offered and not chosen.
+- Claude's numbers and choices, not the owner's: the 65°, the 1.5 m, the ring round the head, its larger size and the
+  band's gold.
 
 ## Claude's calls
 

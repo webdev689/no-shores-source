@@ -7,6 +7,7 @@
 
 import { chordAt, keys, measured, progression, runsOf } from './craft.ts';
 import { type KitDrum, type Song, type TrackSpec, lay, makeSong } from './score.ts';
+import type { Instrument } from './voices.ts';
 
 /** The parts a section may play. */
 export type Part = 'pad' | 'bass' | 'arp' | 'lead' | 'counter' | 'drums';
@@ -46,6 +47,8 @@ export interface Pulse {
 export interface CalmKit<D extends string> {
   readonly keys: Readonly<Record<D, number>>;
   readonly drums: Readonly<Record<string, KitDrum>>;
+  /** The drums played on an instrument of the synthesiser's own. */
+  readonly synths?: Partial<Readonly<Record<D, Instrument>>>;
   readonly bar: readonly (readonly [D, number, number])[];
 }
 
@@ -59,6 +62,8 @@ export interface CalmSpec<C extends string, D extends string> {
   readonly arp: Ostinato;
   readonly bass: Pulse;
   readonly kit: CalmKit<D>;
+  /** How loud it plays over the music's own level, where not as loud as Saltmere's old theme. */
+  readonly level?: number;
 }
 
 /** The instruments the calm pieces draw on, each with its own voice: soft, warm and low, none that rings. */
@@ -194,9 +199,10 @@ export function calmPiece<C extends string, D extends string>(spec: CalmSpec<C, 
         drums: Object.fromEntries(
           Object.keys(spec.kit.keys).map((drum) => [drum, spec.kit.drums[drum] ?? {}]),
         ) as Partial<Record<D, KitDrum>>,
+        ...(spec.kit.synths && { synths: spec.kit.synths }),
       },
-      // As loud as Saltmere's old theme, about 3.7 dB under a fight.
-      level: 2,
+      // As loud as Saltmere's old theme, about 3.7 dB under a fight, unless it says.
+      level: spec.level ?? 2,
       press: PRESS,
       edge: { wrap: false, clip: true, hold: true, restrike: true },
     },

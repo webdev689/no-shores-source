@@ -54,7 +54,15 @@ test('a room welcomes players, takes the inputs a browser writes in order, and i
   const [first, second] = [room.join(), room.join()];
   // The room speaks the protocol the page was built from: the same schema's hash.
   const protocol = PROTOCOL;
-  const plate = (player: number, more = {}) => ({ player, name: '', level: 1, menu: false, tag: '', ...more });
+  const plate = (player: number, more = {}) => ({
+    player,
+    name: '',
+    level: 1,
+    menu: false,
+    tag: '',
+    title: '',
+    ...more,
+  });
   assert.deepEqual(readFromRoom(room.joined(first)), {
     kind: 'joined',
     player: first,
@@ -215,7 +223,7 @@ test('a node’s room warns a player past its edge, kills them 60 m out, and res
   assert.equal(room.openNode(text), true);
   const [first, second] = [room.join(), room.join()];
   const node = { id: 'glade', bounds: [-150, -150, 150, 150] };
-  const plate = (player: number) => ({ player, name: '', level: 1, menu: false, tag: '' });
+  const plate = (player: number) => ({ player, name: '', level: 1, menu: false, tag: '', title: '' });
   assert.deepEqual(readFromRoom(room.joined(first)), {
     kind: 'joined',
     player: first,

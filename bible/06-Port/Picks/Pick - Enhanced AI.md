@@ -1,9 +1,9 @@
 ---
 type: pick
-area: Engine and World, Gameplay
+area: Engine and World
 verdict: Clean navmesh; Cut tactics, blows and motor
 effort: L
-status: approved
+status: ported
 dfo_paths:
   - src/ai/nav/navmesh.js
   - src/ai/nav/navBake.js

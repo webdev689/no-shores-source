@@ -24,6 +24,7 @@ mod course;
 pub mod crew;
 pub mod deck;
 mod deck_fight;
+pub mod deck_goals;
 mod drops;
 mod dungeon_bake;
 mod dungeon_gaps;
@@ -249,6 +250,8 @@ pub struct Room {
     /// dungeon's, else the world's (`gear::Source`).
     pub(crate) source: gear::Source,
     pub(crate) ashore: companions::Ashore,
+    /// A boarded deck's goals: its crew, colours and captain (`deck_goals.rs`); none in any other room.
+    pub(crate) goals: Option<deck_goals::Goals>,
     pub(crate) isle: Option<island::Isle>,
     /// A mission's, a dungeon's or a world boss's garrison's clear (`clears.rs`).
     pub(crate) clearing: Option<clears::Clearing>,
@@ -355,6 +358,7 @@ impl Room {
             landing_struck: BTreeSet::new(),
             island: None,
             ashore: companions::Ashore::default(),
+            goals: None,
             isle: None,
             clearing: None,
             facing: core::f64::consts::PI,
@@ -500,6 +504,7 @@ impl Room {
         self.keep_gathering();
         self.keep_finds();
         self.keep_opening();
+        self.keep_deck_goals();
         self.keep_companions();
         self.step_foes();
         self.keep_on_course();

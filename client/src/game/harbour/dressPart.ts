@@ -15,7 +15,7 @@ import { headingNode } from '../menuPages.ts';
 import { type DressTile, SHIPYARD, calledOf, dressRows } from './harbourModel.ts';
 
 /** Each part's heading. */
-const PART_NAMES: Readonly<Record<DressPart, string>> = {
+export const PART_NAMES: Readonly<Record<DressPart, string>> = {
   paint: 'Hull paint',
   stripe: 'Stripe',
   canvas: 'Canvas',
@@ -32,7 +32,7 @@ const FIRST_FLAG = SHIP_PARTS.length;
 
 /** What a swatch shows: a flag's own picture; else its colour, a canvas's second colour on half of it, and the
  *  painter's own timber or canvas for one as built. */
-function swatchOf(tile: DressTile, emblem: number): Node {
+export function swatchOf(tile: Pick<DressTile, 'entry' | 'number'>, emblem: number): Node {
   const { entry } = tile;
   if (entry.part === 'flag') {
     const layer = paintedOf([0, 0, 0, tile.number], emblem).flagLayer;

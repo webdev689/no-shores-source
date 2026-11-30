@@ -3,7 +3,7 @@
 //! (`court.rs`). Each seal's rules are in `seals.rs`. A wipe at Abyss keeps the broken seals and starts the Court over;
 //! leaving and coming back keeps everything, since it is the room's. Where pieces stand is `encounter_plan.rs`'s.
 
-use crate::encounter_plan::EncounterPlan;
+use crate::encounter_plan::{EncounterPlan, SealKind};
 use crate::garrison::{DUNGEON, Post, draws_of, gird_of, index};
 use crate::{EventKind, PlayerId, Room};
 use ::foes::Rank;
@@ -257,9 +257,20 @@ impl Room {
         self.keep_court();
     }
 
-    /// A seal broken: every player is told how many are broken now.
+    /// A seal broken: every player is told how many are broken now, and it counts toward each one's triumphs.
     pub(crate) fn break_seal(&mut self, encounters: &mut Encounters, seal: usize) {
         encounters.seals[seal].state = SealState::Broken;
+        let kind = match encounters.plan.seals[seal].kind {
+            SealKind::Litany => "litany",
+            SealKind::Weighing => "weighing",
+            SealKind::Ascent => "ascent",
+            SealKind::Holdfast => "holdfast",
+        };
+        let fields = [("seal", kind), ("tier", self.difficulty.name())];
+        for found in self.players.values_mut() {
+            found.character.count(&gear::triumphs::Moment::new("seal", &fields));
+            found.gear_changed = true;
+        }
         let broken = encounters.seals.iter().filter(|seal| seal.state == SealState::Broken).count();
         self.tell_all(EventKind::SealBroken, broken as f64);
     }
