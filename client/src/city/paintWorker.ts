@@ -12,8 +12,8 @@ export type PaintJob = {
   readonly uses: readonly PictureUse[];
   /** A factor each channel is painted at, or none. */
   readonly tint: readonly [number, number, number] | null;
-  /** Painted as a surface's detail about its mean (`asDetail`). */
-  readonly detail?: boolean;
+  /** Painted as a surface's detail about its mean (`asDetail`), its own hues kept or its light alone. */
+  readonly detail?: 'colour' | 'grey';
 };
 
 /** A painted layer's levels, or none where nothing could be painted. */
@@ -37,9 +37,10 @@ scope.addEventListener('message', (event) => {
     for (let texel = 0; texel < picture.rgba.length; texel += 4)
       for (let channel = 0; channel < 3; channel++)
         picture.rgba[texel + channel] = Math.min(255, Math.round(picture.rgba[texel + channel] * tint[channel]));
-  if (picture && detail) asDetail(picture.rgba);
-  // A prop's picture painted too even to read (a mound's grass, a shelf's timber) is lifted, its colour kept.
-  else if (picture && named.has('prop')) liftFaint(picture.rgba);
+  if (picture && detail) asDetail(picture.rgba, detail === 'grey');
+  // A prop's picture painted too even to read (a mound's grass, a shelf's timber) is lifted, its colour kept; a
+  // swatch is its surface already.
+  else if (picture && archive > 1 && named.has('prop')) liftFaint(picture.rgba);
   // A window's panes clear in its alpha, for an open building's to be seen through (pictures.ts CLEAR_GLASS).
   picture?.glass?.forEach((pane, texel) => pane && (picture.rgba[texel * 4 + 3] = 0));
   const levels = picture ? levelsOf(resampled(picture.rgba, picture.width, picture.height), LAYER_SIZE) : null;

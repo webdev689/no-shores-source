@@ -18,9 +18,9 @@ const keyOf = (picture: {
   record: number;
   uses: readonly string[];
   tint: readonly number[] | null;
-  detail?: boolean;
+  detail?: string;
 }): string =>
-  `${picture.archive}.${picture.record}:${picture.uses.join(',')}*${picture.tint?.join(',') ?? ''}${picture.detail ? '~' : ''}`;
+  `${picture.archive}.${picture.record}:${picture.uses.join(',')}*${picture.tint?.join(',') ?? ''}${picture.detail ? `~${picture.detail}` : ''}`;
 
 /** What painting has done so far: layers painted of all, and the slowest and total time a picture took. */
 export type PaintProgress = { painted: number; total: number; slowestMs: number; totalMs: number; doneAt: number };

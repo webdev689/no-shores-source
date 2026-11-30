@@ -110,6 +110,8 @@ weave, wax, clay, bark, rope (1321.3), ashlar (109.1), rubble, grass and earth (
 trowelled plaster (126.1), flagstones (324.2), shingles (369.3) and leaves (89.0). Each is painted as a detail: every
 channel over its own mean, laid about a middle grey, so a prop drawn in its own colour times the detail keeps that
 colour and gains the surface; one whose texels stray less than a fifth from its mean is lifted to a fifth (`asDetail`).
+The ashlar, rubble, plaster and flagstones keep their light alone, every channel alike, so a stone's own flecks never
+stain what wears it. Cloth and rope are laid four times finer than a forged prop's pictures, wax, clay and gilt twice.
 Every cloth's dye wears the one weave. What wears them, and where a mesh has no uv how each is laid, is in [[Modules]],
 [[Island Drawing]], [[Cities]] and [[Dungeons]]. A forged prop's plain swatch (archive 0 or 1, one palette colour) is
 painted by the city's workers as the surface its colour reads as, a brown as boards, a light grey as ashlar, a dark

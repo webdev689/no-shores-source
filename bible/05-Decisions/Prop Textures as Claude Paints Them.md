@@ -11,7 +11,7 @@ is in [[Procedural Textures]] ("The props' surfaces").
 
 | Call | Choice |
 |---|---|
-| What a prop keeps | Its colour. A surface is painted as a detail about its mean, so each prop keeps the hue it was drawn in and gains only its material's grain, boards, rust and weave |
+| What a prop keeps | Its colour. A surface is painted as a detail about its mean, so each prop keeps the hue it was drawn in and gains only its material's grain, boards, rust and weave. The stones and the plaster keep only their light: their pictures' lavender flecks blotched a plastered wall pink |
 | One set of surfaces | Seventeen pictures every place shares: boards, wrought iron, gilt brass, bone, a plain weave, wax, fired clay, bark, rope, ashlar, rubble, grass, earth, plaster, flagstones, shingles and leaves. One weave under every cloth's dye, so no dye costs a picture |
 | New pictures | Six of the game's own, in archive 1025: wrought iron (hammered facets, pits weeping rust), bone (its grain and pores, yellowed in patches), an undyed plain weave, wax (clouded, with drip runs), fired clay (wheel rings, grit, crazing) and bark (ridges and forked furrows). The rest are pictures already painted: boards 171.3, the dressing's gilt and rope, ashlar 109.1, the ground's stone, grass and earth, trowelled plaster 126.1, flagstones 324.2, shingles 369.3 and leaves 89.0 |
 | How fine | As a forged prop wears its pictures, 40 texels a metre; cloth and rope four times finer, so a thread or a strand is a few millimetres, and wax, clay and gilt twice, the size of a candle, a pot or a trim |

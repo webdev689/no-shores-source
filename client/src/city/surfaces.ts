@@ -2,11 +2,18 @@
 // own (the events' and outposts' props, the islands' modules, the city's and the dungeons' plain colours). Each is
 // painted as a detail about 1 (`asDetail`), its own colour taken out, so a prop keeps the colour it is drawn in and
 // gains its material's surface. One array serves every place, painted once, off the page's thread.
-import type { Gpu } from '../gpu.ts';
+import { type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { pictureSize } from '../textures/picture.ts';
 import { CityPainter } from './painter.ts';
 import type { BookPicture } from './pictures.ts';
-import { DETAIL_MIDDLE, SURFACE_NAMES, SURFACES, surfaceLayer, surfaceWgsl } from '../textures/surfaceList.ts';
+import {
+  DETAIL_MIDDLE,
+  GREY_SURFACES,
+  SURFACE_NAMES,
+  SURFACES,
+  surfaceLayer,
+  surfaceWgsl,
+} from '../textures/surfaceList.ts';
 
 export { type SurfaceName, SURFACE_NAMES, SURFACES, surfaceLayer, surfaceWgsl } from '../textures/surfaceList.ts';
 
@@ -23,7 +30,7 @@ export const SURFACE_PICTURES: readonly BookPicture[] = SURFACE_NAMES.map((name)
     uses: ['prop'],
     tint: null,
     guess: [middle, middle, middle],
-    detail: true,
+    detail: GREY_SURFACES.has(name) ? 'grey' : 'colour',
   };
 });
 
@@ -56,6 +63,20 @@ export function surfaceBindings(gpu: Gpu): GPUBindGroupEntry[] {
   ];
 }
 
+/** One layer of one texel, a detail of 1. */
+function greyLayer(gpu: Gpu): GPUTextureView {
+  const texture = gpu.device.createTexture({
+    size: [1, 1, 1],
+    format: 'rgba8unorm',
+    usage: TEXTURE_USAGE.textureBinding | TEXTURE_USAGE.copyDestination,
+  });
+  const grey = Uint8Array.of(DETAIL_MIDDLE, DETAIL_MIDDLE, DETAIL_MIDDLE, 255);
+  gpu.device.queue.writeTexture({ texture }, grey, { bytesPerRow: 4, rowsPerImage: 1 }, [1, 1, 1]);
+  return texture.createView({ dimension: '2d-array' });
+}
+
+const SURFACE_BOOK = { pictures: SURFACE_PICTURES };
+
 /** Each device's surfaces: the array, painted once, and its sampler. */
 const made = new WeakMap<GPUDevice, { readonly view: GPUTextureView; readonly sampler: GPUSampler }>();
 
@@ -63,9 +84,9 @@ const made = new WeakMap<GPUDevice, { readonly view: GPUTextureView; readonly sa
 export function surfacesOf(gpu: Gpu): { readonly view: GPUTextureView; readonly sampler: GPUSampler } {
   const known = made.get(gpu.device);
   if (known) return known;
-  // Where no worker can paint them (Node, under test), they stay grey: each prop its colour alone.
-  const pictures = typeof Worker === 'undefined' ? [] : SURFACE_PICTURES;
-  const painter = new CityPainter(gpu, { pictures }, () => undefined);
+  // Where no worker can paint them (Node, under test), one grey layer stands for them all: each prop its colour alone.
+  const view =
+    typeof Worker === 'undefined' ? greyLayer(gpu) : new CityPainter(gpu, SURFACE_BOOK, () => undefined).view;
   const sampler = gpu.device.createSampler({
     addressModeU: 'repeat',
     addressModeV: 'repeat',
@@ -73,7 +94,7 @@ export function surfacesOf(gpu: Gpu): { readonly view: GPUTextureView; readonly 
     minFilter: 'linear',
     mipmapFilter: 'linear',
   });
-  const surfaces = { view: painter.view, sampler };
+  const surfaces = { view, sampler };
   made.set(gpu.device, surfaces);
   return surfaces;
 }

@@ -168,8 +168,9 @@ export type BookPicture = {
   readonly uses: readonly PictureUse[];
   readonly tint: Tint | null;
   readonly guess: readonly [number, number, number];
-  /** Painted as a surface's detail about its mean (`asDetail`), for a prop to tint, not as its own colour. */
-  readonly detail?: boolean;
+  /** Painted as a surface's detail about its mean (`asDetail`), for a prop to tint, not as its own colour: keeping
+   *  its own hues ('colour'), or its light alone ('grey'). */
+  readonly detail?: 'colour' | 'grey';
 };
 
 export type PictureBook = {

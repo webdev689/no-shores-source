@@ -60,8 +60,11 @@ test('every surface, painted and made a detail, keeps its mean as the prop’s c
       new Map([[`${picture.archive}.${picture.record}`, new Set(picture.uses)]]),
     );
     assert.ok(painted, `${name} is painted`);
-    asDetail(painted.rgba);
+    asDetail(painted.rgba, picture.detail === 'grey');
     const texels = painted.width * painted.height;
+    if (picture.detail === 'grey')
+      for (let texel = 0; texel < texels; texel++)
+        assert.ok(painted.rgba[texel * 4] === painted.rgba[texel * 4 + 2], `${name} keeps its light alone, no hue`);
     let spread = 0;
     for (let channel = 0; channel < 3; channel++) {
       let sum = 0;
