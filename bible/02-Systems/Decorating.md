@@ -69,6 +69,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   refused refuses the batch with nothing changed. Discard puts the draft back as the space stands. Each time the host
   says how the space stands (after a Confirm, another's change or a rejoin), the draft's own changes not yet kept
   stand on it; a piece it moved that the space no longer holds is dropped.
+- **Unique furniture and the furniture vendor**: decided, not yet built
+  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]).
 - **Furniture owned.** A character keeps furniture by its catalogue id, 99 of a piece at most. A piece owned is
   placed at no cost and goes back to its owner when taken down; a copy is bought. A find of furniture is one piece as
   fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`. No chest gives one yet: a
