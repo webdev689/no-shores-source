@@ -61,31 +61,33 @@ STYLE = {
     # after Skyrim's. A cap may be shaved (`shave`: a strip over the top, the crown alone, or one side below the
     # parting), and raised in knots (`knots`: each a dome at a point of the head as built, its radius and height) or in
     # a braid wound round it (`ring`: its height at the brow and at the back, how high and wide it stands, its twists)
-    'topknot': {'cap': (0.008, 0.003), 'shave': ('crown', 1.72), 'knots': [((0.0, 0.005, 1.775), 0.028, 0.042)]},
+    'topknot': {'cap': (0.008, 0.003), 'shave': ('crown', 1.72),
+                'knots': [((0.0, 0.01, 1.775), 0.028, 0.044), ((0.0, 0.045, 1.752), 0.018, 0.03)]},
     'warrior': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012},
-                'tails': [{'z': 1.672, 'at': a, 'length': 0.17, 'girth': (0.013, 0.009), 'braid': 1.0, 'kick': 0.008}
-                          for a in (2.35, -2.35)]},
-    'crest': {'cap': (0.045, 0.012), 'shave': ('strip', 0.032)},
-    'crown': {'cap': (0.004, 0.002), 'ring': (1.735, 1.69, 0.022, 0.009, 9)},
-    'bun': {'cap': (0.006, 0.0025), 'knots': [((0.0, 0.062, 1.66), 0.034, 0.048)]},
+                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.016, 0.011), 'braid': 1.0, 'kick': 0.012}
+                          for a in (2.45, -2.45)]},
+    'crest': {'cap': (0.05, 0.012), 'shave': ('strip', 0.036)},
+    'crown': {'cap': (0.004, 0.002), 'ring': (1.735, 1.69, 0.024, 0.009, 9)},
+    'bun': {'cap': (0.006, 0.0025), 'knots': [((0.0, 0.058, 1.675), 0.036, 0.05)]},
     'sidebraid': {'cap': (0.006, 0.0025), 'shave': ('side', 0.025, 1.75),
                   'tails': [{'z': 1.655, 'at': 0.0, 'length': 0.42, 'girth': (0.017, 0.008), 'braid': 1.0,
                              'kick': 0.025}]},
-    'ponytail': {'cap': (0.009, 0.003), 'tails': [{'z': 1.755, 'at': 0.0, 'length': 0.27, 'girth': (0.02, 0.009),
-                                                   'braid': 0.0, 'kick': 0.035}]},
+    'ponytail': {'cap': (0.009, 0.003), 'tails': [{'z': 1.765, 'at': 0.0, 'length': 0.27, 'girth': (0.022, 0.01),
+                                                   'braid': 0.0, 'kick': 0.05}]},
 }
 # a style shaved on one side is drawn again shaved on the other (`<layer>_l`), for the views drawn mirrored
 TWINNED = ('sidebraid',)
 # a man's facial hair and every body's brows (`beard_<style>`, `brows_<shape>`), cut from the face's own skin and placed
 # off the head's own nose, as a helm's painted face is: each a band across the face, its sides' reach from the middle
 # and its lower and upper edges each (height over the nose's tip, its rise across, and its rise past a kink), cut in
-# the shader where the face's mesh is too coarse to draw it (`drawn`), and how far out it stands
+# the shader where the face's mesh is too coarse to draw it (`drawn`); or a beard's whole lower face up to its `top`
+# over the nose's tip, rising toward the ears, standing out farther at the `chin`; and how far out each stands
 EYE = 0.034   # the eyes over the nose's tip (layers.py `painted_face`)
 FACE = {
-    'beard_stubble': {'push': 0.0012, 'shade': 0.65},   # a shadow: on the colour's darker steps
-    'beard_moustache': {'x': (0.0, 0.036), 'lo': (-0.03, 0.0, -1.0, 0.02), 'hi': (-0.007, 0.0, 0.0, 0.0),
+    'beard_stubble': {'push': 0.0012, 'shade': 0.75, 'top': -0.016},   # a shadow: on the colour's darker steps
+    'beard_moustache': {'x': (0.0, 0.036), 'lo': (-0.03, 0.0, -1.3, 0.02), 'hi': (-0.007, 0.0, 0.0, 0.0),
                         'push': 0.005, 'drawn': True},
-    'beard_full': {'push': 0.005, 'chin': 0.007},
+    'beard_full': {'push': 0.006, 'chin': 0.012, 'top': -0.004},
     'brows_thin': {'x': (0.008, 0.054), 'lo': (EYE + 0.012, 0.0, 0.0, 0.0), 'hi': (EYE + 0.022, 0.0, 0.0, 0.0),
                    'push': 0.003, 'drawn': True},
     'brows_thick': {'x': (0.008, 0.056), 'lo': (EYE + 0.008, 0.0, 0.0, 0.0), 'hi': (EYE + 0.028, 0.0, 0.0, 0.0),
@@ -173,7 +175,7 @@ def cap_of(p, style, twin=False):
         level = np.interp(p[:, 1], [-0.12, 0.06], [brow, back])   # from the brow back to the crown's back
         d = (p[:, 2] - level) / w
         turn = np.arctan2(x, p[:, 1] - CRANIUM[1])
-        push = push + h * np.exp(-d * d) * (0.7 + 0.3 * np.cos(twists * turn) ** 2)
+        push = push + h * np.exp(-d * d) * (0.82 + 0.18 * np.cos(twists * turn) ** 2)
     return on, push
 
 
@@ -202,7 +204,7 @@ def face_of(p, skull, name, eye=EYE):
         on = (skull & (y < 0.08) & (x > f['x'][0] - more) & (x < f['x'][1] + more)
               & (z > edge(f['lo'], x) + lift - more) & (z < edge(f['hi'], x) + lift + more))
         return on, np.full(len(p), f['push'])
-    on = skull & (y < 0.11) & (z < -0.006 + 0.3 * np.clip(x - 0.022, 0.0, None))
+    on = skull & (y < 0.11) & (z < f['top'] + 0.3 * np.clip(x - 0.022, 0.0, None))
     chin = np.exp(-((x / 0.03) ** 2 + ((z + 0.065) / 0.025) ** 2))
     return on, f['push'] + f.get('chin', 0.0) * chin
 
