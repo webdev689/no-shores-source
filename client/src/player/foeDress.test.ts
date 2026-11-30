@@ -15,7 +15,7 @@ const roster = rosterOf(
 );
 
 test("every type in the rules' roster is dressed, holding the roster's own weapons drawn, in the forge's dyes", () => {
-  assert.equal(roster.length, 48);
+  assert.equal(roster.length, 49);
   for (const type of roster) {
     const dress = foeDress(type);
     // A Breach's Bell stands as its crystal alone, drawn where it stands: no figure.
@@ -101,4 +101,28 @@ test('each post ashore wears its own clothes, so a Gunner and a Lookout fighting
   assert.equal(new Set(looks).size, 5, 'no two posts alike');
   assert.notEqual(looks[1], looks[4], 'the Gunner and the Lookout apart');
   assert.equal(officerDress(archer, 5), null, 'no post past the Lookout');
+});
+
+test('Bailiff Hask wears the Grey Tithe’s layers in his own cut, never the High Assessor’s, holding his mace and shield', () => {
+  const dressOf = (name: string) => {
+    const type = roster.find((each) => each.name === name);
+    assert.ok(type, name);
+    return foeDress(type);
+  };
+  const [hask, corvane] = [dressOf('Bailiff Hask'), dressOf('High Assessor Corvane')];
+  assert.ok(hask && corvane);
+  assert.deepEqual([hask.outfit.right, hask.outfit.left], ['mace_iron', 'shield_kite_iron']);
+  assert.notDeepEqual(hask.outfit.armour, corvane.outfit.armour, 'his armour his own');
+  assert.notDeepEqual(hask.outfit.garments, corvane.outfit.garments, 'and his cloth');
+  const tithe = roster.filter((each) => each.factionName === 'The Grey Tithe' && each.name !== 'Bailiff Hask');
+  const worn = new Set(tithe.flatMap((type) => foeDress(type)?.outfit.garments ?? []));
+  assert.ok(
+    hask.outfit.garments.every((garment) => worn.has(garment)),
+    'every layer one the Tithe wear already',
+  );
+  const sets = new Set(tithe.flatMap((type) => Object.values(foeDress(type)?.outfit.armour ?? {})));
+  assert.ok(
+    Object.values(hask.outfit.armour).every((set) => sets.has(set)),
+    'and every set of armour',
+  );
 });

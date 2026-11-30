@@ -66,12 +66,11 @@ pub fn set_ring(x: f64, y: f64, radius: f64) -> bool {
 }
 
 /// Keeps a dungeon's ground for predicting a fighter without a room, from the JSON ask `room_dungeon` takes (a
-/// patrol's id and name and its number, an Elite Dungeon's place, or a seed and a style), and its course: an Elite
-/// Dungeon's Ascents' pads and any gallery's balustrades, as its room stands them; a dungeon's jambs and pillars are
-/// its ground's own. Answers whether the ask was a dungeon.
+/// patrol's id and name and its number, an Elite Dungeon's place, a seed and a style, or a story mission's id), and
+/// its course: an Elite Dungeon's Ascents' pads and any gallery's balustrades, as its room stands them; a dungeon's
+/// jambs and pillars are its ground's own. Answers whether the ask was a dungeon.
 pub fn set_dungeon(text: &[u8]) -> bool {
-    let Some((seed, style, blocks)) = crate::dungeon_door::asked(text) else { return false };
-    let laid = dungeon::Dungeon::forge_within(seed, style, blocks);
+    let Some(laid) = crate::dungeon_door::laid(text) else { return false };
     let unbroken = crate::dungeon_door::unbroken_of(text, &laid);
     let Some(floor) = Floor::of_dungeon_room(&laid, &unbroken) else { return false };
     let pads = crate::dungeon_door::pads_of(text, &laid);

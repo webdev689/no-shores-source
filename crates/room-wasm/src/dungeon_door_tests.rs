@@ -251,3 +251,43 @@ fn a_dungeon_asked_for_its_name_alone_answers_its_name_and_lays_nothing() {
     assert_eq!(elite["name"], "The Pearl Tomb", "an Elite Dungeon keeps its own");
     assert_eq!(dungeon_json(br#"{"name":"","seed":7,"style":"grotto","nameOnly":true}"#), "null");
 }
+
+#[test]
+fn a_missions_run_reads_as_the_layout_its_room_plays_with_its_fights_where_the_room_stands_them() {
+    let def = gear::missions::mission("mission-1").unwrap();
+    let laid: Value = serde_json::from_str(&dungeon_json(br#"{"mission":"mission-1","name":""}"#)).unwrap();
+    assert_eq!(laid["name"], def.name.as_str(), "named as the mission is");
+    let native = room::mission_laid(def).unwrap();
+    assert_eq!(laid["cells"].as_array().unwrap().len(), native.cells.len());
+    assert_eq!(
+        dungeon_json(br#"{"mission":"mission-1","name":"","nameOnly":true}"#),
+        serde_json::json!({ "name": def.name }).to_string()
+    );
+    assert_eq!(dungeon_json(br#"{"mission":"mission-9","name":""}"#), "null", "no such mission");
+    let mission = &laid["mission"];
+    assert_eq!((mission["id"].as_str(), mission["mouth"].as_str()), (Some("mission-1"), Some(def.mouth.as_str())));
+    assert_eq!(mission["blockStoreys"], serde_json::json!(def.storeys));
+    assert_eq!(mission["blockLooks"], serde_json::json!([0, 0, 0, 0, 1]));
+    assert_eq!(mission["squares"], serde_json::json!(native.squares), "each block's square, in the way's order");
+    assert_eq!(mission["blockCells"], serde_json::json!(dungeon::BLOCK_CELLS));
+    assert!(laid["breakables"].is_array(), "what a hit breaks, as its room stands it");
+    // The room its run opens stands each fight in the room the page names for it, in the same order.
+    let ask = br#"{"dungeon":{"mission":"mission-1"},"tier":0,"minute":29000000}"#;
+    assert!(crate::run_door::open_run(ask, b""));
+    let places: Vec<gear::quests::Place> =
+        crate::on_land(|room| room.mission().unwrap().places().cloned().collect()).unwrap();
+    let fights = mission["fights"].as_array().unwrap();
+    assert_eq!(fights.len(), places.len());
+    for (nth, (fight, place)) in fights.iter().zip(&places).enumerate() {
+        assert_eq!(fight["place"].as_str(), Some(place.name.as_str()));
+        assert_eq!((fight["block"].as_u64(), fight["boss"].as_bool()), (Some(nth as u64), Some(nth == 4)));
+        let room = &laid["rooms"][fight["room"].as_u64().unwrap() as usize];
+        assert_eq!(fight["roomName"], room["name"]);
+        assert_eq!(fight["storey"], room["storey"]);
+        let middle = |at: &str, across: &str| {
+            (room[at].as_f64().unwrap() + room[across].as_f64().unwrap() / 2.0) * dungeon::CELL_M
+        };
+        assert_eq!(place.at, [middle("x", "width"), middle("y", "depth")], "fight {nth} in its room's middle");
+    }
+    assert!(crate::fighter_door::set_dungeon(br#"{"mission":"mission-1","name":""}"#), "a body predicts on it");
+}

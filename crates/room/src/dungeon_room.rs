@@ -202,24 +202,9 @@ impl Room {
     ) -> Option<Self> {
         // An Elite Dungeon, whose end is its Boss, lays its encounters: an Ascent's pads are the blocks a body climbs.
         let plan = (end.1 == Rank::Boss).then(|| crate::encounter_plan::plan_encounters(dungeon));
-        let floor = Floor::of_dungeon_room(dungeon, &unbroken_rooms(dungeon, plan.as_ref()))?;
-        let mut pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
-        pads.extend(balustrade_blocks(dungeon));
-        let (width, depth) = (dungeon.columns as f64 * CELL_M, dungeon.rows as f64 * CELL_M);
-        let ([x, y], [toward_x, toward_y]) = dungeon.arrival();
-        let ring = vec![[0.0, 0.0], [width, 0.0], [width, depth], [0.0, depth]];
-        // Its jambs and pillars are its ground's own walls, not blocks a body could climb; its pads and balustrades
-        // are blocks.
-        let mut room = Self::node(floor, pads, Section { ring, spawns: vec![[x, y]], falls_kill: false });
-        room.facing = bearing([x, y], [x + toward_x, y + toward_y]);
-        let ([door_x, door_y], [portal_x, portal_y]) = (dungeon.exit_door(), dungeon.portal_door());
-        let (door_z, portal_z) = (dungeon.floor_of(dungeon.way_in.cell), dungeon.floor_of(dungeon.portal.cell));
-        room.ways_out = Some(([door_x, door_y, door_z], [portal_x, portal_y, portal_z]));
-        // Shut by its seas alone, as a node with no patrol is; a patrol's own dungeon is gated as its patrol.
-        room.place = Some(gear::gate::Place::Node);
-        room.world_seed = node_seed(name);
-        room.foes_most = NODE_FOES_MOST;
-        room.run = run;
+        let pads = plan.as_ref().map(crate::encounter_plan::EncounterPlan::pads).unwrap_or_default();
+        let unbroken = unbroken_rooms(dungeon, plan.as_ref());
+        let mut room = Self::dungeon_ground(name, dungeon, pads, &unbroken, run)?;
         let bands = room.stand_dungeon_garrison(dungeon, levels, end);
         // Its chests keep out of its seals' rooms, whose pieces fill their floors.
         let kept: Vec<usize> = plan.iter().flat_map(|plan| plan.seals.iter().map(|seal| seal.room)).collect();
@@ -236,6 +221,36 @@ impl Room {
             }
         }
         room.lay_dungeon_checkpoints(dungeon, &bands);
+        Some(room)
+    }
+
+    /// A laid dungeon's room before anything stands in it: its floor, the hidden vault's walls standing and what a hit
+    /// breaks known but in the rooms of `unbroken`; `pads` and its balustrades the blocks a body climbs, one spawn at
+    /// the way in facing in, its ways out, its world seeded by `name`, and `run`. None where its floor cannot be made.
+    pub(crate) fn dungeon_ground(
+        name: &str,
+        dungeon: &Dungeon,
+        mut pads: Vec<Block>,
+        unbroken: &[usize],
+        run: Option<Run>,
+    ) -> Option<Self> {
+        let floor = Floor::of_dungeon_room(dungeon, unbroken)?;
+        pads.extend(balustrade_blocks(dungeon));
+        let (width, depth) = (dungeon.columns as f64 * CELL_M, dungeon.rows as f64 * CELL_M);
+        let ([x, y], [toward_x, toward_y]) = dungeon.arrival();
+        let ring = vec![[0.0, 0.0], [width, 0.0], [width, depth], [0.0, depth]];
+        // Its jambs and pillars are its ground's own walls, not blocks a body could climb; its pads and balustrades
+        // are blocks.
+        let mut room = Self::node(floor, pads, Section { ring, spawns: vec![[x, y]], falls_kill: false });
+        room.facing = bearing([x, y], [x + toward_x, y + toward_y]);
+        let ([door_x, door_y], [portal_x, portal_y]) = (dungeon.exit_door(), dungeon.portal_door());
+        let (door_z, portal_z) = (dungeon.floor_of(dungeon.way_in.cell), dungeon.floor_of(dungeon.portal.cell));
+        room.ways_out = Some(([door_x, door_y, door_z], [portal_x, portal_y, portal_z]));
+        // Shut by its seas alone, as a node with no patrol is; a patrol's own dungeon is gated as its patrol.
+        room.place = Some(gear::gate::Place::Node);
+        room.world_seed = node_seed(name);
+        room.foes_most = NODE_FOES_MOST;
+        room.run = run;
         Some(room)
     }
 
@@ -308,7 +323,7 @@ impl Room {
 
     /// Where `count` foes stand in a room: its free cells nearest its middle on its own storey's floor, each on the
     /// navmesh and a body's radius clear of its rock and solids.
-    fn placed(&self, dungeon: &Dungeon, room: usize, count: usize) -> Vec<[f64; 3]> {
+    pub(crate) fn placed(&self, dungeon: &Dungeon, room: usize, count: usize) -> Vec<[f64; 3]> {
         dungeon
             .nearest_middle(room, count)
             .into_iter()
@@ -321,14 +336,20 @@ impl Room {
     }
 
     /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear,
-    /// and shuts as the Reeve stands again.
+    /// and shuts as the Reeve stands again; a mission's run keeps its fights, and its cache by the boss's post is its
+    /// portal home alone, paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`).
     pub(crate) fn keep_cache(&mut self) {
+        self.keep_mission();
         let Some(cache) = self.cache else { return };
         let Some(post) = self.garrison.get(cache.post) else { return };
         let open = post.cleared_at.is_some();
         if open && !cache.open {
             if let Some(run) = self.run.as_mut() {
                 run.won = true;
+            }
+            if self.mission().is_some() {
+                self.cache = Some(Cache { open, ..cache });
+                return;
             }
             let level = self.at_seas(post.girds.first().map_or(0, |&(level, _)| level));
             let players: Vec<PlayerId> = self.players.keys().copied().collect();
@@ -411,7 +432,7 @@ impl Room {
 /// clear of rock, of every solid and of the portal's arch; else on the post itself, facing the first way with open
 /// floor VESTIGE_BEFORE_M off and nothing between. Its Vestige lies VESTIGE_BEFORE_M before it, or on the post where
 /// no way has such floor.
-fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Option<Cache> {
+pub(crate) fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Option<Cache> {
     let Floor::Dungeon(ground) = floor else { return None };
     // The arch's span of the portal's cell, from its wall to the cell's middle.
     let [cell_x, cell_y] = dungeon.centre(dungeon.portal.cell);

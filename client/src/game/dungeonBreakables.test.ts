@@ -60,7 +60,7 @@ test("a standing wall is drawn in its room's own wall picture, cracked dark from
   const [kind, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
   const drawn = measured([{ kind, solid: wall, index: 0, fallen: null }]);
   assert.ok(Math.abs(drawn.top - wall[5]) < 1e-6, 'up to its frame');
-  assert.ok(drawn.archives.has(COLOUR.soot), 'its cracks');
+  assert.ok(drawn.archives.has(COLOUR.crack), 'its cracks');
   const stone = drawn.parts.filter((part) => part.archive >= 0);
   assert.ok(stone.length > 0, 'its stone');
   // The stone is the one the doorway's room wears, from the book the dungeon is drawn from.
@@ -84,7 +84,7 @@ test('a wall the snapshot says broke falls over its crumble, is heard, and lies 
   assert.equal(broke.shown[0]?.fallen, 0, 'it begins to fall');
   const [kind, wall] = walls[0] ?? [0, [0, 0, 0, 0, 0, 0]];
   const falling = measured([{ kind, solid: wall, index: 0, fallen: 0.3 }]);
-  assert.ok(!falling.archives.has(COLOUR.soot), 'its cracks gone');
+  assert.ok(!falling.archives.has(COLOUR.crack), 'its cracks gone');
   const dust: number[] = [];
   layBreakDust(dust, [wall[0] + 4, wall[1], wall[4] + 1.6], [{ kind, solid: wall, index: 0, fallen: 0.3 }]);
   assert.ok(dust.length > 0, 'soft dust among the marks while it falls');

@@ -35,6 +35,11 @@ The game shows it and explains almost none of it
 once, in Soundings' "The Green", where a man of Gullwing kneels into the crystal smiling and says *the Axis* would
 keep them, his eyes still moving behind the red. How long it stays unseen is open.
 
+Where felids and anoles came from is a mystery too: each people's records say they were always here, and the
+records disagree ([[Where Felid and Anole Came From Is a Mystery]], [[Three Races]]). A book's page holds to the game
+it tells of: Soundings' surveyor strikes at a Watcher and it does not mark, while Valeguard's remembered chapel stays
+as the pages disagree ([[Soundings Follows the Breach, and Valeguard's Chapel Stays a Mystery]]).
+
 ## The file
 
 `content/lore/lore.json` holds:

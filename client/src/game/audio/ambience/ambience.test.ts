@@ -427,3 +427,56 @@ test("a Breach's gate's hollow is let go with everything when the ambience may n
   step();
   assert.equal(placesSounding(fake), 0, 'both let go');
 });
+
+test("in a mission's dig the next post's picks are heard from its room, and the pit's hum stands at the pit", (context) => {
+  // What each place last heard, its frame still played, so its voices call.
+  const last: { heard: Heard | null } = { heard: null };
+  const frame = ScapePlayer.prototype.frame;
+  const stepped = mock.method(
+    ScapePlayer.prototype,
+    'frame',
+    function (this: ScapePlayer, ...args: Parameters<typeof frame>) {
+      last.heard = args[1];
+      frame.apply(this, args);
+    },
+  );
+  context.after(() => stepped.mock.restore());
+  const calls: { cue: string; at: readonly number[] }[] = [];
+  // Each call of a voice as the player lets it sound: its recording, and where (a private method, so reached by name).
+  const player = ScapePlayer.prototype as unknown as Record<'recorded', (cue: string, at: readonly number[]) => void>;
+  const recorded = mock.method(player, 'recorded', (cue: string, where: readonly number[]) => {
+    calls.push({ cue, at: where });
+  });
+  context.after(() => recorded.mock.restore());
+  const fake = fakeAudio();
+  const ambience = new Ambience(world, () => fake, { random: seeded(9) });
+  const post = [60, 40, 1.2] as const;
+  const pit = [90, 12, -7.7] as const;
+  const dig = { style: 'caverns', deep: 0.2, dread: 0, lit: 1, mouth: 0.8, picks: 1, hum: 0, tithe: 1 };
+  const step = (
+    seconds: number,
+    heard: typeof dig & { dig: { pit: typeof pit | null; picks: typeof post | null } },
+  ) => {
+    for (let time = 0; time < seconds; time += 0.1) {
+      ambience.onFoot(patrol, land, { eye: [40, 40, 1.7], yaw: 0 }, [], true, heard);
+      ambience.frame(0.1);
+      (fake.audio as { currentTime: number }).currentTime += 0.1;
+    }
+  };
+  step(90, { ...dig, dig: { pit, picks: post } });
+  const drives = last.heard?.drives;
+  assert.deepEqual([drives?.mouth, drives?.picks, drives?.hum, drives?.tithe], [0.8, 1, 0, 1]);
+  assert.deepEqual(last.heard?.dig, { pit, picks: post });
+  const picks = calls.filter((call) => call.cue === 'amb.social.anvil');
+  assert.ok(picks.length >= 3, `the picks ring out: ${picks.length}`);
+  for (const call of picks) assert.ok(Math.hypot(call.at[0]! - post[0], call.at[1]! - post[1]) <= 3, 'at the post');
+  // A fight begun: the picks stop; the hum drives its layers only near the pit.
+  calls.length = 0;
+  step(60, { ...dig, picks: 0, dig: { pit, picks: post } });
+  assert.equal(calls.filter((call) => call.cue === 'amb.social.anvil').length, 0, 'no pick while the fight is on');
+  // By the pit: its hum drives its layers, standing at the pit; fallen, it stands nowhere.
+  step(1, { ...dig, picks: 0, hum: 0.9, dig: { pit, picks: null } });
+  assert.deepEqual([last.heard?.drives.hum, last.heard?.dig?.pit], [0.9, pit]);
+  step(1, { ...dig, picks: 0, hum: 0, dig: { pit: null, picks: null } });
+  assert.deepEqual([last.heard?.drives.hum, last.heard?.dig?.pit], [0, null]);
+});

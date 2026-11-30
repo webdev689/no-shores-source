@@ -35,9 +35,14 @@ mod tests {
     fn the_roster_reads_as_every_type_with_its_faction_ranks_and_hands() {
         let roster: Value = serde_json::from_str(&roster_json()).unwrap();
         let types = roster.as_array().unwrap();
-        assert_eq!(types.len(), 48);
+        assert_eq!(types.len(), 49);
         let steward = &types[47];
         assert_eq!((steward["type"].as_u64(), steward["name"].as_str()), (Some(48), Some("The Steward")));
+        let hask = &types[48];
+        assert_eq!(
+            (hask["type"].as_u64(), hask["name"].as_str(), hask["right"].as_str(), hask["left"].as_str()),
+            (Some(49), Some("Bailiff Hask"), Some("mace_iron"), Some("shield_kite_iron"))
+        );
         let warden = &types[42];
         assert_eq!(
             (warden["type"].as_u64(), warden["name"].as_str(), warden["faction_name"].as_str()),

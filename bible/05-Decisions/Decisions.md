@@ -465,6 +465,11 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
+- [[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]
+- [[Dialogue Never Reads as if AI Wrote It]]
+- [[Where Felid and Anole Came From Is a Mystery]]
+- [[Soundings Follows the Breach, and Valeguard's Chapel Stays a Mystery]]
+- [[Mission 1 Plays in the Test Room Before It Ships Live]]
 - [[Windows Unfold and Fold as DFO's Do]]
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
@@ -541,6 +546,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Decorating and Homes as Claude Builds Them]]
 - [[The Hidden Vaults and Breakables as Claude Builds Them]]
 - [[Prop Textures as Claude Paints Them]]
+- [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 
 ## Replaced

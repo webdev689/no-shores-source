@@ -362,3 +362,61 @@ fn a_gallery_never_rises_into_a_storey_that_is_a_great_room_or_keeps_a_gallery_a
     assert!(!plan.plan_gallery(2, &mut lane), "never into the great room over the second");
     assert!(plan.storeys[1].gallery.is_none(), "the great room keeps its floor");
 }
+
+#[test]
+fn a_mission_s_way_runs_one_way_through_its_blocks_deeper_its_last_in_the_look_below() {
+    let (caverns, mines) = (crate::style_of("caverns").unwrap(), crate::style_of("mines").unwrap());
+    for seed in 0..40 {
+        let dungeon = Dungeon::forge_linear(seed, caverns, mines, &[1, 2, 2, 2, 2]);
+        assert_eq!((dungeon.squares.len(), dungeon.block_storeys.as_slice()), (5, &[1, 2, 2, 2, 2][..]));
+        assert_eq!(dungeon.storeys, 2);
+        assert_eq!(dungeon.looks.iter().map(|look| look.key).collect::<Vec<_>>(), ["caverns", "mines"]);
+        assert_eq!(dungeon.block_looks, [0, 0, 0, 0, 1], "the last block alone in the mines' look");
+        let joined: Vec<(usize, usize)> = doorways(&dungeon).into_keys().collect();
+        assert_eq!(joined, [(0, 1), (1, 2), (2, 3), (3, 4)], "seed {seed}: each block joined to the next alone");
+        let end = &dungeon.rooms[dungeon.end()];
+        assert_eq!((end.look, end.storey), (1, 1), "the end in the last block, on the deeper storey");
+    }
+}
+
+#[test]
+fn a_mission_s_end_is_the_tithe_s_dig_its_pit_on_whole_cells_of_it_one_solid_nothing_stands_on() {
+    let (caverns, mines) = (crate::style_of("caverns").unwrap(), crate::style_of("mines").unwrap());
+    for seed in 0..40 {
+        let dungeon = Dungeon::forge_linear(seed, caverns, mines, &[1, 2, 2, 2, 2]);
+        let end = dungeon.end();
+        assert_eq!(dungeon.rooms[end].name, "the Tithe's Dig", "seed {seed}");
+        let pit = dungeon.pit.as_ref().unwrap_or_else(|| panic!("seed {seed}: a pit"));
+        assert_eq!(pit.room, end);
+        assert!(pit.cells.iter().all(|&cell| dungeon.room_at(cell) == Some(end)), "seed {seed}: on the end's cells");
+        let [west, north, east, south] = pit.span;
+        let inside = |x: f64, y: f64| x > west && x < east && y > north && y < south;
+        assert!(pit.cells.iter().all(|&cell| {
+            let [x, y] = dungeon.centre(cell);
+            inside(x, y)
+        }));
+        assert!(dungeon.boxes().iter().any(|solid| solid[..4] == pit.span[..] && solid[5] > pit.floor));
+        let off = |x: f64, y: f64, z: f64| dungeon.storey_under(z) != dungeon.rooms[end].storey || !inside(x, y);
+        assert!(dungeon.props.iter().all(|prop| off(prop.at[0], prop.at[1], prop.at[2])), "seed {seed}: a prop on it");
+        assert!(dungeon.fixtures.iter().all(|each| off(each.at[0], each.at[1], each.at[2])), "seed {seed}");
+        assert!(dungeon.pillars.iter().all(|&[x, y, top]| off(x, y, top)), "seed {seed}: a pillar in it");
+        assert!(!pit.cells.contains(&dungeon.portal.cell), "seed {seed}: clear of the portal");
+    }
+    let plain = Dungeon::forge(3, caverns);
+    assert!(plain.pit.is_none(), "only a mission's way digs one");
+}
+
+#[test]
+fn no_room_on_a_mission_s_way_names_the_ore_and_a_plain_dungeon_keeps_its_bank_s_names() {
+    let (caverns, mines) = (crate::style_of("caverns").unwrap(), crate::style_of("mines").unwrap());
+    for seed in 0..40 {
+        let dungeon = Dungeon::forge_linear(seed, caverns, mines, &[1, 2, 2, 2, 2]);
+        for room in &dungeon.rooms {
+            let told = room.name.to_lowercase();
+            let ore = told.split_whitespace().any(|word| word == "ore" || word.contains("lode"));
+            assert!(!ore, "seed {seed}: {}", room.name);
+        }
+    }
+    let told = (0..40).flat_map(|seed| Dungeon::forge(seed, mines).rooms).any(|room| room.name.contains("Ore Store"));
+    assert!(told, "the mines' own store keeps its name off a mission");
+}

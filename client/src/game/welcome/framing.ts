@@ -1,9 +1,10 @@
 // Where the camera stands as the stranger welcomes the player (`tour.ts`): her first lines and her farewell seen from
 // the side, from over the pair's heads, both whole, from the first eye whose lines to their heads clear the node's
-// solids (the blocks the camera's boom keeps clear of).
+// solids (the blocks the camera's boom keeps clear of); and the lamp over the pair while they speak.
 import { lookAt } from '../../cinema/rail.ts';
 import { blockReach } from '../../player/boom.ts';
 import type { Block } from '../../rules/movementRules.ts';
+import { FIRELIGHT, type LampPlace } from '../../sky/lamps.ts';
 import { type Shot, onScreen } from '../camera.ts';
 
 type Point3 = readonly [number, number, number];
@@ -98,4 +99,21 @@ export function facesShot(own: Shot, stranger: Point3, player: Point3, blocks: r
   );
   const faces = [stranger, player].map((feet): Point3 => [feet[0], feet[1], feet[2] + HEAD_M]);
   return firstSeeing(shots, faces, blocks) ?? (shots[0] as Shot);
+}
+
+/** The soft warm light over the pair while she speaks: a lantern of the town's (`glowLamps`), dimmer, hung over the
+ *  middle of the two of them, so they are seen at any hour; the sky's lamps light it only as the daylight fades. */
+const PAIR_LAMP = { upM: 2.6, reachM: 8, strength: 0.7, seed: 0.5 } as const;
+
+/** The lamp over the pair, her feet and the player's. */
+export function pairLamp(
+  her: { readonly x: number; readonly y: number; readonly z: number },
+  you: { readonly x: number; readonly y: number; readonly z: number },
+): LampPlace {
+  return {
+    at: [(her.x + you.x) / 2, (her.y + you.y) / 2, Math.max(her.z, you.z) + PAIR_LAMP.upM],
+    reachM: PAIR_LAMP.reachM,
+    light: [FIRELIGHT[0] * PAIR_LAMP.strength, FIRELIGHT[1] * PAIR_LAMP.strength, FIRELIGHT[2] * PAIR_LAMP.strength],
+    seed: PAIR_LAMP.seed,
+  };
 }

@@ -14,7 +14,8 @@ import { STORM } from './skies.ts';
 import type { StoryFrame } from './stage.ts';
 import type { Story } from './story.ts';
 import { CREATION_LENS, creationEye, helmDeck, youAtHelm } from './helm.ts';
-import { chartLines, drawChart } from './chart.ts';
+import { chartLines } from '../../cinema/chartLines.ts';
+import { drawChart } from './chart.ts';
 import { islandFrame } from './introShots.ts';
 
 const LENS = { fov: 0.9, near: 0.3, far: 30_000 } as const;

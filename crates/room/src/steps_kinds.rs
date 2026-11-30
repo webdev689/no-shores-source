@@ -544,7 +544,8 @@ impl Room {
             | Goal::Wear(_)
             | Goal::Ride(_)
             | Goal::Sail(_)
-            | Goal::Use(_) => None,
+            | Goal::Use(_)
+            | Goal::Clear(_) => None,
         }
     }
 }

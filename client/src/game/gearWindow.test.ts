@@ -19,6 +19,9 @@ import { type ConsoleState, shipConsoleNode } from './shipConsole.ts';
 import { readFile } from 'node:fs/promises';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { setItemRules } from './itemStats.ts';
+import { countingGpu } from '../gpuForTests.ts';
+import { ReelPlayer } from './reels/reelPlayer.ts';
+import { drawnAtOnce } from './reels/reelsForTests.ts';
 
 // An item's fight numbers are the room's rules', as the game gives them to its pages.
 const ROOM_WASM = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
@@ -122,6 +125,39 @@ test('while the story plays the menu never opens, by its keys or when asked, so 
   key('Escape');
   frame();
   assert.equal(ui.boxOf('gear-screen'), null, 'Escape closes it');
+});
+
+test('while a reel holds the view no menu opens under its black, by Escape, the menu’s keys or the pad', async () => {
+  const { ui, frame, key, open } = menu();
+  const reels = new ReelPlayer({
+    ...{ gpu: countingGpu().gpu, stack: new Stack(), reels: { only: { who: 'teller', plates: [] } } },
+    screen: {
+      fade: () => {},
+      bars: () => {},
+      showLoading: () => {},
+      showSkip: () => {},
+      skipClear: () => ({ width: 0, height: 0 }),
+      holdTouches: () => {},
+    },
+    cast: { speakers: {}, voices: {} },
+    soundOut: () => null,
+    viewSize: () => ({ width: 64, height: 36 }),
+    draw: drawnAtOnce,
+    view: () => ({ draw: () => undefined, destroy: () => undefined }),
+  });
+  const played = reels.playReel('only');
+  // Escape on foot asks for Settings (`gameKeys.ts`), the pad's Start for the Character page.
+  open('settings');
+  assert.equal(ui.boxOf('gear-screen'), null, 'Escape opens nothing unseen under the reel');
+  open('character');
+  assert.equal(ui.boxOf('gear-screen'), null, 'nor the pad’s Start');
+  key('i');
+  frame();
+  assert.equal(ui.boxOf('gear-screen'), null, 'nor the menu’s own key');
+  reels.stop();
+  await played;
+  open('settings');
+  assert.ok(ui.boxOf('gear-screen'), 'Escape opens Settings once the view is back');
 });
 
 test('the tabs open their pages; the arrows on a tab move to the next and open it', () => {

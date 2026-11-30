@@ -2,6 +2,7 @@ import { AccountLink, type Kept, LIVE_ACCOUNTS } from '../network/accounts.ts';
 import { LIVE_ROOMS } from '../network/roomAddress.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { BREACH_TIERS, testRoom } from '../../../server/roomNames.ts';
+import { mouthOf } from './missions.ts';
 
 /** The rooms the game's page asks for: none with `?offline` (the game plays alone), else its `?room=`, the deployed
  *  rooms where it names none. */
@@ -89,8 +90,9 @@ const OLD_NAMES: Readonly<Record<string, Difficulty>> = { rough: 'elite', storm:
 /** The node and difficulty a node's room is for (`node-<id>`, `node-<id>--elite`, a guild's outpost's
  *  `node-<id>--guild-<key>` at Normal), the patrol's dungeon it is
  *  (`--dungeon-<number>` after those, never a node's own name), a playlist's run's foes' level (`--playlist-<level>`),
- *  a Breach's run's tier (`--breach-<tier>` after its gate's patrol zone alone, 0 Normal, 1 Hard), and its run's
- *  instance (`--run-<instance>` last, or a test room's `--test-<instance>`); null for any other room. */
+ *  a Breach's run's tier (`--breach-<tier>` after its gate's patrol zone alone, 0 Normal, 1 Hard), a story mission's
+ *  id (`--mission-<n>` after its patrol zone alone), and its run's instance (`--run-<instance>` last, or a test room's
+ *  `--test-<instance>`); null for any other room. */
 export function nodeOfRoom(room: string): {
   readonly id: string;
   readonly seas: Difficulty;
@@ -101,15 +103,23 @@ export function nodeOfRoom(room: string): {
   readonly guild: string | null;
   /** A Breach's run's tier: 0 Normal, 1 Hard. */
   readonly breach: number | null;
+  /** A story mission's id: its run, after its patrol zone (`missions.ts`). */
+  readonly mission: string | null;
   /** A developer's test room: its instance after `--test-` where a run's is after `--run-`. */
   readonly test?: true;
+  /** A test copy on the story's way: the story's task its test character begins at (`--story-<task>`). */
+  readonly story?: number;
 } | null {
   const found =
-    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
+    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard)|--(mission-[1-9][0-9]?))?(?:--story-([0-9]{1,2}))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
       room,
     );
   if (!found?.[1]) return null;
-  const [, id, guild, named, number, listed, atSea, tier, kind, run] = found;
+  const [, id, guild, named, number, listed, atSea, tier, mission, told, kind, run] = found;
+  // A story mission's run is only ever a run (or its test run), at Normal, of its zone alone (server/roomNames.ts).
+  const plain = guild === undefined && named === undefined && number === undefined;
+  if (mission !== undefined && (!plain || kind === undefined || mouthOf(id, mission) === null)) return null;
+  if (told !== undefined && kind !== 'test') return null;
   const dungeon = number === undefined ? null : Number(number);
   const seas = named === undefined ? 'normal' : (OLD_NAMES[named] ?? (named as Difficulty));
   const playlist = listed === undefined ? null : Number(listed);
@@ -126,7 +136,7 @@ export function nodeOfRoom(room: string): {
   if (breach !== null && (named !== undefined || dungeon !== null || run === undefined)) return null;
   // A test room is one the rooms open (server/roomNames.ts); a Breach's gate's zone copy is no run.
   if (kind === 'test' && !testRoom(room)) return null;
-  const zoneCopy = kind === 'test' && breach === null && named === undefined;
+  const zoneCopy = kind === 'test' && breach === null && named === undefined && mission === undefined;
   return {
     id,
     seas,
@@ -135,7 +145,9 @@ export function nodeOfRoom(room: string): {
     playlist,
     guild: guild ?? null,
     breach,
+    mission: mission ?? null,
     ...(kind === 'test' && { test: true }),
+    ...(told !== undefined && { story: Number(told) }),
   };
 }
 

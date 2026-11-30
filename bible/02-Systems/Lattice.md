@@ -21,6 +21,7 @@ code:
   - tools/lattice/armoury.py
   - tools/lattice/arsenal.py
   - tools/lattice/firstperson.py
+  - tools/lattice/layin.py
   - tools/lattice/wave.py
   - tools/lattice/props.py
   - tools/lattice/jobs.py
@@ -108,6 +109,15 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   `python -I ../lattice/firstperson.py --weapon mace --out <folder>`.
 - **The forge's cache does not see `tools/lattice/`**: a strip whose forge inputs did not change is kept, though the
   Lattice's code did; the full render draws every Lattice strip afresh (`--force`).
+- **The full render** runs on the public forge mirror's `lattice.yml`, its forge brought to the source's and its
+  published tables pulled first (`forge_publish.py pull` on `main`): a job a chunk of `lattice-jobs.json` (the suit,
+  the weapons held and worn, by body and moves; first person), each begun from the published index so a move keeps
+  its cell and only a Lattice strip that overruns it has its own, each tarred onto the run's release. `python3 -I
+  tools/lattice/layin.py <folder> <release tag>` fetches the tars and lays them in: each job's index cut to the
+  Lattice's layers and laid in by `forge_publish.py figures`, first person where the published frames of its kind
+  lie, the layers filed in the fitted lists under each move's current body and their keys merged; then
+  `UPDATE_DRAWN=1` on `forgeDrawn.test.ts` and the stage ([[Sprite Forge]]). The short sword is left out of what is
+  published: no item wears it.
 - **Its props** (`props.py`), for the places it corrupts and for world events
   ([[The Lattice Has Props of Its Own, Made in Blender]]): each built in Blender at the origin, in metres, in either
   crystal, from the same shards its foes are grown with, on its own patch of blackened ground crusted with crystal.

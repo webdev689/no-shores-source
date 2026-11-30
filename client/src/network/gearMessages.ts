@@ -4,7 +4,7 @@ import type { GearOfficer as GearOfficerTable } from '../../../generated/message
 import { type ActivityRecord, activityOf } from './activityRecord.ts';
 import { type ArtState, artsOf } from './artMessages.ts';
 import { type GearLetter, mailOf } from './mailMessages.ts';
-import { type QuestState, questOf } from './questMessages.ts';
+import { type QuestState, questOf, storyOf } from './questMessages.ts';
 import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
 import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
@@ -327,6 +327,8 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   readonly day?: number;
   /** Where they stand on the houses' roads; none from a room that sends none. */
   readonly quest?: QuestState;
+  /** Where they stand on the story walked beside the road, read as the road is; none from a room that sends none. */
+  readonly story?: QuestState;
   /** In a patrol, its dungeons' entrances, five numbers each: x, y, the ground's height, the model's yaw and which
    *  of the six entrance models it is (0 to 5). */
   readonly dungeons?: readonly number[];
@@ -540,6 +542,7 @@ export function gearOf(gear: Gear): GearState {
     factionWares: listed(gear.factionWaresLength(), (index) => gear.factionWares(index), 'faction ware'),
     day: gear.day(),
     quest: questOf(gear),
+    story: storyOf(gear),
     dungeons: Array.from(gear.dungeonsArray() ?? []),
     prologueDone: gear.prologueDone(),
     activity: activityOf(gear),

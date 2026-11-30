@@ -3,6 +3,8 @@ type: system
 status: live
 code:
   - client/src/game/audio/ambience/ambience.ts#Ambience
+  - client/src/game/audio/ambience/dungeonHeard.ts#dungeonHeardAt
+  - client/src/game/audio/ambience/dungeonScapes.ts#DUNGEON_SCAPES
   - client/src/game/audio/ambience/weatherLaw.ts#phasesOfSun
   - client/src/game/audio/ambience/weatherLaw.ts#weatherOf
   - client/src/game/audio/ambience/weatherLaw.ts#thunderOf
@@ -19,6 +21,8 @@ code:
   - client/src/game/audio/ambience/recordings.ts#BED_RECORDINGS
   - client/src/game/audio/ambience/recordings.ts#CALL_RECORDINGS
   - client/src/game/audio/place.ts#placeOf
+  - client/src/game/reels/reelScapes.ts#REEL_SCAPES
+  - client/src/game/reels/reelSoundPlan.ts#plateLevelAt
 ---
 # Ambience
 
@@ -51,6 +55,20 @@ its every sound a Freesound recording the owner picked
   steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
   (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
   fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
+- **A story mission's dig** ([[Dungeons]], "A story mission's dig"; [[Mission 1 as Claude Builds It]], "The dig") sounds
+  as its caverns and its mines do, with the dig's own beds and voices over them, each driven by where the listener
+  stands (`dungeonHeardAt`), as ambiences of its own (`dungeon.caverns.dig`, `dungeon.mines.dig`) so no other dungeon
+  lays, fetches or loops their recordings: the wind round the mouth's split stone (`mouth`, from the
+  way in to nothing 45 m in); the run of water deeper down (`tithe` by `deep`); the props' timbers creaking; the picks
+  of the next post's diggers, iron on rock (the smith's anvil heard low, and metal far off), called at its room's middle
+  a step or two about (the `picks` spot), heard within 55 m until the listener comes into that room or a fight is on
+  (`picks`), so they are heard ahead before the diggers are seen and stop as the fight begins; a post its company has
+  cleared, as the player's story keeps the fights cleared (`clearedFights`), is heard no more that trip, though the
+  listener never came into it; and, near the dig, the hum from the pit standing at it through its panner (the Spire's
+  crystal hum, heard whole within 6 m) with the low drone under it, rising from 40 m out to its whole at the pit
+  (`hum`), ice ringing and cracking in the cold there, and all of it quiet once the boss has fallen (the portal home
+  open). Its level stays its style's: none of its beds is steady. Every sound is one the owner picked already: new
+  recordings of picks on rock or of the dig's hum would want the owner's picks on the sound sheet.
 - **A Breach's run.** Underground too, but heard as its own: the space under the listener (its plan's `spaceAt`) is
   the place, so walking from one into the next crossfades as places do; between spaces the last stays. Every space
   has the cave's air and a low drone under its own bed, voices of the rock and the water placed round the listener
@@ -63,6 +81,34 @@ its every sound a Freesound recording the owner picked
 - **The story.** While the [[Prologue]] plays, its beats at sea and on the wreck are heard as the open sea round the
   Brig or the wreck, and its shore at dawn as Saltmere's coast, under the sky the story tells ([[Sky]]): its rain,
   its wind and the thunder of its strikes. The story's own beds keep only the fire, the deep and its moments.
+- **A reel's plates** ([[Cinema]], "Story pictures"; `reelScapes.ts`). Each picture has a soundscape of its own under
+  its music, beds held under the plate and calls over them, each placed left or right (a call drawn anew within its
+  span each time): the chart a still room's air, the town's murmur through a window, a halyard knocking out there and
+  old timbers settling; the harbour water at the
+  quay, the rigging and its blocks, a halyard, ropes, gulls, a bell, the crowd far off; the burning port its roar,
+  timbers giving way, stones falling, a far bell, the swell below; the changed ruin a cold wind down the street falling
+  to a hush, a low drone and the crystal's hum growing under it, the crystal ringing faintly, a crow before the hush;
+  Saltmere's chart, no one at it, the room's air, a breeze outside, a gull far off and timbers settling; the Grey Tithe
+  the fog's wind, the swell, hulls creaking all round, a slap, one bell and no voice; the ledger, its pen laid down,
+  the room's air, the wind outside, timbers settling and dust sifting down; the two ports the desert's sand on the
+  left, snow, ice cracking and singing and a cold sea on the right; Overlook the surf and the swell at night, the
+  beacon's fire high and far, a ship's bell twice as she comes in; Thule's orders the mine's air and the pit's low hum
+  growing, water dripping, dust falling now and then. Every sound is a recording the owner picked for the world, the
+  sea, the story or a Breach (the room's air the drowned chapel's, the hum the Spire's), never one synthesised
+  ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); a sound with no pick (a candle, paper,
+  dividers, coins, oars, a far call) is left out until the owner picks one. A bed is levelled to 0.1 over its
+  whole and a call to 0.063 over its loudest 0.4 s, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that,
+  all under a soft ceiling at -18 dBFS (`SCAPE_LIMIT_DB`), so a pop a bed's recording holds (the burning wreck's
+  crackle, turned up with the bed) stands no louder than a call:
+  a bed of steady noise (wind, a room's air, a town's murmur, the swell, blown sand) set 10 dB further down
+  (`HISS`), the owner having heard it as a constant hiss over the music: each plate's beds sum to -33 dBFS at most at
+  the full world volume, a plate of steady noise alone some -45. Every bed, and every call of noise (a gust of sand,
+  timbers crashing, rubble or dust falling), is cut above 3.5 kHz by a gentle lowpass (`BED_TOP_HZ`), so its body
+  stays and its hiss is gone; the other calls (a bell, a gull, ice, the crystal) keep their whole range. Measured as the
+  player hears it, the sounds above 6 kHz fell 15 to 40 dB with it, and none of what is left there is noise-like. Each
+  plate's sounds come in at equal power as it bleeds in and go as it bleeds away, the first rising out of the black
+  before its plate does, the last falling with the music into the black; they fall 8 dB under each of the teller's
+  lines. While a reel plays the world's own ambience is drawn back to 0.15, and comes back as the view does.
 - **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
   the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
   from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide
@@ -156,4 +202,7 @@ its every sound a Freesound recording the owner picked
 - Thunder rolls from one point on its bearing; a long bolt's parts do not each come from their own place.
 - Townsfolk step only through Saltmere's plaza.
 - A Breach's spaces and gate are levelled by their beds' gains, not yet by measuring their recordings: none is picked.
+- A reel's sounds are heard only on films of the reel (`tools/reelFilm.mjs`), never yet in a running game; their
+  levels are measured as they play together on those films. A candle, paper, coins, dividers, oars and a far call over
+  the dunes have no pick yet, so the plates that would have them are without them.
 - Not tested in a running game with WebGPU: tested offline, through the same code, in an offline audio context.

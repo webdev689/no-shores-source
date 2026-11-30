@@ -87,6 +87,11 @@ one that did nothing says why on the console, which the driver prints.
 - `__qaShip({ hull, dress, emblem })` dresses the own ship as a page alone cannot, holding no gear; `null` lets go.
 - `__qaSky({ cloud: 1, falling: 1 }[, worldS])` tells the sky that weather over its own, its clouds held still;
   `null` gives the world's back. A plan's shifted `Date.now` never reaches the weather.
+- `__qaBoss({ atFight: true })` takes a story mission's boss as at his fight, so a page played alone (no story)
+  sees him wake and the look across the pit; `__qaBoss({ call: true })` barks his call on the next frame (development).
+- `__qaClock(seconds)` moves the page's clock on by that many seconds at the next frame (development): a headless
+  frame moves it at most 0.1 s, so shots a little apart come out the same. Step it between shots to picture what
+  time drives (a breath, a light's breathing, water's ripples); the room's own clock is not moved.
 - `__qaRank({ level, toNext, fruitGrowing, prologueDone, ship: { level, toNext } }, seconds)` stands in for the gear
   the rank-ups and the XP bar read, each call a message of its own, and stands their clock at `seconds`, as headless
   frames are too slow for a notice's own ([[Interface]], "Rank-ups and the XP bar"); `null` gives the room's back.
