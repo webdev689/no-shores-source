@@ -1,4 +1,5 @@
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { MISSIONS, mouthOf } from '../client/src/game/missions.ts';
 
 /** The difficulties a voyage sets out at, by the gear crate's numbers. */
 const SEAS = ['normal', 'elite', 'abyss'];
@@ -14,6 +15,9 @@ const PLAYLIST = /^playlist-([1-9][0-9]?)$/;
 /** A Breach's tiers, by the gear crate's numbers, and a Breach's run's mark before its instance: `breach-hard`. */
 export const BREACH_TIERS = ['normal', 'hard'] as const;
 const BREACH = /^breach-(normal|hard)$/;
+/** A story mission's run's mark after its patrol zone, before its instance: its id in content/quests/missions.json,
+ *  `mission-1`; only ever a run, at Normal. */
+const MISSION = /^mission-[1-9][0-9]?$/;
 
 /** The mark of an Elite Dungeon's run started at sea, before its instance: `--sea`, after the week's tier from the
  *  Playlist, or after the node's id alone at Normal. */
@@ -24,6 +28,14 @@ const SEA_STARTED = /--sea--run-[a-z0-9]{8}$/;
  *  gate a test copies, each zone copy named by the instance of the test run it opens (`gear::breach::DROWNED_VALE`). */
 const TEST = /^test-([a-z0-9]{8})$/;
 const BREACH_GATES = ['saltgrass-downs'];
+/** A test copy on the story's way, before its instance: the task of the file's story its test character begins at
+ *  (`room::Room::set_test_story`), `story-3`. */
+const STORY = /^story-([0-9]{1,2})$/;
+/** The places a test copy on the story's way may be of: Overlook, where Kerra calls, and each mission's patrol zone. */
+const STORY_PLACES = new Set(['overlook-social', ...MISSIONS.map((mission) => mission.node)]);
+
+/** Whether players may walk a mission: one not yet live opens in developers' test rooms alone. */
+const missionLive = (id: string): boolean => MISSIONS.some((mission) => mission.id === id && mission.live);
 
 /** A node's room by the name after `node-`: `<id>` at Normal, `<id>--elite` or `<id>--abyss`; a patrol's dungeon's
  *  room with `--dungeon-<number>` after that; and a run with `--run-<instance>` last. A patrol's dungeon is one shared
@@ -41,10 +53,17 @@ export function nodeRoom(name: string): {
   readonly playlist: number | null;
   readonly guild: string | null;
   readonly breach: number | null;
+  readonly mission: string | null;
   readonly test?: true;
+  readonly story?: number;
 } | null {
   const parts = name.split('--');
   if (parts.length > 1 && parts.at(-1)?.startsWith('test-') === true) return testNode(parts);
+  return realNode(parts, false);
+}
+
+/** A node's room by its name's parts, a test's real room as `testing` (`nodeRoom`). */
+function realNode(parts: string[], testing: boolean): ReturnType<typeof nodeRoom> {
   // A run's and a dungeon's endings only after `--`: a node may itself be called `dungeon-0`.
   const last = parts.length > 1 ? (parts.at(-1) ?? '') : '';
   const guilded = parts[1]?.startsWith('guild-') === true;
@@ -56,11 +75,26 @@ export function nodeRoom(name: string): {
     // On a bare node alone; its run names only its tier at Elite or Abyss and its instance after it.
     const fits = after.length === 0 || (run !== null && (after.length === 1 || (after.length === 2 && tier > 0)));
     if (key === undefined || id === '' || !fits) return null;
-    return { id, seas: tier, dungeon: null, run, playlist: null, guild: key, breach: null };
+    return { id, seas: tier, dungeon: null, run, playlist: null, guild: key, breach: null, mission: null };
   }
   if (last.startsWith('run-') && !RUN.test(last)) return null;
   const run = RUN.exec(last)?.[1] ?? null;
   if (run !== null) parts.pop();
+  // A mission's run is of a mission under its zone alone.
+  const [zone = '', mission] = parts;
+  if (run !== null && parts.length === 2 && MISSION.test(mission ?? '')) {
+    if (mouthOf(zone, mission ?? '') === null || (!testing && !missionLive(mission ?? ''))) return null;
+    return {
+      id: zone,
+      seas: 0,
+      dungeon: null,
+      run,
+      playlist: null,
+      guild: null,
+      breach: null,
+      mission: mission ?? null,
+    };
+  }
   const tier = run !== null && parts.length === 2 ? BREACH.exec(parts.at(-1) ?? '')?.[1] : undefined;
   if (tier !== undefined) parts.pop();
   const breach = tier === undefined ? null : BREACH_TIERS.indexOf(tier as (typeof BREACH_TIERS)[number]);
@@ -85,23 +119,34 @@ export function nodeRoom(name: string): {
     playlist,
     guild: null,
     breach,
+    mission: null,
   };
 }
 
 /** A test room's node by its name's parts (`testRoom`): a Breach's gate's zone copy, or a test run named as its real
  *  run is but for its last part. A run marked `--sea`, a patrol's dungeon's, a guild's and one at Normal have no
- *  test. */
+ *  test, but a story mission's. A copy on the story's way names the story's task its test character begins at,
+ *  `--story-<task>`, before its instance: Overlook's or a mission's patrol zone's (`STORY_PLACES`), or a mission's
+ *  run. */
 function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
   const instance = TEST.exec(parts.pop() ?? '')?.[1];
-  const [id = ''] = parts;
   if (instance === undefined) return null;
-  if (parts.length === 1)
-    return BREACH_GATES.includes(id)
-      ? { id, seas: 0, dungeon: null, run: null, playlist: null, guild: null, breach: null, test: true }
-      : null;
-  const real = parts.at(-1) === STARTED_AT_SEA ? null : nodeRoom([...parts, `run-${instance}`].join('--'));
-  const fits = real && real.dungeon === null && real.guild === null && (real.seas > 0 || real.breach !== null);
-  return fits ? { ...real, test: true } : null;
+  const told = parts.length > 1 ? STORY.exec(parts.at(-1) ?? '')?.[1] : undefined;
+  if (told !== undefined) parts.pop();
+  const story = told === undefined ? {} : { story: Number(told) };
+  const [id = ''] = parts;
+  const copy = { id, seas: 0, dungeon: null, run: null, playlist: null, guild: null, breach: null, mission: null };
+  if (parts.length === 1) {
+    if (told !== undefined) return STORY_PLACES.has(id) ? { ...copy, test: true, ...story } : null;
+    return BREACH_GATES.includes(id) ? { ...copy, test: true } : null;
+  }
+  const real = parts.at(-1) === STARTED_AT_SEA ? null : realNode([...parts, `run-${instance}`], true);
+  const fits =
+    real &&
+    real.dungeon === null &&
+    real.guild === null &&
+    (real.mission !== null || ((real.seas > 0 || real.breach !== null) && told === undefined));
+  return fits ? { ...real, test: true, ...story } : null;
 }
 
 /** Whether a room is a test room, for developers alone: a test run (`--test-<instance>` where its real run is
@@ -177,6 +222,7 @@ export function runAsk(room: string, minute: number): string | null {
   }
   const named = room.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null;
   if (!named || named.run === null || named.guild !== null || named.breach !== null) return null;
+  if (named.mission !== null) return JSON.stringify({ dungeon: { mission: named.mission }, tier: 0, minute });
   const dungeon = named.dungeon === null ? { place: named.id } : { patrol: named.id, number: named.dungeon };
   const playlist = named.playlist === null ? {} : { playlist: named.playlist };
   return JSON.stringify({ dungeon, tier: named.seas, minute, ...playlist });

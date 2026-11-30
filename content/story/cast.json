@@ -25,7 +25,9 @@
     "corvane": { "name": "High Assessor Corvane", "voice": "corvane", "colour": "#c2b7da" },
     "reeve": { "name": "Tithe Reeve", "voice": "reeve", "colour": "#97b0b8" },
     "postmaster": { "name": "The Postmaster", "voice": "postmaster", "colour": "#e7d6b3" },
-    "harbourmaster": { "name": "The Harbourmaster", "voice": "harbourmaster", "colour": "#6dbbe8" }
+    "harbourmaster": { "name": "The Harbourmaster", "voice": "harbourmaster", "colour": "#6dbbe8" },
+    "kerra": { "name": "Kerra Penrose", "voice": "stranger", "colour": "#86eedc" },
+    "hask": { "name": "Bailiff Hask", "voice": "hask", "colour": "#d0a98c" }
   },
   "voices": {
     "mate": { "pitchHz": 176, "spreadHz": 22, "muffleHz": 1700, "volume": 0.34, "syllableS": 0.1 },
@@ -53,6 +55,7 @@
     "corvane": { "pitchHz": 96, "spreadHz": 12, "muffleHz": 1200, "volume": 0.4, "syllableS": 0.14 },
     "reeve": { "pitchHz": 112, "spreadHz": 16, "muffleHz": 1400, "volume": 0.36, "syllableS": 0.11 },
     "postmaster": { "pitchHz": 124, "spreadHz": 12, "muffleHz": 1500, "volume": 0.32, "syllableS": 0.1 },
-    "harbourmaster": { "pitchHz": 112, "spreadHz": 14, "muffleHz": 1400, "volume": 0.34, "syllableS": 0.11 }
+    "harbourmaster": { "pitchHz": 112, "spreadHz": 14, "muffleHz": 1400, "volume": 0.34, "syllableS": 0.11 },
+    "hask": { "pitchHz": 92, "spreadHz": 11, "muffleHz": 1250, "volume": 0.42, "syllableS": 0.13 }
   }
 }

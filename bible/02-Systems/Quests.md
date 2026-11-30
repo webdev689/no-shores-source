@@ -7,6 +7,12 @@ code:
   - crates/gear/src/quest_defs.rs#QuestsDef
   - crates/gear/src/quests.rs#QuestLog
   - crates/gear/src/quests.rs#Event
+  - crates/gear/src/quests.rs#Lane
+  - crates/gear/src/quest_defs.rs#PieceDef
+  - crates/gear/src/quest_defs.rs#quests_with
+  - crates/gear/src/quest_rewards.rs#give_quest_piece
+  - crates/protocol/src/quest_wire.rs#with_story
+  - client/src/network/questMessages.ts#storyOf
   - crates/gear/src/gifts.rs#Gift
   - crates/gear/src/gifts.rs#give_gift
   - client/src/game/quests/questNews.ts#giftNotice
@@ -105,6 +111,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `race` | Passing checkpoints in order before the clock runs out; the clock starts as the player leaves the first's reach; late, it starts again from the first. A race is run over the ground, not along the paths | `node`, `checkpoints` (places, two or more), `seconds`, `late` (its line) |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
+| `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<zone>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
 it comes in. A player on that goal coming within 150 m of the place stands the group there, at the node's island levels
@@ -126,6 +133,63 @@ lesson's goal (`ride`, `sail`, `use`) has a count of 1. Beside it, every task th
 `talk`, `pledge`, `buy`, `wear` and `use`) pays a mission's clear at their level, 400 XP and 30 Aurem at level 5 raised
 as a kill is, as Destiny 1 paid each mission done ([[Gear]], "A clear";
 [[The Balance and Economy Pass as Claude Shapes It]]).
+
+## The story beside the road
+
+The story is walked as a second lane beside the house's road, from the pledge
+([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]];
+Claude's calls in [[Mission 1 as Claude Builds It]], "The story beside the road"). A quest with `"story": true` is the
+story's: the story quest walked is the first in the file of the story's not done whose `after` are all done, once the
+player has pledged to any house; before the pledge there is none. A story quest with a goal at the mouth or in the run
+of a mission not yet live (`"live": false` in content/quests/missions.json, `missions::live_for`) is walked by the
+test character alone (`Character::testing`, set by `max_test` and written only when set), so players see none of it
+until the mission ships ([[Mission 1 Plays in the Test Room Before It Ships Live]]): no call, no tile, no card; the
+mouth of such a mission is held back from every room but a test room (`unshipped`), and its run opens only as a test
+run (`roomNames.ts`). The road's lane never walks a story quest. Both lanes
+are told of everything the player does, so one kill may count for the road and the story at once, and a keeper's word
+is answered when a talk goal of either asks it.
+
+A story quest is every house's (`faction` 0), offered by no keeper, and holds no varied step, no lesson (`ride`, `sail`,
+`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It pays
+one mission's clear, at its end, not one a task. A task's reward may give a piece of gear (`piece`: `kind` an armour's
+or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
+rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
+given once whatever the place reads as. A save kept before the story walks it from its first task as it is read, its
+place kept by id as every quest's is. The rules, the room and the wire are each tested with a story quest of
+a test's own (`quests_with`, and `Room::set_quest_defs` for a room), and the file's own story is walked whole in the
+rules and down its run in a room.
+
+A story mission's run is reached by its mouth in its patrol zone, a quest place the zone's room adds to its file's
+(`content/quests/missions.json`'s `mouth`), so a `kill` goal with a `spawn` there stands the guard on the way down,
+and a `reach` goal at it marks the mouth. In the run its fights are `clear` goals, and its fights' and boss's places
+are the run's own quest places, which `reach` and the marks read as any node's ([[Dungeons]], "A story mission's run").
+As the boss's `clear` is met, the page notices what the boss gave (`ordersBetween`): Bailiff Hask's, "Thule's orders",
+a notice and no piece carried.
+
+### Under the Downs
+
+The file's story quest is `under-the-downs`, appended last: Act One's first mission (its lines in
+`content/story/underDowns.json`, Claude's calls in [[Mission 1 as Claude Builds It]], "The story quest"). Its tasks, in
+order:
+
+1. **Hear the stranger out**: a `talk` with the stranger, its scene `kerraCheck`, which is her talk: her greeting, the
+   introduction's reel, her ask and the player's replies. Its `begin` names the same scene.
+2. **Find the Tithe's way down**: a `reach` at "The cave mouth" on the Saltgrass Downs; `downsTop` as it is done.
+3. **Get past the guards**: a `kill` of three with a `spawn` at the mouth; `downsClear` as it is done.
+4. **Take the first post** to **Take the fourth post**: one `clear` each, alone in its task, so a latecomer catching up
+   on the fights cleared walks every one; `caveFirst`, `caveThird` and `caveFourth` as theirs begin, and each post's
+   `...Won` scene as it is done.
+5. **Bring down Bailiff Hask**: his fight's `clear` at "The Bailiff's dig", `haskFalls` as it is done. His waking,
+   `haskWakes`, is no task's start: the mission's file names it his `wakes`, said as a player first sees the dig's
+   floor while their story is at his fight, and his calls `haskCalls`, barked as he calls his own ([[Dungeons]], "The
+   boss's moments in a dig").
+6. **Take Thule's orders to Kerra**: a `talk` with the stranger, its scene `kerraOrders`; it pays a Rare torso piece and
+   90 Aurem beside the mission's clear.
+
+A story's word with the stranger is said by Kerra's call in Overlook, face to face ([[Interface]], "Kerra's call"),
+never by the roads' lines: the page's lines leave out each story quest's `begin` and the scene of each of its `talk`
+goals to the stranger (`calledScenes`). Every other scene of the story is said as a road's is, from the story's own
+file.
 
 ## The opening
 
@@ -318,10 +382,10 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **The quest walked**: with no pledge, the opening, until it is done; pledged, the pledged house's road, until it is
   done; else none. A switch walks the new house's road from where it was left; every road keeps its place.
 - **Goals are judged by events** the rooms tell the character's quest log: a counter spoken at, a pledge, a place
-  reached, a foe's kill, a resource gathered, a spell cast, a ship beaten, an island landed on, a wreck searched, a
-  node entered, a smith's ware bought, a piece worn. Only the quest walked takes them, and only its task now. A goal
-  stops counting at its count. When every goal of the task is met its reward is given and the next task begins at once,
-  its counts at nothing.
+  reached, a mission's fight cleared, a foe's kill, a resource gathered, a spell cast, a ship beaten, an island landed
+  on, a wreck searched, a node entered, a smith's ware bought, a piece worn. Only the quests walked take them, the
+  road's and the story's, and only their tasks now. A goal stops counting at its count. When every goal of the task is
+  met its reward is given and the next task begins at once, its counts at nothing.
 - **The Arts earned** (`gear`, `arts.rs`): for each Art, whether the Art, its first Tenet and its second are earned,
   one bit each. A character made before keeps all three of every Art. A new character has none, and wears none: the
   room casts nothing it has not earned, and refuses to wear an Art not earned. The Test Ground's player earns every one.
@@ -341,6 +405,9 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Whose word**: the gear message says whether its character is the player's own as their account keeps it
   (`claimed`). A player who sends an input before any token keeps no character, so the one the room holds is theirs
   from then on (`none_kept`), on land as at sea.
+- **The story**: the gear message's last fields carry the story quest walked beside the road (`story`, counted from 1, 0
+  for none), its task (`story_task`), its counts (`story_counts`) and where its first unmet goal with a place stands in
+  the player's room (`story_at`); each quest done, the story's among them, is in `quests_done`.
 - **The gear message** carries, at the end of its table: the quest walked (`quest`, its place in the file counted
   from 1, 0 for none), its task (`quest_task`), that task's goals' counts (`quest_counts`), each quest done
   (`quests_done`, 1 or 0 by place), each Art's earned bits (`arts_earned`: 1 the Art, 2 its first Tenet, 4 its
@@ -355,8 +422,12 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]): a card for the quest walked,
   at its task, and one for each quest done, in the file's order, each its name, the first line its `begin` says, and
   its task's number and words; nothing from a word not on the player's own character. A quest under way is clicked to
-  make it the active quest (`activeOf`), which the tracker shows: with one road walked at a time it is that road
-  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
+  make it the active quest (`activeOf`), which the tracker shows: the road's, until the player clicks the story's card,
+  which stands beside it at its task
+  ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). The
+  tracker, the waypoint, the held map's nodes and the screen's mark follow the active quest; a counter offers "Speak
+  with" for a talk goal of either lane. The story's lines and notices are its own watch's (a second `QuestWatch`), as
+  the road's are, with nothing of the Arts or a house's gift, which the road's tells.
 - **The tracker** shows the quest walked while it is the active quest, on foot and at sea, once the story and the
   stranger's welcome are past: its name, its task and each goal's words with its count, under an unmet goal's words its
   way ("Marks"), and beside an unmet lesson's step its keys ("The lessons"). It stands 10 s, then fades, and comes back

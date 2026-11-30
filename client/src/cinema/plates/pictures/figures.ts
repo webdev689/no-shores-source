@@ -1,0 +1,389 @@
+// People as the plates draw them: never a peg, but a body with a head on its neck, shoulders, arms with hands at
+// their ends, a coat or a skirt hanging in folds, legs and feet; turned to the eye, away, or to either side; the side
+// from the light in hatching that runs down the cloth. Small on a quay, they are a few strokes that still read as
+// people; near, a face is there, its eyes in shadow.
+import { between, type Colour, darker, INK, type Ink2D, type Point, type Random, wash } from '../inkKit.ts';
+import { contour, ellipseArc, follow, lay, rim, rowsBetween, strokes } from '../inkForm.ts';
+import { smoothed } from '../shapes.ts';
+import { drawHead } from './heads.ts';
+import { knockOut } from './scenery.ts';
+
+export type Facing = 'front' | 'back' | 'left' | 'right';
+
+export interface PersonAsked {
+  /** The point between its feet, and its height, pixels. */
+  readonly foot: Point;
+  readonly tall: number;
+  readonly facing: Facing;
+  /** What it wears: a long coat to the shins, a short jacket, a skirt, a cloak with its hood up. */
+  readonly dress?: 'coat' | 'jacket' | 'skirt' | 'cloak';
+  /** What its arms do: hang, one raised to haul or point, both carrying a load before it, or the hands hooked at the
+   *  belt, the elbows out and the arms' weight hung from them. */
+  readonly arms?: 'hang' | 'raise' | 'carry' | 'belt';
+  readonly cloth?: Colour;
+  readonly ink?: Colour;
+  readonly light: Point;
+  /** How far it leans, radians, how far its head hangs forward (0 upright to 1 bowed), and whether it wears a hat. */
+  readonly lean?: number;
+  readonly bow?: number;
+  readonly hat?: boolean;
+  /** Its skin: a face and hands in the light, or dark against one. */
+  readonly skin?: Colour;
+  /** The light's rim along the edges turned to it, when it stands against the light; a glint in its eyes; an arm not
+   *  drawn (0 its left, 1 its right), where something else has taken its place. */
+  readonly rim?: Colour;
+  readonly eyes?: Colour;
+  readonly without?: 0 | 1;
+}
+
+export interface DrawnPerson {
+  readonly head: Point;
+  readonly headSize: number;
+  readonly shoulders: [Point, Point];
+  readonly hands: [Point, Point];
+  readonly hips: Point;
+  readonly body: Point[];
+}
+
+/** A tapered limb from `from` to `to` through `bend`, `thick` at its root: answers its outline. */
+export function limb(from: Point, bend: Point, to: Point, thick: number): Point[] {
+  const spine = smoothed([from, bend, to], 2, true);
+  const left: Point[] = [];
+  const right: Point[] = [];
+  for (const [index, point] of spine.entries()) {
+    const next = spine[Math.min(spine.length - 1, index + 1)] as Point;
+    const before = spine[Math.max(0, index - 1)] as Point;
+    const [stepX, stepY] = [next[0] - before[0], next[1] - before[1]];
+    const length = Math.hypot(stepX, stepY) || 1;
+    const half = (thick / 2) * (1 - (index / spine.length) * 0.4);
+    left.push([point[0] - (stepY / length) * half, point[1] + (stepX / length) * half]);
+    right.push([point[0] + (stepY / length) * half, point[1] - (stepX / length) * half]);
+  }
+  return [...left, ...right.reverse()];
+}
+
+/** Draws a person; answers where its head, shoulders, hands and hips are, and its body's outline. */
+export function person(context: Ink2D, asked: PersonAsked, random: Random): DrawnPerson {
+  const {
+    foot,
+    tall,
+    facing,
+    dress = 'coat',
+    arms = 'hang',
+    cloth = [92, 78, 62],
+    ink = INK,
+    light,
+    skin = [184, 156, 126],
+  } = asked;
+  const lean = asked.lean ?? between(random, -0.04, 0.04);
+  const side = facing === 'left' ? -1 : facing === 'right' ? 1 : 0;
+  const broad = side === 0 ? 1 : 0.72;
+  const up = (share: number, across = 0): Point => [
+    foot[0] + across * tall + Math.sin(lean) * tall * share,
+    foot[1] - tall * share,
+  ];
+  const headSize = tall * 0.068;
+  // Its weight on one leg: the hips tilt up on that side and the shoulders down, as a body stands at rest.
+  const weight = random() < 0.5 ? -1 : 1;
+  const tilt = tall * between(random, 0.008, 0.018);
+  const bow = asked.bow ?? 0;
+  const bowed = up(0.9, side * 0.012);
+  const head: Point = [bowed[0] + (side || weight * 0.4) * bow * tall * 0.035, bowed[1] + bow * tall * 0.03];
+  const neck = up(0.82);
+  const shoulderHalf = tall * 0.13 * broad;
+  const shoulders: [Point, Point] = [
+    [neck[0] - shoulderHalf, neck[1] + tall * 0.035 + weight * tilt * 0.6],
+    [neck[0] + shoulderHalf, neck[1] + tall * 0.035 - weight * tilt * 0.6],
+  ];
+  const hips: Point = [up(0.5)[0] + weight * tall * 0.012, up(0.5)[1]];
+  const hemDrop = dress === 'jacket' ? 0.4 : dress === 'cloak' ? 0.1 : 0.2;
+  const hemHalf =
+    tall * (dress === 'jacket' ? 0.125 : dress === 'cloak' ? 0.18 : dress === 'skirt' ? 0.17 : 0.145) * broad;
+  const hem = up(hemDrop);
+  // The legs under the hem, the feet turned the way it faces.
+  const legs: Point[][] = [];
+  for (const way of [-1, 1]) {
+    const hip: Point = [hips[0] + way * tall * 0.05 * broad, hips[1]];
+    const ankle: Point = [foot[0] + way * tall * 0.045 * broad, foot[1] - tall * 0.03];
+    // The leg it stands on straight; the other easy, its knee turned in a little.
+    const easy = way !== weight ? 1 : 0;
+    const knee: Point = [
+      (hip[0] + ankle[0]) / 2 + side * tall * 0.01 - way * easy * tall * 0.012,
+      (hip[1] + ankle[1]) / 2 - easy * tall * 0.01,
+    ];
+    legs.push(limb(hip, knee, ankle, tall * 0.075));
+    const toe: Point = [ankle[0] + (side === 0 ? way * tall * 0.02 : side * tall * 0.07), foot[1]];
+    legs.push([
+      [ankle[0] - tall * 0.03, ankle[1]],
+      [ankle[0] + tall * 0.03, ankle[1]],
+      [toe[0] + tall * 0.02, foot[1]],
+      [ankle[0] - tall * 0.035, foot[1]],
+    ]);
+  }
+  for (const leg of legs) {
+    knockOut(context, leg);
+    wash(context, leg, darker(cloth, 0.4), random, { alpha: 1, layers: 1, grains: 0, edge: 0.3 });
+  }
+  // The body: shoulders to the hem, the cloth widening as it falls.
+  const body: Point[] = smoothed(
+    [
+      [shoulders[0][0] - tall * 0.01, shoulders[0][1] + tall * 0.01],
+      [shoulders[0][0] + tall * 0.03, shoulders[0][1] - tall * 0.02],
+      [neck[0], neck[1] - (dress === 'cloak' ? tall * 0.1 : 0)],
+      [shoulders[1][0] - tall * 0.03, shoulders[1][1] - tall * 0.02],
+      [shoulders[1][0] + tall * 0.01, shoulders[1][1] + tall * 0.01],
+      [hips[0] + tall * 0.125 * broad, hips[1]],
+      [hem[0] + hemHalf, hem[1]],
+      [hem[0] + hemHalf * 0.3, hem[1] + tall * 0.012],
+      [hem[0] - hemHalf * 0.3, hem[1] - tall * 0.005],
+      [hem[0] - hemHalf, hem[1]],
+      [hips[0] - tall * 0.125 * broad, hips[1]],
+    ],
+    1,
+  );
+  knockOut(context, body);
+  wash(context, body, cloth, random, { alpha: 0.97, layers: 1, grains: 2, edge: 0.5 });
+  const away = light[0] < foot[0] ? 1 : -1;
+  const shade = (x: number) => Math.max(0, Math.min(1, 0.45 + (away * (x - foot[0])) / (tall * 0.25)));
+  // The body's round: a wash deepening from the lit side across to the far one, and toward the hem.
+  wash(context, body, darker(cloth, 0.65), random, {
+    alpha: 0.85,
+    layers: 1,
+    grains: 0,
+    edge: 0,
+    fade: [
+      [foot[0] + away * hemHalf * 1.1, foot[1]],
+      [foot[0] - away * hemHalf * 0.4, foot[1]],
+    ],
+  });
+  if (tall > 60 && dress !== 'cloak' && facing !== 'back') {
+    // The collar turned back from the neck, the coat's front edge, its buttons.
+    const collar: Point[] = [
+      [neck[0] - tall * 0.05, neck[1] + tall * 0.02],
+      [neck[0], neck[1] + tall * 0.12],
+      [neck[0] + tall * 0.05, neck[1] + tall * 0.02],
+    ];
+    strokes(
+      context,
+      [
+        collar,
+        [
+          [neck[0], neck[1] + tall * 0.12],
+          [hem[0] + side * hemHalf * 0.2, hem[1]],
+        ],
+      ],
+      Math.max(0.6, tall * 0.007),
+      {
+        colour: ink,
+        alpha: 0.9,
+      },
+    );
+    const buttons: Point[][] = [];
+    for (let button = 0; button < 4; button++) {
+      const y = neck[1] + tall * (0.16 + button * 0.07);
+      buttons.push([
+        [neck[0] + tall * 0.015, y],
+        [neck[0] + tall * 0.018, y + tall * 0.004],
+      ]);
+    }
+    strokes(context, buttons, Math.max(1, tall * 0.012), { colour: ink, alpha: 0.95 });
+  }
+  // Folds down the cloth from the shoulders to the hem, closing up on the side from the light.
+  const folds = rowsBetween(
+    [shoulders[0], neck, shoulders[1]],
+    [[hem[0] - hemHalf, hem[1]], hem, [hem[0] + hemHalf, hem[1]]],
+    9,
+  ).slice(1);
+  const downs: Point[][] = [];
+  for (let fold = 0; fold <= 10; fold++) {
+    const share = fold / 10;
+    downs.push(
+      Array.from({ length: 10 }, (_none, step): Point => {
+        const down = step / 9;
+        const half = shoulderHalf + (hemHalf - shoulderHalf) * down;
+        const top = neck[1] + tall * 0.03;
+        return [neck[0] + (share - 0.5) * 2 * half * 0.95, top + (hem[1] - top) * down];
+      }),
+    );
+  }
+  follow(context, downs, random, {
+    width: Math.max(0.5, tall * 0.006),
+    colour: ink,
+    alpha: 0.85,
+    density: (x) => 0.25 + shade(x) * 0.75,
+  });
+  lay(context, body, random, {
+    angle: 1.25,
+    spacing: Math.max(1.3, tall * 0.008),
+    colour: ink,
+    alpha: 0.6,
+    density: (x, y) => shade(x) * (0.5 + ((y - neck[1]) / (hem[1] - neck[1])) * 0.5),
+    cross: [2.4],
+  });
+  // The deep folds: long S-curves of shadow hanging from the shoulders and the belt to the hem.
+  if (tall > 60) {
+    const deep: Point[][] = [];
+    for (let fold = 0; fold < 4; fold++) {
+      const start = between(random, -0.7, 0.7);
+      deep.push(
+        Array.from({ length: 8 }, (_none, step): Point => {
+          const down = step / 7;
+          const half = shoulderHalf + (hemHalf - shoulderHalf) * (0.4 + down * 0.6);
+          return [neck[0] + (start + Math.sin(down * 3 + fold) * 0.08) * half, hips[1] + (hem[1] - hips[1]) * down];
+        }),
+      );
+    }
+    strokes(context, deep, Math.max(0.8, tall * 0.012), { colour: ink, alpha: 0.7 });
+  }
+  if (tall > 60)
+    follow(context, folds, random, {
+      width: Math.max(0.4, tall * 0.004),
+      colour: ink,
+      alpha: 0.4,
+      density: (x) => shade(x) * 0.6,
+    });
+  if (dress !== 'cloak')
+    strokes(context, [[up(0.52, -0.09 * broad), up(0.5, 0.09 * broad)]], Math.max(0.8, tall * 0.014), {
+      colour: ink,
+      alpha: 0.85,
+    });
+  // The cloth dragged across from the shoulder it hangs from to the hip it rests on, in a few long creases.
+  if (tall > 60) {
+    const drags: Point[][] = [];
+    for (let crease = 0; crease < 4; crease++) {
+      const from = shoulders[weight > 0 ? 0 : 1];
+      const down = 0.25 + crease * 0.15;
+      drags.push([
+        [from[0] + (hips[0] - from[0]) * down, from[1] + (hips[1] - from[1]) * down],
+        [hips[0] - weight * tall * 0.03, hips[1] - tall * (0.12 - crease * 0.03)],
+        [hips[0] + weight * tall * 0.05, hips[1] - tall * (0.05 - crease * 0.015)],
+      ]);
+    }
+    strokes(context, drags, Math.max(0.5, tall * 0.005), { colour: ink, alpha: 0.5 });
+  }
+  // The arms and hands.
+  const hands: [Point, Point] = [shoulders[0], shoulders[1]];
+  for (const [index, shoulder] of shoulders.entries()) {
+    const way = index ? 1 : -1;
+    const raised = arms === 'raise' && index === (side >= 0 ? 1 : 0);
+    const hand: Point = raised
+      ? [shoulder[0] + way * tall * 0.06, shoulder[1] - tall * 0.21]
+      : arms === 'carry'
+        ? [hips[0] + way * tall * 0.05 + side * tall * 0.09, hips[1] - tall * 0.04]
+        : arms === 'belt'
+          ? [hips[0] + way * tall * 0.085, hips[1] - tall * 0.025]
+          : [shoulder[0] + way * tall * between(random, 0.005, 0.025) + side * tall * 0.03, hips[1] + tall * 0.03];
+    // A hanging arm is never a rod: its elbow kept back and out, the hand easing in toward the thigh.
+    // A raised arm bends hard at the elbow, held out from the body, the forearm up.
+    // A hand at the belt hangs the arm from it, the elbow well out from the body.
+    const elbow: Point = raised
+      ? [shoulder[0] + way * tall * 0.14, shoulder[1] - tall * 0.03]
+      : arms === 'belt'
+        ? [shoulder[0] + way * tall * 0.1, (shoulder[1] + hand[1]) / 2 + tall * 0.02]
+        : [shoulder[0] + way * tall * 0.055 + side * tall * 0.01, (shoulder[1] + hand[1]) / 2 + tall * 0.01];
+    hands[index] = hand;
+    if (asked.without === index) continue;
+    // An arm on the far side of a body turned away is hidden by it.
+    if (side !== 0 && way !== side && !raised) continue;
+    const arm = limb(shoulder, elbow, hand, tall * 0.068);
+    knockOut(context, arm);
+    wash(context, arm, darker(cloth, way === away ? 0.25 : 0), random, {
+      alpha: 0.92,
+      layers: 1,
+      grains: 0,
+      edge: 0.4,
+    });
+    if (tall > 40)
+      follow(context, rowsBetween([shoulder, elbow], [elbow, hand], 3), random, {
+        width: Math.max(0.4, tall * 0.004),
+        colour: ink,
+        alpha: 0.5,
+      });
+    // The sleeve gathered at the elbow in a few short folds.
+    if (tall > 60)
+      strokes(
+        context,
+        [-1, 0, 1].map((fold): Point[] => [
+          [elbow[0] - way * tall * 0.02, elbow[1] + fold * tall * 0.012 - tall * 0.006],
+          [elbow[0] + way * tall * 0.008, elbow[1] + fold * tall * 0.012],
+          [elbow[0] - way * tall * 0.016, elbow[1] + fold * tall * 0.012 + tall * 0.008],
+        ]),
+        Math.max(0.5, tall * 0.005),
+        { colour: ink, alpha: 0.7 },
+      );
+    contour(context, arm, Math.max(0.6, tall * 0.008), light, random, { colour: ink });
+    if (asked.rim) rim(context, arm, Math.max(0.5, tall * 0.0035), light, asked.rim, 0.6);
+    // The hand: a palm and, near enough to see, its fingers and thumb.
+    const palm = ellipseArc(hand, tall * 0.022, tall * 0.03, 0, Math.PI * 2, 12);
+    knockOut(context, palm);
+    wash(context, palm, skin, random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.3 });
+    // A raised hand is open, its fingers spread up, and seen from further off than a hanging one.
+    if (tall > (raised ? 30 : 80)) {
+      const down = raised ? -1 : 1;
+      const fingers: Point[][] = [];
+      for (let finger = -1.5; finger <= 1.5; finger++)
+        fingers.push([
+          [hand[0] + finger * tall * 0.008, hand[1] + down * tall * 0.015],
+          [hand[0] + finger * tall * (raised ? 0.014 : 0.01), hand[1] + down * tall * 0.042],
+        ]);
+      fingers.push([
+        [hand[0] - way * tall * 0.015, hand[1]],
+        [hand[0] - way * tall * 0.03, hand[1] + down * tall * 0.02],
+      ]);
+      strokes(context, fingers, Math.max(0.6, tall * 0.009), {
+        colour: darker(skin, 0.15),
+        alpha: 0.9,
+        mode: 'source-over',
+      });
+      strokes(context, fingers, Math.max(0.3, tall * 0.002), { colour: ink, alpha: 0.7 });
+    }
+    contour(context, palm, Math.max(0.5, tall * 0.005), light, random, { colour: ink });
+  }
+  contour(context, body, Math.max(0.7, tall * 0.011), light, random, { colour: ink });
+  for (const leg of legs) contour(context, leg, Math.max(0.5, tall * 0.008), light, random, { colour: ink });
+  if (asked.rim) rim(context, body, Math.max(0.6, tall * 0.004), light, asked.rim, 0.6);
+  drawHead(context, { head, neck, headSize, tall, side, away }, asked, random);
+  return { head, headSize, shoulders, hands, hips, body };
+}
+
+/** A small figure on a quay, far enough off to be a few marks: a head, a body in its coat, legs, perhaps a load on its
+ *  shoulder. */
+export function walker(context: Ink2D, foot: Point, tall: number, random: Random, ink: Colour = INK): void {
+  const lean = between(random, -0.12, 0.12);
+  const head: Point = [foot[0] + lean * tall * 0.8, foot[1] - tall * 0.9];
+  const marks: Point[][] = [
+    [
+      [foot[0] - tall * 0.07, foot[1]],
+      [foot[0] + lean * tall * 0.3, foot[1] - tall * 0.42],
+    ],
+    [
+      [foot[0] + tall * 0.08, foot[1]],
+      [foot[0] + lean * tall * 0.3, foot[1] - tall * 0.42],
+    ],
+  ];
+  strokes(context, marks, Math.max(0.6, tall * 0.07), { colour: ink, alpha: 0.9 });
+  const coat: Point[] = [
+    [head[0] - tall * 0.09, head[1] + tall * 0.12],
+    [head[0] + tall * 0.09, head[1] + tall * 0.12],
+    [foot[0] + lean * tall * 0.25 + tall * 0.11, foot[1] - tall * 0.3],
+    [foot[0] + lean * tall * 0.25 - tall * 0.11, foot[1] - tall * 0.3],
+  ];
+  wash(context, coat, ink, random, { alpha: 0.9, layers: 1, grains: 0, edge: 0 });
+  wash(context, ellipseArc(head, tall * 0.065, tall * 0.08, 0, Math.PI * 2, 10), ink, random, {
+    alpha: 0.95,
+    layers: 1,
+    grains: 0,
+    edge: 0,
+  });
+  if (random() < 0.35) {
+    const sack: Point[] = ellipseArc(
+      [head[0] + tall * 0.1, head[1] + tall * 0.06],
+      tall * 0.12,
+      tall * 0.08,
+      0,
+      Math.PI * 2,
+      10,
+    );
+    wash(context, sack, [120, 100, 74], random, { alpha: 0.95, layers: 1, grains: 0, edge: 0.5 });
+  }
+}

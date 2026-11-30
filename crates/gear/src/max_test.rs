@@ -29,6 +29,7 @@ impl Character {
             }
         }
         character.ammo = crate::ammo::AMMO_FULL;
+        character.testing = true;
         character
     }
 }

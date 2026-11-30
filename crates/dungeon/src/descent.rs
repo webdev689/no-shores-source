@@ -140,8 +140,13 @@ fn side_between(before: (usize, usize), after: (usize, usize)) -> Option<Side> {
 
 /// The doorways blocks side by side share, each block's own as an opening on a storey: a block and the next in the
 /// chain one on the deepest storey both hold, its cell drawn on the edge's lane, the way on; any two others side by
-/// side one time in two, on a storey both hold.
-pub(crate) fn doorways(seed: u32, squares: &[(usize, usize)], storeys: &[usize]) -> Vec<Vec<Vec<Opening>>> {
+/// side one time in two, on a storey both hold, unless the way is `linear`.
+pub(crate) fn doorways(
+    seed: u32,
+    squares: &[(usize, usize)],
+    storeys: &[usize],
+    linear: bool,
+) -> Vec<Vec<Vec<Opening>>> {
     let mut openings: Vec<Vec<Vec<Opening>>> = storeys.iter().map(|&count| vec![Vec::new(); count]).collect();
     let mut join = |first: usize, second: usize, side: Side, cell: usize, storey: usize| {
         openings[first][storey].push(Opening { side, cell });
@@ -153,7 +158,7 @@ pub(crate) fn doorways(seed: u32, squares: &[(usize, usize)], storeys: &[usize])
         join(after - 1, after, side, cell, storeys[after - 1].min(storeys[after]) - 1);
     }
     let mut lane = Lane::named(&format!("doorways:{seed}"));
-    for first in 0..squares.len() {
+    for first in (0..squares.len()).filter(|_| !linear) {
         for second in first + 2..squares.len() {
             let Some(side) = side_between(squares[first], squares[second]) else { continue };
             if lane.chance(OTHER_DOORWAY_SHARE) {
@@ -398,15 +403,16 @@ impl BlockPlan {
     }
 }
 
-/// Every block's plan: its storeys' doorways, its flights and its great rooms; and, where a great room stands under
-/// another storey, the first of them that fits rising into a gallery.
+/// Every block's plan: its storeys' doorways (`linear` as `doorways` takes it), its flights and its great rooms; and,
+/// where a great room stands under another storey, the first of them that fits rising into a gallery.
 pub(crate) fn plan_blocks(
     seed: u32,
     squares: &[(usize, usize)],
     storeys: &[usize],
     styles: &[Style],
+    linear: bool,
 ) -> Vec<BlockPlan> {
-    let mut plans: Vec<BlockPlan> = doorways(seed, squares, storeys)
+    let mut plans: Vec<BlockPlan> = doorways(seed, squares, storeys, linear)
         .into_iter()
         .enumerate()
         .map(|(number, openings)| {

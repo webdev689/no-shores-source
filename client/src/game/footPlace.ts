@@ -1,5 +1,6 @@
 // Where a player stands on foot and the room they join there: the node's ground, its file for a room playing alone, and
 // what the page hears of the room. The fight's rules on the room's module are made in `footRoom.ts`.
+import { enteringCopy, walkRoom } from './characters/storyWalk.ts';
 import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
@@ -116,9 +117,12 @@ export function nodeAddress(
   guild: string | null,
 ): string | null {
   if (!context.rooms) return null;
-  // Launched for a Breach's test run, the player joins the zone's copy its test is opened from.
+  // Launched for a Breach's test run, the player joins the zone's copy its test is opened from; on a walk of the story,
+  // a place on its way is its test copy.
   const breach = typeof asked === 'object' ? asked.breach : undefined;
-  const room = (breach !== undefined && testZoneOf(breach)) || nodeRoom(node, seas, guild);
+  const walked = walkRoom(node.id);
+  if (walked) enteringCopy();
+  const room = (breach !== undefined && testZoneOf(breach)) || walked || nodeRoom(node, seas, guild);
   return `${context.rooms(room)}${joinAsk(asked, node.across, node.landedAt)}`;
 }
 
