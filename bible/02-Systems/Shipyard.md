@@ -80,28 +80,29 @@ exposure and how long it lasts. As the rules build them (`hull_builds_json`, whi
 
 ## Measured
 
-A plain player of each hull against one bold Grey Tithe captain of each rank, 12 fights a row in the world's hostile
-waters, standing off at 300 m or closing to 150 m (`measure_fights_by_hull`, run by hand in release):
+A plain player of each hull under full sail against one bold Grey Tithe captain of each rank, 12 fights a row in the
+world's hostile waters, standing off at 300 m or closing to 150 m (`measure_fights_by_hull`, run by hand in release):
 
 | Hull, captain | Stand-off: won / sunk, median length, hull kept | Closing to 150 m: the same |
 |---|---|---|
-| Sloop, Major | 12 / 0 of 12, 206 s, 100% | 10 / 2 of 12, 257 s, 58% |
-| Sloop, Elite | 12 / 0 of 12, 242 s, 96% | 3 / 9 of 12, 209 s, 45% |
-| Sloop, Miniboss | 12 / 0 of 12, 261 s, 74% | 0 / 12 of 12, 160 s, none afloat |
-| Schooner, Major | 12 / 0 of 12, 204 s, 98% | 10 / 2 of 12, 259 s, 53% |
-| Schooner, Elite | 12 / 0 of 12, 215 s, 91% | 3 / 9 of 12, 186 s, 33% |
-| Schooner, Miniboss | 12 / 0 of 12, 251 s, 75% | 0 / 12 of 12, 150 s, none afloat |
-| Brig, Major | 12 / 0 of 12, 213 s, 97% | 10 / 2 of 12, 258 s, 67% |
-| Brig, Elite | 12 / 0 of 12, 233 s, 93% | 10 / 2 of 12, 279 s, 43% |
-| Brig, Miniboss | 12 / 0 of 12, 247 s, 80% | 1 / 11 of 12, 189 s, 30% |
-| Frigate, Major | 12 / 0 of 12, 237 s, 99% | 12 / 0 of 12, 232 s, 68% |
-| Frigate, Elite | 12 / 0 of 12, 234 s, 93% | 10 / 2 of 12, 280 s, 53% |
-| Frigate, Miniboss | 12 / 0 of 12, 256 s, 79% | 4 / 8 of 12, 238 s, 32% |
+| Sloop, Major | 11 / 1 of 12, 177 s, 96% | 7 / 5 of 12, 204 s, 64% |
+| Sloop, Elite | 9 / 3 of 12, 198 s, 95% | 2 / 10 of 12, 153 s, 37% |
+| Sloop, Miniboss | 9 / 3 of 12, 209 s, 75% | 0 / 11 of 12, 132 s, 96% |
+| Schooner, Major | 12 / 0 of 12, 177 s, 96% | 7 / 5 of 12, 221 s, 62% |
+| Schooner, Elite | 9 / 2 of 12, 197 s, 94% | 4 / 8 of 12, 204 s, 32% |
+| Schooner, Miniboss | 8 / 3 of 12, 219 s, 75% | 0 / 11 of 12, 134 s, 76% |
+| Brig, Major | 12 / 0 of 12, 188 s, 91% | 6 / 6 of 12, 215 s, 78% |
+| Brig, Elite | 10 / 2 of 12, 197 s, 88% | 3 / 9 of 12, 214 s, 41% |
+| Brig, Miniboss | 8 / 4 of 12, 207 s, 82% | 2 / 10 of 12, 158 s, 27% |
+| Frigate, Major | 12 / 0 of 12, 191 s, 91% | 11 / 0 of 12, 213 s, 71% |
+| Frigate, Elite | 11 / 1 of 12, 196 s, 85% | 6 / 6 of 12, 239 s, 50% |
+| Frigate, Miniboss | 9 / 3 of 12, 209 s, 70% | 0 / 12 of 12, 162 s, none afloat |
 
 Hull kept is the mean over the fights a ship came out of afloat, so a row with one win reads that one fight. Standing
-off, every hull wins every fight. Closing in, the Schooner fights as the Sloop does, its edge its speed; the Brig and
-the Frigate take ten Elites in twelve to the Sloop's three; the Frigate keeps the most of its hull against Majors and
-Elites and takes the most Minibosses. Twelve fights a row leave a row's wins within two or so of chance. The measure's
+off, every hull wins 8 to 12 fights of 12, a Major's the most surely. Closing in, the Schooner fights as the Sloop
+does, its edge its speed; the Frigate takes six Elites in twelve to the Brig's three and the Sloop's two, and keeps the
+most of its hull against them; a Miniboss sinks every hull that closes in 10 to 12 fights of 12. Twelve fights a row
+leave a row's wins within two or so of chance. The measure's
 plain player lays for the water's range, never a look on a ship.
 
 ## The Harbourmaster's counter
