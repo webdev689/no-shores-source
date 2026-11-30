@@ -56,8 +56,8 @@ function designFlag(design: (typeof FLAG_DESIGNS)[number], index: number): Pictu
   });
 }
 
-/** An emblem's flag: its sign laid on the flag's middle, a sign's cell a texel and a third across and two down, on
- *  the colour its sign's frame stands on. */
+/** An emblem's flag: its small sign laid on the flag's middle, a sign's cell a texel across and two down, on the
+ *  colour its sign's frame stands on. */
 function emblemFlag(emblem: number): Picture {
   const size = SHIP_PICTURE_TEXELS;
   const sign = EMBLEMS[emblem];
@@ -67,8 +67,8 @@ function emblemFlag(emblem: number): Picture {
     (cells[cell * 4 + 1] ?? 0) / 255,
     (cells[cell * 4 + 2] ?? 0) / 255,
   ];
-  // The sign stands 32 texels across and 48 down: square on the flag.
-  const [across, down] = [32, 48];
+  // The sign stands a texel a cell across and two down, 24 by 48, whole: a little taller than square on the flag.
+  const [across, down] = [SIGN_CELLS, SIGN_CELLS * 2];
   const [left, top] = [(size - across) >> 1, (size - down) >> 1];
   const ground = cellAt(SIGN_CELLS * (SIGN_CELLS >> 1) + 1);
   return woven(7300 + emblem, (x, y) => {

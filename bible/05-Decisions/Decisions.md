@@ -14,6 +14,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
 - [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
 - [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]
+- [[No Sound in the Patrol Zone Plays at Random]]
+- [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]
+- [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]
 - [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]
 - [[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]
 - [[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]
@@ -28,6 +31,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]
 - [[The Music Repeats Less, Patrol Zones First]]
 - [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]
+- [[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]
+- [[A Lamp Is Lit After Its Fight, and a Failed Way On Stays in the Zone]]
 - [[TypeScript and Rust]]
 - [[Server-Authoritative Multiplayer]]
 - [[WebGPU Only]]
@@ -455,6 +460,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
 - [[Windows Unfold and Fold as DFO's Do]]
+- [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
+- [[Titles Are Earned Through Triumphs and Seen by Everyone]]
+- [[The Emblems Are Gone Through One by One]]
 
 ## Claude's calls
 
@@ -491,6 +499,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Saltgrass Fold-In as Claude Builds It]]
 - [[The Downs' Landing Zones as Claude Builds Them]]
 - [[The Saltgrass Downs' Design Pass as Claude Builds It]]
+- [[Boarded Decks as Claude Builds Them]]
 - [[The Map Legends as Claude Builds Them]]
 - [[Guilds and Outposts as Claude Shapes Them]]
 - [[The Drowned Vale as Claude Builds It]]
@@ -518,10 +527,12 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Breach's Sky as Claude Builds It]]
 - [[The Breach's Music as Claude Builds It]]
 - [[Foes Answer Every Blow as Claude Fixes It]]
+- [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
 - [[Decorating and Homes as Claude Builds Them]]
 - [[The Hidden Vaults and Breakables as Claude Builds Them]]
 - [[Prop Textures as Claude Paints Them]]
+- [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 
 ## Replaced
 

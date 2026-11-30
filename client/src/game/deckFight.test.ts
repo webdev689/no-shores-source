@@ -19,6 +19,7 @@ import type { FootFrame } from './foot.ts';
 import { SeaRoom } from './seaRoom.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const GOALS: SeenDeck['goals'] = { fallen: 0, needed: 2, captain: 'below', cut: false, mast: [0, 0.2] };
 const compiled = new WebAssembly.Module(
   await readFile(MODULE).catch(() => {
     throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
@@ -177,9 +178,9 @@ test('the sea room hands each snapshot of the deck the player stands on, decoded
       charted: [],
       chartMarks: [],
     } as never);
-  atSea([{ aboard: [[2, 9]], hull: 0, snapshot: deckBytes, holdLeft: null }]);
+  atSea([{ aboard: [[2, 9]], hull: 0, snapshot: deckBytes, holdLeft: null, goals: GOALS }]);
   assert.equal(heard.length, 0, 'another player’s deck');
-  atSea([{ aboard: [[1, boarder]], hull: 0, snapshot: deckBytes, holdLeft: 1200 }]);
+  atSea([{ aboard: [[1, boarder]], hull: 0, snapshot: deckBytes, holdLeft: 1200, goals: GOALS }]);
   assert.equal(heard.length, 1);
   assert.ok(
     heard[0]?.players.some((seen) => seen.player === boarder),

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { BINDS } from '../player/input.ts';
 import { fakeInterface, laidOf, laidWith, nodesOf } from '../ui/uiForTests.ts';
 import { sizesOf } from './gearNodes.ts';
-import { footerNode, tabsNode } from './gearShell.ts';
+import { emblemOf } from '../plus/emblemArt.ts';
+import { bannerNode, footerNode, tabsNode } from './gearShell.ts';
 
 test('where keys show, a tab’s name steps down a size once it and its keycap would not fit the tab together', () => {
   const { ui } = fakeInterface(1500, 1080);
@@ -47,4 +48,21 @@ test("on a phone the footer's hints wrap inside the window, its presses beside t
     'nothing past the edge',
   );
   assert.ok(laidWith(laid, 'close'), 'Close laid');
+});
+
+test("the menu's banner draws its emblem's fine drawing at twice its cells, as wide as the banner holds", () => {
+  const { ui } = fakeInterface(1600, 1080);
+  for (const room of [1203, 1450, 801]) {
+    Object.assign(ui, {
+      boxOf: (id: string) => (id === 'gear-banner' ? { x: 0, y: 0, width: room, height: 96 } : null),
+    });
+    const banner = nodesOf(
+      bannerNode(ui, emblemOf('forged_in_the_vale'), 'Mariner', null, null, false, sizesOf(1600, 1080, 1)),
+    ).find((node) => node.picture?.key.startsWith('emblem '));
+    const pixel = banner?.picture?.pixel;
+    assert.ok(banner && pixel, `an emblem at ${room}`);
+    assert.equal(pixel.height, 48, 'the fine drawing');
+    assert.deepEqual([banner.width, banner.height], [pixel.width * 2, pixel.height * 2], `whole at ${room}`);
+    assert.ok(Number(banner.width) <= room && Number(banner.width) > room - 8, 'as wide as it holds');
+  }
 });

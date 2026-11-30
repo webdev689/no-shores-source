@@ -10,7 +10,7 @@ import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.t
 import { ELEMENTS } from '../../player/gear.ts';
 import { motionReduced } from '../../plus/kit.ts';
 import type { Child, Node } from '../../ui/node.ts';
-import { emblemOf, emblemPixels } from '../../plus/emblemArt.ts';
+import { FINE_CELLS, SIGN_CELLS, emblemOf, emblemPixels } from '../../plus/emblemArt.ts';
 import { cardFrame, nameCard } from '../gearCard.ts';
 import { type Hint, INK, focusRing, glyphNode, svgNode, words } from '../gearNodes.ts';
 import type { View } from '../gearScreen.ts';
@@ -130,9 +130,11 @@ function markOf(kind: FigureKind, size: number, glow: string): Node {
       key: `keeper emblem ${shown.id} ${glow}`,
       source: {
         draw: (drawing, width, height) => {
-          const pixels = emblemPixels(shown, 'sign');
-          const own = new OffscreenCanvas(24, 24);
-          own.getContext('2d')?.putImageData(new ImageData(pixels, 24), 0, 0);
+          // The fine drawing where the crest holds it whole, else the small one.
+          const cells = size % FINE_CELLS === 0 ? FINE_CELLS : SIGN_CELLS;
+          const pixels = emblemPixels(shown, 'sign', SIGN_CELLS, cells);
+          const own = new OffscreenCanvas(cells, cells);
+          own.getContext('2d')?.putImageData(new ImageData(pixels, cells), 0, 0);
           const diamond = () => {
             drawing.beginPath();
             drawing.moveTo(width / 2, 0);
@@ -192,7 +194,8 @@ function coinsNode(context: MenuContext, kind: FigureKind, text: number): Node {
 function crestOf(context: MenuContext, kind: FigureKind, glow: string, width: number): Node {
   const { sizes, gear } = context;
   const text = sizes.label;
-  const size = text > 1 ? 76 : 56;
+  // A whole multiple of an emblem's cells, so a faction's crest stands whole.
+  const size = text > 1 ? 72 : 48;
   const coins = coinsNode(context, kind, text);
   const faction = keeperOf(kind)?.faction;
   if (faction === undefined)

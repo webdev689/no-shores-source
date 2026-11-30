@@ -38,7 +38,7 @@ const ANN = { account: 'ann', hull: 0, dress: [0, 10, 18, 30], name: [255, 255],
 /** crates/room-wasm/src/parked_door_tests.rs pins the same word on Ann once she sails the Brig at level 9, before the
  *  room is told her username or guild tag (`REFIT`). */
 const REFIT =
-  '{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":""}';
+  '{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}';
 
 /** A sea island's word, as its sea gives it, for its room to open on. */
 const ISLAND = '{"seed":"41","climate":"desert","at":[700000,300000],"guards":0,"levels":null}';
@@ -115,7 +115,7 @@ test('an island’s room names its player to the seas as their character has the
   const [ann, guest] = [door.join(), door.join()];
   assert.ok(door.own(ann, 'ann'));
   const character = JSON.parse(door.character(ann) ?? '{}') as Record<string, unknown>;
-  const refit = { ...character, fleet: { ships: [{ hull: 0 }, { hull: 2 }], sailed: 2 }, xp: 40_000 };
+  const refit = { ...character, fleet: { ships: [{ hull: 0 }, { hull: 2 }], sailed: 2 }, xp: 54_500 };
   assert.ok(door.restoreCharacter(ann, JSON.stringify(refit)));
   assert.equal(door.named(ann), REFIT);
   assert.equal(door.named(guest), '', 'a player of no account is named by none');

@@ -1,5 +1,6 @@
 // The interface's sounds: a tick as the pointer or the keys reach a control, a press, a tab turned, the menu opened and
-// shut, a hold's build-up until it acts, an item dismantled or fed, a gain's chime by its rarity, and a refusal.
+// shut, a hold's build-up until it acts, an item dismantled or fed, a gain's chime by its rarity, a refusal, and a
+// character's rank-up and a ship's, each its own.
 // Each is picked on the sound sheet: a recording from Freesound (soundSamples.ts), silent while it loads, or,
 // for the refusal, the chimes and the hold, one the browser's own synthesiser makes here. One listener hears every
 // press, as DFO's click does, and plays the press only where no sound of its own already played. The volume is the
@@ -9,7 +10,8 @@
 import { loadSamples, playSample } from '../soundSamples.ts';
 
 /** The sounds the interface makes. */
-export type Cue = 'hover' | 'press' | 'tab' | 'open' | 'close' | 'back' | 'dismantle' | 'feed' | 'refused';
+export type Cue =
+  'hover' | 'press' | 'tab' | 'open' | 'close' | 'back' | 'dismantle' | 'feed' | 'refused' | 'rankUp' | 'shipRankUp';
 
 /** Where the player's volumes are kept, 0 to 1: the interface's and the world's. */
 const VOLUME_KEY = 'noshores.interfaceVolume';
@@ -29,7 +31,7 @@ const TICK_MS = 45;
 /** How far a tick's or a press's pitch strays, either way, as a share of it. */
 const STRAY = 0.06;
 /** The cues played from a picked recording, by its place in content/audio/sounds.json. */
-const RECORDED: Partial<Record<Cue, string>> = {
+export const RECORDED: Partial<Record<Cue, string>> = {
   hover: 'ui.hover',
   press: 'ui.press',
   back: 'ui.back',
@@ -38,6 +40,8 @@ const RECORDED: Partial<Record<Cue, string>> = {
   feed: 'hold.feed',
   tab: 'ui.tab',
   close: 'ui.close',
+  rankUp: 'ui.rankup',
+  shipRankUp: 'ui.rankup.ship',
 };
 
 let context: AudioContext | null = null;

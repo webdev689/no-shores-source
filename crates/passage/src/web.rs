@@ -62,7 +62,7 @@ fn island_seed(island: &Island) -> u64 {
     u64::from(dungeon::lane::named(&format!("passages:{}", island.id)))
 }
 
-/// A size, larger past depth 10 and at least medium where a lamp or a vault needs the room.
+/// A size, larger past depth 10 and at least medium where a lamp, a vault or a Hold under ground needs the room.
 fn size_of(depth: u8, least: Size, draws: &mut Draws) -> Size {
     let weights = if depth > 10 {
         [(15, Size::Small), (45, Size::Medium), (40, Size::Large)]
@@ -167,7 +167,9 @@ impl Web {
         let under = matches!(ground, Ground::Under { .. });
         let deal = if lamp { Deal::Lamp } else { deal_of(under, &mut draws) };
         let ground = held_ground(ground, deal, leg);
-        let least = if lamp || deal == Deal::Vault { Size::Medium } else { Size::Small };
+        // A Hold under ground wants a great room for its ring, which one block seldom lays.
+        let held = under && deal == Deal::Mission(Mission::Hold);
+        let least = if lamp || deal == Deal::Vault || held { Size::Medium } else { Size::Small };
         let size = size_of(depth, least, &mut draws);
         let currents = Current::draw(depth, deal, modifiers, &mut draws);
         let lane = u8::try_from(lane).unwrap_or(u8::MAX);

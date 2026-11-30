@@ -119,3 +119,17 @@ fn a_run_opened_before_the_week_turns_counts_toward_neither_week_after_it() {
     assert_eq!(paid.playlist_clears(this, Playlist::Abyss), 0, "not toward the new week's weekly");
     assert_eq!(paid.playlist_clears(last, Playlist::Abyss), 0, "nor the old one's, which is gone");
 }
+
+#[test]
+fn a_playlist_clear_rolls_its_tiers_emblem_one_run_in_eight() {
+    let mut room = playlist_run("krakens-grotto", Difficulty::Elite, 17).expect("an Elite Playlist run");
+    let player = kept_in(&mut room, &at_level(15), "miss").expect("in its band");
+    crate::bounties::bounties_tests::rolling_next(&mut room, player, 1, gear::emblems::PLAYLIST_CHANCE..1.0);
+    room.pay_clear(player, 17);
+    assert!(!room.players[&player].character.keeps_emblem("sealbreaker"), "seven runs in eight miss");
+    let mut room = playlist_run("krakens-grotto", Difficulty::Elite, 17).expect("an Elite Playlist run");
+    let player = kept_in(&mut room, &at_level(15), "hit").expect("in its band");
+    crate::bounties::bounties_tests::rolling_next(&mut room, player, 1, 0.0..gear::emblems::PLAYLIST_CHANCE);
+    room.pay_clear(player, 17);
+    assert!(room.players[&player].character.keeps_emblem("sealbreaker"), "Elite's emblem, the eighth");
+}

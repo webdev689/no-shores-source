@@ -35,7 +35,8 @@ pub(super) fn playlist_run(
 
 impl Room {
     /// Pays a kept player a playlist run's clear as its cache opens, once a run for their account: the daily reward in
-    /// the day the run was opened for, and a clear toward the weekly in its week. Each Vestige is kept as the day's is.
+    /// the day the run was opened for, and a clear toward the weekly in its week, with the chance at the playlist's
+    /// emblem. Each Vestige is kept as the day's is.
     pub(crate) fn pay_playlist(&mut self, player: PlayerId, level: u8) {
         let Some(Pays::Playlist { playlist, day: opened, week: opened_week }) =
             self.run.as_ref().map(|run| run.pays.clone())
@@ -51,6 +52,7 @@ impl Room {
             return;
         }
         let character = &mut found.character;
+        character.playlist_finished(playlist.tier().name(), &dice);
         let mut paid = Vec::new();
         if opened == day {
             paid.extend(character.playlist_of_the_day(day, playlist, level, &dice).flatten());

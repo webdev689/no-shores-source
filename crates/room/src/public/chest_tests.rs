@@ -1,7 +1,7 @@
 //! A won event's chest: opened by its player within reach, paying once and never again, its Vestige poured out of it;
 //! refused out of reach; opened for its player as it goes or as they leave, so it is never lost.
 
-use super::fixture::{FISSURE_AT, place, room_at};
+use super::fixture::{FISSURE_AT, ZONE, place, room_at};
 use crate::asks::{Asked, OUT_OF_REACH};
 use crate::{DROP_TICKS, Dropped, EventKind, POURED_REST_TICKS, PlayerId, Room};
 
@@ -10,7 +10,7 @@ fn chested() -> (Room, PlayerId, u32) {
     let (mut room, players) = room_at(0, 1);
     room.seed = crate::gear_tests::SEALING_SEED;
     place(&mut room, players[0], [FISSURE_AT[0], FISSURE_AT[1] + 10.0]);
-    room.lay_chest(players[0], 3, FISSURE_AT, 5);
+    room.lay_chest(players[0], (3, ZONE), FISSURE_AT, 5);
     let chest = room.drops_for(players[0]).next().expect("the chest").id;
     (room, players[0], chest)
 }
@@ -133,7 +133,7 @@ fn a_chest_stands_three_metres_out_from_the_grounds_middle_on_its_players_side()
     let (mut room, players) = room_at(0, 1);
     for (side, offset) in [[0.0, 10.0], [-20.0, 0.0], [6.0, -6.0]].into_iter().enumerate() {
         place(&mut room, players[0], [FISSURE_AT[0] + offset[0], FISSURE_AT[1] + offset[1]]);
-        room.lay_chest(players[0], 1, FISSURE_AT, 5);
+        room.lay_chest(players[0], (1, ZONE), FISSURE_AT, 5);
         let at = room.drops_for(players[0]).last().expect("the chest").at;
         let out = [at[0] - FISSURE_AT[0], at[1] - FISSURE_AT[1]];
         assert!((libm::hypot(out[0], out[1]) - 3.0).abs() < 1e-9, "side {side}: 3 m out, {out:?}");
@@ -164,7 +164,7 @@ fn left_to_lapse_with_their_ten_full_its_vestige_goes_to_the_vault_and_with_the_
             for _ in 0..late {
                 room.tick();
             }
-            room.lay_chest(player, 3, FISSURE_AT, 5);
+            room.lay_chest(player, (3, ZONE), FISSURE_AT, 5);
             fill(&mut room, player, vault);
             let at = chest_at(&room, player).unwrap();
             let items = room.players[&player].character.items.len();

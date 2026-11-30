@@ -29,6 +29,8 @@ export const ASKS = {
   vend: 12,
   wearEmblem: 13,
   buyEmblem: 14,
+  /** Wears a title earned: its number plus one; 0 takes the worn one off. */
+  wearTitle: 101,
   /** An Ammo crate used, filling the Ranged loadout's ammunition; one bought at the Weaponsmith's counter. */
   useCrate: 15,
   buyCrate: 16,
@@ -111,6 +113,8 @@ export const ASKS = {
   /** A return to the player's ship, which the room answers (107 yes, or 103 its character not yet given it, 105
    *  fallen, 106 struck in the last ten seconds, 109 no ship kept yet) before the page leaves for the sea. */
   toShip: 73,
+  /** A boarded deck's colours begun to be cut at their mast, E held; let go of by `stopGather`. */
+  cutColours: 100,
   /** A guild bounty claimed, by its slot among the week's four in `column` (`gear::guild`). */
   claimGuildBounty: 75,
   /** At an outpost (`crates/room/src/outpost*.rs`): Aurem put into the guild's treasury, `count` of it; a material
@@ -286,6 +290,15 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   readonly emblems?: readonly number[];
   readonly emblem?: number;
   readonly emblemsSold?: readonly number[];
+  /** The titles they have earned and the one they wear, by their place in content/gear/triumphs.json's titles (none
+   *  worn: absent); and each triumph's progress, its count up to its target, every title's triumphs in the file's
+   *  order. */
+  readonly titles?: readonly number[];
+  readonly title?: number;
+  readonly triumphs?: readonly number[];
+  /** What the Compendium counts found that no other list keeps: `item:<source>:<kind>` for a rolled piece from a place
+   *  held at Magic or above, `named:<id>` for a named piece, `material:<name>` for a material once held. */
+  readonly collected?: readonly string[];
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
   /** The shots left in the Ranged loadout worn and its capacity (0 with none worn), the share of a full capacity kept
@@ -495,6 +508,10 @@ export function gearOf(gear: Gear): GearState {
     emblems: Array.from(gear.emblemsArray() ?? []),
     emblem: gear.emblem(),
     emblemsSold: Array.from(gear.emblemsSoldArray() ?? []),
+    titles: Array.from(gear.titlesArray() ?? []),
+    ...(gear.title() > 0 ? { title: gear.title() - 1 } : {}),
+    triumphs: Array.from(gear.triumphsArray() ?? []),
+    collected: Array.from({ length: gear.collectedLength() }, (unused, index) => gear.collected(index)),
     arts: artsOf(gear),
     ammo: gear.ammo(),
     ammoMost: gear.ammoMost(),

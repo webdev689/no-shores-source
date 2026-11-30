@@ -68,25 +68,31 @@ export async function joinPassage(base: string, join: Joining): Promise<RoomLink
 
 const noWayHere = (error: unknown) => error instanceof Error && error.message.includes(NO_WAY_HERE);
 
-/** Joins the zone the dive went on to by `onward`, or, should it refuse the dive as come by no way leading there,
- *  the zone left by `back`: the room left may have shut before the move was saved, so the accounts keep the dive in
- *  the zone left, which takes it back. Should the zone left refuse it too, its move saved meanwhile, the zone gone on
- *  to is joined once more. Whether the zone gone on to was joined. */
-export async function onwardOrBack(onward: () => Promise<void>, back: (() => Promise<void>) | null): Promise<boolean> {
+/** Joins the zone the dive went on to by `onward`; should it fail (full, the week turned, its ground not laid, or the
+ *  dive refused as come by no way leading there, the room left having shut before the move was saved), joins the zone
+ *  left by `back`, which takes the dive back as it was there (`step_back`), so a way on that fails stands the player
+ *  where they were. Should the zone left refuse it as come by no way there, its move saved meanwhile, the zone gone
+ *  on to is joined once more. None once the zone gone on to was joined, else the words of why it was not. */
+export async function onwardOrBack(
+  onward: () => Promise<void>,
+  back: (() => Promise<void>) | null,
+): Promise<string | null> {
+  let failed: unknown;
   try {
     await onward();
-    return true;
+    return null;
   } catch (error) {
-    if (!back || !noWayHere(error)) throw error;
+    if (!back) throw error;
+    failed = error;
   }
   try {
     await back();
-    return false;
+    return failed instanceof Error && failed.message ? failed.message : NO_WAY_HERE;
   } catch (error) {
-    if (!noWayHere(error)) throw error;
+    if (!noWayHere(error)) throw failed;
   }
   await onward();
-  return true;
+  return null;
 }
 
 /** Joins a server's room by `open` (its gear told to the second argument too) and waits to hear whether it takes the

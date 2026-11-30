@@ -40,7 +40,7 @@ const DISPLAY_AROUND = 24;
 const swatches = new Map<string, string>();
 
 /** A tile's picture: an emblem's sign, a dye over a cuirass, or the horse worn in a barding. */
-function markOf(context: MenuContext, tile: AppearanceTile): Node {
+export function markOf(context: Pick<MenuContext, 'forge' | 'dress'>, tile: AppearanceTile): Node {
   const emblem = EMBLEMS[tile.number];
   if (tile.kind === 'emblem' && emblem) return emblemNode(emblem, 'sign', 24, TILE_PX, TILE_PX);
   if (tile.kind === 'dye') {

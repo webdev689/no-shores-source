@@ -206,3 +206,15 @@ fn a_tithe_captain_is_hostile_to_the_player_whichever_ship_it_marks_and_a_friend
     let mind_at = 1 + 3 + VESSEL_NUMBERS;
     assert_eq!((other[2], other[mind_at + 1]), (0.0, 0.0), "the friendly captain, of the players' side, is no foe");
 }
+
+#[test]
+fn a_view_names_its_player_its_first_captain_and_every_other_ship_one_number_each() {
+    use crate::fight::{CAPTAIN, PLAYER};
+    // The player sails ship 5, the fight's first captain is ship 3, and ships 0, 1 and 7 sail too.
+    let seen = |id| seen_in(5, 3, id);
+    assert_eq!([seen(5), seen(3)], [PLAYER, CAPTAIN], "their own and the first captain's");
+    let all: std::collections::BTreeSet<_> = [0, 1, 3, 5, 7].map(seen).into_iter().collect();
+    assert_eq!(all.len(), 5, "no two ships share a number");
+    assert_eq!(seen(7), 7, "a ship none was swapped with keeps its own");
+    assert_eq!([seen_in(PLAYER, CAPTAIN, CAPTAIN), seen_in(PLAYER, CAPTAIN, 4)], [CAPTAIN, 4], "nothing to swap");
+}

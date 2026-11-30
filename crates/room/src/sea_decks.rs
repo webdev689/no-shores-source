@@ -1,8 +1,8 @@
 //! The decks players board: each captain who struck and was boarded holds a deck room (`deck_fight`), stepped by the
-//! sea, where its boarders fight its crew on foot. Clearing its deck opens its hold: what floats, twice over, every
-//! chest a rank higher still, for each boarder. It is scuttled once the last of them has left its deck; boarders all
-//! beaten there wash up at the nearest port city, their ships moored there with their hurts, and it is scuttled
-//! with no one aboard.
+//! sea, where its boarders fight its crew on foot. Its goals met (`deck_goals`), its hold opens: what floats, twice
+//! over, every chest a rank higher still, for each boarder. It is scuttled once the last of them has left its deck;
+//! boarders all beaten there wash up at the nearest port city, their ships moored there with their hurts, and it is
+//! scuttled with no one aboard.
 
 use super::Sea;
 use crate::battle::Sank;
@@ -10,10 +10,10 @@ use crate::deck::Deck;
 use crate::hostiles::Hostile;
 use crate::players::Input;
 use crate::{PlayerId, Refused, Room};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// A boarded captain's deck: its ship as it sailed at sea, where it lies, its deck room, each boarder's number in it,
-/// whether its crew has fallen, and its fight's wind.
+/// whether its goals are met, and its fight's wind.
 #[derive(Debug)]
 pub struct Boarded {
     pub hostile: Hostile,
@@ -21,11 +21,11 @@ pub struct Boarded {
     pub wind: [f64; 2],
     pub room: Room,
     pub aboard: BTreeMap<PlayerId, PlayerId>,
-    /// The sea's tick its crew fell on, once it has.
+    /// The sea's tick its goals were met on, once they are.
     pub won_at: Option<u64>,
 }
 
-/// How long its boarders have to take its hold once its crew has fallen, in the sea's ticks of 1/60 s: a minute.
+/// How long its boarders have to take its hold once its goals are met, in the sea's ticks of 1/60 s: a minute.
 pub const HOLD_TICKS: u64 = 3_600;
 
 /// Every deck boarded, and each hull's deck (the Sloop's, the Schooner's, the Brig's and the Frigate's) to board.
@@ -36,6 +36,8 @@ pub struct Decks {
     /// The host's own loot and world seeds (`Sea::reseed`), each deck's mixed from them by its ship; none in a sea no
     /// host reseeded.
     pub seeds: Option<(u64, u64)>,
+    /// The captains whose colours a boarder cut, by their numbers at sea, while a fight holds them.
+    pub cut: BTreeSet<u32>,
 }
 
 /// Why a player's leaving a deck was refused.
@@ -57,7 +59,7 @@ impl Sea {
     /// her bow (`leave_helm`).
     pub fn leave_helm_at_cabin(&mut self, player: PlayerId) -> Result<(), super::HelmRefused> {
         self.leave_helm(player)?;
-        let [x, y] = self.deck_of(player).cabin;
+        let [x, y] = self.deck_of(player).companionway;
         let body = self.deck_of(player).heights.standing(x, y);
         if let Some(aboard) = self.aboard.get_mut(&player) {
             aboard.body = body;
@@ -143,8 +145,12 @@ impl Sea {
         let time = self.clock as f64 * movement::TICK_SECONDS;
         // One on a deck boards no other.
         let seen = self.fights.views(&self.coasts, time);
-        seen.map(|seen| crate::battle::FightSeen { may_board: seen.may_board && !self.on_deck(seen.player), ..seen })
-            .collect()
+        seen.map(|seen| {
+            let cut = self.decks.cut.iter().filter_map(|hostile| self.fights.seen_number(seen.player, *hostile));
+            let may_board = seen.may_board && !self.on_deck(seen.player);
+            crate::battle::FightSeen { may_board, cut: cut.collect(), ..seen }
+        })
+        .collect()
     }
 
     /// The fights' views were taken into a snapshot: an ended fight's last view is sent once.
@@ -160,8 +166,8 @@ impl Sea {
         deck.room.input(boarder, input)
     }
 
-    /// A boarder goes back to their own ship once the captain's crew has fallen; the captain is scuttled when the last
-    /// has gone.
+    /// A boarder goes back to their own ship once the captain's deck's goals are met; the captain is scuttled when the
+    /// last has gone.
     pub fn leave_deck(&mut self, player: PlayerId) -> Result<(), LeaveRefused> {
         let index = self.decks.boarded.iter().position(|deck| deck.aboard.contains_key(&player));
         let index = index.ok_or(LeaveRefused::NotAboard)?;
@@ -221,9 +227,12 @@ impl Sea {
         }
     }
 
-    /// Each deck's tick: its room steps; a crew all fallen opens its hold for its boarders, once, each boarder's quest
-    /// log told its deck was taken; boarders all down wash up at the nearest port city and leave their fight.
+    /// Each deck's tick: its room steps, its colours cut are told to its fight, and its goals met open its hold for its
+    /// boarders, once, each boarder's quest log told its deck was taken; boarders all down wash up at the nearest port
+    /// city and leave their fight.
     pub(super) fn tick_decks(&mut self) {
+        let fights = &self.fights;
+        self.decks.cut.retain(|hostile| fights.holds(*hostile));
         let mut index = 0;
         while index < self.decks.boarded.len() {
             let deck = &mut self.decks.boarded[index];
@@ -236,7 +245,11 @@ impl Sea {
             // Its day is the sea's, so a boarder's gear carries the day's bounties and is sent again as it turns.
             deck.room.set_minute(self.minute);
             deck.room.tick();
-            if deck.won_at.is_none() && deck.room.cleared() {
+            if deck.room.deck_goals().is_some_and(|goals| goals.cut) {
+                self.decks.cut.insert(deck.hostile.id);
+            }
+            let deck = &mut self.decks.boarded[index];
+            if deck.won_at.is_none() && deck.room.goals_met() {
                 deck.won_at = Some(self.clock);
                 // Its hold is its boarders', on top of the lot each who fought it takes when it goes down.
                 let players: Vec<PlayerId> = deck.aboard.keys().copied().collect();
@@ -252,7 +265,7 @@ impl Sea {
                 self.harbour.changed.extend(joined);
             }
             let deck = &self.decks.boarded[index];
-            // Its hold taken or not, its boarders go back aboard their own ships `HOLD_TICKS` after its crew fell.
+            // Its hold taken or not, its boarders go back aboard their own ships `HOLD_TICKS` after its goals were met.
             if deck.won_at.is_some_and(|at| self.clock >= at + HOLD_TICKS) {
                 for player in deck.aboard.keys().copied().collect::<Vec<_>>() {
                     self.step_off(index, player);
@@ -360,13 +373,15 @@ pub(crate) fn foe_rank(rank: naval::ranks::Rank) -> ::foes::Rank {
 }
 
 /// A boarder's character as their deck's room holds it, with what only the sea changes while they fight on foot: their
-/// ship, where it lies, its experience, materials, crew and modules, and the ships sunk in a fight they sailed in,
-/// counted toward their bounties (a deck counts none). An officer who joined at sea while they fought took the sea's
-/// next id, which an item picked up on the deck may hold too: they sign on again, under an id of this character's.
+/// ship, where it lies, its experience, materials, crew and modules, the ships sunk in a fight they sailed in, counted
+/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends. An officer who joined at
+/// sea while they fought took the sea's next id, which an item picked up on the deck may hold too: they sign on again,
+/// under an id of this character's.
 pub(crate) fn with_sea_kept(mut character: gear::Character, held: &gear::Character) -> gear::Character {
     (character.ship, character.ship_at) = (held.ship, held.ship_at);
     (character.ship_xp, character.materials.ship) = (held.ship_xp, held.materials.ship);
     character.activity.clone_from(&held.activity);
+    character.passage.clone_from(&held.passage);
     let joined: Vec<_> =
         held.crew.officers.values().filter(|each| !character.crew.officers.contains_key(&each.id)).cloned().collect();
     character.crew.clone_from(&held.crew);

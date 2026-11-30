@@ -22,6 +22,8 @@ const OFF_WALL_M: f64 = CELL_M / 2.0 - 0.02;
 const LAMP_TRIES: u32 = 32;
 /// How far the lamp keeps its ring from anything else's spot or post, metres.
 const LAMP_CLEAR_M: f64 = 5.0;
+/// How far past a Hold's ring the Forge's solids stand under ground, as a hollow's dressing does above (m).
+const RING_PAST_M: f64 = 1.0;
 
 /// A wall of a room's cell that is rock on its side, as a door would stand on it: its cell, side and room's walk.
 struct Wall {
@@ -37,9 +39,26 @@ fn door_on(dungeon: &Dungeon, cell: usize, side: Side) -> Door {
     Door { at: [x + dx * OFF_WALL_M, y + dy * OFF_WALL_M], facing: side.opposite().bearing() }
 }
 
+/// A mouth on its wall as it stands: its whole piece in front of the wall's face.
+fn set_back(door: Door) -> Door {
+    let at = [door.at[0] + libm::sin(door.facing) * MOUTH_BACK_M, door.at[1] - libm::cos(door.facing) * MOUTH_BACK_M];
+    Door { at, ..door }
+}
+
 /// Every wall a mouth could stand on: a room's cell's side that meets rock, clear of the way in, the torches, the
-/// props, the fixtures and the landmarks.
+/// props, the fixtures and the landmarks, its piece meeting none of the Forge's solids but the doorways' jambs.
 fn walls(dungeon: &Dungeon) -> Vec<Wall> {
+    let boxes = dungeon.boxes();
+    let jambs = dungeon.jamb_and_loose_boxes().0;
+    let meets = |door: &Door| {
+        let Door { at, facing } = set_back(*door);
+        let solids = Kind::Mouth(0).solids_at([at[0], at[1], dungeon::FLOOR_M], facing);
+        solids.iter().any(|one| {
+            boxes.iter().enumerate().any(|(at, other)| {
+                !jambs.contains(&at) && one[0] < other[2] && other[0] < one[2] && one[1] < other[3] && other[1] < one[3]
+            })
+        })
+    };
     let mut taken: Vec<[f64; 2]> = dungeon.torches.iter().map(|torch| [torch.at[0], torch.at[1]]).collect();
     taken.extend(dungeon.props.iter().map(|prop| [prop.at[0], prop.at[1]]));
     taken.extend(dungeon.fixtures.iter().map(|fixture| [fixture.at[0], fixture.at[1]]));
@@ -54,7 +73,7 @@ fn walls(dungeon: &Dungeon) -> Vec<Wall> {
             });
             let door = door_on(dungeon, cell, side);
             let clear = taken.iter().all(|place| apart(*place, door.at) >= MOUTH_CLEAR_M);
-            if rock && clear && cell != dungeon.way_in.cell {
+            if rock && clear && cell != dungeon.way_in.cell && !meets(&door) {
                 let room = usize::from(room);
                 found.push(Wall { cell, side, room, walk: dungeon.rooms[room].walk });
             }
@@ -169,8 +188,13 @@ pub(crate) fn layings(zone: &Zone, style: &str, onward_count: usize) -> Option<i
     let hold = zone.deal == Deal::Mission(Mission::Hold);
     let laid_out = {
         let zone = zone.clone();
-        move |dungeon: Dungeon| {
+        move |mut dungeon: Dungeon| {
             let sites = sites_of(&zone, &dungeon, onward_count);
+            if zone.deal == Deal::Mission(Mission::Hold)
+                && let Some(&ring) = sites.spots.first()
+            {
+                clear_ring(&mut dungeon, ring);
+            }
             (dungeon, sites)
         }
     };
@@ -246,12 +270,20 @@ fn sites_of(zone: &Zone, dungeon: &Dungeon, onward_count: usize) -> Sites {
     // A Hold's ring, the first spot's, stands where most of it lies on the floor, the farthest such from the way in.
     if zone.deal == Deal::Mission(Mission::Hold)
         && let Some(best) = {
-            // Each spot's ring judged once: whether it is whole on the floor, and how much of it lies there.
-            let whole: Vec<(bool, f64)> =
-                floor.iter().map(|&at| (ring_clear(dungeon, at), ring_on_floor(dungeon, at))).collect();
+            // Each spot's ring judged once: whether it is whole on the floor, free of pillars and landmarks, and how
+            // much of it lies there.
+            let boxes = dungeon.boxes();
+            let whole: Vec<(bool, bool, f64)> = floor
+                .iter()
+                .map(|&at| (ring_clear(dungeon, at), ring_free(dungeon, &boxes, at), ring_on_floor(dungeon, at)))
+                .collect();
             (0..floor.len()).max_by(|&one, &other| {
-                let ((one_whole, one_share), (other_whole, other_share)) = (whole[one], whole[other]);
-                one_whole.cmp(&other_whole).then(one_share.total_cmp(&other_share)).then(other.cmp(&one))
+                let ((one_whole, one_free, one_share), (other_whole, other_free, other_share)) =
+                    (whole[one], whole[other]);
+                (one_whole.cmp(&other_whole))
+                    .then(one_free.cmp(&other_free))
+                    .then(one_share.total_cmp(&other_share))
+                    .then(other.cmp(&one))
             })
         }
     {
@@ -261,16 +293,7 @@ fn sites_of(zone: &Zone, dungeon: &Dungeon, onward_count: usize) -> Sites {
     let spots = spots_of(&floor, crate::plan::spots_wanted(zone.deal));
     // Each onward mouth, kept clear of the rest from its place on its wall, stands its whole piece in front of the
     // wall's face, so its way on's daylight shows through its arch rather than the wall.
-    let onward = onward
-        .into_iter()
-        .map(|door| Door {
-            at: [
-                door.at[0] + libm::sin(door.facing) * MOUTH_BACK_M,
-                door.at[1] - libm::cos(door.facing) * MOUTH_BACK_M,
-            ],
-            ..door
-        })
-        .collect();
+    let onward = onward.into_iter().map(set_back).collect();
     Sites { arrive, facing, way_in, onward, lamp, posts, spots }
 }
 
@@ -285,6 +308,33 @@ fn ring_on_floor(dungeon: &Dungeon, middle: [f64; 2]) -> f64 {
         floor.contains(&cell_of([middle[0] + radius * libm::sin(turn), middle[1] - radius * libm::cos(turn)]))
     });
     on.count() as f64 / 36.0
+}
+
+/// How far a solid's plan (west, north, east, south) stands from a ring's middle (m), 0 over it.
+fn ring_off(middle: [f64; 2], [west, north, east, south]: [f64; 4]) -> f64 {
+    libm::hypot((west - middle[0]).max(middle[0] - east).max(0.0), (north - middle[1]).max(middle[1] - south).max(0.0))
+}
+
+/// A Hold's ring round `middle` cleared of the props and fixtures standing within 1 m past it, as a hollow's dressing
+/// stands clear of its ring.
+fn clear_ring(dungeon: &mut Dungeon, middle: [f64; 2]) {
+    let near = |solid: &Option<[f64; 5]>| {
+        solid.is_some_and(|[west, north, east, south, _]| {
+            ring_off(middle, [west, north, east, south]) < crate::plan::RING_M + RING_PAST_M
+        })
+    };
+    dungeon.props.retain(|prop| !near(&prop.solid));
+    dungeon.fixtures.retain(|fixture| !near(&fixture.solid));
+}
+
+/// Whether no pillar or landmark of `boxes` (the dungeon's, `Dungeon::boxes`) stands within 1 m past a Hold's ring
+/// round `middle`: what stands loose there is cleared from it (`clear_ring`).
+fn ring_free(dungeon: &Dungeon, boxes: &[[f64; 6]], middle: [f64; 2]) -> bool {
+    let (jambs, loose) = dungeon.jamb_and_loose_boxes();
+    let mut built = boxes.iter().enumerate().filter(|(at, _)| !jambs.contains(at) && !loose.contains(at));
+    !built.any(|(_, &[west, north, east, south, ..])| {
+        ring_off(middle, [west, north, east, south]) < crate::plan::RING_M + RING_PAST_M
+    })
 }
 
 /// Whether a Hold's ring round `middle` lies whole on the floor of the dungeon's rooms: no rock or corridor cell, and

@@ -2,6 +2,7 @@
 // the account's mark at its right, the player's banner under it, the body, and the footer of the room's answer, what
 // the keys do and what may be done; and the world behind it dimmed. The menu (gearWindow.ts) says what fills them.
 
+import { titleBand } from '../ui/titleBand.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -26,8 +27,10 @@ export const TAB_PRESSES: Readonly<
   guild: { label: 'Guild' },
   settings: { label: 'Settings' },
 };
-/** How many pixels each of the banner's cells takes: three, so its 24 cells stand 72 px tall. */
-const BANNER_SCALE = 3;
+/** How many pixels each of the banner's small cells takes: four, so it stands 96 px tall in its fine drawing, 48 cells
+ *  at two pixels each. */
+const BANNER_SCALE = 4;
+export const BANNER_HEIGHT = SIGN_CELLS * BANNER_SCALE;
 /** The tabs' height, and the room the account's mark and the top line's gaps take beside them. */
 const TAB_HEIGHT = 48;
 /** How far the menu stands in from the screen's edges. */
@@ -56,6 +59,9 @@ export function tabsNode(
     (tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 2) + cap(TAB_PRESSES[tab].opens) + 16 <= each,
   );
   const size = view.width < 1100 || !fits ? 1 : 2;
+  // On a narrow view a name at 1x that would run past its tab sits closer to its edges, its letters tight.
+  const tight =
+    size === 1 && TABS.some((tab) => ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1) + 16 > each);
   const step = TABS.length > 1 ? Math.floor((width - each * TABS.length) / (TABS.length - 1)) : 0;
   return {
     width: 'grow',
@@ -65,7 +71,9 @@ export function tabsNode(
       const key = opens ? boundCap(opens) : '';
       const id = tabId(tab);
       const picked = tab === chosen;
-      const name = words(label.toUpperCase(), size, picked ? INK.brassLit : later ? INK.faint : undefined);
+      const name = words(label.toUpperCase(), size, picked ? INK.brassLit : later ? INK.faint : undefined, {
+        ...(tight && { tracking: 0 }),
+      });
       const soon = later !== undefined && words('Later', 1, INK.brass);
       return {
         id,
@@ -75,7 +83,7 @@ export function tabsNode(
         keys: ['ArrowLeft', 'ArrowRight'],
         width: each,
         height: TAB_HEIGHT,
-        padding: [0, 8],
+        padding: [0, tight ? 2 : 8],
         alignX: 'center',
         alignY: 'center',
         direction: keys ? 'row' : 'column',
@@ -103,8 +111,9 @@ export function tabsNode(
   };
 }
 
-/** The player's banner, after Destiny's: their emblem drawn to its width at three times its cells, their name, level
- *  and power over it, and their Aurem at its end, left blank where the inventory shows it. */
+/** The player's banner, after Destiny's: their emblem drawn to its width at four times its small cells, their name, the
+ *  title they wear, their level and power over it, and their Aurem at its end, left blank where the inventory shows
+ *  it. */
 export function bannerNode(
   ui: Interface,
   emblem: Emblem,
@@ -122,18 +131,18 @@ export function bannerNode(
   return {
     id: 'gear-banner',
     width: 'grow',
-    height: 72,
+    height: BANNER_HEIGHT,
     children: [
       {
         ...(cells >= SIGN_CELLS
-          ? emblemNode(emblem, 'banner', cells, cells * BANNER_SCALE, 72)
-          : { width: 'grow', height: 72 }),
+          ? emblemNode(emblem, 'banner', cells, cells * BANNER_SCALE, BANNER_HEIGHT)
+          : { width: 'grow', height: BANNER_HEIGHT }),
         // The emblem fills the banner; its words stand clear of the emblem's sign.
         children: [
           {
             width: 'grow',
             height: 'grow',
-            padding: [0, 40, 0, 102],
+            padding: [0, 40, 0, 108],
             alignY: 'center',
             children: [
               {
@@ -142,6 +151,8 @@ export function bannerNode(
                 gap: 4,
                 children: [
                   words(named ?? level, 2, INK.word, shadow),
+                  // The title worn stands under the name, as Destiny 2's banner holds it.
+                  titleBand(known?.title, 1, { id: 'menu-title', ui }),
                   power ? words(power, sizes.label, 'rgba(242,239,230,0.8)', shadow) : null,
                 ],
               },

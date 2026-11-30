@@ -389,7 +389,7 @@ impl Room {
             let earned = running.phase == Phase::Won && !laid && running.parts.get(&who).is_some_and(took_part);
             earned.then(|| {
                 running.chested.insert(who);
-                (running.kind, tier(running))
+                (running.kind, (tier(running), public.zone))
             })
         });
         let owed = owed.map(|(kind, tier)| (self.event_ground(&public, kind).0, tier, self.event_level(public.level)));
@@ -523,7 +523,7 @@ impl Room {
         let level = self.event_level(public.level);
         for player in earned {
             running.chested.insert(self.who(player));
-            self.lay_chest(player, tier, middle, level);
+            self.lay_chest(player, (tier, public.zone), middle, level);
         }
     }
 

@@ -4,6 +4,8 @@
 // the plates' reach whose head the place's blocks and land do not hide, shrinking with distance as a foe's plate does,
 // laid so none covers another. The player under the crosshair within a person's reach wears the interact mark round
 // their body while Use is offered on them (the game's social layer says so beside it).
+import { titleOf } from '../plus/titles.ts';
+import { bandHeight, bandWidth, titleBand } from '../ui/titleBand.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import { BarLayout } from '../plus/barLayout.ts';
 import { EMBLEM_PIXELS, svgOf } from '../plus/emblems.ts';
@@ -166,9 +168,7 @@ export class PlayerPlates {
       x,
       y,
       depth,
-      // The words are drawn whole at any distance: only the square shrinks. A ship's name is a second line.
-      width: (SIDE + 6) * scale + Math.max(plateWords(player).length, player.vessel?.length ?? 0) * LETTER_PX,
-      height: player.vessel ? Math.max(SIDE * scale, 2 * LINE_PX) : SIDE * scale,
+      ...plateBox(player, scale),
     }));
     const laid = this.layout.lay(spots, motionReduced() ? Infinity : seconds);
     this.drawn = shown.map(({ player, x, y, scale }) => {
@@ -221,6 +221,28 @@ export function plateWords({ plate, marked }: PlatedPlayer): string {
   return [...named, ...(marked ? [REWRITTEN_WORD] : [])].join(' ');
 }
 
+/** About how much room a player's plate takes at `scale`, as the plates are laid apart: the words are drawn whole at
+ *  any distance, only the square shrinking; the title worn (its band) and a ship's name are lines under the name. */
+export function plateBox(player: PlatedPlayer, scale: number): { readonly width: number; readonly height: number } {
+  const lines = plateLines(player);
+  const banded = titleOf(player.plate.title) !== null;
+  return {
+    width:
+      (SIDE + 6) * scale + Math.max(...lines.map((line) => line.length * LETTER_PX), bandWidth(player.plate.title)),
+    height:
+      lines.length > 1
+        ? Math.max(SIDE * scale, lines.length * LINE_PX + (banded ? bandHeight(1) - LINE_PX : 0))
+        : SIDE * scale,
+  };
+}
+
+/** A plate's lines as they are laid: its words, a line for the title's band, and the ship's name, as each shows. */
+function plateLines(player: PlatedPlayer): string[] {
+  // The title's band stands on a line of its own, its width its band's (`bandWidth`).
+  const title = titleOf(player.plate.title) ? [''] : [];
+  return [plateWords(player), ...title, ...(player.vessel ? [player.vessel] : [])];
+}
+
 /** A player's plate at `scale`: its square (or the bubble), their name and their guild's tag a shade fainter after it,
  *  in the company's colours or another's, the Breach's Rewritten mark after them while they bear it, and under them
  *  the name of the ship they sail, where it has one. */
@@ -261,15 +283,21 @@ export function plateNode(player: PlatedPlayer, scale: number): Node {
   const vessel: Node | false = Boolean(player.vessel) && {
     text: { words: player.vessel ?? '', colour: TONES.stoneHi, edge: 'halo', wrap: false },
   };
+  // The title worn, under the name, in its band, as Destiny 2 shows one.
+  const title = titleBand(player.plate.title, 1);
   return {
     direction: 'row',
     alignY: 'center',
     gap,
-    children: vessel
-      ? [
-          square,
-          { direction: 'column', children: [{ direction: 'row', alignY: 'center', gap, children: named }, vessel] },
-        ]
-      : [square, ...named],
+    children:
+      vessel || title !== null
+        ? [
+            square,
+            {
+              direction: 'column',
+              children: [{ direction: 'row', alignY: 'center', gap, children: named }, title, vessel],
+            },
+          ]
+        : [square, ...named],
   };
 }

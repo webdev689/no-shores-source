@@ -12,6 +12,7 @@ import {
   DeckFight,
   type DeckSea,
   deckTurn,
+  goalsWords,
   holdWords,
   laidOnDeck,
   type StandOnDeck,
@@ -76,7 +77,7 @@ export class Boarding {
     return this.shown?.captain.id ?? null;
   }
 
-  /** Whether its crew has fallen: the player may go back aboard their own ship (E). */
+  /** Whether its goals are met: the player may go back aboard their own ship (E). */
   get won(): boolean {
     return this.shown !== null && this.shown.fight.holdLeft !== null;
   }
@@ -156,7 +157,7 @@ export class Boarding {
     const left = fight.holdLeft;
     const take = fight.take;
     const hints = withoutLeave(frame.hints);
-    if (left === null) return { place: captain.name, line: 'Defeat the crew', hints };
+    if (left === null) return { place: captain.name, line: goalsWords(fight.goals), hints };
     // The take on one line under its name, as the place's line holds it; the minute left with the key that ends it,
     // which a fallen boarder cannot press.
     const line = take ? `Its hold: ${holdWords(take)}` : 'Its hold is open';

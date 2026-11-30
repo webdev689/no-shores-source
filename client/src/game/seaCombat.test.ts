@@ -50,7 +50,12 @@ const FIRST: FightView = {
   over: null,
   fingerprint: '',
 };
-const ROOM = { orders: () => undefined, takeFight: () => null } as unknown as SeaRoom;
+const ROOM = {
+  orders: () => undefined,
+  takeFight: () => null,
+  boardable: () => false,
+  coloursFly: () => false,
+} as unknown as SeaRoom;
 const MARKS = { drawInto: () => undefined } as unknown as MarkDrawer;
 const WATERLINE = { lengthM: 18.6775, beamM: 5.5684, draughtM: 1.8 };
 /** Each hull's own line, as if its mesh had come: its number at every station, so a footprint shows whose it holds. */
@@ -177,7 +182,7 @@ test('a captain keeps its own harm when another leaves the fight and the view mo
     },
     { ...FIRST, others: [south] },
   ];
-  const room = { orders: () => undefined, takeFight: () => views.shift() ?? null } as unknown as SeaRoom;
+  const room = { ...ROOM, takeFight: () => views.shift() ?? null } as unknown as SeaRoom;
   const fight = new SeaCombat(room, { ...FIRST, others: [north, south] }, MARKS, 0);
   const scarsOf = (x: number) =>
     fight.ships(0.1, 0, 0, 1).find(({ place }) => place.x === x)?.rig?.harm.scars.length ?? -1;
@@ -193,7 +198,7 @@ test('a captain keeps its own harm when another leaves the fight and the view mo
 /** A fight whose room keeps every order sent, stepped `frames` frames of a thirtieth of a second from `from`. */
 function ordered(view: FightView = FIRST) {
   const orders: FightOrders[] = [];
-  const room = { orders: (sent: FightOrders) => orders.push(sent), takeFight: () => null } as unknown as SeaRoom;
+  const room = { ...ROOM, orders: (sent: FightOrders) => orders.push(sent) } as unknown as SeaRoom;
   const fight = new SeaCombat(room, view, MARKS, 0);
   let clock = 0;
   const frames = async (count: number) => {
@@ -245,7 +250,7 @@ test('aiming, the eye rides the ship as the frame draws it: each answer the room
   let answers = 0;
   // Under way and rolling, a new answer each frame, as the room sends them.
   const room = {
-    orders: () => undefined,
+    ...ROOM,
     takeFight: (): FightView => {
       answers += 1;
       const ship = [5000 + 0.2 * answers, 6000, 0.4, 12, 0, 0, 0, 2];
@@ -463,7 +468,7 @@ test("its own gun's kick shakes the fight's eye, and it stands still again withi
   const fight = new SeaCombat(ROOM, FIRST, MARKS, 0);
   const still = fight.frame(0.1, 1, 1000, () => undefined);
   const muzzle = { kind: 'muzzle', ship: 0, point: [5000, 6002, 2], launch: [0, 300, 0] } as const;
-  const room = { orders: () => undefined, takeFight: () => ({ ...FIRST, events: [muzzle] }) } as unknown as SeaRoom;
+  const room = { ...ROOM, takeFight: () => ({ ...FIRST, events: [muzzle] }) } as unknown as SeaRoom;
   const kicked = new SeaCombat(room, FIRST, MARKS, 0);
   kicked.frame(0.1, 1, 1000, () => undefined);
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -577,6 +582,9 @@ test("each captain's ship carries its people as the fight leaves its men; the pl
     share: 0.5,
     state: 'struck',
     runOut: ['port'],
+    below: false,
   });
+  const atSea = new SeaCombat({ ...ROOM, boardable: () => true } as unknown as SeaRoom, FIRST, MARKS, 0);
+  assert.equal(atSea.ships(0.1, 0, 0, 1)[1]?.crew?.below, true, 'a ship that may be boarded keeps its captain below');
   assert.equal(fight.ships(0.1, 0, 0, 1, 1)[1]?.crew, undefined, "boarded, its crew is the fight on foot's");
 });

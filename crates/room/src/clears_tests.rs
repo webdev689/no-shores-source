@@ -156,3 +156,26 @@ fn a_player_who_rejoins_keeps_their_share_of_the_clear() {
     let paid = room.players[&back].character.xp - before;
     assert!(paid >= 2_000, "the same account, back under a new id, is paid the clear: {paid}");
 }
+
+#[test]
+fn a_missions_clear_and_each_foe_felled_on_saltmere_count_toward_its_triumphs() {
+    let mut room = levelled(NodeKind::Mission, "burned-mill", (18, 20));
+    for foe in room.foes.values_mut() {
+        foe.shield = None;
+    }
+    room.island = Some("continent-1");
+    let player = room.join().expect("room");
+    // Its waves come as its garrison falls, and hold its clear until they fall too.
+    let mut felled = std::collections::BTreeSet::new();
+    while !room.clearing.as_ref().is_some_and(|clearing| clearing.paid) && room.clock < 3_000 {
+        let living = |id: &_| room.foes.get(id).is_some_and(|foe: &crate::Foe| foe.fighter.health > 0.0);
+        felled.extend(room.garrison.iter().flat_map(|post| post.standing.clone()).filter(living));
+        fell_all(&mut room, player);
+        room.tick();
+    }
+    let progress = |id| gear::triumphs::progress_of(&room.players[&player].character, id);
+    assert_eq!(progress("every-errand"), 1, "the Burned Mill, one of Saltmere's four");
+    assert_eq!(progress("the-assessor-assessed"), 0, "another node's");
+    assert_eq!(progress("tithe-unpaid"), felled.len() as u32, "each foe felled on Saltmere");
+    assert_eq!(progress("into-the-black"), 0, "at Normal");
+}

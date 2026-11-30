@@ -12,7 +12,7 @@ use crate::{
     storey_floor,
 };
 
-/// The share of dungeons whose last block is laid in the style below.
+/// The share of dungeons of two blocks or more whose last block is laid in the style below.
 const DEEPER_SHARE: f64 = 0.5;
 /// A gallery's balustrade: how far it reaches into the gallery from the open air's edge, and how high it stands (m).
 pub const BALUSTRADE_DEEP_M: f64 = 0.25;
@@ -56,7 +56,8 @@ impl Dungeon {
     #[must_use]
     pub fn forge_storeys(seed: u32, style: Style, blocks: (usize, usize), most: usize) -> Self {
         let count = Lane::named(&format!("size:{seed}")).int(blocks.0, blocks.1);
-        let deeper = Lane::named(&format!("deeper:{seed}")).chance(DEEPER_SHARE);
+        // One block alone is the first, laid in the dungeon's own style.
+        let deeper = Lane::named(&format!("deeper:{seed}")).chance(DEEPER_SHARE) && count > 1;
         let grown = grow(&mut Lane::named(&format!("squares:{seed}")), count);
         let (west, north) =
             grown.iter().fold((0, 0), |(west, north), &(column, row)| (west.min(column), north.min(row)));

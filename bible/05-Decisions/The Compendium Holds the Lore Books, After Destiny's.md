@@ -43,3 +43,6 @@ Under "Youre on point", the owner's to change:
   ("Lore found: the book, the chapter").
 - Books and chapters not yet found show as empty slots outlined in dots ([[The Lore Books' Covers Are Drawn in Detail]])
   and dim numbers, with nothing of their names or words.
+
+Replaced in part by [[The Compendium Becomes Destiny 2's Collections and Triumphs]]: the lore is one of the
+Compendium's tabs, its front no longer the lore's alone.

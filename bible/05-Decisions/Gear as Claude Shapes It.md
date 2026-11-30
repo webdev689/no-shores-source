@@ -19,7 +19,7 @@ rules carry them out is [[Gear]].
 
 | Choice | Chosen | Why |
 |---|---|---|
-| XP for each level, 1 to 20 | 1,000 times the level reached from: 1,000 for level 2, 19,000 for level 20, 190,000 in all | Destiny 1's own curve was never published; a steady rise that missions will be paced against |
+| XP for each level, 1 to 20 | A ship's and an officer's: 1,000 times the level reached from, 190,000 in all. A character's is the owner's slower climb since, 654,000 in all ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]) | Destiny 1's own curve was never published; a steady rise that missions will be paced against |
 | XP past level 20 | Every 20,000 is a Fruit of Dagon | Destiny 1: past the cap, each level's worth of XP became a Mote of Light |
 | XP for a kill | The kind's own times (5 + the foe's level) ÷ 10: a skirmisher 60, an archer 70, a swordsman 90, a brute 180, a captain 2,000 | Higher foes are worth more, as in Destiny 1; a captain is a boss |
 | Who earns a kill's XP | Every player who landed a blow on the foe in its last 10 s, in full | A shared world: helping is never a loss |

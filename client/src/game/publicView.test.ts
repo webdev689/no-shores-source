@@ -136,7 +136,7 @@ test('a raid’s stores carry their bars while it runs; a plundered store is hea
     'the compass marks it',
   );
   assert.match(struck.shown?.banner?.objective ?? '', /^Store under attack/);
-  const over = view.frame(raid([store(1, 1)], 2), [happened(EVENT.publicWon)], [], bodies(), 0.2, [], () => 0);
+  const over = view.frame(raid([store(1, 1)], 2), [happened(EVENT.publicWon)], [], onGround, 0.2, [], () => 0);
   assert.deepEqual(over.shown?.stores, [], 'no bars once it is over');
   assert.equal(over.sting, 'victory');
   assert.equal(over.shown?.beat, 'won');
@@ -331,7 +331,7 @@ test('the next event a minute off: counted to the second, a beat, and a beacon o
   const marks: number[] = [];
   const soon = view.frame(waiting(2 * 3600), [], [], bodies(), 60, marks, () => 0);
   assert.equal(soon.shown?.beat, 'soon');
-  assert.deepEqual(soon.sounds, [{ cue: 'drop.land', at: [0, 0, 0] }]);
+  assert.deepEqual(soon.sounds, [], 'no pickup’s thud');
   assert.ok(marks.length > 0, 'the beacon');
   assert.equal(soon.shown?.banner, null, 'between events no panel shows');
 });
@@ -431,11 +431,12 @@ test('a room lost a while, and back: no chest thumps in again, no banner is driv
 
 test('paused, the event’s own interface sounds wait: no chime for a refusal or a chest opened', () => {
   const view = new PublicView('saltgrass-downs');
-  view.frame(fissure([]), [], [], bodies(), 0, [], () => 0);
+  const near = bodies({ feet: [50, 50, 2] });
+  view.frame(fissure([]), [], [], near, 0, [], () => 0);
   const missed = [happened(EVENT.heroicMissed)];
-  const paused = view.frame(fissure([]), missed, [], bodies(), 0.02, [], () => 0, { quiet: true });
+  const paused = view.frame(fissure([]), missed, [], near, 0.02, [], () => 0, { quiet: true });
   assert.equal(paused.chime, null);
-  assert.equal(view.frame(fissure([]), missed, [], bodies(), 0.04, [], () => 0).chime, 'refused');
+  assert.equal(view.frame(fissure([]), missed, [], near, 0.04, [], () => 0).chime, 'refused');
 });
 
 test('a raid’s stores stand while the room is lost or rejoining, as their walls do; nothing else of it does', () => {
@@ -456,7 +457,7 @@ test('a raid’s stores stand while the room is lost or rejoining, as their wall
   assert.ok(lost.props.length > 0);
 });
 
-test('each beat is heard by its own cue where it happens, and the music stings the begun, heroic and result beats', () => {
+test('each beat is heard by its own cue where it happens, and on its ground the music stings the heroic and result beats', () => {
   const crack = { kind: MARK.fissure, id: 1, at: [4, 4, 0] as const, health: 1, state: 1 };
   const played = (
     event: PublicEvent,
@@ -464,8 +465,9 @@ test('each beat is heard by its own cue where it happens, and the music stings t
     more: Partial<PublicBodies> = {},
   ): { cues: string[]; sting: string | null; chime: string | null } => {
     const view = new PublicView('saltgrass-downs');
-    view.frame(event, [], [], bodies(more), 0, [], () => 0);
-    const heard = view.frame(event, what, [], bodies(more), 0.02, [], () => 0);
+    const near = { feet: [50, 50, 2] as const, ...more };
+    view.frame(event, [], [], bodies(near), 0, [], () => 0);
+    const heard = view.frame(event, what, [], bodies(near), 0.02, [], () => 0);
     return { cues: heard.sounds.map((each) => each.cue), sting: heard.sting, chime: heard.chime };
   };
   const where = { where: () => [1, 2, 3] as const };
@@ -474,13 +476,9 @@ test('each beat is heard by its own cue where it happens, and the music stings t
     [
       'Fissure begun',
       played(fissure([crack]), [happened(EVENT.publicBegun)]),
-      { cues: ['amb.ice.crack', 'drop.land'], sting: 'cadence', chime: null },
+      { cues: ['amb.ice.crack'], sting: null, chime: null },
     ],
-    [
-      'raid begun',
-      played(raided(), [happened(EVENT.publicBegun)]),
-      { cues: ['foe.alert', 'drop.land'], sting: 'cadence', chime: null },
-    ],
+    ['raid begun', played(raided(), [happened(EVENT.publicBegun)]), { cues: ['foe.alert'], sting: null, chime: null }],
     [
       'a shard taken',
       played(fissure([crack]), [happened(EVENT.shardTaken, 2)], where),
@@ -533,6 +531,51 @@ test('each beat is heard by its own cue where it happens, and the music stings t
     ],
   ];
   for (const [name, heard, wanted] of cases) assert.deepEqual(heard, wanted, name);
+});
+
+test('off its ground an event plays the player no sting, no countdown tick, no refusal and no pickup’s sound', () => {
+  // The player stands 70 m from the raid's ground (30 m across), elsewhere in the zone.
+  const away = bodies({ feet: [0, 0, 0] });
+  const view = atPace('saltgrass-downs');
+  const waiting = (nextTicks: number) => ({ ...raid([]), kind: 0, phase: 0, radius: 0, nextTicks });
+  const frames: ReturnType<PublicView['frame']>[] = [];
+  let clock = 0;
+  const step = (event: PublicEvent, events: ReturnType<typeof happened>[] = []) =>
+    frames.push(view.frame(event, events, [], away, (clock += 1), [], () => 0));
+  // The next a minute off, then its start, its heroic task met and missed, its last ten seconds, and its end.
+  for (let left = 70; left >= 0; left -= 1) step(waiting(2 * 3600 - 60 * 60 + left * 60));
+  step(raid([]), [happened(EVENT.publicBegun)]);
+  step(raid([]), [happened(EVENT.heroicMet)]);
+  step(raid([]), [happened(EVENT.heroicMissed)]);
+  for (let left = 15; left > 0; left -= 1) step({ ...raid([]), ticksLeft: left * 60 });
+  step(raid([], 2), [happened(EVENT.publicWon)]);
+  step(raid([], 3), [happened(EVENT.publicFailed)]);
+  assert.deepEqual(
+    frames.map((frame) => frame.sting),
+    frames.map(() => null),
+    'no sting',
+  );
+  assert.ok(!frames.some((frame) => frame.tick), 'no tick');
+  assert.ok(!frames.some((frame) => frame.chime === 'refused'), 'no refusal');
+  assert.ok(!frames.some((frame) => frame.sounds.some((each) => each.cue === 'drop.land')), 'no thud of a drop');
+});
+
+test('on its ground the countdown ticks and the heroic task, the win and the loss sting; its start stings nothing', () => {
+  const near = bodies({ feet: [50, 50, 2] });
+  const stung = (event: PublicEvent, kind: number) => {
+    const view = new PublicView('saltgrass-downs');
+    view.frame(raid([]), [], [], near, 0, [], () => 0);
+    return view.frame(event, [happened(kind)], [], near, 0.02, [], () => 0).sting;
+  };
+  assert.equal(stung(raid([]), EVENT.publicBegun), null, 'a start is no fight’s end');
+  assert.equal(stung(raid([]), EVENT.heroicMet), 'victory');
+  assert.equal(stung(raid([], 2), EVENT.publicWon), 'victory');
+  assert.equal(stung(raid([], 3), EVENT.publicFailed), 'defeat');
+  const view = atPace('saltgrass-downs');
+  const ticks: boolean[] = [];
+  for (let left = 12; left > 0; left -= 1)
+    ticks.push(view.frame({ ...raid([]), ticksLeft: left * 60 }, [], [], near, 12 - left, [], () => 0).tick);
+  assert.equal(ticks.filter(Boolean).length, 10, 'from 10 seconds left down to 1, once a second');
 });
 
 test('heroic met holds the music at its peak on the ground, whatever the time left', () => {

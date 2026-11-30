@@ -53,7 +53,7 @@ export function helmBytes(leave: boolean, atCabin = false): Uint8Array<ArrayBuff
 }
 
 /** What a player asks of the sea as its bytes, in a course's message: a repair by a port city, to board a captain
- *  who struck, to leave its deck once its crew has fallen, or the held map raised at the helm, for a lesson. */
+ *  who struck, to leave its deck once its goals are met, or the held map raised at the helm, for a lesson. */
 export function askBytes(ask: 'repair' | 'board' | 'leave-deck' | 'chart'): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(32);
   const number = { repair: 1, board: 2, 'leave-deck': 3, chart: 4 }[ask];

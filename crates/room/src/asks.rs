@@ -76,6 +76,8 @@ pub enum Asked {
     /// Asks to return to their ship: refused while fallen or within ten seconds of a foe's blow;
     /// the page leaves for the sea only on the room's word.
     ToShip,
+    /// Begins to cut a boarded deck's colours at their mast, E held (`deck_goals.rs`); let go of as a gather is.
+    CutColours,
     /// Opens one's chest from a public event, by its number among one's drops, within `public::CHEST_REACH`.
     OpenChest {
         chest: u32,
@@ -377,12 +379,13 @@ impl Room {
         let Some(found) = self.players.get_mut(&player) else { return };
         // E let go of is heard at once, and lets go of every gather asked before it, so none outlives the key.
         if asked == Asked::StopGather {
-            found.asks.retain(|held| !matches!(held, Asked::Gather { .. } | Asked::Find { .. }));
+            found.asks.retain(|held| !matches!(held, Asked::Gather { .. } | Asked::Find { .. } | Asked::CutColours));
             if let Some(gathering) = found.gathering.as_mut() {
                 gathering.let_go = true;
             }
             self.let_go_hold(player);
             self.finds.opening.entry(player).and_modify(|opening| opening.let_go = true);
+            self.let_go_colours(player);
             return;
         }
         if found.asks.len() < ASKS_HELD {
@@ -432,6 +435,7 @@ impl Room {
                     gathering.let_go = true;
                 }
                 self.finds.opening.entry(player).and_modify(|opening| opening.let_go = true);
+                self.let_go_colours(player);
                 0
             }
             Asked::Scavenge { wreck } => self.scavenge(player, wreck),
@@ -441,6 +445,7 @@ impl Room {
             Asked::UsePoint { point } => self.use_point(player, point),
             Asked::FindLore { chapter } => self.find_lore(player, chapter),
             Asked::ToShip => self.to_ship(player),
+            Asked::CutColours => self.cut_colours(player),
             Asked::OpenChest { chest } => self.open_chest(player, chest),
             Asked::Find { number } => self.open_find(player, number),
             Asked::ClaimGuild { slot } => self.claim_guild(player, slot),

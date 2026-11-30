@@ -16,7 +16,7 @@ export interface FoeType {
 }
 
 /** The Grey Tithe's number, as the messages carry it. */
-const GREY_TITHE = 1;
+export const GREY_TITHE = 1;
 
 /** The type a foe is shown as: its own; or, from an older room that sends no type, the Grey Tithe's type in its role
  *  (`kind`), as the room takes such an ask (crates/room/src/players.rs `SpawnAsk::by_role`). */

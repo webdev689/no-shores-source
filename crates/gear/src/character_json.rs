@@ -32,6 +32,9 @@ impl Character {
             object.entry("cosmetics").or_insert_with(|| serde_json::json!({ "coat": crate::horses::FIRST_HORSE }));
         }
         let mut character: Self = serde_json::from_value(kept).ok()?;
+        if !character.slower_climb {
+            (character.xp, character.slower_climb) = (crate::power::slowed(character.xp), true);
+        }
         let resources = catalogue().resources.len();
         let materials = &mut character.materials;
         materials.resources.resize(resources.max(materials.resources.len()), 0);
