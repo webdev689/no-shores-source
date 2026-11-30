@@ -2,9 +2,12 @@
 //! summit for a tower, the shore for a dock, a river bank for a mill), the areas keep their distance from one another
 //! and spread over the claim, so a patrol area holds a point of interest every couple of hundred metres.
 
-use crate::brief::AreaKind;
+use crate::Link;
+use crate::brief::{AreaKind, Brief};
+use crate::compose;
 use crate::field::{CELL_M, Field, Water, distance};
 use land::exact::rand01;
+use land::sites::{Node, NodeKind};
 use serde::Serialize;
 
 /// One placed area: what it is, its name, its middle and how far it reaches, metres.
@@ -262,6 +265,81 @@ fn reached_from(field: &Field, from: [f64; 2]) -> Vec<bool> {
         }
     }
     reached
+}
+
+/// Places a brief's areas, and how many blocks each stands (0 for an area of no blocks). A patrol area's landing comes
+/// first, on the seaward side, then a gate at the edge toward each instance it leads to, then the brief's other areas;
+/// an outpost site's landing too, then its plot near it.
+/// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on.
+pub(crate) fn place_areas(
+    node: &Node,
+    field: &Field,
+    brief: &Brief,
+    links: &[Link],
+    seed: u32,
+) -> (Vec<Area>, Vec<u8>) {
+    let mut areas: Vec<Area> = Vec::new();
+    let mut wanted: Vec<u8> = Vec::new();
+    let mut put = |areas: &mut Vec<Area>,
+                   kind: AreaKind,
+                   name: &str,
+                   blocks: u8,
+                   leads_to: Option<String>,
+                   pull: &dyn Fn([f64; 2]) -> f64| {
+        let radius = radius_of(kind, blocks);
+        if let Some(at) = place(field, kind, radius, areas, seed ^ areas.len() as u32, pull) {
+            areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to, crosses: false });
+            wanted.push(if compose::stands_blocks(kind) { blocks.max(1) } else { 0 });
+        }
+    };
+    let span = field.columns.max(field.rows) as f64 * CELL_M;
+    let edge_pull = |towards: [f64; 2]| {
+        move |at: [f64; 2]| {
+            let inside = field.inside[field.nearest(at[0], at[1])];
+            1.5 * (1.0 - distance(at, towards) / span).max(0.0) - inside / 150.0
+        }
+    };
+    if matches!(node.kind, NodeKind::Patrol | NodeKind::Outpost) {
+        if let Some(landing) = brief.areas.iter().find(|area| area.kind == AreaKind::Landing) {
+            // Players come ashore from the sea, so the landing lies on the claim's seaward side.
+            let (middle, seaward) = (crate::middle_of(node), field.seaward);
+            let shoreward = move |at: [f64; 2]| {
+                let ahead = (at[0] - middle[0]) * seaward[0] + (at[1] - middle[1]) * seaward[1];
+                (ahead / (span * 0.35)).clamp(-1.0, 1.0)
+            };
+            put(&mut areas, AreaKind::Landing, &landing.name, 0, None, &shoreward);
+        }
+        for link in links.iter().filter(|link| !link.patrol) {
+            put(&mut areas, AreaKind::Gate, "", 0, Some(link.id.clone()), &edge_pull(link.towards));
+        }
+        // A plot lies near the landing, the ground a guild builds on in reach of its ships.
+        let landing = areas.first().filter(|area| area.kind == AreaKind::Landing).map(|area| area.at);
+        let near_landing = move |at: [f64; 2]| {
+            landing.map_or(0.0, |landing| if distance(at, landing) <= PLOT_FROM_LANDING_M { 1.0 } else { -1.0 })
+        };
+        for brief_area in brief.areas.iter().filter(|area| area.kind != AreaKind::Landing) {
+            let pull: &dyn Fn([f64; 2]) -> f64 =
+                if brief_area.kind == AreaKind::Plot { &near_landing } else { &|_| 0.0 };
+            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, pull);
+        }
+    } else {
+        let entrance = brief.areas.iter().find(|area| area.kind == AreaKind::Entrance);
+        // One its region gives no patrol area is landed at from the sea, so its way in lies on its seaward side.
+        let seaward =
+            [crate::middle_of(node)[0] + field.seaward[0] * span, crate::middle_of(node)[1] + field.seaward[1] * span];
+        let towards = links.first().map_or(seaward, |link| link.towards);
+        let name = entrance.map_or("The Way In", |area| area.name.as_str());
+        put(&mut areas, AreaKind::Entrance, name, 0, links.first().map(|link| link.id.clone()), &edge_pull(towards));
+        let later: Vec<_> = brief.areas.iter().filter(|area| area.kind != AreaKind::Entrance).collect();
+        for (order, brief_area) in later.iter().enumerate() {
+            let Some(start) = areas.first().map(|area| area.at) else { break };
+            // Each area of an instance lies further on than the last, so the way through it runs one way.
+            let share = (order + 1) as f64 / later.len() as f64;
+            let ahead = move |at: [f64; 2]| 1.2 * (1.0 - (distance(at, start) / (span * 0.55) - share).abs()).max(0.0);
+            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, &ahead);
+        }
+    }
+    (areas, wanted)
 }
 
 #[cfg(test)]
