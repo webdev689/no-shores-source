@@ -16,7 +16,8 @@ counts toward the quest, and anything past 200 is lost; with nothing asking, a f
 ## What it settles
 
 - **While a quest or bounty still asks for a gather, a full bag can still work the node**: it counts, and anything
-  past 200 is lost.
+  past 200 is lost. (Replaced in part: a bag holds 999,
+  [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]].)
 - **With nothing asking, a full bag still refuses.**
 
 Links: [[Gear]], [[Quests]], [[Activities]].

@@ -123,8 +123,8 @@ fn a_piece_is_bought_with_shapes_at_his_place() {
     character.xp = crate::power::xp_for_level(20);
     let here = Here { social: true, day: 0, pledge: 0, rank: 0, week: 5_000 };
     assert_eq!(character.ask(Ask::BuyFromShape { ware: 4, shown: shown(4) }, here, &DICE), Err(Refusal::Short));
-    character.add_shapes(500);
-    assert_eq!(character.materials.shapes, 200, "held to the most");
+    character.add_shapes(crate::character::STOCK_MOST + 300);
+    assert_eq!(character.materials.shapes, crate::character::STOCK_MOST, "held to the most");
     let afield = Here { social: false, ..here };
     assert_eq!(character.ask(Ask::BuyFromShape { ware: 4, shown: shown(4) }, afield, &DICE), Err(Refusal::NotHere));
     character.xp = crate::power::xp_for_level(19);
@@ -139,7 +139,7 @@ fn a_piece_is_bought_with_shapes_at_his_place() {
     assert_eq!(stale, Err(Refusal::NotSold), "a page shown another piece at that place buys nothing");
     assert!(character.ask(Ask::BuyFromShape { ware: 4, shown: shown(4) }, here, &DICE).is_ok());
     let bought = character.items.values().map(|(item, _)| item).find(|item| item.rarity == Rarity::Atheric);
-    assert_eq!(character.materials.shapes, 200 - bought.map_or(0, price), "{bought:?}");
+    assert_eq!(character.materials.shapes, crate::character::STOCK_MOST - bought.map_or(0, price), "{bought:?}");
     assert_eq!(bought.map(|item| item.named.clone()), Some(wares(5_000)[4].named.clone()));
     assert_eq!(character.ask(Ask::BuyFromShape { ware: 9, shown: shown(9) }, here, &DICE), Err(Refusal::NoSuchItem));
 }

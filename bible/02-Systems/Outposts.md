@@ -78,7 +78,7 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
 - **Building.** A structure placed costs its tier's Aurem at once; one that asks no materials (the standard) stands
   then, and the rest stand as a scaffold while members deliver their materials at the outpost, each delivery taking
   only what it still needs, standing the moment the last arrives. Raising a tier does the same. A character carries
-  at most 200 of each material. Taking one down gives half its Aurem back; the hall stands while the outpost does.
+  at most 999 of each material. Taking one down gives half its Aurem back; the hall stands while the outpost does.
   The founder may abandon an outpost from anywhere, for half of all spent on it. A treasury too full for the half
   takes what fits, the rest lost, and the answer says how much came back.
 - **Decorating.** A piece of decoration costs 50 Aurem a metre of its reach (the half-diagonal of its model, so it

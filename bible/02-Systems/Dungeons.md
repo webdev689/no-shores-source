@@ -460,12 +460,13 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   rooms drawn on the room's loot seed, and where rooms run short a room holds a second, two cells from every other;
   a vault's chest in each of its generator's vaults (no seal's room is a vault), against the wall its furnishing kept
   clear (`stand_vault`), and no plain chest there. Each draw rolls on a lane of its own,
-  wider than the most chests a dungeon stands. A dungeon's chest pays more than a patrol's, a vault's the most
-  ([[Gear]], "A find"). Each player's gear counts the chests they have opened of all it stands, and the screen names
-  them under the place's name ("Chests 2 of 5"). It makes one of its props of the holding families in four
-  searchable, 16 at most, none in a seal's room nor one that rock and solids leave no body room to stand beside. All
-  are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each player opens each
-  once, as a patrol's ([[Server]], "Chests and containers").
+  wider than the most chests a dungeon stands. A dungeon's chest pays more than a patrol's, a vault's the most, but of
+  the island's resource less, half what it held ([[Gear]], "A find";
+  [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). Each player's gear counts
+  the chests they have opened of all it stands, and the screen names them under the place's name ("Chests 2 of 5"). It
+  makes one of its props of the holding families in four searchable, 16 at most, none in a seal's room nor one that rock
+  and solids leave no body room to stand beside. All are drawn again as the cache shuts, when the end foe stands again,
+  never at an Abyss wipe. Each player opens each once, as a patrol's ([[Server]], "Chests and containers").
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what

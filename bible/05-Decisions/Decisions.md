@@ -470,6 +470,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]
 - [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]
 - [[The Brineglass Step Counts Brineglass Alone]]
+- [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
 
 ## Claude's calls
 
