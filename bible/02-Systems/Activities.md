@@ -380,7 +380,9 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   island, resource nodes gathered, ships sunk or taken in a water, a dungeon cleared at a tier. A rank or a tier
   counts it and every one above; a place named counts only a feat known to be there. The room tells the rules each
   feat (`Feat`) as it happens, and `Character::saw` counts it toward each bounty held today, up to its target; the
-  account keeps the count. A room whose day is not the record's counts no bounty.
+  account keeps the count. A room whose day is not the record's counts no bounty. While a bounty, a guild bounty or a
+  patrol task would count a gather, a stock full of the resource still gathers, what it cannot hold lost
+  ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **The rooms count** each foe felled for each player who shares its kill, but on a ship's deck, which is no island,
   so a boarding counts toward no bounty; each resource node gathered as its hold ends, and each
   dungeon cleared for each player the room keeps as its cache opens, the way the clear pays. A dungeon's room counts
@@ -529,8 +531,17 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
     copy of the zone of its own, `node-saltgrass-downs--test-<instance>`, the same instance. The page joins the zone
     copy with `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's
     test").
-  Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal, of a guild's, or of one marked
-  `--sea`, and no zone copy of a zone with no Breach's gate. A test room is never a real run's room or a real zone's.
+  - a story mission's: `node-<zone>--<mission id>--test-<instance>` at Normal, its run's test whether the mission is
+    live or not;
+  - a copy on the story's way, naming the task of the file's story its test character begins at before its instance
+    ([[Mission 1 Plays in the Test Room Before It Ships Live]]): Overlook's,
+    `node-overlook-social--story-<task>--test-<instance>`, a mission's patrol zone's,
+    `node-<zone>--story-<task>--test-<instance>`, or a mission's run,
+    `node-<zone>--<mission id>--story-<task>--test-<instance>` (`STORY`, `STORY_PLACES`); the host has its room start
+    each test character there (`setTestStory`, `room::Room::set_test_story`), pledged to a house if not yet.
+  Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal but a mission's, of a guild's, or of
+  one marked `--sea`, no zone copy of a zone with no Breach's gate, and no copy on the story's way of another place. A
+  test room is never a real run's room or a real zone's.
 - **Who may join**: developers alone ([[Accounts]], "How it works"). Each socket's token is asked of the accounts as it
   comes, and nothing else is (`TestRun`): no character is claimed or saved, and no presence, found run, company or
   arrival is asked. A player who is no developer is sent away with 4003 and "Test runs are for developers."; one the

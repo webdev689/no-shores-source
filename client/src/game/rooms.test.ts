@@ -87,6 +87,7 @@ test("an outpost site is its guild's own room for a member, the wild site for an
     playlist: null,
     guild: KEY,
     breach: null,
+    mission: null,
   };
   assert.deepEqual(
     nodeOfRoom('node-brine-reach-outpost--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9'),
@@ -111,6 +112,7 @@ test('a node’s room name reads back as its node and difficulty, the old names 
       playlist: null,
       guild: null,
       breach: null,
+      mission: null,
     });
   }
   // A place the accounts kept under the other names (a presence or a held character) still reads.
@@ -122,6 +124,7 @@ test('a node’s room name reads back as its node and difficulty, the old names 
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeOfRoom('node-saltgrass-downs--storm'), {
     id: 'saltgrass-downs',
@@ -131,6 +134,7 @@ test('a node’s room name reads back as its node and difficulty, the old names 
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.equal(nodeOfRoom('sea'), null);
 });
@@ -154,6 +158,7 @@ test("a room's name reads back as its node, its difficulty and its dungeon; a du
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeOfRoom('node-saltgrass-downs--abyss--dungeon-2'), {
     id: 'saltgrass-downs',
@@ -163,6 +168,7 @@ test("a room's name reads back as its node, its difficulty and its dungeon; a du
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeOfRoom('node-saltgrass-downs--rough--dungeon-1'), {
     id: 'saltgrass-downs',
@@ -172,6 +178,7 @@ test("a room's name reads back as its node, its difficulty and its dungeon; a du
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeOfRoom('node-dungeon-0'), {
     id: 'dungeon-0',
@@ -181,6 +188,7 @@ test("a room's name reads back as its node, its difficulty and its dungeon; a du
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.equal(nodeOfRoom('sea'), null);
 });
@@ -224,6 +232,7 @@ test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   assert.deepEqual(nodeOfRoom('node-krakens-grotto--abyss--playlist-28--run-k3j4h5g6'), {
     id: 'krakens-grotto',
@@ -233,6 +242,7 @@ test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where
     playlist: 28,
     guild: null,
     breach: null,
+    mission: null,
   });
   // An Elite Dungeon's run at Normal started at sea, from the island's tiles, reads as its run at Normal.
   const normal = 'node-krakens-grotto--sea--run-k3j4h5g6';
@@ -259,6 +269,7 @@ test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where
     playlist: null,
     guild: null,
     breach: null,
+    mission: null,
   });
   const places = [
     null,
@@ -292,6 +303,7 @@ test("a Breach's run reads as its gate's patrol zone and its tier, as the rooms 
     playlist: null,
     guild: null,
     breach: 1,
+    mission: null,
   });
   assert.equal(nodeOfRoom('node-saltgrass-downs--breach-normal--run-k3j4h5g6')?.breach, 0);
   for (const name of [
@@ -312,6 +324,7 @@ test('a test room reads as the run it stands for, marked a test; a Breach test o
     playlist: 32,
     guild: null,
     breach: null,
+    mission: null,
     test: true,
   });
   assert.equal(nodeOfRoom('node-cinder-deep--elite--test-ab12cd34')?.test, true);
@@ -329,4 +342,24 @@ test('a test room reads as the run it stands for, marked a test; a Breach test o
     'node-overlook-social--test-ab12cd34',
   ])
     assert.equal(nodeOfRoom(none), null, none);
+});
+
+test('a story mission’s run reads back as its zone and its id at Normal, and every other spelling of it as none', () => {
+  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--mission-1--run-k3j4h5g6'), {
+    id: 'saltgrass-downs',
+    seas: 'normal',
+    dungeon: null,
+    run: 'k3j4h5g6',
+    playlist: null,
+    guild: null,
+    breach: null,
+    mission: 'mission-1',
+  });
+  for (const other of [
+    'node-saltgrass-downs--mission-1',
+    'node-saltgrass-downs--elite--mission-1--run-k3j4h5g6',
+    'node-highwater-fells--mission-1--run-k3j4h5g6',
+    'node-saltgrass-downs--dungeon-0--mission-1--run-k3j4h5g6',
+  ])
+    assert.equal(nodeOfRoom(other), null, other);
 });

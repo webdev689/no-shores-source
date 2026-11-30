@@ -23,6 +23,7 @@ test("the guild dungeon's run is named after its outpost, its tier at Elite or A
       playlist: null,
       guild: KEY,
       breach: null,
+      mission: null,
     });
     // Its ask is the host's, which reads the outpost first (`delveHost.ts`).
     assert.equal(runAsk(run(tier), 0), null);

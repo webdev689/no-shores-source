@@ -73,7 +73,7 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   house's flag, the one its rank 2 gives a player's ship (`friendlyLook`, `fleetDress.ts`;
   [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]], [[Game]], "At sea").
 - **What a rank earns.** Rank 1 keeps nothing new; rank 2 keeps its ship's canvas and flag ([[Shipyard]]) and gives
-  one Legendary Vestige at the player's level, once ever, that opens Legendary always (`Vestige::sure`), kept given
+  one Legendary Vestige at the player's level, once ever, that opens Legendary always (`Vestige` `sure`), kept given
   by the faction's key beside the keepers' gifts
   (`give_rank_vestiges_due`, in `earn_due`; [[The Armour Shaders Are Gone Through One by One]]). From rank 3, every rank
   leaves a package, one in ten holds the faction's emblem and one in forty its dye, each until it is kept

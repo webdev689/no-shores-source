@@ -191,8 +191,8 @@ if os.environ.get('QA_NOFOES') == '1':
          '        let gone: Vec<_> = room.garrison.iter().skip(1).flat_map(|post| post.standing.clone()).collect();\n'
          '        room.send_away(&gone);\n'
          '        room.garrison.truncate(1);')
-    edit('crates/room/src/encounters.rs', '        count: usize,\n    ) -> usize {\n',
-         '        count: usize,\n    ) -> usize {\n        if count < usize::MAX {\n            let _ = (encounters, seal, spots);\n            return 0;\n        }\n')
+    edit('crates/room/src/encounters.rs', '        count: usize,\n        living: usize,\n    ) -> usize {\n',
+         '        count: usize,\n        living: usize,\n    ) -> usize {\n        if count < usize::MAX {\n            let _ = (encounters, of, spots, living);\n            return 0;\n        }\n')
 PY
 CARGO_TARGET_DIR="$out/target" cargo build -q -p room-wasm --target wasm32-unknown-unknown --release
 cp "$out/target/wasm32-unknown-unknown/release/room_wasm.wasm" "$out/room-qa.wasm"

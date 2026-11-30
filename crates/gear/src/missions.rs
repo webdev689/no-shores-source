@@ -1,0 +1,172 @@
+//! What `content/quests/missions.json` says, built into the rules so the rooms and every browser read one file: each
+//! story mission's run, laid under a patrol zone behind a cave mouth of its own. A mission names its patrol's node, the
+//! quest place its mouth's door is, the landing zone nearest that mouth, the dungeon it lays (its seed, the style of
+//! every block but the last, the last one's, and each block's storeys), its fights in the order the way meets them
+//! (each a quest place and the foes it stands, by the roster's names and ranks), its boss's place and type, and the
+//! notice its boss's fall gives.
+
+use serde::Deserialize;
+use std::sync::OnceLock;
+
+/// A fight under ground: the quest place it stands at in the run, and its foes, each the roster's name and a rank.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FightDef {
+    pub place: String,
+    pub foes: Vec<(String, String)>,
+}
+
+/// A mission's boss: the quest place it stands at, and its roster's name; it stands alone at Boss rank. The page
+/// says its scene `wakes` as a player first sees its floor while their story is at its fight, and barks `calls` each
+/// time it calls its own to it (content/story/'s scenes, by name); the rules read neither.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BossDef {
+    pub place: String,
+    #[serde(rename = "type")]
+    pub foe: String,
+    #[serde(default)]
+    pub wakes: Option<String>,
+    #[serde(default)]
+    pub calls: Option<String>,
+}
+
+/// The notice a boss's fall gives the player whose story is on it: its title and its line.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NoticeDef {
+    pub title: String,
+    pub line: String,
+}
+
+/// One mission's run (above).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MissionDef {
+    pub id: String,
+    pub name: String,
+    pub node: String,
+    pub mouth: String,
+    /// Whether players walk it: one not yet live is laid, entered and walked in developers' test rooms alone.
+    #[serde(default)]
+    pub live: bool,
+    /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
+    pub landing: String,
+    pub seed: u32,
+    pub style: String,
+    pub last: String,
+    pub storeys: Vec<usize>,
+    pub fights: Vec<FightDef>,
+    pub boss: BossDef,
+    pub orders: NoticeDef,
+}
+
+impl MissionDef {
+    /// The quest node its run is: its patrol's id, then its own, as its run's room is named before its instance.
+    #[must_use]
+    pub fn run_node(&self) -> String {
+        format!("{}--{}", self.node, self.id)
+    }
+
+    /// Whether a quest's goal is this mission's: at its mouth on its patrol zone, or in its run.
+    #[must_use]
+    pub fn holds(&self, goal: &crate::quests::Goal) -> bool {
+        let node = goal.node();
+        node == Some(self.run_node().as_str())
+            || (node == Some(self.node.as_str()) && goal.place() == Some(self.mouth.as_str()))
+    }
+
+    /// Its places under ground in the order the way meets them: each fight's, then its boss's.
+    pub fn places(&self) -> impl Iterator<Item = &str> {
+        self.fights.iter().map(|fight| fight.place.as_str()).chain(core::iter::once(self.boss.place.as_str()))
+    }
+}
+
+/// Whether players walk a quest: none of its goals is a mission's not yet live (`MissionDef::live`).
+#[must_use]
+pub fn live_for(quest: &crate::quests::QuestDef) -> bool {
+    let unshipped = || missions().missions.iter().filter(|mission| !mission.live);
+    let goals = || quest.tasks.iter().flat_map(|task| &task.goals);
+    !goals().any(|goal| unshipped().any(|mission| mission.holds(&goal.goal)))
+}
+
+/// The file as it reads.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MissionsDef {
+    pub missions: Vec<MissionDef>,
+}
+
+impl MissionsDef {
+    /// What in the file the rules cannot keep, each said in a line; none when all is well. A mission lays a block for
+    /// each fight and one for its boss, each of one storey or more.
+    #[must_use]
+    pub fn problems(&self) -> Vec<String> {
+        let mut problems = Vec::new();
+        for (at, mission) in self.missions.iter().enumerate() {
+            let id = &mission.id;
+            if id.is_empty() || self.missions[..at].iter().any(|other| other.id == *id) {
+                problems.push(format!("mission {at}'s id is empty or another's"));
+            }
+            if mission.storeys.len() != mission.fights.len() + 1 || mission.storeys.contains(&0) {
+                problems.push(format!("{id}: a block for each fight and the boss, each a storey or more"));
+            }
+            let places: Vec<&str> = mission.places().collect();
+            if places.iter().enumerate().any(|(at, place)| place.is_empty() || places[..at].contains(place)) {
+                problems.push(format!("{id}: a place is empty or another's"));
+            }
+            if mission.mouth.is_empty() || mission.fights.iter().any(|fight| fight.foes.is_empty()) {
+                problems.push(format!("{id}: its mouth is unnamed, or a fight stands no one"));
+            }
+        }
+        problems
+    }
+}
+
+/// The file's missions, read once.
+///
+/// # Panics
+///
+/// When the file does not read: its test says it does.
+#[must_use]
+pub fn missions() -> &'static MissionsDef {
+    static READ: OnceLock<MissionsDef> = OnceLock::new();
+    READ.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../content/quests/missions.json"))
+            .expect("content/quests/missions.json reads: its test says so")
+    })
+}
+
+/// A mission by its id.
+#[must_use]
+pub fn mission(id: &str) -> Option<&'static MissionDef> {
+    missions().missions.iter().find(|mission| mission.id == id)
+}
+
+/// The missions laid under a patrol zone, in the file's order: their mouths are its entrances after its dungeons'.
+pub fn of_node(node: &str) -> impl Iterator<Item = &'static MissionDef> + '_ {
+    missions().missions.iter().filter(move |mission| mission.node == node)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{mission, missions, of_node};
+
+    #[test]
+    fn the_missions_file_reads_and_keeps_to_what_the_rules_lay() {
+        assert_eq!(missions().problems(), Vec::<String>::new());
+        let first = mission("mission-1").expect("the first mission");
+        assert_eq!(first.run_node(), "saltgrass-downs--mission-1");
+        assert_eq!((first.fights.len(), first.storeys.len()), (4, 5), "four fights before the boss, a block each");
+        assert_eq!(of_node("saltgrass-downs").count(), 1);
+        assert_eq!(of_node("highwater-fells").count(), 0);
+    }
+
+    #[test]
+    fn a_mission_with_a_block_short_or_a_place_twice_is_refused() {
+        let mut file = super::MissionsDef { missions: vec![mission("mission-1").unwrap().clone()] };
+        file.missions[0].storeys.pop();
+        file.missions[0].boss.place = file.missions[0].fights[0].place.clone();
+        assert_eq!(file.problems().len(), 2, "{:?}", file.problems());
+    }
+}

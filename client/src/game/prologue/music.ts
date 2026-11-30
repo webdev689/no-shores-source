@@ -19,8 +19,12 @@ const STILL: Hearing = {
 /** The story's `song` in the layers of `mood`. */
 export const sung = (song: StorySong, mood: Mood): Hearing => ({ ...STILL, story: { kind: 'song', song, mood } });
 
-/** Silence: cut at once (the crash, and the black after it), or what was playing let ring out. */
-export const hushed = (cut = false): Hearing => ({ ...STILL, story: { kind: 'silence', cut } });
+/** Silence: cut at once (the crash, and the black after it), or what was playing let ring out; under a reel, which
+ *  plays its own score (`reel`). */
+export const hushed = (cut = false, reel = false): Hearing => ({
+  ...STILL,
+  story: reel ? { kind: 'silence', cut, reel } : { kind: 'silence', cut },
+});
 
 /** A fight the story plays, heard as the game hears one; on foot at sea playing `score`'s first part, at no less than
  *  `least`. With no hearing yet, nothing in it but the mood. */

@@ -12,6 +12,7 @@
 import islands from '../content/world/islands.json' with { type: 'json' };
 import regionsTable from '../content/world/regions.json' with { type: 'json' };
 import { nearestRegion, regionHolds } from '../client/src/overworld/regions.ts';
+import { mouthOf } from '../client/src/game/missions.ts';
 import { nodeRoom, passageRoom, regionDungeonRoom, seaRoom, startedAtSea } from './roomNames.ts';
 
 type Point = readonly [number, number];
@@ -214,8 +215,9 @@ export function toCoast([x, y]: Point, ring: readonly Point[]): number {
 
 /** Whether a character that came from `from` comes out of the dungeon behind entrance `number` of the node's room
  *  `room`: that patrol's dungeon of the number or a run of it (at the room's seas or a harder tier), or by its one
- *  entrance an Elite Dungeon's run, at the room's seas; or by the Delve Gate, its guild dungeon's run at any tier. A
- *  crossing gate, named for the node it leads to, is come through from that node's own room at the room's seas. */
+ *  entrance an Elite Dungeon's run, at the room's seas; by a story mission's mouth, its run; or by the Delve Gate,
+ *  its guild dungeon's run at any tier. A crossing gate, named for the node it leads to, is come through from that
+ *  node's own room at the room's seas. */
 export function cameOutOf(room: string, from: string | null, number: number | string): boolean {
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (typeof number === 'string')
@@ -224,6 +226,8 @@ export function cameOutOf(room: string, from: string | null, number: number | st
   // Out of a guild dungeon's run, at any tier, before its outpost's Delve Gate, entrance 0.
   if (to.guild !== null || was.guild !== null) return was.guild === to.guild && was.run !== null && number === 0;
   if (was.seas !== to.seas && !harder(was, to)) return false;
+  // Out of a story mission's run before its mouth, an entrance after its zone's dungeons'.
+  if (was.mission !== null) return number === mouthOf(was.id, was.mission);
   return was.dungeon === number || (was.dungeon === null && was.run !== null && number === 0);
 }
 

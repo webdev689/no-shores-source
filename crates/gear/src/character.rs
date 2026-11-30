@@ -21,7 +21,9 @@ pub const VAULT_MOST: usize = 20;
 /// The most Aurem held.
 pub const AUREM_MOST: u32 = 50_000;
 /// The most of any other material held.
-pub const STOCK_MOST: u16 = 200;
+pub const STOCK_MOST: u16 = 999;
+/// The most Shapes held: a currency, as Aurem is, not a material.
+pub const SHAPES_MOST: u16 = 200;
 /// The XP past level 20 that grows a Fruit of Dagon.
 pub const FRUIT_XP: u64 = 20_000;
 
@@ -46,8 +48,7 @@ pub struct Vestige {
     /// A Breach's at Hard, whose armour climbs to the most Prestige (`crate::breach`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hard: bool,
-    /// Opens at its own rarity, always, whatever the player's level and with no roll: a faction's rank 2 gift (the
-    /// owner's "Opens Legendary always"). The item it makes keeps the Vestige's own level.
+    /// Opens at its own rarity always, at any level and with no roll: a faction's rank 2 gift (`factions.rs`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sure: bool,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
@@ -70,12 +71,6 @@ impl Vestige {
             sure: false,
             unknown: UnknownKeys::new(),
         }
-    }
-
-    /// The same Vestige, opening at its rarity whatever the player's level (`sure`).
-    #[must_use]
-    pub fn sure(self) -> Self {
-        Vestige { sure: true, ..self }
     }
 
     /// The same Vestige from `source`.
@@ -292,6 +287,10 @@ pub struct Character {
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
     pub boxes_taken: u32,
+    /// Whether it is a developer's test character (`max_test`), which walks a story whose mission is not yet live.
+    /// Written only when set, and a test character is kept nowhere, so no player's save ever holds it.
+    #[serde(default, skip_serializing_if = "core::ops::Not::not")]
+    pub testing: bool,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
     /// this one or later keeps them.
     #[serde(flatten)]
@@ -403,6 +402,7 @@ impl Character {
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             laid: None,
             boxes_taken: 0,
+            testing: false,
             unknown: UnknownKeys::new(),
         };
         let pieces = [

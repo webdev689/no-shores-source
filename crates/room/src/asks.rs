@@ -528,18 +528,41 @@ impl Room {
             .as_ref()
             .and_then(|isle| isle.landed.as_ref())
             .is_none_or(|landed| found.owner.as_ref().is_some_and(|owner| landed.contains_key(owner)));
-        // While hauling, a gather goes into the haul, so the haul's stock is the one that fills.
-        let hauling = found.character.passage.as_ref().filter(|dive| dive.here).map(|dive| &dive.haul.materials);
-        let stock = hauling.unwrap_or(&found.character.materials);
         if found.spent.iter().any(|&(spent, _)| spent == node) || dead || !landed {
             Some(OUT_OF_REACH)
         } else if found.mounted {
             Some(MOUNTED)
-        } else if stock.resource(usize::from(spot.resource)) >= gear::character::STOCK_MOST {
+        } else if self.full_of(player).contains(&spot.resource) {
             Some(STOCK_FULL)
         } else {
             None
         }
+    }
+
+    /// The resources a player gathers no more of: those their stock is full of, unless a gather still counts toward a
+    /// quest's goal, a bounty, a guild bounty or a patrol task, when it is gathered all the same and what the stock
+    /// cannot hold is lost.
+    #[must_use]
+    pub fn full_of(&self, player: PlayerId) -> Vec<u8> {
+        let Some(found) = self.players.get(&player) else { return Vec::new() };
+        // While hauling, a gather goes into the haul, so the haul's stock is the one that fills.
+        let hauling = found.character.passage.as_ref().filter(|dive| dive.here).map(|dive| &dive.haul.materials);
+        let stock = hauling.unwrap_or(&found.character.materials);
+        let full = (0..stock.resources.len()).filter(|&at| stock.resource(at) >= gear::character::STOCK_MOST);
+        let mut full = full.filter_map(|at| u8::try_from(at).ok()).peekable();
+        // The goals are read only once something is full, as a node is judged each tick it is worked.
+        if full.peek().is_none() {
+            return Vec::new();
+        }
+        let resources = &gear::catalogue::catalogue().resources;
+        let quest = |resource: u8| {
+            let id = resources.get(usize::from(resource)).map_or("", |found| found.id.as_str());
+            found.character.goals_unmet().any(|(_, goal)| goal.met_by(&gear::quests::Event::Gather(id)))
+        };
+        // shortcut: a vein's deal (`Deed::Vein`) is not read as asking, so a full haul refuses its nodes; read it too
+        // if a vein bounty is ever reported stuck.
+        full.filter(|&resource| !quest(resource) && !self.wants(player, &gear::objectives::Feat::Gathered { resource }))
+            .collect()
     }
 
     /// Whether a body reaches a node to gather it: within NODE_REACH across, on its level and with nothing solid

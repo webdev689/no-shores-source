@@ -83,6 +83,12 @@ export async function shot(
     // Room for a picture's fetch or decode to land before the next frame.
     await new Promise((resolve) => setTimeout(resolve, 150));
   }
+  return pngOf(device, target);
+}
+
+/** The pixels of `target`, an rgba8unorm texture, as a PNG's data URL. */
+export async function pngOf(device: GPUDevice, target: GPUTexture): Promise<string> {
+  const [width, height] = [target.width, target.height];
   const row = Math.ceil((width * 4) / 256) * 256;
   const buffer = device.createBuffer({
     size: row * height,

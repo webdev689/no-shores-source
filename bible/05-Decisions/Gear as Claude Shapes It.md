@@ -350,3 +350,5 @@ Replaced in part by [[The Text Pass as Claude Makes It]]: the Mage's role reads 
 its slot ("Head, level 20, from an Abyss Dungeon.").
 
 Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: the most Aurem held is the owner's 50,000.
+Replaced in part by [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]: every
+other material's most is the owner's 999, Shapes still 200.

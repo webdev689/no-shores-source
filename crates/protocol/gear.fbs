@@ -309,6 +309,15 @@ table Gear {
   collected: [string];
   // The Ammo boxes they have walked over and taken in this room, which their page plays the ammo pickup by.
   boxes_taken: uint;
+  // The story quest they walk beside the house's road once pledged, by its place in content/quests/quests.json counted
+  // from 1 (0 for none), its task, that task's goals' counts in its order, and where its first unmet goal with a place
+  // stands in their room (x, y and its reach; empty when none is here). Each quest done is in quests_done.
+  story: ubyte;
+  story_task: ubyte;
+  story_counts: [ushort];
+  story_at: [double];
+  // The resources whose nodes they gather no more of, their stock full and no gather asked of them (`Room::full_of`).
+  full: [ubyte];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

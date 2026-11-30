@@ -117,7 +117,7 @@ impl Room {
     /// public events are its zone's), or the zone a patrol's dungeon belongs to; none anywhere else.
     #[must_use]
     pub fn felled_zone(&self) -> Option<&str> {
-        self.public.as_ref().map(|public| public.zone).or(self.patrol_zone.as_deref())
+        self.public.as_ref().map(|public| public.zone).or(self.run.as_ref().and_then(|run| run.zone.as_deref()))
     }
 
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout

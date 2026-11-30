@@ -50,7 +50,7 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
             rank: 5,
             island: slay.island.as_deref(),
         }),
-        Goal::Gather(_) => Event::Gather,
+        Goal::Gather(gather) => Event::Gather(gather.resource.as_deref().unwrap_or("brineglass")),
         Goal::Cast(cast) => Event::Cast(&cast.spell),
         Goal::Sea(sea) => Event::Sea { side: &sea.side, how: sea.how.as_deref().unwrap_or("sink") },
         Goal::Land(land) => Event::Land(&land.island),
@@ -67,6 +67,7 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
         Goal::Ride(ride) => Event::Ride { act: ride.act, at: ride.to.as_deref() },
         Goal::Sail(sail) => Event::Sail(sail.act),
         Goal::Use(done) => Event::Used(done.act),
+        Goal::Clear(clear) => Event::Cleared { node: &clear.node, place: &clear.place },
     }
 }
 
@@ -292,7 +293,7 @@ fn a_road_walked_to_its_end_gives_its_art_worn_at_once_then_each_tenet_and_its_f
     assert_eq!(earned, ALL_EARNED, "the Art and both its Tenets");
     let house = quests().quests.iter().enumerate().filter(|(_, quest)| quest.faction == 1);
     assert!(house.into_iter().all(|(at, _)| character.quests_done()[at]), "every quest of the house done");
-    assert!(!character.tell(&Event::Gather), "a road done takes nothing");
+    assert!(!character.tell(&Event::Gather("brineglass")), "a road done takes nothing");
     assert_eq!((character.earned(2), character.earned(3)), (0, 0), "the other houses' Arts");
 }
 

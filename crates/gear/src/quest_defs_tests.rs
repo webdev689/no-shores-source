@@ -3,7 +3,7 @@
 //! with several; old task ids read as the task they became; its spells and rewards in their order; and each house's
 //! horde after its Art.
 
-use crate::quests::{Defend, Goal, GoalDef, QuestsDef, quests};
+use crate::quests::{Defend, Event, Goal, GoalDef, QuestsDef, quests};
 
 /// Reads a content file as JSON.
 fn content(text: &str) -> serde_json::Value {
@@ -34,6 +34,8 @@ fn places_of(goal: &GoalDef) -> Vec<&str> {
         | Goal::Ride(_)
         | Goal::Sail(_)
         | Goal::Use(_) => goal.goal.place().into_iter().collect(),
+        // A mission's run's places are its own, which the file's check holds to (`GoalDef::problem`).
+        Goal::Clear(_) => Vec::new(),
     }
 }
 
@@ -41,6 +43,7 @@ fn places_of(goal: &GoalDef) -> Vec<&str> {
 fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_that_are() {
     assert_eq!(quests().problems(), Vec::<String>::new());
     let scenes = content(include_str!("../../../content/story/houses.json"));
+    let story = content(include_str!("../../../content/story/underDowns.json"));
     let continent = content(include_str!("../../../content/world/land/continent-1.json"));
     let briefs = content(include_str!("../../../content/world/briefs.json"));
     let social = content(include_str!("../../../content/world/social.json"));
@@ -53,6 +56,13 @@ fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_tha
     let drawn = continent["nodes"].as_array().unwrap().iter().filter_map(|node| node["id"].as_str());
     // A goal may name an open city's social space as a node: a player docking there enters it.
     let nodes: Vec<&str> = drawn.chain(socials.iter().map(String::as_str)).collect();
+    let missions = &crate::missions::missions().missions;
+    let runs: Vec<String> = missions.iter().map(|mission| mission.run_node()).collect();
+    // A mission's run's places are its own; its zone's are its node file's and its mouth.
+    let run_place = |node: &str, place: &str| {
+        missions.iter().any(|it| it.run_node() == node && it.places().any(|own| own == place))
+    };
+    let mouth = |node: &str, place: &str| missions.iter().any(|it| it.node == node && it.mouth == place);
     let named = |node: &str, place: &str| {
         let brief = &briefs[node];
         ["areas", "runs"].iter().any(|list| {
@@ -66,15 +76,18 @@ fn the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_tha
             for goal in &task.goals {
                 said.extend(goal.scene.as_deref().into_iter().chain(goal.goal.lines()));
                 if let Some(node) = goal.goal.node() {
-                    assert!(nodes.contains(&node), "{node} is a node of continent-1 or an open social space");
+                    let known = nodes.contains(&node) || runs.iter().any(|run| run == node);
+                    assert!(known, "{node} is a node of continent-1, an open social space or a mission's run");
                     for place in places_of(goal) {
-                        assert!(named(node, place), "{place} is a place of {node}");
+                        let found = named(node, place) || run_place(node, place) || mouth(node, place);
+                        assert!(found, "{place} is a place of {node}");
                     }
                 }
             }
         }
         for scene in said {
-            assert!(scenes["scenes"][scene].is_array(), "{scene} is a scene of houses.json");
+            let held = scenes["scenes"][scene].is_array() || story["scenes"][scene].is_array();
+            assert!(held, "{scene} is a scene of houses.json or the story's underDowns.json");
         }
     }
 }
@@ -112,6 +125,15 @@ fn a_goal_with_a_field_missing_left_over_or_of_another_kind_is_refused_as_read_n
     assert!(said(r#"{ "kind": "wander", "text": "t" }"#).contains("wander"), "a kind of none");
     assert!(said(r#"{ "kind": "gather" }"#).contains("text"), "its words");
     assert!(goal(r#"{ "kind": "gather", "text": "t", "scene": "s" }"#).is_ok(), "a scene on any goal");
+}
+
+#[test]
+fn a_gather_goal_naming_a_resource_is_met_by_it_alone_and_one_naming_none_by_any() {
+    let named = goal(r#"{ "kind": "gather", "resource": "brineglass", "text": "t" }"#).expect("read");
+    let any = goal(r#"{ "kind": "gather", "text": "t" }"#).expect("read");
+    let [glass, iron] = [Event::Gather("brineglass"), Event::Gather("cairn_iron")];
+    assert_eq!([named.met_by(&glass), named.met_by(&iron)], [true, false]);
+    assert_eq!([any.met_by(&glass), any.met_by(&iron)], [true, true]);
 }
 
 #[test]
@@ -168,6 +190,7 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
         (r#"{ "kind": "unseen", "node": "n", "place": "p", "within": 0, "text": "t" }"#, "within"),
         (r#"{ "kind": "unseen", "node": "n", "place": "p", "within": 40, "text": "t" }"#, "within"),
         (r#"{ "kind": "gather", "count": 0, "text": "t" }"#, "count"),
+        (r#"{ "kind": "gather", "resource": "glass", "text": "t" }"#, "resource"),
         // Only a weapon's or armour's slot is ever told of a piece bought or worn.
         (r#"{ "kind": "wear", "slot": "mount", "text": "t" }"#, "slot"),
         (r#"{ "kind": "buy", "slot": "cloak", "text": "t" }"#, "slot"),
@@ -372,6 +395,15 @@ const TASK_IDS: &[(&str, &str)] = &[
     ("veiled", "empty-moorhold"),
     ("veiled", "follow-wren-coven"),
     ("veiled", "loose-dark-adit"),
+    ("under-the-downs", "hear-the-stranger-again"),
+    ("under-the-downs", "the-way-down"),
+    ("under-the-downs", "the-guard-post"),
+    ("under-the-downs", "the-first-post"),
+    ("under-the-downs", "the-second-post"),
+    ("under-the-downs", "the-third-post"),
+    ("under-the-downs", "the-fourth-post"),
+    ("under-the-downs", "bailiff-hask"),
+    ("under-the-downs", "thules-orders"),
 ];
 
 #[test]

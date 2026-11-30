@@ -39,7 +39,7 @@ test("a place's tile is its emblem drawn large on its tier's ground: each tier, 
     sceneSheet({ kind: 'emblem', id, emblem, tier }, 147, 93).cells.join('');
   const tiers = [null, 0, 1, 2].map((tier) => painted('dungeon', tier));
   assert.equal(new Set(tiers).size, 4, 'the brass ground and each tier’s apart');
-  const emblems: readonly Emblem[] = ['port', 'playlist', 'patrol', 'elite', 'dungeon'];
+  const emblems: readonly Emblem[] = ['port', 'playlist', 'patrol', 'elite', 'dungeon', 'outpost', 'story'];
   assert.equal(new Set(emblems.map((emblem) => painted(emblem, null))).size, emblems.length, 'no two emblems alike');
   assert.notEqual(painted('dungeon', 0, 'one'), painted('dungeon', 0, 'other'), 'two places’ motes lie apart');
   // The emblem is drawn large: where the anchor and the arch differ spans most of the tile's height, and none of it

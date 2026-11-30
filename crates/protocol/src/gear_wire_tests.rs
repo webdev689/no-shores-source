@@ -51,7 +51,8 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     let list = |vector: Option<flatbuffers::Vector<'_, u8>>| vector.map(|found| found.iter().collect::<Vec<_>>());
     assert_eq!((gear.quest(), gear.quest_task(), gear.art()), (1, 0, 0), "the opening, no Art worn");
     assert_eq!(gear.quest_counts().map(|counts| counts.iter().collect::<Vec<_>>()), Some(vec![0]), "the stranger");
-    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![0; 4]), Some(vec![0; 3])));
+    let quests = gear::quests::quests().quests.len();
+    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![0; quests]), Some(vec![0; 3])));
     assert_eq!(gear.quest_at().map(|at| at.len()), Some(0), "no place of the opening's is here");
     assert_eq!(gear.quest_offered(), 0, "the stranger's task waits on no keeper");
     let mut welcomed = gear::Character::starting();
@@ -69,7 +70,7 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     let bytes = quest_gear(&pledged);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     assert_eq!((gear.quest(), gear.quest_task(), gear.art()), (2, 3, 1), "the Stormcallers' fourth task, Storm worn");
-    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![1, 0, 0, 0]), Some(vec![1, 0, 0])));
+    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![1, 0, 0, 0, 0]), Some(vec![1, 0, 0])));
     assert_eq!(list(gear.fragment_choices()), Some(vec![2, 0, 0]));
     pledged.quests.set_task(1, 0);
     let bytes = quest_gear(&pledged);
@@ -270,6 +271,24 @@ fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_tes
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
+}
+
+/// A resource the stock is full of, with nothing asking for a gather, is sent as full: written for the client's test
+/// (`gear_full.bin`), full of the first resource alone.
+#[test]
+fn a_resource_the_stock_is_full_of_is_sent_and_written_for_the_clients_test() {
+    let mut character = gear::Character::starting();
+    character.materials.add(gear::character::Stuff::Resource(0), gear::character::STOCK_MOST);
+    character.materials.add(gear::character::Stuff::Resource(1), gear::character::STOCK_MOST - 1);
+    let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    assert!(room.restore_character(player, &character.to_json()));
+    let bytes = gear_bytes(&room, player).expect("a player of the room");
+    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
+    assert_eq!(gear.full().map(|full| full.iter().collect::<Vec<u8>>()), Some(vec![0]));
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    std::fs::write(format!("{folder}/gear_full.bin"), bytes).expect("written");
 }
 
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall

@@ -17,7 +17,7 @@ impl Room {
     /// Makes this node's room a patrol: `resource`'s nodes where its layout stands them (`places`, each on its
     /// section's floor), numbered in the layout's order as the page numbers them; and its dungeons' entrances, laid
     /// out from the node's id apart from them, and from the ways, landing zones, foes' sites and beacons the node's
-    /// file set first (`entrances::Keeps`).
+    /// file set first (`entrances::Keeps`), then its story missions' mouths.
     pub fn start_patrol(&mut self, node: &str, resource: u8, places: &[[f64; 2]]) {
         let floor = &self.floor;
         self.resource_nodes =
@@ -29,6 +29,7 @@ impl Room {
             (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol(node, number)).collect();
         let keeps = self.keeps(&section.ring, &section.spawns, places);
         self.entrances = crate::entrances::laid(node, &dungeons, &self.floor, &dry, &keeps);
+        self.lay_mission_mouths(node, places);
     }
 
     /// Sets the difficulty the room's voyage set out at, and raises the garrison standing to it. Only Normal seas stand
@@ -112,11 +113,13 @@ impl Room {
                 self.gathered.entry(owner.clone()).or_default().push((gathering.node, self.minute));
             }
             let resource = node.resource;
+            let id =
+                gear::catalogue::catalogue().resources.get(usize::from(resource)).map_or("", |found| found.id.as_str());
             found.character.gather(usize::from(resource));
             if rich_seam {
                 found.character.find_material(gear::character::Stuff::Resource(usize::from(resource)), 1);
             }
-            found.character.tell(&gear::quests::Event::Gather);
+            found.character.tell(&gear::quests::Event::Gather(id));
             self.saw(player, &gear::objectives::Feat::Gathered { resource });
             self.vein_gathered(player, gathering.node);
         }

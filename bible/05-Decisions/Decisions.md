@@ -461,6 +461,11 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
+- [[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]
+- [[Dialogue Never Reads as if AI Wrote It]]
+- [[Where Felid and Anole Came From Is a Mystery]]
+- [[Soundings Follows the Breach, and Valeguard's Chapel Stays a Mystery]]
+- [[Mission 1 Plays in the Test Room Before It Ships Live]]
 - [[Windows Unfold and Fold as DFO's Do]]
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
@@ -468,6 +473,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Armour Shaders Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
+- [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]
+- [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]
+- [[The Brineglass Step Counts Brineglass Alone]]
+- [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
 
 ## Claude's calls
 
@@ -535,6 +544,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
+- [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 
 ## Replaced

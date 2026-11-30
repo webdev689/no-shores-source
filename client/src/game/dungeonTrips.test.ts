@@ -6,6 +6,8 @@ import type { Happening } from './flow.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { NodeInfo } from './worldData.ts';
 import { BEFORE_DOOR_M } from './entrances.ts';
+import { askLayout } from './dungeonLayout.ts';
+import { PER_PATROL } from './missions.ts';
 import { activitiesAt } from './activities.ts';
 import { WORLD_CLOCK, roomNow } from '../sky/worldClock.ts';
 import type { AccountLink } from '../network/accounts.ts';
@@ -521,4 +523,43 @@ test("a patrol's dungeon gone into at the harder tier its card drew is a run at 
   await settled();
   assert.deepEqual(ways[1]?.slice(0, 2), ['onto', 'saltgrass-downs']);
   assert.equal(ways[1]?.[3], 'normal', 'back on the seas the player went in from');
+});
+
+test('a story mission’s mouth goes into its run, the company’s or a new one, at Normal, and back out to its zone', async () => {
+  const onPatrol = { node: patrol, text: 'the node file', dungeon: null, seas: 'elite' as Difficulty };
+  const { trips, happenings, ways, settled } = recorded({
+    foot: { ...onPatrol, held: { entrances: { entrances: [] } } },
+  });
+  trips.enter(6, 'Under the Downs');
+  await settled();
+  trips.leave();
+  await settled();
+  assert.deepEqual(ways, [
+    ['into', 'the node file', 'node-saltgrass-downs--mission-1--run-k3j4h5g6', 'Under the Downs', 'normal'],
+    ['onto', 'saltgrass-downs', 0, 'normal', undefined],
+  ]);
+  assert.deepEqual(
+    happenings.map((happening) => [happening.kind, 'node' in happening ? happening.node : null]),
+    [
+      ['enter', 'saltgrass-downs--mission-1'],
+      ['leave', 'saltgrass-downs'],
+    ],
+  );
+  // A company member's run is the one gone into, and is joined by its name from anywhere.
+  const member = 'node-saltgrass-downs--mission-1--run-m9n8b7v6';
+  const company = recorded({ foot: { ...onPatrol, held: { entrances: { entrances: [] } } } }, [member]);
+  company.trips.enter(6, 'Under the Downs');
+  await company.settled();
+  assert.equal(company.ways[0]?.[2], member);
+  const joining = recorded({ foot: null });
+  joining.trips.join(patrol, member);
+  await joining.settled();
+  assert.deepEqual(joining.ways, [['into', '', member, 'Under the Downs', 'normal']]);
+});
+
+test('the page counts a patrol zone’s dungeons as the rules lay them, so its missions’ mouths come after', async () => {
+  const laying = await module;
+  const ask = (number: number) => ({ patrol: patrol.id, name: patrol.name, number });
+  assert.ok(askLayout(laying, ask(PER_PATROL - 1)).name, 'its last dungeon');
+  assert.throws(() => askLayout(laying, ask(PER_PATROL)), 'no dungeon past them: the first mouth is a mission’s');
 });
