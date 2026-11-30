@@ -15,6 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #301 Dungeon secrets, breakables, homes and the cabin, and textured props (draft, on hold)
 
 ## Built
 
@@ -102,6 +103,14 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **#301's two publishes**: the owner said yes ("Approve", 2026-11-30) to pushing the merge of `main` (it starts
+  `freesound.yml`, `main`'s sound list having changed) and to publishing the cabin's mesh (`ships.yml`), but the
+  session's auto mode refused `ALLOW_PUBLISH=1 git push`. Allow it in the session's permissions, or push it from the
+  owner's own checkout.
+- **#301's drafts to read**: the lore book "What the Walls Kept" (twelve chapters, `content/lore/lore.json`) and the
+  calls notes [[Decorating and Homes as Claude Builds Them]],
+  [[The Hidden Vaults and Breakables as Claude Builds Them]] and, on `textures`, Prop Textures as Claude Paints Them.
+
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -160,6 +169,26 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **#301, on hold** (the owner's word, 2026-11-30), branch `ccr-ed63f3c3-qjwoc1`, tested offline only:
+  - Merged into it: decorating (Overlook's homes, the cabin, DFO's placer), every dungeon's hidden vault and the
+    dungeons' breakables. Pushed but not merged into it: `textures` (the props' procedural textures) and
+    `breakables-out` (the patrols' breakables and the break's dust). Both workers were stopped mid-round; read each
+    branch's commits since 2305a799f, then finish, review and merge each.
+  - `textures` left: pictures of an outpost, a Breach, a dungeon's pots, wax and dread, an island's wreck and camp
+    near (`&isleNear=`), and a city stall, banner and lamp; frame cost unmeasured on a GPU.
+  - `breakables-out` left: its pictures (a patrol crate, barrel, pot and furniture breaking with dust; the camera
+    against a cracked wall), its own review, and a check of what its notes promise.
+  - The pull request conflicts with `main`, so CI has not run. The merge done here was lost with the container: in
+    Decisions.md keep both lists; the deck's `cabin` spot and `main`'s `companionway` are one (Rust's `Deck` keeps
+    `companionway`, read from the manifest's deck `cabin`; `companionway_of` goes; ships.json's four `cabin` values
+    become `main`'s measured 3.6, 4.4, 6.4 and 7.2; `sea_decks.rs` and `sea_tests.rs` read `.companionway`); the
+    spells' steps in `spell_steps.rs` take `main`'s `arriving` to `untouched`; `npm run -s schema` after. Its push
+    needs the owner's publish yes (Waiting on the owner).
+  - The cabin's mesh: revert a33a19729 (keeping Hulls.md's companionway words), push with the publish yes, then add
+    the `cabin` entry the ships run prints to `content/ships/ships.json`.
+  - Known: Overlook's hub never draws whole headless (the plants' scatter never settles), so its home doors are
+    pictured over grass; the cabin's at-rest check is the page's (a call); worker.ts, keeping.ts, game.ts,
+    gameFrame.ts, cityView.ts and isleView.ts stand near the 600-line cap.
 - **#278, tested offline only** (an independent audit of the foes', the sky's and the music's changes, each finding
   fixed; CI passed on cf117e06b, before the foes' third round):
   - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
