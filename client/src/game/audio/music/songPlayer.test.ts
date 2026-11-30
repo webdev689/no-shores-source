@@ -21,7 +21,7 @@ function fakeAudio() {
     currentTime: 0,
     sampleRate: 44100,
     createGain: () => node({ gain: param() }),
-    createOscillator: () => source({ frequency: param(), detune: param() }),
+    createOscillator: () => source({ frequency: param(), detune: param(), setPeriodicWave() {} }),
     createBufferSource: () => source({ buffer: null, loop: false }),
     createBiquadFilter: () => node({ frequency: param(), Q: param(), gain: param(), type: 'lowpass' }),
     createStereoPanner: () => node({ pan: param() }),
@@ -29,6 +29,7 @@ function fakeAudio() {
       node({ threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }),
     createWaveShaper: () => node({ curve: null, oversample: 'none' }),
     createBuffer: (_channels: number, length: number) => ({ getChannelData: () => new Float32Array(length) }),
+    createPeriodicWave: () => ({}),
   };
   return { audio: audio as unknown as BaseAudioContext, starts };
 }
@@ -179,4 +180,30 @@ test('a song begun from silence fades in from its first bar line; one begun at o
   assert.ok(Math.abs(player.levelAt(3.1) - 0.7) < 1e-9, 'at its level once faded in');
   player.play(SONG, 1, { level: 0.7 });
   assert.ok(Math.abs(player.levelAt(0.1) - 0.7) < 1e-9, 'with no fade, at once');
+});
+
+test('across a skipped gap only a held note sounds on: a plucked or struck one is never struck again off its beat', () => {
+  const struck = makeSong(
+    {
+      name: 'struck',
+      bpm: 120,
+      bars: 2,
+      tracks: {
+        harp: { program: 46, volume: 100, pan: 64, role: 'bed', synth: 'harp' },
+        bells: { program: 14, volume: 100, pan: 64, role: 'bed', synth: 'bells' },
+        timpani: { program: 47, volume: 100, pan: 64, role: 'bed', synth: 'timpani' },
+      },
+      kit: { volume: 100, role: 'combat', keys: {} },
+    },
+    (w) => {
+      for (const track of ['harp', 'bells', 'timpani'] as const) w.note(track, 1, 0.5, 3, 'C3', 90);
+    },
+  );
+  const { audio, starts } = fakeAudio();
+  let now = 0;
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
+  player.play(struck, 0, { roles: new Set<Role>(['bed']) });
+  now = 2.6;
+  player.pump(now);
+  assert.deepEqual(heard(starts), [], `rung once on its beat, never again at 2.6: ${heard(starts)}`);
 });

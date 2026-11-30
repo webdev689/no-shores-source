@@ -10,6 +10,7 @@ import type { Shot } from './camera.ts';
 import { acrossThePit, BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
 import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
+import { clothOf, crosses, type Point } from './digSightRig.ts';
 import { MISSIONS } from './missions.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { questScenes, Quests } from './quests/quests.ts';
@@ -38,6 +39,19 @@ function points(layout: DungeonLayout) {
   return { wayIn: [layout.arrival.x, layout.arrival.y, 0] as const, dig, floor };
 }
 const OWN = { eye: [0, 0, 2], yaw: 0, pitch: 0, fov: 1, near: 0.1, far: 500 } as Shot;
+/** A foe as the moments read it from the room's snapshot, standing at `at`: hurt once it has been fought. */
+const foeAt = (id: number, rank: number, spot: readonly number[], fighting = false): FoeSeen => ({
+  id,
+  rank,
+  view: {
+    x: spot[0]!,
+    y: spot[1]!,
+    z: spot[2]!,
+    health: fighting ? 60 : 100,
+    healthMax: 100,
+    action: { kind: 'idle' },
+  },
+});
 
 test("the boss's waking is named by the mission's file and heard from no task's start", () => {
   assert.ok(MISSION?.boss.wakes && SCENES[MISSION.boss.wakes], 'a scene of the story');
@@ -52,7 +66,7 @@ test('Hask wakes as the dig is first seen with the story at his fight, the view 
   const { wayIn, dig } = points(layout);
   const moments = new BossMoments();
   const story = storyAt('bailiff-hask');
-  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const hask = foeAt(7, BOSS_RANK, [dig[0], dig[1] - 3.5, dig[2]]);
   const standAt = (feet: readonly [number, number, number], now: number, foes: FoeSeen[] = [hask], told = story) =>
     moments.frame({ layout, story: told, feet, foes, now });
   assert.deepEqual(standAt(wayIn, 0), [], 'not before the dig is seen');
@@ -64,8 +78,8 @@ test('Hask wakes as the dig is first seen with the story at his fight, the view 
   assert.ok(held.eye[1] > dig[1] + 1 && Math.abs(held.yaw) < 0.6, `across the pit: ${held.eye} ${held.yaw}`);
   assert.ok(held.pitch > -0.3 && held.pitch < 0.4, 'at him');
   // He comes on: the view eases back to the player's own.
-  standAt([dig[0], dig[1] + 1, dig[2]], 3, [{ ...hask, at: [dig[0], dig[1] - 1.5, dig[2]] }]);
-  standAt([dig[0], dig[1] + 1, dig[2]], 3 + LOOK.ease + 0.1, [{ ...hask, at: [dig[0], dig[1] - 1.5, dig[2]] }]);
+  standAt([dig[0], dig[1] + 1, dig[2]], 3, [foeAt(7, BOSS_RANK, [dig[0], dig[1] - 1.5, dig[2]])]);
+  standAt([dig[0], dig[1] + 1, dig[2]], 3 + LOOK.ease + 0.1, [foeAt(7, BOSS_RANK, [dig[0], dig[1] - 1.5, dig[2]])]);
   assert.deepEqual(moments.shot(OWN, 3 + LOOK.ease + 0.1), OWN);
   assert.equal(moments.looking, false);
 });
@@ -97,9 +111,7 @@ test('each bout of foes he calls barks his call once, through the roads into the
   const moments = new BossMoments();
   const story = storyAt('the-fourth-post');
   const called = (id: number): FoeSeen => ({
-    id,
-    rank: 2,
-    at: dig,
+    ...foeAt(id, 2, dig),
     arrival: { kind: BRINGER.called, from: 0, drops: 100, lands: 160 },
   });
   const frame = (now: number, foes: FoeSeen[]) => moments.frame({ layout, story, feet: dig, foes, now });
@@ -127,7 +139,7 @@ test("the picture driver's staging wakes him on the dig's floor with no story, a
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
-  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const hask = foeAt(7, BOSS_RANK, [dig[0], dig[1] - 3.5, dig[2]]);
   const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
   const standAt = (now: number) => moments.frame({ layout, story: null, feet, foes: [hask], now });
   try {
@@ -151,7 +163,7 @@ test('under reduced motion the look cuts to its framing and back, holding still,
   try {
     const moments = new BossMoments();
     const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
-    const haskAt = (y: number): FoeSeen => ({ id: 7, rank: BOSS_RANK, at: [dig[0], y, dig[2]] });
+    const haskAt = (y: number) => foeAt(7, BOSS_RANK, [dig[0], y, dig[2]]);
     const story = storyAt('bailiff-hask');
     moments.frame({ layout, story, feet, foes: [haskAt(dig[1] - 3.5)], now: 1 });
     const cut = moments.shot(OWN, 1.01);
@@ -183,7 +195,7 @@ test('his waking is said ahead of the scenes waiting, the look starting as his l
   const quests = new Quests({ cast: castOf(cast), scenes: SCENES }, () => voice);
   const moments = new BossMoments();
   const story = storyAt('bailiff-hask');
-  const hask: FoeSeen = { id: 7, rank: BOSS_RANK, at: [dig[0], dig[1] - 3.5, dig[2]] };
+  const hask = foeAt(7, BOSS_RANK, [dig[0], dig[1] - 3.5, dig[2]]);
   const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
   const [other, waiting] = Object.keys(SCENES).filter(
     (scene) => scene !== MISSION?.boss.wakes && scene !== MISSION?.boss.calls,
@@ -222,9 +234,7 @@ test('a bout called while a scene is said goes unbarked and starts no wait; a ca
   const moments = new BossMoments();
   const story = storyAt('the-first-post');
   const called = (id: number): FoeSeen => ({
-    id,
-    rank: 2,
-    at: dig,
+    ...foeAt(id, 2, dig),
     arrival: { kind: BRINGER.called, from: 0, drops: 100, lands: 160 },
   });
   const frame = (now: number, foes: FoeSeen[], saying: string | null) =>
@@ -245,15 +255,15 @@ test('a bout called while a scene is said goes unbarked and starts no wait; a ca
   assert.deepEqual(said, []);
 });
 
-test('the look frames him whole across the pit, every line to his helm, mace, shield and feet clear of the shear legs', (context) => {
+test('the look frames him from the belt up across the pit, over the far kerb and the canvas and clear of the shear legs', (context) => {
   if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
   const pit = storey.pit!;
   const floor = storey.floor;
-  const reach = Math.max(...pit.half) + 1.2;
+  const reach = Math.max(...pit.half) + 1.5;
   const legs = shearFeet(pit).map((foot) => [
-    [foot[0], foot[1], floor],
+    [foot[0], foot[1], floor + foot[2]],
     [pit.at[0], pit.at[1], floor + SHEAR_HEAD_M],
   ]);
   // How near a line passes a leg's middle, sampled finely along each.
@@ -273,19 +283,60 @@ test('the look frames him whole across the pit, every line to his helm, mace, sh
         }),
       ),
     );
-  for (let side = 0; side < 8; side++) {
-    const turn = (side / 8) * Math.PI * 2;
-    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    const boss = [pit.at[0] - cos * reach, pit.at[1] - sin * reach, floor] as const;
-    const feet = [pit.at[0] + cos * reach, pit.at[1] + sin * reach, floor] as const;
-    const shot = acrossThePit(OWN, layout, boss, feet);
-    const eyeTurn = Math.atan2(shot.eye[1] - pit.at[1], shot.eye[0] - pit.at[0]) - Math.atan2(-sin, -cos);
-    assert.ok(Math.abs(Math.atan2(Math.sin(eyeTurn), Math.cos(eyeTurn))) > LOOK.across - 1e-9, 'across from him');
-    for (const up of [0.1, 0.9, 1.6, 2.05])
-      assert.ok(
-        nearest(shot.eye, [boss[0], boss[1], boss[2] + up]) > 0.25,
-        `side ${side}: a leg across him at ${up} m`,
-      );
+  // Whether the kerb's timbers or the canvas's cloth stand across a line, each from the dig's own floor.
+  const cloth = clothOf(pit);
+  const hidden = (from: readonly number[], to: readonly number[]) => {
+    const [one, two] = [from, to].map((point) => [point[0]!, point[1]!, point[2]! - floor] as const) as [Point, Point];
+    const kerb = Array.from({ length: 200 }, (_unused, nth) => nth / 199).some((share) => {
+      const [x, y, up] = [0, 1, 2].map((axis) => one[axis]! + (two[axis]! - one[axis]!) * share) as [
+        number,
+        number,
+        number,
+      ];
+      const out = Math.max(Math.abs(x - pit.at[0]) - pit.half[0], Math.abs(y - pit.at[1]) - pit.half[1]);
+      return up < pit.kerb && out <= 0 && out >= -0.24;
+    });
+    return kerb || cloth.some((triangle) => crosses(one, two, triangle));
+  };
+  // Where the rules post him (crates/room/src/mission.rs `beyond_the_pit`): a metre past the kerb on the line from
+  // the doorway the company comes in by through the pit's middle; any of the chamber's doorways may be that one.
+  const room = layout.rooms[layout.end]!;
+  const doors: (readonly [number, number])[] = [];
+  for (let row = room.y; row < room.y + room.depth; row++)
+    for (let column = room.x; column < room.x + room.width; column++)
+      for (const [east, south] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const beside =
+          (room.storey ?? 0) * layout.columns * layout.rows + (row + south) * layout.columns + column + east;
+        if ((layout.cells[beside] ?? -2) >= -1 && layout.cells[beside] !== layout.end)
+          doors.push([(column + 0.5 + east / 2) * layout.cell, (row + 0.5 + south / 2) * layout.cell]);
+      }
+  assert.ok(doors.length >= 2, 'the chamber has its doorways');
+  for (const door of doors) {
+    const [awayX, awayY] = [pit.at[0] - door[0], pit.at[1] - door[1]];
+    const length = Math.hypot(awayX, awayY);
+    const [cos, sin] = [awayX / length, awayY / length];
+    const out = Math.min(pit.half[0] / Math.abs(cos || 1e-9), pit.half[1] / Math.abs(sin || 1e-9)) + 1;
+    const boss = [pit.at[0] + cos * out, pit.at[1] + sin * out, floor] as const;
+    // Players anywhere round the pit far enough from him for the look to begin.
+    for (let side = 0; side < 16; side++) {
+      const turn = (side / 16) * Math.PI * 2;
+      const feet = [pit.at[0] + Math.cos(turn) * reach, pit.at[1] + Math.sin(turn) * reach, floor] as const;
+      if (Math.hypot(feet[0] - boss[0], feet[1] - boss[1]) < LOOK.near) continue;
+      const shot = acrossThePit(OWN, layout, boss, feet);
+      const eyeTurn = Math.atan2(shot.eye[1] - pit.at[1], shot.eye[0] - pit.at[0]) - Math.atan2(sin, cos);
+      assert.ok(Math.abs(Math.atan2(Math.sin(eyeTurn), Math.cos(eyeTurn))) > LOOK.across - 1e-9, 'across from him');
+      for (const up of [0.9, 1.2, 1.6, 2.05]) {
+        const part = [boss[0], boss[1], boss[2] + up] as const;
+        const where = `in by ${door}, standing ${side}`;
+        assert.ok(nearest(shot.eye, part) > 0.25, `${where}: a leg across him at ${up} m`);
+        assert.ok(!hidden(shot.eye, part), `${where}: the kerb or the canvas across him at ${up} m`);
+      }
+    }
   }
 });
 
@@ -300,7 +351,7 @@ test("the look's eye is chosen once and held while he and the player move, only 
       layout,
       story,
       feet: [dig[0], dig[1] + feet, dig[2]],
-      foes: [{ id: 7, rank: BOSS_RANK, at: [dig[0] + boss, dig[1] - 3.5, dig[2]] }],
+      foes: [foeAt(7, BOSS_RANK, [dig[0] + boss, dig[1] - 3.5, dig[2]])],
       now,
     });
   standAt(0, 3.5, 1);
@@ -326,4 +377,56 @@ test('with the player come in on his own side of the pit, the look still stands 
     const ahead = (eye[0] - boss[0]) * (feet[0] - boss[0]) + (eye[1] - boss[1]) * (feet[1] - boss[1]);
     assert.ok(ahead > 0, `the eye at ${eye} sees his front, the player at ${feet}`);
   }
+});
+
+test('the look never starts with him within 4.5 m or once he fights, and eases back at once as he comes near', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const story = storyAt('bailiff-hask');
+  const post = [dig[0], dig[1] - 3.5, dig[2]] as const;
+  const [far, close] = [[dig[0], dig[1] + 3.5, dig[2]] as const, [post[0] + 3, post[1], post[2]] as const];
+  const wakes = [MISSION?.boss.wakes];
+  // Woken with him already near: his line is said, and the view stays the player's.
+  const near = new BossMoments();
+  assert.deepEqual(near.frame({ layout, story, feet: close, foes: [foeAt(7, BOSS_RANK, post)], now: 1 }), wakes);
+  near.frame({ layout, story, feet: close, foes: [foeAt(7, BOSS_RANK, post)], now: 1.1 });
+  assert.equal(near.looking, false, 'no look with him within reach');
+  assert.deepEqual(near.shot(OWN, 1 + LOOK.ease), OWN);
+  // Woken with him fighting already (a company member come late): no look.
+  const fought = new BossMoments();
+  assert.deepEqual(fought.frame({ layout, story, feet: far, foes: [foeAt(7, BOSS_RANK, post, true)], now: 1 }), wakes);
+  assert.equal(fought.looking, false, 'no look into a fight');
+  // Begun with him across the pit, he comes on at once: it eases back from that moment, not after its ease in.
+  const moments = new BossMoments();
+  moments.frame({ layout, story, feet: far, foes: [foeAt(7, BOSS_RANK, post)], now: 1 });
+  assert.equal(moments.looking, true);
+  moments.frame({ layout, story, feet: close, foes: [foeAt(7, BOSS_RANK, post)], now: 1.1 });
+  const back = 1.1 + LOOK.ease + 0.01;
+  moments.frame({ layout, story, feet: close, foes: [foeAt(7, BOSS_RANK, post)], now: back });
+  assert.deepEqual(moments.shot(OWN, back), OWN, "the view is the player's again");
+  assert.equal(moments.looking, false);
+});
+
+test('his moments are kept by the run, not its layout: back from a reconnect, nothing is played again', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const story = storyAt('bailiff-hask');
+  const feet = [dig[0], dig[1] + 3.5, dig[2]] as const;
+  const foes = [foeAt(7, BOSS_RANK, [dig[0], dig[1] - 3.5, dig[2]])];
+  const moments = new BossMoments();
+  const run = 'node-1--mission-1~1';
+  assert.deepEqual(moments.frame({ layout, run, story, feet, foes, now: 1 }), [MISSION?.boss.wakes]);
+  // The connection drops mid-look: out of the run for a moment, the view is the player's own.
+  assert.deepEqual(moments.frame({ layout: null, run: null, story, feet, foes: [], now: 2 }), []);
+  assert.deepEqual(moments.shot(OWN, 2), OWN);
+  // Back in the same run on a layout laid afresh.
+  const again = { ...layout };
+  assert.deepEqual(moments.frame({ layout: again, run, story, feet, foes, now: 3 }), [], 'not woken again');
+  assert.equal(moments.looking, false, 'no second look');
+  // A new run of the mission wakes him afresh.
+  assert.deepEqual(moments.frame({ layout: again, run: 'node-1--mission-1~2', story, feet, foes, now: 9 }), [
+    MISSION?.boss.wakes,
+  ]);
 });

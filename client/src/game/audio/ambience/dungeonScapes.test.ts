@@ -39,7 +39,9 @@ test("each style's ambience is detailed: its own air, the drone and the torch, m
     for (const voice of scape.voices)
       assert.ok(voice.at === 'cave' || voice.at === 'picks', `${key}: ${voice.recorded} round the ear or the picks'`);
   }
-  assert.equal(new Set(scapes.map((scape) => JSON.stringify(scape.room))).size, scapes.length, 'no two rooms alike');
+  // A dig sounds in its style's own room.
+  const styles = DUNGEON_AMBIENCES.filter((key) => !key.endsWith('.dig')).map((key) => DUNGEON_SCAPES[key]);
+  assert.equal(new Set(styles.map((scape) => JSON.stringify(scape.room))).size, styles.length, 'no two rooms alike');
   assert.equal(
     DUNGEON_SCAPES['dungeon.sanctum'].room.seconds,
     Math.max(...scapes.map((scape) => scape.room.seconds)),
@@ -127,11 +129,32 @@ test("a mission's dig: wind at its mouth, the next post's picks until it is come
   assert.ok(fallen.hum === 0 && fallen.dig?.pit === null, 'quiet once its boss has fallen');
   const plain = dungeonHeardAt(askLayout(roomModule, { seed: 11, style: 'caverns', name: '' }), [5, 5, 0], quiet);
   assert.deepEqual([plain.mouth, plain.picks, plain.hum, plain.tithe, plain.dig], [0, 0, 0, 0, undefined]);
-  // Its beds and voices are driven by the dig alone, so no other dungeon hears them.
-  for (const scape of [DUNGEON_SCAPES['dungeon.caverns'], DUNGEON_SCAPES['dungeon.mines']]) {
+  // Its beds and voices are driven by the dig alone.
+  for (const scape of [DUNGEON_SCAPES['dungeon.caverns.dig'], DUNGEON_SCAPES['dungeon.mines.dig']]) {
     assert.ok(scape.beds.some((layer) => layer.at === 'pit' && layer.drive === 'hum'));
     assert.ok(scape.voices.filter((voice) => voice.at === 'picks').every((voice) => voice.drive === 'picks'));
   }
+});
+
+test("only the mission's dig lays the dig's beds: a plain cave or mine fetches and loops none of them", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const quiet = { fighting: false, fallen: false };
+  const heardIn = (layout: ReturnType<typeof askLayout>, where: readonly [number, number, number]) =>
+    ambienceOf({ kind: 'dungeon', climate: 'highland', ...dungeonHeardAt(layout, where, quiet) });
+  const digBeds = (key: ReturnType<typeof ambienceOf>) =>
+    (DUNGEON_SCAPES[key as keyof typeof DUNGEON_SCAPES]?.beds ?? []).filter(
+      (layer) =>
+        layer.at === 'pit' || [layer.drive].flat().some((drive) => ['mouth', 'hum', 'tithe'].includes(drive ?? '')),
+    );
+  for (const style of ['caverns', 'mines'] as const) {
+    const plain = askLayout(roomModule, { seed: 11, style, name: '' });
+    const key = heardIn(plain, [plain.arrival.x, plain.arrival.y, 0]);
+    assert.equal(key, `dungeon.${style}`);
+    assert.deepEqual(digBeds(key), [], `a plain ${style} dungeon lays no dig bed`);
+  }
+  const mission = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const key = heardIn(mission, [mission.arrival.x, mission.arrival.y, 0]);
+  assert.ok(key.endsWith('.dig') && digBeds(key).length === 4, `the mission's dig lays its own: ${key}`);
 });
 
 test("a post its company has cleared is heard no more, by the story's own catch-up, even before the listener comes", (context) => {

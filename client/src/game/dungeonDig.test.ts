@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import { meshBuilder } from '../models/model.ts';
 import type { PropTable } from '../models/tables.ts';
 import { cellAt } from './dungeonCells.ts';
-import { blockOf, type DigStorey, digOf, LEDGER_PROPS } from './dungeonDig.ts';
+import { blockOf, type DigStorey, digOf, LAUNDER_M, LEDGER_PROPS, SLEEPER_HALF_M } from './dungeonDig.ts';
 import { layDig } from './dungeonDigMesh.ts';
+import { pitMesh } from './dungeonPitMesh.ts';
 import { coldRooms } from './dungeonDread.ts';
 import { askLayout, type DungeonLayout, readDungeon, storeyAt } from './dungeonLayout.ts';
 import { burningOf, LIGHT_KINDS } from './dungeonLight.ts';
@@ -91,7 +92,7 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.equal(lit.at(-1)?.burning, LIGHT_KINDS.hum);
 });
 
-test("the dig's pit lies under its canvas in the dig's chamber, clear of the portal, its ledgers beside it", (context) => {
+test("the dig's pit lies under its canvas in the dig's chamber, clear of the portal, its ledgers in the chamber", (context) => {
   if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
   const [layout] = mission(roomModule);
   const dig = digOf(layout);
@@ -205,4 +206,137 @@ test('going deeper, water runs in channels and frost grows near the dig; each ca
     .flatMap((storey) => storey.laid)
     .filter((each) => ['pick', 'shovel', 'bucket'].includes(each.kind));
   assert.ok(tools.length >= 20, `picks, shovels and buckets lie about: ${tools.length}`);
+});
+
+test("the pit's dressing stands where no body walks: hugging the pit's solid, or off every walk across the chamber", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
+  const pit = storey.pit!;
+  const room = layout.rooms[layout.end]!;
+  const plane = layout.columns * layout.rows;
+  const level = room.storey ?? 0;
+  const { cell } = layout;
+  // The rules' own cells: open where a body may stand, the end room's those it walks in.
+  const cellOf = (x: number, y: number) => level * plane + Math.floor(y / cell) * layout.columns + Math.floor(x / cell);
+  const open = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < layout.columns * cell && y < layout.rows * cell && layout.cells[cellOf(x, y)]! >= -1;
+  const [west, north, east, south] = layout.mission!.pit!.span;
+  // How far out of the pit's solid a point stands (negative inside it).
+  const outOfPit = (x: number, y: number) => Math.max(west - x, x - east, north - y, y - south);
+  // Where a body's middle may stand: its whole width on open cells and off the pit's solid.
+  const STEP = 0.1;
+  const [fromX, fromY] = [room.x * cell, room.y * cell];
+  const [columns, rows] = [Math.round((room.width * cell) / STEP), Math.round((room.depth * cell) / STEP)];
+  const placeOf = (node: number) => [
+    fromX + ((node % columns) + 0.5) * STEP,
+    fromY + (Math.floor(node / columns) + 0.5) * STEP,
+  ];
+  const stands = (node: number) => {
+    const [x, y] = placeOf(node) as [number, number];
+    const round = [-1, 0, 1].flatMap((east) => [-1, 0, 1].map((south) => [x + east * BODY_M, y + south * BODY_M]));
+    return (
+      outOfPit(x, y) > BODY_M && round.every(([x, y]) => open(x!, y!) && layout.cells[cellOf(x!, y!)] === layout.end)
+    );
+  };
+  // The chamber's openings: each doorway's mouth and the portal's, a body's width in.
+  const nodeAt = (x: number, y: number) => Math.floor((y - fromY) / STEP) * columns + Math.floor((x - fromX) / STEP);
+  const mouths: number[] = [];
+  for (let row = 0; row < room.depth; row++)
+    for (let column = 0; column < room.width; column++) {
+      const [x, y] = [(room.x + column + 0.5) * cell, (room.y + row + 0.5) * cell];
+      for (const [east, southward] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const [nextX, nextY] = [x + east * cell, y + southward * cell];
+        if (!open(nextX, nextY) || layout.cells[cellOf(nextX, nextY)] === layout.end) continue;
+        mouths.push(nodeAt(x + east * (cell / 2 - 0.5), y + southward * (cell / 2 - 0.5)));
+      }
+    }
+  const toMiddle = Math.sign(pit.at[1] - layout.portal.y) || 1;
+  mouths.push(nodeAt(layout.portal.x, layout.portal.y + toMiddle * 0.5));
+  assert.ok(mouths.length >= 3, `the chamber's openings: ${mouths.length}`);
+  // The shortest walk between each two openings, eight ways from each spot.
+  const walked = new Set<number>();
+  for (const start of mouths) {
+    const far = new Float64Array(columns * rows).fill(Infinity);
+    const back = new Int32Array(columns * rows).fill(-1);
+    far[start] = 0;
+    const waiting = [start];
+    while (waiting.length > 0) {
+      waiting.sort((one, two) => far[two]! - far[one]!);
+      const node = waiting.pop()!;
+      const [column, row] = [node % columns, Math.floor(node / columns)];
+      for (const [east, southward] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const [nextColumn, nextRow] = [column + east!, row + southward!];
+        if (nextColumn < 0 || nextRow < 0 || nextColumn >= columns || nextRow >= rows) continue;
+        const next = nextRow * columns + nextColumn;
+        const step = far[node]! + Math.hypot(east!, southward!);
+        if (step >= far[next]! || !stands(next)) continue;
+        if (far[next] === Infinity) waiting.push(next);
+        [far[next], back[next]] = [step, node];
+      }
+    }
+    for (const end of mouths) for (let node = end; node !== -1 && node !== start; node = back[node]!) walked.add(node);
+  }
+  assert.ok(walked.size > 100, 'walks across the chamber');
+  // Every piece drawn at a body's height either hugs the pit's solid, within a body's width of it, or keeps a body's
+  // width and a hand off every walk.
+  const mesh = meshBuilder();
+  pitMesh(mesh, pit, [67, 0], [1, 1], props);
+  const { positions } = mesh.model();
+  const met: string[] = [];
+  for (let nth = 0; nth < positions.length; nth += 3) {
+    const [x, y, up] = [positions[nth]!, positions[nth + 1]!, positions[nth + 2]!];
+    if (up < 0 || up > 2 || outOfPit(x, y) < HUG_M) continue;
+    const nearest = Math.min(...[...walked].map((node) => Math.hypot(placeOf(node)[0]! - x, placeOf(node)[1]! - y)));
+    if (nearest < BODY_M + 0.1) met.push(`${x.toFixed(2)},${y.toFixed(2)},${up.toFixed(2)} ${nearest.toFixed(2)}`);
+  }
+  assert.deepEqual(met.slice(0, 6), [], `${met.length} points a body walks into`);
+});
+
+/** A body's half width in the rules (crates/combat/src/tuning.rs `BODY_RADIUS`), and how far out of the pit's solid a
+ *  piece may stand and still be inside the width of a body pressed against it (m). */
+const BODY_M = 0.35;
+const HUG_M = 0.3;
+
+test("no timber set's post stands in a channel's launder, which runs between the rails and the posts", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  let crossed = 0;
+  for (const storey of digOf(layout)!.storeys)
+    for (const channel of storey.channels) {
+      const middle = [(channel.from[0] + channel.to[0]) / 2, (channel.from[1] + channel.to[1]) / 2];
+      const set = storey.sets.find((each) => Math.hypot(each.at[0] - middle[0]!, each.at[1] - middle[1]!) < 0.01);
+      // The launder's band across the way, and the rails' sleepers' ends, against each post's (a mast's, the widest).
+      const [inner, outer] = [Math.abs(channel.off) - LAUNDER_M.tie, Math.abs(channel.off) + LAUNDER_M.tie];
+      assert.ok(inner >= SLEEPER_HALF_M, `the launder clear of the sleepers: ${inner}`);
+      if (!set) continue;
+      crossed++;
+      assert.ok(outer <= set.half - 0.13, `a post at ${set.half} m in the launder out to ${outer} m`);
+    }
+  assert.ok(crossed > 0, 'sets stand over channelled ways');
+});
+
+test('no frost grows on the walls the ledgers stand against, so none of it stands through them', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
+  const [, x, y] = storey.pit!.crates[0]!;
+  const near = storey.frost.filter(
+    (each) => Math.hypot(each.at[0] - x, each.at[1] - y) < layout.cell * 0.75 + each.width / 2,
+  );
+  assert.deepEqual(near, [], 'frost by the ledgers');
 });

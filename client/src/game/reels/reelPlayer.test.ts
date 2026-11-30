@@ -413,3 +413,15 @@ test("the last plate's hold keeps its drift moving, never halting mid-move befor
   run(() => reels.stage === null);
   await played;
 });
+
+test('a skip before the plates show lets the sound go no later than the reel ends, though no frame comes after', async () => {
+  const { reels, run } = staged();
+  const played = reels.playReel('fixture');
+  const sound = (reels as unknown as { readonly sound: { readonly playing: boolean } }).sound;
+  assert.equal(sound.playing, true);
+  // A hold already down as a reel begins counts once let go (`HoldToSkip`'s fresh hold): a frame let go first.
+  run(() => false, false, 1 / 20);
+  run(() => reels.stage === null, true);
+  await played;
+  assert.equal(sound.playing, false, 'nothing left held for frames that may never come');
+});

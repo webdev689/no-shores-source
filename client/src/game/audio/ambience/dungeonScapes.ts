@@ -54,10 +54,11 @@ const BONES = (perMinute: number) =>
 const DREAD_MOAN = (perMinute: number) =>
   rock('amb.dungeon.moan', perMinute, [12, 35], [-3, 3], [0.3, 0.55], { near: 10, drive: 'dread' });
 
-/** A story mission's dig (`dungeonHeard.ts`), silent in every other dungeon: the wind round the mouth's split stone
- *  dying out going in; water running deeper down; the hum from the pit, standing at it and low under everything near
- *  it; the props' timbers creaking; the picks of the next post's diggers, iron on rock, heard from their room ahead
- *  until a fight begins or the listener comes in; and ice cracking and ringing in the cold by the dig. */
+/** A story mission's dig (`dungeonHeard.ts`), laid only there (its own ambiences, `.dig`): the wind round the mouth's
+ *  split stone dying out going in; water running deeper down; the hum from the pit, standing at it and low under
+ *  everything near it; the props' timbers creaking; the picks of the next post's diggers, iron on rock, heard from
+ *  their room ahead until a fight begins or the listener comes in; and ice cracking and ringing in the cold by the
+ *  dig. */
 const DIG_BEDS: readonly BedLayer[] = [
   bed('breach.hollow', 0.8, { breath: 0.45, gust: 0.5, drive: 'mouth' }),
   bed('dungeon.stream', 0.35, { breath: 0.3, drive: ['tithe', 'deep'] }),
@@ -74,8 +75,8 @@ const DIG_VOICES: readonly Voice[] = [
   rock('amb.ice.ping', 2.5, [2, 10], [0, 3], [0.15, 0.35], { near: 3, drive: 'hum' }),
   rock('amb.ice.crack', 0.8, [4, 18], [-1, 3], [0.2, 0.4], { near: 6, pitch: [0.85, 1], drive: 'hum' }),
 ];
-/** A style's ambience with the dig's beds and voices over it, its level its style's: every dig bed is driven, so
- *  none counts toward it. */
+/** A style's ambience with the dig's beds and voices over it, its level and its room its style's: every dig bed is
+ *  driven, so none counts toward it. */
 const withDig = (scape: Scape): Scape => ({
   ...scape,
   beds: [...scape.beds, ...DIG_BEDS],
@@ -84,6 +85,19 @@ const withDig = (scape: Scape): Scape => ({
 
 /** Every style's voices of dread, heard only in a room of dread. */
 const DREAD: readonly Voice[] = [WHISPER(1.2), BONES(0.8), DREAD_MOAN(0.3)];
+
+const CAVERNS = space(
+  'The caverns: the cave air, water running out of sight',
+  { seconds: 2.6, corner: 2500, echoes: [0.15, 0.28], send: 0.2 },
+  [bed('breach.cave', 1, { breath: 0.3 }), bed('dungeon.stream', 0.5, { breath: 0.3 }), ...UNDER],
+  [DRIP(5), STONES(1.2), RUBBLE(0.5), RATS(0.5), GROAN(0.4), STEPS(0.2), MOAN(0.2), ...DREAD],
+);
+const MINES = space(
+  'The mines: close rock, its timbers settling',
+  { seconds: 1.3, corner: 3200, echoes: [0.06, 0.12], send: 0.12 },
+  [bed('dungeon.mine', 1, { breath: 0.35 }), bed('breach.cave', 0.3, { breath: 0.3 }), ...UNDER],
+  [CREAK(1.8), DUST(1.2), DRIP(2), STONES(1), RUBBLE(0.6), METAL(0.4), RATS(0.6), GROAN(0.4), ...DREAD],
+);
 
 export const DUNGEON_SCAPES: Readonly<Record<DungeonKey, Scape>> = {
   'dungeon.crypt': space(
@@ -110,20 +124,8 @@ export const DUNGEON_SCAPES: Readonly<Record<DungeonKey, Scape>> = {
     [bed('breach.chapel', 0.9, { breath: 0.3 }), bed('breach.cave', 0.25, { breath: 0.3 }), ...UNDER],
     [DRIP(1.2), DUST(1), STONES(0.6), DOOR(0.25), STEPS(0.25), MOAN(0.3), RUBBLE(0.25), GROAN(0.2), ...DREAD],
   ),
-  'dungeon.caverns': withDig(
-    space(
-      'The caverns: the cave air, water running out of sight',
-      { seconds: 2.6, corner: 2500, echoes: [0.15, 0.28], send: 0.2 },
-      [bed('breach.cave', 1, { breath: 0.3 }), bed('dungeon.stream', 0.5, { breath: 0.3 }), ...UNDER],
-      [DRIP(5), STONES(1.2), RUBBLE(0.5), RATS(0.5), GROAN(0.4), STEPS(0.2), MOAN(0.2), ...DREAD],
-    ),
-  ),
-  'dungeon.mines': withDig(
-    space(
-      'The mines: close rock, its timbers settling',
-      { seconds: 1.3, corner: 3200, echoes: [0.06, 0.12], send: 0.12 },
-      [bed('dungeon.mine', 1, { breath: 0.35 }), bed('breach.cave', 0.3, { breath: 0.3 }), ...UNDER],
-      [CREAK(1.8), DUST(1.2), DRIP(2), STONES(1), RUBBLE(0.6), METAL(0.4), RATS(0.6), GROAN(0.4), ...DREAD],
-    ),
-  ),
+  'dungeon.caverns': CAVERNS,
+  'dungeon.mines': MINES,
+  'dungeon.caverns.dig': withDig(CAVERNS),
+  'dungeon.mines.dig': withDig(MINES),
 };

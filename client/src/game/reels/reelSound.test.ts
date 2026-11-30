@@ -133,7 +133,11 @@ test("the introduction plays its own score under its plates, under Kerra's lines
   const { player, world, music, asked, ducks, run, now } = staged();
   const played = player.playReel('expanse');
   await new Promise((resolve) => setImmediate(resolve));
-  assert.deepEqual(player.hearing()?.story, { kind: 'silence', cut: false }, "the game's own music rings out");
+  assert.deepEqual(
+    player.hearing()?.story,
+    { kind: 'silence', cut: false, reel: true },
+    "the game's own music rings out",
+  );
   assert.equal(ducks[0]?.level, WORLD_UNDER_REEL, "the town's ambience drawn back");
   run(() => player.stage === 'black');
   run(() => player.stage === 'reel');
@@ -385,10 +389,17 @@ test("while the reel's time stands still its score and beds fall quiet, and come
   for (let frame = 0; frame < 10; frame++) step(1 / 20);
   assert.ok(music.nodes.filter((each) => each.kind === 'gain').length > gains, 'the score begun again, in step');
   assert.ok((lastTarget(master)?.value ?? 0) > 0, 'the beds back');
-  // A slow device: each frame's time capped short of the clock's, a little lag every frame, never begun again for it.
-  const steady = music.nodes.filter((each) => each.kind === 'gain').length;
-  for (let frame = 0; frame < 100; frame++) step(0.1, 0.125);
-  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, steady, 'a slow lag is let be');
+  // A slow device: each frame's time capped short of the clock's, a little lag every frame (0.025 s), which adds up:
+  // the score is begun again once the creep comes to two seconds, never every frame nor every second.
+  const slow = music.nodes.filter((each) => each.kind === 'gain').length;
+  for (let frame = 0; frame < 78; frame++) step(0.1, 0.125);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, slow, 'a creep short of two seconds let be');
+  for (let frame = 0; frame < 6; frame++) step(0.1, 0.125);
+  const caught = music.nodes.filter((each) => each.kind === 'gain').length;
+  assert.ok(caught > slow, 'begun again once the creep has added up past two seconds');
+  for (let frame = 0; frame < 40; frame++) step(0.1, 0.125);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, caught, 'and not again until it does');
+  const steady = caught;
   // A clock suspended (a phone's interruption): nothing begun again while it stands, once as it runs again.
   Object.assign(music.audio, { state: 'suspended' });
   for (let frame = 0; frame < 40; frame++) step(1 / 20, 0);

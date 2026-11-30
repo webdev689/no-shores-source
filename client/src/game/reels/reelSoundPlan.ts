@@ -22,8 +22,8 @@ export interface SoundPlan extends ScorePlan {
 }
 
 /** How far the music and the sounds fall under a line being typed: the music by about 4 dB, so the score is heard
- *  under the whole telling, the owner having found it lost under a fall of 14; the sounds by 8. Kerra's voice is
- *  itself set lower in a reel (`REEL_VOICE`). */
+ *  under the whole telling (a deeper fall loses it under her lines); the sounds by 8. Kerra's voice is itself set
+ *  lower in a reel (`REEL_VOICE`). */
 export const MUSIC_UNDER_LINE = 0.6;
 export const SCAPE_UNDER_LINE = 0.4;
 /** How long before a line the fall begins, and how long after it the level takes to rise again, seconds. */

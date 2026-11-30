@@ -264,7 +264,9 @@ on, and the sky over it.
   tension, heard for minutes on the wreck, changes take by take: the taiko's heartbeat, the bass's strikes, the
   strings' voicing, the bell, a soft shriek, the organ swelling into a rising take, the chords turned. The story's
   songs leave the ambience at 0.8. While a reel of the story's pictures plays ([[Cinema]], "Story pictures"), the
-  director hears a silence, the song it was playing let ring out, and the reel plays its own score (below).
+  director hears a silence, the song it was playing let ring out, and the reel plays its own score (below). A sting
+  still held (a boss's fall) fades over a bar from then rather than playing on under the reel's score, and the
+  director leaves the ambience's level as it stood, for the reel draws the world's sounds back itself.
 - **A cut sting lets in what waits.** A new fight cuts a sting short on its bar line, and a song already waiting
   behind the sting comes in there, where the sting now ends, not where it would have.
 - **A wake holds what follows it.** A boss's wake is never heard over the song it leads into, even when that song was
@@ -438,10 +440,14 @@ on, and the sky over it.
   the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). Measured as the player hears it
   (`tools/reelFilm.mjs`, the score and the sounds each recorded alone): the score -36.2 dBFS whole, -36 to -33 between
   the lines against her voice's -37, and under each line her voice 1.4 to 5 dB over the score in the speech band (300 Hz
-  to 4 kHz), 3.5 on average. A song begun where it already stands, or a page that stalled past its window, sounds a note
-  still ringing there on from that moment for what is left of it (`SongPlayer.pump`), so a held chord is never lost. A
-  skip falls to nothing over 1.2 s, through the fade to black and the black, never cut; a reel stopped falls in a tenth
-  of a second.
+  to 4 kHz), 3.5 on average. A song begun where it already stands, or a page that stalled past its window, sounds a held
+  note (a voice holding at least half its peak: a pad, a drone, a held chord) still sounding there on from that moment
+  for what is left of it (`SongPlayer.pump`), so it is never lost; a plucked or struck note or a drum has rung already
+  and is never struck again off its beat. The score is kept in step with the reel by the clocks' whole drift since it
+  began, every frame's lag counted, and begun again where the reel stands once that passes 0.3 s (`OUT_OF_STEP_S`),
+  so a slow device's small lag is caught up now and then, never every frame. A skip falls to nothing over 1.2 s,
+  through the fade to black and the black, never cut; a reel stopped falls in a tenth of a second; and as a reel ends
+  its sound is let go with it (`ReelSound.release`), never held for frames that may not come.
 - **The Drowned Vale** (`valeParts.ts`, `valeTakes.ts`, `valeScore.ts`, `valeBosses.ts`, `valeCalm.ts`;
   [[The Drowned Vale as Claude Builds It]], "Its music"). One theme for the whole raid in D Phrygian, low (D, E
   flat, F, G and home; then up to B flat and down through the mode), carried by the choir and the organ, its second
@@ -520,9 +526,7 @@ peaks -3.3 to -3.9; the calm pieces -20.8 to -22.1, peaks -5.7 to -8.4.
   ms. Measured with nothing made ahead, a song's first wake took up to 91 ms there, its waves and noise made then;
   the game makes them ahead once the Vale's scores are built (`Director.warm`), which no measure covers. Past a song's
   first half second, a wake passed 10 ms 13 times in all the renders, the most 37 ms.
-- **The introduction's score has not been heard**, by the owner or by Claude: it is measured, not listened to. The
-  score follows the reel by the frames' clock, so a page that stalls for long may put a section's notes a stall behind
-  its plate.
+- **The introduction's score has not been heard**, by the owner or by Claude: it is measured, not listened to.
 - A score whose music bus wakes late (the music's volume raised mid-reel) comes in where the plates stand, its notes
   before that passed over but for those still held there, which sound on from then (`SongPlayer.pump`).
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some

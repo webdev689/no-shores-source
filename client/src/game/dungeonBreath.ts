@@ -14,39 +14,60 @@ import { type FighterView, fighterView } from '../rules/fighters.ts';
 
 type Point = readonly [number, number, number];
 
-/** A breath: how many seconds apart, how long one cloud lasts, how high over the feet and how far ahead of them it
- *  leaves the mouth, how far it drifts ahead and up as it lasts (m), its radius as it leaves and at its end (m), how
- *  much of the light on it it gives back, and how many soft puffs it is made of. */
+/** A breath: how many seconds apart, how long one cloud lasts, how high over the feet it leaves the mouth standing
+ *  and crouched (under the rules' eye, 1.7 m and 0.8 m), and how far ahead of them, how far it drifts ahead and up as
+ *  it lasts (m), its radius as it leaves and at its end (m), how much of the light on it it gives back, and how many
+ *  soft puffs it is made of. */
 export const BREATH = {
   every: 3.6,
   life: 1.7,
-  mouth: 1.52,
+  mouth: { standing: 1.52, crouched: 0.62 },
   ahead: 0.28,
   drift: [0.35, 0.22],
   radius: [0.06, 0.34],
   lit: 0.55,
   puffs: 3,
 } as const;
+/** One's own breath seen in first person: how much lower and further ahead it forms than another's (m), and how much
+ *  smaller, so it shows at the foot of the view and never fills it. */
+export const OWN_BREATH = { lower: 0.5, ahead: 0.55, size: 0.6 } as const;
 
-/** A player who breathes: where their feet stand, the way they face (radians clockwise from north) and their number. */
+/** A player who breathes: where their feet stand, the way they face (radians clockwise from north) and their number;
+ *  whether they crouch, and whether it is the player's own breath seen from their own eyes. */
 export interface Breather {
   readonly feet: Point;
   readonly facing: number;
   readonly number: number;
+  readonly crouched?: boolean;
+  readonly firstPerson?: boolean;
 }
 
-/** The living players a frame shows: the player's own fighter (`player` their number) and every other's seen. */
+/** No one breathing: the same list every frame out of the cold, so none is made. */
+export const NO_BREATH: readonly Breather[] = [];
+
+/** The living players a frame shows breathing in `layout`: the player's own fighter (`player` their number, seen from
+ *  their own eyes when `firstPerson`) and every other's seen; none (nothing made) unless the player stands in the
+ *  cold, the only place breath is seen. */
 export function breathersOf(
+  layout: DungeonLayout,
   own: FighterView | null,
   player: number,
   others: ReadonlyMap<number, { readonly fighter: Float64Array | null }>,
-): Breather[] {
+  firstPerson: boolean,
+): readonly Breather[] {
+  if (!own || !coldAir(layout, [own.x, own.y, own.z])) return NO_BREATH;
   const seen = [...others].flatMap(([number, other]) =>
-    other.fighter ? [{ view: fighterView(other.fighter), number }] : [],
+    other.fighter ? [{ view: fighterView(other.fighter), number, mine: false }] : [],
   );
-  return [...(own ? [{ view: own, number: player }] : []), ...seen]
+  return [{ view: own, number: player, mine: true }, ...seen]
     .filter(({ view }) => view.health > 0)
-    .map(({ view, number }) => ({ feet: [view.x, view.y, view.z], facing: view.facing, number }));
+    .map(({ view, number, mine }) => ({
+      feet: [view.x, view.y, view.z],
+      facing: view.facing,
+      number,
+      crouched: view.crouched,
+      firstPerson: mine && firstPerson,
+    }));
 }
 
 /** Whether the air is cold enough to see breath at feet: in a story mission's last block, its dig's. */
@@ -65,22 +86,25 @@ export function breathMarks(
   lightAt: (point: Point) => readonly [number, number, number],
 ): Mark[] {
   const marks: Mark[] = [];
-  for (const { feet, facing, number } of breathers) {
+  for (const { feet, facing, number, crouched, firstPerson } of breathers) {
     if (!coldAir(layout, feet)) continue;
     // Each player's own moment in the cycle, by their number's golden share.
     const since = (time + ((number * 0.618034) % 1) * BREATH.every) % BREATH.every;
     if (since > BREATH.life) continue;
     const share = since / BREATH.life;
     const [aheadX, aheadY] = [Math.sin(facing), -Math.cos(facing)];
-    const out = BREATH.ahead + BREATH.drift[0] * Math.sqrt(share);
+    // One's own, seen from one's own eyes, forms lower and further out, and smaller, so it never fills the view.
+    const [lower, further, size] = firstPerson ? [OWN_BREATH.lower, OWN_BREATH.ahead, OWN_BREATH.size] : [0, 0, 1];
+    const out = BREATH.ahead + further + BREATH.drift[0] * Math.sqrt(share);
+    const mouth = crouched ? BREATH.mouth.crouched : BREATH.mouth.standing;
     const middle: Point = [
       feet[0] + aheadX * out,
       feet[1] + aheadY * out,
-      feet[2] + BREATH.mouth + BREATH.drift[1] * share,
+      feet[2] + mouth - lower + BREATH.drift[1] * share,
     ];
     const light = lightAt(middle);
     const fade = Math.sin(Math.PI * Math.min(1, share * 1.6)) * (1 - share);
-    const radius = BREATH.radius[0] + (BREATH.radius[1] - BREATH.radius[0]) * Math.sqrt(share);
+    const radius = (BREATH.radius[0] + (BREATH.radius[1] - BREATH.radius[0]) * Math.sqrt(share)) * size;
     for (let puff = 0; puff < BREATH.puffs; puff++) {
       const turn = puff * 2.1 + number;
       const spread = radius * 0.35;

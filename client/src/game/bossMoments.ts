@@ -16,18 +16,28 @@ import { met, walked } from './quests/questBook.ts';
 
 type Point3 = readonly [number, number, number];
 
-/** A foe as the moments see it: its number, its rank, where it stands and how it arrives while it does. */
+/** A foe as the moments see it, the room's snapshot of it read as it stands (no copy a frame): its number, its rank,
+ *  its fighter (where it stands, its health and what it does) and how it arrives while it does. */
 export interface FoeSeen {
   readonly id: number;
   readonly rank: number;
-  readonly at: Point3;
+  readonly view: {
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+    readonly health: number;
+    readonly healthMax: number;
+    readonly action: { readonly kind: string };
+  };
   readonly arrival?: FoeArrival | null;
 }
 
-/** What the moments read each frame: the run's layout (none out of a dungeon), the player's story, their feet, the
- *  foes standing and the page's clock (seconds). */
+/** What the moments read each frame: the run's layout (none out of a dungeon) and the run itself (its room's name),
+ *  the player's story, their feet, the foes standing and the page's clock (seconds). */
 export interface BossHere {
   readonly layout: DungeonLayout | null;
+  /** The run's room, which outlasts a layout laid afresh on a reconnect; none named, the layout stands for it. */
+  readonly run?: string | null;
   readonly story: QuestState | null | undefined;
   readonly feet: Point3;
   readonly foes: Iterable<FoeSeen>;
@@ -55,12 +65,16 @@ export const LOOK = {
 } as const;
 /** A call barked once for every bout of foes he calls: the next no sooner than this after the last (s). */
 export const BARK_APART_S = 6;
+/** No scene, the same every frame outside a mission's run. */
+const NONE: readonly string[] = [];
 
 /** What a development page's picture driver stages (`__qaBoss`, qaViews.ts), as a page played alone has no story:
  *  the story taken as at the boss's fight, and his call barked on the next frame as a bout's would be. */
 export const QA_BOSS = { atFight: false, call: false };
 
 export class BossMoments {
+  /** The run the moments are of: its room's name, else its layout. */
+  private run: string | DungeonLayout | null = null;
   private layout: DungeonLayout | null = null;
   private woke = false;
   /** Woken, his line not yet begun. */
@@ -74,15 +88,32 @@ export class BossMoments {
   private shown: { readonly boss: Point3; readonly feet: Point3; eye?: Point3 } | null = null;
 
   /** The scenes the boss's moments bring on this frame, in order. */
-  frame(here: BossHere): string[] {
-    if (here.layout !== this.layout) this.forget(here.layout);
-    const mission = here.layout?.mission && MISSIONS.find((each) => each.id === here.layout?.mission?.id);
-    if (!mission || !here.layout) return [];
+  frame(here: BossHere): readonly string[] {
+    const run = here.run ?? here.layout;
+    if (run !== null && run !== this.run) this.forget(run);
+    const layout = here.layout;
+    const mission = layout?.mission && MISSIONS.find((each) => each.id === layout.mission?.id);
+    // Out of the run a moment (a reconnect), the view is the player's own; what was said stays said.
+    if (!layout || !mission) {
+      [this.look, this.shown] = [null, null];
+      return NONE;
+    }
+    this.layout = layout;
     const said: string[] = [];
-    const foes = [...here.foes];
-    const boss = foes.find((foe) => foe.rank >= BOSS_RANK);
+    // One pass over the foes standing: the boss, the one the look is on, and whether a bout newly called is barked.
+    let [boss, looked, bark]: [FoeSeen | null, FoeSeen | null, boolean] = [null, null, false];
+    for (const foe of here.foes) {
+      if (foe.rank >= BOSS_RANK) boss ??= foe;
+      if (foe.id === this.look?.boss) looked = foe;
+      if (foe.arrival?.kind !== BRINGER.called || this.called.has(foe.id)) continue;
+      this.called.add(foe.id);
+      // A bout called while another scene is said goes unbarked, and starts no wait for the next.
+      const busy = here.saying !== undefined && here.saying !== null;
+      if (here.now - this.barked < BARK_APART_S || !mission.boss.calls || busy) continue;
+      [this.barked, bark] = [here.now, true];
+    }
     const fight = QA_BOSS.atFight || atFight(here.story, mission.boss.place);
-    if (!this.woke && !here.fallen && fight && onFloor(here.layout, here.feet)) {
+    if (!this.woke && !here.fallen && fight && onFloor(layout, here.feet)) {
       this.woke = true;
       this.heard = true;
       if (mission.boss.wakes) said.push(mission.boss.wakes);
@@ -90,32 +121,28 @@ export class BossMoments {
     // The look waits for his line to begin, so it frames him as he speaks.
     const begun = here.saying === undefined || !mission.boss.wakes || here.saying === mission.boss.wakes;
     if (this.heard && begun) [this.heard, this.wokeAt] = [false, here.now];
-    // The look begins once he is seen, unless he never is soon after.
+    // The look begins once he is seen, unless he never is soon after; never into the fight, with him near or fought.
     if (this.wokeAt !== null && boss && !this.look) {
-      this.look = { boss: boss.id, from: here.now, until: here.now + LOOK.ease + LOOK.hold };
+      if (!near(boss, here.feet) && !fighting(boss)) {
+        this.look = { boss: boss.id, from: here.now, until: here.now + LOOK.ease + LOOK.hold };
+        looked = boss;
+      }
       this.wokeAt = null;
     }
     if (this.wokeAt !== null && here.now - this.wokeAt > LOOK.wait) this.wokeAt = null;
-    for (const foe of foes) {
-      if (foe.arrival?.kind !== BRINGER.called || this.called.has(foe.id)) continue;
-      this.called.add(foe.id);
-      // A bout called while another scene is said goes unbarked, and starts no wait for the next.
-      const busy = here.saying !== undefined && here.saying !== null;
-      if (here.now - this.barked < BARK_APART_S || !mission.boss.calls || busy) continue;
-      this.barked = here.now;
-      said.push(mission.boss.calls);
-    }
+    if (bark && mission.boss.calls) said.push(mission.boss.calls);
     if (QA_BOSS.call && mission.boss.calls) {
       [QA_BOSS.call, this.barked] = [false, here.now];
       said.push(mission.boss.calls);
     }
-    const looked = this.look && foes.find((foe) => foe.id === this.look?.boss);
     if (this.look && looked) {
       // Under reduced motion the framing holds still where it was first cut to: it never drifts after him.
-      if (!this.shown || !motionReduced()) this.shown = { boss: looked.at, feet: here.feet, eye: this.shown?.eye };
-      // He comes on: the view is the player's again at once, easing back.
-      const near = Math.hypot(looked.at[0] - here.feet[0], looked.at[1] - here.feet[1]) < LOOK.near;
-      if (near && here.now > this.look.from + LOOK.ease) this.look.until = Math.min(this.look.until, here.now);
+      if (!this.shown || !motionReduced()) {
+        const stands: Point3 = [looked.view.x, looked.view.y, looked.view.z];
+        this.shown = { boss: stands, feet: here.feet, eye: this.shown?.eye };
+      }
+      // He comes on, or the fight begins: the view eases back to the player's own from this moment.
+      if (near(looked, here.feet) || fighting(looked)) this.look.until = Math.min(this.look.until, here.now);
     }
     // Lost from a snapshot for a frame, he is looked at where last seen until the look ends.
     if (this.look && here.now > this.look.until + LOOK.ease) [this.look, this.shown] = [null, null];
@@ -147,8 +174,8 @@ export class BossMoments {
     return this.look !== null;
   }
 
-  private forget(layout: DungeonLayout | null): void {
-    this.layout = layout;
+  private forget(run: string | DungeonLayout): void {
+    this.run = run;
     [this.woke, this.heard, this.wokeAt, this.look, this.shown] = [false, false, null, null, null];
     this.barked = -Infinity;
     this.called.clear();
@@ -203,9 +230,10 @@ function onFloor(layout: DungeonLayout, [x, y, z]: Point3): boolean {
 }
 
 /** The look at the boss across the pit: from the pit's edge on the player's side (or behind the player where the dig
- *  has no pit), at a standing head's height or a little under, on his chest, so his helm, face, mace, shield and feet
- *  are framed; turned round the pit as little as lets every line to them pass clear of the shear legs' timbers, and
- *  never round to his own side of it. */
+ *  has no pit), at a standing head's height or a little under, on his chest, so he is framed from the belt up, his
+ *  helm, face, mace and shield over the far kerb and the canvas (his feet stand below the kerb's top as seen from a
+ *  head's height across the pit); turned round the pit as little as lets every line to them pass clear of the shear
+ *  legs' timbers, and never round to his own side of it. */
 export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, feet: Point3): Shot {
   const dig = digOf(layout);
   const storey = dig?.storeys.find((each) => each.pit);
@@ -224,31 +252,26 @@ export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, fee
     ? shearFeet(pit).map(
         (foot) =>
           [
-            [foot[0], foot[1], middle[2]],
+            [foot[0], foot[1], middle[2] + foot[2]],
             [pit.at[0], pit.at[1], middle[2] + SHEAR_HEAD_M],
           ] as const,
       )
     : [];
   // What the framing must hold clear of every leg: his helm, his face, his shoulders and the mace and shield held out
-  // at his sides, his belt and his feet, seen from the eye; the side is square to the line from the eye.
+  // at his sides and his belt, seen from the eye; the side is square to the line from the eye.
   const framed = (eye: Point3): Point3[] => {
     const [toX, toY] = [boss[0] - eye[0], boss[1] - eye[1]];
     const apartXY = Math.hypot(toX, toY) || 1;
     const [sideX, sideY] = [-toY / apartXY, toX / apartXY];
     const part = (side: number, up: number): Point3 => [boss[0] + sideX * side, boss[1] + sideY * side, boss[2] + up];
-    return [
-      part(0, 2.05),
-      head,
-      part(-0.8, 1.2),
-      part(0.8, 1.2),
-      part(-0.55, 0.6),
-      part(0.55, 0.6),
-      part(0, 0.9),
-      part(0, 0.1),
-    ];
+    return [part(0, 2.05), head, part(-0.8, 1.2), part(0.8, 1.2), part(-0.55, 0.6), part(0.55, 0.6), part(0, 0.9)];
   };
-  const clear = (eye: Point3) =>
-    Math.min(Infinity, ...legs.flatMap(([from, to]) => framed(eye).map((point) => apart(eye, point, from, to))));
+  const clear = (eye: Point3) => {
+    const parts = framed(eye);
+    let least = Infinity;
+    for (const [from, to] of legs) for (const point of parts) least = Math.min(least, apart(eye, point, from, to));
+    return least;
+  };
   // Across the pit from him: the eye's side of the pit at least this far round from his.
   const bossTurn = Math.atan2(boss[1] - middle[1], boss[0] - middle[0]);
   const across = (eye: Point3) => {
@@ -279,20 +302,40 @@ export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, fee
 /** Where the look aims on him: his chest, so his helm and his feet are both framed. */
 const chestOf = (boss: Point3): Point3 => [boss[0], boss[1], boss[2] + 1.25];
 
-/** How near two segments pass, sampled along each: enough to keep a sight line off a leg's width. */
+/** How near two segments pass: the nearest points of each, held to their ends (Ericson, Real-Time Collision
+ *  Detection, 5.1.9). */
 function apart(oneFrom: Point3, oneTo: Point3, twoFrom: Point3, twoTo: Point3): number {
-  let least = Infinity;
-  for (let one = 0; one <= 12; one++)
-    for (let two = 0; two <= 12; two++) {
-      const [first, second] = [one / 12, two / 12];
-      least = Math.min(
-        least,
-        Math.hypot(
-          oneFrom[0] + (oneTo[0] - oneFrom[0]) * first - (twoFrom[0] + (twoTo[0] - twoFrom[0]) * second),
-          oneFrom[1] + (oneTo[1] - oneFrom[1]) * first - (twoFrom[1] + (twoTo[1] - twoFrom[1]) * second),
-          oneFrom[2] + (oneTo[2] - oneFrom[2]) * first - (twoFrom[2] + (twoTo[2] - twoFrom[2]) * second),
-        ),
-      );
-    }
-  return least;
+  const one = [oneTo[0] - oneFrom[0], oneTo[1] - oneFrom[1], oneTo[2] - oneFrom[2]] as const;
+  const two = [twoTo[0] - twoFrom[0], twoTo[1] - twoFrom[1], twoTo[2] - twoFrom[2]] as const;
+  const off = [oneFrom[0] - twoFrom[0], oneFrom[1] - twoFrom[1], oneFrom[2] - twoFrom[2]] as const;
+  const dot = (a: Point3, b: Point3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const held = (share: number) => Math.max(0, Math.min(1, share));
+  const [oneLong, twoLong, twoOff, oneOff, both] = [
+    dot(one, one),
+    dot(two, two),
+    dot(two, off),
+    dot(one, off),
+    dot(one, two),
+  ];
+  let [first, second] = [0, 0];
+  if (oneLong < 1e-12 && twoLong < 1e-12) return Math.hypot(...off);
+  if (oneLong < 1e-12) second = held(twoOff / twoLong);
+  else if (twoLong < 1e-12) first = held(-oneOff / oneLong);
+  else {
+    const square = oneLong * twoLong - both * both;
+    first = square > 1e-12 ? held((both * twoOff - oneOff * twoLong) / square) : 0;
+    second = (both * first + twoOff) / twoLong;
+    if (second < 0) [first, second] = [held(-oneOff / oneLong), 0];
+    else if (second > 1) [first, second] = [held((both - oneOff) / oneLong), 1];
+  }
+  return Math.hypot(
+    off[0] + one[0] * first - two[0] * second,
+    off[1] + one[1] * first - two[1] * second,
+    off[2] + one[2] * first - two[2] * second,
+  );
 }
+
+/** Whether a foe stands within the look's reach of the player's feet. */
+const near = (foe: FoeSeen, feet: Point3) => Math.hypot(foe.view.x - feet[0], foe.view.y - feet[1]) < LOOK.near;
+/** Whether a foe is in the fight: hurt, or in a stroke, a guard or a dodge. */
+const fighting = (foe: FoeSeen) => foe.view.health < foe.view.healthMax || foe.view.action.kind !== 'idle';

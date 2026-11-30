@@ -1,6 +1,6 @@
 // What is heard under each of a reel's plates, by its picture: beds held under the whole plate and calls over them,
-// each placed left or right. Every sound is a Freesound recording the owner picked for the world, the sea or the
-// story (content/audio/freesound.json); a sound with no pick is left out until the owner picks one. A bed may grow over
+// each placed left or right. Every sound is a Freesound recording picked for the world, the sea or the story
+// (content/audio/freesound.json); a sound with no pick is left out until one is picked. A bed may grow over
 // its plate or fall away (the changed ruin's wind giving way to a hush and a hum).
 
 /** A picked recording, by its cue. */
@@ -43,7 +43,7 @@ const bed = (sound: ScapeSound, gain: number, pan: number, shape?: ScapeShape): 
   ...(shape && { shape }),
 });
 /** A bed of steady noise (wind, a room's air, a town's murmur, the swell, blown sand) stands this far down, about
- *  10 dB: the owner heard it as a constant hiss over the music. */
+ *  10 dB: any louder, its broad noise reads as a constant hiss over the music. */
 const HISS = 0.3;
 const hiss = (sound: ScapeSound, gain: number, pan: number, shape?: ScapeShape): ScapeBed =>
   bed(sound, gain * HISS, pan, shape);

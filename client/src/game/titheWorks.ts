@@ -3,7 +3,7 @@
 // sheave and down to a bucket hung over the mouth; lanterns on poles along the way out; carts heaped with spoil and
 // the spoil heap they tip onto; a tally board of the loads, notched in fives; and the guards' post, a fire ringed with
 // stones and the stools round it. Drawn only, in the mouth's rock, the climate's timber and the iron, laid in the
-// door's own frame; the lanterns and the fire light the ground round them at night.
+// door's own frame on the ground under each point; the lanterns and the fire light the ground round them at night.
 import { coalsFire, type FirePlace, lanternLamp, type LampPlace } from '../sky/lamps.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
 import { meshBuilder } from '../models/model.ts';
@@ -34,9 +34,33 @@ export const WORKS = {
   fire: { across: -5.2, out: 10.5 },
 } as const;
 
-/** The works' lamps and the guards' fire, in the world, round a mouth whose door is `door`. */
-export function worksLights(door: FacadeDoor): { readonly lamps: LampPlace[]; readonly fires: FirePlace[] } {
-  const { at } = facadeFrame(meshBuilder(), door, [0, 0]);
+/** The ground under a world point (x, y), its height (m); null where none is known. */
+export type WorksGround = (x: number, y: number) => number | null;
+
+/** `frame` laid on the land: every point's height over the ground under it rather than over the door's foot, so each
+ *  piece of the works sits where it stands, the land rising and falling round the mouth as the rules allow. */
+export function onGround(
+  frame: Frame,
+  door: FacadeDoor,
+  origin: readonly [number, number],
+  ground?: WorksGround,
+): Frame {
+  if (!ground) return frame;
+  return {
+    ...frame,
+    at: (across, out, up) => {
+      const [x, y] = frame.at(across, out, 0);
+      return frame.at(across, out, up + (ground(x + origin[0], y + origin[1]) ?? door.middle[2]) - door.middle[2]);
+    },
+  };
+}
+
+/** The works' lamps and the guards' fire, in the world, round a mouth whose door is `door`, over `ground`. */
+export function worksLights(
+  door: FacadeDoor,
+  ground?: WorksGround,
+): { readonly lamps: LampPlace[]; readonly fires: FirePlace[] } {
+  const { at } = onGround(facadeFrame(meshBuilder(), door, [0, 0]), door, [0, 0], ground);
   const lamps = WORKS.lanterns.map(([across, out]) => lanternLamp(at(across, out, WORKS.lanternHigh - 0.2), 0.3));
   const fire = coalsFire(at(WORKS.fire.across, WORKS.fire.out, 0.25), 0.7, 0.2);
   return { lamps, fires: [fire] };
