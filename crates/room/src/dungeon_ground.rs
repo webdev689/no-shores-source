@@ -5,7 +5,7 @@
 //! wall's face. Each column of cells holds open spans one over another (`Dungeon::spans`): a body stands on the
 //! highest floor at or below a step over its feet, and a line or a shot is stopped by rock and the slabs between.
 
-use dungeon::{Cell, Dungeon, FLIGHT_CELLS, Span, Stair, storey_at, storey_floor};
+use dungeon::{CANDLES_OVER_M, Cell, Dungeon, FLIGHT_CELLS, Span, Stair, storey_at, storey_floor};
 use movement::heights::WALL_RISE_M;
 use movement::{Heights, TUNING, Terrain};
 
@@ -34,9 +34,8 @@ pub struct DungeonGround {
     pub(crate) loose: core::ops::Range<usize>,
     solid_storeys: Vec<usize>,
     pub(crate) near: Vec<Vec<usize>>,
-    /// How many of the solids the Forge's boxes are: those after them are the hidden vault's walls, then the pots.
-    /// And each solid broken down, which nothing meets (`breakables.rs`).
-    pub(crate) forged: usize,
+    /// Each solid broken down, which nothing meets (`breakables.rs`): the Forge's boxes, then the hidden vault's walls,
+    /// then the pots.
     pub(crate) down: Vec<bool>,
     /// The solids a hit breaks, each its number and what it is, in the order the snapshot's bits name them.
     pub(crate) breakable: Vec<(usize, breakables::Kind, Option<usize>)>,
@@ -92,7 +91,7 @@ impl DungeonGround {
         let spans = (0..plane).map(|at| dungeon.spans(at)).collect();
         let (storeys, stairs) = (dungeon.storeys, dungeon.stairs.clone());
         let (jambs, loose) = dungeon.jamb_and_loose_boxes();
-        let (forged, down) = (solids.len(), vec![false; solids.len()]);
+        let down = vec![false; solids.len()];
         Some(Self {
             planes,
             cell,
@@ -107,7 +106,6 @@ impl DungeonGround {
             loose,
             solid_storeys,
             near,
-            forged,
             down,
             breakable: Vec::new(),
         })
@@ -125,10 +123,28 @@ impl DungeonGround {
         }
         // The props' solids follow the jambs and the pillars, in the props' order (`Dungeon::boxes`).
         let first = dungeon.frames.len() * 2 + dungeon.pillars.len();
-        let solid = dungeon.props.iter().enumerate().filter(|(_, prop)| prop.solid.is_some());
-        for (solid, (number, prop)) in (first..).zip(solid) {
+        // A piece candles burn on is a fixture's, which never breaks: they would burn on over its rubble.
+        let candles: Vec<[f64; 3]> = dungeon
+            .fixtures
+            .iter()
+            .filter(|fixture| fixture.kind == dungeon::Kind::Candles)
+            .map(|fixture| fixture.at)
+            .collect();
+        let lit = |[west, north, east, south, top]: [f64; 5]| {
+            candles.iter().any(|&[x, y, z]| {
+                (west..=east).contains(&x)
+                    && (north..=south).contains(&y)
+                    && (top..=top + 2.0 * CANDLES_OVER_M).contains(&z)
+            })
+        };
+        let solid = dungeon
+            .props
+            .iter()
+            .enumerate()
+            .filter_map(|(number, prop)| prop.solid.map(|box_of| (number, prop, box_of)));
+        for (solid, (number, prop, box_of)) in (first..).zip(solid) {
             let room = dungeon.room_at(dungeon.cell_at(prop.at));
-            if dungeon::models::smashed(prop.model) && room.is_none_or(|room| !kept.contains(&room)) {
+            if dungeon::models::smashed(prop.model) && !lit(box_of) && room.is_none_or(|room| !kept.contains(&room)) {
                 ground.breakable.push((solid, breakables::Kind::Wood, Some(number)));
             }
         }

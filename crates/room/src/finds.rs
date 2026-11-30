@@ -6,7 +6,7 @@
 //! searches each container once (`find_holds.rs`). The draws are made on the room's loot seed at its first tick, once
 //! its host has reseeded it, so no player can foresee them.
 
-use crate::{PlayerId, Room};
+use crate::{Floor, PlayerId, Room};
 use dungeon::{CELL_M, Cell, Dungeon, SIDES};
 use gear::dice::{Dice, Purpose};
 use gear::finds::Find;
@@ -178,7 +178,8 @@ impl Finds {
             return self.places.get(chest.place).map(|&place| Standing::Chest(place));
         }
         let held = self.searchable.iter().find(|&&(_, each)| each == number);
-        held.and_then(|&(holder, _)| self.holders.get(holder)).map(|&holder| Standing::Holder(holder))
+        let holder = held.and_then(|&(holder, _)| self.holders.get(holder));
+        holder.filter(|held| !self.breakables.lies_smashed(held)).map(|&holder| Standing::Holder(holder))
     }
 
     fn standing_numbers(&self) -> Vec<u32> {
@@ -218,10 +219,12 @@ pub(crate) enum Standing {
 
 /// The places against the rock walls of a room's cell: its back OFF_WALL_M off the wall, facing into the room, the
 /// chest clear of rock and every solid; none on a doorway's cell, the way in's or the portal's, one holding a prop,
-/// a fixture or a landmark, or under a torch.
+/// a fixture or a landmark, or under a torch. A room of one cell stands its chest in its doorway's cell.
 fn against_walls(dungeon: &Dungeon, ground: &crate::dungeon_ground::DungeonGround, cell: usize) -> Vec<ChestPlace> {
+    // A room of one cell (a hidden vault carved 1 by 1) has only its doorway's cell to stand its chest in.
+    let lone = dungeon.room_at(cell).is_some_and(|room| dungeon.rooms[room].cells.len() == 1);
     let doorway = dungeon.frames.iter().any(|frame| frame.cell == cell);
-    if doorway || cell == dungeon.way_in.cell || cell == dungeon.portal.cell || dungeon.holds_solid(cell) {
+    if (doorway && !lone) || cell == dungeon.way_in.cell || cell == dungeon.portal.cell || dungeon.holds_solid(cell) {
         return Vec::new();
     }
     let [middle_x, middle_y] = dungeon.centre(cell);
@@ -472,14 +475,24 @@ impl Room {
         (open, self.finds.chests.len())
     }
 
-    /// The containers searchable that a player has not searched: each its number and its holder.
+    /// The containers searchable that a player has not searched: each its number and its holder; the hidden vault's
+    /// only once a wall of its room is broken, as its chest.
     #[must_use]
     pub fn searchables_for(&self, player: PlayerId) -> Vec<(u32, Holder)> {
         let opened = self.opened_by(player);
         let unopened = self.finds.searchable.iter().filter(|(_, number)| !opened.contains(number));
+        let shut = self.finds.breakables.hidden_shut();
         unopened
             .filter_map(|&(holder, number)| self.finds.holders.get(holder).map(|&box_of| (number, box_of)))
+            .filter(|(_, box_of)| !(shut && self.in_hidden(box_of)) && !self.finds.breakables.lies_smashed(box_of))
             .collect()
+    }
+
+    /// Whether a container stands in the hidden vault.
+    fn in_hidden(&self, held: &Holder) -> bool {
+        let (Some(hidden), Floor::Dungeon(ground)) = (self.finds.hidden, &self.floor) else { return false };
+        let middle = [f64::midpoint(held[0], held[2]), f64::midpoint(held[1], held[3]), held[4]];
+        ground.room_at_feet(middle) == Some(hidden)
     }
 
     /// Makes this patrol's room stand chests at its layout's chest places and make its holders searchable, those

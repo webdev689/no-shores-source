@@ -21,6 +21,7 @@ import { cameraFollowed, headOf, playerCamera, shownBody, withBlocks } from '../
 import { AIM, handsZoom } from '../player/playerCamera.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import { type OtherPlayers, ridersOf } from '../player/others.ts';
+import type { BrokenCourse } from '../rules/brokenCourse.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import { crosshairOf } from '../combat/reticle.ts';
 import { type FighterView, fighterView } from '../rules/fighters.ts';
@@ -33,7 +34,7 @@ import { type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './fo
 import { GatherHold } from './gatherHold.ts';
 import { FootFinds, findUse } from './finds.ts';
 import { markedHere } from './overheadMarks.ts';
-import { nodeText, standOn, standOnGrid } from './footGround.ts';
+import { nodeText, seenCourse, standOn, standOnGrid } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
@@ -71,7 +72,8 @@ import { mapMarksOf } from './mapMarks.ts';
  */
 export class Foot {
   readonly node: NodeInfo;
-  readonly boxes: readonly Block[];
+  boxes: readonly Block[] = [];
+  private readonly seen: BrokenCourse;
   /** The dungeon the player plays in, or null on a node's land; the Breach's run, or null anywhere else. */
   readonly dungeon: InDungeon | null;
   readonly run: InBreach | null;
@@ -149,7 +151,8 @@ export class Foot {
   ) {
     this.context = context;
     this.node = node;
-    [this.boxes, this.text, this.dungeon, this.seas] = [opened.boxes, opened.text, opened.dungeon, opened.seas];
+    [this.text, this.dungeon, this.seas] = [opened.text, opened.dungeon, opened.seas];
+    this.seen = seenCourse(opened, node, (blocks) => (this.boxes = blocks));
     [this.run, this.launchedFor] = [opened.run ?? null, opened.launchedFor ?? null];
     this.module = people.module;
     people.held.entrances.namesFrom(people.module, node);
@@ -343,6 +346,7 @@ export class Foot {
     const { feel } = this;
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
+    this.seen.setBroken(this.held.broken);
     const blocks = withBlocks(this.boxes, this.outpost?.walls, this.context.cameraBlocks);
     // Fallen in a Breach, the camera follows a living member of the company (followCamera.ts) after the player's fall.
     const breach = { run: this.run !== null, seen: this.held.breach, player: fight.player };

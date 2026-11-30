@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::asks::{Asked, MOUNTED, OUT_OF_REACH};
+use crate::dungeon_ground::breakables::Kind;
 use crate::find_holds::{CHEST_REACH, OPEN_TICKS, SEARCH_REACH, SEARCH_TICKS};
 use crate::{Floor, Section};
 use combat::sight::apart;
@@ -281,13 +282,13 @@ fn every_dungeon_stands_a_chest_in_a_room_of_each_block_against_a_wall_clear_of_
             let player = room.join().expect("space");
             room.tick();
             // The hidden vault's walls broken, so its chest is sent too.
-            for each in &mut room.finds.breakables.list {
+            for each in room.finds.breakables.list.iter_mut().filter(|each| each.kind == Kind::Wall) {
                 each.standing = false;
             }
             let chests = room.chests_for(player);
-            // A vault whose room has no place against a wall stands no chest.
-            let vaults = laid.vaults.iter().filter(|vault| room.finds.groups.contains(vault)).count();
-            let want = dungeon_chests(&laid) + vaults;
+            // Every vault stands its chest, the hidden one's among them.
+            let want = dungeon_chests(&laid) + laid.vaults.len();
+            assert!(room.finds.chests.iter().any(|chest| chest.hidden), "{patrol} {number}: the hidden vault's chest");
             assert_eq!(chests.len(), want, "{patrol} {number}: a chest for each storey of each block and each vault");
             blocks += want;
             stood += chests.len();
@@ -336,6 +337,7 @@ fn every_elite_dungeons_chests_keep_out_of_its_seals_rooms() {
         let plan = crate::encounter_plan::plan_encounters(&dungeon);
         let seals: Vec<usize> = plan.seals.iter().map(|seal| seal.room).collect();
         assert!(!room.finds.chests.is_empty(), "{}: chests", elite.id);
+        assert!(room.finds.chests.iter().any(|chest| chest.hidden), "{}: the hidden vault's chest", elite.id);
         for &[west, north, east, south, bottom, ..] in &room.finds.holders {
             let [x, y] = [f64::midpoint(west, east), f64::midpoint(north, south)];
             let cell = dungeon.cell_at([x, y, bottom]);
@@ -480,4 +482,60 @@ fn a_dungeons_chest_draws_keep_lanes_of_their_own_for_every_chest_an_elite_dunge
     assert!(chests > 10, "an Elite Dungeon stands {chests} chests, past the old lanes' ten");
     assert!(crate::finds::VAULT_LANE + vaults <= crate::finds::ROOM_LANE, "vaults' lane apart from rooms'");
     assert!(crate::finds::ROOM_LANE + chests <= crate::finds::PLACE_LANE, "rooms' lane apart from places'");
+}
+
+#[test]
+fn a_hidden_vault_carved_one_cell_small_still_stands_its_chest() {
+    // The test set's dungeon 75 carves its hidden vault 2 by 2; cut down to the cell its doorway opens from, it is the
+    // 1 by 1 a carve falls back to where nothing larger fits.
+    let index = 75_u32;
+    let style = dungeon::STYLES[index as usize % dungeon::STYLES.len()];
+    let mut laid = Dungeon::forge(index.wrapping_mul(2_654_435_761), style);
+    let hidden = laid.hidden.expect("a hidden vault");
+    let door = laid.frames.iter().find(|frame| laid.room_at(frame.cell) == Some(hidden)).expect("its doorway").cell;
+    let cut: Vec<usize> = laid.rooms[hidden].cells.iter().copied().filter(|&cell| cell != door).collect();
+    assert_eq!(cut.len(), 3, "carved 2 by 2");
+    for &cell in &cut {
+        laid.cells[cell] = dungeon::Cell::Rock;
+    }
+    let kept: Vec<bool> = laid.props.iter().map(|prop| !cut.contains(&laid.cell_at(prop.at))).collect();
+    let mut keeps = kept.into_iter();
+    laid.props.retain(|_| keeps.next().unwrap_or(true));
+    let (columns, at) = (laid.columns, door % laid.plane());
+    let room = &mut laid.rooms[hidden];
+    (room.cells, room.quiet, room.width, room.depth) = (vec![door], Vec::new(), 1, 1);
+    (room.x, room.y) = (at % columns, at / columns);
+    let end = (crate::garrison::DUNGEON[0].0, foes::Rank::Miniboss);
+    let mut room = Room::laid_dungeon("one-cell-vault", &laid, Some((5, 9)), end, None).expect("its room");
+    room.tick();
+    assert!(room.finds.chests.iter().any(|chest| chest.hidden), "the one-cell hidden vault stands its chest");
+}
+
+#[test]
+fn a_searchable_container_in_the_hidden_vault_is_sent_to_no_page_until_a_wall_breaks() {
+    // The first patrol dungeon whose hidden vault stands a container, made searchable.
+    let patrols = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
+    let found = patrols.iter().flat_map(|patrol| (0..dungeon::PER_PATROL).map(move |number| (patrol, number)));
+    let (mut room, player, number) = found
+        .filter_map(|(patrol, number)| {
+            let mut room = Room::dungeon(patrol, number, Some((5, 9)))?;
+            let player = room.join()?;
+            room.tick();
+            let Floor::Dungeon(ground) = &room.floor else { return None };
+            let hidden = room.finds.hidden?;
+            let inside = |held: &Holder| {
+                ground.room_at_feet([f64::midpoint(held[0], held[2]), f64::midpoint(held[1], held[3]), held[4]])
+                    == Some(hidden)
+            };
+            let holder = room.finds.holders.iter().position(inside)?;
+            room.finds.searchable.retain(|&(each, _)| each != holder);
+            room.finds.searchable.push((holder, 9_999));
+            Some((room, player, 9_999))
+        })
+        .next()
+        .expect("a hidden vault standing a container");
+    let sent = |room: &Room| room.searchables_for(player).iter().any(|&(each, _)| each == number);
+    assert!(!sent(&room), "kept off the wire while every wall stands");
+    room.finds.breakables.list[0].standing = false;
+    assert!(sent(&room), "sent once a wall is broken");
 }
