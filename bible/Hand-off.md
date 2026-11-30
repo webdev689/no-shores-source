@@ -15,7 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #319 Dialogue, lore and flavour text read as people wrote them
+- #323 The subreddit's own app, laid out like the Discord
 
 ## Built
 
@@ -117,6 +117,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   redirects (unchecked whether done); press Build in the panel's Server layout and follow its checklist in #staff,
   first a fuller invite (the bot's first lacks Manage Threads, Mute Members and the two thread permissions). The
   Developer role appears once the layout is built again.
+- **The subreddit** ([[Reddit App]], #323): make the subreddit on Reddit; at developers.reddit.com, signed in with the
+  same account, make the app `noshores`; on a computer, run `npx devvit login` and add what it keeps in
+  `~/.devvit/token` as the Actions secret `DEVVIT_AUTH_TOKEN`, and the subreddit's name as the variable
+  `REDDIT_SUBREDDIT`. Once #323 is merged, run the `reddit` workflow, then pick No Shores: set up the subreddit in the
+  subreddit's moderator menu and follow the checklist it opens.
 - **Branches**: delete `ccr-9e470c58-pm6nyz` (#211, merged) and `ccr-c7c30290-wwnvc5` (#221, merged); a session
   cannot.
 - **The repository is public, under webdev689**: `main` has no protection. In Settings: a ruleset on `main` (a pull
