@@ -354,3 +354,13 @@ test('a reel coming to a plate not drawn yet waits on it, its time standing unti
   assert.equal(player.shown, false, 'on to its end once the plate is drawn');
   await played;
 });
+
+test('a skip before the plates show lets the sound go no later than the reel ends, though no frame comes after', async () => {
+  const { reels, run } = staged();
+  const played = reels.playReel('fixture');
+  const sound = (reels as unknown as { readonly sound: { readonly playing: boolean } }).sound;
+  assert.equal(sound.playing, true);
+  run(() => reels.stage === null, true);
+  await played;
+  assert.equal(sound.playing, false, 'nothing left held for frames that may never come');
+});

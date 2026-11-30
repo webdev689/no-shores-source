@@ -41,6 +41,9 @@ const CEILING_DRIVE = 3;
 const LAYER_FADE_BEATS = 2;
 /** How long a one-shot song rings past its last note's end before it counts as finished, seconds. */
 const RING_S = 2;
+/** The least share of its peak a voice holds its note at for it to count as held, not struck (its envelope's
+ *  sustain). */
+const HELD_SUSTAIN = 0.5;
 
 const ALL: ReadonlySet<Role> = new Set(ROLES);
 
@@ -331,12 +334,14 @@ export class SongPlayer {
     const nowTick = (now - this.origin) / tickSeconds;
     const toTick = Math.min(nowTick + ahead, length);
     // A page that stalled past the window, or a song begun where it already stands, skips the gap: the notes in it
-    // would all sound at once. A note still ringing past it sounds on from now for what is left of it, so a held
-    // drone or chord is never lost until its next note.
+    // would all sound at once. A held note (a drone, a pad, a held chord) still sounding past it sounds on from now for
+    // what is left of it, so it is never lost until its next note; a plucked or struck one, or a drum, has rung
+    // already, and struck again off its beat it would be heard as a new note.
     if (nowTick - this.cursor > ahead) {
       for (const note of notesInWindow(song.notes, this.cursor, nowTick)) {
         const left = note.tick + note.duration - nowTick;
-        if (left > 0 && this.rolesAt(now).has(note.role)) this.voice(note, now, Math.max(0.05, left * tickSeconds));
+        if (left > 0 && this.held(note) && this.rolesAt(now).has(note.role))
+          this.voice(note, now, Math.max(0.05, left * tickSeconds));
       }
       this.cursor = nowTick;
     }
@@ -459,6 +464,16 @@ export class SongPlayer {
   }
 
   /** Builds one note and schedules it. */
+  /** Whether a note's voice holds it as long as it is written, rather than striking it and letting it die away. */
+  private held(note: Note): boolean {
+    const track = this.tracks[note.channel];
+    if (note.channel === PERCUSSION_CHANNEL || !track) return false;
+    const sustain = track.synth
+      ? VOICES[track.synth].envelope.sustain
+      : { ...fmVoice(track.program), ...track.voice }.sustain;
+    return (sustain ?? 0) >= HELD_SUSTAIN;
+  }
+
   private voice(note: Note, when: number, seconds: number): void {
     const amp = velocityGain(note.velocity);
     if (amp <= 0) return;

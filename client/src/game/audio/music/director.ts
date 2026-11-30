@@ -344,10 +344,21 @@ export class MusicDirector {
     const story = verdict.cue.kind === 'story' ? verdict.cue.song : null;
     const once = calm || (story !== null && ONCE.has(story));
     this.follow(next, roles, whole ? themeUnder(social ? nearBand : 0) : MOOD_LEVEL[verdict.mood], now, !once);
+    // A story's silence (a reel playing) lets a sting ring out with the song, and leaves the ambience where it stands
+    // for the reel, which draws the world's sounds back itself.
+    if (hearing.story?.kind === 'silence') return this.ringOut(now);
     // The story's songs leave its sea and storm heard under them, as the social space's theme leaves the harbour.
     const under = !next ? 1 : whole || story ? SOCIAL_DUCK : MOOD_DUCK[verdict.mood];
     // A sting is music too: the ambience stays lowered under it.
     this.duck(now < this.holdUntil ? Math.min(under, MOOD_DUCK.combat) : under);
+  }
+
+  /** A sting still held fades out over a bar from now, under the reel's own score, and holds nothing after. */
+  private ringOut(now: number): void {
+    const { stinger } = this;
+    if (!stinger?.song || now >= this.holdUntil) return;
+    stinger.fade(0, now, barOf(stinger.song));
+    this.holdUntil = -Infinity;
   }
 
   /** Plays a fight score's moment on the next frame: a Breach's encounter begun (its cadence), and a public event or an

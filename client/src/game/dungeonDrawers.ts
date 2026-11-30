@@ -13,7 +13,7 @@ import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
 import { DungeonScene } from './dungeonScene.ts';
-import { breathersOf, breathMarks, DungeonBreath } from './dungeonBreath.ts';
+import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
 import { DungeonView } from './dungeonView.ts';
 import type { Gpu } from '../gpu.ts';
 import type { PropTable } from '../models/tables.ts';
@@ -103,7 +103,7 @@ export class DungeonDrawers {
       this.shownEntrances = entrances.entrances;
       this.shownLooks = entrances.looked;
       const lookOf = (number: number) => entrances.lookOf(number);
-      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf);
+      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf, foot.land);
     }
     return this.entranceView;
   }
@@ -201,9 +201,13 @@ export class DungeonDrawers {
     ];
     // The players' breath in the cold of the dig.
     const layout = foot.dungeon?.layout;
-    // Only a story mission's run is cold enough to show it.
-    const breathers = layout?.mission ? breathersOf(foot.fight.own, foot.fight.player, foot.fight.others) : [];
-    const breath = layout && this.breath.drawer(breathMarks(layout, breathers, time, light), shown.shot.eye);
+    // Only a story mission's last block is cold enough to show it: nothing is made anywhere else.
+    const { firstPerson } = shown.fight;
+    const breathers = layout?.mission
+      ? breathersOf(layout, foot.fight.own, foot.fight.player, foot.fight.others, firstPerson)
+      : NO_BREATH;
+    const breath =
+      layout && breathers.length > 0 && this.breath.drawer(breathMarks(layout, breathers, time, light), shown.shot.eye);
     if (breath) drawers.push(breath);
     // What the eye holds is lit as a figure is, held under the sky's 1.2 so a torch beside it does not burn it white.
     const held = light(shown.shot.eye).map((part) => Math.min(1.2, part)) as [number, number, number];

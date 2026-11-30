@@ -178,22 +178,20 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       walk,
       riders: playing.quests.riders,
     });
-    // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls.
-    const feetNow = [walker.player.body.x, walker.player.body.y, walker.player.body.z] as const;
-    const foesNow = [...here.fight.foes.values()].map((foe) => ({
-      ...foe,
-      at: [foe.view.x, foe.view.y, foe.view.z] as const,
-    }));
-    const bossHere = {
-      layout: here.dungeon?.layout ?? null,
-      story: here.gear?.gear?.story,
-      feet: feetNow,
-      foes: foesNow,
-      fallen: here.held.cache?.open ?? false,
-      saying: playing.quests.sayingNow,
-    };
-    for (const scene of bossMoments.frame({ ...bossHere, now: clock }))
-      playing.quests.moment(scene, bossMoments.turnOf(scene));
+    // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
+    // asked only in a mission's run, or while its look still holds the view.
+    if (here.dungeon?.layout.mission || bossMoments.looking)
+      for (const scene of bossMoments.frame({
+        layout: here.dungeon?.layout ?? null,
+        run: here.dungeon?.room ?? null,
+        story: here.gear?.gear?.story,
+        feet: [walker.player.body.x, walker.player.body.y, walker.player.body.z],
+        foes: here.fight.foes.values(),
+        fallen: here.held.cache?.open ?? false,
+        saying: playing.quests.sayingNow,
+        now: clock,
+      }))
+        playing.quests.moment(scene, bossMoments.turnOf(scene));
     const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.

@@ -2,8 +2,9 @@
 // floor, its rock walls shored with planks and a ladder going down into the cold light at its bottom; a timber kerb
 // round its edge as high as the rules' solid, spoil heaped against it; three sheets of canvas over it resting on the
 // kerb, their edges lifted off it here and there, so the cold light under them seeps out all round; ropes over them
-// staked out round it; shear legs over it with a block and its rope down under the canvas; the ledgers on their crates
-// and lectern by it, and a lantern on a post. What lies in the pit is never shown.
+// lashed to pegs on the kerb round it; shear legs standing on the kerb with a block and its rope down under the canvas;
+// the ledgers on their crates and lectern in the chamber's corner, and a lantern on a post. What lies in the pit is
+// never shown.
 import type { MeshBuilder } from '../models/model.ts';
 import { layModel } from './entrances.ts';
 import { COLOUR, IRON, face } from './dungeonMesh.ts';
@@ -117,11 +118,12 @@ function kerb(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): vo
     );
   }
   const draw = drawer(Math.round(found.at[0] * 17 + found.at[1] * 71));
-  for (const [from, to, out] of sides(found, 0.12))
+  // Heaped hard against its foot, inside the width of a body pressed to the kerb, so no foot meets it.
+  for (const [from, to, out] of sides(found, 0.02))
     for (let piece = 0; piece < 9; piece++) {
       const along = lerp(from, to, (piece + 0.2 + draw() * 0.6) / 9);
       const size = 0.16 + draw() * 0.16;
-      const lie: Point = [along[0] + out[0] * draw() * 0.1, along[1] + out[1] * draw() * 0.1, 0];
+      const lie: Point = [along[0] + out[0] * draw() * 0.06, along[1] + out[1] * draw() * 0.06, 0];
       stone(
         mesh,
         rock,
@@ -170,7 +172,7 @@ function shearLegs(mesh: MeshBuilder, found: Pit, timber: Picture): void {
 }
 
 /** The Tithe's ledgers: crates stacked, a book on the top one, the open ledger on its lectern, and a lantern on a
- *  post with an arm out over it. */
+ *  post in the corner with an arm out over them. */
 function ledgers(mesh: MeshBuilder, found: Pit, timber: Picture, props: PropTable): void {
   for (const [model, crateX, crateY, yaw, stacked] of found.crates) {
     const measure = props[model];
@@ -199,9 +201,10 @@ function ledgers(mesh: MeshBuilder, found: Pit, timber: Picture, props: PropTabl
         leaf * 0.12,
       );
   }
-  const [lampX, lampY] = found.post;
-  const [postX, postY] = [lampX - POST_ARM_M, lampY];
+  const [postX, postY, arm] = found.post;
+  const [lampX, lampY] = [postX + Math.cos(arm) * POST_ARM_M, postY + Math.sin(arm) * POST_ARM_M];
+  const [pastX, pastY] = [lampX + Math.cos(arm) * 0.05, lampY + Math.sin(arm) * 0.05];
   beam(mesh, timber, [postX, postY, 0], [postX, postY, POST_LAMP_M + 0.85], 0.14, 0.14);
-  beam(mesh, timber, [postX, postY, POST_LAMP_M + 0.6], [lampX + 0.05, lampY, POST_LAMP_M + 0.6], 0.08, 0.1);
+  beam(mesh, timber, [postX, postY, POST_LAMP_M + 0.6], [pastX, pastY, POST_LAMP_M + 0.6], 0.08, 0.1);
   digLantern(mesh, [lampX, lampY, POST_LAMP_M], POST_LAMP_M + 0.6);
 }

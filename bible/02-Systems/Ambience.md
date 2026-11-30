@@ -57,7 +57,8 @@ its every sound a Freesound recording the owner picked
   fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
 - **A story mission's dig** ([[Dungeons]], "A story mission's dig"; [[Mission 1 as Claude Builds It]], "The dig") sounds
   as its caverns and its mines do, with the dig's own beds and voices over them, each driven by where the listener
-  stands (`dungeonHeardAt`) and silent in every other dungeon: the wind round the mouth's split stone (`mouth`, from the
+  stands (`dungeonHeardAt`), as ambiences of its own (`dungeon.caverns.dig`, `dungeon.mines.dig`) so no other dungeon
+  lays, fetches or loops their recordings: the wind round the mouth's split stone (`mouth`, from the
   way in to nothing 45 m in); the run of water deeper down (`tithe` by `deep`); the props' timbers creaking; the picks
   of the next post's diggers, iron on rock (the smith's anvil heard low, and metal far off), called at its room's middle
   a step or two about (the `picks` spot), heard within 55 m until the listener comes into that room or a fight is on

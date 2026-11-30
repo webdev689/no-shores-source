@@ -5,6 +5,7 @@ import { ARRIVAL_HUSH_S, type HeardFoe, type Hearing } from './directorLaw.ts';
 import type { BandHeard } from './band.ts';
 import { fmVoice, noteToHz } from './fmBank.ts';
 import { type Song, makeSong, midiNote } from './score.ts';
+import { hushed } from '../../prologue/music.ts';
 
 const scores = overlookScores();
 /** The scores with the green family's fight and Saltmere's theme unwritten. */
@@ -360,4 +361,24 @@ test("the Drowned Vale's scores are built only once they are first asked for, th
     assert.ok(Object.getOwnPropertyDescriptor(scores, name)?.get, `${name} is built when asked for`);
   assert.ok(Object.getOwnPropertyDescriptor(scores.bosses, 'steward')?.get);
   assert.equal(overlookScores().breach, scores.breach, 'built once');
+});
+
+test("a reel's silence lets a boss's fall sting fade with the song, and leaves the ambience as it stood", () => {
+  const { frames, starts, ducks, clock } = directed();
+  const thule = brute({ id: 7, name: 'Captain Brannoc Thule', rank: 5, engaged: true });
+  frames({ ...island, foes: [thule] }, 3);
+  frames({ ...island, foes: [{ ...thule, health: 0 }] }, 0.5);
+  frames(island, 2);
+  const sting = starts.length;
+  // His fall said, the orders' reel begins and asks the music to ring out.
+  const hushedAt = clock();
+  const ducked = ducks.length;
+  frames(hushed(), 16);
+  assert.ok(sting > 0);
+  assert.deepEqual(
+    starts.slice(sting).filter((when) => when > hushedAt + 4),
+    [],
+    'no note of the sting under the reel',
+  );
+  assert.deepEqual(ducks.slice(ducked), [], 'the ambience left where it stood, for the reel to draw back');
 });

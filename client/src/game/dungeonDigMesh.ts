@@ -11,7 +11,14 @@ import { cellAt, stepOf } from './dungeonCells.ts';
 import { ceilingHeights, isCave } from './dungeonCeilings.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
 import type { PropTable } from '../models/tables.ts';
-import { type DigStorey, type Laid, LAMP_UNDER_CAP_M, type TimberSet } from './dungeonDig.ts';
+import {
+  type DigStorey,
+  type Laid,
+  LAMP_UNDER_CAP_M,
+  LAUNDER_M,
+  SLEEPER_HALF_M,
+  type TimberSet,
+} from './dungeonDig.ts';
 
 type Point = readonly [number, number, number];
 type Picture = readonly [number, number];
@@ -37,7 +44,7 @@ export function layDig(mesh: MeshBuilder, plane: StoreyPlane, dig: DigStorey, lo
     const [alongX, alongY] = [(toX - fromX) / length, (toY - fromY) / length];
     for (let step = 0.3; step < length; step += 0.6) {
       const [x, y] = [fromX + alongX * step, fromY + alongY * step];
-      standing(mesh, look.timber, [x, y, 0.004], Math.atan2(alongX, -alongY), [1.2, 0.2, 0.035]);
+      standing(mesh, look.timber, [x, y, 0.004], Math.atan2(alongX, -alongY), [SLEEPER_HALF_M * 2, 0.2, 0.035]);
     }
     for (const off of [-0.45, 0.45])
       beam(
@@ -66,15 +73,21 @@ export function layDig(mesh: MeshBuilder, plane: StoreyPlane, dig: DigStorey, lo
     face(
       mesh,
       water,
-      [point(0, -0.26, 0.17), point(1, -0.26, 0.17), point(1, 0.26, 0.17), point(0, 0.26, 0.17)],
+      [
+        point(0, -LAUNDER_M.water, 0.17),
+        point(1, -LAUNDER_M.water, 0.17),
+        point(1, LAUNDER_M.water, 0.17),
+        point(0, LAUNDER_M.water, 0.17),
+      ],
       [0, 0, 1],
       0.17,
     );
-    for (const off of [-0.3, 0.3]) beam(mesh, look.timber, point(0, off, 0.12), point(1, off, 0.12), 0.07, 0.24);
+    for (const off of [-LAUNDER_M.plank, LAUNDER_M.plank])
+      beam(mesh, look.timber, point(0, off, 0.12), point(1, off, 0.12), 0.07, 0.24);
     for (let tie = 0.4; tie < length; tie += 1.1) {
       const [x, y] = [fromX + alongX * tie, fromY + alongY * tie];
       const tieAt = (off: number): Point => [x + crossX * (channel.off + off), y + crossY * (channel.off + off), 0.26];
-      beam(mesh, look.timber, tieAt(-0.36), tieAt(0.36), 0.06, 0.05);
+      beam(mesh, look.timber, tieAt(-LAUNDER_M.tie), tieAt(LAUNDER_M.tie), 0.06, 0.05);
     }
   }
   for (const each of dig.laid)

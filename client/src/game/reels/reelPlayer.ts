@@ -35,7 +35,7 @@ const CAPTION_GAP_PX = 16;
 /** The captions' type: its size and the height of a line of it. */
 const CAPTION_SIZE = 2;
 const CAPTION_LEADING_PX = 33;
-/** The scene round a reel, seconds, as the owner asked it: the view fades to black (`INTO_S`), the black holds as the
+/** The scene round a reel, seconds: the view fades to black (`INTO_S`), the black holds as the
  *  reel's sound comes in (`BLACK_IN_S`), and the first plate rises out of it, its pan already moving (`RISE_S`); after
  *  its last line the last plate holds (`LAST_HOLD_S`), falls to black, the black holds (`BLACK_OUT_S`), and the view
  *  fades back in (`BACK_IN_S`). A skip keeps every fade, each `SKIP_FADE_S` long, never a cut. */
@@ -84,7 +84,7 @@ export function typedSeconds(text: string): number {
 }
 
 /** The teller's voice in a reel stands this far down from a talk's (about 8 dB), so the music and the plates' sounds
- *  are heard under it: the owner found the narration too loud. */
+ *  are heard under it rather than drowned by the narration. */
 export const REEL_VOICE = 0.4;
 const voiceOuts = new WeakMap<AudioNode, GainNode>();
 /** The node a reel's voice goes into over `out`, kept for each output. */
@@ -354,6 +354,8 @@ export class ReelPlayer {
   private finish(playing: Playing): void {
     this.parts.screen.showSkip(null);
     this.parts.screen.holdTouches(false);
+    // The sound goes no later than the reel: its recordings and nodes are let go now.
+    this.sound.release();
     this.playing = null;
     this.seconds = 0;
     playing.done();

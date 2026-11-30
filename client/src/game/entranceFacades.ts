@@ -70,7 +70,7 @@ const WALKED = 0.03;
 
 /** How far under the sill a block standing on the ground goes on down, so it meets ground that falls away from the
  *  door, or a sill raised over its ground, with no gap under it. */
-const FOOTING = 1.2;
+export const FOOTING = 1.2;
 
 /** A block in the frame: `low` to `high` across, out and up; its top and four sides. One standing on the ground goes
  *  on down `FOOTING` under it. */

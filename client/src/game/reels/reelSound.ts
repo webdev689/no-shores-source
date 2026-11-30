@@ -25,7 +25,7 @@ export const SCAPE_CALL_SHARE = 0.25;
 /** How far the world's own ambience is drawn back while a reel plays. */
 export const WORLD_UNDER_REEL = 0.15;
 /** Every bed's top, and a call of noise's: its noise (water, a fire's roar, wind, a room's air, sand, a gust, a crash)
- *  cut above this, hertz, gently, so its body stays and its hiss is gone; the owner heard the hiss over the whole film.
+ *  cut above this, hertz, gently, so its body stays and its hiss, heard over the whole film otherwise, is gone.
  *  Other calls (a bell, a gull, ice, the crystal) keep their whole range. */
 export const BED_TOP_HZ = 3500;
 /** A recording levelled as a bed, to this loudness over its whole, and as a call, to this over its loudest 0.4 s with
@@ -196,12 +196,10 @@ export class ReelSound {
     if (!music) return;
     const clock = music.audio.currentTime;
     const running = music.audio.state !== 'suspended' && music.audio.state !== 'closed';
-    if (this.audioAt !== null) {
-      const gap = clock - this.audioAt - seconds;
-      // Counted only while the reel or the clock stands, or across one frame's jump: a slow device's small lag each
-      // frame (its frames' time capped) is let be, so the score is never begun again over and over.
-      if (seconds <= 0 || !running || Math.abs(gap) > OUT_OF_STEP_S) this.drift += gap;
-    }
+    // Every frame's gap counted: a slow device's small lag each frame (its frames' time capped) adds up, and its sum
+    // is the clocks' whole drift since the score began, so the score is begun again once that passes OUT_OF_STEP_S,
+    // not every frame.
+    if (this.audioAt !== null) this.drift += clock - this.audioAt - seconds;
     this.audioAt = clock;
     // Begun again only on a running clock, once, as the reel moves on.
     if (seconds <= 0 || !running || Math.abs(this.drift) < OUT_OF_STEP_S) return;
@@ -270,6 +268,14 @@ export class ReelSound {
   stop(): void {
     if (!this.plan) return;
     this.parts.duck(1, STOP_S);
+    this.falling(STOP_S);
+    this.teardown(STOP_S);
+  }
+
+  /** The reel is over: whatever still sounds falls in a tenth of a second and is let go now, never left held for
+   *  frames that may not come (a hidden tab). The world's ambience is left as `end` brought it back. */
+  release(): void {
+    if (!this.plan) return;
     this.falling(STOP_S);
     this.teardown(STOP_S);
   }

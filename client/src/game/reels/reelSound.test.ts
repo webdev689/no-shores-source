@@ -385,10 +385,17 @@ test("while the reel's time stands still its score and beds fall quiet, and come
   for (let frame = 0; frame < 10; frame++) step(1 / 20);
   assert.ok(music.nodes.filter((each) => each.kind === 'gain').length > gains, 'the score begun again, in step');
   assert.ok((lastTarget(master)?.value ?? 0) > 0, 'the beds back');
-  // A slow device: each frame's time capped short of the clock's, a little lag every frame, never begun again for it.
-  const steady = music.nodes.filter((each) => each.kind === 'gain').length;
-  for (let frame = 0; frame < 100; frame++) step(0.1, 0.125);
-  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, steady, 'a slow lag is let be');
+  // A slow device: each frame's time capped short of the clock's, a little lag every frame (0.025 s), which adds up:
+  // the score is begun again once it comes to more than OUT_OF_STEP_S, never every frame.
+  const slow = music.nodes.filter((each) => each.kind === 'gain').length;
+  for (let frame = 0; frame < 11; frame++) step(0.1, 0.125);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, slow, 'a lag short of the step let be');
+  for (let frame = 0; frame < 5; frame++) step(0.1, 0.125);
+  const caught = music.nodes.filter((each) => each.kind === 'gain').length;
+  assert.ok(caught > slow, 'begun again once the lag has added up past the step');
+  for (let frame = 0; frame < 10; frame++) step(0.1, 0.125);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, caught, 'and not again until it does');
+  const steady = caught;
   // A clock suspended (a phone's interruption): nothing begun again while it stands, once as it runs again.
   Object.assign(music.audio, { state: 'suspended' });
   for (let frame = 0; frame < 40; frame++) step(1 / 20, 0);

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { COLOUR_LAYERS, MATERIALS } from '../city/pictures.ts';
 import type { PropTable } from '../models/tables.ts';
 import { COLOUR } from './dungeonMesh.ts';
+import { FOOTING } from './entranceFacades.ts';
 import { doorOf } from './entrances.ts';
 import { entranceLights, entrancesModel } from './entranceView.ts';
 import { clearedForWorks, onWorksCleared, WORKS, WORKS_GROUND, worksHold } from './titheWorks.ts';
@@ -111,4 +112,56 @@ test("no tree, bush or rock grows over the Tithe's works, wherever nature would 
     assert.ok(across >= WORKS_GROUND.across[0] && across <= WORKS_GROUND.across[1] && out <= WORKS_GROUND.out[1]);
   assert.ok(WORKS.heap.across - WORKS.heap.wide / 2 >= WORKS_GROUND.across[0]);
   assert.ok(WORKS.fire.out <= WORKS_GROUND.out[1] && WORKS.winch.across <= WORKS_GROUND.across[1]);
+});
+
+test("every piece of the Tithe's works sits on the ground under it, the land rising or falling round the mouth", () => {
+  const door = doorOf(entrance, MOUND);
+  assert.ok(door);
+  const look = () => ({ style: 'caverns', pictures: [37, 38], works: true }) as const;
+  // The land the rules leave round a mouth: within 3 m of the door's foot over 12 m, here a steady rise out from it
+  // and a tilt across it.
+  const offOf = (x: number, y: number) => {
+    const [east, south] = [x - door.middle[0], y - door.middle[1]];
+    return [east * -door.out[1] + south * door.out[0], east * door.out[0] + south * door.out[1]] as const;
+  };
+  const ground = (x: number, y: number) => {
+    const [across, out] = offOf(x, y);
+    return door.bottom + 0.25 * Math.max(0, out) - 0.08 * across;
+  };
+  const plain = entrancesModel(
+    [entrance],
+    MOUND,
+    [100, 200],
+    () => ({ style: 'caverns', pictures: [37, 38] }),
+    climate,
+  );
+  const works = entrancesModel([entrance], MOUND, [100, 200], look, climate, ground);
+  const sunk: string[] = [];
+  const lowest = new Map<string, number>();
+  for (let nth = plain.positions.length; nth < works.positions.length; nth += 3) {
+    const [x, y, z] = [works.positions[nth]! + 100, works.positions[nth + 1]! + 200, works.positions[nth + 2]!];
+    const under = ground(x, y);
+    // A piece's footing runs on under the ground on purpose (`FOOTING`), so no slope shows a gap under it; the mouth's
+    // own rock about its door is the facade's, laid at the door's foot.
+    const past = offOf(x, y)[1] > 0.5;
+    if (past && z < under - 0.05 && Math.abs(z - (under - FOOTING)) > 0.05)
+      sunk.push(`${offOf(x, y).map((each) => each.toFixed(1))} ${(z - under).toFixed(2)}`);
+    const [across, out] = offOf(x, y);
+    for (const [lanternAcross, lanternOut] of WORKS.lanterns)
+      if (Math.hypot(across - lanternAcross, out - lanternOut) < 0.15) {
+        const key = `${lanternAcross},${lanternOut}`;
+        lowest.set(key, Math.min(lowest.get(key) ?? Infinity, z - under));
+      }
+  }
+  assert.deepEqual(sunk.slice(0, 4), [], `${sunk.length} points under the ground`);
+  // Each lantern's pole stands on the ground under it, its footing that far under.
+  assert.equal(lowest.size, WORKS.lanterns.length);
+  for (const [lantern, gap] of lowest)
+    assert.ok(Math.abs(gap + FOOTING) < 0.05, `the lantern's pole at ${lantern} off the ground by ${gap + FOOTING}`);
+  // Its lamps and the guards' fire are lit where they stand, over the ground under each.
+  const lit = entranceLights([entrance], MOUND, look, ground);
+  for (const lamp of lit.lamps)
+    assert.ok(Math.abs(lamp.at[2] - ground(lamp.at[0], lamp.at[1]) - (WORKS.lanternHigh - 0.2)) < 0.01, 'its lamp');
+  const [fire] = lit.fires;
+  assert.ok(fire && Math.abs(fire.at[2] - ground(fire.at[0], fire.at[1]) - 0.21) < 0.01, 'its fire');
 });

@@ -2,8 +2,8 @@
 // its story, by the page alone where no body meets it, so the rules never know it. Going deeper the Tithe's lamps
 // thin out and more torches stand cold; ship's timber holds the roof; rails, carts, spoil and dropped tools lie
 // along the ways; a side way has caved in; water stands and runs; frost grows near the dig. The dig's chamber holds a
-// great pit under staked tarpaulins, a cold light under their edges, the ledgers and crates by it. Each is drawn from
-// where it stands (`kitHash`), so every machine lays the same.
+// great pit under staked tarpaulins, a cold light under their edges, the ledgers and crates in a corner of it. Each is
+// drawn from where it stands (`kitHash`), so every machine lays the same.
 import { CORRIDOR, type DungeonLayout } from './dungeonLayout.ts';
 import { besideCell, centreOf, columnRow, isOpen, rockOn, SIDES, stepOf, wallPoint, wayTurns } from './dungeonCells.ts';
 import { ceilingHeights } from './dungeonCeilings.ts';
@@ -60,8 +60,8 @@ export interface Frost {
 }
 
 /** The dig's pit on the cells the rules keep solid: its middle and its half sizes east and south (m), its kerb's
- *  height, and the Tithe's ledgers and crates at its edge, each a forged prop's model, where it stands and its yaw;
- *  and the lamp post beside them. */
+ *  height, and the Tithe's ledgers and crates in the chamber's quiet corner, each a forged prop's model, where it
+ *  stands and its yaw; and the lamp post beside them, its foot and the way its arm reaches (radians from east). */
 export interface Pit {
   readonly at: Flat;
   readonly half: Flat;
@@ -69,7 +69,7 @@ export interface Pit {
   readonly kerb: number;
   readonly crates: readonly (readonly [model: number, x: number, y: number, yaw: number, stacked: number])[];
   readonly lectern: readonly [x: number, y: number, yaw: number];
-  readonly post: Flat;
+  readonly post: readonly [x: number, y: number, arm: number];
   /** The corner of the canvas that has slipped, turned back off the pit, east and south of its middle (each 1 or
    *  -1): the one toward the chamber's way in, so the hollow is glimpsed from there. */
   readonly slipped: Flat;
@@ -114,7 +114,7 @@ const BY_DEPTH = {
   tool: [0.04, 0.05, 0.06, 0.07, 0.1],
   cart: [0.05, 0.06, 0.06, 0.05, 0.04],
   heap: [0.04, 0.06, 0.07, 0.08, 0.08],
-  puddle: [0.02, 0.04, 0.07, 0.1, 0.08],
+  puddle: [0.02, 0.04, 0.07, 0.1, 0.12],
   frost: [0, 0, 0, 0.14, 0.55],
 } as const;
 const POST_TOOLS = 0.3;
@@ -124,8 +124,13 @@ const SET_EVERY = 3;
  *  the lowest, at most and at least. */
 const POST_IN_M = 0.4;
 const CAP = { under: 0.15, most: 3.4, least: 2.3 } as const;
-/** How far off its wall a cart, a heap or a channel's middle stands (m). */
-const OFF_WALL_M = { cart: 0.75, heap: 0.7, channel: 0.55 } as const;
+/** How far off its wall a cart, a heap or a channel's middle stands (m): a channel's launder runs inside the posts of
+ *  the sets over its way (`POST_IN_M` and a mast's half width), clear of them by a hand. */
+const OFF_WALL_M = { cart: 0.75, heap: 0.7, channel: 0.79 } as const;
+/** A channel's timber launder, from its middle (m): its water, its planks' middles and its ties' ends. */
+export const LAUNDER_M = { water: 0.16, plank: 0.19, tie: 0.24 } as const;
+/** How far out from the rails' middle their sleepers reach (m). */
+export const SLEEPER_HALF_M = 0.55;
 
 /** A number from 0 to 1 for a thing at a cell, the same everywhere. */
 const drawOf = (layout: DungeonLayout, cell: number, salt: string) => kitHash(layout.name, cell, salt) / 4_294_967_296;
@@ -161,7 +166,14 @@ export function digOf(layout: DungeonLayout): Dig | null {
   const pit = pitStorey?.pit;
   const hum: Point | null = pit && pitStorey ? [pit.at[0], pit.at[1], pitStorey.floor + 0.3] : null;
   const seeps = pit && pitStorey ? seepsOf(pit, pitStorey.floor) : [];
-  const ledgersLamp: Point | null = pit && pitStorey ? [pit.post[0], pit.post[1], pitStorey.floor + POST_LAMP_M] : null;
+  const ledgersLamp: Point | null =
+    pit && pitStorey
+      ? [
+          pit.post[0] + Math.cos(pit.post[2]) * POST_ARM_M,
+          pit.post[1] + Math.sin(pit.post[2]) * POST_ARM_M,
+          pitStorey.floor + POST_LAMP_M,
+        ]
+      : null;
   const dig = { storeys, cold: coldOf(layout), lamps, ledgersLamp, hum, seeps };
   digs.set(layout, dig);
   return dig;
@@ -324,6 +336,9 @@ const cellAtOf = (layout: DungeonLayout, x: number, y: number) =>
 /** The pit in the dig's chamber, the end room, on its storey: on the cells the rules dig it on and keep solid
  *  (`MissionLaid.pit`), the ledgers on its side away from the portal; none on any other storey, or where the rules
  *  dug none. */
+/** The pit in the dig's chamber, the end room, on its storey: on the cells the rules dig it on and keep solid
+ *  (`MissionLaid.pit`), the ledgers in the chamber's corner where no body walks; none on any other storey, or where
+ *  the rules dug none. */
 function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
   const room = whole.rooms[whole.end];
   const dug = whole.mission?.pit;
@@ -331,31 +346,70 @@ function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
   const [west, north, east, south] = dug.span;
   const half: Flat = [(east - west) / 2, (south - north) / 2];
   const middle: Flat = [(west + east) / 2, (north + south) / 2];
-  // Away from the portal, along the axis it faces in on.
-  const [inEast, inSouth] = stepOf((whole.portal.side + 2) % 4);
-  // The ledgers by the pit's edge across from the portal, to its right as one faces it from there.
-  const [rightX, rightY] = [-inSouth, inEast];
-  const edge = (out: number, right: number): Flat => [
-    middle[0] + inEast * out + rightX * right,
-    middle[1] + inSouth * out + rightY * right,
-  ];
-  const reach = Math.abs(inEast) * half[0] + Math.abs(inSouth) * half[1];
-  const yaw = Math.atan2(-inEast, inSouth);
-  const [first, second] = [edge(reach + 1.0, 1.6), edge(reach + 1.0, 2.5)];
-  const lectern = edge(reach + 0.9, -0.4);
+  const [cornerX, cornerY, inX, inY] = quietCorner(whole, plane);
+  // Each piece `along` the corner's east or west wall and `off` it, or along its north or south wall.
+  const byX = (off: number, along: number): Flat => [cornerX + inX * off, cornerY + inY * along];
+  const byY = (along: number, off: number): Flat => [cornerX + inX * along, cornerY + inY * off];
+  // Faced into the chamber: the crates off the corner's east or west wall, the lectern off its north or south wall.
+  const [facingX, facingY] = [Math.atan2(inX, 0), Math.atan2(0, -inY)];
+  const [stack, long] = [byX(LEDGERS.stack, LEDGERS.stack), byX(LEDGERS.off, LEDGERS.long)];
+  const lectern = byY(LEDGERS.lectern, LEDGERS.lecternOff);
+  const post = byX(LEDGERS.post, LEDGERS.post);
   return {
     at: middle,
     half,
     kerb: dug.kerb,
     crates: [
-      [LEDGER_PROPS.crate, first[0], first[1], yaw, 0],
-      [LEDGER_PROPS.crate, first[0], first[1], yaw + 0.2, 1],
-      [LEDGER_PROPS.longCrate, second[0], second[1], yaw - 0.3, 0],
+      [LEDGER_PROPS.crate, stack[0], stack[1], facingX, 0],
+      [LEDGER_PROPS.crate, stack[0], stack[1], facingX + 0.2, 1],
+      [LEDGER_PROPS.longCrate, long[0], long[1], facingX - 0.1, 0],
     ],
-    lectern: [lectern[0], lectern[1], yaw],
-    post: edge(reach + 0.7, 0.7),
+    lectern: [lectern[0], lectern[1], facingY],
+    post: [post[0], post[1], Math.atan2(inY, inX)],
     slipped: slippedOf(plane, whole.end, middle),
   };
+}
+
+/** Where the ledgers stand in the chamber's corner, from its walls (m): the stacked crates this far off both, the
+ *  long crate this far off the east or west wall and along it, the lectern along the north or south wall and off it,
+ *  and the lantern's post this far off both, in the corner itself. */
+/** How near two corners' distances to their nearest openings count as the same (m). */
+const TIE_M = 0.25;
+const LEDGERS = { stack: 0.68, off: 0.5, long: 1.75, lectern: 1.75, lecternOff: 0.35, post: 0.1 } as const;
+
+/** The chamber's corner where no body walks: of the end room's four, the one farthest from its nearest opening (a
+ *  doorway's mouth or the portal), and of two as far (within `TIE_M`), the one farther from the portal; its point,
+ *  and the ways into the room from it, east and south (each 1 or -1). */
+function quietCorner(whole: DungeonLayout, plane: StoreyPlane): readonly [number, number, number, number] {
+  const { layout } = plane;
+  const room = whole.rooms[whole.end]!;
+  const side = layout.cell;
+  const mouths: Flat[] = [[whole.portal.x, whole.portal.y]];
+  layout.cells.forEach((owner, cell) => {
+    if (owner !== whole.end) return;
+    for (const wall of SIDES) {
+      const beside = besideCell(layout, cell, wall);
+      if (beside !== null && isOpen(layout, beside) && layout.cells[beside] !== whole.end)
+        mouths.push(wallPoint(layout, cell, wall));
+    }
+  });
+  const [west, north] = [room.x * side, room.y * side];
+  const [east, south] = [west + room.width * side, north + room.depth * side];
+  const corners = [
+    [west, north, 1, 1],
+    [east, north, -1, 1],
+    [east, south, -1, -1],
+    [west, south, 1, -1],
+  ] as const;
+  const nearest = ([x, y]: readonly number[]) =>
+    Math.min(...mouths.map(([atX, atY]) => Math.hypot(atX - x!, atY - y!)));
+  const portal = ([x, y]: readonly number[]) => Math.hypot(whole.portal.x - x!, whole.portal.y - y!);
+  return corners.reduce((best, each) =>
+    nearest(each) > nearest(best) + TIE_M ||
+    (Math.abs(nearest(each) - nearest(best)) <= TIE_M && portal(each) > portal(best))
+      ? each
+      : best,
+  );
 }
 
 /** The canvas's corner toward the chamber's way in: the middle of the cells the end room opens onto, else its
@@ -377,16 +431,19 @@ function slippedOf(plane: StoreyPlane, end: number, middle: Flat): Flat {
   return [east < 0 ? -1 : 1, south < 0 ? -1 : 1];
 }
 
-/** The feet of the shear legs over the pit, round it at its far reach, each leg leaning to their head 3.2 m over its
- *  middle; every height from its floor. */
+/** The feet of the shear legs over the pit, the two spars standing on the kerb's timbers where no body walks, on the
+ *  corners off the diagonal through the slipped one, so the look across the pit from the way in passes between them;
+ *  each leans to their head 3.2 m over its middle; every height from its floor. */
 export const SHEAR_HEAD_M = 3.2;
+/** How far in from the pit's edge a shear leg's foot stands on the kerb (m): the middle of its timbers. */
+const SHEAR_IN_M = 0.12;
 export function shearFeet(pit: Pit): readonly Point[] {
-  const reach = Math.max(...pit.half) + 0.5;
-  return [0.3, 2.4, 4.4].map((turn): Point => [
-    pit.at[0] + Math.cos(turn) * reach,
-    pit.at[1] + Math.sin(turn) * reach,
-    0,
-  ]);
+  const [halfX, halfY] = [pit.half[0] - SHEAR_IN_M, pit.half[1] - SHEAR_IN_M];
+  const [east, south] = pit.slipped;
+  return [
+    [pit.at[0] + east * halfX, pit.at[1] - south * halfY, pit.kerb],
+    [pit.at[0] - east * halfX, pit.at[1] + south * halfY, pit.kerb],
+  ];
 }
 
 /** How deep the pit's hollow falls under its floor (m), and how far out past its edge, and how high over its floor,

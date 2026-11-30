@@ -25,7 +25,7 @@ import { skyUniformFor } from '../sky/skyUniform.ts';
 import { smallBook, type Wanted } from './dungeonBook.ts';
 import { ROLE } from './dungeonMesh.ts';
 import { facadeFrame, type FacadeLook, layFacade } from './entranceFacades.ts';
-import { clearForWorks, layWorks, worksLights } from './titheWorks.ts';
+import { clearForWorks, layWorks, onGround, worksLights, type WorksGround } from './titheWorks.ts';
 import { CITY_LAMPS, type FirePlace, type LampPlace } from '../sky/lamps.ts';
 import { doorOf, ENTRANCE_MODELS, type Entrance, type EntranceLook, layModel, standOf } from './entrances.ts';
 import { MATERIALS } from '../city/pictures.ts';
@@ -54,6 +54,7 @@ export function entrancesModel(
   origin: readonly [number, number],
   lookOf: (number: number) => EntranceLook | undefined = () => undefined,
   climate?: CityClimate,
+  ground?: WorksGround,
 ): ForgedModel {
   const joined = meshBuilder();
   entrances.forEach((entrance, number) => {
@@ -69,7 +70,8 @@ export function entrancesModel(
     const facade = facadeLook(look, climate);
     layFacade(joined, { middle: foot, out: door.out, seed }, facade, origin);
     if (facade.works) {
-      layWorks(facadeFrame(joined, { middle: foot, out: door.out, seed }, origin), facade);
+      const works = { middle: foot, out: door.out, seed };
+      layWorks(onGround(facadeFrame(joined, works, origin), works, origin, ground), facade);
       clearForWorks({ middle: foot, out: door.out, seed });
     }
   });
@@ -81,10 +83,12 @@ export function entranceLights(
   entrances: readonly Entrance[],
   props: PropTable,
   lookOf: (number: number) => EntranceLook | undefined,
+  ground?: WorksGround,
 ): { readonly lamps: LampPlace[]; readonly fires: FirePlace[] } {
   const lit = entrances.flatMap((entrance, number) => {
     const door = lookOf(number)?.works ? doorOf(entrance, props) : null;
-    return door ? [worksLights({ middle: [door.middle[0], door.middle[1], door.bottom], out: door.out, seed: 0 })] : [];
+    const foot = door && ([door.middle[0], door.middle[1], door.bottom] as const);
+    return door && foot ? [worksLights({ middle: foot, out: door.out, seed: 0 }, ground)] : [];
   });
   return { lamps: lit.flatMap((each) => each.lamps), fires: lit.flatMap((each) => each.fires) };
 }
@@ -139,20 +143,22 @@ export class EntranceView implements Drawer {
     this.pipelines = cityPipelines(gpu);
   }
 
-  /** Draws these entrances from now on, in the island's climate, each with the facade its dungeon's look builds. */
+  /** Draws these entrances from now on, in the island's climate, each with the facade its dungeon's look builds, a
+   *  mission mouth's works on the land's `ground`. */
   set(
     entrances: readonly Entrance[],
     props: PropTable,
     climate: CityClimate,
     lookOf: (number: number) => EntranceLook | undefined = () => undefined,
+    ground?: WorksGround,
   ): void {
     this.clear();
     const first = entrances[0];
     if (!first) return;
     const { device } = this.gpu;
     const origin = [first.x, first.y] as const;
-    const model = entrancesModel(entrances, props, origin, lookOf, climate);
-    const lights = entranceLights(entrances, props, lookOf);
+    const model = entrancesModel(entrances, props, origin, lookOf, climate, ground);
+    const lights = entranceLights(entrances, props, lookOf, ground);
     CITY_LAMPS.set(this, lights.lamps, lights.fires);
     const sets = new Set(entrances.flatMap((_entrance, number) => lookOf(number)?.pictures ?? []));
     const book = smallBook(climate, wantedOf(model, entrances, props, sets, climate));

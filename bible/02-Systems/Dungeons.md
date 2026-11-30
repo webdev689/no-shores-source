@@ -838,20 +838,23 @@ as standing none (`readDungeon`).
     models' own (`stone`, `rockOf`) in the cave's picture, its facets catching the light.
   - *A side way caved in*, one a storey of each cave block, on a room's wall but a fight's: its timber frame with
     one post leaning and the cap broken in two, rubble heaped into it and spilling out, a plank fallen across.
-  - *Water*: puddles of still water under the drips, more the deeper, and from the third block a channel of it by one
-    wall of every straight way, the same wall all down the block: a timber launder, its water's face 0.17 m up
-    between two planks set on edge, cross-tied every 1.1 m, its ripples moving and catching the lamps as still water's
-    do. Every dungeon's water also keeps a faint pale sheen of its own along its ripples' crests, moving with them, so
-    it reads as water where no lamp is near.
+  - *Water*: puddles of still water under the drips, more the deeper (the dig's the most), and from the third block a
+    channel of it by one wall of every straight way, the same wall all down the block: a timber launder 0.79 m off that
+    wall, inside the posts of the timber sets over the way and clear of the rails' sleepers (`LAUNDER_M`,
+    `SLEEPER_HALF_M`), its water's face 0.17 m up between two planks set on edge, cross-tied every 1.1 m, its ripples
+    moving and catching the lamps as still water's do. Every dungeon's water also keeps a faint pale sheen of its own
+    along its ripples' crests, moving with them, so it reads as water where no lamp is near.
   - *The cold*: from the fourth block frost on the rock (0.14 of the walls, 0.55 at the dig), in flecks of rime a
     hand off the wall (0.24 m off a cave's, over its bulge), rime along the wall's foot and icicles from the roof.
     Rime is blue-white whatever light falls on it: it takes the light's strength and never a flame's colour, keeps a
     little light of its own, and glints where one of its crystals turns to the eye as the eye moves.
   - *Breath* (`dungeonBreath.ts`): in the last block, the dig's, every living player's breath shows every 3.6 s as a
-    small soft cloud leaving the mouth ahead of them, swelling from 0.06 to 0.34 m and drifting up and ahead as it
-    thins over 1.7 s; each player at a moment of their own. It is lit by the dungeon's light where it hangs (unseen
-    where none falls) and drawn by the sea fight's soft puffs over the picture (`PuffView`), hidden where the scene
-    stands nearer.
+    small soft cloud leaving the mouth ahead of them (1.52 m up standing, 0.62 m crouched), swelling from 0.06 to
+    0.34 m and drifting up and ahead as it thins over 1.7 s; each player at a moment of their own. In first person the
+    player's own forms 0.5 m lower and 0.55 m further out, at 0.6 of the size (`OWN_BREATH`), so it rises into the
+    foot of the view and never fills it. Nothing of it is made unless the player stands in that block. It is lit by the
+    dungeon's light where it hangs (unseen where none falls) and drawn by the sea fight's soft puffs over the picture
+    (`PuffView`), hidden where the scene stands nearer.
   - *The dig's chamber*, the end room, is named the Tithe's Dig whatever its look's bank calls it, and no room of a
     mission's way names the ore (the mines' Ore Store is the Tithe's Store, the Ore Cart landmark's room the Spoil
     Cart). Its pit is the rules' own (`crates/dungeon/src/pit.rs`): whole cells nearest the room's middle, two by two at
@@ -861,21 +864,28 @@ as standing none (`readDungeon`).
     (`under_landmark`). The page lays no floor over its cells (`dungeonMesh`) and draws a hollow there: rock walls
     falling 3.2 m to a bottom of the cold light itself, shored with planks, a ladder down the wall by the canvas's
     slipped corner; a timber kerb of two courses as high as the solid round its edge, a post at each corner, spoil
-    heaped at its foot; three sheets of heavy oiled canvas (`dungeonCanvas.ts`) drawn up over a low frame down the
-    middle and sagging from it to the kerb, dented by the three ropes over each, creased in long folds where it
+    heaped hard against its foot; three sheets of heavy oiled canvas (`dungeonCanvas.ts`) drawn up over a low frame down
+    the middle and sagging from it to the kerb, dented by the three ropes over each, creased in long folds where it
     drapes and rumpled all over, laid over the shear legs where they cross the kerb, its hem hanging uneven over the
-    kerb's outer face in folds, its edges lifted off the kerb here and there; drawn on both faces, stained in blotches
-    and dull with oil where it turns edge on (the shader's `CANVAS_LAYER`). One corner, the one toward the chamber's
-    way in (`Pit.slipped`), has slipped: turned back on itself, its tip curling up, its stake's rope lying slack on
-    the floor; through the gap, from the kerb beside it, the hollow's shoring and the ladder are seen going down into
-    the light. Twelve ropes stake it out round the pit; shear legs stand over it with a block and its rope going down
-    under the canvas. The cold light seeps from under every edge: a band of it along the kerb's inner edge seen
-    through the gaps (`hum`, drawn as its colour, breathing with its light), two lights low under each edge's hem, just
-    out past the kerb (`seepsOf`, 0.3 m out, 0.22 m up), and one down in the hollow (`LIGHT_KINDS.hum`, 6.5 m, each
-    breathing slowly on its own): they pool on the floor round the kerb, light the canvas's underside and the spoil,
-    and turn cold blue those standing by it; what lies under it is never shown. At its far
-    edge from the portal the Tithe's ledgers: two crates stacked with a book on them, a long crate, the open ledger on
-    its lectern (the forged props 41816, 41817 and 41021) and a lantern on a post.
+    kerb's outer face in folds, each stretch of it running on past its corners so two edges' hems overlap, its edges
+    lifted off the kerb here and there; the middle sheet, drawn up highest, hangs its two edges down under the sheets
+    beside it, so no line from a standing eye slips between them into the hollow; drawn on both faces, stained in
+    blotches and dull with oil where it turns edge on (the shader's `CANVAS_LAYER`). One corner, the one toward the
+    chamber's way in (`Pit.slipped`), has slipped: turned back on itself, its tip curling up, its peg's rope hanging
+    slack down the kerb's face; through the gap, from the kerb beside it, the hollow's shoring and the ladder are seen
+    going down into the light. Twelve ropes lash it to pegs against the kerb's outer face; the shear legs, two spars,
+    stand on the kerb's corners off the diagonal through the slipped one (`shearFeet`), with a block and its rope going
+    down under the canvas. Every piece of the pit stands on its solid or within a body's width of it (0.3 m), where no
+    body meets it. Over the canvas the third-person camera keeps above the cloth (`cameraFelt`), never under it. The
+    cold light seeps from under every edge: a band of it along the kerb's inner edge seen through the gaps (`hum`, drawn
+    as its colour, breathing with its light), two lights low under each edge's hem, just out past the kerb (`seepsOf`,
+    0.3 m out, 0.22 m up), and one down in the hollow (`LIGHT_KINDS.hum`, 4 m, each breathing slowly on its own): they
+    pool on the floor round the kerb, light the canvas's underside and the spoil, and turn cold blue those standing by
+    it; what lies under it is never shown. In the chamber's corner farthest from its nearest opening (a doorway's mouth
+    or the portal), and of two as far the one farther from the portal (`quietCorner`), where no walk across the chamber
+    goes, the Tithe's ledgers against its walls: two crates stacked with a book on them and a long crate along one wall,
+    the open ledger on its lectern along the other (the forged props 41816, 41817 and 41021), and a lantern on a post in
+    the corner, its arm out over them.
   - Its lanterns, six warm panes in a blackened frame under a hood (`digLantern`), and the pit's nine lights burn
     after the landmarks' glows (`burningOf`). The canvas, rope, frost and blackened iron are plain colours lit as a
     surface, the cold light one drawn as itself (`DUNGEON_LAYERS`, from 236; a test holds every dungeon's own
@@ -883,11 +893,14 @@ as standing none (`readDungeon`).
 - **The boss's moments in a dig** (`bossMoments.ts`): as a player first stands on the dig's floor (the end room, on its
   storey) while their story is at the boss's `clear`, the page says the boss's `wakes` scene (`missions.json`; Hask's
   `haskWakes`), and once he is seen the view eases over 0.5 s to a look at him across the pit, from 0.9 m past its edge
-  on the player's side at a standing head's height or a little under, on his chest, turned round the pit as little as
-  lets every line to his helm, face, mace, shield and feet clear the shear legs' timbers by 0.4 m (and never round to
-  his own side), holds 3.2 s and eases back, at once if he comes within 4.5 m; under
-  reduced motion it cuts to the framing, held still, and cuts back at the same times. His waking takes its turn ahead of
-  any scene still waiting (`Quests.moment`), and the look waits for his line to begin. A latecomer, caught up on the
+  on the player's side at a standing head's height or a little under, on his chest, framing him from the belt up over
+  the far kerb and the canvas (his feet stand under the kerb's top seen from there), turned round the pit as little as
+  lets every line to his helm, face, mace, shield and belt clear the shear legs' timbers by 0.4 m (and never round to
+  his own side), holds 3.2 s and eases back, at once from the moment he comes within 4.5 m or the fight begins (he is
+  hurt or strikes, guards or dodges); it never begins with him that near or already in the fight. Under reduced motion
+  it cuts to the framing, held still, and cuts back at the same times. His waking takes its turn ahead of any scene
+  still waiting (`Quests.moment`), and the look waits for his line to begin. His moments are kept by the run's room, so
+  a reconnect mid-run plays neither his line nor the look again. A latecomer, caught up on the
   fights cleared, hears it as they first come onto the floor; a story past his fight hears nothing. Each time the room
   stands foes he calls (`BRINGER.called`) his `calls` scene is barked (`haskCalls`), once a bout and never within 6 s of
   the last, said at once or, while another scene is said, not at all, so it is never heard late. As he falls his task's
@@ -899,7 +912,9 @@ as standing none (`readDungeon`).
   the way out, their glass glowing and lit at night (`entranceLights`, the city's lamps); two carts of spoil on iron
   wheels and the spoil heap beside the mouth; a tally board on two posts notched in fives, each five struck through;
   and the guards' post, a fire of crossed logs on embers in a ring of stones, burning as the land's fires do, with
-  three stools round it. The way out stays clear for half a metre either side to over a head, twelve metres out. No
+  three stools round it. Every point of the works stands over the land under it, not the door's foot (`onGround`,
+  from the land's ground the foot keeps, `Foot.land`), so each piece sits where it stands, its footing running on
+  under the ground. The way out stays clear for half a metre either side to over a head, twelve metres out. No
   tree, bush or rock grows on the works' ground, from 11.5 m left of the door to 6.5 m right and from 2 m behind it
   to 13.5 m out, nor within 7 m of it (`WORKS_GROUND`, `clearedForWorks`), a layout's plantings included: nature
   grows that ground again as the mouth is laid.
