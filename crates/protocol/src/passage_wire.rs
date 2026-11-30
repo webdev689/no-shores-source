@@ -143,8 +143,12 @@ pub fn passages_of<'built>(
         .map(|(id, &(step, count))| (id, step, count, false))
         .chain(held.finished.iter().map(|id| (id, 0, 0, true)))
         .map(|(id, step, count, finished)| {
+            let pieces: Vec<_> =
+                held.pieces.get(id).into_iter().flatten().map(|piece| builder.create_string(piece)).collect();
+            let pieces = (!pieces.is_empty()).then(|| builder.create_vector(&pieces));
             let id = Some(builder.create_string(id));
-            messages::GearAthericBounty::create(builder, &messages::GearAthericBountyArgs { id, step, count, finished })
+            let args = messages::GearAthericBountyArgs { id, step, count, finished, pieces };
+            messages::GearAthericBounty::create(builder, &args)
         })
         .collect();
     let bounties = (!bounties.is_empty()).then(|| builder.create_vector(&bounties));

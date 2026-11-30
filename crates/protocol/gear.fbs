@@ -357,13 +357,14 @@ table GearIslandLamps {
   day_lamp: bool;
 }
 
-// An Atheric bounty of content/gear/atheric_bounties.json as it stands for a player: its id, the step they are on
-// (counted from 0) and their count toward it, and whether it is finished.
+// An Atheric quest of content/gear/atheric_bounties.json as it stands for a player: its id, the step they are on
+// (counted from 0) and their count toward it, whether it is finished, and the ids of the pieces they hold.
 table GearAthericBounty {
   id: string;
   step: ubyte;
   count: uint;
   finished: bool;
+  pieces: [string];
 }
 
 // A named officer: their number, post (0 First Mate, 1 Gunner, 2 Bosun, 3 Carpenter, 4 Lookout), grade (a rarity),

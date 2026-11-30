@@ -490,8 +490,8 @@ shape.
   - outside the dungeons (patrols, the sea, missions, public events): Brass Chorus;
   - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
     Sheet, The Spider's Web ([[Ship Power]]);
-  - its own quest (`"given": "quest"`): Lanternfall (its Atheric bounty, [[Passages]]), The Reefwall, Saltfang,
-    Deepwatch, Gullwing, Widow's Walk and Driftwalkers, each had once and never dropping;
+  - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and
+    Driftwalkers, each had once and never dropping ([[Quests]], "Atheric quests");
   - the Steward (`"given": "steward"`, its `source` the Breach's): Errata, the Hard Breach Steward's alone, had once
     and never dropping ([[Breaches]], "Rewards").
   A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).

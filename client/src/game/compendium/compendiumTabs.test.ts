@@ -405,7 +405,17 @@ test('the Atherics stand in four sections, every one of the catalogue, each card
   assert.match(words('brass_chorus'), /outside the dungeons: patrols, the sea, missions and public events/);
   assert.match(words('krakens_roar'), /Drops in sea salvage\./);
   assert.doesNotMatch(words('krakens_roar'), /Shape/, 'Shape sells no ship module');
-  assert.match(words('gullwing'), /Its own Atheric quest\./);
+  assert.match(
+    words('gullwing'),
+    /Its own Atheric quest: the Storm-Split Stave, found as the Spire fills in the Waking/,
+  );
+  assert.match(
+    words('driftwalkers'),
+    /Drift Soles, found in the flotsam of a ship you sank, Elite or stronger, from level 20\./,
+  );
+  assert.match(words('the_reefwall'), /Its own Atheric quest, from the Armorsmith from level 22\./);
+  assert.match(words('deepwatch'), /from the Mage from level 24\./);
+  assert.match(words('saltfang'), /Its own Atheric quest\./, 'a hidden mission tells its own');
   assert.doesNotMatch(words('gullwing'), /Shape/, "a quest's Atheric Shape never sells");
   assert.match(words('lanternfall'), /Cold Lantern in Saltmere/);
   for (const named of items.items.filter((each) => (each as { given?: string }).given === 'steward'))

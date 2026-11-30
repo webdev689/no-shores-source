@@ -140,6 +140,13 @@ impl Room {
     pub(crate) fn play_raid(&mut self, public: &Public, running: &mut Running) {
         let Play::Raid(mut raid) = core::mem::replace(&mut running.play, Play::Aside) else { return };
         for (killer, foe, _) in self.killed_now(running) {
+            if self.names.get(&foe) == Some(&MARROW_NAME) {
+                let struck: Vec<_> =
+                    self.foes.get(&foe).map(|it| it.struck_by.keys().copied().collect()).unwrap_or_default();
+                for player in struck {
+                    self.quest_drop(player, gear::atheric_bounty::At::Marrow);
+                }
+            }
             let offered = running.heroic == Heroic::Offered && self.by_players(killer);
             let taken = raid.taker.as_ref().is_some_and(|taker| taker.foe == foe);
             // Killed by no player, his round is over and the task missed: his body falls as any foe's does.

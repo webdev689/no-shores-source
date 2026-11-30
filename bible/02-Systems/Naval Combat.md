@@ -366,7 +366,10 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   Minor, 4 a Major, 5 an Elite, 6 a Miniboss and 8 a Boss, for each player who fought it, kept for that player alone as
   a land drop is, within 30 m, drifting downwind at 0.3 m/s and gone after 180 s. A player's ship within 25 m of one of
   their pieces, anywhere along the way it sailed that tick, gathers it. What floats for a player is their account's:
-  dropped and joined again, the pieces still floating are theirs again (`Sea::own`), and so is what a fight they fought
+  dropped and joined again, the pieces still floating are theirs again (`Sea::own`); the first piece laid for each
+  player also holds their Atheric quests' finds and pieces of that sinking (the Drift Soles, the Reef Iron, the
+  Lightship's Chain, the sea marking a ship sunk in the Lattice's waters by the water's holder), taken as it is gathered
+  ([[Quests]], "Atheric quests"); and so is what a fight they fought
   still owes them (its flotsam, ship XP and bounties when a captain goes down), once however often they joined it. A
   ship drops as one foe of its rank at its level does (its water's, raised by the sea's tier), by the gear loop's own
   law ([[Gear]], "Drops"): the first piece laid for each player holds its Vestige by its rank's chance (at Elite or

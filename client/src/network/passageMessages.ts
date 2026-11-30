@@ -55,13 +55,14 @@ export interface IslandLamps {
   readonly dayLamp: boolean;
 }
 
-/** An Atheric bounty as it stands for a player: its id in content/gear/atheric_bounties.json, the step they are on
- *  (from 0) and their count toward it, and whether it is finished. */
+/** An Atheric quest as it stands for a player: its id in content/gear/atheric_bounties.json, the step they are on
+ *  (from 0) and their count toward it, whether it is finished, and the ids of the pieces they hold. */
 export interface AthericBountyState {
   readonly id: string;
   readonly step: number;
   readonly count: number;
   readonly finished: boolean;
+  readonly pieces?: readonly string[];
 }
 
 /** The passages' part of a player's gear: none of each from a room that sends none. */
@@ -114,7 +115,8 @@ export function passagesOf<Item>(gear: Gear, itemOf: (item: GearItemTable) => It
   const athericBounties = Array.from({ length: gear.athericBountiesLength() }, (unused, index) => {
     const bounty = gear.athericBounties(index);
     const [id, step, count] = [bounty?.id() ?? '', bounty?.step() ?? 0, bounty?.count() ?? 0];
-    return { id, step, count, finished: bounty?.finished() ?? false };
+    const pieces = Array.from({ length: bounty?.piecesLength() ?? 0 }, (unused, nth) => bounty?.pieces(nth) ?? '');
+    return { id, step, count, finished: bounty?.finished() ?? false, pieces };
   });
   return { dive: read ?? null, islandLamps, athericBounties };
 }

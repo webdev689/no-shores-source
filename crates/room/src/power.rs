@@ -306,6 +306,7 @@ impl Room {
                 self.saw(player, &felled);
             }
             self.passage_kill(player, hand);
+            self.quest_kill(player, brain.foe_type.number);
         }
     }
 }

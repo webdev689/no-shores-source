@@ -85,11 +85,12 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
 - **The opening, in the patrol zone.** The bake writes where the layout stood the Sunken Gate (the `breach-gate`
   module, area kind `breach`) into the Saltgrass Downs' node file, and its room stands the gate there. A launched player
   joins the zone with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's company.
-  One company holds the gate at a time: **the Waking**. Its three moorings held at once by its living players fill
-  the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a Bulwark sent out claims
-  a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two and one
-  more for every two of the company's living holders, six at most, each growth's foes forming under a crown of the
-  Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
+  One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may give
+  Gullwing's find, the Storm-Split Stave ([[Quests]], "Atheric quests"). Its three moorings held at once by its living
+  players fill the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a Bulwark sent
+  out claims a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two
+  and one more for every two of the company's living holders, six at most, each growth's foes forming under a crown of
+  the Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
   mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a navmesh
   baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it ([[Navmesh]]), so
   each comes from its growth to any mooring and the Ravagers climb down off their perches to the company, and each

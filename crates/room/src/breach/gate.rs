@@ -520,6 +520,9 @@ impl Room {
             found.character.keep_paid(vestige);
         }
         found.gear_changed = true;
+        // The Waking won counts toward a quest's step, and then may give a quest's find.
+        self.toward_quests(player, gear::atheric_bounty::Toward::Waking);
+        self.quest_drop(player, gear::atheric_bounty::At::Waking);
     }
 
     /// A player's ask at the gate: whether it is open to their company, for the page to go in; out of reach for one

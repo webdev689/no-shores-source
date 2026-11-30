@@ -308,6 +308,7 @@ impl Room {
         }
         self.verdicts.push((blow.striker, defender, verdict));
         self.atheric_after(blow, defender, &before, &verdict, &after);
+        self.quests_after(blow, how, defender, &verdict, after.dead() && !before.dead());
     }
 
     /// The verdict as a foe's shield leaves it: the shield takes the blow's damage first, weighed by the blow's element

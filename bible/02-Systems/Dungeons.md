@@ -374,7 +374,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   patrol's node file too. While its patrol is locked ([[World Map]], "Seen whole, reached by nodes"), neither its shared
   room nor any run of it takes a player, as the patrol's own room takes none, by an entrance or otherwise.
 - **A run's room** (`Room::dungeon_run`) stands any dungeon for a run at a tier, opened at a minute. The run is fixed
-  as it opens; at Abyss it carries five revives the company shares, and a wipe starts it over ([[Activities]]).
+  as it opens; at Abyss it carries five revives the company shares, and a wipe starts it over ([[Activities]]). A Boss
+  felled at Elite gives its Atheric quest piece to each who shares its kill and gathers it: Factor Odile Coralle the
+  Reefwall's Living Coral, Pearl-Keeper Isolde Varne Deepwatch's Drowned Log; and Tenets cast in an Abyss Playlist's
+  run count toward Deepwatch's last step ([[Quests]], "Atheric quests").
 
 | Run of | Its world seeds from | Levels | End foe | First clear pays | Modifiers | Gated as |
 |---|---|---|---|---|---|---|

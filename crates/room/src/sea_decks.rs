@@ -247,6 +247,14 @@ impl Sea {
                         deck.room.tell_quest(*boarder, &gear::quests::Event::Sea { side, how: "board" });
                     }
                 }
+                // Each boarder who never fell aboard has taken it as an Atheric quest asks: its colours are cut, as
+                // every deck's goals ask.
+                let fallen = deck.room.deck_goals().map(|goals| goals.fallen.clone()).unwrap_or_default();
+                for boarder in
+                    deck.aboard.values().filter(|boarder| !fallen.contains(boarder)).copied().collect::<Vec<_>>()
+                {
+                    deck.room.toward_quests(boarder, gear::atheric_bounty::Toward::Boarded);
+                }
                 self.lay_flotsam(&sank, (2, 1));
                 let when = (self.clock, self.hostiles.difficulty);
                 let joined = crate::ship_power::officers_join(&sank, when, &mut self.harbour.characters);
@@ -362,7 +370,8 @@ pub(crate) fn foe_rank(rank: naval::ranks::Rank) -> ::foes::Rank {
 
 /// A boarder's character as their deck's room holds it, with what only the sea changes while they fight on foot: their
 /// ship, where it lies, its experience, materials, crew and modules, the ships sunk in a fight they sailed in, counted
-/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends. An officer who joined at
+/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends; their Atheric quests are
+/// both copies' together, the deck's counts and the sea's flotsam alike (`Bounties::merge`). An officer who joined at
 /// sea while they fought took the sea's next id, which an item picked up on the deck may hold too: they sign on again,
 /// under an id of this character's.
 pub(crate) fn with_sea_kept(mut character: gear::Character, held: &gear::Character) -> gear::Character {
@@ -370,6 +379,7 @@ pub(crate) fn with_sea_kept(mut character: gear::Character, held: &gear::Charact
     (character.ship_xp, character.materials.ship) = (held.ship_xp, held.materials.ship);
     character.activity.clone_from(&held.activity);
     character.passage.clone_from(&held.passage);
+    character.atheric_bounties.merge(&held.atheric_bounties);
     let joined: Vec<_> =
         held.crew.officers.values().filter(|each| !character.crew.officers.contains_key(&each.id)).cloned().collect();
     character.crew.clone_from(&held.crew);
