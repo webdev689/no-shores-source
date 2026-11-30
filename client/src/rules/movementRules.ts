@@ -1,3 +1,5 @@
+import { BrokenCourse, type LaidBox } from './brokenCourse.ts';
+
 /** A block: its footprint (x east, y south, metres), its top, and its underside: at or below the ground for a block
  *  from the ground up, over it for a floor, a bridge or a roof a body walks under. */
 export interface Block {
@@ -70,8 +72,12 @@ export interface MovementRules {
   readonly tickSeconds: number;
   /** A body standing at (x, y): at 0 m, or on the ground of a window of the land once one is set. */
   standing(x: number, y: number): Body;
-  /** Keeps these blocks as the course every later step moves on. */
+  /** Keeps these blocks as the course every later step moves on, less what lies broken (`setBroken`). */
   setCourse(blocks: readonly Block[]): void;
+  /** Keeps a patrol's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
+  setBreakables?(sets: readonly (readonly LaidBox[])[]): void;
+  /** Takes the room's snapshot's bits of what a hit broke, every later step on the course without their boxes. */
+  setBroken?(bits: readonly number[]): void;
   /** Stands every later step on a node's window of the land, from its JSON (the land's `window`), the same ground to
    *  the bit as the node's room; null, or anything that is not a window, is open ground at 0 m. Answers whether a
    *  window was set. */
@@ -262,6 +268,14 @@ export async function startMovementRules(moduleBytes: BufferSource): Promise<Mov
     const numbers = view();
     return bodyOf(Array.from({ length: tuning.body_floats }, (unused, index) => numbers.getFloat64(index * 8, true)));
   };
+  const course = new BrokenCourse((blocks) => {
+    const floats = blockFloats(blocks);
+    const address = exports.reserve(floats.length * 8);
+    const numbers = new DataView(exports.memory.buffer, address, floats.length * 8);
+    floats.forEach((value, index) => numbers.setFloat64(index * 8, value, true));
+    exports.movement_set_course(address, floats.length * 8);
+    exports.release(address, floats.length * 8);
+  });
   return {
     tickSeconds: tuning.tick_seconds,
     standing: (x, y) => {
@@ -269,14 +283,9 @@ export async function startMovementRules(moduleBytes: BufferSource): Promise<Mov
       exports.movement_standing(exchange, tuning.step_floats * 8);
       return readBody();
     },
-    setCourse: (blocks) => {
-      const floats = blockFloats(blocks);
-      const address = exports.reserve(floats.length * 8);
-      const numbers = new DataView(exports.memory.buffer, address, floats.length * 8);
-      floats.forEach((value, index) => numbers.setFloat64(index * 8, value, true));
-      exports.movement_set_course(address, floats.length * 8);
-      exports.release(address, floats.length * 8);
-    },
+    setCourse: (blocks) => course.setCourse(blocks),
+    setBreakables: (sets) => course.setBreakables(sets),
+    setBroken: (bits) => course.setBroken(bits),
     setGround: (windowJson) => {
       const bytes = new TextEncoder().encode(windowJson ?? '');
       const address = exports.reserve(bytes.length);

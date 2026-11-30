@@ -296,7 +296,7 @@ function fallingWall(
 
 /** A smashed prop at `fallen` of its smash (1 settled): its planks (wood) or shards (clay), in its own picture, thrown
  *  a little up and out of its box and falling to lie flat within about a metre of its foot. */
-function smashedProp(
+export function smashedProp(
   mesh: MeshBuilder,
   picture: Picture,
   solid: Box,

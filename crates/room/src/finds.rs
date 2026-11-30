@@ -277,6 +277,8 @@ impl Room {
                 }
             }
             if self.finds.searchable_until <= self.clock {
+                // A patrol's breakables stand again with its containers.
+                self.mend_breakables();
                 self.draw_searchable();
                 changed = true;
             }

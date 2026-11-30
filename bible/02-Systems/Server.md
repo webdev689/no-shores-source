@@ -187,6 +187,13 @@ on Cloudflare.
   facing, 1 for a vault's chest), the containers, eight each (number, box, foot, top, model), the number of the last
   find the room paid them for (`opened`), and in a dungeon how many of its chests they have opened of all it stands
   (`chests_opened`, `chests_total`; `Room::chests_counted`).
+- **What breaks in a patrol** ([[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]];
+  [[Layouts]], "Breakables"): its room lays the node file's `breakables` (each its kind, its box and the boxes of
+  `boxes` it is; from a page playing alone, its layout's, kept as the bake keeps them), every one standing, numbered as
+  the layout lists them. A player's hit breaks one as a dungeon's: its boxes leave the room's course, its grid laid
+  again once, every player is told (`Broke`), and it drops as a dungeon's does; the snapshot's `broken` carries a bit
+  each. All stand again with the containers, every 10 minutes, each once no living body stands in its box, their boxes
+  back in the course.
 - **A patrol's dungeon** has a room of its own ([[Dungeons]], "In the rooms"), opened from its patrol's node file:
   its floor, its one spawn at the way in, a body standing there facing into the room, and the patrol's island band
   for its garrison's levels. The Grey Tithe's dungeon garrison stands where the Forge puts foes ([[Enemies]]). Beside

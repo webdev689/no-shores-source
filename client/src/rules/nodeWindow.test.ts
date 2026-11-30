@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { type LandRules, startLand } from './landRules.ts';
 import { type Body, type Controls, floatsOf, type MovementRules, startMovementRules } from './movementRules.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
+import { builders } from '../../../server/landForTests.ts';
 
 /** A rect of the world: west, north, east and south, metres. */
 type Rect = readonly [number, number, number, number];
@@ -81,26 +82,6 @@ const RUNS: readonly {
     script: [[600, 1, 0, OVER_A_WHALEBACK.bearing, true, false]],
   },
 ];
-
-/** The RMB index and the layouts' builders as the land's worker is given them (terrain/landTexts.ts), from the
- *  repository's files: continent 1's zones are laid out with them, the rainforest's here without. */
-async function builders(): Promise<{ rmbText: string; buildersText: string }> {
-  const rmbText = await content('rmb/index.json');
-  const index = JSON.parse(rmbText) as { blocks: readonly (readonly [string, string, ...unknown[]])[] };
-  const files = [...new Set(index.blocks.map((row) => row[1]))].sort();
-  const forged = (name: string) => readFile(new URL(`../../../content/forged/${name}`, import.meta.url), 'utf8');
-  const [blockFiles, buildings, props, parts, briefs, regions] = await Promise.all([
-    Promise.all(files.map((file) => content(`rmb/${file}`))),
-    forged('buildings.json'),
-    forged('props.json'),
-    forged('parts.json'),
-    content('briefs.json'),
-    content('regions.json'),
-  ]);
-  const tables = `{"buildings":${buildings},"props":${props},"parts":${parts}}`;
-  const buildersText = `"rmbBlocks":[${blockFiles.join(',')}],"forged":${tables},"briefs":${briefs},"regions":${regions}`;
-  return { rmbText, buildersText };
-}
 
 /** FNV-1a over each number's little-endian bits, body after body, as the movement crate takes it. */
 function fingerprint(bodies: readonly Body[]): string {

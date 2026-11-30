@@ -117,3 +117,25 @@ fn every_block_a_plan_could_meet_is_answered_once() {
     }
     assert_eq!(grid.near_area(f64::NAN, 0.0, 1.0, 1.0).count(), list.len(), "a plan not finite reads every block");
 }
+
+#[test]
+fn an_exchange_takes_out_the_blocks_named_and_stands_the_others_after_the_rest_on_a_grid_laid_again() {
+    let mut numbers = Numbers(11);
+    let list = scattered(&mut numbers);
+    let mut grid = Blocks::new(list.clone());
+    let gone = [list[3], list[40], Block { min_x: 900.0, ..list[0] }];
+    assert_eq!(grid.exchange(&gone, &[]), 2, "the two the course holds, not the one it does not");
+    let kept: Vec<Block> = list.iter().copied().filter(|block| *block != list[3] && *block != list[40]).collect();
+    assert_eq!(grid.all(), kept.as_slice(), "the rest in their order");
+    let inside = [f64::midpoint(list[3].min_x, list[3].max_x), f64::midpoint(list[3].min_y, list[3].max_y)];
+    let fresh = Blocks::new(kept.clone());
+    assert_eq!(room_at(&grid, inside[0], inside[1], 0.0, 1.8), room_at(&fresh, inside[0], inside[1], 0.0, 1.8));
+    assert_eq!(grid.exchange(&[], &[list[3], list[40]]), 0);
+    assert_eq!(&grid.all()[kept.len()..], &[list[3], list[40]], "stood again after the rest");
+    let x = inside[0];
+    let fresh = Blocks::new(grid.all().to_vec());
+    assert_eq!(
+        ground_at(&grid, &Flat, x, inside[1], 9.0).to_bits(),
+        ground_at(&fresh, &Flat, x, inside[1], 9.0).to_bits()
+    );
+}

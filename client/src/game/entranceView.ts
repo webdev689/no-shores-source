@@ -22,7 +22,7 @@ import { propModel } from '../models/props.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { ShadowMap } from '../shadow.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
-import { smallBook, type Wanted } from './dungeonBook.ts';
+import { type SmallBook, smallBook, type Wanted } from './dungeonBook.ts';
 import { ROLE } from './dungeonMesh.ts';
 import { type FacadeLook, layFacade } from './entranceFacades.ts';
 import { doorOf, ENTRANCE_MODELS, type Entrance, type EntranceLook, layModel, standOf } from './entrances.ts';
@@ -93,19 +93,116 @@ function wantedOf(
   ];
 }
 
-type Drawn = {
+/** A small book's pictures made ready for the city's pipelines: painted, and bound with a view of their own. */
+export type BookDrawn = {
   readonly painter: CityPainter;
   readonly group: GPUBindGroup;
   readonly view: GPUBuffer;
-  readonly buffers: readonly GPUBuffer[];
+  readonly buffers: GPUBuffer[];
   readonly tiles: GPUTexture;
   readonly dark: GPUTexture;
+};
+
+/** A mesh laid as the city lays its solids, already in place: one instance at the origin, always drawn. */
+export type MeshDrawn = {
   readonly vertices: GPUBuffer;
   readonly indices: GPUBuffer;
   readonly place: GPUBuffer;
   readonly count: number;
-  readonly origin: readonly [number, number];
 };
+
+/** A buffer of `bytes` for `usage`, written, and kept in `owned` to be let go with them. */
+function bufferOf(gpu: Gpu, owned: GPUBuffer[], bytes: ArrayBuffer | ArrayBufferView, usage: number): GPUBuffer {
+  const size = Math.max(16, Math.ceil(bytes.byteLength / 4) * 4);
+  const made = gpu.device.createBuffer({ size, usage: usage | CITY_BUFFER_USAGE.copyDestination });
+  if (bytes.byteLength) gpu.device.queue.writeBuffer(made, 0, bytes);
+  owned.push(made);
+  return made;
+}
+
+/** A book's pictures painted and bound for the city's pipelines, lighting no pools at night. */
+export function bookDrawn(gpu: Gpu, pipelines: CityPipelines, book: SmallBook): BookDrawn {
+  const { device } = gpu;
+  const buffers: GPUBuffer[] = [];
+  const tiles = device.createTexture({
+    size: [1, 1],
+    format: 'rg8uint',
+    usage: TEXTURE_USAGE.textureBinding | TEXTURE_USAGE.copyDestination,
+  });
+  const painter = new CityPainter(gpu, book, () => undefined);
+  // what is drawn so lights no pools at night: a dark light map, let go with the tiles
+  const dark = darkPoolMap(device);
+  const view = bufferOf(gpu, buffers, new ArrayBuffer(VIEW_BYTES), CITY_BUFFER_USAGE.uniform);
+  const sizes = new Float32Array(PICTURE_LAYERS * 4).fill(64);
+  book.pictures.forEach((picture, layer) => sizes.set([picture.width, picture.height], layer * 4));
+  const group = device.createBindGroup({
+    layout: pipelines.layout,
+    entries: [
+      { binding: 0, resource: { buffer: view } },
+      { binding: 1, resource: { buffer: bufferOf(gpu, buffers, new Float32Array(4), CITY_BUFFER_USAGE.storage) } },
+      { binding: 2, resource: { buffer: bufferOf(gpu, buffers, sizes, CITY_BUFFER_USAGE.storage) } },
+      { binding: 3, resource: painter.view },
+      {
+        binding: 4,
+        resource: device.createSampler({
+          addressModeU: 'repeat',
+          addressModeV: 'repeat',
+          magFilter: 'nearest',
+          minFilter: 'linear',
+          mipmapFilter: 'linear',
+        }),
+      },
+      { binding: 5, resource: tiles.createView() },
+      ...poolBindings(device, dark),
+    ],
+  });
+  return { painter, group, view, buffers, tiles, dark };
+}
+
+/** A model's mesh in `book`'s layers made ready to draw, its buffers kept in `owned`. */
+export function meshDrawn(gpu: Gpu, owned: GPUBuffer[], model: ForgedModel, book: SmallBook): MeshDrawn {
+  const packed = modelBuffers([model], (archive, record) => book.layerOf(archive, record));
+  return {
+    vertices: bufferOf(gpu, owned, packed.vertices, CITY_BUFFER_USAGE.vertex),
+    indices: bufferOf(gpu, owned, packed.indices, CITY_BUFFER_USAGE.index),
+    place: bufferOf(gpu, owned, originInstance(), CITY_BUFFER_USAGE.vertex),
+    count: packed.indices.length,
+  };
+}
+
+/** Writes a drawn book's view terms: the eye from `origin`, and the time. */
+export function termsOf(
+  gpu: Gpu,
+  drawn: BookDrawn,
+  origin: readonly [number, number],
+  fromEye: Float32Array,
+  shot: Shot,
+  time: number,
+): void {
+  const uniforms = new Float32Array(VIEW_BYTES / 4);
+  uniforms.set(fromEye, 0);
+  uniforms.set([shot.eye[0] - origin[0], shot.eye[1] - origin[1], shot.eye[2], time], 16);
+  gpu.device.queue.writeBuffer(drawn.view, 0, uniforms);
+}
+
+/** Draws a mesh with a drawn book's group bound. */
+export function drawMesh(pass: GPURenderPassEncoder, drawn: BookDrawn, mesh: MeshDrawn): void {
+  pass.setBindGroup(0, drawn.group);
+  pass.setVertexBuffer(0, mesh.vertices);
+  pass.setVertexBuffer(1, mesh.place);
+  pass.setIndexBuffer(mesh.indices, 'uint32');
+  pass.drawIndexed(mesh.count);
+}
+
+/** Lets a drawn book go, with every buffer it and its meshes kept. */
+export function releaseBook(drawn: BookDrawn): void {
+  drawn.painter.destroy();
+  drawn.tiles.destroy();
+  drawn.dark.destroy();
+  for (const buffer of drawn.buffers) buffer.destroy();
+}
+
+type Drawn = BookDrawn & { readonly mesh: MeshDrawn; readonly origin: readonly [number, number] };
 
 /** A patrol's entrances, set once its room has said where they stand. */
 export class EntranceView implements Drawer {
@@ -128,114 +225,38 @@ export class EntranceView implements Drawer {
     this.clear();
     const first = entrances[0];
     if (!first) return;
-    const { device } = this.gpu;
     const origin = [first.x, first.y] as const;
     const model = entrancesModel(entrances, props, origin, lookOf, climate);
     const sets = new Set(entrances.flatMap((_entrance, number) => lookOf(number)?.pictures ?? []));
     const book = smallBook(climate, wantedOf(model, entrances, props, sets, climate));
-    const packed = modelBuffers([model], (archive, record) => book.layerOf(archive, record));
-    const buffers: GPUBuffer[] = [];
-    const buffer = (bytes: ArrayBuffer | ArrayBufferView, usage: number) => {
-      const size = Math.max(16, Math.ceil(bytes.byteLength / 4) * 4);
-      const made = device.createBuffer({ size, usage: usage | CITY_BUFFER_USAGE.copyDestination });
-      if (bytes.byteLength) device.queue.writeBuffer(made, 0, bytes);
-      buffers.push(made);
-      return made;
-    };
-    const tiles = device.createTexture({
-      size: [1, 1],
-      format: 'rg8uint',
-      usage: TEXTURE_USAGE.textureBinding | TEXTURE_USAGE.copyDestination,
-    });
-    const painter = new CityPainter(this.gpu, book, () => undefined);
-    // the entrances light no pools at night: a dark light map, let go with the tiles
-    const dark = darkPoolMap(device);
-    const view = buffer(new ArrayBuffer(VIEW_BYTES), CITY_BUFFER_USAGE.uniform);
-    const sizes = new Float32Array(PICTURE_LAYERS * 4).fill(64);
-    book.pictures.forEach((picture, layer) => sizes.set([picture.width, picture.height], layer * 4));
-    const group = device.createBindGroup({
-      layout: this.pipelines.layout,
-      entries: [
-        { binding: 0, resource: { buffer: view } },
-        { binding: 1, resource: { buffer: buffer(new Float32Array(4), CITY_BUFFER_USAGE.storage) } },
-        { binding: 2, resource: { buffer: buffer(sizes, CITY_BUFFER_USAGE.storage) } },
-        { binding: 3, resource: painter.view },
-        {
-          binding: 4,
-          resource: device.createSampler({
-            addressModeU: 'repeat',
-            addressModeV: 'repeat',
-            magFilter: 'nearest',
-            minFilter: 'linear',
-            mipmapFilter: 'linear',
-          }),
-        },
-        { binding: 5, resource: tiles.createView() },
-        ...poolBindings(device, dark),
-      ],
-    });
-    this.drawn = {
-      painter,
-      group,
-      view,
-      buffers,
-      tiles,
-      dark,
-      // Laid as the city lays its solids: already in place, one instance at the origin, always drawn.
-      vertices: buffer(packed.vertices, CITY_BUFFER_USAGE.vertex),
-      indices: buffer(packed.indices, CITY_BUFFER_USAGE.index),
-      place: buffer(originInstance(), CITY_BUFFER_USAGE.vertex),
-      count: packed.indices.length,
-      origin,
-    };
-  }
-
-  /** Writes the view's terms: the eye from the entrances' origin, and the time. */
-  private termsWritten(fromEye: Float32Array, shot: Shot, time: number): Drawn | null {
-    const drawn = this.drawn;
-    if (!drawn) return null;
-    const uniforms = new Float32Array(VIEW_BYTES / 4);
-    uniforms.set(fromEye, 0);
-    uniforms.set([shot.eye[0] - drawn.origin[0], shot.eye[1] - drawn.origin[1], shot.eye[2], time], 16);
-    this.gpu.device.queue.writeBuffer(drawn.view, 0, uniforms);
-    return drawn;
-  }
-
-  private drawWith(pass: GPURenderPassEncoder, drawn: Drawn): void {
-    pass.setBindGroup(0, drawn.group);
-    pass.setVertexBuffer(0, drawn.vertices);
-    pass.setVertexBuffer(1, drawn.place);
-    pass.setIndexBuffer(drawn.indices, 'uint32');
-    pass.drawIndexed(drawn.count);
+    const drawn = bookDrawn(this.gpu, this.pipelines, book);
+    this.drawn = { ...drawn, mesh: meshDrawn(this.gpu, drawn.buffers, model, book), origin };
   }
 
   castInto(pass: GPURenderPassEncoder, fromEye: Float32Array, shot: Shot, time: number, shadow: ShadowMap): void {
-    const drawn = this.termsWritten(fromEye, shot, time);
+    const drawn = this.drawn;
     if (!drawn) return;
+    termsOf(this.gpu, drawn, drawn.origin, fromEye, shot, time);
     pass.setPipeline(this.pipelines.modelsCast);
     pass.setBindGroup(1, shadow.casterGroup(this.pipelines.modelsCast));
-    this.drawWith(pass, drawn);
+    drawMesh(pass, drawn, drawn.mesh);
   }
 
   drawInto(pass: GPURenderPassEncoder, fromEye: Float32Array, shot: Shot, time: number, shadow: ShadowMap): void {
-    const drawn = this.termsWritten(fromEye, shot, time);
+    const drawn = this.drawn;
     if (!drawn) return;
+    termsOf(this.gpu, drawn, drawn.origin, fromEye, shot, time);
     if (painting(drawn.painter)) standIn('entrance pictures');
     pass.setPipeline(this.pipelines.models);
     pass.setBindGroup(1, shadow.receiverGroup(this.pipelines.models));
     // The sky, as the city binds it: the terrain drawn just before leaves groups only its own pipeline can read.
     skyUniformFor(this.gpu.device).bindShared(pass, [2]);
-    this.drawWith(pass, drawn);
+    drawMesh(pass, drawn, drawn.mesh);
   }
 
   /** Stops drawing any entrance and frees what they drew with. */
   clear(): void {
-    const drawn = this.drawn;
-    if (!drawn) return;
-    drawn.painter.destroy();
-    drawn.tiles.destroy();
-    drawn.dark.destroy();
-    for (const buffer of drawn.buffers) buffer.destroy();
+    if (this.drawn) releaseBook(this.drawn);
     this.drawn = null;
   }
 }

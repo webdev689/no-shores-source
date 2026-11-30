@@ -5,17 +5,23 @@ import type { Block } from '../rules/movementRules.ts';
 import type { FootContext } from './foot.ts';
 import type { Rect } from './nodes.ts';
 import type { NodeInfo } from './worldData.ts';
+import type { LaidBreakable } from '../layout/layouts.ts';
 
 /** Cuts a node's window of the land over the rect, and its city's boxes there, and stands the movement rules and the
- *  fight's on them as its room stands its bodies. Answers the boxes and the window's text. */
+ *  fight's on them as its room stands its bodies, a patrol's breakables among them standing until its room's word
+ *  breaks one. Answers the boxes and the window's text. */
 export async function standOn(
   context: Pick<FootContext, 'land' | 'movement'>,
   combat: CombatRules,
   rect: Rect,
+  breakables: readonly LaidBreakable[] = [],
 ): Promise<{ boxes: readonly Block[]; ground: string }> {
   const [ground, boxes] = await Promise.all([context.land.window(rect), context.land.boxes(rect)]);
-  context.movement.setCourse(boxes);
-  combat.setCourse(boxes);
+  const sets = breakables.map((each) => each.boxes);
+  for (const course of [context.movement, combat]) {
+    course.setCourse(boxes);
+    course.setBreakables?.(sets);
+  }
   if (!context.movement.setGround(ground) || !combat.setGround(ground))
     throw new Error('the ground of this place did not load');
   return { boxes, ground };
@@ -47,9 +53,10 @@ export function nodeText(
     holderProps = [],
     landings = [],
     beacons = [],
+    breakables = [],
   } = node;
   const resources = (node.resources ?? []).map((site) => site.at);
   const fought = grounds === 'null' ? '' : `,"grounds":${grounds}`;
-  const finds = `"chests":${JSON.stringify(chests)},"props":${JSON.stringify(holderProps)}`;
+  const finds = `"chests":${JSON.stringify(chests)},"props":${JSON.stringify(holderProps)},"breakables":${JSON.stringify(breakables)}`;
   return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"landings":${JSON.stringify(landings)},"beacons":${JSON.stringify(beacons)},"resources":${JSON.stringify(resources)},"foes":${JSON.stringify(foes)},${finds},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"doors":${JSON.stringify(doors)},"paths":${JSON.stringify(paths)},"ground":${ground}${fought}}`;
 }

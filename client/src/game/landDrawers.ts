@@ -8,6 +8,7 @@ import { cityClimate } from '../city/plan.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
 import { paintOfLayouts } from './groundPaint.ts';
+import { PatrolBreakablesView } from './patrolBreakables.ts';
 import { landSampler, patchArea } from '../nature/ground.ts';
 import { GroundChanges } from '../nature/groundChanges.ts';
 import { MeadowView } from '../nature/meadowView.ts';
@@ -66,11 +67,14 @@ function layoutDrawer(
   release(): void;
 } {
   const view = new CityView(gpu);
+  const breaks = new PatrolBreakablesView(gpu);
   let [tables, coming] = [null as CityTables | null, true];
   let planted = plantedOf([], TILE_M);
   void assets.then((loaded) => (tables = loaded?.tables ?? null)).finally(() => (coming = false));
   const follow = layoutFollower(layouts, LAYOUT_REACH_M, LAYOUT_REGATHER_M, painted, (near) => {
-    const plan = planOfLayouts(near);
+    const plan = planOfLayouts(near, true);
+    if (tables) breaks.set(near, tables, cityClimate(biome ?? undefined));
+    else breaks.clear();
     const whole = () => {
       planted = plantedOf(near, TILE_M);
       rebuilt();
@@ -89,13 +93,23 @@ function layoutDrawer(
       prepare: (shot) => {
         follow([shot.eye[0], shot.eye[1]], tables !== null);
         view.prepare();
+        breaks.prepare(shot);
         // Its tables still coming, or the city of the layouts near the eye still being built: not drawn yet.
         if (coming || view.underWay) standIn('city');
       },
-      castInto: (pass, fromEye, shot, time, shadow) => view.castInto(pass, fromEye, shot, time, shadow),
-      drawInto: (pass, fromEye, shot, time, shadow) => view.drawInto(pass, fromEye, shot, time, shadow),
+      castInto: (pass, fromEye, shot, time, shadow) => {
+        view.castInto(pass, fromEye, shot, time, shadow);
+        breaks.castInto(pass, fromEye, shot, time, shadow);
+      },
+      drawInto: (pass, fromEye, shot, time, shadow) => {
+        view.drawInto(pass, fromEye, shot, time, shadow);
+        breaks.drawInto(pass, fromEye, shot, time, shadow);
+      },
     },
-    release: () => view.clear(),
+    release: () => {
+      view.clear();
+      breaks.clear();
+    },
   };
 }
 
