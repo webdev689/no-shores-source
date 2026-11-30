@@ -1,0 +1,26 @@
+---
+id: 417
+title: "A commit the commit-msg hook refuses leaves its files staged, and the next commit in a batch sweeps them in"
+status: open
+type: workflow-gap
+skill: []
+proposes_skill: []
+target_file: ["bible/03-Code/Toolkit.md"]
+siblings_checked: "checked: observation 0401 covers the width check before a push, not a refused commit in a batch"
+area: "committing"
+date: 2026-11-30
+session_context: "PR #306 audit: six commits made in one Bash call with a helper doing git add then git commit; two first lines were over 100 characters, the hook refused them, and their files went into the following commits; found by git show --stat, split again before pushing."
+parked_until:
+resolved:
+resolution:
+reference: "PR #306, head a9f8cfac"
+commands_verified: "git show --stat <sha>; git checkout <sha> -- <paths> on a detached base, cherry-pick the rest; run"
+---
+
+**Issue:** `git add -- paths && git commit -F -` in a chain: a refused commit leaves the index staged, so the next
+group's commit holds both groups under the wrong message.
+
+**Suggested improvement:** In a batch, chain each commit with `|| { git reset -q; exit 1; }` so a refusal stops the
+batch with the index clean; or check each first line's length before committing (the hook's limit is 100).
+
+**Principle:** A batch of steps that each assume a clean start must stop, and clean up, at the first failure.
