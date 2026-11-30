@@ -171,7 +171,7 @@ pub fn headings_of(layout: &layout::Layout) -> BTreeMap<String, f64> {
     let runs = layout.runs.iter().filter(|run| !named(&run.name));
     let heading = |run: &layout::runs::Run| {
         let toward = run.line.get(1).copied().unwrap_or(run.door);
-        libm::atan2(toward[0] - run.mouth[0], run.mouth[1] - toward[1])
+        layout::pieces::yaw_toward([toward[0] - run.mouth[0], toward[1] - run.mouth[1]]).to_radians()
     };
     runs.map(|run| (run.name.clone(), heading(run))).collect()
 }

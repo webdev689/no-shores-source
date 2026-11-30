@@ -322,6 +322,8 @@ fn every_puzzles_points_stand_on_ground_the_player_walks_to_from_its_place_and_a
             let (east, south) = (point[0] - place.at[0], point[1] - place.at[1]);
             let inward = heading.map(|way| east * libm::sin(way) - south * libm::cos(way));
             assert!(inward.is_none_or(|inward| inward > 0.0), "{}: {name} in from the mouth: {inward:?}", goal.text);
+            // A run's points are authored to stand in it where meant, so none is moved off into the next court.
+            assert!(heading.is_none() || nudged < 1.0, "{}: {name} {nudged:.1} m from where meant", goal.text);
             eprintln!(
                 "{}: {name} {nudged:.1} m from where meant, {:.0} m walk from its place, {rise:.1} m up{}",
                 goal.text,

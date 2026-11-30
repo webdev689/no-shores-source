@@ -13,10 +13,12 @@ city = { path = "../city" }
 dungeon = { path = "../dungeon" }
 land = { path = "../land" }
 layout = { path = "../layout" }
-libm.workspace = true
 world = { path = "../world" }
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+libm.workspace = true
 
 [lints]
 workspace = true

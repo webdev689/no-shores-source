@@ -121,6 +121,8 @@ pub(crate) fn walked_near(
     at: [f64; 2],
     reach: f64,
 ) -> Option<[f64; 3]> {
+    // shortcut: a walk searched per ring point, hundreds where nothing near qualifies; once per step begun, so cheap
+    // enough now; flood the walk from `from` once instead if a step's first tick ever stalls.
     held_where(mesh, floor, at, reach, |point| {
         (point[2] - from[2]).abs() <= POINT_RISE
             && ring.is_none_or(|ring| reach::inside(ring, point[0], point[1]))
