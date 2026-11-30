@@ -194,7 +194,7 @@ export class Foot {
     const rules = await rulesOf(context);
     const module = await context.roomModule;
     let rect = windowRect(node.ring);
-    let { boxes, ground } = await standOn(context, rules.combat, rect);
+    let { boxes, ground } = await standOn(context, rules.combat, rect, node.breakables);
     const arriving = asked === 'relog' ? undefined : asked;
     // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
     const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
@@ -209,7 +209,7 @@ export class Foot {
       const work = async () => {
         if (bounds && bounds.some((value, index) => Math.abs(value - (rect[index] ?? 0)) > 0.5)) {
           rect = [bounds[0] ?? 0, bounds[1] ?? 0, bounds[2] ?? 0, bounds[3] ?? 0];
-          ({ boxes, ground } = await standOn(context, rules.combat, rect));
+          ({ boxes, ground } = await standOn(context, rules.combat, rect, node.breakables));
         }
         const text = nodeText(node, rect, ground, boxes, await context.land.grounds(node.id));
         const link = connection ?? (await openNodeAlone(module, node, text, heard, arriving?.number, seas));
@@ -227,7 +227,7 @@ export class Foot {
     rules: { combat: CombatRules; roster: readonly FoeType[] },
     open: (heard: Heard, session: string | null) => Promise<Opened>,
   ): Promise<Foot> {
-    const { players, heard: hearer, received } = hearing(context.forge);
+    const { players, heard: hearer, received } = hearing(context.forge, context.movement, node);
     const held: Held = { gear: null, alone: null, ...unheard() };
     const online = context.rooms !== null;
     const asked = online ? [] : context.foesAsked;
@@ -267,7 +267,7 @@ export class Foot {
     if (!movement.setHeights(grid) || !rules.combat.setHeights(grid)) throw new Error('the ground did not load');
     const [x, y] = node.spawns[0] ?? node.centre;
     stand(context, x, y, place.facing ?? 0, false);
-    const { players, heard, received } = hearing(context.forge);
+    const { players, heard, received } = hearing(context.forge, context.movement);
     // The place's own holder of the gear, which its room's word fills, is the one the figure is dressed from.
     const held: Held = Object.assign(place.gear ?? { gear: null }, { alone: null }, unheard());
     // Each snapshot is heard as a node's is, so a deck's fallen and their revives show as on land.

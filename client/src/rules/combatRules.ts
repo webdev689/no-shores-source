@@ -1,6 +1,7 @@
 import { PROTOCOL } from '../../../generated/messages/ts/version.ts';
 import { FIGHTER_FLOATS, GLANCE_FLOATS, INTENT_FLOATS } from './fighters.ts';
 import { type Block, blockFloats } from './movementRules.ts';
+import { BrokenCourse, type LaidBox } from './brokenCourse.ts';
 
 /** The address of the room's rules a page serves under `base`. It names the protocol, which hashes the fight's
  *  layouts, so a cache never hands a new page an old `room.wasm`. */
@@ -47,8 +48,10 @@ export interface Fired {
 /** The combat crate's player tick and arms, running in WebAssembly: the same tick, to the bit, the room takes. */
 export interface CombatRules {
   readonly sizes: CombatSizes;
-  /** Keeps these blocks as the course every later prediction moves on. */
+  /** Keeps these blocks as the course every later prediction moves on, less what lies broken (`setBroken`). */
   setCourse(blocks: readonly Block[]): void;
+  /** Keeps a patrol's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
+  setBreakables?(sets: readonly (readonly LaidBox[])[]): void;
   /** Keeps a node's window of the ground (its JSON, as the land's worker cuts it) for every later prediction to stand
    *  on, or open ground with none; false if the text is not ground. */
   setGround(windowJson: string | null): boolean;
@@ -70,7 +73,8 @@ export interface CombatRules {
    *  `tick` with the seals `open` (a bit each), made anew only as a seal or a slab changes; true if it was. */
   setBreach(open: number, tick: number): boolean;
   /** Breaks down in the dungeon predicted on what the snapshot's bits say a hit broke there, and stands the rest
-   *  again (crates/room/src/breakables.rs); false where the ground is no dungeon's. */
+   *  again (crates/room/src/breakables.rs), and in a patrol takes their boxes out of the course; false where the
+   *  ground is no dungeon's. */
   setBroken(bits: readonly number[]): boolean;
   /** Stands every later prediction on the rim round a course laid over the sea, as the sea room holds its bodies
    *  (`Floor::Sea`), made from these blocks by the rules; false if they are not blocks. */
@@ -153,13 +157,16 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
   const sizes: CombatSizes = { fighter: packed & 0xff, intent: (packed >> 8) & 0xff, glance: (packed >> 16) & 0xff };
   checkSizes(sizes);
   const floatBytes = (floats: Float64Array) => new Uint8Array(floats.buffer, floats.byteOffset, floats.byteLength);
+  const course = new BrokenCourse((blocks) => {
+    const floats = new Float64Array(blockFloats(blocks));
+    lend(floatBytes(floats), (address) => exports.fighter_course(address, floats.byteLength));
+  });
   return {
     sizes,
-    setCourse: (blocks) => {
-      const floats = new Float64Array(blockFloats(blocks));
-      lend(floatBytes(floats), (address) => exports.fighter_course(address, floats.byteLength));
-    },
+    setCourse: (blocks) => course.setCourse(blocks),
+    setBreakables: (sets) => course.setBreakables(sets),
     setRim: (blocks) => {
+      course.forget();
       const floats = new Float64Array(blockFloats(blocks));
       return lend(floatBytes(floats), (address) => exports.fighter_rim(address, floats.byteLength)) === 1;
     },
@@ -169,19 +176,26 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
     },
     setRing: (ring) => exports.fighter_ring(ring?.[0] ?? 0, ring?.[1] ?? 0, ring?.[2] ?? 0) === 1,
     setDungeon: (ask) => {
+      course.forget();
       const text = new TextEncoder().encode(JSON.stringify(ask));
       return lend(text, (address) => exports.fighter_dungeon(address, text.length)) === 1;
     },
     setPassage: (ask) => {
+      course.forget();
       const text = new TextEncoder().encode(ask);
       return lend(text, (address) => exports.fighter_passage(address, text.length)) === 1;
     },
     setHeights: (grid) => {
+      course.forget();
       const floats = new Float64Array(grid);
       return lend(floatBytes(floats), (address) => exports.fighter_heights(address, floats.byteLength)) === 1;
     },
-    setBreach: (open, tick) => exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1,
+    setBreach: (open, tick) => {
+      course.forget();
+      return exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1;
+    },
     setBroken: (bits) => {
+      course.setBroken(bits);
       const bytes = Uint8Array.from(bits);
       return lend(bytes, (address) => exports.fighter_broken(address, bytes.length)) === 1;
     },

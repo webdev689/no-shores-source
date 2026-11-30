@@ -11,6 +11,8 @@ import { OtherPlayers, type Others } from '../player/others.ts';
 import { PlacedLoop } from '../player/playerMoves.ts';
 import { type CombatRules, startCombatRules } from '../rules/combatRules.ts';
 import { type FoeType, rosterOf } from '../rules/roster.ts';
+import type { MovementRules } from '../rules/movementRules.ts';
+import { heardBreaks, joinedRoom } from './patrolBreaksHeard.ts';
 
 /** Other players' figures loop a move at this many frames a second where their screen gave no frame. */
 export const OTHERS_FPS = 6;
@@ -45,8 +47,14 @@ export const rosterFor = async (module: Promise<WebAssembly.Module>): Promise<re
   (await rulesOf({ roomModule: module })).roster;
 
 /** Every other player's figure in a room, and what each of its snapshots shows of them and of the player's fight
- *  once `heard.fight` stands: before it there is no own number to tell the player from the others. */
-export function hearing(forge: Cards) {
+ *  once `heard.fight` stands: before it there is no own number to tell the player from the others; and what a hit
+ *  broke, to the page's `movement` too. */
+export function hearing(
+  forge: Cards,
+  movement?: Pick<MovementRules, 'setBroken'>,
+  place?: { readonly id: string; readonly kind: string },
+) {
+  joinedRoom();
   const players = new OtherPlayers({
     place: (dress, x, y, facing) => ({
       id: nextOtherId(),
@@ -64,8 +72,10 @@ export function hearing(forge: Cards) {
   const heard: { fight: Fighting | null } = { fight: null };
   const received = (snapshot: Snapshot) => {
     players.take(snapshot);
-    // What a hit broke in a dungeon, so the inputs replayed on the room's word pass where its bodies pass.
+    // What a hit broke in a dungeon or a patrol, so the inputs replayed on the room's word pass where its bodies pass.
     heard.fight?.rules.setBroken(snapshot.broken ?? []);
+    movement?.setBroken?.(snapshot.broken ?? []);
+    heardBreaks(place, snapshot.broken ?? []);
     heard.fight?.receive(snapshot);
     if (heard.fight) players.seen(snapshot.players, heard.fight.player, forge);
   };

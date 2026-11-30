@@ -73,11 +73,11 @@ function lathe(
   }
 }
 
-/** A pot or an urn standing in its box, in clay. */
-export function standingPot(mesh: MeshBuilder, solid: Box, index: number): void {
+/** A pot or an urn standing in its box, in clay (`picture`, a dungeon's own colour unless given). */
+export function standingPot(mesh: MeshBuilder, solid: Box, index: number, picture: Picture = CLAY): void {
   const [minX, minY, maxX, maxY, bottom, top] = solid;
   const middle = [(minX + maxX) / 2, (minY + maxY) / 2] as const;
-  lathe(mesh, CLAY, [middle, bottom, top - bottom, (maxX - minX) / 2], POT, index * 0.7);
+  lathe(mesh, picture, [middle, bottom, top - bottom, (maxX - minX) / 2], POT, index * 0.7);
 }
 
 /** A barrel standing in its box: its staves in `wood`, its two iron hoops. */

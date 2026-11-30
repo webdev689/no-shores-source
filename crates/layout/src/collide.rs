@@ -119,15 +119,14 @@ pub fn within(boxes: &[Box3], bounds: [f64; 4]) -> impl Iterator<Item = Box3> + 
 #[must_use]
 pub fn boxes_of(layout: &Layout, book: &Book) -> Vec<Box3> {
     // To the centimetre, grown out to it so no box shrinks: thousands of them are written into each node's file.
-    seated_boxes(&layout.seating, &layout.ring, book)
-        .into_iter()
-        .map(|found| {
-            let [west, north, east, south, top, bottom] = found;
-            let (down, up) =
-                (|value: f64| (value * 100.0).floor() / 100.0, |value: f64| (value * 100.0).ceil() / 100.0);
-            [down(west), down(north), up(east), up(south), up(top), down(bottom)]
-        })
-        .collect()
+    seated_boxes(&layout.seating, &layout.ring, book).into_iter().map(to_centimetre).collect()
+}
+
+/// A box to the centimetre, grown out to it so it never shrinks.
+#[must_use]
+pub fn to_centimetre([west, north, east, south, top, bottom]: Box3) -> Box3 {
+    let (down, up) = (|value: f64| (value * 100.0).floor() / 100.0, |value: f64| (value * 100.0).ceil() / 100.0);
+    [down(west), down(north), up(east), up(south), up(top), down(bottom)]
 }
 
 /// Every box of what is seated in a section's ring.

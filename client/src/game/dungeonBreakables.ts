@@ -295,19 +295,22 @@ function fallingWall(
 }
 
 /** A smashed prop at `fallen` of its smash (1 settled): its planks (wood) or shards (clay), in its own picture, thrown
- *  a little up and out of its box and falling to lie flat within about a metre of its foot. */
-function smashedProp(
+ *  a little up and out of its box and falling to lie flat within about a metre of its foot, on the floor (`floorAt`,
+ *  a patrol's ground; its box's bottom unless given). */
+export function smashedProp(
   mesh: MeshBuilder,
   picture: Picture,
   solid: Box,
   index: number,
   kind: number,
   fallen: number,
+  floorAt?: (x: number, y: number) => number,
 ): void {
   const [minX, minY, maxX, maxY, bottom, top] = solid;
   const draw = randomFromSeed(7_919 + index * 13).next;
   const seconds = fallen * CRUMBLE_S;
   const clay = kind === BREAKABLE.clay;
+  const floor = floorAt ?? (() => bottom);
   for (let piece = 0; piece < (clay ? SHARDS : PLANKS); piece += 1) {
     const turn = draw() * Math.PI * 2;
     const speed = 0.3 + draw() * 0.6;
@@ -318,9 +321,18 @@ function smashedProp(
       bottom + (top - bottom) * draw(),
     ];
     const size: Point = clay ? [0.07 + draw() * 0.09, 0.05 + draw() * 0.07, 0.025] : [0.3 + draw() * 0.3, 0.07, 0.025];
-    const lies = bottom + size[2] / 2;
-    // Up and down under gravity, to land where it first comes back to the floor, and lie there.
-    const landS = (lift + Math.sqrt(lift * lift + 2 * GRAVITY * Math.max(0, start[2] - lies))) / GRAVITY;
+    // Up and down under gravity, to land where it first comes back to the floor, and lie there: on the highest floor
+    // its length reaches over, so no end sinks into a slope.
+    const landing = (lies: number) =>
+      (lift + Math.sqrt(lift * lift + 2 * GRAVITY * Math.max(0, start[2] - lies))) / GRAVITY;
+    const reach = size[0] / 2;
+    const liesAt = (flown: number) => {
+      const [x, y] = [start[0] + Math.sin(turn) * speed * flown, start[1] - Math.cos(turn) * speed * flown];
+      const under = [0, reach, -reach].flatMap((east) => [0, reach, -reach].map((south) => floor(x + east, y + south)));
+      return Math.max(...under) + size[2] / 2;
+    };
+    const lies = liesAt(landing(liesAt(landing(floor(start[0], start[1]) + size[2] / 2))));
+    const landS = landing(lies);
     const flying = Math.min(seconds, landS);
     const middle: Point = [
       start[0] + Math.sin(turn) * speed * flying,

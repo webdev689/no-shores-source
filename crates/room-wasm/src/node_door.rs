@@ -58,6 +58,18 @@ pub(crate) struct NodeFile {
     /// In a patrol area with a Breach's gate, where its module stands and its quarter turns.
     #[serde(default)]
     pub(crate) breach: Option<([f64; 3], u8)>,
+    /// In a patrol area, what a player's hit breaks, as its layout lists them.
+    #[serde(default)]
+    pub(crate) breakables: Vec<Breakable>,
+}
+
+/// A patrol's breakable as the layout writes it (`layout::breakables::Breakable`): what it is, its box, and the boxes
+/// of the course it is.
+#[derive(Debug, Deserialize, Clone)]
+pub(crate) struct Breakable {
+    kind: u8,
+    at: [f64; 6],
+    boxes: Vec<[f64; BLOCK_FLOATS]>,
 }
 
 /// Opens a new node's room from its file's text: its bodies stand on its window of the ground among its boxes, its
@@ -97,6 +109,11 @@ pub fn open_node(text: &[u8]) -> bool {
         room.start_patrol(&node.id, u8::try_from(resource).unwrap_or_default(), &node.resources);
         finds_door::lay(&mut room, node.finds);
     }
+    if patrol {
+        let laid: Vec<room::dungeon_ground::breakables::Laid> =
+            node.breakables.into_iter().map(|each| (each.kind, each.at, each.boxes)).collect();
+        room.lay_breakables(&laid);
+    }
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }
@@ -106,3 +123,7 @@ pub fn open_node(text: &[u8]) -> bool {
     keep(Opened::Land { room: Box::new(room), node: Some((node.id, node.bounds)), refusal, sent });
     true
 }
+
+#[cfg(test)]
+#[path = "node_breakables_tests.rs"]
+mod node_breakables_tests;

@@ -826,8 +826,9 @@ as standing none (`readDungeon`).
 - **What smashes** is not baked with the floor: each stands as its own model, built again as one smashes, its planks
   thrown a little up and out of its box to lie flat within about a metre of its foot over 1.5 s, heard as breaking
   wood. A pot or an urn is turned on a lathe in fired clay and shatters into clay shards, heard as stone tumbling; a
-  barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's dust is soft see-through puffs
-  among the fight's marks, thinning to nothing (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The
+  barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's dust is see-through puffs
+  among the fight's marks, each a round pixel picture densest at its middle, fraying cell by cell to nothing
+  (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The
   camera keeps short of a standing wall (`seenBlocks`).
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
