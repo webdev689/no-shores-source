@@ -2,6 +2,9 @@ import type { GlowElement, GlowField, GlowLook } from '../elementGlow.ts';
 import { type Colours, onRamp } from '../forge/compose.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
 import { EMBERS, marksOf, padForEmbers, unmarked } from '../forge/dyeMotion.ts';
+
+/** A glow field's texel no weapon is near (`glowField`): what an embers card's grown field is filled with. */
+const FAR_FIELD = [255, 0, 0, 255];
 import { TRIM_ALPHA, coverSteps, coversOf } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
 import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear } from '../forge/looks.ts';
@@ -429,7 +432,7 @@ export class Cards {
         const made = shown && this.scene.card(shown.pixels, shown.width, shown.height, shown.root);
         const card = made && moves ? { ...made, moves } : made;
         const own = composed?.field;
-        const grownField = own && sparks ? padForEmbers(own.data, own.width, own.height, [0, 0]) : null;
+        const grownField = own && sparks ? padForEmbers(own.data, own.width, own.height, [0, 0], FAR_FIELD) : null;
         const field =
           own && grownField ? { data: grownField.pixels, width: grownField.width, height: grownField.height } : own;
         this.kept.set(

@@ -138,12 +138,20 @@ test('embers rise off it: each spark climbs past the outline, drifting out from 
   // A left-hand column's drifts left; each is born in the picture's upper three fifths.
   const left = lifeOf(Array.from({ length: 20 }, (_unused, step) => step).find((column) => lifeOf(column).length) ?? 0);
   assert.ok((left.at(-1)?.at[0] ?? 0) < (left[0]?.at[0] ?? 0));
-  for (const spark of [...life, ...left]) assert.ok(spark.from[1] >= 0.15 * high && spark.from[1] < 0.75 * high);
-  // Most of a column's two sparks spark.
+  const figure = high - EMBER_PAD.top;
+  for (const spark of [...life, ...left]) {
+    const below = spark.from[1] - EMBER_PAD.top;
+    assert.ok(below >= Math.floor(0.15 * figure) && below < 0.75 * figure, 'in the figure, never the pad');
+  }
+  // Most columns' first sparks spark, and their second.
   const sparking = Array.from({ length: 400 }, (_unused, column) =>
     Array.from({ length: 20 }, (_none, frame) => sparkAt(column, 0, wide, high, frame / 10)).some((spark) => spark),
   ).filter(Boolean).length;
   assert.ok(sparking > 330 && sparking < 390, `${sparking} of 400 columns`);
+  const second = Array.from({ length: 400 }, (_unused, column) =>
+    Array.from({ length: 20 }, (_none, frame) => sparkAt(column, 1, wide, high, frame / 10)).some((spark) => spark),
+  ).filter(Boolean).length;
+  assert.ok(second > 330 && second < 390, `${second} of 400 columns' second`);
   assert.equal(DYE_WRAP_S % EMBER_S, 0, 'whole over the wrap');
 });
 
@@ -155,4 +163,7 @@ test('a picture an embers dye lies on is grown clear above and at its sides, its
   const place = (EMBER_PAD.top * grown.width + EMBER_PAD.side) * 4;
   assert.deepEqual([...grown.pixels.subarray(place, place + 4)], [1, 2, 3, 255]);
   assert.equal(grown.pixels.filter((value) => value > 0).length, 4);
+  // A glow field's pad reads as far from the weapon, never as touching it.
+  const field = padForEmbers(Uint8Array.from([0, 0, 0, 255]), 1, 1, [0, 0], [255, 0, 0, 255]);
+  assert.deepEqual([...field.pixels.subarray(0, 4)], [255, 0, 0, 255]);
 });

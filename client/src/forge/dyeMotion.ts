@@ -108,8 +108,8 @@ export const shadowDrift = (time: number): readonly [number, number] => [
 
 /** Where the spark `lane` (0 or 1) of a picture's `column` is at `time`, in a picture `wide` by `high` texels: its
  *  texel, its age's stage (0 young, 1 burning, 2 dying) and the texel it rose from, or null while it rests. It is born
- *  in the upper three fifths of the picture, rises and drifts out from the middle; it shows only where it rose from a
- *  texel the embers mark. */
+ *  in the upper three fifths of the figure below the pad, rises and drifts out from the middle; it shows only where it
+ *  rose from a texel the embers mark. */
 export function sparkAt(
   column: number,
   lane: number,
@@ -125,21 +125,26 @@ export function sparkAt(
   const share = age / EMBER_LIFE;
   const rise = Math.floor(share * EMBER_RISE);
   const out = (column * 2 >= wide ? 1 : -1) * Math.floor(share * (EMBER_DRIFT + 1));
-  const origin = Math.floor((0.15 + 0.6 * dyeHash(seed * 7919 + Math.floor(lap) * 31 + 5)) * high);
+  // Born in the figure's upper three fifths, measured below the pad its picture is grown by.
+  const born = 0.15 + 0.6 * dyeHash(seed * 7919 + Math.floor(lap) * 31 + 5);
+  const origin = EMBER_PAD.top + Math.floor(born * (high - EMBER_PAD.top));
   const stage = share < 0.3 ? 0 : share < 0.65 ? 1 : 2;
   return { at: [column + out, origin - rise], stage, from: [column, origin] };
 }
 
-/** A picture grown by `EMBER_PAD`'s clear texels, its feet (`root`) moved with it, for one an embers dye lies on. */
+/** A picture grown by `EMBER_PAD`'s clear texels (or `fill`'s, as a glow field's far texels), its feet (`root`) moved
+ *  with it, for one an embers dye lies on. */
 export function padForEmbers(
   pixels: Uint8Array,
   width: number,
   height: number,
   root: readonly [number, number],
+  fill: readonly number[] = [0, 0, 0, 0],
 ): { pixels: Uint8Array; width: number; height: number; root: readonly [number, number] } {
   const { top, side } = EMBER_PAD;
   const [wide, high] = [width + side * 2, height + top];
   const grown = new Uint8Array(wide * high * 4);
+  if (fill.some(Boolean)) for (let texel = 0; texel < grown.length; texel += 4) grown.set(fill, texel);
   for (let row = 0; row < height; row++)
     grown.set(pixels.subarray(row * width * 4, (row + 1) * width * 4), ((row + top) * wide + side) * 4);
   return { pixels: grown, width: wide, height: high, root: [root[0] + side, root[1] + top] };

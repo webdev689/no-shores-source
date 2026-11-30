@@ -7,6 +7,7 @@ import {
   DYE_WRAP_S,
   EMBER_DRIFT,
   EMBER_LIFE,
+  EMBER_PAD,
   EMBER_RISE,
   EMBER_S,
   EMBER_SHARE,
@@ -126,16 +127,16 @@ fn dye_shadow(at: vec2i, time: f32, step: i32, colour: vec4f) -> vec4f {
   // Whole over the clock's wrap: the patches repeat every 960 by 480 texels, as far as the smoke drifts in one.
   let place = vec2f(at) - drift + vec2f(${DYE_WRAP_S * SHADOW_DRIFT[0]}.0, ${DYE_WRAP_S * SHADOW_DRIFT[1]}.0);
   let smoke = 0.7 * dye_noise(place, 16.0, vec2u(60u, 30u)) + 0.3 * dye_noise(place, 8.0, vec2u(120u, 60u));
-  if (smoke > 0.56) { return vec4f(dye_ramp(3u, step / 6), colour.w); }
+  if (smoke > 0.62) { return vec4f(dye_ramp(3u, step / 6), colour.w); }
   let cell = vec2u(at) % 4u;
   let order = (DYE_ORDER[cell.y * 4u + cell.x] + 0.5) / 16.0;
-  if (smoke > 0.46 && order < (smoke - 0.46) / 0.1) { return vec4f(dye_ramp(3u, step - 6), colour.w); }
+  if (smoke > 0.53 && order < (smoke - 0.53) / 0.09) { return vec4f(dye_ramp(3u, step - 6), colour.w); }
   return colour;
 }
 
 // The spark that stands at 'at' this moment, if any: the texel it rose from (in the picture, 'size' texels) and its
 // stage, young, burning or dying; x below 0 for none. Each column has two sparks on loops of their own, born in the
-// picture's upper three fifths, rising and drifting out from its middle, a dying texel trailing under a young one.
+// figure's upper three fifths below the pad, rising and drifting out from its middle, a dying texel trailing under a young one.
 fn dye_spark(at: vec2i, size: vec2i, time: f32) -> vec3i {
   for (var back = -${EMBER_DRIFT}; back <= ${EMBER_DRIFT}; back++) {
     let column = at.x - back;
@@ -153,7 +154,7 @@ fn dye_spark(at: vec2i, size: vec2i, time: f32) -> vec3i {
       if (out * i32(floor(share * ${EMBER_DRIFT + 1}.0)) != back) { continue; }
       let rise = i32(floor(share * ${EMBER_RISE}.0));
       let born = 0.15 + 0.6 * dye_hash(seed * 7919u + u32(floor(lap)) * 31u + 5u);
-      let origin = i32(floor(born * f32(size.y)));
+      let origin = ${EMBER_PAD.top} + i32(floor(born * f32(size.y - ${EMBER_PAD.top})));
       let stage = select(select(2, 1, share < 0.65), 0, share < 0.3);
       if (origin - rise == at.y) { return vec3i(column, origin, stage); }
       if (origin - rise + 1 == at.y && rise > 0 && stage == 0) { return vec3i(column, origin, 2); }
