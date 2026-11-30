@@ -16,8 +16,14 @@ the owner answered:
 > "Much much better. Add the rule and while we're at it do a comprehensive pass on all dialouge and lore once youre
 > done with everything"
 
+Asked whether the pass also covers the flavour text players read under each piece of gear, emblem, ship dressing and
+triumph, or only what characters say and the lore books, the owner chose:
+
+> "Include flavour text"
+
 ## What it settles
 
 - **The [[Dialogue]] rule gains a rule**: no line reads as if AI wrote it; no quip in every line and no tidy list of
   three.
-- **Every line of dialogue and lore gets a pass against it**, once the first mission's build is done.
+- **Every line of dialogue and lore gets a pass against it**, once the first mission's build is done, the flavour
+  text on gear, emblems, ship dressing and triumphs with them.

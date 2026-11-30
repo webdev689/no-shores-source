@@ -25,7 +25,7 @@
     { "id": "bleached", "part": "canvas", "name": "Bleached", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#f2eee3", "words": "Washed white and dried in the sun." },
     { "id": "tanbark", "part": "canvas", "name": "Tanbark", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#b98c5a", "words": "Soaked in bark to keep the rot off." },
     { "id": "red_ochre", "part": "canvas", "name": "Red Ochre", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#a24a32", "words": "Fishermen's sails, the colour of rust." },
-    { "id": "deep_blue", "part": "canvas", "name": "Deep Blue", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#3a557c", "words": "Hard to see against the water. Easy against the sky." },
+    { "id": "deep_blue", "part": "canvas", "name": "Deep Blue", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#3a557c", "words": "Hard to see against the water, though it shows against the sky." },
     { "id": "kelp_canvas", "part": "canvas", "name": "Kelp Canvas", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#5f7c58", "words": "Dyed in the green of the shallows." },
     { "id": "night_canvas", "part": "canvas", "name": "Night Canvas", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 10 }, "colour": "#2c2a28", "words": "Black canvas on every sail." },
     { "id": "harbour_cloths", "part": "canvas", "name": "Harbour Cloths", "rarity": "legendary", "source": { "kind": "sold", "aurem": 5000, "level": 15 }, "colour": "#f0ebdf", "ink": "#2f5d9a", "device": "cloths", "words": "White and blue cloths sewn turn about." },
@@ -36,7 +36,7 @@
 
     { "id": "overlook_flag", "part": "flag", "name": "Overlook Blue", "rarity": "normal", "source": { "kind": "start" }, "colour": "#2f5d9a", "words": "Overlook's plain blue." },
     { "id": "harbour_cross", "part": "flag", "name": "Harbour Cross", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#2f5d9a", "ink": "#efe9dc", "device": "cross", "words": "A white cross on Overlook's blue." },
-    { "id": "red_saltire", "part": "flag", "name": "Red Saltire", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#efe9dc", "ink": "#9d2b22", "device": "saltire", "words": "Seen a long way off, which is the idea." },
+    { "id": "red_saltire", "part": "flag", "name": "Red Saltire", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#efe9dc", "ink": "#9d2b22", "device": "saltire", "words": "Meant to be seen a long way off." },
     { "id": "barred", "part": "flag", "name": "Barred", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#1f1d1b", "ink": "#efe9dc", "device": "bar", "words": "Black, with a white bar across it." },
     { "id": "quartered", "part": "flag", "name": "Quartered", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#3b6b47", "ink": "#efe9dc", "device": "quarters", "words": "Green and white, in four." },
     { "id": "gilt_border", "part": "flag", "name": "Gilt Border", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#24426d", "ink": "#d4ae55", "device": "border", "words": "Blue, edged in gold thread." },
