@@ -95,10 +95,18 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   and the unique pieces found by id (`content/decor/unique.json`), never a count. The gear message carries both
   (`furniture`, each catalogue piece's count in its order; `uniques`, the places of those found), for the
   Cabinetmaker's screen and the Compendium; a dwelling's host tells the placer the same in its purse.
-  `Character::find_unique(id)` keeps a unique piece found and answers whether it was new: the factions' packages,
-  the hard content, the Breaches, world drops and the hidden vaults are to call it, none yet. A find of furniture is
-  one ordinary piece as fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`, which
-  nothing calls. The unique pieces have no models of their own yet: one is drawn by the placer's stand-in.
+  `Character::find_unique(id)` keeps a unique piece found and answers whether it was new.
+- **Where a unique piece is found** ([[Unique Furniture as Claude Drafts It]], "How each source gives"). Each
+  source gives its own pieces, one not yet found, the first of them in `unique.json`'s order, and none once all are
+  found (`Character::earn_unique`, rolled on `Purpose::Furniture` with the source's number added): a faction's
+  package 1 in 4 ([[Factions]]); an Elite Dungeon won 1 in 8, and any dungeon won at Abyss 1 in 4 instead, once a run
+  for each account as it counts toward the triumphs ([[Dungeons]]); a public event's chest, the raid's among them,
+  1 in 8 ([[Public Events]]); a Breach's last encounter's first clear in a week 1 in 3 ([[Breaches]]); a foe of the
+  Grey Tithe or the Lattice felled in the world (out of every dungeon, Breach and its Waking, off a ship's deck and
+  not in a defence tried again) 1 in 500, or a Miniboss's or a Boss's 1 in 50, to each player who shares its kill, as
+  the islands' emblems drop; and a hidden vault's chest always ([[Dungeons]]). The room sends the gear again at once,
+  so the placer and the Compendium hold it, and the page toasts "Found: Drowned Bell" as it toasts a chapter of the
+  lore (`decor/uniquesFound.ts`, heard with the lore). No source gives an ordinary piece: they are bought.
 - **Homes** ([[Cities]], "Homes"). Each of the hub's eighteen plank doors under its ranges' arcades is a home: 8 m along
   its range and 6 m deep behind its door, one storey (5.2 m) high, plastered over a stone dado, boarded, beamed, its
   door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its

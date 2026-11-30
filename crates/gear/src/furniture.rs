@@ -1,10 +1,10 @@
 //! Furniture a character owns to decorate with: the catalogue's ordinary pieces (`content/decor/catalogue.json`),
-//! bought from the Cabinetmaker in Overlook or found, held on the character by their ids with how many, one taken when
-//! placed in a home or a cabin and given back when taken down; and the unique pieces (`content/decor/unique.json`),
-//! each kept once found, never a count, and placed as many times as its finder likes at no cost. A find of furniture
-//! is one piece of the catalogue as fine as the find's rank or plainer. A space's batch, a home bought or sold, settles
-//! on the character here, all of it or none: the Aurem it pays and gives back, the held pieces it takes and gives, and
-//! the unique pieces it places, never past what may be held.
+//! bought from the Cabinetmaker in Overlook, held on the character by their ids with how many, one taken when placed
+//! in a home or a cabin and given back when taken down; and the unique pieces (`content/decor/unique.json`), each kept
+//! once found, never a count, and placed as many times as its finder likes at no cost, given now and then by the
+//! source the list names (`earn_unique`), each source's pieces in the list's order. A space's batch, a home bought or
+//! sold, settles on the character here, all of it or none: the Aurem it pays and gives back, the held pieces it takes
+//! and gives, and the unique pieces it places, never past what may be held.
 
 use crate::asks::{Done, Here, Refusal};
 use crate::character::{AUREM_MOST, Character};
@@ -62,10 +62,11 @@ pub fn furniture_price(piece: &Piece) -> u32 {
     price.clamp(least, most)
 }
 
-/// A unique piece as the gear reads it: its id.
+/// A unique piece as the gear reads it: its id, and the source that gives it (a key of the list's `sources`).
 #[derive(Debug, Deserialize)]
 pub struct Unique {
     pub id: String,
+    pub source: String,
 }
 
 #[derive(Deserialize)]
@@ -82,15 +83,60 @@ pub fn uniques() -> &'static [Unique] {
     })
 }
 
-/// What a find of furniture of `rank` gives (0 plain, 1 fine, 2 grand): one piece of the catalogue as fine or
-/// plainer, each as likely; none for a catalogue with none so plain.
-#[must_use]
-pub fn furniture_find(rank: u8, dice: &Dice) -> Option<&'static str> {
-    let findable: Vec<&Piece> = catalogue().iter().filter(|piece| piece.rank <= rank).collect();
-    if findable.is_empty() {
-        return None;
+/// How likely each source is to give one of its unique pieces not yet found, Claude's calls (bible "Unique Furniture
+/// as Claude Drafts It"): a faction's package, an Elite Dungeon's clear, a dungeon's clear at Abyss, a public event's
+/// chest (the raid's among them), a Breach's last encounter's first clear in a week, and a foe of the Grey Tithe or
+/// the Lattice felled in the world (a lesser foe's, then a Miniboss's or a Boss's, as the islands' emblems are). A
+/// hidden vault's chest always gives one.
+pub const PACKAGE_UNIQUE: f64 = 1.0 / 4.0;
+pub const ELITE_UNIQUE: f64 = 1.0 / 8.0;
+pub const ABYSS_UNIQUE: f64 = 1.0 / 4.0;
+pub const EVENT_UNIQUE: f64 = 1.0 / 8.0;
+pub const BREACH_UNIQUE: f64 = 1.0 / 3.0;
+pub const WORLD_UNIQUE: (f64, f64) = (1.0 / 500.0, 1.0 / 50.0);
+
+/// The sources' keys in `content/decor/unique.json`, and the roll each source rolls on (`Purpose::Furniture`, its
+/// number added).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UniqueSource {
+    /// A faction's package, by the faction's key.
+    Faction(&'static str),
+    Elite,
+    Abyss,
+    Public,
+    Breach,
+    World,
+    HiddenVault,
+}
+
+impl UniqueSource {
+    /// Its key in the list's `sources`.
+    #[must_use]
+    pub const fn key(self) -> &'static str {
+        match self {
+            UniqueSource::Faction(key) => key,
+            UniqueSource::Elite => "elite",
+            UniqueSource::Abyss => "abyss",
+            UniqueSource::Public => "public",
+            UniqueSource::Breach => "breach",
+            UniqueSource::World => "world",
+            UniqueSource::HiddenVault => "hidden-vault",
+        }
     }
-    findable.get(dice.pick(Purpose::Furniture, 0, findable.len())).map(|piece| piece.id.as_str())
+
+    /// Its roll's number past `Purpose::Furniture`, so no two sources share a roll.
+    #[must_use]
+    pub const fn nth(self) -> u32 {
+        match self {
+            UniqueSource::Faction(_) => 0,
+            UniqueSource::Elite => 1,
+            UniqueSource::Abyss => 2,
+            UniqueSource::Public => 3,
+            UniqueSource::Breach => 4,
+            UniqueSource::World => 5,
+            UniqueSource::HiddenVault => 6,
+        }
+    }
 }
 
 /// Why a settling is refused, as the host reads its number.
@@ -208,12 +254,12 @@ impl Character {
         Ok(None)
     }
 
-    /// A find of furniture of `rank` (`furniture_find`) given to the character, kept as owned: the piece found, or none
-    /// when nothing was found or they keep the most of it already. No chest calls this yet: furniture drops join as
-    /// their own change.
-    pub fn find_furniture(&mut self, rank: u8, dice: &Dice) -> Option<&'static str> {
-        let found = furniture_find(rank, dice)?;
-        self.keep_furniture(found).then_some(found)
+    /// One of `source`'s unique pieces the character has not found, the first of them in the list's order, when the
+    /// dice's roll for it falls under `chance`: the piece's id, found; none once all of its pieces are found.
+    pub fn earn_unique(&mut self, source: UniqueSource, chance: f64, dice: &Dice) -> Option<&'static str> {
+        let unfound = |unique: &&Unique| unique.source == source.key() && !self.uniques.contains(&unique.id);
+        let next = uniques().iter().find(unfound)?;
+        (dice.roll(Purpose::Furniture, source.nth()) < chance && self.find_unique(&next.id)).then_some(next.id.as_str())
     }
 
     /// Settles a space's change on the character, all of it or none: `pay` Aurem taken and `back` given, the owned
@@ -261,4 +307,4 @@ impl Character {
 
 #[cfg(test)]
 #[path = "furniture_tests.rs"]
-mod tests;
+pub(crate) mod tests;

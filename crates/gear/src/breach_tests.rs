@@ -211,3 +211,18 @@ fn a_hard_breach_vestige_opens_to_a_hard_piece_and_a_normal_one_to_a_normal() {
         assert_eq!(item.hard, hard && item.breach, "{item:?}");
     }
 }
+
+#[test]
+fn the_last_encounters_first_clear_in_a_week_now_and_then_gives_a_breach_piece_of_furniture_not_yet_found() {
+    use crate::furniture::{BREACH_UNIQUE, UniqueSource, tests::rolling};
+    let run = |dice: &Dice| {
+        let mut character = Character::starting();
+        for find in 0..=LAST {
+            character.breach_cleared(&DROWNED_VALE, Tier::Normal, WEEK, find, dice);
+        }
+        character.uniques
+    };
+    assert!(run(&rolling(UniqueSource::Breach, BREACH_UNIQUE..1.0)).is_empty(), "a roll over its chance");
+    let found = run(&rolling(UniqueSource::Breach, 0.0..BREACH_UNIQUE));
+    assert_eq!(found.into_iter().collect::<Vec<_>>(), ["drowned-bell"], "the first of the Breach's");
+}
