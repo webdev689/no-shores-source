@@ -311,3 +311,19 @@ test("the look's eye is chosen once and held while he and the player move, only 
   assert.deepEqual(later.eye, first.eye, 'the eye holds');
   assert.notEqual(later.yaw, first.yaw, 'the aim follows him');
 });
+
+test('with the player come in on his own side of the pit, the look still stands in front of him, never behind', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const pit = digOf(layout)!.storeys.find((each) => each.pit)!;
+  const [x, y] = pit.pit!.at;
+  const boss = [x, y - 3, pit.floor] as const;
+  for (const feet of [
+    [x - 2.5, y - 3.5, pit.floor],
+    [x + 2.5, y - 2.5, pit.floor],
+  ] as const) {
+    const { eye } = acrossThePit(OWN, layout, boss, feet);
+    const ahead = (eye[0] - boss[0]) * (feet[0] - boss[0]) + (eye[1] - boss[1]) * (feet[1] - boss[1]);
+    assert.ok(ahead > 0, `the eye at ${eye} sees his front, the player at ${feet}`);
+  }
+});

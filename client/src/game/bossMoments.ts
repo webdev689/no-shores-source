@@ -261,7 +261,13 @@ export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, fee
   );
   // The first clear enough, else the clearest: each scored once, stopping at the first that passes.
   let [eye, most] = [eyeAt(0, LOOK.up), -Infinity];
-  for (const each of tries.filter(across)) {
+  // He wakes turned to the player, so the eye stands on the player's side of him, to frame his face: across the pit
+  // where it can be, else wherever it sees his front.
+  const front = (eye: Point3) =>
+    (eye[0] - boss[0]) * (feet[0] - boss[0]) + (eye[1] - boss[1]) * (feet[1] - boss[1]) > 0;
+  const facing = tries.filter(front);
+  const fair = facing.filter(across);
+  for (const each of fair.length > 0 ? fair : facing) {
     const clearance = clear(each);
     if (clearance > most) [eye, most] = [each, clearance];
     if (clearance > LOOK.clear) break;
