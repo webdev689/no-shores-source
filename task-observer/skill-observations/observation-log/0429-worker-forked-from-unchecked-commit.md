@@ -1,5 +1,5 @@
 ---
-id: 426
+id: 429
 title: "A worker forked from a controller commit that failed `npm run -s types` and a palette test"
 status: open
 type: friction
