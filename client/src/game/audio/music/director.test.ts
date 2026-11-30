@@ -373,7 +373,7 @@ test("a reel's silence lets a boss's fall sting fade with the song, and leaves t
   // His fall said, the orders' reel begins and asks the music to ring out.
   const hushedAt = clock();
   const ducked = ducks.length;
-  frames(hushed(), 16);
+  frames(hushed(false, true), 16);
   assert.ok(sting > 0);
   assert.deepEqual(
     starts.slice(sting).filter((when) => when > hushedAt + 4),
@@ -381,4 +381,8 @@ test("a reel's silence lets a boss's fall sting fade with the song, and leaves t
     'no note of the sting under the reel',
   );
   assert.deepEqual(ducks.slice(ducked), [], 'the ambience left where it stood, for the reel to draw back');
+  // The story's own silence between its beats lets the world's sounds back up, as ever.
+  frames({ ...island, foes: [thule] }, 3);
+  frames(hushed(), 4);
+  assert.equal(ducks.at(-1), 1, "the prologue's silence lets the ambience back");
 });

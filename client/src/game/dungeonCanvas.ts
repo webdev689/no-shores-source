@@ -200,8 +200,6 @@ function hem(
   }
 }
 
-/** Twelve stakes round the pit, each with its rope up to the canvas's edge; the one nearest the slipped corner's rope
- *  slack, lying on the floor from its stake toward the kerb. */
 /** Twelve pegs round the pit, lashed upright against the kerb's outer face where no body walks, each with its rope up
  *  to the canvas's edge; the one nearest the slipped corner's rope slack, hanging in a loop down the kerb's face. */
 function stakes(mesh: MeshBuilder, found: Pit, timber: Picture, rope: Picture): void {

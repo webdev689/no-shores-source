@@ -300,7 +300,7 @@ export class KerraCall {
   /** What the music hears while she comes and speaks: the story's theme, quietly, over the town's own. */
   hearing(): Hearing | null {
     const about = this.phase === 'coming' || this.phase === 'speaking' || (this.welcome?.holding ?? false);
-    return this.voice.reeling ? hushed() : about ? sung('theme', 'tension') : null;
+    return this.voice.reeling ? hushed(false, true) : about ? sung('theme', 'tension') : null;
   }
 
   /** The town's folk heard of `folk`: all while she is not about; every other one, drawn back, while she comes and

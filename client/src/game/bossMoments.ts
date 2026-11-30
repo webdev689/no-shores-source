@@ -88,7 +88,6 @@ export class BossMoments {
   private shown: { readonly boss: Point3; readonly feet: Point3; eye?: Point3 } | null = null;
 
   /** The scenes the boss's moments bring on this frame, in order. */
-  /** The scenes the boss's moments bring on this frame, in order. */
   frame(here: BossHere): readonly string[] {
     const run = here.run ?? here.layout;
     if (run !== null && run !== this.run) this.forget(run);

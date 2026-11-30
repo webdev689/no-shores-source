@@ -205,7 +205,7 @@ export class ReelPlayer {
   /** What the music director hears while a reel plays: its silence, what it played let ring out, as the reel plays
    *  its own score. */
   hearing(): Hearing | null {
-    return this.playing ? hushed() : null;
+    return this.playing ? hushed(false, true) : null;
   }
 
   /** Where the reel's scene stands, null while none plays. */

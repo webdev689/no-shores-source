@@ -334,9 +334,6 @@ const cellAtOf = (layout: DungeonLayout, x: number, y: number) =>
   Math.floor(y / layout.cell) * layout.columns + Math.floor(x / layout.cell);
 
 /** The pit in the dig's chamber, the end room, on its storey: on the cells the rules dig it on and keep solid
- *  (`MissionLaid.pit`), the ledgers on its side away from the portal; none on any other storey, or where the rules
- *  dug none. */
-/** The pit in the dig's chamber, the end room, on its storey: on the cells the rules dig it on and keep solid
  *  (`MissionLaid.pit`), the ledgers in the chamber's corner where no body walks; none on any other storey, or where
  *  the rules dug none. */
 function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
@@ -373,9 +370,9 @@ function pitOf(whole: DungeonLayout, plane: StoreyPlane): Pit | null {
 /** Where the ledgers stand in the chamber's corner, from its walls (m): the stacked crates this far off both, the
  *  long crate this far off the east or west wall and along it, the lectern along the north or south wall and off it,
  *  and the lantern's post this far off both, in the corner itself. */
+const LEDGERS = { stack: 0.68, off: 0.5, long: 1.75, lectern: 1.75, lecternOff: 0.35, post: 0.1 } as const;
 /** How near two corners' distances to their nearest openings count as the same (m). */
 const TIE_M = 0.25;
-const LEDGERS = { stack: 0.68, off: 0.5, long: 1.75, lectern: 1.75, lecternOff: 0.35, post: 0.1 } as const;
 
 /** The chamber's corner where no body walks: of the end room's four, the one farthest from its nearest opening (a
  *  doorway's mouth or the portal), and of two as far (within `TIE_M`), the one farther from the portal; its point,

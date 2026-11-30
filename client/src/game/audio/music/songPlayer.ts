@@ -463,7 +463,6 @@ export class SongPlayer {
     return made.input;
   }
 
-  /** Builds one note and schedules it. */
   /** Whether a note's voice holds it as long as it is written, rather than striking it and letting it die away. */
   private held(note: Note): boolean {
     const track = this.tracks[note.channel];
@@ -474,6 +473,7 @@ export class SongPlayer {
     return (sustain ?? 0) >= HELD_SUSTAIN;
   }
 
+  /** Builds one note and schedules it. */
   private voice(note: Note, when: number, seconds: number): void {
     const amp = velocityGain(note.velocity);
     if (amp <= 0) return;

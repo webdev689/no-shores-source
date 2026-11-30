@@ -344,9 +344,9 @@ export class MusicDirector {
     const story = verdict.cue.kind === 'story' ? verdict.cue.song : null;
     const once = calm || (story !== null && ONCE.has(story));
     this.follow(next, roles, whole ? themeUnder(social ? nearBand : 0) : MOOD_LEVEL[verdict.mood], now, !once);
-    // A story's silence (a reel playing) lets a sting ring out with the song, and leaves the ambience where it stands
-    // for the reel, which draws the world's sounds back itself.
-    if (hearing.story?.kind === 'silence') return this.ringOut(now);
+    // A reel's silence lets a sting ring out with the song, and leaves the ambience where it stands for the reel,
+    // which draws the world's sounds back itself.
+    if (hearing.story?.kind === 'silence' && hearing.story.reel) return this.ringOut(now);
     // The story's songs leave its sea and storm heard under them, as the social space's theme leaves the harbour.
     const under = !next ? 1 : whole || story ? SOCIAL_DUCK : MOOD_DUCK[verdict.mood];
     // A sting is music too: the ambience stays lowered under it.
