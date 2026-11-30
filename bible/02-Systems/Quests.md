@@ -23,6 +23,7 @@ code:
   - crates/room/src/quests.rs#walked_near
   - crates/room/src/quests.rs#set_headings
   - crates/bake/src/sites.rs#headings_of
+  - client/src/layout/layouts.ts#headingsOf
   - crates/gear/src/quest_goals.rs#GoalDef
   - crates/gear/src/quest_lessons.rs#RideAct
   - crates/gear/src/quest_lessons.rs#SailAct
@@ -449,8 +450,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   there. A ward has 700 health (a player's is 100), stands where it is put and fights no one, and only its player is
   sent it. Waves stand 25 to 30 m out. A puzzle's point stands at its bearing and distance from its place's middle: at
   an area, its bearing from north; at a run (a keep, a mine, ...), whose middle is its mouth at the foot of the rock,
-  its bearing from the way straight in (0 straight in, the bake's `headings` in the node's file), so its points stand in
-  the run, not in the rock. It stands only on ground the player walks to from the middle's ground by a walk alone (no
+  its bearing from the way straight in (0 straight in, the bake's `headings` in the node's file, which a page playing
+  alone writes as its layout reads them, `headingsOf`), so its points stand in the run, not in the rock. It stands only on ground the player walks to from the middle's ground by a walk alone (no
   climb, vault, mantle or drop: `walk_length` in [[Navmesh]]), inside the node's section, and within 3 m of the middle's
   ground's height, so never on a roof, a wall's top or up a bank. A point that cannot stand where it is meant moves to
   the nearest ground that can, out to its place's reach; failing that, onto the nearest ground any path reaches from

@@ -1,6 +1,15 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { RUN_REACH_M, findsOf, laidNodes, landingsOf, layoutFollower, type NodeLayout, placesOf } from './layouts.ts';
+import {
+  RUN_REACH_M,
+  findsOf,
+  headingsOf,
+  laidNodes,
+  landingsOf,
+  layoutFollower,
+  type NodeLayout,
+  placesOf,
+} from './layouts.ts';
 
 /** A layout whose section is a 100 m square round a point. */
 function square(id: string, x: number, y: number): NodeLayout {
@@ -125,6 +134,34 @@ test("a laid node's foes' sites are every one it lays, its territories, as the b
     [50, 50],
     [70, 5],
   ]);
+});
+
+test("a run's way in reads from its mouth along its line's first leg, as the bake's headings_of reads it", () => {
+  const run = (name: string, mouth: [number, number], line: [number, number][], door: [number, number]) => ({
+    ...{ name, kind: 'keep' as const, place: 'beyond' as const, mouth, line, beats: [], door },
+  });
+  const laid: NodeLayout = {
+    ...square('saltgrass-downs', 0, 0),
+    areas: [{ kind: 'keep', name: 'Moorhold', at: [10, 10], radius: 40 }],
+    runs: [
+      run(
+        'The Tithe Barns',
+        [40, 5],
+        [
+          [40, 5],
+          [70, 5],
+          [70, 60],
+        ],
+        [70, 90],
+      ),
+      run('The Beacon Stair', [0, 0], [], [0, -30]),
+      run('Moorhold', [60, 10], [], [90, 10]),
+    ],
+  };
+  const headings = headingsOf(laid);
+  assert.deepEqual(Object.keys(headings), ['The Tithe Barns', 'The Beacon Stair'], "an area's name is the area's");
+  assert.ok(Math.abs((headings['The Tithe Barns'] ?? 0) - Math.PI / 2) < 1e-12, 'east, along its first leg');
+  assert.ok(Math.abs(headings['The Beacon Stair'] ?? 1) < 1e-12, 'north, toward its door with no line');
 });
 
 test('a run whose name an area has already is left to the area, as the bake leaves it', () => {
