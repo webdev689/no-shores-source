@@ -1403,6 +1403,7 @@ def main():
     elif args.set == 'beast':
         layers = beastfolk.beast_layers(args.body, classify)
         forge.GRADE.update(beastfolk.grades(args.body))   # each hide onto its race's own colours
+        forge.GRADE[hair.MATERIAL] = hair.GRADE   # a Khajiit's beards and brows, the hair's light on its steps
     elif args.set == 'hair':
         layers = hair.hair_layers(args.body, classify, want_layers)
         RAW['cloth'] = args.ungraded

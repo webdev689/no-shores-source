@@ -27,7 +27,8 @@ from body import coords
 from drape import Drape, Frame, blur, hull_reach, posed_points
 from rig import rest
 
-STYLES = {'male': ('crop', 'shoulder', 'tied'), 'female': ('long', 'short', 'braid', 'tails')}
+STYLES = {'male': ('crop', 'shoulder', 'tied', 'topknot', 'warrior', 'crest'),
+          'female': ('long', 'short', 'braid', 'tails', 'crown', 'bun', 'sidebraid', 'ponytail')}
 MATERIAL = 'hair'
 SHARES = 16
 BAND = tuple(k * 16 + 8 for k in range(SHARES))   # a step's grey, which the game reads its share off
@@ -57,14 +58,50 @@ STYLE = {
                                                  'braid': 1.0, 'kick': 0.025}]},
     'tails': {'cap': (0.007, 0.003), 'tails': [{'z': 1.63, 'at': a, 'length': 0.1, 'girth': (0.028, 0.022),
                                                 'braid': 0.0, 'kick': 0.004} for a in (1.4, -1.4)]},
+    # after Skyrim's. A cap may be shaved (`shave`: a strip over the top, the crown alone, or one side below the
+    # parting), and raised in knots (`knots`: each a dome at a point of the head as built, its radius and height) or in
+    # a braid wound round it (`ring`: its height at the brow and at the back, how high and wide it stands, its twists)
+    'topknot': {'cap': (0.008, 0.003), 'shave': ('crown', 1.72), 'knots': [((0.0, 0.005, 1.775), 0.028, 0.042)]},
+    'warrior': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012},
+                'tails': [{'z': 1.672, 'at': a, 'length': 0.17, 'girth': (0.013, 0.009), 'braid': 1.0, 'kick': 0.008}
+                          for a in (2.35, -2.35)]},
+    'crest': {'cap': (0.045, 0.012), 'shave': ('strip', 0.032)},
+    'crown': {'cap': (0.004, 0.002), 'ring': (1.735, 1.69, 0.022, 0.009, 9)},
+    'bun': {'cap': (0.006, 0.0025), 'knots': [((0.0, 0.062, 1.66), 0.034, 0.048)]},
+    'sidebraid': {'cap': (0.006, 0.0025), 'shave': ('side', 0.025, 1.75),
+                  'tails': [{'z': 1.655, 'at': 0.0, 'length': 0.42, 'girth': (0.017, 0.008), 'braid': 1.0,
+                             'kick': 0.025}]},
+    'ponytail': {'cap': (0.009, 0.003), 'tails': [{'z': 1.755, 'at': 0.0, 'length': 0.27, 'girth': (0.02, 0.009),
+                                                   'braid': 0.0, 'kick': 0.035}]},
 }
+# a style shaved on one side is drawn again shaved on the other (`<layer>_l`), for the views drawn mirrored
+TWINNED = ('sidebraid',)
+# a man's facial hair and every body's brows (`beard_<style>`, `brows_<shape>`), cut from the face's own skin and placed
+# off the head's own nose, as a helm's painted face is: each a band across the face, its sides' reach from the middle
+# and its lower and upper edges each (height over the nose's tip, its rise across, and its rise past a kink), cut in
+# the shader where the face's mesh is too coarse to draw it (`drawn`), and how far out it stands
+EYE = 0.034   # the eyes over the nose's tip (layers.py `painted_face`)
+FACE = {
+    'beard_stubble': {'push': 0.0012, 'shade': 0.65},   # a shadow: on the colour's darker steps
+    'beard_moustache': {'x': (0.0, 0.036), 'lo': (-0.03, 0.0, -1.0, 0.02), 'hi': (-0.007, 0.0, 0.0, 0.0),
+                        'push': 0.005, 'drawn': True},
+    'beard_full': {'push': 0.005, 'chin': 0.007},
+    'brows_thin': {'x': (0.008, 0.054), 'lo': (EYE + 0.012, 0.0, 0.0, 0.0), 'hi': (EYE + 0.022, 0.0, 0.0, 0.0),
+                   'push': 0.003, 'drawn': True},
+    'brows_thick': {'x': (0.008, 0.056), 'lo': (EYE + 0.008, 0.0, 0.0, 0.0), 'hi': (EYE + 0.028, 0.0, 0.0, 0.0),
+                    'push': 0.0035, 'drawn': True},
+    'brows_furrowed': {'x': (0.008, 0.054), 'lo': (EYE + 0.002, 0.3, 0.0, 0.0), 'hi': (EYE + 0.018, 0.3, 0.0, 0.0),
+                       'push': 0.0035, 'drawn': True},
+}
+FACE_LAYERS = {'male': tuple(FACE), 'female': tuple(n for n in FACE if n.startswith('brows_'))}
 EASE = 0.014   # what hangs lies this far clear of the body
 CLOAK = 0.018   # and this much farther over a cloak, which lies a cloth's ease and thickness off what it hangs over
 # each hanging style's layers: its suffix, hung clear of the armour, over a cloak
 VARIANTS = (('', False, False), ('_plated', True, False), ('_cloaked', False, True), ('_plated_cloaked', True, True))
 HANGING = tuple(sorted(s for s, v in STYLE.items() if 'fall' in v or 'tails' in v))
-LAYERS = tuple(sorted(f'hair_{s}{v}' for styles in STYLES.values() for s in styles
-                      for v, _, _ in (VARIANTS if s in HANGING else VARIANTS[:1])))
+LAYERS = tuple(sorted({f'hair_{s}{v}{t}' for styles in STYLES.values() for s in styles
+                       for v, _, _ in (VARIANTS if s in HANGING else VARIANTS[:1])
+                       for t in (('', '_l') if s in TWINNED else ('',))} | set(FACE)))
 ARMOURED = ('pelvis', 'spine', 'chest', 'neck', 'clav_L', 'clav_R')   # the joints carrying what the hair lies over
 NAPE = 0.13   # how far either side of the neck the armour lies under the hair
 STREAK = 0.04   # a streak of the hair's shading across, about three pixels: finer only speckles at a sprite's size
@@ -78,8 +115,9 @@ def materials_():
     return (MATERIAL,)
 
 
-def hair_material():
-    """The hair: a matte grey, streaked along its strands, so its light is never one flat tone."""
+def hair_material(shade=1.0):
+    """The hair: a matte grey, streaked along its strands, so its light is never one flat tone; `shade` darkens it,
+    so it lies on the colour's darker steps."""
     m, b = materials._principled(MATERIAL, (0.5, 0.5, 0.5), 0.0, 0.55, 0.35)
     nt = m.node_tree
     wave = nt.nodes.new('ShaderNodeTexWave')
@@ -88,8 +126,8 @@ def hair_material():
     wave.inputs['Distortion'].default_value = 1.0
     nt.links.new(materials._coords(m, (1.0, 1.0, 1.0)), wave.inputs['Vector'])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (0.16, 0.16, 0.16, 1)
-    ramp.color_ramp.elements[1].color = (0.28, 0.28, 0.28, 1)
+    ramp.color_ramp.elements[0].color = (0.16 * shade, 0.16 * shade, 0.16 * shade, 1)
+    ramp.color_ramp.elements[1].color = (0.28 * shade, 0.28 * shade, 0.28 * shade, 1)
     nt.links.new(wave.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
     return m
@@ -110,6 +148,102 @@ def cap_push(p, crown, edge):
     over = p[:, 2] - np.interp(round_head(p, CRANIUM), *HAIRLINE)
     t = np.clip(over / 0.05, 0.0, 1.0)
     return edge + (crown - edge) * t * t * (3 - 2 * t)
+
+
+def cap_of(p, style, twin=False):
+    """Which points at rest (as built) the cap of `style` covers, and how far out each is pushed: above the hairline
+    less what is shaved, pushed to its crown and raised in its knots and its ring. One side is shaved on the body's
+    right, on its left in the twin."""
+    s = STYLE[style]
+    on, push = hairline(p), cap_push(p, *s['cap'])
+    x = p[:, 0] - CRANIUM[0]
+    kind, *at = s.get('shave', (None,))
+    if kind == 'strip':   # a ridge: rising from the scalp at the strip's edges to its crown down the middle
+        on &= np.abs(x) < at[0]
+        push = s['cap'][1] + (push - s['cap'][1]) * np.clip(1.0 - (x / at[0]) ** 2, 0.0, 1.0)
+    elif kind == 'crown':
+        on &= p[:, 2] > at[0]
+    elif kind == 'side':
+        on &= ~(((x > at[0]) if twin else (x < -at[0])) & (p[:, 2] < at[1]))
+    for centre, r, h in s.get('knots', ()):
+        d = np.linalg.norm(p - np.array(centre), axis=1) / r
+        push = push + h * np.sqrt(np.clip(1.0 - d * d, 0.0, 1.0))
+    if 'ring' in s:
+        brow, back, h, w, twists = s['ring']
+        level = np.interp(p[:, 1], [-0.12, 0.06], [brow, back])   # from the brow back to the crown's back
+        d = (p[:, 2] - level) / w
+        turn = np.arctan2(x, p[:, 1] - CRANIUM[1])
+        push = push + h * np.exp(-d * d) * (0.7 + 0.3 * np.cos(twists * turn) ** 2)
+    return on, push
+
+
+def nose_tip(p, skull):
+    """The head's foremost point down its middle: its nose's tip, or a beast's muzzle's."""
+    ridge = p[skull & (np.abs(p[:, 0]) < 0.006) & (p[:, 2] > 1.58) & (p[:, 2] < 1.72)]
+    return ridge[np.argmin(ridge[:, 1])]
+
+
+def edge(e, x):
+    """A band's edge over the nose's tip at `x` across: its height, its rise across, and its rise past its kink."""
+    a, rise, kink, at = e
+    return a + rise * x + kink * np.maximum(0.0, x - at)
+
+
+def face_of(p, skull, name, eye=EYE):
+    """Which of the head's points (`skull` marks the skull's) a beard or brow covers, and how far out each is pushed:
+    a band's own reach, a little more where the shader cuts its outline, or a beard's jaw, cheeks and chin forward of
+    the ears and under the nose, rising toward the ears; a full beard stands out farthest at the chin."""
+    f = FACE[name]
+    tip = nose_tip(p, skull)
+    x, y, z = np.abs(p[:, 0] - tip[0]), p[:, 1] - tip[1], p[:, 2] - tip[2]
+    if 'lo' in f:
+        lift = eye - EYE
+        more = 0.012 if f.get('drawn') else 0.0
+        on = (skull & (y < 0.08) & (x > f['x'][0] - more) & (x < f['x'][1] + more)
+              & (z > edge(f['lo'], x) + lift - more) & (z < edge(f['hi'], x) + lift + more))
+        return on, np.full(len(p), f['push'])
+    on = skull & (y < 0.11) & (z < -0.006 + 0.3 * np.clip(x - 0.022, 0.0, None))
+    chin = np.exp(-((x / 0.03) ** 2 + ((z + 0.065) / 0.025) ** 2))
+    return on, f['push'] + f.get('chin', 0.0) * chin
+
+
+def face_material(name, tip, eye=EYE):
+    """The hair's material for a beard or brow whose band the shader cuts: drawn inside the band, laid off `tip` (the
+    nose's tip in the mesh's rest place), clear elsewhere."""
+    f = FACE[name]
+    m = hair_material()
+    nt = m.node_tree
+    L = nt.links
+    xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+    L.new(materials._rest(nt), xyz.inputs[0])
+
+    def op(kind, a, b=0.0):
+        n = nt.nodes.new('ShaderNodeMath')
+        n.operation = kind
+        for i, v in enumerate((a, b)):
+            if isinstance(v, float):
+                n.inputs[i].default_value = v
+            else:
+                L.new(v, n.inputs[i])
+        return n.outputs[0]
+    x = op('ABSOLUTE', op('SUBTRACT', xyz.outputs['X'], float(tip[0])))
+    z = op('SUBTRACT', xyz.outputs['Z'], float(tip[2]))
+
+    def line(e):
+        a, rise, kink, at = e
+        out = op('ADD', op('MULTIPLY', x, float(rise)), float(a + eye - EYE))
+        return op('ADD', out, op('MULTIPLY', op('MAXIMUM', op('SUBTRACT', x, float(at))), float(kink)))
+    inside = op('MULTIPLY', op('GREATER_THAN', x, float(f['x'][0])), op('LESS_THAN', x, float(f['x'][1])))
+    inside = op('MULTIPLY', inside, op('GREATER_THAN', op('SUBTRACT', z, line(f['lo'])), 0.0))
+    inside = op('MULTIPLY', inside, op('LESS_THAN', op('SUBTRACT', z, line(f['hi'])), 0.0))
+    out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+    lit = out.inputs['Surface'].links[0].from_socket
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    L.new(inside, mix.inputs['Fac'])
+    L.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mix.inputs[1])
+    L.new(lit, mix.inputs[2])
+    L.new(mix.outputs[0], out.inputs['Surface'])
+    return m
 
 
 def head_reach(points, c, z, way, band=0.014, cone=0.3):
@@ -356,13 +490,13 @@ def hair_layers(body, classify, want=None):
             if not hasattr(self, 'caps'):
                 self.M[MATERIAL] = hair_material()
                 b = self.skins[0]
-                above = hairline(b.rest)
                 self.caps = {}
                 for style in STYLES[body]:
-                    crown, edge = STYLE[style]['cap']
-                    cap = b.shell(f'hair_{style}', self.M[MATERIAL], above, cap_push(b.rest, crown, edge))
-                    self.skins.append(cap)
-                    self.caps[style] = cap
+                    for twin in (False, True) if style in TWINNED else (False,):
+                        on, push = cap_of(b.rest, style, twin)
+                        cap = b.shell(f'hair_{style}{"_l" if twin else ""}', self.M[MATERIAL], on, push)
+                        self.skins.append(cap)
+                        self.caps[style, twin] = cap
             super().shaped()
 
     B = Haired(body)
@@ -373,8 +507,11 @@ def hair_layers(body, classify, want=None):
     out = []
     for style in STYLES[body]:
         s = STYLE[style]
-        for suffix, plated, cloaked in VARIANTS if style in HANGING else VARIANTS[:1]:
-            name = f'hair_{style}{suffix}'
+        ways = [(suffix, plated, cloaked, twin) for suffix, plated, cloaked in
+                (VARIANTS if style in HANGING else VARIANTS[:1]) for twin in
+                ((False, True) if style in TWINNED else (False,))]
+        for suffix, plated, cloaked, twin in ways:
+            name = f'hair_{style}{suffix}{"_l" if twin else ""}'
             if want and name not in want:
                 continue
             if plated and E is None:
@@ -386,7 +523,27 @@ def hair_layers(body, classify, want=None):
                                   s['cap'][0], plated, cloaked))
             if 'tails' in s:
                 hangs.append(Tail(f'{name}_tail', B.M[MATERIAL], skull, c, s['tails'], plated, cloaked))
-            ly = layers.Layer(name, B, [B.caps[style].ob], classify, hangs, over=E if plated else None, dye='hair',
-                              order=ORDER, under=UNDER)
-            out.append(ly)
+            out.append(layers.Layer(name, B, [B.caps[style, twin].ob], classify, hangs, over=E if plated else None,
+                                    dye='hair', order=ORDER, under=UNDER))
+    return out + face_layers(B, body, classify, want=want)
+
+
+def face_layers(fighter, body, classify, race='', want=None):
+    """Each beard and brow `body` wears, cut from `fighter`'s own face as it stands, shaped (a beast's its own:
+    `race`, which names its layers, `beard_full_khajiit`), each a layer in the hair's grey."""
+    import layers
+    b = fighter.skins[0]
+    skull = np.argmax(b.alpha, axis=1) == anatomy.PIECES.index('skull')
+    tip = nose_tip(b.rest, skull)
+    out = []
+    for name in FACE_LAYERS[body]:
+        layer = f'{name}_{race}' if race else name
+        if want and layer not in want:
+            continue
+        f = FACE[name]
+        mat = face_material(name, tip) if f.get('drawn') else hair_material(f.get('shade', 1.0))
+        on, push = face_of(b.rest, skull, name)
+        shell = b.shell(layer, mat, on, push)
+        fighter.skins.append(shell)
+        out.append(layers.Layer(layer, fighter, [shell.ob], classify, dye='hair', order=ORDER, under=UNDER))
     return out
