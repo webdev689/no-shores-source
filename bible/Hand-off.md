@@ -15,7 +15,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #306 A player's feedback, acted on: reach, quest points, bounds, the first lessons, sea speed, fires, guns, looks
 
 ## Built
 
@@ -167,13 +166,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **A player's feedback (#306)**, on the owner's "Make the best and most detailed decisions"
-  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested
-  offline only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's
-  look window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused
-  through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot
-  step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside
-  gilt guns, the beasts' shades and the new hair colours in the storm. Left:
+- **A player's feedback (#306, merged on the owner's yes; its deploys unchecked)**, on the owner's "Make the best and
+  most detailed decisions" ([[A Player's Feedback Is Claude's to Act On, in Full]],
+  [[A Player's Feedback as Claude Acts On It]]): tested offline only, audited by seven independent reviewers and each
+  finding fixed or recorded; the gilt guns and the helm's look window pictured headless. Not seen on a real GPU, played
+  by hand or in a deployed room: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride
+  finished on foot, the wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights'
+  drawn flames, a Frigate's dark lower ports beside gilt guns, the beasts' shades and the new hair colours in the storm.
+  Left:
   - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
     outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
     to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
@@ -193,6 +193,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     reloads; the palette's snap of the made colours is untested (the palette is on R2). `foot.ts` and `footEntries.ts`
     import each other, used only inside functions.
   - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
+  - From the saddle E gets the rider down a step aside first (#308), and the room judges the reach from there: in a
+    rare spot it may refuse what the saddle's prompt offered (unchecked whether any such spot exists).
   - Waiting on the player: where the invisible collision and the textures they meant are.
 - **The legend, the glass and the horse (#308, merged on the owner's yes; its deploys unchecked)**, tested offline
   only, reviewed once and then audited by four read-only reviewers at 745a582, each finding measured with a test that
