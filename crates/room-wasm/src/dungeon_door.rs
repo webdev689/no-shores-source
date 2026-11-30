@@ -314,7 +314,8 @@ pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
 fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
     let ground = room::dungeon_ground::DungeonGround::of_room(laid, unbroken);
     let breakables = ground.iter().flat_map(|ground| ground.breakables());
-    let laid_out = breakables.map(|(kind, at, prop)| prop.map_or_else(|| json!([kind as u8, at]), |prop| json!([kind as u8, at, prop])));
+    let laid_out = breakables
+        .map(|(kind, at, prop)| prop.map_or_else(|| json!([kind as u8, at]), |prop| json!([kind as u8, at, prop])));
     Value::Array(laid_out.collect())
 }
 
