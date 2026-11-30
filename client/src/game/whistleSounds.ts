@@ -1,6 +1,8 @@
 // The whistle for a horse, made from the page's own oscillators (the owner's "Made by the game"): two rising notes, a
 // short one and a longer one with a little warble, heard where its player stands; the player hears their own as it
-// begins, and every other player's as the room shows them whistling.
+// begins, and every other player's within earshot as the room shows them whistling.
+
+import { audioPoint } from '../listener.ts';
 
 /** Where the sounds play: a page's audio context and the node they go into (null: none may sound yet). */
 type Output = { readonly audio: AudioContext; readonly out: AudioNode } | null;
@@ -30,7 +32,7 @@ export function playWhistle({ audio, out }: NonNullable<Output>, place: Point): 
   panner.distanceModel = 'inverse';
   panner.refDistance = NEAR_M;
   panner.maxDistance = MOST_M;
-  [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = [place[0], place[2], place[1]];
+  [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = audioPoint(audio, place);
   panner.connect(out);
   NOTES.forEach((note, index) => {
     const [start, end] = [begin + note.at, begin + note.at + note.seconds];
@@ -68,14 +70,20 @@ export class WhistleSounds {
     this.live = live;
   }
 
-  /** One frame: `own` where the player's own whistle began this frame (null for none), and each other player the room
-   *  shows whistling now with where they stand; nothing sounds while `quiet`. */
-  frame(own: Point | null, others: readonly { readonly id: number; readonly at: Point }[], quiet: boolean): void {
+  /** One frame heard at `ear`: `own` where the player's own whistle began this frame (null for none), and each other
+   *  player the room shows whistling now with where they stand; none farther than `MOST_M`, and nothing while
+   *  `quiet`. */
+  frame(
+    own: Point | null,
+    others: readonly { readonly id: number; readonly at: Point }[],
+    { ear, quiet }: { readonly ear: Point; readonly quiet: boolean },
+  ): void {
     const output = quiet ? null : this.live();
     const now = new Set(others.map((other) => other.id));
+    const heard = (spot: Point) => Math.hypot(spot[0] - ear[0], spot[1] - ear[1], spot[2] - ear[2]) <= MOST_M;
     if (output) {
-      if (own) playWhistle(output, own);
-      for (const other of others) if (!this.whistling.has(other.id)) playWhistle(output, other.at);
+      if (own && heard(own)) playWhistle(output, own);
+      for (const other of others) if (!this.whistling.has(other.id) && heard(other.at)) playWhistle(output, other.at);
     }
     this.whistling = now;
   }

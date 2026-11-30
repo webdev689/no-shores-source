@@ -12,11 +12,13 @@ export const WHISTLE_SECONDS = 2;
 export class Whistle {
   /** Seconds into the whistle; null while none sounds. */
   elapsed: number | null = null;
+  /** Whether the player's horse is on its way, as the room last told: no whistle begins then, as none does there. */
+  coming = false;
   private begun = false;
 
-  /** Begins a whistle, unless one sounds; whether it began. */
+  /** Begins a whistle, unless one sounds or the horse is coming; whether it began. */
   begin(): boolean {
-    if (this.elapsed !== null) return false;
+    if (this.elapsed !== null || this.coming) return false;
     [this.elapsed, this.begun] = [0, true];
     return true;
   }
@@ -38,6 +40,8 @@ export class Whistle {
     if (this.elapsed === null) return;
     const elapsed = this.elapsed + seconds;
     this.elapsed = free && elapsed < WHISTLE_SECONDS ? elapsed : null;
+    // One stopped before the room was told of it is never told: the room would not have begun it.
+    if (!free) this.begun = false;
   }
 
   /** How far through it the whistle is, 0 to 1; null while none sounds. */

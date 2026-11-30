@@ -21,7 +21,7 @@ impl Room {
         let riding = input.intent.controls.mounted && lets;
         let aside = if found.mounted && !riding { self.aside(&body) } else { [body.x, body.y, body.z] };
         let Some(found) = self.players.get_mut(&player) else { return };
-        found.steed.rode(riding, aside, body.facing);
+        found.steed.rode(riding, aside, body.facing, found.claimed);
         found.steed.look = input.intent.controls.yaw;
         input.intent.controls.mounted = riding;
         found.mounted = riding;

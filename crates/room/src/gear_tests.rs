@@ -750,8 +750,6 @@ fn a_page_saying_its_player_is_mounted_rides_only_with_a_horse_and_never_on_a_bo
     let mut room = room();
     let player = room.join().expect("a room with space");
     assert!(!ask_mounted(&mut room, player, 1), "a new rider has no horse, so stays on foot");
-    horsed(&mut room, player);
-    assert!(!ask_mounted(&mut room, player, 2), "one worn, but not here: it is whistled for (`horses.rs`)");
     let rider = room.join().expect("a room with space");
     horsed(&mut room, rider);
     assert!(ask_mounted(&mut room, rider, 1), "with a horse worn in the Mount slot, one who came riding rides");

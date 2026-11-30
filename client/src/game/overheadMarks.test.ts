@@ -12,6 +12,7 @@ import { DOOR_PICTURE, SEARCH_PICTURE, glassOver, keeperLit, markOfKind, markedH
 import { OVER_NODE_M } from '../combat/marksOver.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
 import { STOCK_MOST } from './footGear.ts';
+import { QUESTS } from './quests/questBook.ts';
 import { countersOf } from './plazaLife.ts';
 import { STATIONS } from './welcome/plazaForTests.ts';
 
@@ -209,11 +210,37 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },
     portal: { x: 9, y: 9, z: 0, side: 0, width: 2, height: 3 },
   } as unknown as DungeonLayout;
-  const shut = glassOver(null, () => 0, layout);
+  assert.deepEqual(
+    glassOver(null, () => 0, { layout, passage: true }),
+    [],
+    'a passage zone under ground: no way out',
+  );
+  const shut = glassOver(null, () => 0, { layout });
   assert.deepEqual(
     shut,
     [{ picture: DOOR_PICTURE, at: [1, 2, 2.4 + OVER_HEAD_M] }],
     'the way out its door; the portal shut',
   );
-  assert.equal(glassOver(null, () => 0, layout, true).at(-1)?.picture, SEARCH_PICTURE, 'the portal open, its glass');
+  assert.equal(
+    glassOver(null, () => 0, { layout }, true).at(-1)?.picture,
+    SEARCH_PICTURE,
+    'the portal open, its glass',
+  );
+});
+
+test('the glass stands over each puzzle point not yet lit, at a crownâ€™s height over its ring', () => {
+  const quest = QUESTS.findIndex((line) =>
+    line.tasks.some((task) => task.goals.some((goal) => goal.kind === 'puzzle')),
+  );
+  const task = QUESTS[quest]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'puzzle')) ?? -1;
+  const points = [
+    { x: 1, y: 2, lit: false },
+    { x: 3, y: 4, lit: true },
+  ];
+  const state = { quest: quest + 1, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null, points };
+  const gear = { nodes: [], resources: [], beacons: [], quest: state } as unknown as GearState;
+  assert.deepEqual(
+    glassOver(gear, () => 1).map((mark) => mark.at),
+    [[1, 2, 1 + BODY_HEIGHT + OVER_HEAD_M]],
+  );
 });

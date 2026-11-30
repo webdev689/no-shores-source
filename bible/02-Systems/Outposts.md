@@ -156,7 +156,8 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
 - **On the site, E** at a structure's socket from its front opens the Guild tab on it (to a guest, only the Delve
   Gate, which goes down), at a piece of decoration held takes it up for one who runs the outpost, and at a bare site's
   staff says how to raise it; the searchable container's glass stands over each, to whom E offers it, at a crown's
-  height (`outpostHere.ts` `marksAt`; [[Game]], "Over what a player can use").
+  height (`outpostHere.ts` `marksAt`; [[Game]], "Over what a player can use";
+  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]).
 
 ## Limits
 

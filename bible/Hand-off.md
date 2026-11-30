@@ -169,8 +169,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The legend, the glass and the horse (#308)**, tested offline only, audited by an independent reviewer and each
-  finding fixed with its test ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
+- **The legend, the glass and the horse (#308)**, tested offline only, reviewed once and then audited by four
+  read-only reviewers at 745a582, each finding measured with a test that fails without its fix
+  ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
   [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). Not seen on a real GPU,
   heard, played by hand or run in a deployed room: the glass over every unmarked use, a horse standing and galloping
   in, the whistle's two notes, E from the saddle, the forge's `whistle` (rendered for every body and outfit by
@@ -178,7 +179,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   whistle shows the weapon put away and no hand; a horse gallops straight, with no path round what stands, so where no
   straight way is clear it is called to the rider's side at once; the room does not put a rider's weapon away in the
   dress it relays (every page draws it away); a player always arrives on foot in a new room, so the room's "came riding"
-  holds only for a socket rejoining the same room; a public event's chest keeps its gold pillar, no chest mark.
+  holds only for a socket rejoining the same room, once its character is given back; a public event's chest keeps its
+  gold pillar, no chest mark; a horse's card is not warmed ahead, so its first frame in a new view may be blank.
   `client/src/thread/audioAway.test.ts`'s page clock test (20 ms of wall clock) failed once in CI on #308's head and
   passed on its re-run; it is outside #308's diff.
 
@@ -296,7 +298,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
-    held map's table no longer keying its lines (#308). Not
+    held map's table keying none of its lines (#308). Not
     yet seen: the patrols on the roads, the six entrances beside the ways (#285), a camp standing again round a
     player.
   - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at

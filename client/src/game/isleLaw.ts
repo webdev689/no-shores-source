@@ -203,9 +203,10 @@ const DOOR_WORDS: Readonly<Record<string, string>> = {
   mines: 'Enter the mine',
 };
 
-/** How high over its ground a wreck's glass stands, and each door's mark over its door, by the dungeon's style
- *  (content/islands/kits.json's wreck hulls and doors), metres. */
-const WRECK_TOP_M = 2.5;
+/** How high over its ground a wreck's glass stands, over the tallest hull's top (content/islands/kits.json's 6 m stern,
+ *  laid up to a tenth larger and sunk 0.9 m, crates/isle `dressing.rs`), and each door's mark over its door, by the
+ *  dungeon's style, metres. */
+const WRECK_TOP_M = 5.7;
 const DOOR_TOP_M: Readonly<Record<string, number>> = { caverns: 6, crypt: 4, mines: 4.5 };
 
 /** The marks over what E does on an island, on `floor`'s ground: the glass over each wreck not spent for the player,

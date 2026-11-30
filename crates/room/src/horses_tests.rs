@@ -5,7 +5,7 @@
 use super::*;
 use crate::asks::Asked;
 use crate::gear_tests::horsed;
-use crate::horses::{BESIDE_M, CALL_M, Horse, RIDE_M, WHISTLE_TICKS};
+use crate::horses::{BESIDE_M, CALL_M, Horse, RIDE_M, Steed, WHISTLE_TICKS};
 use combat::Intent;
 use movement::Controls;
 
@@ -19,10 +19,11 @@ fn walking(yaw: f64) -> Controls {
     Controls { forward: 1.0, yaw, ..Controls::default() }
 }
 
-/// A room on open ground, and a player in it wearing a horse.
+/// A room on open ground, and a player in it wearing a horse, their character known to it.
 fn ridden() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     let player = room.join().expect("a room with space");
+    room.none_kept(player);
     horsed(&mut room, player);
     (room, player)
 }
@@ -255,4 +256,103 @@ fn a_rider_on_a_platform_with_no_way_up_finds_the_horse_at_their_side_not_on_the
     step(&mut room, player, sequence, still(false), None);
     let Horse::Standing { at, called, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
     assert!(called > 0 && (at[2] - 3.5).abs() < 1e-9, "no way up for it, so beside them: {at:?}");
+    let below = Horse::Coming { at: [0.0, 1.5, 0.0], facing: 0.0, ran: 0 };
+    room.players.get_mut(&player).expect("in").steed.horse = below;
+    step(&mut room, player, sequence + 1, still(false), None);
+    assert!(matches!(horse(&room, player), Horse::Standing { called: 0, .. }), "arrived under them, not called");
+}
+
+/// Runs a coming horse until it stands; the next input's number.
+fn arrived(room: &mut Room, player: PlayerId, mut sequence: u32) -> u32 {
+    while matches!(horse(room, player), Horse::Coming { .. }) {
+        step(room, player, sequence, still(false), None);
+        sequence += 1;
+    }
+    sequence
+}
+
+#[test]
+fn a_horse_is_never_sent_along_a_way_its_gallop_cannot_run() {
+    // A crate 0.85 m tall across the line from the standing horse: a stride's climb is steeper than a body walks.
+    let crate_block = Block { min_x: 9.5, min_y: -5.0, max_x: 10.5, max_y: 5.0, top: 0.85, bottom: 0.0 };
+    let mut room = Room::new(vec![crate_block], (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    horsed(&mut room, player);
+    step(&mut room, player, 1, still(false), None);
+    room.players.get_mut(&player).expect("in").steed.horse =
+        Horse::Standing { at: [20.0, 0.0, 0.0], facing: 0.0, called: 0 };
+    let sequence = whistled(&mut room, player, 2);
+    arrived(&mut room, player, sequence);
+    let Horse::Standing { at, called, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
+    assert!(called > 0 && libm::hypot(at[0], at[1]) < BESIDE_M + 0.5, "at their side, called: {at:?}");
+}
+
+#[test]
+fn under_an_upper_floor_the_horse_comes_along_the_riders_own() {
+    // An upper floor 3 m up over all behind and beside the rider, who stands in a gap open ahead.
+    let floor = |min_x, min_y, max_x, max_y| Block { min_x, min_y, max_x, max_y, top: 3.5, bottom: 3.0 };
+    let floors = vec![floor(-60.0, 2.0, 60.0, 60.0), floor(2.0, -60.0, 60.0, 2.0), floor(-60.0, -60.0, -2.0, 2.0)];
+    let mut room = Room::new(floors, (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    horsed(&mut room, player);
+    step(&mut room, player, 1, still(false), None);
+    assert!(feet(&room, player)[2].abs() < 1e-9, "on the lower floor");
+    let sequence = whistled(&mut room, player, 2);
+    step(&mut room, player, sequence, still(false), None);
+    let Horse::Coming { at, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
+    assert!(at[2].abs() < 1e-9 && libm::hypot(at[0], at[1]) > 30.0, "from behind on their own floor: {at:?}");
+}
+
+#[test]
+fn a_rider_who_gets_down_in_the_air_leaves_the_horse_on_the_ground() {
+    let (mut room, player) = ridden();
+    step(&mut room, player, 1, still(true), None);
+    let body = &mut room.players.get_mut(&player).expect("in").fighter.body;
+    (body.z, body.mode) = (3.0, movement::Mode::Air);
+    step(&mut room, player, 2, still(false), None);
+    let Horse::Standing { at, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
+    assert!(at[2].abs() < 1e-9, "on the ground, not in the air: {at:?}");
+}
+
+#[test]
+fn whether_one_came_riding_waits_for_their_character_to_come_back() {
+    let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    // Their page rides on before the account gives their character back: the room cannot let it yet.
+    step(&mut room, player, 1, still(true), None);
+    step(&mut room, player, 2, still(true), None);
+    assert!(!room.player(player).expect("in").mounted);
+    let mut character = gear::Character::starting();
+    let id = character.take_id();
+    let worn = gear::character::At::Worn(gear::kinds::Slot::Mount);
+    character.items.insert(id, (gear::horses::horse(id, "dun").expect("a coat"), worn));
+    assert!(room.restore_character(player, &character.to_json()));
+    step(&mut room, player, 3, still(true), None);
+    assert!(room.player(player).expect("in").mounted, "given back with a horse worn, they came riding");
+}
+
+#[test]
+fn a_horse_coming_too_long_off_level_or_taken_off_stands_or_goes_and_no_whistle_hurries_it() {
+    let (mut room, player) = ridden();
+    step(&mut room, player, 1, still(false), None);
+    let coming = |ran| Horse::Coming { at: [0.0, 20.0, 0.0], facing: 0.0, ran };
+    room.players.get_mut(&player).expect("in").steed.horse = coming(0);
+    assert!(room.horses_seen()[0].galloping, "seen galloping");
+    step(&mut room, player, 2, still(false), Some(Asked::Whistle));
+    assert_eq!(room.player(player).expect("in").steed.whistle, None, "on its way already");
+    room.players.get_mut(&player).expect("in").steed = Steed { whistle: Some(0), ..Steed::default() };
+    room.players.get_mut(&player).expect("in").standing = reach::Standing::Dead { ticks: 0, fell: true };
+    room.tick();
+    assert_eq!(room.player(player).expect("in").steed.whistle, None, "a fall stops a whistle");
+    room.players.get_mut(&player).expect("in").standing = reach::Standing::Inside;
+    room.players.get_mut(&player).expect("in").steed.horse = coming(600);
+    step(&mut room, player, 3, still(false), None);
+    assert!(matches!(horse(&room, player), Horse::Standing { called: 0, .. }), "run too long, it stands");
+    let high = Horse::Standing { at: [1.0, 0.0, 3.0], facing: 0.0, called: 0 };
+    room.players.get_mut(&player).expect("in").steed.horse = high;
+    step(&mut room, player, 4, still(true), None);
+    assert!(!room.player(player).expect("in").mounted, "3 m up is out of reach");
+    room.players.get_mut(&player).expect("in").character.items.clear();
+    step(&mut room, player, 5, still(false), None);
+    assert!(room.horses_seen().is_empty(), "taken off, gone");
 }

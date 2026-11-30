@@ -22,7 +22,7 @@ function walker(): Walker {
     outfit: { ...plainDress('human', 0.4).outfit, coat: 'bay', drawn: true },
   };
   return Object.assign(Object.create(Walker.prototype) as Walker, {
-    player: { body, mounted: false, drawn: true },
+    player: { body, mounted: false, drawn: true, facing: 0 },
     you: { dress },
     whistle: new Whistle(),
   });
@@ -32,21 +32,24 @@ function walker(): Walker {
 function fight(kind = 'idle') {
   const asked: GearAsk[] = [];
   const others = new Map([[OTHER, { anim: 'idle', body: { x: 30, y: 0, z: 0 } }]]);
-  return { player: PLAYER, others, own: { action: { kind } }, askGear: (each: GearAsk) => asked.push(each), asked };
+  const own = { action: { kind } };
+  return { player: PLAYER, others, own, reviving: false, askGear: (each: GearAsk) => asked.push(each), asked };
 }
 
 /** A forge that composes every card at once, keeping what each was asked for. */
 function forge() {
   const asked: { dress: Dress; anim: string; alone?: readonly string[] }[] = [];
+  const forgot: number[] = [];
   const card = { width: 64, height: 64 } as unknown as Card;
   const cards = {
     frames: () => 4,
+    forget: (id: number) => forgot.push(id),
     card: (_id: number, dress: Dress, anim: string, ...rest: unknown[]) => {
       asked.push({ dress, anim, alone: rest.at(-1) as readonly string[] });
       return card;
     },
   } as unknown as Cards;
-  return { cards, asked };
+  return { cards, asked, forgot };
 }
 
 const horse = (feet: readonly [number, number, number], more: Partial<SeenHorse> = {}): SeenHorse => ({
@@ -57,12 +60,13 @@ const horse = (feet: readonly [number, number, number], more: Partial<SeenHorse>
   called: false,
   ...more,
 });
-const shown = (cards: Cards, clock = 0) => ({
+const shown = (cards: Cards, clock = 0, holding = false) => ({
   forge: cards,
   eye: [0, 10, 2] as const,
   clock,
   seconds: 0.016,
   quiet: true,
+  holding,
 });
 const people = { dressOf: () => null };
 
@@ -143,4 +147,45 @@ test('each horse is drawn alone, its rider’s horse and barding, standing or ga
     ],
   );
   assert.equal(asked[1]?.alone?.length, 2, 'its barding over the horse');
+});
+
+test('a called horse waits while the player holds E, and mounts them once they let go', () => {
+  const [horses, rider] = [new FootHorses(), walker()];
+  const called = [horse([1.4, 0, 0], { called: true })];
+  horses.frame(rider, fight(), called, people, shown(forge().cards, 10, true));
+  assert.equal(rider.player.mounted, false, 'a gather, a search or a revive under way is not broken off');
+  horses.frame(rider, fight(), called, people, shown(forge().cards, 10.1));
+  assert.equal(rider.player.mounted, true);
+});
+
+test('a rider whose E held takes up a revive gets down for it', () => {
+  const rider = walker();
+  rider.player = { ...rider.player, mounted: true };
+  new FootHorses().frame(rider, { ...fight(), reviving: true }, [], people, shown(forge().cards));
+  assert.equal(rider.player.mounted, false);
+});
+
+test('E rides the player’s horse 2 m up or down, as the room lets it; no glass over another’s', () => {
+  const horses = new FootHorses();
+  horses.frame(walker(), fight(), [horse([1, 0, 1.9])], people, shown(forge().cards));
+  assert.equal(horses.use?.words, 'Ride your horse');
+  const others = horses.frame(walker(), fight(), [horse([1, 0, 0], { player: OTHER })], people, shown(forge().cards));
+  assert.deepEqual([horses.use, others.marks], [null, []]);
+});
+
+test('the player’s own horse is their figure while they ride, and stands beside them at once as they get down', () => {
+  const { cards, asked, forgot } = forge();
+  const [horses, rider, standing] = [new FootHorses(), walker(), [horse([1, 0, 0])]];
+  horses.frame(rider, fight(), standing, people, shown(cards, 10));
+  horses.use?.run();
+  const riding = horses.frame(rider, fight(), standing, people, shown(cards, 10.05));
+  assert.deepEqual([riding.cards.length, riding.marks.length], [0, 0], 'not drawn twice before the room says ridden');
+  rider.getDown();
+  const down = horses.frame(rider, fight(), [], people, shown(cards, 10.1));
+  assert.equal(down.cards.length, 1, 'drawn before the room tells of it');
+  assert.deepEqual(down.marks[0]?.at, [0.9, 0, 1.9 + OVER_HEAD_M], 'to their right, the glass over it');
+  assert.equal(asked.at(-1)?.anim, 'horseidle');
+  rider.player = { ...rider.player, mounted: true };
+  horses.frame(rider, fight(), [], people, shown(cards, 10.2));
+  assert.equal(forgot.length, 2, 'its card let go of each time it goes: as they rode, and again');
 });

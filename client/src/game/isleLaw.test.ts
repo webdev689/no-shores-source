@@ -167,7 +167,7 @@ test('E scavenges a wreck within reach until the room says it is spent, else ope
       mark.at,
     ]),
     [
-      ['glass', [1040, 2000, 1.5 + 2.5 + OVER_HEAD_M]],
+      ['glass', [1040, 2000, 1.5 + 5.7 + OVER_HEAD_M]],
       ['door', [1000, 2030, 1.5 + 6 + OVER_HEAD_M]],
     ],
     "the glass over the wreck not spent for them, and a dungeon entrance's door over the island's door",

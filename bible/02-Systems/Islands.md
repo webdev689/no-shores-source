@@ -160,8 +160,8 @@ The sea room holds its islands (`sea_islands.rs`):
   The leave held ([[Interface]], "The leave held") takes them back aboard, where the ship lies, and it sails out to the
   island's offing ([[Game]], "Landings").
 - On foot E scavenges a wreck within 3 m not spent for them ("Scavenge the wreck") and tries the door ("Enter the
-  caverns"). The glass stands 2.5 m over each wreck not spent for them, and over the door the door a patrol's dungeon
-  entrance wears, over its module's top (`isleMarks`;
+  caverns"). The glass stands 5.7 m over each wreck not spent for them, over its tallest hull, and over the door the
+  door a patrol's dungeon entrance wears, over its module's top (`isleMarks`;
   [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]); a node's glass stands as a patrol's.
 
 ## Limits

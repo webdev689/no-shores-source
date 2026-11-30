@@ -25,7 +25,7 @@ The [[Test Ground]] shows them.
 
 - **Bodies**: a man and a woman, with a boy and a girl for the townsfolk. Khajiit and Argonians wear bodies of their
   own; every other race is the bare body with its skin coloured as a frame is composed.
-- **Layers**: 660 on the man and 666 on the woman. Clothes, armour sets, helms, hair, worn and held weapons, bows,
+- **Layers**: 701 on the man and 707 on the woman. Clothes, armour sets, helms, hair, worn and held weapons, bows,
   staffs, shields, instruments, tools and the horse a rider sits on.
 - **Moves**: 128 on each adult body. They include walking, running, fighting with each weapon, the owner's blows (an
   overhead, a side cut and a thrust in each of five holds: one hand, a haft, a long hilt, a pair, and a staff in both
@@ -36,11 +36,12 @@ The [[Test Ground]] shows them.
   four frames over the drink's second, the weapon put away. The right fist takes a small round flask of glowing red
   draught from the belt, raises it to the chin, tips it up at the lips with the head thrown back, and lowers it before
   the chest; the left arm hangs. The flask is a prop layer of its own (`prop_flask`, props3p.py `flask`) drawn in it.
-- **The whistle** (`whistle.py`): four frames over the whistle's two seconds that call the horse, the weapon put
+- **The whistle** (`whistle.py`; [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]):
+  four frames over the whistle's two seconds that call the horse, the weapon put
   away and the body standing as at rest. The right hand rises past the chest to the mouth, a loosely closed fist with
   the curled index finger and the thumb at the lips and the elbow out and down; it blows with the head tipped back a
   little and the chest risen, and lowers. The left arm hangs, and there is no prop. Moving stops the whistle, so it has
-  no twin on the move and no first-person frames. The page shows it once a figures run publishes its strips.
+  no twin on the move and no first-person frames. It is published for every body and outfit, and the page plays it.
 - **The blows**: each captured whole from Quaternius's sword clips, the body stepping, turning and crouching into it:
   the overhead raised behind the shoulder and brought down across the body, the side cut a low lunge sweeping across
   the front, the thrust a crouched charge with the arm driven straight ahead. Both hands stay on a two-handed weapon;

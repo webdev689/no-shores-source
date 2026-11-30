@@ -64,7 +64,8 @@ pub struct Snapshot<'snapshot> {
     pub passage: Option<room::PassageSeen>,
     /// A boss's ring standing round its fight (`Room::boss_ring_seen`): its middle and radius; none while it is down.
     pub boss_ring: Option<[f64; 3]>,
-    /// Every player's horse standing or galloping (`Room::horses_seen`), whole each time; left out when there are none.
+    /// Every player's horse standing or galloping (`Room::horses_seen`), all of them as any changes; left out when
+    /// there are none, or when they stand as the base's.
     pub horses: &'snapshot [room::horses::HorseSeen],
 }
 

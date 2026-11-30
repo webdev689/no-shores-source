@@ -355,8 +355,10 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   dungeon's door, the door a patrol's entrance wears ([[Islands]]); a passage zone's lamp, each dead lamp unlit, its
   reliquary while the deal is undone and its mouths on once open, and a patrol zone's mouths into the passages
   ([[Passages]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate to a guest
-  too) and its decoration to one who runs it ([[Outposts]]); and the player's own horse standing
-  ([[#The horse on foot]]). A dungeon's way out wears the door, over
+  too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at a crown's
+  height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's company,
+  and in the run its way in and, once every encounter is won, the court's portal; and the player's own horse standing
+  while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over
   its lintel. A public event's chest keeps its gold pillar. As
   DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned to the eye, never narrower on the screen than
   0.017 radians either side so a keeper across the plaza still shows one; it bobs 6 cm once a second on a phase of its
@@ -417,20 +419,22 @@ The room keeps each rider's horse ([[Server]], "Horses";
 - **Drawn alone.** Each horse the room tells of, standing or galloping, is drawn as its rider's dress draws the horse
   and its barding, without the rider (`Cards.card`'s `alone`): standing, the horse's idle, galloping its gallop, a frame
   each 0.25 s and 0.0625 s as the rider's; it closes on where the room last said it stood at a twelfth of a second a
-  share, and is set there at once from 6 m off.
-- **Ridden by E.** Within 2.5 m of their own standing horse, and 1.5 m up or down, E reads "Ride your horse" and
-  mounts them, the weapon put away; the glass stands over it. A horse that comes called, as their whistle brought it to
-  their side, mounts them at once while they are on their feet and doing nothing of the fight's, once in its 3 s wait.
-  A ride the room has not taken within 2 s, the horse still standing on its word, is let go of, so the page never
-  rides where the room does not.
-- **The whistle.** The mount key on foot with a horse worn whistles (`whistle.ts`, `mountAsked`): the weapon put away,
-  two seconds standing still, the figure in the forge's `whistle` where it draws the dress whole, else standing as it
-  is; moving, leaving the ground, a fight's action, a cast or a fall stops it, as the room stops its own. The room is
-  asked once as it begins (ask 102); one begun while the horse is already on its way is stopped and asked of no one.
+  share, and is set there at once from 6 m off. The player's own is not drawn while they ride, whatever the room last
+  said; as they get down it stands 0.9 m to their right, as the room stands it, until the room tells of it.
+- **Ridden by E.** Within 2.5 m of their own standing horse, and 2 m up or down, as the room lets it, E reads "Ride
+  your horse" and mounts them, the weapon put away; the glass stands over it. A horse that comes called, as their
+  whistle brought it to their side, mounts them at once while they are on their feet, doing nothing of the fight's and
+  not holding E, once in its 3 s wait. E held into a revive gets a rider down for it. A ride the room has not taken
+  within 2 s, the horse still standing on its word, is let go of, so the page never rides where the room does not.
+- **The whistle.** The mount key on foot with a horse worn whistles (`whistle.ts`, `mountAsked`) where the room would
+  let it, standing still on the ground, doing nothing of the fight's, casting nothing and the horse not already on its
+  way: the weapon put away, two seconds standing still, the figure in the forge's `whistle` where it draws the dress
+  whole, else standing as it is; moving, leaving the ground, a fight's action, a cast or a fall stops it, as the room
+  stops its own. The room is asked once as it begins (ask 102); one stopped in the frame it began is asked of no one.
   On a ship's deck the key does nothing (`deckControls`). The whistle sounds two rising notes made on the page's
   oscillators (`whistleSounds.ts`: 1250 to 1650 Hz for 0.3 s, then 1500 to 2400 Hz for 0.55 s with a 6 Hz warble), heard
   at the player as it begins and at every other player the room shows whistling, as loud as it is within 10 m and none
-  past 90 m. Without a horse the key says "No horse." as before; on horseback it gets the rider down.
+  past 90 m of the eye. Without a horse the key says "No horse."; on horseback it gets the rider down.
 
 ## A dungeon
 

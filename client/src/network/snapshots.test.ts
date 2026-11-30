@@ -180,3 +180,12 @@ test('the ships parked by a land room’s island are the base’s while a snapsh
   assert.deepEqual(kept.whole(snapshot(12n, { base: 11n, ships: [] }))?.ships, lying, 'held on');
   assert.deepEqual(kept.whole(snapshot(13n, { ships: [] }))?.ships, [], 'a whole snapshot with none: none');
 });
+
+test('the horses are the base’s while a snapshot built on it sends none, and none once a whole one does', () => {
+  const kept = new SnapshotKeeper();
+  const standing = [{ player: 7, at: [1, 2, 0], facing: 0, galloping: false, called: false }] as const;
+  assert.deepEqual(kept.whole(snapshot(10n, { horses: standing }))?.horses, standing);
+  assert.deepEqual(kept.whole(snapshot(11n, { base: 10n, horses: [] }))?.horses, standing, 'as the base’s');
+  assert.deepEqual(kept.whole(snapshot(12n, { base: 11n, horses: [] }))?.horses, standing, 'held on');
+  assert.deepEqual(kept.whole(snapshot(13n, { horses: [] }))?.horses, [], 'a whole snapshot with none: none');
+});

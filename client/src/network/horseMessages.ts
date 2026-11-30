@@ -1,5 +1,6 @@
-// Each player's horse standing or galloping in a room on land, as the room's snapshot sends them, whole each time
-// (crates/room/src/horses.rs): none while it is ridden, or away.
+// Each player's horse standing or galloping in a room on land, as the room's snapshot sends them as they change
+// (crates/room/src/horses.rs): none while it is ridden, or away; none on a snapshot built on a base is the base's
+// (`snapshots.ts`).
 import type { Snapshot } from '../../../generated/messages/ts/overlook/wire.ts';
 
 /** A horse as the room sends it: whose it is, its feet (x, y, z), the way it faces (radians clockwise from north),

@@ -72,6 +72,7 @@ function standOnFoot() {
     grid: 0,
     camera: 0,
     hands: false,
+    mounting: false,
     used: 0,
     disarmed: [] as number[],
     spared: [] as number[],
@@ -94,9 +95,10 @@ function standOnFoot() {
       fight: { foes: crew, spared: { add: (id: number) => void kept.spared.push(id) } },
       foes: { disarm: (foe: { id: number }) => void kept.disarmed.push(foe.id) },
       use: () => void (kept.used += 1),
-      frame: (_controls: unknown, _seconds: number, _time: number, how: { hands: boolean }) => (
+      frame: (controls: InputFrame, _seconds: number, _time: number, how: { hands: boolean }) => (
         (kept.frames += 1),
         (kept.hands = how.hands),
+        (kept.mounting = controls.pressed?.('mount') ?? false),
         FRAME
       ),
       arrive: () => void (kept.arrived += 1),
@@ -150,7 +152,9 @@ test('a struck captain alongside is boarded with E: the boarder stands on its de
   assert.equal(boarding.words?.line, 'Crew 2 of 2 · Flag cut · Captain on deck');
   sea.deck = { ...sea.deck, goals: GOALS };
   assert.equal(fightAsk(atSea), null, 'E asks nothing while its crew fights');
-  boarding.frame(sea, struck, INPUT);
+  const mount = { ...INPUT.controls, pressed: (action: string) => action === 'mount' } as InputFrame;
+  boarding.frame(sea, struck, { ...INPUT, controls: mount });
+  assert.equal(foot.mounting, false, 'no horse is whistled for on its deck');
   assert.equal(foot.arrived, 1, 'the boarder arrives on its deck once, as spawning into a place');
   assert.equal(shown.dark, 0.5, 'their view blinks open as their frame on foot says');
 });

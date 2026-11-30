@@ -1,9 +1,9 @@
 // What a player's gear lays on foot: a quest's puzzle points ringed under beams, gold once lit, and a named ward it
 // defends. The marks over what they can use are `combat/marksOver.ts`'s, the drops lying for them their own pictures
-// (`combat/drops.ts`), and each resource node the forge's picture of its resource standing on the ground with no mark
-// or beam (`nodeCards.ts`). And what E does where they stand: a station's or Shape's offer opened (or its keeper spoken
-// with, while a quest asks it), a puzzle's point used, a chapter of the lore lying there found, or a node within reach
-// gathered while E is held. The room judges every use; the rings and beams only show where.
+// (`combat/drops.ts`), and each resource node the forge's picture of its resource standing on the ground, the glass
+// over it (`nodeCards.ts`, `overheadMarks.ts`). And what E does where they stand: a station's or Shape's offer opened
+// (or its keeper spoken with, while a quest asks it), a puzzle's point used, a chapter of the lore lying there found,
+// or a node within reach gathered while E is held. The room judges every use; the rings and beams only show where.
 
 import { DropsShown } from '../combat/drops.ts';
 import { itemDropPictures } from '../combat/itemDrops.ts';

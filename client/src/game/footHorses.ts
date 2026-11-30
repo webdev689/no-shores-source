@@ -24,14 +24,16 @@ type Point = readonly [number, number, number];
 /** How near their own standing horse a player stands for E to ride it, metres, flat and up or down: inside the room's
  *  `RIDE_M`, so a ride the page begins is one the room takes. */
 export const RIDE_OFFER_M = 2.5;
-const RIDE_RISE_M = 1.5;
+const RIDE_RISE_M = 2;
 /** How long a ride the page began may go untaken by the room before the page lets it go, seconds: past a slow link's
  *  round trip. And how long a horse called to the player's side waits to be mounted (the room's `CALLED_TICKS`), in
  *  which the page mounts them once. */
 export const UNTAKEN_S = 2;
 const CALLED_S = 3;
-/** How high over a horse's feet its glass stands, metres: over its head. */
+/** How high over a horse's feet its glass stands, metres: over its head. And how far to its rider's right it stands
+ *  as they get down, as the room stands it (`ASIDE_M`). */
 const HORSE_TOP_M = 1.9;
+const ASIDE_M = 0.9;
 /** How fast a drawn horse closes on where the room last said it stood (a share a second), and how far off it is
  *  set there at once, metres. */
 const EASE_HZ = 12;
@@ -42,21 +44,24 @@ const FRAME_S = { standing: 0.25, galloping: 0.0625 } as const;
 const HORSE_CARDS = -3_000_000;
 
 /** The fight as the horses read it: the player's number, what the room shows every other player doing, the player's
- *  own fighter as it last stood, and the way to ask the room. */
+ *  own fighter as it last stood, whether they hold a revive (`footRevive.ts`), and the way to ask the room. */
 export interface HorseFight {
   readonly player: number;
   readonly others: ReadonlyMap<number, { readonly anim: string; readonly body: { x: number; y: number; z: number } }>;
   readonly own: { readonly action: { readonly kind: string } } | null;
+  readonly reviving: boolean;
   askGear(asked: GearAsk): void;
 }
 
-/** How a frame is shown: the forge, the eye, the page's clock and the frame's length, and whether play is paused. */
+/** How a frame is shown: the forge, the eye, the page's clock and the frame's length, whether play is paused, and
+ *  whether the player holds E. */
 export interface HorsesShown {
   readonly forge: Cards;
   readonly eye: Point;
   readonly clock: number;
   readonly seconds: number;
   readonly quiet: boolean;
+  readonly holding: boolean;
 }
 
 /** The player's own horse as the room told of it, standing within reach of their feet; null for none. */
@@ -74,13 +79,17 @@ export class FootHorses {
   /** The page's clock when it last began a ride, which the room is given `UNTAKEN_S` to take. */
   private rodeAt = Number.NEGATIVE_INFINITY;
   private clock = 0;
+  /** Whether the player rode last frame; and the page's clock as they last got down, with their horse where the room
+   *  stands it then, drawn until the room tells of it. */
+  private rode = false;
+  private gotDown: { readonly clock: number; readonly horse: SeenHorse } | null = null;
   /** What E does at the player's own standing horse: rides it. */
   use: Use | null = null;
 
   /** One frame of the horses the room told of (`horses`), each in its rider's dress (`dressOf` for another's): the
    *  room told of a whistle begun, the player mounted on their horse called to their side while they are free (on
-   *  their feet, doing nothing of the fight's), a ride the room did not take let go of, E's ride offered, and every
-   *  horse's card and the glass over the player's own. */
+   *  their feet, doing nothing of the fight's, not holding E), got down to revive, a ride the room did not take let go
+   *  of, E's ride offered, and every horse's card and the glass over the player's own while they are on foot. */
   frame(
     walker: Walker,
     fight: HorseFight,
@@ -93,27 +102,45 @@ export class FootHorses {
     const body = walker.player.body;
     const feet: Point = [body.x, body.y, body.z];
     const own = horses.find((horse) => horse.player === player) ?? null;
-    // A whistle while the horse is already on its way is none, as the room has it.
+    // A whistle while the horse is already on its way is none, as the room has it: none begins from the next frame.
+    walker.whistle.coming = !!own?.galloping;
     const began = walker.whistle.takeBegun() && !own?.galloping;
     if (own?.galloping) walker.whistle.stop();
     if (began) fight.askGear({ kind: ASKS.whistle });
     const whistlers = [...fight.others].flatMap(([id, seen]) =>
       seen.anim === WHISTLE_MOVE ? [{ id, at: [seen.body.x, seen.body.y, seen.body.z] as const }] : [],
     );
-    this.sounds.frame(began ? feet : null, whistlers, shown.quiet);
+    this.sounds.frame(began ? feet : null, whistlers, { ear: shown.eye, quiet: shown.quiet });
     const reach = horseInReach(horses, player, feet);
-    const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle');
+    // E held from before a revive is taken up gets the rider down, as E pressed does for every use (`Foot.use`).
+    if (fight.reviving) walker.getDown();
+    const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle') && !shown.holding;
     // Mounted once as it comes called: a ride the room did not take is not tried again while it waits.
     const tried = shown.clock - this.rodeAt <= CALLED_S;
     if (reach?.called && !walker.player.mounted && free && !tried) this.ride(walker);
     if (own && shown.clock - this.rodeAt > UNTAKEN_S) walker.getDown();
     this.use = reach && !walker.player.mounted ? { words: 'Ride your horse', run: () => this.ride(walker) } : null;
+    const mine = this.mine(walker, own, player, shown.clock);
     const marks: Marked[] =
-      own && !own.galloping
-        ? [{ picture: SEARCH_PICTURE, at: [own.at[0], own.at[1], own.at[2] + HORSE_TOP_M + OVER_HEAD_M] }]
+      mine && !mine.galloping
+        ? [{ picture: SEARCH_PICTURE, at: [mine.at[0], mine.at[1], mine.at[2] + HORSE_TOP_M + OVER_HEAD_M] }]
         : [];
     const dressOf = (rider: number) => (rider === player ? walker.you.dress : people.dressOf(rider));
-    return { cards: this.cards(horses, dressOf, shown), marks };
+    const drawn = [...(mine ? [mine] : []), ...horses.filter((horse) => horse.player !== player)];
+    return { cards: this.cards(drawn, dressOf, shown), marks };
+  }
+
+  /** The player's own horse as drawn: none while they ride (it is their figure, whatever the room last said); as they
+   *  get down, beside them until the room tells of it; else as the room tells (`own`). */
+  private mine(walker: Walker, own: SeenHorse | null, player: number, clock: number): SeenHorse | null {
+    const { mounted, body, facing } = walker.player;
+    if (this.rode && !mounted) {
+      const hooves = [body.x + Math.cos(facing) * ASIDE_M, body.y + Math.sin(facing) * ASIDE_M, body.z] as const;
+      this.gotDown = { clock, horse: { player, at: hooves, facing, galloping: false, called: false } };
+    }
+    this.rode = mounted;
+    const told = own ?? (this.gotDown && clock - this.gotDown.clock <= UNTAKEN_S ? this.gotDown.horse : null);
+    return mounted ? null : told;
   }
 
   /** Rides the player's own horse, the weapon put away, and gives the room `UNTAKEN_S` to take it. */
@@ -151,7 +178,11 @@ export class FootHorses {
       const card = forge.card(HORSE_CARDS - horse.player, dress, anim, view, frame, flip, 0, hooves, alone);
       if (card) cards.push({ card, ...cardStand(drawn.x, drawn.y, eye[0], eye[1]), z: drawn.z, flip });
     }
-    for (const id of this.drawn.keys()) if (!seen.has(id)) this.drawn.delete(id);
+    for (const id of this.drawn.keys())
+      if (!seen.has(id)) {
+        this.drawn.delete(id);
+        forge.forget(HORSE_CARDS - id);
+      }
     return cards;
   }
 }

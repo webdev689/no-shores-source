@@ -111,7 +111,7 @@ export class PlayerFight {
     // The fight steps only while the room's clock runs: inputs sent while it is held (a cutscene) would wait in its
     // queue after, and every blow with them. A slow frame's ticks are made up, a room in the page's clock with them.
     const ticked = running ? seconds + fight.late : 0;
-    walker.step(controls, steps, ticked, toward, aiming);
+    walker.step(controls, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle');
     if (running) fight.pump(ticked);
     const shown = {
       own: fight.own,

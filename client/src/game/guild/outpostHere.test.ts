@@ -258,8 +258,10 @@ test('a piece is offered to take up only to the founder or an admin, held throug
     'a member is offered nothing at a piece',
   );
   assert.equal(here.uses(hornX, hornY, () => undefined)?.words, 'War Horn I');
+  assert.equal(here.uses.marks(() => 0).length, 4, 'the glass over each structure to a member, none over a piece');
   await guildRead();
   assert.equal(here.uses(hornX, hornY, () => undefined)?.words, 'Sound the War Horn', 'an admin sounds it');
+  assert.equal(here.uses.marks(() => 0).length, 5, 'and over the piece to one who runs it');
   let now = 1000;
   here.clock = () => now;
   const take = here.uses(wellX, wellY, () => undefined);
@@ -359,6 +361,7 @@ test("a company guest in another guild's outpost is offered only the Delve Gate'
   const [doorX, doorY] = socketOf(gate, GROUND, '', 'door');
   const delve = guest.uses(doorX, doorY + 1.5, () => undefined);
   assert.equal(delve?.words, 'Delve: Normal', 'down with their company');
+  assert.equal(guest.uses.marks(() => 0).length, 1, 'the glass over the Delve Gate alone');
   delve?.run();
   assert.equal(delved.length, 1);
   startPlacing('gull-cove-outpost', 'bench');

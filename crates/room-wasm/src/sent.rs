@@ -18,7 +18,8 @@ use std::rc::Rc;
 const KEPT_TICKS: usize = 120;
 
 /// One tick's players and foes, each's numbers as they cross to others (`pack::quantized`) and each player's look,
-/// each player's own fighter whole (less its trim) as it crosses to them, and the zone's events.
+/// each player's own fighter whole (less its trim) as it crosses to them, the zone's events, the ships parked and the
+/// horses standing or galloping.
 #[derive(Debug, Default)]
 struct Held {
     tick: u64,
@@ -28,6 +29,7 @@ struct Held {
     own: BTreeMap<PlayerId, Vec<f64>>,
     public: Option<PublicSeen>,
     parked: Rc<[Parked]>,
+    horses: Vec<room::horses::HorseSeen>,
 }
 
 /// The tick being sent: everyone and everything as the room stands after it.
@@ -126,8 +128,8 @@ impl Sent {
         let looks = now.players.iter().map(|seen| (seen.player, look_bytes(seen))).collect();
         let foes = now.foes.iter().map(|foe| (foe.foe, quantized(&foe_numbers(foe), middle))).collect();
         let public = now.public.clone();
-        let parked = Rc::clone(&self.parked);
-        self.held.push_back(Held { tick, players, looks, foes, own, public, parked });
+        let (parked, horses) = (Rc::clone(&self.parked), room.horses_seen());
+        self.held.push_back(Held { tick, players, looks, foes, own, public, parked, horses });
         while self.held.len() > KEPT_TICKS {
             self.held.pop_front();
         }
@@ -152,11 +154,16 @@ impl Sent {
         };
         let ships = sent(&latest.parked);
         // Tick 0 is a screen that showed nothing yet, never a base, even where a snapshot was taken before the first
-        // tick. Parked ships left out stand as the base's, so a snapshot that has none where its base had some is sent
-        // whole.
+        // tick. Parked ships and horses left out stand as the base's, so a snapshot that has none where its base had
+        // some is sent whole.
         let base = self.held.iter().find(|held| held.tick == shown && shown > 0 && shown < now.tick);
-        let base = base.filter(|held| !ships.is_empty() || held.parked.is_empty());
+        let none_now = |was: bool, is: bool| is || !was;
+        let base = base.filter(|held| {
+            none_now(!held.parked.is_empty(), !ships.is_empty())
+                && none_now(!held.horses.is_empty(), !latest.horses.is_empty())
+        });
         let ships = if base.is_some_and(|held| sent(&held.parked) == ships) { Vec::new() } else { ships };
+        let horses: &[_] = if base.is_some_and(|held| held.horses == latest.horses) { &[] } else { &latest.horses };
         let changed = |was: Option<&Vec<u64>>, is: Option<&Vec<u64>>| base.is_none() || was != is;
         let looked = |id: &PlayerId| base.is_none_or(|held| held.looks.get(id) != latest.looks.get(id));
         let players: Vec<Seen> = now
@@ -234,7 +241,11 @@ impl Sent {
             taken: &self.taken,
             passage: room.passage_seen(viewer),
             boss_ring: room.boss_ring_seen(),
-            horses: &room.horses_seen(),
+            horses,
         })
     }
 }
+
+#[cfg(test)]
+#[path = "sent_tests.rs"]
+mod sent_tests;

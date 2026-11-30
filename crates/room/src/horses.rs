@@ -23,11 +23,11 @@ pub const BESIDE_M: f64 = 1.4;
 /// How long a coming horse runs before it stands where it got to, and how long one called waits to be mounted, ticks.
 const RUN_MOST_TICKS: u32 = 600;
 pub const CALLED_TICKS: u32 = 180;
-/// How tall a horse stands in a block's way, metres; how often its way is tried, metres; and how far to its rider's
-/// right it stands as they get down.
+/// How tall a horse stands in a block's way, and how far to its rider's right it stands as they get down, metres.
 const HEIGHT_M: f64 = 1.6;
-const SAMPLE_M: f64 = 1.0;
 const ASIDE_M: f64 = 0.9;
+/// A gallop's stride, metres: the way a horse is called along is tried at each, as it runs it.
+const STRIDE_M: f64 = TUNING.ride_gallop * TICK_SECONDS;
 /// The nearer starts a called horse tries where none at `CALL_M` has a clear way, metres; and the bearings off the
 /// look's back it tries at each, radians: behind first, then wider to either side, never ahead.
 const NEARER_M: [f64; 3] = [30.0, 20.0, 12.0];
@@ -91,12 +91,12 @@ impl Steed {
     }
 
     /// The horse after an input: ridden while it is, standing at `aside` facing `facing` as its rider gets down, and
-    /// away for one who came on foot. Riding ends a whistle.
-    pub fn rode(&mut self, riding: bool, aside: [f64; 3], facing: f64) {
+    /// away for one who came on foot, once their character is `known` (given back). Riding ends a whistle.
+    pub fn rode(&mut self, riding: bool, aside: [f64; 3], facing: f64, known: bool) {
         self.horse = match (self.horse, riding) {
             (_, true) => Horse::Ridden,
             (Horse::Ridden, false) => Horse::Standing { at: aside, facing, called: 0 },
-            (Horse::Unknown, false) => Horse::Away,
+            (Horse::Unknown, false) if known => Horse::Away,
             (horse, false) => horse,
         };
         if riding {
@@ -138,7 +138,9 @@ impl Room {
         for id in ids {
             let Some(found) = self.players.get_mut(&id) else { continue };
             if !found.character.may_ride() {
-                found.steed = Steed { horse: Horse::Away, whistle: None, look: found.steed.look };
+                // Until their character is given back, whether they came riding is not known.
+                let horse = if found.claimed { Horse::Away } else { found.steed.horse };
+                found.steed = Steed { horse, whistle: None, look: found.steed.look };
                 continue;
             }
             let free = whistles_on(found);
@@ -175,10 +177,12 @@ impl Room {
     /// Where a horse stands as its rider at `body` gets down: `ASIDE_M` to their right, on the ground there, where it
     /// stands clear; else where they are.
     pub(crate) fn aside(&self, body: &Body) -> [f64; 3] {
+        // The ground under them, which is not their feet when they get down in the air.
+        let under = [body.x, body.y, movement::blocks::ground_at(&self.blocks, &self.floor, body.x, body.y, body.z)];
         let [x, y] = along(body.x, body.y, body.facing + PI / 2.0, ASIDE_M);
-        let z = movement::blocks::ground_at(&self.blocks, &self.floor, x, y, body.z + TUNING.step);
-        let clear = (z - body.z).abs() <= TUNING.step && self.clear_between([body.x, body.y, body.z], [x, y, z]);
-        if clear { [x, y, z] } else { [body.x, body.y, body.z] }
+        let z = movement::blocks::ground_at(&self.blocks, &self.floor, x, y, under[2] + TUNING.step);
+        let clear = (z - under[2]).abs() <= TUNING.step && self.clear_between(under, [x, y, z]);
+        if clear { [x, y, z] } else { under }
     }
 
     /// The horse a whistle calls for the body at `body`: galloping from where it stands within `CALL_M` on a clear
@@ -195,9 +199,12 @@ impl Room {
             for off in OFF_BACK {
                 let bearing = steed.look + PI + off;
                 let [x, y] = along(body.x, body.y, bearing, metres);
-                let from = [x, y, movement::blocks::ground_at(&self.blocks, &self.floor, x, y, body.z + metres)];
-                if self.way_clear(from, feet) {
-                    return Horse::Coming { at: from, facing: bearing + PI, ran: 0 };
+                // On the rider's own level first, under any floor overhead; then on higher ground there.
+                for rise in [TUNING.step, metres] {
+                    let from = [x, y, movement::blocks::ground_at(&self.blocks, &self.floor, x, y, body.z + rise)];
+                    if self.way_clear(from, feet) {
+                        return Horse::Coming { at: from, facing: bearing + PI, ran: 0 };
+                    }
                 }
             }
         }
@@ -236,11 +243,11 @@ impl Room {
         }
     }
 
-    /// Whether a horse gallops the straight way from `from` to `to`, tried every `SAMPLE_M`: a stride clear at each,
+    /// Whether a horse gallops the straight way from `from` to `to`, tried every `STRIDE_M`: a stride clear at each,
     /// ending on the level of `to`, so a horse under a bridge or on another floor is not called the way below.
     fn way_clear(&self, from: [f64; 3], to: [f64; 3]) -> bool {
         let far = libm::hypot(to[0] - from[0], to[1] - from[1]);
-        let steps = (far / SAMPLE_M).ceil().max(1.0);
+        let steps = (far / STRIDE_M).ceil().max(1.0);
         let (mut at, mut step) = (from, 1.0);
         while step <= steps {
             let share = step / steps;

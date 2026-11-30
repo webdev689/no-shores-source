@@ -198,11 +198,11 @@ export const glassAt = (x: number, y: number, ground: number, up: number): Marke
 /** The marks over the uses the gear and a dungeon tell of that wear none of their own (the owner's "Unmarked ones"):
  *  the glass over each resource node standing for the player of a resource they are not full of, each patrol beacon,
  *  each quest puzzle point not yet lit, and a dungeon's portal once it opens; and over a dungeon's way out its door,
- *  over its lintel. */
+ *  over its lintel, but in a passage zone under ground, whose way in is no way out. */
 export function glassOver(
   gear: GearState | null,
   floor: (x: number, y: number) => number,
-  dungeon: DungeonLayout | null = null,
+  dungeon: { readonly layout: DungeonLayout; readonly passage?: boolean } | null = null,
   portalOpen = false,
 ): Marked[] {
   const resource = (index: number) => gear?.resources[index] ?? 0;
@@ -214,8 +214,8 @@ export function glassOver(
       .filter((point) => !point.lit)
       .map(({ x, y }) => glassAt(x, y, floor(x, y), BODY_HEIGHT)),
   ];
-  if (!dungeon) return marked;
-  const { exitDoor, portal } = dungeon;
+  if (!dungeon || dungeon.passage) return marked;
+  const { exitDoor, portal } = dungeon.layout;
   const lintel = (exitDoor.z ?? 0) + exitDoor.height + OVER_HEAD_M;
   marked.push({ picture: DOOR_PICTURE, at: [exitDoor.x, exitDoor.y, lintel] });
   if (portalOpen) marked.push(glassAt(portal.x, portal.y, portal.z ?? 0, portal.height));

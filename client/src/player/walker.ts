@@ -273,6 +273,7 @@ export class Walker {
     seconds: number,
     toward: number | null = null,
     aiming = false,
+    idle = true,
   ): void {
     const { you, firstPerson } = this;
     const wasDrawn = you.dress.outfit.drawn;
@@ -283,10 +284,18 @@ export class Walker {
     if (mount.refused) this.noHorse = true;
     const asked = mount.controls;
     this.player = updatePlayer({ ...this.player, drawn: wasDrawn }, asked, rules, seconds, swinging, toward, aiming);
-    // A whistle puts the weapon away: the hand goes to the mouth.
-    if (mount.whistles && this.whistle.begin()) this.player = { ...this.player, drawn: false };
+    // A whistle puts the weapon away, the hand going to the mouth; it begins only where it would run on, as the room's.
+    if (mount.whistles && idle && this.stillOnFoot() && this.whistle.begin())
+      this.player = { ...this.player, drawn: false };
     if (this.player.drawn !== wasDrawn)
       you.dress = { ...you.dress, outfit: { ...you.dress.outfit, drawn: this.player.drawn } };
+  }
+
+  /** Whether the player stands still on their feet, casting nothing and not falling: free to whistle, as the room's
+   *  `whistles_on` but for the fight's action, which the caller reads. */
+  private stillOnFoot(): boolean {
+    const { mounted, body, cast } = this.player;
+    return !mounted && body.mode === 'ground' && !body.moving && cast === null && !this.fall;
   }
 
   /** Shows the frame stepped: the first person's weapon, and the move the figure shows. In a fight (`fight`), both
@@ -307,8 +316,7 @@ export class Walker {
     // The weapon the frame before held, unless the rules already hold the one worn: drawn by a swing's own click.
     const kept = fighting && fight?.holds?.(worn.outfit) ? worn.outfit : this.dress.outfit;
     const drinking = own?.action.kind === 'drink';
-    const still = !player.mounted && body.mode === 'ground' && !body.moving && player.cast === null && !this.fall;
-    this.whistle.frame(seconds, still && (!own || own.action.kind === 'idle'));
+    this.whistle.frame(seconds, this.stillOnFoot() && (!own || own.action.kind === 'idle'));
     const drawn = drawnInFight({ holding, kept: kept.drawn, worn: worn.outfit.drawn, drinking, drank: this.drank });
     this.drank = drinking;
     const dress = fighting
