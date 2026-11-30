@@ -7,8 +7,9 @@ status: draft
 
 A draft for the owner to read and change, building
 [[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]. The owner chose "Claude
-drafts, I review": no piece below is modelled until the owner has read this note. Each piece is a model of its own,
-found nowhere else, and placed freely once found.
+drafts, I review", then "Come back when everything is 100% complete": Claude builds this draft as it stands, and it
+stays a draft, the owner's to change. Each piece is a model of its own, found nowhere else, and placed freely once
+found. The list is `content/decor/unique.json`: each piece's id, name, source, look and size in metres.
 
 ## The pieces
 
@@ -41,9 +42,9 @@ found nowhere else, and placed freely once found.
 
 ## The keeper
 
-A cabinetmaker in one of Overlook's courts, beside the other keepers: a counter with pieces stood behind it, a
-screen of the catalogue's ordinary pieces after Destiny 2's vendors. Their name and look are the owner's to give, or
-Claude's to draft next.
+Hollis Thorne, the Cabinetmaker, at a counter in one of Overlook's courts beside the other keepers, a few of the
+catalogue's pieces stood behind it: a keeper in a leather apron over a workman's shirt, a rule behind one ear. Their
+screen sells the catalogue's ordinary pieces for Aurem, after Destiny 2's vendors.
 
 ## Not drafted yet
 
