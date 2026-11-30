@@ -3,7 +3,8 @@ import { type Dress, RACES, type Race, plainDress } from '../../player/dressing.
 type Hair = { readonly style: string; readonly colour: string };
 
 /** The look a player chose at the helm: a body, a race, its tone (a Human's skin tone, a Felid's or an Anole's shade of
- *  its own coat or scales) and hair. It is kept in this browser and nowhere else. An Anole has no hair. */
+ *  its own coat or scales) and hair. It is kept in this browser and with the character on the accounts. An Anole has
+ *  no hair. */
 export interface Look {
   readonly body: 'male' | 'female';
   readonly race: Race;

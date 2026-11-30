@@ -62,7 +62,8 @@ export function wardrobeOf(body: string, drawn: ForgeBody['layers']): Wardrobe {
   };
 }
 
-/** A figure placed on the Test Ground, as it is chosen: a body, a race and a skin tone, and what it wears. */
+/** A figure placed on the Test Ground, as it is chosen: a body, a race and its tone (a Human's skin, a beast's shade),
+ *  and what it wears. */
 export interface Dress {
   readonly body: string;
   readonly race: Race;

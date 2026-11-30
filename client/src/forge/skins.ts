@@ -129,6 +129,12 @@ function shadeOf(shade: number): ((value: number) => number) | null {
   return spot < MIDDLE_SHADE ? (value) => value + (255 - value) * lift : (value) => value * deeper;
 }
 
+/** A colour (each channel 0 to 255) of a race's skin as `shade` shades it. */
+export function shaded(colour: readonly number[], shade: number): number[] {
+  const shading = shadeOf(shade);
+  return colour.map((value) => Math.round(shading ? shading(value) : value));
+}
+
 /** How a layer's texels take a race in one view, changing `rgb` in place; null where the layer is not skin. The bare
  *  body follows its ramp; a painted face (`face`, `face_…`) takes the race's tone as a whole. A beast race's own body
  *  and face (`BEAST_OWN`) keep their colours, lighter or deeper by `shade`, from 0 (the lightest) to 1 (the

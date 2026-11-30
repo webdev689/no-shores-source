@@ -64,7 +64,8 @@ function ownHands(ui: Interface, hands: OwnHands, lights: readonly string[]): No
   ];
 }
 
-/** The skin tone's slider, from 0 to 100: the tone is set as the slider is let go, as each tone is composed afresh. */
+/** The tone's slider, from 0 to 100 (a Human's skin, a Felid's coat, an Anole's scales): the tone is set as the slider
+ *  is let go, as each tone is composed afresh. */
 function toneSlider(ui: Interface, tone: number, set: (tone: number) => void, said: string): Node {
   const id = 'tg:dress:tone';
   const kept = Math.round(tone * 100);

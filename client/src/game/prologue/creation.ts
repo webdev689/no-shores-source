@@ -25,6 +25,7 @@ import {
   markHelm,
 } from './accountAsk.ts';
 import { tapStanding } from './tap.ts';
+import { shaded } from '../../forge/skins.ts';
 import { HAIR_COLOURS, type Look, hairStylesOf, withBody, withHair, withRace, withTone } from './look.ts';
 
 export type { AccountOutcome };
@@ -32,7 +33,8 @@ export type { AccountOutcome };
 /** Each hair colour as its swatch shows it. */
 const SWATCHES: Readonly<Record<string, string>> = {
   black: '#1d1a18',
-  raven: '#34405c',
+  // Black's light, its cold blue just showing: darker than Brown, as its ramp is.
+  raven: '#192030',
   brown: '#5a3a22',
   chestnut: '#6a3821',
   auburn: '#7a3520',
@@ -58,11 +60,18 @@ const FAINT = '#a89f88';
 export const REFUSED = '#e8968a';
 /** What each race's tone is called over its slider: a Human's skin, a Felid's coat, an Anole's scales. */
 const TONE_WORDS: Readonly<Record<Race, string>> = { human: 'Skin', felid: 'Coat', anole: 'Scales' };
-/** Each race's lightest to deepest under the slider, so its ends say which way the tone goes. */
-const TONE_COLOURS: Readonly<Record<Race, readonly string[]>> = {
+/** A Felid's coat and an Anole's scales as the forge draws them, the middle of their sliders. */
+const BEAST_MIDDLES: Readonly<Record<Exclude<Race, 'human'>, readonly number[]>> = {
+  felid: [0xa6, 0x7a, 0x4c],
+  anole: [0x63, 0x8a, 0x56],
+};
+const hexOf = (colour: readonly number[]) => `#${colour.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+/** Each race's lightest to deepest under the slider, so its ends say which way the tone goes: a beast's as its shade
+ *  lays it on its own colours (`shaded`), at a quarter's steps. */
+export const TONE_COLOURS: Readonly<Record<Race, readonly string[]>> = {
   human: ['#f1d6c0', '#c79a76', '#8a5a3b', '#4a2c1c', '#2a180f'],
-  felid: ['#e8c48e', '#c89a64', '#a67a4c', '#7f5d3a', '#5e452b'],
-  anole: ['#9cc28a', '#7da26c', '#638a56', '#4d6b42', '#394f31'],
+  felid: [0, 0.25, 0.5, 0.75, 1].map((shade) => hexOf(shaded(BEAST_MIDDLES.felid, shade))),
+  anole: [0, 0.25, 0.5, 0.75, 1].map((shade) => hexOf(shaded(BEAST_MIDDLES.anole, shade))),
 };
 const groundOf = (race: Race): Picture => ({
   key: `creation tone ${race}`,
