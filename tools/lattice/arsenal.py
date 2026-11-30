@@ -276,10 +276,14 @@ def warhammer(low=0.12):
     return m
 
 
-def flail(swing=40.0, curl=40.0, sway=0.0, eye=0.31):
-    """A dark handle wound in leather under a collar of crystal, up to an eye at `eye`; links of crystal from it, out
-    and curling as the forge's chain lies at `swing`, `curl` and `sway` (flails.py `chain_curve`); at its end a head
-    of crystal, a ball of facets studded with points."""
+def flail(swing=40.0, curl=40.0, sway=0.0, eye=None):
+    """A dark handle wound in leather under a collar of crystal, up to an eye at `eye` (by default the forge's own
+    flail's, flails.py `chain_curve`, so it is the length every metal's is); links of crystal from it, out and curling
+    as the forge's chain lies at `swing`, `curl` and `sway`; at its end a head of crystal, a ball of facets studded
+    with points."""
+    if eye is None:
+        import flails
+        eye = float(flails.chain_curve(flails.shape(dict(flails.FLAIL), 'Daedric'))[0][0][2])
     m = Mesh()
     haft(m, -0.08, eye - 0.01, 0.017, wraps=[(-0.06, 0.12)], bands=(eye - 0.11,))
     collar(m, eye - 0.05, 0.017, count=5, length=0.05, up=1.0)
@@ -570,6 +574,8 @@ def main():
         pictures(out, {name for name in known.looks.split(',') if name})
         return
     import layers   # after the Lattice is registered: the forge lists each metal's weapons as it loads
+    graded_as = layers.set_of   # a crossbow slung over a shield ends in the shield's kind, not its metal: still ours
+    layers.set_of = lambda name: METAL if name.startswith('sheath_crossbow_lattice_') else graded_as(name)
     layers.LOOKS = os.path.join(out, 'forgeLooks.json')
     sys.argv[1:] = ['--set', 'classic', '--out', out, *rest]
     layers.main()

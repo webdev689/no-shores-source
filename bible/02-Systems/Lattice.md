@@ -88,13 +88,15 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   materials: each faceted, keeled, its edges broken into points and lit purple; crystal clustered at the guard, collar
   or pommel; its grip leather over a dark core. Each is made in its kind's frame at the size of the forge's own (the
   right fist at the origin), and named as the forge names its kind's, so shape.py sizes a sword or an axe and bends a
-  bow as it does the forge's. The sword and short sword, dagger, great axe, warhammer, mace, flail (its chain laid as
-  the forge's lies), staff, long and short bows, and the buckler, round, kite and tower shields. They are drawn large
-  large and held: `python -I ../lattice/arsenal.py --out <folder> [--looks sword_lattice]`, and with `--held` the
-  forge's figure layers (`layers.py`'s own arguments) draw them in hand. It registers the Lattice beside the forge's
-  metals before the forge's layers load: its name in each list of metals, and each builder handed the Lattice's make
-  for it, so the figure holds every kind, a pair's left hand too, and the worn dagger sits in a sheath fitted to its
-  blade. The crossbow is built in the owner's crossbows' held frame.
+  bow as it does the forge's. The sword and short sword, dagger, great axe, warhammer, mace, flail (its handle up to
+  the forge's flail's eye, its chain laid as the forge's lies), staff, long and short bows, and the buckler, round,
+  kite and tower shields. They are drawn large and held: `python -I ../lattice/arsenal.py --out <folder> [--looks
+  sword_lattice]`, and with `--held` the forge's figure layers (`layers.py`'s own arguments) draw them in hand. It
+  registers the Lattice beside the forge's metals before the forge's layers load: its name in each list of metals, and
+  each builder handed the Lattice's make for it, so the figure holds every kind, a pair's left hand too, and the worn
+  dagger sits in a sheath fitted to its blade. The crossbow is built in the owner's crossbows' held frame. The forge
+  grades a layer by the set its name ends in, so the crossbow slung over a shield (`sheath_crossbow_lattice_kite`) is
+  told to it as the Lattice's.
 - **In first person** (`firstperson.py`): each kind's own first-person forge run for the metal `Lattice` (the mace's,
   the warhammer's, the staff's, the battleaxe's, the crossbow's carry, the dagger's and the swords' layers over the
   hand, the flail's, the bows' and the shields'), handed the Lattice's mesh in that forge's frame, every facet its
