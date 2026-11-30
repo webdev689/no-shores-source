@@ -46,6 +46,7 @@ pub mod sites;
 pub mod skyline;
 pub mod spaces;
 mod spawns;
+pub mod walked_ground;
 pub mod works;
 
 use crate::areas::Area;
@@ -82,6 +83,10 @@ pub struct Layout {
     pub theme: String,
     /// The section a body may walk, metres east and south, and the spawns a player lands and respawns at.
     pub ring: Vec<[f64; 2]>,
+    /// The ring round its floor alone, the foot of its cliffs, without the open ground walked to past it
+    /// (`ring::section`): its talus and its cliff tops' ruins follow it.
+    #[serde(skip)]
+    pub cliffs: Vec<[f64; 2]>,
     pub spawns: Vec<[f64; 2]>,
     /// Where a body stands at each of its landing zones, where its brief asks for them: its landing's first spawn,
     /// then each zone found, the north's before the south's (`landings`; none in a half where no way serves).
@@ -316,7 +321,7 @@ pub fn plan(
     // The section holds what a body walks and fights in, and none of the rock beside a run on the rock's top.
     let walked =
         ring::Walked { paths: &paths, runs: &runs, climbs: &sculpt.climbs, ledges: &ledges, caverns: &caverns };
-    let ring = ring::section(reach, &carved, &walked, anchor, &seating.bridges);
+    let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &seating.bridges);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
     // The works keep off the climbs' ways as off every other, though those are walked only once the works stand.
     let kept: Vec<paths::Path> = paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).collect();
@@ -416,7 +421,7 @@ pub fn plan(
     let built: Vec<city::solids::Solid> =
         kit.into.solids.iter().filter(|solid| !rocks::loose(solid)).copied().collect();
     let stone = rocks::kept_clear(&built, &runs);
-    rocks::talus(&mut kit, &ring, (&ways, &gorges), &carved);
+    rocks::talus(&mut kit, &cliffs, (&ways, &gorges), &carved);
     rocks::clad(&mut kit, &sculpt.outcrops, &ways, &carved);
     rocks::keep_off(kit.into, fallen, &stone);
     // Last of what stands, so a shelf's headstones keep out of all the rest.
@@ -483,6 +488,7 @@ pub fn plan(
         name: node.name.clone(),
         theme: brief.theme.clone(),
         ring,
+        cliffs,
         spawns,
         landings,
         patrol_beacons,

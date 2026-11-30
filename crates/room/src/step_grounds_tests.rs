@@ -333,7 +333,14 @@ fn every_puzzles_points_stand_on_ground_the_player_walks_to_from_its_place_and_a
         }
         let order = puzzle.order.clone().unwrap_or_else(|| (0..puzzle.points.len()).collect());
         for point in order {
-            assert!(room.put_player(player, points[point * 3], points[point * 3 + 1]));
+            let [x, y] = [points[point * 3], points[point * 3 + 1]];
+            assert!(room.put_player(player, x, y));
+            // Stood on the ground there as the walk to it arrives, under any gatehouse roof over it, not on the roof.
+            let mut there = *room.fighter(player).expect("in");
+            let floor = crate::Floor::land(node.ground.clone());
+            let ground = floor.height_at(x, y);
+            there.body.z = movement::blocks::ground_at(&room.blocks, &floor, x, y, ground + movement::TUNING.step);
+            room.set_fighter(player, there);
             run_once(&mut room);
             room.answer(player, Asked::UsePoint { point: u8::try_from(point).unwrap_or(u8::MAX) });
             assert_eq!(room.player(player).expect("in").answer, 0, "{}: point {point} used", goal.text);
