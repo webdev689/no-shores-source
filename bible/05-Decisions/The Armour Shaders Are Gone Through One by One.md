@@ -56,17 +56,26 @@ owner answered:
   (Recommended)" (the option offered: 1 in 200 for a Miniboss or Boss); the faction dyes "1 package in 40"; Drowned
   Vale and Drowned Embers "1 week in 5 (Recommended)" (the option offered: Drowned Vale's chance on Normal today, Hard
   the same)
+- Asked after the pull request's audit: Brine White, built for the Elite playlist alone, "Every Elite Dungeon run" (the
+  option offered: the Elite playlist, the week's Elite Dungeon, and an Elite Dungeon at Normal); Ink Black "Every Abyss
+  run" (the Abyss playlist and the week's Abyss Dungeon); the rank 2 Vestige, which below level 18 would open Rare,
+  "Opens Legendary always" (the option offered: this one Vestige opens Legendary at any level); characters already at
+  rank 2 or higher "Yes, give it" (everyone at rank 2 or higher gets it once, on their next login); Pale Gold, whether
+  foes inside the Downs' six dungeons count, "Its dungeons too"; the Lamplighters' cloth in the cities (chapel hangings,
+  event banners), which takes its colour from Lamplighter Gold, "Follow the dye" (the option offered: the cloth turns
+  black with gold, as the armour does); what reduced motion does to the moving dyes in the world, "Your choice"
 
 ## What it settles
 
-- **The Tailor sells seven dyes, every one from level 5**, each at its price as before: Harbour Blue, Kelp Green and
-  Rust Red at 1,000 Aurem; Coral, Seafoam and Ember at 2,500; Heather at 5,000. It still shows four a day.
-- **Five dyes are no longer sold, each a drop that keeps its rarity:**
-  - Saltmere Sand drops now and then from any dungeon.
-  - Storm Slate is a very rare reward for finishing a public event in the Saltgrass Downs.
-  - Brine White is a very rare drop from the Elite Dungeons.
-  - Ink Black is a very rare drop from the Abyss Dungeons.
-  - Pale Gold is a very rare drop from any foe in the Saltgrass Downs.
+- **The Tailor sells seven dyes, every one from level 5**, each approved at the price it was shown at: Harbour Blue,
+  Kelp Green and Rust Red at 1,000 Aurem; Coral, Seafoam and Ember at 2,500; Heather at 5,000.
+- **Five dyes are no longer sold, each a drop:**
+  - Saltmere Sand, still Magic, drops now and then from any dungeon's run.
+  - Storm Slate, still Magic, is a very rare reward for finishing a public event in the Saltgrass Downs.
+  - Brine White is a very rare drop from every Elite Dungeon run: the Elite playlist, the week's Elite Dungeon and an
+    Elite Dungeon at Normal.
+  - Ink Black is a very rare drop from every Abyss run: the Abyss playlist and the week's Abyss Dungeon.
+  - Pale Gold is a very rare drop from any foe in the Saltgrass Downs, its six dungeons too.
 - **Each faction's dye is a very rare drop from that faction's own packages**, no longer had at its second rank, and
   each is animated:
   - Stormcaller Blue keeps its blue, with lightning flickering across it now and then.
@@ -75,12 +84,13 @@ owner answered:
   - Veiled Dusk keeps its colour, dark patches drifting slowly across it like smoke passing over.
 - **Each faction's cape follows its dye**: the new look, moving as the armour does.
 - **A faction's second rank gives one Legendary Vestige at the player's level, once**, beside the ship's sails and flag
-  and the armour set's unlock.
+  and the armour set's unlock. **It opens Legendary always**, at any level. Characters already at rank 2 or higher get
+  it once too.
+- **The Lamplighters' cloth in the cities follows the dye**: black with gold.
 - **Drowned Vale drops in the Breach on Normal only**, by chance at the last encounter's first clear each week.
 - **Hard has a shader of its own**: Drowned Vale's look with small glowing sparks drifting up from the armour and
   fading, dropping on Hard as Drowned Vale does on Normal. Its name is Claude's (below).
 - **Own Colours stays as it is**, every character's from the start.
-
 - **How often each drops**: Saltmere Sand one dungeon run in 20; Brine White one Elite Dungeon run in 30 and Ink Black
   one Abyss Dungeon run in 30; Storm Slate one public event in the Downs in 40; Pale Gold one foe in the Downs in 2,000,
   one Miniboss or Boss in 200; each faction's dye one of its packages in 40; Drowned Vale and Drowned Embers one week's
@@ -94,5 +104,11 @@ keeping the faction's dye) and [[The Drowned Vale as Claude Builds It]] (its dye
 | Choice | Call | Why |
 |---|---|---|
 | Hard's shader's name | Drowned Embers | The owner: "You choose"; the Vale's own name, and the embers it adds |
+| Reduced motion | A player who asks for it sees all four dyes still everywhere, in the world as on the Appearance screen | The owner: "Your choice"; the lightning flickers about 12 times a second, what reduced motion is for |
+| The drops' rarities | Brine White and Ink Black stay Rare, Pale Gold Legendary | Shown to the owner as "still Rare" and "still Legendary" in the questions that followed, not asked on their own |
+| A dungeon's dyes, once a room | Rolled once a room for each account, as its triumphs count, however often its cache opens again | A reopened cache cannot be farmed; one shared patrol dungeon room rolls once for each account while it lives |
+| Lamplighter Gold's colours | #0a0a0a, #141312, #2e2010 and #ffc766: the lower steps black, the top steps gold | The owner's "On the highlights" |
+| The words | Each faction dye "Found in their packages."; Drowned Embers "The deep's teal and the crystal's red, and embers the water never put out." | Their old words named the second rank |
+| How each moves | Timings and sizes as [[Gear]] ("Cosmetics") says | The owner chose what moves; how fast and how far is Claude's |
 
 Links: [[Gear]], [[Factions]], [[Breaches]].

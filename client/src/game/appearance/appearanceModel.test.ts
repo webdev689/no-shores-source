@@ -66,7 +66,7 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
   );
   assert.equal(howHad({ kind: 'dungeon' }, 'dye'), "Found now and then as a dungeon's run is finished.");
   assert.equal(
-    howHad({ kind: 'playlist', tier: 'abyss' }, 'dye'),
+    howHad({ kind: 'dungeon', tier: 'abyss' }, 'dye'),
     "Found very rarely as an Abyss Dungeon's run is finished.",
   );
   assert.equal(

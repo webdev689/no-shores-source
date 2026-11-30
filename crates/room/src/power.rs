@@ -113,6 +113,13 @@ pub(crate) fn worth_of(kind: u8) -> Option<Worth> {
 }
 
 impl Room {
+    /// The patrol zone whose dyes a foe felled here may drop, by its node's id: the zone's own room's (the one whose
+    /// public events are its zone's), or the zone a patrol's dungeon belongs to; none anywhere else.
+    #[must_use]
+    pub fn felled_zone(&self) -> Option<&str> {
+        self.public.as_ref().map(|public| public.zone).or(self.patrol_zone.as_deref())
+    }
+
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout
     /// it struck with (`striking`), a foe's on a player by their Defense; both by their levels. Its poise and the
     /// stamina it costs a guard are the weapon's own.
@@ -252,8 +259,7 @@ impl Room {
         let waking = self.breach_gate.as_ref().is_some_and(|gate| gate.foes.contains(&defender));
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
         fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
-        // A patrol zone's own room is the one whose public events are its zone's.
-        let zone = self.public.as_ref().map(|public| public.zone);
+        let zone = self.felled_zone().map(str::to_owned);
         for (player, (tick, hand)) in struck_by {
             if self.clock.saturating_sub(tick) > SHARE_TICKS {
                 continue;
@@ -267,7 +273,7 @@ impl Room {
             if let Some(island) = island {
                 character.felled_on(island, rank, &dice);
             }
-            if let Some(zone) = zone {
+            if let Some(zone) = &zone {
                 character.felled_in(zone, rank, &dice);
             }
             let looted = deck || spoilless;

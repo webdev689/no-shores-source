@@ -308,7 +308,7 @@ impl Character {
             let dice = Dice { seed: u64::from(faction.id), tick: self.reputation(faction.id), player: 0 };
             let slot = Slot::VESTIGE[dice.pick(Purpose::Package, 1, Slot::VESTIGE.len())];
             let level = self.level().clamp(1, NAMED_LEVEL);
-            self.keep_paid(Vestige::new(0, Rarity::Legendary, slot, level));
+            self.keep_paid(Vestige::new(0, Rarity::Legendary, slot, level).sure());
         }
     }
 

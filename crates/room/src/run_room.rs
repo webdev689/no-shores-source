@@ -63,6 +63,7 @@ impl Room {
                 let mut room = Self::laid_dungeon(&name, &Dungeon::forge(seed, style), levels, end_reeve, Some(run))?;
                 room.place = Some(Place::PatrolDungeon);
                 room.island = Some(island.continent);
+                room.patrol_zone = Some(patrol.clone());
                 room
             }
             RunOf::Elite { place } | RunOf::Playlist { place, .. } => {

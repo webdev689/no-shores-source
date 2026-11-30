@@ -3,7 +3,7 @@
 use crate::asks::{Ask, Here, Refusal};
 use crate::character::Character;
 use crate::cosmetics::{
-    CosmeticKind, DUNGEON_CHANCE, EVENT_CHANCE, FELLED_CHANCE, PACKAGE_CHANCE, PLAYLIST_CHANCE, SOLD_A_DAY, Seller,
+    CosmeticKind, DUNGEON_CHANCE, ELITE_CHANCE, EVENT_CHANCE, FELLED_CHANCE, PACKAGE_CHANCE, SOLD_A_DAY, Seller,
     cosmetics, number_of, sold_on,
 };
 use crate::dice::Dice;
@@ -186,36 +186,55 @@ fn a_dress_shows_armour_and_hands_only_of_the_pieces_worn() {
 
 #[test]
 fn each_dye_found_in_play_drops_only_from_its_own_place_by_its_chance_and_once() {
+    use crate::source::Source as Content;
     type Find = fn(&mut Character, &Dice) -> Option<String>;
-    let finds: [(&str, f64, Find); 8] = [
-        ("saltmere_sand", DUNGEON_CHANCE, |found, dice| found.dungeon_finished(dice)),
-        ("brine_white", PLAYLIST_CHANCE, |found, dice| found.playlist_dye("elite", dice)),
-        ("ink_black", PLAYLIST_CHANCE, |found, dice| found.playlist_dye("abyss", dice)),
+    let finds: [(&str, f64, Find); 9] = [
+        ("saltmere_sand", DUNGEON_CHANCE, |found, dice| found.dungeon_finished(Content::Dungeon, dice).pop()),
+        ("brine_white", ELITE_CHANCE, |found, dice| {
+            dropped(found.dungeon_finished(Content::Elite, dice), "brine_white")
+        }),
+        ("ink_black", ELITE_CHANCE, |found, dice| dropped(found.dungeon_finished(Content::Abyss, dice), "ink_black")),
         ("storm_slate", EVENT_CHANCE, |found, dice| found.event_won("saltgrass-downs", dice)),
         ("pale_gold", FELLED_CHANCE.0, |found, dice| found.felled_in("saltgrass-downs", 1, dice)),
+        ("pale_gold", FELLED_CHANCE.1, |found, dice| found.felled_in("saltgrass-downs", 4, dice)),
         ("pale_gold", FELLED_CHANCE.1, |found, dice| found.felled_in("saltgrass-downs", 5, dice)),
         ("stormcaller_blue", PACKAGE_CHANCE, |found, dice| found.package_dye(1, dice)),
         ("veiled_dusk", PACKAGE_CHANCE, |found, dice| found.package_dye(3, dice)),
     ];
     let starting = Character::starting();
     for (id, chance, find) in finds {
-        // Some 200 drops expected, enough to tell a chance from one twice or half as likely.
-        let rolls = (200.0 / chance) as u64;
-        let dropped = (0..rolls.min(8_000))
-            .filter(|seed| find(&mut starting.clone(), &Dice { seed: *seed, ..DICE }).is_some())
-            .count();
-        let expected = chance * rolls.min(8_000) as f64;
-        assert!(
-            (dropped as f64 - expected).abs() < 4.0 * expected.sqrt() + 2.0,
-            "{id}: {dropped}, {expected} expected"
-        );
+        // Kept exactly where the roll falls under its chance: the first seed rolling under it and the first above.
+        let roll = |seed| finds_roll(id, &Dice { seed, ..DICE });
+        let under = (0..1_000_000).find(|seed| roll(*seed) < chance).expect("a roll under the chance");
+        let over =
+            (0..1_000_000).find(|seed| roll(*seed) >= chance && roll(*seed) < chance * 1.5).expect("one just over");
+        assert_eq!(find(&mut starting.clone(), &Dice { seed: under, ..DICE }).as_deref(), Some(id), "{id} under");
+        assert_eq!(find(&mut starting.clone(), &Dice { seed: over, ..DICE }), None, "{id} just over {chance}");
         let mut character = starting.clone();
-        let first = (0..rolls * 4).find_map(|seed| find(&mut character, &Dice { seed, ..DICE }));
-        assert_eq!(first.as_deref(), Some(id));
-        assert!((0..2_000).all(|seed| find(&mut character, &Dice { seed, ..DICE }).is_none()), "{id} once");
+        assert_eq!(find(&mut character, &Dice { seed: under, ..DICE }).as_deref(), Some(id));
+        assert_eq!(find(&mut character, &Dice { seed: under, ..DICE }), None, "{id} once");
     }
     let mut found = starting.clone();
     let dice = |seed| Dice { seed, ..DICE };
+    let plain = (0..2_000).flat_map(|seed| found.dungeon_finished(Content::Dungeon, &dice(seed))).collect::<Vec<_>>();
+    assert_eq!(plain, ["saltmere_sand"], "a plain dungeon's run drops neither the Elite's nor the Abyss's dye");
     assert!((0..2_000).all(|seed| found.event_won("burned-mill", &dice(seed)).is_none()), "no other zone's events");
     assert!((0..2_000).all(|seed| found.felled_in("burned-mill", 5, &dice(seed)).is_none()), "nor its foes");
+}
+
+/// The dye a run dropped among those it dropped, by its id.
+fn dropped(kept: Vec<String>, id: &str) -> Option<String> {
+    kept.into_iter().find(|kept| kept == id)
+}
+
+/// The roll a dye's find is decided by, as `cosmetics.rs` numbers them.
+fn finds_roll(id: &str, dice: &Dice) -> f64 {
+    let nth = match id {
+        "saltmere_sand" => 0,
+        "brine_white" | "ink_black" => 1,
+        "storm_slate" => 2,
+        "pale_gold" => 3,
+        _ => 4,
+    };
+    dice.roll(crate::dice::Purpose::CosmeticDrop, nth)
 }

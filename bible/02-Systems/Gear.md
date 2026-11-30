@@ -769,10 +769,13 @@ is a horse's hide, kept as its horse ("Horses").
   each from level 5) and the Tack (horses and bardings), each showing four a day of those they sell, the same for
   everyone that day, for Aurem, some from a level; a Breach's dye at each tier and its barding, by chance at its last
   encounter's weekly clear ([[Breaches]]); and dyes found in play, each roll once, until kept (`cosmetics.rs`):
-  Saltmere Sand one run in 20 of any dungeon as its cache first opens for the account, Brine White and Ink Black one
-  Elite or Abyss playlist run in 30, Storm Slate one public event won in the Saltgrass Downs in 40, Pale Gold one foe
-  felled there in 2,000 (a Miniboss or Boss in 200), and each faction's dye one of its packages in 40 ([[Factions]]).
-  The rooms roll a dye beside their other rolls (`Room::dice_aside`), so none moves a roll they made before.
+  Saltmere Sand one run in 20 of any dungeon as its cache first opens for the account, Brine White one run in 30 of
+  any Elite Dungeon (at Normal or Elite, the week's, the playlist) and Ink Black of any Abyss run (the week's, the
+  playlist), both by the room's content (`gear::Source`, `Room::find_run_dyes`), Storm Slate one public event won in
+  the Saltgrass Downs in 40, Pale Gold one foe felled there or in its six dungeons in 2,000 (a Miniboss or Boss in
+  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]). Each roll has a number of
+  its own (`Purpose::CosmeticDrop`); the cache's and the chest's are taken beside the room's other rolls
+  (`Room::dice_aside`), so none moves a roll the room made before.
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.

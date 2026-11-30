@@ -73,9 +73,9 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
       ? `A chance with the Steward's first clear each week, on ${capitalised(source.tier)}.`
       : "A chance with the Steward's first clear each week, likelier at Hard.";
   // Found in play, each by its chance (crates/gear/src/cosmetics.rs).
-  if (source.kind === 'dungeon') return "Found now and then as a dungeon's run is finished.";
-  if (source.kind === 'playlist')
+  if (source.kind === 'dungeon' && source.tier)
     return `Found very rarely as ${source.tier === 'abyss' ? 'an Abyss' : 'an Elite'} Dungeon's run is finished.`;
+  if (source.kind === 'dungeon') return "Found now and then as a dungeon's run is finished.";
   if (source.kind === 'event') return `Found very rarely as a public event is won in ${zoneName(source.zone)}.`;
   if (source.kind === 'felled') return `Found very rarely on a foe felled in ${zoneName(source.zone)}.`;
   return 'Yours from the start.';

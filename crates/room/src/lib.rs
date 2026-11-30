@@ -247,6 +247,9 @@ pub struct Room {
     pub(crate) landing_struck: BTreeSet<FighterId>,
     /// The island it stands on, by its continent's id, for the feats it counts (`bounties.rs`); none at sea.
     pub(crate) island: Option<&'static str>,
+    /// The patrol zone a patrol's dungeon belongs to, by its node's id, whose dyes its foes drop as the zone's own
+    /// (`Room::felled_zone`); none in any other room.
+    pub(crate) patrol_zone: Option<String>,
     /// The content its drops come from, which their looks follow: a dungeon's, an Elite or Abyss Dungeon's or a sea
     /// dungeon's, else the world's (`gear::Source`).
     pub(crate) source: gear::Source,
@@ -358,6 +361,7 @@ impl Room {
             run: None,
             landing_struck: BTreeSet::new(),
             island: None,
+            patrol_zone: None,
             ashore: companions::Ashore::default(),
             goals: None,
             isle: None,

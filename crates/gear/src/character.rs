@@ -46,6 +46,10 @@ pub struct Vestige {
     /// A Breach's at Hard, whose armour climbs to the most Prestige (`crate::breach`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub hard: bool,
+    /// Opens at its own rarity, always, whatever the player's level and with no roll: a faction's rank 2 gift (the
+    /// owner's "Opens Legendary always"). The item it makes keeps the Vestige's own level.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sure: bool,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
     /// this one or later keeps them.
     #[serde(flatten, default)]
@@ -56,7 +60,22 @@ impl Vestige {
     /// A Vestige of its own from the world, with nothing a later room wrote on it.
     #[must_use]
     pub fn new(id: u32, rarity: Rarity, slot: Slot, level: u8) -> Self {
-        Vestige { id, rarity, slot, level, source: Source::World, hard: false, unknown: UnknownKeys::new() }
+        Vestige {
+            id,
+            rarity,
+            slot,
+            level,
+            source: Source::World,
+            hard: false,
+            sure: false,
+            unknown: UnknownKeys::new(),
+        }
+    }
+
+    /// The same Vestige, opening at its rarity whatever the player's level (`sure`).
+    #[must_use]
+    pub fn sure(self) -> Self {
+        Vestige { sure: true, ..self }
     }
 
     /// The same Vestige from `source`.

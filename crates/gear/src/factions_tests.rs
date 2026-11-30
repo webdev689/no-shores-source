@@ -227,6 +227,17 @@ fn rank_two_gives_a_legendary_vestige_once_then_ranks_leave_packages_without_end
     assert!(!character.keeps_cosmetic("veiled_dusk"), "the dye is the packages' now");
     character.earn_due();
     assert_eq!(character.vestiges.len(), held + 1, "once ever");
+    // The owner's "Opens Legendary always": below the level a Legendary Vestige opens at, this one still does.
+    assert!(character.level() < crate::vestige::LEGENDARY_FROM, "a player below 18");
+    let (id, _) = character.vestiges.iter().last().map(|(id, kept)| (*id, kept.clone())).expect("the Vestige");
+    let opened = (0..20).all(|seed| {
+        let mut opener = character.clone();
+        let dice = Dice { seed, ..DICE };
+        let opened = opener.ask(Ask::Identify { vestige: id }, AT_COUNTER, &dice).is_ok();
+        let made = opener.items.iter().find(|(id, _)| !character.items.contains_key(*id)).map(|(_, (item, _))| item);
+        opened && made.is_some_and(|item| item.rarity == Rarity::Legendary)
+    });
+    assert!(opened, "opens Legendary");
     assert_eq!(character.packages(3), 0);
     character.allegiance.reputation[2] = 41 * per_rank;
     assert_eq!((character.rank(3), character.packages(3)), (41, 39), "no rank is the last");

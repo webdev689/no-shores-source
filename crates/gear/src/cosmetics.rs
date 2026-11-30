@@ -16,13 +16,13 @@ use std::sync::OnceLock;
 pub const SOLD_A_DAY: usize = 4;
 
 /// How often a dye found in play drops, each roll once (the owner's "now and then" and "very rare", each number the
-/// owner's pick): as a dungeon's run is finished;
+/// owner's pick): as any dungeon's run is finished;
 pub const DUNGEON_CHANCE: f64 = 1.0 / 20.0;
-/// as a playlist's run is finished;
-pub const PLAYLIST_CHANCE: f64 = 1.0 / 30.0;
+/// as an Elite or an Abyss Dungeon's run is finished, whichever its kind (`crate::source::Source`);
+pub const ELITE_CHANCE: f64 = 1.0 / 30.0;
 /// as a public event is won;
 pub const EVENT_CHANCE: f64 = 1.0 / 40.0;
-/// on a foe felled, and on a Miniboss or a Boss (a tenth as rare as an island's emblem, `emblems::ISLAND_CHANCE`);
+/// on a foe felled, and on a Miniboss or a Boss (four times as rare as an island's emblem, `emblems::ISLAND_CHANCE`);
 pub const FELLED_CHANCE: (f64, f64) = (1.0 / 2_000.0, 1.0 / 200.0);
 /// in a faction's package collected.
 pub const PACKAGE_CHANCE: f64 = 1.0 / 40.0;
@@ -411,15 +411,20 @@ impl Character {
         })
     }
 
-    /// A dungeon's dye's chance as a run of any dungeon is finished, rolled on `dice`.
-    pub fn dungeon_finished(&mut self, dice: &Dice) -> Option<String> {
-        self.find_by_chance(|source| *source == Source::Dungeon, DUNGEON_CHANCE, dice.roll(Purpose::CosmeticDrop, 0))
-    }
-
-    /// A playlist's dye's chance as its run is finished at `tier` (its name, as the emblems take it).
-    pub(crate) fn playlist_dye(&mut self, tier: &str, dice: &Dice) -> Option<String> {
-        let of = |source: &Source| matches!(source, Source::Playlist { tier: at } if at == tier);
-        self.find_by_chance(of, PLAYLIST_CHANCE, dice.roll(Purpose::CosmeticDrop, 1))
+    /// The dyes' chances as a dungeon's run of `content` is finished, rolled on `dice`: any dungeon's, and an Elite or
+    /// an Abyss Dungeon's for a run of that kind (the Elite Dungeons at Normal or Elite, the week's, the playlists).
+    /// The dyes kept.
+    pub fn dungeon_finished(&mut self, content: crate::source::Source, dice: &Dice) -> Vec<String> {
+        let any = |source: &Source| matches!(source, Source::Dungeon { tier: None });
+        let kept = self.find_by_chance(any, DUNGEON_CHANCE, dice.roll(Purpose::CosmeticDrop, 0));
+        let tier = match content {
+            crate::source::Source::Elite => Some("elite"),
+            crate::source::Source::Abyss => Some("abyss"),
+            _ => None,
+        };
+        let of = |source: &Source| matches!((source, tier), (Source::Dungeon { tier: Some(at) }, Some(of)) if at == of);
+        let tiers = tier.and_then(|_| self.find_by_chance(of, ELITE_CHANCE, dice.roll(Purpose::CosmeticDrop, 1)));
+        kept.into_iter().chain(tiers).collect()
     }
 
     /// A zone's dye's chance as a public event is won in `zone` (its node's id), rolled on `dice`.

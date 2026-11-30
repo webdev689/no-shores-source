@@ -175,6 +175,7 @@ impl Room {
         room.place = Some(gear::gate::Place::PatrolDungeon);
         room.source = gear::Source::Dungeon;
         room.island = gear::activities::island_of(patrol).map(|island| island.continent);
+        room.patrol_zone = Some(patrol.to_owned());
         Some(room)
     }
 
@@ -308,6 +309,17 @@ impl Room {
             .collect()
     }
 
+    /// A player's chance at the dyes a dungeon's run of this room's content drops as its cache opens, rolled beside
+    /// the room's other rolls (`dice_aside`): any dungeon's, and an Elite or an Abyss Dungeon's for a run of that kind.
+    /// The dyes kept.
+    pub(crate) fn find_run_dyes(&mut self, player: PlayerId) -> Vec<String> {
+        let (dice, content) = (self.dice_aside(player), self.source);
+        let Some(found) = self.players.get_mut(&player) else { return Vec::new() };
+        let kept = found.character.dungeon_finished(content, &dice);
+        found.gear_changed |= !kept.is_empty();
+        kept
+    }
+
     /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear,
     /// and shuts as the Reeve stands again.
     pub(crate) fn keep_cache(&mut self) {
@@ -328,13 +340,8 @@ impl Room {
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
                     self.count_run(player);
-                    // A dungeon's dye's chance, once a room for each account, as its triumphs count.
-                    let dice = self.dice_aside(player);
-                    if let Some(found) = self.players.get_mut(&player)
-                        && found.character.dungeon_finished(&dice).is_some()
-                    {
-                        found.gear_changed = true;
-                    }
+                    // A dungeon's dyes' chance, once a room for each account, as its triumphs count.
+                    self.find_run_dyes(player);
                 }
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);

@@ -34,11 +34,11 @@ pub enum Source {
         #[serde(default)]
         tier: Option<String>,
     },
-    /// Found now and then as any dungeon's run is finished (`cosmetics::DUNGEON_CHANCE`).
-    Dungeon,
-    /// Found very rarely as a playlist's run is finished, by its tier's name (`cosmetics::PLAYLIST_CHANCE`).
-    Playlist {
-        tier: String,
+    /// Found as a dungeon's run is finished: now and then from any dungeon's (`cosmetics::DUNGEON_CHANCE`), or very
+    /// rarely from an Elite or an Abyss Dungeon's, by its tier's name (`cosmetics::ELITE_CHANCE`).
+    Dungeon {
+        #[serde(default)]
+        tier: Option<String>,
     },
     /// Found very rarely as a public event is won in a zone, by its node's id (`cosmetics::EVENT_CHANCE`).
     Event {
@@ -209,7 +209,6 @@ impl Character {
     /// A playlist's emblem's chance for a run finished at `tier` (a difficulty's name), rolled on `dice`.
     pub fn playlist_finished(&mut self, tier: &str, dice: &Dice) -> Option<String> {
         let of = |source: &EmblemSource| matches!(source, EmblemSource::Playlist { tier: at } if at == tier);
-        self.playlist_dye(tier, dice);
         self.keep_by_chance(of, PLAYLIST_CHANCE, dice.roll(Purpose::EmblemDrop, 1))
     }
 
