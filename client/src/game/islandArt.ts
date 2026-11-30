@@ -1,7 +1,7 @@
 // The island's tiles painted as the website's pictures are: pixels on the shared sheet (`art/`), dithered, each texel
 // two of the screen's pixels across. A place's tile is its kind's emblem (`islandEmblems.ts`) drawn large and sunk into
 // a dark ground in its tier's tone: light gathered behind the emblem, the ground darkening to its corners, motes
-// adrift in it; the island's own tile is the island charted with its shoals, its harbour's lantern and the ship.
+// scattered over it; the island's own tile is the island charted with its shoals, its harbour's lantern and the ship.
 import { DARK } from '../art/landmarks.ts';
 import { lantern, LIGHTS, sea } from '../art/light.ts';
 import { box, dot, fade, glow, halo, line, makeSheet, patternOn, shape, type Sheet } from '../art/sheet.ts';
@@ -24,14 +24,14 @@ export type Scene =
 export const TEXEL = 2;
 /** Each tier's ground, from its corners in to the light behind the emblem: its edge, its deep, its body, its light and
  *  its glow (steel for Normal, gold for Elite, violet for Abyss, as the frames' tones), and the ground of a place of
- *  no tier, in the frame's brass. */
+ *  no tier, in bronze. */
 type Ground = readonly [string, string, string, string, string];
 const GROUNDS: readonly Ground[] = [
   ['#040509', '#0a0e15', '#131a25', '#22304a', '#4a6488'],
-  ['#070503', '#120c05', '#21160a', '#3e2a0e', '#8a6224'],
+  ['#080502', '#140c03', '#261806', '#4a300a', '#a8741a'],
   ['#060409', '#100b1a', '#1b122c', '#32204f', '#6a4ca0'],
 ];
-const BRASS_GROUND: Ground = ['#060504', '#110d09', '#1c1610', '#33261a', '#7a5a34'];
+const BRASS_GROUND: Ground = ['#060504', '#100d0a', '#1a1612', '#2e261e', '#5e5040'];
 
 /** A place's id as a seed. */
 function seedOf(id: string): number {
@@ -172,8 +172,11 @@ function rings(sheet: Sheet, [x, y]: Point2, reach: number, ground: Ground): voi
   for (let step = 0; step < 720; step++) {
     const bearing = (step / 720) * 2 * Math.PI;
     const [across, down] = [Math.cos(bearing), Math.sin(bearing)];
-    if (step % 4 === 0) dot(sheet, x + across * reach * 0.9, y + down * reach * 0.9, ground[3]);
-    dot(sheet, x + across * reach, y + down * reach, ground[3]);
+    if (step % 4 === 0) dot(sheet, x + across * reach * 0.9, y + down * reach * 0.9, ground[4]);
+    // The outer ring cut as a groove, its lip catching the light a texel outside it.
+    dot(sheet, x + across * reach, y + down * reach, ground[0]);
+    const [lipX, lipY] = [x + across * (reach + 1), y + down * (reach + 1)];
+    if (patternOn(Math.round(lipX), Math.round(lipY), 0.5)) dot(sheet, lipX, lipY, ground[3]);
     if (step % 20 === 0) {
       const long = step % 60 === 0 ? 4 : 2;
       for (let out = 1; out <= long; out++) dot(sheet, x + across * (reach + out), y + down * (reach + out), ground[3]);
@@ -199,14 +202,13 @@ function rings(sheet: Sheet, [x, y]: Point2, reach: number, ground: Ground): voi
   }
 }
 
-/** Motes adrift in the light, a few glinting. */
+/** Motes scattered over the ground, a few glinting. */
 function motes(sheet: Sheet, random: () => number, ground: Ground): void {
   const { width, height } = sheet;
-  for (let mote = 0; mote < Math.round((width * height) / 260); mote++) {
+  for (let mote = 0; mote < Math.round((width * height) / 520); mote++) {
     const [x, y] = [Math.floor(random() * width), Math.floor(random() * height * 0.8)];
-    const bright = random() < 0.25;
-    dot(sheet, x, y, bright ? ground[4] : ground[3]);
-    if (bright && random() < 0.5)
+    dot(sheet, x, y, ground[4]);
+    if (random() < 0.2)
       for (const [across, down] of [
         [1, 0],
         [-1, 0],
@@ -231,7 +233,7 @@ function emblemTile(sheet: Sheet, scene: Extract<Scene, { kind: 'emblem' }>): vo
     ground[2],
     ground[3],
   ]);
-  rings(sheet, middle, side * 0.56, ground);
+  rings(sheet, middle, side * 0.48, ground);
   motes(sheet, random, ground);
   // The corners darken, dithered, an oval clear of the middle.
   for (let row = 0; row < height; row++)
@@ -242,13 +244,14 @@ function emblemTile(sheet: Sheet, scene: Extract<Scene, { kind: 'emblem' }>): vo
   emblemOn(sheet, scene.emblem, (scene.tier === null ? undefined : METALS[scene.tier]) ?? BRASS, middle, side);
 }
 
-/** Darkens the scene's foot where its words are laid, dithered as its sky is, so they read over any scene. */
+/** Darkens the scene's foot where its words are laid, dithered from 60% of its height to solid at 95%, so they read
+ *  over any scene. */
 function foot(sheet: Sheet): void {
   const { width, height } = sheet;
-  const from = Math.round(height * 0.62);
+  const [from, dark] = [Math.round(height * 0.6), Math.round(height * 0.95)];
   for (let row = from; row < height; row++)
     for (let column = 0; column < width; column++)
-      if (patternOn(column, row, ((row - from) / (height - from)) ** 0.8 * 0.95)) dot(sheet, column, row, DARK);
+      if (patternOn(column, row, Math.min(1, (row - from) / (dark - from)) ** 0.8)) dot(sheet, column, row, DARK);
 }
 
 /** Paints `scene` on a sheet `width` by `height` texels. */

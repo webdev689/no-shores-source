@@ -62,7 +62,7 @@ import { sailOrTravel } from './seaTravel.ts';
 import { seaJoin } from './seaJoin.ts';
 import { SeaWord } from './seaWord.ts';
 import { seaPointer } from './seaPointer.ts';
-import { firstAnchorage } from './seaLaw.ts';
+import { firstAnchorage, tilesLandFrom } from './seaLaw.ts';
 import { arrivalAt, type NodeInfo } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
@@ -110,9 +110,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     tell: (words) => tell(words),
     module: roomModule,
     ...{ intoDungeon, intoBreach, ontoPatrol },
-    // Out of a dungeon gone into from the sea, back aboard: over the island's tiles where the ship waits off one, at
-    // sea off a sea island, not before its door.
-    ontoSea: () => backAboard(),
+    ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
   /** The houses' roads: their tracker, lines, marks and offers at the keepers' counters. */
@@ -278,11 +276,13 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   };
 
   /** Back aboard from a place: over the island's tiles again where the ship waits within reach of its coast, as L
-   *  would offer to land there; elsewhere, or off a sea island, at sea. */
+   *  would offer to land there; elsewhere, or off a sea island, at sea. Framed for the canvas, as no sea frame may
+   *  have run yet. */
   const backAboard = async () => {
     await goSea();
-    const offer = playing.sea?.landfall?.kind;
-    if ((offer === 'dock' || offer === 'ashore') && playing.sea?.goAshore()) change({ kind: 'view-landings' });
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    if (tilesLandFrom(playing.sea?.landfall ?? null) && playing.sea?.goAshore(aspect))
+      change({ kind: 'view-landings' });
   };
 
   let aboard: string | null = null; // the company member whose ship the player sails aboard, if any

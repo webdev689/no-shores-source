@@ -1529,35 +1529,37 @@ as the Playlist's card does (`scrolledNode`), with no fade over the island at th
 another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
-texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens, dithered,
-where its words stand:
+texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
+words stand, dithered from 60% of its height to solid at 95%:
 
 - **The island's own**: the island charted on the night sea, its land rising inland in bands with contours, its rock
   at the coast and shoals dithered round it, the harbour's lantern and the ship; its name in brass at the larger size,
   where the ship lies, naming its region ("Docked at Overlook, on the Beacon Shore", "Ashore on the Weirlands"), and
   Back (Esc, or the pad's B while the pad is in use).
 - **Every place's** is its kind's emblem on a dark ground in its tier's tone (`islandEmblems.ts`): steel for Normal,
-  gold for Elite, violet for Abyss (the week's Abyss Elite Dungeon too), the frame's brass for a place of no tier. The
-  ground fades darker to its foot and its corners, light gathers behind the emblem, two rings are engraved round it (a
-  dotted inner one, an outer one ticked every 10°, longer every 30°, a diamond at each quarter), and motes drift in it,
-  seeded by the place. The emblem is drawn at the sheet's own texels, its side 82% of the tile's height, its middle a
-  little above the tile's: shapes shaded as metal in the tier's tone, lit from the top left, with a bevel at each edge,
-  a dithered face and an outline, laid over the ground 72% opaque at its head fading to 22% at its foot, under the
-  words. The port bears an anchor (a click lands in its plaza); the Playlist a shield bearing two chevrons under a gem
-  (a click opens the Playlist, [[Interface]], "The Playlist"); a patrol zone two peaks under snow, a pennant on the
-  summit (a click lands there); an Elite Dungeon a stone door under a chevron between two braziers, their fire in its
-  own colours (a click opens its card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon
-  of the day a stone arch, its voussoirs, keystone and courses cut, the dark within lit from below (its name is the
-  dungeon's own and its kind its tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier,
-  [[Activities]], "A region's dungeons").
+  gold for Elite, violet for Abyss (the week's Abyss Elite Dungeon too), a duller bronze for a place of no tier, so it
+  never passes for the Elite's gold. The ground fades darker to its foot and its corners, light gathers behind the
+  emblem, two rings are engraved round it at 48% of the emblem's side (a bright dotted inner one; an outer one cut as a
+  dark groove with a lit lip a texel outside it, ticked every 10°, longer every 30°, a diamond at each quarter, the top
+  one under the frame's jewel), and a few motes are scattered over it, seeded by the place. The emblem is drawn at the
+  sheet's own texels, its side 82% of the tile's height, its middle a little above the tile's: shapes shaded as metal in
+  the tier's tone, lit from the top left, with a bevel at each edge, a dithered face and an outline, laid over the
+  ground 72% opaque at its head fading to 22% at its foot, under the words. The port bears an anchor (a click lands in
+  its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
+  Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
+  an Elite Dungeon a stone door under a chevron between two braziers, their fire in its own colours (a click opens its
+  card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
+  voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
+  tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
+  dungeons").
 
-A tile's words are its name in brass at the larger size and under it its levels in short and its kind ("Lv 1–5 ·
-Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's tier),
-the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand its
-tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
+A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
+1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
+tier), the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand
+its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
 wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
-other
-detail is a glyph at its head, each saying its words in the tile's label; with the pointer or the focus on a tile one
+other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's
+head, each saying its words in the tile's label; with the pointer or the focus on a tile one
 card stands beside it (toward the grid's middle: to its right in the grid's left half, else to its left), never
 clipped by the list: its name and skulls, its levels and kind, each glyph beside what it means at 24 px (a padlock
 "Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A"

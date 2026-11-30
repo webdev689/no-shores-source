@@ -4,27 +4,28 @@
 // fades toward its foot, so it sinks into the ground under the tile's words.
 import { disc, dot, line, makeSheet, patternOn, shape, type Sheet } from '../art/sheet.ts';
 
-/** The kinds of emblem: the port's anchor, the Playlist's crest, a patrol zone's peaks under a pennant, an Elite
+/** The kinds of emblem: the port's anchor, the Playlist's crest, a patrol zone's snowy peaks and pennant, an Elite
  *  Dungeon's door under its chevron between braziers, and a region's dungeon's door. */
 export type Emblem = 'port' | 'playlist' | 'patrol' | 'elite' | 'dungeon';
 
 /** A metal's ramp: its outline, shade, body, lit face and highlight. */
 type Ramp = readonly [string, string, string, string, string];
-/** Each tier's metal (steel for Normal, gold for Elite, violet for Abyss, as the frames' tones), and the brass of a
- *  place of no tier. */
+/** Each tier's metal (steel for Normal, gold for Elite, violet for Abyss, as the frames' tones), and the bronze of a
+ *  place of no tier, duller than the Elite's gold so the two tell apart. */
 export const METALS: readonly Ramp[] = [
   ['#0b0e13', '#3e4a5c', '#7a889c', '#b4c0d0', '#e4ecf4'],
-  ['#140d04', '#6a4410', '#c08a2e', '#f0c060', '#fff0c0'],
+  ['#140d02', '#7a4c08', '#d0961e', '#ffc840', '#fff0b0'],
   ['#0d0814', '#3e2a62', '#7a5aae', '#b48ae8', '#e6d8ff'],
 ];
-export const BRASS: Ramp = ['#120e0a', '#5e3f17', '#a8783a', '#e0b060', '#f6dc9c'];
+export const BRASS: Ramp = ['#120e0a', '#54402a', '#8a7458', '#bca482', '#e6d8bc'];
 
 /** What a cell of the mask is: worked metal, its face turned from the light, a dark opening, a joint cut in the metal,
  *  snow, a light (a gem, a chevron, a pennant) and fire. */
 const [METAL, SHADED, VOID, JOINT, SNOW, LIGHT, FIRE] = ['m', 's', 'v', 'j', 'w', 'l', 'f'];
 const SOLID = new Set([METAL, SHADED, SNOW, LIGHT, FIRE]);
-/** Fire's own inks, whatever the metal: its edge, its body and its heart. */
+/** Fire's own inks, whatever the metal: its edge, its body and its heart; and snow's, in shade and in the light. */
 const FLAME = ['#c0501a', '#f09a30', '#ffe28a'] as const;
+const SNOWS = ['#aebccb', '#dfe7ef'] as const;
 
 /** Drawing in the emblem's own square: shares of its side from its top left. */
 interface Pen {
@@ -136,7 +137,7 @@ function crest(pen: Pen): void {
   round(pen, 0.5, 0.17, 0.045, LIGHT);
 }
 
-/** A patrol zone's peaks: a great one and a lesser before it, under snow, a pennant on the summit, on a line of
+/** A patrol zone's peaks: a great one and a lesser before it, under snow, a pennant on the lesser summit, on a line of
  *  ground. */
 function peaks(pen: Pen): void {
   poly(
@@ -161,11 +162,11 @@ function peaks(pen: Pen): void {
     pen,
     [
       [0.4, 0.17],
-      [0.51, 0.38],
-      [0.46, 0.35],
-      [0.41, 0.41],
-      [0.36, 0.33],
-      [0.3, 0.37],
+      [0.54, 0.44],
+      [0.48, 0.41],
+      [0.42, 0.48],
+      [0.36, 0.4],
+      [0.28, 0.44],
     ],
     SNOW,
   );
@@ -191,22 +192,23 @@ function peaks(pen: Pen): void {
     pen,
     [
       [0.7, 0.42],
-      [0.77, 0.54],
-      [0.73, 0.52],
-      [0.69, 0.57],
-      [0.65, 0.51],
-      [0.63, 0.54],
+      [0.79, 0.58],
+      [0.74, 0.55],
+      [0.69, 0.61],
+      [0.65, 0.55],
+      [0.61, 0.58],
     ],
     SNOW,
   );
   cut(pen, 0.43, 0.9, 0.7, 0.42);
-  rect(pen, 0.395, 0.03, 0.41, 0.18, METAL);
+  // The pennant on the lesser summit, clear of the glyphs at the tile's head.
+  rect(pen, 0.695, 0.27, 0.71, 0.43, METAL);
   poly(
     pen,
     [
-      [0.41, 0.03],
-      [0.58, 0.075],
-      [0.41, 0.12],
+      [0.71, 0.27],
+      [0.86, 0.31],
+      [0.71, 0.35],
     ],
     LIGHT,
   );
@@ -245,7 +247,7 @@ function door(pen: Pen, [left, top, side]: readonly [number, number, number] = [
       [0.54, 0.26],
       [0.46, 0.26],
     ],
-    SNOW,
+    LIGHT,
   );
   rect(into, 0.08, 0.92, 0.92, 0.98, METAL);
 }
@@ -301,9 +303,17 @@ const DRAWN: Readonly<Record<Emblem, (pen: Pen) => void>> = {
 /** How opaque the emblem stands at its head and at its foot. */
 const OPACITY = { head: 0.72, foot: 0.22 } as const;
 
+/** Each ink read as a number once, as a sheet holds few. */
+const READ = new Map<string, number>();
+const valueOf = (ink: string): number => {
+  let value = READ.get(ink);
+  if (value === undefined) READ.set(ink, (value = Number.parseInt(ink.slice(1), 16)));
+  return value;
+};
+
 /** A colour `share` of the way from `from` to `to`. */
 function mix(from: string, to: string, share: number): string {
-  const [one, other] = [Number.parseInt(from.slice(1), 16), Number.parseInt(to.slice(1), 16)];
+  const [one, other] = [valueOf(from), valueOf(to)];
   const channel = (shift: number) => {
     const [a, b] = [(one >> shift) & 255, (other >> shift) & 255];
     return Math.round(a + (b - a) * share);
@@ -320,22 +330,32 @@ export function emblemOn(
   side: number,
 ): void {
   const [left, top] = [Math.round(x - side / 2), Math.round(y - side / 2)];
-  const mask = makeSheet(sheet.width, sheet.height);
+  const { width, height } = sheet;
+  const mask = makeSheet(width, height);
   DRAWN[emblem]({ mask, at: (across, down) => [left + across * side, top + down * side], side });
   const kind = (column: number, row: number) =>
-    column < 0 || row < 0 || column >= mask.width || row >= mask.height
-      ? ''
-      : (mask.cells[row * mask.width + column] ?? '');
+    column < 0 || row < 0 || column >= width || row >= height ? '' : (mask.cells[row * width + column] ?? '');
+  // Whether each cell holds the emblem (a joint too), read once, as each cell asks of its eight neighbours.
+  const held = Uint8Array.from(mask.cells, (cell) => (SOLID.has(cell) || cell === JOINT ? 1 : 0));
   const [outline, shade, body, lit, high] = metal;
-  for (let row = 0; row < sheet.height; row++)
-    for (let column = 0; column < sheet.width; column++) {
+  // Only the emblem's own square and the outline round it are looked at.
+  const [firstRow, lastRow] = [Math.max(0, top - 2), Math.min(height - 1, top + side + 2)];
+  const [firstColumn, lastColumn] = [Math.max(0, left - 2), Math.min(width - 1, left + side + 2)];
+  let [row, column] = [0, 0];
+  const solid = (across: number, down: number) => {
+    const [nextColumn, nextRow] = [column + across, row + down];
+    return nextColumn >= 0 && nextRow >= 0 && nextColumn < width && nextRow < height
+      ? held[nextRow * width + nextColumn] === 1
+      : false;
+  };
+  for (row = firstRow; row <= lastRow; row++)
+    for (column = firstColumn; column <= lastColumn; column++) {
       const here = kind(column, row);
-      const solid = (across: number, down: number) =>
-        SOLID.has(kind(column + across, row + down)) || kind(column + across, row + down) === JOINT;
       let ink = '';
       if (here === '') {
-        const near = [-1, 0, 1].some((down) => [-1, 0, 1].some((across) => solid(across, down)));
-        if (near) ink = outline;
+        const near =
+          solid(-1, -1) || solid(0, -1) || solid(1, -1) || solid(-1, 0) || solid(1, 0) || solid(-1, 1) || solid(0, 1);
+        if (near || solid(1, 1)) ink = outline;
       } else if (here === JOINT) ink = shade;
       else if (here === VOID) {
         // Dark within, lit from below.
@@ -343,17 +363,18 @@ export function emblemOn(
         ink = patternOn(column, row, below * 0.75) ? shade : outline;
       } else {
         // A bevel at each edge, lit at its top and left, and a face shaded from its top left to its foot and right.
-        const open = (across: number, down: number) => !solid(across, down);
         const slope = ((column - left) / side + (row - top) / side) / 2;
         const turned = here === SHADED ? 1 : 0;
         if (here === FIRE) {
           // Hottest low in the flame, its tongues cooling to its edge.
-          const edge = open(0, -1) || open(-1, 0) || open(1, 0);
+          const edge = !solid(0, -1) || !solid(-1, 0) || !solid(1, 0);
           ink = edge ? FLAME[0] : patternOn(column, row, ((row - top) / side - 0.4) * 4) ? FLAME[2] : FLAME[1];
-        } else if (here === LIGHT) ink = open(0, -1) || open(-1, 0) ? high : patternOn(column, row, slope) ? lit : high;
-        else if (here === SNOW) ink = open(0, 1) || open(1, 0) ? lit : patternOn(column, row, slope * 0.6) ? lit : high;
-        else if (open(0, -1) || open(-1, 0)) ink = turned ? body : high;
-        else if (open(0, 1) || open(1, 0)) ink = shade;
+        } else if (here === LIGHT)
+          ink = !solid(0, -1) || !solid(-1, 0) ? high : patternOn(column, row, slope) ? lit : high;
+        else if (here === SNOW)
+          ink = !solid(0, 1) || !solid(1, 0) || patternOn(column, row, slope * 0.6) ? SNOWS[0] : SNOWS[1];
+        else if (!solid(0, -1) || !solid(-1, 0)) ink = turned ? body : high;
+        else if (!solid(0, 1) || !solid(1, 0)) ink = shade;
         else {
           const tones = turned ? [body, shade] : [lit, body];
           ink = patternOn(column, row, Math.min(1, slope * 1.3 - 0.15)) ? (tones[1] ?? body) : (tones[0] ?? body);
@@ -361,7 +382,7 @@ export function emblemOn(
       }
       if (!ink) continue;
       const fade = OPACITY.head + (OPACITY.foot - OPACITY.head) * Math.min(1, Math.max(0, (row - top) / side));
-      const under = sheet.cells[row * sheet.width + column] || outline;
-      sheet.cells[row * sheet.width + column] = mix(under, ink, fade);
+      const under = sheet.cells[row * width + column] || outline;
+      sheet.cells[row * width + column] = mix(under, ink, fade);
     }
 }

@@ -184,25 +184,7 @@ test('the port’s snapshot names its counters and moorings; the Playlist’s ba
   assert.equal(banner['Today'], 'Burn (Shadow)');
   assert.equal(banner["Week's Elite"], 'krakens-grotto, level 26');
   assert.equal(banner["Week's Abyss"], 'The Coral Halls, level 30');
-  assert.deepEqual(
-    panel.playlist?.crests.map((crest) => crest.kind),
-    ['elite', 'abyss', 'week-elite', 'week-abyss'],
-  );
   assert.equal(panel.playlist?.act.does, 'playlist');
-});
-
-test('the Playlist’s crests are shut on its tile as on the screen it opens: each playlist and week by its gate', () => {
-  const gates = { ...OPEN, playlists: [null, 'Opens at level 24'], weekAbyss: 'Opens at level 24' };
-  const panel = islandPanelOf(ISLAND, true, { ...FACTS, gates });
-  assert.deepEqual(
-    panel.playlist?.crests.map((crest) => [crest.kind, crest.shut]),
-    [
-      ['elite', false],
-      ['abyss', true],
-      ['week-elite', false],
-      ['week-abyss', true],
-    ],
-  );
 });
 
 test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources, foes and the harder seas', () => {
@@ -305,7 +287,7 @@ test('every tile is the same size, and a click on one does what it does, the Pla
   assert.ok(byId(node, 'island:back'));
 });
 
-test('each scene is painted at the box it is drawn in, a texel two pixels across, its crests over its own lines', () => {
+test('each scene is painted at the box it is drawn in, a texel two pixels across', () => {
   const { ui } = clicked('island:island');
   const scenes = ui.laid.filter((each) => each.node.picture?.key.startsWith('island scene') === true);
   assert.equal(scenes.length, 8, 'the island’s own and its seven places, three of them its dungeons of the day');
@@ -686,9 +668,9 @@ test('tiles step their size four pixels at a time: each texel of a scene two pix
     const { ui, step } = fakeInterface(width, 720 + (width - 1280));
     step(() => islandPanelNode(ui, panel, null, null, acts));
     for (const { node } of ui.laid)
-      if (node.picture?.key.startsWith('island scene patrol') === true) keys.add(node.picture.key);
+      if (node.picture?.key.startsWith('island scene emblem patrol') === true) keys.add(node.picture.key);
   }
-  assert.ok(keys.size <= 10, `${keys.size} paintings over 64 pixels of a resize`);
+  assert.ok(keys.size > 0 && keys.size <= 10, `${keys.size} paintings over 64 pixels of a resize`);
 });
 
 test('each tile’s scene, the island’s own among them, is drawn 90% opaque, so the island shows through a little', () => {

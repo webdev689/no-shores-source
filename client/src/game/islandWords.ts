@@ -12,7 +12,6 @@ import { levelWords } from './activityWords.ts';
 import { ISLANDS } from './hudLaw.ts';
 import type { Landmass } from './landmass.ts';
 import { LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
-import type { PlaylistKind } from './playlistWords.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
 
 /** What choosing an entry does: lands at its node, opens its Elite Dungeon's card or a region's dungeon's to go in
@@ -44,11 +43,6 @@ export interface IslandEntry {
   readonly abyss?: boolean;
   /** The tier it is met at (0 Normal, 1 Elite, 2 Abyss), where it has one of its own: its edge and words wear it. */
   readonly tier?: number;
-}
-
-/** The Playlist's banner: its entry, and its four crests, shut or open. */
-export interface PlaylistBanner extends IslandEntry {
-  readonly crests: readonly { readonly kind: PlaylistKind; readonly shut: boolean }[];
 }
 
 /** A region's dungeon of the day: which it is, the tier the character meets it at, and its style's word. */
@@ -85,7 +79,7 @@ export interface IslandPanel {
   /** The island's levels at Normal in short, as a tile shows them. */
   readonly levels: string | null;
   readonly port: IslandEntry | null;
-  readonly playlist: PlaylistBanner | null;
+  readonly playlist: IslandEntry | null;
   readonly groups: readonly { readonly title: string; readonly entries: readonly IslandEntry[] }[];
 }
 
@@ -284,8 +278,8 @@ function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | nu
   };
 }
 
-/** The Playlist's banner beside a port city `city`: what is on today and this week, its four crests. */
-function playlistBanner(city: string, facts: IslandFacts): PlaylistBanner {
+/** The Playlist's banner beside a port city `city`: what is on today and this week. */
+function playlistBanner(city: string, facts: IslandFacts): IslandEntry {
   const drawn = facts.activities;
   const rows: [string, string][] = drawn
     ? [
@@ -305,12 +299,6 @@ function playlistBanner(city: string, facts: IslandFacts): PlaylistBanner {
     glyphs: [...(drawn ? modifierGlyphs(facts, [drawn.dayModifier], 'Today') : []), ...detailGlyphs(rows)],
     shut: null,
     act: { words: 'Open the Playlist', does: 'playlist' },
-    crests: [
-      { kind: 'elite', shut: (facts.gates?.playlists[0] ?? null) !== null },
-      { kind: 'abyss', shut: (facts.gates?.playlists[1] ?? null) !== null },
-      { kind: 'week-elite', shut: (facts.gates?.weekElite ?? null) !== null },
-      { kind: 'week-abyss', shut: (facts.gates?.weekAbyss ?? null) !== null },
-    ],
   };
 }
 

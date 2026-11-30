@@ -42,13 +42,19 @@ test("a place's tile is its emblem drawn large on its tier's ground: each tier, 
   const emblems: readonly Emblem[] = ['port', 'playlist', 'patrol', 'elite', 'dungeon'];
   assert.equal(new Set(emblems.map((emblem) => painted(emblem, null))).size, emblems.length, 'no two emblems alike');
   assert.notEqual(painted('dungeon', 0, 'one'), painted('dungeon', 0, 'other'), 'two places’ motes lie apart');
-  // The emblem is drawn large: its metal reaches across most of the tile's height, faded into the ground.
-  const sheet = sceneSheet({ kind: 'emblem', id: 'overlook-social', emblem: 'port', tier: null }, 147, 93);
-  const rows = Array.from({ length: 93 }, (_none, row) => sheet.cells.slice(row * 147, (row + 1) * 147));
-  const column = rows.map((cells) => cells[73] ?? '');
-  const shank = column.filter((ink, row) => row > 15 && row < 75 && ink !== rows[row]?.[10]).length;
-  assert.ok(shank > 40, `the anchor's shank runs ${shank} texels down the middle`);
-  assert.ok(!column.includes(BRASS[2]), 'never laid whole over the ground: blended into it');
+  // The emblem is drawn large: where the anchor and the arch differ spans most of the tile's height, and none of it
+  // is the metal laid whole, for it is blended into the ground.
+  const [anchor, arch] = (['port', 'dungeon'] as const).map(
+    (emblem) => sceneSheet({ kind: 'emblem', id: 'overlook-social', emblem, tier: null }, 147, 93).cells,
+  );
+  const differ = anchor?.flatMap((ink, cell) => (ink === arch?.[cell] ? [] : [cell])) ?? [];
+  const rows = differ.map((cell) => Math.floor(cell / 147));
+  assert.ok(differ.length > 1500, `${differ.length} texels apart`);
+  assert.ok(
+    Math.min(...rows) < 15 && Math.max(...rows) > 75,
+    `apart from row ${Math.min(...rows)} to ${Math.max(...rows)}`,
+  );
+  assert.ok(!differ.some((cell) => BRASS.slice(2).includes(anchor?.[cell] ?? '')), 'its metal never laid whole');
 });
 
 test('the coast’s distances, measured by buckets, are those of measuring every leg, to the last bit', () => {
