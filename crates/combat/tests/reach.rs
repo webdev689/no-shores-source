@@ -53,3 +53,23 @@ fn a_thing_hung_on_a_wall_is_reached_from_the_rooms_side_and_never_from_the_far_
     assert!(reaches(&[wall], &Flat, [0.0, 0.0, 0.0], lamp), "from the room's side");
     assert!(!reaches(&[wall], &Flat, [2.5, 0.0, 0.0], lamp), "from the far side");
 }
+
+#[test]
+fn a_hull_lying_in_several_solids_hides_its_heap_from_no_side_though_a_rock_beside_it_still_does() {
+    // The bow wreck's three solids at scale 1 lying north and south, its heap under the middle one at the origin.
+    let solid = |y: f64, half: f64| Block {
+        min_x: -half,
+        min_y: y - half,
+        max_x: half,
+        max_y: y + half,
+        top: 5.0,
+        bottom: -1.0,
+    };
+    let hull = [solid(-2.5, 1.6), solid(0.5, 2.0), solid(2.5, 2.0)];
+    for feet in [[2.5, 1.2, 0.0], [2.5, -1.6, 0.0], [2.5, 0.0, 0.0], [-2.5, 2.0, 0.0]] {
+        assert!(reaches_solid(&hull, &Flat, feet, [0.0, 0.0, 0.0]), "from {feet:?}");
+    }
+    let rock = Block { min_x: 2.0, min_y: 1.4, max_x: 2.2, max_y: 3.0, top: 1.5, bottom: 0.0 };
+    let walled: Vec<Block> = hull.iter().copied().chain([rock]).collect();
+    assert!(!reaches_solid(walled.as_slice(), &Flat, [2.5, 2.4, 0.0], [0.0, 0.0, 0.0]), "a rock not its own");
+}

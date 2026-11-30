@@ -71,7 +71,8 @@ pub fn reaches<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 
 
 /// Whether a body reaches a thing with its foot at `foot`, as `reaches` asks, where the thing stands as solids of its
 /// own over its foot, as a wreck's hull over its heap or a passage's lamp, dead lamp or reliquary does: every block
-/// standing over the foot is the thing's and is left out of the line.
+/// standing over the foot is the thing's, and so is each block as tall as one of them that it touches (a hull lies in
+/// several solids along its length, one alone over its heap); each is left out of the line.
 #[must_use]
 pub fn reaches_solid<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 3], foot: [f64; 3]) -> bool {
     let over = |block: &Block| {
@@ -79,7 +80,16 @@ pub fn reaches_solid<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: 
             foot[0] >= block.min_x && foot[0] <= block.max_x && foot[1] >= block.min_y && foot[1] <= block.max_y;
         across && block.top >= foot[2]
     };
-    reach_line(blocks, terrain, feet, foot, over)
+    let overs: Vec<Block> = blocks.near(foot[0], foot[1]).filter(|block| over(block)).copied().collect();
+    let touches = |one: &Block, other: &Block| {
+        (one.top - other.top).abs() < 1e-9
+            && one.min_x <= other.max_x
+            && other.min_x <= one.max_x
+            && one.min_y <= other.max_y
+            && other.min_y <= one.max_y
+    };
+    let own = |block: &Block| over(block) || overs.iter().any(|stood| touches(stood, block));
+    reach_line(blocks, terrain, feet, foot, own)
 }
 
 /// The line `reaches` and `reaches_solid` ask, leaving out the blocks `own` says are the thing's.

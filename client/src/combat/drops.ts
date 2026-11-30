@@ -576,11 +576,17 @@ export class DropsShown {
   }
 
   /** Whether the player, their feet at `feet` and their ammunition `full`, has just stepped onto an Ammo box at rest,
-   *  which the room leaves lying for that: once each time they step onto one, never while they stand there. Asked
-   *  after `frame`, which knows which drops rest. */
-  ammoFull(drops: readonly GearDrop[], feet: Point, full: boolean): boolean {
+   *  which the room leaves lying for that: once each time they step onto one, never while they stand there, nor where
+   *  `clear` says a wall or a floor stands between (the room's own rule, the game's `reach.ts`). Asked after `frame`,
+   *  which knows which drops rest. */
+  ammoFull(
+    drops: readonly GearDrop[],
+    feet: Point,
+    full: boolean,
+    clear: (rest: Point) => boolean = () => true,
+  ): boolean {
     const was = this.refused;
-    const under = (drop: GearDrop) => inReach(feet, drop.at);
+    const under = (drop: GearDrop) => inReach(feet, drop.at) && clear(drop.at);
     const boxes = drops.filter((drop) => drop.kind === DROPPED.ammoBox && this.rested.has(keyOf(drop)) && under(drop));
     this.refused = new Set(full ? boxes.map(keyOf) : []);
     return [...this.refused].some((key) => !was.has(key));

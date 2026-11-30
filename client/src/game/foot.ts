@@ -51,7 +51,7 @@ import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
 import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
 import { enterNode } from './footEntries.ts';
-import { judgeReachBy } from './reach.ts';
+import { judgeReachBy, reaches } from './reach.ts';
 
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -497,7 +497,11 @@ export class Foot {
       // The shots left stand beside the crosshair, wherever it shows; the Lodestone's bearer holds no weapon.
       ammo: sights && !bearer ? (ownView?.ammo ?? null) : null,
       ammoMost: held?.ammoMost ?? null,
-      ammoFull: !!ownView && this.drops.ammoFull(held?.drops ?? [], [ownView.x, ownView.y, ownView.z], full),
+      ammoFull:
+        !!ownView &&
+        this.drops.ammoFull(held?.drops ?? [], [ownView.x, ownView.y, ownView.z], full, (rest) =>
+          reaches([ownView.x, ownView.y, ownView.z], rest),
+        ),
       asksToRespawn: true, // every room on foot waits for the ask, its own death screen telling of it
       crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach),
       arms: {

@@ -57,9 +57,12 @@ export function findUse(
 ): Use | null {
   if (!gear || mounted) return null;
   const [x, y, z] = feet;
-  // Only finds the room would open, on the player's level with nothing solid between, so one on a floor above or
-  // behind a wall never hides one beside them.
-  const chests = (gear.chests ?? []).filter((each) => z === null || reaches([x, y, z], each.at));
+  // Only finds the room would open, within reach across, on the player's level with nothing solid between, so one on
+  // a floor above or behind a wall never hides one beside them; the cheap distance first, the line only for those.
+  const chests = (gear.chests ?? []).filter(
+    (each) =>
+      Math.hypot(each.at[0] - x, each.at[1] - y) <= CHEST_REACH_M && (z === null || reaches([x, y, z], each.at)),
+  );
   const chest = nearest(chests, (each) => Math.hypot(each.at[0] - x, each.at[1] - y));
   if (chest && chest.off <= CHEST_REACH_M) {
     const { number } = chest.find;
@@ -68,6 +71,7 @@ export function findUse(
   }
   const searchables = (gear.searchables ?? []).filter((each) => {
     const [west, north, east, south] = each.box;
+    if (offBox(each.box, x, y) > SEARCH_REACH_M) return false;
     return z === null || reachesBox([x, y, z], [west, north, east, south, each.foot, each.top]);
   });
   const held = nearest(searchables, (each) => offBox(each.box, x, y));
