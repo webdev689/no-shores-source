@@ -26,8 +26,8 @@ pub(crate) const LIFT_AFTER: u64 = 90 * 60;
 
 /// A foes' site as a patrol's room keeps it: where it is; whether it has stood its group since it was last let go
 /// (or given it up, finding nowhere for it); where that group's post stands; the last tick a player came within
-/// LIFT_FAR of it; and whether it is one of the landing's own posts, laid as the room opened, whose post is kept while
-/// its group is let go.
+/// LIFT_FAR of it; whether it is one of the landing's own posts, laid as the room opened, whose post is kept while
+/// its group is let go; and whether it is a den holding Wildlife's pack (`packs.rs`).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Site {
     pub at: [f64; 2],
@@ -35,6 +35,7 @@ pub(crate) struct Site {
     pub post: Option<[f64; 3]>,
     pub near: u64,
     pub own: bool,
+    pub wild: bool,
 }
 /// Each site's group is drawn from a stream of its own, by where the site is, so the order sites are named in moves
 /// none.
@@ -77,7 +78,8 @@ impl Room {
             (square.min_x..=square.max_x).contains(&x) && (square.min_y..=square.max_y).contains(&y)
         };
         let kept = sites.iter().filter(|site| !held(site));
-        self.foe_sites = kept.map(|&at| Site { at, stood: false, post: None, near: 0, own: false }).collect();
+        self.foe_sites =
+            kept.map(|&at| Site { at, stood: false, post: None, near: 0, own: false, wild: false }).collect();
         let clock = self.clock;
         let own = self.garrison.iter().filter(|post| !post.arrival);
         let own = own.map(|post| Site {
@@ -86,6 +88,7 @@ impl Room {
             post: Some(post.at),
             near: clock,
             own: true,
+            wild: false,
         });
         self.foe_sites.extend(own.collect::<Vec<_>>());
     }
@@ -109,11 +112,12 @@ impl Room {
     /// CLEAR_AROUND, and the living foes leave it room: drawn as a patrol's other groups are, at the site's middle or
     /// the lattice point nearest it within POSTS_APART that holds it, its beat over the lattice its mesh holds; given
     /// up where none does. None stands within EVENT_CLEAR of a public event's ground. One mesh is baked a tick, so a
-    /// site may wait a tick for its own.
+    /// site may wait a tick for its own. A den's site stands its pack (`packs.rs`) as a territory stands its band.
     pub(super) fn stand_sites(&mut self) {
+        self.move_packs();
         let events = self.event_grounds();
         for site in 0..self.foe_sites.len() {
-            let Site { at, stood: tried, own, .. } = self.foe_sites[site];
+            let Site { at, stood: tried, own, wild, .. } = self.foe_sites[site];
             let within = |reach: f64| {
                 self.players.values().any(|player| apart([player.fighter.body.x, player.fighter.body.y], at) <= reach)
             };
@@ -134,7 +138,11 @@ impl Room {
             let seed = self.world_seed ^ SITE_STREAM ^ mix;
             let mut draws = draws_of(seed);
             // A site's group is a band; the smaller groups stand only in the landing's square (`smaller.rs`).
-            let group = band(&mut draws, &PATROL);
+            let group = if wild {
+                packs::pack(&mut draws_of(seed ^ packs::WILD_STREAM), None)
+            } else {
+                band(&mut draws, &PATROL)
+            };
             if self.living_foes() + group.members.len() > self.others_most() {
                 continue;
             }
@@ -169,7 +177,7 @@ impl Room {
             let Some(mut post) = first_post(&mut tries, &mut draws, |_, _| 0, stood) else { continue };
             let (levels, chance) = (self.quests.levels, self.shield_chance());
             post.girds = (0..post.members.len()).map(|nth| gird_of(seed, nth as u32, levels, chance)).collect();
-            self.foe_sites[site] = Site { at, stood: true, post: Some(post.at), near: self.clock, own: false };
+            self.foe_sites[site] = Site { at, stood: true, post: Some(post.at), near: self.clock, own: false, wild };
             self.garrison.push(post);
             self.stand_post(self.garrison.len() - 1);
         }
@@ -186,6 +194,10 @@ impl Room {
         for site in 0..self.foe_sites.len() {
             let Some(at) = self.foe_sites[site].post else { continue };
             let Some(post) = self.garrison.iter().position(|post| post.at == at) else { continue };
+            // A cleared pack moves on to another den (`packs.rs`), never standing again where it fell.
+            if self.foe_sites[site].wild && self.garrison[post].cleared_at.is_some() {
+                continue;
+            }
             let living: Vec<FighterId> = self.garrison[post]
                 .standing
                 .iter()
@@ -253,7 +265,9 @@ impl Room {
     pub(super) fn make_whole(&mut self, post: usize) {
         let found = &self.garrison[post];
         let patrol = self.place == Some(gear::gate::Place::Patrol);
-        if !found.defending || found.arrival || !patrol || found.standing.len() != found.members.len() {
+        let unmatched = found.standing.len() != found.members.len();
+        // A pack is never made whole: no airship brings animals.
+        if !found.defending || found.arrival || !patrol || unmatched || self.wild_post(post) {
             return;
         }
         let near = self.players.values().any(|player| {
@@ -300,6 +314,14 @@ impl Room {
         Some(id)
     }
 }
+
+#[path = "packs.rs"]
+mod packs;
+pub(crate) use packs::room_pack;
+
+#[cfg(test)]
+#[path = "packs_tests.rs"]
+mod packs_tests;
 
 /// How near a way a foes' site stands to be a patrol of the way, and how near it its beat's points and ways stand,
 /// metres: the lattice's points are 5 m apart, so each stretch of way keeps one within reach.

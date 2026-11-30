@@ -19,10 +19,13 @@ pub const GREY_TITHE: u8 = 1;
 pub const LATTICE: u8 = 3;
 /// The number the Brig's crew carry for a faction: none, as they fight on the players' side.
 pub const CREW: u8 = 0;
+/// The wild animals: the giant rats, bats, spiders and scorpions; met on land only, and never screened.
+pub const WILDLIFE: u8 = 4;
 
-pub const FACTIONS: [Faction; 2] = [
+pub const FACTIONS: [Faction; 3] = [
     Faction { number: GREY_TITHE, name: "The Grey Tithe", screens: true },
     Faction { number: LATTICE, name: "The Lattice", screens: false },
+    Faction { number: WILDLIFE, name: "Wildlife", screens: false },
 ];
 
 /// The faction a number names, or none.

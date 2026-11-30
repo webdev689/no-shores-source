@@ -94,6 +94,8 @@ pub fn open_node(text: &[u8]) -> bool {
     if let Some(grounds) = node.grounds {
         room.open_public(&node.id, grounds.into(), levels);
     }
+    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set.
+    room.lay_dens();
     let patrol = node.kind == NodeKind::Patrol;
     let resource = gear::catalogue::catalogue().resources.iter().position(|found| found.continent == node.continent);
     if let Some(resource) = resource.filter(|_| patrol) {
