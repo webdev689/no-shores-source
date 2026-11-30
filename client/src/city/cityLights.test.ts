@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startLand } from '../rules/landRules.ts';
 import { glowLights } from './cityLights.ts';
-import { moduleHeight, moduleNumber } from './modules.ts';
+import { loadModules, moduleHeight, moduleNumber } from './modules.ts';
 import type { CityPlan, Solid, SolidShape } from './plan.ts';
+import { solidFaces } from './solidMesh.ts';
 
 const solid = (
   material: Solid['material'],
@@ -124,4 +125,31 @@ test("Overlook's lights stand in WebAssembly where the city crate places them na
     0,
   );
   assert.deepEqual([lights.length, sum], [1104, 1_593_904_071_900]);
+});
+
+test("an open flame's glowing shape is not drawn, as its drawn fire burns there; a lantern's glass and the rest are", async (context) => {
+  // One triangle for every module's every group, as the published meshes stand in for here.
+  const triangle = new ArrayBuffer(8 + 3 * 16 + 12);
+  const view = new DataView(triangle);
+  view.setUint32(0, 3, true);
+  view.setUint32(4, 1, true);
+  [
+    [0, 0, 0],
+    [1, 0, 0],
+    [0, 1, 1],
+  ].forEach((point, vertex) =>
+    point.forEach((value, axis) => view.setFloat32(8 + vertex * 16 + axis * 4, value, true)),
+  );
+  [0, 1, 2].forEach((index, corner) => view.setUint32(8 + 48 + corner * 4, index, true));
+  context.mock.method(globalThis, 'fetch', async () => new Response(triangle.slice(0)));
+  await loadModules(0);
+  const faces = (name: string, material: Solid['material'], group: number) =>
+    solidFaces(solid(material, [0, 0, 0], [1, 1, 1], { shape: 'module', module: moduleNumber(name), group }), {
+      layer: 0,
+      width: 64,
+      height: 64,
+    }).length;
+  assert.deepEqual([faces('sconce', 'glow', 2), faces('wall-brazier', 'glow', 2)], [0, 0], 'their flames');
+  assert.deepEqual([faces('sconce', 'iron', 1), faces('wall-brazier', 'iron', 1)], [1, 1], 'their ironwork');
+  assert.equal(faces('lamp-post', 'glow', 2), 1, "a lamp post's glass");
 });

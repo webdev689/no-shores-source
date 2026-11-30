@@ -5,6 +5,9 @@ import { hashUnit, smoothNoise } from './seeded.ts';
 
 export type Point = readonly [number, number, number];
 export type Wind = readonly [number, number];
+/** What a ray from `from` along the unit `direction` meets within `reach` metres first, and how far along: the place's
+ *  solids, as `surfacesOf` answers. */
+export type Stops = (from: Point, direction: Point, reach: number) => { readonly distance: number } | null;
 
 /** A fire: where its base burns (world metres), how tall its tallest flame stands, its seed, and for a fire burning
  *  along an edge (a rail, a spar, a sail's foot) the edge's run from its base, in metres. */
@@ -81,11 +84,31 @@ function runOf(fire: Fire): number {
   return Math.min(LONGEST_RUN, 1 + length / (fire.sizeM * 0.8));
 }
 
+/** How far the wind carries a puff or an ember `aloft` seconds up at `pull` of its speed, held to `clearM` metres
+ *  downwind: smoke that meets a wall rises up its face, never through it. */
+function drifted(wind: Wind, aloft: number, pull: number, clearM: number): Wind {
+  const [east, south] = [wind[0] * aloft * pull, wind[1] * aloft * pull];
+  const far = Math.hypot(east, south);
+  return far <= clearM ? [east, south] : [(east * clearM) / far, (south * clearM) / far];
+}
+
+/** How far downwind, metres, `fire`'s smoke column runs in `wind` before it meets one of `stops`, less a puff's width
+ *  at the fire's size; unbounded where it meets none. */
+export function smokeClearM(fire: Fire, wind: Wind, stops: Stops): number {
+  const { at, sizeM: size } = fire;
+  const rise = 0.6 + 0.9 * Math.sqrt(size);
+  const [east, south, up] = [wind[0] * SMOKE_LIFE_S * 0.7, wind[1] * SMOKE_LIFE_S * 0.7, rise * SMOKE_LIFE_S];
+  const [length, level] = [Math.hypot(east, south, up), Math.hypot(east, south)];
+  if (level === 0) return Infinity;
+  const met = stops([at[0], at[1], at[2] + size * 0.8], [east / length, south / length, up / length], length);
+  return met ? Math.max(0, (met.distance / length) * level - size * 0.5) : Infinity;
+}
+
 /** The fire's parts at `seconds` in a `wind` (m/s east and south). Its tongues wander in height, sway and lean a
  *  little downwind, and throw wisps from their tips that rise and fade; its smoke rolls up in a column that widens,
- *  thins and leans further; its embers swirl up in the heat and burn out. Along an edge, all of it spreads along.
- *  Behind glass, it has no smoke or embers. */
-export function fireParts(fire: Fire, seconds: number, wind: Wind): FireParts {
+ *  thins and leans further, rising straight once it has drifted `clearM` downwind; its embers swirl up in the heat and
+ *  burn out. Along an edge, all of it spreads along. Behind glass, it has no smoke or embers. */
+export function fireParts(fire: Fire, seconds: number, wind: Wind, clearM = Infinity): FireParts {
   const { at, sizeM: size, seed } = fire;
   const held = fireFrame(fire, seconds) / FIRE_FRAMES_PER_SECOND;
   const lot = (salt: number) => hashUnit(seed * 7_919 + salt);
@@ -142,12 +165,9 @@ export function fireParts(fire: Fire, seconds: number, wind: Wind): FireParts {
     const aloft = age * SMOKE_LIFE_S;
     const swirl = size * 0.3 * Math.sin(aloft * 1.7 + index);
     const base = spot(fire.along ? from : 0, 0, 0);
+    const [east, south] = drifted(wind, aloft, 0.7, clearM);
     return {
-      position: [
-        base[0] + wind[0] * aloft * 0.7 + swirl,
-        base[1] + wind[1] * aloft * 0.7 + swirl * 0.6,
-        base[2] + size * 0.8 + aloft * rise,
-      ] as Point,
+      position: [base[0] + east + swirl, base[1] + south + swirl * 0.6, base[2] + size * 0.8 + aloft * rise] as Point,
       radius: size * (0.3 + 1.1 * age),
       age,
       opacity: 0.9 * Math.min(1, age * 6) * (1 - age) ** 0.6,
@@ -166,10 +186,11 @@ export function fireParts(fire: Fire, seconds: number, wind: Wind): FireParts {
     const angle = lot(10_000 + index) * Math.PI * 2 + aloft * (2 + 2 * lot(11_000 + index));
     const out = size * 0.3 * (0.3 + age);
     const base = spot(fire.along ? from : 0, out, angle);
+    const [east, south] = drifted(wind, aloft, 0.6, clearM);
     return {
       position: [
-        base[0] + wind[0] * aloft * 0.6,
-        base[1] + wind[1] * aloft * 0.6,
+        base[0] + east,
+        base[1] + south,
         // A small fire's embers climb slower, so they rise no further for its size than a half-metre fire's.
         base[2] + size * 0.3 + aloft * (rise + 0.4) * shareOf(size),
       ] as Point,

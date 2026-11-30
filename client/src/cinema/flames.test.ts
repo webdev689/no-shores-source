@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isDeepStrictEqual } from 'node:util';
-import { FIRE_FRAMES_PER_SECOND, type Fire, fireFrame, fireParts, GLOW_REACH, inSmoke } from './flameParts.ts';
+import {
+  FIRE_FRAMES_PER_SECOND,
+  type Fire,
+  fireFrame,
+  fireParts,
+  GLOW_REACH,
+  inSmoke,
+  smokeClearM,
+} from './flameParts.ts';
+import { surfacesOf } from '../combat/fightBlood.ts';
 import { farFire, fireLit, MOST_PARTS, packFires } from './flames.ts';
 import { fireGlows } from './flameParts.ts';
 import { flicker } from '../sky/flicker.ts';
@@ -80,6 +89,23 @@ test('smoke rises over the fire in a column that widens, thins and leans with th
   const blown = fireParts(FIRE, 3, [6, 0]).smoke;
   const meanEast = (puffs: typeof calm) => puffs.reduce((sum, puff) => sum + puff.position[0], 0) / puffs.length;
   assert.ok(meanEast(blown) > meanEast(calm) + 2, 'leans east in a wind from the west');
+});
+
+test('smoke blown at a wall rises up its face, never through it, and blows on freely where no wall stands', () => {
+  // A wall 2 m east of the fire, from the ground to well over its smoke; the wind from the west at 6 m/s.
+  const wall = [{ minX: 12, maxX: 13, minY: -100, maxY: 100, bottom: 0, top: 40 }];
+  const [stops, blown] = [surfacesOf(wall), [6, 0] as const];
+  const clear = smokeClearM(FIRE, blown, stops);
+  assert.ok(clear > 1 && clear < 2, `held ${clear} m downwind, short of the wall's face 2 m off`);
+  assert.equal(smokeClearM(FIRE, blown, surfacesOf([])), Infinity);
+  const east = (parts: ReturnType<typeof fireParts>) =>
+    Math.max(...parts.smoke.map((puff) => puff.position[0]), ...parts.embers.map((ember) => ember.position[0]));
+  assert.ok(east(fireParts(FIRE, 3, blown)) > 13, 'with no wall, the smoke blows past where it stands');
+  for (const moment of [1, 2.2, 3, 4.4]) assert.ok(east(fireParts(FIRE, moment, blown, clear)) < 12, `at ${moment} s`);
+  const into = new Float32Array(4096 * 12);
+  const written = packFires([{ ...FIRE, seed: 11 }], 3, blown, [0, 0, 0], into, stops);
+  const packedEast = Math.max(...[...Array(written.shown).keys()].map((slot) => into[slot * 12] ?? 0));
+  assert.ok(packedEast < 12, `packed against the place's solids, the smoke stays west of the wall (${packedEast})`);
 });
 
 test('smoke is lit by the flames only while it is low over them', () => {

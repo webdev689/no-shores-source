@@ -3,6 +3,9 @@ import { painting } from '../city/painter.ts';
 import { standIn } from '../standIns.ts';
 import { Atmosphere, drawsNothing } from '../cinema/atmosphere.ts';
 import { Flames } from '../cinema/flames.ts';
+import type { Stops } from '../cinema/flameParts.ts';
+import { surfacesOf } from '../combat/fightBlood.ts';
+import type { Block } from '../rules/movementRules.ts';
 import { CLEAR, swellGained, type Weather } from '../cinema/weather.ts';
 import { LightLayer } from '../combat/lightLayer.ts';
 import { type Gpu, TEXTURE_USAGE, viewOf } from '../gpu.ts';
@@ -132,6 +135,8 @@ export class GameScene {
    *  burn them (`CITY_LAMPS.fires`): drawn over the water with the drawers, each casting its light as a lamp that
    *  flickers with its flames, or flickering with its place's lamp. */
   readonly fires: Flames;
+  /** The solids the fires' smoke was last held short of, and what a ray meets of them. */
+  private stopped: { readonly blocks: readonly Block[]; readonly stops: Stops } | null = null;
   /** The land's fires as last lit into `fires`: which change of them, and their ids by each fire's `fireKey`. */
   private landFires: { changed: number; ids: Map<string, number[]> } = { changed: 0, ids: new Map() };
   /** The city's, the events' and the scene's own lamps together, written afresh each frame into one list. */
@@ -315,10 +320,13 @@ export class GameScene {
       /** A place drawn alone (a passage's hollow): none of the open landmass's ground or sea under or round it, and its
        *  sky its own climate's over where it lies in the world. */
       readonly bare?: Alone | null;
+      /** The place's solids on foot, which its fires' smoke rises up the face of. */
+      readonly blocks?: readonly Block[];
     } = {},
   ): void {
     const terrain = this.terrain;
     if (!terrain) return;
+    this.fires.stops = more.blocks ? this.stopsOf(more.blocks) : null;
     this.burnLandFires();
     const drawers: readonly Drawer[] = this.fires.count > 0 ? [...handed, this.fires] : handed;
     const { view, drawn } = terrain;
@@ -464,6 +472,12 @@ export class GameScene {
     this.blur.encode(encoder, canvas, more.blur ?? 0);
     this.drain.encode(encoder, canvas, more.drain ?? 0, more.dark ?? 0);
     this.gpu.device.queue.submit([encoder.finish()]);
+  }
+
+  /** What a ray meets of `blocks`, made once for each list of them. */
+  private stopsOf(blocks: readonly Block[]): Stops {
+    if (this.stopped?.blocks !== blocks) this.stopped = { blocks, stops: surfacesOf(blocks) };
+    return this.stopped.stops;
   }
 
   /** Lights the land's fires again as its views have changed them, lighting only the new and putting out only the
