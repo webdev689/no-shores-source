@@ -284,11 +284,6 @@ export class KerraCall {
     return this.voice.reeling || (this.phase !== 'coming' && this.holding);
   }
 
-  /** Whether a reel holds the view, its fades into it and out of it included: no menu opens under it. */
-  get reeling(): boolean {
-    return this.voice.reeling;
-  }
-
   /** A scene of the roads was said where the player stands, `inRun` whether that is a story mission's run: there the
    *  reel that follows it plays, if one does (Thule's orders, as they are taken from Bailiff Hask). A scene the run was
    *  left before it was said (its queue goes with the player) brings no reel where they stand now. */

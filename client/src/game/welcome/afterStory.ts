@@ -170,11 +170,6 @@ export class AfterStory {
     return (this.welcome?.holding ?? false) || (this.call?.roadsHeld ?? false);
   }
 
-  /** Whether a reel holds the view, its fades into it and out of it included. */
-  get reeling(): boolean {
-    return this.call?.reeling ?? false;
-  }
-
   /** What the music hears while Kerra's call holds the view (the story's theme, softly); null for the place's own. */
   hearing(): Hearing | null {
     return this.call?.hearing() ?? null;
