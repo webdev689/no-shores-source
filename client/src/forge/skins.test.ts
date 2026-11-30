@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { MADE_HAIR_COLOURS, hairRamp } from './skins.ts';
+import { MADE_HAIR_COLOURS, hairRamp, raceSkinOf } from './skins.ts';
 
 /** A ramp of 16 steps from dark to light in one hue. */
 const ramp = (red: number, green: number, blue: number) =>
@@ -63,4 +63,23 @@ test("a made colour takes a race's own parent where the forge has one, the body'
   assert.notDeepEqual(hairRamp(forge, 'male', 'khajiit', 'chestnut'), hairRamp(forge, 'male', null, 'chestnut'));
   assert.equal(hairRamp(forge, 'male', null, 'constructor'), null, 'a name of no colour is none');
   assert.equal(hairRamp(forge, 'female', null, 'chestnut'), null, 'a body the forge has no hair for has none');
+});
+
+test("a beast's shade takes each layer drawn in its own skin, helmed and hooded too, and no other", () => {
+  const skins = { bodies: {} };
+  for (const race of ['khajiit', 'argonian'])
+    for (const layer of [`body_${race}`, `body_${race}_helmed`, `face_${race}`, `face_hooded_${race}`]) {
+      const shaded = raceSkinOf(skins, layer, 'male', race, 0, 1);
+      assert.ok(shaded, layer);
+      const rgb = [100, 150, 200];
+      shaded(rgb);
+      assert.deepEqual(rgb, [60, 90, 120], `${layer}: the deepest shade`);
+      assert.equal(raceSkinOf(skins, layer, 'male', race, 0, 0.5), null, `${layer}: the middle shade as drawn`);
+    }
+  assert.equal(raceSkinOf(skins, 'shirt', 'male', 'khajiit', 0, 1), null, 'a garment keeps its own colours');
+  assert.equal(
+    raceSkinOf(skins, 'body_argonian', 'male', 'khajiit', 0, 1),
+    null,
+    "another race's body is not this one's",
+  );
 });

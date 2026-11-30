@@ -451,8 +451,8 @@ function toneSlider(ui: Interface, race: Race, tone: number): { node: Node; valu
 
 /**
  * The second step: the body, the race, its tone (a Human's skin, a Felid's coat, an Anole's scales), the hair, turning
- * the figure, and Done. Every change
- * calls `changed` at once, so the figure at the helm is redressed as the player watches; `turn` turns the figure.
+ * the figure, and Done. Every change calls `changed` at once, so the figure at the helm is redressed as the player
+ * watches; `turn` turns the figure.
  */
 export function lookStep(
   stack: Stack,

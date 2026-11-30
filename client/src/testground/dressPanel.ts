@@ -65,7 +65,7 @@ function ownHands(ui: Interface, hands: OwnHands, lights: readonly string[]): No
 }
 
 /** The skin tone's slider, from 0 to 100: the tone is set as the slider is let go, as each tone is composed afresh. */
-function toneSlider(ui: Interface, tone: number, set: (tone: number) => void): Node {
+function toneSlider(ui: Interface, tone: number, set: (tone: number) => void, said: string): Node {
   const id = 'tg:dress:tone';
   const kept = Math.round(tone * 100);
   const dragged = ui.store.get(id);
@@ -75,7 +75,7 @@ function toneSlider(ui: Interface, tone: number, set: (tone: number) => void): N
     ui.store.delete(id);
     if (made.value !== kept) set(made.value / 100);
   }
-  return { ...made.node, label: `Skin tone: ${made.value}` };
+  return { ...made.node, label: `${said}: ${made.value}` };
 }
 
 /** The garments to wear, those worn first, filtered by the words in the filter's field; each ticked to wear it, worn
@@ -140,6 +140,7 @@ export function dressNodes(
   // The colours the page makes from the forge's own, as the helm offers them.
   const colours = [...forgeColours, ...MADE_HAIR_COLOURS];
   const styles = placed.dress.race === 'anole' ? [] : wardrobe.hairStyles;
+  const toneWord = placed.dress.race === 'human' ? 'Skin tone' : 'Shade';
 
   const armour = ARMOUR_PIECES.map((piece) =>
     labelled(
@@ -206,8 +207,8 @@ export function dressNodes(
       ),
     ),
     labelled(
-      placed.dress.race === 'human' ? 'Skin tone' : 'Shade',
-      toneSlider(ui, placed.dress.tone, (tone) => set({ tone })),
+      toneWord,
+      toneSlider(ui, placed.dress.tone, (tone) => set({ tone }), toneWord),
     ),
     labelled(
       'Hair',

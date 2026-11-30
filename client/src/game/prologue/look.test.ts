@@ -152,7 +152,7 @@ test('the five made hair colours are chosen and kept; a look kept before them st
     keepLook({ setItem: (key, value) => kept.set(key, value) }, look);
     assert.deepEqual(keptLook({ getItem: (key) => kept.get(key) ?? null }), look);
   }
-  // A look a browser kept before there were twelve colours, written by hand as it stood.
+  // A look as a browser keeps it, written out by hand.
   const old = '{"body":"male","race":"felid","tone":0.8,"hair":{"style":"crop","colour":"grey"}}';
   assert.deepEqual(keptLook({ getItem: () => old }), {
     body: 'male',
