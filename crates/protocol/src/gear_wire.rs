@@ -111,6 +111,8 @@ pub const TO_SHIP: u8 = 73;
 pub const CUT_COLOURS: u8 = 100;
 /// A title kept worn, by its number plus one in `item`; 0 takes the worn one off.
 pub const WEAR_TITLE: u8 = 101;
+/// A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`).
+pub const WHISTLE: u8 = 102;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -227,6 +229,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         OPEN_FIND => Asked::Find { number: item },
         TO_SHIP => Asked::ToShip,
         CUT_COLOURS => Asked::CutColours,
+        WHISTLE => Asked::Whistle,
         CLAIM_GUILD_BOUNTY => Asked::ClaimGuild { slot: column },
         OUTPOST_DEPOSIT => Asked::Outpost(OutpostAsk::Deposit { count: ask.count() }),
         OUTPOST_DELIVER => {
@@ -346,6 +349,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },
         Asked::CutColours => args = messages::AskArgs { kind: CUT_COLOURS, ..args },
+        Asked::Whistle => args = messages::AskArgs { kind: WHISTLE, ..args },
         Asked::Find { number } => args = messages::AskArgs { kind: OPEN_FIND, item: *number, ..args },
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),

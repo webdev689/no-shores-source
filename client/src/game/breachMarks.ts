@@ -6,7 +6,10 @@
 // place so the court can call it. Which Choir bell comes next is never marked. A ring that warns is laid in dashes, so
 // it reads without its colour. Nothing here judges a rule.
 import { markRing } from '../combat/marks.ts';
-import { type BreachSeen, RIFT } from '../network/breachMessages.ts';
+import type { Marked } from '../combat/marksOver.ts';
+import { BREACH_PHASE, type BreachSeen, RIFT, STONE } from '../network/breachMessages.ts';
+import { BODY_HEIGHT } from '../player/crosshair.ts';
+import { glassAt } from './overheadMarks.ts';
 import { type BreachPlan, spaceSocket } from './breachPlan.ts';
 import { ENCOUNTER, NO_COUNTS, type RunCounts } from './breachWords.ts';
 
@@ -269,4 +272,21 @@ export function numerals(marks: number[], words: readonly string[], spot: Point,
     }
     across += wordGap - letterGap;
   }
+}
+
+/** How high over the Lodestone's foot its glass stands, metres: over the stone on its plinth. */
+const LODESTONE_TOP_M = 0.8;
+
+/** The glass over what E does in a Breach, as `BreachView.use` offers it: the Lodestone while it lies to be taken up;
+ *  at the gate, the gate's socket (`gate`) while it is open to the player's company; in the run, its way in and, once
+ *  every encounter is won, the court's portal. Each but the stone at a crown's height. */
+export function breachGlass(plan: BreachPlan, seen: BreachSeen, gate: Point | null): Marked[] {
+  const lies = seen.stone === STONE.plinth || seen.stone === STONE.lying;
+  const [stoneX, stoneY, stoneZ] = seen.stoneAt;
+  const stone = lies ? [glassAt(stoneX, stoneY, stoneZ, LODESTONE_TOP_M)] : [];
+  const cleared = seen.phases.length > 0 && seen.phases.every((phase) => phase === BREACH_PHASE.won);
+  const ways = seen.gate
+    ? [gate]
+    : [spaceSocket(plan, 'descent', 'entry'), cleared ? spaceSocket(plan, 'court', 'portal') : null];
+  return [...stone, ...ways.flatMap((way) => (way ? [glassAt(way[0], way[1], way[2], BODY_HEIGHT)] : []))];
 }

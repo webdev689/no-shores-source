@@ -66,7 +66,7 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
       row('Run; gallop', 'run'),
       row('Jump; vault; boost a horse', 'jump'),
       row('Crouch; let go', 'crouch'),
-      row('Mount or dismount', 'mount'),
+      row('Whistle; get down', 'mount'),
       row('Use', 'use'),
       row('Hold to leave', 'leave'),
     ],

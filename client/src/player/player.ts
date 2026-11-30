@@ -76,9 +76,9 @@ export function newPlayer(movement: MovementRules, x: number, y: number): Player
 /**
  * One frame of the player with their controls: the mouse (with the pointer locked) and the turn and look controls
  * turn the view; the move controls move, as far as a stick leans; run, jump, crouch; ready readies or puts away the
- * weapon, as a swing readies it; the loadouts draw theirs; mount mounts or dismounts; the wheel and perspective move
- * between first and third person. A cast plays once the fight takes one (`Walker.beginCast`). The body moves in
- * whole ticks of the movement rules; the view turns every frame.
+ * weapon, as a swing readies it, never in the saddle; the loadouts draw theirs; mount gets a rider down; the wheel and
+ * perspective move between first and third person. A cast plays once the fight takes one (`Walker.beginCast`). The body
+ * moves in whole ticks of the movement rules; the view turns every frame.
  * `swinging` says a swing is under way, which turns the figure to the view; `toward` is the bearing to the soft lock's
  * target, which a figure on foot faces however it walks; `aiming` says a ranged weapon is held up to aim, which eases
  * the camera into aiming's view.
@@ -102,8 +102,10 @@ export function updatePlayer(
   let view = scrolled(player.view, Math.sign(input.wheel));
   if (input.pressed('perspective')) view = toggled(view);
   view = eased(view, seconds);
-  const mounted = input.pressed('mount') ? !player.mounted : player.mounted;
-  let drawn = input.pressed('ready') ? !player.drawn : player.drawn;
+  // The mount key gets a rider down; on foot it whistles for the horse (`whistle.ts`), ridden at its side.
+  const mounted = player.mounted && !input.pressed('mount');
+  // A rider's weapon stays put away: nothing draws it from the saddle.
+  let drawn = mounted ? false : input.pressed('ready') ? !player.drawn : player.drawn;
 
   if (!drawn && input.pressed('swing') && !mounted) drawn = true;
   const chosen = input.pressed('ranged') ? RANGED_SLOT : input.pressed('melee') ? MELEE : null;

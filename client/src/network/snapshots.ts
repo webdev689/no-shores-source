@@ -4,7 +4,7 @@
 // shown, so each is handed on once: only what is newer than the last snapshot handed on. A snapshot older than that,
 // or built on one no longer held, is passed over; the room sends the next whole. The zone's events come only when they
 // stand otherwise than the base's counted on (`countedOn`, as crates/room/src/public/seen.rs `counted_on`); left out,
-// they are the base's, counted on.
+// they are the base's, counted on. The ships parked and the horses come only as they change: none is the base's.
 import { BODY_FLOATS, bodyOf } from '../rules/movementRules.ts';
 import { type Changes, type FromRoomMessage, type SeenFoe, type SeenPlayer, foeOf } from './messages.ts';
 import type { PublicEvent } from './publicMessages.ts';
@@ -19,6 +19,7 @@ interface Held {
   readonly foes: ReadonlyMap<number, SeenFoe>;
   readonly public: PublicEvent | null;
   readonly ships: Snapshot['ships'];
+  readonly horses: Snapshot['horses'];
 }
 
 /** The zone's events `elapsed` ticks on, told nothing new: the countdown, the heroic window's and the next wave's run
@@ -79,7 +80,8 @@ export class SnapshotKeeper {
     const shown = snapshot.public ?? countedOn(base?.public ?? null, snapshot.tick - snapshot.base);
     // A land room sends the ships parked by its island only as they change: none on a built snapshot is the base's.
     const ships = base && snapshot.ships.length === 0 ? base.ships : snapshot.ships;
-    this.held.set(snapshot.tick, { players, foes, public: shown, ships });
+    const horses = base && !snapshot.horses?.length ? base.horses : snapshot.horses;
+    this.held.set(snapshot.tick, { players, foes, public: shown, ships, horses });
     for (const tick of this.held.keys()) if (tick + HELD_TICKS < snapshot.tick) this.held.delete(tick);
     const since = this.last;
     this.last = snapshot.tick;
@@ -92,6 +94,7 @@ export class SnapshotKeeper {
       foes: byNumber(foes),
       public: shown,
       ships,
+      horses,
       events: snapshot.events.filter((event) => event.tick > since),
       shots: snapshot.shots.filter((shot) => shot.stopped === 0n || shot.stopped > since),
     };

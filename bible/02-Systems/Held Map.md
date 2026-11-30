@@ -319,9 +319,10 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     rows in groups (`GLYPH_GROUPS`): the keepers and the bounty board; the factions; the ways in and through (landing,
     gate, sealed door, way into the passages, dungeon); what is met on the land (public event, patrol beacon, foes, the
     resource); a passage web's lamps and deals; the loss's red ("Foes too strong for you") where a place is lettered in
-    it; each line the sheet draws, a sample of it beside its word ("Track", cased; "Path", dashed; a web's ways by their
-    own words; "Walls and buildings", solid; "Low walls and benches"; "Roof or arch overhead", dashed round; "Edge of
-    the area", dashed); then the player's arrow, "You", and "Your company" and "Other players" while the map shows one.
+    it; a passage web's ways, each a sample of it beside its own words ("The way you came"); then the player's arrow,
+    "You", and "Your company" and "Other players" while the map shows one. The lines a patrol zone's sheet draws
+    (tracks, paths, walls and buildings, low walls, roofs and the area's edge) are drawn but not keyed
+    ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]).
     Each glyph is listed once, beside what it is ("The Mage", "Public event"), in columns of at most seven, a group
     begun in a column of its own where it would not fit whole in the one before. Under them a bar of the ground's
     length at the map's zoom ("25 m"), but on a sheet opened whole (a passage web's), which has none.

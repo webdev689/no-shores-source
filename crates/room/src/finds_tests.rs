@@ -150,6 +150,30 @@ fn a_chest_out_of_reach_on_horseback_or_while_down_is_not_begun() {
 }
 
 #[test]
+fn a_rider_whose_page_gets_them_down_in_the_input_that_asks_opens_the_chest() {
+    let (mut room, player) = patrol();
+    let (number, [x, y, ..]) = room.chests_for(player)[0];
+    stand(&mut room, player, [x + 1.0, y]);
+    crate::gear_tests::horsed(&mut room, player);
+    crate::horses_tests::beside(&mut room, player);
+    let input = |sequence, mounted, ask, seen| {
+        let controls = movement::Controls { mounted, ..movement::Controls::default() };
+        let intent = combat::Intent { controls, ..combat::Intent::default() };
+        crate::Input { sequence, intent, ask, seen, ..crate::Input::default() }
+    };
+    let riding = input(1, true, None, room.clock());
+    room.input(player, riding).unwrap();
+    room.tick();
+    assert!(room.player(player).expect("in").mounted, "riding");
+    run(&mut room, crate::asks::ASK_EVERY_TICKS);
+    let down = input(2, false, Some(Asked::Find { number }), room.clock());
+    room.input(player, down).unwrap();
+    room.tick();
+    assert_eq!(room.player(player).expect("in").answer, 0, "E from the saddle: down, and the chest begun");
+    assert!(room.finds.opening.contains_key(&player));
+}
+
+#[test]
 fn letting_go_stirring_or_being_hurt_stops_an_opening_and_letting_go_at_its_end_opens_it() {
     let (mut room, player) = patrol();
     let (number, [x, y, ..]) = room.chests_for(player)[0];

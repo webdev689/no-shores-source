@@ -1,7 +1,7 @@
 // The resource nodes as the forge draws them (tools/forge/tools/sprite-forge/items/nodes.py): each island resource's
 // picture as it stands and as it lies gathered, read from the forge's published pictures, stood as a card where a
-// layout stands each node, before the place its resource comes from. The picture alone marks a node; one not
-// published yet leaves its place to the layout's own dressing.
+// layout stands each node, before the place its resource comes from, the glass over it (`overheadMarks.ts`
+// `glassOver`); one not published yet leaves its place to the layout's own dressing.
 import type { Texels } from '../combat/forgedBirds.ts';
 import type { LaidSite } from '../layout/layouts.ts';
 import type { GearState } from '../network/gearMessages.ts';

@@ -2,6 +2,7 @@
 //! early stays done; and an arrival counts ridden or walked up, at the counter its goal names.
 
 use crate::asks::{Counter, CounterKind};
+use crate::horses_tests::beside;
 use crate::players::Input;
 use crate::quests::quests_tests::{joined, node_room, stand_at};
 use crate::{PlayerId, Room};
@@ -68,6 +69,7 @@ fn each_riding_act_is_ticked_as_the_room_steps_it_and_stays_done() {
     let (mut room, player) = market();
     press(&mut room, player, Controls::default(), 5);
     assert!(met(&room, player).is_empty(), "standing on foot does nothing");
+    beside(&mut room, player);
     press(&mut room, player, RIDING, 5);
     assert_eq!(met(&room, player), ["Get up on your horse"]);
     // Along the ground, facing away from the counter: south.
@@ -97,6 +99,7 @@ fn coming_up_to_the_harbourmasters_counter_counts_ridden_or_walked() {
     press(&mut walked, walker, Controls::default(), 3);
     assert!(met(&walked, walker).contains(&"Ride to the Harbourmaster's stall"), "walked up, after getting down");
     stand_at(&mut room, player, [0.0, -57.0]);
+    beside(&mut room, player);
     press(&mut room, player, RIDING, 3);
     assert!(met(&room, player).contains(&"Ride to the Harbourmaster's stall"));
     let (mut elsewhere, rider) = market();
@@ -116,6 +119,7 @@ fn the_whole_lesson_takes_the_rider_on_to_the_harbourmaster() {
     press(&mut room, player, Controls { boost: true, ..walk }, 1);
     press(&mut room, player, Controls::default(), 3);
     stand_at(&mut room, player, [0.0, -57.0]);
+    beside(&mut room, player);
     press(&mut room, player, RIDING, 3);
     let character = &room.player(player).expect("in").character;
     let task = character.quest_now().map(|(quest, task)| quests().quests[quest].tasks[task].id.as_str());

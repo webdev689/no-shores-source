@@ -171,7 +171,7 @@ Arlo's word to hear all three.
 The page announces each gift as it comes, as a notice at the foot of the screen ([[Interface]], "Notices of what is
 obtained"), through one function, `giftNotice`: the Weaponsmith's, the Armorsmith's and the rest as their goals are
 met, the Sloop as its task is done, each by its keeper's mark; the Armorsmith's tells the Character key, the Tack's
-the Mount key.
+the Mount key, to whistle for it.
 
 ### Using the gifts
 

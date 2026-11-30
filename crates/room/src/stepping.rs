@@ -1,7 +1,7 @@
 //! Each tick's stepping of the players: their inputs taken in order, their asks, casts and blows, the dead lying
 //! still or standing again, and each judged against the section.
 
-use crate::{CATCH_UP, Floor, PlayerId, Room, Standing, allowed_arms, chain, riding};
+use crate::{CATCH_UP, PlayerId, Room, Standing, allowed_arms, chain};
 use combat::arms::{Arms, BARE_HANDS};
 use combat::player_tick;
 use movement::{Body, Mode};
@@ -30,7 +30,7 @@ impl Room {
                 let Some((mut input, seen)) = self.next_input(id) else { break };
                 taken += 1;
                 // The room says who rides and who shows a horse, whatever the page says (`riding.rs`).
-                riding::ride(self.players.get_mut(&id), &mut input, matches!(self.floor, Floor::Deck(_)));
+                self.ride(id, &mut input);
                 if let Some(asked) = input.ask.take() {
                     self.take_ask(id, asked);
                 }

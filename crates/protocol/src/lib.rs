@@ -496,6 +496,9 @@ mod course_wire_tests;
 #[path = "encounter_wire_tests.rs"]
 mod encounter_wire_tests;
 #[cfg(test)]
+#[path = "horse_wire_tests.rs"]
+mod horse_wire_tests;
+#[cfg(test)]
 #[path = "protocol_tests.rs"]
 mod protocol_tests;
 #[cfg(test)]

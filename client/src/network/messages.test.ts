@@ -327,6 +327,19 @@ test('a boss’s ring the server wrote reads back, its middle and radius; none w
   assert.equal(plain?.kind === 'snapshot' ? plain.bossRing : 'not a snapshot', null);
 });
 
+test('every horse the server wrote reads back whole, standing or galloping; none while none stands', async () => {
+  // horse_wire_tests.rs writes it: player 7's horse standing called, player 9's galloping.
+  const read = readFromRoom(await written('horses.bin'));
+  assert.equal(read?.kind, 'snapshot');
+  if (read?.kind !== 'snapshot') return;
+  assert.deepEqual(read.horses, [
+    { player: 7, at: [2332758.5, 1815885.25, 28.5], facing: 1.25, galloping: false, called: true },
+    { player: 9, at: [2332700, 1815890, 27], facing: -2.5, galloping: true, called: false },
+  ]);
+  const plain = readFromRoom(await written('reviving.bin'));
+  assert.deepEqual(plain?.kind === 'snapshot' ? plain.horses : 'not a snapshot', []);
+});
+
 test('every airship and crown the server wrote reads back whole', async () => {
   // arrival_wire_tests.rs writes it: airship 3 and crown 4, over the same ground.
   const read = readFromRoom(await written('arrivals.bin'));

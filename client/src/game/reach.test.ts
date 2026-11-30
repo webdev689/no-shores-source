@@ -72,12 +72,12 @@ test('a chest or a container behind a post is not offered, and in the open it is
     searchables: [{ number: 9, box: [0, 20, 1, 21], foot: 0, top: 1.8, model: 41003 }],
   });
   judgedBy([post(9, 0), post(0.5, 21.5)], () => {
-    assert.equal(findUse([8, 0, 0], gear, ask, false), null, 'the chest behind the post');
-    assert.equal(findUse([0.5, 22, 0], gear, ask, false), null, 'the container behind the post');
+    assert.equal(findUse([8, 0, 0], gear, ask), null, 'the chest behind the post');
+    assert.equal(findUse([0.5, 22, 0], gear, ask), null, 'the container behind the post');
   });
   judgedBy([], () => {
-    assert.equal(findUse([8, 0, 0], gear, ask, false)?.words, 'Hold to open the chest');
-    assert.match(findUse([0.5, 22, 0], gear, ask, false)?.words ?? '', /^Hold to search/);
+    assert.equal(findUse([8, 0, 0], gear, ask)?.words, 'Hold to open the chest');
+    assert.match(findUse([0.5, 22, 0], gear, ask)?.words ?? '', /^Hold to search/);
   });
 });
 
@@ -88,13 +88,13 @@ test('a node or a chapter of lore behind a post, or a storey down, is not offere
     loreHere: [{ chapter: 7, at: [0, 10] as const }],
   } as unknown as GearState;
   judgedBy([post(9, 0), post(0, 9)], () => {
-    assert.equal(useAt(8, 0, {}, gear, ask, undefined, false, 0), null, 'the node behind the post');
-    assert.equal(useAt(0, 8, {}, gear, ask, undefined, false, 0), null, 'the lore behind the post');
+    assert.equal(useAt(8, 0, {}, gear, ask, undefined, 0), null, 'the node behind the post');
+    assert.equal(useAt(0, 8, {}, gear, ask, undefined, 0), null, 'the lore behind the post');
   });
   judgedBy([], () => {
-    assert.match(useAt(8, 0, {}, gear, ask, undefined, false, 0)?.words ?? '', /^Hold to gather/);
-    assert.match(useAt(0, 8, {}, gear, ask, undefined, false, 0)?.words ?? '', /^Read /);
-    assert.equal(useAt(8, 0, {}, gear, ask, undefined, false, 3.2), null, 'from a storey up');
+    assert.match(useAt(8, 0, {}, gear, ask, undefined, 0)?.words ?? '', /^Hold to gather/);
+    assert.match(useAt(0, 8, {}, gear, ask, undefined, 0)?.words ?? '', /^Read /);
+    assert.equal(useAt(8, 0, {}, gear, ask, undefined, 3.2), null, 'from a storey up');
   });
 });
 
@@ -104,10 +104,10 @@ test("a quest's search point behind a post, or a storey down, is not offered, an
   const step: QuestState = { quest, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null };
   const gear = { nodes: [], resources: [], loreHere: [], quest: { ...step, points: [{ x: 10, y: 0, lit: false }] } };
   const held = gear as unknown as GearState;
-  judgedBy([post(9, 0)], () => assert.equal(useAt(8, 0, {}, held, ask, undefined, false, 0), null, 'behind the post'));
+  judgedBy([post(9, 0)], () => assert.equal(useAt(8, 0, {}, held, ask, undefined, 0), null, 'behind the post'));
   judgedBy([], () => {
-    assert.match(useAt(8, 0, {}, held, ask, undefined, false, 0)?.words ?? '', /^Use the /);
-    assert.equal(useAt(8, 0, {}, held, ask, undefined, false, 3.2), null, 'from a storey up');
+    assert.match(useAt(8, 0, {}, held, ask, undefined, 0)?.words ?? '', /^Use the /);
+    assert.equal(useAt(8, 0, {}, held, ask, undefined, 3.2), null, 'from a storey up');
   });
 });
 

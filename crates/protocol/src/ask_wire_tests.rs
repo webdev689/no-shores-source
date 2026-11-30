@@ -72,6 +72,7 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gear(Ask::ChooseFragment { art: 2, fragment: 4 }),
         Asked::UsePoint { point: 3 },
         Asked::ToShip,
+        Asked::Whistle,
         Asked::FastTravel { zone: 2 },
         Asked::TakePatrol { beacon: 5 },
         Asked::Gear(Ask::TakeLetter { letter: 41 }),

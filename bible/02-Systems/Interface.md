@@ -839,7 +839,8 @@ below).
   and its click runs until the stick comes to rest, the right stick turns and looks, RT swings and LT guards or parries
   (a ranged weapon drawn, RT fires and LT aims, in every fight on foot: ashore, on a boarded deck and in the story), A
   jumps, B tapped dodges and held crouches, X uses, Y draws or sheathes, LB and RB cast the Tenets and both together the
-  Anima, the cross's left and right draw the loadouts, its down drinks and its up mounts, the right stick's click
+  Anima, the cross's left and right draw the loadouts, its down drinks and its up whistles for the horse on foot and
+  gets a rider down, the right stick's click
   changes the view, Start opens the menu at Character, View the sheet and View held leaves ("The leave held"); dead, A
   respawns. View and Start pressed together open the chat ([[Chat]]) on foot, dead, at the helm and in a sea fight,
   so each waits 0.12 s for the other before it acts alone, the menu's own Start and View too.
@@ -2175,7 +2176,7 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
   dimmed and tinted grey, not wholly grey. Within the Core's open flyout the arrows reach the screen's other tiles
   too, as they move to the nearest that way anywhere on a drawn page; Escape still closes the flyout first.
 - No touch layer yet, and so none of DFO's narrow-screen places for the compass. The pad has no way to the land's
-  held map until a button is bound to it (the cross's up mounts there), to the menu's Details or a hold to dismantle,
+  held map until a button is bound to it (the cross's up whistles there), to the menu's Details or a hold to dismantle,
   nor to a press the pointer alone reaches (the sea's marks, the map's places).
 - At sea the ship's console stays at the screen's foot. DFO stands its helm bar under the compass and the target's
   card under that bar, measured each frame; here a Boss ship's plate is drawn at a set place under the compass, where

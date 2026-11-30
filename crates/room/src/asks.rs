@@ -58,6 +58,8 @@ pub enum Asked {
         node: u8,
     },
     StopGather,
+    /// Whistles for one's horse, heard at once and answered with no word (`horses.rs`).
+    Whistle,
     /// Scavenges a sea island's wreck by its place in the island's list.
     Scavenge {
         wreck: u8,
@@ -389,6 +391,10 @@ impl Room {
             self.let_go_colours(player);
             return;
         }
+        if asked == Asked::Whistle {
+            self.whistle(player);
+            return;
+        }
         if found.asks.len() < ASKS_HELD {
             found.asks.push_back(asked);
         }
@@ -431,6 +437,8 @@ impl Room {
                 }
             }
             Asked::Gather { node } => self.gather(player, node),
+            // Heard at once as it comes (`take_ask`), never held to be answered.
+            Asked::Whistle => 0,
             Asked::StopGather => {
                 if let Some(gathering) = self.players.get_mut(&player).and_then(|found| found.gathering.as_mut()) {
                     gathering.let_go = true;

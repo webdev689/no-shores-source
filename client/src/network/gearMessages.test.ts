@@ -456,6 +456,7 @@ test("the roads' asks carry the numbers the protocol reads them by, with the kee
   const number = await askNumber();
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [number('SPEAK'), number('CHOOSE_FRAGMENT')]);
   assert.equal(ASKS.acquire, number('ACQUIRE'));
+  assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),

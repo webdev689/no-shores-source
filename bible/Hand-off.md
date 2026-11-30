@@ -45,7 +45,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
-  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300).
+  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300); each island tile its kind's
+  emblem on engraved rings, and leaving a place on an island back to its tiles (#304).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
@@ -193,6 +194,30 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     import each other, used only inside functions.
   - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
   - Waiting on the player: where the invisible collision and the textures they meant are.
+- **The legend, the glass and the horse (#308)**, tested offline only, reviewed once and then audited by four
+  read-only reviewers at 745a582, each finding measured with a test that fails without its fix
+  ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
+  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). Not seen on a real GPU,
+  heard, played by hand or run in a deployed room: the glass over every unmarked use, a horse standing and galloping
+  in, the whistle's two notes, E from the saddle, the forge's `whistle` (rendered for every body and outfit by
+  `figures` run 46346068404 on the owner's yes, its manifest in `content/forge/renders.json`). Left: in first person the
+  whistle shows the weapon put away and no hand; a horse gallops straight, with no path round what stands, so where no
+  straight way is clear it is called to the rider's side at once; the room does not put a rider's weapon away in the
+  dress it relays (every page draws it away); a player always arrives on foot in a new room, so the room's "came riding"
+  holds only for a socket rejoining the same room, once its character is given back; a public event's chest keeps its
+  gold pillar, no chest mark; a horse's card is not warmed ahead, so its first frame in a new view may be blank.
+  `client/src/thread/audioAway.test.ts`'s page clock test (20 ms of wall clock) failed once in CI on #308's head and
+  passed on its re-run; it is outside #308's diff.
+
+- **The island's emblem tiles and the leave back to them (#304, merged; the page deployed)**, tested offline only,
+  pictured headless, audited for its code and its look and each finding fixed
+  ([[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]). Not seen on
+  a real GPU or in a deployed room. Unchecked: leaving a run gone into from the tiles (offline the dungeon of the
+  day's Enter fails, "the dungeon is not one a room can stand in", from the room module; its cause unchecked); a fresh
+  page whose server keeps the ship away from Overlook may stand the tiles before the room moves it; a trip from the
+  tiles that fails still falls back to the sea, not the tiles. A tile paints in some 5 ms, the old scenes' 1.4 to
+  4.8. The site's and the bot's deploys of 665c4508 unchecked: the deployments list only the page's, and the kit's
+  Bash guard refuses reading CI with `gh` now the GitHub MCP tools are retired (observation 406).
 - **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
   four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
   [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
@@ -307,7 +332,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
-    held map's table keying its lines ("Track", "Path", "Walls and buildings"; pictured headless on the Downs). Not
+    held map's table keying none of its lines (#308). Not
     yet seen: the patrols on the roads, the six entrances beside the ways (#285), a camp standing again round a
     player.
   - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at

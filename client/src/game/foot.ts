@@ -10,7 +10,7 @@ import type { Vector } from '../combat/swingArcs.ts';
 import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
-import { ASKS, DROPPED, type GearState } from '../network/gearMessages.ts';
+import { DROPPED, type GearState } from '../network/gearMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CardAt } from '../player/cards.ts';
 import { crosshairPoint, type GroundAt, shotBodies } from '../player/crosshair.ts';
@@ -29,10 +29,11 @@ import type { FoeType } from '../rules/roster.ts';
 import { WORLD_CLOCK } from '../sky/worldClock.ts';
 import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
-import { type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
-import { GatherHold } from './gatherHold.ts';
+import { armsOf, type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
+import { footHold } from './gatherHold.ts';
+import { FootHorses } from './footHorses.ts';
 import { FootFinds, findUse } from './finds.ts';
-import { markedHere } from './overheadMarks.ts';
+import { glassOver, markedHere } from './overheadMarks.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
@@ -128,13 +129,9 @@ export class Foot {
   /** The chests and containers the room stands for the player (`finds.ts`). */
   readonly finds = new FootFinds();
   /** A node being gathered, or a find opened, while E is held. */
-  readonly hold = new GatherHold(
-    () => this.fight.askGear({ kind: ASKS.stopGather }),
-    () => ({
-      at: [this.context.walker.player.body.x, this.context.walker.player.body.y],
-      health: this.fight.own?.health ?? 0,
-    }),
-  );
+  readonly hold = footHold(() => ({ fight: this.fight, body: this.context.walker.player.body }));
+  /** Everyone's horse standing or galloping, the player's own ridden by E (`footHorses.ts`). */
+  private readonly horses = new FootHorses();
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */
   private uses: Uses | null = null;
 
@@ -267,6 +264,8 @@ export class Foot {
   /** Does what E does where the player stands, if anything is within reach: at a node, begins to gather it while E is
    *  held. */
   use(): void {
+    // From the saddle E gets the rider down first: every use is done on foot.
+    if (this.using && !this.using.idle) this.context.walker.getDown();
     this.using?.run();
     this.hold.begin(this.using?.hold, this.held.gear ?? this.held.alone);
   }
@@ -377,8 +376,14 @@ export class Foot {
     // The finds and drops stand alone too, as a public event's chests do: the room's word on the gear, online or alone.
     const gearHeard = this.held.gear ?? this.held.alone;
     const found = this.finds.frame(gearHeard, clock, !!this.dungeon, paused);
+    const shownAt = { forge, eye: shot.eye, clock, seconds, quiet: paused, holding: controls.held('use') };
+    const horse = this.horses.frame(walker, fight, this.held.horses, this.otherPlayers, shownAt);
+    figures.push(...horse.cards);
+    const uses = this.outpost?.uses ?? this.uses ?? this.context.passageUses?.() ?? null;
     const marked = markedHere(gearNow, countersOf(this.node), floor, trips.props(), speak, doors.entrances);
-    marked.push(...found.marks, ...fallenMarks(fight.others));
+    const glass = [...glassOver(gearNow, floor, this.dungeon, this.held.cache?.open), ...this.publicView.glass()];
+    marked.push(...found.marks, ...fallenMarks(fight.others), ...glass, ...(uses?.marks?.(floor) ?? []));
+    marked.push(...horse.marks);
     const lit = litMarksSeen(marked, shot.eye, clock);
     const hidden = marksHidden(marked, shot.eye, clock);
     const laid = (gearHeard?.drops ?? []).filter((drop) => drop.kind !== DROPPED.chest);
@@ -463,16 +468,17 @@ export class Foot {
     };
     const placeUse = this.outpost
       ? this.outpost.uses(x, y, (asked) => fight.askGear(asked), walker.player.facing, controls.held('use'))
-      : ((this.uses ?? this.context.passageUses?.())?.(x, y, (asked) => fight.askGear(asked), here.feet) ?? null);
+      : (uses?.(x, y, (asked) => fight.askGear(asked), here.feet) ?? null);
     const counters = countersOf(this.node);
     // A fallen ally beside the player first (as Destiny's revive) but a Breach's counting Lodestone; a chest; a find.
     const urgent = this.publicView.urgent(feet, (asked) => fight.askGear(asked));
     const [own, may] = [[x, y, walker.player.body.z] as const, this.publicView.mayRevive];
-    const revive = reviveHere(fight, this.held, own, able && !mounted && !urgent, controls, this.nameOf, may);
-    const find = findUse(own, gearHeard, (asked) => fight.askGear(asked), mounted);
+    const revive = reviveHere(fight, this.held, own, able && !urgent, controls, this.nameOf, may);
+    const find = findUse(own, gearHeard, (asked) => fight.askGear(asked));
     const chest = this.publicView.use(chests, feet, (asked) => fight.askGear(asked), clock);
     const first = urgent ?? revive.use ?? chest ?? find;
-    this.using = able ? (first ?? useOnFoot(x, y, placeUse, counters, gear, here, trips, speak, mounted)) : null;
+    const afoot = useOnFoot(x, y, placeUse, counters, gear, here, trips, speak) ?? this.horses.use;
+    this.using = able ? (first ?? afoot) : null;
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
@@ -504,12 +510,7 @@ export class Foot {
         ),
       asksToRespawn: true, // every room on foot waits for the ask, its own death screen telling of it
       crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach),
-      arms: {
-        gear: this.gear?.gear ?? null,
-        loadout: walker.player.loadout,
-        drawn: walker.you.dress.outfit.drawn,
-        dress: walker.you.dress,
-      },
+      arms: armsOf(this.gear?.gear ?? null, walker),
       public: shownPublic.shown,
     };
     const standing = this.standing;

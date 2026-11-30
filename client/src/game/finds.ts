@@ -47,15 +47,14 @@ export function offBox([west, north, east, south]: readonly number[], x: number,
 }
 
 /** The use of the nearest chest within reach of a player at (x, y, z), else the nearest container, each on their level
- *  with nothing solid between as the room judges it (`reach.ts`): none on horseback, where the room opens none. With
- *  no height (`z` null) any level is taken as theirs. */
+ *  with nothing solid between as the room judges it (`reach.ts`); offered on horseback too, where E gets the rider
+ *  down first (`Foot.use`). With no height (`z` null) any level is taken as theirs. */
 export function findUse(
   feet: readonly [number, number, number | null],
   gear: GearState | null,
   ask: (asked: GearAsk) => void,
-  mounted: boolean,
 ): Use | null {
-  if (!gear || mounted) return null;
+  if (!gear) return null;
   const [x, y, z] = feet;
   // Only finds the room would open, within reach across, on the player's level with nothing solid between, so one on
   // a floor above or behind a wall never hides one beside them; the cheap distance first, the line only for those.
