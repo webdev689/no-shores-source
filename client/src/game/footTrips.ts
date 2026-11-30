@@ -289,7 +289,8 @@ export function useOnFoot(
   speak?: Speak,
 ): Use | null {
   const ask = (asked: GearAsk) => gear?.ask(asked);
-  return place ?? useAt(x, y, counters, gear?.gear ?? null, ask, speak) ?? tripAt(x, y, here, trips);
+  const use = useAt(x, y, counters, gear?.gear ?? null, ask, speak, here.feet ?? null);
+  return place ?? use ?? tripAt(x, y, here, trips);
 }
 
 /** What a room has said of a place before it says anything: no entrances, no cache, no run, no encounters, no plot,

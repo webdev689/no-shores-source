@@ -132,23 +132,28 @@ export class PassageGame {
     const zone = this.stood.zone;
     if (zone && foot.node.id === zone.entry.room) {
       const marks = () => zoneMarks(zone.entry.plan, foot.held.passage, weekOf(this.host.now()) > zone.entry.week);
-      return Object.assign((x: number, y: number, ask: (asked: GearAsk) => void) => this.zoneUse(zone, x, y, ask), {
-        marks,
-      });
+      const use = (x: number, y: number, ask: (asked: GearAsk) => void, feet?: number) =>
+        this.zoneUse(zone, [x, y, feet], ask);
+      return Object.assign(use, { marks });
     }
     const web = this.mouthsWeb(foot.node);
     if (!web) return null;
     return this.card.uses(web, this.host.land().layouts.find((layout) => layout.id === foot.node.id)?.runs ?? []);
   };
 
-  private zoneUse(zone: InZone, x: number, y: number, ask: (asked: GearAsk) => void): ReturnType<Uses> {
+  private zoneUse(
+    zone: InZone,
+    [x, y, feet]: readonly [number, number, number | undefined],
+    ask: (asked: GearAsk) => void,
+  ): ReturnType<Uses> {
     const { plan } = zone.entry;
     const seen = this.host.foot()?.held.passage ?? null;
     this.sign = null;
     // E let go of ends a hold under way, as a gather's does.
     if (seen?.holding && !this.useHeld && !this.letGo) ask({ kind: ASKS.stopGather });
     this.letGo = !!seen?.holding && !this.useHeld;
-    const held = holdAt(plan, x, y);
+    // Once the lamp is lit it sends home from beside it however one stands (`GoHome`), so no reach is asked then.
+    const held = holdAt(plan, x, y, seen?.lampLit ? undefined : feet);
     const share = held && seen?.holding?.target === heldTarget(held) ? seen.holding.share : undefined;
     // Its week's web turned: every ask but Home at a lamp lit is refused so, and none is offered.
     const shifted = weekOf(this.host.now()) > zone.entry.week;

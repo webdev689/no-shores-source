@@ -22,6 +22,9 @@ const QUEST_STREAM: u64 = 0x7175_6573_7473;
 /// How far apart the rings are that a group's place is looked for in when its middle is off the mesh, metres: within
 /// the reach of the mesh's nearest point, so no ground the mesh holds is passed over.
 const RING_STEP: f64 = 2.0;
+/// How far above or below its place's middle's ground a search's point may stand, metres: a storey's step up, short of
+/// a roof or a wall's top.
+pub(crate) const POINT_RISE: f64 = 3.0;
 
 /// A place's square and its navmesh, by the place's name.
 pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
@@ -35,6 +38,9 @@ pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
 pub(crate) struct QuestGround {
     pub node: Option<String>,
     pub places: Vec<Place>,
+    /// Each run's place by its name and the way straight in at its mouth, radians clockwise from north, that a
+    /// search's points there are turned by (`steps.rs`); an area has none, its points read from north.
+    pub headings: BTreeMap<String, f64>,
     /// The paths its layout lays, that a figure walks (`steps.rs`), and the way between each pair of places found on
     /// them; each player's step running here, and the figure each saw arrive; the wards standing, which no snapshot
     /// shows; and the foes that drop nothing, a failed defence's.
@@ -105,6 +111,25 @@ pub(crate) fn reached_near(
     held_where(mesh, floor, at, reach, |point| mesh.find_path(from, *point).is_some())
 }
 
+/// The point nearest a point on the ground that a search's player walks to from `from`, looked for as `held_near`
+/// looks: by a walk alone, over no climb, vault, mantle or drop; inside `ring`, the section's, where there is one; and
+/// within `POINT_RISE` of `from`'s height, so never on a roof, a wall's top or up a bank.
+pub(crate) fn walked_near(
+    mesh: &NavMesh,
+    floor: &Floor,
+    (from, ring): ([f64; 3], Option<&[[f64; 2]]>),
+    at: [f64; 2],
+    reach: f64,
+) -> Option<[f64; 3]> {
+    // shortcut: a walk searched per ring point, hundreds where nothing near qualifies; once per step begun, so cheap
+    // enough now; flood the walk from `from` once instead if a step's first tick ever stalls.
+    held_where(mesh, floor, at, reach, |point| {
+        (point[2] - from[2]).abs() <= POINT_RISE
+            && ring.is_none_or(|ring| reach::inside(ring, point[0], point[1]))
+            && mesh.walk_length(from, *point).is_some()
+    })
+}
+
 fn held_where(
     mesh: &NavMesh,
     floor: &Floor,
@@ -139,6 +164,11 @@ impl Room {
     pub fn set_places(&mut self, places: Vec<Place>) {
         self.quests.places = places;
         self.quests.square = self.own_square().or(self.quests.square);
+    }
+
+    /// The way straight in at each of the node's runs' places, as its file names them.
+    pub fn set_headings(&mut self, headings: BTreeMap<String, f64>) {
+        self.quests.headings = headings;
     }
 
     /// The node's own square round its section's middle, which the meshes baked round places are told from.

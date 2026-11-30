@@ -3,6 +3,7 @@
 
 use land::ground::Ground;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// Where a layout stood a Breach's gate (`layout::modules`), as its node's room stands it.
 pub(crate) fn breach_of(layout: &layout::Layout) -> Option<([f64; 3], u8)> {
@@ -160,6 +161,19 @@ pub fn places_of(layout: &layout::Layout) -> Vec<Place> {
     let named = |name: &str| layout.areas.iter().any(|area| area.name == name);
     let runs = layout.runs.iter().filter(|run| !named(&run.name));
     areas.chain(runs.map(|run| Place { name: run.name.clone(), at: run.mouth, radius: RUN_REACH_M })).collect()
+}
+
+/// The way straight in at each run's mouth that is a place of its own (`places_of`), radians clockwise from north:
+/// along its line's first leg, from its mouth to the way's first bend.
+#[must_use]
+pub fn headings_of(layout: &layout::Layout) -> BTreeMap<String, f64> {
+    let named = |name: &str| layout.areas.iter().any(|area| area.name == name);
+    let runs = layout.runs.iter().filter(|run| !named(&run.name));
+    let heading = |run: &layout::runs::Run| {
+        let toward = run.line.get(1).copied().unwrap_or(run.door);
+        layout::pieces::yaw_toward([toward[0] - run.mouth[0], toward[1] - run.mouth[1]]).to_radians()
+    };
+    runs.map(|run| (run.name.clone(), heading(run))).collect()
 }
 
 /// A layout's gates crossing to another patrol area, each named for the node it leads to, at its middle.

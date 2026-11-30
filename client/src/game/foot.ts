@@ -11,7 +11,7 @@ import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { DROPPED, type GearState } from '../network/gearMessages.ts';
-import { RoomConnection, type RoomLink, type Snapshot } from '../network/roomConnection.ts';
+import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CardAt } from '../player/cards.ts';
 import { crosshairPoint, type GroundAt, shotBodies } from '../player/crosshair.ts';
 import type { Placed } from '../player/figures.ts';
@@ -34,30 +34,28 @@ import { footHold } from './gatherHold.ts';
 import { FootHorses } from './footHorses.ts';
 import { FootFinds, findUse } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
-import { nodeText, standOn } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
-import { windowRect } from './nodes.ts';
 import { PlazaLife, countersOf, floorOver } from './plazaLife.ts';
 import { PublicView } from './publicView.ts';
-import { openNodeAlone } from './footNode.ts';
 import { hearRoom, type InDungeon, roomNameAt, unheard, useOnFoot } from './footTrips.ts';
 import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts';
 import { feltAt } from './dungeonLayout.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
-import type { AtEntrance, FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
-import { closedIfThrown, nodeAddress, outpostJoined, stand } from './footPlace.ts';
+import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
+import { closedIfThrown, stand } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
 import { type InBreach, bearing } from './breachView.ts';
-import { gateArrival } from './breachTrips.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
 import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
+import { enterNode } from './footEntries.ts';
+import { judgeReachBy, reaches } from './reach.ts';
 
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
-import { type NodeInfo, landedOn } from './worldData.ts';
+import type { NodeInfo } from './worldData.ts';
 import { mapMarksOf } from './mapMarks.ts';
 
 /**
@@ -160,6 +158,8 @@ export class Foot {
     [this.otherPlayers, this.held, this.folk] = [people.otherPlayers, people.held, people.folk];
     this.foes = new FoeFigures(parts.roster);
     this.feel = new AttackFeel(parts.combat, context.movement.tickSeconds);
+    // E is offered only where this room would take it: on the player's level, nothing solid between (`reach.ts`).
+    judgeReachBy(parts.combat);
     this.prompt = context.usePrompt;
     this.floor = floorOver(node.kind === 'social' ? opened.boxes : [], (x, y) => context.movement.standing(x, y).z);
     const placing = placingFolk(this.folk, (id) => context.forge.forget(id));
@@ -176,44 +176,9 @@ export class Foot {
   /** A username taken while here, or a guild joined or left, reaches the room, so the player's plate shows it. */
   private readonly renamed = () => this.link.named?.();
 
-  /** Lands the player in a node at its first spawn, facing `facing`, or before the door of the entrance `arriving`
-   *  names, keeping how they hold the camera, and joins its room: online the server's at the voyage's `seas`, signed
-   *  in with the session's token; alone one in the rooms' worker that may stand the foes asked for. At an outpost
-   *  site the room is the outpost's of `guild`, a companion's (null the wild site), else the player's own guild's. */
-  static async enter(
-    context: FootContext,
-    node: NodeInfo,
-    facing: number,
-    seas: Difficulty = 'normal',
-    asked?: AtEntrance | 'relog',
-    guild?: string | null,
-  ): Promise<Foot> {
-    const rules = await rulesOf(context);
-    const module = await context.roomModule;
-    let rect = windowRect(node.ring);
-    let { boxes, ground } = await standOn(context, rules.combat, rect);
-    const arriving = asked === 'relog' ? undefined : asked;
-    // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
-    const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
-    const [x, y] = placed ? [placed.x, placed.y] : (landedOn(node) ?? node.spawns[0] ?? node.centre);
-    stand(context, x, y, placed?.facing ?? facing, node.kind === 'social');
-    const outpost = await outpostJoined(node, guild);
-    const address = nodeAddress(context, node, seas, asked, outpost?.guild ?? null);
-    return Foot.start(context, node, rules, async (heard, session) => {
-      const connection = address ? await RoomConnection.open(address, heard.snapshot, heard.gear, session) : null;
-      // The room names the rect its window was cut to; a room baked from older edits is stood on as it stands.
-      const bounds = connection?.node?.bounds;
-      const work = async () => {
-        if (bounds && bounds.some((value, index) => Math.abs(value - (rect[index] ?? 0)) > 0.5)) {
-          rect = [bounds[0] ?? 0, bounds[1] ?? 0, bounds[2] ?? 0, bounds[3] ?? 0];
-          ({ boxes, ground } = await standOn(context, rules.combat, rect));
-        }
-        const text = nodeText(node, rect, ground, boxes, await context.land.grounds(node.id));
-        const link = connection ?? (await openNodeAlone(module, node, text, heard, arriving?.number, seas));
-        return { link, boxes, text, dungeon: null, seas, outpost, launchedFor: arriving?.breach };
-      };
-      return connection ? closedIfThrown(connection, work) : work();
-    });
+  /** Lands the player in a node and joins its room (`enterNode`), a static so a test may stand in for it. */
+  static enter(...args: Parameters<typeof enterNode>): Promise<Foot> {
+    return enterNode(...args);
   }
 
   /** Joins the room `open` opens, handing it what the page hears of it, and stands the fight on it: each way onto foot
@@ -503,7 +468,7 @@ export class Foot {
     };
     const placeUse = this.outpost
       ? this.outpost.uses(x, y, (asked) => fight.askGear(asked), walker.player.facing, controls.held('use'))
-      : (uses?.(x, y, (asked) => fight.askGear(asked)) ?? null);
+      : (uses?.(x, y, (asked) => fight.askGear(asked), here.feet) ?? null);
     const counters = countersOf(this.node);
     // A fallen ally beside the player first (as Destiny's revive) but a Breach's counting Lodestone; a chest; a find.
     const urgent = this.publicView.urgent(feet, (asked) => fight.askGear(asked));
@@ -538,7 +503,11 @@ export class Foot {
       // The shots left stand beside the crosshair, wherever it shows; the Lodestone's bearer holds no weapon.
       ammo: sights && !bearer ? (ownView?.ammo ?? null) : null,
       ammoMost: held?.ammoMost ?? null,
-      ammoFull: !!ownView && this.drops.ammoFull(held?.drops ?? [], [ownView.x, ownView.y, ownView.z], full),
+      ammoFull:
+        !!ownView &&
+        this.drops.ammoFull(held?.drops ?? [], [ownView.x, ownView.y, ownView.z], full, (rest) =>
+          reaches([ownView.x, ownView.y, ownView.z], rest),
+        ),
       asksToRespawn: true, // every room on foot waits for the ask, its own death screen telling of it
       crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach),
       arms: armsOf(this.gear?.gear ?? null, walker),

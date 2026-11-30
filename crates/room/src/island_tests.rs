@@ -15,10 +15,10 @@ fn plan(kind: Kind) -> Plan {
     Plan::new(seed_of(kind), "woodland").expect("woodland dresses islands")
 }
 
+/// Stands a player at a point, on the island's ground there, as a body walked to it stands.
 fn stand_at(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) {
     let mut there = *room.fighter(player).expect("in");
-    there.body.x = x;
-    there.body.y = y;
+    (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_at(x, y));
     room.set_fighter(player, there);
 }
 
@@ -291,4 +291,25 @@ fn an_islands_node_gathered_before_the_days_turn_stands_again_after_it_and_after
     let back = room.join().expect("a room with space");
     room.own(back, "account-a");
     assert!(room.nodes_for(back).any(|(index, _)| index == 0), "the room no longer holds it gathered");
+}
+
+#[test]
+fn a_wreck_is_never_scavenged_through_a_post_nor_from_a_storey_up() {
+    let plan = plan(Kind::Cove);
+    let mut room = Room::island(&plan, AT, None, None, None);
+    let wreck = isle::placed(plan.sites.wrecks[0].at, AT);
+    let player = room.join().expect("a room with space");
+    room.own(player, "account-a");
+    let beside = [wreck[0] + 2.0, wreck[1]];
+    stand_at(&mut room, player, beside);
+    let there = *room.fighter(player).expect("in");
+    let kept = crate::drops::drops_tests::post_between(&mut room, beside, wreck);
+    assert_eq!(scavenged(&mut room, player, 0), asks::OUT_OF_REACH, "a post between");
+    room.blocks = kept;
+    let mut up = there;
+    up.body.z += 3.2;
+    room.set_fighter(player, up);
+    assert_eq!(scavenged(&mut room, player, 0), asks::OUT_OF_REACH, "a storey up");
+    room.set_fighter(player, there);
+    assert_eq!(scavenged(&mut room, player, 0), 0, "in the open, beside it");
 }

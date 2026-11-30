@@ -154,12 +154,13 @@ pub enum Grant {
     },
 }
 
-/// A resource node in a room: where it stands, and which island's resource it gives (its place in the catalogue's
-/// list).
+/// A resource node in a room: where it stands, its foot's height on the floor it stands on, and which island's
+/// resource it gives (its place in the catalogue's list).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ResourceNode {
     pub x: f64,
     pub y: f64,
+    pub z: f64,
     pub resource: u8,
 }
 
@@ -497,7 +498,7 @@ impl Room {
         let (Some(spot), Some(fighter)) = (self.resource_nodes.get(usize::from(node)), self.fighter(player)) else {
             return OUT_OF_REACH;
         };
-        if libm::hypot(fighter.body.x - spot.x, fighter.body.y - spot.y) > NODE_REACH {
+        if !self.node_reached(&fighter.body, spot) {
             return OUT_OF_REACH;
         }
         let (since, at, health) = (self.clock, [fighter.body.x, fighter.body.y], fighter.health);
@@ -532,6 +533,12 @@ impl Room {
         } else {
             None
         }
+    }
+
+    /// Whether a body reaches a node to gather it: within NODE_REACH across, on its level and with nothing solid
+    /// between (`Room::within_reach`).
+    pub(crate) fn node_reached(&self, body: &movement::Body, node: &ResourceNode) -> bool {
+        libm::hypot(body.x - node.x, body.y - node.y) <= NODE_REACH && self.within_reach(body, [node.x, node.y, node.z])
     }
 }
 

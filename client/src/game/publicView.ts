@@ -47,6 +47,7 @@ import { type BreachOn, type BreachParts, BreachView, withBreach } from './breac
 import type { StandingAgain } from './footRevive.ts';
 import type { Use } from './footGear.ts';
 import { TICKS_A_SECOND } from './hudLaw.ts';
+import { reaches } from './reach.ts';
 
 type Point = readonly [number, number, number];
 
@@ -69,9 +70,8 @@ const PILLAR = { heightM: 7, colour: [1, 0.28, 0.36] as const, strength: 0.9, le
  *  (forward, left, down, low in the view's left). */
 const HAND = { left: 0.42, before: 0.3 } as const;
 const HAND_FIRST = { forward: 0.55, left: 0.3, down: 0.42 } as const;
-/** How near a chest the player stands to open it (crates/room/src/public/chest.rs CHEST_REACH, CHEST_HEIGHT). */
+/** How near a chest the player stands to open it, across (crates/room/src/public/chest.rs CHEST_REACH). */
 const CHEST_REACH_M = 2.5;
-const CHEST_HEIGHT_M = 2;
 /** How long a chest asked to open stands with its lid up, seconds: once the room has taken it off the ground, or,
  *  if the room still leaves it lying (it refuses one a step out of reach), until it closes and E may ask again. */
 const CHEST_KEPT_S = 6;
@@ -429,7 +429,7 @@ export class PublicView {
         drop.flying === 0 &&
         !this.opened.has(drop.id) &&
         Math.hypot(drop.at[0] - feet[0], drop.at[1] - feet[1]) <= CHEST_REACH_M &&
-        Math.abs(drop.at[2] - feet[2]) <= CHEST_HEIGHT_M,
+        reaches(feet, drop.at),
     );
     if (!chest) return breach;
     return {

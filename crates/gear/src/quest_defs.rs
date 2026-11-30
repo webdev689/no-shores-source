@@ -373,10 +373,8 @@ fn defended(defend: &Defend) -> Option<&'static str> {
 }
 
 fn puzzled(puzzle: &Puzzle) -> Option<&'static str> {
-    let within = |point: &crate::quest_goals::PointDef| {
-        let turn = point.bearing.to_radians();
-        point.at > 0.0 && point.at * libm::fabs(libm::sin(turn)).max(libm::fabs(libm::cos(turn))) <= PLACE_SQUARE
-    };
+    // Within the square at any bearing: at a run the room turns its points by the run's way in (crates/room steps.rs).
+    let within = |point: &crate::quest_goals::PointDef| point.at > 0.0 && point.at <= PLACE_SQUARE;
     if puzzle.points.is_empty() || !puzzle.points.iter().all(within) {
         return Some("points");
     }

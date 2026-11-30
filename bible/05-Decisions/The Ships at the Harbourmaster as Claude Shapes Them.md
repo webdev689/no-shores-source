@@ -51,7 +51,7 @@ Claude's calls in building [[The Harbourmaster Keeps Every Ship, Each With Its O
 
 | Call | Chosen | Why |
 |---|---|---|
-| What can be dressed | The hull's paint, the stripe along its gunports, its canvas and its flag | The four the painter already lays per side ([[Hulls]], "The Sloop's style"); the owner approved "paint, sails and figurehead as cosmetics" |
+| What can be dressed | The hull's paint, the stripe along its gunports, its canvas and its flag (changed in part: and its guns' finish, [[A Player's Feedback as Claude Acts On It]]) | The four the painter already lays per side ([[Hulls]], "The Sloop's style"); the owner approved "paint, sails and figurehead as cosmetics" |
 | How a dress is had | Bought once and kept for every ship; laid free at the counter; each part's start entry is the ship as built | As the Tailor's dyes are ([[Gear]]); a ship's look is changed without paying again |
 | The catalogue | Nine paints, seven stripes, eleven canvases and twelve flags beside the starts, the houses' three canvases and three flags among them; Magic 1,000 Aurem, Rare 2,500, Legendary 5,000, from ship levels 1, 5, 10, 15 and 20; each house's canvas and colours at its second rank, never sold | The Tailor's dye prices; the houses' rewards as their dyes are given |
 | Two-colour canvas | A canvas may lay its ink on every other cloth | The painter's sail picture holds two cloths, so it is a cloth's own seam; striped sails need no new picture |

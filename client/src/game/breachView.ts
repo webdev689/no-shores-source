@@ -34,6 +34,7 @@ import { gateBanner, gateLine, inSentence, runBanner, teachingWords, wonWords } 
 import type { Use } from './footGear.ts';
 import type { StandingAgain } from './footRevive.ts';
 import type { NodeInfo } from './worldData.ts';
+import { reaches } from './reach.ts';
 
 type Point = readonly [number, number, number];
 
@@ -517,7 +518,7 @@ export class BreachView {
 
   private takes(seen: BreachSeen, feet: Point): boolean {
     const lies = seen.stone === STONE.plinth || seen.stone === STONE.lying;
-    return lies && flat(feet, seen.stoneAt) <= TAKE_REACH_M && Math.abs(feet[2] - seen.stoneAt[2]) <= 2;
+    return lies && flat(feet, seen.stoneAt) <= TAKE_REACH_M && reaches(feet, seen.stoneAt);
   }
 
   private take(ask: (asked: GearAsk) => void): Use {

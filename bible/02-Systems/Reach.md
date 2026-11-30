@@ -17,8 +17,9 @@ Where a body may go on an island. A node (a social space, a patrol area, a missi
 one section of an island's land; the rest of the island is seen and never reached
 ([[Every Island Is Seen Whole and Reached by Nodes]]). Past the section's edge the player is warned to go back, then
 dies and is asked to respawn. The times and distances are Claude's choices ([[The World as Claude Shapes It]]). A drawn
-node's section is its layout's, traced round the floor its carving leaves, so its edge is the foot of its cliffs and
-walls ([[Layouts]]); every way, run, beat, climb, stair and tunnel lies inside it a metre either side, and the rock's
+node's section is its layout's, traced round the floor its carving leaves and the open ground a body walks to from
+it, so its edge is where walking ground ends, at the foot of its cliffs and walls or their first step, or the claim's
+own edge ([[Layouts]]); every way, run, beat, climb, stair and tunnel lies inside it a metre either side, and the rock's
 top beside a rampart or a ledge outside it.
 
 ## How it works
@@ -28,7 +29,9 @@ top beside a rampart or a ledge outside it.
   body judges it as the [[Server]] does.
 - **A section** is a ring of points on the land in metres, x east and y south, its last point not repeating its
   first, and its spawns. A body stands inside it by the even-odd rule; a point on the ring is inside. A ring of
-  fewer than three points holds nothing.
+  fewer than three points holds nothing. The check passes over an edge wholly north or south of the point at once, so
+  a section's thousands of corners cost little more than its few edges across the point's row
+  ([[A Player's Feedback as Claude Acts On It]]).
 - **One tick at a time**, 60 a second, the tick [[Movement]] steps bodies by. A body's standing moves on with where
   it stands:
 
