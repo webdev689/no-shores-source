@@ -47,7 +47,7 @@ code:
   - crates/room/src/perks.rs#PerkCounts
   - crates/room/src/power.rs#drawn
   - crates/room/src/power.rs#perk_on
-  - crates/gear/src/character.rs#has_drawn_trait
+  - crates/gear/src/character_traits.rs#has_drawn_trait
   - crates/gear/src/asks.rs#Ask
   - crates/gear/src/vestige.rs#dropped
   - crates/room/src/dungeon_room.rs#keep_cache
