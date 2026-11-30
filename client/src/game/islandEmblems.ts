@@ -5,8 +5,9 @@
 import { disc, dot, line, makeSheet, patternOn, shape, type Sheet } from '../art/sheet.ts';
 
 /** The kinds of emblem: the port's anchor, the Playlist's crest, a patrol zone's snowy peaks and pennant, an Elite
- *  Dungeon's door under its chevron between braziers, a region's dungeon's door, and the story's open book. */
-export type Emblem = 'port' | 'playlist' | 'patrol' | 'elite' | 'dungeon' | 'story';
+ *  Dungeon's door under its chevron between braziers, a region's dungeon's door, the outposts' banner over a palisade,
+ *  and the story's open book. */
+export type Emblem = 'port' | 'playlist' | 'patrol' | 'elite' | 'dungeon' | 'outpost' | 'story';
 
 /** A metal's ramp: its outline, shade, body, lit face and highlight. */
 type Ramp = readonly [string, string, string, string, string];
@@ -297,6 +298,78 @@ function eliteDoor(pen: Pen): void {
   }
 }
 
+/** The outposts' banner over a palisade: a guild's banner hung from the crossbar of a tall pole, a gem at its heart
+ *  and its foot cut in a swallowtail, the pole planted behind a row of sharpened stakes lashed twice across, tallest
+ *  in the middle where the pole rises, on a line of ground. */
+function banner(pen: Pen): void {
+  poly(
+    pen,
+    [
+      [0.5, 0.01],
+      [0.535, 0.06],
+      [0.5, 0.1],
+      [0.465, 0.06],
+    ],
+    METAL,
+  );
+  rect(pen, 0.47, 0.08, 0.53, 0.9, METAL);
+  rect(pen, 0.5, 0.15, 0.53, 0.9, SHADED);
+  rect(pen, 0.25, 0.11, 0.75, 0.15, METAL);
+  round(pen, 0.25, 0.13, 0.03, METAL);
+  round(pen, 0.75, 0.13, 0.03, METAL);
+  const cloth = [
+    [0.29, 0.15],
+    [0.71, 0.15],
+    [0.71, 0.52],
+    [0.5, 0.43],
+    [0.29, 0.52],
+  ] as const;
+  poly(pen, cloth, METAL);
+  poly(
+    pen,
+    [
+      [0.33, 0.19],
+      [0.67, 0.19],
+      [0.67, 0.46],
+      [0.5, 0.385],
+      [0.33, 0.46],
+    ],
+    VOID,
+  );
+  poly(
+    pen,
+    [
+      [0.5, 0.21],
+      [0.56, 0.285],
+      [0.5, 0.36],
+      [0.44, 0.285],
+    ],
+    LIGHT,
+  );
+  // The stakes, each pointed, its right side turned from the light, a seam between each and the next.
+  const tops = [0.6, 0.57, 0.59, 0.56, 0.56, 0.59, 0.57, 0.6];
+  const [first, wide, shoulder] = [0.06, 0.11, 0.06];
+  tops.forEach((top, stake) => {
+    const [left, right] = [first + stake * wide, first + (stake + 1) * wide];
+    poly(
+      pen,
+      [
+        [left, 0.9],
+        [left, top + shoulder],
+        [(left + right) / 2, top],
+        [right, top + shoulder],
+        [right, 0.9],
+      ],
+      METAL,
+    );
+    rect(pen, right - 0.035, top + shoulder, right, 0.9, SHADED);
+    if (stake > 0) cut(pen, left, Math.max(top, tops[stake - 1] ?? top) + shoulder, left, 0.9);
+  });
+  cut(pen, first, 0.7, first + tops.length * wide, 0.7);
+  cut(pen, first, 0.82, first + tops.length * wide, 0.82);
+  rect(pen, 0.01, 0.9, 0.99, 0.94, METAL);
+}
+
 /** The story's mission: a book lying open, its pages bowed down to the spine and written in lines, a ribbon marker
  *  laid across the right-hand page, and the story's light over it, as the Playlist's crest wears its gem. */
 function book(wide: Pen): void {
@@ -371,6 +444,7 @@ const DRAWN: Readonly<Record<Emblem, (pen: Pen) => void>> = {
   patrol: peaks,
   elite: eliteDoor,
   dungeon: door,
+  outpost: banner,
   story: book,
 };
 

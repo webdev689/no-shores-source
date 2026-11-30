@@ -5,7 +5,7 @@
 
 use crate::asks::{Done, Here, Refusal};
 use crate::catalogue::{NamedDef, catalogue};
-use crate::character::{CARRIED_MOST, Character, STOCK_MOST};
+use crate::character::{CARRIED_MOST, Character, SHAPES_MOST};
 use crate::clock::{DAY_MINUTES, WEEK_MINUTES, minutes_to_next_week};
 use crate::dice::{Dice, Purpose};
 use crate::element;
@@ -129,7 +129,7 @@ fn shuffled<T>(week: u64, rarity: Rarity, pool: &mut [T]) {
 impl Character {
     /// Adds Shapes, up to the most held.
     pub fn add_shapes(&mut self, shapes: u16) {
-        self.materials.shapes = self.materials.shapes.saturating_add(shapes).min(STOCK_MOST);
+        self.materials.shapes = self.materials.shapes.saturating_add(shapes).min(SHAPES_MOST);
     }
 
     /// Buys one of Shape's pieces of the week, at his place, for Shapes, carried with its slot's: each made at its own
