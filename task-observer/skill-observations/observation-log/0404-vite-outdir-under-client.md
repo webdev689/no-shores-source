@@ -1,5 +1,5 @@
 ---
-id: 401
+id: 404
 title: "A development build for the picture driver lands under client/ with a relative --outDir, and the driver refuses any build not in the repo's dist/"
 status: open
 type: friction
