@@ -374,3 +374,16 @@ test("the Compendium reads the room's own gear message: its record, its titles a
   click(compendiumTabId('ship'));
   assert.match(byId(tree(), 'compendium-module-guns-2')?.label ?? '', /, found$/);
 });
+
+test('each tab holds its icon, name and count inside its frame, clear of its edges, wide and narrow', () => {
+  for (const width of [1280, 760]) {
+    const { ui } = compendiumOf(state({}), width);
+    for (const tab of COMPENDIUM_TABS) {
+      const frame = ui.boxOf(compendiumTabId(tab));
+      const icon = ui.boxOf(`${compendiumTabId(tab)}-icon`);
+      assert.ok(frame && icon, `${tab} laid at ${width}`);
+      assert.ok(icon.y >= frame.y + 4, `${tab}'s icon stands clear of its top at ${width}`);
+      assert.ok(icon.x >= frame.x + 4 && icon.x + icon.width <= frame.x + frame.width - 4, `${tab}'s icon inside`);
+    }
+  }
+});

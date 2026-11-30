@@ -70,8 +70,9 @@ const SECTIONS: Readonly<Partial<Record<CompendiumTab, (context: CompendiumConte
 
 /** A tab's press. */
 export const compendiumTabId = (tab: CompendiumTab): string => `compendium-tab-${tab}`;
-/** A tab's height, and its icon's side (12 cells at twice their size). */
-const TAB_HEIGHT = 58;
+/** A tab's height, with room inside its frame round the icon, the name and the count; and its icon's side (12 cells
+ *  at twice their size). */
+const TAB_HEIGHT = 72;
 const TAB_ICON = 24;
 /** About how wide a 1x letter stands spaced wide, as a tab reckons whether its name fits so. */
 const WIDE_LETTER_PX = 9;
@@ -263,9 +264,14 @@ export class Compendium {
           direction: 'column',
           alignX: 'center',
           alignY: 'center',
+          padding: [8, 4, 10, 4],
           gap: 3,
           children: [
-            { opacity: lit ? 1 : 0.7, children: [svgNode(`compendium tab ${tab}`, tabIconSvg(tab), TAB_ICON)] },
+            {
+              id: `${id}-icon`,
+              opacity: lit ? 1 : 0.7,
+              children: [svgNode(`compendium tab ${tab}`, tabIconSvg(tab), TAB_ICON)],
+            },
             // Spaced wide where the tab holds it so, else closer, so a long name never runs past its tab.
             words(NAMES[tab].toUpperCase(), 1, lit ? INK.brassLit : INK.word, {
               tracking: NAMES[tab].length * WIDE_LETTER_PX + 12 <= each ? 3 : 1,
