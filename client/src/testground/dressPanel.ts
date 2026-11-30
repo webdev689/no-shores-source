@@ -1,7 +1,7 @@
 import { CLOTHING_DYES } from '../forge/dyes.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import { ARMOUR_PIECES, type Outfit } from '../forge/outfit.ts';
-import type { HairColours } from '../forge/skins.ts';
+import { type HairColours, MADE_HAIR_COLOURS } from '../forge/skins.ts';
 import { type Dress, LIGHTS, type Race, PLAIN_DYE, RACES, lookOutfit, wardrobeOf } from '../player/dressing.ts';
 import type { Placed } from '../player/figures.ts';
 import { KINDS, kindName, slotOf } from '../player/gear.ts';
@@ -65,7 +65,7 @@ function ownHands(ui: Interface, hands: OwnHands, lights: readonly string[]): No
 }
 
 /** The skin tone's slider, from 0 to 100: the tone is set as the slider is let go, as each tone is composed afresh. */
-function toneSlider(ui: Interface, tone: number, set: (tone: number) => void): Node {
+function toneSlider(ui: Interface, tone: number, set: (tone: number) => void, said: string): Node {
   const id = 'tg:dress:tone';
   const kept = Math.round(tone * 100);
   const dragged = ui.store.get(id);
@@ -75,7 +75,7 @@ function toneSlider(ui: Interface, tone: number, set: (tone: number) => void): N
     ui.store.delete(id);
     if (made.value !== kept) set(made.value / 100);
   }
-  return { ...made.node, label: `Skin tone: ${made.value}` };
+  return { ...made.node, label: `${said}: ${made.value}` };
 }
 
 /** The garments to wear, those worn first, filtered by the words in the filter's field; each ticked to wear it, worn
@@ -134,8 +134,13 @@ export function dressNodes(
   };
   const wear = (patch: Partial<Outfit>) => set({ outfit: { ...outfit, ...patch } });
   const raceKey = RACES[placed.dress.race] ?? '*';
-  const colours = Object.keys(hair.bodies[placed.dress.body]?.[raceKey] ?? hair.bodies[placed.dress.body]?.['*'] ?? {});
+  const forgeColours = Object.keys(
+    hair.bodies[placed.dress.body]?.[raceKey] ?? hair.bodies[placed.dress.body]?.['*'] ?? {},
+  );
+  // The colours the page makes from the forge's own, as the helm offers them.
+  const colours = [...forgeColours, ...MADE_HAIR_COLOURS];
   const styles = placed.dress.race === 'anole' ? [] : wardrobe.hairStyles;
+  const toneWord = placed.dress.race === 'human' ? 'Skin tone' : 'Shade';
 
   const armour = ARMOUR_PIECES.map((piece) =>
     labelled(
@@ -201,11 +206,10 @@ export function dressNodes(
         (race) => set({ race: race as Race, outfit: race === 'anole' ? { ...outfit, hair: null } : outfit }),
       ),
     ),
-    placed.dress.race === 'human' &&
-      labelled(
-        'Skin tone',
-        toneSlider(ui, placed.dress.tone, (tone) => set({ tone })),
-      ),
+    labelled(
+      toneWord,
+      toneSlider(ui, placed.dress.tone, (tone) => set({ tone }), toneWord),
+    ),
     labelled(
       'Hair',
       pick(ui, 'tg:dress:hair', [['', 'none'], ...pairs(styles)], outfit.hair?.style ?? '', (style) =>

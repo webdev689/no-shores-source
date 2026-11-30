@@ -32,11 +32,16 @@ export type { AccountOutcome };
 /** Each hair colour as its swatch shows it. */
 const SWATCHES: Readonly<Record<string, string>> = {
   black: '#1d1a18',
+  raven: '#34405c',
   brown: '#5a3a22',
+  chestnut: '#6a3821',
   auburn: '#7a3520',
   red: '#a8462a',
+  copper: '#b76c40',
   blond: '#d2b26a',
+  ash: '#a3977c',
   grey: '#8a8986',
+  platinum: '#e0d3b8',
   white: '#e6e2da',
 };
 const RACE_WORDS: readonly (readonly [Race, string])[] = [
@@ -51,20 +56,31 @@ const BODY_WORDS: readonly (readonly [Look['body'], string])[] = [
 const WORD = '#efe8d6';
 const FAINT = '#a89f88';
 export const REFUSED = '#e8968a';
-/** Lightest to deepest under the slider, so its ends say which way the tone goes. */
-const TONE_GROUND: Picture = {
-  key: 'creation tone',
+/** What each race's tone is called over its slider: a Human's skin, a Felid's coat, an Anole's scales. */
+const TONE_WORDS: Readonly<Record<Race, string>> = { human: 'Skin', felid: 'Coat', anole: 'Scales' };
+/** Each race's lightest to deepest under the slider, so its ends say which way the tone goes. */
+const TONE_COLOURS: Readonly<Record<Race, readonly string[]>> = {
+  human: ['#f1d6c0', '#c79a76', '#8a5a3b', '#4a2c1c', '#2a180f'],
+  felid: ['#e8c48e', '#c89a64', '#a67a4c', '#7f5d3a', '#5e452b'],
+  anole: ['#9cc28a', '#7da26c', '#638a56', '#4d6b42', '#394f31'],
+};
+const groundOf = (race: Race): Picture => ({
+  key: `creation tone ${race}`,
   pixel: { width: 100, height: 1 },
   source: {
     draw: (context, width, height) => {
       const gradient = context.createLinearGradient(0, 0, width, 0);
-      ['#f1d6c0', '#c79a76', '#8a5a3b', '#4a2c1c', '#2a180f'].forEach((colour, place) =>
-        gradient.addColorStop(place / 4, colour),
-      );
+      TONE_COLOURS[race].forEach((colour, place) => gradient.addColorStop(place / 4, colour));
       context.fillStyle = gradient;
       context.fillRect(0, 0, width, height);
     },
   },
+});
+/** Each race's ground, made once, as a picture is kept by its key. */
+const TONE_GROUNDS: Readonly<Record<Race, Picture>> = {
+  human: groundOf('human'),
+  felid: groundOf('felid'),
+  anole: groundOf('anole'),
 };
 
 /** The windows of the helm up now, whose keys (Tab, Enter, typing) are the interface's while any is. */
@@ -406,8 +422,8 @@ function choices<T extends string>(
   };
 }
 
-/** The skin tone's slider over its gradient, 0 to 100; answers the node and the value now. */
-function toneSlider(ui: Interface, tone: number): { node: Node; value: number } {
+/** The race's tone's slider over its gradient, 0 to 100; answers the node and the value now. */
+function toneSlider(ui: Interface, race: Race, tone: number): { node: Node; value: number } {
   const slid = slider(ui, 'creation-tone', tone, { low: 0, high: 100, step: 1 });
   const share = slid.value / 100;
   return {
@@ -415,12 +431,12 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
     node: {
       ...slid.node,
       role: undefined,
-      label: `Skin tone: ${slid.value}`,
+      label: `${TONE_WORDS[race]}: ${slid.value}`,
       height: 22,
       padding: 0,
       alignY: 'center',
       children: [
-        { width: 'grow', height: 14, picture: TONE_GROUND, outline: { width: 1, colour: TONES.outline } },
+        { width: 'grow', height: 14, picture: TONE_GROUNDS[race], outline: { width: 1, colour: TONES.outline } },
         {
           width: 12,
           height: 22,
@@ -434,8 +450,9 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
 }
 
 /**
- * The second step: the body, the race, a human's skin tone, the hair, turning the figure, and Done. Every change
- * calls `changed` at once, so the figure at the helm is redressed as the player watches; `turn` turns the figure.
+ * The second step: the body, the race, its tone (a Human's skin, a Felid's coat, an Anole's scales), the hair, turning
+ * the figure, and Done. Every change calls `changed` at once, so the figure at the helm is redressed as the player
+ * watches; `turn` turns the figure.
  */
 export function lookStep(
   stack: Stack,
@@ -474,16 +491,14 @@ export function lookStep(
         choices(ui, 'Body', BODY_WORDS, look.body, (body) => set(withBody(look, body))),
         choices(ui, 'Race', RACE_WORDS, look.race, (race) => set(withRace(look, race))),
       ];
-      if (look.race === 'human') {
-        const tone = toneSlider(ui, Math.round(look.tone * 100));
-        if (tone.value !== Math.round(look.tone * 100)) set(withTone(look, tone.value / 100));
-        parts.push({
-          width: 'grow',
-          direction: 'column',
-          gap: 6,
-          children: [words('Skin tone', size, FAINT), tone.node],
-        });
-      }
+      const tone = toneSlider(ui, look.race, Math.round(look.tone * 100));
+      if (tone.value !== Math.round(look.tone * 100)) set(withTone(look, tone.value / 100));
+      parts.push({
+        width: 'grow',
+        direction: 'column',
+        gap: 6,
+        children: [words(TONE_WORDS[look.race], size, FAINT), tone.node],
+      });
       if (hair) {
         const styles = hairStylesOf(look.body).map((style) => [style, capital(style)] as const);
         parts.push(choices(ui, 'Hair', styles, hair.style, (style) => set(withHair(look, { ...hair, style }))));

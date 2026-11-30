@@ -148,6 +148,17 @@ Leather and chain take steel's; the guild sets keep their own colours, unless a 
 which covers every set's armour whole by its light ([[Gear]], "Cosmetics"). A composed frame is then snapped to the
 palette, nearest in OKLab with hue weighed four times light, as DFO's game does.
 
+Skin and hair are coloured on the page (`client/src/forge/skins.ts`). A Human's skin tone mixes the forge's four
+natural skin ramps, lightest to deepest. A Khajiit's or an Argonian's own body and face keep their drawn colours, a
+shade lifting every channel toward white by up to a quarter at its lightest or darkening it to six tenths at its
+deepest, as far as a Human's deepest tone goes past its darkest ramp; the middle shade is the body as drawn. The
+keepers and townsfolk of those races wear the middle shade. Hair takes
+its colour's 16-step ramp from `forgeHairColours.json`, the race's own where the forge has one. Five more colours are
+made on the page from those ramps, step for step, and never published: Raven is black's ramp with its light kept and a
+cold blue turned into its lighter steps; Chestnut is brown and auburn mixed half and half; Copper is red with a third
+of blond; Ash is grey with a third of blond; Platinum is white with three tenths of blond. Blond's light steps carry
+next to no blue, so more of it would turn Ash and Platinum yellow.
+
 A weapon's hilt, guard and trim are marked in every strip and picture of it: each such texel is drawn at alpha 254,
 every other drawn texel at 255 (`stage.py` `mark_trim`). The trim is each material of a fitting's, a grip's or an
 accent's class, never a glow (`metals.py` `is_trim`), on every sword, dagger, axe, mace, flail and warhammer layer,
