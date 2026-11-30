@@ -2,6 +2,7 @@ import { type GlowElement, type GlowLook, glowField } from '../elementGlow.ts';
 import { type DyeTable, PaletteSnap } from '../forge/dyes.ts';
 import { cosmeticRamp, factionRamp } from '../forge/cosmetics.ts';
 import { motionOf } from '../forge/dyeMotion.ts';
+import { stillBit } from '../dyeMotionWgsl.ts';
 import type { ForgeStore } from '../forge/store.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import type { Gpu } from '../gpu.ts';
@@ -569,7 +570,7 @@ export class FirstPerson {
       const [x, y] = zoomedOnScreen(quad.x, quad.y + jolt, zoom);
       return { ...quad, x, y, width: quad.width * zoom, height: quad.height * zoom };
     });
-    const moves = this.source.moves ? 1 << (this.source.moves - 1) : 0;
+    const moves = this.source.moves ? (1 << (this.source.moves - 1)) | stillBit() : 0;
     this.view.draw(encoder, colourView, width, height, zoomed, light, moves);
   }
 }

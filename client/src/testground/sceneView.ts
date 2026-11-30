@@ -2,7 +2,7 @@ import type { GlowField } from '../elementGlow.ts';
 import { BUFFER_USAGE, SHADER_STAGE, TEXTURE_USAGE, type Gpu } from '../gpu.ts';
 import { type Orbit, REVERSED_DEPTH, cameraOf, viewProjection } from '../editor/orbit.ts';
 import { FEEL } from '../combat/attackFeel.ts';
-import { DYE_WGSL, dyeLookWgsl } from '../dyeMotionWgsl.ts';
+import { DYE_WGSL, dyeLookWgsl, stillBit } from '../dyeMotionWgsl.ts';
 import { LIGHT_DEPTH, LIGHT_TARGET, LightLayer } from '../combat/lightLayer.ts';
 import { MarkDraw } from '../combat/markDraw.ts';
 import { SWING_FLOATS } from '../combat/swingArcs.ts';
@@ -138,7 +138,9 @@ struct CardOut { @builtin(position) position: vec4f, @location(0) corner: vec2f 
   let texel = card_dye(place, vec2i(size), card.status.z, u32(card.root.z));
   if (texel.w < 0.5) { discard; }
   var shown = vec4f(texel.rgb, select(1.0, 0.0, card.status.w > 0.0 || card.status.x > 0.5));
-  if (texel.w < 2.5) { shown = card_shade(card.status, card.look, card.tint, picture, place, texel.rgb, root); }
+  if (texel.w < 2.5) {
+    shown = card_shade(card.status, card.look, card.tint, picture, place, texel.rgb, root, dye_pad(u32(card.root.z)));
+  }
   if (shown.a < 0.5) { discard; }
   return vec4f(shown.rgb, 1.0);
 }
@@ -491,7 +493,7 @@ export class SceneView implements CardMaker {
       const cardValues = new Float32Array([
         ...[x + right[0] * across, y + right[1] * across, z + up, flip ? 1 : 0],
         ...[...right, card.width * metres, card.height * metres],
-        ...[rootX, card.root[1] * metres, smear ? 0 : (card.moves ?? 0), 0],
+        ...[rootX, card.root[1] * metres, smear || !card.moves ? 0 : card.moves | stillBit(), 0],
         ...cardLookValues(shown, time, !!smear),
       ]);
       device.queue.writeBuffer(buffer, 0, cardValues);

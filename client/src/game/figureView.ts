@@ -3,7 +3,8 @@ import { BUFFER_USAGE, SHADER_STAGE, TEXTURE_USAGE, type Gpu } from '../gpu.ts';
 import { PULL_WGSL } from '../city/cityShaders.ts';
 import { REVERSED_DEPTH } from '../editor/orbit.ts';
 import { boxSeen, type Planes, sphereSeen, viewPlanes } from '../frustum.ts';
-import { DYE_WGSL, dyeLookWgsl } from '../dyeMotionWgsl.ts';
+import { DYE_WGSL, dyeLookWgsl, stillBit } from '../dyeMotionWgsl.ts';
+import { EMBERS, EMBER_PAD } from '../forge/dyeMotion.ts';
 import { PX_PER_M } from '../player/figures.ts';
 import { CARD_LOOK_FLOATS, STATUS_WGSL, cardLookInto, statusClock } from '../player/cardLooks.ts';
 import type { Card, CardAt, CardMaker } from '../player/cards.ts';
@@ -146,7 +147,9 @@ struct Drawn { @location(0) colour: vec4f, @builtin(frag_depth) depth: f32 }
   // What befalls the figure shows in its own pixels, unshaded: a flash, its statuses, its death.
   // A spark past the outline is no part of the figure: no status, flash or smear lies on it, and it goes as it dies.
   var shown = vec4f(lit, select(1.0, 0.0, card.status.w > 0.0 || card.status.x > 0.5));
-  if (dyed.w < 2.5) { shown = card_shade(card.status, card.look, card.tint, picture, at, lit, root); }
+  if (dyed.w < 2.5) {
+    shown = card_shade(card.status, card.look, card.tint, picture, at, lit, root, dye_pad(u32(card.root.z)));
+  }
   if (shown.a < 0.5) { discard; }
   let near_feet = view.right.w * (1.0 - smoothstep(0.0, FEET_BAND_M, in.from_eye.z - card.feet.z));
   let clip = view.from_eye * vec4f(pulled(in.from_eye, in.from_eye.z + view.right.z), 1.0);
@@ -170,7 +173,8 @@ struct Shade { @builtin(position) position: vec4f, @location(0) rim: f32, @locat
   let rim = select(1.0, 0.0, corner == 0u);
   let light = shadow.near * vec4f(card.feet.xyz, 1.0);
   let own = shadow.map.w > 0.5 && max(abs(light.x), abs(light.y)) < 0.8;
-  let lean = select(-key_toward().xy / key_toward().z * card.size.y * 0.25, vec2f(0.0), own);
+  // The figure's own height, an embers card's pad (root.w, metres) left out.
+  let lean = select(-key_toward().xy / key_toward().z * (card.size.y - card.root.w) * 0.25, vec2f(0.0), own);
   let radius = vec2f(0.45, 0.45) * rim * select(1.0, 0.75, own);
   let offset = vec3f(card.feet.xy + lean * 0.5 * rim + vec2f(cos(angle), sin(angle)) * radius, card.feet.z + 0.03);
   var out: Shade;
@@ -442,6 +446,7 @@ export class FigureView implements CardMaker {
     const lean = Math.hypot(along[0], along[1]) / Math.max(Math.abs(along[2]), 1e-3);
     const casting = shadow?.active === true;
     const time = statusClock();
+    const still = stillBit();
     const floats = this.slotBytes / 4;
     for (let index = 0; index < count; index++) {
       const shownCard = shown.cards[index] as CardAt;
@@ -466,7 +471,10 @@ export class FigureView implements CardMaker {
       const start = index * floats;
       putFour(values, start, feetX, feetY, feetZ, flip ? 1 : 0);
       putFour(values, start + 4, width, height, shownCard.facesEye ? 1 : 0, shownCard.crystal ? 1 : 0);
-      putFour(values, start + 8, rootX, rootY, smear ? 0 : (card.moves ?? 0), 0);
+      const moves = smear ? 0 : (card.moves ?? 0);
+      // Its motions (still for a player who asks for less motion), and its pad above the figure, metres.
+      const pad = (card.moves ?? 0) & EMBERS ? EMBER_PAD.top * metres : 0;
+      putFour(values, start + 8, rootX, rootY, moves ? moves | still : 0, pad);
       cardLookInto(values, start + 12, shownCard, time, !!smear);
       const [red, green, blue] = light ? light([x, y, z + LIT_AT_M]) : NO_LIGHT;
       putFour(values, start + 12 + CARD_LOOK_FLOATS, red, green, blue, light ? 1 : 0);

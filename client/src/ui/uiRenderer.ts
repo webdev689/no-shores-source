@@ -246,7 +246,7 @@ export class UiRenderer {
     const texels = this.pictures.texels(picture, width, height);
     if (!texels) return;
     const [red, green, blue, alpha] = picture.tint ? colourOf(picture.tint) : [1, 1, 1, 1];
-    const dye = picture.dye === 'moving' ? 1 : picture.dye === 'still' ? 2 : 0;
+    const dye = picture.dye === undefined ? 0 : picture.dye + 1;
     this.quads.add(box, [red, green, blue, alpha * fade], clip, texels, ((picture.turn ?? 0) * Math.PI) / 180, dye);
   }
 
