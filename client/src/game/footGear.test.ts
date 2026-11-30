@@ -55,8 +55,8 @@ test('E at a counter opens its tab, and near a node asks the room to gather it',
 test('a node is not offered while the room says its resource is full', () => {
   const ask = () => undefined;
   const near = 10 + NODE_REACH_M - 0.1;
-  // Carrying the most of it, but asked to gather: the room leaves it off its full list.
-  const gear = { ...lying, resources: [200], full: [] } as GearState;
+  // Carrying the most a bag holds, but asked to gather: the room leaves it off its full list.
+  const gear = { ...lying, resources: [999], full: [] } as GearState;
   assert.ok(useAt(near, 0, {}, gear, ask)?.hold?.index === 3);
   assert.equal(useAt(near, 0, {}, { ...gear, full: [0] }, ask), null, 'full');
 });

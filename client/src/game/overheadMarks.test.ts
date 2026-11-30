@@ -191,7 +191,7 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
       { index: 0, x: 4, y: 0, resource: 0 },
       { index: 1, x: 8, y: 0, resource: 1 },
     ],
-    resources: [200, 200],
+    resources: [999, 999],
     full: [1],
     beacons: [{ number: 0, x: 0, y: 20 }],
     quest: null,

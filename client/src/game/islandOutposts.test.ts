@@ -8,8 +8,8 @@ import type { NodeInfo } from './worldData.ts';
 
 const node = (id: string, kind: NodeInfo['kind'], name: string) =>
   ({ continent: 'continent-1', ring: [], spawns: [], centre: [0, 0], id, kind, name }) as unknown as NodeInfo;
-/** Saltmere in two regions: the Beacon Shore holding Overlook, a patrol zone and an outpost site, the Weirlands an
- *  outpost site of its own. */
+/** Saltmere in two regions: the Beacon Shore holding Overlook, a patrol zone and an outpost site, the Weirlands a
+ *  patrol zone and an outpost site of its own. */
 const SALTMERE = {
   id: 'continent-1',
   plan: { id: 'overlook', name: 'Overlook', harbour: [0, 0], ruined: false, social: { moorings: [] } },
@@ -17,6 +17,7 @@ const SALTMERE = {
     node('saltgrass-downs', 'patrol', 'The Saltgrass Downs'),
     node('tern-strand', 'outpost', 'Tern Strand'),
     node('shingle-hythe', 'outpost', 'Shingle Hythe'),
+    node('weir-fen', 'patrol', 'Weir Fen'),
   ],
   outline: [],
   regions: regionsOf(
@@ -25,7 +26,7 @@ const SALTMERE = {
         island: 'continent-1',
         regions: [
           { name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600], nodes: ['saltgrass-downs', 'tern-strand'] },
-          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['shingle-hythe'] },
+          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['shingle-hythe', 'weir-fen'] },
         ],
       },
     ]),
@@ -85,12 +86,11 @@ test('in Overlook’s region alone, the Outposts tile opens its sites in the til
   screen.act(null);
   assert.deepEqual(done, ['land tern-strand'], 'Enter lands at the site lit');
   assert.ok(!screen.back(), 'a landing closes the sites');
-  // Sites left open as the ship comes off another region are let go: Back is the sea's, and no tile is lit that is
-  // gone.
+  // Sites left open as the ship comes off another region are let go: Back is the sea's, and the first place is lit.
   screen.act('overlook-outposts');
   ship = [4_800, -700];
   assert.ok(!screen.back(), 'nothing of the tiles open');
-  assert.equal(chosen, 'tern-strand', 'nothing lit that no tile has');
+  assert.equal(chosen, 'weir-fen', 'its first place lit, for Enter');
   ship = [100, -700];
   assert.equal(root().label, 'Saltmere. Ashore on the Beacon Shore', 'the tiles, not the sites, on coming back');
   const off = islandPanelOf({ ...SALTMERE, plan: { ...SALTMERE.plan, id: 'elsewhere' } } as never, false, FACTS);

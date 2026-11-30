@@ -128,13 +128,11 @@ function zoneOf(goal: Goal, standing: Standing, chart: Chart): NodeInfo | 'sea' 
     return nearest(from, keeping.length > 0 ? keeping : socials, landingOf);
   }
   if (goal.kind === 'gather') {
-    const holds = (zone: NodeInfo) => (zone.resources ?? []).length > 0 && ofAsked(goal, zone);
-    if (standing.on === 'land' && holds(standing.node)) return standing.node;
-    return nearest(
-      from,
-      open.filter((node) => node.kind === 'patrol' && holds(node)),
-      landingOf,
-    );
+    if (standing.on === 'land' && (standing.node.resources ?? []).length > 0 && ofAsked(goal, standing.node))
+      return standing.node;
+    // Every patrol zone lays resource places along its paths, and the world's nodes carry none of them.
+    const patrols = open.filter((node) => node.kind === 'patrol' && ofAsked(goal, node));
+    return nearest(from, patrols, landingOf);
   }
   return null;
 }
