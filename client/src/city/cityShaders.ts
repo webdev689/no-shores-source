@@ -48,7 +48,8 @@ export const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
   })
   .join('\n').concat(`
     case ${COLOUR_LAYERS.lamplighter_gold}u: {
-      let light = weave_of(texel, threads, fade);
+      // Far off, where the threads are finer than a pixel, the weave's mean light: the cloth stays dark, never gold.
+      let light = mix(0.95, weave_of(texel, threads, fade), fade);
       return LAMPLIGHT_CLOTH[u32(${CLOTH_STEP_WGSL})];
     }`);
 

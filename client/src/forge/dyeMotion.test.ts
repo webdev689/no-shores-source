@@ -10,6 +10,7 @@ import {
   EMBER_S,
   MOTIONS,
   MOVING_DYES,
+  STRIKE_LIT,
   STRIKE_S,
   SUN_S,
   dyeHash,
@@ -45,14 +46,13 @@ const formulaOf = (text: string): ((scope: Readonly<Record<string, number>>) => 
 };
 
 // Each motion's timing read from the formulas the WGSL embeds (`DYE_FORMULAS`), evaluated as it evaluates them.
-const STRIKE_LIT_FRAMES = new Set([0, 2, 3]);
 const TIMING = Object.fromEntries(
   Object.entries(DYE_FORMULAS).map(([name, text]) => [name, formulaOf(text)]),
 ) as Record<keyof typeof DYE_FORMULAS, ReturnType<typeof formulaOf>>;
 /** Whether a bolt is lit at `time`, and its window. */
 const strikeAt = (time: number) => {
   const window = TIMING.strikeWindow({ time });
-  return { lit: STRIKE_LIT_FRAMES.has(TIMING.strikeFrame({ time, window })), window };
+  return { lit: STRIKE_LIT[TIMING.strikeFrame({ time, window })] ?? false, window };
 };
 const sunShift = (time: number) => TIMING.sunShift({ time });
 const shadowDrift = (time: number) => [TIMING.shadowX({ time }), TIMING.shadowY({ time })];

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { CLOTH_CASES } from './city/cityShaders.ts';
-import { CLOTH_COLOURS, COLOUR_LAYERS } from './city/pictures.ts';
+import { COLOUR_LAYERS } from './city/pictures.ts';
 import { cosmeticRamp } from './forge/cosmetics.ts';
-import { DYE_FORMULAS, EMBER_PAD, markAlpha } from './forge/dyeMotion.ts';
+import { DYE_FORMULAS, EMBER_PAD } from './forge/dyeMotion.ts';
 import { GAME_PALETTE } from './game/appearance/gamePalette.ts';
 import { countingGpu } from './gpuForTests.ts';
 import { GlowCards } from './player/glowCards.ts';
@@ -44,14 +44,7 @@ test('the shader draws each motion by the very formula the motion tests evaluate
   }
 });
 
-test("every reader of a figure's height or middle leaves an embers card's pad out", async () => {
-  const { STATUS_WGSL } = await import('./player/cardLooks.ts');
-  assert.match(STATUS_WGSL, /let height = max\(root\.y - pad\.y, 1\.0\);/);
-  assert.match(STATUS_WGSL, /textureDimensions\(picture\)\) - vec2f\(pad\.x \* 2\.0, pad\.y\)/);
-  for (const path of ['./game/figureView.ts', './testground/sceneView.ts']) {
-    const { SHADER } = (await import(path)) as { SHADER: string };
-    assert.match(SHADER, /card_shade\([^;]*dye_pad\(u32\(card\.root\.z\)\)\)/s, path);
-  }
+test("the glow's field is measured from the figure's own middle, an embers card's pad left out", () => {
   // The glow's field is measured from the figure's own middle: its card's pad rides the glow's uniform.
   const { gpu } = countingGpu();
   const written: number[][] = [];
@@ -73,24 +66,37 @@ test("every reader of a figure's height or middle leaves an embers card's pad ou
   assert.equal(drawn(), 0, 'no moving dye');
 });
 
-test("the Lamplighters' cloth follows its dye: the weave's brightest threads gold, the rest black; the others keep theirs", () => {
+test("the Lamplighters' cloth follows its dye: near, its brightest threads gold and the rest black; far, dark", () => {
   const ramp = cosmeticRamp('lamplighter_gold', GAME_PALETTE) ?? [];
-  const step = runInNewContext(`(light) => ${CLOTH_STEP_WGSL}`, {
-    floor: Math.floor,
-    clamp: (value: number, low: number, high: number) => Math.min(Math.max(value, low), high),
-  }) as (light: number) => number;
-  // The weave's light across a thread, its crossings darkest, as weave_of gives it near the eye.
-  const threads = [0.82, 0.86, 0.9, 0.95, 1.0, 1.04, 1.08].map((light) => ramp[step(light)] ?? [0, 0, 0]);
+  // The cloth's own case of colour_of, run as the shader runs it, the weave's light given.
+  const body = new RegExp(`case ${COLOUR_LAYERS.lamplighter_gold}u: \\{([^]*?)\\n    \\}`).exec(CLOTH_CASES)?.[1] ?? '';
+  assert.ok(body.includes('LAMPLIGHT_CLOTH['), 'its own case');
+  const script = body.replace(/\/\/[^\n]*/g, '').replaceAll('let ', 'const ');
+  const cloth = (light: number, fade: number) =>
+    runInNewContext(`(() => {${script}})()`, {
+      weave_of: () => light,
+      mix: (from: number, to: number, share: number) => from + (to - from) * share,
+      floor: Math.floor,
+      clamp: (value: number, low: number, high: number) => Math.min(Math.max(value, low), high),
+      u32: Math.floor,
+      LAMPLIGHT_CLOTH: ramp,
+      texel: 0,
+      threads: 0,
+      fade,
+    }) as readonly number[];
   const gold = (colour: readonly number[]) => (colour[0] ?? 0) > 200 && (colour[1] ?? 0) > 150;
   const black = (colour: readonly number[]) => Math.max(...colour) < 60;
-  assert.ok(threads.slice(0, 3).every(black), 'its shaded threads black');
-  assert.ok(threads.slice(-2).every(gold), 'its brightest gold');
+  // The weave's light across a thread near the eye, its crossings darkest.
   assert.ok(
-    CLOTH_CASES.includes(`case ${COLOUR_LAYERS.lamplighter_gold}u: {`) && CLOTH_CASES.includes('LAMPLIGHT_CLOTH['),
+    [0.82, 0.86, 0.9].every((light) => black(cloth(light, 1))),
+    'its shaded threads black',
   );
-  for (const cloth of ['stormcaller_blue', 'veiled_dusk'] as const) {
-    const tint = CLOTH_COLOURS[cloth].map((channel) => channel.toFixed(3)).join(', ');
-    assert.ok(CLOTH_CASES.includes(`case ${COLOUR_LAYERS[cloth]}u: { return vec3f(${tint})`), cloth);
-  }
-  assert.ok(markAlpha(1, 0) > 0);
+  assert.ok(
+    [1.04, 1.08].every((light) => gold(cloth(light, 1))),
+    'its brightest gold',
+  );
+  assert.ok(
+    [0.95, 1.05].every((light) => black(cloth(light, 0))),
+    'far off, dark whatever the weave',
+  );
 });

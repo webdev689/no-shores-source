@@ -162,6 +162,8 @@ fn dye_spark(at: vec2i, size: vec2i, time: f32) -> vec3i {
     let column = f32(whole);
     for (var lane_at = 0; lane_at < 2; lane_at++) {
       let lane = f32(lane_at);
+      // Only a column on the side it drifts toward can reach 'at'.
+      if (back != 0 && (back > 0) != (whole * 2 >= size.x)) { continue; }
       let seed = ${formula('sparkSeed')};
       if (${formula('sparkOn')} < 0.5) { continue; }
       let lap = ${formula('sparkLap')};

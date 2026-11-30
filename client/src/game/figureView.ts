@@ -147,7 +147,9 @@ struct Drawn { @location(0) colour: vec4f, @builtin(frag_depth) depth: f32 }
   // What befalls the figure shows in its own pixels, unshaded: a flash, its statuses, its death.
   // A spark past the outline is no part of the figure: no status, flash or smear lies on it, and it goes as it dies.
   var shown = vec4f(lit, select(1.0, 0.0, card.status.w > 0.0 || card.status.x > 0.5));
-  if (dyed.w < 2.5) { shown = card_shade(card.status, card.look, card.tint, picture, at, lit, root, dye_pad(u32(card.root.z))); }
+  if (dyed.w < 2.5) {
+    shown = card_shade(card.status, card.look, card.tint, picture, at, lit, root, dye_pad(u32(card.root.z)));
+  }
   if (shown.a < 0.5) { discard; }
   let near_feet = view.right.w * (1.0 - smoothstep(0.0, FEET_BAND_M, in.from_eye.z - card.feet.z));
   let clip = view.from_eye * vec4f(pulled(in.from_eye, in.from_eye.z + view.right.z), 1.0);
