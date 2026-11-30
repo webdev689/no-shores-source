@@ -185,6 +185,9 @@ class StandNode extends StandIn {
   setOrientation(...args: number[]): void {
     call(this.id, 'setOrientation', args);
   }
+  setPeriodicWave(wave: PeriodicWave): void {
+    call(this.id, 'setPeriodicWave', [wave]);
+  }
 
   override addEventListener(type: string, heard: EventListenerOrEventListenerObject | null, options?: unknown): void {
     if (type === 'ended') this.askEnded();
@@ -277,6 +280,9 @@ class StandBuffer extends StandIn {
   }
 }
 
+/** A wave of an oscillator's own, made and kept on the page: nothing of it is read here. */
+class StandWave extends StandIn {}
+
 /** A buffer whose samples only the page keeps: its shape, to play it by, and nothing to read. */
 class PageBuffer extends StandIn {
   readonly length: number;
@@ -367,6 +373,18 @@ class StandContext extends EventTarget {
   }
   createDelay(most = 1): DelayNode {
     return this.make('createDelay', [most]) as DelayNode;
+  }
+  createPeriodicWave(real: Float32Array, imag: Float32Array, constraints?: PeriodicWaveConstraints): PeriodicWave {
+    const wave = new StandWave(link?.fresh() ?? 0);
+    link?.watch(wave, wave.id);
+    // Copied as the page's own maker copies them, its constraints sent only where given.
+    link?.say([
+      'make',
+      wave.id,
+      'createPeriodicWave',
+      [real.slice(), imag.slice(), ...(constraints ? [constraints] : [])],
+    ]);
+    return wave as unknown as PeriodicWave;
   }
   createBuffer(channels: number, length: number, sampleRate: number): AudioBuffer {
     return bufferOf(

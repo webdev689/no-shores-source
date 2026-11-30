@@ -246,7 +246,8 @@ export class MusicDirector {
   private ducked = 1;
   /** The calm piece last begun once through: one already heard is never begun again over its own cue. */
   private once: Song | null = null;
-  /** A moment the game asks for outside the law's own (a public event begun, won or lost), played next frame. */
+  /** A moment the game asks for outside the law's own (a Breach's encounter begun, a public event or an encounter won
+   *  or lost), played next frame. */
   private asked: 'cadence' | 'victory' | 'defeat' | null = null;
   /** How many of each ending each family has played (by `family:kind`), so its two cadences and its two victories
    *  come in its own turn. */
@@ -348,8 +349,8 @@ export class MusicDirector {
     this.duck(now < this.holdUntil ? Math.min(under, MOOD_DUCK.combat) : under);
   }
 
-  /** Plays a fight score's moment on the next frame, as a public event begins (its cadence), is won (its victory) or
-   *  is lost (its defeat). */
+  /** Plays a fight score's moment on the next frame: a Breach's encounter begun (its cadence), and a public event or an
+   *  encounter won (its victory) or lost (its defeat). */
   moment(kind: 'cadence' | 'victory' | 'defeat'): void {
     this.asked = kind;
   }

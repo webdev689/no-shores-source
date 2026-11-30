@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GearState } from '../../network/gearMessages.ts';
+import { state } from '../../network/gearForTests.ts';
 import type { Node } from '../../ui/node.ts';
 import type { UiEvent } from '../../ui/ui.ts';
 import { byId, fakeInterface, nodesOf, wordsIn } from '../../ui/uiForTests.ts';
 import { sizesOf } from '../gearNodes.ts';
-import { Compendium, LORE_BACK, NO_LORE, UNFOUND_CHAPTER, bookId, categoryId, chapterId } from './compendiumPage.ts';
+import { Compendium, compendiumTabId } from './compendiumPage.ts';
+import { LORE_BACK, NO_LORE, UNFOUND_CHAPTER, bookId, categoryId, chapterId } from './loreTab.ts';
 import { Lore } from './lore.ts';
 import type { LoreFile } from './loreBook.ts';
 import { SAMPLE_LORE, storage } from './loreForTests.ts';
 
-/** The Compendium drawn frame by frame in the menu's window, the player having found `found`: the last tree built, a
- *  step of frames hearing `events`, and a click on what an id names. */
+/** The Compendium drawn frame by frame in the menu's window at its Lore tab, the player having found `found`: the last
+ *  tree built, a step of frames hearing `events`, and a click on what an id names. */
 function compendiumOf(found: readonly number[], lore: LoreFile = SAMPLE_LORE, width = 1280) {
   const { ui, step } = fakeInterface(width, 900);
-  const kept = { lore: found } as unknown as GearState;
+  const kept: GearState = state({ lore: found });
   const read = new Lore(
     storage(),
     () => 'arlo-fan',
@@ -51,6 +53,7 @@ function compendiumOf(found: readonly number[], lore: LoreFile = SAMPLE_LORE, wi
   };
   frame();
   frame();
+  click(compendiumTabId('lore'));
   return { ui, compendium, read, frame, click, tree: () => built };
 }
 

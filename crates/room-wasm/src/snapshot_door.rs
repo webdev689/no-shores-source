@@ -161,7 +161,8 @@ pub fn prepare() {
                 .map(|(deck, hold)| {
                     let aboard: Vec<_> = deck.aboard.iter().map(|(player, boarder)| (*player, *boarder)).collect();
                     let views = whole_for_each(&mut deck.room, &aboard);
-                    ((aboard, deck.hostile.commission.hull().number(), Vec::new(), hold), views)
+                    let goals = protocol::DeckGoalsSeen::of(&deck.room);
+                    ((aboard, deck.hostile.commission.hull().number(), Vec::new(), hold, goals), views)
                 })
                 .unzip();
             let crews = sea.fights().map(|(_, fought)| fought.crews.keys().copied().collect()).collect();
@@ -265,9 +266,9 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .decks
                     .iter()
                     .zip(&parts.deck_views)
-                    .filter_map(|((aboard, hull, _, hold), views)| {
+                    .filter_map(|((aboard, hull, _, hold, goals), views)| {
                         let (_, bytes) = views.iter().find(|(at_sea, _)| *at_sea == player)?;
-                        Some((aboard.clone(), *hull, bytes.clone(), *hold))
+                        Some((aboard.clone(), *hull, bytes.clone(), *hold, *goals))
                     })
                     .collect(),
                 islands: parts.islands(viewer),

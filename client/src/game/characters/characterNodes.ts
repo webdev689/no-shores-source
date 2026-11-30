@@ -2,6 +2,8 @@
 // the top, "Characters", the account and its Aurem; the chosen character standing large on a lit floor at the left, its
 // plaque under it; down the right, the four slots as emblem banners, the chosen one lit a step larger; under them Play,
 // Delete held, and for a developer the Test Room; and the keys along the foot. Narrow, it stacks in one column.
+import { titleOf } from '../../plus/titles.ts';
+import { bandWidth, titleBand } from '../../ui/titleBand.ts';
 import { SCREEN_Z } from '../../cinema/screen.ts';
 import type { Characters, Slot } from '../../network/characters.ts';
 import { LARGE_CAP } from '../../player/iconFit.ts';
@@ -186,11 +188,18 @@ function plaqueNode(said: SlotWords | null, fit: Fit): Node {
 }
 
 /** The chosen character standing large on a lit floor, its plaque under it. */
-function figureNode(shown: CharactersShown, fit: Fit, height: number): Node {
+function figureNode(ui: Interface, shown: CharactersShown, fit: Fit, height: number): Node {
   const slots = slotsOf(shown.answer);
   const kept = slots?.[shown.chosen] ?? null;
   const figure = slots ? shown.figure(shown.chosen, kept) : null;
   const box = Math.round(height * (fit.narrow ? 0.2 : 0.6));
+  const size = fit.large ? 2 : 1;
+  const title = kept ? slotWords(kept, shown.placeName).title : null;
+  const band = titleBand(title, size, {
+    across: Math.max(bandWidth(title, size), fit.narrow ? 160 : fit.large ? 320 : 240),
+    id: 'characters-title',
+    ui,
+  });
   return {
     width: 'grow',
     direction: 'column',
@@ -219,7 +228,12 @@ function figureNode(shown: CharactersShown, fit: Fit, height: number): Node {
             },
           },
         },
-        children: [figure ? pictureNode(figure, box, 1, LARGE_CAP) : { width: 1, height: box }],
+        children: [
+          figure ? pictureNode(figure, box, 1, LARGE_CAP) : { width: 1, height: box },
+          // The title worn, banded across the figure's shins, wider than its words, as Destiny 2's character select
+          // lays it.
+          band && { float: { to: 'parent', anchor: [0.5, 0.5], at: [0.5, 0.8] }, children: [band] },
+        ],
       },
       slots && plaqueNode(kept ? slotWords(kept, shown.placeName) : null, fit),
     ],
@@ -235,7 +249,7 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
   const lit = ui.hovered(id);
   const keyed = ui.focused(id) && ui.keyFocused;
   const base = bannerHeight(fit);
-  const height = chosen ? base + 12 : base;
+  const height = chosen ? chosenHeight(base) : base;
   const across = chosen ? width : width - 18;
   const said = slotWords(kept, shown.placeName);
   const cells = Math.max(SIGN_CELLS, Math.floor((across * SIGN_CELLS) / height));
@@ -255,14 +269,20 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
             width: 'grow',
             direction: 'column',
             gap: 2,
-            children: [words(said.house, words1, INK.word, SHADOW), words(said.place, 1, '#e2dccd', SHADOW)],
-          },
-          {
-            direction: 'column',
-            alignX: 'end',
             children: [
-              words(String(said.level), fit.large ? 4 : 3, INK.brassLit, SHADOW),
+              words(said.house, words1, INK.word, SHADOW),
+              // The title worn under the name it heads, in its band, as Destiny 2's character select shows it.
+              titleBand(said.title, 1),
+              words(said.place, 1, '#e2dccd', SHADOW),
+            ],
+          },
+          // Prestige on the level's line, left of it, so the banner holds both at its shortest.
+          {
+            alignY: 'center',
+            gap: 8,
+            children: [
               words(`Prestige ${said.prestige ?? 0}`, 1, PRESTIGE_INK, SHADOW),
+              words(String(said.level), fit.large ? 4 : 3, INK.brassLit, SHADOW),
             ],
           },
         ],
@@ -273,9 +293,11 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
         padding: [0, 16, 0, 22],
       });
   const story = said.story ? `, ${said.story}` : '';
+  const worn = titleOf(said.title);
+  const title = worn ? `, ${worn.title}` : '';
   const ends = chosen ? ', chosen' : '';
   const label = kept
-    ? `Slot ${slot + 1}: level ${said.level}, Prestige ${said.prestige ?? 0}, ${said.house}, ${said.place}${story}${ends}`
+    ? `Slot ${slot + 1}: level ${said.level}, Prestige ${said.prestige ?? 0}, ${said.house}${title}, ${said.place}${story}${ends}`
     : `Slot ${slot + 1}: empty. Create character${ends}`;
   return {
     width: 'grow',
@@ -295,7 +317,9 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
             : { width: 1, colour: 'rgba(5,6,8,0.9)' },
         opacity: kept || chosen || lit ? 1 : 0.8,
         children: [
-          kept ? emblemNode(said.emblem, 'banner', cells, across, height) : { width: across, height },
+          kept
+            ? emblemNode(said.emblem, 'banner', cells, (cells * height) / SIGN_CELLS, height)
+            : { width: across, height },
           // Not chosen, a banner sits back under a shade; hovered, it is lit again.
           kept &&
             !chosen &&
@@ -308,8 +332,11 @@ function bannerNode(ui: Interface, shown: CharactersShown, slot: number, width: 
   };
 }
 
-/** A banner's height, the chosen one's a step more. */
-const bannerHeight = (fit: Fit): number => (fit.large ? 84 : fit.short || fit.narrow ? 58 : 72);
+/** A banner's height, a whole multiple of its emblem's small cells: 48 in a short or narrow view, its fine drawing at
+ *  once, else 72. */
+const bannerHeight = (fit: Fit): number => (fit.short || fit.narrow ? 48 : 72);
+/** The chosen banner's height: a step more, to the fine drawing's 96, where that is not already shown. */
+const chosenHeight = (base: number): number => (base === 72 ? 96 : base);
 
 /** Four quiet banners while the four are asked for. */
 const waitingNodes = (width: number, fit: Fit): Node[] =>
@@ -420,7 +447,7 @@ export function charactersNode(ui: Interface, shown: CharactersShown): Child {
         direction: 'column',
         gap: 6,
         padding: [0, 14],
-        children: [figureNode(shown, fit, view.height), right],
+        children: [figureNode(ui, shown, fit, view.height), right],
       }
     : {
         width: 'grow',
@@ -428,7 +455,7 @@ export function charactersNode(ui: Interface, shown: CharactersShown): Child {
         gap: 24,
         padding: [0, 40, 0, 28],
         alignY: 'center',
-        children: [figureNode(shown, fit, view.height), right],
+        children: [figureNode(ui, shown, fit, view.height), right],
       };
   return {
     id: CHARACTERS,

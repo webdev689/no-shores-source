@@ -87,6 +87,9 @@ one that did nothing says why on the console, which the driver prints.
 - `__qaShip({ hull, dress, emblem })` dresses the own ship as a page alone cannot, holding no gear; `null` lets go.
 - `__qaSky({ cloud: 1, falling: 1 }[, worldS])` tells the sky that weather over its own, its clouds held still;
   `null` gives the world's back. A plan's shifted `Date.now` never reaches the weather.
+- `__qaRank({ level, toNext, fruitGrowing, prologueDone, ship: { level, toNext } }, seconds)` stands in for the gear
+  the rank-ups and the XP bar read, each call a message of its own, and stands their clock at `seconds`, as headless
+  frames are too slow for a notice's own ([[Interface]], "Rank-ups and the XP bar"); `null` gives the room's back.
 - `__qaGame` is the game's state (`flow`, `sea`, `helmMap`) for an `eval` to read and drive.
 - `&minute=<Unix minute>` stands the clock of a node's room played alone, and the page's, at that minute. The world's
   day lasts a wall hour, so the hour of minute `m` is `((m - 29891520) mod 60) × 0.4`; hold a clear one for a

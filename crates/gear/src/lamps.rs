@@ -167,6 +167,7 @@ impl Character {
             && self.activity.this_week(week).passage_lamps.entry(at.island.to_owned()).or_default().insert(number);
         if first {
             self.pay_week_lamp(number, at.level, dice);
+            self.count(&crate::triumphs::Moment::new("lamp", &[("island", at.island)]));
         }
         self.passage = dive;
         // The first lamp lit gives the passages' lore (`lore::Found::Lamp`).

@@ -1,11 +1,12 @@
 //! The factions: their file read whole, pledging and switching, reputation earned only pledged with the cape worn,
-//! the ranks' emblem, dye and packages, the cape sold only to the pledged, and their armour and weapons by rank.
+//! the ranks' dye and packages, the emblem a package now and then holds, the cape sold only to the pledged, and their
+//! armour and weapons by rank.
 
 use crate::asks::{Ask, Here, Refusal};
 use crate::character::{At, Character, VESTIGES_MOST, Vestige};
 use crate::cosmetics::{CosmeticKind, cosmetics};
-use crate::dice::Dice;
-use crate::emblems::{Source, emblems};
+use crate::dice::{Dice, Purpose};
+use crate::emblems::{EmblemSource, Source, emblems};
 use crate::factions::{factions, wares};
 use crate::item::Item;
 use crate::kinds::{Kind, Slot};
@@ -57,7 +58,7 @@ fn the_factions_file_reads_whole() {
         assert_eq!((cape.kind.slot(), cape.rarity), (Slot::Cloak, Rarity::Legendary));
         assert_eq!(cape.faction.as_deref(), Some(faction.key.as_str()), "the cape names its faction");
         let emblem = emblems().iter().find(|found| found.id == faction.emblem).expect("its emblem");
-        assert_eq!(emblem.source, Source::Faction { faction: faction.id, rank: 1 });
+        assert_eq!(emblem.source, EmblemSource::Faction { faction: faction.id });
         let dye = cosmetics().iter().find(|found| found.id == faction.dye).expect("its dye");
         assert_eq!((dye.kind, dye.source), (CosmeticKind::Dye, Source::Faction { faction: faction.id, rank: 2 }));
         let slots: Vec<Slot> = wares(faction.id).iter().map(|named| named.kind.slot()).collect();
@@ -212,12 +213,12 @@ fn the_reputation_boon_raises_a_chest_s_and_the_abyss_boon_s_reputation_too() {
 }
 
 #[test]
-fn ranks_keep_the_emblem_then_the_dye_then_leave_packages_without_end() {
+fn ranks_keep_the_dye_then_leave_packages_without_end() {
     let mut character = caped(3);
     let per_rank = factions().reputation_per_rank;
     character.allegiance.reputation[2] = per_rank;
     character.earn_due();
-    assert!(character.keeps_emblem("veiled") && !character.keeps_cosmetic("veiled_dusk"), "rank 1");
+    assert!(!character.keeps_emblem("veiled") && !character.keeps_cosmetic("veiled_dusk"), "rank 1 keeps nothing new");
     character.allegiance.reputation[2] = 2 * per_rank;
     character.earn_due();
     assert!(character.keeps_cosmetic("veiled_dusk"), "rank 2");
@@ -355,4 +356,20 @@ fn a_package_opens_to_a_vestige_of_no_higher_level_than_items_are_made_at() {
     assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &DICE).is_ok());
     let (opened, _) = character.vestiges.values().last().cloned().expect("the package's Vestige");
     assert_eq!(opened.level, crate::item::ITEM_LEVEL_MOST);
+}
+
+#[test]
+fn a_package_now_and_then_holds_its_factions_emblem_one_in_ten() {
+    let rolling = |range: std::ops::Range<f64>| {
+        (0..10_000)
+            .map(|seed| Dice { seed, tick: 0, player: 1 })
+            .find(|dice| range.contains(&dice.roll(Purpose::EmblemDrop, 2)))
+            .expect("a seed rolls in range")
+    };
+    let mut character = caped(3);
+    character.allegiance.reputation[2] = 10 * factions().reputation_per_rank;
+    assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(0.1..1.0)).is_ok());
+    assert!(!character.keeps_emblem("veiled"), "nine in ten hold none");
+    assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(0.0..0.1)).is_ok());
+    assert!(character.keeps_emblem("veiled") && !character.keeps_emblem("stormcallers"), "its own faction's");
 }

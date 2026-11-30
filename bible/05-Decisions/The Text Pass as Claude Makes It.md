@@ -28,3 +28,6 @@ Claude's choices for [[The Game's Words Come Down to One Word or One Statement]]
 | Spelling | "Colours struck", as the game spells colour everywhere else | One spelling |
 
 Links: [[Plain Text]], [[Interface]].
+
+Replaced in part by [[Boarded Decks as Claude Builds Them]]: the fight card says a struck ship "Gave up", its colours
+flying until cut.

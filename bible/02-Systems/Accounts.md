@@ -230,11 +230,11 @@ the accounts; Claude's numbers for it are in [[The Roster and Emblems as Claude 
 username, as a player is found by theirs; a guest is told to add one in Settings. `GET /v1/roster` answers it whole,
 `GET /v1/players/<name>` another player's details, and `POST /v1/social/<ask>` does what a row offers.
 
-- **A player as shown**: their name, their guild's tag, the emblem they wear and their level (from what their room kept
-  of their character, `shown`), and where they play: the room that holds their character, or, at sea, the room's word
-  that they are there and in which water, said every 30 seconds and as soon as the water changes, and kept a minute
-  (`presence`). Leaving the sea ends that word at once, and it is kept as when they were last seen. The water is for
-  the chat alone ([[Chat]]); the Roster shows the room.
+- **A player as shown**: their name, their guild's tag, the emblem and title they wear and their level (from what their
+  room kept of their character, `shown`), and where they play: the room that holds their character, or, at sea, the
+  room's word that they are there and in which water, said every 30 seconds and as soon as the water changes, and kept a
+  minute (`presence`). Leaving the sea ends that word at once, and it is kept as when they were last seen. The water is
+  for the chat alone ([[Chat]]); the Roster shows the room.
 - **Friends**, by username: asked, accepted or declined, and ended by either. One row a pair, whoever asked, held so by
   the database, so an ask that crosses one already made accepts it. Each player's count is their friends and the asks
   they made, at most 100, so strangers' asks cannot fill it. Accepting or ending with a name no one holds answers as

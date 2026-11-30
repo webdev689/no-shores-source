@@ -38,6 +38,19 @@ test('the last ten seconds tick once a second, and not before', () => {
   assert.equal(12 * 60 - first * 3, 10 * 60, 'first as ten seconds are left');
 });
 
+test('the next event a minute off, and its start, make no pickup’s sound: no thud at the player, no chime', () => {
+  const moments = new PublicMoments();
+  const waiting = (nextTicks: number) => running({ kind: PUBLIC_KIND.none, phase: 0, nextTicks });
+  moments.frame(waiting(61 * 60), [], [0, 0, 0], none, [], 0, 0);
+  const soon = moments.frame(waiting(60 * 60), [], [0, 0, 0], none, [], 1, 1);
+  assert.equal(soon.beat, 'soon', 'its beat still shows');
+  const begun = moments.frame(running(), [happened(EVENT.publicBegun)], [0, 0, 0], none, [], 2, 2);
+  for (const frame of [soon, begun]) {
+    assert.deepEqual(frame.sounds, []);
+    assert.equal('chime' in frame, false);
+  }
+});
+
 test('a raid won is heard with a bright shimmer, failed with a crash, both at its ground; a Fissure won trembles', () => {
   const won = new PublicMoments();
   won.frame(running(), [], [0, 0, 0], none, [], 0, 0);

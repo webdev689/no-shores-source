@@ -460,6 +460,14 @@ fn about_half_break_into_the_style_below_in_their_last_block_alone() {
     assert!((900..1100).contains(&deeper), "{deeper} of 2000 break into the style below");
 }
 
+#[test]
+fn a_dungeon_of_one_block_is_laid_in_its_own_style_alone() {
+    for seed in 0..200 {
+        let dungeon = Dungeon::forge_within(seed, STYLES[0], (1, 1));
+        assert_eq!((dungeon.looks.len(), dungeon.block_looks.as_slice()), (1, [0].as_slice()), "seed {seed}");
+    }
+}
+
 /// The square of blocks a cell lies in, whatever its storey.
 pub(crate) fn square_of(dungeon: &Dungeon, cell: usize) -> (usize, usize) {
     let at = cell % dungeon.plane();

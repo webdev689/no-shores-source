@@ -9,6 +9,7 @@ import { AcquiredFeed } from './acquiredFeed.ts';
 import { companyNode } from './companyHud.ts';
 import { sizesOf } from './gearNodes.ts';
 import { sampleGear } from './gearShots.ts';
+import { TRIUMPHS } from '../plus/titles.ts';
 
 const face: Face = { glyph: () => glyphDrawn({ rows: ['#'], advance: 600 }) };
 const VIEW = { width: 1280, height: 720 };
@@ -152,4 +153,38 @@ test("a bounty taken and a quest acquired each stand as a row under the Journal'
   assert.ok(pictures.includes('banner story-crown'), "the road's banner");
   const counts = laid.filter((each) => each.node.text?.words === '+1');
   assert.equal(counts.length, 0, 'neither counts');
+});
+
+test("a title earned, a triumph done and an emblem found each toast as a row, under the seal's sign or the emblem's", () => {
+  const { set, wait, shown } = feed();
+  shown.node(sizes, VIEW, false);
+  wait(11_000);
+  // The Deep's triumphs all done but its first, which is then done and earns its title.
+  const deep = TRIUMPHS.map(({ title, triumph }, place) => (title === 0 && place > 0 ? triumph.target : 0));
+  const base = { ...sampleGear(), titles: [], triumphs: deep, emblems: [] };
+  set(base);
+  shown.node(sizes, VIEW, false);
+  set({ ...base, titles: [0], triumphs: deep.map((count, place) => (place === 0 ? 1 : count)), emblems: [3] });
+  const pictures = (node: Child): string[] =>
+    node ? [node.picture?.key ?? '', ...(node.children ?? []).flatMap(pictures)].filter(Boolean) : [];
+  const drawn = pictures(shown.node(sizes, VIEW, false));
+  assert.ok(
+    drawn.some((key) => key.startsWith('emblem seal-fathomless sign')),
+    drawn.join(' | '),
+  );
+  assert.ok(
+    drawn.some((key) => key.startsWith('emblem boatswain sign')),
+    'the emblem found',
+  );
+  const said: string[] = [];
+  const walk = (node: Child): void => {
+    if (!node) return;
+    if (node.text) said.push(String(node.text.words));
+    (node.children ?? []).forEach(walk);
+  };
+  walk(shown.node(sizes, VIEW, false));
+  assert.ok(
+    said.includes('Triumph: Below the Waterline') && said.includes('Title earned: Fathomless'),
+    said.join(' | '),
+  );
 });

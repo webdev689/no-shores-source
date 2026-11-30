@@ -14,7 +14,11 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
+- #297 Characters and ships rank up with a notice of their own, over a thin gold XP bar
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #298 Hand-off: #295 merged and deployed; a format check waits on the owner
+- #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
+- #301 Dungeon secrets, breakables, homes and the cabin, and textured props (draft)
 
 ## Built
 
@@ -43,7 +47,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
   Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
-- **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]).
+- **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
+  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
@@ -71,6 +76,8 @@ yet played by hand or with other players in a deployed room.
   foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
   the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
   window shut with Escape.
+- **#302's**: heard in the Downs, away from a public event, no fight-music ending, pickup sound or ticking rustle; on
+  its ground the countdown's tick and its stings; a Breach's own instruments, now made on the page (traced, not heard).
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
   from the helm; a hostile ship coming out 1 km off at the helm (#235); a clash of a Tithe ship and a merchant, joined;
   the welcome's tour with its 400 Aurem and a starter
@@ -101,6 +108,14 @@ yet played by hand or with other players in a deployed room.
 ## Waiting on the owner
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
+
+- **#301's two publishes**: the owner said yes ("Approve", 2026-11-30) to pushing the merge of `main` (it starts
+  `freesound.yml`, `main`'s sound list having changed) and to publishing the cabin's mesh (`ships.yml`), but the
+  session's auto mode refused `ALLOW_PUBLISH=1 git push`. Allow it in the session's permissions, or push it from the
+  owner's own checkout.
+- **#301's drafts to read**: the lore book "What the Walls Kept" (twelve chapters, `content/lore/lore.json`) and the
+  calls notes [[Decorating and Homes as Claude Builds Them]],
+  [[The Hidden Vaults and Breakables as Claude Builds Them]] and, on `textures`, Prop Textures as Claude Paints Them.
 
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
@@ -157,11 +172,51 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
   as it stands; closing them is the owner's.
+- **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
+  formatting a push let through; adding it is a new check, the owner's to agree.
 
 ## Next
 
-- **#278, tested offline only** (an independent audit of the foes', the sky's and the music's changes, each finding
-  fixed; CI passed on cf117e06b, before the foes' third round):
+- **#301, on hold** (the owner's word, 2026-11-30), branch `ccr-ed63f3c3-qjwoc1`, tested offline only:
+  - Merged into it: decorating (Overlook's homes, the cabin, DFO's placer), every dungeon's hidden vault and the
+    dungeons' breakables. Pushed but not merged into it: `textures` (the props' procedural textures) and
+    `breakables-out` (the patrols' breakables and the break's dust). Both workers were stopped mid-round; read each
+    branch's commits since 2305a799f, then finish, review and merge each.
+  - `textures` left: pictures of an outpost, a Breach, a dungeon's pots, wax and dread, an island's wreck and camp
+    near (`&isleNear=`), and a city stall, banner and lamp; frame cost unmeasured on a GPU.
+  - `breakables-out` left: its pictures (a patrol crate, barrel, pot and furniture breaking with dust; the camera
+    against a cracked wall), its own review, and a check of what its notes promise.
+  - The pull request conflicts with `main`, so CI has not run. The merge done here was lost with the container: in
+    Decisions.md keep both lists; the deck's `cabin` spot and `main`'s `companionway` are one (Rust's `Deck` keeps
+    `companionway`, read from the manifest's deck `cabin`; `companionway_of` goes; ships.json's four `cabin` values
+    become `main`'s measured 3.6, 4.4, 6.4 and 7.2; `sea_decks.rs` and `sea_tests.rs` read `.companionway`); the
+    spells' steps in `spell_steps.rs` take `main`'s `arriving` to `untouched`; `npm run -s schema` after. Its push
+    needs the owner's publish yes (Waiting on the owner).
+  - The cabin's mesh: revert a33a19729 (keeping Hulls.md's companionway words), push with the publish yes, then add
+    the `cabin` entry the ships run prints to `content/ships/ships.json`.
+  - Known: Overlook's hub never draws whole headless (the plants' scatter never settles), so its home doors are
+    pictured over grass; the cabin's at-rest check is the page's (a call); worker.ts, keeping.ts, game.ts,
+    gameFrame.ts, cityView.ts and isleView.ts stand near the 600-line cap.
+- **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
+  four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
+  [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
+  [[Titles Are Earned Through Triumphs and Seen by Everyone]],
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Titles]]). Not seen on a real GPU or in a deployed
+  room: the Compendium's weapon and armour tiles with the forge's renders (headless shows the kinds' drawn glyphs),
+  Forged in the Vale's embers, the scenes on the darkest banners (Lightless, Fathomless, Bone Mark, Forged, faint by the
+  owner's "Subtle"), a title over another player's head and at character select, an island's or a playlist's emblem
+  dropping in play (1 in 500 foes, 1 in 50 a Miniboss or Boss; 1 in 8 runs), and the triumphs counting from real fights.
+  Left: the four hulls share one sprite in the Ship tab and the bardings one plated head; Recently found lists only the
+  record's keys (no emblems, cosmetics or titles); a short character-select banner has no room clear of its words, so
+  its scene is a silhouette; the menu's words' clear room is set in cells from the banner's layout (`emblemScenes.ts`),
+  not read from the words' boxes. The Founder emblem is given while `open` is true on its source in
+  `content/gear/emblems.json`: turning it off is a one-word change when the owner says.
+- **#297, tested offline only**: the rank-up notices and the XP bar pictured headless at 1080, 2160 and 360x640,
+  audited and fixed, not seen on a real GPU or heard in the game. The character's diamond reads broken where the
+  words' rows are cleared; Hard's Breach is never named at 29 (the page is not told Normal was won); at 360 px the
+  place name at the top right runs off the view (the HUD's own, before this).
+- **#278, merged and deployed** (the rooms, the site and game, the Pages copy and the accounts with their migration;
+  tested offline only, an independent audit of the foes', the sky's and the music's changes, each finding fixed):
   - The foes: a sweep strikes every foe of every dungeon style, the Elite Dungeons, a patrol's dungeon, the Waking and
     the Mending, and each answers. The Mending's Penitents answer no blow by its rules, and a foe under a ledge it
     cannot climb waits beneath a player on it: if the owner's report meant either, it is theirs. The gate's ground is
@@ -198,6 +253,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Unchecked: the game in a fight on a real GPU, the rooms as WebAssembly, the deployed rooms, and the second commit's
   own timing. The server's room still runs every missed tick before it sends snapshots (`server/worker.ts`), so a
   room that falls behind holds every player's snapshots back.
+- **Boarding after Black Flag (#295, merged and deployed on the owner's yes)**
+  ([[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]],
+  [[Boarded Decks as Claude Builds Them]]; an independent audit of its server, page and bible, each finding fixed):
+  tested offline only, and played through with the room's own brains in a scratch run. Not seen in a running game, on a
+  real GPU or in a deployed room: the flag flying on a struck ship and coming down when cut (for a page that joins later
+  too), the hold at the mast, the captain climbing up at each hull's companionway, the crew who give up with empty hands
+  and no plate, and the deck's goal line. No headless plan reaches a struck ship at sea, so none is pictured. The owner
+  chose "Deck fight" for the day; the ship-to-ship fight was not discussed.
 - **The maps' legends (#282)**: tested offline, the glyphs, a land table and the sea key pictured headless; not seen in
   a running game. The dungeon's map has no legend yet: its audit's findings (no legend, L showing every storey, the
   company blue where the held map's is green, the way in saying nothing of leaving, stairs up and down alike) are for

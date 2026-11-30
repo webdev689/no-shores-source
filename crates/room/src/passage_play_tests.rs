@@ -1,7 +1,9 @@
 //! How a passage zone plays for its players: a respawn however a body fell, a lamp lit for a dive, a body left fallen,
 //! a Gauntlet run from the way in, and a vein gathered into the haul.
 
-use super::passages_tests::{BAND, ISLAND, dive, diver, kill_all, lit_lamp, run, stand_at, web, zone_room};
+use super::passages_tests::{
+    BAND, ISLAND, dive, diver, diver_on, kill_all, lit_lamp, refusal, run, stand_at, web, zone_room,
+};
 use crate::{Input, PlayerId, Room, Standing};
 use combat::fighter::Action;
 use gear::dive::Route;
@@ -466,6 +468,51 @@ fn a_gauntlet_pays_each_runner_by_their_own_time_though_two_reach_its_far_mouth_
     assert!(dive(&room, early).is_some_and(|dive| dive.paid.is_empty() && dive.done), "late: open, no cache");
 }
 
+/// Ticks with the foes down and the players whole, so only the run counts.
+fn keep_clear(room: &mut Room, ticks: u64) {
+    for _ in 0..ticks {
+        kill_all(room);
+        for found in room.players.values_mut() {
+            found.fighter.health = 1e9;
+        }
+        room.tick();
+    }
+}
+
+#[test]
+fn a_gauntlet_waits_for_a_slower_runner_still_in_their_time_and_pays_them_too() {
+    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Gauntlet), None, Route::Public);
+    let (fast, slow) = (diver(&mut room, week, &plan), diver(&mut room, week, &plan));
+    keep_clear(&mut room, 1);
+    let far = room.far_mouth().expect("a far mouth");
+    stand_at(&mut room, fast, far);
+    keep_clear(&mut room, 2);
+    assert!(dive(&room, fast).is_some_and(|dive| dive.paid == [plan.zone.number] && dive.done), "the first, paid");
+    assert!(dive(&room, slow).is_some_and(|dive| !dive.done), "the other runs on");
+    assert!(room.zone().is_some_and(|zone| zone.round.done_at.is_none()), "the round waits for them");
+    keep_clear(&mut room, 30 * 60);
+    stand_at(&mut room, slow, far);
+    keep_clear(&mut room, 2);
+    assert!(dive(&room, slow).is_some_and(|dive| dive.paid == [plan.zone.number] && dive.done), "in their time, paid");
+    assert!(room.zone().is_some_and(|zone| zone.round.done_at.is_some()), "every runner in, the round done");
+}
+
+#[test]
+fn a_gauntlet_runner_going_on_through_the_far_mouth_reached_it() {
+    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Gauntlet), None, Route::Public);
+    let runner = diver(&mut room, week, &plan);
+    keep_clear(&mut room, 1);
+    let far = room.far_mouth().expect("a far mouth");
+    let mouth = plan.sites.far_mouth().expect("its place");
+    let arrive = plan.sites.arrive;
+    let back = combat::sight::apart(arrive, far);
+    let short = 3.5 / back;
+    stand_at(&mut room, runner, [far[0] + (arrive[0] - far[0]) * short, far[1] + (arrive[1] - far[1]) * short]);
+    let gone = room.ask_passage(runner, crate::PassageAsk::GoOn { mouth: u8::try_from(mouth).expect("few") });
+    assert_eq!(gone, 0, "gone on");
+    assert!(dive(&room, runner).is_some_and(|dive| dive.paid == [plan.zone.number]), "paid as they went on");
+}
+
 #[test]
 fn a_hunt_begun_again_marks_its_first_band_though_fewer_players_are_there() {
     let (week, plan) =
@@ -564,4 +611,101 @@ fn a_lamps_guard_stands_beside_it_where_the_rock_closes_one_side() {
     let guard = room.zone().and_then(|zone| zone.round.guards.first().copied()).expect("a guard stands");
     let at = room.garrison[guard].at;
     assert!(combat::sight::apart([at[0], at[1]], lamp) < 8.0, "beside the lamp, at {at:?}");
+}
+
+#[test]
+fn a_company_lamps_guard_downed_before_a_reload_stands_down_in_its_room_stood_afresh() {
+    let (week, plan, mut room) = zone_room(Deal::Lamp, None, Route::Company);
+    let player = diver_on(&mut room, week, &plan, Route::Company);
+    kill_all(&mut room);
+    run(&mut room, 2);
+    assert!(dive(&room, player).is_some_and(|dive| dive.done && dive.lamp == 0), "the guard down, the lamp not lit");
+    let character = room.players[&player].character.to_json();
+    // Empty a minute, the company's room stands afresh, its guard with it.
+    let (_, _, mut fresh) = zone_room(Deal::Lamp, None, Route::Company);
+    let again = fresh.join().expect("joined");
+    assert!(fresh.restore_character(again, &character));
+    assert!(fresh.zone().is_some_and(|zone| zone.round.done_at.is_some()), "its guard stands down");
+    let lamp = plan.sites.lamp.expect("a lamp");
+    stand_at(&mut fresh, again, [lamp[0] + 2.0, lamp[1]]);
+    assert_eq!(fresh.ask_passage(again, crate::PassageAsk::LightLamp), 0, "the lamp may be lit");
+}
+
+#[test]
+fn a_company_member_away_as_the_deal_was_done_is_paid_for_their_part_as_they_come_back() {
+    let (week, plan, mut room) = zone_room(Deal::Vein, None, Route::Company);
+    let (away, stays) =
+        (diver_on(&mut room, week, &plan, Route::Company), diver_on(&mut room, week, &plan, Route::Company));
+    assert!(room.own(away, "away") && room.own(stays, "stays"));
+    let nodes = u8::try_from(room.resource_nodes.len()).expect("few");
+    room.vein_gathered(away, 0);
+    let character = room.players[&away].character.to_json();
+    room.leave(away);
+    for node in 1..nodes {
+        room.vein_gathered(stays, node);
+    }
+    run(&mut room, 1);
+    assert!(dive(&room, stays).is_some_and(|dive| dive.done), "done while the other was away");
+    let again = room.join().expect("joined");
+    assert!(room.restore_character(again, &character));
+    assert!(room.own(again, "away"), "owned after its character is given back, as the server does");
+    assert!(dive(&room, again).is_some_and(|dive| dive.done && dive.paid == [plan.zone.number]), "paid as they came");
+}
+
+#[test]
+fn one_who_came_after_a_public_lamps_fight_waits_for_the_next_round_to_light_it() {
+    let (week, plan, mut room, lighter) = lit_lamp();
+    let late = diver(&mut room, week, &plan);
+    let body = room.players[&lighter].fighter.body;
+    stand_at(&mut room, late, [body.x, body.y]);
+    assert_eq!(room.ask_passage(late, crate::PassageAsk::LightLamp), refusal(gear::Refusal::DealNotDone));
+}
+
+#[test]
+fn a_heal_hides_no_hit_taken_while_e_is_held() {
+    let (week, plan, mut room) = zone_room(Deal::Reliquary, None, Route::Public);
+    let player = diver(&mut room, week, &plan);
+    kill_all(&mut room);
+    run(&mut room, 2);
+    let chest = plan.pieces.iter().find(|piece| piece.kind == PieceKind::Reliquary).expect("a reliquary").at;
+    stand_at(&mut room, player, [chest[0] + 1.0, chest[1]]);
+    let most = room.players[&player].fighter.health_max;
+    let set = |room: &mut Room, share: f64| room.players.get_mut(&player).expect("in").fighter.health = most * share;
+    set(&mut room, 0.5);
+    assert_eq!(room.ask_passage(player, crate::PassageAsk::Open), 0);
+    for share in [0.9, 0.7] {
+        kill_all(&mut room);
+        set(&mut room, share);
+        room.tick();
+    }
+    assert!(room.zone().is_some_and(|zone| !zone.holds.contains_key(&player)), "healed, then hit: the hold ends");
+}
+
+#[test]
+fn a_joiner_not_yet_let_in_toughens_no_foe() {
+    let (week, plan) = plan_where(|zone| zone.deal == Deal::Lamp && passage::lamp_number(zone.depth) == Some(2));
+    let mut room = room_of(week, &plan);
+    let great = |room: &Room| {
+        room.foes.values().find(|foe| foe.brain.rank == foes::Rank::Miniboss).map(|foe| foe.fighter.health_max)
+    };
+    let (alone, most) = (great(&room).expect("its Miniboss"), room.zone_foes_most());
+    let kept = diver(&mut room, week, &plan);
+    assert!(room.own(kept, "kept"));
+    room.join().expect("a socket the server has yet to judge");
+    run(&mut room, 1);
+    assert_eq!((great(&room), room.zone_foes_most()), (Some(alone), most), "one player kept, one counted");
+}
+
+#[test]
+fn a_kindle_laid_with_fewer_dead_lamps_is_done_once_those_are_lit() {
+    let (week, mut plan) = plan_where(|zone| zone.deal == Deal::Mission(Mission::Kindle));
+    plan.pieces.retain(|piece| piece.kind != PieceKind::Kindle(2));
+    let mut room = room_of(week, &plan);
+    let player = diver(&mut room, week, &plan);
+    assert_eq!(room.zone().map(|zone| zone.round.lit.len()), Some(2), "a dead lamp for each the plan stands");
+    for lit in &mut room.zone_mut().expect("a zone").round.lit {
+        *lit = true;
+    }
+    run(&mut room, 1);
+    assert!(room.passage_seen(player).is_some_and(|seen| seen.done), "both lit, done");
 }

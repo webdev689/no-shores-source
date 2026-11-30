@@ -98,7 +98,7 @@ export function appearanceRows(gear: GearState): AppearanceRow[] {
 
 /** Every dye or barding of the catalogue as a tile, those kept lit and the one worn marked; a start piece is always
  *  kept, and with no word of what is worn, worn. */
-export function cosmeticTiles(gear: GearState, kind: 'dye' | 'barding', label: string): AppearanceTile[] {
+export function cosmeticTiles(gear: GearState, kind: CosmeticKind, label: string): AppearanceTile[] {
   const kept = new Set(gear.cosmetics ?? []);
   const tiles: AppearanceTile[] = [];
   COSMETICS.forEach((cosmetic, number) => {

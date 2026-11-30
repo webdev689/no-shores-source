@@ -74,8 +74,9 @@ impl Room {
         }
     }
 
-    /// Keeps each hold under way: one stirred, hurt, fallen, contested or no longer allowed ends; one held its time
-    /// lights its dead lamp, opens its reliquary, or lights the lamp for its player, keeping their haul.
+    /// Keeps each hold under way: one stirred, hurt since the last tick, fallen, contested or no longer allowed ends;
+    /// one held its time lights its dead lamp, opens its reliquary, or lights the lamp for its player, keeping their
+    /// haul.
     pub(crate) fn keep_holds(&mut self) {
         let Some(zone) = self.zone() else { return };
         let holds: Vec<(PlayerId, Hold)> = zone.holds.iter().map(|(id, hold)| (*id, *hold)).collect();
@@ -92,6 +93,12 @@ impl Room {
                 || !self.may_hold(player, hold.target);
             let done = self.clock >= hold.since + self.hold_ticks(player, hold.target);
             if !(broken || done) {
+                // A blow is measured from the health it found last, so a heal hides no hit.
+                if let (Some(fighter), Some(zone)) = (fighter, self.zone_mut())
+                    && let Some(kept) = zone.holds.get_mut(&player)
+                {
+                    kept.health = fighter.health;
+                }
                 continue;
             }
             self.let_go_hold(player);
@@ -132,7 +139,8 @@ impl Room {
     }
 
     /// Whether a hold's target may be held now: a dead lamp not yet lit or the reliquary not yet opened while the deal
-    /// runs, or the lamp once its guard is down and not yet lit for the player; none once the zone's web has turned.
+    /// runs, or the lamp once its guard is down, the deal done for the player's dive and the lamp not yet lit for it;
+    /// none once the zone's web has turned.
     pub(crate) fn may_hold(&self, player: PlayerId, target: Held) -> bool {
         let Some(zone) = self.zone() else { return false };
         if self.shifted() {
@@ -146,8 +154,17 @@ impl Room {
                     && zone.round.lit.get(usize::from(nth)) == Some(&false)
             }
             Held::Reliquary => zone.zone.deal == Deal::Reliquary && running && !zone.round.opened,
-            Held::Lamp => zone.zone.deal == Deal::Lamp && !running && !self.lamp_lit_for(player),
+            Held::Lamp => {
+                zone.zone.deal == Deal::Lamp && !running && self.dive_done_here(player) && !self.lamp_lit_for(player)
+            }
         }
+    }
+
+    /// Whether the zone's deal was done for the player's dive: one who came after a round was done waits for the next.
+    pub(crate) fn dive_done_here(&self, player: PlayerId) -> bool {
+        let Some(zone) = self.zone() else { return false };
+        let dive = self.players.get(&player).and_then(|found| found.character.passage.as_ref());
+        dive.is_some_and(|dive| dive.zone == zone.zone.number && dive.done)
     }
 
     /// Whether the zone's lamp is lit for a player: their dive is in this zone and has lit its lamp, kept with the

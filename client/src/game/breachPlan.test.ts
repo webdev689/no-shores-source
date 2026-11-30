@@ -80,3 +80,10 @@ test("the run's blocks are kept as they stand now, in the one array, made anew o
   assert.deepEqual(blocks, planBlocks(plan, 0b1, shifts), 'a slab gone or come');
   assert.equal(blocks, before, 'the same array, which every reader holds');
 });
+
+test('the plan carries the dye and horse the room writes, and no banner', () => {
+  assert.ok(typeof plan.dye === 'string' && typeof plan.horse === 'string');
+  assert.equal('banner' in plan, false);
+  // @ts-expect-error the plan's type names no banner
+  assert.equal(plan.banner, undefined);
+});

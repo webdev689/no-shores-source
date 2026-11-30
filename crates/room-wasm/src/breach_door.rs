@@ -114,7 +114,6 @@ pub fn breach_json() -> String {
         "encounters": encounters,
         "shores": plan.shores,
         "tiers": tiers,
-        "banner": breach.banner,
         "dye": breach.dye,
         "horse": breach.horse,
     })

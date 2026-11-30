@@ -53,10 +53,10 @@ test('a ninth account, held a moment and then turned away as full, is moved on t
   assert.deepEqual(closed, ['passage-continent-1-w9-z3']);
 });
 
-test('a zone gone on to that refuses the dive as come by no way there sends the page back to the zone it left', async () => {
+test('a zone gone on to that refuses or fails the dive sends the page back to the zone it left, told why', async () => {
   const went: string[] = [];
   const refused = () => Promise.reject(new Error(NO_WAY_HERE));
-  assert.equal(await onwardOrBack(refused, async () => void went.push('back')), false);
+  assert.equal(await onwardOrBack(refused, async () => void went.push('back')), NO_WAY_HERE);
   assert.deepEqual(went, ['back']);
   await assert.rejects(
     onwardOrBack(refused, null),
@@ -64,12 +64,11 @@ test('a zone gone on to that refuses the dive as come by no way there sends the 
     'from the patrol zone, nowhere to go back to',
   );
   const full = () => Promise.reject(new Error(PASSAGE_FULL));
-  await assert.rejects(
-    onwardOrBack(full, async () => void went.push('back')),
-    /full/,
-    'any other refusal is said',
-  );
-  assert.equal(await onwardOrBack(() => Promise.resolve(), null), true);
+  assert.equal(await onwardOrBack(full, async () => void went.push('back')), PASSAGE_FULL, 'full: back, told why');
+  assert.deepEqual(went, ['back', 'back']);
+  const shut = () => Promise.reject(new Error('the gate stuck'));
+  await assert.rejects(onwardOrBack(full, shut), /full/, 'the zone left shut too: the way on’s refusal is said');
+  assert.equal(await onwardOrBack(() => Promise.resolve(), null), null);
 });
 
 test('a copy that shuts on the player for any other reason than full is not joined, and says why', async () => {
@@ -98,7 +97,7 @@ test('a zone left that has since saved the move refuses the dive back: the zone 
   let onwards = 0;
   const onward = () => (went.push('onward'), onwards++ ? Promise.resolve() : Promise.reject(new Error(NO_WAY_HERE)));
   const back = () => (went.push('back'), Promise.reject(new Error(NO_WAY_HERE)));
-  assert.equal(await onwardOrBack(onward, back), true);
+  assert.equal(await onwardOrBack(onward, back), null);
   assert.deepEqual(went, ['onward', 'back', 'onward']);
 });
 

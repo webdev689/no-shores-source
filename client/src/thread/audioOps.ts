@@ -35,7 +35,7 @@ export const AUDIO_PARAMS: ReadonlySet<string> = new Set([
   'upZ',
 ]);
 
-/** How a node may be made on the page: by one of its context's makers. */
+/** How a node, or an oscillator's wave, may be made on the page: by one of its context's makers. */
 export const MAKERS: ReadonlySet<string> = new Set([
   'createGain',
   'createOscillator',
@@ -49,6 +49,7 @@ export const MAKERS: ReadonlySet<string> = new Set([
   'createConstantSource',
   'createChannelMerger',
   'createDelay',
+  'createPeriodicWave',
 ]);
 
 /** The key a stand-in is sent under, its number its value. */

@@ -79,14 +79,14 @@ impl Character {
     /// Its level, 1 to 30: its experience's to 20, then its modules' Prestige.
     #[must_use]
     pub fn ship_level(&self) -> u8 {
-        power::level(self.ship_xp, self.ship_prestige())
+        power::crew_level(self.ship_xp, self.ship_prestige())
     }
 
     /// How far it is to its next level, 0 to 1, and what it still takes: experience below level 20, Prestige past it;
     /// at the highest, full and nothing.
     #[must_use]
     pub fn ship_to_next(&self) -> (f64, u32) {
-        power::to_next(self.ship_xp, self.ship_prestige())
+        power::crew_to_next(self.ship_xp, self.ship_prestige())
     }
 
     /// Its Attack: its guns'.
@@ -116,7 +116,7 @@ impl Character {
         traits
     }
 
-    /// Adds experience to it and to every module fitted, each to its last column's.
+    /// Adds experience to it and to every module fitted, each to its last column's; then keeps what its level earns.
     pub fn earn_ship_xp(&mut self, xp: u32) {
         self.ship_xp = self.ship_xp.saturating_add(u64::from(xp));
         for (module, at) in self.items.values_mut() {
@@ -124,6 +124,7 @@ impl Character {
                 module.xp = module.xp.saturating_add(xp).min(module.xp_most());
             }
         }
+        self.earn_due();
     }
 
     /// Pays a ship of a rank (1 Minor to 5 Boss) its player fought sinking or striking: `SINKING_KILLS` land kills of

@@ -630,3 +630,13 @@ test('each frame the HUD tells the tracker whether the menu is open and whether 
     ...['menu false', 'covered true'],
   ]);
 });
+
+test('the display says whether the loading screen covers the view, as a fast travel raises and lifts it', () => {
+  const hud = new Hud();
+  hud.veil(null);
+  assert.equal(hud.veiled, false);
+  hud.veil('Travelling to Saltmere');
+  assert.equal(hud.veiled, true);
+  hud.veil(null);
+  assert.equal(hud.veiled, false);
+});

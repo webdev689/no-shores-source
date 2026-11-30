@@ -39,8 +39,8 @@ impl Room {
     }
 
     /// Pays the garrison's clear once every group of it is down at once, no wave standing: each player who fought it
-    /// and is still here, at the garrison's highest level at the room's seas. What a dungeon's clear leaves is laid
-    /// at their feet.
+    /// and is still here, at the garrison's highest level at the room's seas, and counted toward their triumphs. What a
+    /// dungeon's clear leaves is laid at their feet.
     pub(crate) fn pay_garrison_clear(&mut self) {
         // Only the garrison's own groups standing again ready its clear anew: a quest's wave or ambush, which comes
         // and goes, never does, and no clear is paid while one stands.
@@ -61,9 +61,17 @@ impl Room {
         };
         let paid: Vec<PlayerId> =
             self.players.iter().filter(|(id, found)| shared(id, found.owner.as_ref())).map(|(id, _)| *id).collect();
+        let clear_key = match clear {
+            Clear::Mission => "mission",
+            Clear::Dungeon => "dungeon",
+            Clear::WorldBoss => "boss",
+        };
+        let node = self.quests.node.clone().unwrap_or_default();
+        let fields = [("node", node.as_str()), ("clear", clear_key)];
         for player in paid {
             let dice = self.dice(player);
             let Some(found) = self.players.get_mut(&player) else { continue };
+            found.character.count(&gear::triumphs::Moment::new("garrison", &fields));
             let (difficulty, source) = (self.difficulty, self.source);
             let spoils = crate::drops::laid(&mut found.character, |character| {
                 character.reward_clear(clear, level.unwrap_or(0), difficulty, source, &dice)

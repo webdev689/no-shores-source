@@ -1,5 +1,5 @@
-//! What others read over a player's head: their username, their guild's tag, their level, and whether a menu is open
-//! on their screen. Sent to everyone once as it changes, as a dress is.
+//! What others read over a player's head: their username, their guild's tag, their level, the title they wear, and
+//! whether a menu is open on their screen. Sent to everyone once as it changes, as a dress is.
 
 use crate::players::Player;
 use crate::{PlayerId, Room};
@@ -9,13 +9,15 @@ const NAME_MOST: usize = 20;
 /// The longest guild tag a plate carries, as the accounts keep one.
 const TAG_MOST: usize = 4;
 
-/// One player's plate as others read it. The name is empty for a guest, who has none; the tag for one in no guild.
+/// One player's plate as others read it. The name is empty for a guest, who has none; the tag for one in no guild; the
+/// title (its id) for one who wears none.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plate {
     pub name: String,
     pub level: u8,
     pub menu: bool,
     pub tag: String,
+    pub title: String,
 }
 
 /// What the room keeps for a player's plate: their name, whether their last input had a menu open, and the plate as it
@@ -42,7 +44,8 @@ pub(crate) fn tagged(tag: &str) -> bool {
 
 fn plate_of(found: &Player) -> Plate {
     let plate = &found.plate;
-    Plate { name: plate.name.clone(), level: found.character.level(), menu: plate.menu, tag: plate.tag.clone() }
+    let (name, tag, title) = (plate.name.clone(), plate.tag.clone(), found.character.title.clone());
+    Plate { name, level: found.character.level(), menu: plate.menu, tag, title }
 }
 
 impl Room {
@@ -78,6 +81,7 @@ impl Room {
                     && sent.menu == found.plate.menu
                     && sent.name == found.plate.name
                     && sent.tag == found.plate.tag
+                    && sent.title == found.character.title
             });
             if !same {
                 let plate = plate_of(found);

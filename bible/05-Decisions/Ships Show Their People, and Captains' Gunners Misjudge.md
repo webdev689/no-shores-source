@@ -32,3 +32,6 @@ status: in force
 Links: [[Naval Combat]], [[Game]], [[Crew]].
 
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: every hostile ship's people are the Grey Tithe's.
+
+Replaced in part by [[Boarded Decks as Claude Builds Them]]: a ship that may be boarded keeps its captain below once
+struck.

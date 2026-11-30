@@ -268,7 +268,7 @@ export class GearPanel {
         ),
         press(ui, 'tg:grant:materials', '50 of every material', () => ask({ kind: ASKS.grantMaterials, count: 50 })),
         press(ui, 'tg:grant:xp', '10,000 XP', () => ask({ kind: ASKS.grantXp, count: 10_000 })),
-        press(ui, 'tg:grant:xp20', 'XP to level 20', () => ask({ kind: ASKS.grantXp, count: 190_000 })),
+        press(ui, 'tg:grant:xp20', 'XP to level 20', () => ask({ kind: ASKS.grantXp, count: 654_000 })),
         press(ui, 'tg:grant:ammo', 'Full ammo', () => ask({ kind: ASKS.grantAmmo, count: AMMO_FULL })),
         press(ui, 'tg:grant:noAmmo', 'No ammo', () => ask({ kind: ASKS.grantAmmo, count: 0 })),
         press(ui, 'tg:grant:crates', '5 Ammo crates', () => ask({ kind: ASKS.grantCrates, count: 5 })),

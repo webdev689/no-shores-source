@@ -240,6 +240,11 @@ export class Hud {
   private veilLoading = true;
   private veilShown = true;
 
+  /** Whether the loading screen covers the view, a fast travel's among them. */
+  get veiled(): boolean {
+    return this.veilShown;
+  }
+
   /** Each captain's bar over its ship (world metres) as `pose` sees the picture; none out of a fight. */
   shipBars(bars: readonly ShipBar[], pose: CameraPose): void {
     [this.bars, this.pose] = [bars, pose];

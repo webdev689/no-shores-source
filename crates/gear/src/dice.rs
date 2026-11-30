@@ -59,6 +59,9 @@ pub enum Purpose {
     HouseDrop = 3_000,
     /// Which task a patrol beacon gives (`room::patrol_tasks`).
     PatrolTask = 3_100,
+    /// Whether a rare emblem drops: an island's for a kill, a playlist's for a run, a faction's from a package (the
+    /// kind added).
+    EmblemDrop = 3_200,
     /// Which piece a find of furniture is (`furniture::furniture_find`).
     Furniture = 3_400,
 }

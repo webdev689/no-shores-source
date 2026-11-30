@@ -17,6 +17,8 @@ export interface SlotWords {
   readonly house: string;
   readonly houseColour: string;
   readonly place: string;
+  /** The title worn, by its id; none for none. */
+  readonly title: string | null;
   /** "The prologue waits" for one not past it; null for one that is. */
   readonly story: string | null;
 }
@@ -60,6 +62,7 @@ export function slotWords(slot: Slot | null, placeName: (id: string) => string):
     house: house.name,
     houseColour: house.colour,
     place: slot ? placeWords(slot.place, placeName) : '',
+    title: shown?.title ?? null,
     story: slot && !slot.prologue ? 'The prologue waits' : null,
   };
 }

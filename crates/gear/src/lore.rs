@@ -173,22 +173,24 @@ impl Character {
         self.lore.iter().any(|kept| kept == key)
     }
 
-    /// Keeps a chapter found, once; answers whether it is new.
+    /// Keeps a chapter found, once, and any title its book's triumph completes; answers whether it is new.
     pub fn keep_lore(&mut self, key: &str) -> bool {
         if self.finds_lore(key) {
             return false;
         }
         self.lore.push(key.to_owned());
+        self.keep_titles_due();
         true
     }
 
-    /// Takes forward what `other` has come to that this has not, never putting any of it back: the story played, and
-    /// each chapter found, in the order `other` found them.
+    /// Takes forward what `other` has come to that this has not, never putting any of it back: the story played, each
+    /// chapter found, in the order `other` found them, and the triumphs, titles and Compendium record.
     pub fn carry_forward(&mut self, other: &Self) {
         self.story = std::mem::take(&mut self.story).merged(&other.story);
         for key in &other.lore {
             self.keep_lore(key);
         }
+        self.carry_records_forward(other);
     }
 
     /// Keeps every chapter of `defs` the player has come to without lying in the world: the story's once it is
