@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import { outfitLayers } from '../../forge/outfit.ts';
 import {
   BEARDS,
-  BROWS,
   FIRST_LOOK,
   HAIR_COLOURS,
   type Look,
@@ -32,9 +31,9 @@ const felid: Look = {
   body: 'female',
   race: 'felid',
   tone: 0.3,
-  hair: { style: 'braid', colour: 'auburn', beard: null, brows: 'thick' },
+  hair: { style: 'braid', colour: 'auburn', beard: null },
 };
-const plain = { colour: 'red', beard: null, brows: 'thin' } as const;
+const plain = { colour: 'red', beard: null } as const;
 
 test('a kept look comes back as it was kept, under noshores.look', () => {
   const kept = shelf();
@@ -61,8 +60,6 @@ test('nothing kept, or anything malformed, is no look', () => {
     { ...felid, hair: { ...felid.hair, style: 'crop' } },
     { ...felid, hair: { ...felid.hair, colour: 'purple' } },
     { ...felid, hair: { ...felid.hair, beard: 'full' } },
-    { ...felid, hair: { ...felid.hair, brows: 'arched' } },
-    { ...felid, hair: { ...felid.hair, brows: null } },
     { ...felid, body: 'male', hair: { ...felid.hair, style: 'crop', beard: 'goatee' } },
     { ...felid, hair: 'braid' },
     { ...felid, race: 'anole' },
@@ -138,27 +135,21 @@ test('a body change keeps the hair colour but takes a style that body has', () =
   assert.equal(withHair(male, { ...plain, style: 'braid' }), male);
 });
 
-test('a look kept before beards and brows wears no beard and the first brows', () => {
+test('a look kept before beards wears none', () => {
   const kept = shelf();
   const old = { body: 'male', race: 'human', tone: 0.5, hair: { style: 'tied', colour: 'grey' } };
   kept.held.set('noshores.look', JSON.stringify(old));
-  assert.deepEqual(keptLook(kept)?.hair, { style: 'tied', colour: 'grey', beard: null, brows: BROWS[0] });
+  assert.deepEqual(keptLook(kept)?.hair, { style: 'tied', colour: 'grey', beard: null });
 });
 
-test('a man chooses a beard and anyone with hair a brow shape; a body change keeps the brows and drops the beard', () => {
+test('a man chooses a beard, and a body change drops it', () => {
   const man = withBody(felid, 'male');
   assert.ok(man.hair);
   for (const beard of BEARDS) assert.equal(withHair(man, { ...man.hair, beard }).hair?.beard, beard);
-  const bearded = withHair(man, { ...man.hair, style: 'bald', beard: 'full', brows: 'furrowed' });
-  assert.deepEqual(bearded.hair, { style: 'bald', colour: 'auburn', beard: 'full', brows: 'furrowed' });
-  assert.deepEqual(withBody(bearded, 'female').hair, {
-    style: 'long',
-    colour: 'auburn',
-    beard: null,
-    brows: 'furrowed',
-  });
+  const bearded = withHair(man, { ...man.hair, style: 'bald', beard: 'full' });
+  assert.deepEqual(bearded.hair, { style: 'bald', colour: 'auburn', beard: 'full' });
+  assert.deepEqual(withBody(bearded, 'female').hair, { style: 'long', colour: 'auburn', beard: null });
   assert.equal(withHair(felid, { ...plain, style: 'braid', beard: 'full' }), felid);
-  for (const brows of BROWS) assert.equal(withHair(felid, { ...plain, style: 'braid', brows }).hair?.brows, brows);
   const kept = shelf();
   keepLook(kept, bearded);
   assert.deepEqual(keptLook(kept), bearded);

@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Every Figure With Hair Wears One Standard Brow]]
 - [[Character Creation Gains Skyrim's Hair, Beards and Brows]]
 - [[No Sound in the Patrol Zone Plays at Random]]
 - [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]

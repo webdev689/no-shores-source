@@ -30,4 +30,7 @@ and whether a Felid picks a beard and brows too, "Brows and beards".
 - **The beard and the brows take the hair's colour**: one colour choice covers all three.
 - **A Felid picks a beard and brows as a Human does.** An Anole has no hair, so it has neither.
 
+Replaced in part by [[Every Figure With Hair Wears One Standard Brow]]: one brow, the same for every figure with hair,
+in place of a shape to pick.
+
 Links: [[Prologue]], [[Sprite Forge]].

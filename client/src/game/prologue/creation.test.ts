@@ -221,11 +221,10 @@ test('every choice of the look redresses the figure at once, and Done ends the s
   assert.equal(seen.at(-1)?.hair?.colour, 'red');
   press('creation-Hair:topknot');
   press('creation-Beard:full');
-  press('creation-Brows:furrowed');
-  assert.deepEqual(seen.at(-1)?.hair, { style: 'topknot', colour: 'red', beard: 'full', brows: 'furrowed' });
+  assert.deepEqual(seen.at(-1)?.hair, { style: 'topknot', colour: 'red', beard: 'full' });
   press('creation-Body:female');
   assert.equal(node('creation-Beard:none'), undefined, 'a beard for a man alone');
-  assert.deepEqual(seen.at(-1)?.hair, { style: 'long', colour: 'red', beard: null, brows: 'furrowed' });
+  assert.deepEqual(seen.at(-1)?.hair, { style: 'long', colour: 'red', beard: null });
   press('creation-turn-right');
   assert.deepEqual(turned, [1]);
   assert.equal(listening('keydown'), 1, 'A and D turn the figure');
@@ -259,8 +258,8 @@ test('Turn and Done stand at the foot of the look window, in sight however long 
       assert.ok(box.y >= window.y && box.y + box.height <= window.y + window.height, `${width} by ${height}`);
     // On a 720p screen a man's every choice, the most there are, is in sight unscrolled.
     const body = ui.boxOf('creation-body');
-    const last = ui.boxOf('creation-Brows:furrowed');
-    if (width === 1280) assert.ok(body && last && last.y + last.height <= body.y + body.height, 'the brows in sight');
+    const last = ui.boxOf('creation-Beard:full');
+    if (width === 1280) assert.ok(body && last && last.y + last.height <= body.y + body.height, 'the beards in sight');
     left.abort();
   }
 });

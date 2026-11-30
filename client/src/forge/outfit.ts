@@ -2,13 +2,12 @@
 export const ARMOUR_PIECES = ['helm', 'pauldrons', 'cuirass', 'gauntlets', 'greaves', 'boots'] as const;
 export type ArmourPiece = (typeof ARMOUR_PIECES)[number];
 
-/** Hair: a style (`bald` draws none), a colour, and the beard and brows it is worn with, in its colour (none drawn
- *  where absent). */
+/** Hair: a style (`bald` draws none), a colour, and the beard it is worn with (none where absent), worn with the one
+ *  brow every figure with hair has, all in its colour. */
 export interface Hair {
   readonly style: string;
   readonly colour: string;
   readonly beard?: string | null;
-  readonly brows?: string | null;
 }
 
 /** What a figure wears and holds: a set for each armour piece, garments in the order they are put on with the dye of
@@ -132,8 +131,8 @@ export function outfitLayers(
   const hung = HANGING.has(style)
     ? `${plated || !!outfit.armour.pauldrons ? '_plated' : ''}${cloaked ? '_cloaked' : ''}`
     : '';
-  const { beard, brows } = outfit.hair ?? {};
-  const worn = [`hair_${style}${hung}`, beard && `beard_${beard}`, brows && `brows_${brows}`];
+  const beard = outfit.hair?.beard;
+  const worn = [`hair_${style}${hung}`, beard && `beard_${beard}`, 'brows'];
   const layers = worn.filter((layer): layer is string => !!layer && !!drawn[layer]);
   const hair = outfit.hair && !covered && layers.length > 0 ? { layers, colour: outfit.hair.colour } : null;
   return { gear, hair };

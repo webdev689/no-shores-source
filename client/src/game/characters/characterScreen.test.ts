@@ -24,7 +24,7 @@ const LOOK = {
   body: 'female',
   race: 'human',
   tone: 0.4,
-  hair: { style: 'braid', colour: 'red', beard: null, brows: 'thin' },
+  hair: { style: 'braid', colour: 'red', beard: null },
 };
 const SHOWN = { level: 27, defense: 310, attack: 200, emblem: 'tidewatch', worn: [], prestige: 85 };
 

@@ -17,7 +17,7 @@ const looks: ForgeLooks = {
         cuirass: ['idle'],
         cloak: ['idle'],
         hair_long: ['walk'],
-        brows_thin: ['idle'],
+        brows: ['idle'],
       },
     },
   },
@@ -52,8 +52,8 @@ const strips: Record<string, Strip> = {
   'forge/layers/male/cuirass_idle_z.png': strip([[117, 45, PART.torso], [117, 45, PART.torso], null, null]),
 };
 const read = (path: string) => Promise.resolve(strips[path] ?? null);
-strips['forge/layers/male/brows_thin_idle.png'] = strip([null, [128, 128, 128], null, null]);
-strips['forge/layers/male/brows_thin_idle_z.png'] = strip([null, [117, 30, PART.hair], null, null]);
+strips['forge/layers/male/brows_idle.png'] = strip([null, [128, 128, 128], null, null]);
+strips['forge/layers/male/brows_idle_z.png'] = strip([null, [117, 30, PART.hair], null, null]);
 
 test('a figure stacks its body, hair and gear, only where the body draws them in the animation', () => {
   const dressed = { ...figure, hair: { layers: ['hair_long'], colour: 'black' }, gear: [...figure.gear, 'sword'] };
@@ -62,22 +62,29 @@ test('a figure stacks its body, hair and gear, only where the body draws them in
 
 test("a beast race wears its own beard and brows, its hair as a man's; a mirrored view takes a shaved side's twin", () => {
   const drawn = ['body', 'body_khajiit', 'hair_sidebraid', 'hair_sidebraid_l', 'beard_full', 'beard_full_khajiit'];
+  drawn.push('brows', 'brows_khajiit');
   const furred: ForgeLooks = {
     bodies: { male: { anims: { idle: cell }, layers: Object.fromEntries(drawn.map((layer) => [layer, ['idle']])) } },
   };
-  const hair = { layers: ['hair_sidebraid', 'beard_full'], colour: 'grey' };
+  const hair = { layers: ['hair_sidebraid', 'beard_full', 'brows'], colour: 'grey' };
   const felid = { ...figure, race: 'khajiit', gear: [], hair };
-  assert.deepEqual(layersOf(felid, 'idle', furred), ['body_khajiit', 'hair_sidebraid', 'beard_full_khajiit']);
-  assert.deepEqual(layersOf({ ...felid, race: null }, 'idle', furred), ['body', 'hair_sidebraid', 'beard_full']);
+  const own = ['body_khajiit', 'hair_sidebraid', 'beard_full_khajiit', 'brows_khajiit'];
+  assert.deepEqual(layersOf(felid, 'idle', furred), own);
+  assert.deepEqual(layersOf({ ...felid, race: null }, 'idle', furred), [
+    'body',
+    'hair_sidebraid',
+    'beard_full',
+    'brows',
+  ]);
   const layers = furred.bodies['male']?.layers ?? {};
-  assert.deepEqual(mirroredHair(hair, 'idle', layers)?.layers, ['hair_sidebraid_l', 'beard_full']);
+  assert.deepEqual(mirroredHair(hair, 'idle', layers)?.layers, ['hair_sidebraid_l', 'beard_full', 'brows']);
   assert.equal(mirroredHair(null, 'idle', layers), null);
 });
 
 test("a beard or brow takes the hair's colour, as the hair does", async () => {
   const ramp = Array.from({ length: 16 }, (unused, step) => [step, 0, 0] as const);
   const hair = { bodies: { male: { '*': { black: ramp } } } };
-  const browed = { ...figure, gear: [], hair: { layers: ['brows_thin'], colour: 'black' } };
+  const browed = { ...figure, gear: [], hair: { layers: ['brows'], colour: 'black' } };
   const frame = await composeFrame(browed, 'idle', 0, 0, looks, { ...colours, hair }, {}, read);
   // Right: the brow's grey of 128, on the eighth of the colour's sixteen steps.
   assert.deepEqual([...(frame?.pixels.subarray(4, 8) ?? [])], [8, 0, 0, 255]);

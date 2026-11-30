@@ -50,10 +50,10 @@ export interface Figure {
 export const HORSE_LAYER = 'horse';
 /** A face in a helm's shade (`face_<set>`) or a raised hood's (`face_hooded`): the head is covered. */
 const SHADED_FACE = /^face_/;
-/** A layer the hair's colour lies on: its style, a beard or brows. */
-export const HAIRY = /^(hair|beard|brows)_/;
-/** A beard or brows, which a beast race wears cut from its own face (`beard_full_khajiit`). */
-const FACE_HAIR = /^(beard|brows)_/;
+/** A layer the hair's colour lies on: its style, a beard or the brows. */
+export const HAIRY = /^(hair_|beard_|brows(_|$))/;
+/** A beard or the brows, which a beast race wears cut from its own face (`beard_full_khajiit`, `brows_khajiit`). */
+const FACE_HAIR = /^(beard_|brows$)/;
 
 /** The bare body a figure stacks in `anim`: a beast race's own where the body draws it, helmed under a shaded face. */
 function bodyLayer(figure: Figure, anim: string, drawn: ForgeBody['layers']): { layer: string; beast: string | null } {

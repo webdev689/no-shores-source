@@ -25,17 +25,7 @@ import {
   markHelm,
 } from './accountAsk.ts';
 import { tapStanding } from './tap.ts';
-import {
-  BEARDS,
-  BROWS,
-  HAIR_COLOURS,
-  type Look,
-  hairStylesOf,
-  withBody,
-  withHair,
-  withRace,
-  withTone,
-} from './look.ts';
+import { BEARDS, HAIR_COLOURS, type Look, hairStylesOf, withBody, withHair, withRace, withTone } from './look.ts';
 
 export type { AccountOutcome };
 
@@ -469,9 +459,9 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
 }
 
 /**
- * The second step: the body, the race, a human's skin tone, the hair and the colour of it, a man's beard and the
- * brows, turning the figure, and Done. Every change
- * calls `changed` at once, so the figure at the helm is redressed as the player watches; `turn` turns the figure.
+ * The second step: the body, the race, a human's skin tone, the hair and the colour of it, a man's beard, turning the
+ * figure, and Done. Every change calls `changed` at once, so the figure at the helm is redressed as the player watches;
+ * `turn` turns the figure.
  */
 export function lookStep(
   stack: Stack,
@@ -544,9 +534,6 @@ export function lookStep(
           const beard = (chosen: string) => set(withHair(look, { ...hair, beard: chosen === 'none' ? null : chosen }));
           parts.push(choices(ui, 'Beard', beards, hair.beard ?? 'none', beard));
         }
-        parts.push(
-          choices(ui, 'Brows', BROWS.map(lookWords), hair.brows, (brows) => set(withHair(look, { ...hair, brows }))),
-        );
       }
       const turning = (id: string, said: string, key: string, step: -1 | 1): Node => {
         const made = press(ui, id, said, () => turn(step));
