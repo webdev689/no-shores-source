@@ -147,7 +147,8 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
   (`roomNames.ts`); the server lets it be entered only from the sea, the ship off that region (`arrival.ts`), and the
   room keeps the characters as any run does (`worker.ts`). A company member joins it from the Roster's Go to them,
   wherever they are, into the very run the member plays at the member's tier (`companyJoin.ts`); the Roster says where
-  they are ("Saltmere · Dungeon · Elite"). Leaving it returns to the sea.
+  they are ("Saltmere · Dungeon · Elite"). Leaving it returns to the ship, the island's tiles up where it waits off
+  the island ([[Game]], "The flow").
 
 ## Runs and companies
 
@@ -209,8 +210,9 @@ Claude's, recorded in [[The Playlist and Its Dungeons as Claude Shapes Them]].
   or launched; the Abyss Dungeon of the week is launched only, never matched, each the week's own dungeon, which the
   room checks. Offline, where nothing is kept, the page draws a playlist's Launch.
 - **Going and coming back.** A run found or launched is gone into from the sea or over the island's side, through a
-  voyage's veil; out of it by its door, its portal or a wipe, the player is back on the sea where the ship lies,
-  beside the port it was launched from, as a sea island's dungeon leaves back to the sea. The rooms take a player
+  voyage's veil; out of it by its door, its portal or a wipe, the player is back aboard where the ship lies, beside
+  the port it was launched from, the island's tiles up where it waits off the island ([[Game]], "The flow"); a sea
+  island's dungeon leaves back to the sea. The rooms take a player
   into a playlist's run, or the week's run the Playlist names `--sea`, from the sea alone, and out of it only back to
   the sea ([[Server]], "Where a character comes from"). The week's run takes one only with their ship docked at a
   port, whichever way they come, a companion's join too, and says "Dock at a port to enter the dungeon of the week."

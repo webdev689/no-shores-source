@@ -150,11 +150,12 @@ activities' word (`startActivities`: a gate that shut, a company that fell); eac
 | From | Happening | To |
 |---|---|---|
 | Arriving | The ground round the spawn is in | On foot in Overlook's social space |
-| On foot | The leave held (N, or the pad's View held, 1.5 s; [[Interface]], "The leave held") | The room's word first: refused while fallen or within 10 s of a foe's blow, said in a toast (`toShip.ts`, [[The Audit's Leftovers Are Fixed as Claude Suggested]]), and no yes while the room joins again or has not sent the gear (a room lost for good is played on alone, and the page goes); else the veil, "Returning to your ship", then at sea |
+| On foot | The leave held (N, or the pad's View held, 1.5 s; [[Interface]], "The leave held") | The room's word first: refused while fallen or within 10 s of a foe's blow, said in a toast (`toShip.ts`, [[The Audit's Leftovers Are Fixed as Claude Suggested]]), and no yes while the room joins again or has not sent the gear (a room lost for good is played on alone, and the page goes); else the veil, "Returning to your ship", then over the island, its tiles up, where the ship waits within reach of a landing on that island's coast (as L would offer one; never a sea island, which has no tiles), else at sea |
 | On foot, or behind the veil to land | The room's gate shuts to the character, or it came by no way that leads there | The veil, the room's reason and "Returning to your ship", then at sea |
 | At sea | A click on a port's icon or its island, or L off a coast, then the confirmation's yes, once the ship lies within reach | Over the island, its tiles up |
 | Over the island | A tile clicked, or Enter on the tile lit ([[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]]) | The veil, "Landing at" the node, then on foot there; an Elite Dungeon's card; or the Playlist |
 | Over the island | Escape, or the island's tile's Back | At sea |
+| In a run gone into from the sea | Out by its door, its portal or a wipe | The veil, "Leaving" the run, then over the island, its tiles up, where the ship waits within reach of a landing on that island; else, or off a sea island, at sea |
 | On foot in a patrol | E at an entrance's door, offered as "Enter" and the dungeon's name | The veil, "Entering" the dungeon, then on foot at its way in |
 | In a dungeon | E at its exit door, offered as "Leave" | The veil, "Leaving" the dungeon, then before its entrance's door, facing out |
 | On foot | E in a gate's basin, or at an instance's way in | The veil, "Entering" the instance or "Returning to" the patrol area, then on foot at the other's way in or gate ([[Layouts]], "Gates") |
@@ -743,14 +744,17 @@ across; every place taken, the anchorage. Once the ship lies at rest within 30 m
 and the view has flown up over the island (the landing kept and tried each frame until it does), the landing is made,
 and the ship lies docked there.
 
-Leaving undocks it. Back at sea (back aboard, or back to the sea from the island's tiles), once the room has placed
-the ship (its settled word on the ship lying within 2 m of where the page has it, after any `MOORED` word has been
-taken) and the player has the helm with nothing else holding them, a ship lying within 30 m of its berth sails out at
-×60 straight to the berth's offing (a port's roadstead, 600 m off a coast, a sea island's offing), seen pulling away,
-and is the player's to sail from there. A course the player sets first, or the room placing the ship away from its
-berth, leaves it as it is; either way it is docked no more. Back at sea from a patrol zone's own land (at any tier;
-never its dungeon, a run, a Breach's gate copy, an Elite Dungeon or a run started at sea), however it was come to,
-with the ship off another region of the zone's island (the region of that island whose
+Back aboard from a place on the island, or out of a run gone into from the sea, with the ship within reach of a
+landing on that island, the view stands over the island again, its tiles up, as the veil lifts
+([[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]); the ship lies
+where it was, docked still. Back at sea (back aboard, or back to the sea from the island's tiles) it undocks: once
+the room has placed the ship (its settled word on the ship lying within 2 m of where the page has it, after any
+`MOORED` word has been taken) and the player has the helm with nothing else holding them, a ship lying within 30 m of
+its berth sails out at ×60 straight to the berth's offing (a port's roadstead, 600 m off a coast, a sea island's
+offing), seen pulling away, and is the player's to sail from there. A course the player sets first, or the room placing
+the ship away from its berth, leaves it as it is; either way it is docked no more. Back at sea from a patrol zone's own
+land (at any tier; never its dungeon, a run, a Breach's gate copy, an Elite Dungeon or a run started at sea), however it
+was come to, with the ship off another region of the zone's island (the region of that island whose
 centre is nearest the ship; [[World Map]], "Regions"), the ship lies at the zone's region's anchorage, 3 km off its
 coast, facing as it did, and the view stands over it there (`regionLeft.ts`); the room places it there too
 ([[Server]], "The sea"), and the player sails from there, in reach to land on that zone again. From a zone of the

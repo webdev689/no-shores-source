@@ -68,6 +68,9 @@ export function next(flow: Flow, happening: Happening): Flow {
       if (flow.mode !== 'foot') return flow;
       return { mode: 'loading', words: 'Returning to your ship', then: { mode: 'sea' } };
     case 'view-landings':
+      // From the helm, or behind the veil back aboard from a place on the island, its tiles up as the veil lifts.
+      if (flow.mode === 'loading' && flow.then.mode === 'sea')
+        return { ...flow, then: { mode: 'landing', chosen: null } };
       return flow.mode === 'sea' ? { mode: 'landing', chosen: null } : flow;
     case 'choose':
       return flow.mode === 'landing' ? { ...flow, chosen: happening.node } : flow;
