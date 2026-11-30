@@ -1,5 +1,5 @@
 ---
-id: 408
+id: 422
 title: "The Bash guard refuses every gh read of CI and points to the GitHub MCP tools, which this organization has retired"
 status: open
 type: friction
