@@ -106,9 +106,14 @@ fn a_guild_bounty_that_asks_for_gathers_lets_a_full_stock_gather_and_is_sent_as_
     assert!(room.guild_player(player, Some(seen)));
     assert!(room.full_of(player).is_empty(), "the guild's bounty asks");
     // Within the room's pace for sending gear, and with nothing else changing it.
-    let sent = (0..700).any(|_| {
-        room.tick();
-        room.take_gear_change(player)
-    });
-    assert!(sent, "sent again as the guild is told");
+    let sent = |room: &mut Room| {
+        (0..700).any(|_| {
+            room.tick();
+            room.take_gear_change(player)
+        })
+    };
+    assert!(sent(&mut room), "sent again as the guild is told");
+    let again = GuildSeen { id: "salt".to_owned(), standing: Standing::default(), boons: Boons::default() };
+    assert!(room.guild_player(player, Some(again)));
+    assert!(!sent(&mut room), "told again each half minute, the same guild sends nothing");
 }
