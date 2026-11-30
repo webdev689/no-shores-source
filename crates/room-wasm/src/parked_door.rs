@@ -64,7 +64,7 @@ struct ParkedWord {
 }
 
 /// A ship's dresses as a word carries them: its five, or the four a room built before the guns took a finish writes,
-/// its guns then as built, so the rooms of a deploy's two builds still hear each other's parked ships.
+/// its guns then as built, so a room of this build still hears one of the build before while a deploy runs both.
 fn dresses<'de, Words: Deserializer<'de>>(words: Words) -> Result<[u16; 5], Words::Error> {
     let told = Vec::<u16>::deserialize(words)?;
     let [.., built] = gear::ship::fleet::Dress::default().numbers();

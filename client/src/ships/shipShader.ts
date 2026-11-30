@@ -219,7 +219,8 @@ fn fragment_main(drawn: Drawn, @builtin(front_facing) facing: bool) -> @location
     // A picture holds two cloths side by side, so the second half of each is every other cloth.
     let other = place.ink.w > 0.0 && fract(drawn.uv.x) >= 0.5;
     colour = select(place.canvas.rgb, place.ink.rgb, other) * clamp(grain / SAIL_LIGHT, 0.75, 1.15);
-  } else if (drawn.part == IRON_PART && place.iron.w > 0.0 && !glass) {
+  } else if (drawn.part == IRON_PART && place.iron.w > 0.0 && drawn.shell < 0.5) {
+    // Its guns and fittings take the finish; glass, and iron set flush in its side (a lower port's pane), keep theirs.
     colour = place.iron.rgb * clamp(grain / IRON_LIGHT, 0.6, 1.4);
   }
   // The land's light: the sky's, what the water throws back onto its sides, the key light where the shadows and the

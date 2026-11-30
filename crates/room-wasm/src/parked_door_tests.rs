@@ -155,6 +155,19 @@ fn an_islands_room_sends_everyone_every_ship_parked_at_it_their_own_too_whole_an
 }
 
 #[test]
+fn an_islands_room_hears_a_seas_answer_of_four_dresses_from_the_build_before_and_refuses_three() {
+    let word = r#"{"seed":"41","climate":"desert","at":[700000,300000],"guards":0,"levels":null}"#;
+    assert!(isle_door::open_island(word.as_bytes()));
+    let ship = |dress: &str| {
+        format!(
+            r#"{{"ships":[{{"account":"ann","number":7,"x":700100.0,"y":300200.0,"heading":1.5,"hull":1,"dress":{dress},"name":[5,6],"emblem":7}}],"taken":[]}}"#
+        )
+    };
+    assert!(land_parked(ship("[1,2,3,4]").as_bytes()), "four, its guns as built");
+    assert!(!land_parked(ship("[1,2,3]").as_bytes()), "three is no answer");
+}
+
+#[test]
 fn an_islands_room_sends_everyone_the_traffic_ships_its_seas_have_taken_off_their_routes_in_every_snapshot() {
     let word = r#"{"seed":"41","climate":"desert","at":[700000,300000],"guards":0,"levels":null}"#;
     assert!(isle_door::open_island(word.as_bytes()));
