@@ -1,5 +1,5 @@
 ---
-id: 395
+id: 400
 title: "Merging main into a feature branch to fix CI pulls main's asset paths and trips the publish guard"
 status: open
 type: friction
