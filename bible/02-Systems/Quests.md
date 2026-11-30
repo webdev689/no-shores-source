@@ -71,7 +71,7 @@ code:
   - crates/gear/src/atheric_bounty.rs#Bounty
   - crates/gear/src/atheric_bounty.rs#finds_at
   - crates/gear/src/atheric_bounty.rs#take_found
-  - crates/gear/src/atheric_bounty.rs#speak_to_quests
+  - crates/gear/src/atheric_bounty.rs#take_quest
   - crates/gear/src/atheric_bounty.rs#toward_bounties
   - crates/gear/src/atheric_bounty.rs#finish_quest
   - crates/gear/src/atheric_bounty.rs#merge
@@ -538,8 +538,9 @@ finished for good (`finish_quest`).
 
 - **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
   character of its level who holds the quest not and has not finished it, held from its first step as it is found;
-  a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by speaking with that
-  keeper at their counter at the quest's level (ask 64, as a road's talk is). **Hidden**: a mission finishes it with
+  a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on that keeper's
+  screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask 64 counts only a
+  held quest's talk and bring). **Hidden**: a mission finishes it with
   `finish_quest`, the one call; it has no steps.
 - **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
   patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a

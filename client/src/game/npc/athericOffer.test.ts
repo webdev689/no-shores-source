@@ -46,7 +46,7 @@ function screenOf(kind: 'armorsmith' | 'mage', level: number, held: GearState['a
   return { ui, asked, frame, said: () => wordsIn(page) };
 }
 
-test('the Armorsmith offers the Reefwall from level 22, its words and every step to come, and Take is a word with her', () => {
+test('the Armorsmith offers the Reefwall from level 22, its words and every step to come, and Take asks for it (ask 105)', () => {
   const low = screenOf('armorsmith', 21);
   assert.ok(!low.said().includes('THE REEFWALL'), 'not before its level');
   const { ui, asked, frame, said } = screenOf('armorsmith', 22);
@@ -64,7 +64,7 @@ test('the Armorsmith offers the Reefwall from level 22, its words and every step
     { kind: 'down', x, y, button: 0 },
     { kind: 'up', x, y, button: 0 },
   ]);
-  assert.deepEqual(asked, [{ kind: ASKS.speakWith, column: COUNTERS['armorsmith'] }]);
+  assert.deepEqual(asked, [{ kind: ASKS.takeQuest, column: COUNTERS['armorsmith'] }]);
 });
 
 test('the Mage offers Deepwatch from level 24; held or finished, neither keeper offers again', () => {

@@ -112,6 +112,8 @@ pub const WEAR_TITLE: u8 = 101;
 pub const WHISTLE: u8 = 102;
 /// An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere.
 pub const TAKE_OUT: u8 = 104;
+/// The Atheric quest a keeper offers taken (`column`: the keeper's number, as `SPEAK`'s): at their counter.
+pub const TAKE_QUEST: u8 = 105;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -220,6 +222,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TAKE_OUT => Asked::Gear(Ask::TakeOut { named: gear::compendium::named_number(ask.named()?)? }),
         SPEAK => Asked::Gear(Ask::Speak { keeper: column }),
         ACQUIRE => Asked::Gear(Ask::Acquire { keeper: column }),
+        TAKE_QUEST => Asked::Gear(Ask::TakeQuest { keeper: column }),
         CHOOSE_FRAGMENT => Asked::Gear(Ask::ChooseFragment { art: column, fragment: node }),
         USE_POINT => Asked::UsePoint { point: column },
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
@@ -320,6 +323,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             }
             Ask::Speak { keeper } => args = messages::AskArgs { kind: SPEAK, column: keeper, ..args },
             Ask::Acquire { keeper } => args = messages::AskArgs { kind: ACQUIRE, column: keeper, ..args },
+            Ask::TakeQuest { keeper } => args = messages::AskArgs { kind: TAKE_QUEST, column: keeper, ..args },
             Ask::ChooseFragment { art, fragment } => {
                 args = messages::AskArgs { kind: CHOOSE_FRAGMENT, column: art, node: fragment, ..args };
             }

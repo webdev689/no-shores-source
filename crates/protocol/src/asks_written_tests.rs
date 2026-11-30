@@ -36,6 +36,7 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("WEAR_TITLE", gear_wire::WEAR_TITLE),
         ("WHISTLE", gear_wire::WHISTLE),
         ("TAKE_OUT", gear_wire::TAKE_OUT),
+        ("TAKE_QUEST", gear_wire::TAKE_QUEST),
     ];
     let listed: Vec<String> = asks.iter().map(|(name, number)| format!("\"{name}\":{number}")).collect();
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");

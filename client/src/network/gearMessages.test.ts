@@ -468,6 +468,7 @@ test("the roads' asks carry the numbers the protocol reads them by, with the kee
   assert.equal(ASKS.acquire, number('ACQUIRE'));
   assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
   assert.equal(ASKS.takeOut, number('TAKE_OUT'), 'an Atheric taken back out of the Compendium');
+  assert.equal(ASKS.takeQuest, number('TAKE_QUEST'), 'an Atheric quest taken from its keeper');
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),
