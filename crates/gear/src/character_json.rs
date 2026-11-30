@@ -1,7 +1,7 @@
 //! A character as it is kept between sessions: written with what others see of it, and read back made whole.
 
 use crate::catalogue::catalogue;
-use crate::character::{AUREM_MOST, At, Character, SHIP_WHOLE, STOCK_MOST};
+use crate::character::{AUREM_MOST, At, Character, SHAPES_MOST, SHIP_WHOLE, STOCK_MOST};
 
 impl Character {
     /// The character as it is kept between sessions, with what others see of it (`shown.rs`) beside it, which reading
@@ -92,7 +92,7 @@ impl Character {
         character.allegiance = std::mem::take(&mut character.allegiance).kept();
         character.dress_kept();
         character.quests = std::mem::take(&mut character.quests).kept();
-        character.materials.shapes = character.materials.shapes.min(STOCK_MOST);
+        character.materials.shapes = character.materials.shapes.min(SHAPES_MOST);
         let mut seen = std::collections::BTreeSet::new();
         character.lore.retain(|key| seen.insert(key.clone()));
         character.horses_from_coats();

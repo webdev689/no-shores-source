@@ -22,6 +22,8 @@ pub const VAULT_MOST: usize = 20;
 pub const AUREM_MOST: u32 = 50_000;
 /// The most of any other material held.
 pub const STOCK_MOST: u16 = 999;
+/// The most Shapes held: a currency, as Aurem is, not a material.
+pub const SHAPES_MOST: u16 = 200;
 /// The XP past level 20 that grows a Fruit of Dagon.
 pub const FRUIT_XP: u64 = 20_000;
 

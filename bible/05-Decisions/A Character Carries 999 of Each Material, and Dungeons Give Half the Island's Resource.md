@@ -29,7 +29,7 @@ Links: [[Gear]], [[Dungeons]], [[Outposts]],
 
 | Call | Chosen | Why |
 |---|---|---|
-| Which materials | Every stock the game lists as a material: weapon and armour fragments and Essence, each island's resource, the ship's timber, canvas, iron and heartwood, Shapes and the Fruit of Dagon | The Compendium's Materials tab lists them all as materials, and one most held them all |
+| Which materials | Every stock the Compendium lists as a material: weapon and armour fragments and Essence, the Fruit of Dagon, each island's resource, and the ship's timber, canvas, iron and heartwood; Shapes stay at 200 | The Compendium lists Shapes as a currency beside Aurem, whose most is its own |
 | Half, in a chest | A dungeon's chest 1 to 3 (it was 3 to 5), a vault's 2 or 3 (4 to 6), each count as likely | Half of each on average, 2 and 2.5 |
 | Half, in a container | A container searched in a dungeon holds one of the resource one time in four (one in two) | Half on average; a patrol's search is unchanged |
 | What is left as it was | A patrol zone's chests and searches, nodes, public events' chests and the passages' hauls | The owner named dungeons |

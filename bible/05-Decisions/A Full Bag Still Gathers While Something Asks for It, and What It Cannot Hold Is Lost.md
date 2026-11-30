@@ -31,4 +31,4 @@ Links: [[Gear]], [[Quests]], [[Activities]].
 | A quest's goal | A gather goal asks for the resource it names, or for any where it names none | As the goal counts ([[The Brineglass Step Counts Brineglass Alone]]) |
 | In a dive | The haul's stock is the one that is full, as it is the one a gather fills | As before |
 | On the page | A node is offered and marked exactly when the room would take it: the room sends which resources are full | The prompt never promises what the room refuses |
-| A vein in the passages | Its deal's bounty is not read as asking, so a full haul refuses a vein's nodes | A haul of 200 of one resource in one dive is rare |
+| A vein in the passages | Its deal's bounty is not read as asking, so a full haul refuses a vein's nodes | A haul full of one resource in one dive is rare |
