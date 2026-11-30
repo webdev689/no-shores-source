@@ -250,6 +250,43 @@ pub fn traced(field: &Field, cells: &[bool], walked: &[[f64; 2]]) -> Vec<[f64; 2
     }
 }
 
+/// What a section walks round: its walked points, from what a body walks and fights in (`walked_lines`).
+pub(crate) struct Walked<'a> {
+    pub paths: &'a [crate::paths::Path],
+    pub runs: &'a [crate::runs::Run],
+    pub climbs: &'a [[f64; 7]],
+    pub ledges: &'a [crate::ledges::Ledge],
+    pub caverns: &'a [crate::caverns::Cavern],
+}
+
+/// A layout's section, its ring traced on `field` round the land its `carved` floor, its bridges and what a body walks
+/// and fights in make walkable, and none of the rock beside a run on the rock's top; `anchor` is in its piece.
+pub(crate) fn section(
+    field: &Field,
+    carved: &land::sculpts::Sculpts,
+    walked: &Walked,
+    anchor: [f64; 2],
+    bridges: &[[f64; 5]],
+) -> Vec<[f64; 2]> {
+    let points = self::walked(&walked_lines(walked.paths, walked.runs, walked.climbs, walked.ledges, walked.caverns));
+    let tops: Vec<[f64; 7]> = walked
+        .runs
+        .iter()
+        .filter(|run| crate::runs::on_top(run.kind))
+        .flat_map(|run| crate::runs::capsules(run, crate::runs::half_of(run.kind)))
+        .collect();
+    let top_distance = |x: f64, y: f64| {
+        tops.iter()
+            .map(|capsule| {
+                crate::paths::off_line([x, y], [capsule[0], capsule[1]], [capsule[2], capsule[3]]) - capsule[4]
+            })
+            .fold(f64::INFINITY, f64::min)
+    };
+    let floor_distance = |x: f64, y: f64| carved.floor_distance(x, y);
+    let cells = section_cells(field, &floor_distance, &top_distance, anchor, bridges, &points);
+    traced(field, &cells, &points)
+}
+
 /// A ring of cell corners simplified (each pinned corner where the ring turns kept) and its corners cut, so it reads
 /// as land, to the half metre.
 fn smoothed(world: &[[f64; 2]], pinned: &[bool]) -> Vec<[f64; 2]> {
