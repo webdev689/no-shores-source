@@ -300,7 +300,7 @@ const DRAWN: Readonly<Record<Emblem, (pen: Pen) => void>> = {
   dungeon: door,
 };
 
-/** How opaque the emblem stands at its head and at its foot. */
+/** How opaque the emblem stands at its head and at its foot; its lights stand as at its head throughout. */
 const OPACITY = { head: 0.72, foot: 0.22 } as const;
 
 /** Each ink read as a number once, as a sheet holds few. */
@@ -381,7 +381,10 @@ export function emblemOn(
         }
       }
       if (!ink) continue;
-      const fade = OPACITY.head + (OPACITY.foot - OPACITY.head) * Math.min(1, Math.max(0, (row - top) / side));
+      // Its lights (fire, a gem, a chevron, a pennant) burn at its strongest wherever they stand.
+      const lights = here === FIRE || here === LIGHT;
+      const down = lights ? 0 : Math.min(1, Math.max(0, (row - top) / side));
+      const fade = OPACITY.head + (OPACITY.foot - OPACITY.head) * down;
       const under = sheet.cells[row * width + column] || outline;
       sheet.cells[row * width + column] = mix(under, ink, fade);
     }

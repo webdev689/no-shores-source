@@ -225,8 +225,8 @@ function entryTile(
   // The tile the keys or the pad focused is lit, as it is what Enter and A press; else the one under the pointer.
   const lights = state.keyed ? ui.focused(id) : ui.hovered(id);
   if (lights && !state.lit) acts.choose(entry.id);
-  // The week's Abyss Elite Dungeon wears the Abyss's tone, as its frame does.
-  const tier = entry.tier ?? (entry.abyss === true ? 2 : null);
+  // An Elite Dungeon wears the Elite's gold, the week's Abyss one the Abyss's violet, frame and emblem alike.
+  const tier = entry.tier ?? (entry.abyss === true ? 2 : entry.kind === 'dungeon' ? 1 : null);
   const tag = tagOf(entry.name, entry.levels, kindOf(entry));
   const details = [
     ...entry.glyphs.map((glyph) => glyph.says),

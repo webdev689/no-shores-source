@@ -1537,14 +1537,16 @@ words stand, dithered from 60% of its height to solid at 95%:
   where the ship lies, naming its region ("Docked at Overlook, on the Beacon Shore", "Ashore on the Weirlands"), and
   Back (Esc, or the pad's B while the pad is in use).
 - **Every place's** is its kind's emblem on a dark ground in its tier's tone (`islandEmblems.ts`): steel for Normal,
-  gold for Elite, violet for Abyss (the week's Abyss Elite Dungeon too), a duller bronze for a place of no tier, so it
+  gold for Elite and every Elite Dungeon, violet for Abyss (the week's Abyss Elite Dungeon too), a duller bronze for a
+  place of no tier, so it
   never passes for the Elite's gold. The ground fades darker to its foot and its corners, light gathers behind the
   emblem, two rings are engraved round it at 48% of the emblem's side (a bright dotted inner one; an outer one cut as a
   dark groove with a lit lip a texel outside it, ticked every 10°, longer every 30°, a diamond at each quarter, the top
   one under the frame's jewel), and a few motes are scattered over it, seeded by the place. The emblem is drawn at the
   sheet's own texels, its side 82% of the tile's height, its middle a little above the tile's: shapes shaded as metal in
   the tier's tone, lit from the top left, with a bevel at each edge, a dithered face and an outline, laid over the
-  ground 72% opaque at its head fading to 22% at its foot, under the words. The port bears an anchor (a click lands in
+  ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (fire, a gem, a chevron, a
+  pennant) 72% wherever they stand. The port bears an anchor (a click lands in
   its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
   Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
   an Elite Dungeon a stone door under a chevron between two braziers, their fire in its own colours (a click opens its
@@ -1575,13 +1577,14 @@ it out: its name, its line, every glyph's meaning and its details. Each tile sta
 (`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at
 each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a
 point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger
-hairline at rest (steel for Normal, gold for Elite, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
-darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
-its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
-the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
-focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
-rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
-lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
+hairline at rest (steel for Normal, gold for Elite and every Elite Dungeon, violet for Abyss, the week's Abyss Elite
+Dungeon too), any other its darker brass. The tile the keys or the pad have focused is lit, else the one under the
+pointer, else the first place's: its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its
+chevron is bright. Over the tiles the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk
+them, and Enter or A presses the one focused, the game's own Enter then yielding to it; with none focused, Enter does
+what the lit tile does. A tile still rising takes no click. A shut tile's name is dim and a click on it does nothing. A
+landing chooses its node before it lands, as the flow lands only at the node chosen. A desolate city's social space is
+listed nowhere.
 
 A patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles' place as the Outposts tile opens
 its sites (`landingsNode` in `landingZones.ts`): a panel 104 px down, its name in brass and "Choose where to land", the

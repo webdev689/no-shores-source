@@ -422,7 +422,7 @@ test("each place's tile is its kind's emblem on its tier's ground, the island's 
   const entries = entriesOf(panelOf({ ...FACTS, gates: OPEN }));
   assert.deepEqual([...new Set(entries.map((entry) => entry.kind))].sort(), Object.keys(emblems).sort());
   for (const entry of entries) {
-    const tier = entry.tier ?? (entry.abyss === true ? 2 : '-');
+    const tier = entry.tier ?? (entry.abyss === true ? 2 : entry.kind === 'dungeon' ? 1 : '-');
     const emblem = emblems[entry.kind as keyof typeof emblems];
     assert.ok(sceneOf(entry.id).startsWith(`island scene emblem ${emblem} ${tier} ${entry.id} `), entry.id);
   }
