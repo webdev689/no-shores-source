@@ -3,6 +3,7 @@
 // and every drawer share. The array itself is the city's (city/surfaces.ts).
 import { PALETTE_RGB } from './palette.ts';
 import { paintPicture, pictureSize, type Picture } from './picture.ts';
+import type { PictureUse } from './recipe.ts';
 
 /** A surface's middle grey: what a detail's mean is painted at, and so the factor 1 a shader reads it as. */
 export const DETAIL_MIDDLE = 128;
@@ -33,6 +34,12 @@ export const asDetail = (rgba: Uint8Array, kind: DetailKind = 'colour'): void =>
 /** Lifts a faint picture in place to DETAIL_CONTRAST about each channel's own mean, its colour kept: a prop's grass
  *  or timber painted too even to read. A picture of more contrast is left as it is. */
 export const liftFaint = (rgba: Uint8Array): void => aboutMeans(rgba, false);
+
+/** Whether a picture painted for `uses` is lifted where faint (`liftFaint`): one asked to be (`lift`, a city's
+ *  solids' timber, a layer of its own) or one only props wear. One a building's walls, roof, floors or doors wear too
+ *  stays as painted, for them as for the props. */
+export const liftsFaint = (uses: readonly PictureUse[], lift = false): boolean =>
+  lift || (uses.includes('prop') && uses.every((use) => use === 'prop' || use === 'cloth'));
 
 /** Each channel's texels about its mean, lifted to DETAIL_CONTRAST (or laid at `exactly`), laid about DETAIL_MIDDLE
  *  (`toMiddle`) or about the mean itself. */
@@ -101,11 +108,19 @@ export const SURFACE_TEXELS_PER_METRE = 40;
  *  strands a few millimetres, wax's drips, clay's rings and gilt's hammer marks the size of a candle or a pot. */
 const FINER: Readonly<Partial<Record<SurfaceName, number>>> = { weave: 4, rope: 4, wax: 2, clay: 2, gilt: 2 };
 
+/** Texels a metre a surface is laid at wherever it is worn. */
+export const surfaceTexelsPerMetre = (name: SurfaceName): number => SURFACE_TEXELS_PER_METRE * (FINER[name] ?? 1);
+
+/** A surface's picture across and down, texels. */
+const sizeOf = (name: SurfaceName): { readonly width: number; readonly height: number } => {
+  const [archive, record] = SURFACES[name];
+  return pictureSize(archive, record) ?? { width: 64, height: 64 };
+};
+
 /** A surface's picture across and down, metres, as a forged prop wears its pictures. */
 const metresOf = (name: SurfaceName): string => {
-  const [archive, record] = SURFACES[name];
-  const size = pictureSize(archive, record) ?? { width: 64, height: 64 };
-  const perMetre = SURFACE_TEXELS_PER_METRE * (FINER[name] ?? 1);
+  const size = sizeOf(name);
+  const perMetre = surfaceTexelsPerMetre(name);
   return `vec2f(${(size.width / perMetre).toFixed(3)}, ${(size.height / perMetre).toFixed(3)})`;
 };
 
@@ -150,13 +165,28 @@ export function swatchSurface(archive: number, record: number): SurfaceName {
   return red >= green && green >= blue ? 'timber' : 'weave';
 }
 
+/** What a forged face's uv on a plain swatch is multiplied by, across and down: the forges lay it over the swatch's
+ *  own size at SURFACE_TEXELS_PER_METRE, and its surface's picture (`swatchPicture`) lies at that surface's own texels
+ *  a metre, as it does everywhere else. */
+export function swatchUvScale(archive: number, record: number): readonly [across: number, down: number] {
+  const surface = swatchSurface(archive, record);
+  const own = pictureSize(archive, record) ?? { width: 32, height: 32 };
+  const { width, height } = sizeOf(surface);
+  const perMetre = surfaceTexelsPerMetre(surface);
+  return [
+    (own.width * perMetre) / (width * SURFACE_TEXELS_PER_METRE),
+    (own.height * perMetre) / (height * SURFACE_TEXELS_PER_METRE),
+  ];
+}
+
 /** A forged prop's plain swatch painted as its surface (`swatchSurface`) in the swatch's own colour: its mean that
  *  colour, so the prop keeps its hue and gains its material. DFO's swatch itself is one colour throughout. */
 export function swatchPicture(archive: number, record: number): Picture | null {
-  const [surfaceArchive, surfaceRecord] = SURFACES[swatchSurface(archive, record)];
+  const surface = swatchSurface(archive, record);
+  const [surfaceArchive, surfaceRecord] = SURFACES[surface];
   const picture = paintPicture(surfaceArchive, surfaceRecord, 0, new Map());
   if (!picture) return null;
-  asDetail(picture.rgba);
+  asDetail(picture.rgba, detailOf(surface));
   const index = (archive === 1 ? 128 : 0) + record;
   for (let texel = 0; texel < picture.rgba.length; texel += 4)
     for (let channel = 0; channel < 3; channel++) {

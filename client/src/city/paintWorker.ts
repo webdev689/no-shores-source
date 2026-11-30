@@ -2,7 +2,7 @@
 import { paintPicture, type PictureUse } from '../textures/picture.ts';
 import { levelsOf, resampled, type LayerLevels } from './layerImage.ts';
 import { LAYER_SIZE } from './pictures.ts';
-import { asDetail, type DetailKind, liftFaint, swatchPicture } from '../textures/surfaceList.ts';
+import { asDetail, type DetailKind, liftFaint, liftsFaint, swatchPicture } from '../textures/surfaceList.ts';
 
 /** A picture to paint, for its layer. */
 export type PaintJob = {
@@ -42,7 +42,7 @@ scope.addEventListener('message', (event) => {
   if (picture && detail) asDetail(picture.rgba, detail);
   // A prop's picture painted too even to read (a mound's grass, a shelf's timber) is lifted, its colour kept; a
   // swatch is its surface already.
-  else if (picture && archive > 1 && (lift || named.has('prop'))) liftFaint(picture.rgba);
+  else if (picture && archive > 1 && liftsFaint(uses, lift)) liftFaint(picture.rgba);
   // A window's panes clear in its alpha, for an open building's to be seen through (pictures.ts CLEAR_GLASS).
   picture?.glass?.forEach((pane, texel) => pane && (picture.rgba[texel * 4 + 3] = 0));
   const levels = picture ? levelsOf(resampled(picture.rgba, picture.width, picture.height), LAYER_SIZE) : null;

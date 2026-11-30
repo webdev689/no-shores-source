@@ -119,11 +119,14 @@ where they meet; the plaster keeps its light alone too, laid quiet at a twentiet
 at. Every cloth's dye wears the one weave. What wears them, and where a mesh has no uv how each is laid, is in
 [[Modules]], [[Island Drawing]], [[Cities]] and [[Dungeons]]. A forged prop's plain swatch (archive 0 or 1, one palette
 colour) is painted by the city's workers as the surface its colour reads as, a brown as boards, a light grey as ashlar,
-a dark grey as iron and any other hue as the weave, in that colour (`swatchPicture`); `paintPicture` itself still paints
-DFO's swatch one colour throughout. A city's solids' timber (a stall, a crate) is a layer of its own, apart from the
-walls that wear the same picture, and lifted as a prop's is. A picture a forged prop wears that strays less than a fifth
-from its mean, as the ground's grass on a mound does, is lifted to a fifth about its own colour as the workers paint it
-(`liftFaint`).
+a dark grey as iron and any other hue as the weave, in that colour (`swatchPicture`), its detail made as that surface's
+is, so an ashlar swatch keeps its light alone; `paintPicture` itself still paints DFO's swatch one colour throughout. A
+face that wears a swatch has its uv scaled as a model's buffers are laid (`swatchUvScale`), so the surface lies at the
+texels a metre it lies at everywhere else. A city's solids' timber (a stall, a crate) is a layer of its own, apart from
+the walls that wear the same picture, and lifted as a prop's is. A picture only forged props wear that strays less than
+a fifth from its mean, as the ground's grass on a mound does, is lifted to a fifth about its own colour as the workers
+paint it (`liftFaint`, `liftsFaint`); one a building's walls, roof, floors or doors wear too stays as painted, for the
+props as for them.
 
 Daggerfall's archives 121 and 321 are arches, so No Shores files its own sets 1000 further on. The dressing is 1021 in
 the desert, 1121 in the mountains, 1321 in temperate lands and 1421 in the swamp, and `climateArchive` turns it as it

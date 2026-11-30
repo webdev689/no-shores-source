@@ -24,7 +24,7 @@ const FINISHES: readonly FinishOptions[] = [
 
 /** A record of the props' surfaces: 0 iron, 1 bone, 2 weave, 3 wax, 4 clay, 5 bark, 6 lime plaster, 7 dressed stone. */
 export function paintSurface(ctx: RecipeContext): Job {
-  const mats = kitMats('ivory', 'roofTile', 'bark', 'adobe', 'plasterWhite');
+  const mats = kitMats('iron', 'stone', 'ivory', 'bark', 'adobe', 'plasterWhite');
   const surf = new Surface(ctx.width, ctx.height);
   const { record, seed } = ctx;
   if (record === 0) iron(surf, mats, seed);
@@ -163,8 +163,8 @@ function clay(surf: Surface, mats: Materials, seed: number): void {
   cracks(surf, { seed: seed + 4, count: 3 });
 }
 
-/** The bark's furrows: one a 9 texels across, so they meet the picture's edges. */
-const FURROW = 9;
+/** The bark's furrows: one every 8 texels, eight across the picture, so the last ridge meets its edge whole. */
+const FURROW = 8;
 
 /** Bark: thick ridges running up the trunk, split by dark furrows that wander and fork, flaked across the ridges. */
 function bark(surf: Surface, mats: Materials, seed: number): void {

@@ -20,10 +20,10 @@ import {
   packUrl,
   PARTS,
   roleOf,
-  sizeOf,
 } from './isleModules.ts';
 import { INSTANCE_FLOATS, ISLE_FLOATS, partColours, PARTS_FLOAT, type Pipelines, pipelinesOf } from './isleShader.ts';
 import { gridOf, type IsleGrid, type IslePlacement, type IsleShown } from './islePlan.ts';
+import { isleBox } from './islePlaced.ts';
 import { emberBox, isleLights } from './isleLights.ts';
 import { standIn } from '../standIns.ts';
 
@@ -42,52 +42,6 @@ export const FARTHEST_M = 20_000;
 const MIDDLE_ROLES: ReadonlySet<string> = new Set(['tree', 'cliff', 'stack']);
 /** The modules that grow: the game hands them to the land's plants to draw instead (`leaves`). */
 export const GROWTH_ROLES: ReadonlySet<string> = new Set(['tree', 'shrub', 'grass']);
-
-/** A module's turn and scale on the island, as the shader does it: its point turned clockwise from north (x east,
- *  y south: x' = x cos t - y sin t, y' = x sin t + y cos t), scaled, its height lifted again, then stood at its place.
- *  What `isle::dressing::blocks` does to a solid's middle. */
-export function placedPoint(
-  [x, y, z]: readonly [number, number, number],
-  [, atX, atY, atZ, turn, scale, lift]: IslePlacement,
-): [number, number, number] {
-  const [sine, cosine] = [Math.sin(turn), Math.cos(turn)];
-  return [atX + (x * cosine - y * sine) * scale, atY + (x * sine + y * cosine) * scale, atZ + z * scale * lift];
-}
-
-/** How far below its foot a module's skirt reaches, a share of its height's scale (Island Modules' 0.8 m). */
-const SKIRT_M = 0.8;
-
-/** The box round everything an island draws, in its own frame (west, north, low, then east, south, high): its whole
- *  ground and every module placed on it, each its contract's size about its place, however it is turned. Made once
- *  an island, for every view that culls it. */
-export function isleBox(
-  grid: IsleGrid,
-  placements: readonly IslePlacement[],
-): [number, number, number, number, number, number] {
-  const box = [
-    grid.west,
-    grid.north,
-    Infinity,
-    grid.west + grid.columns * grid.cell,
-    grid.north + grid.rows * grid.cell,
-    -Infinity,
-  ];
-  for (const height of grid.heights)
-    if (Number.isFinite(height)) [box[2], box[5]] = [Math.min(box[2] ?? 0, height), Math.max(box[5] ?? 0, height)];
-  for (const [module, x, y, z, , scale, lift] of placements) {
-    const [width = 0, depth = 0, height = 0] = sizeOf(module) ?? [];
-    const reach = (Math.hypot(width, depth) / 2) * scale;
-    const [foot, top] = [z - SKIRT_M * scale * lift, z + height * scale * lift];
-    box[0] = Math.min(box[0] ?? 0, x - reach);
-    box[1] = Math.min(box[1] ?? 0, y - reach);
-    box[2] = Math.min(box[2] ?? 0, foot, top);
-    box[3] = Math.max(box[3] ?? 0, x + reach);
-    box[4] = Math.max(box[4] ?? 0, y + reach);
-    box[5] = Math.max(box[5] ?? 0, foot, top);
-  }
-  if (box[2] === Infinity) [box[2], box[5]] = [0, 0];
-  return [box[0] ?? 0, box[1] ?? 0, box[2] ?? 0, box[3] ?? 0, box[4] ?? 0, box[5] ?? 0];
-}
 
 /** One module's every placement on an island: its run in the island's instances. */
 interface Run {
@@ -188,6 +142,8 @@ function plainTiles(gpu: Gpu): GroundTiles {
 export interface Surfaces {
   readonly view: GPUTextureView;
   readonly sampler: GPUSampler;
+  /** Whether they are still painting. */
+  painting(): boolean;
 }
 
 /** A climate's ground tiles (`TILE_LAYERS`' pictures, in that order, in one array), as the game paints the land's,
@@ -286,19 +242,20 @@ export class IslesView {
     for (const kit of new Set(next.flatMap((drawn) => drawn.kits))) this.ask(kit);
   }
 
-  /** Fetches the kits `isle` is drawn with and paints its climate's ground tiles before it is shown, so a place gone to
-   *  has them by the time it is shown (the kits go on the GPU as it is drawn): resolves once each has come or failed,
-   *  never failing. */
+  /** Fetches the kits `isle` is drawn with and paints its climate's ground tiles and the props' surfaces before it is
+   *  shown, so a place gone to has them by the time it is shown (the kits go on the GPU as it is drawn): resolves once
+   *  each has come or failed, never failing. */
   async warm(isle: IsleShown): Promise<void> {
     const biome = kitOfClimate(isle.climate);
     const { runs } = instancesOf(isle.plan.placements, this.leaves);
     const kits = new Set([...(biome ? [biome] : []), ...runs.map((run) => run.kit)]);
     const urls = [...kits].map((kit) => [kit, packUrl(kit, this.manifest, this.prefix)] as const);
     const tiles = this.tilesOf(isle.climate);
-    // Its climate's ground tiles painted too, waiting no longer than TILES_WAIT_MS.
+    // Its climate's ground tiles and the modules' surfaces painted too, waiting no longer than TILES_WAIT_MS.
     const painted = async () => {
       const until = performance.now() + TILES_WAIT_MS;
-      while (tiles.painting() && performance.now() < until) await new Promise((wake) => setTimeout(wake, 50));
+      while ((tiles.painting() || this.surfaces.painting()) && performance.now() < until)
+        await new Promise((wake) => setTimeout(wake, 50));
     };
     await Promise.all([...urls.map(([kit, url]) => url && loadKitPack(kit, url)), painted()]);
   }
@@ -365,6 +322,7 @@ export class IslesView {
       else if (distance < MIDDLE_M) frame.middle++;
       else frame.far++;
       if (drawn.tiles.painting()) standIn('ground pictures');
+      if (this.surfaces.painting()) standIn('surfaces');
       pass.setPipeline(ground);
       pass.setBindGroup(0, drawn.group);
       pass.setBindGroup(1, shadow.receiverGroup(ground));

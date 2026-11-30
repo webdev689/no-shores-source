@@ -116,10 +116,9 @@ export const BLOOD: Colour = [0.24, 0.03, 0.025];
 export const BONE: Colour = [0.72, 0.68, 0.58];
 export const SHROUD: Colour = [0.32, 0.28, 0.22];
 export const EYES_GLOW: Colour = [1.1, 0.55, 0.12];
-/** A cracked wall's cracks, deep in shadow, and the dust it falls in; and the hidden vault's chest's silver, lit as a
- *  surface with a pale sheen of its own, so it reads past gold by any style's torchlight. */
+/** A cracked wall's cracks, deep in shadow; and the hidden vault's chest's silver, lit as a surface with a pale sheen
+ *  of its own, so it reads past gold by any style's torchlight. */
 export const SOOT: Colour = [0.03, 0.026, 0.022];
-export const DUST: Colour = [0.56, 0.53, 0.48];
 export const SILVER: Colour = [0.78, 0.84, 0.92];
 /** A pot's fired clay, lit as a surface. */
 export const CLAY: Colour = [0.6, 0.36, 0.22];
@@ -286,7 +285,6 @@ const BONE = ${vector(BONE)};
 const SHROUD = ${vector(SHROUD)};
 const EYES_GLOW = ${vector(EYES_GLOW)};
 const SOOT = ${vector(SOOT)};
-const DUST = ${vector(DUST)};
 const SILVER = ${vector(SILVER)};
 const CLAY = ${vector(CLAY)};
 const SILVER_SHEEN = ${vector(SILVER_SHEEN)};
