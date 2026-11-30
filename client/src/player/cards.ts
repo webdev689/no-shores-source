@@ -1,7 +1,7 @@
 import type { GlowElement, GlowField, GlowLook } from '../elementGlow.ts';
 import { type Colours, onRamp } from '../forge/compose.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
-import { unmarked } from '../forge/dyeMotion.ts';
+import { marksOf, unmarked } from '../forge/dyeMotion.ts';
 import { TRIM_ALPHA, coverSteps, coversOf } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
 import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear } from '../forge/looks.ts';
@@ -25,6 +25,8 @@ export interface Card {
   readonly height: number;
   readonly root: readonly [number, number];
   readonly glow?: { readonly texture: GPUTexture; readonly look: GlowElement };
+  /** The motions of the moving dyes its picture is marked with, a bit each (`marksOf`); none for a still picture. */
+  readonly moves?: number;
 }
 
 /** One card to draw: where its feet stand (world metres), whether it is mirrored, its flash as it is struck (its stage,
@@ -415,7 +417,9 @@ export class Cards {
     this.composer
       .compose(key, { figure, anim, view, frame, ramps, whole, trimmed, moves, glow, ...(alone && { alone }) }, haste)
       .then((composed) => {
-        const card = composed && this.scene.card(composed.pixels, composed.width, composed.height, composed.root);
+        const made = composed && this.scene.card(composed.pixels, composed.width, composed.height, composed.root);
+        const moves = composed ? marksOf(composed.pixels) : 0;
+        const card = made && moves ? { ...made, moves } : made;
         const field = composed?.field;
         this.kept.set(
           key,

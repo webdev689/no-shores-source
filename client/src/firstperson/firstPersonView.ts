@@ -104,7 +104,7 @@ struct Out { @builtin(position) position: vec4f, @location(0) corner: vec2f }
   // The dye worn moves within the frame drawn, its sparks rising no further than the frame's own texels.
   let base = vec2i(i32(round(quad.drawn.y * size.x)), 0);
   let span = vec2i(i32(last.x) + 1 - base.x, i32(size.y));
-  let dyed = frame_dye(vec2i(min(at * size, last)) - base, span, quad.light.w, base);
+  let dyed = frame_dye(vec2i(min(at * size, last)) - base, span, quad.light.w, 15u, base);
   if (dyed.w < 0.5) { discard; }
   return vec4f(select(dyed.rgb * quad.light.rgb, dyed.rgb, dyed.w > 1.5), 1.0);
 }

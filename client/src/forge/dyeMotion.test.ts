@@ -11,6 +11,7 @@ import {
   dyeHash,
   markAlpha,
   markOf,
+  marksOf,
   motionOf,
   shadowDrift,
   sparkAt,
@@ -40,7 +41,10 @@ test('a mark keeps its motion and step, is drawn and is never a still texel, and
   assert.equal(seen.size, 64);
   for (const plain of [0, 127, 254, 255]) assert.equal(markOf(plain), null);
   const pixels = Uint8Array.from([1, 2, 3, markAlpha(2, 7), 4, 5, 6, 255, 0, 0, 0, 0]);
+  assert.equal(marksOf(pixels), 2, 'the sun alone');
+  assert.equal(marksOf(Uint8Array.from([0, 0, 0, markAlpha(1, 0), 0, 0, 0, markAlpha(4, 15)])), 9);
   unmarked(pixels);
+  assert.equal(marksOf(pixels), 0, 'a still picture names none');
   assert.deepEqual([...pixels], [1, 2, 3, 255, 4, 5, 6, 255, 0, 0, 0, 0]);
 });
 
@@ -52,7 +56,7 @@ test("the hash is the shader's: whole, 0 to 1, and spread", () => {
   assert.equal(dyeHash(7), dyeHash(7));
 });
 
-/** The clock sampled index the 60 frames a second a page draws, over the whole wrap. */
+/** The clock sampled at the 60 frames a second a page draws, over the whole wrap. */
 const FRAMES = Array.from({ length: DYE_WRAP_S * 60 }, (_unused, index) => index / 60);
 
 test('lightning flickers now and then: a bolt every few seconds, lit for a few strikes, dark most of the time', () => {
@@ -70,19 +74,22 @@ test('lightning flickers now and then: a bolt every few seconds, lit for a few s
   const struck = strikes / 2;
   assert.ok(struck > windows * 0.4 && struck < windows * 0.7, `${struck} of ${windows} windows`);
   assert.ok(lit / FRAMES.length > 0.05 && lit / FRAMES.length < 0.15, `lit ${lit / FRAMES.length}`);
-  // A strike lasts a third of a second index most.
-  const first = FRAMES.findIndex((time) => strikeAt(time).lit);
-  const last = FRAMES.findIndex((time, index) => index > first + 30 && !strikeAt(time).lit && strikeAt(time - 0.5).lit);
-  assert.ok(first >= 0 && last >= 0);
+  // A strike's flashes last a third of a second at most, from its first lit frame to its last.
+  const flashes = new Map<number, number[]>();
+  for (const time of FRAMES) {
+    const { lit: now, window: which } = strikeAt(time);
+    if (now) flashes.set(which, [...(flashes.get(which) ?? []), time]);
+  }
+  for (const times of flashes.values()) assert.ok((times.at(-1) ?? 0) - (times[0] ?? 0) <= 1 / 3 + 1e-9);
 });
 
-test('the sun glows and fades slowly: a step above its gold index its height, four below index its low, whole steps', () => {
+test('the sun glows and fades slowly: a step above its gold at its height, four below at its low, whole steps', () => {
   const shifts = FRAMES.slice(0, SUN_S * 60).map(sunShift);
   assert.equal(Math.max(...shifts), 1);
   assert.equal(Math.min(...shifts), -4);
   assert.equal(sunShift(0), 1);
   assert.equal(sunShift(SUN_S / 2), -4);
-  // Each step held for index least a third of a second: slow, never a flicker.
+  // Each step held for at least a third of a second: slow, never a flicker.
   let held = 0;
   let least = Infinity;
   shifts.forEach((shift, index) => {
@@ -93,7 +100,7 @@ test('the sun glows and fades slowly: a step above its gold index its height, fo
   assert.equal(DYE_WRAP_S % SUN_S, 0, 'whole over the wrap');
 });
 
-test('the shadow drifts slowly, a whole texel index a time, and is whole over the wrap', () => {
+test('the shadow drifts slowly, a whole texel at a time, and is whole over the wrap', () => {
   assert.deepEqual(shadowDrift(0), [0, 0]);
   assert.deepEqual(shadowDrift(1.25), [2, 1]);
   assert.deepEqual(shadowDrift(DYE_WRAP_S - 1e-6), [479, 239]);
@@ -120,10 +127,10 @@ test('embers rise off it: each spark climbs from where it starts, drifting right
   }
   const [first, end] = [life[0], life.at(-1)];
   assert.ok(first && end && first[1] - end[1] >= 10 && end[0] - first[0] === 2 && end[2] === 2);
-  // Half the columns spark index all.
+  // Most columns spark, a few rest.
   const sparking = Array.from({ length: 400 }, (_unused, index) =>
     Array.from({ length: 20 }, (_none, frame) => sparkAt(index, high, frame / 10)).some((spark) => spark),
   ).filter(Boolean).length;
-  assert.ok(sparking > 150 && sparking < 250, `${sparking} of 400 columns`);
+  assert.ok(sparking > 280 && sparking < 360, `${sparking} of 400 columns`);
   assert.equal(DYE_WRAP_S % EMBER_S, 0, 'whole over the wrap');
 });

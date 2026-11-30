@@ -783,10 +783,10 @@ is a horse's hide, kept as its horse ("Horses").
   the first, plus the step, `markAlpha`), and the shader that draws the picture moves it: the scene's figures, the Test
   Ground's, first person and the interface share one WGSL (`dyeMotionWgsl.ts`). Every motion keeps the pixel look:
   whole texels, whole steps of the dye's own ramp (a spark the emblem's ember colours), on a stepped clock that wraps
-  every 240 seconds, each figure's run ahead by where it stands so no two move as one. The cost is a few hashes a
-  pixel and one texel more read where a spark could stand. Every other page's picture of a moving dye (the item
-  pictures, the inspect window, the gear window's figure, the Appearance tiles) is drawn still, and a still dye's frame
-  is as it was.
+  every 240 seconds, the same for every figure. A card names the motions its picture is marked with (`marksOf`), so a
+  figure with no moving dye draws as plainly as ever; a spark past the outline takes no status, flash or smear. Every
+  other page's picture of a moving dye (the item pictures, the inspect window, the gear window's figure, the Appearance
+  tiles) is drawn still, and a still dye's frame is as it was.
 
 ## Horses
 

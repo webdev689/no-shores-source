@@ -96,10 +96,10 @@ test('a ramp that covers its layer lies on every texel by its light, not on its 
   assert.deepEqual([...(covered?.pixels.subarray(4, 8) ?? [])], [0, 0, 80, 255]);
 });
 
-test("a dye that moves marks the texels it lays with its motion and step; a still dye's frame is as it was", async () => {
+test("a dye that moves marks the texels it lays with its motion and step; a still dye's frame keeps every texel whole", async () => {
   const bare = { ...figure, gear: ['shirt'] };
   const still = await composeFrame(bare, 'idle', 0, 0, looks, colours, { shirt: blue }, read);
-  // As the frame was before any dye moved: the shirt's grey 128 at step 8, every drawn texel whole.
+  // A still dye: the shirt's grey 128 at step 8, every drawn texel whole.
   assert.deepEqual([...(still?.pixels ?? [])], [0, 0, 128, 255, 200, 150, 120, 255]);
   const moving = await composeFrame(bare, 'idle', 0, 0, looks, colours, { shirt: blue }, read, undefined, new Map(), {
     shirt: 3,

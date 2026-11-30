@@ -67,7 +67,7 @@ fn dye_mark(alpha: f32) -> vec2u {
   return vec2u(1u + (value - ${MARK_BASE}u) / 16u, (value - ${MARK_BASE}u) % 16u);
 }
 
-// Lightning: now and then a bolt in four jagged legs flickers down across the figure's middle, white on the dye with
+// Lightning: now and then a bolt in six jagged legs flickers down across the figure's middle, white on the dye with
 // a pale blue halo, the rest of the dye a step lighter while it is lit.
 fn dye_lightning(at: vec2i, size: vec2i, time: f32, step: i32, colour: vec4f) -> vec4f {
   let window = u32(floor(time / ${f32(STRIKE_S)}));
@@ -81,10 +81,10 @@ fn dye_lightning(at: vec2i, size: vec2i, time: f32, step: i32, colour: vec4f) ->
   let texel = vec2f(at) + 0.5;
   var begin = top;
   var near = 1e3;
-  for (var leg = 1u; leg <= 4u; leg++) {
-    var end = mix(top, foot, f32(leg) / 4.0);
-    if (leg < 4u) {
-      end += (vec2f(dye_hash(window * 16u + 5u + leg), dye_hash(window * 16u + 9u + leg)) - 0.5) * 8.0;
+  for (var leg = 1u; leg <= 6u; leg++) {
+    var end = mix(top, foot, f32(leg) / 6.0);
+    if (leg < 6u) {
+      end += (vec2f(dye_hash(window * 32u + 16u + leg), dye_hash(window * 32u + 24u + leg)) - 0.5) * vec2f(16.0, 6.0);
     }
     let along = end - begin;
     let share = clamp(dot(texel - begin, along) / max(dot(along, along), 1e-4), 0.0, 1.0);
@@ -133,7 +133,8 @@ fn dye_shadow(at: vec2i, time: f32, step: i32, colour: vec4f) -> vec4f {
 }
 
 // The spark that stands at 'at' this moment, if any: the texel it rose from (in the picture, 'size' texels) and its
-// stage, young, burning or dying; x below 0 for none. Each column sparks on its own loop, drifting right as it rises.
+// stage, young, burning or dying; x below 0 for none. Each column sparks on its own loop, drifting right as it rises,
+// a dying ember's texel trailing under a young one.
 fn dye_spark(at: vec2i, size: vec2i, time: f32) -> vec3i {
   for (var back = 0; back <= 2; back++) {
     let column = at.x - back;
@@ -146,33 +147,37 @@ fn dye_spark(at: vec2i, size: vec2i, time: f32) -> vec3i {
     let rise = i32(floor(age / ${f32(EMBER_LIFE)} * ${EMBER_RISE}.0));
     if (rise / 5 != back) { continue; }
     let origin = i32(floor(dye_hash(own * 7919u + u32(floor(lap)) * 31u + 5u) * f32(size.y)));
-    if (origin - rise != at.y) { continue; }
-    return vec3i(column, origin, select(select(2, 1, age < 0.5), 0, age < 0.25));
+    let stage = select(select(2, 1, age < 0.5), 0, age < 0.25);
+    if (origin - rise == at.y) { return vec3i(column, origin, stage); }
+    if (origin - rise + 1 == at.y && rise > 0 && stage < 2) { return vec3i(column, origin, 2); }
   }
   return vec3i(-1);
 }
 `;
 
 /**
- * A picture's texel as its dye moves it, in WGSL: `fn <name>(at: vec2i, size: vec2i, clock: f32<params>) -> vec4f`,
- * the texel at `at` of a picture `size` texels, its colour and in w 0 where nothing is drawn, 1 where it is lit as the
- * picture is, 2 where it glows of itself (a bolt, a spark). `load` reads a texel of the picture, given the WGSL of its
- * place. A texel no moving dye marks keeps its colour; a spark is drawn wherever it rises, past the outline too.
+ * A picture's texel as its dye moves it, in WGSL: `fn <name>(at: vec2i, size: vec2i, clock: f32, moves: u32<params>)
+ * -> vec4f`, the texel at `at` of a picture `size` texels marked with the motions `moves` (`marksOf`), its colour and
+ * in w 0 where nothing is drawn, 1 where it is lit as the picture is, 2 where it glows of itself (a bolt, a spark), 3
+ * for a spark past the outline. `load` reads a texel of the picture, given the WGSL of its place. A picture with no
+ * marks reads its one texel and nothing more.
  */
 export function dyeLookWgsl(name: string, params: string, load: (place: string) => string): string {
   return /* wgsl */ `
-fn ${name}(at: vec2i, size: vec2i, clock: f32${params}) -> vec4f {
+fn ${name}(at: vec2i, size: vec2i, clock: f32, moves: u32${params}) -> vec4f {
   let texel = ${load('at')};
   var out = vec4f(texel.rgb, select(0.0, 1.0, texel.a >= 0.5));
+  if (moves == 0u) { return out; }
   let time = fract(clock / ${DYE_WRAP_S}.0) * ${DYE_WRAP_S}.0;
   let mark = dye_mark(texel.a);
   let step = i32(mark.y);
   if (mark.x == 1u) { out = dye_lightning(at, size, time, step, out); }
   if (mark.x == 2u) { out = dye_sun(time, step, out); }
   if (mark.x == 3u) { out = dye_shadow(at, time, step, out); }
+  if ((moves & 8u) == 0u) { return out; }
   let spark = dye_spark(at, size, time);
   if (spark.x >= 0 && spark.y >= 0 && spark.y < size.y && spark.x < size.x) {
-    if (dye_mark(${load('spark.xy')}.a).x == 4u) { out = vec4f(DYE_SPARKS[spark.z], 2.0); }
+    if (dye_mark(${load('spark.xy')}.a).x == 4u) { out = vec4f(DYE_SPARKS[spark.z], select(2.0, 3.0, out.w < 0.5)); }
   }
   return out;
 }

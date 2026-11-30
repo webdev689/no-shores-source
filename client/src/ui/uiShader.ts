@@ -89,7 +89,7 @@ fn fragment_main(in: Out) -> @location(0) vec4f {
         let texel = textureLoad(atlas, vec2i(in.texels.xy + within), i32(in.tiling.y), 0);
         dyed = vec4f(texel.rgb, select(0.0, 1.0, texel.a >= 0.5));
       } else {
-        dyed = ui_dye(vec2i(within), vec2i(in.texels.zw), clock, vec2i(in.texels.xy), i32(in.tiling.y));
+        dyed = ui_dye(vec2i(within), vec2i(in.texels.zw), clock, 15u, vec2i(in.texels.xy), i32(in.tiling.y));
       }
       colour = colour * vec4f(dyed.rgb, min(dyed.a, 1.0));
     } else {

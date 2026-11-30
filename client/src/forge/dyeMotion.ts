@@ -36,6 +36,17 @@ export function markOf(alpha: number): readonly [motion: number, step: number] |
   return [1 + ((alpha - MARK_BASE) >> 4), (alpha - MARK_BASE) & 15];
 }
 
+/** The motions a picture's texels are marked with, a bit each (1 lightning, 2 sun, 4 shadow, 8 embers): none for a
+ *  picture no moving dye lies on, which its shader then draws as plainly as ever. */
+export function marksOf(pixels: Uint8Array | Uint8ClampedArray): number {
+  let found = 0;
+  for (let texel = 3; texel < pixels.length; texel += 4) {
+    const mark = markOf(pixels[texel] ?? 0);
+    if (mark) found |= 1 << (mark[0] - 1);
+  }
+  return found;
+}
+
 /** Clears the marks of a picture in place, each marked texel drawn whole, for a page that draws it still. */
 export function unmarked(pixels: Uint8Array | Uint8ClampedArray): void {
   for (let texel = 3; texel < pixels.length; texel += 4) if (markOf(pixels[texel] ?? 0)) pixels[texel] = 255;
@@ -43,9 +54,6 @@ export function unmarked(pixels: Uint8Array | Uint8ClampedArray): void {
 
 /** The clock the motions run on wraps here, every motion whole over it. */
 export const DYE_WRAP_S = 240;
-/** How many seconds a figure's motions run ahead for each metre it stands east and north, so two figures side by side
- *  never strike nor glow as one. */
-export const DYE_SPREAD_S = 0.37;
 
 /** Lightning: each window of this many seconds strikes or not, a bolt flickering at the strikes' 12 a second. */
 export const STRIKE_S = 1.6;
@@ -63,7 +71,7 @@ export const SHADOW_DRIFT = [2, 1] as const;
 export const EMBER_RISE = 12;
 export const EMBER_LIFE = 0.7;
 export const EMBER_S = 1.5;
-export const EMBER_SHARE = 0.5;
+export const EMBER_SHARE = 0.8;
 
 /** A whole number's hash, 0 to 1, exactly as the WGSL's `dye_hash` makes it (a PCG step). */
 export function dyeHash(value: number): number {
