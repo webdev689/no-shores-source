@@ -121,7 +121,7 @@ Everything below is Claude's, and the owner may change any of it.
 | Its tier | At Normal alone, whatever the Downs' seas; out again to the Downs at Normal, before the mouth |
 | The chest at the end | None: no chest stands by Hask and nothing is poured as he falls; the portal home opens there alone, and Thule's orders are what lies there. The mission's own gear and Aurem are paid at its end, by Kerra |
 | Thule's orders | As Hask's fight is cleared, a notice, "Thule's orders", with no piece carried |
-| A latecomer | Told each fight the company cleared before they came, in order, so their story catches up |
+| A latecomer | Told each fight the company cleared before they came, in order, so their story catches up; one whose story still waits at the mouth (its way down, its guards) is past it by coming in, as a companion may have felled the guards first or they joined the company's run by name |
 | The mouth | Opens no card: it goes into the company's run, or a new one |
 | The dig's dressing | The place tells the Grey Tithe's dig block by block, by the page alone where no body meets it ("The dig", below) |
 | Hask's moments | His waking said as the dig's floor is first seen, a look at him across the pit as he speaks, his call barked each time he calls his own, and the hum quiet as he falls |

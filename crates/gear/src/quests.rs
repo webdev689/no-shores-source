@@ -92,6 +92,12 @@ pub enum Event<'told> {
         node: &'told str,
         place: &'told str,
     },
+    /// Come into a mission's run while the task walked waits at its mouth: its patrol zone's node and the mouth's
+    /// place. Each goal there (reaching it, felling its guards) is met whole, as the player is already past it.
+    WentDown {
+        node: &'told str,
+        place: &'told str,
+    },
     /// A step the room ran met, of a kind, in a node, at its goal's anchor (`GoalDef::anchor`).
     Stepped {
         kind: GoalKind,
@@ -381,7 +387,7 @@ impl Character {
         let mut met = Vec::new();
         for (count, goal) in road.counts.iter_mut().zip(goals) {
             if *count < goal.count && goal.met_by(event) {
-                *count += 1;
+                *count = if matches!(event, Event::WentDown { .. }) { goal.count } else { *count + 1 };
                 counted = true;
                 if *count == goal.count {
                     met.push(goal.reward);

@@ -160,10 +160,11 @@ fn tell_one(
     defs: Option<&'static QuestsDef>,
     player: PlayerId,
     event: &Event<'_>,
-) {
-    if let Some(found) = players.get_mut(&player) {
-        found.gear_changed |= found.character.tell_in(defs.unwrap_or_else(quests), event);
-    }
+) -> bool {
+    let Some(found) = players.get_mut(&player) else { return false };
+    let counted = found.character.tell_in(defs.unwrap_or_else(quests), event);
+    found.gear_changed |= counted;
+    counted
 }
 
 impl Room {
@@ -267,9 +268,9 @@ impl Room {
         self.quests.mark = mark;
     }
 
-    /// Tells a player's quest log of something they did here.
-    pub(crate) fn tell_quest(&mut self, player: PlayerId, event: &Event<'_>) {
-        tell_one(&mut self.players, self.quests.defs, player, event);
+    /// Tells a player's quest log of something they did here; whether it counted toward their quests.
+    pub(crate) fn tell_quest(&mut self, player: PlayerId, event: &Event<'_>) -> bool {
+        tell_one(&mut self.players, self.quests.defs, player, event)
     }
 
     /// The kind of sea island this room is, as a goal names it.

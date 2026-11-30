@@ -159,6 +159,59 @@ fn each_fight_cleared_is_told_to_every_player_in_the_run_and_again_in_order_to_o
     assert!(room.fight_standing(0).iter().all(|id| room.foes.get(id).is_none_or(|foe| foe.fighter.dead())));
 }
 
+/// A story quest of the test's own whose way runs as the file's does: a word, the mouth reached, its guards felled
+/// there, then a task for each of the run's places.
+fn story_from_the_mouth() -> &'static QuestsDef {
+    let def = mission("mission-1").expect("the first mission");
+    let (node, mouth) = (def.node.clone(), def.mouth.clone());
+    let mut tasks = vec![
+        serde_json::json!({ "id": "word", "task": "Fixture word", "goals": [{ "kind": "talk", "text": "Fixture word",
+            "to": "fixture-teller" }] }),
+        serde_json::json!({ "id": "down", "task": "Fixture way down", "goals": [{ "kind": "reach",
+            "text": "Fixture mouth", "node": node, "place": mouth }] }),
+        serde_json::json!({ "id": "guards", "task": "Fixture guards", "goals": [{ "kind": "kill", "text": "Fixture guards",
+            "node": node, "place": mouth, "count": 3, "spawn": [["Collector", "Minor"], ["Crossbowman", "Minor"],
+            ["Enforcer", "Major"]] }] }),
+    ];
+    tasks.extend(def.places().enumerate().map(|(nth, place)| {
+        serde_json::json!({ "id": format!("fight-{nth}"), "task": "Fixture fight", "goals": [{ "kind": "clear",
+            "text": "Fixture clear", "node": def.run_node(), "place": place }] })
+    }));
+    let quest = serde_json::json!({ "id": "fixture-mission", "name": "Fixture mission", "faction": 0, "story": true,
+        "begin": "fixtureBegin", "tasks": tasks });
+    quests_with(&[quest.to_string()])
+}
+
+#[test]
+fn one_who_comes_into_the_run_still_on_the_way_down_or_its_guards_is_past_them_and_caught_up_on_the_fights() {
+    let defs = story_from_the_mouth();
+    let story = defs.quests.len() - 1;
+    let at = |defs: &QuestsDef, task: usize, counts: Vec<u16>| {
+        let mut character = on_the_story(defs);
+        let road = character.quests.roads.get_mut("fixture-mission").expect("the story walked");
+        (road.task, road.counts) = (["word", "down", "guards"][task].to_owned(), counts);
+        character
+    };
+    let mut room = run();
+    room.set_quest_defs(defs);
+    let first = joined(&mut room, &at(defs, 1, vec![0]), [0.0, 0.0]);
+    into_fight(&mut room, first, 0);
+    room.tick();
+    fell_fight(&mut room, 0);
+    room.tick();
+    let task = |room: &Room, player| room.player(player).expect("in").character.now_in(defs, Lane::Story);
+    assert_eq!(
+        task(&room, first),
+        Some((story, 4)),
+        "come in from the way down: past its guards, the first fight told"
+    );
+    // A companion felled the guards before this one reached the mouth, or this one struck only two of them.
+    let struck_two = joined(&mut room, &at(defs, 2, vec![2]), [0.0, 0.0]);
+    assert_eq!(task(&room, struck_two), Some((story, 4)), "past the guards and caught up");
+    let unheard = joined(&mut room, &at(defs, 0, vec![0]), [0.0, 0.0]);
+    assert_eq!(task(&room, unheard), Some((story, 0)), "one who has not yet had the word walks nothing down here");
+}
+
 #[test]
 fn fights_cleared_out_of_the_ways_order_still_walk_a_story_through_each_and_a_latecomer_too() {
     let defs = story_defs();

@@ -494,10 +494,18 @@ impl Goal {
         match self {
             Goal::Talk(talk) => matches!(event, Event::Talk(to) if *to == talk.to),
             Goal::Pledge(_) => matches!(event, Event::Pledge),
-            Goal::Reach(reach) => {
-                matches!(event, Event::Reach { node, place } if *node == reach.node && *place == reach.place)
-            }
-            Goal::Kill(slay) => matches!(event, Event::Kill(kill) if slay.killed(kill)),
+            Goal::Reach(reach) => matches!(
+                event,
+                Event::Reach { node, place } | Event::WentDown { node, place }
+                    if *node == reach.node && *place == reach.place
+            ),
+            Goal::Kill(slay) => match event {
+                Event::Kill(kill) => slay.killed(kill),
+                Event::WentDown { node, place } => {
+                    slay.node.as_deref() == Some(*node) && slay.place.as_deref() == Some(*place)
+                }
+                _ => false,
+            },
             Goal::Gather(_) => matches!(event, Event::Gather),
             Goal::Cast(cast) => matches!(event, Event::Cast(spell) if *spell == cast.spell),
             Goal::Sea(sea) => matches!(

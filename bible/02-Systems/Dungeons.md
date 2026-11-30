@@ -407,10 +407,13 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   holding its ground, which lays its checkpoint at its room's doorway as it stands, and never stands again once it
   falls. A fight cleared is told to every player in the run (`Event::Cleared`, its node and place) with every fight
   cleared before it, all in the way's order, so a story waiting on a fight the company passed by catches up; and all of
-  them again, in that order, to each player who arrives after (`mission_arrived`). A clear goal is met once, never
-  counted up. The page's layout of it (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's
-  storeys, look and square on the grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number,
-  name, storey), block and foes, the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+  them again, in that order, to each player who arrives after (`mission_arrived`). One who comes in while their story
+  still waits at the mouth (its way down, its guards) is past it by being in (`Event::WentDown`, each goal at the mouth
+  met whole), so a companion's felled guards or a run joined by name never leave their story behind; a story not yet
+  at the mouth walks nothing down here. A clear goal is met once, never counted up. The page's layout of it
+  (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
+  grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
+  the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe

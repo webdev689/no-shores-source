@@ -317,6 +317,13 @@ impl Room {
     pub(crate) fn mission_arrived(&mut self, player: PlayerId) {
         let Some(mission) = self.mission() else { return };
         let (node, places) = (mission.def.run_node(), mission.cleared_places());
+        // Past the mouth by being in: a companion may have felled its guards first, or this player joined by name.
+        let (zone, mouth) = (mission.def.node.clone(), mission.def.mouth.clone());
+        for _ in 0..MOUTH_TASKS_MOST {
+            if !self.tell_quest(player, &Event::WentDown { node: &zone, place: &mouth }) {
+                break;
+            }
+        }
         self.tell_cleared(player, &node, &places);
     }
 
@@ -335,6 +342,9 @@ impl Room {
         post.and_then(|post| self.garrison.get(post)).map(|post| post.standing.clone()).unwrap_or_default()
     }
 }
+
+/// The most tasks in a row a story may wait at a mission's mouth (its way down, its guards), told one by one.
+const MOUTH_TASKS_MOST: usize = 4;
 
 /// A great foe's health times for a company of `players`, as a Breach's are.
 fn company_times(players: usize) -> f64 {
