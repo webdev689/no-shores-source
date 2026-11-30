@@ -15,6 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
 
 ## Built
 

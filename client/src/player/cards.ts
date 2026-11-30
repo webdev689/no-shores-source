@@ -7,7 +7,7 @@ import { EMBERS, marksOf, padForEmbers, unmarked } from '../forge/dyeMotion.ts';
 const FAR_FIELD = [255, 0, 0, 255];
 import { TRIM_ALPHA, coverSteps, coversOf } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
-import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear } from '../forge/looks.ts';
+import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear, mirroredHair } from '../forge/looks.ts';
 import type { HairColours, RaceSkins } from '../forge/skins.ts';
 import { ForgeStore } from '../forge/store.ts';
 import { RETRY_AFTER_MS } from '../forge/stripCache.ts';
@@ -218,7 +218,13 @@ export class Cards {
     const layers = own?.layers ?? {};
     const dressed = figureOf(dress, layers, anim);
     const held = [dress.outfit.right, dress.outfit.left];
-    const figure = flip ? { ...dressed, gear: mirroredGear(dressed.gear, anim, layers, held) } : dressed;
+    const figure = flip
+      ? {
+          ...dressed,
+          gear: mirroredGear(dressed.gear, anim, layers, held),
+          hair: mirroredHair(dressed.hair, anim, layers),
+        }
+      : dressed;
     const { ramps, whole, trimmed, moves } = layerRamps(figure.gear, dress.outfit, this.looks, this.dyes);
     const only = typeof alone === 'string' ? [alone] : alone;
     // Through the composer the world's frames take, so a page's picture is composed off the page's thread too.
@@ -354,7 +360,8 @@ export class Cards {
     const gear = [...dressed.gear, ...carried];
     // A view drawn mirrored keeps each hip piece at its own hip, and what each fist holds in its own fist.
     const held = [dress.outfit.right, dress.outfit.left, ...carried];
-    return { ...dressed, gear: flip ? mirroredGear(gear, anim, layers, held) : gear };
+    if (!flip) return { ...dressed, gear };
+    return { ...dressed, gear: mirroredGear(gear, anim, layers, held), hair: mirroredHair(dressed.hair, anim, layers) };
   }
 
   private framed(
