@@ -25,6 +25,7 @@ code:
   - crates/layout/src/chests.rs#mark
   - crates/layout/src/marks.rs#build
   - crates/layout/src/ring.rs#traced
+  - crates/layout/src/walked_ground.rs#walked_cells
   - crates/layout/src/collide.rs#boxes_of
   - crates/layout/src/spaces.rs#map
   - crates/layout/src/heights.rs#graded
@@ -247,16 +248,17 @@ from the sea, fresh water and the claim's edge), then:
    its cliffs, its opening the way and 6 m either side, its crown 2 to 6 m over the lower cliff top, the way running
    under it; and retaining walls along part of the wider basins' feet, each length where the cliff really rises from the
    floor and clear of every way, the climbs' and runs' too, and of every outcrop. Along the cliff tops round the
-   section, every 130 to 210 m where the massif stands over the floor, its top level enough to hold one and no way runs
-   out, stand the ruins of an older frontier: round towers broken off at their tops with a few merlons left, and runs of
-   curtain wall in lengths broken to different heights, some buttressed, so the bounds read as a border once held. They
-   are laid once every layout is planned, on the land as all the sculpts leave it, which is the ground as settled: a
-   neighbour's massif can rise over a rim or its floor hold one down.
+   section's floor, every 130 to 210 m where the massif stands over the floor, its top level enough to hold one and no
+   way runs out, stand the ruins of an older frontier: round towers broken off at their tops with a few merlons left,
+   and runs of curtain wall in lengths broken to different heights, some buttressed, so the bounds read as a border once
+   held. They are laid once every layout is planned, on the land as all the sculpts leave it, which is the ground as
+   settled: a neighbour's massif can rise over a rim or its floor hold one down.
 8. **The rock.** Rock fallen from the faces lies on the floor where each face meets it, never up the face, so every
-   stone rests on level ground as if it had rolled there: along the section's edge every 11 m, a third of the way
+   stone rests on level ground as if it had rolled there: along the edge of the section's floor (the ring round its
+   floor alone, `Layout::cliffs`, without the open ground walked to past it) every 11 m, a third of the way
    left bare and never by a path, a heap of a boulder or two against the foot, smaller stones by them and scree spilt
    out onto the floor too low to trip on; and such heaps all round each outcrop's foot, a whaleback's ends too, more
-   the longer its footprint is round. A face's foot is found by walking in from the section's edge to where the
+   the longer its footprint is round. A face's foot is found by walking in from that edge to where the
    carving no longer raises the floor. No stone that lies in what a run built, on the ground its climb takes or within
    1.2 m of its way (its line and on to its door, `WAY_CLEAR_M`) is laid, and a run's own loose stones (its cover's
    boulders, a stump's fallen courses) keep off the rest of what it built. All of it is the solids' rubble, which wears
@@ -305,7 +307,15 @@ from the sea, fresh water and the claim's edge), then:
    continent 1's patrol to four or more (`crates/room/tests/chests_planned.rs`).
 10. **The section** is the land the carving left as floor, a few metres onto its cliffs' feet, no cell of it touching
     the sea, and the bridges over water a cell wider either side, in the claim, as one piece with its holes filled,
-    traced into a ring: the layout's bounds are its cliffs and walls. Narrow gaps of rock between floors are closed
+    traced into a ring: the layout's bounds are its cliffs and walls. It holds the open ground beside its trails too:
+    the land is walked from the floor on a grid of 2 m, over its heights as carved, onto ground no steeper than a body
+    walks up (movement's slope, read half a metre either side) and up no steeper rise, never onto the rock the carving
+    raises more than a step (the massif, reached only up its faces) nor the rock's top beside a rampart or a ledge,
+    and every cell holding ground so walked to is taken, with each cell beside it, and the middle of each cell taken for
+    it is held as a walked point is, so the edge comes where walking ground ends: at a cliff's foot or its first step,
+    or at the claim's edge (`walked_ground::walked_cells`; `crates/bake/tests/bounds_walked.rs` walks the first
+    landmass's settled ground from its ways and finds none outside a ring but within 6 m of the claim's edge, or 20 m
+    of the sea). Narrow gaps of rock between floors are closed
     into it, but never beside a rampart or a ledge: their floor is taken as far as it reaches and the rock's top beside
     them is left out of bounds ([[A Run on the Rock's Top Is Held by Out of Bounds]]). What a body walks and fights in
     lies inside it a metre either side: every way, each run's line to 3 m short of its door and its beats, each climb

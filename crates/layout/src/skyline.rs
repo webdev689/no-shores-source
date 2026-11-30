@@ -42,8 +42,9 @@ pub(crate) fn rim_across(kit: &Kit, carved: &Sculpts, middle: [f64; 2], way: [f6
         .fold(f64::INFINITY, f64::min)
 }
 
-/// Ruins along the cliff tops round the section, walked at even steps, each where the massif stands over it. Laid by
-/// settle on `carved` with every layout's sculpt in it, so each stands on the ground as settled.
+/// Ruins along the cliff tops round the section's floor (its `cliffs` ring), walked at even steps, each where the
+/// massif stands over it. Laid by settle on `carved` with every layout's sculpt in it, so each stands on the ground as
+/// settled.
 pub fn rim(kit: &mut Kit, ring: &[[f64; 2]], (paths, outcrops): (&[Path], &[Outcrop]), carved: &Sculpts) {
     let mut carried = RUIN_EVERY_M / 2.0;
     for (at, &from) in ring.iter().enumerate() {

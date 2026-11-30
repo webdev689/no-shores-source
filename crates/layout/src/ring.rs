@@ -5,7 +5,8 @@
 use crate::field::{CELL_M, Field, Water, chamfer};
 use crate::paths::simplified;
 
-/// How far onto its cliffs' feet a section reaches past its floor's edge, metres: a body walks no further.
+/// How far onto its cliffs' feet a section reaches past its floor's edge at the least, metres; past that, as far as
+/// the open ground a body walks to (`walked_ground`).
 const CLIFF_FOOT_M: f64 = 4.0;
 /// How far a cell of the section keeps from the sea, metres: past a cell's width (the field measures the sea's
 /// distance in whole cells, 8 m the nearest), so no cell touching the sea is taken and its edge stands back from it.
@@ -20,16 +21,20 @@ const PINNED_M: f64 = 3.0 * CELL_M;
 /// The cells inside a section: on the land its sculpt leaves as floor (`floor_distance`, a few metres onto its cliffs'
 /// feet), on land or on a bridge (`bridges`, a capsule each) over the water, in the claim, as one piece with no holes,
 /// so the section's edge is the foot of its bounds. The floor of a run on the rock's top (`top_distance`) is taken
-/// without the rock beside it, and every cell within `WALKED_M` of a walked point on land in the claim is taken too.
+/// without the rock beside it, every cell holding ground a body walks to from the floor over the land as `carved`
+/// (its height and how far the carving raises it, `walked_cells`; none with no land given) is taken, so the edge comes
+/// where walking ground ends, and every cell within `WALKED_M` of a walked point on land in the claim is taken too.
+/// And which cells hold ground walked to.
 #[must_use]
 pub fn section_cells(
     field: &Field,
+    carved: Option<crate::walked_ground::Land>,
     floor_distance: &dyn Fn(f64, f64) -> f64,
     top_distance: &dyn Fn(f64, f64) -> f64,
     anchor: [f64; 2],
     bridges: &[[f64; 5]],
     walked: &[[f64; 2]],
-) -> Vec<bool> {
+) -> (Vec<bool>, Vec<bool>) {
     let (columns, rows) = (field.columns, field.rows);
     let count = columns * rows;
     // A bridge narrower than a cell is taken a cell wider either side, so its cells join across the water.
@@ -46,9 +51,11 @@ pub fn section_cells(
         let [x, y] = field.centre(at % columns, at / columns);
         distance(x, y) <= CLIFF_FOOT_M
     };
-    let mut kept: Vec<bool> = (0..count)
-        .map(|at| land(at) && field.claimed[at] && near(at, floor_distance) && !near(at, top_distance))
-        .collect();
+    // Open to walking: land in the claim, and none of the rock beside a run on the rock's top.
+    let open = |at: usize| land(at) && field.claimed[at] && !near(at, top_distance);
+    let walked_to = carved.map(|carved| crate::walked_ground::walked_cells(field, carved, floor_distance, &open));
+    let walked_to = walked_to.unwrap_or_else(|| vec![false; count]);
+    let mut kept: Vec<bool> = (0..count).map(|at| open(at) && (near(at, floor_distance) || walked_to[at])).collect();
     kept = closed(&kept, columns, rows, 2);
     // A run on the rock's top is taken as far as its floor reaches and no further: the rock beside it is never closed
     // into the section, so a body that climbs off it is out of bounds.
@@ -67,7 +74,7 @@ pub fn section_cells(
     kept = one_piece(&kept, columns, rows, field.nearest(anchor[0], anchor[1]));
     kept = filled(&kept, columns, rows);
     unpinched(&mut kept, columns, rows);
-    kept
+    (kept, walked_to)
 }
 
 /// The cells grown by `steps` cells and shrunk back, which closes narrow gaps and bays in the edge.
@@ -248,6 +255,55 @@ pub fn traced(field: &Field, cells: &[bool], walked: &[[f64; 2]]) -> Vec<[f64; 2
             return ring;
         }
     }
+}
+
+/// What a section walks round: its walked points, from what a body walks and fights in (`walked_lines`).
+pub(crate) struct Walked<'a> {
+    pub paths: &'a [crate::paths::Path],
+    pub runs: &'a [crate::runs::Run],
+    pub climbs: &'a [[f64; 7]],
+    pub ledges: &'a [crate::ledges::Ledge],
+    pub caverns: &'a [crate::caverns::Cavern],
+}
+
+/// A layout's section, its ring traced on `field` round the land its `carved` floor on the `ground`, its bridges and
+/// what a body walks and fights in make walkable, and none of the rock beside a run on the rock's top; `anchor` is in
+/// its piece. And the ring round its floor alone, without the open ground walked to past it: the foot of its cliffs,
+/// which the talus and the cliff tops' ruins follow.
+pub(crate) fn section(
+    field: &Field,
+    (ground, carved): (&land::ground::Ground, &land::sculpts::Sculpts),
+    walked: &Walked,
+    anchor: [f64; 2],
+    bridges: &[[f64; 5]],
+) -> (Vec<[f64; 2]>, Vec<[f64; 2]>) {
+    let points = self::walked(&walked_lines(walked.paths, walked.runs, walked.climbs, walked.ledges, walked.caverns));
+    let tops: Vec<[f64; 7]> = walked
+        .runs
+        .iter()
+        .filter(|run| crate::runs::on_top(run.kind))
+        .flat_map(|run| crate::runs::capsules(run, crate::runs::half_of(run.kind)))
+        .collect();
+    let top_distance = |x: f64, y: f64| {
+        tops.iter()
+            .map(|capsule| {
+                crate::paths::off_line([x, y], [capsule[0], capsule[1]], [capsule[2], capsule[3]]) - capsule[4]
+            })
+            .fold(f64::INFINITY, f64::min)
+    };
+    let floor_distance = |x: f64, y: f64| carved.floor_distance(x, y);
+    let raised = |x: f64, y: f64| carved.raise(x, y, ground.coast.at(x, y));
+    let height = |x: f64, y: f64| ground.height_at(x, y) + raised(x, y);
+    let ring = |land: Option<crate::walked_ground::Land>| {
+        let (cells, walked_to) = section_cells(field, land, &floor_distance, &top_distance, anchor, bridges, &points);
+        // The ring holds the middle of each cell walked to as it holds a walked point, so its simplifying never cuts
+        // off open ground.
+        let middles =
+            (0..cells.len()).filter(|&at| walked_to[at]).map(|at| field.centre(at % field.columns, at / field.columns));
+        let held: Vec<[f64; 2]> = points.iter().copied().chain(middles).collect();
+        traced(field, &cells, &held)
+    };
+    (ring(Some((&height, &raised))), ring(None))
 }
 
 /// A ring of cell corners simplified (each pinned corner where the ring turns kept) and its corners cut, so it reads
