@@ -179,7 +179,7 @@ export class DwellingHost {
       // (`Keeper.saveWith`); a player gone already took nothing with them, and one never answered is sent away. What
       // was paid always comes back; a refund spent meanwhile cannot be taken back, so its spender is sent away
       // unsaved as one never answered is, to come back as the accounts kept them.
-      if (answered === true || answered === null || !judged.settling) return answered;
+      if (answered !== 'refused' || !judged.settling) return answered;
       return room.dwellingSettle(player, { ...undone(judged.settling), undo: true }) === 0 ? answered : null;
     });
     if (kept !== true) {

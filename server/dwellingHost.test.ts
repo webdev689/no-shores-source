@@ -302,7 +302,7 @@ test('a buy the accounts refuse gives its price back whole, though Aurem came in
   assert.deepEqual(sent, [], 'and she plays on');
 });
 
-test('a refused sale whose refund was spent while it was asked sends its seller away unsaved: no Aurem minted', async () => {
+test('a refused sale whose refund was spent meanwhile sends its seller away unsaved: no Aurem minted', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-7', ids['Ada'] ?? '');
   const { room, host, keeper, asked, sent, join } = await opened('home-east-7', kept);
