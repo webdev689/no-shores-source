@@ -5,7 +5,7 @@ import { LIGHT_MOTION_WGSL } from '../sky/flicker.ts';
 import { SHADOW_CAST_WGSL, SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { CRYSTAL_WGSL } from './crystal.ts';
-import { CLEAR_GLASS, CLOTH_COLOURS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
+import { CLEAR_GLASS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
 import { FAR_BAND_M, FAR_M, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
 import { TEXELS_PER_METRE } from '../models/parts.ts';
 import { TILE_M } from './blocks.ts';
@@ -14,6 +14,7 @@ import { MASS_BUILDING, MASS_RUIN } from './cityMasses.ts';
 import { SOLID_TEXELS_PER_METRE } from './solidMesh.ts';
 import { LAYER_BITS, PIECE_SHIFT } from './cityModels.ts';
 import { CITY_NIGHT_WGSL } from './cityNightShader.ts';
+import { PLAIN_COLOUR_WGSL } from './plainColours.ts';
 import { PLAIN_SURFACE_WGSL } from './surfaces.ts';
 
 /** How much nearer in depth (not on screen) the city is drawn than it stands: a few centimetres, and a share of the
@@ -37,15 +38,6 @@ const PLATE_DROP_M = 0.03;
 const SCORCH = 0.78;
 /** How far under its break a ruin's wall edge falls at most, metres, so the break is ragged. */
 const JAG_M = 3;
-
-/** Each cloth's case of `colour_of`: its dye under the weave. */
-const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
-  .map(([cloth, colour]) => {
-    const layer = COLOUR_LAYERS[cloth as keyof typeof CLOTH_COLOURS];
-    const dye = `vec3f(${colour.map((channel) => channel.toFixed(3)).join(', ')})`;
-    return `    case ${layer}u: { return ${dye} * weave_of(texel, threads, fade) * plain_surface(WEAVE); }`;
-  })
-  .join('\n');
 
 const VIEW = /* wgsl */ `
 ${SHARED_WGSL}
@@ -136,59 +128,7 @@ fn texel_hash(cell: vec2i) -> f32 {
   return f32(hash ^ (hash >> 15u)) / 4294967296.0;
 }
 
-// Cloth's weave over its dye: its threads crossing, a thread here and there thicker, the dye taken unevenly.
-fn weave_of(texel: vec2f, threads: vec2f, fade: f32) -> f32 {
-  let crossing = abs(fract(threads) - 0.5) * 2.0;
-  let slub = texel_hash(vec2i(i32(floor(threads.y)), 7)) - 0.5;
-  return (1.0 - 0.1 * fade * max(crossing.x, crossing.y)) * (1.0 + 0.08 * fade * slub)
-    * (0.95 + 0.1 * sky_noise(texel / 10.0));
-}
-
-// A plain colour's albedo, or the sampled picture's. A plain colour is painted on the texels a picture would have
-// (PLAIN_TEXELS to its uv), so its grain reads as painted, as the pictures' does: wrought iron's hammer marks, pits and
-// rust; gilding burnished and worn through to the bronze; bone's grain and yellowing; cloth its dye under a fine weave
-// of uneven threads, the dye taken unevenly; still water stirring. A picture is lighter or darker in patches some
-// metres wide, so its
-// repeats do not line up across a wall.
-fn colour_of(layer: u32, sampled: vec3f, uv: vec2f, place: vec3f, normal: vec3f) -> vec3f {
-  let texel = floor(uv * PLAIN_TEXELS);
-  let cell = vec2i(texel);
-  let mark = texel_hash(cell) - 0.5;
-  let threads = uv * 160.0;
-  // the threads fade where they are finer than a pixel: their derivative is taken here, before any branch
-  let fade = clamp(1.5 - 2.0 * max(length(fwidth(threads)), 0.0), 0.0, 1.0);
-  plain_uv = uv;
-  plain_dx = dpdx(uv);
-  plain_dy = dpdy(uv);
-  switch layer {
-    case GOLD: {
-      let worn = smoothstep(0.62, 0.8, sky_noise(texel / 5.0));
-      let glint = select(0.0, 0.16, texel_hash(cell + vec2i(31, 17)) > 0.93);
-      let gilt = vec3f(0.86, 0.66, 0.26) * (1.0 + 0.18 * mark + glint);
-      return mix(gilt, vec3f(0.5, 0.33, 0.14) * (1.0 + 0.2 * mark), worn * 0.8) * plain_surface(GILT);
-    }
-    case IRON: {
-      let pit = select(1.0, 0.55, texel_hash(cell + vec2i(7919, 1049)) > 0.94);
-      let bloom = smoothstep(0.55, 0.85, sky_noise(texel / 6.0) + 0.25 * max(normal.z, 0.0));
-      let iron = vec3f(0.24, 0.25, 0.27) * (1.0 + 0.22 * mark) * pit;
-      return mix(iron, vec3f(0.35, 0.19, 0.11) * (1.0 + 0.3 * mark), bloom * 0.7) * plain_surface(WROUGHT);
-    }
-    case BONE: {
-      let grain = sin(texel.y * 0.9 + sky_noise(texel / 9.0) * 9.0) * 0.5 + 0.5;
-      let aged = sky_noise(texel / 12.0);
-      let bone = mix(vec3f(0.88, 0.86, 0.78), vec3f(0.8, 0.72, 0.55), aged * 0.6) * (0.94 + 0.08 * grain + 0.06 * mark);
-      return bone * plain_surface(BONE_SURFACE);
-    }
-    case WATER: {
-      // still water, deep green-blue, its face stirring slowly in light and shade
-      let stir = sky_noise(place.xy * 1.6 + vec2f(view.eye.w * 0.25, view.eye.w * 0.17));
-      return vec3f(0.12, 0.27, 0.31) * (0.85 + 0.3 * stir);
-    }
-${CLOTH_CASES}
-    default: { return sampled * (0.93 + 0.14 * sky_noise(place.xy / 7.0)); }
-  }
-}
-
+${PLAIN_COLOUR_WGSL}
 // The land's light, and the light the ground throws back onto a wall, so a wall in shade still reads. The sun reaches
 // a point at 'from_eye' as the shadow map says, through the clouds' shadows; the lamps light it at night, and the
 // weather wets it. A glowing solid is a flame: brighter when the night round it is dark, moving with its own light.
