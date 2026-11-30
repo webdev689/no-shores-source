@@ -6,7 +6,8 @@ import { FAR_STRIDE, GROUND_FLOATS, groundHeight, groundLook, groundMesh, ground
 import { TILE_LAYERS } from '../groundGrain.ts';
 import { MODULE_NAMES, packUrl, PARTS, readKitPack, roleOf, VERTEX_BYTES } from './isleModules.ts';
 import { gridOf, type IslePlacement, readIslePlan } from './islePlan.ts';
-import { instancesOf, isleBox, placedPoint } from './isleView.ts';
+import { instancesOf } from './isleView.ts';
+import { isleBox, placedPoint } from './islePlaced.ts';
 import kits from '../../../content/islands/kits.json' with { type: 'json' };
 
 /** The room's module as `npm run wasm` copies it for the page. */

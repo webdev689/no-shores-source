@@ -4,7 +4,7 @@
 // gains its material's surface. One array serves every place, painted once, off the page's thread.
 import { type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { pictureSize } from '../textures/picture.ts';
-import { CityPainter } from './painter.ts';
+import { CityPainter, painting } from './painter.ts';
 import type { BookPicture } from './pictures.ts';
 import {
   DETAIL_MIDDLE,
@@ -39,8 +39,6 @@ export const SURFACE_PICTURES: readonly BookPicture[] = SURFACE_NAMES.map((name)
 export const PLAIN_SURFACE_WGSL = /* wgsl */ `
 ${surfaceWgsl(0, 8)}
 const GILT = ${surfaceLayer('gilt')}u;
-const WROUGHT = ${surfaceLayer('iron')}u;
-const BONE_SURFACE = ${surfaceLayer('bone')}u;
 const WEAVE = ${surfaceLayer('weave')}u;
 // The uv a plain colour is drawn at, and its derivatives, for its surface (plain_surface): set by colour_of.
 var<private> plain_uv: vec2f;
@@ -77,28 +75,27 @@ function greyLayer(gpu: Gpu): GPUTextureView {
 
 const SURFACE_BOOK = { pictures: SURFACE_PICTURES };
 
-/** Each device's surfaces: the array, painted once, and its sampler. */
-const made = new WeakMap<GPUDevice, { readonly view: GPUTextureView; readonly sampler: GPUSampler }>();
+/** A device's surfaces: the array, painted once, its sampler, and whether it is still painting. */
+type Surfaces = { readonly view: GPUTextureView; readonly sampler: GPUSampler; painting(): boolean };
+
+/** Each device's surfaces. */
+const made = new WeakMap<GPUDevice, Surfaces>();
 
 /** Each device's callers told as each surface is painted: a page that draws only when asked (the island editor). */
 const told = new WeakMap<GPUDevice, Set<() => void>>();
 
 /** The surfaces on `gpu`'s device, made and set painting the first time they are asked for; `painted` is called as
  *  each is painted. */
-export function surfacesOf(
-  gpu: Gpu,
-  painted?: () => void,
-): { readonly view: GPUTextureView; readonly sampler: GPUSampler } {
+export function surfacesOf(gpu: Gpu, painted?: () => void): Surfaces {
   const tell = told.get(gpu.device) ?? new Set<() => void>();
   told.set(gpu.device, tell);
   if (painted) tell.add(painted);
   const known = made.get(gpu.device);
   if (known) return known;
   // Where no worker can paint them (Node, under test), one grey layer stands for them all: each prop its colour alone.
-  const view =
-    typeof Worker === 'undefined'
-      ? greyLayer(gpu)
-      : new CityPainter(gpu, SURFACE_BOOK, () => tell.forEach((each) => each())).view;
+  const painter =
+    typeof Worker === 'undefined' ? null : new CityPainter(gpu, SURFACE_BOOK, () => tell.forEach((each) => each()));
+  const view = painter?.view ?? greyLayer(gpu);
   const sampler = gpu.device.createSampler({
     addressModeU: 'repeat',
     addressModeV: 'repeat',
@@ -106,7 +103,7 @@ export function surfacesOf(
     minFilter: 'linear',
     mipmapFilter: 'linear',
   });
-  const surfaces = { view, sampler };
+  const surfaces = { view, sampler, painting: () => painter !== null && painting(painter) };
   made.set(gpu.device, surfaces);
   return surfaces;
 }

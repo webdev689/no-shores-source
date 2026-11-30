@@ -21,7 +21,7 @@ export const ROLE = { wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 } as co
 /** Archives that stand for no picture of their own: a flame's glow, drawn as a colour; the portal's face, which wears
  *  the end room's wall; candle wax; an ember's, a lantern's glass a crystal's and a fungus cap's glow; still water,
  *  dark and catching the lights; the daylight down an open mouth; a vault chest's gold and the hidden vault's chest's
- *  silver; and a cracked wall's soot and dust. */
+ *  silver; and a cracked wall's soot. */
 export const COLOUR = {
   glow: -2,
   portal: -3,
@@ -39,7 +39,6 @@ export const COLOUR = {
   shroud: -15,
   eyes: -16,
   soot: -17,
-  dust: -18,
   silver: -19,
   clay: -20,
 } as const;

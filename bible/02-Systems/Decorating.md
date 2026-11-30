@@ -65,7 +65,7 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
 - **The draft** (`decorDraft.ts`). Everything placed, moved, copied or taken down in a visit changes only the draft,
   drawn as it will stand and walked through until kept. Confirm sends its difference from what the space holds as one
   batch, at most 64 changes: the host judges it whole, settles what it pays and gives back on the owner's character in
-  the room (`gear::furniture`, never short and never past 25,000 Aurem), keeps it, and tells everyone there; any change
+  the room (`gear::furniture`, never short and never past 50,000 Aurem), keeps it, and tells everyone there; any change
   refused refuses the batch with nothing changed. Discard puts the draft back as the space stands. Each time the host
   says how the space stands (after a Confirm, another's change or a rejoin), the draft's own changes not yet kept
   stand on it; a piece it moved that the space no longer holds is dropped.

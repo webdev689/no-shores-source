@@ -35,7 +35,7 @@ building it ([[Decorating]]); each is the owner's to change.
   only buildings with doors (the city's buildings stand 12 m below the platform, keyed by Daggerfall's blocks). Each is
   8 m along its range and 6 m deep, one storey of 5.2 m, its range's share behind its door: plastered over a stone
   dado, boarded, beamed, two windows at its back, lit by its own lantern.
-- **A home costs 12,000 Aurem** (250 a square metre), within the 25,000 a character holds; one home an account; bought
+- **A home costs 12,000 Aurem** (250 a square metre), within the 50,000 a character holds; one home an account; bought
   by a second press of its door within six seconds; sold back at 85% (10,200) only once bare of furniture, so a sale
   never overflows a purse with pieces' refunds; sold, its room holds nothing. A home no one owns lets anyone in, to buy
   it.

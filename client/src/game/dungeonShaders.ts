@@ -4,7 +4,7 @@
 // still water over its bed, mirroring the lit room and catching the lights. A lit surface sums only the lights its
 // cluster lists (`reaching`).
 import { COLOUR_LAYERS } from '../city/pictures.ts';
-import { surfaceLayer, surfaceWgsl } from '../city/surfaces.ts';
+import { type SurfaceName, surfaceLayer, surfaceWgsl } from '../city/surfaces.ts';
 import { DUNGEON_LAYERS, FOUL_FLAG, PORTAL_FLAG, WATER_FLAG } from './dungeonBook.ts';
 import { CAVE_BULGE_M } from './dungeonCeilings.ts';
 import { CLUSTER_WGSL } from './dungeonClusters.ts';
@@ -46,6 +46,28 @@ export function lightFloats(
   return into;
 }
 
+/** The surface each of the dungeons' plain colours wears, cast on it in its colour (dungeonLight.ts): candle wax, a
+ *  vault chest's gold and the hidden vault's chest's silver gilt, the blood's dried earth, bone, the shroud's weave and
+ *  a pot's fired clay. */
+export const PLAIN_SURFACES = {
+  wax: 'wax',
+  gold: 'gilt',
+  silver: 'gilt',
+  blood: 'earth',
+  bone: 'bone',
+  shroud: 'weave',
+  clay: 'clay',
+} as const satisfies Partial<Record<keyof typeof DUNGEON_LAYERS, SurfaceName>>;
+
+/** Each plain colour's case of the fragment shader: its colour over its surface, lit; the silver with its sheen. */
+const PLAIN_CASES = Object.entries(PLAIN_SURFACES)
+  .map(([plain, surface]) => {
+    const worn = `${plain.toUpperCase()} * surface_cast(${surfaceLayer(surface)}u, surface.point, point_dx, point_dy, face)`;
+    const sheen = plain === 'silver' ? ' + SILVER_SHEEN' : '';
+    return `  if layer == ${DUNGEON_LAYERS[plain as keyof typeof PLAIN_SURFACES]}u {\n    return vec4f(${worn} * light${sheen}, 1.0);\n  }`;
+  })
+  .join('\n');
+
 export const DUNGEON_SHADER = /* wgsl */ `
 struct View {
   from_eye: mat4x4f,
@@ -82,29 +104,13 @@ ${CLUSTER_WGSL}
 ${LIGHT_WGSL}
 
 const GLOW = ${COLOUR_LAYERS.glow}u;
-const WAX_LAYER = ${DUNGEON_LAYERS.wax}u;
-const GOLD_LAYER = ${DUNGEON_LAYERS.gold}u;
-const BLOOD_LAYER = ${DUNGEON_LAYERS.blood}u;
-const BONE_LAYER = ${DUNGEON_LAYERS.bone}u;
-const SHROUD_LAYER = ${DUNGEON_LAYERS.shroud}u;
 const SOOT_LAYER = ${DUNGEON_LAYERS.soot}u;
-const DUST_LAYER = ${DUNGEON_LAYERS.dust}u;
-const SILVER_LAYER = ${DUNGEON_LAYERS.silver}u;
-const CLAY_LAYER = ${DUNGEON_LAYERS.clay}u;
 const EYES_LAYER = ${DUNGEON_LAYERS.eyes}u;
 const EMBER = ${DUNGEON_LAYERS.ember}u;
 const LANTERN_GLASS = ${DUNGEON_LAYERS.lanternGlass}u;
 const CRYSTAL = ${DUNGEON_LAYERS.crystal}u;
 const FUNGUS = ${DUNGEON_LAYERS.fungus}u;
 const DAYLIGHT = ${DUNGEON_LAYERS.daylight}u;
-// The surfaces the plain colours wear (surfaces.ts): wax, gilt (a vault chest's silver too), the blood's dried earth,
-// bone, the shroud's weave and a pot's fired clay.
-const WAX_SURFACE = ${surfaceLayer('wax')}u;
-const GILT_SURFACE = ${surfaceLayer('gilt')}u;
-const BLOOD_SURFACE = ${surfaceLayer('earth')}u;
-const BONE_SURFACE = ${surfaceLayer('bone')}u;
-const SHROUD_SURFACE = ${surfaceLayer('weave')}u;
-const CLAY_SURFACE = ${surfaceLayer('clay')}u;
 // A layer with this bit set is the portal's face, in the picture the rest of its number names.
 const PORTAL = ${PORTAL_FLAG}u;
 // A layer with this bit set is still water, over a bed in the picture the rest of its number names.
@@ -386,33 +392,9 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
     return vec4f(water_at(surface.point, normal, time, mood, sampled, span), 1.0);
   }
   let light = lights_at(surface.point, normal, time, mood, span);
-  if layer == WAX_LAYER {
-    return vec4f(WAX * surface_cast(WAX_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
-  }
-  if layer == GOLD_LAYER {
-    return vec4f(GOLD * surface_cast(GILT_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
-  }
-  if layer == BLOOD_LAYER {
-    return vec4f(BLOOD * surface_cast(BLOOD_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
-  }
-  if layer == BONE_LAYER {
-    return vec4f(BONE * surface_cast(BONE_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
-  }
-  if layer == SHROUD_LAYER {
-    return vec4f(SHROUD * surface_cast(SHROUD_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
-  }
+${PLAIN_CASES}
   if layer == SOOT_LAYER {
     return vec4f(SOOT * light, 1.0);
-  }
-  if layer == DUST_LAYER {
-    return vec4f(DUST * light, 1.0);
-  }
-  if layer == CLAY_LAYER {
-    return vec4f(CLAY * surface_cast(CLAY_SURFACE, surface.point, point_dx, point_dy, face) * light, 1.0);
-  }
-  if layer == SILVER_LAYER {
-    let silver = SILVER * surface_cast(GILT_SURFACE, surface.point, point_dx, point_dy, face);
-    return vec4f(silver * light + SILVER_SHEEN, 1.0);
   }
   // Shut, the portal's face is sealed stone, sunk in shadow so its arch stands out round it.
   let albedo = sampled * select(1.0, 0.12, portal);
