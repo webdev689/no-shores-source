@@ -46,9 +46,10 @@ pub mod sites;
 pub mod skyline;
 pub mod spaces;
 mod spawns;
+pub mod walked_ground;
 pub mod works;
 
-use crate::areas::{Area, place, radius_of};
+use crate::areas::Area;
 use crate::book::Book;
 use crate::brief::{AreaKind, Brief};
 use crate::field::{CELL_M, Field, distance};
@@ -82,6 +83,10 @@ pub struct Layout {
     pub theme: String,
     /// The section a body may walk, metres east and south, and the spawns a player lands and respawns at.
     pub ring: Vec<[f64; 2]>,
+    /// The ring round its floor alone, the foot of its cliffs, without the open ground walked to past it
+    /// (`ring::section`): its talus and its cliff tops' ruins follow it.
+    #[serde(skip)]
+    pub cliffs: Vec<[f64; 2]>,
     pub spawns: Vec<[f64; 2]>,
     /// Where a body stands at each of its landing zones, where its brief asks for them: its landing's first spawn,
     /// then each zone found, the north's before the south's (`landings`; none in a half where no way serves).
@@ -158,7 +163,7 @@ pub fn plan(
     let seed = seed_of(0x1A70, &node.id);
     let field = Field::read(ground, &claim_of(node), MARGIN_M);
     let patrol = node.kind == NodeKind::Patrol;
-    let (mut areas, wanted) = place_areas(node, &field, brief, links, seed);
+    let (mut areas, wanted) = areas::place_areas(node, &field, brief, links, seed);
     let moduled = modules::standing(&areas, brief.heights);
     let mut seating = compose::stand(&areas, (&wanted, &moduled), book, (ground, &field), (seed, brief.heights));
     let mut buildings = std::mem::take(&mut seating.buildings);
@@ -314,20 +319,9 @@ pub fn plan(
     let module_pads: Vec<land::pads::Pad> = seating.solids.iter().flat_map(city::modules::pads).collect();
     seating.pads.extend(module_pads);
     // The section holds what a body walks and fights in, and none of the rock beside a run on the rock's top.
-    let walked = ring::walked(&ring::walked_lines(&paths, &runs, &sculpt.climbs, &ledges, &caverns));
-    let tops: Vec<[f64; 7]> = runs
-        .iter()
-        .filter(|run| runs::on_top(run.kind))
-        .flat_map(|run| runs::capsules(run, runs::half_of(run.kind)))
-        .collect();
-    let top_distance = |x: f64, y: f64| {
-        tops.iter()
-            .map(|capsule| paths::off_line([x, y], [capsule[0], capsule[1]], [capsule[2], capsule[3]]) - capsule[4])
-            .fold(f64::INFINITY, f64::min)
-    };
-    let floor_distance = |x: f64, y: f64| carved.floor_distance(x, y);
-    let cells = ring::section_cells(reach, &floor_distance, &top_distance, anchor, &seating.bridges, &walked);
-    let ring = ring::traced(reach, &cells, &walked);
+    let walked =
+        ring::Walked { paths: &paths, runs: &runs, climbs: &sculpt.climbs, ledges: &ledges, caverns: &caverns };
+    let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &seating.bridges);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
     // The works keep off the climbs' ways as off every other, though those are walked only once the works stand.
     let kept: Vec<paths::Path> = paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).collect();
@@ -427,7 +421,7 @@ pub fn plan(
     let built: Vec<city::solids::Solid> =
         kit.into.solids.iter().filter(|solid| !rocks::loose(solid)).copied().collect();
     let stone = rocks::kept_clear(&built, &runs);
-    rocks::talus(&mut kit, &ring, (&ways, &gorges), &carved);
+    rocks::talus(&mut kit, &cliffs, (&ways, &gorges), &carved);
     rocks::clad(&mut kit, &sculpt.outcrops, &ways, &carved);
     rocks::keep_off(kit.into, fallen, &stone);
     // Last of what stands, so a shelf's headstones keep out of all the rest.
@@ -494,6 +488,7 @@ pub fn plan(
         name: node.name.clone(),
         theme: brief.theme.clone(),
         ring,
+        cliffs,
         spawns,
         landings,
         patrol_beacons,
@@ -509,74 +504,6 @@ pub fn plan(
         plantings,
         map,
     }
-}
-
-/// Places a brief's areas, and how many blocks each stands (0 for an area of no blocks). A patrol area's landing comes
-/// first, on the seaward side, then a gate at the edge toward each instance it leads to, then the brief's other areas;
-/// an outpost site's landing too, then its plot near it.
-/// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on.
-fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Link], seed: u32) -> (Vec<Area>, Vec<u8>) {
-    let mut areas: Vec<Area> = Vec::new();
-    let mut wanted: Vec<u8> = Vec::new();
-    let mut put = |areas: &mut Vec<Area>,
-                   kind: AreaKind,
-                   name: &str,
-                   blocks: u8,
-                   leads_to: Option<String>,
-                   pull: &dyn Fn([f64; 2]) -> f64| {
-        let radius = radius_of(kind, blocks);
-        if let Some(at) = place(field, kind, radius, areas, seed ^ areas.len() as u32, pull) {
-            areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to, crosses: false });
-            wanted.push(if compose::stands_blocks(kind) { blocks.max(1) } else { 0 });
-        }
-    };
-    let span = field.columns.max(field.rows) as f64 * CELL_M;
-    let edge_pull = |towards: [f64; 2]| {
-        move |at: [f64; 2]| {
-            let inside = field.inside[field.nearest(at[0], at[1])];
-            1.5 * (1.0 - distance(at, towards) / span).max(0.0) - inside / 150.0
-        }
-    };
-    if matches!(node.kind, NodeKind::Patrol | NodeKind::Outpost) {
-        if let Some(landing) = brief.areas.iter().find(|area| area.kind == AreaKind::Landing) {
-            // Players come ashore from the sea, so the landing lies on the claim's seaward side.
-            let (middle, seaward) = (middle_of(node), field.seaward);
-            let shoreward = move |at: [f64; 2]| {
-                let ahead = (at[0] - middle[0]) * seaward[0] + (at[1] - middle[1]) * seaward[1];
-                (ahead / (span * 0.35)).clamp(-1.0, 1.0)
-            };
-            put(&mut areas, AreaKind::Landing, &landing.name, 0, None, &shoreward);
-        }
-        for link in links.iter().filter(|link| !link.patrol) {
-            put(&mut areas, AreaKind::Gate, "", 0, Some(link.id.clone()), &edge_pull(link.towards));
-        }
-        // A plot lies near the landing, the ground a guild builds on in reach of its ships.
-        let landing = areas.first().filter(|area| area.kind == AreaKind::Landing).map(|area| area.at);
-        let near_landing = move |at: [f64; 2]| {
-            landing.map_or(0.0, |landing| if distance(at, landing) <= areas::PLOT_FROM_LANDING_M { 1.0 } else { -1.0 })
-        };
-        for brief_area in brief.areas.iter().filter(|area| area.kind != AreaKind::Landing) {
-            let pull: &dyn Fn([f64; 2]) -> f64 =
-                if brief_area.kind == AreaKind::Plot { &near_landing } else { &|_| 0.0 };
-            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, pull);
-        }
-    } else {
-        let entrance = brief.areas.iter().find(|area| area.kind == AreaKind::Entrance);
-        // One its region gives no patrol area is landed at from the sea, so its way in lies on its seaward side.
-        let seaward = [middle_of(node)[0] + field.seaward[0] * span, middle_of(node)[1] + field.seaward[1] * span];
-        let towards = links.first().map_or(seaward, |link| link.towards);
-        let name = entrance.map_or("The Way In", |area| area.name.as_str());
-        put(&mut areas, AreaKind::Entrance, name, 0, links.first().map(|link| link.id.clone()), &edge_pull(towards));
-        let later: Vec<_> = brief.areas.iter().filter(|area| area.kind != AreaKind::Entrance).collect();
-        for (order, brief_area) in later.iter().enumerate() {
-            let Some(start) = areas.first().map(|area| area.at) else { break };
-            // Each area of an instance lies further on than the last, so the way through it runs one way.
-            let share = (order + 1) as f64 / later.len() as f64;
-            let ahead = move |at: [f64; 2]| 1.2 * (1.0 - (distance(at, start) / (span * 0.55) - share).abs()).max(0.0);
-            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, &ahead);
-        }
-    }
-    (areas, wanted)
 }
 
 /// The unit vector from `from` to `to`; `otherwise` where they meet.

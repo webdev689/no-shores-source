@@ -389,7 +389,8 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at once (`finds.ts`).
   Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's line
   (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
-- **E** uses what is within reach, shown as Destiny shows it, a keycap and the deed low in the middle of the view
+- **E** uses what is within reach and reached as the room judges it, nothing through a wall or from another floor
+  ([[Gear]], "What a player reaches"), shown as Destiny shows it, a keycap and the deed low in the middle of the view
   (`UsePrompt`): at a counter, or within 3 m of Shape while he is here, it opens the keeper's screen in the menu
   ([[Interface]], "The social space's counters"), and at the bounty board its bounties, offered as "The Bounty Board:
   the day’s bounties"; within 2.5 m of a chapter of the lore lying there for the player it reads "Read" and its
@@ -398,7 +399,7 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   two seconds with the menus' build-up sound; that is all, no tool and no move of the figure's. A sea island's nodes
   are offered and drawn as a patrol's ([[Islands]]). Within 2.5 m of a chest it reads "Hold to open the chest", within
   1.5 m of a container's sides "Hold to search the" and its kind (crate, cabinet, cupboard, dresser, shelves,
-  wardrobe, sarcophagus or tomb, by its model's family), each within 2 m of its foot up or down; held a second, or a
+  wardrobe, sarcophagus or tomb, by its model's family); held a second, or a
   second and a half, on the same ring and sound, it asks the room to open it, before any other use but a public
   event's chest (`findUse`). The finds are read from the room's word on the gear online or alone, as a public event's
   chests are, so a page playing alone stands, marks and opens them too. Letting go of E before the ring is full asks the

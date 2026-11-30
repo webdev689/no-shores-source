@@ -16,27 +16,28 @@ import { NO_WORD } from './harbourModel.ts';
 const number = (id: string) => SHIP_DRESSES.findIndex((entry) => entry.id === id);
 const builds = roomModuleFrom(`${location.origin}/`).hulls;
 
-/** A Sloop named the Grey Gull in oxblood with gold leaf and harbour cloths under the Pole Star, and a Brig as built,
- *  sailed; the dresses those wear and a few more kept. */
+/** A Sloop named the Grey Gull in oxblood with gold leaf, harbour cloths and bronze guns under the Pole Star, and a
+ *  Brig as built, sailed; the dresses those wear and a few more kept. */
 const FLEET: Pick<GearShip, 'fleet' | 'sailed' | 'dresses'> = {
   fleet: [
     {
       hull: 0,
       name: [0, 0],
       named: true,
-      dress: ['oxblood', 'gold_leaf', 'harbour_cloths', 'pole_star'].map(number),
+      dress: ['oxblood', 'gold_leaf', 'harbour_cloths', 'pole_star', 'bronze'].map(number),
     },
     {
       hull: 2,
       name: [NO_WORD, NO_WORD],
       named: false,
-      dress: ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag'].map(number),
+      dress: ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag', 'ships_iron'].map(number),
     },
   ],
   sailed: 2,
   dresses: [
-    ...['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag'].map(number),
-    ...['oxblood', 'harbour_blue', 'gold_leaf', 'white_band', 'harbour_cloths', 'red_ochre', 'pole_star'].map(number),
+    ...['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag', 'ships_iron'].map(number),
+    ...['oxblood', 'harbour_blue', 'gold_leaf', 'white_band', 'harbour_cloths', 'red_ochre'].map(number),
+    ...['pole_star', 'bronze'].map(number),
   ],
 };
 

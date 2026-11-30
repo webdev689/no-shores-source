@@ -2,8 +2,9 @@ import { type Dress, RACES, type Race, plainDress } from '../../player/dressing.
 
 type Hair = { readonly style: string; readonly colour: string };
 
-/** The look a player chose at the helm: a body, a race, a human's skin tone and hair. It is kept in this browser
- *  and nowhere else. An Anole has no hair. */
+/** The look a player chose at the helm: a body, a race, its tone (a Human's skin tone, a Felid's or an Anole's shade of
+ *  its own coat or scales) and hair. It is kept in this browser and with the character on the accounts. An Anole has
+ *  no hair. */
 export interface Look {
   readonly body: 'male' | 'female';
   readonly race: Race;
@@ -19,8 +20,22 @@ const HAIR_STYLES: Readonly<Record<Look['body'], readonly string[]>> = {
   male: ['crop', 'shoulder', 'tied'],
   female: ['long', 'short', 'braid', 'tails'],
 };
-/** The hair colours a player may choose: the forge's natural ones, darkest to lightest. */
-export const HAIR_COLOURS: readonly string[] = ['black', 'brown', 'auburn', 'red', 'blond', 'grey', 'white'];
+/** The hair colours a player may choose, darkest to lightest: the forge's natural ones, and those the page makes from
+ *  them (`skins.ts` `MADE_HAIR`) each beside the ones it is made from. */
+export const HAIR_COLOURS: readonly string[] = [
+  'black',
+  'raven',
+  'brown',
+  'chestnut',
+  'auburn',
+  'red',
+  'copper',
+  'blond',
+  'ash',
+  'grey',
+  'platinum',
+  'white',
+];
 
 /** The look before any is chosen: a human of middle tone with cropped brown hair. */
 export const FIRST_LOOK: Look = { body: 'male', race: 'human', tone: 0.5, hair: { style: 'crop', colour: 'brown' } };
@@ -76,16 +91,17 @@ export function withBody(look: Look, body: Look['body']): Look {
 }
 
 /** The look as another race: an Anole loses its hair, and leaving one grows the body's first style back. The tone
- *  stays, so a player who looks at a Felid and comes back to a Human finds the tone they chose. */
+ *  stays, so a player who looks at a Felid and comes back to a Human finds the tone they chose, and the Felid takes it
+ *  as its shade. */
 export function withRace(look: Look, race: Race): Look {
   if (race === 'anole') return { ...look, race, hair: null };
   const hair = look.hair ?? { style: HAIR_STYLES[look.body][0] ?? 'crop', colour: FIRST_LOOK.hair?.colour ?? 'brown' };
   return { ...look, race, hair };
 }
 
-/** A human's skin tone, 0 (lightest) to 1 (deepest); the other races wear their own skins, so theirs is not changed. */
+/** The look's tone, 0 (lightest) to 1 (deepest): a Human's skin tone, a Felid's or an Anole's shade of its own. */
 export function withTone(look: Look, tone: number): Look {
-  return look.race === 'human' ? { ...look, tone: Math.max(0, Math.min(1, tone)) } : look;
+  return { ...look, tone: Math.max(0, Math.min(1, tone)) };
 }
 
 /** The look with this hair, when the body and race can wear it. */

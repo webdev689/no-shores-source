@@ -388,13 +388,13 @@ impl Room {
         }
     }
 
-    /// A puzzle's point used (ask 66), within `POINT_REACH` of it: the next in its order (any not lit, where it has
-    /// none) lights it, and the last meets the puzzle; any other puts every point out, counts a failure and stops uses
-    /// a while, longer each time (`NOT_YET` meanwhile). One lit already, in any order, does nothing. 0 used, else why
-    /// not.
+    /// A puzzle's point used (ask 66), within `POINT_REACH` of it on its level with nothing solid between: the next in
+    /// its order (any not lit, where it has none) lights it, and the last meets the puzzle; any other puts every point
+    /// out, counts a failure and stops uses a while, longer each time (`NOT_YET` meanwhile). One lit already, in any
+    /// order, does nothing. 0 used, else why not.
     pub(crate) fn use_point(&mut self, player: PlayerId, point: u8) -> u8 {
         let clock = self.clock;
-        let Some(at) = self.fighter(player).map(|fighter| [fighter.body.x, fighter.body.y]) else {
+        let Some(body) = self.fighter(player).map(|fighter| fighter.body) else {
             return crate::asks::OUT_OF_REACH;
         };
         // A fallen player uses nothing, as they find, gather and open nothing.
@@ -408,7 +408,9 @@ impl Room {
         let Goal::Puzzle(puzzle) = &goal.goal else { return crate::asks::OUT_OF_REACH };
         let point = usize::from(point);
         let Some(spot) = lit.points.get(point) else { return crate::asks::OUT_OF_REACH };
-        if apart(at, [spot[0], spot[1]]) > POINT_REACH {
+        // The blocks and the floor read apart from the quests, whose step is held to change.
+        let walled = !combat::sight::reaches(&self.blocks, &self.floor, [body.x, body.y, body.z], *spot);
+        if apart([body.x, body.y], [spot[0], spot[1]]) > POINT_REACH || walled {
             return crate::asks::OUT_OF_REACH;
         }
         if clock < lit.stopped {
@@ -546,3 +548,7 @@ impl Room {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "step_reach_tests.rs"]
+mod step_reach_tests;

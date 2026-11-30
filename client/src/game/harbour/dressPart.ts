@@ -1,7 +1,7 @@
 // The Harbourmaster's paint yard: the ships kept to choose among, and for the one chosen a row of swatches for each of
-// its parts (its hull's paint, the stripe along its gunports, its canvas, its flag). A swatch shows its colour, its
-// canvas's cloths turn about or its flag's own picture; one kept is clicked to lay it on the ship, one sold is held
-// to buy it, kept from then on for every ship, and one not yet had says when it will be.
+// its parts (its hull's paint, the stripe along its gunports, its canvas, its flag, its guns' finish). A swatch shows
+// its colour, its canvas's cloths turn about or its flag's own picture; one kept is clicked to lay it on the ship, one
+// sold is held to buy it, kept from then on for every ship, and one not yet had says when it will be.
 import { SHIP_PARTS } from '../../textures/shipPictures.ts';
 import { flagPicture } from '../../ships/flagPictures.ts';
 import { EMBLEM_DEVICE, type DressPart, paintedOf } from '../../ships/fleetDress.ts';
@@ -20,6 +20,7 @@ export const PART_NAMES: Readonly<Record<DressPart, string>> = {
   stripe: 'Stripe',
   canvas: 'Canvas',
   flag: 'Flag',
+  guns: 'Guns',
 };
 
 /** A swatch's size, pixels: a colour's square, and a flag's, half again as long as it is deep. */
@@ -27,11 +28,13 @@ const SWATCH = 44;
 /** A swatch's tile is one width whatever its words, which wrap under it. */
 const SWATCH_TILE = 96;
 const FLAG = [54, 36] as const;
+/** How a part as built looks on its swatch, near its picture's own colour: its canvas, its iron, else its timber. */
+const BUILT: Partial<Record<DressPart, string>> = { canvas: '#e3dac4', guns: '#4e4c4a' };
 /** The layer the first flag stands at among the ship's pictures. */
 const FIRST_FLAG = SHIP_PARTS.length;
 
 /** What a swatch shows: a flag's own picture; else its colour, a canvas's second colour on half of it, and the
- *  painter's own timber or canvas for one as built. */
+ *  painter's own timber, canvas or iron for one as built. */
 export function swatchOf(tile: Pick<DressTile, 'entry' | 'number'>, emblem: number): Node {
   const { entry } = tile;
   if (entry.part === 'flag') {
@@ -42,7 +45,7 @@ export function swatchOf(tile: Pick<DressTile, 'entry' | 'number'>, emblem: numb
       ? { width: FLAG[0], height: FLAG[1], picture: { key, source: { pixels: () => picture.rgba }, pixel: picture } }
       : { width: FLAG[0], height: FLAG[1], fill: entry.colour ?? '#2f5d9a' };
   }
-  const built = entry.part === 'canvas' ? '#e3dac4' : '#7a5b3c';
+  const built = BUILT[entry.part as DressPart] ?? '#7a5b3c';
   const colour = entry.colour ?? built;
   const half = entry.device === 'cloths' && entry.ink ? entry.ink : colour;
   return {

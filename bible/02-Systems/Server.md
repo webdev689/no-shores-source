@@ -233,7 +233,7 @@ on Cloudflare.
   arrow's or a bolt's by the Attack and perks it was loosed with), a foe's on a player by the player's Defense and
   their levels. A foe's kill pays every player whose blow landed on it in its last ten seconds and could harm it, each
   their own XP and Aurem and perhaps a Vestige, which lies where the foe fell for them alone for two minutes and is
-  picked up by walking within 1.5 m.
+  picked up by walking within 1.5 m, on its level with nothing solid between ([[Gear]], "What a player reaches").
 - **Counts:** the room counts each foe felled for each player its kill pays, each node gathered, and each dungeon
   cleared for each kept player in it as its cache opens, once a day for each account, toward their bounties and side
   quests, on the island its node's file or its dungeon names ([[Activities]], "Bounties").
@@ -246,22 +246,23 @@ on Cloudflare.
   the Tailor's, a horse or barding at the Tack's, a faction's asks and its Art's at that faction's counter, and Shape's
   at his place of the week while he is there ([[Factions]], [[Gear]]); the Test Ground's course serves them all within
   4 m of its stall. A resource node is gathered by a player alive and on foot within
-  2.5 m of it who holds E two seconds: the gather ask begins it, and the room gathers it two seconds on unless they
-  were hurt (from their health the tick before), fell, mounted or filled its resource; or they let go (the stop-gather
-  ask) or stirred 0.3 m before its last quarter second, which the room, counting from its answer while the page counts
-  from the press, gathers all the same. A stop-gather ask is heard at once, past the queue, and lets go of every gather
-  asked before it. Starting and keeping a gather share one check (`gather_refused`). It is then
+  2.5 m of it, reaching it ([[Gear]], "What a player reaches"), who holds E two seconds: the gather ask begins it, and
+  the room gathers it two seconds on unless they were hurt (from their health the tick before), fell, mounted or filled
+  its resource; or they let go (the stop-gather ask) or stirred 0.3 m before its last quarter second, which the room,
+  counting from its answer while the page counts from the press, gathers all the same. A stop-gather ask is heard at
+  once, past the queue, and lets go of every gather asked before it. Starting and keeping a gather share one check
+  (`gather_refused`), and each asks the reach too, the keeping its line alone each tick. It is then
   spent for them until it returns; a kept character's is spent for its account, however often its player
   rejoins. One whose resource the player holds the most of is left standing, and a body dead past the edge gathers
   nothing. A chest or a container to search (`finds.rs`, below) is opened the same way by the open-find ask (81, its
   number in `item`): held a second for a chest within 2.5 m of its middle, a second and a half for a container within
-  1.5 m of its sides, both within 2 m of its foot up or down, alive and on foot; the stop-gather ask lets go of it as of
-  a gather, and drops a held open-find ask too. A room answers one player's asks five times a second at most, in the
-  order asked, holding four for their turn and letting go of any past those; and sends their gear five times a second at
-  most, so each answer reaches them before the next is made and a page that asks without end cannot flood its socket or
-  slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at once, and before the
-  snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room hands out gear to
-  try the loop with.
+  1.5 m of its sides, both reached as [[Gear]] says ("What a player reaches"), alive and on foot; the stop-gather ask
+  lets go of it as of a gather, and drops a held open-find ask too. A room answers one player's asks five times a second
+  at most, in the order asked, holding four for their turn and letting go of any past those; and sends their gear five
+  times a second at most, so each answer reaches them before the next is made and a page that asks without end cannot
+  flood its socket or slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at
+  once, and before the snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room
+  hands out gear to try the loop with.
 - **The dead** lie where they fell until an ally revives them or they respawn, as [[Revives]] says, a Breach's by its
   own times ([[Breaches]]). A dead foe is gone after ten seconds.
 - **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (a patrol's by its number, an Elite Dungeon

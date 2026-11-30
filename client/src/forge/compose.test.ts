@@ -237,3 +237,47 @@ test("a barding's far side, well behind the horse, is hidden by the hide; its ne
   const frame = await composeFrame(rider, 'ride', 0, 0, mounted, colours, {}, ridden);
   assert.deepEqual([...(frame?.pixels ?? [])], [140, 100, 50, 255, 10, 10, 200, 255], 'the hide, then the plate');
 });
+
+test("a Felid's and an Anole's shade lighten and deepen its own body's colours, the middle shade as the forge draws it", async () => {
+  const beasts: ForgeLooks = {
+    ...looks,
+    bodies: { male: { ...looks.bodies.male, layers: { body_khajiit: ['idle'], body_argonian: ['idle'] } } },
+  } as ForgeLooks;
+  const own: Record<string, Strip> = {
+    'forge/layers/male/body_khajiit_idle.png': strip([[180, 120, 60], [180, 120, 60], null, null]),
+    'forge/layers/male/body_khajiit_idle_z.png': strip([[117, 48, PART.torso], [117, 48, PART.torso], null, null]),
+    'forge/layers/male/body_argonian_idle.png': strip([[70, 130, 80], [70, 130, 80], null, null]),
+    'forge/layers/male/body_argonian_idle_z.png': strip([[117, 48, PART.torso], [117, 48, PART.torso], null, null]),
+  };
+  const readOwn = (path: string) => Promise.resolve(own[path] ?? null);
+  const skinOf = (race: string, tone: number | null) =>
+    composeFrame({ ...figure, race, gear: [], tone }, 'idle', 0, 0, beasts, colours, {}, readOwn).then((frame) => [
+      ...(frame?.pixels.subarray(0, 3) ?? []),
+    ]);
+  const light = (colour: readonly number[]) => colour.reduce((total, value) => total + value, 0);
+  for (const [race, drawn] of [
+    ['khajiit', [180, 120, 60]],
+    ['argonian', [70, 130, 80]],
+  ] as const) {
+    const [lightest, middle, deepest, none] = await Promise.all([
+      skinOf(race, 0),
+      skinOf(race, 0.5),
+      skinOf(race, 1),
+      skinOf(race, null),
+    ]);
+    assert.ok(light(lightest) > light(middle) && light(middle) > light(deepest), `${race}: ${lightest} ${deepest}`);
+    assert.deepEqual(middle, [...drawn], `${race}: the middle shade is the race as drawn`);
+    assert.deepEqual(none, [...drawn], `${race}: no shade is the race as drawn`);
+    // As deep as a Human's deepest tone goes past its darkest skin, and no deeper; its hue its own.
+    assert.deepEqual(
+      deepest,
+      drawn.map((value) => Math.round(value * 0.6)),
+      `${race}: deepest`,
+    );
+    assert.deepEqual(
+      lightest,
+      drawn.map((value) => Math.round(value + (255 - value) * 0.25)),
+      `${race}: lightest`,
+    );
+  }
+});

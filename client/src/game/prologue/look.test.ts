@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { outfitLayers } from '../../forge/outfit.ts';
+import { MADE_HAIR_COLOURS, hairRamp } from '../../forge/skins.ts';
+import type { SeenPlayer } from '../../network/messages.ts';
+import type { Cards } from '../../player/cards.ts';
+import { figureOf } from '../../player/dressing.ts';
+import type { Placed } from '../../player/figures.ts';
+import { OtherPlayers } from '../../player/others.ts';
+import type { Body } from '../../rules/movementRules.ts';
 import {
   FIRST_LOOK,
   HAIR_COLOURS,
@@ -108,8 +115,10 @@ test('an Anole has no hair, and hair comes back on leaving it', () => {
   assert.deepEqual(withRace(felid, 'human').hair, felid.hair);
 });
 
-test('the skin tone is chosen for humans only, and kept through a race change', () => {
-  assert.equal(withTone(felid, 0.9), felid);
+test('every race takes a tone, kept through a race change: a Felid and an Anole as the shade of their own', () => {
+  assert.equal(withTone(felid, 0.9).tone, 0.9);
+  assert.equal(withTone(withRace(felid, 'anole'), 0.1).tone, 0.1);
+  assert.equal(withTone(felid, -1).tone, 0);
   const human = withTone(withRace(felid, 'human'), 0.9);
   assert.equal(human.tone, 0.9);
   assert.equal(withRace(withRace(human, 'anole'), 'human').tone, 0.9);
@@ -134,3 +143,85 @@ test('a browser that keeps nothing still lets the look be chosen: keeping it nev
   };
   assert.doesNotThrow(() => keepLook(full, FIRST_LOOK));
 });
+
+test('the five made hair colours are chosen and kept; a look kept before them still reads', () => {
+  for (const colour of ['raven', 'chestnut', 'copper', 'ash', 'platinum']) {
+    const look = withHair(felid, { style: 'braid', colour });
+    assert.equal(look.hair?.colour, colour);
+    const kept = new Map<string, string>();
+    keepLook({ setItem: (key, value) => kept.set(key, value) }, look);
+    assert.deepEqual(keptLook({ getItem: (key) => kept.get(key) ?? null }), look);
+  }
+  // A look as a browser keeps it, written out by hand.
+  const old = '{"body":"male","race":"felid","tone":0.8,"hair":{"style":"crop","colour":"grey"}}';
+  assert.deepEqual(keptLook({ getItem: () => old }), {
+    body: 'male',
+    race: 'felid',
+    tone: 0.8,
+    hair: { style: 'crop', colour: 'grey' },
+  });
+  assert.equal(HAIR_COLOURS.length, 12);
+  assert.ok(
+    MADE_HAIR_COLOURS.every((colour) => HAIR_COLOURS.includes(colour)),
+    'each made colour is offered',
+  );
+});
+
+test("another page draws a player's chosen shade and made hair colour from the dress their page wrote", () => {
+  const placed: Placed[] = [];
+  const others = new OtherPlayers({
+    place: (dress, x, y, facing) => {
+      const one: Placed = { id: 2, x, y, z: 0, facing, dress, anim: 'idle', frame: null, spin: false };
+      placed.push(one);
+      return one;
+    },
+    remove: () => undefined,
+  });
+  // The dress as the player's own page writes it for the room to pass on (walker.ts `lookDress`).
+  const look = { body: 'male', race: 'felid', tone: 0.15, hair: { style: 'crop', colour: 'chestnut' } } as const;
+  const written = JSON.stringify(plainDressOf(look));
+  others.take({ dressed: [{ player: 7, dress: written }] });
+  const forge = { draws: () => false } as unknown as Cards;
+  others.seen([seenAt(7)], 1, forge);
+  const dress = others.placed.get(7)?.dress;
+  assert.ok(dress);
+  const figure = figureOf(dress, { body_khajiit: ['idle'], hair_crop: ['idle'] }, 'idle');
+  assert.equal(figure.tone, 0.15, 'the shade reaches their figure');
+  assert.equal(figure.hair?.colour, 'chestnut');
+  const ramp = (light: number) =>
+    Array.from({ length: 16 }, (unused, step) => [light * step, light * step, 9] as const);
+  const forgeHair = { bodies: { male: { '*': { brown: ramp(8), auburn: ramp(10) } } } };
+  assert.equal(
+    hairRamp(forgeHair, figure.body, figure.race, figure.hair?.colour ?? '')?.length,
+    16,
+    'drawn in its ramp',
+  );
+});
+
+const seenAt = (player: number): SeenPlayer => ({
+  player,
+  acknowledged: 0,
+  body: BODY,
+  fighter: new Float64Array(),
+  standing: { kind: 'inside' },
+  anim: '',
+  frame: 0,
+  facing: 0,
+});
+
+const BODY: Body = {
+  x: 0,
+  y: 0,
+  z: 0,
+  vx: 0,
+  vy: 0,
+  vz: 0,
+  facing: 0,
+  mode: 'ground',
+  crouched: false,
+  crouch: 0,
+  grounded: 1,
+  over: null,
+  lip: 0,
+  moving: false,
+};

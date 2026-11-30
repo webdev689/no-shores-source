@@ -249,9 +249,9 @@ passages' own pieces standing in it with their solids.
 | Deal | Done when |
 |---|---|
 | Skirmish, vault, lamp | Its guard is down |
-| Reliquary | Its chest is opened, E held 5 s within 3 m (`passage_holds.rs`); the first hold calls a wave, its keepers |
+| Reliquary | Its chest is opened, E held 5 s within 3 m, reached ([[Gear]], "What a player reaches"; `passage_holds.rs`); the first hold calls a wave, its keepers |
 | Vein | Its six nodes are gathered, by any who take part, each gather calling a wave of two, into the haul as a patrol's, each node returning for its gatherer 9 minutes on (`keep_patrol`) |
-| Kindle | Its three dead lamps are lit, E held 3 s at each within 3 m; a wave comes every 30 s meanwhile, once the last is down |
+| Kindle | Its three dead lamps are lit, E held 3 s at each within 3 m, reached; a wave comes every 30 s meanwhile, once the last is down |
 | Hold | Its ring (a piece at its first spot, 6 m round, drawn on the floor) is held 90 s by a living player; a wave every 30 s, once the last is down |
 | Hunt | The marked band, "The Marked", an Elite, leading it on a round of the spots, is down |
 | Reckoning | Its three collectors, each named "Collector", are down; each, once a player comes within 12 m, runs to the spot farthest from them |

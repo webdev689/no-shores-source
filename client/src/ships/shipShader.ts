@@ -24,12 +24,12 @@ export const MOST_YARDS = 12;
 export const MOST_MASTS = 4;
 /** The most lanterns a hull carries, its stern's with room to spare. */
 export const MOST_LANTERNS = 2;
-/** A ship's uniforms: its place, look and paint (60 floats), then each yard's pivot and turn, each mast's fall, and
+/** A ship's uniforms: its place, look and paint (64 floats), then each yard's pivot and turn, each mast's fall, and
  *  each lantern's middle. */
-export const PLACE_FLOATS = 60 + MOST_YARDS * 4 + MOST_MASTS * 8 + MOST_LANTERNS * 4;
+export const PLACE_FLOATS = 64 + MOST_YARDS * 4 + MOST_MASTS * 8 + MOST_LANTERNS * 4;
 /** Where in its uniforms each yard's pivot and turn start, each mast's fall (`mastFalls`) and each lantern. */
-export const YARD_FLOATS_AT = 60;
-export const MAST_FLOATS_AT = 60 + MOST_YARDS * 4;
+export const YARD_FLOATS_AT = 64;
+export const MAST_FLOATS_AT = YARD_FLOATS_AT + MOST_YARDS * 4;
 export const LANTERN_FLOATS_AT = MAST_FLOATS_AT + MOST_MASTS * 8;
 /** A lantern's glass round its middle, metres: how far out from its middle and how far above and below it. Its frame's
  *  posts stand just outside it, its cap and base just above and below. */
@@ -46,6 +46,7 @@ ${SHARED_WGSL}
 const AMBIENT = 0.35;
 override HULL_LIGHT: f32 = 1.0;
 override SAIL_LIGHT: f32 = 1.0;
+override IRON_LIGHT: f32 = 1.0;
 const HULL_PART = ${HULL_PART}u;
 const SAIL_PART = ${SAIL_PART}u;
 const IRON_PART = ${IRON_PART}u;
@@ -72,6 +73,8 @@ struct Place {
   band: vec4f,
   // Its canvas's second colour, laid on every other cloth, and 1 where it is laid, 0 where not.
   ink: vec4f,
+  // Its ironwork's finish, its guns' and its fittings', and 1 where it is laid, 0 where not.
+  iron: vec4f,
   // Each yard's pivot on its centreline (x, y) and the cosine and sine of its brace.
   yards: array<vec4f, ${MOST_YARDS}>,
   // Each mast's fall, two a mast: its foot's height, the cosine and sine of its turn over its side, and 1 while it
@@ -216,6 +219,9 @@ fn fragment_main(drawn: Drawn, @builtin(front_facing) facing: bool) -> @location
     // A picture holds two cloths side by side, so the second half of each is every other cloth.
     let other = place.ink.w > 0.0 && fract(drawn.uv.x) >= 0.5;
     colour = select(place.canvas.rgb, place.ink.rgb, other) * clamp(grain / SAIL_LIGHT, 0.75, 1.15);
+  } else if (drawn.part == IRON_PART && place.iron.w > 0.0 && drawn.shell < 0.5) {
+    // Its guns and fittings take the finish; glass, and iron set flush in its side (a lower port's pane), keep theirs.
+    colour = place.iron.rgb * clamp(grain / IRON_LIGHT, 0.6, 1.4);
   }
   // The land's light: the sky's, what the water throws back onto its sides, the key light where the shadows and the
   // clouds let it, and the lamps near.
@@ -314,7 +320,7 @@ export function shipKit(gpu: Gpu): Promise<ShipKit> {
   let kit = kits.get(gpu.device);
   if (!kit) {
     const lightness = (part: (typeof SHIP_PARTS)[number]) => lightnessOf(pictures()[SHIP_PARTS.indexOf(part)]);
-    const [hullLight, sailLight] = [lightness('hull'), lightness('sail')];
+    const [hullLight, sailLight, ironLight] = [lightness('hull'), lightness('sail'), lightness('iron')];
     const { device } = gpu;
     const module = device.createShaderModule({ code: SHIP_DRAW_SHADER });
     const castModule = device.createShaderModule({ code: SHIP_CAST_SHADER });
@@ -347,7 +353,7 @@ export function shipKit(gpu: Gpu): Promise<ShipKit> {
       fragment: {
         module,
         entryPoint: 'fragment_main',
-        constants: { HULL_LIGHT: hullLight, SAIL_LIGHT: sailLight },
+        constants: { HULL_LIGHT: hullLight, SAIL_LIGHT: sailLight, IRON_LIGHT: ironLight },
         targets: [{ format: gpu.format }],
       },
       primitive: { topology: 'triangle-list', frontFace: FRONT_FACE },

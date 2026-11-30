@@ -129,6 +129,7 @@ export class Hud {
     from: readonly [number, number];
     ships: readonly ShipMark[];
     quest?: readonly [number, number] | null;
+    knots?: number;
   } | null = null;
   private veilWords: string | null = null;
   private readonly veilShade = new Tween(1, VEIL_S, ease);
@@ -223,6 +224,7 @@ export class Hud {
       readonly from: readonly [number, number];
       readonly ships: readonly ShipMark[];
       readonly quest?: readonly [number, number] | null;
+      readonly knots?: number;
     } | null,
   ): void {
     this.compassView = view;
@@ -355,6 +357,7 @@ export class Hud {
               this.compassView.from,
               this.compassView.ships,
               this.compassView.quest ?? null,
+              this.compassView.knots ?? null,
             ),
           ],
         },

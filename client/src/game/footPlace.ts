@@ -202,9 +202,10 @@ export const joinAsk = (asked?: AtEntrance | 'relog', across?: string, landedAt?
   return landedAt === undefined ? '' : `?landing=${landedAt}`;
 };
 
-/** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear; and the
- *  marks over what it may do, on `floor`'s ground (`overheadMarks.ts`). */
-export type Uses = ((x: number, y: number, ask: (asked: GearAsk) => void) => Use | null) & {
+/** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear, and the
+ *  height of their feet where it is said; and the marks over what it may do, on `floor`'s ground
+ *  (`overheadMarks.ts`). */
+export type Uses = ((x: number, y: number, ask: (asked: GearAsk) => void, feet?: number) => Use | null) & {
   readonly marks?: (floor: (x: number, y: number) => number) => readonly Marked[];
 };
 
