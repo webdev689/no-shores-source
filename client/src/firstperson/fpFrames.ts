@@ -48,6 +48,7 @@ const METALS = new Set([
   'ebony',
   'orcish',
   'daedric',
+  'lattice',
 ]);
 
 /** A metal's or an armour set's name as the forge spells it in a picture's name: `iron` is `Iron`. */

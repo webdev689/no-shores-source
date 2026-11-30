@@ -244,10 +244,10 @@ test("a weapon's look: a named piece's as written; a rolled one climbs with its 
     [0, 1, 2].map((name) => look({ rarity, level, name, source }).metal).join(' ');
   assert.deepEqual([from(0, 1, 1), from(0, 1, 20)], ['iron steel iron', 'steel steel steel'], 'the world');
   assert.deepEqual([from(3, 2, 1), from(3, 2, 20)], ['orcish mithril orcish', 'orcish mithril orcish'], 'Elite');
-  assert.deepEqual(from(4, 2, 20), 'adamantium ebony adamantium', 'an Abyss Dungeon, whose drops are all at 20');
+  assert.deepEqual(from(4, 2, 20), 'adamantium ebony daedric', 'an Abyss Dungeon, whose drops are all at 20');
   assert.deepEqual(
     [from(2, 2, 1), from(5, 1, 1), from(6, 2, 20)],
-    ['silver silver silver', 'elven dwarven elven', 'daedric daedric daedric'],
+    ['silver silver silver', 'elven dwarven elven', 'lattice lattice lattice'],
   );
   // Its make by its look roll's sixths, apart from the remainder its metal climbs by.
   const makes = (kind: number) => [6, 12, 18].map((name) => look({ kind, rarity: 1, name }).make).join(' ');

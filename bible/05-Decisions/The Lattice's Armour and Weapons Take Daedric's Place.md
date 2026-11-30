@@ -43,7 +43,8 @@ status: in force
 - It is drawn in Daggerfall's style, properly shaded: built from the forge's own armour kit, its crystal graded red
   with purple in its shadows, every plate's edge lit purple, strapped with leather over a dark suit
   (`tools/lattice/armoury.py`, [[Lattice]]). The owner likes it.
-- It is on hold: the work goes to the Lattice's foes first.
+- It is on hold: the work goes to the Lattice's foes first. The hold is lifted, and Daedric goes to the Abyss
+  Dungeons ([[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]).
 - It follows the Lattice's audit and detailed pass ([[The Lattice Is Drawn Whole Before It Comes Into the Game]]).
 
 How the two crystals share the set is not settled ([[Open Questions]]). Daedric's place among the gear is in

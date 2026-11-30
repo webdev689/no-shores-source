@@ -32,11 +32,10 @@ owner has said "later" or "not now", the owner's words follow the question.
   - When does the player learn of it?
 - **The Lattice at sea** ([[The Lattice as Claude Shapes It]]). The owner: "Skip for now".
   - Will Lattice ships sail the seas, beside the Grey Tithe's?
-- **The Lattice's armour and weapons** ([[The Lattice's Armour and Weapons Take Daedric's Place]], [[Gear]]). The
-  owner: "Keep on hold".
+- **The Lattice's armour and weapons** ([[The Lattice's Armour and Weapons Take Daedric's Place]],
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]], [[Gear]]).
   - How should its red and its purple crystal share the set?
   - Should the Atheric gear wear it?
-  - What should the horse's armour look like, since the set leaves the horse out?
 - **The Lattice's places and events**, to be talked through with the owner
   ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]]). The owner: "Talk it through later". The
   story's shape, the act the Lattice is first met in and who gives the side quests are answered

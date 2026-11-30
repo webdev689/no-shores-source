@@ -126,6 +126,7 @@ const METALS: Readonly<Record<string, Colour>> = {
   ebony: [0.7, 0.46, 1],
   orcish: [0.64, 0.9, 0.36],
   daedric: [1, 0.33, 0.22],
+  lattice: [0.59, 0.2, 0.86],
 };
 const PLAIN: Colour = [1, 0.9, 0.76];
 
