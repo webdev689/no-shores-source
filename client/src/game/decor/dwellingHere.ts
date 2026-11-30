@@ -14,7 +14,7 @@ import { hotbar } from './decorHotbar.ts';
 import { HUNG_AT_M, type Holding, mintId, nudgeStep, standAt } from './decorPlace.ts';
 import { type DwellingAsk, type DwellingBlock, type DwellingView, piecesOf, wallsOf } from './dwellingKeep.ts';
 import { dwellingIn } from './dwellings.ts';
-import { builtProps, pieceProp, shellProp } from './dwellingLooks.ts';
+import { pieceProp, shellProp } from './dwellingLooks.ts';
 import type { NodeInfo } from '../worldData.ts';
 
 /** How near its door a player stands for "Leave", and near a piece to move it, metres. */
@@ -97,10 +97,13 @@ export class DwellingHere {
     if (read.done === 'sell') this.parts.tell('Home sold.');
   }
 
-  /** The dwelling as its host keeps it now: the draft starts again from its pieces, which the walk stands on. */
+  /** The dwelling as its host keeps it now: the draft's unconfirmed changes stand on its pieces, which the walk
+   *  stands on. The host answers an ask before it says how the dwelling stands, so this word ends any ask, one whose
+   *  answer a dropped socket lost among them; another's ask kept could end one early, but in one's own home or cabin
+   *  only its owner's asks are kept. */
   private stands(view: DwellingView): void {
     const first = this.view === null;
-    this.view = view;
+    [this.view, this.asking] = [view, false];
     this.draft.standing(view.pieces);
     this.parts.course([...wallsOf(dwellingIn(this.into.kind)), ...piecesOf(view.pieces)]);
     // Come in to buy it, it is bought once its host has said no one owns it.
@@ -252,7 +255,7 @@ export class DwellingHere {
     const moving = held?.site === this.into.room ? held.moving : undefined;
     const pieces = this.draft.pieces.filter((placed) => placed.id !== moving).map((placed) => pieceProp(placed));
     const ghost = this.ghost ? [pieceProp(this.ghost, this.refusal ? MAY_NOT : MAY)] : [];
-    return [shellProp(this.into.kind), ...builtProps(this.into.kind), ...pieces, ...ghost];
+    return [shellProp(this.into.kind), ...pieces, ...ghost];
   }
 }
 

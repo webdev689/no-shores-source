@@ -175,8 +175,9 @@ export class Sea {
     return this.room;
   }
 
-  /** Leaves the sea room: the player's ship leaves the sea there. */
+  /** Leaves the sea room: the player's ship leaves the sea there, and the view aboard her is let go. */
   leaveRoom(): void {
+    this.aboard.drop();
     this.joins++;
     this.room?.close();
     [this.room, this.passage.room] = [null, null];
@@ -230,9 +231,10 @@ export class Sea {
     if (!this.combat && this.view.kind === 'sail') this.aboard.manage();
   }
 
-  /** The player leaves the helm to walk its deck, at its cabin's doors back up from it; answers whether they did. */
+  /** The player leaves the helm to walk its deck, at its cabin's doors back up from it; answers whether they did. Not
+   *  before the room's word that her ship is at sea: until the keeper answers for the character it would refuse. */
   leaveHelm(atCabin = false): boolean {
-    if (this.combat || this.view.kind !== 'sail' || !this.room) return false;
+    if (this.combat || this.view.kind !== 'sail' || !this.room?.ownShip) return false;
     return this.aboard.leaveHelm(this.room, atCabin);
   }
 
@@ -542,7 +544,6 @@ export class Sea {
   private keepRoom(seconds: number, time: number): void {
     // A room whose link was lost says no more: the player is called to the helm and sails on alone.
     if (this.room?.lost) {
-      this.aboard.drop();
       this.leaveRoom();
       this.roomLost = true;
     }

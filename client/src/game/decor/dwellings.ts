@@ -110,6 +110,8 @@ export const CABIN: Dwelling = {
 export const HOME_PRICE = Math.round((HOME_FLOOR[2] - HOME_FLOOR[0]) * (HOME_FLOOR[3] - HOME_FLOOR[1]) * 250);
 /** The most Aurem a character holds (`gear::character::AUREM_MOST`). */
 export const AUREM_MOST = 25_000;
+/** The most of one piece of furniture a character keeps owned (`gear::furniture::FURNITURE_MOST`). */
+export const FURNITURE_MOST = 99;
 /** The share of what a home cost that selling it pays back. */
 export const SALE_SHARE = 0.85;
 /** What selling a home bought for `paid` pays back. */

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { placedRefusal } from './decorLaw.ts';
 import { CABIN, HOME, HOME_PRICE, cabinRoom, dwellingOf, homeRoom, saleBack } from './dwellings.ts';
+import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 
 test('a home costs 250 Aurem a square metre of its floor, within what may be held, and sells back for 85%', () => {
   assert.equal(HOME_PRICE, 12_000, 'its 48 m²');
@@ -21,7 +22,7 @@ test("a dwelling's room is named by its home's key or its owner's account, and n
     assert.equal(dwellingOf(other), null, other);
 });
 
-test("each dwelling's way in is clear of its own floor's clear rects, and its middle stands open to furnish", () => {
+test("each dwelling's way in and out is kept clear by its own floor's clear rects, and its middle stands open", () => {
   for (const [name, dwelling] of [
     ['home', HOME],
     ['cabin', CABIN],
@@ -31,6 +32,21 @@ test("each dwelling's way in is clear of its own floor's clear rects, and its mi
       assert.ok(rectWest >= west && rectNorth >= north && rectEast <= east && rectSouth <= south, `${name} inside`);
     const [x, y] = dwelling.arrive;
     assert.ok(x > west && x < east && y > north && y < south, `${name}'s arrival on its floor`);
+    const within = ([atX, atY]: readonly number[], [rectWest, rectNorth, rectEast, rectSouth]: readonly number[]) =>
+      (atX ?? 0) > (rectWest ?? 0) &&
+      (atX ?? 0) < (rectEast ?? 0) &&
+      (atY ?? 0) > (rectNorth ?? 0) &&
+      (atY ?? 0) < (rectSouth ?? 0);
+    for (const [way, spot] of [
+      ['arrival', dwelling.arrive],
+      ['door', dwelling.door],
+    ] as const) {
+      assert.ok(
+        dwelling.space.clear.some((rect) => within(spot, rect)),
+        `${name}'s ${way} is kept clear of furnishing`,
+      );
+      assert.ok(!dwelling.solids.some((solid) => within(spot, solid)), `${name}'s ${way} is not in what is built`);
+    }
     const chair = { id: 'aaaaaaaa', piece: 'chair', x: 0, y: 0, z: 0, turn: 0, size: 1 };
     let open = 0;
     for (let atX = west + 0.5; atX < east; atX += 1)
@@ -48,4 +64,11 @@ test("each dwelling's way in is clear of its own floor's clear rects, and its mi
     'Keep the way clear.',
     'the door',
   );
+});
+
+test("the cabin's way in and out stand where its published mesh's markers do (content/ships/ships.json)", () => {
+  // The markers are in the cabin's own frame (x toward the bow, y to port); the room's y runs to starboard.
+  const [inside, exit] = [ships.cabin.inside, ships.cabin.exit];
+  assert.deepEqual(CABIN.arrive.slice(0, 2), [inside[0], -(inside[1] ?? 0)], 'Cabin.Inside');
+  assert.deepEqual(CABIN.door, [exit[0], -(exit[1] ?? 0)], 'Cabin.Exit');
 });

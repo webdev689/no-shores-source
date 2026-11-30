@@ -194,3 +194,59 @@ test("the Decorate page: the catalogue's every piece by its price or as owned, c
   page.click(DECORATE_IDS.sell);
   assert.deepEqual(JSON.parse(said.at(-1) ?? '{}'), { sell: true });
 });
+
+test("the host's word of the home as it stands keeps the player's unconfirmed draft on it", () => {
+  const { here, said } = standing();
+  here.hold('chair');
+  here.props(undefined, [3.1, 3.05], Math.PI / 2);
+  here.place();
+  letGo();
+  here.draft.drop('keptkept');
+  const foot = { outpost: null };
+  standIn(foot, here);
+  propsHere(foot, [], [3, 3], 0);
+  const page = drawn((context) => decoratePage(context));
+  page.frame();
+  page.click(DECORATE_IDS.entry('guild'));
+  assert.deepEqual(JSON.parse(said.at(-1) ?? '{}'), { entry: 'guild' });
+  here.heard(JSON.stringify({ done: 'entry' }));
+  here.heard(JSON.stringify({ dwelling: { ...VIEW, entry: 'guild' } }));
+  const kept = (changes: readonly object[]) => changes.map((change) => Object.keys(change)[0]);
+  assert.deepEqual(kept(here.draft.changes()), ['put', 'drop'], 'the chair put and the crate taken down still wait');
+  here.confirm();
+  const chair = here.draft.pieces.find((placed) => placed.piece === 'chair');
+  here.hold('table');
+  here.props(undefined, [3.1, 3.05], Math.PI / 2);
+  here.place();
+  letGo();
+  here.heard(JSON.stringify({ done: 'decor' }));
+  here.heard(JSON.stringify({ dwelling: { ...VIEW, pieces: [{ ...chair, paid: 40 }] } }));
+  assert.deepEqual(
+    here.draft.changes().map((change) => ('put' in change ? change.put.piece : change.drop)),
+    ['table'],
+    'once kept, only the table put while Confirm waited is still a change',
+  );
+});
+
+test('a piece moved in the draft that the home no longer holds is gone, never put again as a new one', () => {
+  const { here } = standing();
+  here.pickUp('keptkept');
+  here.props(undefined, [3.1, 3.05], Math.PI / 2);
+  here.place();
+  assert.notEqual(here.draft.piece('keptkept')?.x, 6, 'moved');
+  here.heard(JSON.stringify({ dwelling: { ...VIEW, pieces: [] } }));
+  assert.equal(here.draft.piece('keptkept'), undefined, 'gone with the home');
+  assert.deepEqual(here.draft.changes(), []);
+});
+
+test("a rejoin's word of the home ends an ask its answer was lost with, so Confirm can be pressed again", () => {
+  const { here, said } = standing();
+  here.draft.drop('keptkept');
+  here.confirm();
+  assert.equal(here.asking, true);
+  // The socket dropped: the answer went to the old one, and the rejoined room says only how the home stands.
+  here.heard(JSON.stringify({ dwelling: VIEW }));
+  assert.equal(here.asking, false, 'the ask is over');
+  here.confirm();
+  assert.equal(said.length, 2, 'and the draft may be confirmed again');
+});

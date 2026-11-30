@@ -33,7 +33,7 @@ import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
 import { islandScreen, zoneMapOf } from './islandPanel.ts';
 import { ashoreOn, ashoreWords } from './isleVisit.ts';
-import { enterDwelling, placerTakes } from './decor/dwellingTrip.ts';
+import { enterDwelling, letGo, placerTakes } from './decor/dwellingTrip.ts';
 import { isleMarksOf } from './mapMarks.ts';
 import { FootView } from './footView.ts';
 import { bootGame, SEA_SHIPS } from './gameBoot.ts';
@@ -214,8 +214,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     },
   );
 
-  /** Leaves wherever the player was: death's grey and the story's last moment go with them. */
-  const leaveHere = () => (drain.toward(false), playing.after.leave());
+  /** Leaves wherever the player was: death's grey, the story's last moment and a piece held in the placer go with
+   *  them. */
+  const leaveHere = () => (drain.toward(false), playing.after.leave(), letGo());
   /** Leaves wherever the player was for the place `entering` stands them in. */
   const goInto = async (entering: () => Promise<Foot>) => {
     aboard = null;

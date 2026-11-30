@@ -29,8 +29,8 @@ export function helmControls(playing: Playing, input: { lock(): void }, game: He
     mouths: game.passages.mouths(foot.node),
   });
   /** Takes the view down to the ship's helm, where the map is raised; on foot, raises the map of the land there, the
-   *  pointer let go to pan it, or in a passage zone the web's, under ground too; none in a dungeon or a Breach's run,
-   *  under no land. */
+   *  pointer let go to pan it, or in a passage zone the web's, under ground too; none in a dungeon, a Breach's run or a
+   *  home's or a cabin's room, under no land. */
   const openMap = () => {
     const { flow, sea, foot } = playing;
     if (flow.mode === 'sea' && sea) playing.helmMap.open(sea);

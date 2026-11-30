@@ -1,7 +1,7 @@
 import { DECOR_TURNS, type Plot, decorRefusal, pieceOf } from './outpostLaw.ts';
 import { PLOT_M } from './outpostLaw.ts';
 import type { Ground } from './outpostPlaces.ts';
-import type { Strip } from '../hints.ts';
+import { ALL_CONTROLS, type Strip } from '../hints.ts';
 import type { EventProp } from '../../city/eventProps.ts';
 import { type Decorated, decoratedIn } from '../decor/decorated.ts';
 import { gearScreenOpen } from '../gearScreen.ts';
@@ -49,21 +49,19 @@ export const PLACING_STRIP: Strip = {
   ],
 };
 
-/** The strip while a piece is held in a home or a cabin: every way it may be held. */
+/** The strip while a piece is held in a home or a cabin: every way it may be held, two to an entry where their keys
+ *  pair, so all of them stand within the strip's most entries (`hud.ts`), All controls last. */
 export const HOLDING_STRIP: Strip = {
   title: 'Decorating',
   hints: [
-    ['[ / ]', 'Turn'],
-    ['PgUp / PgDn', 'Lift'],
-    ['- / =', 'Size'],
-    ["; ' P /", 'Nudge'],
-    ['Shift', 'Fine'],
-    ['\\', 'Grid'],
-    ['Bksp', 'Take down'],
-    ['Home', 'Copy'],
-    ['1 to 0', 'Hotbar'],
     ['use', 'Place'],
+    ['[ / ] / PgUp / PgDn', 'Turn · Lift'],
+    ["- / = / ; ' P /", 'Size · Nudge'],
+    ['Shift / \\', 'Fine · Grid'],
+    ['Bksp / Home', 'Take down · Copy'],
+    ['1 to 0', 'Hotbar'],
     ['Esc', 'Let go'],
+    ALL_CONTROLS,
   ],
 };
 
