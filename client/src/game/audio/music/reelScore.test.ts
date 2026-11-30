@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SCORE_BLEED_S, type ScorePlan, SCORED_PICTURES, TITHE_MOTIF, WHOLE, reelScore } from './reelScore.ts';
 import { PERCUSSION_CHANNEL as DRUMS } from './fmBank.ts';
-import { CEILING_NOTE, midiNote } from './score.ts';
+import { CEILING_NOTE, type Song, midiNote } from './score.ts';
 
 const PICTURES = ['expanse', 'coast', 'burned', 'changed', 'charts', 'tithe', 'ledger', 'ports', 'overlook'];
 /** Nine plates of twelve seconds, each bleeding into the next, and the last falling into the black. */
@@ -11,26 +11,48 @@ const PLAN: ScorePlan = {
   fall: 8 * 9.4 + 12 - 2,
   end: 8 * 9.4 + 12,
 };
+/** Thule's orders: a reel of one plate. */
+const ORDERS: ScorePlan = { plates: [{ picture: 'orders', open: 0, close: 9.7 }], fall: 7.7, end: 9.7 };
 const song = reelScore(PLAN);
-const seconds = (tick: number) => tick * song.secondsPerTick;
-/** The notes sounding from `from` to `to` seconds, on a track by its cue. */
-const onCue = (cue: string, from = 0, to = Infinity) => {
-  const channel = song.tracks.find((track) => track.sample?.cue === cue)?.channel;
-  return song.notes.filter((note) => note.channel === channel && seconds(note.tick) >= from && seconds(note.tick) < to);
+const orders = reelScore(ORDERS);
+const seconds = (tick: number, heard: Song = song) => tick * heard.secondsPerTick;
+/** The notes struck from `from` to `to` seconds, on a track by its cue. */
+const onCue = (cue: string, from = 0, to = Infinity, heard: Song = song) => {
+  const track = heard.tracks.find((each) => each.sample?.cue === cue);
+  return heard.notes.filter(
+    (note) => note.channel === track?.channel && seconds(note.tick, heard) >= from && seconds(note.tick, heard) < to,
+  );
 };
-const drums = (from: number, to: number) =>
-  song.notes.filter((note) => note.channel === DRUMS && seconds(note.tick) >= from && seconds(note.tick) < to);
+const drums = (from: number, to: number, heard: Song = song) =>
+  heard.notes.filter(
+    (note) => note.channel === DRUMS && seconds(note.tick, heard) >= from && seconds(note.tick, heard) < to,
+  );
 const tuneKeys = (bars: typeof WHOLE) => bars.flat().flatMap(([note]) => (note === null ? [] : [note]));
 const span = (nth: number) => PLAN.plates[nth] ?? { open: 0, close: 0 };
+/** A plate's own stretch, past both its bleeds. */
+const own = (nth: number) => ({ from: span(nth).open + SCORE_BLEED_S, to: span(nth).close - SCORE_BLEED_S });
+/** Each picture's lead, by its track's cue. */
+const LEAD: Readonly<Record<string, string>> = {
+  expanse: 'music.cello',
+  coast: 'music.horn',
+  burned: 'music.horn',
+  changed: 'music.cello',
+  charts: 'music.cello',
+  tithe: 'music.horn',
+  ledger: 'music.cello',
+  ports: 'music.horn',
+  overlook: 'music.horn',
+};
 
 test('every picture of the introduction has a section of its own, played once and never looped', () => {
-  for (const picture of PICTURES) assert.ok(SCORED_PICTURES.has(picture), picture);
+  for (const picture of [...PICTURES, 'orders']) assert.ok(SCORED_PICTURES.has(picture), picture);
   assert.equal(song.form, undefined, 'no takes');
   assert.ok(seconds(song.durationTicks) >= PLAN.end, 'the song outlasts the reel');
-  assert.ok(
-    song.notes.every((note) => note.channel === DRUMS || note.note <= CEILING_NOTE),
-    'nothing over B5',
-  );
+  for (const each of [song, orders])
+    assert.ok(
+      each.notes.every((note) => note.channel === DRUMS || note.note <= CEILING_NOTE),
+      'nothing over B5',
+    );
 });
 
 test("each plate's section is laid over its plate alone, from its bleed in to its bleed out, so each hands over under the bleed", () => {
@@ -57,46 +79,79 @@ test("each plate's section is laid over its plate alone, from its bleed in to it
   }
 });
 
-test('the open is sparse: the chart has the drone and a lone line, far fewer notes than the fire or Overlook', () => {
-  const count = (nth: number) =>
-    song.notes.filter((note) => {
-      const time = seconds(note.tick);
-      return time >= span(nth).open + SCORE_BLEED_S && time < span(nth).close - SCORE_BLEED_S;
-    }).length;
-  assert.ok(count(0) * 4 < count(2), `the chart ${count(0)}, the fire ${count(2)}`);
-  assert.ok(count(0) * 3 < count(8), `the chart ${count(0)}, Overlook ${count(8)}`);
-  // The cello tells the theme's head: D, A, B flat, A.
-  const cello = onCue('music.cello', span(0).open, span(0).close).map((note) => note.note % 12);
-  assert.deepEqual(cello, [2, 9, 10, 9]);
+test('each section is written out: a lead from D3 up that swells into the bleed, voices under it, a bass that moves', () => {
+  PICTURES.forEach((picture, nth) => {
+    const { from, to } = own(nth);
+    const lead = onCue(LEAD[picture] ?? '', from, to);
+    assert.ok(lead.length >= 4, `${picture}: a lead line`);
+    assert.ok(
+      lead.every((note) => note.note >= midiNote('D3')),
+      `${picture}: its lead from D3 up`,
+    );
+    if (picture !== 'overlook')
+      assert.ok((lead.at(-1)?.velocity ?? 0) > (lead[0]?.velocity ?? 0), `${picture}: swelling into the bleed`);
+    const bass = new Set(onCue('music.bass', span(nth).open, span(nth).close).map((note) => note.note));
+    assert.ok(bass.size >= 2, `${picture}: its bass moves`);
+    const voices = new Set(
+      song.notes
+        .filter((note) => note.channel !== DRUMS && seconds(note.tick) >= from - 2 && seconds(note.tick) < to)
+        .map((note) => note.channel),
+    );
+    assert.ok(voices.size >= 4, `${picture}: ${voices.size} voices`);
+  });
 });
 
-test('the fire is harsh and low, a beat under it; the changed ruin has no beat at all, its harmony gone wrong', () => {
-  const fire = drums(span(2).open, span(2).close);
-  assert.ok(fire.length >= 6, 'the fire has its taiko');
-  const ostinato = onCue('music.cello.short', span(2).open, span(2).close);
-  assert.ok(ostinato.length > 20 && ostinato.every((note) => note.note <= midiNote('Eb2')), 'low strings driving');
+test('nothing sustained rings high: a held note over A4 is only a struck one, the harp or the bells', () => {
+  const cues = ['music.harp', 'music.bell', 'music.cello.short', 'music.timpani'];
+  const struck = new Set(song.tracks.filter((track) => cues.includes(track.sample?.cue ?? '')).map((t) => t.channel));
+  for (const each of [song, orders])
+    for (const note of each.notes) {
+      if (note.channel === DRUMS || struck.has(note.channel) || note.note <= midiNote('A4')) continue;
+      assert.ok(seconds(note.duration, each) <= 1, `a held ${note.note} of ${seconds(note.duration, each)} s`);
+    }
+});
+
+test('the chart is still and the theme is told: no beat, the cello telling its head, D, A, B flat, A', () => {
+  assert.equal(drums(own(0).from, own(0).to).length, 0, 'no beat at the chart');
+  const cello = onCue('music.cello', span(0).open, span(0).close).map((note) => note.note % 12);
+  assert.deepEqual(cello.slice(0, 4), [2, 9, 10, 9]);
+  assert.equal(drums(own(4).from, own(4).to).length, 0, "no beat at Saltmere's chart");
+});
+
+test('the fire is driven: war drums under the strings hammering D against E flat; the changed ruin has no beat at all, its harmony gone wrong', () => {
+  const fire = own(2);
+  const hits = drums(fire.from, fire.to);
+  assert.ok(hits.length >= 12, `the fire has its war drums: ${hits.length}`);
+  assert.ok(new Set(hits.map((note) => note.note)).size >= 2, 'more than one drum');
+  const ostinato = onCue('music.cello.short', fire.from, fire.to);
+  assert.ok(ostinato.length > 20, 'the strings driving');
   assert.ok(
-    ostinato.some((note) => note.note === midiNote('Eb2')),
+    ostinato.every((note) => note.note >= midiNote('D4')),
+    'in the middle, where a small speaker plays it',
+  );
+  assert.ok(
+    ostinato.some((note) => note.note === midiNote('Eb4')),
     'D rubbing against E flat',
   );
-  const ruin = { from: span(3).open + SCORE_BLEED_S, to: span(3).close - SCORE_BLEED_S };
+  const ruin = own(3);
   assert.equal(drums(ruin.from, ruin.to).length, 0, 'no beat at the ruin');
   assert.equal(onCue('music.cello.short', ruin.from, ruin.to).length, 0, 'no pulse');
   const glass = onCue('music.glass', span(3).open, span(3).close).map((note) => note.note % 12);
-  assert.ok(glass.includes(3), 'the glass holds E flat over the drone D: a minor ninth');
+  assert.ok(glass.includes(3), 'the glass holds E flat over the D: a minor ninth');
   assert.ok(
     onCue('music.choir.high', span(3).open, span(3).close).some((note) => note.note % 12 === 8),
     'and the tritone',
   );
 });
 
-test("the Tithe's motif is cold and measured on the horn, and the ledger keeps it in a ticking pulse a second apart", () => {
+test("the Tithe's motif is cold and measured on the horn over a march, and the ledger keeps it in a ticking pulse a second apart", () => {
   const motif = tuneKeys(TITHE_MOTIF);
   const horn = onCue('music.horn', span(5).open, span(5).close).map((note) => note.note);
   assert.deepEqual(horn.slice(0, motif.length), motif);
-  const ledger = { from: span(6).open + SCORE_BLEED_S, to: span(6).close - SCORE_BLEED_S };
+  assert.ok(drums(own(5).from, own(5).to).length >= 6, 'the Tithe keeps step');
+  const ledger = own(6);
   const ticks = drums(ledger.from, ledger.to).map((note) => seconds(note.tick));
-  assert.ok(ticks.length >= 4);
+  assert.ok(ticks.length >= 2);
   for (let i = 1; i < ticks.length; i++)
     assert.ok(Math.abs((ticks[i] ?? 0) - (ticks[i - 1] ?? 0) - 1) < 0.01, 'a tick a second');
   const cello = onCue('music.cello', span(6).open, span(6).close).map((note) => note.note);
@@ -106,9 +161,10 @@ test("the Tithe's motif is cold and measured on the horn, and the ledger keeps i
 test('the two ports are grand and far, the choir wide; Overlook is the one warm resolution, the theme whole and raised, landing home as the last fall begins', () => {
   const choir = onCue('music.choir.low', span(7).open, span(7).close);
   assert.ok(new Set(choir.map((note) => seconds(note.tick).toFixed(1))).size >= 4, 'its chords move');
+  const theme = onCue('music.cello', span(7).open, span(7).close);
   assert.ok(
-    choir.every((note) => note.velocity <= 80),
-    'far: none of it loud',
+    Math.max(...choir.map((note) => note.velocity)) < Math.min(...theme.map((note) => note.velocity)),
+    'far: the choir under the theme',
   );
   const horn = onCue('music.horn', span(8).open, PLAN.end);
   assert.deepEqual(
@@ -117,10 +173,27 @@ test('the two ports are grand and far, the choir wide; Overlook is the one warm 
     'the theme whole, raised to D major',
   );
   const home = horn.at(-1);
-  assert.ok(home && Math.abs(seconds(home.tick) - PLAN.fall) < 0.02, 'home on D as the fall begins');
+  assert.ok(home && Math.abs(seconds(home.tick) - PLAN.fall) < 0.02, 'home on D as the last fall begins');
   const raised = song.notes.filter((note) => seconds(note.tick) >= span(8).open);
   assert.ok(
     raised.every((note) => note.channel === DRUMS || ![3, 5, 10].includes(note.note % 12)),
     'no minor colour',
   );
+  const [first, second] = tuneKeys(WHOLE);
+  const before = onCue('music.horn', 0, span(8).open).map((note) => note.note);
+  assert.ok(
+    !before.some((note, nth) => note === first && before[nth + 1] === second),
+    'the theme raised only over Overlook',
+  );
+});
+
+test("Thule's orders: still and grave, the Tithe's motif on the cello slow over a bass that falls, voices under it", () => {
+  const [from, to] = [ORDERS.plates[0]?.open ?? 0, ORDERS.fall];
+  assert.equal(drums(from, to, orders).length, 0, 'no beat');
+  const cello = onCue('music.cello', from, to, orders);
+  assert.deepEqual(cello.map((note) => note.note).slice(0, 4), tuneKeys(TITHE_MOTIF).slice(0, 4));
+  assert.ok((cello.at(-1)?.velocity ?? 0) > (cello[0]?.velocity ?? 0), 'swelling');
+  const bass = onCue('music.bass', from, ORDERS.end, orders).map((note) => note.note);
+  assert.ok(new Set(bass).size >= 3 && (bass.at(-1) ?? 99) < (bass[0] ?? 0), 'a bass that falls');
+  assert.ok(new Set(orders.notes.map((note) => note.channel)).size >= 5, 'voices under it');
 });

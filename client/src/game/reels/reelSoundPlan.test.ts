@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import { SECTION_LIFT_DB } from '../audio/music/reelScore.ts';
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
 import { BLEED_S, LINE_GAP_S, reelsOf, timeReel } from '../../cinema/plates/reel.ts';
 import { BLACK_IN_S, BLACK_OUT_S, LAST_HOLD_S, RISE_S, typedSeconds } from './reelPlayer.ts';
@@ -34,7 +35,8 @@ test('the plan is the reel as timed: its plates by picture, the last held past i
 
 test('the music rises from the black with the first plate, over its rise', () => {
   assert.equal(musicLevelAt(plan, 0), 0);
-  assert.ok(musicLevelAt(plan, RISE_S / 2) > 0.3 && musicLevelAt(plan, RISE_S / 2) < 0.7);
+  const halfway = musicLevelAt(plan, RISE_S / 2) / sectionLiftAt(plan, RISE_S / 2);
+  assert.ok(halfway > 0.3 && halfway < 0.7);
   // Kerra's first line comes as it ends its rise, so it stands under her from the first.
   assert.ok(musicLevelAt(plan, RISE_S) / sectionLiftAt(plan, RISE_S) >= MUSIC_UNDER_LINE - 0.01);
 });
@@ -70,14 +72,18 @@ test('each section is lifted as measured, easing from one plate to the next acro
     assert.ok(plate);
     return (plate.open + plate.close) / 2;
   };
-  assert.ok(near(sectionLiftAt(plan, middle('coast')), 1, 0.01), 'the harbour as written');
-  assert.ok(near(sectionLiftAt(plan, middle('charts')), 10 ** (12 / 20), 0.05), 'the chart lifted 12 dB');
+  for (const picture of ['coast', 'changed', 'charts', 'ledger']) {
+    const lift = 10 ** ((SECTION_LIFT_DB[picture] ?? 0) / 20);
+    assert.ok(near(sectionLiftAt(plan, middle(picture)), lift, 0.05), `${picture} lifted as measured`);
+  }
   const [burned, changed] = [plan.plates[2], plan.plates[3]];
   assert.ok(burned && changed);
+  const way = Math.sign((SECTION_LIFT_DB.changed ?? 0) - (SECTION_LIFT_DB.burned ?? 0));
   let last = sectionLiftAt(plan, changed.open - 0.01);
   for (let time = changed.open; time <= burned.close; time += 0.1) {
     const lift = sectionLiftAt(plan, time);
-    assert.ok(lift >= last - 1e-9, 'rising across the bleed, never a jump');
+    assert.ok((lift - last) * way >= -1e-9, 'easing one way across the bleed, never a jump');
+    assert.ok(Math.abs(lift - last) < 0.05, 'never a jump');
     last = lift;
   }
 });
