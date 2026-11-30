@@ -611,3 +611,6 @@ fn its_hold_waits_on_its_captain_and_its_colours_and_their_cut_is_in_each_view_o
     assert_eq!(cut(&sea), Some(vec![CAPTAIN]), "its view names it as cut, for any page that joins later");
     assert_eq!(floating_for(&sea, player).count(), 6, "every goal met, its hold");
 }
+
+#[path = "atheric_quests_tests.rs"]
+mod atheric_quests;

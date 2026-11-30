@@ -16,5 +16,78 @@
       {"kind": "fell", "count": 100, "weapon": "thunderlock", "words": "Defeat 100 foes there with a thunderlock"},
       {"kind": "lamp", "count": 1, "lamp": 4, "words": "Kindle lamp 4 there while the Tithe come"}
     ]
-  }
+  },
+  {
+    "id": "gullwing",
+    "item": "gullwing",
+    "find": "Storm-Split Stave",
+    "words": "Bowwood split by lightning. It hums when the weather turns.",
+    "level": 25,
+    "drops": [{"waking": true, "weekly": true, "chance": 0.1}],
+    "steps": [
+      {"kind": "talk", "count": 1, "to": "stormcallers", "words": "Bring the stave to Arlo Kestrel in the Stormcallers' chapel"},
+      {"kind": "fell", "count": 150, "node": "saltgrass-downs", "weapon": "bow", "aimed": true, "words": "Down 150 foes in the Saltgrass Downs with aimed shots from a bow"},
+      {"kind": "waking", "count": 1, "words": "Win the Waking at the Sunken Gate again, the stave carried"},
+      {"kind": "storm", "count": 1, "node": "saltgrass-downs", "place": "The High Downs", "climate": "temperate-coast", "words": "String it on the High Downs while a thunderstorm stands over them"}
+    ]
+  },
+  {
+    "id": "driftwalkers",
+    "item": "driftwalkers",
+    "find": "Drift Soles",
+    "words": "Cork and wreck-pine. Whoever wore them last never touched the water.",
+    "level": 20,
+    "drops": [{"sank": 3, "chance": 0.05}],
+    "steps": [
+      {"kind": "talk", "count": 1, "to": "armorsmith", "words": "Bring the soles to the Armorsmith in the Forge Yard"},
+      {"kind": "scavenge", "count": 5, "words": "Land on five sea islands and scavenge their wreckage"},
+      {"kind": "counter", "count": 50, "words": "Land 50 counters after a perfect dodge"},
+      {"kind": "board", "count": 1, "words": "Board a Tithe ship and cut its colours without falling"}
+    ]
+  },
+  {
+    "id": "the_reefwall",
+    "item": "the_reefwall",
+    "keeper": "armorsmith",
+    "offer": "A shield that grew. Bring me what it grew from, and I'll set it.",
+    "level": 22,
+    "steps": [
+      {
+        "kind": "pieces",
+        "count": 3,
+        "words": "Gather the coral, the iron and the boss",
+        "pieces": [
+          {"id": "living_coral", "name": "Living Coral", "words": "Still growing. It does not like the air.", "from": {"elite_boss": 32}},
+          {"id": "reef_iron", "name": "Reef Iron", "words": "Keel iron the reef took, and gave back harder.", "from": {"sank": 5}},
+          {"id": "old_boss", "name": "The Old Boss", "words": "A shield-boss older than the Tithe. Marrow never knew what he carried.", "from": "marrow"}
+        ]
+      },
+      {"kind": "bring", "count": 1, "to": "armorsmith", "words": "Bring them to the Armorsmith in the Forge Yard"},
+      {"kind": "block", "count": 100, "weapon": "sword_and_shield", "words": "Block 100 blows with a sword and shield"},
+      {"kind": "riposte", "count": 25, "weapon": "sword_and_shield", "words": "Land 25 ripostes with a sword and shield"}
+    ]
+  },
+  {
+    "id": "deepwatch",
+    "item": "deepwatch",
+    "keeper": "mage",
+    "offer": "The lightship keeper's staff, broken in three when the lightship went down. Find the pieces.",
+    "level": 24,
+    "steps": [
+      {
+        "kind": "pieces",
+        "count": 3,
+        "words": "Gather the lens, the chain and the log",
+        "pieces": [
+          {"id": "keepers_lens", "name": "The Keeper's Lens", "words": "Cracked glass from the lightship's lamp. It still finds the light.", "from": {"reliquary": {"island": "continent-1", "past": 10}}},
+          {"id": "lightships_chain", "name": "The Lightship's Chain", "words": "Three links of the anchor chain. The Lattice never let them rust.", "from": "lattice_sank"},
+          {"id": "drowned_log", "name": "The Drowned Log", "words": "The keeper's last nights, in ink the sea could not lift.", "from": {"elite_boss": 22}}
+        ]
+      },
+      {"kind": "bring", "count": 1, "to": "mage", "words": "Bring them to the Mage in Overlook"},
+      {"kind": "tenet", "count": 100, "words": "Wake it: cast 100 Tenets in the Abyss Playlist"}
+    ]
+  },
+  {"id": "widows_walk", "item": "widows_walk", "level": 22, "hidden": true},
+  {"id": "saltfang", "item": "saltfang", "level": 22, "hidden": true}
 ]

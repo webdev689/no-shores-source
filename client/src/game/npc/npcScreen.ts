@@ -25,6 +25,8 @@ import { FIGURE_KEPT, bodyWidth, crestNode, figureHeight, keeperFrame, stageOf }
 import { type FigureKind, keeperFigure } from './npcFigure.ts';
 import { letterPresses, mailOpened, mailPage } from './mailPage.ts';
 import { keeperMarkSvg } from './npcMarks.ts';
+import { athericOfferNode } from './athericOffer.ts';
+import { athericTalkAt } from '../passages/athericBounty.ts';
 import { type Asked, answeredWith, nameOf } from './npcLines.ts';
 import { hush, keeperSays, sayInScreen, screenOpened, speechBand } from './npcSpeech.ts';
 import { type KeeperLook, coinGlyph, rowsNode } from './npcTiles.ts';
@@ -256,7 +258,9 @@ function greet(context: MenuContext, kind: FigureKind): void {
   }
   const column = COUNTERS[kind];
   const asked = talkAt(state, kind) ?? talkAt(context.gear.story, kind);
-  if (column !== undefined && asked) return context.ask({ kind: ASKS.speakWith, column });
+  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is.
+  const atheric = athericTalkAt(context.gear.athericBounties, kind);
+  if (column !== undefined && (asked || atheric)) return context.ask({ kind: ASKS.speakWith, column });
   keeperSays(kind, 'Hello');
 }
 
@@ -392,7 +396,8 @@ export function keeperScreen(
     motionReduced(),
     FIGURE_KEPT,
   );
-  const offer = offerNode(context, kind, width, stage.narrow, ask, body);
+  const atheric = athericOfferNode(context.ui, context.gear, kind, COUNTERS[kind], ask, { width, size: text });
+  const offer = offerNode(context, kind, width, stage.narrow, ask, atheric ? [atheric, ...body] : body);
   // An acquired quest's tile shares the top row only while the crest beside it keeps its least width (its emblem, a
   // bar and the purse); else it stands under the crest, as on a phone.
   const [crestMost, crestLeast, tileRoom] = text > 1 ? [760, 280, 420] : [520, 200, 300];

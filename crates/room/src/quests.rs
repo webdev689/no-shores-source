@@ -320,6 +320,7 @@ impl Room {
     /// kill goal with a group to stand, within `SPAWN_NEAR` of its place, stands it, unless it stands, or its last fell
     /// within `STAND_AGAIN`; and a group no player here pursues, fighting no one, is sent away.
     pub(crate) fn keep_quests(&mut self) {
+        self.keep_storm_steps();
         let Some(node) = self.quests.node.as_deref() else { return };
         let (mut reached, mut near, mut pursued) = (Vec::new(), Vec::new(), Vec::new());
         let defs = self.quest_defs();
@@ -490,6 +491,10 @@ impl Room {
         })
     }
 }
+
+/// What a room tells the Atheric quests.
+#[path = "atheric_quests.rs"]
+pub(crate) mod atheric;
 
 #[cfg(test)]
 #[path = "quests_tests.rs"]

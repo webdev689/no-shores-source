@@ -591,7 +591,7 @@ mod fissure_rules_tests;
 #[cfg(test)]
 mod fissure_tests;
 #[cfg(test)]
-mod fixture;
+pub(crate) mod fixture;
 #[cfg(test)]
 mod raid_rules_tests;
 #[cfg(test)]

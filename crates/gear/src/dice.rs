@@ -62,6 +62,8 @@ pub enum Purpose {
     /// Whether a rare emblem drops: an island's for a kill, a playlist's for a run, a faction's from a package (the
     /// kind added).
     EmblemDrop = 3_200,
+    /// Whether an Atheric quest's find drops (the quest's place added).
+    AthericQuest = 3_300,
 }
 
 /// One player's dice for one tick of one room.

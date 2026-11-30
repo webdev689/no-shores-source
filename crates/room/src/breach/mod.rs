@@ -500,7 +500,7 @@ mod breach_tests;
 mod fights_tests;
 #[cfg(test)]
 #[path = "gate_tests.rs"]
-mod gate_tests;
+pub(crate) mod gate_tests;
 #[cfg(test)]
 #[path = "keeping_tests.rs"]
 mod keeping_tests;

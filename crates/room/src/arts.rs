@@ -189,6 +189,11 @@ impl Room {
             found.gear_changed = true;
             found.gear_urgent = true;
             self.cast_spell(id, cast);
+            if cast.ability() > 0 {
+                let abyss_playlist =
+                    matches!(self.place, Some(gear::gate::Place::Playlist(gear::playlist::Playlist::Abyss, _)));
+                self.toward_quests(id, gear::atheric_bounty::Toward::Tenet { abyss_playlist });
+            }
             if let Some(spell) = arts().art(cast.art()).and_then(|art| art.spell(cast.ability())) {
                 self.tell_quest(id, &gear::quests::Event::Cast(&spell.name));
             }
