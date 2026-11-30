@@ -94,14 +94,15 @@ pub fn open_node(text: &[u8]) -> bool {
     if let Some(grounds) = node.grounds {
         room.open_public(&node.id, grounds.into(), levels);
     }
-    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set.
-    room.lay_dens();
     let patrol = node.kind == NodeKind::Patrol;
     let resource = gear::catalogue::catalogue().resources.iter().position(|found| found.continent == node.continent);
     if let Some(resource) = resource.filter(|_| patrol) {
         room.start_patrol(&node.id, u8::try_from(resource).unwrap_or_default(), &node.resources);
         finds_door::lay(&mut room, node.finds);
     }
+    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set; and
+    // after its dungeons' entrances, which keep clear of its sites, so the dens move none of them.
+    room.lay_dens();
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }

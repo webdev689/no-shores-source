@@ -3,8 +3,8 @@
 //! walking its way, fighting the Tithe, never made whole, and moving to an unseen den once cleared; and a quarter of a
 //! dungeon's band rooms holding a pack in place of the Tithe, every other room's band drawn as before.
 
-use super::SITE_NEAR;
 use super::packs::{pack, room_pack};
+use super::{LIFT_AFTER, LIFT_FAR, SITE_NEAR};
 use crate::garrison::garrison_tests::{clear, node, run_baked, stand_player};
 use crate::garrison::{CLEAR_AROUND, DUNGEON, STAND_AGAIN, draws_of, index};
 use crate::{NodeKind, Room};
@@ -221,6 +221,28 @@ fn a_cleared_pack_moves_to_a_den_no_player_sees_and_never_stands_again_where_it_
     assert!(apart(*moved[0], standing) > SITE_NEAR, "out of the player's sight");
     let near_den = room.foes.values().filter(|foe| !foe.fighter.dead() && is_animal(foe.brain.foe_type.number));
     assert!(near_den.map(|foe| apart([foe.fighter.body.x, foe.fighter.body.y], den)).all(|off| off > 20.0));
+}
+
+#[test]
+fn a_cleared_pack_no_player_comes_near_is_not_let_go_to_stand_again_whole_where_it_fell() {
+    let mut room = wild_room("glade", ways());
+    let (player, den, post) = stood_pack(&mut room);
+    let fell_at = room.garrison[post].at;
+    clear(&mut room, post);
+    let far = [-180.0, 180.0];
+    assert!(apart(far, den) > LIFT_FAR);
+    let ticks = |room: &mut Room| {
+        for _ in 0..60 {
+            stand_player(room, player, far);
+            room.tick();
+        }
+    };
+    ticks(&mut room);
+    // Past the while a site no player comes near is let go, short of STAND_AGAIN.
+    room.clock += LIFT_AFTER;
+    ticks(&mut room);
+    let site = room.foe_sites.iter().find(|site| site.wild && site.at == den).expect("its den holds it still");
+    assert_eq!(site.post.map(|at| at == fell_at), Some(true), "its cleared post is kept, not let go");
 }
 
 #[test]
