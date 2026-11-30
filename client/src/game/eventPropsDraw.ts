@@ -12,7 +12,7 @@ import { ShadowMap, farPlace, shadowLayouts } from '../shadow.ts';
 import { EVENT_LAMPS, type LampPlace } from '../sky/lamps.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
-import { type EventProp, OPENS, type PropModule, propLamps } from '../city/eventProps.ts';
+import { type EventProp, OPENS, propLamps } from '../city/eventProps.ts';
 import { loadModuleOf, loadModules, moduleNumber, moduleShape } from '../city/modules.ts';
 import { surfacesOf } from '../city/surfaces.ts';
 import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
@@ -33,7 +33,12 @@ const NO_LAMPS: readonly LampPlace[] = [];
 const NONE_DRAWN: readonly [EventProp, Made, number][] = [];
 /** The props whose canvas is the Tithe's grey, as its sails' is (its banner, its airship's); every other
  *  canvas is oiled tan. */
-const GREY_CANVAS: ReadonlySet<EventProp['module']> = new Set<PropModule>(['tithe-banner', 'tithe-airship']);
+const GREY_CANVAS: ReadonlySet<EventProp['module']> = new Set<EventProp['module']>([
+  'tithe-banner',
+  'tithe-airship',
+  // The unique Tithe Banner a home may hang (decor/uniqueLooks.ts).
+  'decor-tithe-banner',
+]);
 
 const VERTEX_LAYOUT: GPUVertexBufferLayout = {
   arrayStride: STRIDE,

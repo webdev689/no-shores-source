@@ -40,6 +40,29 @@ found. The list is `content/decor/unique.json`: each piece's id, name, source, l
 | | Wall-Keeper's Reliquary | A small stone reliquary, a page of "What the Walls Kept" behind its glass |
 | | Bound Urn | An urn bound in iron bands, found sealed |
 
+## How each piece is drawn
+
+Each piece is built on the page as its words read (bible Decorating, "A unique piece"). Where the words left a look
+open, Claude's calls:
+
+- **Metals.** Brass, bronze and copper wear the props' gilt; iron the props' iron. The Drowned Bell's barnacles are
+  chalk-white lumps on it; the Bound Urn is stone.
+- **What is lit.** A flame (the Votive Rack's candles, the Dawn Lantern's gold glass, the lectern's lamp) is the
+  props' fire, and these three light the room as a lantern does. The Deep Lantern's cold blue flame, the Lightning Rod
+  Lamp's arc, the Seal Stone's rune and the Obelisk's glyphs are the ghost-light, the props' one cold light. The
+  Hooded Brazier's dim violet is the Veiled's dusk, unlit, as no violet light is among the props'. The Lattice's
+  crystals glow as the Lattice's own; the Broken Crown's a little dimmer.
+- **What moves.** Nothing: the Thunderhead's cloud stands still in its basin, a heap of pale lumps; the Squall
+  Banner's cloth is held lifted out and forward; the Veiled Screen does not smoke, its panels edged in the Veiled's
+  dusk where they would.
+- **Marks.** No emblem is drawn on a banner: the Squall Banner is the Stormcallers' blue, the Tithe Banner the
+  Tithe's grey canvas, torn at its foot into two tails. The Seal Stone's rune is a ring of four strokes round an
+  upright and a cross-stroke, not any one seal's.
+- **Glass.** The Shadow Mirror's glass is black. The Reliquary has no pane drawn, which would hide its page: its page
+  stands within behind iron glazing bars, lines of hand across it.
+- **The Cracked Relief** stands on the floor on a foot of its own, a carved panel with a border, an arch and a disc,
+  a dark crack running down across it; set against a wall it reads as one.
+
 ## The keeper
 
 Hollis Thorne, the Cabinetmaker, at a counter in one of Overlook's courts beside the other keepers, a few of the
