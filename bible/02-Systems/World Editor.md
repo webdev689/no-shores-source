@@ -194,8 +194,8 @@ afar. The panel counts the triangles and draws. `?mode=islands&isleSeed=<seed>&i
 opens on an island, `&isleNear=camp`, `wreck` or `landmark` looks at that from close by, `?islePacks=<prefix>` reads
 the build's packs before they are published, and `&islePlants=game` draws the land's plants as the game does
 (Flora's, offered by `editorPage.ts`) in place of their modules. Its panel is drawn by the game as the other modes'
-are (`islePanel`), and its island is drawn into the room right of the panel on the same device. A captain's fight in Land mode shows the game's own readout over the view ([[Interface]], "The sea
-fight's readout").
+are (`islePanel`), and its island is drawn into the room right of the panel on the same device. A captain's fight in
+Land mode shows the game's own readout over the view ([[Interface]], "The sea fight's readout").
 
 ## How it works
 
