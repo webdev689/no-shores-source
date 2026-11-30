@@ -43,6 +43,13 @@ test('a patrol zone’s beacons and the task taken at one read back as the room 
   assert.equal(gear.patrolsDone, 0);
 });
 
+test('a resource the room says the stock is full of reads back as full', async () => {
+  // gear_wire_tests.rs writes it: full of the first resource, one short of full of the second, nothing asking.
+  const gear = readFromRoom(await written('gear_full.bin'));
+  if (gear?.kind !== 'gear') return assert.fail('a gear message');
+  assert.deepEqual(gear.full, [0]);
+});
+
 test('a players own gear the server wrote reads back whole, every column spelled out', async () => {
   // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed gathered at the stall's node, an
   // Atheric Vestige for the head carried, half the ammunition, six asks answered, and an Ammo box lying.
@@ -460,6 +467,7 @@ test("the roads' asks carry the numbers the protocol reads them by, with the kee
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [number('SPEAK'), number('CHOOSE_FRAGMENT')]);
   assert.equal(ASKS.acquire, number('ACQUIRE'));
   assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
+  assert.equal(ASKS.takeOut, number('TAKE_OUT'), 'an Atheric taken back out of the Compendium');
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),

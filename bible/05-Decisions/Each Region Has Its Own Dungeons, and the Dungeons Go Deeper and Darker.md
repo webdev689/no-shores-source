@@ -33,7 +33,9 @@ like, the owner chose "Your call". Asked how a dungeon's tier is shown on its ti
 - **The dungeons within Saltgrass do the same** for the player wanting to enter.
 - **A dungeon's entrance has a design outside**, above ground; Blender may build it.
 - **The island's tiles keep their icons and hover, handled better**, in a better border; the missions, outposts and
-  world bosses are taken off the tiles until they are integrated in a meaningful way.
+  world bosses are taken off the tiles until they are integrated in a meaningful way. (Replaced in part: the
+  outposts are back in Overlook's region,
+  [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]].)
 - **No doorway stands apart from the roof over it.**
 - **The puzzle rooms are overhauled in looks**, the look Claude's call; **a dungeon's tier shows as skulls** beside its
   name, one Normal, two Elite, three Abyss.

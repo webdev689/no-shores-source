@@ -1,10 +1,11 @@
 // The menu's Compendium, drawn by the game, after Destiny 2's Collections and Triumphs: a row of tabs across its top
-// sorted by icon (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials), each its icon over its name and
-// how many of its things are found of all, the chosen one lit, pressed with the pointer, the arrows or the pad as the
-// menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on Titles while a title earned
-// waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books (`loreTab.ts`), and every
-// other tab's sections of icon tiles (`collection.ts`); beside the Titles, the Lore and the Armour on a wide menu, the
-// things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
+// sorted by icon (Titles, Lore, Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Materials), each its icon over its
+// name and how many of its things are found of all, the chosen one lit, pressed with the pointer, the arrows or the pad
+// as the menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on Titles while a title
+// earned waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books (`loreTab.ts`),
+// and every other tab's sections of icon tiles (`collection.ts`), the Atherics before the Weapons as Destiny 2's
+// Collections keep their exotics first (`athericsTab.ts`); beside the Titles, the Lore and the Armour on a wide menu,
+// the things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
 import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -24,6 +25,7 @@ import {
   sectionsNode,
 } from './collection.ts';
 import { tabIconSvg } from './tabIcons.ts';
+import { athericSections } from './athericsTab.ts';
 import { cosmeticSections } from './cosmeticsTab.ts';
 import { emblemSections } from './emblemsTab.ts';
 import { fleetSections } from './fleetTab.ts';
@@ -41,6 +43,7 @@ export const COMPENDIUM_TABS = [
   'titles',
   'lore',
   'emblems',
+  'atherics',
   'weapons',
   'armour',
   'ship',
@@ -52,6 +55,7 @@ const NAMES: Readonly<Record<CompendiumTab, string>> = {
   titles: 'Titles',
   lore: 'Lore',
   emblems: 'Emblems',
+  atherics: 'Atherics',
   weapons: 'Weapons',
   armour: 'Armour',
   ship: 'Ship',
@@ -61,6 +65,7 @@ const NAMES: Readonly<Record<CompendiumTab, string>> = {
 /** Each collection tab's sections. */
 const SECTIONS: Readonly<Partial<Record<CompendiumTab, (context: CompendiumContext) => Section[]>>> = {
   emblems: emblemSections,
+  atherics: athericSections,
   weapons: weaponSections,
   armour: armourSections,
   ship: fleetSections,
@@ -81,7 +86,7 @@ const WIDE_LETTER_PX = 9;
 const RECENT_TABS: ReadonlySet<CompendiumTab> = new Set(['titles', 'lore', 'armour']);
 const RECENT_FROM = 1100;
 /** The collection tabs whose things the Recently found column draws from. */
-const RECORDED: readonly CompendiumTab[] = ['weapons', 'armour', 'ship', 'materials'];
+const RECORDED: readonly CompendiumTab[] = ['atherics', 'weapons', 'armour', 'ship', 'materials'];
 
 /** What the menu gives the Compendium beyond its plain part, while a room holds the player. */
 export type CompendiumMore = Partial<{

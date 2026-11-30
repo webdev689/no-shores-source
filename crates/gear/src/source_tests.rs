@@ -281,3 +281,44 @@ fn what_others_see_of_a_worn_piece_carries_its_content() {
     assert_eq!(piece.source, Source::Abyss as u8, "the inspect screen draws it in the Abyss Dungeons' sets");
     assert_eq!(piece.id, id, "and makes its look's choices by its own id, as on the player's figure");
 }
+
+#[test]
+fn the_weeks_abyss_clear_opens_only_to_the_abyss_atherics_and_salvage_only_to_the_seas() {
+    use crate::asks::{Ask, Done, Here};
+    let abyss = ["the_drowned_oath", "the_ninth_wave", "crown_of_the_drowned", "tidecallers_grips"];
+    let town = Here { social: true, day: 0, pledge: 0, rank: 0, week: 0 };
+    let mut opened = Vec::new();
+    for seed in 0..300 {
+        let mut character = Character::starting();
+        let paid = character.clear_of_the_week(2_968, crate::activities::Weekly::Abyss, &dice(seed)).expect("paid");
+        if paid.rarity != Rarity::Atheric {
+            continue;
+        }
+        character.vestiges.insert(paid.id, (paid.clone(), false));
+        let Ok(Done::Identified(id)) = character.ask(Ask::Identify { vestige: paid.id }, town, &dice(seed + 1)) else {
+            panic!("opened at the Mage");
+        };
+        let item = character.item(id).expect("opened").clone();
+        // An Atheric opened is the Abyss's own; a slot the Abyss keeps no Atheric of opens to a Legendary.
+        if item.rarity == Rarity::Atheric {
+            assert!(abyss.contains(&item.named.as_deref().unwrap_or_default()), "{:?} from the Abyss", item.named);
+        }
+        assert!(abyss_slot(paid.slot) || item.rarity < Rarity::Atheric, "{:?}", paid.slot);
+        opened.push(item);
+    }
+    let atheric = |item: &&Item| item.rarity == Rarity::Atheric;
+    assert!(opened.iter().any(|item| atheric(&item)), "some open to an Atheric");
+    assert!(opened.iter().any(|item| !abyss_slot(item.bucket) && !atheric(&item)), "some to a Legendary in its place");
+    let sea = ["krakens_roar", "leviathans_rib", "stormcallers_sheet", "the_spiders_web"];
+    for seed in 0..400 {
+        let salvage = crate::ship::found::salvage(crate::ship::found::Source::Breach, 20, 1.0, &dice(seed));
+        if let Some(module) = salvage.module.filter(|module| module.rarity == Rarity::Atheric) {
+            assert!(sea.contains(&module.named.as_deref().unwrap_or_default()), "{:?}", module.named);
+        }
+    }
+}
+
+/// Whether the Abyss keeps an Atheric of a slot.
+fn abyss_slot(slot: Slot) -> bool {
+    catalogue().vestige_pool(Rarity::Atheric, slot).any(|named| named.source() == Source::Abyss)
+}

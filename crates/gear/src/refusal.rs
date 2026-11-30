@@ -1,5 +1,6 @@
 //! Why an ask is refused, each by its number: the room answers a refusal as its number plus one (`answer_code`), which
-//! the page reads in its own list (`gear.ts` `REFUSALS`), so a refusal's number never moves and a new one goes last.
+//! the page reads in its own list (`refusals.ts` `REFUSALS`), so a refusal's number never moves and a new one goes
+//! last.
 
 /// Why an ask was refused.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -133,4 +134,6 @@ pub enum Refusal {
     AlreadyLit = 182,
     Fallen = 183,
     FoesNear = 184,
+    /// An Atheric the character has never held, which the Compendium cannot give back.
+    NeverHeld = 186,
 }

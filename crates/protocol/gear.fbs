@@ -316,6 +316,8 @@ table Gear {
   story_task: ubyte;
   story_counts: [ushort];
   story_at: [double];
+  // The resources whose nodes they gather no more of, their stock full and no gather asked of them (`Room::full_of`).
+  full: [ubyte];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

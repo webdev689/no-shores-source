@@ -5,7 +5,7 @@
 
 use crate::asks::{Done, Here, Refusal};
 use crate::catalogue::{NamedDef, catalogue};
-use crate::character::{CARRIED_MOST, Character, STOCK_MOST};
+use crate::character::{CARRIED_MOST, Character, SHAPES_MOST};
 use crate::clock::{DAY_MINUTES, WEEK_MINUTES, minutes_to_next_week};
 use crate::dice::{Dice, Purpose};
 use crate::element;
@@ -19,7 +19,9 @@ use crate::vestige;
 pub const COMES_AT: u64 = 3 * DAY_MINUTES;
 pub const GOES_AT: u64 = 5 * DAY_MINUTES + 12 * 60;
 /// How many places on the plaza he may stand at (the city's `visitor_spots`, which reach the room as its
-/// `shape_spots`), and how many pieces he sells a week, the first `LEGENDARIES` of them Legendary and the rest Atheric.
+/// `shape_spots`), and how many pieces he sells a week, the first `LEGENDARIES` of them Legendary and the rest Atheric:
+/// two Atherics a week, drawn only among those no quest and no Steward gives (`vestige_pool`), as the owner chose that
+/// an Atheric of a quest or of the Steward is had only that way.
 pub const PLACES: usize = 8;
 pub const WARES: usize = 6;
 const LEGENDARIES: usize = 4;
@@ -127,7 +129,7 @@ fn shuffled<T>(week: u64, rarity: Rarity, pool: &mut [T]) {
 impl Character {
     /// Adds Shapes, up to the most held.
     pub fn add_shapes(&mut self, shapes: u16) {
-        self.materials.shapes = self.materials.shapes.saturating_add(shapes).min(STOCK_MOST);
+        self.materials.shapes = self.materials.shapes.saturating_add(shapes).min(SHAPES_MOST);
     }
 
     /// Buys one of Shape's pieces of the week, at his place, for Shapes, carried with its slot's: each made at its own

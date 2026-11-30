@@ -120,6 +120,10 @@ Each is had once a character, as Lanternfall's is.
 |---|---|
 | Taking an Atheric back out of the Compendium costs 10,000 Aurem and 3 of its stock's Essence for a weapon, 6,000 Aurem and 3 for an armour piece, and 6,000 Aurem and 3 Heartwood for a ship's module | "Aurem and a little Essence", as Destiny 2's Collections took Glimmer and Legendary Shards. Dismantled, an Atheric gives back 300 Aurem, 5 fragments and 3 Essence, so the Essence asked is what a copy gives back and taking one out to dismantle it makes nothing |
 | A copy taken back out is as one first had: level 20, no node bought, kept with its slot's nine, else the vault, else the mail | As Destiny 2's Collections give a fresh copy |
+| A copy taken back out rolls no element | So paying for copies never rerolls one |
+| The Atherics tab stands before Weapons in the Compendium | Destiny 2's Collections keep the exotics first |
+| One click takes a copy out, its cost on the card, with no confirm | As Destiny 2's Collections do |
+| A refusal for one never held reads "Never held: find it first."; one sent to the mail reads "Taken out of the Compendium. Its slot and the vault were full." | The game's short words |
 
 It builds on [[Breaches]]' rewards and on [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]] and
 changes where Atherics come from in [[Gear]] ("Vestiges", "Vendors") and in

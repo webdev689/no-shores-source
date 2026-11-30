@@ -10,7 +10,6 @@ import {
   LORE_REACH_M,
   NODE_REACH_M,
   POINT_REACH_M,
-  STOCK_MOST,
   STORY_BEHIND_ON_FOOT,
   gearInRoom,
   questRings,
@@ -53,12 +52,13 @@ test('E at a counter opens its tab, and near a node asks the room to gather it',
   );
 });
 
-test('a node is not offered while its resource is full', () => {
+test('a node is not offered while the room says its resource is full', () => {
   const ask = () => undefined;
   const near = 10 + NODE_REACH_M - 0.1;
-  const gear = { ...lying, resources: [STOCK_MOST - 1] } as GearState;
+  // Carrying the most a bag holds, but asked to gather: the room leaves it off its full list.
+  const gear = { ...lying, resources: [999], full: [] } as GearState;
   assert.ok(useAt(near, 0, {}, gear, ask)?.hold?.index === 3);
-  assert.equal(useAt(near, 0, {}, { ...gear, resources: [STOCK_MOST] }, ask), null, 'full');
+  assert.equal(useAt(near, 0, {}, { ...gear, full: [0] }, ask), null, 'full');
 });
 
 test('the room is told the prologue was played once for each word on the gear that says it is not kept', () => {
@@ -89,14 +89,13 @@ test('the bounty board is used where a player stands before it, though no keeper
   assert.deepEqual(countersOf({ stations: [WEAPONSMITH] }).stations, [WEAPONSMITH], 'no board in any other plaza');
 });
 
-test("the page's reach, hold and stock are the room's", async () => {
+test("the page's reach and hold are the room's", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
   const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
-  const room = JSON.parse(written) as Record<'nodeReach' | 'gatherTicks' | 'gatherStirM' | 'stockMost', number>;
+  const room = JSON.parse(written) as Record<'nodeReach' | 'gatherTicks' | 'gatherStirM', number>;
   assert.equal(room.nodeReach, NODE_REACH_M);
   assert.equal(room.gatherTicks / 60, GATHER_S);
   assert.equal(room.gatherStirM, GATHER_STIR_M);
-  assert.equal(room.stockMost, STOCK_MOST);
 });
 
 test("Shape's offer is within a counter's reach of his week's spot, marked there, and gone with him", () => {

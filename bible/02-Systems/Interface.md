@@ -60,6 +60,7 @@ code:
   - client/src/game/compendium/compendiumPage.ts#Compendium
   - client/src/game/compendium/titlesTab.ts#TitlesTab
   - client/src/game/compendium/collection.ts#sectionsNode
+  - client/src/game/compendium/athericsTab.ts#athericSections
   - client/src/ui/titleBand.ts#titleBand
   - client/src/game/compendium/loreArt.ts#coverPixels
   - client/src/game/entranceCard.ts#EntranceCardView
@@ -1169,10 +1170,12 @@ never while a press is held. Each press is an ask the room answers.
     dimmed and out of the keys' and the pointer's reach.
   - It reads the rules and the last word of the character a room sent, so it reads the same at sea.
 - **Compendium** ([[The Compendium Becomes Destiny 2's Collections and Triumphs]],
-  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
-  Triumphs in one page (`compendium/`).
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]],
+  [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]):
+  Destiny 2's Collections and Triumphs in one page (`compendium/`).
   - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
-    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot) and Materials
+    Emblems (a hanging banner), Atherics (a cut crystal in their blue, before the Weapons as Destiny 2's Collections
+    keep their exotics first), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot) and Materials
     (a fragment), each its icon (12 cells at twice their size) over its name in small capitals, spaced wide where the
     tab holds it so and closer where it would not, and how many of its things are found of all ("8/30", in lit brass
     once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or the arrows (the pad's
@@ -1183,35 +1186,43 @@ never while a press is held. Each press is an ask the room answers.
   - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
     Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
     last added to the character's record (`collected`, in the order found), newest first.
-  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each its
-    heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"), then its
-    tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's ground (its
-    hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at its foot; one
-    not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A tile hovered
-    or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark strip at its
-    foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else under or
-    over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are held) or
-    "Not found yet.", and where it comes from where anything gives it.
+  - **A collection's page** (Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections,
+    each its heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"),
+    then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's
+    ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at
+    its foot; one not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A
+    tile hovered or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark
+    strip at its foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else
+    under or over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are
+    held) or "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
       playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
       words), with where it comes from only where that says more than its words (an island's, the Breach's and the
       playlists'); a kept one is worn with a click (`wearEmblem`) where the room can be asked, its card then saying
       Click to wear, the one worn set in brass with a brass corner.
+    - **Atherics** (`athericsTab.ts`): Melee, Ranged, Armour and Ship, each every Atheric of the catalogue of that kind,
+      found once held (`named:<id>`, or one held now); each Atheric stands here alone, in no other tab. Its card says
+      where it comes from in short words, from the catalogue: its home ("Drops in the Elite Dungeons.", "Drops in the
+      Abyss Dungeons.", "Drops outside the dungeons: patrols, the sea, missions and public events.", "Drops in sea
+      salvage."), "Shape may sell it." where he may; a quest's, "Its own Atheric quest." (Lanternfall's, its bounty's
+      find); the Steward's, "The Steward, in the Hard Drowned Vale, now and then." Under that, what taking one out
+      costs ("Taking one out costs 10,000 Aurem and 3 Weapon Essence."). One found is taken back out with a click (ask
+      104, [[Gear]], "Atherics") where the room can be asked, its card then saying Click: Take one out; the menu's
+      footer says the room's answer here as on the gear's pages, so a refusal says why ("Never held: find it first.",
+      "Not enough.").
     - **Weapons**: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons and the Breach, each holding the
       18 kinds, found once one from there was held at Magic or above (the rules' `collected`, `item:<source>:<kind>`, or
-      one held now), on the finest rarity of it held; then the houses' weapons, the Atheric weapons and the named
-      weapons, each found once held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind
+      one held now), on the finest rarity of it held; then the houses' weapons and the named weapons, each found once
+      held (`named:<id>`). A tile shows the forge's picture of a piece of that place and kind
       where one is ready, else its kind drawn (`kindGlyphs.ts`: a blade, a haft and head, a bow, a gun, two crossed for
       a pair, a shield at the foot of one with a shield). Each place's card says where its pieces drop; a house's piece,
-      its counter; an Atheric, its Vestige and Shape's wares, or its bounty's find; a named piece no source gives yet
-      says only "Not found yet."
+      its counter; a named piece no source gives yet says only "Not found yet."
     - **Armour**: the same places, each its four pieces (a cloak is never rolled from a place), drawn as a helm, a
-      cuirass, a gauntlet and greaves; then the houses' pieces and capes, the Atheric armour, and the named armour and
-      cloaks.
+      cuirass, a gauntlet and greaves; then the houses' pieces and capes, and the named armour and cloaks.
     - **Ship**: the hulls (found once kept in the fleet, each drawn at twice its cells with its number in the yard's
       order), a section for each module kind (Guns, Hull, Sails, Rigging) holding its five rarities (found once held:
-      the rules' `module:<kind>:<rarity>`, or one held now), the named modules, and each part's dress (found once
-      kept).
+      the rules' `module:<kind>:<rarity>`, or one held now), the named modules but the Atherics, and each part's dress
+      (found once kept).
     - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
       head plated over brow and nose until the forge draws the barding), found once kept.
     - **Materials**: Aurem and Shapes; the fragments, Essence and Fruit of Dagon; the islands' resources;
@@ -1529,14 +1540,16 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
 those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
 only where that region holds the living port; and first of all, while the story's task leads to a mission (its way
-down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone. The
-world boss and the outposts have no tile until they are integrated. They are rectangles of one size in a grid with 16 px
-between them, across the view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px
-wide (narrower only on a view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit
-(176 to 220 px), their sides in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by
-720 view, four a row (`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over
-the island at their foot. They rise into place one after another as the view opens, each 0.04 s after the one before,
-over 0.35 s from 14 px below (none under reduced motion).
+down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone; in
+Overlook's region alone, last, an Outposts tile over the region's outpost sites
+([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world boss has no tile until it
+is integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
+(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
+280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
+is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
+as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one
+after another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced
+motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
 texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
@@ -1569,11 +1582,17 @@ words stand, dithered from 60% of its height to solid at 95%:
   it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
   details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing (a click lands at
   the Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
-  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on).
+  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on); the Outposts tile and each
+  outpost site a guild's banner hung from a pole's crossbar, a gem at its heart and its foot a swallowtail, the pole
+  planted behind eight sharpened stakes lashed twice across, tallest in the middle (the Outposts tile's card names its
+  sites, and a click stands their tiles in the tiles' place, "Outpost" under each name and no levels, a click on one
+  landing there; Escape, the pad's B or the island's Back goes back to the tiles).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
-1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
-tier), the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand
+1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon, a region's dungeon's
+tier, Outposts and Outpost), the kind left out where the name says it already, as the Playlist's and the Outposts tile's
+do; the Outposts tile's one glyph, a landing, names its sites, and while they stand open the island's own tile reads
+"Outposts" before where the ship lies. Beside a region's dungeon's name stand
 its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
 wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
 other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's

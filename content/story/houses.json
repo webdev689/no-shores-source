@@ -6,7 +6,7 @@
     ],
     "roundOffer": [
       { "who": "weaponsmith", "say": "Every keeper in Overlook has a gift for a newcomer. Hear them all." },
-      { "who": "weaponsmith", "say": "Learn the Tack's horse and the Harbourmaster's ship. Then choose a house." }
+      { "who": "weaponsmith", "say": "The Tack will get you riding and the Harbourmaster sailing. Then choose a house." }
     ],
     "roundWeaponsmith": [
       { "who": "weaponsmith", "say": "Pick one blade and one to shoot with. Both are my gift." },
@@ -14,27 +14,27 @@
     ],
     "roundArmorsmith": [
       { "who": "armorsmith", "say": "Head, body, arms, legs. Here's a plain set of all four, on me." },
-      { "who": "armorsmith", "say": "Wear them when you can. Plain still stops a blade." }
+      { "who": "armorsmith", "say": "Put them on. They're plain, but they'll stop a blade." }
     ],
     "roundMage": [
       { "who": "mage", "say": "Vestiges wash up sealed tight. Here's one, to start you off." },
       { "who": "mage", "say": "Hand it back and I'll open it. Whatever's inside is yours." }
     ],
     "roundVault": [
-      { "who": "vaultkeeper", "say": "I've laid a cloak in your vault. Take it out, it's yours." },
+      { "who": "vaultkeeper", "say": "I have laid a cloak in your vault. Take it out whenever you wish." },
       { "who": "vaultkeeper", "say": "Bring me what you cannot carry. I count it in, and count it out." }
     ],
     "roundTailor": [
-      { "who": "tailor", "say": "Dyes for your armour, emblems for your name. Harbour Blue, on the house." },
-      { "who": "tailor", "say": "Wear it proudly. Grey gets you mistaken for the Tithe." }
+      { "who": "tailor", "say": "I dye armour, and I do emblems too. Here, have a Harbour Blue." },
+      { "who": "tailor", "say": "Do wear it. Anyone in grey gets taken for the Tithe round here." }
     ],
     "roundTack": [
       { "who": "tack", "say": "First horse is on me. This Bay's never thrown anyone." },
-      { "who": "tack", "say": "Barding too, to dress them in. A good mount spares your legs." }
+      { "who": "tack", "say": "And barding, to dress them up. Save your legs, love, and ride everywhere." }
     ],
     "roundMail": [
-      { "who": "postmaster", "say": "There's a letter for you already. Sign for it, and it's yours." },
-      { "who": "postmaster", "say": "Whatever you drop and leave behind finds its way to my shelves." }
+      { "who": "postmaster", "say": "There's a letter here for you already. Sign for it, please." },
+      { "who": "postmaster", "say": "Anything you drop and leave behind ends up on my shelves." }
     ],
     "roundHarbour": [
       { "who": "harbourmaster", "say": "The sea gave you back, then. The Sloop at the quay is yours." },
@@ -46,14 +46,14 @@
     "sailHome": [
       { "who": "harbourmaster", "say": "Back afloat, and that hulk the worse for it. You'll do." }
     ],
-    "giftStorm": [{ "who": "stormcaller", "say": "Our colours, for your back. Wear them, and the Storm knows its own." }],
-    "giftLamp": [{ "who": "maren", "say": "Our colours, child. Wear them, and every lamp on the shore knows you." }],
+    "giftStorm": [{ "who": "stormcaller", "say": "Our colours. Get them on your back so the others know you're ours." }],
+    "giftLamp": [{ "who": "maren", "say": "Our colours, child. Any keeper on the shore will know you by them." }],
     "giftVeil": [{ "who": "veiled", "say": "Our colours. Wear them. We will know you, and the Tithe will not." }],
     "houseBegin": [
       { "who": "stormcaller", "say": "You'll hear all three of us. Start with the loudest. Me." }
     ],
     "houseStorm": [
-      { "who": "stormcaller", "say": "Arlo Kestrel. We keep the Storm, and the Storm keeps nobody waiting." },
+      { "who": "stormcaller", "say": "Arlo Kestrel. I don't like waiting, so I'll be quick. We keep the Storm." },
       { "who": "stormcaller", "say": "You've met one of its hounds already, I think. Pledge here, and climb." }
     ],
     "houseLamp": [
@@ -109,7 +109,7 @@
       { "who": "stormcaller", "say": "No Pell. But their tally names a ship taking our lightning rods to sea." }
     ],
     "stormSea": [
-      { "who": "stormcaller", "say": "Take a ship west. Find a grey sail. Beat her any way you can." }
+      { "who": "stormcaller", "say": "Take a ship west and find a grey sail. Beat her however you can." }
     ],
     "stormIsle": [
       { "who": "stormcaller", "say": "Their crew talked. The rods went ashore on an isle the Tithe guard." }
@@ -139,7 +139,7 @@
       { "who": "stormcaller", "say": "The rods are cold. Corvane has nothing left to count." }
     ],
     "stormMaw": [
-      { "who": "stormcaller", "say": "The High Assessor waits in the Maw of the Shallows. End his counting." }
+      { "who": "stormcaller", "say": "Corvane's gone down into the Maw of the Shallows. Finish him there." }
     ],
     "stormFalls": [
       { "who": "corvane", "say": "Everything is owed. Even the storm. Even me." }
@@ -189,7 +189,7 @@
       { "who": "maren", "say": "They dragged you down. Get up, and bring the light back to the barrows." }
     ],
     "lampSunwell": [
-      { "who": "maren", "say": "Enough. It won't pour out of you like that again." },
+      { "who": "maren", "say": "Let it go now. It won't pour out of you like that again." },
       { "who": "maren", "say": "Now hang a sun where you stand. All beneath it heal. That's the Sunwell." }
     ],
     "lampMend": [
@@ -265,13 +265,13 @@
       { "who": "veiled", "say": "You came unseen. Good. The reckoner has gone to Moorhold." }
     ],
     "veilHorde": [
-      { "who": "veiled", "say": "They found the adit empty, and they're coming. Give them all of the dark." }
+      { "who": "veiled", "say": "They found the adit empty. They are coming. Give them all of the dark." }
     ],
     "veilOverrun": [
       { "who": "veiled", "say": "They had you. Get back to the adit, and let the dark out again." }
     ],
     "veilRaven": [
-      { "who": "veiled", "say": "Enough. The dark won't come that freely again." },
+      { "who": "veiled", "say": "Enough. The dark will not come that freely again." },
       { "who": "veiled", "say": "Take it with you. Its raven wounds them, and heals you." }
     ],
     "veilDaggers": [
@@ -312,7 +312,7 @@
       { "who": "veiled", "say": "Wrong. Tithe, then debt, then interest, then fee. He counts the tithe first." }
     ],
     "veilOpened": [
-      { "who": "wren", "say": "Empty, but for a slip in his hand. One word: Grotto." }
+      { "who": "wren", "say": "Nothing in it but a slip, in his hand. Says Grotto, and that's it." }
     ],
     "veilGrotto": [
       { "who": "wren", "say": "Kraken's Grotto, then. The book went down there, and its keeper never leaves." }

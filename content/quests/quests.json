@@ -245,7 +245,7 @@
       "name": "The Stolen Storm",
       "faction": 1,
       "begin": "stormBegin",
-      "offer": {"keeper": "stormcallers", "kind": "The Stormcallers' road", "rarity": 4, "words": "Climb to the Old Beacon on the Saltgrass Downs, and take back the storm-glass the Tithe carried off.", "quote": "The Storm keeps nobody waiting. Neither do I.", "story": "stormBegin"},
+      "offer": {"keeper": "stormcallers", "kind": "The Stormcallers' road", "rarity": 4, "words": "Climb to the Old Beacon on the Saltgrass Downs, and take back the storm-glass the Tithe carried off.", "quote": "We've a storm-glass to get back. Are you coming or not?", "story": "stormBegin"},
       "tasks": [
         {
           "id": "climb-old-beacon",
@@ -324,6 +324,7 @@
             },
             {
               "kind": "gather",
+              "resource": "brineglass",
               "count": 3,
               "text": "Brineglass to gather"
             }

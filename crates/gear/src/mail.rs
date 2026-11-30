@@ -34,6 +34,8 @@ pub enum Source {
     Found = 5,
     /// A keeper's gift on the opening's round: the Postmaster's letter, or a gift with no room for it where it goes.
     Gift = 6,
+    /// An Atheric taken back out of the Compendium while its slot carried nine and the vault was full.
+    Compendium = 7,
 }
 
 /// What a letter holds.

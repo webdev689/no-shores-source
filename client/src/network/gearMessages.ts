@@ -132,6 +132,8 @@ export const ASKS = {
   takePatrol: 98,
   /** A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`). */
   whistle: 102,
+  /** An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere. */
+  takeOut: 104,
   /** The Harbourmaster's asks, the hull's number in `column`: a hull bought, a ship kept sailed, a dress bought by its
    *  number in `item`, a dress kept laid on a ship (`item` the dress), and a ship named (its words' places in `node`
    *  and `slot`, 255 for no first word; `count` 1 for a renaming at the shipyard's price, 0 for the first, free name).
@@ -299,6 +301,8 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   readonly collected?: readonly string[];
   /** The Ammo boxes they have walked over and taken in this room: a rise plays the ammo pickup. */
   readonly boxesTaken?: number;
+  /** The resources whose nodes they gather no more of, their stock full and no gather asked of them. */
+  readonly full?: readonly number[];
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
   /** The shots left in the Ranged loadout worn and its capacity (0 with none worn), and the share of a full capacity
@@ -513,6 +517,7 @@ export function gearOf(gear: Gear): GearState {
     triumphs: Array.from(gear.triumphsArray() ?? []),
     collected: Array.from({ length: gear.collectedLength() }, (unused, index) => gear.collected(index)),
     boxesTaken: gear.boxesTaken(),
+    full: Array.from(gear.fullArray() ?? []),
     arts: artsOf(gear),
     ammo: gear.ammo(),
     ammoMost: gear.ammoMost(),
