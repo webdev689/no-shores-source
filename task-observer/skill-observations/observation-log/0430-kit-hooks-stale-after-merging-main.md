@@ -1,5 +1,5 @@
 ---
-id: 418
+id: 430
 title: Kit hooks stay at the session start's version after a merge of main brings newer ones
 date: 2026-11-30
 kind: tool-misfire
