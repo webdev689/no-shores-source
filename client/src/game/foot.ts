@@ -33,7 +33,7 @@ import { type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './fo
 import { GatherHold } from './gatherHold.ts';
 import { FootFinds, findUse } from './finds.ts';
 import { markedHere } from './overheadMarks.ts';
-import { nodeText, standOn } from './footGround.ts';
+import { nodeText, standOn, standOnGrid } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
@@ -259,14 +259,9 @@ export class Foot {
       readonly gear?: { gear: GearState | null };
     } = {},
   ): Promise<Foot> {
-    const { movement } = context;
     const rules = await rulesOf(context);
     const boxes = place.boxes ?? [];
-    movement.setCourse(boxes);
-    rules.combat.setCourse(boxes);
-    if (!movement.setHeights(grid) || !rules.combat.setHeights(grid)) throw new Error('the ground did not load');
-    const [x, y] = node.spawns[0] ?? node.centre;
-    stand(context, x, y, place.facing ?? 0, false);
+    standOnGrid(context, rules.combat, node, grid, { boxes, facing: place.facing ?? 0 });
     const { players, heard, received } = hearing(context.forge, context.movement);
     // The place's own holder of the gear, which its room's word fills, is the one the figure is dressed from.
     const held: Held = Object.assign(place.gear ?? { gear: null }, { alone: null }, unheard());

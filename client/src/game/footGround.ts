@@ -6,6 +6,7 @@ import type { FootContext } from './foot.ts';
 import type { Rect } from './nodes.ts';
 import type { NodeInfo } from './worldData.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';
+import { stand } from './footPlace.ts';
 
 /** Cuts a node's window of the land over the rect, and its city's boxes there, and stands the movement rules and the
  *  fight's on them as its room stands its bodies, a patrol's breakables among them standing until its room's word
@@ -25,6 +26,23 @@ export async function standOn(
   if (!context.movement.setGround(ground) || !combat.setGround(ground))
     throw new Error('the ground of this place did not load');
   return { boxes, ground };
+}
+
+/** Stands the movement rules and the fight's on a grid of heights (a struck ship's deck, a sea island's ground) with a
+ *  place's boxes, and the player at the node's first spawn, facing `facing`. */
+export function standOnGrid(
+  context: FootContext,
+  combat: CombatRules,
+  node: NodeInfo,
+  grid: readonly number[],
+  { boxes, facing }: { readonly boxes: readonly Block[]; readonly facing: number },
+): void {
+  const { movement } = context;
+  movement.setCourse(boxes);
+  combat.setCourse(boxes);
+  if (!movement.setHeights(grid) || !combat.setHeights(grid)) throw new Error('the ground did not load');
+  const [x, y] = node.spawns[0] ?? node.centre;
+  stand(context, x, y, facing, false);
 }
 
 /** A node's file as the bake writes it, for a room in the page: its section, its resource places, its foes' sites and
