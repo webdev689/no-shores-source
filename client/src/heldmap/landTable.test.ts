@@ -17,8 +17,8 @@ test("the table lists each glyph the land holds once, keepers before sites, and 
   );
 });
 
-test('the table keys each line the sheet draws, a track, a footpath and what stands, before the arrow', () => {
-  const path = (track: boolean, plain: { faint?: boolean; inked?: boolean } = {}) => ({
+test('the table keys no track, path or wall the sheet draws, only a way the sheet names', () => {
+  const path = (track: boolean, plain: { faint?: boolean; inked?: boolean; word?: string } = {}) => ({
     track,
     width: 4,
     points: [],
@@ -30,20 +30,28 @@ test('the table keys each line the sheet draws, a track, a footpath and what sta
     [1, 1],
     [0, 1],
   ] as const;
-  const rows = tableRows({
+  const drawn = {
     marks: [mark('landing', 'Landing')],
-    paths: [path(true), path(false), path(false, { faint: true })],
+    paths: [path(true), path(false), path(false, { faint: true }), path(true, { inked: true })],
     standing: [square],
-  });
+    low: [square],
+    overhead: [square],
+    ring: [...square],
+  };
+  const rows = tableRows(drawn);
   assert.deepEqual(
     rows.map((row) => row.word),
-    ['Landing', 'Track', 'Path', 'Walls and buildings', 'You'],
+    ['Landing', 'You'],
+    "a patrol zone's roads, walls, roofs and edge are drawn, not keyed",
   );
-  const plain = tableRows({ marks: [], paths: [path(false, { faint: true }), path(true, { inked: true })] });
+  const web = tableRows({ marks: [], paths: [path(false, { inked: true, word: 'The way you came' })] });
   assert.deepEqual(
-    plain.map((row) => row.word),
-    ['You'],
-    "a faint or inked line, a passage web's other ways, is keyed by none",
+    web.map((row) => [row.glyph, row.word]),
+    [
+      ['inked', 'The way you came'],
+      ['you', 'You'],
+    ],
+    "the passages' web keys its ways by their own words",
   );
 });
 
@@ -94,24 +102,5 @@ test('the table names your company and other players after the arrow, each only 
       ['company', 'Your company'],
       ['player', 'Other players'],
     ],
-  );
-});
-
-test('the table keys what stands low and overhead and the area’s edge, while the sheet draws them', () => {
-  const square = [
-    [0, 0],
-    [1, 0],
-    [1, 1],
-    [0, 1],
-  ] as const;
-  const rows = tableRows({ marks: [], low: [square], overhead: [square], ring: [...square] });
-  assert.deepEqual(
-    rows.map((row) => row.word),
-    ['Low walls and benches', 'Roof or arch overhead', 'Edge of the area', 'You'],
-  );
-  assert.deepEqual(
-    tableRows({ marks: [] }).map((row) => row.word),
-    ['You'],
-    'none the sheet does not draw',
   );
 });

@@ -44,14 +44,12 @@ test('locked on, a figure on foot faces its foe as it walks away from it; mounte
   const backing = updatePlayer(start(), frame(['back']), movement, TICK, false, toward);
   assert.ok(backing.body.moving);
   assert.equal(backing.facing, toward);
-  const mounted = updatePlayer(start(), frame([], ['mount']), movement, TICK);
-  const riding = updatePlayer(mounted, frame(['back']), movement, TICK, false, toward);
+  const riding = updatePlayer({ ...start(), mounted: true }, frame(['back']), movement, TICK, false, toward);
   assert.notEqual(riding.facing, toward);
 });
 
 test("a rider's jump boosts the horse, as a horse never jumps; on foot a jump boosts nothing", () => {
-  const mounted = updatePlayer(start(), frame([], ['mount']), movement, TICK);
-  const boosted = updatePlayer(mounted, frame(['forward'], ['jump']), movement, TICK);
+  const boosted = updatePlayer({ ...start(), mounted: true }, frame(['forward'], ['jump']), movement, TICK);
   assert.ok((boosted.body.boosting ?? 0) > 0, 'boosting');
   assert.equal(boosted.body.vz, 0, 'and not in the air');
   const jumped = updatePlayer(start(), frame([], ['jump']), movement, TICK);
@@ -117,10 +115,15 @@ test('the mouse turns the view; the figure faces where it walks and keeps facing
   assert.equal(player.facing, player.yaw);
 });
 
-test('comma mounts and dismounts; mounted, a right click does not ready the weapon', () => {
-  const mounted = updatePlayer(start(), frame([], ['mount']), movement, TICK);
-  assert.equal(mounted.mounted, true);
-  assert.equal(updatePlayer(mounted, frame([], ['swing']), movement, TICK).drawn, false);
+test('comma gets a rider down and mounts no one on foot; riding, nothing draws the weapon', () => {
+  const riding = updatePlayer({ ...start(), mounted: true, drawn: true }, frame(), movement, TICK);
+  assert.equal(riding.drawn, false, 'riding puts it away');
+  for (const press of ['swing', 'ready', 'melee', 'ranged'] as const)
+    assert.equal(updatePlayer(riding, frame([], [press]), movement, TICK).drawn, false, press);
+  const down = updatePlayer(riding, frame([], ['mount']), movement, TICK);
+  assert.deepEqual([down.mounted, down.drawn], [false, false], 'got down, the weapon stays away');
+  const afoot = updatePlayer(start(), frame([], ['mount']), movement, TICK);
+  assert.equal(afoot.mounted, false, 'on foot the key whistles (whistle.ts): riding begins at the horse');
 });
 
 test('the body moves only in whole ticks, and a jump pressed between ticks is kept for the next', () => {

@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { MARK_FLOATS } from '../combat/marks.ts';
+import { OVER_HEAD_M } from '../combat/marksOver.ts';
 import { type BreachSeen, RIFT, STONE } from '../network/breachMessages.ts';
-import { type MarkedFoe, numerals, roman, runMarks } from './breachMarks.ts';
+import { BODY_HEIGHT } from '../player/crosshair.ts';
+import { type MarkedFoe, breachGlass, numerals, roman, runMarks } from './breachMarks.ts';
 import { breachPlanOf, spaceSocket } from './breachPlan.ts';
 import { ENCOUNTER, NO_COUNTS } from './breachWords.ts';
 
@@ -212,4 +214,22 @@ test("the court's mooring of the taken's shore is ringed in an arc for each who 
   assert.ok(near(share(2, 2, lit), TURN - 0.4) && near(share(2, 2, free), 0), 'both');
   assert.ok(near(share(1, 1, lit), TURN - 0.2), 'one needed, one arc');
   assert.equal(share(0, 0, lit) + share(0, 0, free), 0, 'none left in the court to hold it, none ringed');
+});
+
+test('the glass stands over what E does in a Breach: the Lodestone lying, the open gate, the way out', () => {
+  const spots = (seen: Partial<BreachSeen>, gate: Point | null = null) =>
+    breachGlass(plan, { ...RUN, ...seen }, gate).map((mark) => mark.at);
+  const crown = (spot: Point | null): Point => [
+    spot?.[0] ?? NaN,
+    spot?.[1] ?? NaN,
+    (spot?.[2] ?? 0) + BODY_HEIGHT + OVER_HEAD_M,
+  ];
+  const [entry, portal] = [spaceSocket(plan, 'descent', 'entry'), spaceSocket(plan, 'court', 'portal')];
+  assert.deepEqual(spots({}), [crown(entry)], 'the way in alone while an encounter is unwon');
+  assert.deepEqual(spots({ phases: [2, 2, 2, 2, 2, 2] }), [crown(entry), crown(portal)], 'the portal once all are won');
+  const lying = spots({ stone: STONE.lying, stoneAt: [3, 4, 1] });
+  assert.deepEqual(lying[0], [3, 4, 1 + 0.8 + OVER_HEAD_M], 'over the Lodestone while it lies');
+  assert.equal(spots({ stone: STONE.borne, stoneAt: [3, 4, 1] }).length, 1, 'none over a borne stone');
+  assert.deepEqual(spots({ gate: true }, [7, 8, 2]), [crown([7, 8, 2])], "the gate's socket while open to the company");
+  assert.deepEqual(spots({ gate: true }), [], "none at a gate shut to them, nor the run's ways");
 });

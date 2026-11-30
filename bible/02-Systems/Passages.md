@@ -433,15 +433,19 @@ The page says only what a choice or an act needs, in short words:
   line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. The fourth lamp standing cold
   for one on Lanternfall's last step says "Light the lamp" ("The Tithe come while you hold"), and the tracker "Light
   the cold lamp". E held at a dead lamp ("Kindle the dead lamp") kindles it; one lit already is passed over for a mouth
-  beside it. A vein's six nodes stand as the island's resource nodes do, drawn where the room stands them for the player
-  and gathered by E held, under ground among the dungeon's figures. A begin at a lamp lays the lamp's zone the room
-  begins it at (the mouth's place among the mouths, or the last). E let go ends a hold, as a gather's. The haul stands
-  on the right while anything is carried, its first five lines and then "and 4 more" (on a phone's narrow view two,
-  under the tracker), no wider than the view, with "Lost if you fall or leave"; the leave held adds "What you carry is
-  lost"; a respawn that empties it says "What you carried is lost." The cold lantern found stands a moment low in the
-  view (on a narrow one in the haul's place), its name in the Atheric colour and its words. Home asked again once the
-  dive has turned homeward goes home at once. The place's line reads "Passage"; a company member in one is "In the
-  passages", and Go to them says to go in at a mouth.
+  beside it. The glass stands over what E does here (`zoneMarks`;
+  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]): over the lamp's light once lit, or
+  once the deal is done and the mouths open; each dead lamp not yet lit, the reliquary while the deal is undone, and
+  the mouths on once they open; once the week's web has turned, only a lit lamp. In the patrol zone it stands over each
+  run's sealed door its mouths lead from (`mouthsMarks`). A vein's six nodes stand as the island's resource nodes
+  do, drawn where the room stands them for the player and gathered by E held, under ground among the dungeon's figures.
+  A begin at a lamp lays the lamp's zone the room begins it at (the mouth's place among the mouths, or the last). E let
+  go ends a hold, as a gather's. The haul stands on the right while anything is carried, its first five lines and then
+  "and 4 more" (on a phone's narrow view two, under the tracker), no wider than the view, with "Lost if you fall or
+  leave"; the leave held adds "What you carry is lost"; a respawn that empties it says "What you carried is lost." The
+  cold lantern found stands a moment low in the view (on a narrow one in the haul's place), its name in the Atheric
+  colour and its words. Home asked again once the dive has turned homeward goes home at once. The place's line reads
+  "Passage"; a company member in one is "In the passages", and Go to them says to go in at a mouth.
 - **The pieces** stand as the deal stands for the player (`PieceState`): a mouth open or shut, the lamp and the dead
   lamps lit (gold) or cold (grey), a tally post whole or broken, the reliquary shut or opened. Above ground they are
   the islands' kit's `passage` modules, placed in the hollow (`withPieces`), a lamp's and a dead lamp's lantern (the

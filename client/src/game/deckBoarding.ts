@@ -4,6 +4,7 @@
 // is the sea's fight's again, at the player's own ship.
 import type { CardAt } from '../player/cards.ts';
 import { handsFree, type InputFrame } from '../player/input.ts';
+import { deckControls } from '../player/whistle.ts';
 import type { FightCaptain, FightView } from '../rules/fightRules.ts';
 import { cellHeight, type Lying } from '../ships/deck.ts';
 import type { Shot } from './camera.ts';
@@ -98,7 +99,7 @@ export class Boarding {
     const { width, height } = input.viewport;
     const hands = handsFree(input.controls, input.paused);
     const how = { paused: input.paused, hands, aspect: width / Math.max(1, height) };
-    const frame = fight.frame(input.controls, input.seconds, input.time, how);
+    const frame = fight.frame(deckControls(input.controls), input.seconds, input.time, how);
     // Its deck is laid on it at its true size, as the sea's fight draws it once its view is down.
     const { captain, lying } = fight.boarded(view, 1);
     const laid = laidOnDeck(frame, lying);

@@ -253,7 +253,7 @@ const GIFT_NOTICES: Readonly<Record<string, Omit<Notice, 'icon'> & { readonly ke
   horse: {
     keeper: 'tack',
     title: "The Tack's gift",
-    line: 'The Bay Horse. Press {key} to ride.',
+    line: 'The Bay Horse. Press {key} to whistle for it.',
     key: 'mount',
     opens: 'Mount',
   },

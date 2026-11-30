@@ -25,7 +25,7 @@ import { lampCold } from './athericBounty.ts';
 import { gearOf, PassageAsks } from './passageAsks.ts';
 import { enterZone, onwardOrBack } from './passageEnter.ts';
 import { MouthsCard } from './mouthsCard.ts';
-import { heldTarget, holdAt, homeSpot, onwardAt } from './passageReach.ts';
+import { heldTarget, holdAt, homeSpot, onwardAt, zoneMarks } from './passageReach.ts';
 import { WayBetween, type WayHost, type WayPlayed } from './wayBetween.ts';
 import { inSentence, lampPrompt, onwardSign, type OnwardSign, type Route, SHIFTED } from './passageWords.ts';
 import { zoneIsle, zoneLayout } from './passageZone.ts';
@@ -130,7 +130,12 @@ export class PassageGame {
     const foot = this.host.foot();
     if (!foot || !this.door) return null;
     const zone = this.stood.zone;
-    if (zone && foot.node.id === zone.entry.room) return (x, y, ask) => this.zoneUse(zone, x, y, ask);
+    if (zone && foot.node.id === zone.entry.room) {
+      const marks = () => zoneMarks(zone.entry.plan, foot.held.passage, weekOf(this.host.now()) > zone.entry.week);
+      return Object.assign((x: number, y: number, ask: (asked: GearAsk) => void) => this.zoneUse(zone, x, y, ask), {
+        marks,
+      });
+    }
     const web = this.mouthsWeb(foot.node);
     if (!web) return null;
     return this.card.uses(web, this.host.land().layouts.find((layout) => layout.id === foot.node.id)?.runs ?? []);

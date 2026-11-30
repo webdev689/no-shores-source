@@ -9,6 +9,7 @@ import { EVENT } from '../combat/cues.ts';
 import { markLine } from '../combat/drops.ts';
 import { sealWave } from '../combat/latticeLooks.ts';
 import { markRing } from '../combat/marks.ts';
+import type { Marked } from '../combat/marksOver.ts';
 import type { BannerBeat, PublicShown } from '../combat/publicBanner.ts';
 import type { HeardSound } from '../combat/worldSounds.ts';
 import { type ArrivalsFight, ArrivalsView } from './arrivalsView.ts';
@@ -413,6 +414,9 @@ export class PublicView {
     return this.breach?.urgent(feet, ask) ?? null;
   }
   readonly mayRevive = (fallen: number): boolean => this.breach?.mayRevive(fallen) ?? true;
+
+  /** The glass over what E does in a Breach (`BreachView.glass`); none outside one. */
+  readonly glass = (): Marked[] => this.breach?.glass() ?? [];
 
   /** What E does at the player's feet: opens their chest in reach not yet asked, if one is, else what it does in a
    *  Breach. */

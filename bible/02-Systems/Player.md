@@ -4,6 +4,7 @@ status: live
 code:
   - client/src/player/walker.ts#Walker
   - client/src/player/walker.ts#mountAsked
+  - client/src/player/whistle.ts#Whistle
   - client/src/player/player.ts#updatePlayer
   - client/src/player/playerCamera.ts#cameraOrbit
   - client/src/player/playerCamera.ts#handsZoom
@@ -43,11 +44,17 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
   Ground and in the game's nodes alike. The fight steps only while its room's clock runs, so a cutscene that holds
   the room (the wreck's) leaves no inputs waiting in its queue, and no blow late after it. A page may set the walker's
   player: a move played from a panel.
-- **Riding** ([[Horses Are Items Worn in a Mount Slot]]): the mount key mounts only with a horse worn in the Mount
-  slot, as the room allows (`mountAsked`). The walker rides only once the gear the room sends says a horse is worn
-  (`ridesIn`, on foot, in the prologue's wreck and on the Test Ground alike); one taken off under its rider sets them
-  on foot. With none, a press does nothing and the frame it was pressed in says "No horse." once for it,
-  ashore or at sea; the story says nothing. Getting down is never refused. A new character's first horse is the
+- **Riding** ([[Horses Are Items Worn in a Mount Slot]],
+  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]): the mount key on foot,
+  with a horse worn in the Mount slot, whistles for it (`mountAsked`, `Whistle`), and the horse is ridden at the
+  player's side, as it comes called or by E beside it where it stands ([[Game]], "The horse on foot"); on horseback
+  the key gets the rider down, the horse left standing. The walker rides only once the gear the room sends says a
+  horse is worn (`ridesIn`, on foot, in the prologue's wreck and on the Test Ground alike); one taken off under its
+  rider sets them on foot. With none, a press does nothing and the frame it was pressed in says "No horse." once for
+  it, ashore or at sea; the story says nothing. Getting down is never refused, and E at anything from the saddle gets
+  the rider down first (`Walker.getDown`). A rider's weapon is never out: riding puts it away, and neither a swing,
+  the ready key nor a loadout's key draws it there (`updatePlayer`); others' pages draw a rider's, and a whistler's,
+  put away as the room shows them riding (`dressNow`). A new character's first horse is the
   Bay the Tack gives on the opening's round ([[Gear]]), and the opening's next task teaches riding it: getting up,
   a walk, a gallop, the boost, getting down, and riding up to the Harbourmaster's stall, each ticked by the room from
   what the body did ([[Quests]], "The lessons").
