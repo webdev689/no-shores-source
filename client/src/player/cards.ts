@@ -1,7 +1,7 @@
 import type { GlowElement, GlowField, GlowLook } from '../elementGlow.ts';
 import { type Colours, onRamp } from '../forge/compose.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
-import { marksOf, unmarked } from '../forge/dyeMotion.ts';
+import { EMBERS, marksOf, padForEmbers, unmarked } from '../forge/dyeMotion.ts';
 import { TRIM_ALPHA, coverSteps, coversOf } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
 import { type Figure, type ForgeLooks, HORSE_LAYER, layersOf, mirroredGear } from '../forge/looks.ts';
@@ -233,7 +233,9 @@ export class Cards {
         }
     if (!moving) unmarked(pixels);
     const root = flip ? ([width - 1 - composed.root[0], composed.root[1]] as const) : composed.root;
-    return { width, height, pixels, root };
+    if (!moving || !(marksOf(pixels) & EMBERS)) return { width, height, pixels, root };
+    const grown = padForEmbers(new Uint8Array(pixels.buffer), width, height, root);
+    return { ...grown, pixels: new Uint8ClampedArray(grown.pixels.buffer) };
   }
 
   /** A layer in hand as the forge draws it large and alone (`weaponArtPath`), level with its business end to the
@@ -417,10 +419,19 @@ export class Cards {
     this.composer
       .compose(key, { figure, anim, view, frame, ramps, whole, trimmed, moves, glow, ...(alone && { alone }) }, haste)
       .then((composed) => {
-        const made = composed && this.scene.card(composed.pixels, composed.width, composed.height, composed.root);
         const moves = composed ? marksOf(composed.pixels) : 0;
+        // Embers rise past the outline: the picture, and its weapon's glow field with it, grown clear to hold them.
+        const sparks =
+          composed && moves & EMBERS
+            ? padForEmbers(composed.pixels, composed.width, composed.height, composed.root)
+            : null;
+        const shown = sparks ?? composed;
+        const made = shown && this.scene.card(shown.pixels, shown.width, shown.height, shown.root);
         const card = made && moves ? { ...made, moves } : made;
-        const field = composed?.field;
+        const own = composed?.field;
+        const grownField = own && sparks ? padForEmbers(own.data, own.width, own.height, [0, 0]) : null;
+        const field =
+          own && grownField ? { data: grownField.pixels, width: grownField.width, height: grownField.height } : own;
         this.kept.set(
           key,
           card && field && glow ? { ...card, glow: { texture: this.scene.glow(field), look: glow } } : card,

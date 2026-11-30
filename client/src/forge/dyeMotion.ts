@@ -47,6 +47,9 @@ export function marksOf(pixels: Uint8Array | Uint8ClampedArray): number {
   return found;
 }
 
+/** The bit `marksOf` sets for the embers, whose sparks rise past a picture's outline. */
+export const EMBERS = 8;
+
 /** Clears the marks of a picture in place, each marked texel drawn whole, for a page that draws it still. */
 export function unmarked(pixels: Uint8Array | Uint8ClampedArray): void {
   for (let texel = 3; texel < pixels.length; texel += 4) if (markOf(pixels[texel] ?? 0)) pixels[texel] = 255;
@@ -64,14 +67,19 @@ export const STRIKE_LIT = [true, false, true, true];
 /** Sun: the gold's rise and set, seconds, and the step from which the ramp is its gold. */
 export const SUN_S = 6;
 export const SUN_ACCENT = 10;
-/** Shadow: how many texels a second the smoke drifts across and up, and its two sizes of patch. */
-export const SHADOW_DRIFT = [2, 1] as const;
-/** Embers: each column's spark rises this many texels over its life, the share of its loop it lives, its loop's
- *  seconds, and the share of columns that spark. */
-export const EMBER_RISE = 12;
-export const EMBER_LIFE = 0.7;
-export const EMBER_S = 1.5;
-export const EMBER_SHARE = 0.8;
+/** Shadow: how many texels a second the smoke drifts across and up: a patch moves a third of itself in a second and a
+ *  half, and crosses a figure in some twenty-five. */
+export const SHADOW_DRIFT = [4, 2] as const;
+/** Embers: each column's two sparks rise this many texels over their life, drifting out from the figure's middle as
+ *  far as `EMBER_DRIFT`, living this share of a loop of `EMBER_S` seconds; this share of them spark. */
+export const EMBER_RISE = 28;
+export const EMBER_DRIFT = 4;
+export const EMBER_LIFE = 0.8;
+export const EMBER_S = 2;
+export const EMBER_SHARE = 0.9;
+/** The clear texels a picture an embers dye lies on is grown by, above it and at each side, so its sparks rise past
+ *  the outline without being cut. */
+export const EMBER_PAD = { top: 28, side: 8 } as const;
 
 /** A whole number's hash, 0 to 1, exactly as the WGSL's `dye_hash` makes it (a PCG step). */
 export function dyeHash(value: number): number {
@@ -98,14 +106,41 @@ export const shadowDrift = (time: number): readonly [number, number] => [
   Math.floor(time * SHADOW_DRIFT[1]),
 ];
 
-/** Where the spark of a picture's `column` is at `time`, `high` texels tall: its texel and its age's stage (0 young,
- *  1 burning, 2 dying), or null while the column rests. It shows only where it rose from a texel the embers mark. */
-export function sparkAt(column: number, high: number, time: number): readonly [number, number, number] | null {
-  if (dyeHash(column * 3 + 2) >= EMBER_SHARE) return null;
-  const lap = time / EMBER_S + dyeHash(column * 3 + 1);
+/** Where the spark `lane` (0 or 1) of a picture's `column` is at `time`, in a picture `wide` by `high` texels: its
+ *  texel, its age's stage (0 young, 1 burning, 2 dying) and the texel it rose from, or null while it rests. It is born
+ *  in the upper three fifths of the picture, rises and drifts out from the middle; it shows only where it rose from a
+ *  texel the embers mark. */
+export function sparkAt(
+  column: number,
+  lane: number,
+  wide: number,
+  high: number,
+  time: number,
+): { readonly at: readonly [number, number]; readonly stage: number; readonly from: readonly [number, number] } | null {
+  const seed = column * 8 + lane * 2;
+  if (dyeHash(seed + 2) >= EMBER_SHARE) return null;
+  const lap = time / EMBER_S + dyeHash(seed + 1);
   const age = lap - Math.floor(lap);
   if (age >= EMBER_LIFE) return null;
-  const rise = Math.floor((age / EMBER_LIFE) * EMBER_RISE);
-  const origin = Math.floor(dyeHash(column * 7919 + Math.floor(lap) * 31 + 5) * high);
-  return [column + Math.floor(rise / 5), origin - rise, age < 0.25 ? 0 : age < 0.5 ? 1 : 2];
+  const share = age / EMBER_LIFE;
+  const rise = Math.floor(share * EMBER_RISE);
+  const out = (column * 2 >= wide ? 1 : -1) * Math.floor(share * (EMBER_DRIFT + 1));
+  const origin = Math.floor((0.15 + 0.6 * dyeHash(seed * 7919 + Math.floor(lap) * 31 + 5)) * high);
+  const stage = share < 0.3 ? 0 : share < 0.65 ? 1 : 2;
+  return { at: [column + out, origin - rise], stage, from: [column, origin] };
+}
+
+/** A picture grown by `EMBER_PAD`'s clear texels, its feet (`root`) moved with it, for one an embers dye lies on. */
+export function padForEmbers(
+  pixels: Uint8Array,
+  width: number,
+  height: number,
+  root: readonly [number, number],
+): { pixels: Uint8Array; width: number; height: number; root: readonly [number, number] } {
+  const { top, side } = EMBER_PAD;
+  const [wide, high] = [width + side * 2, height + top];
+  const grown = new Uint8Array(wide * high * 4);
+  for (let row = 0; row < height; row++)
+    grown.set(pixels.subarray(row * width * 4, (row + 1) * width * 4), ((row + top) * wide + side) * 4);
+  return { pixels: grown, width: wide, height: high, root: [root[0] + side, root[1] + top] };
 }

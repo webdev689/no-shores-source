@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PART, type Strip } from '../forge/compose.ts';
-import { markAlpha } from '../forge/dyeMotion.ts';
+import { EMBER_PAD, markAlpha } from '../forge/dyeMotion.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import type { ForgeStore } from '../forge/store.ts';
 import { type Card, type CardMaker, Cards } from './cards.ts';
@@ -338,7 +338,7 @@ test('a dye worn reaches the composer with the armour it covers whole', () => {
 });
 
 test("a page's picture keeps a moving dye's marks only for a page that moves them; any other draws it still", async () => {
-  const marked = Uint8Array.from([9, 9, 9, markAlpha(4, 6), 1, 2, 3, 255]);
+  const marked = Uint8Array.from([9, 9, 9, markAlpha(1, 6), 1, 2, 3, 255]);
   const composing: Composer = {
     offPage: true,
     compose: () => Promise.resolve({ width: 2, height: 1, root: [1, 1], pixels: marked.slice(), field: null }),
@@ -359,6 +359,37 @@ test("a page's picture keeps a moving dye's marks only for a page that moves the
   assert.deepEqual([...(still?.pixels ?? [])], [9, 9, 9, 255, 1, 2, 3, 255]);
   const moving = await forge.picture(bare, 'idle', 0, 0, undefined, false, true);
   assert.deepEqual([...(moving?.pixels ?? [])], [...marked]);
+  // Embers: the moving picture is grown clear above and at its sides, its feet moved with it, for its sparks.
+  marked[3] = markAlpha(4, 6);
+  const embers = await forge.picture(bare, 'idle', 0, 0, undefined, false, true);
+  assert.deepEqual([embers?.width, embers?.height], [2 + EMBER_PAD.side * 2, 1 + EMBER_PAD.top]);
+  assert.deepEqual(embers?.root, [1 + EMBER_PAD.side, 1 + EMBER_PAD.top]);
+  const plain = await forge.picture(bare, 'idle', 0);
+  assert.equal(plain?.width, 2, 'a still page grows nothing');
+});
+
+test("a figure's card an embers dye lies on is grown clear for its sparks and names its motions; a plain one is not", async () => {
+  let pixels = Uint8Array.from([9, 9, 9, markAlpha(4, 6), 1, 2, 3, 255]);
+  const composing: Composer = {
+    offPage: true,
+    compose: () => Promise.resolve({ width: 2, height: 1, root: [1, 1], pixels: pixels.slice(), field: null }),
+    hurry: () => undefined,
+    prefetch: () => undefined,
+  };
+  const colours = { skins: { bodies: {} }, hair: { bodies: {} } };
+  const dyes = { palette: [], clothing: {}, armour: {} };
+  const shown = async (dress: Dress) => {
+    const forge = new Cards(maker, store, looks, colours, dyes, undefined, composing);
+    forge.card(1, dress, 'idle', 0, 0);
+    await settled();
+    return forge.card(1, dress, 'idle', 0, 0);
+  };
+  const embers = await shown(bare);
+  assert.deepEqual([embers?.width, embers?.height, embers?.moves], [2 + EMBER_PAD.side * 2, 1 + EMBER_PAD.top, 8]);
+  assert.deepEqual(embers?.root, [1 + EMBER_PAD.side, 1 + EMBER_PAD.top]);
+  pixels = Uint8Array.from([9, 9, 9, 255, 1, 2, 3, 255]);
+  const still = await shown(bare);
+  assert.deepEqual([still?.width, still?.height, still?.moves], [2, 1, undefined]);
 });
 
 test("a figure placed in the world keeps its card between the frames its scene poses it on, its move's clock running", async () => {

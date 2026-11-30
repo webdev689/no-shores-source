@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   DYE_WRAP_S,
+  EMBER_DRIFT,
   EMBER_LIFE,
+  EMBER_PAD,
+  EMBER_RISE,
   EMBER_S,
   MOTIONS,
   MOVING_DYES,
@@ -11,6 +14,7 @@ import {
   dyeHash,
   markAlpha,
   markOf,
+  padForEmbers,
   marksOf,
   motionOf,
   shadowDrift,
@@ -100,37 +104,55 @@ test('the sun glows and fades slowly: a step above its gold at its height, four 
   assert.equal(DYE_WRAP_S % SUN_S, 0, 'whole over the wrap');
 });
 
-test('the shadow drifts slowly, a whole texel at a time, and is whole over the wrap', () => {
+test('the shadow drifts slowly but plainly: some six texels in a second and a half, whole over the wrap', () => {
   assert.deepEqual(shadowDrift(0), [0, 0]);
-  assert.deepEqual(shadowDrift(1.25), [2, 1]);
-  assert.deepEqual(shadowDrift(DYE_WRAP_S - 1e-6), [479, 239]);
+  assert.deepEqual(shadowDrift(1.5), [6, 3]);
+  assert.deepEqual(shadowDrift(DYE_WRAP_S - 1e-6), [959, 479]);
 });
 
-test('embers rise off it: each spark climbs from where it starts, drifting right, and dies before its loop ends', () => {
-  const high = 100;
-  const column = Array.from({ length: 64 }, (_unused, index) => index).find(
-    (index) => sparkAt(index, high, 0.01) !== null,
-  );
-  assert.ok(column !== undefined);
-  // One life, from the frame it appears to the frame it goes.
-  const frames = Array.from({ length: Math.round(EMBER_S * 2 * 60) }, (_unused, index) =>
-    sparkAt(column, high, index / 60),
-  );
-  const born = frames.findIndex((spark, index) => index > 0 && spark && !frames[index - 1]);
-  const dies = frames.findIndex((spark, index) => index > born && !spark);
-  const life = frames.slice(born, dies).filter((spark) => spark !== null);
+test('embers rise off it: each spark climbs past the outline, drifting out from the middle, and dies', () => {
+  const [wide, high] = [64 + EMBER_PAD.side * 2, 100 + EMBER_PAD.top];
+  // One life of a right-hand column's spark, from the frame it appears to the frame it goes.
+  const lifeOf = (column: number) => {
+    const frames = Array.from({ length: Math.round(EMBER_S * 2 * 60) }, (_unused, frame) =>
+      sparkAt(column, 0, wide, high, frame / 60),
+    );
+    const born = frames.findIndex((spark, frame) => frame > 0 && spark && !frames[frame - 1]);
+    const dies = frames.findIndex((spark, frame) => frame > born && !spark);
+    return frames.slice(born, dies).filter((spark) => spark !== null);
+  };
+  const right = Array.from({ length: 20 }, (_unused, step) => wide - 20 + step).find((column) => lifeOf(column).length);
+  assert.ok(right !== undefined);
+  const life = lifeOf(right);
   assert.ok(Math.abs(life.length - EMBER_S * EMBER_LIFE * 60) <= 2, `lives ${life.length} frames`);
-  for (let index = 1; index < life.length; index++) {
-    const [before, now] = [life[index - 1], life[index]];
+  for (let frame = 1; frame < life.length; frame++) {
+    const [before, now] = [life[frame - 1], life[frame]];
     assert.ok(before && now);
-    assert.ok(now[1] <= before[1] && now[0] >= before[0] && now[2] >= before[2], 'up, right, older');
+    assert.ok(now.at[1] <= before.at[1] && now.at[0] >= before.at[0] && now.stage >= before.stage, 'up, out, older');
   }
   const [first, end] = [life[0], life.at(-1)];
-  assert.ok(first && end && first[1] - end[1] >= 10 && end[0] - first[0] === 2 && end[2] === 2);
-  // Most columns spark, a few rest.
-  const sparking = Array.from({ length: 400 }, (_unused, index) =>
-    Array.from({ length: 20 }, (_none, frame) => sparkAt(index, high, frame / 10)).some((spark) => spark),
+  assert.ok(first && end);
+  // It rises past the pad's worth of clear texels above where it was born, out to the side, and dies red.
+  assert.ok(first.at[1] - end.at[1] >= EMBER_RISE - 2 && end.at[0] - first.at[0] === EMBER_DRIFT && end.stage === 2);
+  assert.ok(EMBER_PAD.top >= EMBER_RISE && EMBER_PAD.side >= EMBER_DRIFT, 'never cut');
+  // A left-hand column's drifts left; each is born in the picture's upper three fifths.
+  const left = lifeOf(Array.from({ length: 20 }, (_unused, step) => step).find((column) => lifeOf(column).length) ?? 0);
+  assert.ok((left.at(-1)?.at[0] ?? 0) < (left[0]?.at[0] ?? 0));
+  for (const spark of [...life, ...left]) assert.ok(spark.from[1] >= 0.15 * high && spark.from[1] < 0.75 * high);
+  // Most of a column's two sparks spark.
+  const sparking = Array.from({ length: 400 }, (_unused, column) =>
+    Array.from({ length: 20 }, (_none, frame) => sparkAt(column, 0, wide, high, frame / 10)).some((spark) => spark),
   ).filter(Boolean).length;
-  assert.ok(sparking > 280 && sparking < 360, `${sparking} of 400 columns`);
+  assert.ok(sparking > 330 && sparking < 390, `${sparking} of 400 columns`);
   assert.equal(DYE_WRAP_S % EMBER_S, 0, 'whole over the wrap');
+});
+
+test('a picture an embers dye lies on is grown clear above and at its sides, its feet moved with it', () => {
+  const grown = padForEmbers(Uint8Array.from([1, 2, 3, 255]), 1, 1, [0, 1]);
+  assert.equal(grown.width, 1 + EMBER_PAD.side * 2);
+  assert.equal(grown.height, 1 + EMBER_PAD.top);
+  assert.deepEqual(grown.root, [EMBER_PAD.side, 1 + EMBER_PAD.top]);
+  const place = (EMBER_PAD.top * grown.width + EMBER_PAD.side) * 4;
+  assert.deepEqual([...grown.pixels.subarray(place, place + 4)], [1, 2, 3, 255]);
+  assert.equal(grown.pixels.filter((value) => value > 0).length, 4);
 });
