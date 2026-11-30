@@ -170,12 +170,15 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **The Atheric pass**
   ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
-  #321, bible only). Claude's drafts of the six quests and of the Hard Breach's Atheric (a pistolet, Errata) are on a
-  page shared with the owner, waiting on their yes ([[Open Questions]]); asked there too: whether a quest's Atheric
-  keeps dropping where it does now until its quest is built. To build once the owner says go: each Atheric dropping
-  only from its home, a Legendary where a place has none of the slot, Shape selling none a quest or the Breach gives,
-  and the Compendium's Atheric section (Melee, Ranged, Armour, Ship) with any Atheric once held taken back out for
-  Aurem and a little Essence; then each quest and the Breach's Atheric as its draft is approved.
+  #321). The owner said yes to every draft and asked for it built whole before they are told again. On #321's branch:
+  each Atheric drops only from its home, a Legendary where a place has none of the slot, and the catalogue's `given`
+  flag keeps the seven quest Atherics (and Errata, when it lands) out of every Vestige, drop and Shape's ware. Being
+  built by headless workers in `~/wt/` (briefs and code maps in `~/wt/reports/`), each merged into #321's branch as it
+  is audited: the Compendium's Atheric section and take-back (`atheric-homes`), the Atheric quest framework with
+  Gullwing, Driftwalkers, The Reefwall and Deepwatch (`atheric-quests`); then Errata (`errata`), and the hidden missions
+  Widow's Walk (`widows-walk`) and Saltfang (`saltfang`). The Old Saltworm, Saltfang's foe, needs a new Sprite Forge
+  body and a figures render, which runs on the owner's PC: ask once its forge code is ready. Worker branches live only
+  in this container until merged.
 - **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
   unchecked)**, on the owner's "Make the best and most detailed decisions"
   ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
