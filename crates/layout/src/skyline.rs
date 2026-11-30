@@ -1,6 +1,7 @@
 //! What stands against a layout's sky: the ruins of an older frontier along its cliff tops (broken towers and runs
 //! of wall on the rim, so the bounds read as a border once held) and a natural arch of rock left standing over one of
-//! its canyons, its way running under it. All past the section but the arch's span, which is met only overhead.
+//! its canyons, its way running under it. All past the floor's own ring (`Layout::cliffs`, the section before the
+//! ground walked to is added) but the arch's span, which is met only overhead.
 
 use crate::field::{distance, ring_holds};
 use crate::paths::{Path, off_line};

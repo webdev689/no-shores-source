@@ -96,8 +96,11 @@ pub fn inside(ring: &[[f64; 2]], x: f64, y: f64) -> bool {
         return false;
     }
     let mut odd = false;
-    for (index, &[from_x, from_y]) in ring.iter().enumerate() {
-        let [to_x, to_y] = ring[(index + 1) % ring.len()];
+    for (&[from_x, from_y], &[to_x, to_y]) in ring.iter().zip(ring.iter().skip(1).chain(ring.first())) {
+        // An edge wholly north or south of the point neither holds it nor crosses its line: most of a long ring's.
+        if (from_y > y && to_y > y) || (from_y < y && to_y < y) {
+            continue;
+        }
         // Which side of the edge's line the point lies: 0 on it, positive to the left going from `from` to `to`.
         let side = (to_x - from_x) * (y - from_y) - (to_y - from_y) * (x - from_x);
         let within = x >= from_x.min(to_x) && x <= from_x.max(to_x) && y >= from_y.min(to_y) && y <= from_y.max(to_y);

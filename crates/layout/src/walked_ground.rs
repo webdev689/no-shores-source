@@ -159,6 +159,16 @@ mod tests {
     }
 
     #[test]
+    fn ground_the_carving_raises_past_a_step_is_the_rock_however_gently_it_rises() {
+        // Flat ground east of a floor along the west; from 48 m east the carving raises it a metre, level on top.
+        let field = field(12, 1);
+        let raised = |x: f64, _: f64| if x < 48.0 { 0.0 } else { 1.0 };
+        let cells = walked_cells(&field, (&|_, _| 0.0, &raised), &|x, _| x - 8.0, &|_| true);
+        // The cell beside the last walked to is held too (the ring's margin); none past it, though all of it is flat.
+        assert!(cells[5] && cells[6] && !cells[7] && !cells[8], "walked to up to the rock, never onto it: {cells:?}");
+    }
+
+    #[test]
     fn a_cell_closed_to_walking_is_never_walked_to() {
         let field = field(10, 1);
         let cells = walked_cells(&field, (&|_, _| 0.0, &|_, _| 0.0), &|x, _| x - 8.0, &|at| at != 5);
