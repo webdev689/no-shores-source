@@ -5,6 +5,7 @@
 // saying so. The rules judge every goal; this only points.
 import type { QuestState } from '../../network/questMessages.ts';
 import type { LayoutArea } from '../../layout/layouts.ts';
+import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 import type { NodeInfo } from '../worldData.ts';
 import { type Goal, SMITH_OF, openGoals } from './questBook.ts';
 import { doneAnywhere } from './lessons.ts';
@@ -141,12 +142,20 @@ function zoneOf(goal: Goal, standing: Standing, chart: Chart): NodeInfo | 'sea' 
     return nearest(from, keeping.length > 0 ? keeping : socials, landingOf);
   }
   if (goal.kind === 'gather') {
-    if (standing.on === 'land' && (standing.node.resources ?? []).length > 0) return standing.node;
-    const patrols = open.filter((node) => node.kind === 'patrol' && (node.resources ?? []).length > 0);
+    if (standing.on === 'land' && (standing.node.resources ?? []).length > 0 && ofAsked(goal, standing.node))
+      return standing.node;
+    // Every patrol zone lays resource places along its paths, and the world's nodes carry none of them.
+    const patrols = open.filter((node) => node.kind === 'patrol' && ofAsked(goal, node));
     return nearest(from, patrols, landingOf);
   }
   return null;
 }
+
+/** Each resource's island by its id: an island's materials are all its own resource. */
+const ISLAND_OF = new Map(resources.resources.map((each) => [each.id, each.continent]));
+/** Whether a zone's materials are of the resource a gather goal names, where it names one. */
+const ofAsked = (goal: Goal, zone: NodeInfo): boolean =>
+  goal.resource === undefined || ISLAND_OF.get(goal.resource) === zone.continent;
 
 /** The patrol whose gate leads to `zone`, if a laid one does. */
 function gatedFrom(zone: string, chart: Chart): { readonly node: string; readonly gate: Point } | null {

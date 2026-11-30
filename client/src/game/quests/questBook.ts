@@ -44,6 +44,8 @@ export interface Goal {
   readonly types?: readonly string[];
   readonly rank?: string;
   readonly island?: string;
+  /** A gather goal's resource, by its id (content/gear/resources.json); any where none is named. */
+  readonly resource?: string;
   readonly side?: string;
   readonly act?: string;
   readonly reward?: Reward;

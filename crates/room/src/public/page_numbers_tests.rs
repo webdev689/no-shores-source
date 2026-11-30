@@ -65,7 +65,6 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "nodeReach": crate::asks::NODE_REACH,
         "gatherTicks": crate::asks::GATHER_TICKS,
         "gatherStirM": crate::asks::GATHER_STIR_M,
-        "stockMost": gear::character::STOCK_MOST,
         "chestOffWallM": crate::finds::OFF_WALL_M,
         "chestHalfDeepM": crate::finds::CHEST_HALF_DEEP_M,
         "chestReach": crate::find_holds::CHEST_REACH,

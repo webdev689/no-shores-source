@@ -1,9 +1,10 @@
 //! A chest holds Aurem by its level, two to four of the island's resource and a Vestige one time in four; a search
-//! holds less, a dungeon's chest more and its vault's the most; a harder voyage raises each as it raises a kill.
+//! holds less, a dungeon's chest more and its vault's the most, but half the resource they held; a harder voyage
+//! raises each as it raises a kill.
 
 use crate::character::{Character, STOCK_MOST, Stuff};
 use crate::dice::Dice;
-use crate::finds::{CHEST, DUNGEON_CHEST, Find, SEARCH, VAULT_CHEST};
+use crate::finds::{CHEST, DUNGEON_CHEST, DUNGEON_SEARCH, Find, SEARCH, VAULT_CHEST};
 use crate::source::Source;
 use crate::world::Difficulty;
 
@@ -93,10 +94,16 @@ fn a_chests_vestige_is_of_its_level_and_its_source_and_a_search_finds_one_of_the
         .next()
         .expect("a Vestige");
     assert_eq!(dungeon.source, Source::Dungeon, "of the content it was found in");
-    let searched = opened(Find::Search, 5, Difficulty::Normal, 2_000);
-    let with = searched.iter().filter(|each| each.resource > 0).count() as f64 / 2_000.0;
-    assert!((with - SEARCH.resource_chance).abs() < 0.05, "{with}");
-    assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == SEARCH.aurem));
+    for (find, holds) in [(Find::Search, SEARCH), (Find::DungeonSearch, DUNGEON_SEARCH)] {
+        let searched = opened(find, 5, Difficulty::Normal, 2_000);
+        let with = searched.iter().filter(|each| each.resource > 0).count() as f64 / 2_000.0;
+        assert!((with - holds.resource_chance).abs() < 0.05, "{find:?}: {with}");
+        assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == holds.aurem));
+    }
+    // A dungeon's finds hold half the resource they held: chests 3 to 5, vaults 4 to 6, a search one time in two.
+    let mean =
+        |holds: crate::finds::Holds| f64::from(holds.resource[0] + holds.resource[1]) / 2.0 * holds.resource_chance;
+    assert_eq!([DUNGEON_CHEST, VAULT_CHEST, DUNGEON_SEARCH].map(mean), [4.0 / 2.0, 5.0 / 2.0, 0.5 / 2.0]);
 }
 
 #[test]
@@ -107,7 +114,7 @@ fn a_dungeons_chest_pays_more_than_a_patrols_and_a_vaults_the_most() {
     let counts = |find: Find| -> Vec<u16> {
         opened(find, 5, Difficulty::Normal, 300).iter().map(|found| found.resource).collect()
     };
-    for (find, [least, most]) in [(Find::DungeonChest, [3, 5]), (Find::VaultChest, [4, 6])] {
+    for (find, [least, most]) in [(Find::DungeonChest, [1, 3]), (Find::VaultChest, [2, 3])] {
         let counts = counts(find);
         assert!((least..=most).all(|count| counts.contains(&count)), "{find:?}: every count comes");
         assert!(counts.iter().all(|count| (least..=most).contains(count)), "{find:?}: {counts:?}");

@@ -61,7 +61,8 @@ pub enum Event<'told> {
         place: &'told str,
     },
     Kill(Kill<'told>),
-    Gather,
+    /// A resource node gathered, by its resource's id.
+    Gather(&'told str),
     /// A spell cast, by its name.
     Cast(&'told str),
     /// A hostile ship beaten: its side (`tithe`, the Grey Tithe's) and how (`sink`, `strike` or `board`).

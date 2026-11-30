@@ -8,7 +8,6 @@
 use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, MOUNTED, OUT_OF_REACH};
 use crate::finds::{Holder, Standing};
 use crate::{PlayerId, Room};
-use gear::finds::Find;
 
 /// How long a chest is held open and a container searched, ticks.
 pub const OPEN_TICKS: u64 = 60;
@@ -119,7 +118,7 @@ impl Room {
         }
         let kind = match standing {
             Standing::Chest(_) => self.finds.chest_find(number),
-            Standing::Holder(_) => Find::Search,
+            Standing::Holder(_) => self.finds.search_find(),
         };
         let spoils = crate::drops::laid(&mut found.character, |character| {
             character.find(kind, (level, difficulty), resource, source, &dice).vestiges
