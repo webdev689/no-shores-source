@@ -28,12 +28,13 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "types": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p server/tsconfig.json && tsc -p site/tsconfig.json && tsc -p desktop/tsconfig.json",
+    "types": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p server/tsconfig.json && tsc -p server/reddit/tsconfig.json && tsc -p site/tsconfig.json && tsc -p desktop/tsconfig.json",
     "desktop": "npm run -s desktop:build && electron desktop",
     "desktop:build": "tsc -p desktop/tsconfig.build.json && node desktop/release/icon.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261116.1",
+    "@devvit/web": "0.15.6",
     "@types/node": "^22.18.0",
     "electron": "45.3.0",
     "electron-updater": "6.8.12",

@@ -1,0 +1,76 @@
+name: reddit
+
+# Uploads the subreddit's app to Reddit and installs that version on the subreddit. ci.yml calls it from main once the
+# same commit has passed the check; it updates only when what the app is built from has changed since its last update.
+# It also runs by hand from main, updating whether anything changed or not, but only a commit whose own CI check
+# passed. Devvit's command line signs in with the owner's Reddit token (the secret DEVVIT_AUTH_TOKEN, what
+# `npx devvit login` keeps in ~/.devvit/token) and finds the subreddit in the repository variable REDDIT_SUBREDDIT.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Without the token or the subreddit's name, nothing is updated and main stays green, with a warning to add them.
+  ready:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
+      checks: read
+    outputs:
+      deploy: ${{ steps.ready.outputs.deploy }}
+    steps:
+      # The history without its files' contents, to compare the app's code with that of its last update.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+      - id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN != '' && vars.REDDIT_SUBREDDIT != '' }}
+          TOKEN_NAME: DEVVIT_AUTH_TOKEN secret or REDDIT_SUBREDDIT variable
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+          # What the app is built from: its own folder, the locks and the scripts that update it, and this workflow.
+          CODE: >-
+            server/reddit package.json package-lock.json .github/workflows/reddit.yml .github/deploy-ready.sh
+        run: bash .github/deploy-ready.sh reddit "the Reddit app"
+
+  # One update at a time; a newer merge's update replaces one waiting. The token reaches only the upload step, never
+  # `npm ci` and the packages it installs.
+  upload:
+    needs: ready
+    if: needs.ready.outputs.deploy == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: reddit
+      cancel-in-progress: false
+    # Each update is recorded against the commit it came from, which the next run compares with.
+    environment: reddit
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the TypeScript tools and Devvit's command line
+        run: |
+          npm ci
+          npm install --no-save devvit@0.15.6
+      - name: Upload the app and install it on the subreddit
+        working-directory: server/reddit
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+          DEVVIT_SUBREDDIT: ${{ vars.REDDIT_SUBREDDIT }}
+          DEVVIT_DISABLE_METRICS: 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install devvit upload
+          npx --no-install devvit install "$DEVVIT_SUBREDDIT"

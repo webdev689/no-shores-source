@@ -1,13 +1,15 @@
 #!/bin/bash
-# Whether a deploy from main is due: the `ready` step of each Worker's workflow (rooms.yml, bot.yml) runs it.
+# Whether a deploy from main is due: the `ready` step of each deploy's workflow (rooms.yml, bot.yml, reddit.yml)
+# runs it.
 #
 #   bash .github/deploy-ready.sh <environment> <what>
 #
 # <environment> is the GitHub environment the deploy job records its deployments against; <what> names it in the log.
 # From the environment: CODE, the paths what is deployed is built from (a `:!path` leaves one out); HAS_TOKEN and
-# BY_HAND, "true" or not; GH_TOKEN for the GitHub CLI; and the runner's own GITHUB_REPOSITORY, GITHUB_SHA and
-# GITHUB_OUTPUT. It writes deploy=yes, deploy=no (nothing to deploy, or main moved past this commit) or deploy=blocked
-# (something to deploy and no Cloudflare token), and fails a run by hand on a commit whose CI check did not pass.
+# BY_HAND, "true" or not; TOKEN_NAME, what the warning names when HAS_TOKEN is not (the Cloudflare token by
+# default); GH_TOKEN for the GitHub CLI; and the runner's own GITHUB_REPOSITORY, GITHUB_SHA and GITHUB_OUTPUT. It writes
+# deploy=yes, deploy=no (nothing to deploy, or main moved past this commit) or deploy=blocked (something to deploy and
+# no token), and fails a run by hand on a commit whose CI check did not pass.
 set -euo pipefail
 
 environment=$1
@@ -44,7 +46,7 @@ elif [ "$BY_HAND" != "true" ] && [ -n "$deployed" ] && git diff --quiet --no-ren
   echo "the code of $what is as deployed from $deployed: nothing to deploy"
   echo "deploy=no" >> "$GITHUB_OUTPUT"
 elif [ "$HAS_TOKEN" != "true" ]; then
-  echo "::warning::the repository has no CLOUDFLARE_TOKEN secret, so nothing of $what was deployed"
+  echo "::warning::the repository has no ${TOKEN_NAME:-CLOUDFLARE_TOKEN secret}, so nothing of $what was deployed"
   echo "deploy=blocked" >> "$GITHUB_OUTPUT"
 else
   echo "deploy=yes" >> "$GITHUB_OUTPUT"

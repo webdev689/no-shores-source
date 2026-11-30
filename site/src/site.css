@@ -687,6 +687,13 @@ ol.steps li::before {
   }
 }
 
+/* Wide enough for Play, the Discord and the subreddit side by side: their column fits them. */
+@media (min-width: 1024px) {
+  .foot {
+    grid-template-columns: 1.4fr 1fr auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-lights {
     animation: none;

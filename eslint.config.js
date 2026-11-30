@@ -30,6 +30,7 @@ export default tseslint.config(
     ignores: [
       'node_modules/**',
       'dist/**',
+      'server/reddit/dist/**',
       'desktop/out/**',
       'generated/**',
       '**/.wrangler/**',
