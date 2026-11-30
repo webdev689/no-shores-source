@@ -1,6 +1,6 @@
 """Checks that the Lattice's renders lay into the forge's tables as `forge_publish.py lattice` lays them: each move of
-a foe beside its other moves, the wardrobe's own values kept, the skin in the dead's colour, and the wave cut into its
-frames.
+a foe beside its other moves, the wardrobe's own values kept, the skin in the dead's colour (none for a beast), and the
+wave cut into its frames.
 
     python3 -I tools/test_forge_lattice.py
 """
@@ -70,6 +70,14 @@ class MergeFoe(unittest.TestCase):
         red, green, blue = dead
         self.assertTrue(green > red > blue, 'grey graded green, never a living tone')
 
+
+    def test_a_beast_is_laid_in_with_no_skin(self):
+        looks, skins = tables()
+        own = {'bodies': {'rat': {'anims': {'rat_walk': {'frames': 8, 'cell': [121, 50], 'root': [60, 46]}},
+                                  'layers': {'body': ['rat_walk']}}}, 'beasts': ['rat']}
+        self.assertEqual(forge_publish.merge_foe(looks, skins, own), ['rat'])
+        self.assertEqual(looks['bodies']['rat']['layers'], {'body': ['rat_walk']})
+        self.assertNotIn('rat', skins['bodies'], 'its colours are its own: the page skins no body the table lacks')
 
     def test_a_body_named_as_a_path_is_refused(self):
         looks, skins = tables()

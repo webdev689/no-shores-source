@@ -1,8 +1,10 @@
 """The Lattice workflow's render jobs (.github/workflows/lattice.yml): one for each move of each foe asked for, every
 view of it (the forge sets a move's cell from all five views at once, so a move is the finest a job can take), and one
-for the death wave. Read from each foe's moves table without loading Blender:
+for the death wave where a Lattice foe is asked for; and one for each of Wildlife's beasts asked for, every move of it
+(tools/beasts/render.py). The first job checks the publisher. Read from each foe's moves table without loading
+Blender:
 
-    python3 -I tools/lattice/jobs.py husk,flicker,idol,ravager,bulwark,heart
+    python3 -I tools/lattice/jobs.py husk,flicker,idol,ravager,bulwark,heart,rat,bat,spider,scorpion
 
 prints the matrix as GitHub Actions' `include` list, on one line."""
 import ast
@@ -12,6 +14,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOES = ('husk', 'flicker', 'idol', 'ravager', 'bulwark', 'heart')
+BEASTS = ('rat', 'bat', 'spider', 'scorpion')
 
 
 def moves_of(foe):
@@ -25,10 +28,14 @@ def moves_of(foe):
 
 
 def jobs(foes):
-    unknown = sorted(set(foes) - set(FOES))
+    unknown = sorted(set(foes) - set(FOES) - set(BEASTS))
     if unknown:
         raise SystemExit(f'no such foe: {", ".join(unknown)}')
-    return [{'foe': foe, 'move': move} for foe in foes for move in moves_of(foe)] + [{'foe': 'wave', 'move': 'wave'}]
+    lattice = [foe for foe in foes if foe in FOES]
+    planned = [{'foe': foe, 'move': move} for foe in lattice for move in moves_of(foe)]
+    planned += [{'foe': 'wave', 'move': 'wave'}] if lattice else []
+    planned += [{'foe': foe, 'move': f'beast-{foe}', 'beast': True} for foe in foes if foe in BEASTS]
+    return [{**job, 'check': n == 0} for n, job in enumerate(planned)]
 
 
 if __name__ == '__main__':

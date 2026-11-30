@@ -229,7 +229,8 @@ def merge_foe(looks, skins, own):
     """A Lattice render's index (`own`, render.py's forgeLooks.json for one or more of a foe's moves) laid into the
     forge's: each move it drew replacing what was published of that move (its cell, the layers drawn in it and their
     own cells), each Lattice layer's order, cover and under, each layer's dye, and the body's skin made from the man's
-    in the dead's colour. Answers the bodies laid in. A body's name becomes a folder's, so one that is not a plain
+    in the dead's colour; but a beast's (tools/beasts/render.py's, named in its index's `beasts`), whose colours are its
+    own, takes none. Answers the bodies laid in. A body's name becomes a folder's, so one that is not a plain
     name (a run's artifact is another's upload) stops the run before anything is laid in."""
     for name in own['bodies']:
         if not re.fullmatch(r'[a-z_]+', name):
@@ -249,6 +250,8 @@ def merge_foe(looks, skins, own):
         for layer, moves in body.get('layers', {}).items():
             listed = kept.setdefault('layers', {}).setdefault(layer, [])
             listed += [move for move in moves if move not in listed]
+        if name in own.get('beasts', ()):
+            continue
         skins['bodies'][name] = {'skin': [dead_skin(ramp) for ramp in man['skin']],
                                  'races': {race: dead_skin(ramp) for race, ramp in man['races'].items()}}
     for table in LOOK_VALUES:

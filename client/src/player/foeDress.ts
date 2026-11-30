@@ -46,6 +46,13 @@ const lattice = (body: string, dyed: Readonly<Record<string, string>>, parts: re
   },
 });
 
+/** A wild animal's body (tools/beasts/): its one picture, coloured as drawn, with nothing worn or held. */
+const beast = (body: string): Clothes => ({
+  body,
+  tone: 0,
+  outfit: { armour: {}, garments: [], dyes: {}, hair: null },
+});
+
 /** The High Assessor's clothes, which each Elite Dungeon's Boss wears too, in a body of its own. */
 const assessor = (body: string): Clothes =>
   clothes(body, 0.4, every('iron'), { breeches: 'Grey', dwynnen_surcoat: 'Grey', formal_cloak: 'Grey' });
@@ -60,7 +67,7 @@ const WARDEN_BODIES: readonly string[] = [
  *  High Assessor and the Elite Dungeons' Bosses in iron from head to foot under a grey surcoat and a long grey cloak.
  *  The crew's own five types wear the Test Ground's five foes' clothes. The Brig's crew wear a plain hand's white shirt
  *  and brown breeches. The Lattice's foes wear what the ruined ports' people wore when it took them, torn and soaked;
- *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak. */
+ *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak. Wildlife wear their own hides. */
 const CLOTHES: Readonly<Record<number, Clothes>> = {
   1: clothes(
     'male',
@@ -189,6 +196,11 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
   // its crystal is drawn where it stands (`breachView.ts`).
   47: lattice('idol', { breeches: 'Grey' }, ['emitter']),
   48: lattice('heart', {}, ['fused', 'core', 'anchor', 'torn']),
+  // Wildlife: the giant rat, bat, spider and scorpion (combat/beasts.ts).
+  49: beast('rat'),
+  50: beast('bat'),
+  51: beast('spider'),
+  52: beast('scorpion'),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with
