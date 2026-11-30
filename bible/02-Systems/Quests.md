@@ -99,7 +99,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `buy` | A smith's ware bought, of the day's or the starter stock: the character keeps each slot a smith has sold it a piece for (`bought`), so one bought before its task counts as the task begins; a piece looted or given never does; the slots are let go once a task with a buy goal is met, so a later one counts only its own purchases | `slot`: `melee`, `ranged`, `head`, `torso`, `arms` or `legs` |
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
 | `race` | Passing checkpoints in order before the clock runs out; the clock starts as the player leaves the first's reach; late, it starts again from the first. A race is run over the ground, not along the paths | `node`, `checkpoints` (places, two or more), `seconds`, `late` (its line) |
-| `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter in the saddle | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
+| `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
@@ -202,10 +202,10 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
 
 - **Ride the Bay**, wherever the room lets a rider ride, the last step at Overlook's counters: Get up on your horse
   (`,`), Ride at a walk (W), Gallop (Shift), Spur it on (Space: a rider's jump is the boost), Get down (`,`), and Ride
-  to the Harbourmaster's stall, in the saddle. The room watches a rider each tick while their task asks a riding act
-  (`Room::keep_lessons`), measuring their stretches at a walk and at a gallop from the body's own pace, and forgets
-  them once it asks none. The compass and the screen's mark point at the Harbourmaster's counter; the other steps
-  read "Anywhere".
+  to the Harbourmaster's stall, met ridden or walked up, as the step before it asks the rider to get down. The room
+  watches a rider each tick while their task asks a riding act (`Room::keep_lessons`), measuring their stretches at a
+  walk and at a gallop from the body's own pace, and forgets them once it asks none. The compass and the screen's mark
+  point at the Harbourmaster's counter; the other steps read "Anywhere".
 - **Learn the helm**, at sea: Go aboard your Sloop (N held, its step reading "Hold N to return to your ship" ashore,
   named by the leave's key as bound), Set sail (W), Steer (A, D), Trim your sails (W sails on at ×60, M plans a voyage
   at ×200), Open the held map (M), and Hit the hulk with your guns (the right button laid and let go, the pad's RT). The

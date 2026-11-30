@@ -87,11 +87,16 @@ fn each_riding_act_is_ticked_as_the_room_steps_it_and_stays_done() {
 }
 
 #[test]
-fn riding_up_to_the_harbourmasters_counter_counts_only_in_the_saddle() {
+fn coming_up_to_the_harbourmasters_counter_counts_ridden_or_walked() {
     let (mut room, player) = market();
-    stand_at(&mut room, player, [0.0, -57.0]);
+    stand_at(&mut room, player, [0.0, -40.0]);
     press(&mut room, player, Controls::default(), 3);
-    assert!(!met(&room, player).contains(&"Ride to the Harbourmaster's stall"), "on foot");
+    assert!(!met(&room, player).contains(&"Ride to the Harbourmaster's stall"), "too far off");
+    let (mut walked, walker) = market();
+    stand_at(&mut walked, walker, [0.0, -57.0]);
+    press(&mut walked, walker, Controls::default(), 3);
+    assert!(met(&walked, walker).contains(&"Ride to the Harbourmaster's stall"), "walked up, after getting down");
+    stand_at(&mut room, player, [0.0, -57.0]);
     press(&mut room, player, RIDING, 3);
     assert!(met(&room, player).contains(&"Ride to the Harbourmaster's stall"));
     let (mut elsewhere, rider) = market();

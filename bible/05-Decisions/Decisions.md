@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[No Sound in the Patrol Zone Plays at Random]]
 - [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]
 - [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]
@@ -465,6 +466,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[The Open Questions' Answers as Claude Builds Them]], by the owner's answers to the Open Questions
 - [[The World as Claude Shapes It]]
 - [[The Enemies as Claude Builds Them]]
