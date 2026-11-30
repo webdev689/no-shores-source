@@ -1,5 +1,5 @@
 ---
-id: 402
+id: 407
 title: "An edit chained after a grep with && never ran when the grep found nothing, and the next checks passed on the unchanged file"
 status: open
 type: friction

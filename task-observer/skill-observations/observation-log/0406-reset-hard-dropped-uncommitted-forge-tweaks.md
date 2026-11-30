@@ -1,5 +1,5 @@
 ---
-id: 401
+id: 406
 title: "Reordering commits with git reset --hard dropped the design pass's uncommitted hair.py edits while a render was reading the file"
 status: open
 type: friction
