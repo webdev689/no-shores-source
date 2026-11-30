@@ -1,5 +1,5 @@
 ---
-id: 419
+id: 426
 title: "forge_publish.py pull reads the checkout's own manifest, so tables pulled on a feature branch predate main's and a stage built on them drops main's newer entries"
 status: open
 type: friction

@@ -1,5 +1,5 @@
 ---
-id: 420
+id: 427
 title: "A cloud session may not create GitHub releases, and may not download Actions artifacts here, so a mirror render's hand-off runs through releases its own workflows make"
 status: open
 type: friction
