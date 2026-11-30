@@ -36,6 +36,7 @@ import { layModel } from './entrances.ts';
 import { propModel } from '../models/props.ts';
 import type { PropTable } from '../models/tables.ts';
 import { LIGHT_FLOATS, lightFloats, MOST_LIGHTS, MOST_LOOKS, VIEW_FLOATS } from './dungeonShaders.ts';
+import { surfacesOf } from '../city/surfaces.ts';
 
 /** How far out from its face the open portal's light stands, metres. */
 const PORTAL_OUT_M = 0.6;
@@ -245,6 +246,7 @@ export class DungeonView {
       minFilter: 'linear',
       mipmapFilter: 'linear',
     });
+    const surfaces = surfacesOf(this.gpu);
     const group = device.createBindGroup({
       layout: this.pipelines.layout,
       entries: [
@@ -254,6 +256,8 @@ export class DungeonView {
         { binding: 3, resource: sampler },
         { binding: 4, resource: { buffer: cellLooks } },
         { binding: 5, resource: { buffer: clusters } },
+        { binding: 6, resource: surfaces.view },
+        { binding: 7, resource: surfaces.sampler },
       ],
     });
     const burning = burningOf(layout);

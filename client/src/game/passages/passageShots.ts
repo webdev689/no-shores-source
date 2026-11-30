@@ -45,6 +45,7 @@ import { AIM, cameraOrbit } from '../../player/playerCamera.ts';
 import { MODULE_NAMES } from '../../islands/isleModules.ts';
 import { floorOf, withPieces, zoneIsle, zoneLayout } from './passageZone.ts';
 import { haulView, lampPrompt, mouthsChoice, onwardSign } from './passageWords.ts';
+import { surfacesOf } from '../../city/surfaces.ts';
 
 const MAP_READ = 0x1;
 const ISLAND = 'continent-1';
@@ -333,7 +334,7 @@ async function hollowFrames(
     .then(startSkyLaw);
   const sky = new SkyDriver(law, skyUniformFor(device), { seconds: () => (hour / 24) * DAY_S });
   await law;
-  const isles = new IslesView(gpu, ISLE_MANIFEST, null, undefined, GROWTH_ROLES, isleTiles(gpu));
+  const isles = new IslesView(gpu, ISLE_MANIFEST, null, undefined, GROWTH_ROLES, isleTiles(gpu), surfacesOf(gpu));
   const nature = new IslesNature(gpu);
   isles.show([shown]);
   nature.show([shown]);

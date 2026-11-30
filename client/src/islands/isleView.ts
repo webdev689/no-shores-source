@@ -184,6 +184,12 @@ function plainTiles(gpu: Gpu): GroundTiles {
   };
 }
 
+/** The props' surfaces the modules wear (the city's `surfacesOf`), handed in by whoever draws the islands. */
+export interface Surfaces {
+  readonly view: GPUTextureView;
+  readonly sampler: GPUSampler;
+}
+
 /** A climate's ground tiles (`TILE_LAYERS`' pictures, in that order, in one array), as the game paints the land's,
  *  and whether they are still painting. */
 export interface GroundTiles {
@@ -201,6 +207,7 @@ const TILES_WAIT_MS = 5_000;
 export class IslesView {
   readonly frame: IslesFrame = { triangles: 0, draws: 0, near: 0, middle: 0, far: 0 };
   private readonly gpu: Gpu;
+  private readonly surfaces: Surfaces;
   private readonly pipelines: Pipelines;
   private readonly frameUniform: GPUBuffer;
   private readonly manifest: IsleManifest | null;
@@ -223,7 +230,7 @@ export class IslesView {
   /** `manifest` says where the kits' packs are published, `prefix` overrides it (a page's `?islePacks=`),
    *  `onLoaded` is told when a pack or a ground tile comes, so the page draws again, the modules of the roles `leaves`
    *  are not drawn: another drawer draws them, and `tilesOf` paints a climate's ground tiles (without it, the ground
-   *  is drawn in its plain colours). */
+   *  is drawn in its plain colours); the modules wear `surfaces`. */
   constructor(
     gpu: Gpu,
     manifest: IsleManifest | null,
@@ -231,8 +238,10 @@ export class IslesView {
     onLoaded: () => void = () => {},
     leaves: ReadonlySet<string> = new Set(),
     tilesOf: TilesOf | null = null,
+    surfaces: Surfaces,
   ) {
     this.gpu = gpu;
+    this.surfaces = surfaces;
     this.paintTiles = tilesOf ?? (() => plainTiles(gpu));
     this.leaves = leaves;
     this.pipelines = pipelinesOf(gpu);
@@ -538,6 +547,7 @@ export class IslesView {
       usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination,
     });
     device.queue.writeBuffer(uniform, 0, isle);
+    const { surfaces } = this;
     const group = device.createBindGroup({
       layout: this.pipelines.group,
       entries: [
@@ -545,6 +555,8 @@ export class IslesView {
         { binding: 1, resource: { buffer: uniform } },
         { binding: 2, resource: tiles.view },
         { binding: 3, resource: this.tileSampler },
+        { binding: 4, resource: surfaces.view },
+        { binding: 5, resource: surfaces.sampler },
       ],
     });
     const biome = kitOfClimate(shown.climate);

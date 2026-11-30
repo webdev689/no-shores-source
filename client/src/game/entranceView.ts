@@ -27,6 +27,7 @@ import { ROLE } from './dungeonMesh.ts';
 import { type FacadeLook, layFacade } from './entranceFacades.ts';
 import { doorOf, ENTRANCE_MODELS, type Entrance, type EntranceLook, layModel, standOf } from './entrances.ts';
 import { MATERIALS } from '../city/pictures.ts';
+import { surfaceBindings } from '../city/surfaces.ts';
 
 const VIEW_BYTES = CITY_VIEW_BYTES;
 
@@ -154,6 +155,7 @@ export function bookDrawn(gpu: Gpu, pipelines: CityPipelines, book: SmallBook): 
       },
       { binding: 5, resource: tiles.createView() },
       ...poolBindings(device, dark),
+      ...surfaceBindings(gpu),
     ],
   });
   return { painter, group, view, buffers, tiles, dark };

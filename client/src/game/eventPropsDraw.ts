@@ -14,6 +14,7 @@ import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import { type EventProp, OPENS, type PropModule, propLamps } from '../city/eventProps.ts';
 import { loadModuleOf, loadModules, moduleNumber, moduleShape } from '../city/modules.ts';
+import { surfacesOf } from '../city/surfaces.ts';
 import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
 import { STRIDE, packLips, packModule } from './eventPropsPack.ts';
 import { LOOK, PROPS_CAST_SHADER, PROPS_SHADER } from './eventPropsShader.ts';
@@ -110,6 +111,8 @@ export class EventPropsDraw implements Drawer {
           buffer: { type: 'read-only-storage' },
         },
         { binding: 1, visibility: SHADER_STAGE.fragment, buffer: { type: 'read-only-storage' } },
+        { binding: 2, visibility: SHADER_STAGE.fragment, texture: { viewDimension: '2d-array' } },
+        { binding: 3, visibility: SHADER_STAGE.fragment, sampler: {} },
       ],
     });
     this.lips = device.createBuffer({
@@ -279,11 +282,14 @@ export class EventPropsDraw implements Drawer {
       this.table?.destroy();
       const size = Math.max(4096, 2 ** Math.ceil(Math.log2(rows.byteLength)));
       this.table = this.gpu.device.createBuffer({ size, usage: BUFFER_USAGE.storage | BUFFER_USAGE.copyDestination });
+      const surfaces = surfacesOf(this.gpu);
       this.tableGroup = this.gpu.device.createBindGroup({
         layout: this.propsLayout,
         entries: [
           { binding: 0, resource: { buffer: this.table } },
           { binding: 1, resource: { buffer: this.lips } },
+          { binding: 2, resource: surfaces.view },
+          { binding: 3, resource: surfaces.sampler },
         ],
       });
     }

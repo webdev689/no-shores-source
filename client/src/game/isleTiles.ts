@@ -1,6 +1,7 @@
 // The sea's islands as the game draws them: from the published kits, their plants left to the land's (`isleNature.ts`),
 // and their ground wearing the land's ground tiles, painted for each island's climate as the land's are.
 import { painting } from '../city/painter.ts';
+import { surfacesOf } from '../city/surfaces.ts';
 import type { Gpu } from '../gpu.ts';
 import { ISLE_MANIFEST, islePacksPrefix } from '../islands/isleManifest.ts';
 import { GROWTH_ROLES, IslesView, type TilesOf } from '../islands/isleView.ts';
@@ -16,4 +17,12 @@ export const isleTiles =
 
 /** The game's view of the sea's islands and the passages' hollows. */
 export const gameIsles = (gpu: Gpu): IslesView =>
-  new IslesView(gpu, ISLE_MANIFEST, islePacksPrefix(location.search), undefined, GROWTH_ROLES, isleTiles(gpu));
+  new IslesView(
+    gpu,
+    ISLE_MANIFEST,
+    islePacksPrefix(location.search),
+    undefined,
+    GROWTH_ROLES,
+    isleTiles(gpu),
+    surfacesOf(gpu),
+  );

@@ -62,12 +62,16 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   in doubles. The modules are instanced: a kit's pack is one vertex buffer read as the pack holds it, an island's
   placements one instance buffer sorted by module, one draw a module the island wears, each part in the climate's
   colour (the biome kit's own stone and growth, `partColours` in `isleShader.ts`, which holds the shaders); the rock
-  parts (cliffs, stacks, outcrops, boulders, shore rocks) wear the caverns' rock cast on their faces too. Within 1.5 km
-  of its coast an island draws its fine ground and every module, and casts shadows; to 6 km its coarse ground with its
-  trees, cliffs and stacks; to 20 km its coarse ground alone. An island out of view is not drawn at all: its box, made
-  once (`isleBox`), holds its whole ground and every module placed on it at the contract's size, however turned. Its
-  offset from the eye is written to the GPU once the eye moves, not once a pass. `groundAt(x, y)` is the nearest shown
-  island's height there, null off every island.
+  parts (cliffs, stacks, outcrops, boulders, shore rocks) wear the caverns' rock cast on their faces too. Every other
+  part but the ember wears its surface ([[Procedural Textures]], "The props' surfaces") by the uv its kit laid in
+  metres: wood and planks boards, bark bark, leaves leaves, sand and earth earth, grass and moss grass, rope rope,
+  iron wrought iron, stone dressed stone (the kit models its walls' blocks and its columns' drums), snow plaster and
+  cloth the weave (`PART_SURFACES`); a cold ember the stone's. Within 1.5 km of its coast an island draws its fine
+  ground and every module, and casts shadows; to 6 km its coarse ground with its trees, cliffs and stacks; to 20 km its
+  coarse ground alone. An island out of view is not drawn at all: its box, made once (`isleBox`), holds its whole ground
+  and every module placed on it at the contract's size, however turned. Its offset from the eye is written to the GPU
+  once the eye moves, not once a pass. `groundAt(x, y)` is the nearest shown island's height there, null off every
+  island.
 - **The lights.** A module's `ember` glows by itself, moving with its own lamp ([[Sky]], "Lamps"). Each shown
   island's embers give light (`isleLights.ts`, [[Lights as Claude Builds Them]]), laid again as an island is shown or
   gone and as a pack comes: an ember 0.5 m wide or more is coals (a camp fire's), the game's fire burning on them and
