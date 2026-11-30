@@ -2,6 +2,7 @@
 // the game reads off them: each node's section and spawns, and which layouts stand near a point.
 import type { Pad, Solid } from '../city/plan.ts';
 import { breakablesOf } from './smashing.ts';
+import type { LaidBreakable } from '../laidBreakable.ts';
 
 type Point = readonly [number, number];
 
@@ -101,16 +102,6 @@ export interface NodeLayout {
   readonly sculpt?: { readonly claim: readonly Point[]; readonly wings?: readonly (readonly number[])[] };
   /** In a patrol area, what a player's hit breaks; none written when it has none. */
   readonly breakables?: readonly LaidBreakable[];
-}
-
-/** A patrol's breakable as its layout lists it (crates/layout/src/breakables.rs): what it is (1 a wooden prop, 2 a pot
- *  or an urn, 3 a barrel), its box (min x, min y, max x, max y, bottom, top), its number among the layout's props for a
- *  prop, and the boxes of it a body meets, each west, north, east, south, top and bottom. */
-export interface LaidBreakable {
-  readonly kind: number;
-  readonly at: readonly [number, number, number, number, number, number];
-  readonly prop?: number;
-  readonly boxes: readonly (readonly [number, number, number, number, number, number])[];
 }
 
 /** The track's and the footpath's widths, metres, as the layout crate lays them. */

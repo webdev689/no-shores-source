@@ -5,7 +5,7 @@ import type { Block } from '../rules/movementRules.ts';
 import type { FootContext } from './foot.ts';
 import type { Rect } from './nodes.ts';
 import type { NodeInfo } from './worldData.ts';
-import type { LaidBreakable } from '../layout/layouts.ts';
+import type { LaidBreakable } from '../laidBreakable.ts';
 
 /** Cuts a node's window of the land over the rect, and its city's boxes there, and stands the movement rules and the
  *  fight's on them as its room stands its bodies, a patrol's breakables among them standing until its room's word

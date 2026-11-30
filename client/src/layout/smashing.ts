@@ -1,7 +1,8 @@
 // Which of a patrol's light props smash when hit: the forged models of the families the dungeons smash
 // (crates/dungeon/src/models.rs `smashed`), the page's copy, checked against the room's (room-numbers.json
 // "smashing"). The layout lists every light prop; the bake and the page keep these.
-import type { LaidBreakable, NodeLayout } from './layouts.ts';
+import type { LaidBreakable } from '../laidBreakable.ts';
+import type { NodeLayout } from './layouts.ts';
 
 /** Every forged prop that smashes, by its model. */
 export const SMASHING: ReadonlySet<number> = new Set([
