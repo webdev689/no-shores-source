@@ -47,9 +47,9 @@ var<private> plain_uv: vec2f;
 var<private> plain_dx: vec2f;
 var<private> plain_dy: vec2f;
 // A plain colour's surface at its uv, a picture over its texels as one of the forged models' would lie; cloth's
-// threads four times finer, as the props lay it (surfaceList.ts FINER).
+// threads four times finer and gilt's hammer marks twice, as the props lay them (surfaceList.ts FINER).
 fn plain_surface(layer: u32) -> vec3f {
-  let finer = select(1.0, 4.0, layer == WEAVE);
+  let finer = select(select(1.0, 2.0, layer == GILT), 4.0, layer == WEAVE);
   return surface_at(layer, plain_uv * finer, plain_dx * finer, plain_dy * finer);
 }
 `;
@@ -80,13 +80,25 @@ const SURFACE_BOOK = { pictures: SURFACE_PICTURES };
 /** Each device's surfaces: the array, painted once, and its sampler. */
 const made = new WeakMap<GPUDevice, { readonly view: GPUTextureView; readonly sampler: GPUSampler }>();
 
-/** The surfaces on `gpu`'s device, made and set painting the first time they are asked for. */
-export function surfacesOf(gpu: Gpu): { readonly view: GPUTextureView; readonly sampler: GPUSampler } {
+/** Each device's callers told as each surface is painted: a page that draws only when asked (the island editor). */
+const told = new WeakMap<GPUDevice, Set<() => void>>();
+
+/** The surfaces on `gpu`'s device, made and set painting the first time they are asked for; `painted` is called as
+ *  each is painted. */
+export function surfacesOf(
+  gpu: Gpu,
+  painted?: () => void,
+): { readonly view: GPUTextureView; readonly sampler: GPUSampler } {
+  const tell = told.get(gpu.device) ?? new Set<() => void>();
+  told.set(gpu.device, tell);
+  if (painted) tell.add(painted);
   const known = made.get(gpu.device);
   if (known) return known;
   // Where no worker can paint them (Node, under test), one grey layer stands for them all: each prop its colour alone.
   const view =
-    typeof Worker === 'undefined' ? greyLayer(gpu) : new CityPainter(gpu, SURFACE_BOOK, () => undefined).view;
+    typeof Worker === 'undefined'
+      ? greyLayer(gpu)
+      : new CityPainter(gpu, SURFACE_BOOK, () => tell.forEach((each) => each())).view;
   const sampler = gpu.device.createSampler({
     addressModeU: 'repeat',
     addressModeV: 'repeat',

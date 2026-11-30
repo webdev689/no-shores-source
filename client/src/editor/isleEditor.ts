@@ -114,8 +114,10 @@ export async function startIsleEditor(editor: EditorFrame): Promise<IsleEditor> 
   const { isles, nature, shadow, water, sea, depthCopy } = watched(() => {
     const module = gpu.device.createShaderModule({ code: DEPTH_COPY });
     const left = plants ? GROWTH_ROLES : undefined;
+    // The editor draws only when asked, so each surface painted asks again.
+    const surfaces = surfacesOf(gpu, redraw);
     return {
-      isles: new IslesView(gpu, ISLE_MANIFEST, islePacksPrefix(location.search), redraw, left, null, surfacesOf(gpu)),
+      isles: new IslesView(gpu, ISLE_MANIFEST, islePacksPrefix(location.search), redraw, left, null, surfaces),
       nature: plants?.(gpu) ?? null,
       shadow: new ShadowMap(gpu),
       water: new WaterView(gpu),

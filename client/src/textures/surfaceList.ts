@@ -56,9 +56,9 @@ function aboutMeans(rgba: Uint8Array, toMiddle: boolean, exactly: number | null 
     }
 }
 
-/** Each surface's picture: boards, the props' own iron, bone, weave, wax, clay and bark (archive 1025), the dressing's
- *  gilt brass and rope, ashlar, the ground's stone, grass and earth, trowelled plaster, flagstones, shingles and
- *  leaves. */
+/** Each surface's picture: boards, the props' own iron, bone, weave, wax, clay, bark, lime plaster and dressed stone
+ *  (archive 1025), the dressing's gilt brass and rope, ashlar, the ground's stone, grass and earth, flagstones,
+ *  shingles and leaves. */
 export const SURFACES = {
   timber: [171, 3],
   iron: [1025, 0],
