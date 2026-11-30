@@ -28,6 +28,7 @@ inset border), the owner chose "A Rings"; asked how strongly the emblem should s
 After an audit and a design pass, asked whether the Elite Dungeons' tiles, which have no tier of their own, should wear
 gold rather than bronze, the owner answered "#1" (gold for Elite Dungeons); asked whether the emblems' small lights
 (fire, gems, chevrons, the pennant) should stay fully lit rather than fade with the emblem, "Keep them lit".
+
 Seeing them lit, the owner said:
 
 > "The braizer and fire shouldnt be see through"
