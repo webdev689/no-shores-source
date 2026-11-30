@@ -6,7 +6,7 @@ status: in force
 # Kit Hooks Follow Main
 
 A session installs the kit's hooks once, at its start. After a merge of `main` brought a newer Bash guard, the session
-kept running the older copy, which refused what `main`'s allowed (observation 0418). Offered the fix (the hooks laid
+kept running the older copy, which refused what `main`'s allowed (observation 0430). Offered the fix (the hooks laid
 again from `main` after a merge), and told it would wait on the owner's yes to it specifically, the owner answered:
 
 > "Yes"
