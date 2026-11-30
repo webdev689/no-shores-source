@@ -25,6 +25,7 @@ code:
   - crates/gear/src/cosmetics.rs#sold_on
   - crates/gear/src/shape.rs#present
   - crates/gear/src/shape.rs#wares
+  - crates/gear/src/compendium.rs#take_out
   - content/gear/cosmetics.json
   - crates/gear/src/shown.rs#Shown
   - crates/room/src/asks.rs#counter_for
@@ -204,14 +205,16 @@ number is one of [[Gear as Claude Shapes It]].
   517, 258, 129, 64, 32); a colour too good for the foe's level (Legendary below 18, Atheric below 20) is struck out,
   the rest keeping their order. A player carries ten. Identified in a social space, it opens to its own colour three
   times in four, one colour below one time in five and one above one time in twenty (a Normal opens Normal 95 in 100, an
-  Atheric Atheric 80), never above what its level could drop. An Atheric is a named Atheric of its slot, one of its own
-  content's ("Where it came from", below) where that content has one of its slot, else any content's. Any other colour,
-  a Legendary too, is a piece of a kind the slot takes in its content's set look, its look and traits rolled, never a
-  trait twice ([[Every Drop Wears Its Content's Set, With Random Perks]]); a Legendary is level 20, its Prestige a
-  Legendary's, its nodes asking for an island's resource rolled among the catalogue's, and a Breach's Legendary armour
-  climbs to 28 Prestige from Normal (19, and 3 an upgrade) and to 30 from Hard (21). A Breach's armour or weapon rolls
-  its perk columns from the Breaches' own perks ("Verbs", "The Breaches' perks"). A ship's Legendary module is a named
-  one ([[Ship Power]]).
+  Atheric Atheric 80), never above what its level could drop. An Atheric is a named Atheric of its slot from its own
+  content alone ("Where it came from", below; "Atherics", "Homes"), never one a quest or the Steward gives; where its
+  content has none of its slot it opens to a Legendary of that content instead
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
+  Any other colour, a Legendary too, is a piece of a kind the slot takes in its content's set look, its look and traits
+  rolled, never a trait twice ([[Every Drop Wears Its Content's Set, With Random Perks]]); a Legendary is level 20, its
+  Prestige a Legendary's, its nodes asking for an island's resource rolled among the catalogue's, and a Breach's
+  Legendary armour climbs to 28 Prestige from Normal (19, and 3 an upgrade) and to 30 from Hard (21). A Breach's armour
+  or weapon rolls its perk columns from the Breaches' own perks ("Verbs", "The Breaches' perks"). A ship's Legendary
+  module is a named one ([[Ship Power]]).
 - **The house's pieces in the loot** ([[Magic and Rare House Pieces Drop in the World, for the Pledged House]],
   [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]). One in ten of the
   Magic and Rare pieces a Vestige of the world's content or a dungeon's opens to (`vestige::house_drop`, on its own
@@ -308,7 +311,8 @@ number is one of [[Gear as Claude Shapes It]].
   character's own. A room holds the two joined, so every rule sees one whole character, and parts them for each save
   (`gear::shared`, `part_shared` and `join_shared`): a vaulted item or Vestige whose number the character already
   holds takes a new one, and nothing is dropped however full the vault. Dismantling returns Aurem, fragments and, from a
-  Legendary (2, or 3 one time in two) or an Atheric (3), Essence, with a third of what was spent on it.
+  Legendary (2, or 3 one time in two) or an Atheric (3), Essence, with a third of what was spent on it; an Atheric
+  dismantled can be taken back out of the Compendium ("Atherics", "Taken back out").
 - **Chance** comes from a hash of the room's seed, its tick, a count of the rolls the room has made, the player and
   what the roll is for. A deployed room's seed is its host's own, random and never sent, so no player can foresee a
   roll; a room in the game's worker keeps one fixed seed, so it gives the same loot for the same play. A kept character
@@ -471,6 +475,28 @@ shape.
 - **Two perks of its own.** An Atheric weapon has an intrinsic, on whenever it is worn, and its own node, bought for
   1,000 Aurem and 1 Essence in the column the Atheric has for it. Its other columns offer what a Legendary's do. Its
   page shows the intrinsic at its head, apart from the nodes ([[Interface]]).
+- **Homes**
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
+  Each Atheric drops only from its home (`source` in `content/gear/items.json`), and where a home has none of a
+  Vestige's slot that Vestige opens to a Legendary ("Drops", "Vestiges"):
+  - the Elite Dungeons (the 18, the Elite Dungeon of the week, the Elite Playlist): The Last Bell, Wreckhide;
+  - the Abyss Dungeons (the Abyss Dungeon of the week, the Abyss Playlist): The Drowned Oath, The Ninth Wave, Crown of
+    the Drowned, Tidecaller's Grips;
+  - outside the dungeons (patrols, the sea, missions, public events): Brass Chorus;
+  - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
+    Sheet, The Spider's Web ([[Ship Power]]);
+  - its own quest (`"given": "quest"`): Lanternfall (its Atheric bounty, [[Passages]]), The Reefwall, Saltfang,
+    Deepwatch, Gullwing, Widow's Walk and Driftwalkers, each had once and never dropping;
+  - the Steward (`"given": "steward"`): the Hard Breach's own, which no Vestige or ware gives.
+  A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
+- **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
+  is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
+  ask 104 names it by its catalogue id in `named`, anywhere on foot with no counter (`gear::compendium`). A weapon
+  costs 10,000 Aurem and 3 Weapon Essence, an armour piece 6,000 Aurem and 3 Armour Essence, a ship's module 6,000
+  Aurem and 3 Heartwood: the Essence what a dismantled Atheric gives back, so taking one out to dismantle it makes
+  nothing. The copy is fresh, at level 20 with no node bought, kept with its slot's nine, else the vault, else the mail
+  ("The mail"). One never held is refused ("Never held: find it first."), one short of its cost "Not enough.", and a
+  ship's module on a boarded deck as the ship's other asks are ([[Crew]]).
 - **The ten.**
   - Gullwing, a bow. Storm Gull: an aimed shot (one loosed from the draw, which strikes harder than a quick one) that
     lands leaps as lightning to up to 3 more foes, each the nearest within 8 m of the foe struck before it that none
@@ -647,7 +673,8 @@ are not among them: a keeper is reached across their counter, and the marks over
   as they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full
   ([[Activities]], "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while
   its slot carried nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried
-  nine and the vault was full ("Commons drop as themselves"); and the keepers' gifts on the opening's round: the
+  nine and the vault was full ("Commons drop as themselves"); an Atheric taken back out of the Compendium while its slot
+  carried nine and the vault was full ("Atherics"); and the keepers' gifts on the opening's round: the
   Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The opening").
   Each letter says in plain words where its piece came from. Ammo boxes and materials
   past their most are not items, and stay as they were.
@@ -717,17 +744,19 @@ the factions' counters are in [[Factions]].
 - **Shape** comes to Overlook from Friday 09:00 to Sunday 21:00 UTC and stands at one of eight places on the plaza,
   the week's (`gear::shape`, in the clock's weeks from Tuesday 09:00 UTC). He sells six pieces for the week, four
   Legendary and two Atheric, at level 20, a Legendary for 7 Shapes, an Atheric's armour for 13 and its weapon for 23,
-  as Xûr's exotics cost Strange Coins. Each Legendary is rolled for one of four Vestige slots
-  the week's dice draw, as a Vestige makes one (`vestige::make`), in a content the week's dice draw among the world,
-  a dungeon, a sea dungeon, an Elite Dungeon and an Abyss Dungeon (never a faction's or a Breach's): it wears that
-  content's set look and set name and rolls its traits, like every other Legendary ("Names" above). The Atherics are
-  named, as every Atheric is. Why: the owner's "Everything recieves set names" and "Atherics remain unique" leave
-  only Atherics their own names, so a vendor's Legendary is rolled as a drop's is (Claude's call, in
-  [[Gear as Claude Shapes It]]; [[Claude Finishes the Gear Calls on Its Own Word]]). They are sold
-  from level 20 as a faction's are (his screen dims them "From level 20" below it). **Shapes** come only from the
-  week's Abyss content ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]): the
-  week's Abyss Dungeon's first clear pays 10 (`gear::clears`, [[Activities]]), and no kill gives any. A player holds
-  200 at most.
+  as Xûr's exotics cost Strange Coins. His two Atherics are drawn only among those with a home, never a quest's or the
+  Steward's, which are had only their own way
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]),
+  nor a ship's module. Each Legendary is rolled for one of four Vestige slots the week's dice draw, as a Vestige makes
+  one (`vestige::make`), in a content the week's dice draw among the world, a dungeon, a sea dungeon, an Elite Dungeon
+  and an Abyss Dungeon (never a faction's or a Breach's): it wears that content's set look and set name and rolls its
+  traits, like every other Legendary ("Names" above). The Atherics are named, as every Atheric is. Why: the owner's
+  "Everything recieves set names" and "Atherics remain unique" leave only Atherics their own names, so a vendor's
+  Legendary is rolled as a drop's is (Claude's call, in [[Gear as Claude Shapes It]];
+  [[Claude Finishes the Gear Calls on Its Own Word]]). They are sold from level 20 as a faction's are (his screen dims
+  them "From level 20" below it). **Shapes** come only from the week's Abyss content
+  ([[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]): the week's Abyss Dungeon's
+  first clear pays 10 (`gear::clears`, [[Activities]]), and no kill gives any. A player holds 200 at most.
 - The room keeps the minute, set by its host before its first tick and each second after (and by the page as its own
   room steps, playing alone), whose day (`gear::clock`, from 09:00 UTC) sets every daily list and whose week (from
   Tuesday 09:00 UTC) sets Shape. It sends each smith's stock and the Shipwright's in turn, the Tailor's emblems and
@@ -887,7 +916,8 @@ module's, which keeps no look of a content. A Vestige's line says it too ("Head,
   Legendaries the content the week drew for each, his Atherics each its own.
 - **A Vestige opened** makes its item from its own content: a rolled one, Legendary included, keeps it; an Atheric is
   drawn among its content's Atherics of its slot (`source` in `content/gear/items.json`, by the content its look
-  belongs to), else among every content's, and keeps its own (`vestige::make`). A kill's or a clear's item laid back as
+  belongs to), and where its content has none of the slot a Legendary of its content is made instead
+  (`vestige::make`). A kill's or a clear's item laid back as
   a Vestige for want of room is of the content it dropped in; one found elsewhere keeps its item's.
 - **Kept with the character**: written only when not the world's, so a save without it reads as the world's; a named
   piece reads as its entry's content whenever it was kept (`old_hands::unfit`).

@@ -41,6 +41,8 @@ export interface Entry {
   readonly worn?: boolean;
   readonly ask?: GearAsk | null;
   readonly asking?: string;
+  /** What its ask costs, said under where it comes from. */
+  readonly price?: string;
   readonly icon: (size: number) => Node;
   readonly card?: () => Node;
   /** Whether its tile leaves out its rarity's pips: a picture filling its tile, its frame alone naming its rarity. */
@@ -105,7 +107,7 @@ function silhouette(node: Node): Node {
 }
 
 /** A thing's plain card: its name on its rarity's band with its kind, then its words, whether it is found (and how
- *  many are held), and where it comes from. */
+ *  many are held), where it comes from, and what its ask costs. */
 export function entryCard(context: Pick<CompendiumContext, 'sizes' | 'ask'>, entry: Entry): Node {
   const { sizes } = context;
   const rarity = entry.found ? entry.rarity : null;
@@ -123,6 +125,7 @@ export function entryCard(context: Pick<CompendiumContext, 'sizes' | 'ask'>, ent
       entry.words ? line(entry.words, INK.faint) : null,
       line(state, entry.found ? INK.brassLit : INK.faint),
       entry.source ? line(entry.source, INK.word) : null,
+      entry.price ? line(entry.price, INK.faint) : null,
     ],
     entry.ask && !entry.worn && context.ask ? [['Click', entry.asking ?? 'Wear']] : [],
   );

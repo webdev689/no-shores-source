@@ -86,7 +86,7 @@ function athericEntry(context: CompendiumContext, named: Named): Entry {
   return {
     ...base,
     source: athericFrom(named),
-    words: cost,
+    price: cost,
     ask: base.found ? { kind: ASKS.takeOut, named: named.id } : null,
     asking: TAKE_OUT,
   };
