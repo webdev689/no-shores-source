@@ -18,6 +18,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 - #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
+- #306 A player's feedback, acted on: reach, quest points, bounds, the first lessons, sea speed, fires, guns, looks
 
 ## Built
 
@@ -168,6 +169,26 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **A player's feedback (#306)**, on the owner's "Make the best and most detailed decisions"
+  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested
+  offline only, the gilt guns and the helm's look window pictured headless. Not seen on a real GPU, played by hand or
+  in a deployed room: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on
+  foot, the wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn
+  flames, a ship's guns by day, the beasts' shades and the new hair colours in the storm. Left:
+  - Candles, braziers in pairs, the outposts' fire pits and braziers and the stalls' candles keep their glowing shapes:
+    a module's glows are gathered into 3 m lights, so their flames want marking apart in their modules, a modules bake
+    that publishes to R2 (the owner's yes).
+  - The reach line ends 0.3 m short of a thing, so one within that of a thinner wall is still reached; a knee-high
+    block between refuses. The page judges a quest point, a node and lore at the ground's height: one on a block's top
+    could hide its prompt though the room takes it (unchecked whether any stands so). `foot.ts` and `footEntries.ts`
+    import each other, used only inside functions.
+  - A Felid's or an Anole's look kept before draws in the tone it held; a page of the build before draws a made hair
+    colour in the forge's own colours until it reloads.
+  - The sections now hold the open ground walked to from their trails (in the Saltgrass Downs some 974,000 m² where
+    780,000 stood): more of each zone's boxes and plantings stand in its room and page (the Tithe Barns' gatehouse roof
+    among them), its cost to open a room and draw unmeasured. Where a claim crosses open ground, its edge is still out
+    of bounds there.
+  - Waiting on the player: where the invisible collision and the textures they meant are.
 - **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
   four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
   [[The Compendium Becomes Destiny 2's Collections and Triumphs]],

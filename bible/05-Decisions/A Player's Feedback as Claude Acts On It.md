@@ -25,6 +25,15 @@ and most detailed decisions". Each is the owner's to change.
 | A run's points | Read from the way straight in at its mouth, bearing 0 straight in; an area's still from north. The bake's node files carry each run's way in, and a page playing alone writes the same | A run's mouth is at the foot of the rock face it is cut into, so bearings from north laid half its points in the rock |
 | The Tithe Barns | Its four points stand in its keep's gatehouse: The gatehouse (6 m in), The guardroom (12 m), The tally room (17 m) and The tithe store (21 m), walks of 8 to 23 m where two had been 44 and 57 m; the stormcaller's line is "Their tracks lead into the Tithe Barns. Search the keep. Gather Brineglass too." | The place is a keep where the Grey Tithe store their tenth, not barns; its points and words now match what stands there |
 
+## Out of bounds
+
+| Call | Chosen | Why |
+|---|---|---|
+| What the bounds hold | Besides the carved floor and the ways, every ground a body walks to from them without climbing: no steeper than a body walks, no step higher than it steps, dry, in the node's claim (`walked_cells`) | Measured on the first landmass, open ground beside the ways lay outside every section: in the Saltgrass Downs some 750,000 m², up to 166 m past the old edge, where a player who strayed off a trail met out of bounds |
+| The rock's top | Stays outside: ground the carving raises past a step is reached only up its faces, so the edge comes at a cliff's foot | [[A Run on the Rock's Top Is Held by Out of Bounds]] |
+| What stays where it stood | The talus and the cliff-top ruins follow the floor's own line, as before | Their places hang on the cliffs, not on the bounds |
+| Known limit | Where a node's claim crosses open ground, the edge is still there, 50 m or more from a way | The claim is the node's own land; widening it is another change |
+
 ## The first lessons
 
 | Call | Chosen | Why |
