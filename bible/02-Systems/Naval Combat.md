@@ -275,10 +275,11 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
   they keep), close by a tenth in 150 s is given up, and its quarry spared for 5 minutes, till it strikes them: so a
   ship that sails away gets clear, by its way or by keeping its stern to them. A quarry that struck them in the last 5
   minutes is never given up, the 150 s counted from when its blow is let go: one that strikes and runs is chased at
-  least 7 and a half minutes after its last blow. A Sloop sailing away from a Boss, which runs it down at 1.3 times
-  its way, is not struck and is clear of the fight in 10 to 15 minutes in any wind; a lone Sloop
-  that stands and fights a Boss is sunk in 10 fights of 12 standing off and in all 12 closing to 150 m (measured by
-  hand in the naval crate's open water, eight winds and twelve fights a row). They leave the fight when they have
+  least 7 and a half minutes after its last blow. A Sloop sailing away under full sail from an Elite, which runs it
+  down at 1.1 times its way, is not struck and is clear of the fight within 20 minutes; a Miniboss or a Boss, at 1.2
+  or 1.3 times, does not give it up (`fight_ending_tests`, one wind). A lone Sloop that stands and fights a Boss under
+  full sail is sunk in 11 fights of 12 standing off and in all 12 closing to 150 m (`measure_fights_by_rank`, the
+  world's hostile waters, twelve fights a row). They leave the fight when they have
   sunk, or, not fighting, lie past 1.9 km from every ship they may fight (each player's, and each afloat captain's of
   another faction), or, engaged by no captain, have lain out of all their guns' reach for 150 s, as long as they give
   a chase: so a wary ship a player chased into a fight it will not take breaks off, and the fight ends for both. The
