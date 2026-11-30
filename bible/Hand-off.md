@@ -18,7 +18,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 - #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
-- #308 The legend keys what is met, the glass marks every use, and the horse waits and comes to a whistle
+- #310 Hand-off: #308 merged
 
 ## Built
 
@@ -170,8 +170,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The legend, the glass and the horse (#308)**, tested offline only, reviewed once and then audited by four
-  read-only reviewers at 745a582, each finding measured with a test that fails without its fix
+- **The legend, the glass and the horse (#308, merged on the owner's yes; its deploys unchecked)**, tested offline
+  only, reviewed once and then audited by four read-only reviewers at 745a582, each finding measured with a test that
+  fails without its fix
   ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
   [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). Not seen on a real GPU,
   heard, played by hand or run in a deployed room: the glass over every unmarked use, a horse standing and galloping
@@ -182,8 +183,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   dress it relays (every page draws it away); a player always arrives on foot in a new room, so the room's "came riding"
   holds only for a socket rejoining the same room, once its character is given back; a public event's chest keeps its
   gold pillar, no chest mark; a horse's card is not warmed ahead, so its first frame in a new view may be blank.
-  `client/src/thread/audioAway.test.ts`'s page clock test (20 ms of wall clock) failed once in CI on #308's head and
-  passed on its re-run; it is outside #308's diff.
+  CI passed on the merged head 7c095d65; the page's, site's, rooms', bot's and desktop app's runs for 46dd5a40 are
+  unchecked, as the kit's Bash guard refuses reading them with `gh` (observation 406).
 
 - **The island's emblem tiles and the leave back to them (#304, merged; the page deployed)**, tested offline only,
   pictured headless, audited for its code and its look and each finding fixed
