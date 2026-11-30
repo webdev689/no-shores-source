@@ -244,7 +244,7 @@ fn fits(layout: &Layout, print: [f64; 4], pieces: &[Breakable], laid: &[Breakabl
         let clear = path.tier.width() / 2.0 + WAY_CLEAR_M + reach;
         path.points.windows(2).any(|pair| off_line(middle, pair[0], pair[1]) < clear)
     });
-    let sites = layout.sites.iter().map(|site| site.at).chain(layout.spawns.iter().copied());
+    let sites = layout.sites.iter().map(|site| site.at).chain(layout.spawns.iter().chain(&layout.landings).copied());
     let by_site = sites.into_iter().any(|at| distance(at, middle) < SITE_CLEAR_M + reach);
     let grown = [west - PASS_M, north - PASS_M, east + PASS_M, south + PASS_M];
     let leaned = |found: &Box3| {

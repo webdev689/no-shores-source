@@ -35,6 +35,7 @@ const KEG: u8 = 3;
 fn every_patrol_breaks_light_props_and_vessels_each_boxes_its_node_holds_and_its_bits_cost_little() {
     let patrols = patrols();
     assert!(!patrols.is_empty());
+    assert!(patrols.iter().any(|node| !node.landings.is_empty()), "landings to keep clear of");
     for node in &patrols {
         let laid: std::collections::HashSet<[u64; 6]> = node.boxes.iter().map(|each| each.map(f64::to_bits)).collect();
         let count = |kind: u8| node.breakables.iter().filter(|each| each.kind == kind).count();
@@ -52,6 +53,10 @@ fn every_patrol_breaks_light_props_and_vessels_each_boxes_its_node_holds_and_its
             assert_eq!(each.prop.is_some(), each.kind == WOOD, "a prop is wood; a vessel is no prop");
             if each.prop.is_none() {
                 assert_eq!(each.boxes.len(), 1, "a vessel is one box");
+                let middle = [f64::midpoint(min_x, max_x), f64::midpoint(min_y, max_y)];
+                let near =
+                    node.landings.iter().map(|landing| (middle[0] - landing.at[0]).hypot(middle[1] - landing.at[1]));
+                assert!(near.fold(f64::INFINITY, f64::min) >= 3.0, "{}: a vessel 3 m clear of every landing", node.id);
             }
         }
     }

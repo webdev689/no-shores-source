@@ -141,6 +141,21 @@ fn a_smashed_barrel_stands_again_as_the_patrols_containers_are_drawn_again_never
 }
 
 #[test]
+fn a_patrol_with_no_finds_still_stands_its_breakables_again_on_the_containers_turn() {
+    let (mut room, player) = patrol();
+    room.finds.places.clear();
+    room.finds.holders.clear();
+    let (number, each) = barrel(&room);
+    assert!(room.break_at(player, middle(each.at), 0.15));
+    room.finds.searchable_until = room.clock;
+    room.keep_finds();
+    assert!(room.finds.breakables.list[number].waits, "it waits to stand again, no container drawn");
+    room.keep_finds();
+    assert!(room.finds.breakables.list[number].standing, "it stands again");
+    assert!(room.finds.searchable_until > room.clock, "and the next turn is set");
+}
+
+#[test]
 fn every_patrol_container_that_smashes_is_known_as_its_holder() {
     let (room, _) = patrol();
     let same =

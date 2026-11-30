@@ -262,6 +262,11 @@ impl Room {
     pub(crate) fn keep_finds(&mut self) {
         self.keep_breakables();
         if self.finds.places.is_empty() && self.finds.holders.is_empty() {
+            // A patrol with no finds still stands its breakables again on the containers' turn.
+            if !self.finds.breakables.blocks.is_empty() && self.finds.searchable_until <= self.clock {
+                self.mend_breakables();
+                self.finds.searchable_until = self.clock + SEARCH_TURN_TICKS;
+            }
             return;
         }
         let mut changed = false;
