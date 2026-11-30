@@ -112,7 +112,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **#305's hair, beards and brow**: whether the looks after the design pass stand; whether the game's own people wear
   the one standard brow too (they do now) or players alone; a yes to push the forge's half, which starts
   `modules.yml`; and where the full render runs (GitHub's runners are free for this public repository). The forge's
-  half is five commits on the local branch `hair-forge-local` of the session that made it, never pushed on the owner's
+  half is four commits on the local branch `hair-forge-local` of the session that made it, never pushed on the owner's
   word: a container that ends loses them, and they are drawn again from the pull request's text.
 
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
