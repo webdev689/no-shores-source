@@ -9,6 +9,7 @@ import { RARITIES } from '../../player/gear.ts';
 import { kindOf } from '../compendium/gearTabs.ts';
 import { kindSvg } from '../compendium/kindGlyphs.ts';
 import { INK, over, svgNode } from '../gearNodes.ts';
+import { SAID } from '../quests/questCard.ts';
 import { athericCardNode, athericKind, athericOffered, offerWords } from '../passages/athericBounty.ts';
 
 /** The press that takes the quest offered. */
@@ -21,19 +22,21 @@ export function athericOfferNode(
   keeper: string,
   column: number | undefined,
   ask: ((asked: GearAsk) => void) | null,
-  view: { readonly width: number; readonly size: number },
+  view: { readonly width: number; readonly size: number; readonly narrow: boolean; readonly waiting: boolean },
 ): Node | null {
   const offered = athericOffered(gear.athericBounties, gear.level, keeper);
   if (!offered || column === undefined) return null;
   const take = button(ui, TAKE, 'Take', () => ask?.({ kind: ASKS.takeQuest, column }), {
     role: 'primary',
-    disabled: ask === null,
+    // Asked once until the room answers, as a road's Acquire is.
+    disabled: ask === null || view.waiting,
   });
   // Laid as a road's offer is (`npcScreen` `offerNode`): the card leads, Take at its foot; beside it the Atheric's name
   // over a rule and what the keeper says of it, then its tile framed in gold.
   const text = view.size;
   const gap = text > 1 ? 28 : 18;
-  const cardWidth = Math.min(text > 1 ? 600 : 440, Math.floor(view.width * 0.55));
+  // On a phone the card takes the whole width and the story stands under it, as a road's offer does.
+  const cardWidth = view.narrow ? view.width : Math.min(text > 1 ? 600 : 440, Math.floor(view.width * 0.55));
   const card: Node = { width: cardWidth, children: [athericCardNode(offered, text, [take])] };
   const side = text > 1 ? 104 : 76;
   const svg = kindSvg(kindOf(athericKind(offered.id)));
@@ -46,7 +49,7 @@ export function athericOfferNode(
     alignY: 'center',
     children: [svg ? svgNode(`atheric tile ${offered.id}`, svg, side - 14) : null],
   };
-  const storyWidth = Math.max(160, view.width - cardWidth - gap);
+  const storyWidth = view.narrow ? view.width : Math.max(160, view.width - cardWidth - gap);
   const story: Node = {
     width: storyWidth,
     direction: 'column',
@@ -68,6 +71,3 @@ export function athericOfferNode(
   };
   return { width: 'grow', gap, wrap: true, children: [card, { direction: 'column', gap, children: [story, tile] }] };
 }
-
-/** The keeper's words in the road offer's colour (`questCard.ts`). */
-const SAID = '#d9d2bf';

@@ -306,7 +306,7 @@ fn driftwalkers_are_found_in_flotsam_brought_to_the_armorsmith_and_earned_on_isl
 
     // Three islands scavenged on before; then a fourth twice, and a fifth.
     let mut character = character;
-    character.atheric_bounties.isles.insert("driftwalkers".to_owned(), [101, 102, 103].into());
+    character.atheric_bounties.isles.insert("driftwalkers".to_owned(), [u64::MAX, u64::MAX - 1, u64::MAX - 2].into());
     let character = counted(character, "driftwalkers", 3);
     let character = scavenged(&scavenged(&character, (1, 0)), (1, 1));
     assert_eq!(held(&character, "driftwalkers"), Some((1, 4)), "four islands, one of them twice");
@@ -413,6 +413,9 @@ fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_temper
     let player = joined(&mut counter, &character, [10.0, 1.0]);
     counter.answer(player, Asked::Gear(Ask::Speak { keeper: 12 }));
     assert_eq!(held(&of(&counter, player), "the_reefwall"), None, "a word alone takes nothing: Take does");
+    stand_at(&mut counter, player, [60.0, 0.0]);
+    counter.answer(player, Asked::Gear(Ask::TakeQuest { keeper: 12 }));
+    assert_ne!(counter.player(player).expect("in").answer, 0, "Take is asked at her counter alone");
     let character = taken(&character, armorsmith, 12);
     assert_eq!(held(&character, "the_reefwall"), Some((0, 0)), "taken at the Armorsmith's counter");
     let character = elite_boss(&character, "coral-halls", 32, gear::Difficulty::Elite);
@@ -523,6 +526,8 @@ fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_ab
     assert_eq!(held(&character, "deepwatch"), Some((0, 1)), "no chain from a ship outside the Lattice's waters");
     let character = lattice_flotsam(character);
     assert_eq!(held(&character, "deepwatch"), Some((0, 2)), "the Lightship's Chain");
+    let character = elite_boss(&character, "pearl-tomb", 22, gear::Difficulty::Normal);
+    assert_eq!(held(&character, "deepwatch"), Some((0, 2)), "Isolde Varne at Normal gives no log");
     let character = elite_boss(&character, "pearl-tomb", 22, gear::Difficulty::Elite);
     assert_eq!(held(&character, "deepwatch"), Some((1, 0)), "the Drowned Log from Isolde Varne");
     let mut character = spoken(&character, CounterKind::Mage, 10);

@@ -15,8 +15,13 @@ import { npcOpened, npcPage } from './npcScreen.ts';
 globalThis.requestAnimationFrame ??= () => 0;
 
 /** A keeper's screen drawn frame by frame for a player of `level` holding `held`, with every ask it made. */
-function screenOf(kind: 'armorsmith' | 'mage', level: number, held: GearState['athericBounties'] = []) {
-  const { ui, step } = fakeInterface(1280, 720);
+function screenOf(
+  kind: 'armorsmith' | 'mage',
+  level: number,
+  held: GearState['athericBounties'] = [],
+  [across, down] = [1280, 720],
+) {
+  const { ui, step } = fakeInterface(across, down);
   const asked: GearAsk[] = [];
   const holds = new Holds(() => 0);
   const gear: GearState = { ...state({}), level, athericBounties: held };
@@ -24,8 +29,8 @@ function screenOf(kind: 'armorsmith' | 'mage', level: number, held: GearState['a
     ({
       ui,
       gear,
-      sizes: sizesOf(1280, 720, 1),
-      room: { width: 1280, height: 600 },
+      sizes: sizesOf(across, down, 1),
+      room: { width: across, height: down - 120 },
       holds,
       ask: (ask: GearAsk) => asked.push(ask),
       card: () => undefined,
@@ -59,12 +64,27 @@ test('the Armorsmith offers the Reefwall from level 22, its words and every step
   const box = ui.boxOf(TAKE);
   assert.ok(box, 'Take is laid');
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  frame([
-    { kind: 'pointer', x, y },
-    { kind: 'down', x, y, button: 0 },
-    { kind: 'up', x, y, button: 0 },
-  ]);
-  assert.deepEqual(asked, [{ kind: ASKS.takeQuest, column: COUNTERS['armorsmith'] }]);
+  const press = () =>
+    frame([
+      { kind: 'pointer', x, y },
+      { kind: 'down', x, y, button: 0 },
+      { kind: 'up', x, y, button: 0 },
+    ]);
+  press();
+  press();
+  assert.deepEqual(
+    asked,
+    [{ kind: ASKS.takeQuest, column: COUNTERS['armorsmith'] }],
+    'once while the room has not answered',
+  );
+});
+
+test('on a phone the card takes the whole width and the story stands under it', () => {
+  const { ui } = screenOf('armorsmith', 22, [], [390, 800]);
+  const card = ui.boxOf('atheric-the_reefwall');
+  const take = ui.boxOf(TAKE);
+  assert.ok(card && take, 'laid');
+  assert.ok(card.width > 300, `the card ${card.width} wide`);
 });
 
 test('the Mage offers Deepwatch from level 24; held or finished, neither keeper offers again', () => {
