@@ -394,8 +394,8 @@ on, and the sky over it.
   reel's own, a harp plucked short like a harpsichord and a second cello for the strings' inner voice. Every section
   has a lead from D3 up (the cello in its middle register, the horn, or both as one), an inner voice or counter-line
   under it, a bass that moves, and the choir, the organ and the harp voiced in the middle, so most of its weight sits
-  where a phone or laptop speaker plays it; nothing sustained is held over A4, only the harp, the bells, the timpani
-  and the spiccato strings are struck there. The lead swells into each bleed. It is laid against the reel's own times,
+  where a phone or laptop speaker plays it; nothing over A4 is held past a second but a struck note of the harp,
+  the bells or the spiccato strings. The lead swells into each bleed. It is laid against the reel's own times,
   a beat a second, so a note's beat is its second in the reel: each plate's picture has a section, its held notes from
   the moment its plate begins to bleed in to the moment it has bled away, its lines once the plate has come and none
   begun once it begins to go, so each section hands over to the next under the bleed and none is cut. The chart:
@@ -458,9 +458,9 @@ under a soft ceiling at -3, their peak layers half a decibel over the fight; the
 to -6; a tension 4 to 6 dB under its fight; Saltmere's theme -21.7 dBFS, 3.7 dB under a fight; the story's songs -20
 to -22.8 dBFS, the deep -24.3 under the sea, the ram -18.4 as it swells. The introduction's score, filmed as the player
 hears it on the recorded band (`tools/reelFilm.mjs`) and measured over each plate's own seconds between the teller's
-lines: -34 to -39 dBFS before the film's own turning up, its whole -36.8; its energy 7% under 150 Hz, 42% from 150 to
-400 Hz, 51% from 400 Hz to 4 kHz and next to nothing over 6 kHz, each plate's share from 400 Hz to 4 kHz between 33%
-(the burning port, its war drums) and 72% (the Tithe).
+lines: -34 to -39 dBFS before the film's own turning up, its whole -36.9; its energy 7% under 150 Hz, 42% from 150 to
+400 Hz, 51% from 400 Hz to 4 kHz and next to nothing over 6 kHz, each plate's share from 400 Hz to 4 kHz between 32%
+(the old chart, opening on the cello's low D) and 70% (the Tithe).
 
 ## Limits
 

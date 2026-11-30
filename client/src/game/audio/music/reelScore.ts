@@ -33,7 +33,7 @@ const SCORE_LEVEL = 2;
 /** How far each picture's section is lifted, dB: measured as the introduction plays on the recorded band, so each
  *  section stands level with its plate's sounds, the burning port and Overlook a few decibels over them. */
 export const SECTION_LIFT_DB: Readonly<Record<string, number>> = {
-  expanse: -5,
+  expanse: -3,
   coast: 2,
   burned: 3.5,
   changed: 3,
@@ -41,6 +41,7 @@ export const SECTION_LIFT_DB: Readonly<Record<string, number>> = {
   tithe: 3,
   ledger: 3.5,
   ports: 3,
+  overlook: 0,
   orders: -8,
 };
 /** How long the last chord rings on into the black once the reel has reached it, seconds. */
@@ -175,7 +176,7 @@ function roll(w: Write, when: number, notes: string, loud: number, roll = 0.09):
 }
 
 /** The harp picking its chords' tones in turn, a note every `every` seconds from `from` while before `to`, the
- *  chords each their equal share, in `order` of each chord's tones. */
+ *  chords each their equal share, in `order` of each chord's tones; each let ring a little over a second at most. */
 function picking(
   w: Write,
   from: number,
@@ -183,34 +184,35 @@ function picking(
   every: number,
   list: readonly string[],
   loud: number,
-  order: readonly number[] = [0, 1, 2, 3, 2, 1],
+  { order = [0, 1, 2, 3, 2, 1], until = to }: { order?: readonly number[]; until?: number } = {},
 ): void {
   const step = (to - from) / list.length;
-  pulse(from, to, every, (nth, time) => {
-    const tones = (list[Math.min(list.length - 1, Math.floor((time - from) / step))] ?? '').split(' ');
+  pulse(from, Math.min(to, until), every, (nth, time) => {
+    const tones = (list[Math.min(list.length - 1, Math.floor((time - from) / step + 1e-6))] ?? '').split(' ');
     const tone = tones[(order[nth % order.length] ?? 0) % tones.length] ?? 'D4';
-    w.note('harp', 0, time, every * 2.5, tone, nth % order.length === 0 ? loud + 8 : loud);
+    w.note('harp', 0, time, Math.min(1.2, every * 2.5), tone, nth % order.length === 0 ? loud + 8 : loud);
   });
 }
 
 /** Each picture's section. A section's held notes span the plate whole, so they overlap the next plate's under the
- *  bleed; its lines begin once the plate has come and none is begun once it begins to go. */
+ *  bleed; its lines begin once the plate has come and none is begun once it begins to go, though a beat may run on
+ *  a moment into the bleed, the next picture coming over it. */
 const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
   // The old chart: still, the cello telling the theme's head over the organ's D minor walking down to the dominant,
   // the strings under it, the choir humming, the harp rolling each chord; a far bell, a timpani at the turn.
   expanse(w, { open, come, go, close }) {
-    const harmony = ['A3 D4 F4', 'Bb3 D4 F4', 'Bb3 D4 G4', 'A3 C#4 E4'];
+    const harmony = ['A3 D4 F4', 'A3 C4 F4', 'Bb3 D4 G4', 'A3 C#4 E4'];
     chords(w, 'organ', open, close, harmony, 52, 10);
-    chords(w, 'bass', open, close, ['D2', 'Bb1', 'G1', 'A1'], 34, 8);
-    chords(w, 'choir', come, close, ['D4 A4', 'D4 F4', 'D4 G4', 'C#4 E4 A4'], 76, 12);
+    chords(w, 'bass', open, close, ['D2', 'C2', 'Bb1', 'A1'], 28, 8);
+    chords(w, 'choir', open, close, ['D4 A4', 'D4 F4', 'D4 G4', 'C#4 E4 A4'], 76, 12);
     const step = (close - open) / harmony.length;
-    ['A3 D4 F4 A4 D5', 'F3 Bb3 D4 F4 Bb4', 'D3 G3 Bb3 D4 G4', 'E3 A3 C#4 E4 A4'].forEach((chord, nth) =>
+    ['A3 D4 F4 A4 D5', 'C3 F3 A3 C4 F4', 'D3 G3 Bb3 D4 G4', 'E3 A3 C#4 E4 A4'].forEach((chord, nth) =>
       roll(w, open + nth * step + 0.2, chord, 74),
     );
     w.note('bells', 0, come + 0.4, 3, 'D5', 34);
     phrase(w, 'cello', come + 0.6, { tune: HEAD, beat: 0.55, until: go, stop: close, loud: 78, swell: 20 });
     phrase(w, 'strings', come + 2.8, {
-      tune: tune('F3:2 G3:2 | F3:2 E3:2 | D3:4'),
+      tune: tune('F3:2 G3:2 | F3:2 E3:2 | C#3:4'),
       beat: 0.55,
       until: go,
       stop: close,
@@ -228,11 +230,14 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     hold(w, 'organ', open, come, 'A3 C4 F4', 54);
     chords(w, 'organ', come, come + 8 * beat, harmony, 56, 6);
     hold(w, 'organ', come + 8 * beat, close, 'A3 C#4 E4', 62);
-    pulse(open, close, beat, (nth, time) => {
-      const walk = ['F2', 'A2', 'Bb1', 'D2', 'D2', 'F2', 'C2', 'E2', 'A1', 'C#2', 'A1', 'E2'];
+    hold(w, 'bass', open, come, 'F2', 52);
+    pulse(come, close, beat, (nth, time) => {
+      const walk = ['F2', 'A2', 'Bb1', 'D2', 'D2', 'F2', 'C2', 'A1', 'A1', 'C#2', 'A1', 'E2'];
       w.note('bass', 0, time, beat * 0.9, walk[Math.min(walk.length - 1, nth)] ?? 'A1', 58);
     });
-    picking(w, come, go, beat / 2, ['F4 A4 C5 A4', 'F4 Bb4 D5 Bb4', 'F4 A4 D5 A4', 'F4 A4 C5 A4'], 80);
+    picking(w, come, come + 8 * beat, beat / 2, ['F4 A4 C5 A4', 'F4 Bb4 D5 Bb4', 'F4 A4 D5 A4', 'F4 A4 C5 A4'], 80, {
+      until: go,
+    });
     phrase(w, 'horn', come + 0.3, { tune: ANSWER, beat, until: go, stop: close, loud: 80, swell: 10 });
     phrase(w, 'cello', come + 0.3, { tune: ANSWER, beat, until: go, stop: close, loud: 84, swell: 10, legato: 1 });
     phrase(w, 'strings', come + 0.3 + 2 * beat, {
@@ -244,7 +249,7 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
       swell: 12,
     });
     pulse(come, go, 2 * beat, (nth, time) => w.hit('frame', 0, time, nth % 2 === 0 ? 70 : 58));
-    hold(w, 'choir', go - 1, close, 'A3 C#4 E4', 66);
+    hold(w, 'choir', Math.max(go - 1, come + 8 * beat), close, 'A3 C#4 E4', 66);
   },
   // The burning port: driven, the spiccato strings hammering D against E flat, the taiko and the frame drum at war
   // under them, the timpani on the strong beats, the horn's and the cello's call on the theme over the choir's harsh
@@ -307,9 +312,15 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     hold(w, 'organ', open, come, 'A3 D4 F4', 58);
     chords(w, 'organ', come, come + 8 * beat, harmony, 60, 6);
     hold(w, 'organ', come + 8 * beat, close, 'A3 C#4 E4', 64);
-    chords(w, 'bass', open, close, ['D2', 'Bb1', 'G1', 'F2', 'D2', 'A1'], 52, 6);
-    chords(w, 'choir', come, close, ['D4 F4', 'D4 G4', 'C4 F4', 'D4 F4', 'C#4 E4'], 56, 10);
-    picking(w, come, go, beat / 2, ['D4 F4 Bb4 F4', 'D4 G4 Bb4 G4', 'C4 F4 A4 F4', 'D4 F4 A4 F4'], 60, [0, 1, 2, 1]);
+    hold(w, 'bass', open, come, 'D2', 52);
+    chords(w, 'bass', come, come + 8 * beat, ['Bb1', 'G1', 'F2', 'D2'], 52, 6);
+    hold(w, 'bass', come + 8 * beat, close, 'A1', 58);
+    chords(w, 'choir', come, come + 8 * beat, ['D4 F4', 'D4 G4', 'C4 F4', 'D4 F4'], 56, 6);
+    hold(w, 'choir', come + 8 * beat, close, 'C#4 E4', 62);
+    picking(w, come, come + 8 * beat, beat / 2, ['D4 F4 Bb4 F4', 'D4 G4 Bb4 G4', 'C4 F4 A4 F4', 'D4 F4 A4 F4'], 60, {
+      order: [0, 1, 2, 1],
+      until: go,
+    });
     phrase(w, 'cello', come + 0.3, { tune: ANSWER, beat, until: go, stop: close, loud: 100, swell: 10 });
     phrase(w, 'strings', come + 0.3 + 4 * beat, {
       tune: tune('A3:2 F3:2 | E3:2 D3:1 E3:1 | C#3:4'),
@@ -327,7 +338,7 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     const beat = 0.65;
     w.note('bells', 0, come, 3, 'A4', 48);
     chords(w, 'organ', open, close, ['D3 A3', 'D3 A3', 'Eb3 Bb3', 'D3 A3'], 62, 10);
-    chords(w, 'choir', come, close, ['D4 A4', 'D4 A4', 'Bb3 Eb4', 'D4 A4'], 72, 14);
+    chords(w, 'choir', open, close, ['D4 A4', 'D4 A4', 'Bb3 Eb4', 'D4 A4'], 72, 14);
     const march = ['D2', 'D2', 'Eb2', 'Eb2', 'D2', 'C2', 'D2', 'D2'];
     pulse(open, close, beat, (nth, time) => w.note('bass', 0, time, beat * 0.8, march[nth % march.length] ?? 'D2', 62));
     const first = phrase(w, 'horn', come + 0.1, { tune: TITHE_MOTIF, beat, until: go, stop: close, loud: 100 });
@@ -362,8 +373,14 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
   // falling to the dominant, the strings sinking, the ruin's glass low and soft over it, a single bell as the seal
   // gives, a timpani's tread, the fifth left open.
   orders(w, { open, come, go, close }) {
-    chords(w, 'organ', open, close, ['A3 D4 F4', 'A3 Eb4 F4', 'A3 D4'], 42, 8);
-    chords(w, 'bass', open, close, ['D2', 'C2', 'Bb1', 'A1'], 36, 6);
+    const harmony = ['A3 D4 F4', 'A3 Eb4 F4', 'A3 D4'];
+    chords(w, 'organ', open, close, harmony, 42, 8);
+    const step = (close - open) / harmony.length;
+    harmony.forEach((chord, nth) => {
+      const [from, to] = [Math.max(come, open + nth * step), Math.min(go, open + (nth + 1) * step)];
+      if (to > from) picking(w, from, to, 1.4, [chord.split(' ').reverse().join(' ')], 64, { order: [0, 1, 2] });
+    });
+    chords(w, 'bass', open, close, ['D2', 'F2', 'A1'], 36, 6);
     chords(w, 'choir', come, close, ['F4 A4', 'Eb4 A4', 'D4 A4'], 60, 10);
     w.note('bells', 0, come + 0.3, 3, 'D5', 32);
     phrase(w, 'cello', come + 0.5, { tune: TITHE_MOTIF, beat: 0.7, until: go, stop: close, loud: 66, swell: 8 });
@@ -376,7 +393,6 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
       swell: 8,
     });
     hold(w, 'glass', come + 2, close, 'Eb4', 26);
-    picking(w, come, go, 1.4, ['D4 F4 A4', 'Eb4 F4 A4', 'D4 A4 D5'], 64, [0, 1, 2]);
     pulse(come + 0.5, go, 2.8, (nth, time) => w.note('timpani', 0, time, 0.8, 'D2', 44 + nth * 4));
   },
   // The two ports: grand and far, a slow procession. The choir's wide chords moving (B flat, F, G minor, A) over a
@@ -387,7 +403,8 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     chords(w, 'choir', open, close, harmony, 78, 10);
     chords(w, 'organ', open, close, ['F3 Bb3', 'F3 A3', 'G3 Bb3', 'E3 A3'], 60, 8);
     chords(w, 'bass', open, close, ['Bb1', 'F2', 'G2', 'A2'], 50, 8);
-    chords(w, 'high', come, close, ['F4', 'F4', 'D4', 'E4'], 54, 8);
+    chords(w, 'high', open, close, ['F4', 'F4', 'D4', 'E4'], 54, 8);
+    chords(w, 'strings', open, close, ['D3', 'C3', 'Bb2', 'C#3'], 66, 10);
     const step = (close - open) / harmony.length;
     harmony.forEach((chord, nth) => {
       roll(w, open + nth * step + 0.1, `${chord} ${['D5', 'C5', 'D5', 'C#5'][nth] ?? ''}`.trim(), 68);
@@ -396,14 +413,6 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     const theme = tune('D4:1.5 A3:.5 Bb3:1 A3:1 | G3:1 F3:1 E3:2 | F3:1 G3:1 A3:2');
     phrase(w, 'horn', come + 0.3, { tune: theme, beat: 0.75, until: go, stop: close, loud: 74, swell: 10 });
     phrase(w, 'cello', come + 0.3, { tune: theme, beat: 0.75, until: go, stop: close, loud: 92, swell: 10, legato: 1 });
-    phrase(w, 'strings', come + 0.3 + 3 * 0.75, {
-      tune: tune('F3:2 | E3:1 D3:1 C#3:2 | D3:1 E3:1 C#3:2'),
-      beat: 0.75,
-      until: go,
-      stop: close,
-      loud: 72,
-      swell: 10,
-    });
   },
   // Overlook: the one warm resolution, the theme whole and raised to D major on the horn, the cello an octave under
   // it, the organ's and the choir's chords moving with it over a bass that moves too, the harp picking, the timpani
@@ -424,15 +433,7 @@ const SECTIONS: Readonly<Record<string, (w: Write, span: Span) => void>> = {
     });
     phrase(w, 'horn', from, { tune: WHOLE, beat, until: home + 0.01, stop: ring, loud: 88, swell: 8 });
     phrase(w, 'cello', from, { tune: WHOLE_LOW, beat, until: home + 0.01, stop: ring, loud: 74, legato: 1 });
-    picking(
-      w,
-      from,
-      home,
-      beat / 2,
-      ['D4 F#4 A4 F#4', 'E4 G4 B4 G4', 'D4 G4 B4 G4', 'D4 F#4 A4 F#4'],
-      52,
-      [0, 1, 2, 1],
-    );
+    picking(w, from, home, beat / 2, ['D4 F#4 A4 F#4', 'E4 G4 B4 G4', 'D4 G4 B4 G4'], 52, { order: [0, 1, 2, 1] });
     hold(w, 'choir', home, ring, 'D3 F#3 A3 D4', 74);
     hold(w, 'organ', home, ring, 'D3 F#3 A3', 60);
     hold(w, 'bass', home, ring, 'D2', 60);

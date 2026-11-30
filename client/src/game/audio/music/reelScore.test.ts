@@ -111,6 +111,34 @@ test('nothing sustained rings high: a held note over A4 is only a struck one, th
     }
 });
 
+test("the harp and the bass keep to the chords: each harp string and bass note is a tone of the organ's or the choir's chord sounding as it is struck", () => {
+  const cue = (name: string) => song.tracks.find((track) => track.sample?.cue === name)?.channel;
+  const harmony = new Set([cue('music.organ'), cue('music.choir.low')]);
+  const struck = new Set([cue('music.harp'), cue('music.bass')]);
+  for (const [each, plan, pictures] of [
+    [song, PLAN, ['expanse', 'coast', 'charts', 'ports', 'overlook']],
+    [orders, ORDERS, ['orders']],
+  ] as const)
+    plan.plates.forEach((plate, nth) => {
+      if (!pictures.some((picture) => picture === plate.picture)) return;
+      const from = plate.open + (nth === 0 ? 2 : SCORE_BLEED_S);
+      const to = nth === plan.plates.length - 1 ? plan.fall : plate.close - SCORE_BLEED_S;
+      for (const note of each.notes) {
+        const time = seconds(note.tick, each);
+        if (!struck.has(note.channel) || time < from || time >= to) continue;
+        const sounding = each.notes.filter((under) => {
+          const [start, end] = [seconds(under.tick, each), seconds(under.tick + under.duration, each)];
+          return harmony.has(under.channel) && start <= time + 0.01 && end > time + 0.05;
+        });
+        if (sounding.length === 0) continue;
+        assert.ok(
+          sounding.some((under) => under.note % 12 === note.note % 12),
+          `${plate.picture}: ${note.note} at ${time.toFixed(2)} s over ${sounding.map((under) => under.note)}`,
+        );
+      }
+    });
+});
+
 test('the chart is still and the theme is told: no beat, the cello telling its head, D, A, B flat, A', () => {
   assert.equal(drums(own(0).from, own(0).to).length, 0, 'no beat at the chart');
   const cello = onCue('music.cello', span(0).open, span(0).close).map((note) => note.note % 12);
@@ -161,7 +189,7 @@ test("the Tithe's motif is cold and measured on the horn over a march, and the l
 test('the two ports are grand and far, the choir wide; Overlook is the one warm resolution, the theme whole and raised, landing home as the last fall begins', () => {
   const choir = onCue('music.choir.low', span(7).open, span(7).close);
   assert.ok(new Set(choir.map((note) => seconds(note.tick).toFixed(1))).size >= 4, 'its chords move');
-  const theme = onCue('music.cello', span(7).open, span(7).close);
+  const theme = onCue('music.cello', span(7).open, own(7).to);
   assert.ok(
     Math.max(...choir.map((note) => note.velocity)) < Math.min(...theme.map((note) => note.velocity)),
     'far: the choir under the theme',
