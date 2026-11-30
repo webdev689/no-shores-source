@@ -31,6 +31,7 @@ code:
   - client/src/game/prologue/tutorial.ts#DodgeWatch
   - client/src/game/prologue/wreckTeaching.ts#LyingArms
   - client/src/game/prologue/storyArms.ts#StoryArms
+  - client/src/game/prologue/storyArms.ts#takenNotice
   - client/src/game/prologue/wispCourse.ts#wispCourse
   - client/src/game/prologue/wisp.ts#wispLight
   - client/src/game/prologue/wreckDevStart.ts#devStart
@@ -146,7 +147,7 @@ player wears the look the game gave them. The player then arrives at Overlook.
 | `storm` | The camera pulls up and away over the sea as the storm comes on; a strike's flash covers the leap far out, and the captain's chart is held over the view as the flash fades (below); low over the swell to the Brig, then well out along its port side (16 m and more, past its yards and its spanker's swing), its crew at work across its deck, and in under the spanker's boom to the helm's own shot off its port side, outboard of its rail ([[The Prologue's Camera Flights Stand Clear and Go Slower]]), where it ends riding its deck as the helm's camera does (all its rise and fall at the helm, a quarter of its pitch and roll about it), so the cut never jumps; skipped, it leaves the full storm and its lightning without a sound or a flash | shown |
 | `creation` | At the helm in the storm: the account, then the look, the whole figure in armour, sword sheathed and shield slung | played |
 | `sighted` | From the shot the creation last drew (framed for the screen it was framed for), the camera turns from the player to look down its deck; the lookout and the bosun cry out and the mate and the gunner speak; the camera pulls out over its stern as three Grey Tithe Sloops come out of the dark, and comes down behind it through the fight's own lens | shown |
-| `battle` | The sea's own fight against the three, every ship taken up under the sail and way it was sighted with and sailing in the story's storm wind, never the world's, the Brig drawn as its own, the crew crying out at hits and sinkings; the tracker's task "Defeat their crews", the ships fighting the player still afloat and "No need to sink them", until every one is beaten, sunk or struck; the fight's readout, its keys and DFO's messages as toasts | played |
+| `battle` | The sea's own fight against the three, every ship taken up under the sail and way it was sighted with and sailing in the story's storm wind, never the world's, the Brig drawn as its own, the crew crying out at hits and sinkings; the tracker's task "Defeat their crews", the ships fighting the player still afloat, "No need to sink them" and "Change shot" with its keys and what the shot loaded does, until every one is beaten, sunk or struck; the fight's readout, its keys and DFO's messages as toasts | played |
 | `calm` | The wind drops, the rain eases, the camera eases down from the fight's to its deck; the beaten ships lie where and as the fight left them, each in its own settle, trim and list, and its sails furling on from where the fight left them; struck ones lie still, sinking ones go on under as the rules sink them and are gone once under; the crew talk, the camera looking out over the lookout's shoulder to the nearest wreck as he asks about them (whichever shoulder leaves it the more room from the foremast and its shrouds), then pushing in on it until it reads however far off it lies, until he cuts the mate off | shown |
 | `ram` | The lookout cries out on the deck the calm left, the wrecks still lying round it; the camera turns with him, then pulls sharply out as a larger ship comes out of the storm at its side at 6 m/s (about 12 knots), lightning striking past it at 2.3 s and 4.8 s so its masts and sails stand against it: Captain Brannoc Thule's Frigate at its own size, under sail, lighter than a captain's ship in the fight and darker than the Brig; the crash comes as the head of its stem first touches the Brig's side where its hull is broadest (each hull's box in the ships manifest); the crew brace; the impact; black | shown |
 | `wake` | First person on the deck ([[The Prologue Wakes by Darkening and Pulsing, Not Eyelids]]): the view darkening and lightening as the eyes blink slowly open, pulsing darker with each beat of the heart until they are open, the view swimming and clearing a step with each beat of the heart, the ringing; up on the feet, looking round; the camera eases out of the eyes to over the player's shoulder, the shot the run's camera takes as the camera leaves the eyes (a run that opens later is eased to from wherever the camera then is, over 1 s at least, play waiting for it), their hands empty and their figure drawn once the camera stands a metre out of the eyes, where play begins 15.5 s in ([[The Wreck Opens by Teaching the Player]]); skipped at any moment, or left however it is left, its eyes are open and the view neither dark nor blurred, the frame the director draws after its skip too | shown |
@@ -489,7 +490,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     to rest, then hovering and bobbing as a Vestige's crystal does, with no shade under it, its Normal drop's pillar of
     light rising over it once it rests.
     Walked over, the room puts them in the pack
-    (`Room::story_take`). Should they leave the pack (dismantled), they lie on the deck again.
+    (`Room::story_take`), and a notice at the foot says they are there and that the Character page's key equips them
+    from the Melee slot (`takenNotice`). Should they leave the pack (dismantled), they lie on the deck again.
   - "Equip your sword and shield": Open your Character page (I; ticked by the menu open once the arms are taken),
     Equip them from the Melee slot, Close it (Esc).
   - "Find your feet": Move (W A S D, 2 m walked from where they woke or last rose), Look round (Mouse, a radian
@@ -520,8 +522,8 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   - "Arm yourself with the bow": the boarder brought down once both lessons are made drops a bow where it fell, the
     story's own Normal Bow of level 1, lying as the sword and shield lay (`LyingArms`: popped up, bouncing, hovering,
     its pillar of light), drawn half again its true size so the thin bow reads where it fell until walked over, when the
-    room puts it in the pack (`Room::story_take`); a boarder brought down before then drops nothing, and none comes
-    after. Steps: Take up the bow, Equip it (I, the Character page's Ranged slot), Switch to the bow (2), Loose an arrow
+    room puts it in the pack (`Room::story_take`) and its notice names the Ranged slot; a boarder brought down before then drops nothing, and none comes
+    after. Steps: Take up the bow, Equip it from the Ranged slot (I), Switch to the bow (2), Loose an arrow
     (Left button or F, an arrow gone from the bow), Back to your sword (1).
   - The wisp ([[The Game Shows the Mystery and Explains Almost None of It]]): once the bow is taught, one of the
     Stormcallers' hounds ("The Six Hounds") comes out of the storm, shown and never explained (`WispScene`), the

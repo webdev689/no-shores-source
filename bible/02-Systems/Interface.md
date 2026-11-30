@@ -80,6 +80,7 @@ code:
   - client/src/player/binds.ts#rebind
   - client/src/player/pad.ts#PadReader
   - client/src/game/compassNode.ts#compassNode
+  - client/src/game/shipLog.ts#ShipLog
   - client/src/game/shipPlates.ts#shipPlateNodes
   - client/src/game/usePrompt.ts#UsePrompt
   - client/src/game/tasks.ts#TaskTracker
@@ -555,7 +556,10 @@ below).
   and the growth or the tithe-taker with an orange one, blinking, while the heroic window is open; a chest of the
   player's waiting there with a smaller gold one, and a store under attack with a red one, blinking faster. In the
   Saltgrass Downs it marks the Sunken Gate; in a Breach's run, the stage reached, the way on, the way out and the
-  Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). The compass hides
+  Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). At sea, in a fight too, the ship's
+  way stands 10 px past the strip's right end in whole knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at
+  the world's own time (its class's and canvas's, never the voyage's pace), at rest 0, and in a fight measured off where
+  the fight lays it each frame, eased over a third of a second, a jump of more than 60 m/s left out. The compass hides
   with the view while the held map is up at the helm.
 - **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: three long thin bars, health
   over stamina over poise, each in a fine stone frame whose ends come to a point at a brass tip (`plus/barFrame.ts`),

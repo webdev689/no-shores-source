@@ -1,5 +1,5 @@
 // What the heads-up display shows at sea each frame: where the player is, the keys for what they are doing, the marks,
-// the compass and the ships on it; in a fight each captain's bar, the fight's readout, its task and DFO's notices;
+// the compass, the ships on it and the ship's way in knots; in a fight each captain's bar, the fight's readout, its task and DFO's notices;
 // Manage's panel, the offer at the ship's wheel, and the voyage's line. The ship's console is `seaScreen.ts`.
 import { forwardOf, poseOf } from '../overworld/overworldCamera.ts';
 import { headingOf, type ShipMark } from '../plus/compass.ts';
@@ -18,6 +18,7 @@ import type { SeaFrame } from './seaFrame.ts';
 import type { SeaRoom } from './seaRoom.ts';
 import { aimLineOf } from './seaSight.ts';
 import { seaFightQuest } from './seaPanel.ts';
+import { knotsOf, ShipLog } from './shipLog.ts';
 import { type HullBuild, shipPanelOf } from './shipPanel.ts';
 
 /** What the display reads off the game besides the sea: whether a landing is being chosen or the sea's controls are
@@ -109,6 +110,16 @@ export function seaPlace(
 /** The displays a travel's veil stands on: a travel ended at once, as a fight met ends it, leaves its veil to be lifted
  *  by the next frame. */
 const travelVeiled = new WeakSet<Hud>();
+/** Each sea's log of its ship's way, in a fight measured frame by frame. */
+const logs = new WeakMap<Sea, ShipLog>();
+
+/** The ship's way in knots this frame: its voyage's at sea, at rest none; in a fight, measured where it is laid. */
+function knotsAt(here: Sea, shown: SeaFrame, clock: number): number {
+  const log = logs.get(here) ?? new ShipLog();
+  logs.set(here, log);
+  const { passage } = here;
+  return knotsOf(here.fight ? log.measure(shown.focus, clock) : log.given(passage.sailing ? passage.speed : 0));
+}
 
 /** Shows one frame at sea, `shown`, on the display. */
 export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudState): void {
@@ -152,7 +163,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
   // The Harbourmaster's hulk is fought for the lesson: in its fight the tracker keeps the quest (its step, then the
   // way home); a Tithe ship met meanwhile is fought on the fight's own readout.
   const task = fight && !deck && !here.sighted?.hulk ? fight.readout(state.clock) : null;
-  hud.tasks.show(task ? seaFightQuest('Sea fight', task.left, task.men) : state.quests.tracked);
+  hud.tasks.show(task ? seaFightQuest('Sea fight', task) : state.quests.tracked);
   hud.marks(shown.marks);
   // The player's plate, its abilities' bar, the card and the tally in a fight (on a struck ship's deck, the fight on
   // foot's own), before the ships' plates, which keep under its card.
@@ -173,6 +184,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
           from: shown.focus,
           ships: [...ships, ...state.friendly],
           quest: guided.at,
+          knots: knotsAt(here, shown, state.clock),
         },
   );
   showSight(hud, here, deck !== null);

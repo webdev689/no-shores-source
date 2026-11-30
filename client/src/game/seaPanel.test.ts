@@ -45,13 +45,26 @@ test('the ships left are those still afloat: a struck one is beaten, and the tas
   assert.equal(readout.left, 1);
   assert.equal(readout.men, 12, "the afloat ship's men, rounded up");
   assert.deepEqual(readout.said, ['Aye']);
-  const quest = seaFightQuest('Prologue', readout.left, readout.men);
+  const quest = seaFightQuest('Prologue', readout);
   assert.equal(quest.task, 'Defeat their crews');
-  assert.deepEqual(quest.steps, [
+  assert.deepEqual(quest.steps.slice(0, 3), [
     { text: 'Ships left', count: 1 },
     { text: 'Their men', count: 12 },
     { text: 'No need to sink them' },
   ]);
+});
+
+test('the task names the shot in the guns and what it does, beside the keys that change it', () => {
+  const loaded = (load: FightView['player']['guns']['load']) =>
+    seaFightQuest(
+      'Sea fight',
+      readoutOf({ ...view([captain('afloat')]), player: { ...VESSEL, guns: { ...VESSEL.guns, load } } }, []),
+    ).steps[3];
+  assert.deepEqual(loaded('grape'), { text: 'Change shot', note: 'Grapeshot: cuts down their crew', keys: ['Wheel'] });
+  assert.deepEqual(
+    (['round', 'chain', 'heated'] as const).map((load) => loaded(load)?.note),
+    ['Round shot: holes their hull', 'Chain shot: tears their sails, slowing them', 'Heated shot: sets them alight'],
+  );
 });
 
 test('a rival not fighting the player is no ship of theirs to beat', () => {

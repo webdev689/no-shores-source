@@ -143,7 +143,7 @@ test("in a fight the hints are the fight's keys alone, as on foot, and the sea's
   );
   const view = { lay: null, captain: { name: 'Tithe Brig' }, others: [] };
   const messages = () => ['The Tithe Brig surrenders!'];
-  const readout = () => ({ left: 2, men: 9 });
+  const readout = () => ({ left: 2, men: 9, load: 'chain' as const });
   const fight = {
     messages,
     readout,
@@ -167,8 +167,8 @@ test("in a fight the hints are the fight's keys alone, as on foot, and the sea's
   showSeaHud(hud as unknown as Hud, sea, shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.deepEqual(said['strip'], [stripOf('fight')]);
   assert.deepEqual(said['notices'], [['The Tithe Schooner joined the fight.', 'The Tithe Brig surrenders!']]);
-  // The tracker holds the fight's task: the ships left and their men.
-  assert.deepEqual(tasks, [seaFightQuest('Sea fight', 2, 9)]);
+  // The tracker holds the fight's task: the ships left, their men and the shot loaded.
+  assert.deepEqual(tasks, [seaFightQuest('Sea fight', { left: 2, men: 9, load: 'chain' })]);
 });
 
 test("on land the sea's own pieces go: the ships' plates, the sight, the readout, Manage's panel and the wheel", () => {
@@ -213,12 +213,67 @@ test('a travel the room ends at once, as a fight met does, lifts its veil the ne
       fight: null,
       sighted: null,
       travelling,
+      passage: { sailing: false, speed: 0 },
     }) as unknown as Sea;
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
   const state = { ...ROADS, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   for (const travelling of [{ fade: { veil: 'Sailing for The Elmwater' } }, null, null])
     showSeaHud(hud as unknown as Hud, sea(travelling), shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.deepEqual(veils, ['Sailing for The Elmwater', null]);
+});
+
+test("the compass gives the ship's way in knots: a voyage's as it sails, none at rest, and a fight's as it is laid", () => {
+  const knots: unknown[] = [];
+  const hud = new Proxy(
+    {},
+    {
+      get: (_target, key) =>
+        key === 'tasks'
+          ? { show: () => undefined }
+          : key === 'compass'
+            ? (view: { knots?: number } | null) => knots.push(view?.knots)
+            : () => undefined,
+    },
+  );
+  const fight = { messages: () => [], readout: () => ({ left: 1, men: 4, load: 'round' }), captains: [] };
+  const sea = (sailing: boolean, fighting: boolean) =>
+    ({
+      view: { helmView: false },
+      aboard: { walking: false, managing: false, active: false, atWheel: false, where: {} },
+      boarding: { words: null },
+      waterWords: null,
+      fight: fighting
+        ? { ...fight, vessel: { ship: [0, 0, 0] }, aimingNow: false, view: { lay: null }, display: () => null }
+        : null,
+      sighted: null,
+      passage: { sailing, speed: 9 },
+    }) as unknown as Sea;
+  const frame = (x: number) => ({
+    shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 },
+    marks: [],
+    bars: [],
+    focus: [x, 0],
+  });
+  const state = (clock: number) => ({
+    ...ROADS,
+    landing: false,
+    onSea: true,
+    region: 'The sea',
+    clock,
+    friendly: [],
+    notices: [],
+  });
+  const show = (here: Sea, x: number, clock: number) =>
+    showSeaHud(hud as unknown as Hud, here, frame(x) as unknown as SeaFrame, state(clock) as unknown as SeaHudState);
+  show(sea(true, false), 0, 0);
+  show(sea(false, false), 0, 0);
+  const fighting = sea(true, true);
+  for (let frame = 0; frame <= 180; frame += 1) show(fighting, frame * 0.1, frame / 60);
+  assert.deepEqual(
+    [knots[0], knots[1], knots.at(-1)],
+    [17, 0, 12],
+    '9 m/s on the voyage, then 6 m/s measured in the fight',
+  );
 });
 
 test('a friendly ship the room keeps at sea keeps its friendly mark on the compass', () => {
@@ -264,6 +319,7 @@ test("other players' ships wear their marks out of a fight, and none while the v
       waterWords: null,
       fight: null,
       sighted: null,
+      passage: { sailing: false, speed: 0 },
     }) as unknown as Sea;
   const players = [{ id: 2 }];
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], players, focus: [0, 0] };
@@ -281,7 +337,7 @@ test("in the Harbourmaster's hulk's fight the tracker keeps the quest; in any ot
   );
   const fight = {
     messages: () => [],
-    readout: () => ({ left: 1, men: 0 }),
+    readout: () => ({ left: 1, men: 0, load: 'round' as const }),
     captains: [],
     vessel: { ship: [0, 0, 0] },
     aimingNow: false,
@@ -304,5 +360,9 @@ test("in the Harbourmaster's hulk's fight the tracker keeps the quest; in any ot
   for (const hulk of [true, false])
     showSeaHud(hud as unknown as Hud, sea(hulk), shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.equal(shownTasks[0], lesson, 'the lesson in the hulk’s fight');
-  assert.deepEqual(shownTasks[1], seaFightQuest('Sea fight', 1, 0), 'a Tithe ship met meanwhile shows its own task');
+  assert.deepEqual(
+    shownTasks[1],
+    seaFightQuest('Sea fight', { left: 1, men: 0, load: 'round' }),
+    'a Tithe ship met meanwhile shows its own task',
+  );
 });

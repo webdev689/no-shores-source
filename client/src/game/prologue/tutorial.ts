@@ -97,7 +97,7 @@ const STEPS = {
   dodge: { text: 'Dodge a blow', asks: 'dodge' },
   fell: { text: 'Bring the boarder down' },
   takeBow: { text: 'Take up the bow' },
-  equipBow: { text: 'Equip it', keys: 'character' },
+  equipBow: { text: 'Equip it from the Ranged slot', keys: 'character' },
   draw: { text: 'Switch to the bow', keys: 'ranged' },
   loose: { text: 'Loose an arrow', keys: 'guard|swing' },
   sheathe: { text: 'Back to your sword', keys: 'melee' },
