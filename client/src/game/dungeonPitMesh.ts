@@ -11,7 +11,7 @@ import type { PropTable } from '../models/tables.ts';
 import { propModel } from '../models/props.ts';
 import { LEDGER_PROPS, PIT_DEEP_M, POST_ARM_M, POST_LAMP_M, type Pit, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { beam, digLantern, drawer, SOOT, standing, stone } from './dungeonDigShapes.ts';
-import { CANVAS, canvas } from './dungeonCanvas.ts';
+import { CANVAS, canvas, SLIP } from './dungeonCanvas.ts';
 
 type Point = readonly [number, number, number];
 type Picture = readonly [number, number];
@@ -85,15 +85,15 @@ function hollow(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): 
     [0, 0, 1],
     deep,
   );
-  // The ladder leans on the east or west wall by the slipped corner, its feet out from it on the bottom, its head at
-  // the kerb.
+  // The ladder leans on the east or west wall by the slipped corner, its feet out from it on the bottom.
   const [slipX, slipY] = found.slipped;
   const [wall, along] = [x + slipX * halfX, y + slipY * Math.max(0, halfY - LADDER_IN_M)];
-  const [footAt, headAt] = [wall - slipX * 0.75, wall - slipX * 0.12];
+  // Its head stands up past the kerb it leans on, as a ladder to climb out by does, up through the canvas's gap.
+  const [footAt, headAt, top] = [wall - slipX * 1.05, wall - slipX * (KERB_WIDE_M + 0.06), found.kerb + 0.6];
   for (const rail of [-0.22, 0.22])
-    beam(mesh, timber, [footAt, along + rail, deep], [headAt, along + rail, 0.35], 0.07, 0.07);
-  for (let rung = 1; rung < 11; rung++) {
-    const middle = lerp([footAt, along, deep], [headAt, along, 0.35], rung / 11);
+    beam(mesh, timber, [footAt, along + rail, deep], [headAt, along + rail, top], 0.07, 0.07);
+  for (let rung = 1; rung < 14; rung++) {
+    const middle = lerp([footAt, along, deep], [headAt, along, top], rung / 14);
     beam(mesh, timber, [middle[0], along - 0.22, middle[2]], [middle[0], along + 0.22, middle[2]], 0.05, 0.05);
   }
 }
@@ -136,19 +136,28 @@ function kerb(mesh: MeshBuilder, found: Pit, timber: Picture, rock: Picture): vo
 /** A thread of the cold light along the kerb's inner edge under the canvas, where it pours up out of the hollow: seen
  *  where the canvas stands off the kerb, and at the slipped corner. */
 function thread(mesh: MeshBuilder, found: Pit): void {
-  for (const [from, to, out] of sides(found, -KERB_WIDE_M - 0.02))
-    face(
-      mesh,
-      [COLOUR.hum, 0],
-      [
-        atHeight(from, found.kerb - 0.02),
-        atHeight(to, found.kerb - 0.02),
-        atHeight(to, found.kerb + 0.025),
-        atHeight(from, found.kerb + 0.025),
-      ],
-      out,
-      found.kerb + CANVAS.lift,
-    );
+  // None along the slipped corner, where the canvas is off the kerb: there the hollow's own light shows.
+  const [slipX, slipY] = found.slipped;
+  const corner = [found.at[0] + slipX * found.half[0], found.at[1] + slipY * found.half[1]] as const;
+  const open = (point: Point) =>
+    ((corner[0] - point[0]) * slipX + (corner[1] - point[1]) * slipY) / Math.SQRT2 < SLIP.fold + 0.2;
+  for (const [whole, end, out] of sides(found, -KERB_WIDE_M - 0.02))
+    for (let piece = 0; piece < 8; piece++) {
+      const [from, to] = [lerp(whole, end, piece / 8), lerp(whole, end, (piece + 1) / 8)];
+      if (open(lerp(from, to, 0.5))) continue;
+      face(
+        mesh,
+        [COLOUR.hum, 0],
+        [
+          atHeight(from, found.kerb - 0.02),
+          atHeight(to, found.kerb - 0.02),
+          atHeight(to, found.kerb + 0.025),
+          atHeight(from, found.kerb + 0.025),
+        ],
+        out,
+        found.kerb + CANVAS.lift,
+      );
+    }
 }
 
 /** Shear legs over the pit, a block hung from their head and its rope going down under the canvas. */

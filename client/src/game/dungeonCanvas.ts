@@ -40,9 +40,11 @@ function clothHeight(found: Pit, rise: number, east: number, south: number, shee
   // Drawn up over the frame down the middle, sagging from it to the kerb.
   const sag = Math.max(0, 1 - Math.abs(acrossY)) ** CANVAS.sag * Math.max(0, 1 - acrossX * acrossX * 0.85);
   // Lifted off the kerb at the edges here and there, waves of it, so it lies in some places and stands off in others.
-  const lifted = (along: number) => CANVAS.lift * Math.max(0, Math.sin(along * 9.1 + x) * 0.6 + 0.45);
-  const rim = Math.max(0, Math.abs(acrossY) - 0.9) * 10 * lifted(east * 3 + sheet);
-  const ends = Math.max(0, Math.abs(acrossX) - 0.92) * 12.5 * lifted(south * 3 + 1.7);
+  // Each eased in over the outer fifth, so the edge rolls up off the kerb.
+  const lifted = (along: number) => CANVAS.lift * Math.max(0, Math.sin(along * 4.3 + x) * 0.6 + 0.45);
+  const ramp = (across: number) => smooth((Math.abs(across) - 0.8) / 0.2);
+  const rim = ramp(acrossY) * lifted(atX);
+  const ends = ramp(acrossX) * lifted(atY + 1.7);
   let height = found.kerb + 0.03 + rim + ends + (rise - found.kerb) * sag;
   // The ropes' dents across it.
   for (const rope of ROPES.at) {
@@ -60,7 +62,7 @@ function clothHeight(found: Pit, rise: number, east: number, south: number, shee
     const share = Math.max(0, Math.min(1, ((atX - foot[0]) * legX + (atY - foot[1]) * legY) / (length * length)));
     const legUp = share * SHEAR_HEAD_M + 0.1;
     const apart = Math.hypot(atX - foot[0] - legX * share, atY - foot[1] - legY * share);
-    if (legUp < height + 0.45 && apart < 0.7) height = Math.max(height, legUp - apart * 0.8);
+    if (legUp < height + 0.45) height = Math.max(height, legUp + 0.04 - 1.8 * apart * apart);
   }
   // The middle sheet lies over the two beside it where they overlap.
   return height + (sheet === 1 ? 0.02 : 0);
@@ -149,9 +151,10 @@ function hem(
   let [outX, outY] = [alongY / length, -alongX / length];
   if ((from[0] - x) * outX + (from[1] - y) * outY < 0) [outX, outY] = [-outX, -outY];
   const hung = (top: Point, band: number): Point => {
-    const wave = top[0] * 3.7 + top[1] * 2.9;
-    const drop = CANVAS.hem[0] + CANVAS.hem[1] * (0.5 + 0.5 * Math.sin(wave * 1.9) * Math.cos(wave * 0.7));
-    const fold = (0.015 + 0.05 * Math.abs(Math.sin(wave * 2.3))) * Math.sin((band / 3) * Math.PI * 0.9);
+    // Along the edge in metres: the hem's length and its folds change over a hand or two, never vertex to vertex.
+    const wave = top[0] + top[1];
+    const drop = CANVAS.hem[0] + CANVAS.hem[1] * (0.5 + 0.5 * Math.sin(wave * 2.1) * Math.cos(wave * 0.9));
+    const fold = (0.015 + 0.05 * Math.abs(Math.sin(wave * 3.4))) * Math.sin((band / 3) * Math.PI * 0.9);
     const down = Math.max(0.03, top[2] - drop * (band / 3));
     return [top[0] + outX * (0.02 * band + fold), top[1] + outY * (0.02 * band + fold), down];
   };
@@ -206,3 +209,7 @@ export const normalOf = (first: Point, second: Point, third: Point): Point => {
   return [(cross[0] / length) * sign, (cross[1] / length) * sign, (cross[2] / length) * sign];
 };
 const lift = (point: Point, up: number): Point => [point[0], point[1], point[2] + up];
+const smooth = (share: number) => {
+  const clamped = Math.max(0, Math.min(1, share));
+  return clamped * clamped * (3 - 2 * clamped);
+};

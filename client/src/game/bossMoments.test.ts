@@ -288,3 +288,26 @@ test('the look frames him whole across the pit, every line to his helm, mace, sh
       );
   }
 });
+
+test("the look's eye is chosen once and held while he and the player move, only its aim following him", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
+  const { dig } = points(layout);
+  const moments = new BossMoments();
+  const story = storyAt('bailiff-hask');
+  const standAt = (boss: number, feet: number, now: number) =>
+    moments.frame({
+      layout,
+      story,
+      feet: [dig[0], dig[1] + feet, dig[2]],
+      foes: [{ id: 7, rank: BOSS_RANK, at: [dig[0] + boss, dig[1] - 3.5, dig[2]] }],
+      now,
+    });
+  standAt(0, 3.5, 1);
+  standAt(0, 3.5, 1.1);
+  const first = moments.shot(OWN, 1.1 + LOOK.ease);
+  standAt(0.8, 3.0, 1.2);
+  const later = moments.shot(OWN, 1.2 + LOOK.ease);
+  assert.deepEqual(later.eye, first.eye, 'the eye holds');
+  assert.notEqual(later.yaw, first.yaw, 'the aim follows him');
+});

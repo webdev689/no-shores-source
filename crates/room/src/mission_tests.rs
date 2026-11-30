@@ -388,3 +388,21 @@ fn hask_stands_facing_the_player_who_wakes_him_wherever_they_come_onto_the_floor
         assert!(off < 0.05, "he stands facing {} but the player is at {toward} from him", body.facing);
     }
 }
+
+#[test]
+fn hask_is_posted_at_the_pits_kerb_across_it_from_the_chambers_way_in() {
+    let room = run();
+    let laid = mission_laid(mission("mission-1").expect("the first mission")).expect("laid");
+    let pit = laid.pit.clone().expect("the dig's pit");
+    let [west, north, east, south] = pit.span;
+    let middle = [(west + east) / 2.0, (north + south) / 2.0];
+    let fight = room.mission().expect("a mission").fights.last().expect("his fight");
+    let (doorway, _, _) = fight.checkpoint.expect("the chamber's doorway");
+    let [x, y, _] = fight.spots[0];
+    let [room_west, room_north, room_east, room_south] = fight.span;
+    assert!((room_west..=room_east).contains(&x) && (room_north..=room_south).contains(&y), "in his own chamber");
+    let off = libm::hypot(x - x.clamp(west, east), y - y.clamp(north, south));
+    assert!(off > 0.3 && off < 1.6, "beside the kerb, {off} m off it");
+    let across = (x - middle[0]) * (doorway[0] - middle[0]) + (y - middle[1]) * (doorway[1] - middle[1]);
+    assert!(across < 0.0, "across the pit from the way in: at ({x}, {y}), the doorway {doorway:?}");
+}

@@ -69,7 +69,9 @@ export class BossMoments {
   private look: { readonly boss: number; readonly from: number; until: number } | null = null;
   private readonly called = new Set<number>();
   private barked = -Infinity;
-  private shown: { readonly boss: Point3; readonly feet: Point3 } | null = null;
+  /** Where the look stands him and the player, and its eye once chosen, kept for the whole look so the view never
+   *  jumps as either moves and the legs' clearances are worked out once. */
+  private shown: { readonly boss: Point3; readonly feet: Point3; eye?: Point3 } | null = null;
 
   /** The scenes the boss's moments bring on this frame, in order. */
   frame(here: BossHere): string[] {
@@ -110,7 +112,7 @@ export class BossMoments {
     const looked = this.look && foes.find((foe) => foe.id === this.look?.boss);
     if (this.look && looked) {
       // Under reduced motion the framing holds still where it was first cut to: it never drifts after him.
-      if (!this.shown || !motionReduced()) this.shown = { boss: looked.at, feet: here.feet };
+      if (!this.shown || !motionReduced()) this.shown = { boss: looked.at, feet: here.feet, eye: this.shown?.eye };
       // He comes on: the view is the player's again at once, easing back.
       const near = Math.hypot(looked.at[0] - here.feet[0], looked.at[1] - here.feet[1]) < LOOK.near;
       if (near && here.now > this.look.from + LOOK.ease) this.look.until = Math.min(this.look.until, here.now);
@@ -128,7 +130,9 @@ export class BossMoments {
     const share = motionReduced()
       ? Number(now >= look.from && now <= look.until)
       : smooth((now - look.from) / LOOK.ease) * (1 - smooth((now - look.until) / LOOK.ease));
-    return share > 0 ? panShot(own, acrossThePit(own, layout, shown.boss, shown.feet), share) : own;
+    if (share <= 0) return own;
+    shown.eye ??= acrossThePit(own, layout, shown.boss, shown.feet).eye;
+    return panShot(own, { ...own, eye: shown.eye, ...lookAt(shown.eye, chestOf(shown.boss)) }, share);
   }
 
   /** How a moment's scene takes its turn among the scenes waiting (`Quests.moment`): his waking ahead of them all,
@@ -255,14 +259,19 @@ export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, fee
   const tries = Array.from({ length: 63 }, (_unused, nth) => (nth % 2 ? 1 : -1) * Math.ceil(nth / 2) * 0.1).flatMap(
     (turn) => [eyeAt(turn, LOOK.up), eyeAt(turn, LOOK.up - 0.35)],
   );
-  const fair = tries.filter(across);
-  const eye =
-    fair.find((each) => clear(each) > LOOK.clear) ??
-    fair.reduce<Point3 | null>((best, each) => (!best || clear(each) > clear(best) ? each : best), null) ??
-    eyeAt(0, LOOK.up);
-  const { yaw, pitch } = lookAt(eye, [boss[0], boss[1], boss[2] + 1.25]);
+  // The first clear enough, else the clearest: each scored once, stopping at the first that passes.
+  let [eye, most] = [eyeAt(0, LOOK.up), -Infinity];
+  for (const each of tries.filter(across)) {
+    const clearance = clear(each);
+    if (clearance > most) [eye, most] = [each, clearance];
+    if (clearance > LOOK.clear) break;
+  }
+  const { yaw, pitch } = lookAt(eye, chestOf(boss));
   return { ...own, eye, yaw, pitch };
 }
+
+/** Where the look aims on him: his chest, so his helm and his feet are both framed. */
+const chestOf = (boss: Point3): Point3 => [boss[0], boss[1], boss[2] + 1.25];
 
 /** How near two segments pass, sampled along each: enough to keep a sight line off a leg's width. */
 function apart(oneFrom: Point3, oneTo: Point3, twoFrom: Point3, twoTo: Point3): number {

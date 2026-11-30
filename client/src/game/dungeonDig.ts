@@ -92,8 +92,10 @@ export interface DigStorey {
 export interface Dig {
   readonly storeys: readonly DigStorey[];
   readonly cold: ReadonlySet<number>;
-  /** Each lantern's light, every height absolute: under its set's cap, or on the ledgers' post. */
+  /** Each set's lantern's light, under its cap, every height absolute. */
   readonly lamps: readonly Point[];
+  /** The lantern's light on the ledgers' post by the pit, absolute; none without a pit. */
+  readonly ledgersLamp: Point | null;
   /** Where the pit's hum stands, under its canvas, absolute: what the ear hears and the look frames. */
   readonly hum: Point | null;
   /** The pit's cold lights seeping from under its canvas (`seepsOf`), absolute. */
@@ -157,10 +159,10 @@ export function digOf(layout: DungeonLayout): Dig | null {
   );
   const pitStorey = storeys.find((each) => each.pit);
   const pit = pitStorey?.pit;
-  if (pit && pitStorey) lamps.push([pit.post[0], pit.post[1], pitStorey.floor + POST_LAMP_M]);
   const hum: Point | null = pit && pitStorey ? [pit.at[0], pit.at[1], pitStorey.floor + 0.3] : null;
   const seeps = pit && pitStorey ? seepsOf(pit, pitStorey.floor) : [];
-  const dig = { storeys, cold: coldOf(layout), lamps, hum, seeps };
+  const ledgersLamp: Point | null = pit && pitStorey ? [pit.post[0], pit.post[1], pitStorey.floor + POST_LAMP_M] : null;
+  const dig = { storeys, cold: coldOf(layout), lamps, ledgersLamp, hum, seeps };
   digs.set(layout, dig);
   return dig;
 }

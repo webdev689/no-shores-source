@@ -40,7 +40,7 @@ export const LIGHT_KINDS = {
   daylight: { colour: [1.1, 1.2, 1.35], reach: 14, flicker: 0 },
   water: { colour: [0.22, 0.55, 0.6], reach: 5, flicker: 0, breath: 0.25, gleams: false },
   rune: { colour: [0.85, 0.4, 1.4], reach: 6, flicker: 0, breath: 1 },
-  hum: { colour: [1.2, 1.75, 2.8], reach: 6.5, flicker: 0, breath: 1 },
+  hum: { colour: [0.13, 0.42, 1.25], reach: 4, flicker: 0, breath: 1 },
 } as const satisfies Record<string, Burning>;
 
 /** A cold torch: no light and no reach. */
@@ -65,6 +65,9 @@ export const GLOW_KINDS: readonly Burning[] = [
   LIGHT_KINDS.rune,
 ];
 
+/** The lantern on the post by the dig's ledgers: a lantern's light, reaching less far. */
+const LEDGERS_LANTERN: Burning = { ...LIGHT_KINDS.lantern, reach: 5 };
+
 /** The faint light everywhere, by style: the crypt's cold grey-blue, the halls' plain grey, the cells' sickly green,
  *  the sanctum's pale gold, the caverns' deep teal, the mines' dusty brown, the chalk's pale cream and the barrow's
  *  grey-green. */
@@ -85,7 +88,7 @@ export const DIG_MOOD: Colour = [0.075, 0.07, 0.065];
 
 /** The faint light everywhere in a look of `layout`: its style's mood, the dig's own in a story mission's mines. */
 export function moodOf(layout: Pick<DungeonLayout, 'mission'>, style: StyleKey): Colour {
-  return layout.mission && style === 'mines' ? DIG_MOOD : MOODS[style];
+  return layout.mission?.pit && style === 'mines' ? DIG_MOOD : MOODS[style];
 }
 
 /** Set in a cell's word for rock, over its look; and from JOINS_SHIFT the bits of the joins the cell lies in
@@ -202,6 +205,9 @@ function digLights(
   if (!dig) return [];
   const lit = [
     ...dig.lamps.map((lamp) => ({ at: lamp, burning: LIGHT_KINDS.lantern })),
+    // The ledgers' lantern by the pit reaches less far, so the chamber's floor away from the pit stays dark and the
+    // pit's cold light is the strongest there.
+    ...(dig.ledgersLamp ? [{ at: dig.ledgersLamp, burning: LEDGERS_LANTERN }] : []),
     ...dig.seeps.map((seep) => ({ at: seep, burning: LIGHT_KINDS.hum })),
   ];
   return lit.map(({ at, burning }, index) => ({ at, number: first + index, burning, ...space(at, burning) }));

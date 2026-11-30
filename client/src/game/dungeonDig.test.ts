@@ -50,7 +50,7 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   const blocks = layout.mission?.squares.length ?? 0;
   const lamps = Array.from({ length: blocks }, () => 0);
   // The ledgers' post's lantern stands at the dig; count the sets' lanterns alone.
-  for (const lamp of dig.lamps.slice(0, -1)) lamps[blockAt(layout, lamp)]! += 1;
+  for (const lamp of dig.lamps) lamps[blockAt(layout, lamp)]! += 1;
   const sets = Array.from({ length: blocks }, () => 0);
   for (const storey of dig.storeys)
     for (const set of storey.sets) sets[blockAt(layout, [...set.at, storey.floor])]! += 1;
@@ -79,7 +79,11 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.ok(deep[0]! / Math.max(1, deep[1]!) > 0.3, `cold deep down: ${JSON.stringify(coldIn)}`);
   const lit = burningOf(layout);
   const first = layout.torches.length + layout.fixtures.length + layout.glows.length;
-  assert.equal(lit.length, first + dig.lamps.length + 9, "each lantern and the pit's nine cold lights burn");
+  assert.equal(
+    lit.length,
+    first + dig.lamps.length + 10,
+    "each lantern, the ledgers' and the pit's nine cold lights burn",
+  );
   assert.deepEqual(
     lit.slice(first).map((light) => light.number),
     lit.slice(first).map((_light, index) => first + index),
