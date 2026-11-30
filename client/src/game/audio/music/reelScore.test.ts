@@ -31,18 +31,8 @@ const tuneKeys = (bars: typeof WHOLE) => bars.flat().flatMap(([note]) => (note =
 const span = (nth: number) => PLAN.plates[nth] ?? { open: 0, close: 0 };
 /** A plate's own stretch, past both its bleeds. */
 const own = (nth: number) => ({ from: span(nth).open + SCORE_BLEED_S, to: span(nth).close - SCORE_BLEED_S });
-/** Each picture's lead, by its track's instrument. */
-const LEAD: Readonly<Record<string, string>> = {
-  expanse: 'cello',
-  coast: 'horn',
-  burned: 'horn',
-  changed: 'cello',
-  charts: 'cello',
-  tithe: 'horn',
-  ledger: 'cello',
-  ports: 'horn',
-  overlook: 'horn',
-};
+/** Every picture's lead: the choir. */
+const LEAD = 'choir';
 
 test('every picture of the introduction has a section of its own, played once and never looped', () => {
   for (const picture of [...PICTURES, 'orders']) assert.ok(SCORED_PICTURES.has(picture), picture);
@@ -82,7 +72,7 @@ test("each plate's section is laid over its plate alone, from its bleed in to it
 test('each section is written out: a lead from D3 up that swells into the bleed, voices under it, a bass that moves', () => {
   PICTURES.forEach((picture, nth) => {
     const { from, to } = own(nth);
-    const lead = onCue(LEAD[picture] ?? '', from, to);
+    const lead = onCue(LEAD, from, to);
     assert.ok(lead.length >= 4, `${picture}: a lead line`);
     assert.ok(
       lead.every((note) => note.note >= midiNote('D3')),
@@ -111,9 +101,9 @@ test('nothing sustained rings high: a held note over A4 is only a struck one, th
     }
 });
 
-test("the harp and the bass keep to the chords: each harp string and bass note is a tone of the organ's or the choir's chord sounding as it is struck", () => {
+test("the harp and the bass keep to the chords: each harp string and bass note is a tone of the organ's chord sounding as it is struck", () => {
   const cue = (name: string) => song.tracks.find((track) => track.synth === name)?.channel;
-  const harmony = new Set([cue('organ'), cue('choir')]);
+  const harmony = new Set([cue('organ')]);
   const struck = new Set([cue('harp'), cue('bass')]);
   for (const [each, plan, pictures] of [
     [song, PLAN, ['expanse', 'coast', 'charts', 'ports', 'overlook']],
@@ -139,10 +129,10 @@ test("the harp and the bass keep to the chords: each harp string and bass note i
     });
 });
 
-test('the chart is still and the theme is told: no beat, the cello telling its head, D, A, B flat, A', () => {
+test('the chart is still and the theme is told: no beat, the choir telling its head, D, A, B flat, A', () => {
   assert.equal(drums(own(0).from, own(0).to).length, 0, 'no beat at the chart');
-  const cello = onCue('cello', span(0).open, span(0).close).map((note) => note.note % 12);
-  assert.deepEqual(cello.slice(0, 4), [2, 9, 10, 9]);
+  const choir = onCue('choir', span(0).open, span(0).close).map((note) => note.note % 12);
+  assert.deepEqual(choir.slice(0, 4), [2, 9, 10, 9]);
   assert.equal(drums(own(4).from, own(4).to).length, 0, "no beat at Saltmere's chart");
 });
 
@@ -172,55 +162,80 @@ test('the fire is driven: war drums under the strings hammering D against E flat
   );
 });
 
-test("the Tithe's motif is cold and measured on the horn over a march, and the ledger keeps it in a ticking pulse a second apart", () => {
+test("the Tithe's motif is chanted by the choir over a march, and the ledger keeps a ticking pulse a second apart", () => {
   const motif = tuneKeys(TITHE_MOTIF);
-  const horn = onCue('horn', span(5).open, span(5).close).map((note) => note.note);
-  assert.deepEqual(horn.slice(0, motif.length), motif);
+  const chant = onCue('choir', own(5).from, span(5).close).map((note) => note.note);
+  assert.deepEqual(chant.slice(0, motif.length), motif);
   assert.ok(drums(own(5).from, own(5).to).length >= 6, 'the Tithe keeps step');
   const ledger = own(6);
   const ticks = drums(ledger.from, ledger.to).map((note) => seconds(note.tick));
   assert.ok(ticks.length >= 2);
   for (let i = 1; i < ticks.length; i++)
     assert.ok(Math.abs((ticks[i] ?? 0) - (ticks[i - 1] ?? 0) - 1) < 0.01, 'a tick a second');
-  const cello = onCue('cello', span(6).open, span(6).close).map((note) => note.note);
-  assert.deepEqual(cello.slice(0, 3), motif.slice(0, 3), 'the motif kept on the cello');
+  const count = onCue('choir', own(6).from, span(6).close).map((note) => note.note);
+  assert.deepEqual(count.slice(0, 3), [motif[0], motif[2], motif[0]], "the motif's turn, D, E flat, D, on the choir");
 });
 
-test('the two ports are grand and far, the choir wide; Overlook is the one warm resolution, the theme whole and raised, landing home as the last fall begins', () => {
-  const choir = onCue('choir', span(7).open, span(7).close);
-  assert.ok(new Set(choir.map((note) => seconds(note.tick).toFixed(1))).size >= 4, 'its chords move');
-  const theme = onCue('cello', span(7).open, own(7).to);
-  assert.ok(
-    Math.max(...choir.map((note) => note.velocity)) < Math.min(...theme.map((note) => note.velocity)),
-    'far: the choir under the theme',
+test('no horn anywhere, and no tune told twice: each picture its own line on the choir', () => {
+  assert.equal(onCue('horn').length, 0, 'no horn');
+  assert.equal(onCue('horn', 0, Infinity, orders).length, 0, 'none at the orders');
+  const lines = PICTURES.map((unused, nth) =>
+    onCue('choir', own(nth).from, own(nth).to)
+      .slice(0, 5)
+      .map((note) => note.note)
+      .join(' '),
   );
-  const horn = onCue('horn', span(8).open, PLAN.end);
+  assert.equal(new Set(lines).size, lines.length, `each picture's line its own: ${lines.join(' / ')}`);
+});
+
+test('the two ports are grand and far, the high voices under the hymn; Overlook is the one warm resolution, the theme whole and raised on the choir, landing home as the last fall begins', () => {
+  const hymn = onCue('choir', span(7).open, own(7).to);
+  const high = onCue('high', span(7).open, span(7).close);
+  assert.ok(new Set(high.map((note) => seconds(note.tick).toFixed(1))).size >= 4, 'its chords move');
+  assert.ok(
+    Math.max(...high.map((note) => note.velocity)) < Math.min(...hymn.map((note) => note.velocity)),
+    'far: the high voices under the hymn',
+  );
+  const raised = onCue('choir', span(8).open, PLAN.end);
   assert.deepEqual(
-    horn.map((note) => note.note),
+    raised.map((note) => note.note),
     tuneKeys(WHOLE),
     'the theme whole, raised to D major',
   );
-  const home = horn.at(-1);
+  const home = raised.at(-1);
   assert.ok(home && Math.abs(seconds(home.tick) - PLAN.fall) < 0.02, 'home on D as the last fall begins');
-  const raised = song.notes.filter((note) => seconds(note.tick) >= span(8).open);
+  const after = song.notes.filter((note) => seconds(note.tick) >= span(8).open);
   assert.ok(
-    raised.every((note) => note.channel === DRUMS || ![3, 5, 10].includes(note.note % 12)),
+    after.every((note) => note.channel === DRUMS || ![3, 5, 10].includes(note.note % 12)),
     'no minor colour',
   );
   const [first, second] = tuneKeys(WHOLE);
-  const before = onCue('horn', 0, span(8).open).map((note) => note.note);
+  const before = onCue('choir', 0, span(8).open).map((note) => note.note);
   assert.ok(
     !before.some((note, nth) => note === first && before[nth + 1] === second),
     'the theme raised only over Overlook',
   );
 });
 
-test("Thule's orders: still and grave, the Tithe's motif on the cello slow over a bass that falls, voices under it", () => {
+test('the choir breathes with the teller: softer where a note begins under a line, fuller in the breath between', () => {
+  const told = { ...PLAN, lines: [{ start: 3, end: 6 }] };
+  const breathing = reelScore(told);
+  const sung = (heard: Song, from: number, to: number) => onCue('choir', from, to, heard).map((note) => note.velocity);
+  const [under, plain] = [sung(breathing, 3, 6), sung(song, 3, 6)];
+  assert.ok(
+    under.length > 0 && under.every((loud, nth) => loud < (plain[nth] ?? 0)),
+    `under the line: ${under} < ${plain}`,
+  );
+  const [between, still] = [sung(breathing, 6.1, 9), sung(song, 6.1, 9)];
+  assert.ok(between.length > 0 && between.every((loud, nth) => loud > (still[nth] ?? 0)), 'fuller between');
+});
+
+test("Thule's orders: still and grave, the Tithe's motif sung slow over a bass that falls, voices under it", () => {
   const [from, to] = [ORDERS.plates[0]?.open ?? 0, ORDERS.fall];
   assert.equal(drums(from, to, orders).length, 0, 'no beat');
-  const cello = onCue('cello', from, to, orders);
-  assert.deepEqual(cello.map((note) => note.note).slice(0, 4), tuneKeys(TITHE_MOTIF).slice(0, 4));
-  assert.ok((cello.at(-1)?.velocity ?? 0) > (cello[0]?.velocity ?? 0), 'swelling');
+  const choir = onCue('choir', from, to, orders);
+  assert.deepEqual(choir.map((note) => note.note).slice(0, 4), tuneKeys(TITHE_MOTIF).slice(0, 4));
+  assert.ok((choir.at(-1)?.velocity ?? 0) > (choir[0]?.velocity ?? 0), 'swelling');
   const bass = onCue('bass', from, ORDERS.end, orders).map((note) => note.note);
   assert.ok(new Set(bass).size >= 3 && (bass.at(-1) ?? 99) < (bass[0] ?? 0), 'a bass that falls');
   assert.ok(new Set(orders.notes.map((note) => note.channel)).size >= 5, 'voices under it');

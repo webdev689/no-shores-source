@@ -398,46 +398,50 @@ on, and the sky over it.
 
 - **The introduction's score** (`reelScore.ts`; [[Mission 1 as Claude Builds It]], "The introduction"), in the manner
   of Darkest Dungeon's soundtrack, never its melodies: gothic and orchestral, grave and driven, never cheerful. Played
-  once on the Drowned Vale's band, the synthesiser's own instruments, and two tracks of the reel's own on them, a harp
-  plucked short like a harpsichord and a second cello for the strings' inner voice, their notes made ahead from the
-  fade into the reel on, as the director makes the Vale's. Every section
-  has a lead from D3 up (the cello in its middle register, the horn, or both as one), an inner voice or counter-line
-  under it, a bass that moves, and the choir, the organ and the harp voiced in the middle, so most of its weight sits
-  where a phone or laptop speaker plays it; nothing over A4 is held past a second but a struck note of the harp,
-  the bells or the spiccato strings. The lead swells into each bleed. It is laid against the reel's own times,
-  a beat a second, so a note's beat is its second in the reel: each plate's picture has a section, its held notes from
-  the moment its plate begins to bleed in to the moment it has bled away, its lines once the plate has come and none
-  begun once it begins to go, so each section hands over to the next under the bleed and none is cut. The chart:
-  still, the cello telling the theme's head (D, A, B flat, A) and on over D minor walking down to the dominant, the
-  strings under it, the choir humming, the harp rolling each chord, a far bell, a timpani at the turn. The harbour:
-  warmer and at work, F major over a walking bass, the harp picking a steady line, the horn and the cello answering the
-  theme as one, the strings under them, a frame drum keeping time, turning to A as the fire comes. The burning port:
-  driven, the spiccato strings hammering D against E flat in sixteenths, the taiko, the frame drum and the timpani at
-  war, the horn's and the cello's call on the theme over the choir's harsh chords, a boom as it comes and as it goes.
-  The changed ruin: no beat at all, the harmony gone wrong (D minor turning to D, E flat, A flat, then a diminished
-  chord), the bass falling by half steps, the glass's E flat and the high voices' G sharp held over the cello's lament,
-  the strings sinking. Saltmere's chart: still again, the theme's answer on the cello over B flat, G minor, F and D
-  minor, the harp picking, the strings answering. The Grey Tithe: its own motif, cold and measured (D, D, E flat, D, C,
-  D from D4), on the horn and then the cello with it, the bass marching on the beat, a timpani each bar, the frame
-  drum and a low taiko keeping step, the choir's open fifth, one bell, the spiccato strings as it nears. The ledger: the
-  motif kept on the cello over a clock of two woods a second apart, the harp and the plucked strings counting between
-  the ticks, the bass stepping. The two ports: grand and far, a slow procession, the choir's wide chords moving (B flat,
-  F, G minor, A) over a climbing bass, the high voices over them, the theme soft on the horn and the cello, the harp
+  once on the Drowned Vale's band, the synthesiser's own instruments, with two tracks of the reel's own on them, a harp
+  plucked short like a harpsichord and a second cello for the strings, through the fights' press (`PRESS`), so it has a
+  fight's weight; its notes are made ahead from the fade into the reel on, as the director makes the Vale's. The choir
+  carries every picture's melody, a line of its own each time, never one tune told twice and no horn at all: each bar
+  of it rising to its middle and easing off, the whole swelling into the bleed, and each note softer where it begins
+  under one of the teller's lines and fuller in the breath between (`sing`). Under it a drone holds the root and fifth,
+  the organ, the strings and the high voices the harmony, a bass moves, the harp plucks, and war drums come where the
+  picture fights; most of its weight sits where a phone or laptop speaker plays it, and nothing over A4 is held past a
+  second but a struck note of the harp, the bells or the spiccato strings. It is laid against the reel's own times, a
+  beat a second: each plate's picture has a section, its held notes from the moment its plate begins to bleed in to
+  the moment it has bled away, its lines once the plate has come and none begun once it begins to go, so each hands over
+  to the next under the bleed. The chart: still, the choir telling the theme's head low and slow (D, A, B flat, A) over
+  D minor walking down to the dominant, the strings and the high voices held, the harp rolling each chord, a far bell, a
+  timpani at the turn. The harbour: warmer and at work, the choir's own line in F over a walking bass, the harp picking
+  a steady line, a frame drum keeping time, turning to A as the fire comes. The burning port: driven, the choir crying
+  its line over the spiccato strings hammering D against E flat in sixteenths (softer under the teller, as the choir
+  is), the taiko, the frame drum and the timpani at war, the high voices' open fifth, a boom as it comes and as it goes.
+  The changed ruin: no beat at all, the choir's lament over the harmony gone wrong (D minor turning to D, E flat, A
+  flat, then a diminished chord), the bass falling by half steps, the glass's E flat and the high voices' G sharp held,
+  the strings sinking. Saltmere's chart: still again, the choir's answer over B flat, G minor, F and D minor, the harp
+  picking. The Grey Tithe: the choir chanting its motif in unison, cold and measured (D, D, E flat, D, C, D from D4,
+  then on down to D), the bass marching on the beat, a timpani each bar, the frame drum and a low taiko keeping step,
+  the organ's open fifth, one bell, the spiccato strings as it nears. The ledger: the choir counting down from the
+  motif's turn (D, E flat, D) over a clock of two woods a second apart, the harp and the plucked strings counting
+  between the ticks, the bass stepping. The two ports: grand and far, a slow procession, the choir's hymn with the
+  chords moving a bar of it each (B flat, F, G minor, A) over a climbing bass, the high voices far over, the harp
   rolling each chord, a timpani on each swelling into Overlook. Overlook: the one warm resolution, the theme whole and
-  raised to D major on the horn with the cello an octave under it, the organ's, the choir's and the bass's chords moving
-  with it, the harp picking, its pace set so it lands home on D as the last fall into the black begins, the choir's D
-  major chord ringing on. Thule's orders, a reel of one plate (in the dig, and again as Kerra reads them): still and
-  grave, the Tithe's motif on the cello slow over D minor going wrong, the bass falling to the dominant, the strings
-  sinking, the harp's slow picking, the ruin's glass low and soft, one bell, a timpani's tread, the fifth left open. A
-  score whose music bus is asleep as the first plate shows (no sound yet woken, or the music's volume at nothing) is
-  begun as soon as the bus answers, in the plates' own time. Its level (`musicLevelAt`): rising from the black over the
-  first plate's 2.5 s rise; falling about 4 dB under each of the teller's lines from just before its first letter to
-  its last, rising again over a second after it; each section lifted (`SECTION_LIFT_DB`, from -8 to +3.5 dB) so that
-  between the lines it stands level with its plate's sounds, the burning port and Overlook some 3 to 4 dB over them;
-  from the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). A song begun where it already
-  stands, or a page that stalled past its window, sounds a note still ringing there on from that moment for what is left
-  of it (`SongPlayer.pump`), so a held chord is never lost. A skip falls to nothing over 1.2 s, through the fade to
-  black and the black, never cut; a reel stopped falls in a tenth of a second.
+  raised to D major on the choir, the organ's, the strings', the high voices' and the bass's chords moving with it, the
+  harp picking, its pace set so it lands home on D as the last fall into the black begins, the D major chord ringing on.
+  Thule's orders, a reel of one plate (in the dig, and again as Kerra reads them): still and grave, the Tithe's motif
+  sung slow and soft over D minor going wrong, the bass falling to the dominant, the strings sinking, the harp's slow
+  picking, the ruin's glass low, one bell, a timpani's tread, the fifth left open. A score whose music bus is asleep as
+  the first plate shows is begun as soon as the bus answers, in the plates' own time. Its level (`musicLevelAt`): rising
+  from the black over the first plate's 2.5 s rise; falling about 4 dB under each of the teller's lines from just before
+  its first letter to its last, rising again over a second after it; each section set after the press
+  (`SECTION_LIFT_DB`, -16 to -23.5 dB) so that between the lines it stands about 2 dB over her voice, the still chart
+  and ledger a decibel under that, the Tithe and the ports a decibel over, the burning port and Overlook 2 dB over; from
+  the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). Measured as the player hears it
+  (`tools/reelFilm.mjs`, the score and the sounds each recorded alone): the score -36.2 dBFS whole, -36 to -33 between
+  the lines against her voice's -37, and under each line her voice 1.4 to 5 dB over the score in the speech band (300 Hz
+  to 4 kHz), 3.5 on average. A song begun where it already stands, or a page that stalled past its window, sounds a note
+  still ringing there on from that moment for what is left of it (`SongPlayer.pump`), so a held chord is never lost. A
+  skip falls to nothing over 1.2 s, through the fade to black and the black, never cut; a reel stopped falls in a tenth
+  of a second.
 - **The Drowned Vale** (`valeParts.ts`, `valeTakes.ts`, `valeScore.ts`, `valeBosses.ts`, `valeCalm.ts`;
   [[The Drowned Vale as Claude Builds It]], "Its music"). One theme for the whole raid in D Phrygian, low (D, E
   flat, F, G and home; then up to B flat and down through the mode), carried by the choir and the organ, its second
@@ -516,10 +520,9 @@ peaks -3.3 to -3.9; the calm pieces -20.8 to -22.1, peaks -5.7 to -8.4.
   ms. Measured with nothing made ahead, a song's first wake took up to 91 ms there, its waves and noise made then;
   the game makes them ahead once the Vale's scores are built (`Director.warm`), which no measure covers. Past a song's
   first half second, a wake passed 10 ms 13 times in all the renders, the most 37 ms.
-- **The introduction's score has not been heard on the synthesiser's instruments**, by the owner or by Claude, nor
-  measured on them: its sections' lifts (`SECTION_LIFT_DB`) were set on the recorded band the Vale played before, so
-  each section may now sit some decibels apart from its plate's sounds. The score follows the reel by the frames'
-  clock, so a page that stalls for long may put a section's notes a stall behind its plate.
+- **The introduction's score has not been heard**, by the owner or by Claude: it is measured, not listened to. The
+  score follows the reel by the frames' clock, so a page that stalls for long may put a section's notes a stall behind
+  its plate.
 - A score whose music bus wakes late (the music's volume raised mid-reel) comes in where the plates stand, its notes
   before that passed over and any held note begun before it unheard until its next.
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some

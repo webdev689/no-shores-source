@@ -97,7 +97,7 @@ test('it resolves into the black: whole until the last fall, nothing once the bl
     assert.ok(level <= last + 1e-9, 'falling all the way');
     last = level;
   }
-  assert.ok(musicLevelAt(plan, plan.end) > 0.05, 'still heard as the black is reached');
+  assert.ok(musicLevelAt(plan, plan.end) > 0.05 * lifted, 'still heard as the black is reached');
   assert.equal(musicLevelAt(plan, plan.end + BLACK_OUT_S), 0);
 });
 

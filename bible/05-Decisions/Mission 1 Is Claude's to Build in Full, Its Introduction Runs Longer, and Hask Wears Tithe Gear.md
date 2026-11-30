@@ -70,6 +70,17 @@ sand), the owner answered:
 
 > "Yes, the constant hiss"
 
+Then, of the introduction's music:
+
+> "Can you drastically improve the the cutscene music? It doesnt match the fidelity of the other music we have in the
+> game. I dont like the repetitive horn/violen either"
+
+Asked what should carry the music through the pictures once the horn and the violin-like cello stop repeating one
+tune (mostly mood with the tune heard once, a piano and harp, the choir, or a different lead each picture), the owner
+chose:
+
+> "The choir"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -86,5 +97,7 @@ sand), the owner answered:
 - **The introduction's narration is lower, and its music is heard under the whole telling.**
 - **The introduction's music is detailed, in the manner of Darkest Dungeon's soundtrack**, and clearly heard.
 - **The constant hiss under its pictures is pulled well down**, under the music.
+- **The introduction's music is drastically improved**, to the fidelity of the game's other music.
+- **No horn or violin repeats a tune through it: the choir carries the music through the pictures.**
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.
