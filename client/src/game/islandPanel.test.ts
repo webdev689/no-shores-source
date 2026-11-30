@@ -433,32 +433,19 @@ function within(laid: Laid, id: string): boolean {
   return false;
 }
 
-test("the Playlist's crests stand clear of the glyphs at its tile's head, at every size a tile is laid", () => {
-  for (const [width, height] of [
-    [1280, 720],
-    [1600, 900],
-    [1920, 1080],
-    [1024, 640],
-  ] as const) {
-    const panel = panelOf(FACTS);
-    const { ui, step } = fakeInterface(width, height);
-    const acts = { choose: () => undefined, act: () => undefined, back: () => undefined };
-    step(() => islandPanelNode(ui, panel, null, null, acts));
-    const playlist = ui.laid.find((each) => each.node.id?.endsWith('-playlist') && each.node.id.startsWith('island:'));
-    assert.ok(playlist, 'a Playlist tile');
-    const inTile = ui.laid.filter((each) => within(each, playlist.node.id ?? ''));
-    const crests = inTile.filter((each) => each.node.picture?.key.startsWith('island crest'));
-    const glyphs = inTile.filter((each) => each.node.picture?.key.startsWith('journal icon'));
-    assert.equal(crests.length, 4, `${width} by ${height}: four crests`);
-    assert.ok(glyphs.length > 0);
-    const meet = (one: Laid, other: Laid) =>
-      one.box.x < other.box.x + other.box.width &&
-      other.box.x < one.box.x + one.box.width &&
-      one.box.y < other.box.y + other.box.height &&
-      other.box.y < one.box.y + one.box.height;
-    for (const crest of crests)
-      assert.ok(!glyphs.some((glyph) => meet(crest, glyph)), `${width} by ${height}: ${crest.node.picture?.key}`);
+test("each place's tile is its kind's emblem on its tier's ground, the island's own its chart", () => {
+  const { ui } = clicked('island:island', DEPTHS[0] ?? null, { ...FACTS, gates: OPEN });
+  const sceneOf = (id: string) => ui.laid.find((each) => each.node.id === `island:${id}`)?.node.picture?.key ?? '';
+  const emblems = { social: 'port', playlist: 'playlist', patrol: 'patrol', dungeon: 'elite', depths: 'dungeon' };
+  const entries = entriesOf(panelOf({ ...FACTS, gates: OPEN }));
+  assert.deepEqual([...new Set(entries.map((entry) => entry.kind))].sort(), Object.keys(emblems).sort());
+  for (const entry of entries) {
+    const tier = entry.tier ?? (entry.abyss === true ? 2 : '-');
+    const emblem = emblems[entry.kind as keyof typeof emblems];
+    assert.ok(sceneOf(entry.id).startsWith(`island scene emblem ${emblem} ${tier} ${entry.id} `), entry.id);
   }
+  assert.match(sceneOf('island'), /^island scene island /, 'the island charted');
+  assert.ok(!ui.laid.some((each) => each.node.picture?.key.startsWith('island crest')), 'no crest over any tile');
 });
 
 test('each tile stands in a carved frame, in its tier’s tone where it is met at one, lit brighter', () => {
