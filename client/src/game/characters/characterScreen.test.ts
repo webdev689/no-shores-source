@@ -20,7 +20,12 @@ import { SlotFigures } from './slotFigures.ts';
 import { TEST_BACK, launchId } from './testRoomNodes.ts';
 import type { TestEntry } from './testRuns.ts';
 
-const LOOK = { body: 'female', race: 'human', tone: 0.4, hair: { style: 'braid', colour: 'red' } };
+const LOOK = {
+  body: 'female',
+  race: 'human',
+  tone: 0.4,
+  hair: { style: 'braid', colour: 'red', beard: null, brows: 'thin' },
+};
 const SHOWN = { level: 27, defense: 310, attack: 200, emblem: 'tidewatch', worn: [], prestige: 85 };
 
 const slotAt = (slot: number, more: Partial<Slot> = {}): Slot => ({

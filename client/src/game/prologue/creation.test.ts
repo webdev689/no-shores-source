@@ -67,8 +67,18 @@ function drawn() {
   const { ui, step } = fakeInterface();
   const frame = (events: Parameters<typeof step>[1] = []) => step(() => stack.node(ui), events);
   const laid = () => laidOf(stack.node(ui));
+  /** Whether `id` lies whole in sight: within the window's scrolled body, where it has one. */
+  const inSight = (id: string) => {
+    const [box, body] = [ui.boxOf(id), ui.boxOf('creation-body')];
+    return !!box && (!body || (box.y >= body.y && box.y + box.height <= body.y + body.height));
+  };
   const press = (id: string) => {
     frame();
+    // A press below the body's fold is scrolled to first, as a player's wheel would.
+    for (let turns = 0; turns < 20 && !inSight(id); turns++) {
+      const [body, box] = [ui.boxOf('creation-body'), ui.boxOf(id)];
+      if (body && box) frame([{ kind: 'wheel', x: body.x + 5, y: body.y + 5, dy: box.y < body.y ? -60 : 60 }]);
+    }
     const box = ui.boxOf(id);
     assert.ok(box, id);
     const [x, y] = [box.x + 2, box.y + 2];
@@ -78,7 +88,7 @@ function drawn() {
     ]);
   };
   const node = (id: string): Node | undefined => laid().find((each) => each.node.id === id)?.node;
-  return { stack, ui, frame, laid, press, node, words: () => wordsOf(laid()) };
+  return { stack, ui, frame, laid, press, node, inSight, words: () => wordsOf(laid()) };
 }
 
 test('a Discord sign-in that came back is said once, with the offer to go on, and not as a refusal', async () => {
@@ -209,6 +219,13 @@ test('every choice of the look redresses the figure at once, and Done ends the s
   assert.ok(node('creation-tone'));
   press('creation-Hair colour:red');
   assert.equal(seen.at(-1)?.hair?.colour, 'red');
+  press('creation-Hair:topknot');
+  press('creation-Beard:full');
+  press('creation-Brows:furrowed');
+  assert.deepEqual(seen.at(-1)?.hair, { style: 'topknot', colour: 'red', beard: 'full', brows: 'furrowed' });
+  press('creation-Body:female');
+  assert.equal(node('creation-Beard:none'), undefined, 'a beard for a man alone');
+  assert.deepEqual(seen.at(-1)?.hair, { style: 'long', colour: 'red', beard: null, brows: 'furrowed' });
   press('creation-turn-right');
   assert.deepEqual(turned, [1]);
   assert.equal(listening('keydown'), 1, 'A and D turn the figure');
@@ -217,6 +234,31 @@ test('every choice of the look redresses the figure at once, and Done ends the s
   const look = await chosen;
   assert.equal(look.hair?.colour, 'red');
   assert.equal(listening('keydown'), 0);
+});
+
+test('Turn and Done stand at the foot of the look window, in sight however long its choices run', () => {
+  page();
+  for (const [width, height] of [
+    [1280, 720],
+    [390, 844],
+  ] as const) {
+    const stack = new Stack();
+    const { ui, step } = fakeInterface(width, height);
+    const left = new AbortController();
+    lookStep(
+      stack,
+      FIRST_LOOK,
+      () => undefined,
+      () => undefined,
+      left.signal,
+    ).catch(() => undefined);
+    step(() => stack.node(ui));
+    const [window, done, turn] = ['creation', 'creation-done', 'creation-turn-left'].map((id) => ui.boxOf(id));
+    assert.ok(window && done && turn);
+    for (const box of [done, turn])
+      assert.ok(box.y >= window.y && box.y + box.height <= window.y + window.height, `${width} by ${height}`);
+    left.abort();
+  }
 });
 
 test('a step the story moves on from takes its window and its keys with it', async () => {

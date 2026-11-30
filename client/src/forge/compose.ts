@@ -1,6 +1,15 @@
 import { hideShade } from './cosmetics.ts';
 import { type CoverSteps, TRIM_ALPHA, coverSteps, lightOf } from './coverLight.ts';
-import { type Figure, type ForgeLooks, HORSE_LAYER, layerCellOf, layerPath, layersOf, lookCell } from './looks.ts';
+import {
+  type Figure,
+  type ForgeLooks,
+  HAIRY,
+  HORSE_LAYER,
+  layerCellOf,
+  layerPath,
+  layersOf,
+  lookCell,
+} from './looks.ts';
 import type { PaletteSnap, Rgb } from './dyes.ts';
 import { type HairColours, type RaceSkins, hairRamp, raceSkinOf, toneSkinOf } from './skins.ts';
 
@@ -141,7 +150,7 @@ export async function composeFrame(
     const horse = layer === HORSE_LAYER ? 1 : 0;
     const barding = layer === figure.barding;
     const hair =
-      figure.hair?.layer === layer ? hairRamp(colours.hair, figure.body, figure.race, figure.hair.colour) : null;
+      figure.hair && HAIRY.test(layer) ? hairRamp(colours.hair, figure.body, figure.race, figure.hair.colour) : null;
     const ramp = hair ?? (dyeable.has(layer) ? (ramps[layer] ?? null) : null);
     const coat = layer === HORSE_LAYER ? (ramps[layer] ?? null) : null;
     const steps = ramp ? (covers.get(layer) ?? null) : null;

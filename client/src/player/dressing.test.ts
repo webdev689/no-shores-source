@@ -98,6 +98,11 @@ test('metal layers take their set metal; garments their dye, plain until one is 
 test('another player’s dress is taken only when it has a dress’s shape', () => {
   const dress = { body: 'male', race: 'human', tone: 0.3, outfit: { ...outfit, right: 'sword_iron', drawn: true } };
   assert.deepEqual(dressFrom(JSON.stringify(dress)), dress);
+  const groomed = {
+    ...dress,
+    outfit: { ...dress.outfit, hair: { style: 'bald', colour: 'red', beard: 'full', brows: 'thin' } },
+  };
+  assert.deepEqual(dressFrom(JSON.stringify(groomed)), groomed);
   for (const broken of [
     'not json',
     JSON.stringify({ ...dress, race: 'toString' }),
@@ -106,6 +111,8 @@ test('another player’s dress is taken only when it has a dress’s shape', () 
     JSON.stringify({ ...dress, outfit: { ...outfit, armour: { tail: 'iron' } } }),
     JSON.stringify({ ...dress, outfit: { ...outfit, right: 'x'.repeat(65) } }),
     JSON.stringify({ ...dress, outfit: { ...outfit, hair: { style: 'crop' } } }),
+    JSON.stringify({ ...dress, outfit: { ...outfit, hair: { style: 'crop', colour: 'red', beard: 7 } } }),
+    JSON.stringify({ ...dress, outfit: { ...outfit, hair: { style: 'crop', colour: 'red', brows: 'x'.repeat(65) } } }),
   ])
     assert.equal(dressFrom(broken), null, broken.slice(0, 60));
   for (const glow of [[4, 0], [1], '1', null])

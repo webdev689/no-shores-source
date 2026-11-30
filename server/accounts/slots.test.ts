@@ -162,9 +162,13 @@ test('a slot outside 0 to 3, or a look the game does not know, is refused', asyn
     { ...LOOK, tone: 2 },
     { ...LOOK, hair: 'red' },
     { ...LOOK, race: 'x'.repeat(600) },
+    { ...LOOK, hair: { ...LOOK.hair, beard: 7 } },
+    { ...LOOK, hair: { ...LOOK.hair, brows: ['thin'] } },
   ];
   for (const look of looks) assert.equal((await slots('PUT', '/look', { look })).status, 400, JSON.stringify(look));
   assert.equal((await slots('PUT', '/look', { look: { ...LOOK, race: 'anole', hair: null } })).status, 204);
+  const groomed = { ...LOOK, body: 'male', hair: { style: 'bald', colour: 'red', beard: 'full', brows: 'thick' } };
+  assert.equal((await slots('PUT', '/look', { look: groomed })).status, 204);
 });
 
 test('deleting a benched slot deletes it; deleting the one in play empties it; the vault stays', async () => {

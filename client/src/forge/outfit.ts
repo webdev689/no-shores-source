@@ -2,9 +2,18 @@
 export const ARMOUR_PIECES = ['helm', 'pauldrons', 'cuirass', 'gauntlets', 'greaves', 'boots'] as const;
 export type ArmourPiece = (typeof ARMOUR_PIECES)[number];
 
+/** Hair: a style (`bald` draws none), a colour, and the beard and brows it is worn with, in its colour (none drawn
+ *  where absent). */
+export interface Hair {
+  readonly style: string;
+  readonly colour: string;
+  readonly beard?: string | null;
+  readonly brows?: string | null;
+}
+
 /** What a figure wears and holds: a set for each armour piece, garments in the order they are put on with the dye of
  *  each, what is in each hand (`grip` 'hilt' for both on the right's sword, a greatsword), and whether the weapons are
- *  out or put away. Hair is a style and a colour; null is bald. */
+ *  out or put away. Null hair is no hair, beard or brows. */
 export interface Outfit {
   readonly armour: Readonly<Partial<Record<ArmourPiece, string>>>;
   readonly garments: readonly string[];
@@ -13,7 +22,7 @@ export interface Outfit {
   readonly left: string | null;
   readonly drawn: boolean;
   readonly grip?: 'hilt' | null;
-  readonly hair: { readonly style: string; readonly colour: string } | null;
+  readonly hair: Hair | null;
   /** The cosmetics worn over it by id (forge/cosmetics.ts): the dye laid on the armour, the horse's coat and the
    *  barding over the horse; none keeps the own colours and the bare horse. */
   readonly dye?: string | null;
@@ -42,7 +51,7 @@ const HOOD_DOWN: Readonly<Record<string, string>> = {
   plain_robes_hooded: 'plain_robes',
 };
 /** Hair styles that hang, each drawn clear of armour (`_plated`) and over a cloak (`_cloaked`); a crop has none. */
-const HANGING = new Set(['braid', 'long', 'short', 'shoulder', 'tails', 'tied']);
+const HANGING = new Set(['braid', 'long', 'ponytail', 'short', 'shoulder', 'sidebraid', 'tails', 'tied', 'warrior']);
 /** Garments worn on the chest: with one, armour has no padding drawn under it. */
 const CHEST =
   /^(shirt_|straps|armbands|fancy_armbands|sash|kimono|eodoric|formal_eodoric|khajiit_suit|toga|vest|peasant_blouse)|(_surcoat|tunic|robes|_straps|brassiere|_gown|dress)$/;
@@ -74,14 +83,15 @@ export function wornWeapon(weapon: string, out: boolean): string[] {
  * game dresses a figure: a helm shades the face (`face_<set>`) and lays a hood down; a raised hood shades the face as
  * well (`face_hooded`); armour with nothing over the chest has its set's padding under it; a drape hangs over plate
  * (`_plated`) or over a skirt to the ankles (`_skirted`), which also hides greaves; hair is hung clear of plate and
- * over a cloak, and not drawn under a helm or a hood. Weapons put away are worn on the body. Given a move, a weapon or
- * shield the forge does not draw in it is worn for it, as the forge's game plays a move with what is held or worn.
+ * over a cloak, and neither it nor its beard and brows is drawn under a helm or a hood. Weapons put away are worn on
+ * the body. Given a move, a weapon or shield the forge does not draw in it is worn for it, as the forge's game plays a
+ * move with what is held or worn.
  */
 export function outfitLayers(
   outfit: Outfit,
   drawn: Readonly<Record<string, readonly string[]>>,
   anim?: string,
-): { gear: string[]; hair: { layer: string; colour: string } | null } {
+): { gear: string[]; hair: { layers: string[]; colour: string } | null } {
   const gear: string[] = [];
   const add = (layer: string) => {
     if (drawn[layer] && !gear.includes(layer)) gear.push(layer);
@@ -122,7 +132,9 @@ export function outfitLayers(
   const hung = HANGING.has(style)
     ? `${plated || !!outfit.armour.pauldrons ? '_plated' : ''}${cloaked ? '_cloaked' : ''}`
     : '';
-  const layer = `hair_${style}${hung}`;
-  const hair = outfit.hair && !covered && drawn[layer] ? { layer, colour: outfit.hair.colour } : null;
+  const { beard, brows } = outfit.hair ?? {};
+  const worn = [`hair_${style}${hung}`, beard && `beard_${beard}`, brows && `brows_${brows}`];
+  const layers = worn.filter((layer): layer is string => !!layer && !!drawn[layer]);
+  const hair = outfit.hair && !covered && layers.length > 0 ? { layers, colour: outfit.hair.colour } : null;
   return { gear, hair };
 }

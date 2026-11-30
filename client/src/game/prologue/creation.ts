@@ -25,7 +25,17 @@ import {
   markHelm,
 } from './accountAsk.ts';
 import { tapStanding } from './tap.ts';
-import { HAIR_COLOURS, type Look, hairStylesOf, withBody, withHair, withRace, withTone } from './look.ts';
+import {
+  BEARDS,
+  BROWS,
+  HAIR_COLOURS,
+  type Look,
+  hairStylesOf,
+  withBody,
+  withHair,
+  withRace,
+  withTone,
+} from './look.ts';
 
 export type { AccountOutcome };
 
@@ -39,6 +49,16 @@ const SWATCHES: Readonly<Record<string, string>> = {
   grey: '#8a8986',
   white: '#e6e2da',
 };
+/** What a hair style, beard or brow is called where its own name does not say it. */
+const LOOK_WORDS: Readonly<Record<string, string>> = {
+  bald: 'Shaved bald',
+  warrior: 'Warrior braids',
+  crown: 'Crown braid',
+  sidebraid: 'Shaved side braid',
+  ponytail: 'High ponytail',
+  full: 'Full beard',
+};
+const lookWords = (name: string): readonly [string, string] => [name, LOOK_WORDS[name] ?? capital(name)];
 const RACE_WORDS: readonly (readonly [Race, string])[] = [
   ['human', 'Human'],
   ['felid', 'Felid'],
@@ -84,8 +104,10 @@ const words = (said: string, size: number, colour = WORD): Node => ({
   text: { words: said, size, leading: Math.ceil(size * 16.5), colour, edge: 'shadow', edgeColour: '#000' },
 });
 
-/** A kit window named by `title` round `body`, at the right of a wide view or along the foot of a tall one. */
-export function windowNode(ui: Interface, title: string, body: readonly Child[]): Node {
+/** A kit window named by `title` round `body`, at the right of a wide view or along the foot of a tall one. Given a
+ *  `foot`, it stands under the body at the window's foot while the body scrolls, so it is never scrolled out of sight.
+ */
+export function windowNode(ui: Interface, title: string, body: readonly Child[], foot: readonly Child[] = []): Node {
   const { width, height } = ui.size;
   const wide = wideIn(ui);
   const tall = height >= width;
@@ -109,7 +131,7 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[])
     solid: true,
     // The keys are the window's while it asks: nothing under it takes the focus or a press.
     modal: true,
-    scroll: true,
+    scroll: foot.length === 0,
     direction: 'column',
     padding: [2, 2, 20, 2],
     gap: 14,
@@ -123,7 +145,20 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[])
           { text: { words: title, size: wide ? 3 : 2, colour: '#f3cf86', edge: 'shadow', edgeColour: '#000' } },
         ],
       },
-      { width: 'grow', direction: 'column', gap: 14, padding: [0, 18], children: body },
+      foot.length === 0
+        ? { width: 'grow', direction: 'column', gap: 14, padding: [0, 18], children: body }
+        : {
+            id: 'creation-body',
+            scroll: true,
+            width: 'grow',
+            direction: 'column',
+            gap: 14,
+            padding: [2, 18],
+            children: body,
+          },
+      ...(foot.length === 0
+        ? []
+        : [{ width: 'grow', direction: 'column', gap: 14, padding: [0, 18], children: foot } as const]),
     ],
   };
 }
@@ -434,7 +469,8 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
 }
 
 /**
- * The second step: the body, the race, a human's skin tone, the hair, turning the figure, and Done. Every change
+ * The second step: the body, the race, a human's skin tone, the hair, a man's beard, the brows, the colour of all
+ * three, turning the figure, and Done. Every change
  * calls `changed` at once, so the figure at the helm is redressed as the player watches; `turn` turns the figure.
  */
 export function lookStep(
@@ -485,8 +521,16 @@ export function lookStep(
         });
       }
       if (hair) {
-        const styles = hairStylesOf(look.body).map((style) => [style, capital(style)] as const);
+        const styles = hairStylesOf(look.body).map(lookWords);
         parts.push(choices(ui, 'Hair', styles, hair.style, (style) => set(withHair(look, { ...hair, style }))));
+        if (look.body === 'male') {
+          const beards = [['none', 'None'] as const, ...BEARDS.map(lookWords)];
+          const beard = (chosen: string) => set(withHair(look, { ...hair, beard: chosen === 'none' ? null : chosen }));
+          parts.push(choices(ui, 'Beard', beards, hair.beard ?? 'none', beard));
+        }
+        parts.push(
+          choices(ui, 'Brows', BROWS.map(lookWords), hair.brows, (brows) => set(withHair(look, { ...hair, brows }))),
+        );
         parts.push(
           choices(
             ui,
@@ -502,14 +546,13 @@ export function lookStep(
         const made = press(ui, id, said, () => turn(step));
         return { ...made, gap: 8, alignY: 'center', children: [...(made.children ?? []), keycap(key)] };
       };
-      parts.push(
+      return windowNode(ui, 'Character', parts, [
         row([
           turning('creation-turn-left', 'Turn left', 'A', -1),
           turning('creation-turn-right', 'Turn right', 'D', 1),
         ]),
         press(ui, 'creation-done', 'Done', finish, { role: 'primary', width: 'grow' }),
-      );
-      return windowNode(ui, 'Character', parts);
+      ]);
     };
     const close = windowOn(stack, layer, signal, reject, () => removeEventListener('keydown', onKey));
     if (signal?.aborted) return;
