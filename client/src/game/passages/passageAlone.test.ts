@@ -43,9 +43,9 @@ const RING: NodeLayout['ring'] = [
   [-200, 200],
 ];
 const RUNS = [
-  { name: 'The Chalk Adit', door: [0, 0] as const, mouth: [0, 30] as const },
-  { name: 'The Beacon Stair', door: [100, 0] as const, mouth: [100, 30] as const },
-  { name: 'The Tithe Barns', door: [-100, 0] as const, mouth: [-100, 30] as const },
+  { name: 'The Chalk Adit', door: [0, 0] as const, mouth: [0, 30] as const, line: [] },
+  { name: 'The Beacon Stair', door: [100, 0] as const, mouth: [100, 30] as const, line: [] },
+  { name: 'The Tithe Barns', door: [-100, 0] as const, mouth: [-100, 30] as const, line: [] },
 ];
 
 function downs(): NodeInfo {
