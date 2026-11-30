@@ -315,17 +315,22 @@ along the bottom (`creationEye`). Its eye stands half a metre up for each metre 
 to the feet with room for a heavy swell's roll, and never higher than 2.5 m over the deck, under the spanker's boom; it
 rides the deck's rise and fall at the helm.
 
-**The look** (`lookStep`) asks for a body (Male or Female) and a race (Human, Felid or Anole), then a tone on one
-slider, named for the race: Skin for a Human, Coat for a Felid and Scales for an Anole, its ground the race's colours
-from lightest to deepest. A Human's tone is its skin's ([[Sprite Forge]], "Colours"); a Felid's or an Anole's is a
-shade of its own coat or scales, the middle one as the forge draws it. The tone is kept through a change of race. A
-Human or a Felid then picks a hair style its body has and one of twelve hair colours, each press carrying a swatch,
-darkest to lightest: Black, Raven, Brown, Chestnut, Auburn, Red, Copper, Blond, Ash, Grey, Platinum and White. An
-Anole has no hair. The look is kept as `noshores.look` in the browser and with the character on the accounts, which
-check only its shape; a kept look whose colour is none of the twelve reads as none, so the helm starts afresh, and a
-Felid or an Anole takes its kept tone as its shade.
-The dress the page sends carries
-the tone and the colour's name, so other players' pages draw them too.
+**The look** (`lookStep`, [[Character Creation Gains Skyrim's Hair, Beards and Brows]]) asks for a body (Male or Female)
+and a race (Human, Felid or Anole), side by side where the window has room, then a tone on one slider, named for the
+race: Skin for a Human, Coat for a Felid and Scales for an Anole, its ground the race's colours from lightest to
+deepest. A Human's tone is its skin's ([[Sprite Forge]], "Colours"); a Felid's or an Anole's is a shade of its own coat
+or scales, the middle one as the forge draws it. The tone is kept through a change of race. A Human or a Felid then
+picks a hair style its body has and one of twelve hair colours, each press carrying a swatch, darkest to lightest:
+Black, Raven, Brown, Chestnut, Auburn, Red, Copper, Blond, Ash, Grey, Platinum and White. A man's hair is Crop,
+Shoulder, Tied, Shaved bald, Topknot, Warrior braids or Crest; a woman's Long, Short, Braid, Tails, Crown braid, Bun,
+Shaved side braid or High ponytail. A man then picks a beard in the hair's colour: None, Stubble, Moustache or Full
+beard, and a change of body leaves none. Every figure with hair wears one standard brow in its colour, chosen by no one
+([[Every Figure With Hair Wears One Standard Brow]]). An Anole has no hair, beard or brow. None of them is drawn under a
+helm or a raised hood. Turn and Done stand at the window's foot while the choices above them scroll. The look is kept
+as `noshores.look` in the browser and with the character on the accounts, which check only its shape; a kept look whose
+colour is none of the twelve reads as none, so the helm starts afresh, a look kept before beards wears none, and a
+Felid or an Anole takes its kept tone as its shade. The dress the page sends carries the tone, the colour's name and
+the beard, so other players' pages draw them too.
 
 **The player** is dressed for the story in steel with no helm, a steel sword sheathed at the hip and a kite shield
 slung on the back (`armouredDress`; [[The Player's Sword and Shield Are Holstered]]): they stand at the helm with

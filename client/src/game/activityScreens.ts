@@ -324,6 +324,8 @@ export function startActivities(
     readonly atSea?: () => GearState | null | undefined;
     /** Says why the player is not where they went, or a Breach's word to them. */
     readonly tell?: (words: string) => void;
+    /** The landmass shown's places, its city's social space among them, which the world's `nodes` never hold. */
+    readonly landNodes?: () => readonly NodeInfo[];
   },
 ): {
   readonly trips: ReturnType<typeof dungeonTrips> & ReturnType<typeof breachTrips>;
@@ -372,8 +374,10 @@ export function startActivities(
   };
   // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the
   // task the room last told.
-  const toPlace = (node: NodeInfo) =>
-    game.travel({ kind: 'land', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+  const toPlace = (id: string) => {
+    const node = [...(game.landNodes?.() ?? []), ...nodes].find((each) => each.id === id);
+    if (node) game.travel({ kind: 'land', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+  };
   const story = () => game.foot()?.gear?.gear?.story ?? null;
   enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));
   return {

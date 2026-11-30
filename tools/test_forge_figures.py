@@ -78,8 +78,14 @@ class Jobs(unittest.TestCase):
         names = [job['name'] for job in got]
         self.assertEqual(len(names), len(set(names)))
         self.assertIn({'set': 'armour', 'body': 'female', 'anims': 'quaff', 'name': 'armour-female-quaff'}, got)
-        self.assertIn({'set': 'hair', 'body': 'male', 'anims': 'walk,quaff', 'name': 'hair-male-walk-quaff'}, got)
+        self.assertIn({'set': 'hair', 'body': 'male', 'anims': 'walk,quaff', 'name': 'hair-male'}, got)
         self.assertEqual(len(got), 3 * 2 * 2 + 2 * 2)
+
+    def test_a_whole_set_of_many_moves_keeps_a_name_a_folder_can_take(self):
+        moves = ','.join(f'move_number_{k}' for k in range(60))
+        for job in forge_publish.jobs(moves, 'hair,beast'):
+            self.assertLessEqual(len(job['name']), 64, job['name'])
+            self.assertEqual(job['anims'], moves)
 
     def test_only_the_sets_named(self):
         got = forge_publish.jobs('walk,quaff', 'wardrobe')
