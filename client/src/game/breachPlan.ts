@@ -45,7 +45,8 @@ export interface BreachPlan {
   /** The spaces each encounter that takes players away takes them to: what was, then what is. */
   readonly shores: Readonly<Record<string, readonly string[]>>;
   readonly tiers: readonly BreachTier[];
-  readonly dye: string;
+  /** Its dyes, Normal's and Hard's. */
+  readonly dyes: readonly string[];
   readonly horse: string;
 }
 

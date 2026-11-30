@@ -5,6 +5,7 @@ import { LIGHT_MOTION_WGSL } from '../sky/flicker.ts';
 import { SHADOW_CAST_WGSL, SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { CRYSTAL_WGSL } from './crystal.ts';
+import { dyeRampWgsl } from '../dyeMotionWgsl.ts';
 import { CLEAR_GLASS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
 import { FAR_BAND_M, FAR_M, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
 import { TEXELS_PER_METRE } from '../models/parts.ts';
@@ -61,6 +62,7 @@ struct View {
 `;
 
 const COMMON = /* wgsl */ `
+${dyeRampWgsl('LAMPLIGHT_CLOTH', 'lamplighter_gold')}
 ${VIEW}
 ${SHADOW_WGSL}
 ${PLAIN_SURFACE_WGSL}

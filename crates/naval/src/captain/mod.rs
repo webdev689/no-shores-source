@@ -1,7 +1,7 @@
 //! A captain who fights, as DFO's: whom it takes on (bold, or wary of a stronger ship), when it runs, chases or gives
 //! up, the course that brings its broadside to bear or keeps its station, and its helm. It sails its rank's hull under
 //! the same helm as the player (`sailing::ship`): DFO's commanded swing becomes a share of its rudder, and its sail
-//! share the rung of its ladder whose way is nearest.
+//! share the rung of its ladder whose way is nearest, half sail among them.
 
 pub mod aim;
 pub mod course;
@@ -12,7 +12,7 @@ pub use odds::wary_takes;
 
 use crate::arms::{Arms, Build, Side, arms_of};
 use crate::damage::{Damage, State};
-use crate::fight::FIGHT_TURN;
+use crate::fight::{FIGHT_PACE, FIGHT_SAIL, FIGHT_TURN};
 use crate::gunnery::{Guns, lay};
 use crate::random::Mulberry32;
 use crate::ranks::Commission;
@@ -23,9 +23,9 @@ use course::{
 };
 use land::{Avoid, NAV_EVERY_S, avoid_land, course_clear};
 use odds::{Power, odds};
-use sailing::helm::{HANDLING, PACE, canvas_drive, point_of_sail, sea_wind, steerage};
+use sailing::helm::{HANDLING, PACE, canvas_drive, point_of_sail, sea_wind};
 use sailing::pose::{Pose, frame};
-use sailing::ship::{Helm, SAILS_SET, Ship, length, off_run_deg};
+use sailing::ship::{FULL_SAIL, HALF_SAIL, HALF_SAIL_WAY, Helm, ROW_FORWARD, Ship, length, off_run_deg, swing_at};
 use sailing::{Hull, HullKind};
 use std::collections::BTreeMap;
 
@@ -186,22 +186,18 @@ pub struct Captain {
     avoid: Avoid,
 }
 
-/// Its best way under sail with the wind on its quarter, left it by its canvas: the pace it reckons by.
+/// Its best way under full sail with the wind on its quarter, left it by its canvas, as a fight sails it: the pace it
+/// reckons by.
 #[must_use]
 pub fn pace(hull: &Hull, wind: [f64; 2], way_share: f64) -> f64 {
-    canvas_drive(hull) * sea_wind(length(wind[0], wind[1])) * PACE * HANDLING.move_speed_sail * way_share
+    canvas_drive(hull) * sea_wind(length(wind[0], wind[1])) * PACE * HANDLING.move_speed_sail * way_share * FIGHT_SAIL
 }
 
-/// The most it swings at its way in a fight (degrees a second): its steerage under sail, its oars' swing on them, at a
-/// fight's swing (`FIGHT_TURN`), as it sails.
+/// The most it swings at its way in a fight (degrees a second): as its rung swings it (`swing_at`), at a fight's
+/// swing (`FIGHT_TURN`).
 #[must_use]
 pub fn swing_rate(ship: &Ship, hull: &Hull) -> f64 {
-    let rate = if ship.rung == SAILS_SET {
-        steerage(length(ship.ahead, ship.abeam) / hull.gain)
-    } else {
-        HANDLING.turn_speed_oar
-    };
-    rate * FIGHT_TURN
+    swing_at(ship.rung, length(ship.ahead, ship.abeam), hull.gain) * FIGHT_TURN
 }
 
 impl Captain {
@@ -525,7 +521,7 @@ impl Captain {
         let own = pace(vessel.hull, vessel.wind, self.way_share(vessel));
         let length = vessel.arms.hull[1][0] - vessel.arms.hull[0][0];
         // Its turning circle at its own pace: a ship lying still is about to gather way.
-        let paced = Ship { rung: SAILS_SET, ahead: own, abeam: 0.0, ..*vessel.ship };
+        let paced = Ship { rung: FULL_SAIL, ahead: own, abeam: 0.0, ..*vessel.ship };
         let radius = (length * 0.5).max(own / swing_rate(&paced, vessel.hull).to_radians().max(1e-6));
         let way = length_of(vessel.ship);
         land::lookout(vessel.arms.hull[1][0], (vessel.arms.hull[1][1] - vessel.arms.hull[0][1]) / 2.0, way, radius)
@@ -541,11 +537,11 @@ impl Captain {
         let sail_way =
             pace(vessel.hull, vessel.wind, self.way_share(vessel)) * point_of_sail(off_run_deg(forward, vessel.wind));
         let asked = self.sails * pace(vessel.hull, vessel.wind, self.way_share(vessel));
-        let ways =
-            [(0_i8, 0.0), (1, HANDLING.move_speed_oar * self.commission.rank.scale().way), (SAILS_SET, sail_way)];
+        let oars = HANDLING.move_speed_oar * self.commission.rank.scale().way * FIGHT_PACE;
+        let ways = [(0_i8, 0.0), (ROW_FORWARD, oars), (HALF_SAIL, sail_way * HALF_SAIL_WAY), (FULL_SAIL, sail_way)];
         let rung =
             ways.into_iter()
-                .filter(|(rung, _)| *rung != SAILS_SET || vessel.damage.sail > 0.0)
+                .filter(|(rung, _)| *rung < HALF_SAIL || vessel.damage.sail > 0.0)
                 .fold((0_i8, f64::INFINITY), |best, (rung, way)| {
                     if (way - asked).abs() <= best.1 { (rung, (way - asked).abs()) } else { best }
                 })

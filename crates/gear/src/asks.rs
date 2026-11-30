@@ -482,7 +482,7 @@ impl Character {
         if self.carried_in(vestige.slot) >= CARRIED_MOST {
             return Err(Refusal::CarriedFull);
         }
-        let rarity = vestige::opens_to(vestige.rarity, vestige.level, dice);
+        let rarity = if vestige.sure { vestige.rarity } else { vestige::opens_to(vestige.rarity, vestige.level, dice) };
         let item_id = self.id_to_take();
         let house = vestige::house_drop(self.allegiance.pledge, vestige.source, rarity, dice);
         let mut item = match house {

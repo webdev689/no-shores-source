@@ -3,8 +3,8 @@
 //! captains who leave.
 
 use super::{
-    DESPAWN_BEYOND, End, Event, FIGHT_PACE, FIGHT_TURN, Fight, HOSTILE_NEAR_M, Hurts, Orders, Part, STRUCK_GRACE_S,
-    STRUCK_HOLD_S, Sailor, carry_of, floats, own_of, sail_hurt, sighting_of, sink_depth,
+    DESPAWN_BEYOND, End, Event, FIGHT_PACE, FIGHT_SAIL, FIGHT_TURN, Fight, HOSTILE_NEAR_M, Hurts, Orders, Part,
+    STRUCK_GRACE_S, STRUCK_HOLD_S, Sailor, carry_of, floats, own_of, sail_hurt, sighting_of, sink_depth,
 };
 use crate::arms::{LARGE_BOAT, Side, arms_of, unposed};
 use crate::captain::course::distance;
@@ -178,11 +178,11 @@ impl Fight {
         let hull = vessel.hull.hull();
         let is_water = |x, y| floats(waters, hull, x, y, time);
         let helm = command.mind.steer(&own, (&sightings, &traffic), TICK_SECONDS, &is_water);
-        // Its rank's way pulls its sails and its oars alike, at a fight's pace; it swings at a fight's too.
+        // Its rank's way pulls its sails and its oars alike, at a fight's paces; it swings at a fight's too.
         let way = command.mind.commission.rank.scale().way;
         let pull = sailing::ship::Pull {
             // A Snare slows it however it goes, under sail or at its oars, and a Web its swing.
-            sail: vessel.damage.way_share() * way * FIGHT_PACE * slowed,
+            sail: vessel.damage.way_share() * way * FIGHT_SAIL * slowed,
             oars: way * FIGHT_PACE * slowed,
             turn: FIGHT_TURN * turn,
         };

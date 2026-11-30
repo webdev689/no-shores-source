@@ -141,11 +141,11 @@ fn a_cosmetic_is_refused_unknown_never_sold_too_high_and_short() {
         let cosmetic = number_of(never_sold).expect("in the catalogue");
         assert_eq!(character.ask(Ask::BuyCosmetic { cosmetic }, AT_COUNTER, &DICE), Err(Refusal::NotSold));
     }
-    let (day, cosmetic) = tailor_day_selling_from(20);
+    let (day, cosmetic) = tailor_day_selling_from(5);
     character.materials.aurem = 1_000_000;
     let there = Here { day, ..AT_COUNTER };
-    assert_eq!(character.ask(Ask::BuyCosmetic { cosmetic }, there, &DICE), Err(Refusal::TooLow));
-    let (day, cosmetic) = tailor_day_selling_from(1);
+    assert_eq!(character.ask(Ask::BuyCosmetic { cosmetic }, there, &DICE), Err(Refusal::TooLow), "every dye from 5");
+    character.xp = crate::power::xp_for_level(5);
     character.materials.aurem = 0;
     let there = Here { day, ..AT_COUNTER };
     assert_eq!(character.ask(Ask::BuyCosmetic { cosmetic }, there, &DICE), Err(Refusal::Short));

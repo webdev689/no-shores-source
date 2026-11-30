@@ -34,12 +34,19 @@ test("each dye and faction colour is drawn on the game's palette, as the compose
   }
 });
 
+/** Whether two dyes are one look, one of them moving: the owner's Drowned Embers is Drowned Vale's look, with
+ *  embers. */
+const twins = (name: string, other: string) => {
+  const [mine, theirs] = [COSMETICS.find((each) => each.id === name), COSMETICS.find((each) => each.id === other)];
+  return !!mine && !!theirs && mine.look.join() === theirs.look.join() && !!(mine.moves || theirs.moves);
+};
+
 test('each dye and faction colour stays its own on the palette: ten steps at least, and far from every other', () => {
   const labs = new Map(COLOURS.map(([name, ramp]) => [name, ramp.map((colour) => oklab(...colour))]));
   for (const [name, ramp] of COLOURS) {
     assert.ok(new Set(ramp.map((colour) => colour.join())).size >= 10, `${name} keeps ten distinct steps`);
     for (const [other] of COLOURS) {
-      if (other === name) continue;
+      if (other === name || twins(name, other)) continue;
       const [mine, theirs] = [labs.get(name) ?? [], labs.get(other) ?? []];
       const mean =
         mine.reduce(

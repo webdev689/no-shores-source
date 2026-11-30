@@ -2,7 +2,7 @@ use super::*;
 use crate::captain::Temper;
 use crate::night::{NIGHT_DARK_SIGHT_M, NIGHT_LIT_SIGHT_M};
 use crate::ranks::{GREY_TITHE, PLAYERS, Rank};
-use sailing::ship::SAILS_SET;
+use sailing::ship::FULL_SAIL;
 use sailing::waters::Spot;
 
 /// Deep, still water everywhere.
@@ -22,7 +22,7 @@ const NIGHT: f64 = 0.0;
 /// A bold Tithe captain and a bold friendly one `apart` metres abeam under `daylight`, after one tick: whom each
 /// marks.
 fn marked(apart: f64, daylight: f64) -> [Option<ShipId>; 2] {
-    let ship = |x| Ship { x, y: 0.0, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: SAILS_SET };
+    let ship = |x| Ship { x, y: 0.0, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: FULL_SAIL };
     let mut fight = Fight::new(5);
     fight.daylight = daylight;
     fight.enlist(TITHE, ship(0.0), Commission { faction: GREY_TITHE, rank: Rank::Elite }, 11, &Open, 0.0);
