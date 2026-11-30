@@ -1545,11 +1545,12 @@ words stand, dithered from 60% of its height to solid at 95%:
   one under the frame's jewel), and a few motes are scattered over it, seeded by the place. The emblem is drawn at the
   sheet's own texels, its side 82% of the tile's height, its middle a little above the tile's: shapes shaded as metal in
   the tier's tone, lit from the top left, with a bevel at each edge, a dithered face and an outline, laid over the
-  ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (fire, a gem, a chevron, a
-  pennant) 72% wherever they stand. The port bears an anchor (a click lands in
+  ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (a gem, a chevron, a
+  pennant) 72% wherever they stand, and fire and braziers solid. The port bears an anchor (a click lands in
   its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
   Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
-  an Elite Dungeon a stone door under a chevron between two braziers, their fire in its own colours (a click opens its
+  an Elite Dungeon a stone door under a chevron between two braziers held out from its sides on brackets,
+  clear of the words, their fire in its own colours (a click opens its
   card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
   voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
   tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's

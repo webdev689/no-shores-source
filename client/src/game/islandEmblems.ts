@@ -20,9 +20,11 @@ export const METALS: readonly Ramp[] = [
 export const BRASS: Ramp = ['#120e0a', '#54402a', '#8a7458', '#bca482', '#e6d8bc'];
 
 /** What a cell of the mask is: worked metal, its face turned from the light, a dark opening, a joint cut in the metal,
- *  snow, a light (a gem, a chevron, a pennant) and fire. */
-const [METAL, SHADED, VOID, JOINT, SNOW, LIGHT, FIRE] = ['m', 's', 'v', 'j', 'w', 'l', 'f'];
-const SOLID = new Set([METAL, SHADED, SNOW, LIGHT, FIRE]);
+ *  snow, a light (a gem, a chevron, a pennant), fire, and a brazier's iron. Fire and a brazier stand solid, never
+ *  seen through. */
+const [METAL, SHADED, VOID, JOINT, SNOW, LIGHT, FIRE, IRON] = ['m', 's', 'v', 'j', 'w', 'l', 'f', 'i'];
+const SOLID = new Set([METAL, SHADED, SNOW, LIGHT, FIRE, IRON]);
+const WHOLE = new Set([FIRE, IRON]);
 /** Fire's own inks, whatever the metal: its edge, its body and its heart; and snow's, in shade and in the light. */
 const FLAME = ['#c0501a', '#f09a30', '#ffe28a'] as const;
 const SNOWS = ['#aebccb', '#dfe7ef'] as const;
@@ -267,25 +269,28 @@ function eliteDoor(pen: Pen): void {
     ],
     LIGHT,
   );
-  // Each brazier: a bowl on three legs, its fire in tongues over the rim.
-  for (const x of [0.1, 0.9]) {
-    cut(pen, x, 0.7, x, 0.94, METAL);
-    cut(pen, x, 0.74, x - 0.06, 0.94, METAL);
-    cut(pen, x, 0.74, x + 0.06, 0.94, METAL);
-    ring(pen, [x, 0.62], [0, 0.09], METAL, (bearing) => bearing >= 0);
-    rect(pen, x - 0.09, 0.6, x + 0.09, 0.63, METAL);
+  // Each brazier: a bowl held out from the door's side on a bracket and its brace, its fire in tongues over the rim,
+  // all clear of the words at the tile's foot.
+  for (const [x, jamb] of [
+    [0.1, 0.25],
+    [0.9, 0.75],
+  ] as const) {
+    rect(pen, Math.min(x, jamb), 0.53, Math.max(x, jamb), 0.56, IRON);
+    cut(pen, x, 0.56, jamb, 0.64, IRON);
+    ring(pen, [x, 0.46], [0, 0.08], IRON, (bearing) => bearing >= 0);
+    rect(pen, x - 0.09, 0.44, x + 0.09, 0.47, IRON);
     poly(
       pen,
       [
-        [x - 0.075, 0.6],
-        [x - 0.07, 0.53],
-        [x - 0.04, 0.49],
-        [x - 0.03, 0.53],
-        [x - 0.005, 0.42],
-        [x + 0.025, 0.48],
-        [x + 0.035, 0.38],
-        [x + 0.065, 0.5],
-        [x + 0.075, 0.6],
+        [x - 0.075, 0.44],
+        [x - 0.07, 0.37],
+        [x - 0.04, 0.33],
+        [x - 0.03, 0.37],
+        [x - 0.005, 0.26],
+        [x + 0.025, 0.32],
+        [x + 0.035, 0.22],
+        [x + 0.065, 0.34],
+        [x + 0.075, 0.44],
       ],
       FIRE,
     );
@@ -336,7 +341,7 @@ export function emblemOn(
   const kind = (column: number, row: number) =>
     column < 0 || row < 0 || column >= width || row >= height ? '' : (mask.cells[row * width + column] ?? '');
   // Whether each cell holds the emblem (a joint too), read once, as each cell asks of its eight neighbours.
-  const held = Uint8Array.from(mask.cells, (cell) => (SOLID.has(cell) || cell === JOINT ? 1 : 0));
+  const held = Uint8Array.from(mask.cells, (cell) => (WHOLE.has(cell) ? 2 : SOLID.has(cell) || cell === JOINT ? 1 : 0));
   const [outline, shade, body, lit, high] = metal;
   // Only the emblem's own square and the outline round it are looked at.
   const [firstRow, lastRow] = [Math.max(0, top - 2), Math.min(height - 1, top + side + 2)];
@@ -345,9 +350,12 @@ export function emblemOn(
   const solid = (across: number, down: number) => {
     const [nextColumn, nextRow] = [column + across, row + down];
     return nextColumn >= 0 && nextRow >= 0 && nextColumn < width && nextRow < height
-      ? held[nextRow * width + nextColumn] === 1
+      ? (held[nextRow * width + nextColumn] ?? 0) > 0
       : false;
   };
+  /** Whether a fire's or a brazier's cell touches (`at`, `down`), so its outline stands as solid as it. */
+  const wholeNear = (atColumn: number, atRow: number) =>
+    [-1, 0, 1].some((down) => [-1, 0, 1].some((across) => held[(atRow + down) * width + atColumn + across] === 2));
   for (row = firstRow; row <= lastRow; row++)
     for (column = firstColumn; column <= lastColumn; column++) {
       const here = kind(column, row);
@@ -368,7 +376,7 @@ export function emblemOn(
         if (here === FIRE) {
           // Hottest low in the flame, its tongues cooling to its edge.
           const edge = !solid(0, -1) || !solid(-1, 0) || !solid(1, 0);
-          ink = edge ? FLAME[0] : patternOn(column, row, ((row - top) / side - 0.4) * 4) ? FLAME[2] : FLAME[1];
+          ink = edge ? FLAME[0] : patternOn(column, row, ((row - top) / side - 0.24) * 4) ? FLAME[2] : FLAME[1];
         } else if (here === LIGHT)
           ink = !solid(0, -1) || !solid(-1, 0) ? high : patternOn(column, row, slope) ? lit : high;
         else if (here === SNOW)
@@ -381,10 +389,11 @@ export function emblemOn(
         }
       }
       if (!ink) continue;
-      // Its lights (fire, a gem, a chevron, a pennant) burn at its strongest wherever they stand.
-      const lights = here === FIRE || here === LIGHT;
-      const down = lights ? 0 : Math.min(1, Math.max(0, (row - top) / side));
-      const fade = OPACITY.head + (OPACITY.foot - OPACITY.head) * down;
+      // Fire and a brazier, and the outline round them, stand solid; its other lights (a gem, a chevron, a pennant) at
+      // its strongest wherever they stand.
+      const whole = WHOLE.has(here) || (here === '' && wholeNear(column, row));
+      const down = here === LIGHT ? 0 : Math.min(1, Math.max(0, (row - top) / side));
+      const fade = whole ? 1 : OPACITY.head + (OPACITY.foot - OPACITY.head) * down;
       const under = sheet.cells[row * width + column] || outline;
       sheet.cells[row * width + column] = mix(under, ink, fade);
     }

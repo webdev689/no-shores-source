@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { rgbaOf } from '../art/sheet.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { offCoast, type Scene, sceneSheet } from './islandArt.ts';
-import { BRASS, type Emblem } from './islandEmblems.ts';
+import { BRASS, type Emblem, METALS } from './islandEmblems.ts';
 
 const CHART = {
   outline: [
@@ -55,6 +55,17 @@ test("a place's tile is its emblem drawn large on its tier's ground: each tier, 
     `apart from row ${Math.min(...rows)} to ${Math.max(...rows)}`,
   );
   assert.ok(!differ.some((cell) => BRASS.slice(2).includes(anchor?.[cell] ?? '')), 'its metal never laid whole');
+});
+
+test("an Elite Dungeon's braziers and their fire stand solid, never seen through", () => {
+  const sheet = sceneSheet({ kind: 'emblem', id: 'krakens-grotto', emblem: 'elite', tier: 1 }, 147, 93).cells;
+  const flame = sheet.filter((ink) => ink === '#f09a30').length;
+  assert.ok(flame > 20, `${flame} texels of the fire's own body, laid whole`);
+  const iron = METALS[1]?.slice(1) ?? [];
+  assert.ok(
+    sheet.some((ink) => iron.includes(ink)),
+    'the braziers in the gold laid whole',
+  );
 });
 
 test('the coast’s distances, measured by buckets, are those of measuring every leg, to the last bit', () => {
