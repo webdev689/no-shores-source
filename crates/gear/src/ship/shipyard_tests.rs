@@ -9,6 +9,7 @@ use crate::character::Character;
 use crate::dice::Dice;
 use crate::emblems::Source;
 use crate::kinds::Slot;
+use crate::rarity::Rarity;
 
 const AT_COUNTER: Here = Here { social: true, day: 4, pledge: 0, rank: 0, week: 0 };
 const DICE: Dice = Dice { seed: 3, tick: 1, player: 1 };
@@ -79,6 +80,64 @@ fn the_dresses_read_whole_with_one_start_a_part_and_a_price_on_every_one_sold() 
             found.id,
             found.source
         );
+    }
+}
+
+#[test]
+fn the_guns_finish_comes_last_in_the_file_as_built_then_sold_by_rarity_as_the_other_parts_are() {
+    let guns: Vec<&super::super::fleet::DressDef> = dresses().iter().filter(|found| found.part == Part::Guns).collect();
+    let ids: Vec<&str> = guns.iter().map(|found| found.id.as_str()).collect();
+    assert_eq!(ids, ["ships_iron", "blackened_iron", "bronze", "brass", "gunmetal", "gilt"]);
+    let first = dress_number("ships_iron").map(usize::from).expect("a dress");
+    assert_eq!(first + guns.len(), dresses().len(), "after every other dress, so no number moves");
+    assert_eq!(built(Part::Guns), "ships_iron");
+    let sold: Vec<(Rarity, u32, u8)> = guns[1..]
+        .iter()
+        .map(|found| match found.source {
+            Source::Sold { aurem, level } => (found.rarity, aurem, level),
+            _ => panic!("{} is sold", found.id),
+        })
+        .collect();
+    let (magic, rare, legendary) = (Rarity::Magic, Rarity::Rare, Rarity::Legendary);
+    assert_eq!(sold, [(magic, 1000, 1), (magic, 1000, 1), (rare, 2500, 5), (rare, 2500, 5), (legendary, 5000, 20)]);
+    let lacquer = dresses().iter().find(|found| found.id == "lacquer_crimson").expect("a paint");
+    assert_eq!(lacquer.source, guns[5].source, "Gilt is sold as the hull's legendary paint is");
+}
+
+#[test]
+fn a_save_from_before_the_guns_were_dressed_wears_ships_iron() {
+    let mut character = captain(1);
+    let sloop = character.fleet.kept_mut(SLOOP).expect("the Sloop");
+    sloop.dress.paint = "tar_black".to_owned();
+    character.fleet.dress.push("tar_black".to_owned());
+    let mut kept: serde_json::Value = serde_json::from_str(&character.to_json()).expect("json");
+    kept["fleet"]["ships"][0]["dress"].as_object_mut().expect("a dress").remove("guns").expect("its guns written");
+    let read = Character::from_json(&kept.to_string()).expect("read");
+    let dress = &read.fleet.kept(SLOOP).expect("the Sloop").dress;
+    assert_eq!((dress.paint.as_str(), dress.on(Part::Guns)), ("tar_black", "ships_iron"));
+    assert_eq!(dress.numbers()[4], dress_number("ships_iron").expect("a dress"));
+}
+
+#[test]
+fn a_guns_finish_is_bought_once_and_laid_on_the_guns_of_every_ship_kept() {
+    let mut character = captain(13);
+    let number = |id: &str| dress_number(id).expect("a dress");
+    let bronze = number("bronze");
+    assert_eq!(ask(&mut character, ShipAsk::BuyDress { dress: number("gilt") }), Err(Refusal::TooLow), "from 20");
+    assert_eq!(ask(&mut character, ShipAsk::BuyDress { dress: number("ships_iron") }), Err(Refusal::NotSold));
+    assert_eq!(ask(&mut character, ShipAsk::Dress { hull: SLOOP, dress: bronze }), Err(Refusal::NotKept));
+    let aurem = character.materials.aurem;
+    assert!(ask(&mut character, ShipAsk::BuyDress { dress: bronze }).is_ok());
+    assert_eq!(character.materials.aurem, aurem - 1000);
+    assert_eq!(ask(&mut character, ShipAsk::BuyDress { dress: bronze }), Err(Refusal::Kept), "bought once");
+    assert!(ask(&mut character, ShipAsk::Buy { hull: BRIG }).is_ok());
+    for hull in [SLOOP, BRIG] {
+        assert!(ask(&mut character, ShipAsk::Dress { hull, dress: bronze }).is_ok());
+    }
+    let kept = Character::from_json(&character.to_json()).expect("read");
+    for ship in &kept.fleet.ships {
+        assert_eq!((ship.dress.on(Part::Guns), ship.dress.on(Part::Paint)), ("bronze", built(Part::Paint)));
+        assert_eq!(ship.dress.numbers()[4], bronze);
     }
 }
 
@@ -294,10 +353,12 @@ fn a_dress_laid_but_not_kept_or_on_another_part_is_read_as_the_parts_start() {
     sloop.dress.paint = "lacquer_crimson".to_owned();
     sloop.dress.flag = "harbour_blue".to_owned();
     sloop.dress.stripe = "gold_leaf".to_owned();
+    sloop.dress.guns = "harbour_blue".to_owned();
     character.fleet.dress.push("gold_leaf".to_owned());
     let read = Character::from_json(&character.to_json()).expect("read");
     let dress = &read.fleet.kept(SLOOP).expect("the Sloop").dress;
     assert_eq!(dress.on(Part::Paint), built(Part::Paint), "a paint never bought");
     assert_eq!(dress.on(Part::Flag), built(Part::Flag), "a paint laid as a flag");
+    assert_eq!(dress.on(Part::Guns), built(Part::Guns), "a paint laid on the guns");
     assert_eq!(dress.on(Part::Stripe), "gold_leaf", "a stripe bought stays");
 }

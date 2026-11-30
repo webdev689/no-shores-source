@@ -44,11 +44,11 @@ test('a wardrobe sorts a body layers into armour sets, garments and what each ha
   assert.deepEqual(wardrobe.hairStyles, ['crop', 'shoulder']);
 });
 
-test('a Felid wears its own body; a Human keeps its tone', () => {
+test('a Felid wears its own body in its shade; a Human keeps its tone', () => {
   assert.deepEqual(figureOf({ body: 'male', race: 'felid', tone: 0.4, outfit }, drawn), {
     body: 'male',
     race: 'khajiit',
-    tone: null,
+    tone: 0.4,
     hair: null,
     gear: [],
   });

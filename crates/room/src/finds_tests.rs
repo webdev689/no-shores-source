@@ -150,6 +150,30 @@ fn a_chest_out_of_reach_on_horseback_or_while_down_is_not_begun() {
 }
 
 #[test]
+fn a_rider_whose_page_gets_them_down_in_the_input_that_asks_opens_the_chest() {
+    let (mut room, player) = patrol();
+    let (number, [x, y, ..]) = room.chests_for(player)[0];
+    stand(&mut room, player, [x + 1.0, y]);
+    crate::gear_tests::horsed(&mut room, player);
+    crate::horses_tests::beside(&mut room, player);
+    let input = |sequence, mounted, ask, seen| {
+        let controls = movement::Controls { mounted, ..movement::Controls::default() };
+        let intent = combat::Intent { controls, ..combat::Intent::default() };
+        crate::Input { sequence, intent, ask, seen, ..crate::Input::default() }
+    };
+    let riding = input(1, true, None, room.clock());
+    room.input(player, riding).unwrap();
+    room.tick();
+    assert!(room.player(player).expect("in").mounted, "riding");
+    run(&mut room, crate::asks::ASK_EVERY_TICKS);
+    let down = input(2, false, Some(Asked::Find { number }), room.clock());
+    room.input(player, down).unwrap();
+    room.tick();
+    assert_eq!(room.player(player).expect("in").answer, 0, "E from the saddle: down, and the chest begun");
+    assert!(room.finds.opening.contains_key(&player));
+}
+
+#[test]
 fn letting_go_stirring_or_being_hurt_stops_an_opening_and_letting_go_at_its_end_opens_it() {
     let (mut room, player) = patrol();
     let (number, [x, y, ..]) = room.chests_for(player)[0];
@@ -480,4 +504,25 @@ fn a_dungeons_chest_draws_keep_lanes_of_their_own_for_every_chest_an_elite_dunge
     assert!(chests > 10, "an Elite Dungeon stands {chests} chests, past the old lanes' ten");
     assert!(crate::finds::VAULT_LANE + vaults <= crate::finds::ROOM_LANE, "vaults' lane apart from rooms'");
     assert!(crate::finds::ROOM_LANE + chests <= crate::finds::PLACE_LANE, "rooms' lane apart from places'");
+}
+
+#[test]
+fn a_chest_or_a_container_is_never_opened_through_a_post_nor_a_storey_up() {
+    use crate::drops::drops_tests::post_between;
+    let (mut room, player) = patrol();
+    let (chest, [x, y, z, _]) = room.chests_for(player)[0];
+    let (held, [west, north, _, south, ..]) = room.searchables_for(player)[0];
+    let beside_held = [west - 1.0, f64::midpoint(north, south)];
+    for (number, there, beside) in [(chest, [x, y], [x - 2.0, y]), (held, [west, beside_held[1]], beside_held)] {
+        stand(&mut room, player, beside);
+        assert_eq!(room.find_refused(player, number), None, "in the open, beside it");
+        let mut up = *room.fighter(player).expect("in");
+        up.body.z = z + 3.2;
+        room.set_fighter(player, up);
+        assert_eq!(room.find_refused(player, number), Some(OUT_OF_REACH), "a storey up");
+        stand(&mut room, player, beside);
+        let kept = post_between(&mut room, beside, there);
+        assert_eq!(room.find_refused(player, number), Some(OUT_OF_REACH), "a post between");
+        room.blocks = kept;
+    }
 }

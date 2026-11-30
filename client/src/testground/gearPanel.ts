@@ -113,13 +113,12 @@ export function heldLine(gear: Pick<GearState, 'aurem' | 'stocks' | 'resources'>
   return [`${gear.aurem.toLocaleString()} Aurem`, ...held].join(' · ');
 }
 
-/** The ammunition and Ammo crates held: the shots left in the Ranged loadout worn, or with none worn the share of a
- *  full load kept for one, so a grant of ammunition shows either way. */
-export function ammoLine(gear: Pick<GearState, 'ammo' | 'ammoMost' | 'ammoShare' | 'crates'>): string {
-  const ammo = gear.ammoMost
+/** The ammunition held: the shots left in the Ranged loadout worn, or with none worn the share of a full load kept
+ *  for one, so a grant of ammunition shows either way. */
+export function ammoLine(gear: Pick<GearState, 'ammo' | 'ammoMost' | 'ammoShare'>): string {
+  return gear.ammoMost
     ? `Ammo ${gear.ammo ?? 0} of ${gear.ammoMost}`
     : `No Ranged weapon worn: its ammo at ${Math.round((gear.ammoShare ?? 0) * 100)}%`;
-  return `${ammo} · ${gear.crates ?? 0} Ammo crates`;
 }
 
 /** The Test Ground's gear panel: the player's level, Prestige and materials, what they wear and carry with each item's
@@ -271,8 +270,6 @@ export class GearPanel {
         press(ui, 'tg:grant:xp20', 'XP to level 20', () => ask({ kind: ASKS.grantXp, count: 654_000 })),
         press(ui, 'tg:grant:ammo', 'Full ammo', () => ask({ kind: ASKS.grantAmmo, count: AMMO_FULL })),
         press(ui, 'tg:grant:noAmmo', 'No ammo', () => ask({ kind: ASKS.grantAmmo, count: 0 })),
-        press(ui, 'tg:grant:crates', '5 Ammo crates', () => ask({ kind: ASKS.grantCrates, count: 5 })),
-        press(ui, 'tg:grant:useCrate', 'Use an Ammo crate', () => ask({ kind: ASKS.useCrate })),
         press(ui, 'tg:grant:officers', 'Two officers ashore', () => ask({ kind: ASKS.grantOfficers, level })),
       ]),
     ];

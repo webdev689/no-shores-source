@@ -30,6 +30,9 @@ code:
   - client/src/game/footGear.ts#useAt
   - client/src/game/footGear.ts#questRings
   - client/src/game/overheadMarks.ts#markedHere
+  - client/src/game/overheadMarks.ts#glassOver
+  - client/src/game/footHorses.ts#FootHorses
+  - client/src/game/whistleSounds.ts#playWhistle
   - client/src/combat/marksOver.ts#marksSeen
   - client/src/game/footGround.ts#standOn
   - client/src/game/plazaLife.ts#PlazaLife
@@ -343,7 +346,20 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   in iron with a brass lock, over its lid, and over each container they may search a glass in a brass rim on a wooden
   handle, over its top ([[Chests and Searchable Containers as Claude Builds Them]]); and, as the room names them online
   or alone, over each of a patrol's dungeon entrances a door, an arched door of planks banded in iron with a brass ring,
-  0.2 m over its door's lintel and a mark's width out from its face, once the forged props say where its door is. As
+  0.2 m over its door's lintel and a mark's width out from its face, once the forged props say where its door is.
+  Every use with no mark of its own wears the searchable container's glass
+  ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]; `glassOver`, and each place's own
+  through its uses' `marks`): each resource node standing for the player of a resource they are not full of, 1.2 m over
+  its ground, its picture standing under it; each patrol beacon, over its brazier; each quest puzzle point not yet lit,
+  at a crown's height; a dungeon's portal once it opens; a found island's wrecks not spent for them and, over its
+  dungeon's door, the door a patrol's entrance wears ([[Islands]]); a passage zone's lamp, each dead lamp unlit, its
+  reliquary while the deal is undone and its mouths on once open, and a patrol zone's mouths into the passages
+  ([[Passages]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate to a guest
+  too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at a crown's
+  height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's company,
+  and in the run its way in and, once every encounter is won, the court's portal; and the player's own horse standing
+  while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over
+  its lintel. A public event's chest keeps its gold pillar. As
   DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned to the eye, never narrower on the screen than
   0.017 radians either side so a keeper across the plaza still shows one; it bobs 6 cm once a second on a phase of its
   own, holding still under reduced motion, and fades out over the last fifth of its 30 m, the nearest twelve laid (each
@@ -365,15 +381,16 @@ third person, the forge's figure and the first person's hands, and the Test Grou
 - **On the ground**: each resource node stands as the forge's picture of its island's resource (`nodeCards`,
   [[Sprite Forge]], [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), every resource at one scale,
   before the place its resource comes from, while the room stands it for the player, and as it looks spent once they
-  gathered it, until it returns for them; a place the room stands no node at shows only its dressing. The picture alone
-  marks a node: no ring, no beam, no mark over it. Each chest standing for them in a patrol stands as a public event's
-  plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]], `foundChestProps`), its front
-  looking the way its place faces; one the room says it paid them for swings its lid open to 77 degrees over 0.6 s, its
-  Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds before it goes, the interface's
-  open sound and the chest's clunk heard as an event chest's; one that moves on goes at once (`finds.ts`). Each drop
-  lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's line (`combat/drops.ts`;
-  [[Gear]], "Drops"), taken by walking over it.
-- **E** uses what is within reach, shown as Destiny shows it, a keycap and the deed low in the middle of the view
+  gathered it, until it returns for them; a place the room stands no node at shows only its dressing. No ring or beam
+  marks a node: the glass stands over its picture (above). Each chest standing for them in a patrol stands as a public
+  event's plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]], `foundChestProps`), its
+  front looking the way its place faces; one the room says it paid them for swings its lid open to 77 degrees over
+  0.6 s, its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds before it goes, the
+  interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at once (`finds.ts`).
+  Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's line
+  (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
+- **E** uses what is within reach and reached as the room judges it, nothing through a wall or from another floor
+  ([[Gear]], "What a player reaches"), shown as Destiny shows it, a keycap and the deed low in the middle of the view
   (`UsePrompt`): at a counter, or within 3 m of Shape while he is here, it opens the keeper's screen in the menu
   ([[Interface]], "The social space's counters"), and at the bounty board its bounties, offered as "The Bounty Board:
   the day’s bounties"; within 2.5 m of a chapter of the lore lying there for the player it reads "Read" and its
@@ -382,15 +399,43 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   two seconds with the menus' build-up sound; that is all, no tool and no move of the figure's. A sea island's nodes
   are offered and drawn as a patrol's ([[Islands]]). Within 2.5 m of a chest it reads "Hold to open the chest", within
   1.5 m of a container's sides "Hold to search the" and its kind (crate, cabinet, cupboard, dresser, shelves,
-  wardrobe, sarcophagus or tomb, by its model's family), each within 2 m of its foot up or down; held a second, or a
+  wardrobe, sarcophagus or tomb, by its model's family); held a second, or a
   second and a half, on the same ring and sound, it asks the room to open it, before any other use but a public
   event's chest (`findUse`). The finds are read from the room's word on the gear online or alone, as a public event's
   chests are, so a page playing alone stands, marks and opens them too. Letting go of E before the ring is full asks the
   room to stop, as does leaving or the page losing its focus; a step or a blow stops it there, and a refusal ends it. A
-  node is not offered on horseback, nor while its resource is full, and a chest or a container not on horseback. On a
+  node is not offered while its resource is full. Every use is offered on horseback too, a revive among them, and E
+  there gets the rider down first, so it is done on foot (`Foot.use`;
+  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). On a
   patrol or an Elite Dungeon's node within 2.5 m of an entrance's door E goes into its dungeon, and in a dungeon within
   2.5 m of its exit door it goes out ([[#A dungeon]]). None is offered while a menu is up or the player lies dead, past
   the edge or felled by a foe.
+
+## The horse on foot
+
+The room keeps each rider's horse ([[Server]], "Horses";
+[[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]), and the page shows it
+(`footHorses.ts`):
+
+- **Drawn alone.** Each horse the room tells of, standing or galloping, is drawn as its rider's dress draws the horse
+  and its barding, without the rider (`Cards.card`'s `alone`): standing, the horse's idle, galloping its gallop, a frame
+  each 0.25 s and 0.0625 s as the rider's; it closes on where the room last said it stood at a twelfth of a second a
+  share, and is set there at once from 6 m off. The player's own is not drawn while they ride, whatever the room last
+  said; as they get down it stands 0.9 m to their right, as the room stands it, until the room tells of it.
+- **Ridden by E.** Within 2.5 m of their own standing horse, and 2 m up or down, as the room lets it, E reads "Ride
+  your horse" and mounts them, the weapon put away; the glass stands over it. A horse that comes called, as their
+  whistle brought it to their side, mounts them at once while they are on their feet, doing nothing of the fight's and
+  not holding E, once in its 3 s wait. E held into a revive gets a rider down for it. A ride the room has not taken
+  within 2 s, the horse still standing on its word, is let go of, so the page never rides where the room does not.
+- **The whistle.** The mount key on foot with a horse worn whistles (`whistle.ts`, `mountAsked`) where the room would
+  let it, standing still on the ground, doing nothing of the fight's, casting nothing and the horse not already on its
+  way: the weapon put away, two seconds standing still, the figure in the forge's `whistle` where it draws the dress
+  whole, else standing as it is; moving, leaving the ground, a fight's action, a cast or a fall stops it, as the room
+  stops its own. The room is asked once as it begins (ask 102); one stopped in the frame it began is asked of no one.
+  On a ship's deck the key does nothing (`deckControls`). The whistle sounds two rising notes made on the page's
+  oscillators (`whistleSounds.ts`: 1250 to 1650 Hz for 0.3 s, then 1500 to 2400 Hz for 0.55 s with a 6 Hz warble), heard
+  at the player as it begins and at every other player the room shows whistling, as loud as it is within 10 m and none
+  past 90 m of the eye. Without a horse the key says "No horse."; on horseback it gets the rider down.
 
 ## A dungeon
 

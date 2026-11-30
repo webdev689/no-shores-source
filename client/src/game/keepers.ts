@@ -62,7 +62,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
     role: 'Vestiges',
     words: 'Opens your Vestiges.',
     speaker: 'mage',
-    dress: dressed('female', 'anole', 0.35, { style: 'long', colour: 'black' }, ['plain_robes_hooded', 'shoes'], {
+    dress: dressed('female', 'anole', 0.5, { style: 'long', colour: 'black' }, ['plain_robes_hooded', 'shoes'], {
       plain_robes_hooded: 'Purple',
       shoes: 'DarkBrown',
     }),
@@ -133,7 +133,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
     dress: dressed(
       'female',
       'felid',
-      0.6,
+      0.5,
       { style: 'braid', colour: 'brown' },
       ['shirt_short_round', 'vest', 'casual_pants', 'tall_boots'],
       { shirt_short_round: 'White', vest: 'LightBrown', casual_pants: 'DarkBrown', tall_boots: 'DarkBrown' },
@@ -146,7 +146,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
     dressed(
       'male',
       'anole',
-      0.55,
+      0.5,
       { style: 'crop', colour: 'black' },
       ['shirt_long_v', 'short_tunic', 'breeches', 'tall_boots', 'casual_cloak'],
       { short_tunic: 'Blue', breeches: 'Grey', casual_cloak: 'Blue' },
@@ -165,7 +165,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
   veiled: factionKeeper(
     3,
     'veiled',
-    dressed('female', 'felid', 0.8, { style: 'short', colour: 'grey' }, ['plain_robes_hooded', 'boots'], {
+    dressed('female', 'felid', 0.5, { style: 'short', colour: 'grey' }, ['plain_robes_hooded', 'boots'], {
       plain_robes_hooded: 'Grey',
       boots: 'DarkBrown',
     }),
@@ -178,7 +178,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
     dress: dressed(
       'male',
       'felid',
-      0.4,
+      0.5,
       { style: 'crop', colour: 'grey' },
       ['shirt_long_round', 'vest', 'breeches', 'shoes'],
       { shirt_long_round: 'White', vest: 'Blue', breeches: 'Grey', shoes: 'DarkBrown' },
@@ -189,7 +189,7 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
     role: 'Shapes',
     words: 'Here Friday to Sunday evening. Trades only in Shapes.',
     speaker: 'shape',
-    dress: dressed('male', 'anole', 0.9, { style: 'crop', colour: 'black' }, ['plain_robes_hooded', 'sandals'], {
+    dress: dressed('male', 'anole', 0.5, { style: 'crop', colour: 'black' }, ['plain_robes_hooded', 'sandals'], {
       plain_robes_hooded: 'Grey',
     }),
   },

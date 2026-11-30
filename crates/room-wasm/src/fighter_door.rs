@@ -416,6 +416,55 @@ pub extern "C" fn fighter_sizes() -> u32 {
     byte(FIGHTER_FLOATS) | byte(INTENT_FLOATS) << 8 | byte(GLANCE_FLOATS) << 16
 }
 
+/// Whether a body with its feet at (x, y, z) reaches a thing with its foot at (`to_x`, `to_y`, `to_z`) on the course
+/// and the ground predicted on, as the room judges a take or a use (`combat::sight::reaches`); 1 if it does.
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_reaches(x: f64, y: f64, z: f64, to_x: f64, to_y: f64, to_z: f64) -> u32 {
+    COURSE.with(|course| {
+        FLOOR.with(|floor| {
+            u32::from(combat::sight::reaches(&*course.borrow(), &*floor.borrow(), [x, y, z], [to_x, to_y, to_z]))
+        })
+    })
+}
+
+/// Whether a body with its feet at (x, y, z) reaches a thing with its foot at (`to_x`, `to_y`, `to_z`) whose own
+/// solids stand over its foot, as a wreck's hull does (`combat::sight::reaches_solid`); 1 if it does.
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_reaches_solid(x: f64, y: f64, z: f64, to_x: f64, to_y: f64, to_z: f64) -> u32 {
+    COURSE.with(|course| {
+        FLOOR.with(|floor| {
+            u32::from(combat::sight::reaches_solid(&*course.borrow(), &*floor.borrow(), [x, y, z], [to_x, to_y, to_z]))
+        })
+    })
+}
+
+/// Whether a body with its feet at (x, y, z) reaches a thing standing as a box (west, north, east, south, its foot and
+/// its top) on the course and the ground predicted on (`combat::sight::reaches_box`); 1 if it does.
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_reaches_box(
+    x: f64,
+    y: f64,
+    z: f64,
+    west: f64,
+    north: f64,
+    east: f64,
+    south: f64,
+    foot: f64,
+    top: f64,
+) -> u32 {
+    let held = [west, north, east, south, foot, top];
+    COURSE.with(|course| {
+        FLOOR.with(|floor| u32::from(combat::sight::reaches_box(&*course.borrow(), &*floor.borrow(), [x, y, z], held)))
+    })
+}
+
+/// The height of the ground predicted on at (x, y), never a block's top over it: where a thing with no height of its
+/// own lies, as the room lays it.
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_ground_at(x: f64, y: f64) -> f64 {
+    FLOOR.with(|floor| movement::Terrain::height_at(&*floor.borrow(), x, y))
+}
+
 #[cfg(test)]
 #[path = "breakables_door_tests.rs"]
 mod breakables_door_tests;

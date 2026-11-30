@@ -47,9 +47,10 @@ pub mod sites;
 pub mod skyline;
 pub mod spaces;
 mod spawns;
+pub mod walked_ground;
 pub mod works;
 
-use crate::areas::{Area, place_areas};
+use crate::areas::Area;
 use crate::book::Book;
 use crate::brief::{AreaKind, Brief};
 use crate::field::{CELL_M, Field, distance};
@@ -83,6 +84,10 @@ pub struct Layout {
     pub theme: String,
     /// The section a body may walk, metres east and south, and the spawns a player lands and respawns at.
     pub ring: Vec<[f64; 2]>,
+    /// The ring round its floor alone, the foot of its cliffs, without the open ground walked to past it
+    /// (`ring::section`): its talus and its cliff tops' ruins follow it.
+    #[serde(skip)]
+    pub cliffs: Vec<[f64; 2]>,
     pub spawns: Vec<[f64; 2]>,
     /// Where a body stands at each of its landing zones, where its brief asks for them: its landing's first spawn,
     /// then each zone found, the north's before the south's (`landings`; none in a half where no way serves).
@@ -162,7 +167,7 @@ pub fn plan(
     let seed = seed_of(0x1A70, &node.id);
     let field = Field::read(ground, &claim_of(node), MARGIN_M);
     let patrol = node.kind == NodeKind::Patrol;
-    let (mut areas, wanted) = place_areas(node, &field, brief, links, seed);
+    let (mut areas, wanted) = areas::place_areas(node, &field, brief, links, seed);
     let moduled = modules::standing(&areas, brief.heights);
     let mut seating = compose::stand(&areas, (&wanted, &moduled), book, (ground, &field), (seed, brief.heights));
     let mut buildings = std::mem::take(&mut seating.buildings);
@@ -318,20 +323,9 @@ pub fn plan(
     let module_pads: Vec<land::pads::Pad> = seating.solids.iter().flat_map(city::modules::pads).collect();
     seating.pads.extend(module_pads);
     // The section holds what a body walks and fights in, and none of the rock beside a run on the rock's top.
-    let walked = ring::walked(&ring::walked_lines(&paths, &runs, &sculpt.climbs, &ledges, &caverns));
-    let tops: Vec<[f64; 7]> = runs
-        .iter()
-        .filter(|run| runs::on_top(run.kind))
-        .flat_map(|run| runs::capsules(run, runs::half_of(run.kind)))
-        .collect();
-    let top_distance = |x: f64, y: f64| {
-        tops.iter()
-            .map(|capsule| paths::off_line([x, y], [capsule[0], capsule[1]], [capsule[2], capsule[3]]) - capsule[4])
-            .fold(f64::INFINITY, f64::min)
-    };
-    let floor_distance = |x: f64, y: f64| carved.floor_distance(x, y);
-    let cells = ring::section_cells(reach, &floor_distance, &top_distance, anchor, &seating.bridges, &walked);
-    let ring = ring::traced(reach, &cells, &walked);
+    let walked =
+        ring::Walked { paths: &paths, runs: &runs, climbs: &sculpt.climbs, ledges: &ledges, caverns: &caverns };
+    let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &seating.bridges);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
     // The works keep off the climbs' ways as off every other, though those are walked only once the works stand.
     let kept: Vec<paths::Path> = paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).collect();
@@ -431,7 +425,7 @@ pub fn plan(
     let built: Vec<city::solids::Solid> =
         kit.into.solids.iter().filter(|solid| !rocks::loose(solid)).copied().collect();
     let stone = rocks::kept_clear(&built, &runs);
-    rocks::talus(&mut kit, &ring, (&ways, &gorges), &carved);
+    rocks::talus(&mut kit, &cliffs, (&ways, &gorges), &carved);
     rocks::clad(&mut kit, &sculpt.outcrops, &ways, &carved);
     rocks::keep_off(kit.into, fallen, &stone);
     // Last of what stands, so a shelf's headstones keep out of all the rest.
@@ -498,6 +492,7 @@ pub fn plan(
         name: node.name.clone(),
         theme: brief.theme.clone(),
         ring,
+        cliffs,
         spawns,
         landings,
         patrol_beacons,

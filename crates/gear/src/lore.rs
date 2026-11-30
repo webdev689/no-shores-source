@@ -16,7 +16,8 @@ pub enum Found {
     /// As a quest's task is done: the quest's id and the task's.
     Quest { quest: String, task: String },
     /// Lying at a place in a node of the world: the node's id, the place's name as its layout names it, and how far
-    /// from the place's middle it lies, metres, at a bearing in degrees clockwise from north, as a puzzle's point does.
+    /// from the place's middle it lies, metres, at a bearing in degrees clockwise from north, at a run too (a puzzle's
+    /// point is turned by a run's way in and moved onto walked ground; a chapter is not).
     Place {
         node: String,
         place: String,

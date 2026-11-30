@@ -21,7 +21,7 @@ const LESSON = {
   task: 'Arm yourself with the bow',
   steps: [
     { text: 'Take up the bow', done: true },
-    { text: 'Equip it', done: false, keys: ['I'] },
+    { text: 'Equip it from the Ranged slot', done: false, keys: ['I'] },
   ],
 };
 /** The longest lesson kept over the menu, and the one most seen there. */

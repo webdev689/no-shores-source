@@ -26,12 +26,14 @@ fn refused(refusal: Refusal) -> u8 {
 }
 
 impl Room {
-    /// Begins a hold of E at a dead lamp, the reliquary or the lamp, within reach of it and with no foe near; the
-    /// first begun at a reliquary calls its keepers, a wave.
+    /// Begins a hold of E at a dead lamp, the reliquary or the lamp, within reach of it on its level with nothing solid
+    /// between, and with no foe near; the first begun at a reliquary calls its keepers, a wave.
     pub(crate) fn begin_hold(&mut self, player: PlayerId, body: [f64; 2], target: Held) -> u8 {
         let Some(zone) = self.zone() else { return refused(Refusal::NotInPassage) };
-        let Some(at) = self.held_at(target) else { return refused(Refusal::NoLamp) };
-        if apart(body, at) > HOLD_REACH_M {
+        let Some(foot) = self.held_at(target) else { return refused(Refusal::NoLamp) };
+        let at = [foot[0], foot[1]];
+        let walled = self.fighter(player).is_none_or(|fighter| !self.within_reach_solid(&fighter.body, foot));
+        if apart(body, at) > HOLD_REACH_M || walled {
             return refused(Refusal::NotAtMouth);
         }
         if !self.may_hold(player, target) {
@@ -51,14 +53,14 @@ impl Room {
         0
     }
 
-    /// Where a hold's piece stands: the dead lamp of its number, the reliquary or the lamp.
-    pub(crate) fn held_at(&self, target: Held) -> Option<[f64; 2]> {
+    /// Where a hold's piece stands, its foot: the dead lamp of its number, the reliquary or the lamp.
+    pub(crate) fn held_at(&self, target: Held) -> Option<[f64; 3]> {
         let piece = self.zone()?.pieces.iter().find(|piece| match (piece.kind, target) {
             (PieceKind::Kindle(nth), Held::Kindle(wanted)) => nth == wanted,
             (PieceKind::Reliquary, Held::Reliquary) | (PieceKind::Lamp, Held::Lamp) => true,
             _ => false,
         })?;
-        Some([piece.at[0], piece.at[1]])
+        Some(piece.at)
     }
 
     /// Whether a living foe stands within CONTEST_M of a point.
@@ -84,7 +86,8 @@ impl Room {
             (zone.island, zone.week, zone.zone.number, zone.zone.depth, zone.levels.1);
         for (player, hold) in holds {
             let fighter = self.fighter(player).copied();
-            let contested = hold.target != Held::Lamp && self.held_at(hold.target).is_some_and(|at| self.contested(at));
+            let contested =
+                hold.target != Held::Lamp && self.held_at(hold.target).is_some_and(|at| self.contested([at[0], at[1]]));
             let broken = fighter.is_none_or(|fighter| {
                 fighter.dead()
                     || fighter.health < hold.health
@@ -195,3 +198,7 @@ impl Room {
         self.players.get(&player).is_some_and(|found| found.character.lamp_cold(zone.island, lamp))
     }
 }
+
+#[cfg(test)]
+#[path = "passage_holds_tests.rs"]
+mod passage_holds_tests;

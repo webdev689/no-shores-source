@@ -135,6 +135,10 @@ land kills of its rank, and a ship's piece holds a module 36 times in a hundred 
 | Companions and boarding hands | Their blows on foes take the land's ×1.5 and foes' blows on them ×0.75 | They fight "as a player matched to their level", and the fight's heat already took the ease off what they dealt and took |
 | The Bulwark | Blocks as a swordsman does, 35% as a Major, until its change (its second phase or half its health) drops the shield for its maul (`roster::standing`); any brute bearing a shield the same | The owner's yes ([[The Bulwark Blocks, Supers Are Powerful, the Sea's Gaps Close and Level 30 Takes Breach Gear]]). As a brute it carried a shield but never raised it. The rules' two scripted sword players still win the heroic Fissure, its Bulwarks leading and its Warden a Bulwark Miniboss (49% of blows from the front blocked), as do the dev page's two bots |
 
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a player's quick shot strikes three fifths
+of what it did and an aimed one twice a quick one, so a bow strikes 7.2 quick and 14.4 at a full draw; there is no
+Ammo crate to price; and the most Aurem held is 50,000.
+
 Measured, a level 1 player with the starting sword swinging once a second and never guarding (`measure_blows`):
 
 | Foe | Felled in | Fells the player in |

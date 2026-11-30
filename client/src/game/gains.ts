@@ -1,11 +1,10 @@
 // What the player gained between two words from the room on their gear: Aurem and Shapes, XP, each faction's
 // reputation, each Art's progress and fragments, fragments, essence and Fruit of Dagon, each island's resource, the
-// ship's materials and XP, ammunition from an Ammo box, Ammo crates, every item, Vestige, emblem and cosmetic new to
-// them, each title earned and triumph done, every ship and ship's dress new to them, the letters sent to their mail,
-// each bounty taken and the quest acquired. What they spent or moved is not a gain, nor the ammunition a crate they
-// used gave back. Currency, XP, reputation and an Art's progress are short lines, as Destiny shows them over the items'
-// rows. Prestige is not a gain: it is what the armour worn is worth. The feed at the right of the screen shows these as
-// Destiny shows what is picked up.
+// ship's materials and XP, ammunition from an Ammo box, every item, Vestige, emblem and cosmetic new to them, each
+// title earned and triumph done, every ship and ship's dress new to them, the letters sent to their mail, each bounty
+// taken and the quest acquired. What they spent or moved is not a gain. Currency, XP, reputation and an Art's progress
+// are short lines, as Destiny shows them over the items' rows. Prestige is not a gain: it is what the armour worn is
+// worth. The feed at the right of the screen shows these as Destiny shows what is picked up.
 
 import { TITLES, TRIUMPHS } from '../plus/titles.ts';
 import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json' };
@@ -266,13 +265,10 @@ export function gainsOf(before: GearState, after: GearState): Gain[] {
     if (grown > 0)
       gains.push(gain(`resource-${index}`, resourceName(index), grown, { glyph: 'resource', tint: index }));
   });
-  const [crates, cratesBefore] = [after.crates ?? 0, before.crates ?? 0];
-  if ((after.ammoShare ?? 0) > (before.ammoShare ?? 0) && crates >= cratesBefore) {
+  if ((after.ammoShare ?? 0) > (before.ammoShare ?? 0)) {
     const shots = Math.max(1, (after.ammo ?? 0) - (before.ammo ?? 0));
     gains.push(gain('ammo', 'Ammo', shots, { glyph: 'ammo-box' }));
   }
-  if (crates > cratesBefore)
-    gains.push(gain('ammo-crate', 'Ammo crate', crates - cratesBefore, { glyph: 'ammo-crate' }));
   const had = new Set(before.items.map((item) => item.id));
   for (const item of after.items) {
     if (had.has(item.id)) continue;

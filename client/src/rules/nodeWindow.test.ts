@@ -55,7 +55,7 @@ const RUNS: readonly {
   {
     continent: 'continent-6',
     node: 'emerald-tangle',
-    bounds: [489_114.5, 2_279_164.5, 490_901, 2_280_862.5],
+    bounds: [489_113.5, 2_279_153, 490_911, 2_280_865],
     script: [
       [600, 1, 0, 0, true, false],
       [600, 1, 0, Math.PI / 2, true, false],
@@ -66,7 +66,7 @@ const RUNS: readonly {
   {
     continent: 'continent-1',
     node: 'saltgrass-downs',
-    bounds: [2_806_241, 1_206_595.5, 2_807_982, 1_208_301.5],
+    bounds: [2_806_233, 1_206_592, 2_807_993, 1_208_304],
     script: [
       [900, 1, 0, Math.PI * 1.5, true, false],
       [600, 1, 0, 0, true, false],
@@ -77,7 +77,7 @@ const RUNS: readonly {
   {
     continent: 'continent-1',
     node: 'saltgrass-downs',
-    bounds: [2_806_241, 1_206_595.5, 2_807_982, 1_208_301.5],
+    bounds: [2_806_233, 1_206_592, 2_807_993, 1_208_304],
     from: OVER_A_WHALEBACK.from,
     script: [[600, 1, 0, OVER_A_WHALEBACK.bearing, true, false]],
   },

@@ -161,7 +161,7 @@ test('the dress the room is told carries the element the weapon glows in, for ot
   assert.deepEqual(JSON.parse(walker.lookDress).glow, [2, 0]);
 });
 
-test('a weapon changed mid-swing is shown as the rules take it up, once the swing is over', () => {
+test("a weapon changed mid-swing is shown as the rules take it up, once the swing's blow has landed", () => {
   const { fighting, walker, shown, frame } = fightingPlayer();
   frame(controls());
   frame(controls(['swing'], ['swing']));
@@ -176,7 +176,7 @@ test('a weapon changed mid-swing is shown as the rules take it up, once the swin
     ruled.push(fighting.own?.action.kind === 'attack' ? 'sword' : 'after');
   }
   const swinging = ruled.lastIndexOf('sword');
-  assert.ok(swinging > 10 && swinging < 50, `the swing ran on (${swinging})`);
+  assert.ok(swinging > 10 && swinging < 50, `the swing ran to its blow (${swinging})`);
   assert.ok(
     shown.slice(0, swinging + 1).every((each) => each.right === 'sword_iron'),
     'the sword in hand while the rules swing it',
@@ -264,9 +264,9 @@ test('a gun fires in the first person only as the rules let its shot go: with no
     for (let tick = 0; tick < 10; tick++) frame(controls());
     return shown.filter((each) => each.attackPressed).length;
   };
-  assert.equal(fighting.own?.ammo, 24, 'a full pistolet');
+  assert.equal(fighting.own?.ammo, 12, 'a full pistolet');
   assert.equal(pull(), 1, 'loaded, the shot plays once, as the rules let it go');
-  assert.equal(fighting.own?.ammo, 23);
+  assert.equal(fighting.own?.ammo, 11);
   // The hands are loaded as the rules' reload ends, never during it: a quicker reload or a kill can end it early.
   assert.equal(fighting.own?.action.kind, 'reload');
   loads.count = 0;

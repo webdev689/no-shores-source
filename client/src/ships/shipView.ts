@@ -429,6 +429,7 @@ export class ShipView {
     );
     values.set([this.paint.atM, this.paint.rise, STRIPE_HALF_M, 0], 52);
     values.set(paint.ink ? [...paint.ink, 1] : [0, 0, 0, 0], 56);
+    values.set(paint.iron ? [...paint.iron, 1] : [0, 0, 0, 0], 60);
     this.tags.yards.forEach((yard, index) => {
       const brace = ((rig?.sails[yard.sail]?.trimDeg ?? 0) * Math.PI) / 180;
       values.set([yard.pivot[0], yard.pivot[1], Math.cos(brace), Math.sin(brace)], YARD_FLOATS_AT + index * 4);

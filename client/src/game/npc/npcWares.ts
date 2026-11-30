@@ -21,16 +21,15 @@ import {
 import type { KeeperKind } from '../keepers.ts';
 import { KEEPERS } from '../keepers.ts';
 import { emblemOf } from '../../plus/emblemArt.ts';
-import { CRATES_MOST, type Card, cardOf } from '../gearCards.ts';
+import { type Card, cardOf } from '../gearCards.ts';
 import { vendorsOf } from '../gearScreen.ts';
 import { factionRows } from './factionRows.ts';
 
-/** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, the Ammo crate, a dye's colours, an
- *  emblem, a barding's mark, an Art or one of its fragments, a faction's package, or a piece not yet drawn. */
+/** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, a dye's colours, an emblem, a
+ *  barding's mark, an Art or one of its fragments, a faction's package, or a piece not yet drawn. */
 export type WarePicture =
   | { readonly kind: 'item'; readonly item: GearItem }
   | { readonly kind: 'vestige'; readonly rarity: number }
-  | { readonly kind: 'crate' }
   | { readonly kind: 'swatch'; readonly colours: readonly string[] }
   | { readonly kind: 'emblem'; readonly emblem: number | string }
   | { readonly kind: 'barding'; readonly barding: string }
@@ -237,28 +236,8 @@ function emblemWares(gear: GearState): Ware[] {
   });
 }
 
-/** The Weaponsmith's Ammo crate, sold every day while there is room for one. */
-function crateWare(gear: GearState): Ware {
-  const [price, carried] = [gear.cratePrice ?? 0, gear.crates ?? 0];
-  const short = gear.aurem < price;
-  const room = carried < CRATES_MOST;
-  return {
-    key: 'crate',
-    name: 'Ammo crate',
-    rarity: null,
-    picture: { kind: 'crate' },
-    about: `Consumable · ${carried} of ${CRATES_MOST} carried`,
-    words: 'Refills your ammo.',
-    price: { amount: price, currency: 'aurem' },
-    short,
-    note: room ? '' : 'Ammo crates full',
-    ask: room ? { kind: ASKS.buyCrate } : null,
-  };
-}
-
-/** A smith's rows: their starter stock under "To start", the short rows `beside` it, then the day's wares under
- *  `heading`. Short rows stand side by side (`rowsNode`), so the day's six keep in view. */
-function smithRows(gear: GearState, vendor: number, heading: string, beside: readonly Row[] = []): Row[] {
+/** A smith's rows: their starter stock under "To start", then the day's wares under `heading`. */
+function smithRows(gear: GearState, vendor: number, heading: string): Row[] {
   const wares = (vendorsOf(gear)[vendor]?.wares ?? []).map((ware, place) => {
     const price = { amount: ware.price, currency: 'aurem' as const };
     const sold = itemWare(`buy-${vendor}-${place}`, ware.item, price, !ware.affordable, ware.press.ask);
@@ -271,7 +250,7 @@ function smithRows(gear: GearState, vendor: number, heading: string, beside: rea
   const starting = start.length > 0 ? [{ heading: 'To start', wares: start }] : [];
   // The Weaponsmith's eighteen plain pieces fill the screen: they lead while her gift is owed, and follow after.
   const leads = vendor !== WEAPONSMITH || start.some((ware) => ware.note === 'Free');
-  return leads ? [...starting, ...beside, day] : [...beside, day, ...starting];
+  return leads ? [...starting, day] : [day, ...starting];
 }
 
 /** What a starter piece given free says on its card. */
@@ -336,12 +315,7 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
     case 'armorsmith':
       return smithRows(gear, 0, 'Armour');
     case 'weaponsmith':
-      return smithRows(
-        gear,
-        1,
-        'Weapons',
-        (gear.cratePrice ?? 0) > 0 ? [{ heading: 'Supplies', wares: [crateWare(gear)] }] : [],
-      );
+      return smithRows(gear, 1, 'Weapons');
     case 'tailor':
       return [
         { heading: 'Dyes', wares: cosmeticWares(gear, ['dye']), empty: 'Sold only in a social space.' },

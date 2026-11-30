@@ -53,12 +53,11 @@ test('E at a counter opens its tab, and near a node asks the room to gather it',
   );
 });
 
-test('a node is not offered on horseback, nor while its resource is full', () => {
+test('a node is not offered while its resource is full', () => {
   const ask = () => undefined;
   const near = 10 + NODE_REACH_M - 0.1;
   const gear = { ...lying, resources: [STOCK_MOST - 1] } as GearState;
   assert.ok(useAt(near, 0, {}, gear, ask)?.hold?.index === 3);
-  assert.equal(useAt(near, 0, {}, gear, ask, undefined, true), null, 'mounted');
   assert.equal(useAt(near, 0, {}, { ...gear, resources: [STOCK_MOST] }, ask), null, 'full');
 });
 

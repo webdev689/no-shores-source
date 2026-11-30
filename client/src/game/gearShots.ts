@@ -117,7 +117,6 @@ export function sampleGear(): GearState {
     toNextNeeds: 3_400,
     ammo: 18,
     ammoMost: 24,
-    crates: 2,
     shapes: 31,
     emblem: 2,
     arts: { art: 1, cores: [[null, null, null]], anima: 1, tenets: [1, 1] },

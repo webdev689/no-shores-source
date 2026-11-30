@@ -1,7 +1,6 @@
 """The models the item pictures are baked from, each built in an empty Blender scene of a few shapes, in its island's
-or material's colours: each island's resource, the Ammo box and crate, and the ship's materials and
-modules. Each entry is the model and how it is seen: from how far round and how high up, and how far it is rolled on
-the view.
+or material's colours: each island's resource, the Ammo box, and the ship's materials and modules. Each entry is the
+model and how it is seen: from how far round and how high up, and how far it is rolled on the view.
 """
 import math
 
@@ -91,22 +90,6 @@ def ammo_box():
     box((0.5, 0.12, 0.08), (0, 0, 0.94), '#3a4424')
     for side in (-1, 1):
         rod((0, side * 0.4, 0.42), (0, side * 0.45, 0.42), 0.17, '#c08a3e', metal=0.8, rough=0.3)
-
-
-def ammo_crate():
-    # A wooden crate braced corner to corner on every side, its corners shod in brass.
-    box((1.3, 1.0, 1.0), (0, 0, 0.5), '#d0985a', rough=0.8)
-    for face, (width, depth) in enumerate(((1.3, 0.51), (1.3, -0.51), (1.0, 0.66), (1.0, -0.66))):
-        along_x = face < 2
-        for slope in (-1, 1):
-            turn = (0, slope * 37, 0) if along_x else (slope * 45, 0, 0)
-            at = (0, depth, 0.5) if along_x else (depth, 0, 0.5)
-            size = (width * 1.1, 0.05, 0.2) if along_x else (0.05, width * 1.25, 0.2)
-            box(size, at, '#5a3a1a', turn, rough=0.8)
-    for x in (-0.62, 0.62):
-        for y in (-0.47, 0.47):
-            for z in (0.03, 0.97):
-                box((0.16, 0.16, 0.16), (x, y, z), '#d8a464', metal=0.7, rough=0.35)
 
 
 def timber():
@@ -218,7 +201,7 @@ RESOURCES = [('Brineglass', brineglass, {}), ('Cairn Iron', cairn_iron, {'azimut
              ('Goldgrass Seed', goldgrass_seed, {'roll': -40}), ('Mistbloom', mistbloom, {'elevation': 55}),
              ('Windthistle', windthistle, {'roll': -20}), ('Bog Pearl', bog_pearl, {'elevation': 35}),
              ('Rimecrystal', rimecrystal, {'roll': -20})]
-AMMUNITION = [('Ammo box', ammo_box), ('Ammo crate', ammo_crate)]
+AMMUNITION = [('Ammo box', ammo_box)]
 SHIP = {
     'timber': (timber, {'azimuth': -55}), 'canvas': (canvas, {'azimuth': -55}),
     'iron': (iron, {'azimuth': -40, 'elevation': 38}), 'heartwood': (heartwood, {'azimuth': -60}),

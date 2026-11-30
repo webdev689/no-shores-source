@@ -20,11 +20,13 @@ impl Character {
     /// should be (`Item::kept`), a node bought whose trait no longer fits its piece is given back
     /// (`old_hands::unfit`), one worn in a slot it does not fit or that another fills is carried, and its next
     /// number stays past every one it holds, and its activities hold only what the board has. So no keeping, old or
-    /// broken, can make a room refuse or fail on it. One kept before the loadouts is read into them (`old_hands.rs`).
+    /// broken, can make a room refuse or fail on it. One kept before the loadouts is read into them (`old_hands.rs`),
+    /// and the Ammo crates one holds are paid for in Aurem (`ammo::refund_crates`).
     #[must_use]
     pub fn from_json(text: &str) -> Option<Self> {
         let mut kept: serde_json::Value = serde_json::from_str(text).ok()?;
         let shields = crate::old_hands::read(&mut kept);
+        let refund = crate::ammo::refund_crates(&mut kept);
         // What others see is made again from the gear on each write (`to_json`), never kept as an unknown key.
         if let Some(object) = kept.as_object_mut() {
             object.remove("shown");
@@ -51,7 +53,7 @@ impl Character {
         {
             *stock = (*stock).min(STOCK_MOST);
         }
-        materials.crates = materials.crates.min(crate::ammo::CRATES_MOST);
+        materials.add_aurem(refund);
         materials.ship = materials.ship.kept();
         character.ammo = character.ammo.min(crate::ammo::AMMO_FULL);
         character.ship = character.ship.map(|share| share.min(SHIP_WHOLE));
