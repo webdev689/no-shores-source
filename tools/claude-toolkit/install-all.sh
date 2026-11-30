@@ -244,9 +244,10 @@ fi
 # OmniRoute (AI gateway) is opt-in and NOT installed here: never in the API path without the owner's yes.
 # Git hooks in the local clone (worktrees share them): pre-commit refuses zips, C2PA-stamped PNGs, line-ending
 # flips, symbolic links and unformatted files; commit-msg a joined first line or a missing session trailer;
-# pre-push a failed quick check or a publishing workflow started from a branch.
+# pre-push a failed quick check or a publishing workflow started from a branch; post-merge and post-checkout lay these
+# and the Claude hooks above again from origin/main, so a session that merges main runs main's guards.
 if [ -d "${serena_proj:-/nonexistent}/.git" ]; then
-  for h in pre-commit commit-msg pre-push; do
+  for h in pre-commit commit-msg pre-push post-merge post-checkout; do
     cp "$KIT_DIR/git-hooks/$h" "$serena_proj/.git/hooks/$h" && chmod +x "$serena_proj/.git/hooks/$h"
   done
 fi
