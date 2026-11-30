@@ -19,6 +19,8 @@ code:
   - client/src/game/decor/homeDoors.ts#homeUseAt
   - client/src/game/guild/decorPlacing.ts
   - client/src/game/codedModules.ts
+  - client/src/game/builtModule.ts
+  - client/src/game/decor/uniqueLooks.ts#uniqueModel
   - server/dwellingHost.ts#DwellingHost
   - server/accounts/homes.ts
   - server/accounts/migrations/20261129210000_homes.sql
@@ -50,6 +52,14 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   module does and drawn in the kit's timber and linen; 20 are No Shores' own modules ([[Modules]]): lanterns, sconces, a
   brazier, banners, shields and a weapon rack that hang on a wall, planters, stores, benches and statues. A test pins
   each size to its model's own.
+- **A unique piece** ([[Unique Furniture as Claude Drafts It]], `content/decor/unique.json`) is a model of its own,
+  built on the page as its look reads (`uniqueLooks.ts`): a few dozen boxes, frustums, tapered runs and balls
+  (`builtModule.ts`, as a boss ring's pylon is built) in the props' own materials, its foot's middle at its origin and
+  its front toward +y as a module's, all within the size its list gives. It is drawn as the page-made module
+  `decor-<id>`, as a forged piece is, so a placed piece, the placer's ghost and a guest's view all draw it; it stands
+  as its footprint in the walk as every piece does once the catalogue holds it; its lamps, where its fire lights the
+  room, burn as a lantern's. `uniqueModel(id)` gives the model alone, for the Compendium. Each stands still. A test
+  holds every piece of the list to a model within its size, on 0 and in surfaces the props' list knows.
 - **The placer** (`decorPlacing.ts`, `decorPlace.ts`), DFO's refined: the piece's ghost stands a metre past its own
   reach before the player, green where it may stand and red where not; `[` and `]` turn it 15 degrees (with Shift, 1),
   PgUp and PgDn lift it 5 cm (1), `-` and `=` size it by a tenth, `;` `'` `P` `/` nudge it 5 cm (1) along the floor's

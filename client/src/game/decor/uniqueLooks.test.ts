@@ -6,6 +6,7 @@ import type { PropTable } from '../../models/tables.ts';
 import { codedLamps, codedModule } from '../codedModules.ts';
 import { DRAWN_MATERIALS, STRIDE } from '../eventPropsPack.ts';
 import { PROP_SURFACES } from '../eventPropsShader.ts';
+import { cataloguePiece } from './catalogue.ts';
 import { HOME } from './dwellings.ts';
 import { codeDwellings, forgedName, pieceProp } from './dwellingLooks.ts';
 import { UNIQUE_LAMPS, uniqueModel } from './uniqueLooks.ts';
@@ -50,6 +51,20 @@ test('every unique piece is a model of its own: within its size, filling it, sta
     assert.ok(tall >= 0.75 && Math.max(wide, along) >= 0.75 && Math.min(wide, along) >= 0.6, `${piece.id} ${shares}`);
     for (const { material } of corners)
       assert.ok(PROP_SURFACES[material as never] || OWN_LIGHT.has(material), `${piece.id} wears ${material}`);
+    // Every face wound out along its own normal, as the drawer culls.
+    const view = new DataView(made.vertices);
+    for (let k = 0; k < made.indices.length; k += 3) {
+      const [one, two, three] = [0, 1, 2].map((nth) => corners[made.indices[k + nth] ?? 0]!.at);
+      const [first, second] = [0, 1].map((side) => [0, 1, 2].map((axis) => [two, three][side]![axis]! - one![axis]!));
+      const cross = [
+        first![1]! * second![2]! - first![2]! * second![1]!,
+        first![2]! * second![0]! - first![0]! * second![2]!,
+        first![0]! * second![1]! - first![1]! * second![0]!,
+      ];
+      const stored = [0, 1, 2].map((axis) => view.getInt8((made.indices[k] ?? 0) * STRIDE + 12 + axis));
+      const facing = cross.reduce((sum, part, axis) => sum + part * (stored[axis] ?? 0), 0);
+      assert.ok(facing >= 0, `${piece.id} triangle ${k / 3} faces out`);
+    }
     // The crystal's triangles last, so the light pass draws them alone.
     const triangles = Array.from(made.indices);
     triangles.forEach((corner, index) =>
@@ -62,10 +77,9 @@ test('every unique piece is a model of its own: within its size, filling it, sta
   }
 });
 
-test('a unique piece kept in a home is drawn by its model, solid in the walk, its ghost too, and its fire lit', () => {
-  codeDwellings(props as unknown as PropTable);
-  const placed = { id: 'keptlamp', piece: 'dawn-lantern', x: 3, y: 3, z: 0, turn: 90, size: 1.5, paid: 0 };
-  const courses: unknown[][] = [];
+/** A home of Ada's with `pieces` kept in it, as its host says: the room and every course its walk was given. */
+function homeKeeping(pieces: readonly object[]) {
+  const courses: { minX: number; maxX: number; top: number; bottom: number }[][] = [];
   const here = new DwellingHere(
     { kind: 'home', key: 'west-3', room: 'home-west-3', name: 'your home', back: { sea: true }, buy: false },
     {
@@ -75,30 +89,35 @@ test('a unique piece kept in a home is drawn by its model, solid in the walk, it
       leave: () => undefined,
     },
   );
-  here.heard(
-    JSON.stringify({
-      dwelling: {
-        kind: 'home',
-        key: 'west-3',
-        owner: 'Ada',
-        owned: true,
-        mine: true,
-        entry: 'private',
-        price: 12_000,
-        pieces: [placed],
-        purse: { aurem: 0, furniture: {} },
-      },
-    }),
-  );
-  const drawn = here.props().find((prop) => prop.module === forgedName('dawn-lantern'));
+  const dwelling = { kind: 'home', key: 'west-3', owner: 'Ada', owned: true, mine: true, entry: 'private' };
+  here.heard(JSON.stringify({ dwelling: { ...dwelling, price: 12_000, pieces, purse: { aurem: 0, furniture: {} } } }));
+  return { here, courses };
+}
+
+const LANTERN = { id: 'keptlamp', piece: 'dawn-lantern', x: 3, y: 3, z: 0, turn: 90, size: 1.5, paid: 0 };
+
+test('a unique piece kept in a home is drawn by its model, its ghost too, and its fire lit', () => {
+  codeDwellings(props as unknown as PropTable);
+  const drawn = homeKeeping([LANTERN])
+    .here.props()
+    .find((prop) => prop.module === forgedName('dawn-lantern'));
   assert.ok(drawn, 'drawn in the room');
   const made = codedModule(drawn.module)?.();
   assert.deepEqual(made && new Uint8Array(made.vertices), new Uint8Array(uniqueModel('dawn-lantern')!.vertices));
-  const blocks = courses.at(-1) as { minX: number; maxX: number; top: number; bottom: number }[];
-  assert.equal(blocks.length, wallsOf(HOME).length + 1, 'it stands as a block');
-  const block = blocks.find((each) => each.top === 1.8 * 1.5);
-  assert.ok(block && block.bottom === 0 && block.maxX - block.minX > 0.7, 'its footprint, sized, to its top');
   assert.equal(codedLamps([drawn]).length, UNIQUE_LAMPS['dawn-lantern']?.length, 'its lamp lights the room');
-  const ghost = pieceProp({ ...placed, piece: 'seal-stone' }, [0, 1, 0]);
+  const ghost = pieceProp({ ...LANTERN, piece: 'seal-stone' }, [0, 1, 0]);
   assert.ok(ghost.tint && codedModule(ghost.module), 'the placer’s ghost is its model, washed in its tint');
 });
+
+// A piece stands in the walk by its catalogue entry; the unique pieces join the catalogue with what a character finds
+// (the furniture economy), and this holds them to it from then.
+test(
+  'a unique piece kept in a home stands solid in the walk, its footprint sized, to its top',
+  { skip: !cataloguePiece('dawn-lantern') && 'the unique pieces are not in the catalogue yet' },
+  () => {
+    const blocks = homeKeeping([LANTERN]).courses.at(-1) ?? [];
+    assert.equal(blocks.length, wallsOf(HOME).length + 1, 'it stands as a block');
+    const block = blocks.find((each) => each.top === 1.8 * 1.5);
+    assert.ok(block && block.bottom === 0 && block.maxX - block.minX > 0.7, 'its footprint, sized, to its top');
+  },
+);

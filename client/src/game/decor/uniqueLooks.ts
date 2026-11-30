@@ -50,7 +50,7 @@ function sheet(built: Built, material: Material, corners: readonly Point[], thic
 function candle(built: Built, [x, y, z]: Point, tall: number): void {
   built.frustum('gold', 6, [0.022, 0.034], [z, z + 0.03], true, [x, y]);
   built.frustum('bone', 6, [0.018, 0.018], [z + 0.03, z + 0.03 + tall], true, [x, y]);
-  built.frustum('glow', 4, [0.012, 0.002], [z + 0.035 + tall, z + 0.075 + tall], true, [x, y]);
+  built.frustum('glow', 4, [0.02, 0.003], [z + 0.03 + tall, z + 0.1 + tall], true, [x, y]);
 }
 
 /** How each piece is built, by its id. */
@@ -73,33 +73,48 @@ const BUILDS: Readonly<Record<string, (built: Built) => void>> = {
     for (let k = 1; k < arc.length; k++) built.run('ghostlight', arc[k - 1]!, arc[k]!, 0.012, 0.012);
   },
   'squall-banner'(built) {
-    bannerStand(built, -0.24, 0.44, 2.28, 2.6);
-    // Its cloth lifted out and forward on a wind that never drops: hung from the crossbar, its foot swept up.
+    built.box('iron', [-0.44, -0.04, 0], [-0.04, 0.04, 0.05]);
+    built.box('iron', [-0.28, -0.22, 0], [-0.2, 0.22, 0.05]);
+    built.frustum('timber', 6, [0.035, 0.028], [0.05, 2.52], false, [-0.24, 0]);
+    built.ball('gold', [-0.24, 0, 2.55], 0.05, 0);
+    // Its cloth flown out from the pole on a wind that never drops, its free end lifted higher than its hoist and
+    // rippled in two folds.
     sheet(built, 'stormcaller_blue', [
-      [-0.2, 0, 2.28],
-      [0.44, 0, 2.28],
-      [0.44, 0.12, 1.72],
-      [-0.18, 0.12, 1.66],
+      [-0.22, 0, 2.42],
+      [0.02, 0.06, 2.46],
+      [0.02, 0.06, 1.86],
+      [-0.22, 0, 1.78],
     ]);
     sheet(built, 'stormcaller_blue', [
-      [-0.18, 0.12, 1.66],
-      [0.44, 0.12, 1.72],
-      [0.4, 0.22, 1.3],
-      [-0.1, 0.2, 1.36],
+      [0.02, 0.06, 2.46],
+      [0.24, -0.04, 2.52],
+      [0.24, -0.04, 1.96],
+      [0.02, 0.06, 1.86],
+    ]);
+    sheet(built, 'stormcaller_blue', [
+      [0.24, -0.04, 2.52],
+      [0.44, 0.04, 2.58],
+      [0.44, 0.04, 2.1],
+      [0.24, -0.04, 1.96],
     ]);
   },
   'thunderhead-basin'(built) {
     legs(built, 'gold', [0.36, 0.22], 0.66, 0.025);
     built.frustum('gold', 12, [0.2, 0.38], [0.64, 0.86], true);
     built.frustum('gold', 12, [0.39, 0.39], [0.84, 0.88]);
+    // A small grey thunderhead hanging just over the basin's rim, its top domed and its foot
+    // spread wide.
     for (const [x, y, z, radius] of [
-      [0, 0, 0.94, 0.15],
-      [0.14, 0.05, 0.92, 0.12],
-      [-0.13, -0.04, 0.93, 0.12],
-      [0.02, -0.13, 0.91, 0.11],
-      [-0.04, 0.13, 0.92, 0.1],
+      [0, 0, 0.95, 0.144],
+      [0.17, 0.06, 0.92, 0.108],
+      [-0.16, -0.05, 0.92, 0.108],
+      [0.04, -0.17, 0.91, 0.099],
+      [-0.06, 0.16, 0.92, 0.099],
+      [0.14, -0.12, 0.92, 0.081],
+      [-0.13, 0.12, 0.91, 0.081],
+      [0.05, 0.05, 0.99, 0.09],
     ] as const)
-      built.ball('plaster', [x, y, z], radius, 0);
+      built.ball('stone', [x, y, z], radius, 0);
   },
   'votive-rack'(built) {
     for (const side of [-1, 1]) {
