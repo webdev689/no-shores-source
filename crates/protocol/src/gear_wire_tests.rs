@@ -273,6 +273,24 @@ fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_tes
     std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
 }
 
+/// A resource the stock is full of, with nothing asking for a gather, is sent as full: written for the client's test
+/// (`gear_full.bin`), full of the first resource alone.
+#[test]
+fn a_resource_the_stock_is_full_of_is_sent_and_written_for_the_clients_test() {
+    let mut character = gear::Character::starting();
+    character.materials.add(gear::character::Stuff::Resource(0), gear::character::STOCK_MOST);
+    character.materials.add(gear::character::Stuff::Resource(1), gear::character::STOCK_MOST - 1);
+    let mut room = Room::new(Vec::new(), (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    assert!(room.restore_character(player, &character.to_json()));
+    let bytes = gear_bytes(&room, player).expect("a player of the room");
+    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
+    assert_eq!(gear.full().map(|full| full.iter().collect::<Vec<u8>>()), Some(vec![0]));
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    std::fs::write(format!("{folder}/gear_full.bin"), bytes).expect("written");
+}
+
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall
 /// takes the number the gear message before it said the next item takes. The page's test
 /// (`client/src/player/gearLooks.test.ts`) reads the messages, the first before any is bought and one after each, each

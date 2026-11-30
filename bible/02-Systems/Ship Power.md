@@ -48,7 +48,8 @@ are in [[Crew]].
   the other three armour's (perks). Every module fitted earns all the experience the ship earns. A Fruit of Dagon grows
   no module. A new ship, and one kept from before modules, is fitted once with a level 1 Normal module in each slot that
   wears none.
-- **Its materials** (`ship::materials`): Timber, Canvas, Iron and Heartwood, the rare one, each to 200. A module's
+- **Its materials** (`ship::materials`): Timber, Canvas, Iron and Heartwood, the rare one, each to 999
+  ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A module's
   nodes cost Aurem and its own two common materials (guns iron and timber, hull timber and iron, sails canvas and
   timber, rigging canvas and iron) where the gear asks for fragments and a resource, and Heartwood where it asks for
   Essence. Dismantled, a module gives back Aurem, twice the fragments the gear would in its first material, and its
