@@ -257,6 +257,10 @@ test('Turn and Done stand at the foot of the look window, in sight however long 
     assert.ok(window && done && turn);
     for (const box of [done, turn])
       assert.ok(box.y >= window.y && box.y + box.height <= window.y + window.height, `${width} by ${height}`);
+    // On a 720p screen a man's every choice, the most there are, is in sight unscrolled.
+    const body = ui.boxOf('creation-body');
+    const last = ui.boxOf('creation-Brows:furrowed');
+    if (width === 1280) assert.ok(body && last && last.y + last.height <= body.y + body.height, 'the brows in sight');
     left.abort();
   }
 });

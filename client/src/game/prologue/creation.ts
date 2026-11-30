@@ -152,7 +152,7 @@ export function windowNode(ui: Interface, title: string, body: readonly Child[],
             scroll: true,
             width: 'grow',
             direction: 'column',
-            gap: 14,
+            gap: 10,
             padding: [2, 18],
             children: body,
           },
@@ -413,7 +413,7 @@ function choices<T extends string>(
   return {
     width: 'grow',
     direction: 'column',
-    gap: 6,
+    gap: 4,
     children: [
       words(label, size, FAINT),
       row(
@@ -469,8 +469,8 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
 }
 
 /**
- * The second step: the body, the race, a human's skin tone, the hair, a man's beard, the brows, the colour of all
- * three, turning the figure, and Done. Every change
+ * The second step: the body, the race, a human's skin tone, the hair and the colour of it, a man's beard and the
+ * brows, turning the figure, and Done. Every change
  * calls `changed` at once, so the figure at the helm is redressed as the player watches; `turn` turns the figure.
  */
 export function lookStep(
@@ -506,9 +506,15 @@ export function lookStep(
       }
       const size = wideIn(ui) ? 2 : 1;
       const hair = look.hair;
+      // The body and the race side by side where the window has room, so the look's longer rows fit under them.
       const parts: Child[] = [
-        choices(ui, 'Body', BODY_WORDS, look.body, (body) => set(withBody(look, body))),
-        choices(ui, 'Race', RACE_WORDS, look.race, (race) => set(withRace(look, race))),
+        {
+          ...row([
+            { ...choices(ui, 'Body', BODY_WORDS, look.body, (body) => set(withBody(look, body))), width: undefined },
+            { ...choices(ui, 'Race', RACE_WORDS, look.race, (race) => set(withRace(look, race))), width: undefined },
+          ]),
+          gap: 24,
+        },
       ];
       if (look.race === 'human') {
         const tone = toneSlider(ui, Math.round(look.tone * 100));
@@ -523,14 +529,6 @@ export function lookStep(
       if (hair) {
         const styles = hairStylesOf(look.body).map(lookWords);
         parts.push(choices(ui, 'Hair', styles, hair.style, (style) => set(withHair(look, { ...hair, style }))));
-        if (look.body === 'male') {
-          const beards = [['none', 'None'] as const, ...BEARDS.map(lookWords)];
-          const beard = (chosen: string) => set(withHair(look, { ...hair, beard: chosen === 'none' ? null : chosen }));
-          parts.push(choices(ui, 'Beard', beards, hair.beard ?? 'none', beard));
-        }
-        parts.push(
-          choices(ui, 'Brows', BROWS.map(lookWords), hair.brows, (brows) => set(withHair(look, { ...hair, brows }))),
-        );
         parts.push(
           choices(
             ui,
@@ -540,6 +538,14 @@ export function lookStep(
             (colour) => set(withHair(look, { ...hair, colour })),
             SWATCHES,
           ),
+        );
+        if (look.body === 'male') {
+          const beards = [['none', 'None'] as const, ...BEARDS.map(lookWords)];
+          const beard = (chosen: string) => set(withHair(look, { ...hair, beard: chosen === 'none' ? null : chosen }));
+          parts.push(choices(ui, 'Beard', beards, hair.beard ?? 'none', beard));
+        }
+        parts.push(
+          choices(ui, 'Brows', BROWS.map(lookWords), hair.brows, (brows) => set(withHair(look, { ...hair, brows }))),
         );
       }
       const turning = (id: string, said: string, key: string, step: -1 | 1): Node => {
