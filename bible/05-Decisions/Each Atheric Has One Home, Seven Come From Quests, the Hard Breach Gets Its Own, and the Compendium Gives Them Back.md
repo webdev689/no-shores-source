@@ -43,6 +43,10 @@ And then:
 > dropped Vex Mythoclast. Asked whether Shape may ever sell it: "Never". Asked how its two perks are settled: "Draft
 > them for me".
 
+Shown Claude's drafts of the six quests and of the Hard Breach's Atheric (below), the owner answered:
+
+> "Perfection. Lets do this right and be as detailed as possible. Come back when everything is 100% completed"
+
 ## What it settles
 
 - **Each Atheric has one home, and drops only there.**
@@ -62,10 +66,60 @@ And then:
   Atheric a player has ever held can be taken back out of it for a cost after Destiny 2's Collections: Aurem and a
   little Essence, as Destiny 2's took Glimmer and Legendary Shards.
 - **The Hard Breach has an Atheric of its own**: a new Ranged weapon, the nineteenth Atheric, which only the Steward
-  drops, only at Hard, and rarely. Shape never sells it; once held, the Compendium gives it back as any Atheric. Its
-  two perks and its look are Claude's to draft, for the owner's yes.
-- **The six new quests are Claude's to draft**, each in one of the three styles (Lanternfall's way, a hidden mission,
-  pieces across the game), and none is built until the owner says yes to its draft ([[Open Questions]]).
+  drops, only at Hard, and rarely. Shape never sells it; once held, the Compendium gives it back as any Atheric.
+- **The six quests and the Hard Breach's Atheric are as Claude drafted them**, the owner's yes given to each, below.
+
+## The quests, as drafted and approved
+
+Each is had once a character, as Lanternfall's is.
+
+- **Gullwing** (bow), Lanternfall's way. Found: the Storm-Split Stave ("Bowwood split by lightning. It hums when the
+  weather turns."), dropped when the company fills the Spire in the Waking, 1 time in 10, once a week, from level 25.
+  Then: bring it to Arlo Kestrel in the Stormcallers' chapel in the Hall of the Arts; down 150 foes in the Saltgrass
+  Downs with aimed shots from a bow; win the Waking at the Sunken Gate again, the stave carried; string it on the High
+  Downs while a thunderstorm stands over them.
+- **Driftwalkers** (legs), Lanternfall's way, all at sea. Found: the Drift Soles ("Cork and wreck-pine. Whoever wore
+  them last never touched the water."), in the flotsam of an Elite, Miniboss or Boss ship the player sank, 1 time in
+  20, from level 20. Then: bring them to the Armorsmith in the Forge Yard; land on five sea islands and scavenge their
+  wreckage; land 50 counters after a perfect dodge; board a Tithe ship and cut its colours without falling.
+- **Widow's Walk** (crossbow), a hidden mission at Grey Point Light, from level 22, alone or a company of up to four.
+  No marker and no quest: by night a lamp nobody lit burns in the light's gallery and the door at its foot opens; a
+  line in the Veiled's book hints at it. Climb the stair to the gallery; the Long Wait: Tithe signal-men come along
+  the shore and the cliffs, each 25 m or more away, and each must be downed before he lights his warning fire, three
+  fires lit losing the night; then the Tithe Reeve lands, to be downed on the gallery; Widow's Walk lies against the
+  rail where the lamp burned.
+- **Saltfang** (twin daggers), a hidden mission in the Saltworm Warrens at its Elite tier, from level 22, after
+  Destiny 1's Black Spindle. A worm-bored wall that sounds hollow, struck 30 times in a row with twin daggers, gives
+  way; nothing marks it. Behind it the Worm's Throat, a timed run down the old bore, six minutes from the wall to the
+  den, foes coming all the while and the clock stopping for nothing; in the den the Old Saltworm, downed before the
+  clock runs out; Saltfang is cut from its jaw. The clock run out, the run fails and the wall stands again next run.
+- **The Reefwall** (sword and shield), pieces across the game, from the Armorsmith in the Forge Yard at level 22 ("a
+  shield that grew"). Three pieces in any order, each dropped once to a character holding the quest: Living Coral
+  from Factor Odile Coralle, the Coral Halls' Boss, at Elite; Reef Iron from where a Tithe Frigate went down; the Old
+  Boss, a shield-boss carried by Marrow, the heroic boss of the Tithe raid on Saltgrass. Brought to the Armorsmith,
+  who sets the coral on the iron; then tempered: 100 blows blocked and 25 ripostes with a sword and shield.
+- **Deepwatch** (staff), pieces across the game, from the Mage in Overlook at level 24 ("the lightship keeper's
+  staff, broken in three when the lightship went down"). Three pieces in any order, each dropped once to a character
+  holding the quest: the Keeper's Lens from a reliquary in Saltmere's passages past depth 10; the Lightship's Chain
+  from the flotsam of any ship sunk in the Lattice's waters; the Drowned Log from Pearl-Keeper Isolde Varne, the Pearl
+  Tomb's Boss, at Elite. Brought to the Mage, who mends it but cannot wake it; then woken: 100 Tenets cast in the
+  Abyss Playlist.
+
+## Errata, the Hard Breach's Atheric
+
+- **A pistolet**, the one ranged kind with no Atheric before it. Its words: "The Vale was written over. What was struck
+  out, this kept."
+- **Every Hand**, always on: its shots break any foe's shield as if they were the shield's own element.
+- **Strikethrough**, its own node: every third shot in a row to land on one foe strikes it again, in full, in Cosmic.
+- **Its look**: old Vale silver, written over with the Lattice's red crystal along the barrel.
+- **Its drop**: the Steward at Hard alone, 1 time in 10 on each player's first Hard clear of the week, until kept.
+
+## Claude's calls
+
+| Call | Why |
+|---|---|
+| Taking an Atheric back out of the Compendium costs 10,000 Aurem and 3 of its stock's Essence for a weapon, 6,000 Aurem and 3 for an armour piece, and 6,000 Aurem and 3 Heartwood for a ship's module | "Aurem and a little Essence", as Destiny 2's Collections took Glimmer and Legendary Shards. Dismantled, an Atheric gives back 300 Aurem, 5 fragments and 3 Essence, so the Essence asked is what a copy gives back and taking one out to dismantle it makes nothing |
+| A copy taken back out is as one first had: level 20, no node bought, kept with its slot's nine, else the vault, else the mail | As Destiny 2's Collections give a fresh copy |
 
 It builds on [[Breaches]]' rewards and on [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]] and
 changes where Atherics come from in [[Gear]] ("Vestiges", "Vendors") and in

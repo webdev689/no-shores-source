@@ -159,8 +159,3 @@ owner has said "later" or "not now", the owner's words follow the question.
 - **The Roster** ([[The Roster and Emblems as Claude Shapes Them]]):
   - Should there be more emblems?
   - Where should they come from?
-- **The six Atheric quests**
-  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]): Claude drafts each, in
-  one of the three styles, and none is built until the owner's yes.
-  - The Reefwall's, Saltfang's, Deepwatch's, Gullwing's, Widow's Walk's and Driftwalkers' drafts: is each right?
-  - The Hard Breach's own Atheric, a Ranged weapon: are its drafted kind, perks, look and chance right?
