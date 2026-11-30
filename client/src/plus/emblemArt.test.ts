@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  BAND_CELLS,
   EMBER_FRAMES,
   EMBLEMS,
   type Emblem,
@@ -191,13 +192,12 @@ test('the small signs whose lines would fold to a cell are drawn for themselves,
     assert.ok(SIGN_ICONS[name], `${name} is an icon`);
     assert.ok(rows.length === 16 && rows.every((row) => row.length === 16 && /^[.#+xo]+$/.test(row)), name);
     const small = signCells(name, SIGN_CELLS);
-    const placed = small.flatMap((cell, place) => (cell === Cell.None ? [] : [place]));
-    // Drawn whole: the 16-square drawing stands in the sign centred, not folded.
-    const marks = rows.join('').replace(/\./g, '').length;
-    assert.ok(placed.length >= marks, `${name} stands whole`);
+    // Drawn whole, not folded: every mark of the 16-square drawing stands in the sign, and no more.
+    const inked = small.filter((cell) => cell === Cell.Ink || cell === Cell.Accent).length;
+    assert.equal(inked, rows.join('').replace(/[^#+]/g, '').length, `${name} stands whole`);
     assert.equal(thinCells(small, SIGN_CELLS), 0, `${name} has no stroke a cell thin`);
   }
-  // The four the critique named: the spyglass, the oars, the swords and the fort.
+  // The four whose folds thin to a cell: the spyglass, the oars, the swords and the fort.
   for (const name of ['spyglass', 'oar', 'cutlasses', 'aqueduct']) assert.ok(SMALL_ICONS[name], name);
 });
 
@@ -314,20 +314,19 @@ test('the embers keep clear of the words and the icon, every frame, at each size
 });
 
 test("a band's end runs on past it with no seam: its last columns are the colour filled on beyond it", () => {
-  for (const emblem of ALL.filter((each, index) => index % 3 === 0))
+  // Drawn as the row draws it, moving ones at their first frame, its last column filled on past it.
+  for (const emblem of ALL)
     for (const size of SIZES) {
-      const width = 320 * (size / SIGN_CELLS);
-      const band = emblemPixels(still(emblem), 'band', 320, size);
-      for (let y = 2; y < size - 2; y++) {
-        const end = lum(band, (y * width + width - 1) * 4);
-        // The last eighth of the band against its last column, row by row, averaged across the dither.
-        let sum = 0;
-        for (let x = width - width / 8; x < width; x++) sum += lum(band, (y * width + x) * 4);
-        const mean = sum / (width / 8);
-        assert.ok(
-          Math.abs(mean - end) < 0.02,
-          `${emblem.id} at ${size}, row ${y}: ${mean.toFixed(3)} to ${end.toFixed(3)}`,
-        );
+      const width = BAND_CELLS * (size / SIGN_CELLS);
+      const band = emblemPixels(emblem, 'band', BAND_CELLS, size);
+      for (let y = 0; y < size; y++) {
+        const end = [...band.subarray((y * width + width - 1) * 4, (y * width + width) * 4)];
+        for (let x = width - width / 10; x < width - 1; x++)
+          assert.deepEqual(
+            [...band.subarray((y * width + x) * 4, (y * width + x + 1) * 4)],
+            end,
+            `${emblem.id} at ${size}: ${x}, ${y}`,
+          );
       }
     }
 });

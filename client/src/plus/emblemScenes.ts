@@ -94,7 +94,7 @@ function rigged(
   return yards.some((row, i) => down >= row && down < row + 0.6 && Math.abs(across - centre) < wide - i * 1.5);
 }
 
-/** A line from `x0`, `y0` to `x1`, `y1`, half a cell either side. */
+/** A line from `fromX`, `fromY` to `toX`, `toY`, half a cell either side. */
 function line(across: number, down: number, fromX: number, fromY: number, toX: number, toY: number): boolean {
   const [run, fall] = [toX - fromX, toY - fromY];
   const t = Math.max(0, Math.min(1, ((across - fromX) * run + (down - fromY) * fall) / (run * run + fall * fall)));
@@ -366,7 +366,9 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       // Tongues of flame three cells wide, each peaked in its middle, of their own heights.
       const tongue =
         (1 + hash(Math.floor(across / 3), 0, 14) * 2.5) * (1 - Math.abs(((((across / 3) % 1) + 1) % 1) - 0.5) * 2);
-      return down >= 23 - tongue && Math.abs(across) < 34 ? Fire : Haze;
+      if (down >= 23 - tongue && Math.abs(across) < 34) return Fire;
+      // A dithered glow a cell over each tongue, only where it burns, so no strip of it runs under the words.
+      return down >= 22 - tongue && Math.abs(across) < 34 && dither2(across, down) ? Haze : None;
     }
     return None;
   },

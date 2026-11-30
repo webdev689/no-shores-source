@@ -89,6 +89,8 @@ export function emblemPixels(
     const [x, y] = [place % width, Math.floor(place / width)];
     // The embers pass behind the frame and the icon, and clear of where the words stand.
     if (y < unit || y >= size - unit || x < unit || (shape !== 'band' && x >= width - unit)) continue;
+    // None near a band's end, whose last column is drawn on past it.
+    if (shape === 'band' && x >= width - size) continue;
     if (x < size && held.sign[y * size + x] !== Cell.None) continue;
     if (!emberRoom(shape, across, x / unit, y / unit)) continue;
     pixels.set([...colour, 255], place * 4);
@@ -168,13 +170,20 @@ function stillPixels(emblem: Emblem, shape: Shape, cells: number, size: 24 | 48)
       // The ground falls through its bands, and past the sign darkens toward the end in dithered steps; a band's
       // darkening ends short of its end, so the colour it ends in runs on past it with no seam.
       const along = inSign ? 0 : Math.min(1, (x - size) / (shape === 'band' ? reach * 0.6 : reach));
-      let colour = dark(banded(top, foot, x, y, size), 1 - Math.floor(along * 6 + dither(x, y)) * 0.05);
+      // Where a band's fall has ended, its bands' dithered edges stand still across it, so its last column, run on
+      // past it, matches what is beside it.
+      const settled = shape === 'band' && along >= 1;
+      let colour = dark(banded(top, foot, settled ? 0 : x, y, size), 1 - Math.floor(along * 6 + dither(x, y)) * 0.05);
       // A banner keeps its texture the whole way; a nameplate's fades toward its end, and a band's away entirely.
       const strength = inSign ? 0.24 : shape === 'banner' ? 0.22 * (1 - along * 0.4) : 0.22 * (1 - along);
       const mark = textured(texture, x, y, unit, size);
       // Its lights lean warm toward the accent, its shades cool.
       if (mark > 0) colour = mix(colour, lit, mark * strength);
-      else if (mark < 0) colour = mix(dark(colour, 1 + mark * 0.28), COOL_DARK, -mark * 0.08);
+      else if (mark < 0) {
+        // A band's shades fade with its lights; elsewhere they stay whole.
+        const shading = shape === 'band' && !inSign ? 1 - along : 1;
+        colour = mix(dark(colour, 1 + mark * 0.28 * shading), COOL_DARK, -mark * 0.08 * shading);
+      }
       if (inSign) {
         // Dark enough that light words beside it read, so the sign's ground and the plate's join without a seam.
         while (luminance(colour) > WORDS_LUMINANCE) colour = dark(colour, 0.92);
