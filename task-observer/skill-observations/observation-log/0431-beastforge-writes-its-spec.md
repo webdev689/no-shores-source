@@ -1,5 +1,5 @@
 ---
-id: 426
+id: 431
 title: "beastforge.py writes a fitted place back into its spec under tools/forge/, which a push then counts as a publishing change"
 status: open
 type: friction
