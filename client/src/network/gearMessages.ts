@@ -1,15 +1,16 @@
 import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts';
 import type { GearItem as GearItemTable } from '../../../generated/messages/ts/overlook/wire/gear-item.ts';
-import type { GearOfficer as GearOfficerTable } from '../../../generated/messages/ts/overlook/wire/gear-officer.ts';
 import { type ActivityRecord, activityOf } from './activityRecord.ts';
 import { type ArtState, artsOf } from './artMessages.ts';
 import { type GearLetter, mailOf } from './mailMessages.ts';
 import { type QuestState, questOf } from './questMessages.ts';
 import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
+import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMessages.ts';
 import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
 import { type GearShip, shipOf } from './shipMessages.ts';
+import { columnsOf, itemOf } from './gearItems.ts';
 
 export type { GearOfficer, GearShip } from './shipMessages.ts';
 
@@ -106,6 +107,7 @@ export const ASKS = {
   ...LORE_ASKS,
   ...PASSAGE_ASKS,
   ...FIND_ASKS,
+  ...FURNITURE_ASKS,
   /** A return to the player's ship, which the room answers (107 yes, or 103 its character not yet given it, 105
    *  fallen, 106 struck in the last ten seconds, 109 no ship kept yet) before the page leaves for the sea. */
   toShip: 73,
@@ -251,7 +253,7 @@ export interface GearNode {
 /** A player's own gear, as the room sends it to them alone when it changes. `stocks` holds their Weapon and Armor
  *  Fragments, Weapon and Armor Essence and Fruit of Dagon; `answer` is their last ask's (0 done), `identified` the
  *  item a Vestige last opened to, `answered` how many asks have been answered. */
-export interface GearState extends LoreState, PassageGearState<GearItem>, FindState, PatrolState {
+export interface GearState extends LoreState, PassageGearState<GearItem>, FindState, PatrolState, FurnitureState {
   readonly xp: bigint;
   readonly level: number;
   readonly prestige: number;
@@ -383,56 +385,6 @@ export interface GearStanding {
 /** No node chosen in a column, and no resource. */
 export const NONE = 255;
 
-/** The columns of an item's or an officer's nodes, as a message holds them. */
-function columnsOf(held: GearItemTable | GearOfficerTable): GearColumn[] {
-  return Array.from({ length: held.columnsLength() }, (unusedColumn, place) => {
-    const column = held.columns(place);
-    if (!column) throw new Error(`${held.id()}'s column ${place} is missing`);
-    const traits = Array.from({ length: column.traitsLength() }, (unusedTrait, nth) => column.traits(nth));
-    return {
-      kind: column.kind(),
-      traits,
-      xp: column.xp(),
-      aurem: column.aurem(),
-      fragments: column.fragments(),
-      essence: column.essence(),
-      resource: column.resource(),
-    };
-  });
-}
-
-/** An item as a message holds it. */
-function itemOf(item: GearItemTable): GearItem {
-  const columns = columnsOf(item);
-  const resource = item.resource();
-  return {
-    id: item.id(),
-    kind: item.kind(),
-    rarity: item.rarity(),
-    level: item.level(),
-    named: item.named(),
-    name: item.name(),
-    resource: resource === NONE ? null : resource,
-    breach: item.breach(),
-    hard: item.hard(),
-    xp: item.xp(),
-    xpMost: item.xpMost(),
-    bought: item.bought(),
-    chosen: Array.from(item.chosenArray() ?? []),
-    bucket: item.bucket(),
-    at: item.at(),
-    attack: item.attack(),
-    defense: item.defense(),
-    prestige: item.prestige(),
-    columns,
-    price: item.price(),
-    element: item.element(),
-    source: item.source(),
-    story: item.story(),
-    plain: item.plain(),
-  };
-}
-
 /** The gear a message holds. */
 export function gearOf(gear: Gear): GearState {
   const listed = (length: number, nth: (index: number) => GearItemTable | null, what: string) =>
@@ -559,6 +511,7 @@ export function gearOf(gear: Gear): GearState {
     ...loreOf(gear),
     ...passagesOf(gear, itemOf),
     ...findsOf(gear),
+    ...furnitureOf(gear),
     ...patrolOf(gear),
   };
 }

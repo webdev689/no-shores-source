@@ -69,6 +69,23 @@ Hollis Thorne, the Cabinetmaker, at a counter in one of Overlook's courts beside
 catalogue's pieces stood behind it: a keeper in a leather apron over a workman's shirt, a rule behind one ear. Their
 screen sells the catalogue's ordinary pieces for Aurem, after Destiny 2's vendors.
 
+## Claude's calls
+
+- **Where the keeper stands**: in the West Court with the Tailor, against its west parapet 36 m landward of the
+  court's middle, clear of the lawn beds and the bandstand; a counter of its own built in code as the mail's is, for
+  no stall module of theirs exists. Behind it stand a planter, a bench and a potted tree of the catalogue, and on it a
+  board and a plane.
+- **Their dress**: a white workman's shirt, light brown breeches and shoes, a leather cuirass for the apron; the rule
+  behind the ear is not drawn, for a figure carries no such piece.
+- **Their words**: three greetings, two thanks and one for a player short of Aurem, in a voice of their own.
+- **The screen's order**: the catalogue's ordinary pieces under Plain, Fine and Grand, each row in the catalogue's
+  order, each at the catalogue's own price at its own size (50 Aurem a metre of its reach, 25 to 500), saying how many
+  are held, "Most held" at 99. A piece's tile shows its initials until pieces have pictures of their own.
+- **What decorating takes**: placing an ordinary piece takes one held, taking it down gives it back, and moving,
+  turning or sizing one moves nothing; nothing is paid at placement. A unique piece shows as Unique on its card, with
+  where it is found.
+- **Outposts** keep their own pricing, as a guild's hall is not a home or a cabin.
+
 ## Not drafted yet
 
 How often each source gives a piece, and in what order a source's pieces come, are numbers Claude sets once the list

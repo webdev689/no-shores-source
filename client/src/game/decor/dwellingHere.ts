@@ -7,7 +7,7 @@ import type { Use } from '../footGear.ts';
 import { openGearWindow } from '../gearScreen.ts';
 import { letGo, placingNow, startPlacing, takeNudge } from '../guild/decorPlacing.ts';
 import { decoratedBy } from './decorated.ts';
-import { cataloguePiece, reachOf } from './catalogue.ts';
+import { cataloguePiece, isUnique, reachOf } from './catalogue.ts';
 import { type Asked, type Placed, footprintOf, placedRefusal } from './decorLaw.ts';
 import { DecorDraft } from './decorDraft.ts';
 import { hotbar } from './decorHotbar.ts';
@@ -130,15 +130,18 @@ export class DwellingHere {
     return this.view?.mine === true;
   }
 
-  /** How many of a piece the player owns and has not yet placed in the draft. */
+  /** How many of a piece the player holds and has not yet placed in the draft. */
   ownedLeft(piece: string): number {
     const held = this.view?.purse?.furniture[piece] ?? 0;
-    const kept = new Set((this.view?.pieces ?? []).filter((placed) => placed.owned).map((placed) => placed.id));
-    const placed = this.draft.pieces.filter((each) => each.owned && each.piece === piece && !kept.has(each.id)).length;
-    const taken = (this.view?.pieces ?? []).filter(
-      (each) => each.owned && each.piece === piece && !this.draft.piece(each.id),
-    ).length;
+    const kept = new Set((this.view?.pieces ?? []).map((placed) => placed.id));
+    const placed = this.draft.pieces.filter((each) => each.piece === piece && !kept.has(each.id)).length;
+    const taken = (this.view?.pieces ?? []).filter((each) => each.piece === piece && !this.draft.piece(each.id)).length;
     return held - placed + taken;
+  }
+
+  /** Whether another of a piece may be placed: a unique one once found, any other while one is held unplaced. */
+  mayPlace(piece: string): boolean {
+    return isUnique(piece) ? (this.view?.purse?.uniques ?? []).includes(piece) : this.ownedLeft(piece) > 0;
   }
 
   /** Holds a piece of the catalogue in the placer, a new one. */
@@ -177,12 +180,13 @@ export class DwellingHere {
     const others = this.draft.pieces.length - (held.moving ? 1 : 0);
     this.refusal =
       placedRefusal(space, this.ghost) ??
-      (!held.moving && others >= space.cap ? `This space holds ${space.cap}.` : null);
+      (!held.moving && others >= space.cap ? `This space holds ${space.cap}.` : null) ??
+      (!held.moving && !this.mayPlace(held.piece) ? 'You hold none of it.' : null);
     held.refused = this.refusal !== null;
   }
 
-  /** Puts the held piece where its ghost stands, in the draft: a moved one let go, a new one held again for another.
-   *  A new one is the player's own while they own one not yet placed, else bought. */
+  /** Puts the held piece where its ghost stands, in the draft: a moved one let go, a new one held again for another
+   *  while the player may place another (`mayPlace`). */
   place(): void {
     const held = placingNow();
     if (!held?.holding || !this.ghost || this.refusal) return;
@@ -191,8 +195,7 @@ export class DwellingHere {
       letGo();
       return;
     }
-    const owned = this.ownedLeft(held.piece) > 0;
-    this.draft.put({ ...this.ghost, id: mintId(), ...(owned ? { owned: true } : {}) });
+    this.draft.put({ ...this.ghost, id: mintId() });
   }
 
   /** Takes the held piece down, if it is a placed one moved; else lets it go. */
@@ -205,7 +208,7 @@ export class DwellingHere {
   /** Copies the held placed piece where it stands and holds the copy. */
   duplicate(): void {
     const held = placingNow();
-    if (!held?.moving) return;
+    if (!held?.moving || !this.mayPlace(held.piece)) return;
     const copy = this.draft.duplicate(held.moving, mintId());
     letGo();
     if (copy) this.pickUp(copy.id);

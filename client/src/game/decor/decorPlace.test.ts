@@ -65,7 +65,7 @@ test('an id is eight letters or digits', () => {
 });
 
 test('the draft: several edits of a piece are its last state, one put and taken down is none, Discard undoes', () => {
-  const draft = new DecorDraft([{ id: 'keptkept', piece: 'chair', x: 1, y: 1, z: 0, turn: 0, size: 1, paid: 28 }]);
+  const draft = new DecorDraft([{ id: 'keptkept', piece: 'chair', x: 1, y: 1, z: 0, turn: 0, size: 1 }]);
   assert.deepEqual(draft.changes(), []);
   draft.put({ id: 'newpiece', piece: 'crate', x: 2, y: 2, z: 0, turn: 0, size: 1 });
   draft.put({ id: 'newpiece', piece: 'crate', x: 3, y: 2, z: 0, turn: 90, size: 1 });
@@ -78,7 +78,7 @@ test('the draft: several edits of a piece are its last state, one put and taken 
   ]);
   const settled = draft.settled(room);
   assert.ok(settled && !('refusal' in settled));
-  assert.deepEqual([settled.pay, settled.back], [28, 14], "the crate's 28 paid, half the chair's back");
+  assert.deepEqual([settled.takes, settled.gives], [{ crate: 1 }, { chair: 1 }], 'the crate taken, the chair back');
   draft.discard();
   assert.deepEqual(draft.changes(), [], 'Discard puts it back as the space stands');
   assert.deepEqual(
@@ -87,15 +87,13 @@ test('the draft: several edits of a piece are its last state, one put and taken 
   );
 });
 
-test('a copy is bought whatever its piece was, and stands where it does until moved', () => {
-  const draft = new DecorDraft([
-    { id: 'ownedone', piece: 'bed', x: 2, y: 3, z: 0, turn: 0, size: 1, paid: 0, owned: true },
-  ]);
+test('a copy is a new one of its piece, taken from what is held, and stands where it does until moved', () => {
+  const draft = new DecorDraft([{ id: 'ownedone', piece: 'bed', x: 2, y: 3, z: 0, turn: 0, size: 1 }]);
   const copy = draft.duplicate('ownedone', 'copycopy');
-  assert.deepEqual([copy?.x, copy?.owned, copy?.paid], [2, undefined, 68]);
+  assert.equal(copy?.x, 2);
   const settled = draft.settled(room);
   assert.ok(settled && !('refusal' in settled));
-  assert.deepEqual([settled.pay, settled.takes], [68, {}]);
+  assert.deepEqual(settled.takes, { bed: 1 });
 });
 
 test('a piece that hangs aimed at a corner stands clear of the side wall by half its width, where the law takes it', () => {

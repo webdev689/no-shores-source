@@ -309,6 +309,10 @@ table Gear {
   collected: [string];
   // The Ammo boxes they have walked over and taken in this room, which their page plays the ammo pickup by.
   boxes_taken: uint;
+  // The furniture they hold to decorate with: how many of each of content/decor/catalogue.json's pieces in its order,
+  // and the unique pieces they have found, by their places in content/decor/unique.json.
+  furniture: [ushort];
+  uniques: [ushort];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

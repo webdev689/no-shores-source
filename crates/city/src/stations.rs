@@ -33,6 +33,8 @@ pub enum StationKind {
     Chandler,
     /// The game's mail, in Overlook's plaza alone, its counter standing free (`mail.rs`).
     Mail,
+    /// Furniture to decorate with, in Overlook's West Court alone, its counter against the parapet (`hub::courts`).
+    Cabinetmaker,
 }
 
 /// A station: what it is, where its keeper stands and which way they face (radians clockwise from north), and its
@@ -165,8 +167,8 @@ fn goods(frame: &Frame, kind: StationKind, front: f64, across: f64) -> Vec<Solid
             }
             solids.push(frame.round(counter, across, top, [0.35, 0.4, 0.6], Material::Glow));
         }
-        // The mail's counter stands free on the plaza and lays its own (`mail.rs`).
-        StationKind::Mail => {}
+        // The mail's counter and the Cabinetmaker's lay their own (`mail.rs`, `hub::courts`).
+        StationKind::Mail | StationKind::Cabinetmaker => {}
     }
     solids
 }

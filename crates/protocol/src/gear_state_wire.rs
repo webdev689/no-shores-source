@@ -46,6 +46,12 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let casting = found.casting;
     let ship = Some(crate::ship_wire::ship_offset(&mut builder, character, room.recruiting_at(player)));
     let more = crate::standing_wire::standing_of(&mut builder, room, player, character);
+    let furniture: Vec<u16> = gear::furniture::catalogue().iter().map(|piece| character.owned(&piece.id)).collect();
+    let furniture = Some(builder.create_vector(&furniture));
+    let unique_places = gear::furniture::uniques().iter().enumerate();
+    let found_uniques = unique_places.filter(|(_, unique)| character.uniques.contains(&unique.id));
+    let uniques: Vec<u16> = found_uniques.filter_map(|(place, _)| u16::try_from(place).ok()).collect();
+    let uniques = Some(builder.create_vector(&uniques));
     // In a patrol, its entrances: x, y, the ground's height, the yaw and the model, each.
     let dungeons: Vec<f64> = room
         .entrances()
@@ -173,6 +179,8 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         triumphs,
         collected,
         boxes_taken: character.boxes_taken,
+        furniture,
+        uniques,
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
@@ -186,3 +194,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
 #[cfg(test)]
 #[path = "title_wire_tests.rs"]
 mod title_wire_tests;
+
+#[cfg(test)]
+#[path = "furniture_wire_tests.rs"]
+mod furniture_wire_tests;

@@ -1,5 +1,4 @@
-import { type Asked, type Change, type Placed, type Settled, type Space, decorPrice, settleBatch } from './decorLaw.ts';
-import { cataloguePiece } from './catalogue.ts';
+import { type Asked, type Change, type Placed, type Settled, type Space, placedOf, settleBatch } from './decorLaw.ts';
 
 /**
  * A visit's decorating, held on the page until it is confirmed: pieces put, moved, copied and taken down change only
@@ -27,18 +26,9 @@ export class DecorDraft {
     return this.held.get(id);
   }
 
-  /** Puts a piece: a new one, or one already standing moved, turned or sized. What it costs is the law's to say; a
-   *  new one bought shows its price meanwhile. */
+  /** Puts a piece: a new one, or one already standing moved, turned or sized. What it takes is the law's to say. */
   put(asked: Asked): void {
-    const was = this.held.get(asked.id) ?? this.kept.get(asked.id);
-    const owned = was ? was.owned === true : asked.owned === true;
-    const paid = owned
-      ? 0
-      : was && was.size === asked.size
-        ? was.paid
-        : decorPrice(cataloguePiece(asked.piece), asked.size);
-    const look = askedOf({ ...asked, owned: false, paid });
-    this.held.set(asked.id, { ...look, paid, ...(owned ? { owned: true } : {}) });
+    this.held.set(asked.id, placedOf(asked));
   }
 
   /** Takes a piece down. */
@@ -46,11 +36,11 @@ export class DecorDraft {
     this.held.delete(id);
   }
 
-  /** A copy of a piece under a new id, bought whatever the piece was, standing where it does until moved. */
+  /** A copy of a piece under a new id, a new one of it, standing where it does until moved. */
   duplicate(id: string, newId: string): Placed | undefined {
     const found = this.held.get(id);
     if (!found) return undefined;
-    this.put({ ...found, owned: false, id: newId });
+    this.put({ ...found, id: newId });
     return this.held.get(newId);
   }
 
@@ -60,7 +50,7 @@ export class DecorDraft {
     for (const [id, now] of this.held) {
       const was = this.kept.get(id);
       if (was && same(was, now)) continue;
-      puts.push({ put: askedOf(now) });
+      puts.push({ put: placedOf(now) });
     }
     const drops: Change[] = [...this.kept.keys()].filter((id) => !this.held.has(id)).map((id) => ({ drop: id }));
     return [...puts, ...drops];
@@ -96,12 +86,6 @@ export class DecorDraft {
     }
     for (const id of drops) this.held.delete(id);
   }
-}
-
-/** A piece as a batch asks for it: what it paid left to the law. */
-function askedOf(placed: Placed): Asked {
-  const { id, piece, x, y, z, turn, size } = placed;
-  return { id, piece, x, y, z, turn, size, ...(placed.owned ? { owned: true } : {}) };
 }
 
 /** Whether two pieces stand alike. */

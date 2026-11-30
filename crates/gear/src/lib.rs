@@ -45,6 +45,7 @@ pub mod left;
 pub mod looks;
 pub mod lore;
 pub mod mail;
+mod materials;
 mod max_test;
 pub mod objectives;
 mod old_hands;

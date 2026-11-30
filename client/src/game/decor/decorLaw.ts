@@ -1,12 +1,12 @@
-import { type CataloguePiece, DECOR_AUREM, cataloguePiece, reachOf } from './catalogue.ts';
+import { type CataloguePiece, DECOR_AUREM, cataloguePiece, isUnique, reachOf } from './catalogue.ts';
 
 /**
- * The one law of decorating, for a home, a ship's cabin and an outpost alike, judged the same on the page and where
- * the space is kept: where a piece may stand, what it costs, what taking it down gives back, and whether a batch of
- * changes goes through, all of it or none. A piece stands anywhere on the floor to the centimetre (the placer's grid
- * of a quarter metre is a help, not a rule), turned to the degree, lifted from a metre under the floor to three over
- * it, sized from half to twice, and may stand into another piece as its owner chooses; never through the space's
- * walls or ceiling, nor where the space is kept clear (its door, its stairs).
+ * The one law of decorating, for a home, a ship's cabin and an outpost alike, judged the same on the page and where the
+ * space is kept: where a piece may stand, what placing it takes from what its owner holds, what taking it down gives
+ * back, and whether a batch of changes goes through, all of it or none. A piece stands anywhere on the floor to the
+ * centimetre (the placer's grid of a quarter metre is a help, not a rule), turned to the degree, lifted from a metre
+ * under the floor to three over it, sized from half to twice, and may stand into another piece as its owner chooses;
+ * never through the space's walls or ceiling, nor where the space is kept clear (its door, its stairs).
  */
 
 /** The placer's grid, metres. */
@@ -44,8 +44,8 @@ export interface Space {
   readonly clear: readonly Rect[];
 }
 
-/** A piece as placed: its id, its catalogue piece, the middle of its foot (x east, y south, z over the floor), its
- *  turn in degrees clockwise from north, its size, and the Aurem it cost (0 for one that was the owner's own). */
+/** A piece as placed: its id, its piece of the catalogue or unique one, the middle of its foot (x east, y south, z
+ *  over the floor), its turn in degrees clockwise from north, and its size. */
 export interface Placed {
   readonly id: string;
   readonly piece: string;
@@ -54,41 +54,27 @@ export interface Placed {
   readonly z: number;
   readonly turn: number;
   readonly size: number;
-  readonly paid: number;
-  readonly owned?: boolean;
 }
 
-/** A piece as a batch asks for it: what it pays is the law's to say. */
-export type Asked = Omit<Placed, 'paid'>;
+/** A piece as a batch asks for it. */
+export type Asked = Placed;
 
 /** One change in a batch: a piece put (a new one, or one moved, turned or sized), or one taken down. */
 export type Change = { readonly put: Asked } | { readonly drop: string };
 
-/** A batch gone through: the pieces as they stand after it, the Aurem it costs and gives back, and the owned pieces
- *  it takes from the owner and gives back to them, by catalogue id. */
+/** A batch gone through: the pieces as they stand after it, the held pieces it takes from the owner and gives back to
+ *  them, by catalogue id, and the unique pieces it places anew, each once, which the owner must have found. */
 export interface Settled {
   readonly after: readonly Placed[];
-  readonly pay: number;
-  readonly back: number;
   readonly takes: Readonly<Record<string, number>>;
   readonly gives: Readonly<Record<string, number>>;
+  readonly uses: readonly string[];
 }
 
-/** What a piece costs at a size, in Aurem: by how far it reaches. */
+/** What a piece costs at the Cabinetmaker's, in Aurem: by how far it reaches (`gear::furniture::furniture_price`). */
 export function decorPrice(piece: Pick<CataloguePiece, 'size'> | undefined, size = 1): number {
   const { perMetre, least, most } = DECOR_AUREM;
   return Math.min(most, Math.max(least, Math.round((piece ? reachOf(piece) : 0) * size * perMetre)));
-}
-
-/** What taking down a piece that cost `paid` gives back: half. */
-export const decorRefund = (paid: number): number => Math.trunc(Math.max(0, paid) / 2);
-
-/** The Aurem a change moves: negative paid, positive given back. Put anew it pays its price; sized up, the difference;
- *  sized down, half the difference back; taken down, half what it cost. */
-export function goldMove(was: Placed | null, now: Placed | null): number {
-  const before = was?.paid ?? 0;
-  if (!now) return decorRefund(before);
-  return now.paid >= before ? before - now.paid : decorRefund(before - now.paid);
 }
 
 /** Whether a number is a whole count of hundredths. */
@@ -153,7 +139,9 @@ export function placedRefusal(space: Space, placed: Asked): string | null {
   return null;
 }
 
-/** A batch judged against the pieces standing in a space: refused whole with the words why, or gone through. */
+/** A batch judged against the pieces standing in a space: refused whole with the words why, or gone through. A held
+ *  piece put anew takes one from what its owner holds and taken down gives it back; a unique one costs nothing and
+ *  gives nothing back; moving, turning or sizing a piece moves nothing. */
 export function settleBatch(
   space: Space,
   before: readonly Placed[],
@@ -164,9 +152,8 @@ export function settleBatch(
   const standing = new Map(before.map((placed) => [placed.id, placed]));
   const touched = new Set<string>();
   const [takes, gives]: [Record<string, number>, Record<string, number>] = [{}, {}];
-  let [pay, back] = [0, 0];
+  const uses = new Set<string>();
   const count = (tally: Record<string, number>, piece: string) => (tally[piece] = (tally[piece] ?? 0) + 1);
-  const moved = (amount: number) => (amount < 0 ? (pay -= amount) : (back += amount));
   for (const change of changes) {
     const id = 'put' in change ? change.put.id : change.drop;
     if (typeof id !== 'string' || !PIECE_ID.test(id)) return { refusal: 'That piece is not known.' };
@@ -175,8 +162,7 @@ export function settleBatch(
     const was = standing.get(id) ?? null;
     if ('drop' in change) {
       if (!was) return { refusal: 'That piece is gone already.' };
-      if (was.owned) count(gives, was.piece);
-      else moved(goldMove(was, null));
+      if (!isUnique(was.piece)) count(gives, was.piece);
       standing.delete(id);
       continue;
     }
@@ -184,20 +170,18 @@ export function settleBatch(
     const refusal = placedRefusal(space, asked);
     if (refusal) return { refusal };
     if (was && was.piece !== asked.piece) return { refusal: 'A piece stays what it is.' };
-    const owned = was ? was.owned === true : asked.owned === true;
-    const sized = !was || was.size !== asked.size;
-    const paid = owned ? 0 : sized ? decorPrice(cataloguePiece(asked.piece), asked.size) : (was?.paid ?? 0);
-    const now: Placed = { ...placedOf(asked), paid, ...(owned ? { owned: true } : {}) };
-    if (!was && owned) count(takes, asked.piece);
-    else if (!owned) moved(goldMove(was, now));
-    standing.set(id, now);
+    if (!was) {
+      if (isUnique(asked.piece)) uses.add(asked.piece);
+      else count(takes, asked.piece);
+    }
+    standing.set(id, placedOf(asked));
   }
   if (standing.size > space.cap) return { refusal: `This space holds ${space.cap} pieces.` };
-  return { after: [...standing.values()], pay, back, takes, gives };
+  return { after: [...standing.values()], takes, gives, uses: [...uses] };
 }
 
 /** A piece's own fields, nothing more, as a store keeps it. */
-function placedOf(asked: Asked): Omit<Placed, 'paid' | 'owned'> {
+export function placedOf(asked: Asked): Placed {
   const { id, piece, x, y, z, turn, size } = asked;
   return { id, piece, x, y, z, turn, size };
 }

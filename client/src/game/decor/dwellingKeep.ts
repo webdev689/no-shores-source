@@ -21,18 +21,22 @@ export interface Kept {
   readonly pieces: readonly Placed[];
 }
 
-/** What a player holds to pay with. */
+/** What a player holds to pay and furnish with: their Aurem, their held pieces by catalogue id with how many, and the
+ *  unique pieces they have found. */
 export interface Purse {
   readonly aurem: number;
   readonly furniture: Readonly<Record<string, number>>;
+  readonly uniques?: readonly string[];
 }
 
-/** What is settled on a player's character: Aurem paid and given back, owned pieces taken and given back. */
+/** What is settled on a player's character: Aurem paid and given back, held pieces taken and given back, and the
+ *  unique pieces placed, which they must have found. */
 export interface Settling {
   readonly pay: number;
   readonly back: number;
   readonly takes: Readonly<Record<string, number>>;
   readonly gives: Readonly<Record<string, number>>;
+  readonly uses?: readonly string[];
 }
 
 /** What the page asks: a batch of changes, the home bought or sold, who else may come in. */
@@ -89,8 +93,7 @@ function isChange(read: unknown): boolean {
   if (typeof put !== 'object' || put === null) return false;
   const piece = put as Record<string, unknown>;
   const numbers = ['x', 'y', 'z', 'turn', 'size'].every((field) => Number.isFinite(piece[field]));
-  const owned = piece['owned'] === undefined || typeof piece['owned'] === 'boolean';
-  return typeof piece['id'] === 'string' && typeof piece['piece'] === 'string' && numbers && owned;
+  return typeof piece['id'] === 'string' && typeof piece['piece'] === 'string' && numbers;
 }
 
 /** Judges a player's ask of a dwelling as kept, holding `purse`; `account` and `name` are theirs. */
@@ -127,8 +130,8 @@ export function judge(
   if ('entry' in ask) return { settling: null, after: { ...kept, entry: ask.entry }, done: 'entry' };
   const settled = settleBatch(dwelling.space, kept.pieces, ask.decor);
   if ('refusal' in settled) return settled;
-  const { pay, back, takes, gives } = settled;
-  return { settling: { pay, back, takes, gives }, after: { ...kept, pieces: settled.after }, done: 'decor' };
+  const { takes, gives, uses } = settled;
+  return { settling: { ...NOTHING, takes, gives, uses }, after: { ...kept, pieces: settled.after }, done: 'decor' };
 }
 
 /** The words for a settling the room refused, by its number (`gear::furniture::Unsettled`). */
@@ -141,11 +144,12 @@ export function unsettledWords(code: number): string {
       'You do not own that piece.',
       'You keep as many of that piece as you may.',
       'No such piece.',
+      'You have not found that piece.',
     ][code] ?? 'That could not be done. Try again.'
   );
 }
 
-/** A settling undone: what it paid given back, what it took returned. */
+/** A settling undone: what it paid given back, what it took returned; a unique piece placed takes nothing back. */
 export const undone = (settling: Settling): Settling => ({
   pay: settling.back,
   back: settling.pay,

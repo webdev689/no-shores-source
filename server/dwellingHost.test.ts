@@ -14,8 +14,6 @@ import { roomOf } from './keepingForTests.ts';
 import { partFrom, partWhenSettled } from './partFrom.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 import { HOME_PRICE } from '../client/src/game/decor/dwellings.ts';
-import { decorPrice } from '../client/src/game/decor/decorLaw.ts';
-import { cataloguePiece } from '../client/src/game/decor/catalogue.ts';
 
 const compiled = new WebAssembly.Module(
   await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
@@ -99,10 +97,10 @@ async function opened(name: string, kept: Awaited<ReturnType<typeof people>>['ke
   const host = await openDwelling({ name, room, accounts: reached, send, saveWith, wait: () => Promise.resolve() });
   assert.ok(host, `${name} opens`);
   keeper.behindGate((account) => host.gate(account));
-  const join = async (token: string, aurem: number, furniture: Record<string, number> = {}) => {
+  const join = async (token: string, aurem: number, furniture: Record<string, number> = {}, uniques: string[] = []) => {
     const player = room.join();
     const body = JSON.parse(room.kitted()) as { materials: { aurem: number }; furniture?: object };
-    Object.assign(body, { furniture });
+    Object.assign(body, { furniture, uniques });
     body.materials.aurem = aurem;
     assert.ok(room.restoreJoined(player, JSON.stringify(body), null), 'the character given');
     assert.ok(await keeper.signIn(player, token, now, () => true), 'kept');
@@ -172,23 +170,31 @@ test("the owner's batch is settled and kept whole, a refused one changes nothing
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-4', ids['Ada'] ?? '', 'open');
   const { room, host, join, last } = await opened('home-west-4', kept);
-  const ada = await join(tokens['Ada'] ?? '', 1_000, { bed: 1 });
-  const bed = { id: 'ownedbed', piece: 'bed', x: 5, y: 4, z: 0, turn: 90, size: 1, owned: true };
+  const ada = await join(tokens['Ada'] ?? '', 1_000, { bed: 1, chair: 1 }, ['lightning-rod-lamp']);
+  const bed = { id: 'ownedbed', piece: 'bed', x: 5, y: 4, z: 0, turn: 90, size: 1 };
+  const lamp = (id: string, x: number) => ({ id, piece: 'lightning-rod-lamp', x, y: 2, z: 0, turn: 0, size: 1 });
   await host.heard(ada, JSON.stringify({ decor: [{ put: chair }, { put: bed }] }));
   assert.deepEqual(last(ada), { done: 'decor' });
-  const price = decorPrice(cataloguePiece('chair'));
-  assert.equal(aurem(room, ada), 1_000 - price, 'the chair bought, the bed her own');
-  assert.deepEqual(room.dwellingPurse(ada)?.furniture, {});
+  assert.equal(aurem(room, ada), 1_000, 'nothing paid at placement');
+  assert.deepEqual(room.dwellingPurse(ada)?.furniture, {}, 'the chair and the bed taken from what she holds');
   assert.deepEqual(await keptIds(database, 'home-west-4'), ['chair001', 'ownedbed']);
-  assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000 - price);
+  await host.heard(ada, JSON.stringify({ decor: [{ put: chair }] }));
+  assert.deepEqual(last(ada), { done: 'decor' }, 'one moved takes nothing more');
+  await host.heard(ada, JSON.stringify({ decor: [{ put: lamp('lampone1', 2) }, { put: lamp('lamptwo2', 6) }] }));
+  assert.deepEqual(last(ada), { done: 'decor' }, 'a unique piece found, placed twice');
+  const banner = { ...lamp('banner01', 4), piece: 'squall-banner' };
+  await host.heard(ada, JSON.stringify({ decor: [{ put: banner }] }));
+  assert.deepEqual(last(ada), { said: 'You have not found that piece.' });
   const blocking = { ...chair, id: 'blocking', x: 4, y: 0.5 };
   await host.heard(ada, JSON.stringify({ decor: [{ drop: 'chair001' }, { put: blocking }] }));
   assert.deepEqual(last(ada), { said: 'Keep the way clear.' });
-  assert.equal((await keptIds(database, 'home-west-4')).length, 2, 'nothing kept changed');
-  assert.equal(aurem(room, ada), 1_000 - price, 'nothing paid or given back');
-  await host.heard(ada, JSON.stringify({ decor: [{ drop: 'chair001' }, { drop: 'ownedbed' }] }));
-  assert.equal(aurem(room, ada), 1_000 - price + Math.trunc(price / 2), 'half the chair back');
-  assert.deepEqual(room.dwellingPurse(ada)?.furniture, { bed: 1 }, 'her bed back to her');
+  assert.equal((await keptIds(database, 'home-west-4')).length, 4, 'nothing kept changed');
+  const all = ['chair001', 'ownedbed', 'lampone1', 'lamptwo2'];
+  await host.heard(ada, JSON.stringify({ decor: all.map((id) => ({ drop: id })) }));
+  assert.deepEqual(last(ada), { done: 'decor' });
+  assert.equal(aurem(room, ada), 1_000, 'nothing given back in Aurem');
+  assert.deepEqual(room.dwellingPurse(ada)?.furniture, { bed: 1, chair: 1 }, 'her bed and chair back to her');
+  assert.deepEqual(room.dwellingPurse(ada)?.uniques, ['lightning-rod-lamp'], 'the lamp still found, never counted');
   const ben = await join(tokens['Ben'] ?? '', 1_000);
   await host.heard(ben, JSON.stringify({ decor: [{ put: { ...chair, id: 'benchair' } }] }));
   assert.deepEqual(last(ben), { said: 'Only its owner may change it.' });
@@ -268,25 +274,24 @@ test('a change whose call failed but whose batch lands after the room first look
   assert.equal(aurem(room, ada), 11_200, 'and the room holds what was saved');
 });
 
-test('a take-down whose answer was lost is found kept by its id: its refund paid once, its piece gone once', async () => {
+test('a take-down whose answer was lost is found kept by its id: its piece given back once, gone once', async () => {
   const { database, ids, tokens, kept } = await people();
   const cabin = `cabin-${(ids['Ben'] ?? '').replaceAll('-', '')}`;
-  const { host, asked, join, last } = await opened(cabin, kept);
-  const ben = await join(tokens['Ben'] ?? '', 500);
+  const { room, host, asked, join, last } = await opened(cabin, kept);
+  const ben = await join(tokens['Ben'] ?? '', 500, { chair: 1 });
   await host.heard(ben, JSON.stringify({ decor: [{ put: { ...chair, x: 3, y: 1.5 } }] }));
   assert.deepEqual(last(ben), { done: 'decor' });
-  const paid = 500 - decorPrice(cataloguePiece('chair'));
+  assert.deepEqual(room.dwellingPurse(ben)?.furniture, {});
   asked.lostAnswer = true;
   await host.heard(ben, JSON.stringify({ decor: [{ drop: 'chair001' }] }));
   assert.deepEqual(last(ben), { done: 'decor' }, 'kept, though its answer was lost');
   assert.deepEqual(await keptIds(database, cabin), []);
-  assert.equal(
-    await savedAurem(database, ids['Ben'] ?? ''),
-    paid + Math.trunc(decorPrice(cataloguePiece('chair')) / 2),
-  );
+  assert.deepEqual(room.dwellingPurse(ben)?.furniture, { chair: 1 }, 'the chair back once');
   asked.lostAnswer = false;
   await host.heard(ben, JSON.stringify({ decor: [{ drop: 'chair001' }] }));
   assert.deepEqual(last(ben), { said: 'That piece is gone already.' }, 'never taken down twice');
+  assert.deepEqual(room.dwellingPurse(ben)?.furniture, { chair: 1 });
+  assert.equal(await savedAurem(database, ids['Ben'] ?? ''), 500, 'no Aurem moved');
 });
 
 test('a buy the accounts refuse gives its price back whole, though Aurem came in while it was asked', async () => {
@@ -300,6 +305,24 @@ test('a buy the accounts refuse gives its price back whole, though Aurem came in
   assert.deepEqual(last(ada), { said: 'You own a home already.' });
   assert.equal(aurem(room, ada), 50_000, 'the price given back, what came in held up to the most as any gain');
   assert.deepEqual(sent, [], 'and she plays on');
+});
+
+test('a batch the accounts refuse gives back the piece it took, and its unique piece placed takes nothing back', async () => {
+  const { database, ids, tokens, kept } = await people();
+  const cabin = `cabin-${(ids['Ben'] ?? '').replaceAll('-', '')}`;
+  const { room, host, asked, join, last } = await opened(cabin, kept);
+  const ben = await join(tokens['Ben'] ?? '', 500, { chair: 1 }, ['lightning-rod-lamp']);
+  // Another change kept first, so the accounts refuse this one.
+  asked.before = async () => {
+    await database.prepare(`INSERT INTO dwellings (space, txn) VALUES ('${cabin}', 'another')`).run();
+  };
+  const lamp = { ...chair, id: 'lampone1', piece: 'lightning-rod-lamp', x: -2, y: 1.5 };
+  await host.heard(ben, JSON.stringify({ decor: [{ put: { ...chair, x: 3, y: 1.5 } }, { put: lamp }] }));
+  assert.deepEqual(last(ben), { said: 'That could not be done. Try again.' });
+  assert.deepEqual(room.dwellingPurse(ben)?.furniture, { chair: 1 }, 'the chair given back whole');
+  assert.deepEqual(room.dwellingPurse(ben)?.uniques, ['lightning-rod-lamp'], 'the lamp still found');
+  assert.equal(room.dwellingPurse(ben)?.aurem, 500, 'no Aurem moved');
+  assert.deepEqual(await keptIds(database, cabin), []);
 });
 
 test('a refused sale whose refund was spent meanwhile sends its seller away unsaved: no Aurem minted', async () => {

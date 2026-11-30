@@ -154,7 +154,12 @@ generated and shaped, before any city stands on it:
    stands the mail counter (`mail`, [[Gear]], "The mail"), a station of its own: a timber counter with two parcels,
    the Postmaster behind it facing the court, served a metre before it as a stall is, and behind him a rack of
    pigeonholes holding letters under a lamp, more
-   than 8 m from every other counter, Shape's spots, the arrivals and the board. Its node is
+   than 8 m from every other counter, Shape's spots, the arrivals and the board. In the West Court, against its west
+   parapet 36 m landward of the court's middle, beyond the lawn beds and the Tailor's atelier, stands the
+   Cabinetmaker's counter (`cabinetmaker`, [[Decorating]]), a station of its own as the mail's is: a timber counter
+   4.4 m wide 5.5 m out from the parapet with a board and a plane on it, Hollis Thorne behind it facing the court,
+   served a metre before it, and against the parapet behind them a planter, a bench and a potted tree of the
+   decorating catalogue. Its node is
    `<city id>-social`. The landmark and the plaza stand on one platform 12 m over the highest ground under either and
    over every terrace within 250 m of the plaza, so from the plaza the city below is seen whole, over its roofs, as
    from Destiny 1's Tower. Only the cells under the landmark's base rise to it; under the plaza the cells keep

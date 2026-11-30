@@ -1,4 +1,5 @@
-use super::{FURNITURE_MOST, Unsettled, catalogue, furniture_find};
+use super::{FURNITURE_MOST, Unsettled, catalogue, furniture_find, furniture_price, uniques};
+use crate::asks::{Ask, Done, Here, Refusal};
 use crate::character::{AUREM_MOST, Character};
 use crate::dice::Dice;
 use std::collections::BTreeMap;
@@ -90,4 +91,44 @@ fn the_pages_dwelling_law_holds_the_most_aurem_the_gear_lets_a_character_hold() 
     let page = include_str!("../../../client/src/game/decor/dwellings.ts");
     let written = format!("export const AUREM_MOST = {}_{:03};", AUREM_MOST / 1_000, AUREM_MOST % 1_000);
     assert!(page.contains(&written), "dwellings.ts holds {written}");
+}
+
+#[test]
+fn the_cabinetmaker_sells_one_ordinary_piece_at_a_time_at_its_price_never_past_the_most_nor_short() {
+    let here = Here { social: true, ..Here::default() };
+    let bed = catalogue().iter().position(|piece| piece.id == "bed").expect("a bed");
+    // Its reach, half its footprint's diagonal, at the catalogue's Aurem a metre (`decorPrice` on the page).
+    assert_eq!(furniture_price(&catalogue()[bed]), 68);
+    assert!(catalogue().iter().all(|piece| (25..=500).contains(&furniture_price(piece))));
+    let ask = Ask::BuyFurniture { piece: u16::try_from(bed).expect("few") };
+    let mut character = Character::starting();
+    character.materials.aurem = 100;
+    assert_eq!(character.ask(ask, Here::default(), &dice(0)), Err(Refusal::NotHere), "only at the counter");
+    assert_eq!(character.ask(ask, here, &dice(0)), Ok(Done::Done));
+    assert_eq!((character.owned("bed"), character.materials.aurem), (1, 32));
+    assert_eq!(character.ask(ask, here, &dice(0)), Err(Refusal::Short));
+    character.materials.aurem = 10_000;
+    character.furniture.insert("bed".to_owned(), FURNITURE_MOST);
+    assert_eq!(character.ask(ask, here, &dice(0)), Err(Refusal::FurnitureFull));
+    assert_eq!(character.ask(Ask::BuyFurniture { piece: u16::MAX }, here, &dice(0)), Err(Refusal::NoSuchItem));
+    assert_eq!(character.materials.aurem, 10_000, "a refusal takes nothing");
+}
+
+#[test]
+fn a_unique_piece_is_found_once_kept_by_id_and_placed_freely_only_once_found() {
+    assert_eq!(uniques().len(), 24, "content/decor/unique.json reads");
+    assert!(uniques().iter().all(|unique| catalogue().iter().all(|piece| piece.id != unique.id)), "never ordinary");
+    let mut character = Character::starting();
+    assert!(!character.to_json().contains("uniques"), "written only once one is found");
+    assert!(character.find_unique("lightning-rod-lamp"), "new");
+    assert!(!character.find_unique("lightning-rod-lamp"), "found already");
+    assert!(!character.find_unique("bed"), "an ordinary piece is never found so");
+    let read = Character::from_json(&character.to_json()).expect("read back");
+    assert_eq!(read.uniques, character.uniques);
+    assert!(character.purse_json().contains(r#""uniques":["lightning-rod-lamp"]"#), "the placer is told");
+    let before = character.clone();
+    assert_eq!(character.settle_words(br#"{"uses":["lightning-rod-lamp","lightning-rod-lamp"]}"#), 0, "placed freely");
+    assert_eq!(character, before, "costing nothing and taking nothing");
+    let unfound = br#"{"pay":0,"takes":{"bed":1},"uses":["squall-banner"]}"#;
+    assert_eq!(character.settle_words(unfound), Unsettled::NotFound as u8);
 }
