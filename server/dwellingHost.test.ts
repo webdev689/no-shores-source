@@ -200,11 +200,11 @@ test('a home sells back for 85% only bare and never past the most Aurem held, it
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-3', ids['Ada'] ?? '', 'open');
   const { room, host, join, last } = await opened('home-east-3', kept);
-  const rich = await join(tokens['Ada'] ?? '', 24_000);
+  const rich = await join(tokens['Ada'] ?? '', 45_000);
   await host.heard(rich, JSON.stringify({ sell: true }));
   assert.deepEqual(last(rich), { said: 'That would be more Aurem than you may hold.' });
   assert.equal((await homeOf(database, 'east-3'))?.entry, 'open', 'still hers, let in as she set it');
-  assert.equal(aurem(room, rich), 24_000);
+  assert.equal(aurem(room, rich), 45_000);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
   await host.heard(ada, JSON.stringify({ sell: true }));
   assert.deepEqual(last(ada), { done: 'sell' });
@@ -293,12 +293,12 @@ test('a buy the accounts refuse gives its price back whole, though Aurem came in
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-2', ids['Ada'] ?? '');
   const { room, host, asked, sent, join, last } = await opened('home-east-1', kept);
-  const ada = await join(tokens['Ada'] ?? '', 24_000);
+  const ada = await join(tokens['Ada'] ?? '', 49_000);
   // Items dismantled while the buy is asked: 1,200 Aurem in.
   asked.before = async () => assert.equal(room.dwellingSettle(ada, { pay: 0, back: 1_200, takes: {}, gives: {} }), 0);
   await host.heard(ada, JSON.stringify({ buy: true }));
   assert.deepEqual(last(ada), { said: 'You own a home already.' });
-  assert.equal(aurem(room, ada), 25_000, 'the price given back, what came in held up to the most as any gain');
+  assert.equal(aurem(room, ada), 50_000, 'the price given back, what came in held up to the most as any gain');
   assert.deepEqual(sent, [], 'and she plays on');
 });
 

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { placedRefusal } from './decorLaw.ts';
-import { CABIN, HOME, HOME_PRICE, cabinRoom, dwellingOf, homeRoom, saleBack } from './dwellings.ts';
+import { AUREM_MOST, CABIN, HOME, HOME_PRICE, cabinRoom, dwellingOf, homeRoom, saleBack } from './dwellings.ts';
 import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 
 test('a home costs 250 Aurem a square metre of its floor, within what may be held, and sells back for 85%', () => {
   assert.equal(HOME_PRICE, 12_000, 'its 48 m²');
-  assert.ok(HOME_PRICE <= 25_000, 'never more than the most Aurem held');
+  assert.ok(HOME_PRICE <= AUREM_MOST, 'never more than the most Aurem held');
   assert.equal(saleBack(HOME_PRICE), 10_200);
   assert.equal(saleBack(-5), 0);
 });

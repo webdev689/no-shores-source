@@ -20,8 +20,7 @@ mod sites;
 use sites::breach_of;
 pub use sites::{
     OutpostGround, Place, RUN_REACH_M, breakables_of, chests_of, crossings_of, doors_of, foes_of, headings_of,
-    holders_of,
-    landings_of, on_plot, outpost_of, places_of, plot_off,
+    holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
 };
 
 /// How far past a section's ring its window reaches, metres: beyond the 60 m where a body dies, so no living body
