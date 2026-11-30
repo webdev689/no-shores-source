@@ -1,9 +1,9 @@
 // The island's tiles, over an island docked at or gone ashore on, in place of marks on the map: rectangles of one size
-// in a grid with space between them, each a painted scene of its place (`islandArt.ts`) in a carved frame, with its
-// name and levels at its foot and its details as glyphs at its head, the island seen between them. The tile lit by
-// the pointer, the keys or the pad opens a card beside it saying every glyph's meaning at once. The island's own with
-// its chart and the way back to the sea, its port, the Playlist, and its places by kind; they rise into place as the
-// view opens, and a click, or Enter on the one lit, does what a tile does.
+// in a grid with space between them, each its kind's emblem drawn large on a dark ground (`islandArt.ts`) in a carved
+// frame, with its name and levels at its foot and its details as small glyphs at its head, the island seen between
+// them. The tile lit by the pointer, the keys or the pad opens a card beside it saying every glyph's meaning at once.
+// The island's own with its chart and the way back to the sea, its port, the Playlist, and its places by kind; they
+// rise into place as the view opens, and a click, or Enter on the one lit, does what a tile does.
 import type { Point2 } from '../overworld/ground.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
@@ -18,7 +18,6 @@ import {
   type IslandEntry,
   type IslandFacts,
   type IslandPanel,
-  type PlaylistBanner,
   entriesOf,
   islandPanelOf,
   kindOf,
@@ -27,9 +26,9 @@ import {
 import { drawFrame, frameKey } from './islandFrame.ts';
 import { landingsNode, landsByMap } from './landingZones.ts';
 import { iconNode, skullsNode } from './journalIcons.ts';
-import { CREST_SPOTS, type Scene, sceneSheet, TEXEL } from './islandArt.ts';
+import type { Emblem } from './islandEmblems.ts';
+import { type Scene, sceneSheet, TEXEL } from './islandArt.ts';
 import { rgbaOf } from '../art/sheet.ts';
-import { drawCrest } from './playlistCrest.ts';
 import { scrolledNode } from './playlistParts.ts';
 import type { ForgeStore } from '../forge/store.ts';
 import type { LandSheet } from '../heldmap/landSheet.ts';
@@ -42,6 +41,8 @@ import type { Sea } from './sea.ts';
 import type { NodeInfo } from './worldData.ts';
 
 const BRASS = '#f3cf86';
+/** The dark ground the glyphs at a tile's head stand on. */
+const GLYPH_GROUND = 'rgba(6,8,12,0.72)';
 /** A tile's scene drawn 90% opaque, so the island shows through it a little. */
 const SEEN = 'rgba(255,255,255,0.9)';
 /** Where the grid stands (in from each side, under the place's name, over the view's foot) and how it is laid: tiles
@@ -77,13 +78,13 @@ export interface IslandActs {
 const RISE = { after: 0.04, seconds: 0.35, from: 14 } as const;
 /** How far a lit tile steps up. */
 const LIT_STEP = 2;
-/** The scene each kind of place is painted as. */
-const SCENES: Readonly<Record<IslandEntry['kind'], Scene['kind']>> = {
+/** The emblem each kind of place bears; the missions, the boss and the outposts have no tile yet. */
+const EMBLEMS: Readonly<Record<IslandEntry['kind'], Emblem>> = {
   social: 'port',
   playlist: 'playlist',
   patrol: 'patrol',
-  dungeon: 'dungeon',
-  depths: 'depths',
+  dungeon: 'elite',
+  depths: 'dungeon',
   mission: 'dungeon',
   boss: 'dungeon',
   outpost: 'dungeon',
@@ -126,8 +127,9 @@ const pressWords = () => (BINDS.device === 'pad' ? 'A' : 'Click or Enter');
 /** A tile's scene in pixels, `TEXEL` of the screen's to each, painted once at its size. */
 function sceneOf(scene: Scene, size: TileSize, look: string): Node['picture'] {
   const [width, height] = [Math.max(1, Math.round(size.width / TEXEL)), Math.max(1, Math.round(size.height / TEXEL))];
+  const which = scene.kind === 'emblem' ? `${scene.emblem} ${scene.tier ?? '-'} ${scene.id}` : scene.id;
   return {
-    key: `island scene ${scene.kind} ${scene.id} ${width}x${height} ${look}`,
+    key: `island scene ${scene.kind} ${which} ${width}x${height} ${look}`,
     source: { pixels: () => rgbaOf(sceneSheet(scene, width, height)) },
     pixel: { width, height },
     tint: SEEN,
@@ -144,43 +146,23 @@ const tileOf = (scene: Scene, size: TileSize, look: string): Partial<Node> => ({
 });
 const WITHIN: Node = { width: 'grow', height: 'grow', direction: 'column', padding: [10, 12] };
 
-/** The Playlist's crests set over its night where its constellation's lines meet, grey where shut. */
-const crestsOver = (banner: PlaylistBanner, size: TileSize): Node[] => {
-  const side = Math.round(Math.min(size.width * 0.17, size.height * 0.3));
-  return banner.crests.map((crest, place): Node => {
-    const [x, y] = CREST_SPOTS[place] ?? [0.5, 0.5];
-    return {
-      width: side,
-      height: side,
-      through: true,
-      float: { to: 'parent', at: [x, y], anchor: [0.5, 0.5], clipped: true },
-      picture: {
-        key: `island crest ${crest.kind} ${crest.shut} ${side}`,
-        source: { draw: drawCrest(crest.kind, crest.shut, false) },
-      },
-    };
-  });
-};
-
-/** Its glyphs in a row at the tile's head, a padlock first while it is shut. Nine fit a tile at its narrowest; more
- *  wrap onto a second row under the first, never past the tile's edge. What each means the lit tile's card says. */
-function glyphsNode(entry: IslandEntry): Node {
-  return {
-    width: 'grow',
-    gap: 4,
-    alignX: 'end',
-    wrap: true,
-    children: [
-      entry.shut !== null && iconNode('locked', 24),
-      ...entry.glyphs.map((each) => ({ ...iconNode(each.icon, 24, each.tones), ...(each.dim && { opacity: 0.4 }) })),
-    ],
-  };
+/** Its glyphs in a row at the tile's head, a padlock first while it is shut, on a dark ground of their own so they read
+ *  over the emblem's head. Nine fit a tile at its narrowest; more wrap onto a second row under the first, within
+ *  `wide`, never past the tile's edge. What each means the lit tile's card says. */
+function glyphsNode(entry: IslandEntry, wide: number): Node {
+  const icons = [
+    entry.shut !== null && iconNode('locked', 24),
+    ...entry.glyphs.map((each) => ({ ...iconNode(each.icon, 24, each.tones), ...(each.dim && { opacity: 0.4 }) })),
+  ].filter((icon) => icon !== false);
+  if (icons.length === 0) return { width: 'grow' };
+  const row = { maxWidth: wide, gap: 4, alignX: 'end', wrap: true, padding: [3, 4], fill: GLYPH_GROUND } as const;
+  return { width: 'grow', alignX: 'end', children: [{ ...row, children: icons }] };
 }
 
 /** An entry's name, and beside it a dungeon's tier as skulls where it has one: a long name wraps, the skulls kept
  *  beside it. */
 function nameRow(entry: IslandEntry): Node {
-  const name = said(entry.name, { size: 2, colour: entry.shut === null ? BRASS : DIM });
+  const name = said(entry.name, { size: 2, colour: entry.shut === null ? BRASS : DIM, edge: 'halo' });
   if (entry.tier === undefined) return name;
   return { width: 'grow', gap: 8, alignY: 'center', children: [name, skullsNode(entry.tier, 24)] };
 }
@@ -205,7 +187,7 @@ function detailsCard(entry: IslandEntry, side: 'left' | 'right'): Node {
     direction: 'column',
     gap: 6,
     padding: [10, 12],
-    fill: 'rgba(8,10,14,0.94)',
+    fill: '#080a0e',
     outline: { width: 1, colour: 'rgba(192,138,62,0.55)' },
     through: true,
     float: {
@@ -243,13 +225,8 @@ function entryTile(
   // The tile the keys or the pad focused is lit, as it is what Enter and A press; else the one under the pointer.
   const lights = state.keyed ? ui.focused(id) : ui.hovered(id);
   if (lights && !state.lit) acts.choose(entry.id);
-  const banner = 'crests' in entry ? (entry as PlaylistBanner) : null;
-  const style = entry.kind === 'depths' ? (entry as DepthsEntry).dungeon.style : undefined;
-  const scene: Scene = {
-    ...{ kind: SCENES[entry.kind], id: entry.id, abyss: entry.abyss ?? false },
-    ...(style && { style, tier: entry.tier ?? 0 }),
-  };
-  const look = `${entry.abyss === true} ${entry.tier ?? '-'}`;
+  // An Elite Dungeon wears the Elite's gold, the week's Abyss one the Abyss's violet, frame and emblem alike.
+  const tier = entry.tier ?? (entry.abyss === true ? 2 : entry.kind === 'dungeon' ? 1 : null);
   const tag = tagOf(entry.name, entry.levels, kindOf(entry));
   const details = [
     ...entry.glyphs.map((glyph) => glyph.says),
@@ -260,11 +237,10 @@ function entryTile(
     press: true,
     // A shut entry's line is why it is shut already, so the reason is read once.
     label: [...new Set([entry.name, entry.line, ...details, entry.shut ?? entry.act.words])].join('. '),
-    ...tileOf(scene, size, look),
+    ...tileOf({ kind: 'emblem', id: entry.id, emblem: EMBLEMS[entry.kind], tier }, size, ''),
     ...standing(state),
     children: [
-      ...(banner ? crestsOver(banner, size) : []),
-      frameOver(size, state.lit, entry.tier ?? (entry.abyss === true ? 2 : null)),
+      frameOver(size, state.lit, tier),
       // Its card only where the pointer, the keys or the pad are on it, not for the first tile lit by default.
       state.lit &&
         state.rise >= 1 &&
@@ -273,7 +249,7 @@ function entryTile(
       {
         ...WITHIN,
         children: [
-          glyphsNode(entry),
+          glyphsNode(entry, size.width - 2 * 12),
           { height: 'grow' },
           {
             width: 'grow',
@@ -318,7 +294,7 @@ function islandTile(
         gap: 4,
         children: [
           { height: 'grow' },
-          said(panel.title, { size: 2, colour: BRASS }),
+          said(panel.title, { size: 2, colour: BRASS, edge: 'halo' }),
           said(tagOf(panel.title, panel.levels, 'Island'), { colour: DIM }),
           {
             width: 'grow',

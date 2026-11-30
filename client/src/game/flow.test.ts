@@ -34,6 +34,22 @@ test('landing needs the node chosen first, and back leaves the landings for the 
   assert.deepEqual(next(landing, { kind: 'back' }), { mode: 'sea' });
 });
 
+test("back aboard from a place on the island, the veil lifts over the island's tiles where the ship waits off it", () => {
+  const leaving = next({ mode: 'foot', node: 'overlook-social' }, { kind: 'return-to-ship' });
+  assert.equal(leaving.mode === 'loading' && leaving.words, 'Returning to your ship');
+  const over = next(leaving, { kind: 'view-landings' });
+  assert.equal(over.mode === 'loading' && over.words, 'Returning to your ship', 'the same veil');
+  assert.deepEqual(next(over, { kind: 'loaded' }), { mode: 'landing', chosen: null });
+  // Out of a run started at sea, so too; a veil to a place on foot keeps its way.
+  const surfaced = next({ mode: 'foot', node: 'krakens-grotto--dungeon' }, { kind: 'surface', name: 'x', fell: false });
+  assert.deepEqual(next(next(surfaced, { kind: 'view-landings' }), { kind: 'loaded' }), {
+    mode: 'landing',
+    chosen: null,
+  });
+  const arrival = arriving('overlook-social', 'Overlook');
+  assert.equal(next(arrival, { kind: 'view-landings' }), arrival);
+});
+
 test('what does not fit the mode changes nothing', () => {
   const foot: Flow = { mode: 'foot', node: 'tidewall' };
   for (const happening of [{ kind: 'view-landings' }, { kind: 'loaded' }, { kind: 'back' }] as const) {
