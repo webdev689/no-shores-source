@@ -24,6 +24,8 @@ code:
   - server/reddit/src/law/posts.ts#patchNotes
   - server/reddit/src/law/posts.ts#removalComment
   - .github/workflows/reddit.yml
+  - .github/workflows/ci.yml
+  - .github/deploy-ready.sh
 ---
 # Reddit App
 
@@ -96,10 +98,15 @@ waits for a moderator; and each Bug Report gets a pinned comment saying what hel
 
 ## The deploy
 
-`reddit.yml` runs by hand from `main`: Devvit's command line uploads a new version, its number the last one's with
-the patch raised, and installs it on the subreddit. It needs the secret `DEVVIT_AUTH_TOKEN`, the owner's Reddit sign-in
-as `npx devvit login` keeps it in `~/.devvit/token`, and the variable `REDDIT_SUBREDDIT`. Without them it warns and
-changes nothing. Creating the app the first time is the owner's, at developers.reddit.com, under the name `noshores`.
+A merge into `main` updates the app once the same commit has passed the check, only when what it is built from changed
+since its last update ([[The Reddit App Updates on Each Merge]]): `ci.yml` calls `reddit.yml`, whose `ready` job asks
+`deploy-ready.sh`, as the Discord bot's does. Devvit's command line then uploads a new version, its number the last
+one's with the patch raised, and installs it on the subreddit; each update is recorded against the `reddit`
+environment, which the next merge compares with. Run by hand from `main`, it updates whether anything changed or not,
+but only a commit whose own CI check passed. It needs the secret `DEVVIT_AUTH_TOKEN`, the owner's Reddit sign-in as
+`npx devvit login` keeps it in `~/.devvit/token`, and the variable `REDDIT_SUBREDDIT`; without them it warns and
+changes nothing, and `main` stays green. The app itself, `noshores-bot`, was made by the owner at
+developers.reddit.com.
 
 ## Limits
 
@@ -107,7 +114,6 @@ changes nothing. Creating the app the first time is the owner's, at developers.r
   menu acted on in the form's data, as Devvit's documentation shows.
 - Reddit installs an app it has not reviewed only on a subreddit of fewer than 200 members. Past that, each version
   needs Reddit's review (`devvit publish`), which also asks for a README in the app.
-- The app name `noshores` is unchecked against Reddit: if another app has it, the first upload asks for another.
 - Devvit answers a request within 30 seconds. A first build makes some 35 parts; one cut short is picked up by the next
   build, which makes only what is still missing.
 - No house flairs: a member's house is what they pledged in the game, which the app cannot read.

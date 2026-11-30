@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "noshores",
+  "name": "noshores-bot",
   "server": { "dir": "dist/server", "entry": "index.cjs" },
   "permissions": {
     "http": { "enable": false },
