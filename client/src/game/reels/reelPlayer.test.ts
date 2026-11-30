@@ -180,17 +180,23 @@ test('a skip keeps the fades, each short, never a cut', async () => {
   await played;
 });
 
-test('Space still held as the view comes back leaves it coming back, and the next reel is not skipped by it', async () => {
+test('Space still held as the view comes back leaves it coming back, and the next reel is not skipped by it, held through', async () => {
   const { reels, said, run } = staged();
   const played = reels.playReel('fixture');
   await new Promise((resolve) => setImmediate(resolve));
+  run(() => false, false, 0.1);
   run(() => reels.stage === null, true);
   await played;
   assert.ok(said.at(-1)?.endsWith(`fade 0 ${SKIP_FADE_S}`), `the view back last: ${said.join('; ')}`);
   const next = reels.playReel('fixture');
   await new Promise((resolve) => setImmediate(resolve));
-  run(() => reels.stage === 'reel', true, 0.5);
-  assert.equal(reels.stage, 'into', 'the held key counts afresh');
+  run(() => reels.stage === 'reel', true);
+  assert.equal(reels.stage, 'reel', 'held on through the next reel’s way in, it skips nothing');
+  run(() => false, true, 1.5);
+  assert.equal(reels.stage, 'reel', 'nor its plates: the next reel needs a fresh press');
+  run(() => false, false, 0.1);
+  run(() => reels.stage !== 'reel', true, 2);
+  assert.equal(reels.stage, 'out', 'a fresh hold skips it');
   reels.stop();
   await next;
 });
@@ -282,6 +288,7 @@ test('a reel skipped while its plates are drawn stops drawing them, and their fa
   const { reels, said, run } = staged(plates);
   const played = reels.playReel('fixture');
   await new Promise((resolve) => setImmediate(resolve));
+  run(() => false, false, 0.1);
   run(() => reels.stage === 'out', true);
   assert.ok(closed() > 0, 'no more plates drawn once skipped');
   const before = said.length;
@@ -352,5 +359,57 @@ test('a reel coming to a plate not drawn yet waits on it, its time standing unti
   second = true;
   for (let frame = 0; frame < 400 && player.shown; frame++) player.frame(1 / 20, false);
   assert.equal(player.shown, false, 'on to its end once the plate is drawn');
+  await played;
+});
+
+test('a touch held anywhere on the view skips the reel, and the hint names the key bound to Continue', async () => {
+  const touches = new EventTarget();
+  const keys: string[] = [];
+  const screen = {
+    ...{ fade: () => undefined, bars: () => undefined, showLoading: () => undefined, holdTouches: () => undefined },
+    showSkip: (share: number | null, key?: string) => void (share !== null && keys.push(key ?? '')),
+    skipClear: () => ({ width: 0, height: 0 }),
+  };
+  const reels = new ReelPlayer({
+    ...{ gpu: countingGpu().gpu, stack: new Stack(), screen, reels: REELS, soundOut: () => null },
+    cast: { speakers: {}, voices: {} },
+    viewSize: () => ({ width: 64, height: 36 }),
+    ...{ draw: drawnAtOnce, view: () => ({ draw: () => undefined, destroy: () => undefined }), touches },
+    skipKey: () => 'A',
+  });
+  const touch = (kind: string, pointerType = 'touch') =>
+    touches.dispatchEvent(Object.assign(new Event(kind), { pointerType }));
+  const played = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  reels.frame(1 / 20, false);
+  touch('pointerdown', 'mouse');
+  for (let frames = 0; frames < 30; frames++) reels.frame(1 / 20, false);
+  assert.equal(reels.stage, 'black', 'a mouse held off the locked pointer skips nothing');
+  touch('pointerdown');
+  const stage = (): string | null => reels.stage;
+  for (let frames = 0; frames < 40 && stage() !== 'out'; frames++) reels.frame(1 / 20, false);
+  assert.equal(stage(), 'out', 'a touch held a second skips');
+  touch('pointerup');
+  assert.ok(keys.length > 0 && keys.every((key) => key === 'A'), `the pad's button named: ${keys.join()}`);
+  reels.stop();
+  await played;
+});
+
+test("the last plate's hold keeps its drift moving, never halting mid-move before its fall", async () => {
+  const pans: number[] = [];
+  const { reels, run } = staged(drawnAtOnce, () => ({
+    draw: (...args: unknown[]) => void pans.push((args[3] as { pan: number }).pan),
+    destroy: () => undefined,
+  }));
+  const played = reels.playReel('fixture');
+  await new Promise((resolve) => setImmediate(resolve));
+  run(() => reels.stage === 'reel');
+  run(() => {
+    reels.after?.({} as GPUCommandEncoder, {} as GPUTextureView, { width: 64, height: 36 });
+    return reels.stage !== 'reel';
+  });
+  const still = pans.slice(1).filter((pan, nth) => pan <= (pans[nth] ?? 0) && pan < 1);
+  assert.deepEqual(still, [], `the pan moves every frame until the plate's end: ${pans.length} frames`);
+  run(() => reels.stage === null);
   await played;
 });

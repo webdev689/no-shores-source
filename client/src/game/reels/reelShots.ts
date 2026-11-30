@@ -44,7 +44,8 @@ export async function plateShot(picture: string, seed: number, width: number, he
 /** The reel `key` of the mission's story as the player sees it, `width` by `height`: the whole player (plates, bars,
  *  captions) over a texture, played on to plate `plate` and, for `bleed` from 0 to 1, that far into its bleed into the
  *  next; for a `bleed` under 0, its line `line` typed whole. With `over`, the scene the reel names as said over it is
- *  typed under it, as Kerra reads Thule's orders. */
+ *  typed under it, as Kerra reads Thule's orders. With `hint`, the skip half held, its hint naming `key` (the pad's
+ *  button), or a touch's where the page is played by touch. */
 export async function reelShot(
   key: string,
   plate: number,
@@ -53,6 +54,7 @@ export async function reelShot(
   height: number,
   line = 0,
   over = false,
+  hint?: { readonly key?: string; readonly touch?: boolean },
 ): Promise<string> {
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) throw new Error('no GPU adapter');
@@ -69,6 +71,8 @@ export async function reelShot(
   let now = 0;
   // No page to hold touches on: the screen's surface is a stand-in.
   const surface = { style: { touchAction: '' } } as unknown as HTMLCanvasElement;
+  // A page played by touch, as a phone's says it is.
+  if (hint?.touch) Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
   const screen = new Screen(stack, surface, () => now);
   const story = (await import('../../../../content/story/underDowns.json')).default;
   const cast = castOf((await import('../../../../content/story/cast.json')).default);
@@ -86,6 +90,7 @@ export async function reelShot(
     reels,
     soundOut: () => null,
     viewSize: () => ({ width, height }),
+    ...(hint?.key ? { skipKey: () => hint.key ?? '' } : {}),
   });
   void player.playReel(key, said);
   // Through the scene's fade to black and its black, the plates drawn meanwhile, to the plates themselves.
@@ -110,6 +115,11 @@ export async function reelShot(
   }
   if (player.reelTime < seconds - 1e-6 && seconds <= timed.total)
     throw new Error(`the reel stood at ${player.reelTime.toFixed(2)} s, short of ${seconds.toFixed(2)} s`);
+  // The skip held half a second, its hint half filled.
+  for (let frames = 0; hint && frames < 15; frames++) {
+    now += step;
+    player.frame(step, true);
+  }
   for (let frame = 0; frame < 3; frame++) {
     now += 1 / 60;
     const encoder = device.createCommandEncoder();

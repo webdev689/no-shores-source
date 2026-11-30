@@ -18,8 +18,8 @@ import {
 
 const reel = reelsOf(story, PICTURE_KEYS).expanse;
 assert.ok(reel, 'the introduction is a reel of the story file');
-const timed = timeReel(reel, typedSeconds);
-const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+const timed = timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S);
+const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
 const plan = soundPlan(reel, timed, scene);
 const near = (value: number, wanted: number, within = 0.02) => Math.abs(value - wanted) <= within;
 
@@ -28,7 +28,8 @@ test('the plan is the reel as timed: its plates by picture, the last held past i
     plan.plates.map((plate) => plate.picture),
     reel.plates.map((plate) => plate.picture),
   );
-  assert.ok(near(plan.end, timed.total + scene.hold));
+  assert.ok(near(plan.end, timed.total));
+  assert.ok(near(timed.total - timeReel(reel, typedSeconds).total, LAST_HOLD_S - LINE_GAP_S), 'the hold in its time');
   assert.ok(near(plan.end - plan.fall, 2), 'the last plate falls into the black over 2 s');
   assert.equal(plan.lines.length, reel.plates.flatMap((plate) => plate.lines).length);
 });

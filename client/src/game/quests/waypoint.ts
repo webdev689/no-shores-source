@@ -226,9 +226,10 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
   const goal = fromOutside(asked, standing);
   const zone = zoneOf(goal, standing, chart);
   // Inside a dungeon its ground is in its own frame: only what stands in it is pointed at (a foe of the goal's types,
-  // the room's own mark), the rest waiting until the player is out.
+  // the room's own mark), the rest waiting until the player is out. A story mission's run is no zone of the chart: its
+  // goals are there inside its patrol zone's mouth.
   if (standing.on === 'land' && standing.inside) {
-    const there = zone === 'sea' || zone?.id === standing.node.id;
+    const there = zone === 'sea' || zone?.id === standing.node.id || missionOfGoal(goal)?.node === standing.node.id;
     return { at: there ? (foeOf(goal, standing) ?? standing.marked) : null, note: null, here: true };
   }
   if (zone === 'sea') {

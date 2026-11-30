@@ -218,8 +218,9 @@ with no lines of its own is a picture held under someone's words.
 - **Timing** (`timeReel`, `reelAt`), a pure function of the seconds since the reel began. The first plate rises from
   the black over 2 s; each next opens as the 2.6 s bleed into it begins; a plate's lines wait 0.7 s once it has come,
   each typed at the dialogue's pace with its stops held, then standing 1.3 s; a plate is held until its last line has
-  stood and its own seconds are past, and the last falls into the black over 2 s. Each plate pans and zooms from its
-  first framing to its last across all the time it shows, eased at both ends (`viewRect` keeps the view inside it).
+  stood and its own seconds are past, the last held 0.7 s more after its last line, and falls into the black over
+  2 s. Each plate pans and zooms from its first framing to its last across all the time it shows, the last plate's
+  hold among it so its drift never halts, eased at both ends (`viewRect` keeps the view inside it).
 - **The plates** (`PICTURES`): one drawer a picture, each a pure function of a plate's three layers, its size and its
   seed: the far (the paper, the sky, what lies far off), the middle (what the plate is of) and the near (what stands
   nearest the eye, and the spatter). Each is drawn with the pen box (`inkKit.ts`, `inkPaper.ts`): parchment mottled,
@@ -275,17 +276,22 @@ with no lines of its own is a picture held under someone's words.
   soundscape ([[Ambience]], "A reel's plates"). Water's ripples
   crawl, fog drifts through a band, embers rise or snow falls through a part of it, a light breathes at a point, and
   the plate's reds flicker as fire or pulse slowly as the Lattice's crystal.
-- **Drawing them** (`drawPlates`, `PlateView`). Each plate is drawn once, its layers at the view's shape and 1.2 times
-  past it (2048 pixels on its longest side at most, the far at half that), on a worker off the page's thread
+- **Drawing them** (`drawPlates`, `PlateView`). Each plate is drawn once, its layers at the view's shape held between
+  16:9 and 21:9 (`PLATE_SHAPES`: the pictures are composed wide) and 1.2 times past it (4096 pixels on its longest
+  side at most, so a view up to 1440p is never magnified, the far at half that), on a worker off the page's thread
   (`plateWorker.ts`) and only a little ahead: the first two behind the black and its loading screen, each later one as
   the plate two before it goes to the device, so no more than two plates' pictures are held. A reel ended or skipped
   stops the drawing. Two plates at a time are on the device: the one shown and the one bleeding into it, the one after
-  sent ahead; a plate's pictures are let go once sent, and the pass's bind group is made once for each pair.
+  sent ahead a layer a frame, so no frame stalls sending a whole plate; a plate's pictures are let go once sent, and
+  the pass's bind group is made once for each pair.
 - **The pass** (`PLATE_WGSL`), drawn over the finished picture through the scene's `after` hook: each layer of both
   plates through its own framing, the far panned and zoomed at 0.55 of the middle's way and the near at 1.45, so the
   picture has depth; each plate's life; the bleed, the next plate's own dark taking the paper first and a ragged front
   spreading through the rest, ringed darker; the paper's grain; the boil, the whole drawing shifting a fraction of a
   pixel eight times a second; a sepia vignette; the black. Under reduced motion neither the boil nor any life moves.
+  Between bleeds the next plate is not drawn; where each speck stands is worked out once a frame (`speckPlaces`), and
+  only a pixel within reach of their part measures them. A view narrower than the plate (a phone held upright) shows
+  it whole in a band across its middle, black round it; a wider one crops it.
 - **The player** (`ReelPlayer`): the black and its loading while the first plates are drawn, then the bars; a plate
   not drawn yet as the reel comes to it holds the reel's time, and its sound, until it is; the lines typed
   as captions in the middle of the bottom bar in the dialogue's type, their lines evened, kept clear of the skip hint
@@ -295,8 +301,10 @@ with no lines of its own is a picture held under someone's words.
   "The introduction's score", and [[Ambience]], "A reel's plates"), timed by `soundPlan` from the reel's own timing, the
   music director hearing a silence meanwhile (`hearing()`); the score and the beds heard only while the reel's time
   moves (a menu over it, a hidden tab), and the score begun again where the reel stands once it moves on out of step
-  with it; a second's hold of Space or a touch skips. At its end the
-  black holds, the bars go and the game's view comes back over 1.2 s.
+  with it; a second's hold of Continue (the hint names its key as bound, or the pad's button) or a touch anywhere on
+  the view skips, a hold carried in from before the reel only once let go. At its end the black holds, the bars go and
+  the game's view comes back over 1.5 s. While a reel holds the view, from the fade into it until the view is back, no
+  menu opens (`reelHoldsView`): Escape, the menu's keys and the pad's Start do nothing under its black.
 - **Pictures of it.** `plateShot` draws one plate whole and `reelShot` the whole player over a texture at a moment of
   a reel (`client/src/game/reels/reelShots.ts`, through `tools/uiShot.mjs`).
 - **A film of it.** `node tools/reelFilm.mjs <out.mp4>` films a reel with its sound for the owner to watch

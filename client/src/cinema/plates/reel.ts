@@ -114,8 +114,9 @@ export interface TimedReel {
 
 /** Each plate's time and its lines': a plate opens as the bleed into it begins, its lines wait until it has come,
  *  each typed for `typed(line)` seconds (the dialogue's pace), and it is held until its lines are heard and its
- *  seconds are past, then bleeds into the next. */
-export function timeReel(reel: Reel, typed: (line: string) => number): TimedReel {
+ *  seconds are past, then bleeds into the next; the last is held `hold` seconds more before its fall, its drift
+ *  spread over the whole, so it never halts mid-move. */
+export function timeReel(reel: Reel, typed: (line: string) => number, hold = 0): TimedReel {
   const plates: TimedPlate[] = [];
   let open = 0;
   for (const [index, plate] of reel.plates.entries()) {
@@ -129,7 +130,8 @@ export function timeReel(reel: Reel, typed: (line: string) => number): TimedReel
     });
     const heard = lines.length > 0 ? cursor : open;
     // Never shorter than coming in and bleeding out, so one bleed is over before the next begins.
-    const close = Math.max(open + plate.seconds, heard + (last ? FADE_S : BLEED_S), open + 2 * BLEED_S);
+    const close =
+      Math.max(open + plate.seconds, heard + (last ? FADE_S : BLEED_S), open + 2 * BLEED_S) + (last ? hold : 0);
     plates.push({ open, close, lines });
     open = close - BLEED_S;
   }

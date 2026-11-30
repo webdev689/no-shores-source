@@ -15,7 +15,12 @@ import { talksOf } from '../../speech/talk.ts';
 import type { Shot } from '../camera.ts';
 import type { Actor } from '../prologue/actors.ts';
 import { QUESTS } from '../quests/questBook.ts';
-import { COME_M, type CallHere, KerraCall, SPOT_M, callSay, reelAfter } from './kerraCall.ts';
+import { Quests } from '../quests/quests.ts';
+import { countingGpu } from '../../gpuForTests.ts';
+import type { Cards } from '../../player/cards.ts';
+import { Stack } from '../../ui/stack.ts';
+import { BACK_IN_S, BLACK_OUT_S } from '../reels/reelPlayer.ts';
+import { COME_M, type CallHere, KerraCall, SPOT_M, callOn, callSay, reelAfter } from './kerraCall.ts';
 import { SOCIAL } from './plazaForTests.ts';
 import { FLY_S } from './tour.ts';
 
@@ -46,6 +51,7 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
     follow: () => undefined,
     hush: () => undefined,
     reeling: false,
+    back: false,
   };
   const reel = (playing: boolean) => void (voice.reeling = playing);
   let drawn: Actor | null = null;
@@ -145,6 +151,45 @@ test('come while something else began to be said, she waits before them; a menu 
   assert.deepEqual(voiced.at(-1), [STEP_S, true], 'and go on as it closes');
 });
 
+test('she never sets out from water: her way is dry ground to its very start', () => {
+  // A strip of water across the town's middle's way, between the last metre of her way and its start.
+  const ground = (_east: number, y: number) => (y > YOU.y - COME_M - 0.2 && y < YOU.y - 10.4 ? -1 : 30);
+  const { call, here } = staged();
+  call.frame(OWN, VIEW, STEP_S, 0, YOU, false, here({ ground }));
+  const turn = call.takeTurn();
+  assert.ok(turn !== null && Math.abs(turn) > 0.1, `not the way over the water: ${turn}`);
+});
+
+test('a scene of the roads begun as she walks in is said, and she waits before the player until it ends', async () => {
+  const { call, said, frame } = staged();
+  const read = castOf(cast);
+  const ends: (() => void)[] = [];
+  const heard: string[] = [];
+  const voice = {
+    play: (lines: readonly Line[]) => new Promise<void>((end) => (heard.push(lines[0]?.say ?? ''), ends.push(end))),
+    frame: () => undefined,
+    fightBegins: () => undefined,
+  };
+  const quests = new Quests({ cast: read, scenes: scenesOf(story, read) }, () => voice);
+  /** A frame of the game's: the roads' scenes held as `gameFrame.ts` holds them, then her frame. */
+  const both = () => {
+    quests.frame(STEP_S, true, call.roadsHeld);
+    return frame({ quiet: !quests.busy });
+  };
+  both();
+  assert.equal(call.holding, true, 'she has set out');
+  // A scene queued as she walks in (a goal met through the menu, or a room's late reply).
+  quests.moment('haskFalls', 'first');
+  for (let frames = 0; heard.length === 0 && frames < 30; frames++) both();
+  assert.equal(heard.length, 1, 'the scene is said as she walks, not held behind her');
+  for (let frames = 0; frames < 600; frames++) both();
+  assert.deepEqual(said, [], 'she waits before the player while it is said');
+  ends.shift()?.();
+  await settled();
+  both();
+  assert.deepEqual(said, ['kerraCheck'], 'her words once it ends');
+});
+
 test('her check says her greeting, then the reel, then her ask and the replies until carry on', async () => {
   const read = castOf(cast);
   const scenes = scenesOf(story, read);
@@ -193,7 +238,40 @@ test('her check says her greeting, then the reel, then her ask and the replies u
   assert.deepEqual(heard, ['play kerraCheck'], 'the place left: nothing more of her talk');
 });
 
-test("Thule's orders: their plate follows Hask's fall where it is said, and Kerra's reading is said over it", () => {
+test('a reel on the game’s page holds the keys until the view is back from it, though the town is heard as it comes back', async () => {
+  const surface = { width: 64, height: 36, style: { touchAction: '' } } as unknown as HTMLCanvasElement;
+  const stack = new Stack();
+  const call = callOn({ gpu: countingGpu().gpu, canvas: surface, stack, forge: {} as Cards });
+  const errors = console.error;
+  // Here no worker draws plates, so the reel goes out through the black as one that cannot be drawn does.
+  console.error = () => undefined;
+  try {
+    call.afterScene('haskFalls', true);
+    await settled();
+    const stages: string[] = [];
+    for (let frames = 0; frames < 200 && call.holding; frames++) {
+      call.frame(OWN, VIEW, STEP_S, 0, YOU, false, {
+        node: SOCIAL,
+        floor: () => 30,
+        blocks: [],
+        gear: null,
+        ask: () => {},
+      });
+      stages.push(`${call.holding}:${call.hearing() === null ? 'town' : 'reel'}`);
+    }
+    assert.ok(
+      stages.length > (BLACK_OUT_S + BACK_IN_S) / STEP_S - 2,
+      `held through the black and back: ${stages.length}`,
+    );
+    assert.equal(stages.at(-2), 'true:town', 'the town heard as the view comes back, the keys still held');
+    assert.equal(call.holding, false, 'the keys the player’s once the view is back');
+  } finally {
+    console.error = errors;
+    call.leave();
+  }
+});
+
+test("Thule's orders: their plate follows Hask's fall where it is said in the run, and Kerra's reading is said over it", () => {
   const reels = reelsOf(story, PICTURE_KEYS);
   const scenes = scenesOf(story, castOf(cast));
   assert.equal(reelAfter(reels, 'haskFalls'), 'orders');
@@ -208,12 +286,14 @@ test("Thule's orders: their plate follows Hask's fall where it is said, and Kerr
   const followed: string[] = [];
   const voice = {
     ...{ say: () => Promise.resolve(), advance: () => undefined, frame: () => undefined, after: undefined },
-    ...{ follow: (scene: string) => void followed.push(scene), reeling: true },
+    ...{ follow: (scene: string) => void followed.push(scene), reeling: true, back: false },
     hush: () => void followed.push('hushed'),
   };
   const call = new KerraCall(voice, () => []);
-  call.afterScene('haskFalls');
-  assert.deepEqual(followed, ['haskFalls']);
+  call.afterScene('haskFalls', false);
+  assert.deepEqual(followed, [], 'said after the dig was left (on the Downs, in Overlook), it plays nowhere');
+  call.afterScene('haskFalls', true);
+  assert.deepEqual(followed, ['haskFalls'], 'said where the player stands in the run');
   assert.equal(call.holding, true, "the player's keys held while the reel holds the view");
   call.leave();
   assert.deepEqual(

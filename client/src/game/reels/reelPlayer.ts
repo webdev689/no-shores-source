@@ -1,9 +1,10 @@
 // Plays a reel full screen as a scene: the view fades to black, the black holds as the reel's sound comes in while its
 // plates are drawn ("loading" if they are slow), the plates show under the cinema's bars, the teller's lines typed as
 // captions low in the view in the dialogue's own type and voiced in the teller's voice, each plate's own sounds under
-// it and the story's song; then black again and the view fading back. Held Space (or a held touch) skips, keeping the
-// fades. The talk's reel hook (`PlayReel`, speech/talk.ts) is `playReel`. The game hands it each frame (`frame`),
-// draws `after` over its finished picture while the plates show, and hands the music director `hearing()`.
+// it and the story's song; then black again and the view fading back. Held Continue (or a held touch) skips, keeping
+// the fades; a hold carried in from before the reel counts only once let go. The talk's reel hook (`PlayReel`,
+// speech/talk.ts) is `playReel`. The game hands it each frame (`frame`), draws `after` over its finished picture while
+// the plates show, and hands the music director `hearing()`.
 import { HoldToSkip } from '../../cinema/cues.ts';
 import { drawPlates, type PlateSource, PlateView } from '../../cinema/plates/plateView.ts';
 import { LINE_GAP_S, type Reel, ReelClock, timeReel } from '../../cinema/plates/reel.ts';
@@ -35,10 +36,11 @@ const CAPTION_GAP_PX = 16;
 /** The captions' type: its size and the height of a line of it. */
 const CAPTION_SIZE = 2;
 const CAPTION_LEADING_PX = 33;
-/** The scene round a reel, seconds, as the owner asked it: the view fades to black (`INTO_S`), the black holds as the
- *  reel's sound comes in (`BLACK_IN_S`), and the first plate rises out of it, its pan already moving (`RISE_S`); after
- *  its last line the last plate holds (`LAST_HOLD_S`), falls to black, the black holds (`BLACK_OUT_S`), and the view
- *  fades back in (`BACK_IN_S`). A skip keeps every fade, each `SKIP_FADE_S` long, never a cut. */
+/** The scene round a reel, seconds, so it is entered and left as a film is, never cut to: the view fades to black
+ *  (`INTO_S`), the black holds as the reel's sound comes in (`BLACK_IN_S`), and the first plate rises out of it, its
+ *  pan already moving (`RISE_S`); after its last line the last plate holds (`LAST_HOLD_S`), still drifting, falls to
+ *  black, the black holds (`BLACK_OUT_S`), and the view fades back in (`BACK_IN_S`). A skip keeps every fade, each
+ *  `SKIP_FADE_S` long, never a cut. */
 export const INTO_S = 1.2;
 export const BLACK_IN_S = 0.6;
 export const RISE_S = 2.5;
@@ -69,6 +71,10 @@ export interface ReelParts {
   readonly duck?: (level: number, seconds: number) => void;
   /** How a picked recording plays: playSample unless a test's own. */
   readonly play?: ReelSoundParts['play'];
+  /** Where a touch held anywhere on the view is heard: the window unless a test's own. */
+  readonly touches?: EventTarget;
+  /** The key or the pad's button the skip is held on, as the hint names it: Space unless said. */
+  readonly skipKey?: () => string;
 }
 
 /** How long the dialogue's typewriter takes over `text`, its stops held, seconds: how long a reel's line is typed. */
@@ -84,7 +90,7 @@ export function typedSeconds(text: string): number {
 }
 
 /** The teller's voice in a reel stands this far down from a talk's (about 8 dB), so the music and the plates' sounds
- *  are heard under it: the owner found the narration too loud. */
+ *  are heard under it rather than drowned by the narration. */
 export const REEL_VOICE = 0.4;
 const voiceOuts = new WeakMap<AudioNode, GainNode>();
 /** The node a reel's voice goes into over `out`, kept for each output. */
@@ -116,14 +122,17 @@ interface Playing {
   /** Seconds in the stage, and the reel's own time. */
   inStage: number;
   time: number;
-  /** When the last plate's last line has stood, and how much longer the last plate holds there. */
-  readonly holdAt: number;
-  held: number;
   /** Whether it is skipped, and how much of the skip's fade to black is left while the plates still show. */
   skipped: boolean;
   fading: number | null;
   readonly done: () => void;
 }
+
+/** The players whose reel holds the view now, from the fade into it until the view is back. */
+const holdingView = new Set<ReelPlayer>();
+
+/** Whether a reel holds the view: no menu opens under its black, where it would be unseen and freeze the reel. */
+export const reelHoldsView = (): boolean => holdingView.size > 0;
 
 export class ReelPlayer {
   private readonly parts: ReelParts;
@@ -132,12 +141,27 @@ export class ReelPlayer {
   private playing: Playing | null = null;
   private seconds = 0;
   private readonly removeLayer: () => void;
+  /** Whether a touch is held on the view, which skips as held Continue does. */
+  private touching = false;
+  private readonly unlisten: () => void;
 
   constructor(parts: ReelParts) {
     this.parts = parts;
     const { soundOut, musicOut = musicOutput, duck = duckAmbience, play } = parts;
     this.sound = new ReelSound({ soundOut, musicOut, duck, ...(play && { play }) });
     this.removeLayer = parts.stack.add((ui) => this.captionNode(ui));
+    // A touch held anywhere skips, so it is heard from the window, as the story's own cutscenes hear it.
+    const touches = parts.touches ?? globalThis;
+    const touched = (held: boolean) => (event: Event) => {
+      if ((event as PointerEvent).pointerType === 'touch') this.touching = held;
+    };
+    const kinds = [
+      ['pointerdown', touched(true)],
+      ['pointerup', touched(false)],
+      ['pointercancel', touched(false)],
+    ] as const;
+    for (const [kind, heard] of kinds) touches.addEventListener?.(kind, heard);
+    this.unlisten = () => kinds.forEach(([kind, heard]) => touches.removeEventListener?.(kind, heard));
   }
 
   /** Plays the reel `key` as a scene, resolving once the view is back from it (or it was skipped, or could not be
@@ -149,24 +173,23 @@ export class ReelPlayer {
     // A scene said over the reel: its lines typed and heard under the first plate, in place of the plate's own.
     const [first, ...rest] = kept.plates;
     const reel = over && first ? { ...kept, plates: [{ ...first, lines: over }, ...rest] } : kept;
-    const timed = timeReel(reel, typedSeconds);
-    const last = timed.plates.at(-1)?.lines.at(-1);
-    const hold = last ? Math.max(0, LAST_HOLD_S - LINE_GAP_S) : 0;
-    const scene = { hold, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+    // After its last line the last plate holds, its drift going on, then falls.
+    const hold = reel.plates.at(-1)?.lines.length ? Math.max(0, LAST_HOLD_S - LINE_GAP_S) : 0;
+    const timed = timeReel(reel, typedSeconds, hold);
+    const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
     this.sound.begin(soundPlan(reel, timed, scene), INTO_S + BLACK_IN_S);
     this.parts.screen.fade(1, INTO_S);
     // The view's touches the reel's while it plays, so a held touch skips it; given back as it ends.
     this.parts.screen.holdTouches(true);
-    // Each reel's skip is its own: a hold that skipped the last skips nothing of this one.
-    this.skipping = new HoldToSkip(1);
+    // Each reel's skip is its own: a hold that skipped the last, held on, skips nothing of this one.
+    this.skipping = new HoldToSkip(1, true);
     return new Promise<void>((done) => {
       const playing: Playing = {
         ...{ reel, clock: new ReelClock(timed), plates: null, view: null, typing: null, typedStart: -1, told: false },
         ...{ stage: 'into', inStage: 0, time: 0, skipped: false, fading: null, done },
-        holdAt: last ? last.end + LINE_GAP_S : Number.POSITIVE_INFINITY,
-        held: Math.max(0, LAST_HOLD_S - LINE_GAP_S),
       };
       this.playing = playing;
+      holdingView.add(this);
       const { width, height } = this.parts.viewSize();
       const { gpu } = this.parts;
       const view =
@@ -214,7 +237,7 @@ export class ReelPlayer {
   }
 
   /** Steps the scene by a frame: the fades and blacks round the reel, and the reel itself, its lines typed and voiced;
-   *  held Space or a touch for a second skips it, keeping every fade. */
+   *  held Continue (`skipHeld`) or a touch for a second skips it, keeping every fade. */
   frame(seconds: number, skipHeld: boolean): void {
     const playing = this.playing;
     // A plate not drawn yet as the reel comes to it (a slow device): the reel and its sound wait on it.
@@ -224,8 +247,8 @@ export class ReelPlayer {
     const { screen } = this.parts;
     // Only the way in and the plates are skipped: the black after and the view coming back are already the way out.
     const skippable = !playing.skipped && playing.stage !== 'out' && playing.stage !== 'back';
-    if (skippable && this.skipping.step(seconds, skipHeld)) this.skip(playing);
-    screen.showSkip(skippable && !playing.skipped ? this.skipping.share : null);
+    if (skippable && this.skipping.step(seconds, skipHeld || this.touching)) this.skip(playing);
+    screen.showSkip(skippable && !playing.skipped ? this.skipping.share : null, this.parts.skipKey?.());
     playing.inStage += seconds;
     const fade = (whole: number) => (playing.skipped ? SKIP_FADE_S : whole);
     switch (playing.stage) {
@@ -286,17 +309,11 @@ export class ReelPlayer {
     else if (playing.stage === 'into' || playing.stage === 'black') this.toOut(playing);
   }
 
-  /** A frame of the plates: the reel's clock stepped, the last plate held after its last line, each plate's sound
-   *  under it, its lines typed and voiced. */
+  /** A frame of the plates: the reel's clock stepped, each plate's sound under it, its lines typed and voiced. */
   private reelFrame(playing: Playing, seconds: number): void {
     this.seconds += seconds;
-    let step = seconds;
-    if (playing.time >= playing.holdAt && playing.held > 0) {
-      const pause = Math.min(playing.held, step);
-      [playing.held, step] = [playing.held - pause, step - pause];
-    }
-    playing.clock.step(step);
-    playing.time += step;
+    playing.clock.step(seconds);
+    playing.time += seconds;
     const { line } = playing.clock.now;
     // A line is known by when it begins, so the same words said twice are typed and heard twice.
     if ((line?.start ?? -1) !== playing.typedStart) {
@@ -355,6 +372,7 @@ export class ReelPlayer {
     this.parts.screen.showSkip(null);
     this.parts.screen.holdTouches(false);
     this.playing = null;
+    holdingView.delete(this);
     this.seconds = 0;
     playing.done();
   }
@@ -415,5 +433,6 @@ export class ReelPlayer {
   remove(): void {
     this.stop();
     this.removeLayer();
+    this.unlisten();
   }
 }

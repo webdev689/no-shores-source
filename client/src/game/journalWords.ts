@@ -16,7 +16,7 @@ export interface QuestCard {
   /** The banner's key: one of its kind's chosen by its id. */
   readonly banner: string;
   readonly name: string;
-  /** The first line its opening scene says, as a line of its tale. */
+  /** The first line its opening scene says, as a line of its tale; none while that scene is a talk still to come. */
   readonly tale: string;
   /** Its task's number from 1, and its words; a quest done stands at its last. */
   readonly step: number;
@@ -68,12 +68,14 @@ export const pennantOf = (road: number): string => PENNANTS[road % PENNANTS.leng
 /** The quest at `road` (its place in the roads' file) as its card, at task `task` (from 0), or done. */
 function cardOf(quest: QuestLine, road: number, task: number, done: boolean): QuestCard {
   const place = Math.min(task, quest.tasks.length - 1);
+  // An opening scene said in a talk still to come (the stranger's, which names her) is no tale until it is heard.
+  const ahead = quest.tasks.slice(place).some((each) => each.goals.some((goal) => goal.scene === quest.begin));
   return {
     id: quest.id,
     kind: 'story',
     banner: pennantOf(road),
     name: quest.name,
-    tale: SCENES[quest.begin]?.[0]?.say ?? '',
+    tale: !done && ahead ? '' : (SCENES[quest.begin]?.[0]?.say ?? ''),
     step: place + 1,
     stepName: quest.tasks[place]?.task ?? '',
     done,

@@ -23,6 +23,7 @@ import { type PlayReel, type Talk, playTalk, talksOf } from '../../speech/talk.t
 import type { Stack } from '../../ui/stack.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
 import type { Shot } from '../camera.ts';
+import { askedKey } from '../controls.ts';
 import { continueCap } from '../hudParts.ts';
 import { FIRST_NODE } from '../nodes.ts';
 import { type Actor, actorCards } from '../prologue/actors.ts';
@@ -51,8 +52,8 @@ const LET_GO_S = 40;
 const TURNS = [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI];
 
 /** What she speaks with: a scene said (a talk's whole, its reel and replies), resolved once said; Continue moving her
- *  words on; a frame of the reel, held Space skipping it; the reel drawn over the finished picture while it plays; and
- *  her words hushed as the place is left. */
+ *  words on; a frame of the reel, held Continue skipping it; the reel drawn over the finished picture while it plays;
+ *  and her words hushed as the place is left. */
 export interface CallVoice {
   say(scene: string): Promise<void>;
   advance(): void;
@@ -62,6 +63,8 @@ export interface CallVoice {
   hush(): void;
   /** Whether a reel holds the view, its fades into it and out of it included. */
   readonly reeling: boolean;
+  /** Whether the view is fading back in from a reel: the town is heard again, the keys still held. */
+  readonly back: boolean;
   /** Plays the reel that follows `scene`, once that scene is said, where a reel does. */
   follow(scene: string): void;
 }
@@ -233,7 +236,8 @@ export class KerraCall {
       const [east, south] = [Math.sin(toward + turn), -Math.cos(toward + turn)];
       const along = (metres: number): Point2 => [you.x + east * metres, you.y + south * metres];
       let fits = true;
-      for (let metres = SPOT_M; fits && metres <= COME_M; metres += 1) {
+      // A metre at a time from the spot, the last sample her very start.
+      for (let metres = SPOT_M; fits && metres < COME_M + 1; metres += 1) {
         const [x, y] = along(Math.min(metres, COME_M));
         const ground = this.standOn(x, y, here);
         fits =
@@ -274,10 +278,17 @@ export class KerraCall {
     return this.phase === 'coming' || (this.welcome?.holding ?? false) || this.voice.reeling;
   }
 
-  /** A scene of the roads was said where the player stands: the reel that follows it plays, if one does (Thule's
-   *  orders, as they are taken from Bailiff Hask). */
-  afterScene(scene: string): void {
-    this.voice.follow(scene);
+  /** Whether the roads' scenes wait their turn: while her words or a reel hold the view, but never as she walks in,
+   *  so a scene begun then is said and she waits before the player until it ends (`come`). */
+  get roadsHeld(): boolean {
+    return this.voice.reeling || (this.phase !== 'coming' && this.holding);
+  }
+
+  /** A scene of the roads was said where the player stands, `inRun` whether that is a story mission's run: there the
+   *  reel that follows it plays, if one does (Thule's orders, as they are taken from Bailiff Hask). A scene the run was
+   *  left before it was said (its queue goes with the player) brings no reel where they stand now. */
+  afterScene(scene: string, inRun: boolean): void {
+    if (inRun) this.voice.follow(scene);
   }
 
   /** The keys the player's own play hears of those pressed: none while she comes and speaks. */
@@ -300,13 +311,14 @@ export class KerraCall {
   /** What the music hears while she comes and speaks: the story's theme, quietly, over the town's own. */
   hearing(): Hearing | null {
     const about = this.phase === 'coming' || this.phase === 'speaking' || (this.welcome?.holding ?? false);
-    return this.voice.reeling ? hushed() : about ? sung('theme', 'tension') : null;
+    // The town's sound comes back as the view fades back in.
+    return this.voice.reeling && !this.voice.back ? hushed() : about ? sung('theme', 'tension') : null;
   }
 
   /** The town's folk heard of `folk`: all while she is not about; every other one, drawn back, while she comes and
    *  speaks; none while her reel holds the view, coming back as it gives the view back. */
   folkHeard<Folk>(folk: readonly Folk[]): readonly Folk[] {
-    if (this.voice.reeling) return [];
+    if (this.voice.reeling && !this.voice.back) return [];
     return this.phase === 'coming' || this.phase === 'speaking' ? folk.filter((_folk, nth) => nth % 2 === 0) : folk;
   }
 
@@ -386,6 +398,8 @@ export function callOn(parts: {
     screen: new Screen(stack, canvas),
     reels: shown,
     viewSize: () => ({ width: canvas.width, height: canvas.height }),
+    // The skip is held on Continue (`gameFrame.ts`): its key as bound now, or the pad's button.
+    skipKey: () => askedKey('continue'),
   });
   const talks = talksOf(story, scenes);
   const { say, stop } = callSay({ box, cast, scenes, talks, playReel: reels.playReel, reels: shown });
@@ -409,8 +423,10 @@ export function callOn(parts: {
       if (following) void reels.playReel(following);
     },
     get reeling() {
-      // The town's sound comes back as the view fades back in.
-      return reels.stage !== null && reels.stage !== 'back';
+      return reels.stage !== null;
+    },
+    get back() {
+      return reels.stage === 'back';
     },
   };
   return new KerraCall(voice, (actor, eye, clock) => actorCards([actor], forge, eye, clock));

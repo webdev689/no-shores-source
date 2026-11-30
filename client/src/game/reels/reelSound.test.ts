@@ -145,8 +145,8 @@ test("the introduction plays its own score under its plates, under Kerra's lines
   );
   const reel = reels.expanse;
   assert.ok(reel);
-  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
-  const plan = soundPlan(reel, timeReel(reel, typedSeconds), scene);
+  const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S), scene);
   // Read as written, each section's measured lift divided out.
   const readings: { time: number; value: number }[] = [];
   const start = now();
@@ -260,8 +260,8 @@ function soundAlone() {
   const released: string[][] = [];
   const reel = reels.expanse;
   assert.ok(reel);
-  const timed = timeReel(reel, typedSeconds);
-  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const timed = timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S);
+  const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
   const sound = new ReelSound({
     soundOut: () => ({ audio: world.audio, out: world.out }) as never,
     musicOut: () => null,
@@ -305,8 +305,8 @@ test('a score whose music bus wakes only after the first plate shows still begin
   let awake = false;
   const reel = reels.expanse;
   assert.ok(reel);
-  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
-  const plan = soundPlan(reel, timeReel(reel, typedSeconds), scene);
+  const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S), scene);
   const sound = new ReelSound({
     soundOut: () => null,
     musicOut: () => (awake ? ({ audio: music.audio, out: music.out } as never) : null),
@@ -343,8 +343,8 @@ test("while the reel's time stands still its score and beds fall quiet, and come
   const music = fakeAudio('music');
   const reel = reels.expanse;
   assert.ok(reel);
-  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
-  const plan = soundPlan(reel, timeReel(reel, typedSeconds), scene);
+  const scene = { blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds, LAST_HOLD_S - LINE_GAP_S), scene);
   const sound = new ReelSound({
     soundOut: () => ({ audio: world.audio, out: world.out }) as never,
     musicOut: () => ({ audio: music.audio, out: music.out }) as never,

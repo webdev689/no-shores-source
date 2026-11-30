@@ -310,7 +310,7 @@ function playlistBanner(city: string, facts: IslandFacts): IslandEntry {
 /** The tiers' words, by the gear crate's numbers. */
 const TIER_WORDS = ['Normal', 'Elite', 'Abyss'] as const;
 /** What each style is, in a few words. */
-const STYLE_WORDS: Readonly<Record<string, string>> = {
+export const STYLE_WORDS: Readonly<Record<string, string>> = {
   crypt: 'A crypt of the dead',
   halls: 'A fortress hewn in the rock',
   cells: 'A gaol and its cells',
@@ -368,15 +368,13 @@ export function missionUnderWay(story: QuestState | null | undefined): Mission |
  *  at the landing zone nearest its mouth. */
 function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): IslandEntry {
   const rows: [string, string][] = [
-    [
-      'Kind',
-      `${STYLE_WORDS[mission.style] ?? mission.style}, then ${(STYLE_WORDS[mission.last] ?? mission.last).toLowerCase()}`,
-    ],
+    ['Kind', `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`],
     ['Company', 'Alone or with your company'],
     ['Landing', mission.landing],
   ];
   return {
-    ...base(node, 'Story mission', facts, null),
+    // Under a zone no one may enter yet, shut as the zone's own tile is.
+    ...base(node, 'Story mission', facts, shutOf(node)),
     id: mission.id,
     kind: 'mission',
     name: mission.name,
