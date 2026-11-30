@@ -594,3 +594,10 @@ fn a_searchable_container_in_the_hidden_vault_is_sent_to_no_page_until_a_wall_br
     room.finds.breakables.list[0].standing = false;
     assert!(sent(&room), "sent once a wall is broken");
 }
+
+#[test]
+fn a_container_searched_in_a_dungeon_pays_a_dungeons_search_and_one_in_a_patrol_a_patrols() {
+    assert_eq!(patrol().0.finds.search_find(), Find::Search);
+    let dungeon = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    assert_eq!(dungeon.finds.search_find(), Find::DungeonSearch);
+}

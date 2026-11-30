@@ -8,15 +8,23 @@ use crate::{PlayerId, Room};
 use gear::objectives::Feat;
 
 impl Room {
-    /// Notes a player's guild as the accounts told the host, none for no guild; false for a player not in the room.
+    /// Notes a player's guild as the accounts told the host (each half minute), none for no guild; false for a player
+    /// not in the room. Their gear is sent again only where a guild bounty now asks, or no longer asks, for a gather
+    /// their full stock would refuse (`full_of`).
     pub fn guild_player(&mut self, player: PlayerId, seen: Option<GuildSeen>) -> bool {
-        let Some(found) = self.players.get(&player) else { return false };
-        self.guilds.set(player, seen, found.character.xp);
+        let Some(xp) = self.players.get(&player).map(|found| found.character.xp) else { return false };
+        let full = self.full_of(player);
+        self.guilds.set(player, seen, xp);
+        if self.full_of(player) != full
+            && let Some(found) = self.players.get_mut(&player)
+        {
+            found.gear_changed = true;
+        }
         true
     }
 
     /// The week by the room's minute.
-    fn guild_week(&self) -> u64 {
+    pub(crate) fn guild_week(&self) -> u64 {
         gear::clock::week_of(self.minute)
     }
 

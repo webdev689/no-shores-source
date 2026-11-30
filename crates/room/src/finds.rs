@@ -171,6 +171,11 @@ impl Finds {
         }
     }
 
+    /// What searching a container pays: a patrol's search, or a dungeon's, which holds less of the island's resource.
+    pub(crate) fn search_find(&self) -> Find {
+        if self.patrol { Find::Search } else { Find::DungeonSearch }
+    }
+
     /// Whether a find stands now by its number, and what it is: a chest's place, or a container's holder.
     pub(crate) fn standing(&self, number: u32) -> Option<Standing> {
         let chest = self.chests.iter().find(|chest| chest.number == number);

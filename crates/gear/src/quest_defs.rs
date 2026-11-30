@@ -314,7 +314,11 @@ impl GoalDef {
             Goal::Talk(talk) => {
                 (!(1..=u8::MAX).any(|keeper| keeper_key(keeper) == Some(talk.to.as_str()))).then_some("to")
             }
-            Goal::Pledge(_) | Goal::Reach(_) | Goal::Gather(_) | Goal::Scavenge(_) | Goal::Enter(_) => None,
+            Goal::Pledge(_) | Goal::Reach(_) | Goal::Scavenge(_) | Goal::Enter(_) => None,
+            Goal::Gather(gather) => {
+                let known = |id: &String| crate::catalogue::catalogue().resources.iter().any(|found| &found.id == id);
+                (!gather.resource.as_ref().is_none_or(known)).then_some("resource")
+            }
             // Only a weapon's or armour's slot is ever told of a piece bought or worn (`QuestLog::tell_held`).
             Goal::Buy(goal) | Goal::Wear(goal) => (!Slot::VESTIGE.contains(&goal.slot)).then_some("slot"),
             Goal::Kill(slay) => slain(slay),

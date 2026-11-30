@@ -78,9 +78,11 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
 - **Building.** A structure placed costs its tier's Aurem at once; one that asks no materials (the standard) stands
   then, and the rest stand as a scaffold while members deliver their materials at the outpost, each delivery taking
   only what it still needs, standing the moment the last arrives. Raising a tier does the same. A character carries
-  at most 200 of each material. Taking one down gives half its Aurem back; the hall stands while the outpost does.
-  The founder may abandon an outpost from anywhere, for half of all spent on it. A treasury too full for the half
-  takes what fits, the rest lost, and the answer says how much came back.
+  at most 999 of each material
+  ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). Taking one down gives
+  half its Aurem back; the hall stands while the outpost does. The founder may abandon an outpost from anywhere, for
+  half of all spent on it. A treasury too full for the half takes what fits, the rest lost, and the answer says how much
+  came back.
 - **Decorating.** A piece of decoration costs 50 Aurem a metre of its reach (the half-diagonal of its model, so it
   stays within its reach however it turns), 25 at least and 500 at most, as every piece decorating does
   ([[Decorating]]), and taking it up gives half back. The hall
@@ -112,8 +114,12 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
   stop for Tab, its arrows moving a cursor. The Treasury page reads the ledger in the world's words (placed, took up)
   under its column heads, and lets a member at an outpost put Aurem in, saying why when the treasury cannot hold it
   ([[Interface]]).
-- **Reaching a site.** The island's tiles hold no Outposts tile until outposts are integrated in a meaningful way
-  ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]), so no site is reached from them now.
+- **Reaching a site.** Among the island's tiles in Overlook's region (the Beacon Shore) an Outposts tile, a guild's
+  banner over a palisade, opens that region's sites as tiles of their own in the tiles' place, each landed at as a
+  patrol zone is, and Back closes them again ([[Interface]], "The island's tiles";
+  [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). No other region shows one until
+  outposts are integrated in a meaningful way
+  ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]).
 - **The room.** Each guild plays its outpost at a site in a room of its own, `node-<site>--guild-<key>`, the key its
   whole id; the bare site is nobody's ([[Server]], "An outpost's room"). Its members come in, and anyone in a company
   with a member there; a guest so let in stays until they leave. Only one whose own guild changed away from it (they

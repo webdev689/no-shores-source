@@ -126,7 +126,7 @@ impl Room {
         }
         let kind = match standing {
             Standing::Chest(_) => self.finds.chest_find(number),
-            Standing::Holder(_) => Find::Search,
+            Standing::Holder(_) => self.finds.search_find(),
         };
         let spoils = crate::drops::laid(&mut found.character, |character| {
             character.find(kind, (level, difficulty), resource, source, &dice).vestiges

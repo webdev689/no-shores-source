@@ -96,30 +96,47 @@ impl Character {
     /// the record's counts no bounty: before it the board was another, after it they ended. A faction's counts only
     /// while the player serves it (`serves`): pledged to it, its cape worn.
     pub fn saw(&mut self, feat: &Feat<'_>, day: u64) -> bool {
+        let counted = self.counted(feat, day);
+        let today = &mut self.activity.today;
+        for &(faction, place) in &counted {
+            let held = if faction { &mut today.faction_bounties } else { &mut today.bounties };
+            if let Some(count) = held.get_mut(&place) {
+                *count += 1;
+            }
+        }
+        !counted.is_empty()
+    }
+
+    /// Whether a feat would count toward a bounty held today (`saw`).
+    #[must_use]
+    pub fn wants(&self, feat: &Feat<'_>, day: u64) -> bool {
+        !self.counted(feat, day).is_empty()
+    }
+
+    /// The bounties held today a feat counts toward, short of their targets: each a faction's or the town's, and its
+    /// place.
+    fn counted(&self, feat: &Feat<'_>, day: u64) -> Vec<(bool, u8)> {
         if day != self.activity.today.day {
-            return false;
+            return Vec::new();
         }
         let town = board(day);
         let pledge = self.allegiance.pledge;
         let served = if self.serves(pledge) { faction_board(day, pledge) } else { None };
         let first = faction_places(pledge).start;
-        let mut moved = false;
-        let today = &mut self.activity.today;
-        for (place, count) in today.bounties.iter_mut().chain(today.faction_bounties.iter_mut()) {
-            let bounty = match faction_at(*place) {
-                Some(0) => town_places().position(|at| at == *place).and_then(|index| town.get(index)),
-                Some(faction) if faction == pledge => {
-                    served.as_ref().and_then(|own| own.get(usize::from(*place - first)))
-                }
-                _ => None,
-            };
-            let Some(bounty) = bounty else { continue };
-            if *count < bounty.target && bounty.objective.counts(feat) {
-                *count += 1;
-                moved = true;
-            }
-        }
-        moved
+        let today = &self.activity.today;
+        let held = today.bounties.iter().map(|each| (false, each));
+        held.chain(today.faction_bounties.iter().map(|each| (true, each)))
+            .filter_map(|(faction, (&place, &count))| {
+                let bounty = match faction_at(place) {
+                    Some(0) => town_places().position(|at| at == place).and_then(|index| town.get(index)),
+                    Some(faction) if faction == pledge => {
+                        served.as_ref().and_then(|own| own.get(usize::from(place - first)))
+                    }
+                    _ => None,
+                }?;
+                (count < bounty.target && bounty.objective.counts(feat)).then_some((faction, place))
+            })
+            .collect()
     }
 }
 
