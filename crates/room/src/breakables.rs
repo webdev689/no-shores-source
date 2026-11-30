@@ -97,6 +97,13 @@ impl Breakables {
         walls.peek().is_some() && walls.all(|wall| wall.standing)
     }
 
+    /// Whether a container lies smashed: a breakable of its box is down.
+    #[must_use]
+    pub fn lies_smashed(&self, held: &crate::finds::Holder) -> bool {
+        let same = |at: [f64; 6]| held.iter().zip(at).all(|(one, other)| (one - other).abs() < 1e-6);
+        self.list.iter().any(|each| !each.standing && same(each.at))
+    }
+
     /// Each breakable broken, a bit each in the list's order, eight to a byte, lowest bit first: what the snapshot
     /// carries. Empty with none.
     #[must_use]
@@ -196,22 +203,22 @@ impl Room {
         self.finds.breakables.list.iter().copied().enumerate().filter(|(_, each)| each.standing)
     }
 
-    /// Breaks one, every player told who broke which; its caller then lays it down (`set_breakables_down`).
+    /// Breaks one, every player told who broke which; its caller then lays it down (`set_breakables_down`). A smashed
+    /// container pays its search while it still stands.
     fn break_one(&mut self, number: usize, by: FighterId) {
-        let Some(each) = self.finds.breakables.list.get_mut(number) else { return };
-        each.standing = false;
-        let (kind, at) = (each.kind, each.at);
-        self.tell(EventKind::Broke, None, by, by, number as f64);
-        if kind == Kind::Wall {
-            self.walls_changed();
-        } else {
-            self.smashed(by, at);
+        let Some(&each) = self.finds.breakables.list.get(number) else { return };
+        if each.kind != Kind::Wall {
+            self.smashed(by, each.at);
         }
+        self.finds.breakables.list[number].standing = false;
+        self.tell(EventKind::Broke, None, by, by, number as f64);
+        self.shown_changed();
     }
 
     /// A prop a player smashed: a container searchable for them pays its search as if searched, once, and is
-    /// searchable no more; and one time in five something more for them (`Character::smash`), thrown out of it as a
-    /// search's Vestige is, an Ammo box among the drops, a healing drink kept as a charge.
+    /// searchable to no one while it lies smashed (`Breakables::lies_smashed`), keeping its number; and one time in
+    /// five something more for them (`Character::smash`), thrown out of it as a search's Vestige is, an Ammo box among
+    /// the drops, a healing drink kept as a charge.
     fn smashed(&mut self, by: FighterId, at: [f64; 6]) {
         let same = |held: &crate::finds::Holder| held.iter().zip(at).all(|(one, other)| (one - other).abs() < 1e-6);
         if let Some(holder) = self.finds.holders.iter().position(same) {
@@ -219,7 +226,6 @@ impl Room {
             if let Some(number) = searchable.filter(|number| !self.opened_by(by).contains(number)) {
                 self.pay_find(by, number);
             }
-            self.finds.searchable.retain(|&(each, _)| each != holder);
         }
         let (level, source, dice) = ((self.find_level(), self.difficulty), self.source, self.dice(by));
         let Some(found) = self.players.get_mut(&by) else { return };
@@ -275,9 +281,9 @@ impl Room {
             }
             self.finds.breakables.list[number] = Breakable { standing: true, waits: false, ..each };
             stood.push(number);
-            if each.kind == Kind::Wall {
-                self.walls_changed();
-            }
+        }
+        if !stood.is_empty() {
+            self.shown_changed();
         }
         self.set_breakables_down(&stood, false);
     }
@@ -335,14 +341,9 @@ impl Room {
         self.finds.breakables = Breakables { course: self.blocks.all().to_vec(), ..Breakables::of_patrol(laid) };
     }
 
-    /// Whether the hidden vault is shut, every wall of its room standing.
-    #[must_use]
-    pub fn hidden_shut(&self) -> bool {
-        self.finds.breakables.hidden_shut()
-    }
-
-    /// A wall broken or stood again: every player's gear is sent again, its hidden chest shut or open.
-    fn walls_changed(&mut self) {
+    /// A breakable broken or stood again: every player's gear is sent again, the hidden vault's chest and containers
+    /// shut or open and each container searchable or lying smashed.
+    fn shown_changed(&mut self) {
         for found in self.players.values_mut() {
             found.gear_changed = true;
         }

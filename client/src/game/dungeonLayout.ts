@@ -1,6 +1,7 @@
 // A dungeon as the page reads it: room-wasm's `room_dungeon` answer, and what the movement rules and the camera stand
 // on in it.
 import { startRoomDoor } from '../../../server/roomDoor.ts';
+import type { LaidBox } from '../rules/brokenCourse.ts';
 import type { Block } from '../rules/movementRules.ts';
 
 type Triple = readonly [number, number, number];
@@ -406,11 +407,22 @@ export function standWallBlocks(layout: DungeonLayout, bits: readonly number[]):
   });
 }
 
+/** Each breakable's box as `seenBlocks` holds it, in the order the snapshot's bits name them, for a `BrokenCourse` to
+ *  drop once smashed: none for a wall, laid flat in place (`standWallBlocks`). */
+export function seenBreakables(layout: DungeonLayout): LaidBox[][] {
+  return (layout.breakables ?? []).map(([kind, [minX, minY, maxX, maxY, bottom, top]]) =>
+    kind === 0 ? [] : [[minX, minY, maxX, maxY, top, bottom] as const],
+  );
+}
+
 /** The course, every cell of rock beside an open one on its storey (on the top storey standing over the ceilings,
- *  on any other up to the floor over it), the slabs between storeys, and the hidden vault's walls while they stand:
- *  what the camera keeps short of and the shots stop on. */
+ *  on any other up to the floor over it), the slabs between storeys, the hidden vault's walls while they stand, and
+ *  the pots, urns and barrels: what the camera keeps short of and the shots stop on. */
 export function seenBlocks(layout: DungeonLayout): Block[] {
-  const blocks = [...courseOf(layout), ...wallBlocksOf(layout)];
+  // Pots, urns and barrels are the room's own solids, not the layout's boxes.
+  const vessels = (layout.breakables ?? []).filter(([kind]) => kind >= 2);
+  const stood = vessels.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
+  const blocks = [...courseOf(layout), ...wallBlocksOf(layout), ...stood];
   for (let storey = 0; storey < storeysOf(layout); storey++) {
     const bottom = floorOf(layout, storey);
     const top = storey === 0 ? ROCK_TOP_M : floorOf(layout, storey - 1);

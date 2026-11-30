@@ -12,6 +12,10 @@ import {
   doorwayOf,
 } from './dungeonBreakables.ts';
 import { type DungeonLayout, seenBlocks, standWallBlocks } from './dungeonLayout.ts';
+import { seenCourse } from './footGround.ts';
+import type { Opened } from './footPlace.ts';
+import type { NodeInfo } from './worldData.ts';
+import type { Block } from '../rules/movementRules.ts';
 import { Reveal, REVEAL } from './dungeonMap/mapReveal.ts';
 import { readStoreys } from './dungeonMap/mapStoreys.ts';
 import { box, COLOUR, lookAt } from './dungeonMesh.ts';
@@ -220,4 +224,26 @@ test('a pot stands in fired clay and shatters into clay shards; a barrel stands 
     'its staves in the timber, its hoops in iron',
   );
   assert.equal(BREAK_CUES[BREAKABLE.clay], 'amb.dungeon.rubble');
+});
+
+test('what the camera and the crosshair meet drops a prop as it is smashed, and holds a pot or barrel while it stands', () => {
+  const breakables = layout.breakables ?? [];
+  const smashing = breakables.findIndex(([kind]) => kind === BREAKABLE.wood);
+  const vessel = breakables.findIndex(([kind]) => kind === BREAKABLE.clay || kind === BREAKABLE.barrel);
+  assert.ok(smashing >= 0 && vessel >= 0, 'a prop and a vessel that smash');
+  const same = (block: Block, [minX, minY, maxX, maxY, bottom, top]: readonly number[]) =>
+    [block.minX, block.minY, block.maxX, block.maxY, block.bottom, block.top].every(
+      (value, place) => value === [minX, minY, maxX, maxY, bottom, top][place],
+    );
+  let seen: readonly Block[] = [];
+  // As a dungeon's `Foot` opens it (footEntries.ts): its boxes `seenBlocks`, its layout the room-wasm door's.
+  const opened = { boxes: seenBlocks(layout), dungeon: { layout } } as unknown as Opened;
+  const course = seenCourse(opened, {} as NodeInfo, (blocks) => (seen = blocks));
+  const holds = (index: number) => seen.some((block) => same(block, breakables[index]![1]));
+  assert.ok(holds(smashing) && holds(vessel), 'both met while they stand');
+  const bits = Array.from({ length: Math.ceil(breakables.length / 8) }, () => 0);
+  for (const index of [smashing, vessel]) bits[index >> 3]! |= 1 << (index & 7);
+  course.setBroken(bits);
+  assert.ok(!holds(smashing), 'the smashed prop met no more');
+  assert.ok(!holds(vessel), 'nor the smashed vessel');
 });

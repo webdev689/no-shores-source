@@ -302,12 +302,17 @@ fn a_players_swing_smashes_a_crate_which_walls_no_one_after_and_a_searchable_one
         smashes.then_some((held, number))
     });
     let (held, searched) = holder.expect("a searchable container that smashes");
+    let other = room.join().expect("space");
+    for found in room.players.values_mut() {
+        found.gear_changed = false;
+    }
     let before = room.players[&player].character.materials.aurem;
     let at = [f64::midpoint(held[0], held[2]), f64::midpoint(held[1], held[3]), held[4] + 0.3];
     assert!(room.break_at(player, at, 0.15));
     assert!(room.opened_by(player).contains(&searched), "searched as it smashed");
     assert!(room.players[&player].character.materials.aurem > before, "its search paid");
     assert!(room.searchables_for(player).iter().all(|&(number, _)| number != searched), "searchable no more");
+    assert!(room.players[&other].gear_changed, "every other page is told it is searchable no more");
 }
 
 #[test]
@@ -375,4 +380,36 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or
         }
     }
     assert!(pots > 0 && barrels + pots > 6, "{pots} pots and {barrels} barrels");
+}
+
+#[test]
+fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble() {
+    let (mut bearing_smashable, mut kept) = (0, 0);
+    for patrol in ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"] {
+        for number in 0..dungeon::PER_PATROL {
+            let (seed, style) = dungeon::of_patrol(patrol, number);
+            let laid = Dungeon::forge(seed, style);
+            let ground = crate::dungeon_ground::DungeonGround::of_room(&laid, &[]).expect("its ground");
+            let breaks: Vec<usize> = ground.breakables().filter_map(|(_, _, prop)| prop).collect();
+            let candles = laid.fixtures.iter().filter(|fixture| fixture.kind == dungeon::Kind::Candles);
+            for fixture in candles {
+                let [x, y, z] = fixture.at;
+                let under = laid.props.iter().position(|prop| {
+                    prop.solid.is_some_and(|[west, north, east, south, top]| {
+                        (west..=east).contains(&x)
+                            && (north..=south).contains(&y)
+                            && (top + dungeon::CANDLES_OVER_M - z).abs() < 1e-9
+                    })
+                });
+                let Some(under) = under else { continue };
+                bearing_smashable += usize::from(dungeon::models::smashed(laid.props[under].model));
+                assert!(!breaks.contains(&under), "{patrol} {number}: the piece under candles breaks");
+                kept += 1;
+            }
+        }
+    }
+    assert!(
+        bearing_smashable > 0 && kept > 0,
+        "{bearing_smashable} of {kept} candle-bearing pieces of a family that smashes"
+    );
 }
