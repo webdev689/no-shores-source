@@ -98,8 +98,9 @@ export class DwellingHere {
   }
 
   /** The dwelling as its host keeps it now: the draft's unconfirmed changes stand on its pieces, which the walk
-   *  stands on. The host answers an ask before it says how the dwelling stands, so this word ends any ask: one whose
-   *  answer a dropped socket lost has none coming. */
+   *  stands on. The host answers an ask before it says how the dwelling stands, so this word ends any ask, one whose
+   *  answer a dropped socket lost among them; another's ask kept could end one early, but in one's own home or cabin
+   *  only its owner's asks are kept. */
   private stands(view: DwellingView): void {
     const first = this.view === null;
     [this.view, this.asking] = [view, false];

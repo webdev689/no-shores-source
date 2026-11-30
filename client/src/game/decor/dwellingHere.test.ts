@@ -228,6 +228,17 @@ test("the host's word of the home as it stands keeps the player's unconfirmed dr
   );
 });
 
+test('a piece moved in the draft that the home no longer holds is gone, never put again as a new one', () => {
+  const { here } = standing();
+  here.pickUp('keptkept');
+  here.props(undefined, [3.1, 3.05], Math.PI / 2);
+  here.place();
+  assert.notEqual(here.draft.piece('keptkept')?.x, 6, 'moved');
+  here.heard(JSON.stringify({ dwelling: { ...VIEW, pieces: [] } }));
+  assert.equal(here.draft.piece('keptkept'), undefined, 'gone with the home');
+  assert.deepEqual(here.draft.changes(), []);
+});
+
 test("a rejoin's word of the home ends an ask its answer was lost with, so Confirm can be pressed again", () => {
   const { here, said } = standing();
   here.draft.drop('keptkept');

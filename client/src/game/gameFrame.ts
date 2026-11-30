@@ -330,7 +330,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       here.node.name,
       run || placeWords(here.node, here.roomName, here.held.revives, here.held.darkness, chests),
     );
-    // As E's other use, a gate takes no one while a menu or the held map is up, the player is down or in a dungeon.
+    // As E's other use, a gate takes no one while a menu or the held map is up, the player is down, in a dungeon or a
+    // home's or a cabin's room.
     const gated = paused || looking || here.fallen || here.mapless;
     playing.through = gated ? null : gateWay(playing.landmass, here.node.id, [body.x, body.y]);
     hud.passageOffer(playing.through?.offer ?? null);
@@ -360,8 +361,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     heldHud(hud, footView, told);
     hideSeaHud(hud);
     hud.note(here.roomNote);
-    // A dungeon's floor and a Breach's run are all there before the veil lifts; a node waits for the exact ground round
-    // the player and its city, built a few steps a frame, whole.
+    // A dungeon's floor, a Breach's run and a home's or a cabin's room are all there before the veil lifts; a node
+    // waits for the exact ground round the player and its city, built a few steps a frame, whole.
     return here.mapless || (scene.closeReady(body.x, body.y) && playing.drawers.ready());
   };
 

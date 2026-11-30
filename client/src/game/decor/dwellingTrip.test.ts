@@ -42,7 +42,7 @@ test('played alone, the cabin settles a batch as the room does: an owned piece t
   assert.deepEqual(last(), { said: 'You keep as many of that piece as you may.' }, 'never more than 99 kept');
 });
 
-test("a home or a cabin has no land's map: no Map on the strip, M opens none, no land's ground kept near", async () => {
+test("a home's or a cabin's room is played as a place with no land's map", async () => {
   const { Foot } = await import('../foot.ts');
   const mapless = Object.getOwnPropertyDescriptor(Foot.prototype, 'mapless')?.get;
   for (const kind of ['home', 'cabin'] as const) {

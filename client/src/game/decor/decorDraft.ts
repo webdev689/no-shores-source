@@ -86,11 +86,13 @@ export class DecorDraft {
       return !was || !same(was, now);
     });
     const drops = [...this.kept.keys()].filter((id) => !this.held.has(id));
+    const had = this.kept;
     this.kept = new Map(pieces.map((placed) => [placed.id, placed]));
     this.discard();
     for (const placed of puts) {
       const kept = this.kept.get(placed.id);
-      if (!kept || !same(kept, placed)) this.held.set(placed.id, placed);
+      // A piece moved that the space no longer holds is gone, never put again as a new one.
+      if (kept ? !same(kept, placed) : !had.has(placed.id)) this.held.set(placed.id, placed);
     }
     for (const id of drops) this.held.delete(id);
   }
