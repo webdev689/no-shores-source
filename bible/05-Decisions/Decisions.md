@@ -465,6 +465,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Dialogue Never Reads as if AI Wrote It]]
 - [[Where Felid and Anole Came From Is a Mystery]]
 - [[Soundings Follows the Breach, and Valeguard's Chapel Stays a Mystery]]
+- [[Kit Hooks Follow Main]]
 - [[Mission 1 Plays in the Test Room Before It Ships Live]]
 - [[Windows Unfold and Fold as DFO's Do]]
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
