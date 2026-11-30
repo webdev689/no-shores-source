@@ -466,6 +466,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
 - [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]
 - [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]
+- [[The Brineglass Step Counts Brineglass Alone]]
 
 ## Claude's calls
 

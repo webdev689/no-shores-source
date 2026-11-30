@@ -112,11 +112,13 @@ impl Room {
                 self.gathered.entry(owner.clone()).or_default().push((gathering.node, self.minute));
             }
             let resource = node.resource;
+            let id =
+                gear::catalogue::catalogue().resources.get(usize::from(resource)).map_or("", |found| found.id.as_str());
             found.character.gather(usize::from(resource));
             if rich_seam {
                 found.character.find_material(gear::character::Stuff::Resource(usize::from(resource)), 1);
             }
-            found.character.tell(&gear::quests::Event::Gather);
+            found.character.tell(&gear::quests::Event::Gather(id));
             self.saw(player, &gear::objectives::Feat::Gathered { resource });
             self.vein_gathered(player, gathering.node);
         }

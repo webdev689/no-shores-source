@@ -3,7 +3,7 @@
 //! with several; old task ids read as the task they became; its spells and rewards in their order; and each house's
 //! horde after its Art.
 
-use crate::quests::{Defend, Goal, GoalDef, QuestsDef, quests};
+use crate::quests::{Defend, Event, Goal, GoalDef, QuestsDef, quests};
 
 /// Reads a content file as JSON.
 fn content(text: &str) -> serde_json::Value {
@@ -115,6 +115,15 @@ fn a_goal_with_a_field_missing_left_over_or_of_another_kind_is_refused_as_read_n
 }
 
 #[test]
+fn a_gather_goal_naming_a_resource_is_met_by_it_alone_and_one_naming_none_by_any() {
+    let named = goal(r#"{ "kind": "gather", "resource": "brineglass", "text": "t" }"#).expect("read");
+    let any = goal(r#"{ "kind": "gather", "text": "t" }"#).expect("read");
+    let [glass, iron] = [Event::Gather("brineglass"), Event::Gather("cairn_iron")];
+    assert_eq!([named.met_by(&glass), named.met_by(&iron)], [true, false]);
+    assert_eq!([any.met_by(&glass), any.met_by(&iron)], [true, true]);
+}
+
+#[test]
 fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
     for (text, field) in [
         (r#"{ "kind": "talk", "to": "nobody", "text": "t" }"#, "to"),
@@ -168,6 +177,7 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
         (r#"{ "kind": "unseen", "node": "n", "place": "p", "within": 0, "text": "t" }"#, "within"),
         (r#"{ "kind": "unseen", "node": "n", "place": "p", "within": 40, "text": "t" }"#, "within"),
         (r#"{ "kind": "gather", "count": 0, "text": "t" }"#, "count"),
+        (r#"{ "kind": "gather", "resource": "glass", "text": "t" }"#, "resource"),
         // Only a weapon's or armour's slot is ever told of a piece bought or worn.
         (r#"{ "kind": "wear", "slot": "mount", "text": "t" }"#, "slot"),
         (r#"{ "kind": "buy", "slot": "cloak", "text": "t" }"#, "slot"),

@@ -304,24 +304,35 @@ fn a_resource_gathered_counts_for_its_goal() {
 #[test]
 fn a_full_stock_still_gathers_while_a_goal_asks_for_it_and_keeps_no_more() {
     let (key, goal) = goal_where(|task, goal| goal.kind() == GoalKind::Gather && task.goals.len() > 1);
+    let Goal::Gather(gather) = &goal.goal else { unreachable!("a gather") };
+    let resources = &gear::catalogue::catalogue().resources;
+    let named = gather.resource.as_ref().and_then(|id| resources.iter().position(|found| &found.id == id));
+    let asked = u8::try_from(named.unwrap_or(0)).expect("a resource");
+    let other = (asked + 1) % u8::try_from(resources.len()).expect("a few");
     let most = gear::character::STOCK_MOST;
     let mut character = on_goal(key);
-    character.materials.add(gear::character::Stuff::Resource(0), most);
+    for resource in [asked, other] {
+        character.materials.add(gear::character::Stuff::Resource(usize::from(resource)), most);
+    }
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     let around = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0], [0.7, 0.7]];
-    room.furnish(None, around.map(|[x, y]| ResourceNode { x, y, z: 0.0, resource: 0 }).to_vec());
+    room.furnish(None, around.map(|[x, y]| ResourceNode { x, y, z: 0.0, resource: asked }).to_vec());
     let player = joined(&mut room, &character, [0.0, 0.0]);
     let wanted = u8::try_from(goal.count).expect("a few");
     for node in 0..wanted {
-        assert!(room.full_of(player).is_empty(), "the goal still asks");
+        let full = if named.is_some() { vec![other] } else { Vec::new() };
+        assert_eq!(room.full_of(player), full, "the goal still asks, for its own resource where it names one");
         room.answer(player, Asked::Gather { node });
         for _ in 0..=crate::asks::GATHER_TICKS {
             room.tick();
         }
     }
     assert_eq!(now(&room, player).1, counted(key, goal.count), "each counted");
-    assert_eq!(room.players[&player].character.materials.resource(0), most, "what the stock cannot hold is lost");
-    assert_eq!(room.full_of(player), [0], "the goal met, nothing asks for a gather");
+    let stock = room.players[&player].character.materials.resource(usize::from(asked));
+    assert_eq!(stock, most, "what the stock cannot hold is lost");
+    let mut full = vec![asked, other];
+    full.sort_unstable();
+    assert_eq!(room.full_of(player), full, "the goal met, nothing asks for a gather");
     assert_eq!(room.gather_refused(player, wanted), Some(crate::asks::STOCK_FULL));
 }
 

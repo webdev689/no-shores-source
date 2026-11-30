@@ -89,7 +89,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `pledge` | A pledge at any house's chapel | |
 | `reach` | Standing within a place's reach in a node | `node`, `place`: a name its layout gives an area or a run |
 | `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `spawn` (below) |
-| `gather` | A resource node gathered, anywhere, of any resource; while it is unmet a full stock still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]) | |
+| `gather` | A resource node gathered, anywhere, of the resource it names or of any; while it is unmet a full stock of that resource still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]], [[The Brineglass Step Counts Brineglass Alone]]) | `resource`: a resource's id (`content/gear/resources.json`), any where left out; the compass points at a patrol of its island |
 | `cast` | A spell cast | `spell`: its name in `content/arts/arts.json` |
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |
@@ -386,15 +386,16 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   from where the player stands:
   - in the goal's zone, at the goal: the room's `quest_at` (its place, the figure walked with, the next checkpoint,
     the ward), else its place, a keeper's counter (any chapel for a pledge, the smith for a buy), the nearest foe of
-    its types in sight, or the nearest materials to gather;
+    its types in sight, or the nearest materials to gather (of its resource where it names one);
   - in a patrol whose gate leads to the goal's zone (a dungeon's, a boss's), at that gate, its step saying "Through the
     gate to" the zone; in an instance reached through a gate, back through it the same way;
   - on any other land, at the landing of the zone it is landed at, across the water, its step saying "Hold N to return
     to your ship"; at sea, at that landing, its step saying "Sail to" the zone;
   - a goal with no zone of its own at the nearest place to do it: a talk, a pledge or a buy at the nearest social space
-    with its keeper, gathering at the nearest patrol with materials; one done at sea (a ship of its side beaten, an
-    isle or a cove landed on, wrecks searched, an isle's leader) at the nearest in sight at sea, its step saying "None
-    in sight: sail the open sea" while none is, and "Hold N to return to your ship" from land;
+    with its keeper, gathering at the nearest patrol with materials (on its resource's island where it names one); one
+    done at sea (a ship of its side beaten, an isle or a cove landed on, wrecks searched, an isle's leader) at the
+    nearest in sight at sea, its step saying "None in sight: sail the open sea" while none is, and "Hold N to return to
+    your ship" from land;
   - a goal done anywhere (an Art's spell cast, a piece worn, a riding act but riding up to a counter, and at sea a
     sailing act but the gunnery) at nothing, its step saying "Anywhere"; the stranger, heard anywhere in a social
     space, "Anywhere here" there; riding up to a counter at the counter, as a talk; the gunnery at sea at the sea's

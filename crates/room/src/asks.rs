@@ -547,10 +547,15 @@ impl Room {
         if full.peek().is_none() {
             return Vec::new();
         }
+        let resources = &gear::catalogue::catalogue().resources;
+        let quest = |resource: u8| {
+            let id = resources.get(usize::from(resource)).map_or("", |found| found.id.as_str());
+            found.character.goals_unmet().any(|(_, goal)| goal.met_by(&gear::quests::Event::Gather(id)))
+        };
         // shortcut: a vein's deal (`Deed::Vein`) is not read as asking, so a full haul refuses its nodes; read it too
         // if a vein bounty is ever reported stuck.
-        let quest = found.character.goals_unmet().any(|(_, goal)| goal.met_by(&gear::quests::Event::Gather));
-        full.filter(|&resource| !quest && !self.wants(player, &gear::objectives::Feat::Gathered { resource })).collect()
+        full.filter(|&resource| !quest(resource) && !self.wants(player, &gear::objectives::Feat::Gathered { resource }))
+            .collect()
     }
 
     /// Whether a body reaches a node to gather it: within NODE_REACH across, on its level and with nothing solid
