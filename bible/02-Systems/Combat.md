@@ -265,8 +265,8 @@ gives every one through one door, `Room::give`, for the status's own time unless
   shield takes its share. Only a swing makes a Veiled backstab. The event it tells says whether the blow was a crit
   (for a hit, a block or a guard broken) and the element it carried: a weapon's own, a spell's Art's, none for a fist;
   a kill's event carries the killing blow's ([[Server]]). It says how the blow was struck: a swing, a riposte, a
-  counter, a telegraphed or iron blow, a shot, a spell, or an Atheric's leap, burst or bite ([[Gear]], "Atherics"); a
-  leap's and a burst's say too which fighter they came from.
+  counter, a telegraphed or iron blow, a shot, a spell, or an Atheric's leap, burst, bite or shot struck again
+  ([[Gear]], "Atherics"); a leap's, a burst's and a shot struck again's say too which fighter they came from.
 - **Haste in the movement rules.** The movement rules step a body at a share of its pace on the ground; a Hasted
   fighter's share is 1.3, everyone else's 1, so a browser predicting its player moves them as the room does. A Hasted
   player's figure is lit round its edge in Volt, and leaves no trail ([[Arts]], "Statuses";

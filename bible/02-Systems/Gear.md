@@ -68,6 +68,10 @@ code:
   - crates/gear/src/element.rs#rolled
   - crates/gear/src/element.rs#Shield
   - crates/room/src/judging.rs#settle
+  - crates/room/src/atheric.rs#through
+  - client/src/combat/chainLooks.ts#chainMarks
+  - crates/gear/src/breach.rs#keep_errata
+  - tools/forge/tools/sprite-forge/guns3p.py
   - crates/gear/src/world.rs#Difficulty
   - crates/room/src/patrol.rs#keep_patrol
   - crates/room/src/power.rs#empower
@@ -121,7 +125,8 @@ number is one of [[Gear as Claude Shapes It]].
   and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a perk of a
   faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of its
   faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has as
-  many of them as its widest piece has perk nodes in all.
+  many of them as its widest piece has perk nodes in all; only an Atheric is given its own way, and the one the Steward
+  gives is written the Breach's, as no other piece is.
 - **An item** is a kind (a Melee or a Ranged loadout, four armour pieces, the cloak, or one of a ship's four modules,
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
@@ -389,7 +394,7 @@ number is one of [[Gear as Claude Shapes It]].
   Dagger & Shield, Brinewhisper the Double Daggers, Harbourwarden the Sword, Crosscurrent the Double Swords,
   Beaconstaff, Anchorhead the Mace, The Bollards the Double Mace, Keeper's Watch the Mace & Shield, Wreckbreaker the
   Great Axe, Longshore the Greatsword, Mooring Chain, Breakwater, Stormpetrel, Harpooner, Quarterdeck, Signal Pair the
-  double pistolet and Broadside. Ten Atherics, one or more for each family ("Atherics", below).
+  double pistolet and Broadside. Eleven Atheric weapons, one or more for each family ("Atherics", below).
 - **Perks that give and take**, as Destiny 1's rolls traded one strength for another, offered among their column's
   others and trimmed as any perk is: Heavy Head (Melee handling) strikes 12% harder for a swing 20% dearer; Feather
   Edge (Melee handling) swings for 25% less stamina and fills a foe's poise 15% less; Overdrawn (Ranged handling) aims
@@ -487,8 +492,8 @@ shape.
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall (its Atheric bounty, [[Passages]]), The Reefwall, Saltfang,
     Deepwatch, Gullwing, Widow's Walk and Driftwalkers, each had once and never dropping;
-  - the Steward: a piece the catalogue marks `"given": "steward"` is the Hard Breach Steward's alone, and no Vestige
-    or ware gives it.
+  - the Steward (`"given": "steward"`, its `source` the Breach's): Errata, the Hard Breach Steward's alone, had once
+    and never dropping ([[Breaches]], "Rewards").
   A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
 - **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
   is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
@@ -498,7 +503,7 @@ shape.
   nothing. The copy is fresh, as the catalogue holds it: level 20, no node bought and no element rolled, kept with its
   slot's nine, else the vault, else the mail ("The mail"). One never held is refused ("Never held: find it first."), one
   short of its cost "Not enough.", and a ship's module on a boarded deck as the ship's other asks are ([[Crew]]).
-- **The ten.**
+- **The eleven.**
   - Gullwing, a bow. Storm Gull: an aimed shot (one loosed from the draw, which strikes harder than a quick one) that
     lands leaps as lightning to up to 3 more foes, each the nearest within 8 m of the foe struck before it that none
     has struck, each for half the shot in Volt; a dodged leap still leaps on. Squall Line: each foe a leap lands on is
@@ -523,22 +528,31 @@ shape.
   - The Ninth Wave, a greatsword. Swell: each kill makes its blows strike 10% harder for 10 s, to 50%; a kill starts
     the time again, and one after it has run out starts the count again. The Ninth: every ninth swing to land (a sweep
     counts once) strikes the foes within 4 m of the foe struck for half the blow, in Volt.
-- **Leaps, bursts and bites** are the player's blows, made with the Attack of the loadout the Atheric is worn in
-  against each foe's level, from the blow they came from, and judged as a spell's are: never parried or guarded, a
-  dodge passes one whole, a foe's shield takes it by its element. A leap or a burst carries its perk's element, a
-  bite the weapon's. Each rides a spell's blow with a number no spell has (`room::atheric::CHAIN`), so it sets off no
-  perk of the weapon's: nothing chains from it, and it leaves its striker's soft lock alone. A burst passes by the
-  foes its own sweep strikes, so one blow strikes a foe once. Its kill charges the Anima as any kill does, counts for
-  the worn Art by the element it carries (Recharge, Zeal, Dread: [[Arts]]), and pays and shares as a kill of that
-  loadout's; the Crit status crits it as it does any blow.
+  - Errata, a pistolet: "The Vale was written over. What was struck out, this kept." Every Hand: its shots strike any
+    foe's shield as if they were the shield's own element, three times what they would do to health. Strikethrough:
+    every third shot in a row to land on one foe strikes it again, in full, in Cosmic; a shot that does not land, one
+    that strikes no one, or one on another foe begins the row again. Its look is old Vale silver written over with the
+    Lattice's red crystal along the barrel (`pistolet_errata`, the forge's `guns3p` `errata` finish); until the
+    figures' render draws that layer it is worn gilded.
+- **Leaps, bursts, bites and shots struck again** are the player's blows, made with the Attack of the loadout the
+  Atheric is worn in against each foe's level, from the blow they came from, and judged as a spell's are: never parried
+  or guarded, a dodge passes one whole, a foe's shield takes it by its element. A leap, a burst or a shot struck again
+  carries its perk's element, a bite the weapon's. Each rides a spell's blow with a number no spell has
+  (`room::atheric::CHAIN`), so it sets off no perk of the weapon's: nothing chains from it, and it leaves its striker's
+  soft lock alone. A burst passes by the foes its own sweep strikes, so one blow strikes a foe once. Its kill charges
+  the Anima as any kill does, counts for the worn Art by the element it carries (Recharge, Zeal, Dread: [[Arts]]), and
+  pays and shares as a kill of that loadout's; the Crit status crits it as it does any blow.
 - **Where they play.** What a trim can hold is in the trim, which the browser predicts: Undertow, Last Light, Tolling,
   Coral Guard's stamina and Riptide's 50%. The rest is the room's alone, as the verbs are (`room::atheric`); what it
-  counts (Call and Answer's shot, Swell's kills and their time, The Ninth's swings, and the rows Thousand Cuts shares
-  with Exposing Strikes) is kept for each player while they are in the room.
-- **Told and drawn.** The room tells each leap, burst and bite as a blow of its own kind, a leap's and a burst's with
-  the foe it came from ([[Combat]], "Weighing a blow"). The browser draws a leap as a bolt in its element from the one
-  foe's chest to the other's, a burst as a ring round the foe it came from, an impact on each foe either lands on,
-  and a bite as a blow's flash on the foe bitten; each says its damage as a blow does.
+  counts (Call and Answer's shot, Swell's kills and their time, The Ninth's swings, the rows Thousand Cuts shares
+  with Exposing Strikes, and Strikethrough's row of shots on one foe) is kept for each player while they are in the
+  room. Every Hand is the room's too, as a foe's shield takes the shot (`Room::shielded`).
+- **Told and drawn.** The room tells each leap, burst, bite and shot struck again as a blow of its own kind (how 8,
+  9, 10 and 11), a leap's, a burst's and a shot struck again's with the foe it came from (for a shot struck again, the
+  foe it strikes) ([[Combat]], "Weighing a blow"). The browser draws a leap as a bolt in its element from the one foe's
+  chest to the other's, a burst as a ring round the foe it came from, an impact on each foe either lands on, a shot
+  struck again as an impact alone on its foe, and a bite as a blow's flash on the foe bitten; each says its damage as a
+  blow does.
 
 ## Drops
 
@@ -670,15 +684,15 @@ are not among them: a keeper is reached across their counter, and the marks over
   `mail::Source`, kept as its number, which the page words), whether it tells of a letter a full mailbox let go, and
   what it holds, a Vestige or an item, or neither. A letter keeps any key a later build wrote on it, as items and
   Vestiges do; taken, one holding such a key gives what this build knows of it and stays, so a rollback loses nothing.
-- **What goes there.** What a player owned and would lose: a Vestige drop that lay its two minutes out, or still lay
-  as they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full
-  ([[Activities]], "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while
-  its slot carried nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried
-  nine and the vault was full ("Commons drop as themselves"); an Atheric taken back out of the Compendium while its slot
-  carried nine and the vault was full ("Atherics"); and the keepers' gifts on the opening's round: the
-  Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The opening").
-  Each letter says in plain words where its piece came from. Ammo boxes and materials
-  past their most are not items, and stay as they were.
+- **What goes there.** What a player owned and would lose: a Vestige drop that lay its two minutes out, or still lay as
+  they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full ([[Activities]],
+  "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while its slot carried
+  nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried nine and the vault
+  was full ("Commons drop as themselves"), and so Errata from the Steward ([[Breaches]]); an Atheric taken back out of
+  the Compendium while its slot carried nine and the vault was full ("Atherics"); and the keepers' gifts on the
+  opening's round: the Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The
+  opening"). Each letter says in plain words where its piece came from. Ammo boxes and materials past their most are not
+  items, and stay as they were.
 - **Fifty letters.** A mailbox keeps 50 (`MAIL_MOST`). One more lets go the letter holding the least (by rarity, a
   letter holding what this build does not know above all), the oldest of those and the new one among them, and the
   newest letter kept says so: the new one, or the one before it when the new one held the least and went. So nothing
@@ -996,14 +1010,14 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   It hangs from the neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a
   mace, a warhammer or a flail is worn on the body ([[Maces, Warhammers and Flails Are Worn When Put Away]]).
 - **The hands** hold the loadout drawn in its look (`weaponLook`); a crossbow rests in the right hand
-  ([[The Crossbow Rests in the Right Hand]]). A rolled Normal weapon is iron to level 10 and steel
-  past it from any content, as Normal armour is clothes; a Magic or finer one is made in its content's metals: the
-  world's climbing them over levels 1 to 20 and one more by its look roll where one is left, another content's chosen
-  by its look roll alone (`rolledMetal`). Its make is chosen by its look roll's sixths: a Sword & Shield's shield kite,
-  round or tower, a Dagger & Shield's buckler, round or kite, a Mace & Shield's round, kite or tower, a bow long or
-  short. A Normal shield is plain or iron to level 10 by its look roll's sixths and its weapon's metal past it; a finer
-  one its weapon's metal. A rolled pistolet, double pistolet or thunderlock is plain, gilded from Legendary up. A named
-  weapon wears the metal (or a gun's `gilded` or `plain`) and make (a shield's kind, a bow's, `short` for a short sword)
+  ([[The Crossbow Rests in the Right Hand]]). A rolled Normal weapon is iron to level 10 and steel past it from any
+  content, as Normal armour is clothes; a Magic or finer one is made in its content's metals: the world's climbing them
+  over levels 1 to 20 and one more by its look roll where one is left, another content's chosen by its look roll alone
+  (`rolledMetal`). Its make is chosen by its look roll's sixths: a Sword & Shield's shield kite, round or tower, a
+  Dagger & Shield's buckler, round or kite, a Mace & Shield's round, kite or tower, a bow long or short. A Normal shield
+  is plain or iron to level 10 by its look roll's sixths and its weapon's metal past it; a finer one its weapon's metal.
+  A rolled pistolet, double pistolet or thunderlock is plain, gilded from Legendary up. A named weapon wears the metal
+  (or a gun's `gilded`, `plain` or Errata's `errata`) and make (a shield's kind, a bow's, `short` for a short sword)
   written on it; a faction's weapon its faction's metal and colour, its shield and bow their make by its name. A metal
   the forge does not draw for a kind (a crossbow past mithril) falls to the nearest of its content's that it does, then
   to the nearest on the metals by worth (iron, steel, silver, elven, dwarven, orcish, mithril, adamantium, ebony,
@@ -1095,8 +1109,8 @@ Officers ashore fight beside their player, as DFO's crew companions did
 - A swing's kill gives the stamina of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,
   element and trim (a kill's stamina, Last Light's reload), and the perks of the item it left, wherever that item is
   as it lands (`Room::shot_loosed`), so Gullwing's arrow leaps though Gullwing is put away as it flies.
-- A leap, a burst or a bite is a share of its blow as it struck: a blow on a foe four or more levels above its player
-  does nothing ([[Gear]], "Kills"), so it sets off none.
+- A leap, a burst, a bite or a shot struck again is a share of its blow as it struck: a blow on a foe four or more
+  levels above its player does nothing ([[Gear]], "Kills"), so it sets off none.
 - The menu ([[Interface]], "The menu") shows gear on foot in a room; offline, no room keeps
   gear, so it says so. The Test Ground keeps its own panel, with the grants.
 - Gear is kept between visits only in the game's node rooms, for a page with a session ([[Accounts]]).

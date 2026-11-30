@@ -26,6 +26,9 @@ const LAST_ESSENCE: u16 = 4;
 const CHEST_ESSENCE: u16 = 1;
 /// The slots a Breach's Vestiges hold: its armour and weapons, never a cloak or a ship's.
 const SLOTS: [Slot; 6] = [Slot::Melee, Slot::Ranged, Slot::Head, Slot::Torso, Slot::Arms, Slot::Legs];
+/// The Hard Steward's own Atheric, and the chance each player's first Hard clear of it in a week gives it, until kept.
+pub const ERRATA: &str = "errata";
+pub const ERRATA_CHANCE: f64 = 0.1;
 
 /// A Breach's difficulty.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -217,8 +220,9 @@ impl Character {
 
     /// An encounter's clear at `tier` in `week` (`find` its place; past the encounters, a hidden chest's). Its first
     /// in the week pays: an encounter a Boss Captain's kill at the tier's level times its reward, Essence and a Breach
-    /// Vestige (the last, two and more Essence, and a chance at the dye and the horse); a chest Essence alone. The
-    /// lore chapter of its find is kept the first time ever, and the tier's emblem at the last encounter's first fall.
+    /// Vestige (the last, two and more Essence, a chance at the dye and the horse, and at Hard at Errata); a chest
+    /// Essence alone. The lore chapter of its find is kept the first time ever, and the tier's emblem at the last
+    /// encounter's first fall.
     /// Each call counts as a triumph's moment, paid or not: the room tells it of every encounter won, and of a hidden
     /// chest once a week.
     /// Nothing more for one paid this week, or a week behind the record's.
@@ -279,8 +283,24 @@ impl Character {
                 self.keep_cosmetic(breach.horse);
                 paid.cosmetics.push(breach.horse.to_owned());
             }
+            if tier == Tier::Hard && dice.roll(Purpose::Breach, 10) < ERRATA_CHANCE {
+                self.keep_errata();
+            }
         }
         paid
+    }
+
+    /// Keeps Errata, as the Steward gives it, unless the character has ever held it (the Compendium gives it back
+    /// then) or it waits in their mail: with its slot's, else in the vault, else posted, so it is never lost.
+    fn keep_errata(&mut self) {
+        let named = |item: &crate::item::Item| item.named.as_deref() == Some(ERRATA);
+        let held = self.items.values().any(|(item, _)| named(item))
+            || self.mail.iter().any(|letter| letter.item.as_ref().is_some_and(named))
+            || self.collected.contains(&format!("named:{ERRATA}"));
+        let Some(found) = crate::catalogue::catalogue().named(ERRATA).filter(|_| !held) else { return };
+        if let Some(item) = self.stow(crate::vestige::named_item(0, found, found.kind.slot())) {
+            self.post(crate::mail::Source::Found, crate::mail::Posted::Item(item));
+        }
     }
 }
 

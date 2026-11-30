@@ -1,10 +1,10 @@
 //! The Atheric weapons' perks the room alone plays, as it plays the verbs (Gear, "Atherics"): what an intrinsic adds
 //! to a blow as it is struck, what a blow that lands or kills sets off, and what each counts.
 //!
-//! A leap, a burst or a bite rides `BlowKind::Spell(CHAIN)`, a number no spell has, rather than a kind of its own:
-//! a spell's blow is already never parried or guarded, passed by a dodge, taken by a shield by its element, and sets
-//! off no weapon's perk (`perk_on`, `settle`), so nothing chains from a chain and the soft lock is left alone. Its kill
-//! still charges the Anima, as any kill does, and pays the loadout the weapon is worn in.
+//! A leap, a burst, a bite or a shot struck again rides `BlowKind::Spell(CHAIN)`, a number no spell has, rather than a
+//! kind of its own: a spell's blow is already never parried or guarded, passed by a dodge, taken by a shield by its
+//! element, and sets off no weapon's perk (`perk_on`, `settle`), so nothing chains from a chain and the soft lock is
+//! left alone. Its kill still charges the Anima, as any kill does, and pays the loadout the weapon is worn in.
 
 use crate::judging::How;
 use crate::perks::LONG_SHOT_M;
@@ -16,7 +16,7 @@ use combat::judge::{Blow, BlowKind};
 use combat::{Fighter, Status, Verdict, ticks};
 use gear::{Element, Slot};
 
-/// The spell number an Atheric's leap, burst or bite rides as: none of the Arts' (1 to 10).
+/// The spell number an Atheric's leap, burst, bite or strike again rides as: none of the Arts' (1 to 10).
 pub(crate) const CHAIN: u8 = 0;
 
 /// Storm Gull leaps to this many more foes, each within this of the last (metres), for this share of the shot.
@@ -48,10 +48,13 @@ const KILL_STATUSES: [(&str, Status, f64); 3] =
     [("bleed_the_tide", Status::Haste, 4.0), ("long_wait", Status::Veiled, 3.0), ("undercurrent", Status::Linked, 3.0)];
 /// Encore gives back this many shots for a kill.
 const ENCORE_SHOTS: u16 = 2;
+/// Strikethrough strikes again on every this many shots in a row to land on one foe.
+const THROUGH_SHOTS: u32 = 3;
 
 /// What a player's Atheric perks count, kept by the room beside `PerkCounts`: whether a shot of Call and Answer has
-/// landed that the next answers; Swell's kills and the tick they last until; and The Ninth's swings landed, with the
-/// tick of the last counted, so a sweep striking several foes counts once.
+/// landed that the next answers; Swell's kills and the tick they last until; The Ninth's swings landed, with the
+/// tick of the last counted, so a sweep striking several foes counts once; and the foe Strikethrough's row of shots
+/// landed is on, with how many since it last struck again.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AthericCounts {
     called: bool,
@@ -59,6 +62,7 @@ pub struct AthericCounts {
     swell_until: u64,
     ninth: u32,
     ninth_tick: u64,
+    through: Option<(FighterId, u32)>,
 }
 
 impl Room {
@@ -144,6 +148,8 @@ impl Room {
         let [called, conduit, riptide, ninth] =
             ["call_and_answer", "conduit", "riptide", "the_ninth"].map(|id| self.perk_on(blow, id));
         let swing = matches!(blow.kind, BlowKind::Swing(_));
+        let shot = matches!(blow.kind, BlowKind::Shot(_));
+        let through = shot && self.perk_on(blow, "strikethrough") && self.through(player, defender, landed(verdict));
         let mut ninth_burst = false;
         if landed(verdict) {
             let arts = self.arts;
@@ -176,6 +182,10 @@ impl Room {
         }
         if ninth_burst {
             self.burst(blow, defender, hand, THE_NINTH, Element::Volt);
+        }
+        // Strikethrough: the shot again, in full, in Cosmic; none on a foe it slew.
+        if let Some(raw) = self.raw_of(blow, defender, Slot::Ranged).filter(|_| through) {
+            self.chain(player, Slot::Ranged, (defender, defender), raw, Element::Cosmic as u8, How::Again);
         }
         if after.dead() {
             self.atheric_kill(blow, defender, hand);
@@ -254,6 +264,26 @@ impl Room {
             .collect()
     }
 
+    /// Counts a shot of Strikethrough on a foe, answering whether it strikes again: the third in a row to land on the
+    /// foe. One landing on another foe begins a row there, and one that does not land ends the row.
+    fn through(&mut self, player: PlayerId, foe: FighterId, landed: bool) -> bool {
+        let Some(found) = self.players.get_mut(&player) else { return false };
+        let row = &mut found.atheric.through;
+        let count = match *row {
+            Some((on, count)) if on == foe => count + 1,
+            _ => 1,
+        };
+        *row = landed.then_some((foe, count % THROUGH_SHOTS));
+        landed && count == THROUGH_SHOTS
+    }
+
+    /// A player's shot that struck no one ends Strikethrough's row.
+    pub(crate) fn shot_missed(&mut self, player: PlayerId) {
+        if let Some(found) = self.players.get_mut(&player) {
+            found.atheric.through = None;
+        }
+    }
+
     /// Coral Guard: a foe's blow a player blocked with it drawn bites its striker for a fifth of it, by the weapon's
     /// Attack, in the weapon's element.
     fn bite(&mut self, blow: &Blow, player: PlayerId) {
@@ -272,9 +302,10 @@ impl Room {
         self.chain(player, hand, (player, blow.striker), blow.damage / times * BITE_SHARE, element, How::Bite);
     }
 
-    /// One leap, burst or bite: `raw` of combat's own damage made the player's blow on `foe` by the Attack of the
-    /// loadout `hand` against its level, in `element`, judged as a spell's blow is and settled as theirs from that
-    /// loadout, its events telling the fighter it came from. Answers its verdict; none for a foe dead or gone.
+    /// One leap, burst, bite or strike again: `raw` of combat's own damage made the player's blow on `foe` by the
+    /// Attack of the loadout `hand` against its level, in `element`, judged as a spell's blow is and settled as theirs
+    /// from that loadout, its events telling the fighter it came from. Answers its verdict; none for a foe dead or
+    /// gone.
     fn chain(
         &mut self,
         player: PlayerId,
