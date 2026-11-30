@@ -99,14 +99,14 @@ export const ISLANDS: Readonly<Record<string, string>> = islands;
 /** The sea's name where no water of the waters' table holds the ship. */
 export const REGION = 'The Pale Expanse';
 
+/** What a home's or a cabin's room is called under its name. */
+const DWELLING_WORDS: Readonly<Record<string, string>> = { home: 'Home', cabin: "Ship's cabin" };
+
 /** The words under a place's name: the room of a dungeon the player stands in, the place's kind, its island's name
  *  where it has one, in an Abyss run the revives its company has left (-1, none counted, elsewhere), whether it is a
  *  darkness zone now, where no one respawns by their own ask, and in a dungeon its chests counted ("Chests 2 of 5",
  *  finds.ts). A ruined city's place is no social space: it says only that it lies in ruins; a passage zone's room
  *  (`passage-...`) is a passage, under ground or above. */
-/** What a home's or a cabin's room is called under its name. */
-const DWELLING_WORDS: Readonly<Record<string, string>> = { home: 'Home', cabin: "Ship's cabin" };
-
 export function placeWords(
   node: Pick<NodeInfo, 'kind' | 'continent' | 'dwelling'> & { readonly name?: string; readonly id?: string },
   room?: string | null,
