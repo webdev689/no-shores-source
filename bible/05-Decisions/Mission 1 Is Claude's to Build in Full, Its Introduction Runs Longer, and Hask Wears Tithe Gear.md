@@ -52,6 +52,10 @@ Then, of the mission's lines:
 
 > "And can you please get the dialouge right. It just reads like AI wrote it"
 
+Watching the introduction filmed with its sound, the owner wrote:
+
+> "This is really something. I am really impressed. I do wish the narriation was lower, there's no music?"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -65,5 +69,6 @@ Then, of the mission's lines:
 - **The introduction has detailed ambience and music.**
 - **The pages show no hand or arm**: the ledger's plate and Thule's orders' plate draw the page alone.
 - **The mission's dialogue must not read as if AI wrote it**: its lines were rewritten for it.
+- **The introduction's narration is lower, and its music is heard under the whole telling.**
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.

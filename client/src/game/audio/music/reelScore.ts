@@ -29,6 +29,19 @@ export const SCORE_BLEED_S = BLEED_S;
 /** How far over the music's own level the score plays: measured offline on the FM bank, its loudest sections
  *  between lines some -27 dBFS at the first Music volume, the chart's and the ledger's some -35. */
 const SCORE_LEVEL = 2;
+/** How far each picture's section is lifted, dB: measured as the introduction plays on the recorded band, so each
+ *  section stands level with its plate's sounds, the burning port a little over them and Overlook's ending more;
+ *  the owner heard the quiet sections as no music at all. */
+export const SECTION_LIFT_DB: Readonly<Record<string, number>> = {
+  burned: -3.5,
+  changed: 4.5,
+  charts: 12,
+  tithe: 12,
+  ledger: 14,
+  ports: 13.5,
+  overlook: 9,
+  orders: 12,
+};
 /** How long the last chord rings on into the black once the reel has reached it, seconds. */
 const RING_S = 4;
 

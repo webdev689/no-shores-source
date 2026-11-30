@@ -83,6 +83,21 @@ export function typedSeconds(text: string): number {
   return seconds;
 }
 
+/** The teller's voice in a reel stands this far down from a talk's (about 8 dB), so the music and the plates' sounds
+ *  are heard under it: the owner found the narration too loud. */
+export const REEL_VOICE = 0.4;
+const voiceOuts = new WeakMap<AudioNode, GainNode>();
+/** The node a reel's voice goes into over `out`, kept for each output. */
+function voiceOut(audio: AudioContext, out: AudioNode): GainNode {
+  const kept = voiceOuts.get(out);
+  if (kept) return kept;
+  const made = audio.createGain();
+  made.gain.value = REEL_VOICE;
+  made.connect(out);
+  voiceOuts.set(out, made);
+  return made;
+}
+
 /** Where a reel's scene stands: the view fading to black, the black, the plates, the black after, the view back. */
 export type ReelStage = 'into' | 'black' | 'reel' | 'out' | 'back';
 
@@ -294,7 +309,7 @@ export class ReelPlayer {
     if (typing && typing.step(seconds)) {
       const sound = this.parts.soundOut();
       const voice = this.voice(playing.reel);
-      if (sound && voice) speakSyllable(sound.audio, sound.out, voice);
+      if (sound && voice) speakSyllable(sound.audio, voiceOut(sound.audio, sound.out), voice);
     }
     if (typing?.done && !playing.told) {
       playing.told = true;

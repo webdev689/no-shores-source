@@ -4,7 +4,7 @@
 // resolves into the black after the last; each plate's sounds come in as it bleeds in and go as it bleeds away, the
 // first rising from the black before the plate does. reelSound.ts plays what this says.
 
-import type { ScorePlan } from '../audio/music/reelScore.ts';
+import { SECTION_LIFT_DB, type ScorePlan } from '../audio/music/reelScore.ts';
 import { BLEED_S, FADE_S, type Reel, type TimedReel } from '../../cinema/plates/reel.ts';
 
 /** The scene round the plates, seconds (reelPlayer.ts): how long the reel's last plate is held past its own time,
@@ -22,10 +22,10 @@ export interface SoundPlan extends ScorePlan {
   readonly scene: SceneTimes;
 }
 
-/** How far the music and the sounds fall under a line being typed, so Kerra's voice (some -34 dBFS at the first
- *  volumes) stands at least 5 dB over both: the music by 14 dB, rising between lines to near the story's songs'
- *  level; the sounds by 8. */
-export const MUSIC_UNDER_LINE = 0.2;
+/** How far the music and the sounds fall under a line being typed: the music by about 4 dB, so the score is heard
+ *  under the whole telling, the owner having found it lost under a fall of 14; the sounds by 8. Kerra's voice is
+ *  itself set lower in a reel (`REEL_VOICE`). */
+export const MUSIC_UNDER_LINE = 0.6;
 export const SCAPE_UNDER_LINE = 0.4;
 /** How long before a line the fall begins, and how long after it the level takes to rise again, seconds. */
 const DUCK_LEAD_S = 0.35;
@@ -68,12 +68,23 @@ export function underLines(plan: SoundPlan, time: number, under: number): number
   return 1 - (1 - under) * most;
 }
 
-/** The music's level at `time`: rising with the first plate, under the lines, and falling from the last fall to
- *  nothing as the black after it ends. */
+/** How far the music is lifted at `time` by the section playing, as a gain: each plate's lift weighed by its share of
+ *  the sound, so it eases from one to the next across a bleed. */
+export function sectionLiftAt(plan: SoundPlan, time: number): number {
+  let [weight, lifted] = [0, 0];
+  plan.plates.forEach((plate, nth) => {
+    const share = plateLevelAt(plan, nth, time) ** 2;
+    [weight, lifted] = [weight + share, lifted + share * 10 ** ((SECTION_LIFT_DB[plate.picture] ?? 0) / 20)];
+  });
+  return weight > 0 ? lifted / weight : 1;
+}
+
+/** The music's level at `time`: rising with the first plate, under the lines, lifted by the section playing, and
+ *  falling from the last fall to nothing as the black after it ends. */
 export function musicLevelAt(plan: SoundPlan, time: number): number {
   const rise = smooth(time / plan.scene.rise);
   const fall = 1 - smooth((time - plan.fall) / (plan.end + plan.scene.blackOut - plan.fall));
-  return rise * fall * underLines(plan, time, MUSIC_UNDER_LINE);
+  return rise * fall * sectionLiftAt(plan, time) * underLines(plan, time, MUSIC_UNDER_LINE);
 }
 
 /** The sounds' level over every plate at `time`: under the lines. */

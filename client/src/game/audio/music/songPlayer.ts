@@ -332,8 +332,16 @@ export class SongPlayer {
     const ahead = LOOKAHEAD_S / tickSeconds;
     const nowTick = (now - this.origin) / tickSeconds;
     const toTick = Math.min(nowTick + ahead, length);
-    // A page that stalled past the window skips the gap: the notes in it would all sound at once.
-    if (nowTick - this.cursor > ahead) this.cursor = nowTick;
+    // A page that stalled past the window, or a song begun where it already stands, skips the gap: the notes in it
+    // would all sound at once. A note still ringing past it sounds on from now for what is left of it, so a held
+    // drone or chord is never lost until its next note.
+    if (nowTick - this.cursor > ahead) {
+      for (const note of notesInWindow(song.notes, this.cursor, nowTick)) {
+        const left = note.tick + note.duration - nowTick;
+        if (left > 0 && this.rolesAt(now).has(note.role)) this.voice(note, now, Math.max(0.05, left * tickSeconds));
+      }
+      this.cursor = nowTick;
+    }
     if (this.cursor < toTick) {
       for (const note of notesInWindow(song.notes, this.cursor, toTick)) {
         const when = this.origin + note.tick * tickSeconds;

@@ -409,10 +409,13 @@ on, and the sky over it.
   Tithe's motif on the cello alone and slow, the ruin's wrong glass high over it, one bell, the fifth left open. A
   score whose music bus is asleep as the first plate shows (no sound yet woken, or the music's volume at nothing) is
   begun as soon as the bus answers, in the plates' own time. Its level (`musicLevelAt`): rising from the black over the
-  first plate's 2.5 s rise; falling 14 dB under each of the teller's lines from just before its first letter to its
-  last, rising again over a second after it; from the last fall to nothing as the black after it ends (2 s falling,
-  0.8 s held). A skip falls to nothing over 1.2 s, through the fade to black and the black, never cut; a reel stopped
-  falls in a tenth of a second.
+  first plate's 2.5 s rise; falling about 4 dB under each of the teller's lines from just before its first letter to
+  its last, rising again over a second after it; each section lifted as measured on the recorded band
+  (`SECTION_LIFT_DB`), so it stands level with its plate's sounds, the burning port 3 dB over them and Overlook's
+  ending 2 over; from the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). A song begun
+  where it already stands, or a page that stalled past its window, sounds a note still ringing there on from that
+  moment for what is left of it (`SongPlayer.pump`), so a held drone or chord is never lost. A skip falls to nothing
+  over 1.2 s, through the fade to black and the black, never cut; a reel stopped falls in a tenth of a second.
 - **The Drowned Vale** (`valeParts.ts`, `valeTakes.ts`, `valeScore.ts`, `valeBosses.ts`, `valeCalm.ts`;
   [[The Drowned Vale as Claude Builds It]], "Its music"). One theme for the whole raid in D Phrygian, low (D, E
   flat, F, G and home; then up to B flat and down through the mode), carried by the choir and the organ, its second

@@ -9,6 +9,7 @@ import {
   SCAPE_UNDER_LINE,
   musicLevelAt,
   plateLevelAt,
+  sectionLiftAt,
   scapeLevelAt,
   shapeAt,
   soundPlan,
@@ -35,31 +36,56 @@ test('the music rises from the black with the first plate, over its rise', () =>
   assert.equal(musicLevelAt(plan, 0), 0);
   assert.ok(musicLevelAt(plan, RISE_S / 2) > 0.3 && musicLevelAt(plan, RISE_S / 2) < 0.7);
   // Kerra's first line comes as it ends its rise, so it stands under her from the first.
-  assert.ok(musicLevelAt(plan, RISE_S) >= MUSIC_UNDER_LINE - 0.01);
+  assert.ok(musicLevelAt(plan, RISE_S) / sectionLiftAt(plan, RISE_S) >= MUSIC_UNDER_LINE - 0.01);
 });
 
 test("it falls under each of Kerra's lines while it is typed and rises again between them", () => {
   for (const [nth, line] of plan.lines.entries()) {
     const middle = (line.start + line.end) / 2;
     assert.ok(
-      near(musicLevelAt(plan, middle), MUSIC_UNDER_LINE, 0.01),
+      near(musicLevelAt(plan, middle) / sectionLiftAt(plan, middle), MUSIC_UNDER_LINE, 0.01),
       `line ${nth + 1}: ${musicLevelAt(plan, middle)}`,
     );
     assert.ok(near(scapeLevelAt(plan, middle), SCAPE_UNDER_LINE, 0.01));
-    assert.ok(musicLevelAt(plan, line.start) <= MUSIC_UNDER_LINE + 0.01, 'down by the first letter');
+    assert.ok(
+      musicLevelAt(plan, line.start) / sectionLiftAt(plan, line.start) <= MUSIC_UNDER_LINE + 0.01,
+      'down by the first letter',
+    );
     const next = plan.lines[nth + 1];
     if (!next || next.start - line.end < 1) continue;
     // Between lines it rises: most of the way back in the breath before the next.
     const between = Math.max(
-      ...[0.2, 0.4, 0.6, 0.8].map((share) => musicLevelAt(plan, line.end + (next.start - line.end) * share)),
+      ...[0.2, 0.4, 0.6, 0.8].map((share) => {
+        const time = line.end + (next.start - line.end) * share;
+        return musicLevelAt(plan, time) / sectionLiftAt(plan, time);
+      }),
     );
     assert.ok(between > 0.85, `between lines ${nth + 1} and ${nth + 2}: ${between}`);
   }
 });
 
+test('each section is lifted as measured, easing from one plate to the next across their bleed', () => {
+  const middle = (picture: string) => {
+    const plate = plan.plates.find((each) => each.picture === picture);
+    assert.ok(plate);
+    return (plate.open + plate.close) / 2;
+  };
+  assert.ok(near(sectionLiftAt(plan, middle('coast')), 1, 0.01), 'the harbour as written');
+  assert.ok(near(sectionLiftAt(plan, middle('charts')), 10 ** (12 / 20), 0.05), 'the chart lifted 12 dB');
+  const [burned, changed] = [plan.plates[2], plan.plates[3]];
+  assert.ok(burned && changed);
+  let last = sectionLiftAt(plan, changed.open - 0.01);
+  for (let time = changed.open; time <= burned.close; time += 0.1) {
+    const lift = sectionLiftAt(plan, time);
+    assert.ok(lift >= last - 1e-9, 'rising across the bleed, never a jump');
+    last = lift;
+  }
+});
+
 test('it resolves into the black: whole until the last fall, nothing once the black after it has held', () => {
-  assert.ok(near(musicLevelAt(plan, plan.fall - 0.1), 1, 0.01));
-  let last = 1;
+  const lifted = sectionLiftAt(plan, plan.fall - 0.1);
+  assert.ok(near(musicLevelAt(plan, plan.fall - 0.1), lifted, 0.01));
+  let last = lifted;
   for (let time = plan.fall; time <= plan.end + BLACK_OUT_S; time += 0.1) {
     const level = musicLevelAt(plan, time);
     assert.ok(level <= last + 1e-9, 'falling all the way');

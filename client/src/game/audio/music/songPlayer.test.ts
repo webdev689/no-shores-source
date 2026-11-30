@@ -125,6 +125,20 @@ test('a page that stalls past the window skips the gap instead of playing it all
   );
 });
 
+test('a note still ringing across a skipped gap sounds on from where the song stands, so a held note is never lost', () => {
+  const { audio, starts } = fakeAudio();
+  let now = 0;
+  const player = new SongPlayer(audio, audio.createGain(), { timed: false, clock: () => now });
+  player.play(SONG, 0, { roles: new Set<Role>(['bed']) });
+  now = 2.6;
+  player.pump(now);
+  assert.ok(heard(starts).includes(2.6), `the second bar's pad, held from 2.25 s, sounds on at 2.6: ${heard(starts)}`);
+  assert.ok(
+    heard(starts).every((when) => when < 0.3 || when >= 2.6),
+    `and nothing is scheduled in the past: ${heard(starts)}`,
+  );
+});
+
 test('a song played once is finished once its last note has rung out; a fade to nothing stops a song after it', () => {
   const { audio } = fakeAudio();
   let now = 0;
