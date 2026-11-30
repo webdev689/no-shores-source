@@ -115,7 +115,8 @@ pub struct Breach {
     pub area: &'static str,
     pub encounters: &'static [Encounter],
     pub chests: &'static [&'static str],
-    /// Its dyes, Normal's and Hard's, and its horse's barding; its emblems are the catalogue's (`EmblemSource::Breach`).
+    /// Its dyes, Normal's and Hard's, and its horse's barding; its emblems are the catalogue's
+    /// (`EmblemSource::Breach`).
     pub dyes: [&'static str; 2],
     pub horse: &'static str,
 }

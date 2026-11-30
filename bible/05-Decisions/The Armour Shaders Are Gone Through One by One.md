@@ -51,6 +51,11 @@ owner answered:
 - The faction capes, each drawn in its faction's dye: "Follow, animated too" (the option offered: each cape takes its
   dye's new look, moving as the armour does)
 - Asked whether to record and build them on one pull request: "Record and build"
+- Asked how often each drop falls: Saltmere Sand "1 run in 20" (of the options 1 in 10, 5 or 20); Brine White and Ink
+  Black "1 run in 30 (Recommended)"; Storm Slate "1 event in 40 (Recommended)"; Pale Gold "1 in 2,000 foes
+  (Recommended)" (the option offered: 1 in 200 for a Miniboss or Boss); the faction dyes "1 package in 40"; Drowned
+  Vale and Drowned Embers "1 week in 5 (Recommended)" (the option offered: Drowned Vale's chance on Normal today, Hard
+  the same)
 
 ## What it settles
 
@@ -76,8 +81,10 @@ owner answered:
   fading, dropping on Hard as Drowned Vale does on Normal. Its name is Claude's (below).
 - **Own Colours stays as it is**, every character's from the start.
 
-How often each drop falls ("now and then", "rare", "very rare") is Claude's to propose and the owner's to approve
-before the change merges.
+- **How often each drops**: Saltmere Sand one dungeon run in 20; Brine White one Elite Dungeon run in 30 and Ink Black
+  one Abyss Dungeon run in 30; Storm Slate one public event in the Downs in 40; Pale Gold one foe in the Downs in 2,000,
+  one Miniboss or Boss in 200; each faction's dye one of its packages in 40; Drowned Vale and Drowned Embers one week's
+  last clear in 5, each at its tier.
 
 It replaces in part [[Factions and Vendors as Claude Shapes Them]] (the twelve dyes sold, their levels, and rank 2
 keeping the faction's dye) and [[The Drowned Vale as Claude Builds It]] (its dye at both tiers).

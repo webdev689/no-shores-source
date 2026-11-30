@@ -17,7 +17,7 @@ impl Room {
     /// Lays a chest of `tier` for a player at the ground round `middle`, on their side of it, of an event won in `zone`
     /// at `level`; the win counts toward the player's triumphs, its heroic met where the tier holds its two (`tier`).
     pub(crate) fn lay_chest(&mut self, player: PlayerId, (tier, zone): (u8, &str), middle: [f64; 2], level: u8) {
-        let dice = self.dice(player);
+        let dice = self.dice_aside(player);
         let Some(found) = self.players.get_mut(&player) else { return };
         found.character.event_won(zone, &dice);
         let mut fields = vec![("zone", zone)];

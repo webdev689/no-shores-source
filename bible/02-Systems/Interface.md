@@ -991,7 +991,7 @@ never while a press is held. Each press is an ask the room answers.
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
   go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
+  how it is had ("Sold by the Tailor.", "Found very rarely in the Lamplighters' packages."); the worn one of each kind in brass with
   a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
   head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
   Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its

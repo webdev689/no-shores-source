@@ -18,9 +18,6 @@ use crate::rarity::Rarity;
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
-/// The rank at which a faction gives its Legendary Vestige, once (the owner's, in place of its dye).
-pub const VESTIGE_RANK: u32 = 2;
-
 /// One faction: its number on the wire (from 1), key, name, the Art it keeps (by the Art's number), its cape (a named
 /// item's id), its emblem (a rare drop from its packages) and its dye (a very rare one from them).
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -49,6 +46,8 @@ pub struct FactionGear {
 pub struct FactionsDef {
     pub pledge_switch_aurem: u32,
     pub reputation_per_rank: u64,
+    /// The rank at which a faction gives its Legendary Vestige, once (the owner's, in place of its dye).
+    pub vestige_rank: u32,
     pub packages_from_rank: u32,
     pub package_aurem: u32,
     pub package_legendary_from_level: u8,
@@ -295,12 +294,13 @@ impl Character {
         Ok(None)
     }
 
-    /// Gives each faction's Legendary Vestige at the player's level once its rank `VESTIGE_RANK` is reached, once
+    /// Gives each faction's Legendary Vestige at the player's level once its rank (`vestige_rank`) is reached, once
     /// ever, kept given by the faction's key beside the keepers' gifts. Kept as a first clear's is (`keep_paid`).
     pub(crate) fn give_rank_vestiges_due(&mut self) {
-        for faction in &factions().factions {
+        let numbers = factions();
+        for faction in &numbers.factions {
             let given = format!("rank-vestige:{}", faction.key);
-            if self.rank(faction.id) < VESTIGE_RANK || self.quests.gifts.contains(&given) {
+            if self.rank(faction.id) < numbers.vestige_rank || self.quests.gifts.contains(&given) {
                 continue;
             }
             self.quests.gifts.push(given);

@@ -15,9 +15,9 @@ use std::sync::OnceLock;
 /// How many of its cosmetics each seller shows a day.
 pub const SOLD_A_DAY: usize = 4;
 
-/// How often a dye found in play drops, each roll once (the owner's "now and then" and "very rare", Claude's numbers):
-/// as a dungeon's run is finished;
-pub const DUNGEON_CHANCE: f64 = 1.0 / 10.0;
+/// How often a dye found in play drops, each roll once (the owner's "now and then" and "very rare", each number the
+/// owner's pick): as a dungeon's run is finished;
+pub const DUNGEON_CHANCE: f64 = 1.0 / 20.0;
 /// as a playlist's run is finished;
 pub const PLAYLIST_CHANCE: f64 = 1.0 / 30.0;
 /// as a public event is won;

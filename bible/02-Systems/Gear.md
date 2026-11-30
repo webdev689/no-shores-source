@@ -765,10 +765,14 @@ is a horse's hide, kept as its horse ("Horses").
 - **Kept and worn** as emblems are: a character keeps every dye and barding they have had and wears one of each. A
   new one keeps and wears the starts: Own Colours and Bare. One worn that is not kept, or of another kind, is the
   start again as the character is read.
-- **Where each comes from**: the start; a faction's second rank (its dye, [[Factions]]); a Breach's dye and barding,
-  each by chance at its last encounter's weekly clear, likelier at Hard ([[Breaches]]); and the Tailor (dyes) and the
-  Tack (horses and bardings), each showing four a day of those they sell, the same for everyone that day, for Aurem,
-  some from a level.
+- **Where each comes from** ([[The Armour Shaders Are Gone Through One by One]]): the start; the Tailor (seven dyes,
+  each from level 5) and the Tack (horses and bardings), each showing four a day of those they sell, the same for
+  everyone that day, for Aurem, some from a level; a Breach's dye at each tier and its barding, by chance at its last
+  encounter's weekly clear ([[Breaches]]); and dyes found in play, each roll once, until kept (`cosmetics.rs`):
+  Saltmere Sand one run in 20 of any dungeon as its cache first opens for the account, Brine White and Ink Black one
+  Elite or Abyss playlist run in 30, Storm Slate one public event won in the Saltgrass Downs in 40, Pale Gold one foe
+  felled there in 2,000 (a Miniboss or Boss in 200), and each faction's dye one of its packages in 40 ([[Factions]]).
+  The rooms roll a dye beside their other rolls (`Room::dice_aside`), so none moves a roll they made before.
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
