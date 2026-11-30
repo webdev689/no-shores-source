@@ -134,4 +134,6 @@ pub enum Refusal {
     AlreadyLit = 182,
     Fallen = 183,
     FoesNear = 184,
+    /// An Atheric the character has never held, which the Compendium cannot give back.
+    NeverHeld = 186,
 }

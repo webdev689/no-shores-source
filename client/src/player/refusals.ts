@@ -96,6 +96,7 @@ const REFUSALS: Readonly<Record<number, string>> = {
   183: 'Already lit.',
   184: 'Not while fallen.',
   185: 'Not while foes are near.',
+  187: 'Never held: find it first.',
 };
 
 /** What a room's answer to an ask says: nothing for done. */

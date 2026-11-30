@@ -19,7 +19,9 @@ use crate::vestige;
 pub const COMES_AT: u64 = 3 * DAY_MINUTES;
 pub const GOES_AT: u64 = 5 * DAY_MINUTES + 12 * 60;
 /// How many places on the plaza he may stand at (the city's `visitor_spots`, which reach the room as its
-/// `shape_spots`), and how many pieces he sells a week, the first `LEGENDARIES` of them Legendary and the rest Atheric.
+/// `shape_spots`), and how many pieces he sells a week, the first `LEGENDARIES` of them Legendary and the rest Atheric:
+/// two Atherics a week, drawn only among those no quest and no Steward gives (`vestige_pool`), as the owner chose that
+/// an Atheric of a quest or of the Steward is had only that way.
 pub const PLACES: usize = 8;
 pub const WARES: usize = 6;
 const LEGENDARIES: usize = 4;

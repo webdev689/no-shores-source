@@ -62,6 +62,7 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gear(Ask::WearCosmetic { cosmetic: 17 }),
         Asked::Gear(Ask::BuyCosmetic { cosmetic: 26 }),
         Asked::Gear(Ask::BuyFromShape { ware: 5, shown: 61 }),
+        Asked::Gear(Ask::TakeOut { named: gear::compendium::named_number("the_last_bell").expect("an Atheric") }),
         Asked::Grant(Grant::ArtLevel { art: 3, level: 4 }),
         Asked::Grant(Grant::Worn(Kind::Thunderlock)),
         Asked::Gear(Ask::Speak { keeper: 12 }),

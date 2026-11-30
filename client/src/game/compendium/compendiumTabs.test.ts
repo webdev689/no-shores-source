@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import items from '../../../../content/gear/items.json' with { type: 'json' };
 import { item, state } from '../../network/gearForTests.ts';
 import { ASKS, type GearAsk, type GearItem, type GearState } from '../../network/gearMessages.ts';
 import { readFromRoom } from '../../network/messages.ts';
@@ -87,7 +88,7 @@ test("its tabs run across its top in Destiny's order, each with how many of its 
   const tabs = COMPENDIUM_TABS.map((tab) => byId(tree(), compendiumTabId(tab)));
   assert.deepEqual(
     tabs.map((tab) => tab?.label?.split(':')[0]),
-    ['Titles', 'Lore', 'Emblems', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Materials'],
+    ['Titles', 'Lore', 'Emblems', 'Atherics', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Materials'],
   );
   assert.equal(tabs[0]?.role, 'primary', 'the Titles open first, lit');
   assert.match(tabs[0]?.label ?? '', new RegExp(`^Titles: 1 of ${TITLES.length} found, new$`));
@@ -103,8 +104,8 @@ test('a tab is chosen with a click, or with the arrows from the focused tab, as 
   ui.focusOn(compendiumTabId('emblems'));
   frame([{ kind: 'key', key: 'ArrowRight' }]);
   frame();
-  assert.equal(byId(tree(), compendiumTabId('weapons'))?.role, 'primary', 'stepped right');
-  assert.ok(ui.focused(compendiumTabId('weapons')), 'the focus goes with it');
+  assert.equal(byId(tree(), compendiumTabId('atherics'))?.role, 'primary', 'stepped right');
+  assert.ok(ui.focused(compendiumTabId('atherics')), 'the focus goes with it');
   frame([{ kind: 'key', key: 'ArrowLeft' }]);
   frame();
   assert.equal(byId(tree(), compendiumTabId('emblems'))?.role, 'primary', 'and back');
@@ -194,7 +195,6 @@ test('weapons are found by kind and place once collected or held at Magic, and n
   assert.ok(found('compendium-abyss-bow'), 'a Rare bow from the Abyss, held');
   assert.ok(!found('compendium-world-crossbow'), 'a Normal piece counts for nothing');
   assert.ok(!found('compendium-dungeon-sword'), 'its own place only');
-  assert.ok(found('compendium-named-the_drowned_oath'));
   const said = wordsIn(tree());
   assert.ok(said.includes('ELITE DUNGEONS') && said.includes('1/18'), "a place's 18 kinds");
   assert.ok(
@@ -207,11 +207,11 @@ test('weapons are found by kind and place once collected or held at Magic, and n
     [NOT_FOUND],
     'a named piece no source gives says it is not found, once',
   );
-  assert.ok(cardOf('compendium-named-lanternfall').some((line) => line.includes('Cold Lantern in Saltmere')));
+  assert.equal(byId(tree(), 'compendium-named-the_drowned_oath'), undefined, 'an Atheric stands in its own tab alone');
   assert.ok(cardOf('compendium-named-squallbreak').some((line) => line.startsWith('Sold by the Stormcallers')));
 });
 
-test("armour holds each place's four pieces, then the houses', the Atherics and the named; ship, cosmetics and materials count what is kept", () => {
+test("armour holds each place's four pieces, then the houses' and the named; ship, cosmetics and materials count what is kept", () => {
   const gear = state({
     collected: ['item:breach:torso', 'material:resource:brineglass'],
     aurem: 120,
@@ -285,7 +285,7 @@ test("a module kind found once is found from the rules' record, though no longer
   assert.match(byId(tree(), 'compendium-module-guns-3')?.label ?? '', /not found$/);
 });
 
-test('the tabs are sorted by icon, each its icon over its name at 1x, so all eight fit at 1280 and narrow', () => {
+test('the tabs are sorted by icon, each its icon over its name at 1x, so all nine fit at 1280 and narrow', () => {
   for (const width of [1280, 760]) {
     const { tree } = compendiumOf(state({}), width);
     for (const tab of COMPENDIUM_TABS) {
@@ -370,6 +370,7 @@ test("the Compendium reads the room's own gear message: its record, its titles a
   assert.match(byId(tree(), sealId(salt.id))?.label ?? '', /earned, worn/);
   open('weapons');
   assert.match(byId(tree(), 'compendium-elite-bow')?.label ?? '', /, found$/);
+  open('atherics');
   assert.match(byId(tree(), 'compendium-named-gullwing')?.label ?? '', /, found$/);
   click(compendiumTabId('ship'));
   assert.match(byId(tree(), 'compendium-module-guns-2')?.label ?? '', /, found$/);
@@ -386,4 +387,50 @@ test('each tab holds its icon, name and count inside its frame, clear of its edg
       assert.ok(icon.x >= frame.x + 4 && icon.x + icon.width <= frame.x + frame.width - 4, `${tab}'s icon inside`);
     }
   }
+});
+
+test('the Atherics stand in four sections, every one of the catalogue, each card saying where it comes from', () => {
+  const gear = state({ collected: ['named:the_drowned_oath'] });
+  const { tree, open, cardOf } = compendiumOf(gear);
+  open('atherics');
+  const said = wordsIn(tree());
+  for (const heading of ['MELEE', 'RANGED', 'ARMOUR', 'SHIP']) assert.ok(said.includes(heading), heading);
+  for (const named of items.items.filter((each) => each.rarity === 'atheric'))
+    assert.ok(byId(tree(), `compendium-named-${named.id}`), named.id);
+  assert.match(byId(tree(), 'compendium-named-the_drowned_oath')?.label ?? '', /, found$/);
+  assert.match(byId(tree(), 'compendium-named-wreckhide')?.label ?? '', /not found$/);
+  const words = (id: string) => cardOf(`compendium-named-${id}`).join(' | ');
+  assert.match(words('wreckhide'), /Drops in the Elite Dungeons\. Shape may sell it\./);
+  assert.match(words('the_ninth_wave'), /Drops in the Abyss Dungeons\./);
+  assert.match(words('brass_chorus'), /outside the dungeons: patrols, the sea, missions and public events/);
+  assert.match(words('krakens_roar'), /Drops in sea salvage\./);
+  assert.doesNotMatch(words('krakens_roar'), /Shape/, 'Shape sells no ship module');
+  assert.match(words('gullwing'), /Its own Atheric quest\./);
+  assert.doesNotMatch(words('gullwing'), /Shape/, "a quest's Atheric Shape never sells");
+  assert.match(words('lanternfall'), /Cold Lantern in Saltmere/);
+  for (const named of items.items.filter((each) => (each as { given?: string }).given === 'steward'))
+    assert.match(words(named.id), /The Steward, in the Hard Drowned Vale, now and then\./);
+  open('weapons');
+  open('ship');
+  assert.equal(byId(tree(), 'compendium-named-krakens_roar'), undefined, 'kept once, in the Atherics');
+});
+
+test("a found Atheric's card says its cost and a click takes one out; one never found offers no click", () => {
+  const gear = state({ collected: ['named:the_last_bell', 'named:krakens_roar'] });
+  const { open, click, asked, cardOf } = compendiumOf(gear);
+  open('atherics');
+  const bell = cardOf('compendium-named-the_last_bell');
+  assert.ok(bell.includes('Taking one out costs 10,000 Aurem and 3 Weapon Essence.'), bell.join(' | '));
+  assert.ok(bell.includes('Take one out'), bell.join(' | '));
+  assert.ok(cardOf('compendium-named-krakens_roar').includes('Taking one out costs 6,000 Aurem and 3 Heartwood.'));
+  const crown = cardOf('compendium-named-crown_of_the_drowned');
+  assert.ok(crown.includes('Taking one out costs 6,000 Aurem and 3 Armour Essence.'));
+  assert.ok(!crown.includes('Take one out'), 'never found: no click');
+  click('compendium-named-crown_of_the_drowned');
+  assert.deepEqual(asked, []);
+  click('compendium-named-the_last_bell');
+  assert.deepEqual(asked, [{ kind: ASKS.takeOut, named: 'the_last_bell' }]);
+  const atSea = compendiumOf(gear, 1280, false);
+  atSea.open('atherics');
+  assert.ok(!atSea.cardOf('compendium-named-the_last_bell').includes('Take one out'), 'no room to ask, no click');
 });

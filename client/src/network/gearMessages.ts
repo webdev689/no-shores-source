@@ -132,6 +132,8 @@ export const ASKS = {
   takePatrol: 98,
   /** A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`). */
   whistle: 102,
+  /** An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere. */
+  takeOut: 104,
   /** The Harbourmaster's asks, the hull's number in `column`: a hull bought, a ship kept sailed, a dress bought by its
    *  number in `item`, a dress kept laid on a ship (`item` the dress), and a ship named (its words' places in `node`
    *  and `slot`, 255 for no first word; `count` 1 for a renaming at the shipyard's price, 0 for the first, free name).

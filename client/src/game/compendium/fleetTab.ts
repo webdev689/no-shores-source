@@ -1,6 +1,6 @@
 // The Compendium's Ship: its hulls (found once kept in the fleet), its modules' kinds at each rarity (found while one
 // is held), the named modules (found once held), and its dress (found once kept), each where the Shipwright, the
-// Harbourmaster and the sea give it.
+// Harbourmaster and the sea give it. The Atheric modules stand in the Atherics tab (`athericsTab.ts`).
 import items from '../../../../content/gear/items.json' with { type: 'json' };
 import { MODULES, RARITIES } from '../../player/gear.ts';
 import { DRESS_PARTS, SHIP_DRESSES } from '../../ships/fleetDress.ts';
@@ -67,7 +67,7 @@ export function fleetSections(context: CompendiumContext): Section[] {
   );
   const keys: readonly string[] = MODULES.map((each) => each.key);
   const named = items.items
-    .filter((item) => keys.includes(item.kind))
+    .filter((item) => keys.includes(item.kind) && item.rarity !== 'atheric')
     .map((item): Entry => {
       const rarity = rarityNumber(item.rarity);
       const glyph = MODULES.find((each) => each.key === item.kind)?.key ?? 'hull';
@@ -77,7 +77,7 @@ export function fleetSections(context: CompendiumContext): Section[] {
         rarity,
         kind: `${MODULES.find((each) => each.key === item.kind)?.name ?? ''} module`,
         found: (gear?.collected?.includes(`named:${item.id}`) ?? false) || held.some((each) => each.named === item.id),
-        source: `Opened from ${item.rarity === 'atheric' ? 'an Atheric' : 'a Legendary'} ship's Vestige won at sea.`,
+        source: "Opened from a Legendary ship's Vestige won at sea.",
         record: `named:${item.id}`,
         icon: (size) => glyphNode(glyph, size, rarity),
       };

@@ -1,9 +1,9 @@
 // The Compendium's Weapons and Armour, after Destiny's: most pieces are rolled, so what is collected is a kind from a
 // place, once held at Magic or above (the rules keep it in `collected` as `item:<source>:<kind>`); a named piece is
 // collected once held (`named:<id>`). Each place holds every kind its Vestiges open to: the 18 weapons, or the four
-// armour pieces (a cloak is never rolled: the named cloaks stand in their own section). Then the houses' pieces, the
-// Atherics, and the named pieces no source gives yet. A tile shows the piece's picture where the forge draws one of
-// that place and kind, else its kind's drawn glyph (`kindGlyphs.ts`).
+// armour pieces (a cloak is never rolled: the named cloaks stand in their own section). Then the houses' pieces and
+// the named pieces no source gives yet; the Atherics stand in their own tab (`athericsTab.ts`). A tile shows the
+// piece's picture where the forge draws one of that place and kind, else its kind's drawn glyph (`kindGlyphs.ts`).
 import factions from '../../../../content/gear/factions.json' with { type: 'json' };
 import items from '../../../../content/gear/items.json' with { type: 'json' };
 import bounties from '../../../../content/gear/atheric_bounties.json' with { type: 'json' };
@@ -50,21 +50,19 @@ export const PLACES = [
 
 /** The rarity from which a rolled piece counts collected: Magic. */
 const COUNTED = 1;
-/** Where an Atheric drops, by its catalogue source. */
-const ATHERIC_FROM: Readonly<Record<string, string>> = {
-  elite: 'Elite Dungeons',
-  abyss: 'the Abyss',
-  dungeon: "a patrol's dungeons",
-  sea: "a sea island's dungeons",
-};
 const BOUNTY_ITEMS = new Set(bounties.map((bounty) => bounty.item));
 
-/** A named piece as the catalogue holds it. */
-type Named = (typeof items.items)[number] & { readonly source?: string; readonly faction?: string };
+/** A named piece as the catalogue holds it: where it drops, its house, and how it is had where no drop gives it (an
+ *  Atheric quest's, or the Steward's). */
+export type Named = (typeof items.items)[number] & {
+  readonly source?: string;
+  readonly faction?: string;
+  readonly given?: string;
+};
 const NAMED: readonly Named[] = items.items;
 
 /** A kind's number by its catalogue key. */
-const kindOf = (key: string): number => KINDS.indexOf(key as (typeof KINDS)[number]);
+export const kindOf = (key: string): number => KINDS.indexOf(key as (typeof KINDS)[number]);
 
 /** The collected key of a kind from a place. */
 export const itemKey = (place: string, kind: number): string => `item:${place}:${KINDS[kind] ?? ''}`;
@@ -111,8 +109,8 @@ function samplePiece(kind: number, rarity: number, source: number, named: string
   };
 }
 
-/** Where a named piece comes from, as the rules give it: a house's counter, an Atheric's Vestige or its bounty, or
- *  none yet. */
+/** Where a named piece comes from, as the rules give it: a house's counter, an Atheric's bounty, or none yet (an
+ *  Atheric's other homes are its tab's, `athericsTab.ts`). */
 export function namedSource(named: Named): string {
   if (named.faction) {
     const house = called(factions.factions.find((each) => each.key === named.faction)?.name ?? 'its house');
@@ -120,14 +118,10 @@ export function namedSource(named: Named): string {
     if (named.kind === 'cloak') return `Sold by ${house} at their counter, to those pledged to them.`;
     return `Sold by ${house} at their counter; their Magic and Rare pieces drop for those pledged to them.`;
   }
-  if (named.rarity === 'atheric') {
-    if (BOUNTY_ITEMS.has(named.id)) {
-      const bounty = bounties.find((each) => each.item === named.id);
-      const island = (islands as Readonly<Record<string, string>>)[bounty?.island ?? ''] ?? 'its island';
-      return `Its Atheric bounty: find the ${bounty?.find ?? 'find'} in ${island}'s passages, then see its steps through.`;
-    }
-    const where = ATHERIC_FROM[named.source ?? ''];
-    return `Opened from an Atheric Vestige${where ? ` in ${where}` : ''}; Shape sells two Atherics each week.`;
+  if (BOUNTY_ITEMS.has(named.id)) {
+    const bounty = bounties.find((each) => each.item === named.id);
+    const island = (islands as Readonly<Record<string, string>>)[bounty?.island ?? ''] ?? 'its island';
+    return `Its Atheric bounty: find the ${bounty?.find ?? 'find'} in ${island}'s passages, then see its steps through.`;
   }
   // No known place gives it: its card says only that it is not found yet.
   return '';
@@ -170,7 +164,7 @@ function placeEntry(context: CompendiumContext, place: (typeof PLACES)[number], 
 }
 
 /** A named piece as a thing found or not. */
-function namedEntry(context: CompendiumContext, named: Named): Entry {
+export function namedEntry(context: CompendiumContext, named: Named): Entry {
   const kind = kindOf(named.kind);
   const rarity = rarityNumber(named.rarity);
   const found = collected(context.gear, `named:${named.id}`, (item) => item.named === named.id);
@@ -187,23 +181,19 @@ function namedEntry(context: CompendiumContext, named: Named): Entry {
   };
 }
 
-/** The named pieces of one family (weapons or armour), split as the tabs show them. */
+/** The named pieces of one family (weapons or armour) but the Atherics, which stand in their own tab, split as the
+ *  tabs show them. */
 function namedSections(context: CompendiumContext, weapons: boolean): Section[] {
   const own = NAMED.filter((named) => {
     const kind = kindOf(named.kind);
-    return kind > 0 && (weapons ? isWeapon(kind) : slotOf(kind) >= 2 && slotOf(kind) <= 6);
+    return (
+      named.rarity !== 'atheric' && kind > 0 && (weapons ? isWeapon(kind) : slotOf(kind) >= 2 && slotOf(kind) <= 6)
+    );
   });
   const entries = (pick: (named: Named) => boolean) => own.filter(pick).map((named) => namedEntry(context, named));
   return [
     { heading: weapons ? "The houses' weapons" : "The houses' pieces and capes", entries: entries((n) => !!n.faction) },
-    {
-      heading: weapons ? 'Atheric weapons' : 'Atheric armour',
-      entries: entries((n) => !n.faction && n.rarity === 'atheric'),
-    },
-    {
-      heading: weapons ? 'Named weapons' : 'Named armour and cloaks',
-      entries: entries((n) => !n.faction && n.rarity !== 'atheric'),
-    },
+    { heading: weapons ? 'Named weapons' : 'Named armour and cloaks', entries: entries((n) => !n.faction) },
   ];
 }
 

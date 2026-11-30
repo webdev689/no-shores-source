@@ -29,6 +29,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
         Source::Salvage,
         Source::Found,
         Source::Gift,
+        Source::Compendium,
     ];
     // The page's test holds every event from PublicBegun to ChestOpened: numbered in a run, none left out between.
     let numbers = events.map(|event| event as u8);
@@ -41,7 +42,8 @@ fn the_rooms_numbers_are_written_for_the_page() {
         | Source::Flotsam
         | Source::Salvage
         | Source::Found
-        | Source::Gift => source as u8,
+        | Source::Gift
+        | Source::Compendium => source as u8,
     };
     let starter =
         [Vendor::Armorsmith, Vendor::Weaponsmith, Vendor::Shipwright].map(|vendor| vendor.starter_kinds().len());
