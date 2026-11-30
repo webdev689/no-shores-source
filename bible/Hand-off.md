@@ -113,8 +113,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **#301, then #311, to merge**: both drafts, CI green on their heads (Next); #311 is stacked on #301. Drafts to read:
   the lore book "What the Walls Kept" (twelve chapters, `content/lore/lore.json`); the calls notes
   [[Decorating and Homes as Claude Builds Them]], [[The Hidden Vaults and Breakables as Claude Builds Them]] and
-  [[Prop Textures as Claude Paints Them]]; and [[Unique Furniture as Claude Drafts It]] (the 24 pieces, Hollis Thorne
-  the Cabinetmaker, and every source's rate).
+  [[Prop Textures as Claude Paints Them]]; and #311's "Unique Furniture as Claude Drafts It" (the 24 pieces, Hollis
+  Thorne the Cabinetmaker, and every source's rate).
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
@@ -190,7 +190,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
   - Near the 600-line cap: worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts and isleView.ts.
 - **#311 (draft), branch `claude/ccr-ed63f3c3-qjwoc1-v76a5f`, on #301**, tested offline only
-  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]): 24 unique pieces, each a
+  (its decision note in `bible/05-Decisions`): 24 unique pieces, each a
   model of its own, found from the factions' packages, Elite and Abyss dungeons, public events and the raid, the
   Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
   places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
