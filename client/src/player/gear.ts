@@ -340,7 +340,19 @@ export function heldElements(state: GearState | null, loadout: number): readonly
 
 /** The forge's metals by their worth: a Normal weapon climbs it (`rung`), and a metal the forge does not draw for a
  *  kind falls to the nearest one it does. */
-const WORTH = ['iron', 'steel', 'silver', 'elven', 'dwarven', 'orcish', 'mithril', 'adamantium', 'ebony', 'daedric'];
+const WORTH = [
+  'iron',
+  'steel',
+  'silver',
+  'elven',
+  'dwarven',
+  'orcish',
+  'mithril',
+  'adamantium',
+  'ebony',
+  'daedric',
+  'lattice',
+];
 /** A Normal weapon's place on the metals: iron to level 10 and steel past it, from any content. A finer one is made
  *  in its content's metals (`rolledMetal`). */
 const NORMAL_METALS = { start: 0, climb: 1, spread: 1 } as const;
