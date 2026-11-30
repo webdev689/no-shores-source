@@ -1,5 +1,5 @@
 ---
-id: 406
+id: 417
 title: "The Bash guard sends CI reads to the GitHub MCP tools, which the organization has retired; gh api is now the only way to read a check run once"
 status: open
 type: tool-clash
