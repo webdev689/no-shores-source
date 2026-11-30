@@ -64,6 +64,18 @@ fn settling_pays_and_gives_back_aurem_and_owned_pieces_all_or_none_never_past_th
 }
 
 #[test]
+fn a_settling_undone_gives_back_what_it_took_whatever_came_in_meanwhile_held_up_to_the_most() {
+    let mut character = Character::starting();
+    character.materials.aurem = AUREM_MOST - 11_800;
+    character.furniture.insert("bed".to_owned(), FURNITURE_MOST);
+    let words = br#"{"pay":0,"back":12000,"takes":{},"gives":{"bed":2},"undo":true}"#;
+    assert_eq!(character.settle_words(words), 0, "a give-back is never refused");
+    assert_eq!((character.materials.aurem, character.owned("bed")), (AUREM_MOST, FURNITURE_MOST));
+    let refused = br#"{"pay":0,"back":12000,"takes":{},"gives":{}}"#;
+    assert_eq!(character.settle_words(refused), Unsettled::AuremFull as u8, "a change is");
+}
+
+#[test]
 fn a_hidden_vaults_find_of_furniture_is_kept_on_the_character_as_owned() {
     let mut character = Character::starting();
     let found = character.find_furniture(1, &dice(3)).expect("a find");

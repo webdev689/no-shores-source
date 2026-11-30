@@ -69,7 +69,7 @@ struct Purse<'a> {
 }
 
 /// What a dwelling's host settles on a character, as JSON: Aurem paid and given back, owned pieces taken and given
-/// back.
+/// back, and whether it undoes a change the accounts did not keep.
 #[derive(Default, Deserialize)]
 #[serde(default)]
 struct Settling {
@@ -77,6 +77,7 @@ struct Settling {
     back: u32,
     takes: BTreeMap<String, u16>,
     gives: BTreeMap<String, u16>,
+    undo: bool,
 }
 
 /// What settling words answers for words that do not read.
@@ -90,9 +91,20 @@ impl Character {
     }
 
     /// Settles a change written as JSON (`Settling`, `settle_furnishing`): 0 when it is done, the refusal's number
-    /// when it is not (nothing then changed), `UNREAD` for words that do not read.
+    /// when it is not (nothing then changed), `UNREAD` for words that do not read. One that undoes a change gives back
+    /// what the change took though more came in meanwhile, held up to the most as any gain is.
     pub fn settle_words(&mut self, words: &[u8]) -> u8 {
-        let Ok(Settling { pay, back, takes, gives }) = serde_json::from_slice(words) else { return UNREAD };
+        let Ok(Settling { pay, mut back, takes, mut gives, undo }) = serde_json::from_slice(words) else {
+            return UNREAD;
+        };
+        if undo {
+            let left = self.materials.aurem.saturating_sub(pay);
+            back = back.min(AUREM_MOST.saturating_sub(left));
+            for (piece, count) in &mut gives {
+                let held = self.owned(piece).saturating_sub(takes.get(piece).copied().unwrap_or(0));
+                *count = (*count).min(FURNITURE_MOST.saturating_sub(held));
+            }
+        }
         match self.settle_furnishing(pay, back, &takes, &gives) {
             Ok(()) => 0,
             Err(refused) => refused as u8,
@@ -115,7 +127,8 @@ impl Character {
     }
 
     /// A find of furniture of `rank` (`furniture_find`) given to the character, kept as owned: the piece found, or none
-    /// when nothing was found or they keep the most of it already. A hidden vault's chest calls this.
+    /// when nothing was found or they keep the most of it already. No chest calls this yet: furniture drops join as
+    /// their own change.
     pub fn find_furniture(&mut self, rank: u8, dice: &Dice) -> Option<&'static str> {
         let found = furniture_find(rank, dice)?;
         self.keep_furniture(found).then_some(found)

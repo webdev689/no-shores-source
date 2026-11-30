@@ -92,4 +92,14 @@ test("the page reads every home owned, each by its owner's name and whether it i
   const own = await ask('GET', '/v1/homes', undefined, tokens['Ada']);
   assert.deepEqual(own.body['homes'], [{ key: 'west-3', owner: 'Ada', entry: 'open', mine: true }]);
   assert.equal((await ask('GET', '/v1/homes')).status, 401, 'signed in only');
+  // A guest, with no username, may own a home too.
+  const guest = (await ask('POST', '/v1/guest')).body['token'] as string;
+  const row = await database.prepare('SELECT id FROM accounts WHERE username IS NULL').first<{ id: string }>();
+  assert.equal(await kept(database, row?.id ?? '', 'east-4', 'buy'), 'kept');
+  const guests = await ask('GET', '/v1/homes', undefined, guest);
+  assert.equal(guests.status, 200, 'anyone signed in');
+  assert.deepEqual(guests.body['homes'], [
+    { key: 'east-4', owner: null, entry: 'private', mine: true },
+    { key: 'west-3', owner: 'Ada', entry: 'open', mine: false },
+  ]);
 });

@@ -11,6 +11,7 @@ import type { Db } from './accounts/database.ts';
 import { DwellingHost, accountOfKey, cabinArrives, openDwelling } from './dwellingHost.ts';
 import { ACCOUNTS_TROUBLE, Keeper } from './keeping.ts';
 import { roomOf } from './keepingForTests.ts';
+import { partFrom, partWhenSettled } from './partFrom.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 import { HOME_PRICE } from '../client/src/game/decor/dwellings.ts';
 import { decorPrice } from '../client/src/game/decor/decorLaw.ts';
@@ -68,8 +69,8 @@ async function opened(name: string, kept: Awaited<ReturnType<typeof people>>['ke
     (player, why) => void sent.push([player, why]),
     () => Promise.resolve(),
   );
-  /** What the host's accounts do before keeping a change, and whether they fail. */
-  const asked = { before: async () => {}, failing: false, lostAnswer: false, late: false };
+  /** What the host's accounts do before keeping a change, whether they fail, and whether a dwelling cannot be read. */
+  const asked = { before: async () => {}, failing: false, lostAnswer: false, late: false, blind: false };
   /** A change that fails at the room but lands at the accounts after the room asked whether it did. */
   let landing: Parameters<typeof kept.settleDwelling>[0] | null = null;
   const reached: typeof kept = {
@@ -86,7 +87,7 @@ async function opened(name: string, kept: Awaited<ReturnType<typeof people>>['ke
       return answered;
     },
     async dwelling(space) {
-      if (asked.failing) throw new Error('accounts down');
+      if (asked.failing || asked.blind) throw new Error('accounts down');
       const read = await kept.dwelling(space);
       if (landing) await kept.settleDwelling(landing);
       landing = null;
@@ -286,6 +287,67 @@ test('a take-down whose answer was lost is found kept by its id: its refund paid
   asked.lostAnswer = false;
   await host.heard(ben, JSON.stringify({ decor: [{ drop: 'chair001' }] }));
   assert.deepEqual(last(ben), { said: 'That piece is gone already.' }, 'never taken down twice');
+});
+
+test('a buy the accounts refuse gives its price back whole, though Aurem came in while it was asked', async () => {
+  const { database, ids, tokens, kept } = await people();
+  await owns(database, 'west-2', ids['Ada'] ?? '');
+  const { room, host, asked, sent, join, last } = await opened('home-east-1', kept);
+  const ada = await join(tokens['Ada'] ?? '', 24_000);
+  // Items dismantled while the buy is asked: 1,200 Aurem in.
+  asked.before = async () => assert.equal(room.dwellingSettle(ada, { pay: 0, back: 1_200, takes: {}, gives: {} }), 0);
+  await host.heard(ada, JSON.stringify({ buy: true }));
+  assert.deepEqual(last(ada), { said: 'You own a home already.' });
+  assert.equal(aurem(room, ada), 25_000, 'the price given back, what came in held up to the most as any gain');
+  assert.deepEqual(sent, [], 'and she plays on');
+});
+
+test('a refused sale whose refund was spent meanwhile sends its seller away unsaved: no Aurem minted', async () => {
+  const { database, ids, tokens, kept } = await people();
+  await owns(database, 'east-7', ids['Ada'] ?? '');
+  const { room, host, keeper, asked, sent, join } = await opened('home-east-7', kept);
+  const ada = await join(tokens['Ada'] ?? '', 1_000);
+  assert.ok(await keeper.saveNow(ada), 'saved holding 1,000');
+  asked.before = async () => {
+    // Another change kept first, so the accounts refuse the sale; its refund spent meanwhile.
+    await database.prepare("INSERT INTO dwellings (space, txn) VALUES ('home-east-7', 'another')").run();
+    assert.equal(room.dwellingSettle(ada, { pay: 11_000, back: 0, takes: {}, gives: {} }), 0);
+  };
+  await host.heard(ada, JSON.stringify({ sell: true }));
+  assert.equal((await homeOf(database, 'east-7'))?.account, ids['Ada'], 'still hers');
+  assert.deepEqual(sent, [[ada, ACCOUNTS_TROUBLE]], 'sent away, to come back as kept');
+  assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000);
+});
+
+test('a tab closed while its buy is asked saves its character only once the refusal gave the price back', async () => {
+  const { database, ids, tokens, kept } = await people();
+  await owns(database, 'west-2', ids['Ada'] ?? '');
+  const { room, host, keeper, asked, join } = await opened('home-east-2', kept);
+  const ada = await join(tokens['Ada'] ?? '', 20_000);
+  let leaving: Promise<void> | null = null;
+  const leaves = { leave: (player: number) => (leaving = keeper.leave(player)) };
+  // The socket closes while the buy is asked, as the room's host lets its player go (`worker.ts`).
+  asked.before = async () =>
+    partWhenSettled({ outpost: null, dwelling: host }, ada, () => partFrom(room, leaves, ada, (call) => call()));
+  await host.heard(ada, JSON.stringify({ buy: true }));
+  await host.settled(ada);
+  assert.ok(leaving, 'let go once its ask was answered');
+  await leaving;
+  assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 20_000, 'saved with the price given back');
+});
+
+test('a change kept though its answer was lost is read again before the door next lets anyone in', async () => {
+  const { database, ids, tokens, kept } = await people();
+  await owns(database, 'west-3', ids['Ada'] ?? '', 'open');
+  const { host, asked, join, view } = await opened('home-west-3', kept);
+  const ada = await join(tokens['Ada'] ?? '', 0);
+  [asked.lostAnswer, asked.blind] = [true, true];
+  await host.heard(ada, JSON.stringify({ entry: 'private' }));
+  assert.equal((await homeOf(database, 'west-3'))?.entry, 'private', 'the batch landed');
+  [asked.lostAnswer, asked.blind] = [false, false];
+  assert.equal(await host.gate(ids['Cy'] ?? ''), 'Only its owner comes in here.', 'shut as kept');
+  const again = await join(tokens['Ada'] ?? '', 0);
+  assert.equal((view(again) as { entry: string }).entry, 'private', 'and its owner shown it as kept');
 });
 
 test("a dwelling's room sends away one whose gate the accounts never answer, and a cabin is come into from the sea", async () => {

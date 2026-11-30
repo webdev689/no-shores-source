@@ -127,9 +127,9 @@ async function finish(request: Request, deps: Deps, now: number): Promise<Respon
 }
 
 /** The Roster's routes (`social.ts`): `GET /v1/roster`, `GET /v1/guild`, `GET /v1/homes` (Overlook's homes owned),
- *  `GET /v1/outposts` (one's guild's, or one
- *  outpost's by its room), `GET /v1/players/<name>` and
- *  `POST /v1/social/<ask>`, each for a signed-in player with a username. Asks that reach other players are limited. */
+ *  `GET /v1/outposts` (one's guild's, or one outpost's by its room), `GET /v1/players/<name>` and
+ *  `POST /v1/social/<ask>`, each for a signed-in player with a username (the homes for anyone signed in). Asks that
+ *  reach other players are limited. */
 async function social(request: Request, deps: Deps, route: string, now: number): Promise<Response> {
   const { database } = deps;
   const read = /^GET \/v1\/(roster|guild|homes|outposts|outposts\/[a-z0-9-]+|players\/[^/]+)$/.exec(route)?.[1];
@@ -138,7 +138,9 @@ async function social(request: Request, deps: Deps, route: string, now: number):
   const account = await sessionOf(request, database, now);
   if (account === LAPSED) return refused(401, LAPSED);
   if (!account) return refused(401, 'Not signed in.');
-  if (account.username === null) return refused(409, 'Add a username in Settings to use the Roster.');
+  // Overlook's homes are read by anyone signed in: one without a username may own a home too.
+  if (account.username === null && read !== 'homes')
+    return refused(409, 'Add a username in Settings to use the Roster.');
   // Outpost asks and reads of a plot each write or read a plot's rows, so they are limited too, each apart.
   const allowed = read?.startsWith('outposts/')
     ? plotReadAllowed

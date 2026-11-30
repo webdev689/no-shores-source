@@ -291,12 +291,14 @@ export interface Purse {
   readonly furniture: Readonly<Record<string, number>>;
 }
 
-/** A dwelling's change on its player: Aurem paid and given back, owned pieces taken and given back. */
+/** A dwelling's change on its player: Aurem paid and given back, owned pieces taken and given back, and whether it
+ *  undoes a change not kept, so what that took comes back though more came in meanwhile. */
 export interface Settling {
   readonly pay: number;
   readonly back: number;
   readonly takes: Readonly<Record<string, number>>;
   readonly gives: Readonly<Record<string, number>>;
+  readonly undo?: boolean;
 }
 
 /** A seed's low and high 32 bits, from its decimal string. */
