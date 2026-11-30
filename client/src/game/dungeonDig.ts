@@ -221,6 +221,9 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
   const fallsOf = new Map<number, Fall & { readonly draw: number }>();
   const plane2 = layout.columns * layout.rows;
   const pitCells = new Set(whole.mission?.pit?.cells ?? []);
+  const pit = pitOf(whole, plane);
+  // The ledgers' corner grows no frost: its rime stands a hand off the wall, where the crates and lectern stand.
+  const ledgersCell = pit ? cellAtOf(layout, pit.crates[0]![1], pit.crates[0]![2]) : -1;
   for (let cell = 0; cell < plane2; cell++) {
     const kind = layout.cells[cell] ?? -2;
     if (!isOpen(layout, cell) || kind < CORRIDOR || pitCells.has(cell + plane.storey * plane2)) continue;
@@ -303,7 +306,7 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
         size: 0.5 + chance('pool') * 0.6,
       });
     for (const side of walls)
-      if (chance(`frost ${side}`) < BY_DEPTH.frost[depth])
+      if (cell !== ledgersCell && chance(`frost ${side}`) < BY_DEPTH.frost[depth])
         frost.push({
           at: wallPoint(layout, cell, side),
           side,
@@ -322,7 +325,7 @@ function storeyOf(whole: DungeonLayout, plane: StoreyPlane): DigStorey {
     laid,
     falls,
     frost,
-    pit: pitOf(whole, plane),
+    pit,
   };
 }
 

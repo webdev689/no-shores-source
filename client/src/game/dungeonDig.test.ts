@@ -329,3 +329,14 @@ test("no timber set's post stands in a channel's launder, which runs between the
     }
   assert.ok(crossed > 0, 'sets stand over channelled ways');
 });
+
+test('no frost grows on the walls the ledgers stand against, so none of it stands through them', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
+  const [, x, y] = storey.pit!.crates[0]!;
+  const near = storey.frost.filter(
+    (each) => Math.hypot(each.at[0] - x, each.at[1] - y) < layout.cell * 0.75 + each.width / 2,
+  );
+  assert.deepEqual(near, [], 'frost by the ledgers');
+});

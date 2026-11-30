@@ -845,9 +845,10 @@ as standing none (`readDungeon`).
     moving and catching the lamps as still water's do. Every dungeon's water also keeps a faint pale sheen of its own
     along its ripples' crests, moving with them, so it reads as water where no lamp is near.
   - *The cold*: from the fourth block frost on the rock (0.14 of the walls, 0.55 at the dig), in flecks of rime a
-    hand off the wall (0.24 m off a cave's, over its bulge), rime along the wall's foot and icicles from the roof.
-    Rime is blue-white whatever light falls on it: it takes the light's strength and never a flame's colour, keeps a
-    little light of its own, and glints where one of its crystals turns to the eye as the eye moves.
+    hand off the wall (0.24 m off a cave's, over its bulge), none on the walls of the ledgers' corner, rime along the
+    wall's foot and icicles from the roof. Rime is blue-white whatever light falls on it: it takes the light's strength
+    and never a flame's colour, keeps a little light of its own, and glints where one of its crystals turns to the eye
+    as the eye moves.
   - *Breath* (`dungeonBreath.ts`): in the last block, the dig's, every living player's breath shows every 3.6 s as a
     small soft cloud leaving the mouth ahead of them (1.52 m up standing, 0.62 m crouched), swelling from 0.06 to
     0.34 m and drifting up and ahead as it thins over 1.7 s; each player at a moment of their own. In first person the
