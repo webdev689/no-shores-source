@@ -16,6 +16,7 @@ import {
   HELM,
   helmEye,
   landfallOf,
+  tilesLandFrom,
   namesShown,
   OFFSHORE,
   offshore,
@@ -252,4 +253,11 @@ test("the sea's line says the fight, the voyage and who has the helm, then the r
   );
   assert.equal(seaNote(lost, { ...sailing, fighting: true }), `Fighting${lost}`);
   assert.equal(seaNote(lost, { ...sailing, overShip: false }), 'Connection lost: sailing on alone');
+});
+
+test("the island's tiles land from a dock or a coast gone ashore on, never from a sea island or open water", () => {
+  assert.equal(tilesLandFrom({ kind: 'dock', port: 'Overlook' }), true);
+  assert.equal(tilesLandFrom({ kind: 'ashore' }), true);
+  assert.equal(tilesLandFrom({ kind: 'isle', id: 3, words: 'a cove' }), false);
+  assert.equal(tilesLandFrom(null), false);
 });

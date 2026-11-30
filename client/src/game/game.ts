@@ -63,7 +63,7 @@ import { sailOrTravel } from './seaTravel.ts';
 import { seaJoin } from './seaJoin.ts';
 import { SeaWord } from './seaWord.ts';
 import { seaPointer } from './seaPointer.ts';
-import { firstAnchorage } from './seaLaw.ts';
+import { firstAnchorage, tilesLandFrom } from './seaLaw.ts';
 import { arrivalAt, type NodeInfo } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
@@ -114,7 +114,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     tell: (words) => tell(words),
     module: roomModule,
     ...{ intoDungeon, intoBreach, ontoPatrol, intoDwelling },
-    ontoSea: () => goSea(), // out of a sea island's dungeon, back at the ship, not before the island's door
+    ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
   /** The houses' roads: their tracker, lines, marks and offers at the keepers' counters. */
@@ -271,6 +271,16 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     dungeons.forget(); // once aboard, as `goInto` once arrived: a failed return's way back finds the dungeon drawn
   };
 
+  /** Back aboard from a place: over the island's tiles again where the ship waits within reach of its coast, as L
+   *  would offer to land there; elsewhere, or off a sea island, at sea. Framed for the canvas, as no sea frame may
+   *  have run yet. */
+  const backAboard = async () => {
+    await goSea();
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    if (tilesLandFrom(playing.sea?.landfall ?? null) && playing.sea?.goAshore(aspect))
+      change({ kind: 'view-landings' });
+  };
+
   let aboard: string | null = null; // the company member whose ship the player sails aboard, if any
   const enterSea = seaJoin(
     playing,
@@ -384,11 +394,12 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     board: rooms ? (name) => ((aboard = name), travel({ kind: 'aboard', name }, goSea)) : undefined,
   });
 
-  /** The leave held through: back to the ship on the room's yes, or told why not; a yes that comes once the player is
-   *  on foot elsewhere (through a gate while the room answered) takes them nowhere. */
+  /** The leave held through: back to the ship on the room's yes, over the island's tiles where it waits off one, or
+   *  told why not; a yes that comes once the player is on foot elsewhere (through a gate while the room answered)
+   *  takes them nowhere. */
   const leave = () => {
     const from = playing.foot;
-    returnToShip(from, () => void (playing.foot === from && travel({ kind: 'return-to-ship' }, goSea)), tell);
+    returnToShip(from, () => void (playing.foot === from && travel({ kind: 'return-to-ship' }, backAboard)), tell);
   };
 
   /** Moves the flow on for something that needs no veil. */

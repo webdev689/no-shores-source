@@ -320,16 +320,16 @@ export class Sea {
     return this.view.kind === 'sail' && chosen !== null && chosen.startsWith(HOSTILE_PREFIX) && this.sailToMark(chosen);
   }
 
-  /** Docks or goes ashore as the landfall offers: flies the view up over the island the ship lies off, framed on the
-   *  nodes of its region (its side's, with no regions), the city's social space among them when docking, each chosen
-   *  from its tiles; false with nothing offered. The ship heaves to while its captain looks; its voyage can resume. */
-  goAshore(): boolean {
+  /** Docks or goes ashore as the landfall offers: flies the view up over the island the ship lies off, framed for a
+   *  view `aspect` wide to its height (the last frame's unless given) on the nodes of its region, the city's social
+   *  space among them when docking; false with nothing offered. The ship heaves to; its voyage can resume. */
+  goAshore(aspect = this.viewport.width / this.viewport.height): boolean {
     const landfall = this.landfall;
     if (!landfall) return false;
     this.chase.stop();
     const [centre, docking] = [ringCentre(this.landmass.outline), landfall.kind === 'dock'];
     const framed = landfallMarks(this.islandMarks, this.position, centre, docking, this.landmass.regions);
-    const rig = frameSide(this.position, framed, this.viewport.width / this.viewport.height, this.landmass.heightAt);
+    const rig = frameSide(this.position, framed, aspect, this.landmass.heightAt);
     this.passage.stop();
     this.view.flyToSide(
       this.islandMarks.filter((mark) => mark.kind !== 'port'),

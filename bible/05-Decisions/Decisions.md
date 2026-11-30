@@ -463,6 +463,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
 - [[The Emblems Are Gone Through One by One]]
+- [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 
 ## Claude's calls
 

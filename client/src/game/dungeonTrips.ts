@@ -1,7 +1,7 @@
 // Going into a dungeon and out again: a patrol's or an Elite Dungeon's from its node's entrance, back out before the
 // door the player went in by, facing away from it; a sea island's from its door on the sea, back out onto the island;
-// and a run launched or found from the Playlist, from the sea and back out onto it where the ship lies. Every dungeon
-// at Elite or Abyss and every Elite Dungeon is a run: the company's where a member is in one.
+// and a run gone into from the sea (the Playlist's, the island's tiles'), back aboard where the ship lies. Every
+// dungeon at Elite or Abyss and every Elite Dungeon is a run: the company's where a member is in one.
 import type { DwellingInto } from './decor/dwellingHere.ts';
 import { delveInstance, delveWeek, regionDungeonRoom, seaDungeonRoom } from '../../../server/roomNames.ts';
 import { type RegionDungeon, regionDungeonBase, regionDungeons } from '../../../server/regionDungeons.ts';
@@ -70,6 +70,7 @@ export interface TripGame {
   readonly intoDwelling?: (into: DwellingInto) => Promise<void>;
   /** Into a Breach's run, from its gate or a company member's place. */
   readonly intoBreach?: (into: InBreach) => Promise<void>;
+  /** Back aboard where the ship lies: over the island's tiles where it waits off the open landmass, else at sea. */
   readonly ontoSea: (back?: SeaBack) => Promise<void>;
   readonly companyPlaces: () => Promise<readonly (string | null)[]>;
   readonly drawers: {
@@ -109,14 +110,14 @@ export function dungeonTrips(
    *  the door; a name that is none goes nowhere. */
   enterSeaDungeon(door: DungeonDoor): void;
   /** Into a run of the Elite Dungeon `node` by its room's name, from the sea, as the Playlist launches or finds one;
-   *  out of it back onto the sea. A patrol's dungeon's run (`--dungeon-<n>`, the address's `&run=` under `npm run
+   *  out of it back aboard (`ontoSea`). A patrol's dungeon's run (`--dungeon-<n>`, the address's `&run=` under `npm run
    *  dev`) is gone into as its entrance goes, and out to its patrol. */
   intoRun(node: NodeInfo, run: string): void;
   /** Into the Elite Dungeon `node` at Normal from the sea, from the island's panel: the company's run of it started at
-   *  sea where one plays it, else a new one (`node-<id>--sea--run-<instance>`); out of it back onto the sea. */
+   *  sea where one plays it, else a new one (`node-<id>--sea--run-<instance>`); out of it back aboard (`ontoSea`). */
   fromSea(node: NodeInfo): void;
   /** Into a region's dungeon of the day at `tier` (0 Normal to 2 Abyss) from the sea, from the island's tiles: the
-   *  company's run of it where one plays it, else a new one; out of it back onto the sea. */
+   *  company's run of it where one plays it, else a new one; out of it back aboard (`ontoSea`). */
   fromRegion(dungeon: RegionDungeon, tier: number): void;
   /** Into the guild dungeon behind an outpost's Delve Gate, for the guild of `key`, at `tier` (0 Normal to 2 Abyss):
    *  the company's run of it or a new one, laid by its week's seed and style; out before the gate at `gate`. */
@@ -164,7 +165,8 @@ export function dungeonTrips(
         const out = await gate();
         await game.ontoPatrol(node, out.facing, 'normal', { number: 0, ...out }, key);
       });
-  /** Out of a run the Playlist started, back onto the sea where the ship lies. */
+  /** Out of a run gone into from the sea, back aboard where the ship lies (`ontoSea`): over the island's tiles where it
+   *  waits off one. */
   const toSea = (layout: DungeonLayout, fell: boolean) =>
     game.travel({ kind: 'surface', name: layout.name, fell }, () => game.ontoSea());
   const into =
