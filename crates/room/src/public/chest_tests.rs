@@ -197,3 +197,19 @@ fn a_chest_still_lying_as_its_players_drops_go_to_their_mail_is_opened_for_them_
     assert!(chest_at(&room, player).is_none(), "off the ground");
     assert!(room.players[&player].character.xp > before, "and paid, whatever its host called first");
 }
+
+#[test]
+fn a_chest_is_never_opened_through_a_post_nor_a_storey_up() {
+    let (mut room, player, chest) = chested();
+    let at = chest_at(&room, player).unwrap();
+    place(&mut room, player, [at[0] + 1.5, at[1]]);
+    let kept = crate::drops::drops_tests::post_between(&mut room, [at[0] + 1.5, at[1]], [at[0], at[1]]);
+    assert_eq!(room.open_chest(player, chest), OUT_OF_REACH, "a post between");
+    room.blocks = kept;
+    let mut up = *room.fighter(player).expect("in");
+    up.body.z = at[2] + 3.2;
+    room.set_fighter(player, up);
+    assert_eq!(room.open_chest(player, chest), OUT_OF_REACH, "a storey up");
+    place(&mut room, player, [at[0] + 1.5, at[1]]);
+    assert_eq!(room.open_chest(player, chest), 0, "in the open, beside it");
+}

@@ -22,9 +22,9 @@ pub const AMMO_REST_TICKS: u64 = 60;
 /// How long a Vestige poured out of a chest may be before it can be taken: the 0.22 s the lid takes to open its mouth,
 /// then the longest its higher pop bounces, about 1.8 s.
 pub const POURED_REST_TICKS: u64 = 122;
-/// How near a player walks to a drop to take it, across and up, in metres.
+/// How near a player walks to a drop to take it, across, in metres; how far up or down is
+/// `combat::sight::REACH_HEIGHT`, with nothing solid between (`Room::within_reach`).
 pub const PICK_UP_REACH: f64 = 1.5;
-const PICK_UP_HEIGHT: f64 = 2.0;
 /// How far from the body a drop comes to rest, metres, and how far either side of the way to the player its fan opens,
 /// radians.
 pub const THROW_M: f64 = 2.0;
@@ -115,6 +115,24 @@ impl Room {
         if walled || outside || buried || ground < from[2] - TUNING.step { from } else { [x, y, ground] }
     }
 
+    /// Whether a body reaches a thing lying or standing here with its foot at `foot`, on its level and with nothing
+    /// solid between (`combat::sight::reaches`): what every take, open, search, gather, read and use asks.
+    pub(crate) fn within_reach(&self, body: &movement::Body, foot: [f64; 3]) -> bool {
+        combat::sight::reaches(&self.blocks, &self.floor, [body.x, body.y, body.z], foot)
+    }
+
+    /// Whether a body reaches a thing standing here as a box (west, north, east, south, foot, top), which may stand as
+    /// a block itself (`combat::sight::reaches_box`).
+    pub(crate) fn within_reach_box(&self, body: &movement::Body, held: [f64; 6]) -> bool {
+        combat::sight::reaches_box(&self.blocks, &self.floor, [body.x, body.y, body.z], held)
+    }
+
+    /// Whether a body reaches a thing here whose own solids stand over its foot, as a wreck's hull or a passage's
+    /// piece does (`combat::sight::reaches_solid`).
+    pub(crate) fn within_reach_solid(&self, body: &movement::Body, foot: [f64; 3]) -> bool {
+        combat::sight::reaches_solid(&self.blocks, &self.floor, [body.x, body.y, body.z], foot)
+    }
+
     /// Lays a drop for a player where it lies already, thrown from nowhere: a public event's chest, and the drops of
     /// this crate's and the door's tests.
     pub fn lay_drop(&mut self, player: PlayerId, what: Dropped, at: [f64; 3]) {
@@ -142,14 +160,17 @@ impl Room {
         self.drops.push(Drop { player, id, what, at, from, poured, rests, until });
     }
 
-    /// Takes every drop at rest a player has walked over and has room for, and lets go of those that have lain their
-    /// time, a Vestige to their mail and an item kept as a found item is, telling their player so their page stops
-    /// showing them.
+    /// Takes every drop at rest a player has walked over, on their level with nothing solid between, and has room
+    /// for, and lets go of those that have lain their time, a Vestige to their mail and an item kept as a found item
+    /// is, telling their player so their page stops showing them.
     pub(crate) fn pick_up_drops(&mut self) {
         let clock = self.clock;
         let mut kept = Vec::with_capacity(self.drops.len());
         let mut expired = Vec::new();
         for drop in std::mem::take(&mut self.drops) {
+            let Some(body) = self.players.get(&drop.player).map(|found| found.fighter.body) else { continue };
+            let near = libm::hypot(body.x - drop.at[0], body.y - drop.at[1]) <= PICK_UP_REACH
+                && self.within_reach(&body, drop.at);
             let Some(found) = self.players.get_mut(&drop.player) else { continue };
             if clock >= drop.until {
                 found.gear_changed = true;
@@ -162,9 +183,6 @@ impl Room {
                 }
                 continue;
             }
-            let body = found.fighter.body;
-            let near = libm::hypot(body.x - drop.at[0], body.y - drop.at[1]) <= PICK_UP_REACH
-                && (body.z - drop.at[2]).abs() <= PICK_UP_HEIGHT;
             let character = &mut found.character;
             let taken = clock >= drop.rests
                 && near
@@ -263,4 +281,4 @@ fn fan(from: [f64; 3], body: [f64; 2], count: usize) -> impl Iterator<Item = f64
 
 #[cfg(test)]
 #[path = "drops_tests.rs"]
-mod drops_tests;
+pub(crate) mod drops_tests;

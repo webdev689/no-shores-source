@@ -7,9 +7,9 @@ use crate::asks::OUT_OF_REACH;
 use crate::{Dropped, EventKind, PlayerId, Room};
 use combat::sight::{apart, bearing};
 
-/// How near a player stands to their chest to open it, across and up, metres.
+/// How near a player stands to their chest to open it, across, metres; up and down, and with nothing solid between,
+/// as `Room::within_reach` says.
 pub const CHEST_REACH: f64 = 2.5;
-const CHEST_HEIGHT: f64 = 2.0;
 /// How far from the ground's middle each chest stands, toward its player.
 const CHEST_OUT: f64 = 3.0;
 
@@ -29,8 +29,8 @@ impl Room {
         self.lay_drop(player, Dropped::Chest { tier, level }, at);
     }
 
-    /// A player opens their chest by its number: paid at once, the answer 0; out of reach (too far, dead, or no such
-    /// chest of theirs) otherwise.
+    /// A player opens their chest by its number: paid at once, the answer 0; out of reach (too far, off its level, a
+    /// wall or a floor between, dead, or no such chest of theirs) otherwise.
     pub(crate) fn open_chest(&mut self, player: PlayerId, chest: u32) -> u8 {
         let Some(found) = self.players.get(&player).filter(|found| found.living()) else { return OUT_OF_REACH };
         let body = found.fighter.body;
@@ -38,9 +38,8 @@ impl Room {
             drop.player == player && drop.id == chest && matches!(drop.what, Dropped::Chest { .. })
         };
         let Some(at) = self.drops.iter().position(theirs) else { return OUT_OF_REACH };
-        let drop = &self.drops[at];
-        if apart([body.x, body.y], [drop.at[0], drop.at[1]]) > CHEST_REACH || (body.z - drop.at[2]).abs() > CHEST_HEIGHT
-        {
+        let foot = self.drops[at].at;
+        if apart([body.x, body.y], [foot[0], foot[1]]) > CHEST_REACH || !self.within_reach(&body, foot) {
             return OUT_OF_REACH;
         }
         let drop = self.drops.remove(at);
