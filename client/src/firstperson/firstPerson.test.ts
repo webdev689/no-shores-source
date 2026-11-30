@@ -27,6 +27,7 @@ function firstPerson(drawn: (path: string) => boolean) {
   };
   let quads: readonly ScreenQuad[] = [];
   const made: number[] = [];
+  const moved: number[] = [];
   const view: QuadDrawer = {
     texture: (pixels) => {
       made.push(pixels[0] ?? -1);
@@ -34,8 +35,9 @@ function firstPerson(drawn: (path: string) => boolean) {
     },
     glow: () => ({}) as GPUTexture,
     forget: () => undefined,
-    draw: (_encoder, _colour, _width, _height, drawnQuads) => {
+    draw: (_encoder, _colour, _width, _height, drawnQuads, _light, moves) => {
       quads = drawnQuads;
+      moved.push(moves ?? 0);
     },
   };
   const person = new FirstPerson(view, source, () => 0);
@@ -46,7 +48,7 @@ function firstPerson(drawn: (path: string) => boolean) {
     const glows = quads.map((quad) => quad.glow?.look ?? 0);
     return { events, quads: quads.map(({ x, y, width, height, flip }) => ({ x, y, width, height, flip })), glows };
   };
-  return { frame, asked, person, made };
+  return { frame, asked, person, made, moved };
 }
 
 const still = { attackHeld: false, attackPressed: false, attackReleased: false };
@@ -320,6 +322,17 @@ test('a new dye worn composes the hands again in it; the same dye composes nothi
   const dyed = asked.length;
   await frame(0.016, { ...gauntleted, dye: 'coral' });
   assert.equal(asked.length, dyed, 'kept in the dye');
+});
+
+test("the hands' view is told the dye worn's motion, so only a moving dye's texels move and seek sparks", async () => {
+  const { frame, moved } = firstPerson(() => true);
+  const gauntleted = { ...standing, armour: { gauntlets: 'gauntlets_daedric' } };
+  await frame(0.016, { ...gauntleted, dye: 'coral' });
+  assert.equal(moved.at(-1), 0, 'a still dye');
+  await frame(0.016, { ...gauntleted, dye: 'drowned-embers' });
+  assert.equal(moved.at(-1), 8, 'the embers');
+  await frame(0.016, { ...gauntleted, dye: 'stormcaller_blue' });
+  assert.equal(moved.at(-1), 1, 'the lightning');
 });
 
 test('a picture still composing in the old dye when the dye changes is never kept', async () => {
