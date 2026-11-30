@@ -28,7 +28,7 @@ test('on a walk of the story each place on its way is its test copy at the task 
 test('leaving a place on the walk goes on along the story’s way: Overlook to the mission’s zone, back, then done', () => {
   beginWalk('k3j4h5g6', 1);
   const wayDown = [{ goal: { node: 'saltgrass-downs', place: 'The cave mouth' } }];
-  const orders = [{ goal: { to: 'stranger' } }];
+  const orders = [{ goal: { node: 'overlook-social' } }];
   assert.deepEqual(walkOn('overlook-social', wayDown), { node: 'saltgrass-downs', landing: 'Hollow Coven' });
   assert.deepEqual(walkOn('saltgrass-downs', orders), { node: 'overlook-social', landing: null });
   assert.equal(walkOn('overlook-social', orders), null, 'the story done there: the walk is over');
