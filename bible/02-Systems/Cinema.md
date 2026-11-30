@@ -295,6 +295,10 @@ with no lines of its own is a picture held under someone's words.
   black holds, the bars go and the game's view comes back over 1.2 s.
 - **Pictures of it.** `plateShot` draws one plate whole and `reelShot` the whole player over a texture at a moment of
   a reel (`client/src/game/reels/reelShots.ts`, through `tools/uiShot.mjs`).
+- **A film of it.** `node tools/reelFilm.mjs <out.mp4>` films a reel with its sound for the owner to watch
+  (`reelFilm.ts`): its pictures stepped a frame at a time through the real player, from two seconds of black before
+  the plates rise to the black after; its sound played once in real time through the game's own audio into a
+  recorder; ffmpeg joining them where the plates rise. A loaded machine stutters the recorded sound.
 
 ### Trying it
 

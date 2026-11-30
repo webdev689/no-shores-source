@@ -186,6 +186,7 @@ decision, made in the same change as its entry here.
 | `tools/numbered.json` | The content whose entries cross the wire by their place in its lists, which the protocol's version hashes |
 | `tools/shaders.mjs`, `tools/shaderCalls.mjs` | Writes out every shader the client compiles, for the check to validate, each read from the call that compiles it ([[Checks]]) |
 | `tools/uiShot.mjs` | Pictures of the interface the game draws, headless, through the real renderer ([[Interface]]) |
+| `tools/reelFilm.mjs` | A story reel filmed headless with its sound, for the owner to watch ([[Cinema]]) |
 | `tools/wireSizes.mjs` | Measures what the rooms send a player, raw and deflated as the WebSocket sends it |
 | `tools/lattice/` | The [[Lattice]] drawn whole in Blender: each foe's body and moves, the death wave, its props, the growth and the armoury, rendered by the `lattice` workflow's jobs and laid into the forge's tables (`tools/test_forge_lattice.py` checks how) |
 | `tools/logo/` | Writes the owner's No Shores logo into the client as a pixel picture ([[Cinema]]) |
