@@ -2,9 +2,9 @@
 //! quest's group as a player nears it); others arrive. The Grey Tithe's come by airship: the ship flies in, hangs
 //! over the ground it brings them to, lets each down in turn, built from the feet up as a player arriving is, and
 //! flies on. The Lattice's come under its crystal: a crown of it forms in the air, each foe forms under it, and it
-//! breaks. A Boss's called foes arrive where they stand. A foe arriving neither thinks, steps nor hears, no foe sees
-//! it, and no blow, shot or cast touches it, until it has landed: "some enemies are already on the
-//! ground, while others come in from a dropship or spawn effect".
+//! breaks. A Boss's called foes arrive where they stand, and a boarded deck's captain comes up from below. A foe
+//! arriving neither thinks, steps nor hears, no foe sees it, and no blow, shot or cast touches it, until it has
+//! landed: "some enemies are already on the ground, while others come in from a dropship or spawn effect".
 
 use crate::{Floor, Room};
 use combat::fighter::FighterId;
@@ -12,13 +12,14 @@ use combat::sight::{apart, bearing};
 use core::f64::consts::PI;
 use std::collections::BTreeMap;
 
-/// What brings a foe: a Grey Tithe airship, a Lattice crown, or a Boss's call (numbered on the wire in protocol's
-/// `land.rs`).
+/// What brings a foe: a Grey Tithe airship, a Lattice crown, a Boss's call, or the stairs up from below a deck
+/// (numbered on the wire in protocol's `land.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Bringer {
     Airship,
     Crown,
     Called,
+    Below,
 }
 
 /// An airship's flight, in ticks: in from far off to hang over its ground, a moment to settle, each foe let down this
@@ -48,8 +49,9 @@ pub const CROWN_GAP: u64 = 15;
 pub const LATTICE_BUILD: u64 = 78;
 pub const CROWN_HOLDS: u64 = 36;
 pub const CROWN_BREAKS: u64 = 48;
-/// A called foe is built where it stands as quickly as a player arriving is.
+/// A called foe is built where it stands as quickly as a player arriving is; one from below climbs up in this long.
 pub const CALLED_BUILD: u64 = 36;
+pub const BELOW_CLIMB: u64 = 54;
 /// The draws of a ship's swing come from a stream of their own.
 const ARRIVAL_STREAM: u64 = 0x6169_7273_6869_7073;
 
@@ -178,6 +180,12 @@ impl Room {
     pub(crate) fn as_called(&mut self, foe: FighterId) {
         let arrival =
             FoeArrival { kind: Bringer::Called, from: 0, drops: self.clock, lands: self.clock + CALLED_BUILD };
+        self.arrivals.foes.insert(foe, arrival);
+    }
+
+    /// A foe coming up from below a deck to where it stands.
+    pub(crate) fn coming_up(&mut self, foe: FighterId) {
+        let arrival = FoeArrival { kind: Bringer::Below, from: 0, drops: self.clock, lands: self.clock + BELOW_CLIMB };
         self.arrivals.foes.insert(foe, arrival);
     }
 

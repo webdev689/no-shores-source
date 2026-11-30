@@ -28,7 +28,7 @@ fn kept_in(room: &mut Room, character: &gear::Character) -> PlayerId {
 fn past_the_prologue() -> gear::Character {
     let mut character = gear::Character::starting();
     character.story.prologue = true;
-    character.earn_xp(45_000, None);
+    character.earn_xp(u32::try_from(gear::power::xp_for_level(10)).expect("fits"), None);
     character
 }
 
@@ -125,7 +125,7 @@ fn the_dungeon_of_the_day_is_drawn_among_every_dungeon_a_patrol_zone_has() {
 fn the_first_clear_of_a_tier_on_any_islands_dungeon_of_the_day_pays_once_and_a_clear_again_its_cache_alone() {
     let mut character = gear::Character::starting();
     character.story.prologue = true;
-    character.earn_xp(45_000, None); // level 10, which Elite asks
+    character.earn_xp(u32::try_from(gear::power::xp_for_level(10)).expect("fits"), None); // level 10, which Elite asks
     let run = |patrol: &str, number, tier| {
         let of = RunOf::Patrol { patrol: patrol.into(), number };
         let mut room = Room::dungeon_run(&of, tier, FRIDAY_NINE).expect(patrol);

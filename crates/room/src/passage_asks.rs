@@ -93,6 +93,8 @@ impl Room {
                     refused(Refusal::NoLamp)
                 } else if zone.round.done_at.is_none() {
                     refused(Refusal::LampGuarded)
+                } else if !self.dive_done_here(player) {
+                    refused(Refusal::DealNotDone)
                 } else {
                     self.begin_hold(player, body, Held::Lamp)
                 }
@@ -144,6 +146,15 @@ impl Room {
         let to = zone.zone.onward.get(usize::from(mouth)).map(|&to| (to, zone.zone.depth + 1));
         let here = (zone.island, zone.week, zone.zone.number);
         let open = zone.zone.deal == Deal::Mission(Mission::Gauntlet);
+        // A runner going on through the far mouth reached it, though they stood farther than the round counts from.
+        let far = open && zone.round.set_out.contains(&player) && zone.sites.far_mouth() == Some(usize::from(mouth));
+        let running = self.players.get(&player).is_some_and(|found| {
+            !found.fighter.dead()
+                && found.character.passage.as_ref().is_some_and(|dive| dive.zone == here.2 && !dive.done)
+        });
+        if far && running {
+            self.reach_far_mouth(&[player]);
+        }
         let Some(found) = self.players.get_mut(&player) else { return refused(Refusal::NoDive) };
         found.gear_changed = true;
         let gone = found.character.go_on(here, to, open).map(|_| ());
@@ -155,8 +166,9 @@ impl Room {
         answer_code(gone)
     }
 
-    /// As a player comes into the room with their character: in a zone of their dive, what they find goes into its
-    /// haul from now, and in a company's zone whose deal is done it is done for them; at a lamp they began at (or lit),
+    /// As a player comes into the room with their character: in a zone of their dive (or the one it went on from, a
+    /// way on that failed, `step_back`), what they find goes into its haul from now, and in a company's zone whose deal
+    /// is done it is done for them; at a lamp they began at (or lit),
     /// the lamp is lit for them, and a company's guard there stands down; in any other room their dive ends, its haul
     /// kept if they went home from a lamp, else lost.
     pub(crate) fn passage_arrived(&mut self, player: PlayerId) {
@@ -166,21 +178,26 @@ impl Room {
             (zone.island, zone.week, zone.zone.number, zone.zone.depth, (done, lamp))
         });
         let Some(found) = self.players.get_mut(&player) else { return };
+        // Back in the zone the dive went on from before it came into the next, a way on that failed: it is here again.
+        if let Some((island, week, number, ..)) = &here {
+            found.character.step_back((island, *week, *number));
+        }
         let Some(dive) = found.character.passage.as_mut() else { return };
         match here {
             Some((island, week, number, depth, (done, lamp)))
                 if dive.island == island && dive.week == week && dive.zone == number =>
             {
-                (dive.here, dive.depth) = (true, depth);
-                // Its deal done for the dive before it came is a lamp begun at, or lit before a reload.
-                let lit = dive.done && lamp.is_some_and(|lamp| dive.lamp == lamp);
+                (dive.here, dive.depth, dive.from) = (true, depth, None);
+                // Its deal done for the dive before it came is a lamp begun at, lit, or its guard downed before a
+                // reload, after which a company's room may stand afresh.
+                let lit = dive.done && lamp.is_some();
                 dive.done |= done;
                 let clock = self.clock;
                 if let Some(zone) = self.zone_mut() {
                     zone.arrived.insert(player, clock);
                 }
                 self.first_arrival(player);
-                // Lit for them with the dive (`lamp_lit_for`), a company's guard there stands down.
+                // Done for them with the dive, a company's guard there stands down.
                 if lit {
                     self.stand_down_guard();
                 }
@@ -205,7 +222,8 @@ impl Room {
     }
 
     /// Holds an account's first arrival in the zone for the player it keeps now, as they come in or are owned, in
-    /// either order: a reload never begins a Gauntlet's 90 s again, nor loses what its account took of the round.
+    /// either order: a reload never begins a Gauntlet's 90 s again, nor loses what its account took of the round, a
+    /// round done while they were away paying them as they come back.
     pub(crate) fn first_arrival(&mut self, player: PlayerId) {
         let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
         let Some(zone) = self.zone_mut() else { return };
@@ -219,9 +237,14 @@ impl Room {
                 }
             }
         }
-        let Some(&now) = zone.arrived.get(&player) else { return };
-        let first = *zone.came.entry(owner).or_insert(now);
-        zone.arrived.insert(player, first);
+        let paid = round.done_at.is_some() && round.took_part.contains(&player);
+        if let Some(&now) = zone.arrived.get(&player) {
+            let first = *zone.came.entry(owner).or_insert(now);
+            zone.arrived.insert(player, first);
+        }
+        if paid {
+            self.deal_done_for(&[player]);
+        }
     }
 
     /// A player leaving: what they took of the round is kept for their account, so a reload's new number is paid as

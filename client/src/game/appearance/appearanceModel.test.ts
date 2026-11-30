@@ -67,7 +67,7 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
     rows[1]?.tiles.find((tile) => tile.id === 'stormcaller_blue')?.how,
     "Reach the Stormcallers' second rank.",
   );
-  assert.equal(rows[0]?.tiles[1]?.how, 'Reach level 5.', "an emblem's words say how it is had");
+  assert.equal(rows[0]?.tiles[2]?.how, 'Reach level 10.', "an emblem's words say how it is had");
 });
 
 test('a hovered dye is worn on the display; a start piece shows the own colours', () => {

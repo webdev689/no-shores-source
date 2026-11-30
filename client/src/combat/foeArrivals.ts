@@ -1,13 +1,15 @@
 // How a foe arriving is drawn (crates/room/src/arrivals.rs): not at all before it is let down from its airship or
 // begins forming under its crown; then built in its look, a Grey Tithe foe from the feet up as a player arriving is,
-// a Lattice foe from the head down in its crystal; whole once it has landed. The room's ticks run on between its
-// snapshots by the page's clock (`RoomTicks`), eased onto each snapshot's and never stepped back, so a build and a
-// ship's flight run smoothly whatever the snapshots' pace.
+// a Lattice foe from the head down in its crystal, or one from below a deck climbing up through it; whole once it has
+// landed. The room's ticks run on between its snapshots by the page's clock (`RoomTicks`), eased onto each snapshot's
+// and never stepped back, so a build and a ship's flight run smoothly whatever the snapshots' pace.
 import { ARRIVING } from '../player/cardLooks.ts';
 import { BRINGER, type FoeArrival } from '../network/arrivalMessages.ts';
 
 /** The Lattice's faction's number in the rules' roster. */
 const LATTICE_FACTION = 3;
+/** How far below its feet a foe coming up from below a deck starts, metres: a body's height, under the planks. */
+const BELOW_M = 1.8;
 /** How far the page runs the room's ticks on past its last snapshot, at most: a stalled room holds still soon. How
  *  far the drawn tick may run past that before it holds; how far it may stand from it before it is taken at once (a
  *  room joined anew, a long stall); and how much of the way to it each frame closes. */
@@ -40,15 +42,18 @@ export class RoomTicks {
 }
 
 /** A foe as drawn at room tick `tick`: hidden before it is let down or begins forming; built, `share` of it still to
- *  come (1 none to 0 whole) in `look` (`cardLooks.ts` ARRIVING), until it lands; else as any foe. */
+ *  come (1 none to 0 whole) in `look` (`cardLooks.ts` ARRIVING), or `sink` metres still under where it stands, until
+ *  it lands; else as any foe. */
 export type ArrivalLook =
-  { readonly hidden: true } | { readonly hidden: false; readonly share?: number; readonly look?: number };
+  | { readonly hidden: true }
+  | { readonly hidden: false; readonly share?: number; readonly look?: number; readonly sink?: number };
 
 export function arrivalLook(arrival: FoeArrival | null | undefined, faction: number, tick: number): ArrivalLook {
   if (!arrival || tick >= arrival.lands) return { hidden: false };
   if (tick < arrival.drops) return { hidden: true };
   const lattice = arrival.kind === BRINGER.crown || faction === LATTICE_FACTION;
   const share = 1 - (tick - arrival.drops) / Math.max(1, arrival.lands - arrival.drops);
+  if (arrival.kind === BRINGER.below) return { hidden: false, sink: Math.min(1, Math.max(0, share)) * BELOW_M };
   return {
     hidden: false,
     share: Math.min(1, Math.max(1e-3, share)),

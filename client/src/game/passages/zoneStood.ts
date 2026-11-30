@@ -66,7 +66,8 @@ export class ZoneStood {
   private readonly host: StoodHost;
   /** When the cold lantern was found, by the rooms' clock, seconds; and whether the haul held it last frame. */
   private lanternFound = Number.NEGATIVE_INFINITY;
-  private lanternHeld = false;
+  /** Whether the haul held the cold lantern as last heard; null until the zone's gear is heard. */
+  private lanternHeld: boolean | null = false;
   /** What the haul held while the player stood, to say plainly what a respawn lost. */
   private carried = 0;
   private wasDown = false;
@@ -84,8 +85,10 @@ export class ZoneStood {
   set(zone: InZone | null): void {
     this.zone = zone;
     [this.carried, this.wasDown] = [0, false];
-    // A lantern carried in already (a rejoin, a reload) was found before: its moment is not played again.
-    this.lanternHeld = haulOf(gearOf(this.host.foot())?.dive?.haul).lantern;
+    // A lantern carried in already (a rejoin, a reload) was found before: its moment is not played again, nor where
+    // no gear is heard yet (playing alone, the rooms' worker sends it after) taken for none.
+    const gear = gearOf(this.host.foot());
+    this.lanternHeld = gear ? haulOf(gear.dive?.haul).lantern : null;
   }
 
   /** The zone, while the player's foot stands in its room. */
@@ -103,9 +106,10 @@ export class ZoneStood {
     if (this.zone && foot && onFoot && foot.node.id !== this.zone.entry.room) this.set(null);
     if (!this.zone || foot?.node.id !== this.zone.entry.room) return;
     const down = foot.fallen;
-    const haul = haulOf(gearOf(foot)?.dive?.haul);
-    if (haul.lantern && !this.lanternHeld) this.lanternFound = this.host.now() / 1000;
-    this.lanternHeld = haul.lantern;
+    const gear = gearOf(foot);
+    const haul = haulOf(gear?.dive?.haul);
+    if (haul.lantern && this.lanternHeld === false) this.lanternFound = this.host.now() / 1000;
+    if (gear) this.lanternHeld = haul.lantern;
     const carried = haulView(haul).lines.length;
     if (this.wasDown && !down && this.carried > 0 && carried === 0) this.host.tell('What you carried is lost.');
     if (!down) this.carried = carried;
@@ -121,7 +125,7 @@ export class ZoneStood {
     const nodes = zone.entry.plan.pieces.filter((piece) => piece.kind === 'node').length;
     const lamp = zone.entry.plan.zone.lamp;
     const lampCold = lamp !== null && coldFor(gear?.athericBounties, zone.web.island, lamp);
-    const round = { nodes, public: gear?.dive?.route === 0, lampCold };
+    const round = { nodes, public: gear?.dive?.route === 0, lampCold, week: zone.entry.week };
     return dealTracker(zone.entry.plan.zone, { ...word, ...round }, this.host.now());
   }
 

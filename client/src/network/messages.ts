@@ -102,6 +102,8 @@ export interface SeenSeaFight {
   readonly mayBoard?: boolean;
   /** Whether it is the Harbourmaster's hulk's fight, the sailing lesson's. */
   readonly lesson?: boolean;
+  /** The captains of it whose colours a boarder cut down, by the numbers its view names them by. */
+  readonly cut?: readonly number[];
 }
 
 /** A node's room's word on where its player is: the node's id, and the rect (west, north, east, south) its window of
@@ -453,15 +455,8 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       if (!fight) throw new Error(`snapshot fight ${index} does not read`);
       const { faction, rank } = commissionOf(fight.faction(), fight.rank());
       const view = withOthers(fight.viewArray() ?? [], fight.othersArray());
-      return {
-        player: fight.player(),
-        view,
-        faction,
-        rank,
-        hull: fight.hull(),
-        mayBoard: fight.mayBoard(),
-        lesson: fight.lesson(),
-      };
+      const boarding = { mayBoard: fight.mayBoard(), lesson: fight.lesson(), cut: Array.from(fight.cutArray() ?? []) };
+      return { player: fight.player(), view, faction, rank, hull: fight.hull(), ...boarding };
     });
     const dressed = dressesOf(snapshot.dressedLength(), (index) => snapshot.dressed(index));
     return {

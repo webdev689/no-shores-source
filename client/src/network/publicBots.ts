@@ -16,9 +16,10 @@ const GOT = 0.5 * 0.5;
 /** A player waits this far, squared, from a foe still arriving: clear of where its wave comes down round it. */
 const HOLD_OFF = 8 * 8;
 const NEAR_AXIS = 0.4142135623730951;
-/** The level a scripted player plays at, and its gear's rarity, as the rules' test gives them. */
+/** The level a scripted player plays at, the XP that reaches it (`gear::power::xp_for_level(6)`), and its gear's
+ *  rarity, as the rules' test gives them. */
 const SEASONED = 6;
-const XP_STEP = 1_000;
+const SEASONED_XP = 16_500;
 /** A sword in the main hand, by combat's arms code: the bots' arms. */
 const SWORD = 2;
 
@@ -130,7 +131,7 @@ export function seasoned(kept: string): string {
     xp: number;
     items: Record<string, [{ level: number; rarity: string }, unknown]>;
   };
-  character.xp = (XP_STEP * (SEASONED - 1) * SEASONED) / 2;
+  character.xp = SEASONED_XP;
   for (const [item] of Object.values(character.items)) [item.level, item.rarity] = [SEASONED, 'rare'];
   return JSON.stringify(character);
 }

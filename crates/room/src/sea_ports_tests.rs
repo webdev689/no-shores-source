@@ -244,6 +244,7 @@ fn a_boarder_fights_a_captains_crew_on_its_deck_opens_its_hold_and_it_is_scuttle
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
         foe.fighter.action = combat::Action::Dead { elapsed: 0 };
     }
+    sea.decks.boarded[0].room.take_deck();
     sea.tick();
     let hold = floating_for(&sea, player).count();
     assert_eq!(hold, 6, "its hold: what floats, twice over");

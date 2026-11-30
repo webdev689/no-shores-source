@@ -1,15 +1,16 @@
 //! The factions, after Destiny 1's: three, each keeping one of the Arts. A player pledges to one at a time at its
 //! counter, the first time freely and after that for Aurem; while pledged and wearing its cape, every kill earns the
-//! faction reputation as well as XP, without end. Each rank of reputation earns something: the faction's emblem, its
-//! dye, and from the third a package to collect at its counter. Like Destiny's, each sells gear of its own, armour
-//! from the second rank and weapons from the third, Legendary and drawn in a colour no other gear wears. The faction of
-//! an Art also raises it and sells its Core fragments (`art_levels.rs`). Its numbers are
+//! faction reputation as well as XP, without end. Ranks earn its dye at the second and from the third a package to
+//! collect at its counter, which now and then holds the faction's emblem. Like Destiny's, each sells gear of its own,
+//! armour from the second rank and weapons from the third, Legendary and drawn in a colour no other gear wears. The
+//! faction of an Art also raises it and sells its Core fragments (`art_levels.rs`). Its numbers are
 //! `content/gear/factions.json`'s, which the client reads too.
 
 use crate::asks::{Done, Here, Refusal};
 use crate::catalogue::{NamedDef, catalogue};
 use crate::character::{CARRIED_MOST, Character, VESTIGES_MOST, Vestige};
 use crate::dice::{Dice, Purpose};
+use crate::emblems::EmblemSource;
 use crate::item::NAMED_LEVEL;
 use crate::kinds::Slot;
 use crate::rarity::Rarity;
@@ -17,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
 /// One faction: its number on the wire (from 1), key, name, the Art it keeps (by the Art's number), its cape (a named
-/// item's id), and the emblem and dye its ranks earn.
+/// item's id), its emblem (a rare drop from its packages) and the dye its ranks earn.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct FactionDef {
     pub id: u8,
@@ -272,7 +273,7 @@ impl Character {
     }
 
     /// Collects one of a faction's packages at its counter: a Vestige at the player's level for a slot of the dice's,
-    /// Rare or now and then Legendary, and Aurem.
+    /// Rare or now and then Legendary, and Aurem; and now and then the faction's emblem, until it is kept.
     pub(crate) fn collect_package(&mut self, faction: u8, here: Here, dice: &Dice) -> Result<Option<Done>, Refusal> {
         let at = place(faction).ok_or(Refusal::NoSuchFaction)?;
         if !here.social {
@@ -284,6 +285,8 @@ impl Character {
         self.give_package(Purpose::Package, dice)?;
         self.allegiance = std::mem::take(&mut self.allegiance).kept();
         self.allegiance.collected[at] += 1;
+        let of = |source: &EmblemSource| *source == EmblemSource::Faction { faction };
+        self.keep_by_chance(of, crate::emblems::PACKAGE_CHANCE, dice.roll(Purpose::EmblemDrop, 2));
         Ok(None)
     }
 

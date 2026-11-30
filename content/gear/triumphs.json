@@ -1,0 +1,447 @@
+{
+  "about": "The titles, each a seal of triumphs, after Destiny 2's: a title is earned when every one of its triumphs is done. A triumph counts a moment the rules name (`moment`) when each of its fields is one of `when`'s; with `distinct` it counts each different value of that field once. `lore` counts the chapters found of a book.",
+  "titles": [
+    {
+      "id": "fathomless",
+      "title": "Fathomless",
+      "seal": "The Deep",
+      "words": "Complete every triumph of the Elite Dungeons at Elite and in the Abyss.",
+      "art": {
+        "ground": [
+          "#16233a",
+          "#04070d"
+        ],
+        "ink": "#d9e6ff",
+        "accent": "#5b7fc4",
+        "texture": "stars",
+        "icon": "deep",
+        "scene": "fathoms"
+      },
+      "triumphs": [
+        {
+          "id": "below-the-waterline",
+          "name": "Below the Waterline",
+          "words": "Clear an Elite Dungeon at Elite.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "elite",
+              "playlist"
+            ],
+            "tier": [
+              "elite"
+            ]
+          },
+          "target": 1
+        },
+        {
+          "id": "lightless-descent",
+          "name": "Lightless Descent",
+          "words": "Clear an Elite Dungeon in the Abyss.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "elite",
+              "playlist"
+            ],
+            "tier": [
+              "abyss"
+            ]
+          },
+          "target": 1
+        },
+        {
+          "id": "many-doors",
+          "name": "Many Doors",
+          "words": "Clear six different Elite Dungeons at Elite or in the Abyss.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "elite",
+              "playlist"
+            ],
+            "tier": [
+              "elite",
+              "abyss"
+            ]
+          },
+          "target": 6,
+          "distinct": "place"
+        },
+        {
+          "id": "regular-hand",
+          "name": "A Regular Hand",
+          "words": "Finish 20 Elite playlist runs.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "playlist"
+            ],
+            "tier": [
+              "elite"
+            ]
+          },
+          "target": 20
+        },
+        {
+          "id": "deep-regular",
+          "name": "Deep Regular",
+          "words": "Finish 10 Abyss playlist runs.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "playlist"
+            ],
+            "tier": [
+              "abyss"
+            ]
+          },
+          "target": 10
+        },
+        {
+          "id": "every-rite",
+          "name": "Every Rite",
+          "words": "Break a seal of each kind: a Litany, a Weighing, an Ascent and a Holdfast.",
+          "moment": "seal",
+          "when": {},
+          "target": 4,
+          "distinct": "seal"
+        },
+        {
+          "id": "seal-breaker",
+          "name": "Fifty Seals",
+          "words": "Break 50 seals at Elite or in the Abyss.",
+          "moment": "seal",
+          "when": {
+            "tier": [
+              "elite",
+              "abyss"
+            ]
+          },
+          "target": 50
+        },
+        {
+          "id": "into-the-black",
+          "name": "Into the Black",
+          "words": "Defeat 500 foes in the Abyss.",
+          "moment": "felled",
+          "when": {
+            "difficulty": [
+              "abyss"
+            ]
+          },
+          "target": 500
+        },
+        {
+          "id": "crownless",
+          "name": "Crownless",
+          "words": "Defeat 10 Bosses in the Abyss.",
+          "moment": "felled",
+          "when": {
+            "difficulty": [
+              "abyss"
+            ],
+            "rank": [
+              "boss"
+            ]
+          },
+          "target": 10
+        }
+      ]
+    },
+    {
+      "id": "valebreaker",
+      "title": "Valebreaker",
+      "seal": "The Drowned Vale",
+      "words": "Complete every triumph of the Drowned Vale.",
+      "art": {
+        "ground": [
+          "#123038",
+          "#05090c"
+        ],
+        "ink": "#e05a5a",
+        "accent": "#9fd6d0",
+        "texture": "waves",
+        "icon": "spire",
+        "scene": "vale-broken"
+      },
+      "triumphs": [
+        {
+          "id": "the-vale-at-rest",
+          "name": "The Vale at Rest",
+          "words": "Lay the Steward to rest at Normal.",
+          "moment": "breach",
+          "when": {
+            "breach": [
+              "drowned-vale"
+            ],
+            "tier": [
+              "normal"
+            ],
+            "find": [
+              "steward"
+            ]
+          },
+          "target": 1
+        },
+        {
+          "id": "forged-in-the-deep",
+          "name": "The Hard Way",
+          "words": "Lay the Steward to rest at Hard.",
+          "moment": "breach",
+          "when": {
+            "breach": [
+              "drowned-vale"
+            ],
+            "tier": [
+              "hard"
+            ],
+            "find": [
+              "steward"
+            ]
+          },
+          "target": 1
+        },
+        {
+          "id": "no-ground-given",
+          "name": "No Ground Given",
+          "words": "Win every encounter of the Drowned Vale at Hard.",
+          "moment": "breach",
+          "when": {
+            "breach": [
+              "drowned-vale"
+            ],
+            "tier": [
+              "hard"
+            ],
+            "find": [
+              "waking",
+              "mending",
+              "choir",
+              "ways",
+              "shores",
+              "steward"
+            ]
+          },
+          "target": 6,
+          "distinct": "find"
+        },
+        {
+          "id": "what-the-vale-hid",
+          "name": "What the Vale Hid",
+          "words": "Open the Drowned Vale's four hidden chests.",
+          "moment": "breach",
+          "when": {
+            "breach": [
+              "drowned-vale"
+            ],
+            "find": [
+              "descent",
+              "page",
+              "heart",
+              "stair"
+            ]
+          },
+          "target": 4,
+          "distinct": "find"
+        },
+        {
+          "id": "again-and-again",
+          "name": "Again and Again",
+          "words": "Lay the Steward to rest 10 times.",
+          "moment": "breach",
+          "when": {
+            "breach": [
+              "drowned-vale"
+            ],
+            "find": [
+              "steward"
+            ]
+          },
+          "target": 10
+        },
+        {
+          "id": "every-page",
+          "name": "Every Page",
+          "words": "Find all ten chapters of the Drowned Vale's lore.",
+          "moment": "lore",
+          "when": {
+            "book": [
+              "drowned-vale"
+            ]
+          },
+          "target": 10
+        },
+        {
+          "id": "the-drowned-host",
+          "name": "The Drowned Host",
+          "words": "Defeat 300 foes in the Drowned Vale.",
+          "moment": "felled",
+          "when": {
+            "breach": [
+              "drowned-vale"
+            ]
+          },
+          "target": 300
+        }
+      ]
+    },
+    {
+      "id": "saltwarden",
+      "title": "Saltwarden",
+      "seal": "Saltmere",
+      "words": "Complete every triumph of Saltmere.",
+      "art": {
+        "ground": [
+          "#1d3557",
+          "#0d1b2a"
+        ],
+        "ink": "#f3cf6a",
+        "accent": "#e9e4d9",
+        "texture": "waves",
+        "icon": "beacon",
+        "scene": "watch-fires"
+      },
+      "triumphs": [
+        {
+          "id": "every-errand",
+          "name": "Every Errand",
+          "words": "Finish Saltmere's four missions: the Burned Mill, the Broken Causeway, the Shrine of Tides and Tidewall.",
+          "moment": "garrison",
+          "when": {
+            "node": [
+              "burned-mill",
+              "broken-causeway",
+              "shrine-tides",
+              "tidewall"
+            ]
+          },
+          "target": 4,
+          "distinct": "node"
+        },
+        {
+          "id": "the-assessor-assessed",
+          "name": "The Assessor Assessed",
+          "words": "Defeat High Assessor Corvane in the Maw of the Shallows.",
+          "moment": "garrison",
+          "when": {
+            "node": [
+              "maw-shallows"
+            ]
+          },
+          "target": 1
+        },
+        {
+          "id": "grotto-and-tomb",
+          "name": "Grotto and Tomb",
+          "words": "Clear the Kraken's Grotto and the Pearl Tomb.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "elite",
+              "playlist"
+            ],
+            "place": [
+              "krakens-grotto",
+              "pearl-tomb"
+            ]
+          },
+          "target": 2,
+          "distinct": "place"
+        },
+        {
+          "id": "under-the-downs",
+          "name": "Under the Downs",
+          "words": "Clear dungeons in the Saltgrass Downs 15 times.",
+          "moment": "run",
+          "when": {
+            "kind": [
+              "patrol"
+            ],
+            "island": [
+              "continent-1"
+            ]
+          },
+          "target": 15
+        },
+        {
+          "id": "public-service",
+          "name": "Public Service",
+          "words": "Win 10 public events in the Saltgrass Downs.",
+          "moment": "event",
+          "when": {
+            "zone": [
+              "saltgrass-downs"
+            ]
+          },
+          "target": 10
+        },
+        {
+          "id": "above-and-beyond",
+          "name": "Above and Beyond",
+          "words": "Win a public event's heroic in the Saltgrass Downs.",
+          "moment": "event",
+          "when": {
+            "zone": [
+              "saltgrass-downs"
+            ],
+            "heroic": [
+              "met"
+            ]
+          },
+          "target": 1
+        },
+        {
+          "id": "tithe-unpaid",
+          "name": "Tithe Unpaid",
+          "words": "Defeat 1,000 foes on Saltmere.",
+          "moment": "felled",
+          "when": {
+            "island": [
+              "continent-1"
+            ]
+          },
+          "target": 1000
+        },
+        {
+          "id": "brineglass",
+          "name": "Brineglass",
+          "words": "Gather 50 brineglass.",
+          "moment": "gathered",
+          "when": {
+            "resource": [
+              "brineglass"
+            ]
+          },
+          "target": 50
+        },
+        {
+          "id": "lamplit-ways",
+          "name": "Lamplit Ways",
+          "words": "Light 10 lamps in the Passages under Saltmere.",
+          "moment": "lamp",
+          "when": {
+            "island": [
+              "continent-1"
+            ]
+          },
+          "target": 10
+        },
+        {
+          "id": "a-houses-road",
+          "name": "A House's Road",
+          "words": "Finish a house's road.",
+          "moment": "road",
+          "when": {
+            "quest": [
+              "stormcallers",
+              "lamplighters",
+              "veiled"
+            ]
+          },
+          "target": 1
+        }
+      ]
+    }
+  ]
+}

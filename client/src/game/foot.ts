@@ -96,7 +96,7 @@ export class Foot {
   readonly otherPlayers: OtherPlayers;
   private readonly otherGlides = new Glides();
   private readonly folkLoops = new WeakMap<Placed, PlacedLoop>();
-  private readonly foes: FoeFigures;
+  readonly foes: FoeFigures;
   private readonly effects = new FightEffects();
   /** The attack feel as made: the blows' arcs, hit-stops, the camera's kick and the lunge. */
   private readonly feel: AttackFeel;
@@ -131,7 +131,7 @@ export class Foot {
   readonly finds = new FootFinds();
   /** A node being gathered, or a find opened, while E is held. */
   readonly hold = new GatherHold(
-    () => this.gear?.ask({ kind: ASKS.stopGather }),
+    () => this.fight.askGear({ kind: ASKS.stopGather }),
     () => ({
       at: [this.context.walker.player.body.x, this.context.walker.player.body.y],
       health: this.fight.own?.health ?? 0,

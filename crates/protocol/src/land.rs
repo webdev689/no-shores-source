@@ -286,6 +286,7 @@ fn bringer_number(kind: room::Bringer) -> u8 {
         room::Bringer::Airship => 1,
         room::Bringer::Crown => 2,
         room::Bringer::Called => 3,
+        room::Bringer::Below => 4,
     }
 }
 

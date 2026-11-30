@@ -1,7 +1,7 @@
 use super::*;
 use gear::Vestige;
 use gear::mail::{Posted, Source};
-use room::{Dropped, Input, ResourceNode};
+use room::{Dropped, Input, PlayerId, ResourceNode, Room};
 
 /// The gear message a player of a node's room is sent, its character the one given.
 fn quest_gear(character: &gear::Character) -> Vec<u8> {
@@ -94,7 +94,7 @@ fn furnished() -> (Room, PlayerId) {
         room.input(player, Input { sequence, ask: Some(asked), ..Input::default() }).expect("taken");
         room.tick();
     };
-    ask(&mut room, 1, Asked::Grant(Grant::Xp(190_000)));
+    ask(&mut room, 1, Asked::Grant(Grant::Xp(u32::try_from(gear::power::xp_for_level(20)).expect("fits"))));
     ask(&mut room, 2, Asked::Grant(Grant::Named("harbourwarden".to_owned())));
     let sword = room.player(player).and_then(|found| found.character.items.keys().max().copied()).expect("granted");
     ask(&mut room, 3, Asked::Gear(Ask::Wear { item: sword, slot: Slot::Melee }));
@@ -581,8 +581,8 @@ fn every_daily_list_a_player_is_sent_turns_at_nine_utc_and_not_at_midnight() {
     assert_eq!(sent(&mut room, friday_nine - 9 * 60), sold(20_777), "Friday midnight, UTC: Thursday's day still");
     assert_eq!(sent(&mut room, friday_nine - 1), sold(20_777), "08:59");
     assert_eq!(sent(&mut room, friday_nine), sold(20_778), "09:00, a new day");
-    assert_ne!(sold(20_777).2, sold(20_778).2, "the Tailor's emblems turn");
-    assert_ne!(sold(20_777).3, sold(20_778).3, "and the dyes, coats and bardings");
+    assert_eq!(sold(20_777).2, sold(20_778).2, "the Tailor's emblems, all six every day");
+    assert_ne!(sold(20_777).3, sold(20_778).3, "the dyes, coats and bardings turn");
 }
 
 #[test]

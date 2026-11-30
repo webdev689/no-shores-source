@@ -208,3 +208,7 @@ coasts are gone; the Grey Tithe sails every hostile ship.
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a boarded deck's line reads "Defeat the crew", and the
 boarding's notice "Boarders away to the Tithe Brig."
+
+Replaced in part by [[Boarded Decks as Claude Builds Them]]: a Miniboss's deck holds five hands and a Boss's six, its
+captain below until enough have fallen; a struck ship that may be boarded keeps its colours flying until a boarder cuts
+them; the deck's line reads its goals, and the notice says the ship gives up.

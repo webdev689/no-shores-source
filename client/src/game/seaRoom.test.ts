@@ -194,3 +194,18 @@ test('the sea’s chart is the last the room sent, kept through the snapshots be
   room.pump(0);
   assert.deepEqual([room.charted, room.chartMarks], [[], []]);
 });
+
+test('a struck Grey Tithe ship may be boarded and its colours fly until cut; never the lesson’s hulk, nor a friendly', async () => {
+  const { room } = await joined();
+  const [tithe, friendly] = [
+    { faction: 1, id: 1 },
+    { faction: 0, id: 2 },
+  ];
+  assert.deepEqual([room.boardable(tithe), room.coloursFly(tithe)], [true, true]);
+  assert.deepEqual([room.boardable(friendly), room.coloursFly(friendly)], [false, false], 'a friendly lowers them');
+  room.cut = [1];
+  assert.deepEqual([room.boardable(tithe), room.coloursFly(tithe)], [true, false], 'cut, they come down');
+  [room.hulk, room.cut] = [true, []];
+  assert.deepEqual([room.boardable(tithe), room.coloursFly(tithe)], [false, false], 'the lesson’s hulk is not boarded');
+  assert.equal(room.mayBeBoarded(1), false, 'a ship of no fight');
+});

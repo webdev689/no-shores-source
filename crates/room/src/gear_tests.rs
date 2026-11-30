@@ -352,7 +352,10 @@ fn the_test_ground_alone_grants_gear() {
     let held = &room.player(player).expect("in").character;
     let named = held.items.values().find(|(item, _)| item.named.as_deref() == Some("harbourwarden"));
     assert!(named.is_some_and(|(item, _)| item.rarity == Rarity::Legendary && item.attack() == Some(248)));
-    assert_eq!(ask(&mut room, player, 2, Asked::Grant(Grant::Xp(190_000))), 0);
+    assert_eq!(
+        ask(&mut room, player, 2, Asked::Grant(Grant::Xp(u32::try_from(gear::power::xp_for_level(20)).expect("fits")))),
+        0
+    );
     assert_eq!(room.player(player).expect("in").character.level(), 20);
     room.section = Some(Section {
         ring: vec![[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0]],

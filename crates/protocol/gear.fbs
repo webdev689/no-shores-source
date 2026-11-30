@@ -300,6 +300,13 @@ table Gear {
   beacons: [double];
   patrol: [ushort];
   patrols_done: ushort;
+  // The titles they have earned, by their place in content/gear/triumphs.json's titles; the one they wear, its place
+  // plus one (0 none); each triumph's progress up to its target, every title's triumphs in the file's order; and the
+  // Compendium's record of what they have held (`gear::triumphs`).
+  titles: [ubyte];
+  title: ubyte;
+  triumphs: [uint];
+  collected: [string];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

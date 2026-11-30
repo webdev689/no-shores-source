@@ -98,6 +98,8 @@ export class FoeFigures {
   private readonly blows = new Map<number, HeldBlow>();
   /** When each Bulwark began its change (page seconds). */
   private readonly changes = new Map<number, number>();
+  /** The foes that gave up (`disarm`), by the room's number. */
+  private readonly gaveUp = new Set<number>();
   /** When each Lattice foe died (page seconds): its wave burst then, and its figure fades from then. */
   private readonly dying = new Map<number, number>();
   /** The room (by the fight's joins) whose foes a frame has drawn: those there on the first frame of a room, joined
@@ -148,7 +150,7 @@ export class FoeFigures {
   forget(forge: Cards): void {
     for (const placed of this.figures.values()) forge.forget(placed.id);
     const keptBy = [this.figures, this.loops, this.overs, this.trails, this.dissolves, this.over, this.lattice];
-    for (const kept of [...keptBy, this.changes, this.dying, this.blows, this.dressed]) kept.clear();
+    for (const kept of [...keptBy, this.changes, this.dying, this.blows, this.dressed, this.gaveUp]) kept.clear();
     this.glides.keep(new Set());
     this.seenIn = null;
   }
@@ -162,6 +164,16 @@ export class FoeFigures {
       ...look,
       outfit: { ...look.outfit, right: hands?.right ?? null, left: hands?.left ?? null, drawn: true },
     });
+  }
+
+  /** Draws a foe in its own dress with no weapon in hand or at its side, once: a deck's crewman who gave up, their
+   *  weapons dropped, who wears no plate as they fight no more. */
+  disarm(kept: KeptFoe): void {
+    if (this.gaveUp.has(kept.id)) return;
+    this.gaveUp.add(kept.id);
+    const dress = this.dressOf(kept);
+    if (dress)
+      this.dressed.set(kept.id, { ...dress, outfit: { ...dress.outfit, right: null, left: null, drawn: false } });
   }
 
   /** Every foe's card as an eye at `eye` sees it: gliding toward where the room last saw it (`frameTicks` the frame's
@@ -313,7 +325,7 @@ export class FoeFigures {
         cards.push({
           card,
           ...stand,
-          z: drawnAt[2],
+          z: drawnAt[2] - (arriving.sink ?? 0),
           flip,
           flash: flashes.flashOf(kept.id) ?? ironOutline(action),
           exposed,
@@ -412,9 +424,9 @@ export class FoeFigures {
    *  its faction from the roster, where its figure is drawn; a companion by their officer's own name, an ally of no
    *  faction; none still arriving. */
   marked(fight: Fighting): MarkedFoe[] {
-    // A foe still arriving wears no plate: it is in no fight yet.
+    // A foe still arriving wears no plate: it is in no fight yet; nor one that gave up, out of it.
     return [...fight.foes.values()]
-      .filter((kept) => !kept.arrival)
+      .filter((kept) => !kept.arrival && !this.gaveUp.has(kept.id))
       .map((kept) => {
         const figure = this.figures.get(kept.id);
         const view = figure ? { ...kept.view, x: figure.x, y: figure.y, z: figure.z } : kept.view;

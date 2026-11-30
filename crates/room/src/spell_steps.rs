@@ -110,7 +110,7 @@ impl Room {
         let struck = self
             .foes
             .iter()
-            .find(|(id, foe)| enemy(&foe.fighter) && !self.arriving(**id) && touches(orb.at, &foe.fighter));
+            .find(|(id, foe)| enemy(&foe.fighter) && !self.untouched(**id) && touches(orb.at, &foe.fighter));
         if let Some(foe) = struck.map(|(id, _)| *id) {
             self.spell_strikes(&orb, foe, orb.at, def.damage);
             return None;

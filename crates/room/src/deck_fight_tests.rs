@@ -7,7 +7,7 @@ use movement::Terrain;
 fn a_captains_deck_room_stands_its_rank_and_factions_crew_at_its_level_on_its_planks() {
     let deck = test_deck();
     for (faction, rank, count) in
-        [(GREY_TITHE, Rank::Major, 4), (GREY_TITHE, Rank::Miniboss, 6), (GREY_TITHE, Rank::Minor, 3)]
+        [(GREY_TITHE, Rank::Major, 4), (GREY_TITHE, Rank::Miniboss, 5), (GREY_TITHE, Rank::Minor, 3)]
     {
         let room = Room::deck(&deck, faction, rank, 14);
         assert_eq!(room.foes.len(), count, "{rank:?}");
@@ -60,11 +60,11 @@ fn a_boarder_comes_over_the_rail_on_their_ships_side_clear_of_its_middle_and_its
 #[test]
 fn a_kill_on_a_deck_pays_by_the_seas_tier_but_drops_no_vestige_or_item_as_the_hold_is_the_boardings_loot() {
     let paid = |difficulty: gear::Difficulty| {
-        let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Miniboss, 20);
+        let mut room = Room::deck(&test_deck(), GREY_TITHE, Rank::Elite, 20);
         room.difficulty = difficulty;
         let player = room.board_at(rail_spot(&test_deck(), 1.0)).expect("aboard");
         let items = room.players[&player].character.items.len();
-        let mate = *room.foes.iter().find(|(_, foe)| foe.brain.rank == ::foes::Rank::Miniboss).expect("its mate").0;
+        let mate = *room.foes.iter().find(|(_, foe)| foe.brain.rank == ::foes::Rank::Elite).expect("its Bosun").0;
         room.mark_struck(player, mate, gear::Slot::Melee);
         room.pay_kill(mate);
         let vestiges = room.drops_for(player).filter(|drop| matches!(drop.what, crate::drops::Dropped::Vestige(_)));

@@ -8,15 +8,15 @@ import { INSPECT_BACK, InspectWindow } from './inspectWindow.ts';
 const details: Details = {
   name: 'ChiefKabr',
   tag: 'SWK',
-  emblem: 'stormborn',
+  emblem: 'deep_kraken',
   level: 24,
   place: null,
   playing: true,
   guild: null,
-  shown: { level: 24, defense: 60, attack: 310, emblem: 'stormborn', worn: [], prestige: 84 },
+  shown: { level: 24, defense: 60, attack: 310, emblem: 'deep_kraken', title: 'fathomless', worn: [], prestige: 84 },
 };
 
-test("Inspect is headed by the player's emblem banner across the window, their name, tag, level and power over it", () => {
+test("Inspect is headed by the player's emblem banner across the window, their name, tag, title, level and power over it", () => {
   Object.assign(globalThis, { devicePixelRatio: 1 });
   const { ui, step } = fakeInterface(1280, 800);
   const inspect = new InspectWindow(() => null);
@@ -31,12 +31,13 @@ test("Inspect is headed by the player's emblem banner across the window, their n
   frame();
   const banner = nodesOf(built).find((node) => node.id === 'gear-banner');
   const emblem = nodesOf(banner ?? null).find((node) => node.picture);
-  assert.match(emblem?.picture?.key ?? '', /^emblem stormborn banner /, 'their emblem, drawn as a banner');
+  assert.match(emblem?.picture?.key ?? '', /^emblem deep_kraken banner /, 'their emblem, drawn as a banner');
   const window = ui.boxOf('inspect');
   const across = ui.boxOf('gear-banner');
   assert.ok(window && across && across.width >= window.width - 8, 'the banner runs the window across');
   const words = wordsIn(built);
   assert.ok(words.includes('ChiefKabr [SWK]'));
+  assert.ok(words.includes('FATHOMLESS'), 'the title they wear, under their name');
   assert.ok(words.includes('Level 24 · Prestige 84 · Defense 60'));
   const press = ui.boxOf(INSPECT_BACK);
   assert.ok(press);

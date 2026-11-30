@@ -15,12 +15,13 @@ use std::collections::BTreeSet;
 const LANDING_M: f64 = 15.0;
 
 impl Room {
-    /// Whether the foes leave a fighter be: a player just stood again, until their grace ends or they strike, and one
-    /// landed (`landed`) whom no foe fights yet. Only a foe standing that thinks fights: an event's inert growth or
-    /// tithe-taker, or a fallen foe lying with its target kept, does not.
+    /// Whether the foes leave a fighter be: a player just stood again, until their grace ends or they strike, one
+    /// landed (`landed`) whom no foe fights yet, and a deck's crewman who gave up. Only a foe standing that thinks
+    /// fights: an event's inert growth or tithe-taker, or a fallen foe lying with its target kept, does not.
     pub(crate) fn left_be(&self, id: FighterId) -> bool {
         let graced = self.players.get(&id).is_some_and(|found| found.graced > self.clock);
-        graced || (self.is_landed(id) && !self.foes.keys().any(|foe| self.fighting(*foe) == Some(id)))
+        let landed = self.is_landed(id) && !self.foes.keys().any(|foe| self.fighting(*foe) == Some(id));
+        graced || landed || self.gave_up(id)
     }
 
     /// Whom a foe fights: none for one fallen or inert.

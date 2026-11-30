@@ -74,7 +74,7 @@ code:
   - crates/gear/src/ammo.rs#capacity
   - crates/gear/src/ammo.rs#box_chance
   - crates/room/src/asks.rs#answer
-  - crates/protocol/src/gear_wire.rs#gear_bytes
+  - crates/protocol/src/gear_state_wire.rs#gear_bytes
   - client/src/player/gear.ts#gearHands
   - client/src/player/gearLooks.ts#gearOutfit
   - client/src/testground/gearPanel.ts#GearPanel
@@ -161,6 +161,11 @@ number is one of [[Gear as Claude Shapes It]].
   worn (the loadouts, the armour and the cloak, never a ship's module or a horse) 5,000 XP each, up to its last column,
   and is refused while none of them can grow
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]).
+- **The climb to level 20.** A character's level asks 1,000 times the level for each to 5 (10,000 XP), then more
+  each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
+  ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
+  an officer's levels keep the old climb, 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save kept
+  before the slower climb is moved onto it as it is read, at its level and as far toward the next (`power::slowed`).
 - **Level and Prestige.** XP alone reaches level 20. Past it, the Prestige of the four armour pieces worn sets the
   level, to 30 ([[Prestige Stays as Built, With a Costly Infusion]]).
   A Rare at level 20 carries 13 to 15, a Legendary 18 to 27 (a Breach's to 28 from Normal, to 30
@@ -669,8 +674,8 @@ the factions' counters are in [[Factions]].
   Legendary or Atheric gear: it is earned, had from Shape, or a faction's own bought at its counter by rank
   ([[Factions]]).
 - **The Mage** identifies Vestiges, free.
-- **The Tailor** sells six emblems a day ("Emblems") and four dyes; **the Tack** four a day of horses and bardings
-  ("Horses", "Cosmetics").
+- **The Tailor** sells his six emblems every day ("Emblems") and four dyes; **the Tack** four a day of horses and
+  bardings ("Horses", "Cosmetics").
 - A day runs from 09:00 UTC to 09:00 UTC (`gear::clock`): the smiths' wares, the Tailor's and the Tack's turn then.
 - **Shape** comes to Overlook from Friday 09:00 to Sunday 21:00 UTC and stands at one of eight places on the plaza,
   the week's (`gear::shape`, in the clock's weeks from Tuesday 09:00 UTC). He sells six pieces for the week, four
@@ -706,14 +711,18 @@ it heads, shown beside a player's name wherever others see it ([[Interface]], "E
 and its art (`gear::emblems`).
 
 - **Kept and worn.** A player keeps every emblem they have had, as Destiny's kiosks kept them, and wears one, both in
-  their character; a character kept before emblems reads with the starting one, and one wearing an emblem it does not
-  keep wears the starting one.
-- **Where each comes from**: Overlook's own at the start; one at each of levels 5, 10, 15, 20, 25 and 30; deeds
-  (a piece fully upgraded, a Vestige opened to a Legendary or an Atheric, a foe's shield broken, a foe slain at Abyss
-  difficulty, a resource gathered); each faction's first rank ([[Factions]]); a Breach's banner, at its last
-  encounter's first clear ([[Breaches]]); and the Tailor, who sells six a day of
-  twelve, the same for everyone that day, at 500 Aurem for Magic and 2,500 for Rare, some from a level. Levels, ranks
-  and a piece fully upgraded are earned as they happen.
+  their character; a character kept before emblems reads with the starting one, one wearing an emblem it does not
+  keep wears the starting one, and an emblem gone from the file is let go of as the character is read (a worn one
+  giving way to the Plain Sail) ([[The Emblems Are Gone Through One by One]]).
+- **Where each comes from** (`EmblemSource`): the Plain Sail at the start; the Founder's to every character while
+  the file's `open` is true, kept once it closes; the character's levels 10, 20 and 30 and the ship's (`ship_level`);
+  each island's, a rare drop for every foe a player is paid a kill of there, 1 in 500 and 1 in 50 for a Miniboss or a
+  Boss (`felled_on`, from `Room::pay_kill`; none on a ship's deck or in a sea dungeon, which is none of the islands);
+  the Elite and Abyss playlists', 1 in 8 for each run of theirs finished where it pays (`playlist_finished`); each
+  faction's, 1 in 10 for each of its packages collected ([[Factions]]); the Breach's Normal and Hard emblems at their
+  last encounter's first clear at each tier ([[Breaches]]); and the Tailor, who sells all six of his every day, at
+  2,500 Aurem, some from a level. Levels are earned as they happen (`earn_due`); a new emblem shows in the gains feed as
+  any other gain.
 - **Asks**: wearing one kept, anywhere; buying one of the day's at the Tailor's counter. A kept character carries what
   others see of it beside it (`shown`): level, Defense, the Melee loadout's Attack (the Ranged one's without one),
   the emblem worn, and each piece worn.

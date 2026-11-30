@@ -169,7 +169,13 @@ const DRESSED: [(PlayerId, &str); 1] = [(7, r#"{"body":"male"}"#)];
 
 /// A named player's plate with a menu open, and a guest's with none.
 fn plates() -> Vec<(PlayerId, room::Plate)> {
-    let named = room::Plate { name: "Wooden_Osprey".to_owned(), level: 24, menu: true, tag: "SALT".to_owned() };
+    let named = room::Plate {
+        name: "Wooden_Osprey".to_owned(),
+        level: 24,
+        menu: true,
+        tag: "SALT".to_owned(),
+        title: "saltwarden".to_owned(),
+    };
     vec![(7, named), (9, room::Plate { level: 6, ..room::Plate::default() })]
 }
 
@@ -264,6 +270,7 @@ fn fights_seen() -> Vec<room::battle::FightSeen> {
         captain: TITHE_MINIBOSS,
         may_board,
         lesson: !may_board,
+        cut: if may_board { Vec::new() } else { vec![1] },
     };
     vec![seen(2, view(&captains), true), seen(5, view(&captains[..1]), false)]
 }

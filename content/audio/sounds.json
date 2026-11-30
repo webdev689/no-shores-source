@@ -2768,6 +2768,26 @@
       "page": "https://freesound.org/people/complex_waveform/sounds/213148/",
       "changes": "Its pitch varies a little each time it plays."
     },
+    "ui.rankup": {
+      "key": "sounds/b72cd155e7e5a6d763d0e3e84d1461ff4fa70b6142043e3b790b77ba6a5818c7.mp3",
+      "freesound": 442943,
+      "name": "Level Up",
+      "author": "qubodup",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/qubodup/sounds/442943/",
+      "changes": "Unchanged."
+    },
+    "ui.rankup.ship": {
+      "key": "sounds/d35723ad9dbc107fc6db2d71456ac38b8b69e696fb0198fc91517aa550e4da2f.mp3",
+      "freesound": 353232,
+      "name": "Ship Bell Two Chimes",
+      "author": "Sojan",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Sojan/sounds/353232/",
+      "changes": "Unchanged."
+    },
     "ui.tab": {
       "key": "sounds/7c6b87f05c13c6c79393d85ac91395cc00298cf63cc713cc442df523cd867d21.mp3",
       "freesound": 20247,

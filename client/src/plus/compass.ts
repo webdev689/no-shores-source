@@ -28,7 +28,7 @@ export const COMPASS = { top: 18, width: 520, share: 0.6, height: 26, rule: 2, g
 export const UNDER_COMPASS = COMPASS.top + COMPASS.height + COMPASS.rule + COMPASS.gap;
 
 /** What a ship is to the player, which colours its mark: one that would take the player, one with a battery run out at
- *  them (lit, as the broadside warning names it), another player's, one whose colours are down, or a friendly
+ *  them (lit, as the broadside warning names it), another player's, one that gave up, or a friendly
  *  merchantman in Overlook's blue. */
 export type ShipMarkKind = 'hostile' | 'firing' | 'ship' | 'struck' | 'friendly';
 export const SHIP_MARK_COLOURS: Readonly<Record<ShipMarkKind, string>> = {

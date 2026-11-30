@@ -25,4 +25,4 @@ impl Room {
 
 #[cfg(test)]
 #[path = "bounties_tests.rs"]
-mod bounties_tests;
+pub(crate) mod bounties_tests;

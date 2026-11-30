@@ -46,9 +46,16 @@ const WORN: ShownPiece[] = [
   ).values(),
 ];
 
-const kept = (slot: number, more: Partial<Slot>, emblem: string, level: number, prestige: number): Slot => ({
+const kept = (
+  slot: number,
+  more: Partial<Slot>,
+  emblem: string,
+  level: number,
+  prestige: number,
+  title?: string,
+): Slot => ({
   slot,
-  shown: { level, defense: level * 11, attack: level * 9, emblem, worn: WORN, prestige },
+  shown: { level, defense: level * 11, attack: level * 9, emblem, worn: WORN, prestige, ...(title && { title }) },
   pledge: null,
   look: null,
   place: null,
@@ -69,9 +76,10 @@ const FOUR: Characters = {
         look: { body: 'female', race: 'human', tone: 0.35, hair: { style: 'braid', colour: 'red' } },
         place: { kind: 'social', node: 'overlook-social', at: [0, 0, 0], facing: 0 },
       },
-      'stormborn',
+      'lightless',
       30,
       118,
+      'fathomless',
     ),
     kept(
       1,
@@ -122,6 +130,7 @@ function screenShot(
       play: () => new Promise(() => undefined),
       deleteCharacter: () => new Promise(() => undefined),
       keepLook: () => Promise.resolve(null),
+      session: () => Promise.resolve(null),
     } as unknown as CharacterReach['link'],
     browser: storeOf(),
     tab: storeOf(),
