@@ -649,9 +649,9 @@ test("a test copy on the story's way names the story's task its test character b
     mission: null,
     test: true,
   };
-  assert.deepEqual(nodeRoom('overlook--story-0--test-k3j4h5g6'), { ...copy, id: 'overlook', story: 0 });
+  assert.deepEqual(nodeRoom('overlook-social--story-0--test-k3j4h5g6'), { ...copy, id: 'overlook-social', story: 0 });
   assert.deepEqual(nodeRoom('saltgrass-downs--story-1--test-k3j4h5g6'), { ...copy, id: 'saltgrass-downs', story: 1 });
-  assert.equal(testRoom('node-overlook--story-8--test-k3j4h5g6'), true, 'for developers alone');
+  assert.equal(testRoom('node-overlook-social--story-8--test-k3j4h5g6'), true, 'for developers alone');
   assert.deepEqual(nodeRoom('saltgrass-downs--mission-1--story-1--test-k3j4h5g6'), {
     ...copy,
     id: 'saltgrass-downs',
@@ -661,8 +661,9 @@ test("a test copy on the story's way names the story's task its test character b
   });
   for (const other of [
     'highwater-fells--story-1--test-k3j4h5g6',
-    'overlook--story-1',
-    'overlook--story-x--test-k3j4h5g6',
+    'overlook-social--story-1',
+    'overlook-social--story-x--test-k3j4h5g6',
+    'overlook--story-0--test-k3j4h5g6',
     'saltgrass-downs--elite--story-1--test-k3j4h5g6',
     'krakens-grotto--elite--playlist-12--story-1--test-k3j4h5g6',
   ])

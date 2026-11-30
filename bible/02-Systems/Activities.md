@@ -533,7 +533,7 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
     live or not;
   - a copy on the story's way, naming the task of the file's story its test character begins at before its instance
     ([[Mission 1 Plays in the Test Room Before It Ships Live]]): Overlook's,
-    `node-overlook--story-<task>--test-<instance>`, a mission's patrol zone's,
+    `node-overlook-social--story-<task>--test-<instance>`, a mission's patrol zone's,
     `node-<zone>--story-<task>--test-<instance>`, or a mission's run,
     `node-<zone>--<mission id>--story-<task>--test-<instance>` (`STORY`, `STORY_PLACES`); the host has its room start
     each test character there (`setTestStory`, `room::Room::set_test_story`), pledged to a house if not yet.

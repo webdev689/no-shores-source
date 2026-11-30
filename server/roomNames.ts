@@ -32,7 +32,7 @@ const BREACH_GATES = ['saltgrass-downs'];
  *  (`room::Room::set_test_story`), `story-3`. */
 const STORY = /^story-([0-9]{1,2})$/;
 /** The places a test copy on the story's way may be of: Overlook, where Kerra calls, and each mission's patrol zone. */
-const STORY_PLACES = new Set(['overlook', ...MISSIONS.map((mission) => mission.node)]);
+const STORY_PLACES = new Set(['overlook-social', ...MISSIONS.map((mission) => mission.node)]);
 
 /** Whether players may walk a mission: one not yet live opens in developers' test rooms alone. */
 const missionLive = (id: string): boolean => MISSIONS.some((mission) => mission.id === id && mission.live);
