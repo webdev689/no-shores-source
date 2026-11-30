@@ -863,6 +863,13 @@ def _():
         '(pr-state-test.sh)' if rc == 0 else o.strip()[-300:])
 
 
+@check('hook refresh')
+def _():
+    rc, o = sh(['bash', KIT + '/hook-refresh-test.sh'], timeout=120)
+    out('PASS' if rc == 0 else 'FAIL', 'hook refresh', 'post-merge lays the kit hooks again from origin/main, never from an '
+        'old branch (hook-refresh-test.sh)' if rc == 0 else o.strip()[-300:])
+
+
 @check('R2 ship mesh')
 def _():
     """The page's tests fetch ship meshes from R2 (shipTags.test.ts); a cloud environment's proxy may refuse it."""
