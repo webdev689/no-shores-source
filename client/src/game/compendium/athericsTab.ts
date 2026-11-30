@@ -11,6 +11,7 @@ import { rarityNumber } from '../appearance/appearanceModel.ts';
 import { glyphNode } from '../gearNodes.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 import { type Named, kindOf, namedEntry, namedSource } from './gearTabs.ts';
+import { questStart } from '../passages/athericBounty.ts';
 
 /** The Atheric rarity's number. */
 const ATHERIC = rarityNumber('atheric');
@@ -38,14 +39,11 @@ const SHAPE = 'Shape may sell it.';
 const STEWARD = 'The Steward, in the Hard Drowned Vale, now and then.';
 const QUEST = 'Its own Atheric quest.';
 
-/** Where each quest's Atheric begins, by its id, in the words a card says; an Atheric quest not named here says only
- *  that it has one. Lanternfall's bounty is named from its own file (`namedSource`). */
-const QUEST_STARTS: Readonly<Record<string, string>> = {};
-
 /** Where an Atheric comes from, in short plain words, from the catalogue. */
 export function athericFrom(named: Named): string {
   if (named.given === 'steward') return STEWARD;
-  if (named.given === 'quest') return QUEST_STARTS[named.id] ?? (namedSource(named) || QUEST);
+  // Where each quest's Atheric begins comes from the quests' own file; a hidden mission's says only that it has one.
+  if (named.given === 'quest') return questStart(named.id) ?? (namedSource(named) || QUEST);
   const module = MODULES.some((each) => each.key === named.kind);
   if (module) return SALVAGE;
   const home = HOMES[named.source ?? 'world'] ?? '';

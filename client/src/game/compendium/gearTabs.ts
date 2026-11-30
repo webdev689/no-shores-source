@@ -50,7 +50,8 @@ export const PLACES = [
 
 /** The rarity from which a rolled piece counts collected: Magic. */
 const COUNTED = 1;
-const BOUNTY_ITEMS = new Set(bounties.map((bounty) => bounty.item));
+/** The Atherics of a quest found in an island's passages, as Lanternfall's is. */
+const BOUNTY_ITEMS = new Set(bounties.filter((bounty) => 'island' in bounty).map((bounty) => bounty.item));
 
 /** A named piece as the catalogue holds it: where it drops, its house, and how it is had where no drop gives it (an
  *  Atheric quest's, or the Steward's). */
@@ -120,7 +121,8 @@ export function namedSource(named: Named): string {
   }
   if (BOUNTY_ITEMS.has(named.id)) {
     const bounty = bounties.find((each) => each.item === named.id);
-    const island = (islands as Readonly<Record<string, string>>)[bounty?.island ?? ''] ?? 'its island';
+    const home = (bounty && 'island' in bounty && bounty.island) || '';
+    const island = (islands as Readonly<Record<string, string>>)[home] ?? 'its island';
     return `Its Atheric bounty: find the ${bounty?.find ?? 'find'} in ${island}'s passages, then see its steps through.`;
   }
   // No known place gives it: its card says only that it is not found yet.

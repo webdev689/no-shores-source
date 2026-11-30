@@ -1091,7 +1091,10 @@ never while a press is held. Each press is an ask the room answers.
   no count, over the Aurem and the resource it gave (`gainsOf`;
   [[Chests and Searchable Containers as Claude Builds Them]]): told once the room names it as the last find it paid the
   player for (the gear's `opened`), so a chest that moved on is no gain. A bounty taken at the board shows its name
-  under its poster, an Atheric bounty newly held its Atheric's name in the Atheric colour under the passages' lamp, and
+  under its poster, an Atheric quest newly held its Atheric's name in the Atheric colour under the passages' lamp, an
+  Atheric quest's find (all but the cold lantern, told in its passages) and each piece of one newly held its name the
+  same way, with its words in a notice at the foot ("Storm-Split Stave", "Bowwood split by lightning...";
+  `athericFinds`, [[Quests]], "Atheric quests"), and
   a quest acquired from its keeper its name under its road's banner, each with no count, as the Journal shows them
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
@@ -1140,10 +1143,12 @@ never while a press is held. Each press is an ask the room answers.
     beside it, as the menu floats every card: its name, cut short where too long, its kind, its words, its count, what
     it pays, for a faction's whether it counts now, and along its foot its state once done or turned in. Bounties are
     taken and turned in at the board alone. The column stands at the right wherever it fits beside the quests, as wide
-    as its head; on a phone (under 600 px) it stands under them. Under the board's, each Atheric bounty held or
-    finished is a card of its own, as Destiny 1's exotic bounties stood apart: Lanternfall's name in the Atheric
-    colour and its steps, each done with a tick, the one under way with its gauge and
-    count, those to come dimmed ([[Passages]], "The Journal and the board").
+    as its head; on a phone (under 600 px) it stands under them. Under the board's, each Atheric quest held or
+    finished is a card of its own, as Destiny 1's exotic bounties stood apart (`athericCards`): its Atheric's name in
+    the Atheric colour, "ATHERIC QUEST", what started it ("Found: Storm-Split Stave", "From the Armorsmith"), and its
+    steps, each done with a tick, the one under way with its gauge and count, those to come dimmed; a step of pieces
+    lists each piece under it, ticked once held, with no gauge; a finished one says "<Atheric> is yours"
+    ([[Quests]], "Atheric quests"; [[Passages]], "The Journal and the board").
   - **The timers** lead with icons, drawn in the gear glyphs' style (`journalIcons.ts`), and write nothing twice.
     Today's head carries the rising sun and the one countdown to the daily reset, with its moment in the player's own
     time; This week's, a page of the week and the countdown to the weekly reset; Later's, its name alone. Each row
@@ -1204,12 +1209,14 @@ never while a press is held. Each press is an ask the room answers.
       found once held (`named:<id>`, or one held now); each Atheric stands here alone, in no other tab. Its card says
       where it comes from in short words, from the catalogue: its home ("Drops in the Elite Dungeons.", "Drops in the
       Abyss Dungeons.", "Drops outside the dungeons: patrols, the sea, missions and public events.", "Drops in sea
-      salvage."), "Shape may sell it." where he may; a quest's, "Its own Atheric quest." (Lanternfall's, its bounty's
-      find); the Steward's, "The Steward, in the Hard Drowned Vale, now and then." Under that, what taking one out
-      costs ("Taking one out costs 10,000 Aurem and 3 Weapon Essence."). One found is taken back out with a click (ask
-      104, [[Gear]], "Atherics") where the room can be asked, its card then saying Click: Take one out; the menu's
-      footer says the room's answer here as on the gear's pages, so a refusal says why ("Never held: find it first.",
-      "Not enough.").
+      salvage."), "Shape may sell it." where he may; a quest's where it begins, from the quests' file (`questStart`:
+      "Its own Atheric quest: the Storm-Split Stave, found as the Spire fills in the Waking, once a week, from level
+      25.", "Its own Atheric quest, from the Armorsmith from level 22."), Lanternfall's its bounty's find, a hidden
+      mission's "Its own Atheric quest."; the Steward's, "The Steward, in the Hard Drowned Vale, now and then." Under
+      that, what taking one out costs ("Taking one out costs 10,000 Aurem and 3 Weapon Essence."). One found is taken
+      back out with a click (ask 104, [[Gear]], "Atherics") where the room can be asked, its card then saying Click:
+      Take one out; the menu's footer says the room's answer here as on the gear's pages, so a refusal says why ("Never
+      held: find it first.", "Not enough.").
     - **Weapons**: the world, dungeons, Elite Dungeons, the Abyss, sea dungeons and the Breach, each holding the
       18 kinds, found once one from there was held at Magic or above (the rules' `collected`, `item:<source>:<kind>`, or
       one held now), on the finest rarity of it held; then the houses' weapons and the named weapons, each found once
@@ -1849,7 +1856,11 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   a keeper of no faction their own mark and a plain rule. Under it the currencies they deal in, each its glyph and
   count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes), named by a card. The menu's
   banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the quest
-  they offer (below) and their wares in rows under engraved headings, each a
+  they offer (below), then the Atheric quest they offer (the Armorsmith the Reefwall from level 22, the Mage Deepwatch
+  from 24, to one who neither holds it nor has finished it: `athericOfferNode`): its card with every step to come, the
+  keeper's words of it in quotes and Take at its foot, a word with them (ask 64) that the room answers by giving it
+  ([[Quests]], "Atheric quests"); the screen of a keeper a held Atheric quest's talk or bring is said to tells the room
+  the word as it opens, as a road's talk does; and their wares in rows under engraved headings, each a
   gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the

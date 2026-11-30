@@ -67,6 +67,24 @@ code:
   - client/src/game/quests/quests.ts#Quests
   - client/src/player/factionNames.ts#earnedOn
   - client/src/combat/casting.ts#CastKeys
+  - content/gear/atheric_bounties.json
+  - crates/gear/src/atheric_bounty.rs#Bounty
+  - crates/gear/src/atheric_bounty.rs#finds_at
+  - crates/gear/src/atheric_bounty.rs#take_found
+  - crates/gear/src/atheric_bounty.rs#speak_to_quests
+  - crates/gear/src/atheric_bounty.rs#toward_bounties
+  - crates/gear/src/atheric_bounty.rs#finish_quest
+  - crates/gear/src/atheric_bounty.rs#merge
+  - crates/gear/src/atheric_problems.rs#problems
+  - crates/room/src/atheric_quests.rs#quests_after
+  - crates/room/src/atheric_quests.rs#keep_storm_steps
+  - crates/room/src/atheric_quests.rs#quest_drop
+  - crates/room/src/flotsam.rs#Floating
+  - crates/room/src/deck_goals.rs#Goals
+  - client/src/game/passages/athericBounty.ts#athericCards
+  - client/src/game/passages/athericBounty.ts#athericFinds
+  - client/src/game/passages/athericBounty.ts#questStart
+  - client/src/game/npc/athericOffer.ts#athericOfferNode
 ---
 # Quests
 
@@ -508,8 +526,65 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a Core fragment not earned locked, saying
   which road earns it; a fragment choice waiting is offered on the Art's screen, its unowned fragments to choose from.
 
+## Atheric quests
+
+An Atheric a quest gives (`"given": "quest"` in the catalogue) is had once a character, from its quest alone, after
+Destiny 1's exotic bounties
+([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]).
+Each quest is data (`content/gear/atheric_bounties.json`): its Atheric, its least level, how it starts and its steps.
+Each kind of step is code (`StepKind`); which quest uses it is data. Each step counts to its number, one step at a
+time; the last done, the Atheric is kept as found, stowed with its slot's carried, else in the vault, and the quest is
+finished for good (`finish_quest`).
+
+- **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
+  character of its level who holds the quest not and has not finished it, held from its first step as it is found;
+  a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by speaking with that
+  keeper at their counter at the quest's level (ask 64, as a road's talk is). **Hidden**: a mission finishes it with
+  `finish_quest`, the one call; it has no steps.
+- **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
+  patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a
+  house's leader at their counter; the Waking won; a place of a node reached while a thunderstorm stands over it;
+  wreckage scavenged on different sea islands, each island once; counters landed after a perfect dodge; a boarding won,
+  its colours cut, by a player who never fell aboard; **pieces**, several named pieces in any order, each dropped once,
+  surely, to a character holding the quest at that step; a **bring**, a talk with the keeper once every piece is held;
+  blows blocked and ripostes landed with a weapon kind; Tenets cast in the Abyss Playlist.
+- **What a character keeps** (`atheric_bounties` in its record): each quest held with its step and count, those
+  finished, the pieces held, the sea islands scavenged on and the week a weekly find last rolled. A boarder's copy on
+  the deck and the sea's are joined as they step off (`Bounties::merge`), so the deck's counts and the sea's flotsam
+  both stand.
+
+| Quest | Starts | Steps |
+|---|---|---|
+| Lanternfall (thunderlock), from 27 | The Cold Lantern in Saltmere's passages ([[Passages]]) | a lamp; 5 Kindles; 100 foes with a thunderlock; lamp 4 kindled |
+| Gullwing (bow), from 25 | The Storm-Split Stave, as the company fills the Spire in the Waking ([[Breaches]]), 1 in 10, once a week | Arlo Kestrel, the Stormcallers' keeper; 150 foes in the Saltgrass Downs downed by an aimed arrow; the Waking won again; the High Downs under a thunderstorm |
+| Driftwalkers (legs), from 20 | The Drift Soles, in the flotsam of an Elite, Miniboss or Boss ship the player sank ([[Naval Combat]]), 1 in 20 | the Armorsmith; five sea islands scavenged; 50 counters after a perfect dodge; a boarding won, its colours cut, without falling |
+| The Reefwall (sword and shield), from 22 | The Armorsmith | Living Coral from Factor Odile Coralle at Elite ([[Dungeons]]), Reef Iron in the flotsam of a Boss ship (a Frigate) the player fought, the Old Boss from Marrow ([[Public Events]]); brought to the Armorsmith; 100 blows blocked with a sword and shield; 25 ripostes with one |
+| Deepwatch (staff), from 24 | The Mage | the Keeper's Lens from a reliquary past depth 10 in Saltmere's passages ([[Passages]]), the Lightship's Chain in the flotsam of any ship sunk in the Lattice's waters, the Drowned Log from Pearl-Keeper Isolde Varne at Elite; brought to the Mage; 100 Tenets in the Abyss Playlist |
+| Widow's Walk, Saltfang | Hidden missions | none: the mission gives it |
+
+- **Where the rooms count them** (`room::quests::atheric`). Every judged blow passes `quests_after`: a player's block
+  counts with the weapon they hold drawn; a player's blow landed on a foe counts as a counter (`How::Counter`) or a
+  riposte (`How::Riposte`), and its kill, in a node, as a foe downed, aimed if the arrow that killed it was loosed from
+  the draw (`shot_loosed`). A player killed on a deck is kept as fallen there (`Goals::fallen`). Each tick of a node,
+  a player on a storm step standing in its place counts once `sky::weather::storm_at` there, in the land's climate
+  (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing. The Waking won pays
+  `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite Dungeon Boss's piece at Elite;
+  Marrow's fall gives each player in his `struck_by` his piece; a reliquary's cache paid gives its piece; a Tenet cast
+  counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
+  piece of flotsam for each player holds their finds and pieces, opened as it is gathered; the sea marks it as sunk in
+  the Lattice's waters by the water's holder.
+- **Problems** (`atheric_bounty::problems`, in the catalogue's): each quest's item is a quest's Atheric of the
+  catalogue, and each such Atheric has exactly one quest, a hidden one counting; each starts one way; each step
+  counts to one or more, a talk names a keeper, a storm its node, place and climate, a step of pieces counts to them.
+- **On the page.** The wire carries each quest held or finished with its step, count and the pieces held (`gear.fbs`
+  `GearAthericBounty`). The Journal's card, the keepers' offers, the told finds and pieces and the Compendium's text
+  are [[Interface]]'s ("Journal", "Keepers", "Acquired", "Compendium").
+
 ## Limits
 
+- **The Downs' thunderstorms are rare**: their temperate coast's sky storms over a point some 0.07% of the time, so
+  Gullwing's last step waits on the weather.
+- **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds
   reads as its quest's first.

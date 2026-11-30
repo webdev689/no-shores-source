@@ -36,6 +36,8 @@ interface Quest {
   readonly words?: string;
   readonly keeper?: string;
   readonly offer?: string;
+  readonly drops?: readonly { readonly waking?: boolean; readonly sank?: number }[];
+  readonly hidden?: boolean;
   readonly steps?: readonly QuestStep[];
 }
 
@@ -120,6 +122,30 @@ export function athericOffered(
   return { id: quest.id, name: nameOf(quest), start: startOf(quest), finished: false, steps: stepsOf(quest, null) };
 }
 
+/** The ships' ranks by number, 1 to 5, as a find's drop names the least it comes from. */
+const RANKS = ['Minor', 'Major', 'Elite', 'Miniboss', 'Boss'];
+
+/** Where an Atheric's own quest begins, as the Compendium tells it, by the Atheric's id: its find and where it drops,
+ *  or the keeper who gives it, and the level; none for a hidden one, whose mission tells its own, or Lanternfall's,
+ *  found in its passages (`namedSource`). */
+export function questStart(item: string): string | null {
+  const quest = QUESTS.find((each) => each.item === item && !each.hidden && !each.island);
+  if (!quest) return null;
+  const keeper = quest.keeper ? keeperOf(quest.keeper) : null;
+  if (keeper) return `Its own Atheric quest, from ${keeper.title.replace(/^The /, 'the ')} from level ${quest.level}.`;
+  const [drop] = quest.drops ?? [];
+  const where = drop?.waking
+    ? 'as the Spire fills in the Waking, once a week'
+    : `in the flotsam of a ship you sank, ${RANKS[(drop?.sank ?? 1) - 1] ?? 'Minor'} or stronger`;
+  return `Its own Atheric quest: the ${quest.find ?? 'find'}, found ${where}, from level ${quest.level}.`;
+}
+
+/** The kind of the Atheric a quest gives, by its key in the catalogue. */
+export const athericKind = (id: string): string => {
+  const item = QUESTS.find((each) => each.id === id)?.item;
+  return items.items.find((each) => each.id === item)?.kind ?? '';
+};
+
 /** What a keeper says of the quest they offer. */
 export const offerWords = (id: string): string => {
   const quest = QUESTS.find((each) => each.id === id);
@@ -172,11 +198,12 @@ export function lampCold(held: readonly AthericBountyState[] | undefined, island
 /** The card as the Journal draws it: the Atheric's name in its rarity's colour, what started it, each step a line,
  *  the one under way with its gauge and count, a step's pieces each ticked once held; `more` stands at its foot. */
 export function athericCardNode(card: AthericCard, size = 1, more: readonly Node[] = []): Node {
-  const pieceNode = (piece: AthericPiece): Node => ({
+  const pieceNode = (piece: AthericPiece, state: AthericStep['state']): Node => ({
     width: 'grow',
     gap: 6,
     padding: [0, 0, 0, 16],
-    opacity: piece.held ? 1 : 0.6,
+    // A step to come is dimmed whole; under the step under way a piece not yet held is dimmed alone.
+    opacity: piece.held || state !== 'under way' ? 1 : 0.6,
     children: [
       piece.held ? iconNode('taken', 16) : { width: 16, height: 16 },
       { width: 'grow', text: { words: piece.name, size, colour: piece.held ? INK.faint : INK.word } },
@@ -199,7 +226,7 @@ export function athericCardNode(card: AthericCard, size = 1, more: readonly Node
           },
         ],
       },
-      ...(step.state === 'done' ? [] : step.pieces.map(pieceNode)),
+      ...(step.state === 'done' ? [] : step.pieces.map((piece) => pieceNode(piece, step.state))),
       step.state === 'under way' &&
         step.target > 1 &&
         step.pieces.length === 0 && {

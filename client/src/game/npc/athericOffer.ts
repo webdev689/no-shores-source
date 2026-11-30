@@ -5,8 +5,11 @@ import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.t
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { button } from '../../ui/controls.ts';
-import { INK } from '../gearNodes.ts';
-import { athericCardNode, athericOffered, offerWords } from '../passages/athericBounty.ts';
+import { RARITIES } from '../../player/gear.ts';
+import { kindOf } from '../compendium/gearTabs.ts';
+import { kindSvg } from '../compendium/kindGlyphs.ts';
+import { INK, over, svgNode } from '../gearNodes.ts';
+import { athericCardNode, athericKind, athericOffered, offerWords } from '../passages/athericBounty.ts';
 
 /** The press that takes the quest offered. */
 export const TAKE = 'npc-atheric-take';
@@ -30,8 +33,21 @@ export function athericOfferNode(
     role: 'primary',
     disabled: ask === null,
   });
-  return {
+  const card = {
     width: Math.min(view.width, view.size > 1 ? 600 : 440),
     children: [athericCardNode(offered, view.size, [said, take])],
   };
+  // The Atheric's tile beside its card, framed in gold as a road's offer is, its kind's picture in its rarity's light.
+  const side = view.size > 1 ? 104 : 76;
+  const svg = kindSvg(kindOf(athericKind(offered.id)));
+  const tile: Node = {
+    width: side,
+    height: side,
+    fill: over(RARITIES[4]?.rgb ?? '0,0,0', 0.28, '#1a160e'),
+    outline: { width: 3, colour: INK.brassLit },
+    alignX: 'center',
+    alignY: 'center',
+    children: [svg ? svgNode(`atheric tile ${offered.id}`, svg, side - 14) : null],
+  };
+  return { gap: view.size > 1 ? 28 : 18, wrap: true, children: [card, tile] };
 }
