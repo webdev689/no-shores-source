@@ -111,7 +111,7 @@ export function athericCards(held: readonly AthericBountyState[] | undefined): A
 }
 
 /** The quest a keeper (by their counter's key) offers a player of `level` who neither holds it nor has finished it,
- *  as the rules judge it (crates/gear `Character::quests_offered`); none else. */
+ *  as the rules judge it (crates/gear `Character::speak_to_quests`); none else. */
 export function athericOffered(
   held: readonly AthericBountyState[] | undefined,
   level: number,

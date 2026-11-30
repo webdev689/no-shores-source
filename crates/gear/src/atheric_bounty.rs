@@ -471,17 +471,6 @@ impl Character {
         self.toward_bounties(Toward::Talk { to: key }) || moved
     }
 
-    /// The quests a keeper or house offers the character now, by key: of their level, neither held nor finished.
-    #[must_use]
-    pub fn quests_offered(&self, key: &str) -> Vec<&'static Bounty> {
-        let level = self.level();
-        bounties()
-            .iter()
-            .filter(|bounty| bounty.keeper.as_deref() == Some(key) && !bounty.hidden && level >= bounty.level)
-            .filter(|bounty| self.atheric_bounties.free(&bounty.id))
-            .collect()
-    }
-
     /// Counts what a room saw toward each held quest's step, one step at a time; the last step done, the quest is
     /// finished and its Atheric kept as found, outside any haul. A step of islands counts each island once. Whether
     /// any count moved.

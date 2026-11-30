@@ -78,13 +78,11 @@ fn the_waking_rolls_the_stave_once_a_week_one_time_in_ten_from_level_twenty_five
 #[test]
 fn a_keepers_quest_is_taken_by_a_word_at_its_level_and_its_pieces_come_once_each_in_any_order() {
     let mut low = twenty();
-    assert!(low.quests_offered("armorsmith").is_empty(), "level 20");
-    assert!(!low.speak_to_quests("armorsmith"));
+    assert!(!low.speak_to_quests("armorsmith"), "level 20");
     let mut character = high();
-    let offered: Vec<&str> = character.quests_offered("armorsmith").iter().map(|bounty| bounty.id.as_str()).collect();
-    assert_eq!(offered, ["the_reefwall"]);
     assert!(character.speak_to_quests("armorsmith"));
-    assert!(character.quests_offered("armorsmith").is_empty(), "held");
+    assert_eq!(character.atheric_bounties.held.keys().collect::<Vec<_>>(), ["the_reefwall"]);
+    assert!(!character.speak_to_quests("armorsmith"), "held");
     assert!(character.find_now(At::Boss { foe: 32, elite: false }, 9, &dice(1)).is_empty(), "Elite alone");
     assert_eq!(character.find_now(At::Marrow, 9, &dice(1)).len(), 1);
     assert!(character.find_now(At::Marrow, 9, &dice(2)).is_empty(), "each once");
@@ -103,7 +101,7 @@ fn a_keepers_quest_is_taken_by_a_word_at_its_level_and_its_pieces_come_once_each
     }
     assert!(owns(&character, "the_reefwall") && character.atheric_bounties.finished.contains("the_reefwall"));
     assert!(character.atheric_bounties.pieces.is_empty(), "the pieces go with the quest");
-    assert!(character.quests_offered("armorsmith").is_empty(), "once a character");
+    assert!(!character.speak_to_quests("armorsmith"), "once a character");
 }
 
 #[test]

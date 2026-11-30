@@ -2,7 +2,7 @@
 //! landed, a patrol node's foe brought down, a drop where something a quest wants falls, and a player standing in a
 //! place while a thunderstorm stands over it. The hooks themselves stand where each thing happens.
 
-use crate::judging::How;
+use crate::judging::{EventKind, How};
 use crate::{PlayerId, Room};
 use combat::Verdict;
 use combat::fighter::FighterId;
@@ -65,7 +65,8 @@ impl Room {
         let shot = matches!(blow.kind, BlowKind::Shot(_));
         let weapon = self.blow_kind(player, if shot { Slot::Ranged } else { self.striking(player) });
         match how {
-            How::Counter => self.toward_quests(player, Toward::Counter),
+            // One counter's swing is judged on every foe its arc meets: it counts once, on the first it lands on.
+            How::Counter if self.first_landed(player, How::Counter) => self.toward_quests(player, Toward::Counter),
             How::Riposte => self.toward_quests(player, Toward::Riposted { weapon }),
             _ => {}
         }
@@ -73,6 +74,15 @@ impl Room {
             let aimed = shot && self.shot_loosed.is_some_and(|loosed| loosed.aimed);
             self.toward_quests(player, Toward::Downed { node: &node, weapon, aimed });
         }
+    }
+
+    /// Whether the blow just told is the first of its kind the player landed this tick: a swing's later foes are not.
+    fn first_landed(&self, player: PlayerId, how: How) -> bool {
+        let landed = |kind| matches!(kind, EventKind::Hit | EventKind::Blocked | EventKind::GuardBroken);
+        let told = self.events.iter().filter(|event| {
+            event.tick == self.clock && event.striker == player && event.how == Some(how) && landed(event.kind)
+        });
+        told.count() <= 1
     }
 
     /// Each tick of a patrol node: a player at a quest's storm step, standing in its place of this node while a

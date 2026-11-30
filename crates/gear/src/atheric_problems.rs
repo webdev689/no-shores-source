@@ -43,6 +43,12 @@ fn start_problems(bounty: &Bounty) -> impl Iterator<Item = &'static str> {
         (ways != 1).then_some("it starts with a find, from a keeper, or hidden, one alone"),
         (found && (bounty.find.is_empty() || bounty.words.is_empty())).then_some("a find has a name and words"),
         bad_drop.then_some("each drop names one place, and a chance"),
+        // A sea's drop rolls with no week of its own (`flotsam::open`), so a weekly one would roll once ever.
+        bounty
+            .drops
+            .iter()
+            .any(|drop| drop.weekly && drop.sank.is_some())
+            .then_some("a sinking's drop is never weekly"),
         keeper.is_some_and(|key| crate::quest_defs::keeper_number(key).is_none()).then_some("no such keeper"),
         (keeper.is_some() && bounty.offer.is_empty()).then_some("a keeper says what they offer"),
         (bounty.hidden != bounty.steps.is_empty()).then_some("a hidden quest has no steps, any other has steps"),

@@ -279,6 +279,7 @@ fn scavenged(character: &Character, (nth, wreck): (u64, u8)) -> Character {
 
 /// A blow of the player's landed on a foe, told as `how`.
 fn landed(room: &mut Room, player: PlayerId, how: How) {
+    room.clock += 1;
     let foe = crate::arts::arts_tests::stand_foe(room, 0.0, -1.5, 1.0e9);
     let blow = swing(player, 10.0);
     room.settle(&blow, how, foe, Verdict::Hit { damage: 10.0, poise: 0.0 }, Some(Slot::Melee));
@@ -307,7 +308,13 @@ fn driftwalkers_are_found_in_flotsam_brought_to_the_armorsmith_and_earned_on_isl
     let player = kept(&mut room, &character);
     landed(&mut room, player, How::Swing);
     assert_eq!(held(&of(&room, player), "driftwalkers"), Some((2, 0)), "a plain blow is no counter");
-    for _ in 0..50 {
+    // One counter's swing landing on two foes in its arc is one counter.
+    landed(&mut room, player, How::Counter);
+    let second = crate::arts::arts_tests::stand_foe(&mut room, 1.0, -1.5, 1.0e9);
+    let hit = Verdict::Hit { damage: 10.0, poise: 0.0 };
+    room.settle(&swing(player, 10.0), How::Counter, second, hit, Some(Slot::Melee));
+    assert_eq!(held(&of(&room, player), "driftwalkers"), Some((2, 1)), "one swing, two foes");
+    for _ in 0..49 {
         landed(&mut room, player, How::Counter);
     }
     let character = of(&room, player);
