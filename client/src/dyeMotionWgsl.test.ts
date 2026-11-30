@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DYE_WGSL, dyeLookWgsl } from './dyeMotionWgsl.ts';
 
 test("the shadow is whole over the clock's wrap: its patches repeat as far as it drifts in one", () => {
-  assert.match(DYE_WGSL, /vec2f\(480\.0, 240\.0\)/);
+  assert.match(DYE_WGSL, /vec2f\(960\.0, 480\.0\)/);
 });
 
 test("the shader holds the four moving dyes' ramps and each motion, and reads a picture through its own load", () => {

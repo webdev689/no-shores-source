@@ -5,7 +5,9 @@
 import { cosmeticRamp } from './forge/cosmetics.ts';
 import {
   DYE_WRAP_S,
+  EMBER_DRIFT,
   EMBER_LIFE,
+  EMBER_PAD,
   EMBER_RISE,
   EMBER_S,
   EMBER_SHARE,
@@ -67,8 +69,8 @@ fn dye_mark(alpha: f32) -> vec2u {
   return vec2u(1u + (value - ${MARK_BASE}u) / 16u, (value - ${MARK_BASE}u) % 16u);
 }
 
-// Lightning: now and then a bolt in six jagged legs flickers down across the figure's middle, white on the dye with
-// a pale blue halo, the rest of the dye a step lighter while it is lit.
+// Lightning: now and then a bolt in six jagged legs flickers down across the figure's middle, a texel of white on
+// the dye with a dim edge a texel wide, the rest of the dye a step lighter while it is lit.
 fn dye_lightning(at: vec2i, size: vec2i, time: f32, step: i32, colour: vec4f) -> vec4f {
   let window = u32(floor(time / ${f32(STRIKE_S)}));
   if (dye_hash(window * 16u) >= ${f32(STRIKE_SHARE)}) { return colour; }
@@ -91,8 +93,8 @@ fn dye_lightning(at: vec2i, size: vec2i, time: f32, step: i32, colour: vec4f) ->
     near = min(near, length(texel - begin - along * share));
     begin = end;
   }
-  if (near < 0.75) { return vec4f(dye_ramp(1u, 15), 2.0); }
-  if (near < 1.75) { return vec4f(dye_ramp(1u, max(step + 5, 12)), 2.0); }
+  if (near < 0.71) { return vec4f(dye_ramp(1u, 15), 2.0); }
+  if (near < 1.25) { return vec4f(dye_ramp(1u, step + 4), colour.w); }
   return vec4f(dye_ramp(1u, step + 1), colour.w);
 }
 
@@ -118,38 +120,45 @@ fn dye_noise(place: vec2f, cell: f32, period: vec2u) -> f32 {
   return mix(mix(a, b, ease.x), mix(c, d, ease.x), ease.y);
 }
 
-// Shadow: dark patches of smoke drift across the dye, a whole texel at a time, four steps darker within and two at a
-// dithered edge.
+// Shadow: large patches of smoke drift across the dye, a whole texel at a time, near black within and dithered at
+// their edge.
 fn dye_shadow(at: vec2i, time: f32, step: i32, colour: vec4f) -> vec4f {
   let drift = floor(time * vec2f(${SHADOW_DRIFT[0]}.0, ${SHADOW_DRIFT[1]}.0));
-  // Whole over the clock's wrap: the patches repeat every 480 by 240 texels, as far as the smoke drifts in one.
+  // Whole over the clock's wrap: the patches repeat every 960 by 480 texels, as far as the smoke drifts in one.
   let place = vec2f(at) - drift + vec2f(${DYE_WRAP_S * SHADOW_DRIFT[0]}.0, ${DYE_WRAP_S * SHADOW_DRIFT[1]}.0);
-  let smoke = 0.65 * dye_noise(place, 8.0, vec2u(60u, 30u)) + 0.35 * dye_noise(place, 4.0, vec2u(120u, 60u));
-  if (smoke > 0.6) { return vec4f(dye_ramp(3u, step - 4), colour.w); }
+  let smoke = 0.7 * dye_noise(place, 16.0, vec2u(60u, 30u)) + 0.3 * dye_noise(place, 8.0, vec2u(120u, 60u));
+  if (smoke > 0.62) { return vec4f(dye_ramp(3u, step / 6), colour.w); }
   let cell = vec2u(at) % 4u;
   let order = (DYE_ORDER[cell.y * 4u + cell.x] + 0.5) / 16.0;
-  if (smoke > 0.52 && order < (smoke - 0.52) / 0.08) { return vec4f(dye_ramp(3u, step - 2), colour.w); }
+  if (smoke > 0.53 && order < (smoke - 0.53) / 0.09) { return vec4f(dye_ramp(3u, step - 6), colour.w); }
   return colour;
 }
 
 // The spark that stands at 'at' this moment, if any: the texel it rose from (in the picture, 'size' texels) and its
-// stage, young, burning or dying; x below 0 for none. Each column sparks on its own loop, drifting right as it rises,
-// a dying ember's texel trailing under a young one.
+// stage, young, burning or dying; x below 0 for none. Each column has two sparks on loops of their own, born in the
+// figure's upper three fifths below the pad, rising and drifting out from its middle, a dying texel trailing under a young one.
 fn dye_spark(at: vec2i, size: vec2i, time: f32) -> vec3i {
-  for (var back = 0; back <= 2; back++) {
+  for (var back = -${EMBER_DRIFT}; back <= ${EMBER_DRIFT}; back++) {
     let column = at.x - back;
-    if (column < 0) { continue; }
-    let own = u32(column);
-    if (dye_hash(own * 3u + 2u) >= ${f32(EMBER_SHARE)}) { continue; }
-    let lap = time / ${f32(EMBER_S)} + dye_hash(own * 3u + 1u);
-    let age = fract(lap);
-    if (age >= ${f32(EMBER_LIFE)}) { continue; }
-    let rise = i32(floor(age / ${f32(EMBER_LIFE)} * ${EMBER_RISE}.0));
-    if (rise / 5 != back) { continue; }
-    let origin = i32(floor(dye_hash(own * 7919u + u32(floor(lap)) * 31u + 5u) * f32(size.y)));
-    let stage = select(select(2, 1, age < 0.5), 0, age < 0.25);
-    if (origin - rise == at.y) { return vec3i(column, origin, stage); }
-    if (origin - rise + 1 == at.y && rise > 0 && stage < 2) { return vec3i(column, origin, 2); }
+    if (column < 0 || column >= size.x) { continue; }
+    let out = select(-1, 1, column * 2 >= size.x);
+    // Only a column on the side it drifts toward can reach 'at'.
+    if (back != 0 && sign(back) != out) { continue; }
+    for (var lane = 0u; lane < 2u; lane++) {
+      let seed = u32(column) * 8u + lane * 2u;
+      if (dye_hash(seed + 2u) >= ${f32(EMBER_SHARE)}) { continue; }
+      let lap = time / ${f32(EMBER_S)} + dye_hash(seed + 1u);
+      let age = fract(lap);
+      if (age >= ${f32(EMBER_LIFE)}) { continue; }
+      let share = age / ${f32(EMBER_LIFE)};
+      if (out * i32(floor(share * ${EMBER_DRIFT + 1}.0)) != back) { continue; }
+      let rise = i32(floor(share * ${EMBER_RISE}.0));
+      let born = 0.15 + 0.6 * dye_hash(seed * 7919u + u32(floor(lap)) * 31u + 5u);
+      let origin = ${EMBER_PAD.top} + i32(floor(born * f32(size.y - ${EMBER_PAD.top})));
+      let stage = select(select(2, 1, share < 0.65), 0, share < 0.3);
+      if (origin - rise == at.y) { return vec3i(column, origin, stage); }
+      if (origin - rise + 1 == at.y && rise > 0 && stage == 0) { return vec3i(column, origin, 2); }
+    }
   }
   return vec3i(-1);
 }

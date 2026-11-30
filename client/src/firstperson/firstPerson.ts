@@ -569,6 +569,7 @@ export class FirstPerson {
       const [x, y] = zoomedOnScreen(quad.x, quad.y + jolt, zoom);
       return { ...quad, x, y, width: quad.width * zoom, height: quad.height * zoom };
     });
-    this.view.draw(encoder, colourView, width, height, zoomed, light);
+    const moves = this.source.moves ? 1 << (this.source.moves - 1) : 0;
+    this.view.draw(encoder, colourView, width, height, zoomed, light, moves);
   }
 }
