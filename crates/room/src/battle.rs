@@ -20,7 +20,7 @@ use naval::fight::{End, Event, Fight, Orders, PLAYER, Vessel};
 use naval::ranks::Commission;
 use naval::shots::ShipId;
 use sailing::HullKind;
-use sailing::ship::{Helm, SAILS_SET, Ship};
+use sailing::ship::{FULL_SAIL, Helm, Ship};
 use std::collections::BTreeMap;
 
 /// Players who join a fight under way sail under numbers from this one on, past every captain's.
@@ -409,7 +409,7 @@ impl Fights {
         (weather, coasts): ((Swell, [f64; 2]), &[Coast]),
         time: f64,
     ) {
-        let captain = ship_at(hostile.x, hostile.y, hostile.heading, SAILS_SET);
+        let captain = ship_at(hostile.x, hostile.y, hostile.heading, FULL_SAIL);
         let waters = CoastWaters { coasts, swell: &weather.0 };
         let mut fight = Fight::meet(own.1, captain, hostile.commission, hostile.seed, &waters, time);
         fight.raise(naval::fight::CAPTAIN, hostile.strength());
@@ -450,7 +450,7 @@ impl Fights {
         };
         let captains = fought.fight.ships.keys().copied().filter(|id| *id < PLAYERS_FROM);
         let id = captains.max().unwrap_or(PLAYER) + 1;
-        let ship = ship_at(hostile.x, hostile.y, hostile.heading, SAILS_SET);
+        let ship = ship_at(hostile.x, hostile.y, hostile.heading, FULL_SAIL);
         let waters = CoastWaters { coasts, swell: &fought.swell };
         fought.fight.enlist(id, ship, hostile.commission, hostile.seed, &waters, time);
         fought.fight.raise(id, hostile.strength());

@@ -57,7 +57,8 @@ const SAIL_SQUARE: &str = r#"{ "id": "square", "keep": true, "edits": null, "lay
 
 /// A voyage the browser's test sails too (client/src/rules/sailRules.test.ts): each leg's steer, climb and ticks, from
 /// 20 km off the square's west coast at rest.
-const VOYAGE: [[f64; 3]; 9] = [
+const VOYAGE: [[f64; 3]; 11] = [
+    [0.0, 1.0, 30.0],
     [0.0, 1.0, 30.0],
     [0.0, 1.0, 30.0],
     [1.0, 0.0, 60.0],
@@ -65,6 +66,7 @@ const VOYAGE: [[f64; 3]; 9] = [
     [1.0, 0.0, 60.0],
     [0.0, 0.0, 60.0],
     [-1.0, 0.0, 60.0],
+    [0.0, -1.0, 60.0],
     [0.0, -1.0, 60.0],
     [1.0, 0.0, 60.0],
 ];
@@ -147,7 +149,7 @@ fn numbers_no_ship_could_have_are_refused_before_they_reach_the_rules() {
     assert!(with(3, 1e200) && with(4, -1e200), "a way no hull makes");
     assert!(with(5, 1e9), "a swing no rudder gives");
     assert!(with(6, -1.0) && with(6, 1e200), "a canvas share of way no hull makes");
-    assert!(with(3, 21.0) && with(5, 46.0), "faster or swinging harder than any hull with any helm, even in a fight");
+    assert!(with(3, 41.0) && with(5, 46.0), "faster or swinging harder than any hull with any helm, even in a fight");
     let at_time = |time: f64| header(&sail_bytes(&sail_request(&ship, &[0.0; 2], time, 1.0))).get("error").is_some();
     assert!(at_time(1e18) && at_time(-1e18), "a time past the world's");
     assert!(!at_time(1e9));
@@ -203,10 +205,10 @@ fn each_hulls_guns_and_boxes_are_where_its_export_measured() {
 }
 
 /// A voyage onto the square's west shore and off it, the browser's test sails too: under sail for two minutes until
-/// it takes the ground, its sails struck, then its oars astern.
+/// it takes the ground under full sail, its sails struck, then its oars astern.
 fn shore_voyage() -> Vec<[f64; 3]> {
     let mut legs = vec![[0.0, 0.0, 60.0]; 120];
-    legs.extend([[0.0, -1.0, 60.0], [0.0, -1.0, 60.0], [0.0, -1.0, 60.0]]);
+    legs.extend([[0.0, -1.0, 60.0]; 4]);
     legs.extend(vec![[0.0, 0.0, 60.0]; 20]);
     legs
 }
@@ -214,7 +216,7 @@ fn shore_voyage() -> Vec<[f64; 3]> {
 #[test]
 fn a_voyage_onto_the_shore_and_off_it_steps_to_its_pinned_fingerprint() {
     assert!(header(&open_view(SAIL_SQUARE.as_bytes())).get("error").is_none());
-    let mut ship = vec![199_750.0, 360_000.0, std::f64::consts::FRAC_PI_2, 0.0, 0.0, 0.0, 0.0, 2.0];
+    let mut ship = vec![199_750.0, 360_000.0, std::f64::consts::FRAC_PI_2, 0.0, 0.0, 0.0, 0.0, 3.0];
     let (mut time, mut sailed, mut touched, mut furthest) = (0.0, Vec::new(), false, 0.0_f64);
     for [steer, climb, ticks] in shore_voyage() {
         let answer = sail_answer(&sail_bytes(&sail_request(&ship, &[steer, climb], time, ticks)));
@@ -246,7 +248,7 @@ fn a_request_naming_its_hull_sails_that_hull_and_one_naming_none_the_sloop() {
         assert!(header(&sailed(Some(bad))).get("error").is_some(), "no hull is numbered {bad}");
     }
     // No hull sails faster than the Sloop's best, so the door holds every one to the same way.
-    let fast = [180_000.0, 360_000.0, 0.0, 21.0, 0.0, 0.0, 21.0, 2.0];
+    let fast = [180_000.0, 360_000.0, 0.0, 41.0, 0.0, 0.0, 41.0, 2.0];
     let request = |hull: f64| [&fast[..], &[0.0; 2], &[1000.0, 1.0, hull]].concat();
     let asked =
         |hull: f64| sail_bytes(&request(hull).iter().flat_map(|number| number.to_le_bytes()).collect::<Vec<u8>>());

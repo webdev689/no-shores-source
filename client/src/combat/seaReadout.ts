@@ -1,10 +1,11 @@
 // The sea fight's readout as the interface draws it, built as the on-foot display is (`plus/seaFight.ts` holds what it
 // shows and its words): the player's ship's plate at the top left is the vitals' long thin bars (Hull over Sails over
-// Crew, the hull's frame flashing low as health's does, a fire chip under them); the ship's abilities stand at the
-// bottom left as the Arts' bar does on foot (`shipAbilityBar.ts`); the target card under the compass is the target's
-// plate (the faction's emblem, its name, one hull bar in its rank's colour, its class, distance and state as small
-// words); the tally of the last volley under the view's middle; and the broadside warning under the card while a
-// battery is run out at the player's ship, written over the sea as the game's other warnings are, with no panel.
+// Crew, the hull's frame flashing low as health's does, the helm's step named and a fire chip under them); the ship's
+// abilities stand at the bottom left as the Arts' bar does on foot (`shipAbilityBar.ts`); the target card under the
+// compass is the target's plate (the faction's emblem, its name, one hull bar in its rank's colour, its class, distance
+// and state as small words); the tally of the last volley under the view's middle; and the broadside warning under the
+// card while a battery is run out at the player's ship, written over the sea as the game's other warnings are, with no
+// panel.
 import { BAR_TONES, CORNER, VITAL_SIZES } from '../plus/barFrame.ts';
 import { PIECE_LEAST } from '../plus/barLoss.ts';
 import { UNDER_COMPASS } from '../plus/compass.ts';
@@ -103,6 +104,8 @@ export class SeaFightReadout {
   private readonly since: Record<'low', number | null> = { low: null };
   /** The battery the warning was last on, so another's is said as it comes. */
   private warned: string | null = null;
+  /** The helm's step last shown, none out of a fight: said as it changes. */
+  private helmed: string | null = null;
   private readonly face: CapFace | null;
   private layout = { length: 0, wide: false, zoom: 1 };
   /** The ship's abilities at the bottom left. */
@@ -155,6 +158,10 @@ export class SeaFightReadout {
     const warn = model?.warn ?? null;
     if (warn && warn.id !== this.warned) announce(seaWarnWords(warn).said);
     this.warned = warn?.id ?? null;
+    // The helm's step is said as it changes, not as a fight first shows it.
+    const helm = model?.ship?.helm ?? null;
+    if (helm && this.helmed !== null && helm !== this.helmed) announce(`Helm: ${helm}`);
+    this.helmed = helm;
     // The warning under the card, or the compass while none shows: clear of the sight and the ship aimed at; the
     // ships' plates under both.
     this.under = UNDER_COMPASS + (model && card ? cardTall(card.band === 'ally') + CARD_GAP : 0);
@@ -213,7 +220,8 @@ export class SeaFightReadout {
     );
   }
 
-  /** The ship's plate at the top left: the thin bars, and the fire's chip under them while it burns. */
+  /** The ship's plate at the top left: the thin bars, and under them the helm's step and the fire's chip while it
+   *  burns. */
   private plateNode(ship: NonNullable<SeaFightModel['ship']>): Node {
     const { length, wide, zoom } = this.layout;
     const sizes = wide ? VITAL_SIZES.wide : VITAL_SIZES.base;
@@ -248,10 +256,16 @@ export class SeaFightReadout {
         bar('hull', 'Hull', FILLS.health),
         bar('sail', 'Sails', FILLS.sails),
         bar('crew', 'Crew', FILLS.stamina),
-        ship.fire && {
+        // The helm's step, and the fire's chip beside it while it burns: one row, so a fire lays the plate no deeper.
+        (!!ship.helm || ship.fire) && {
           direction: 'row',
+          gap: 6 * zoom,
+          alignY: 'center',
           padding: [4 * zoom, 0, 0, 0],
-          children: [chip('On fire', INKS.fire)],
+          children: [
+            !!ship.helm && { label: `Helm: ${ship.helm}`, text: { ...words(ship.helm, TONES.wordDim), size: zoom } },
+            ship.fire && chip('On fire', INKS.fire),
+          ],
         },
       ],
     };

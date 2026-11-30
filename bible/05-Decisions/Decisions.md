@@ -14,6 +14,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
 - [[Every Figure With Hair Wears One Standard Brow]]
 - [[Character Creation Gains Skyrim's Hair, Beards and Brows]]
+- [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]
 - [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
 - [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]

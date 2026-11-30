@@ -19,7 +19,7 @@ import { lookBearing } from './aim.ts';
 import { AimCamera, type AimShip, type Laid } from './aimCamera.ts';
 import { type FightInput, type FightSource, Fighting, sideReady } from './fighting.ts';
 import { cameraOf, type Orbit } from './orbit.ts';
-import { SAILS_RUNG, type Sailing } from './sailing.ts';
+import { sailsAt, type Sailing } from './sailing.ts';
 
 /** Where a ship's numbers hold its rung (crates/sailing/src/floats.rs). */
 export const SHIP_RUNG = 7;
@@ -292,8 +292,8 @@ export class Naval {
     const ship = answer && this.feelShips(answer).get(1);
     if (!ship?.rig || !FightFeel.afloat(ship, now)) return [];
     const [, , heading = 0, ahead = 0] = ship.vessel.ship;
-    const set = ship.vessel.ship[SHIP_RUNG] === SAILS_RUNG;
-    ship.rig.step(wind.seconds, { offDeg: windOff(heading, wind.bearing), set, way: ahead }, now);
+    const sails = sailsAt(ship.vessel.ship[SHIP_RUNG] ?? 0);
+    ship.rig.step(wind.seconds, { offDeg: windOff(heading, wind.bearing), ...sails, way: ahead }, now);
     const place = captainPlace(ship, view, shown);
     return [{ hull: ship.hull, place, rig: ship.rig, look: { side: ship.side } }];
   }

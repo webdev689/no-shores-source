@@ -103,7 +103,7 @@ test('two players put to sea in a fleet, see each other, and each predicts their
     'once the room has taken all, their ship is its own',
   );
   assert.notDeepEqual(room.slice(0, 2), [200_000, 300_000], 'under sail it has moved');
-  assert.equal(first.shipFloats()[7], 2, 'sails set by two climbs');
+  assert.equal(first.shipFloats()[7], 2, 'half sail by two climbs');
 });
 
 test('a captain called by one player is seen by both, of the faction and rank called, and a look abeam lays', () => {
