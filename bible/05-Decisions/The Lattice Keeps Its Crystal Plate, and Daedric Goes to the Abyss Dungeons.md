@@ -41,6 +41,10 @@ status: in force
 > first person, and offered a chain of the forge's length: "Leave it as is". Then: "The underneath of the warhammer is
 > see through"
 
+> Asked for a yes to start the full render on the mirror and to merge: "Let's do it". Asked where the drawn strips are
+> laid into the game's art and staged for upload, the owner's PC as decided or the cloud session, the upload still
+> waiting for the owner's named yes: "Here, in this session (Recommended)"
+
 ## What it settles
 
 - The hold on [[The Lattice's Armour and Weapons Take Daedric's Place]] is lifted: the work is done in full, every
@@ -60,6 +64,9 @@ status: in force
 - The warhammer's leather is wound only where the hands hold it, and its bare haft keeps its shape up close; its head
   is solid, never seen through from below.
 - The flail keeps its six-link chain, its head out of view at rest in first person.
+- The full render runs on the mirror now. Its strips are laid in and staged in the cloud session, not on the owner's
+  PC ([[Heavy Forge Renders May Run on the Public Forge Mirror]]); their upload to R2 still waits for the owner's named
+  yes.
 
 ## Claude's calls
 

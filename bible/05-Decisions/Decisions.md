@@ -315,6 +315,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Heavy Renders Run on the Owner's PC, Not on Actions]]
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
 - [[Forge Work Is Audited on a Page of Pictures Before Its Render]]
+- [[One Read of CI Passes the Toolkit's Guard]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
 - [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
 - [[A Cloak's Inside Is as Bright as Its Outside]]
