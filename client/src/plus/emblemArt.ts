@@ -1,14 +1,15 @@
 import catalogue from '../../../content/gear/emblems.json' with { type: 'json' };
-import { type Rgb, banded, dark, dither, luminance, mix, rgb, scened, textured } from './emblemGround.ts';
-import { EMBER_FRAMES, EMBER_RATE, embers, signCells, signColour } from './emblemSign.ts';
+import { type Rgb, banded, dark, dither, luminance, mix, rgb, textured } from './emblemGround.ts';
+import { Mark, SCENES, bright } from './emblemScenes.ts';
+import { Cell, EMBER_FRAMES, EMBER_RATE, embers, signCells, signColour } from './emblemSign.ts';
 
 /**
  * Emblems drawn as Destiny draws them, in the game's pixels: a square sign and the nameplate it heads, whose left
  * square is the sign's own ground, so the two join without a seam. Each is drawn at two sizes from the same art: the
  * small, 24 cells high (a sign 24 square, a nameplate 120 by 24), for small places, and the fine, 48 high (a sign 48
  * square, a nameplate 240 by 48), for 48 px and up, each shown only at whole multiples of its cells. Each is drawn
- * from its emblem's colours, its texture, its scene and its icon (`emblemGround.ts`, `emblemSign.ts`), never from a
- * picture.
+ * from its emblem's colours, its texture, its scene and its icon (`emblemGround.ts`, `emblemScenes.ts`,
+ * `emblemSign.ts`), never from a picture.
  */
 
 /** An emblem as the catalogue holds it, with its art. */
@@ -79,20 +80,72 @@ export function emblemPixels(
   if (!moves(emblem)) return stillPixels(emblem, shape, cells, size);
   // A moving one's still drawing is made once, and each frame lays its embers over a copy of it.
   const key = `${emblem.id} ${shape} ${cells} ${size}`;
-  if (held?.key !== key) held = { key, pixels: stillPixels(emblem, shape, cells, size) };
+  if (held?.key !== key)
+    held = { key, pixels: stillPixels(emblem, shape, cells, size), sign: signCells(emblem.art.icon, size) };
   const pixels = held.pixels.slice();
-  const [width, edge] = [Math.max(SIGN_CELLS, Math.round(cells)) * (size / SIGN_CELLS), size / SIGN_CELLS];
+  const across = Math.max(SIGN_CELLS, Math.round(cells));
+  const [width, unit] = [across * (size / SIGN_CELLS), size / SIGN_CELLS];
   for (const [place, colour] of embers(frame, width, size)) {
     const [x, y] = [place % width, Math.floor(place / width)];
-    // The embers pass behind the frame.
-    if (y < edge || y >= size - edge || x < edge || (shape !== 'band' && x >= width - edge)) continue;
+    // The embers pass behind the frame and the icon, and clear of where the words stand.
+    if (y < unit || y >= size - unit || x < unit || (shape !== 'band' && x >= width - unit)) continue;
+    if (x < size && held.sign[y * size + x] !== Cell.None) continue;
+    if (!emberRoom(shape, across, x / unit, y / unit)) continue;
     pixels.set([...colour, 255], place * 4);
   }
   return pixels;
 }
 
 /** The last still drawing a moving emblem's frames were laid over. */
-let held: { readonly key: string; readonly pixels: Uint8ClampedArray<ArrayBuffer> } | null = null;
+let held: {
+  readonly key: string;
+  readonly pixels: Uint8ClampedArray<ArrayBuffer>;
+  readonly sign: readonly Cell[];
+} | null = null;
+
+/** Where, in the small drawing's cells across, bright marks and embers may stand on a nameplate or banner
+ *  `cells` long: past the words by the sign (its name, title and level, 72 cells and a margin) and short of those at
+ *  its end (the Aurem, 52 cells and a margin). A band and a sign have none: words stand the whole way. */
+export function clearOfWords(shape: Shape, cells: number): readonly [number, number] {
+  if (shape !== 'banner' && shape !== 'plate') return [0, 0];
+  const [from, to] = [SIGN_CELLS + 74, Math.max(SIGN_CELLS, Math.round(cells)) - 54];
+  return to > from ? [from, to] : [0, 0];
+}
+
+/** Whether an ember may stand at `x`, `y` (small cells): clear of the words, or in the strips above and below them. */
+export function emberRoom(shape: Shape, cells: number, x: number, y: number): boolean {
+  const [from, to] = clearOfWords(shape, cells);
+  return (x >= from && x < to) || y < 4 || y >= SIGN_CELLS - 4;
+}
+
+/** A scene's focal point, in small cells from the left, on a nameplate or banner `cells` long: toward its right end,
+ *  where the room clear of the words is when it has any. */
+const focusOf = (cells: number): number => cells - Math.min(110, (cells - SIGN_CELLS) * 0.45);
+
+/** The ground under a scene's mark: shaded toward a cool dark, lit faintly in the accent or a warm light, or brightly
+ *  in the ink or a fire's glow. */
+function marked(colour: Rgb, mark: Mark, shade: Rgb, lit: Rgb, inked: Rgb): Rgb {
+  switch (mark) {
+    case Mark.Far:
+      return mix(colour, shade, 0.3);
+    case Mark.Near:
+      return mix(colour, shade, 0.55);
+    case Mark.Water:
+      return mix(colour, shade, 0.16);
+    case Mark.Lit:
+      return mix(colour, lit, 0.13);
+    case Mark.Haze:
+      return mix(colour, EMBER_GLOW, 0.12);
+    case Mark.Bright:
+      return mix(colour, inked, 0.3);
+    case Mark.Fire:
+      return mix(colour, EMBER_GLOW, 0.32);
+    default:
+      return colour;
+  }
+}
+const EMBER_GLOW: Rgb = [255, 150, 70];
+const COOL_DARK: Rgb = [10, 14, 34];
 
 /** An emblem drawn still, as `emblemPixels` draws it. */
 function stillPixels(emblem: Emblem, shape: Shape, cells: number, size: 24 | 48): Uint8ClampedArray<ArrayBuffer> {
@@ -100,40 +153,49 @@ function stillPixels(emblem: Emblem, shape: Shape, cells: number, size: 24 | 48)
   const unit = size / SIGN_CELLS;
   const [top, foot] = [rgb(ground[0] ?? '#000000'), rgb(ground[1] ?? ground[0] ?? '#000000')];
   const [inked, lit] = [rgb(ink), rgb(accent)];
-  const width = Math.max(SIGN_CELLS, Math.round(cells)) * unit;
+  const shade = mix(dark(foot, 0.45), COOL_DARK, 0.3);
+  const across = Math.max(SIGN_CELLS, Math.round(cells));
+  const width = across * unit;
   const sign = signCells(icon, size);
   const reach = shape === 'banner' ? width - size : PLATE_CELLS * unit - size;
-  // A scene stands at a plate's or banner's end, never behind a band's rows or in a sign.
-  const staged = shape === 'plate' || shape === 'banner' ? (scene ?? '') : '';
-  const sceneAt = width - Math.min(width - size * 2, size * 2.6);
+  // A scene stands across a plate's or banner's right side, never behind a band's rows or in a sign.
+  const drawn = shape === 'plate' || shape === 'banner' ? SCENES[scene ?? ''] : undefined;
+  const [focus, [from, to]] = [focusOf(across), clearOfWords(shape, across)];
   const pixels = new Uint8ClampedArray(width * size * 4);
   for (let y = 0; y < size; y++)
     for (let x = 0; x < width; x++) {
       const inSign = x < size;
-      // The ground falls through its bands, and past the sign darkens toward the end in dithered steps.
-      const along = inSign ? 0 : Math.min(1, (x - size) / reach);
+      // The ground falls through its bands, and past the sign darkens toward the end in dithered steps; a band's
+      // darkening ends short of its end, so the colour it ends in runs on past it with no seam.
+      const along = inSign ? 0 : Math.min(1, (x - size) / (shape === 'band' ? reach * 0.6 : reach));
       let colour = dark(banded(top, foot, x, y, size), 1 - Math.floor(along * 6 + dither(x, y)) * 0.05);
-      // A banner keeps its texture the whole way; a nameplate's fades toward its end.
-      const strength = inSign ? 0.24 : shape === 'banner' ? 0.22 * (1 - along * 0.4) : 0.22 * (1 - along * 0.8);
+      // A banner keeps its texture the whole way; a nameplate's fades toward its end, and a band's away entirely.
+      const strength = inSign ? 0.24 : shape === 'banner' ? 0.22 * (1 - along * 0.4) : 0.22 * (1 - along);
       const mark = textured(texture, x, y, unit, size);
+      // Its lights lean warm toward the accent, its shades cool.
       if (mark > 0) colour = mix(colour, lit, mark * strength);
-      else if (mark < 0) colour = dark(colour, 1 + mark * 0.28);
-      // Dark enough everywhere behind the words that light words over it read, the sign's ground as well, so the
-      // two join without a seam.
-      while (luminance(colour) > WORDS_LUMINANCE) colour = dark(colour, 0.92);
+      else if (mark < 0) colour = mix(dark(colour, 1 + mark * 0.28), COOL_DARK, -mark * 0.08);
       if (inSign) {
+        // Dark enough that light words beside it read, so the sign's ground and the plate's join without a seam.
+        while (luminance(colour) > WORDS_LUMINANCE) colour = dark(colour, 0.92);
         // A soft light behind the icon, in three dithered steps.
         const reachOut = Math.hypot(x - size / 2, y - size / 2) / (size / 2);
         const glow = Math.max(0, 1 - reachOut);
-        if (glow > 0) colour = mix(colour, lit, Math.round(glow * 3) * 0.05);
+        if (glow > 0) colour = mix(colour, lit, Math.round(glow * 3 + dither(x, y) - 0.5) * 0.05);
         colour = signColour(sign, size, x, y, { ink: inked, accent: lit, foot }, colour) ?? colour;
-      } else if (staged && x >= sceneAt && dither(x, y) < (x - sceneAt) / (size * 1.5)) {
-        // The scene comes in through a dithered edge rather than a cut.
-        const seen = scened(staged, x - sceneAt, y, unit, width - sceneAt, size);
-        if (seen === 'shade') colour = dark(mix(colour, foot, 0.6), 0.55);
-        else if (seen === 'water') colour = dark(colour, 0.82);
-        else if (seen === 'glint') colour = mix(colour, lit, 0.3);
-        else if (seen === 'disc') colour = mix(colour, inked, 0.3);
+      } else {
+        if (drawn) {
+          // The scene comes in from the left through a dithered edge rather than a cut.
+          const offFocus = x / unit - focus;
+          if (dither(x, y) < (offFocus + 130) / 60) {
+            const seen = drawn(offFocus, y / unit);
+            // Bright only where no words stand; elsewhere a faint light.
+            const clear = x / unit >= from && x / unit < to;
+            const kept = bright(seen) && !clear ? (seen === Mark.Fire ? Mark.Haze : Mark.Lit) : seen;
+            colour = marked(colour, kept, shade, lit, inked);
+          }
+        }
+        // Dark enough everywhere behind the words that light words over it read at 4.5 to 1.
         while (luminance(colour) > WORDS_LUMINANCE) colour = dark(colour, 0.92);
       }
       colour = framed(colour, x, y, width, size, shape, lit, foot);

@@ -14,7 +14,8 @@
         "ink": "#d9e6ff",
         "accent": "#5b7fc4",
         "texture": "stars",
-        "icon": "deep"
+        "icon": "deep",
+        "scene": "fathoms"
       },
       "triumphs": [
         {
@@ -161,7 +162,8 @@
         "ink": "#e05a5a",
         "accent": "#9fd6d0",
         "texture": "waves",
-        "icon": "spire"
+        "icon": "spire",
+        "scene": "vale-broken"
       },
       "triumphs": [
         {
@@ -297,7 +299,8 @@
         "ink": "#f3cf6a",
         "accent": "#e9e4d9",
         "texture": "waves",
-        "icon": "beacon"
+        "icon": "beacon",
+        "scene": "watch-fires"
       },
       "triumphs": [
         {

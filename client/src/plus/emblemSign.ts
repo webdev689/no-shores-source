@@ -1,5 +1,6 @@
 import { ICONS } from './emblemIcons.ts';
 import { LANDMARKS } from './emblemLandmarks.ts';
+import { SMALL_ICONS } from './emblemSmall.ts';
 import { type Rgb, dark, dither, hash, mix } from './emblemGround.ts';
 
 /**
@@ -53,7 +54,9 @@ function iconCells(rows: readonly string[], fold: boolean): { cells: Cell[][]; s
 /** A sign's cells on its square `side` cells wide: the icon centred on its own marks, its outline and cast shadow. */
 export function signCells(icon: string, side: number): Cell[] {
   const unit = side / 24;
-  const { cells: drawn } = iconCells(SIGN_ICONS[icon] ?? [], unit < 2);
+  // The small sign takes its own drawing where folding would thin a line to a cell, else the fold.
+  const small = unit < 2 ? SMALL_ICONS[icon] : undefined;
+  const { cells: drawn } = small ? iconCells(small, false) : iconCells(SIGN_ICONS[icon] ?? [], unit < 2);
   const marks = drawn.flatMap((row, y) => row.flatMap((cell, x) => (cell === Cell.None ? [] : [[x, y] as const])));
   const cells: Cell[] = Array(side * side).fill(Cell.None);
   if (marks.length === 0) return cells;
@@ -90,21 +93,26 @@ export function signColour(
 ): Rgb | null {
   const cell = cells[y * side + x] ?? Cell.None;
   if (cell === Cell.None) return null;
-  if (cell === Cell.Outline) return dark(inks.foot, 0.32);
-  if (cell === Cell.Cast) return dark(ground, 0.62);
-  if (cell === Cell.Glint) return mix(inks.ink, [255, 255, 255], 0.75);
-  if (cell === Cell.Line) return dark(mix(inks.ink, inks.foot, 0.55), 0.6);
+  if (cell === Cell.Outline) return mix(dark(inks.foot, 0.32), COOL, 0.2);
+  if (cell === Cell.Cast) return mix(dark(ground, 0.62), COOL, 0.15);
+  if (cell === Cell.Glint) return mix(inks.ink, WARM, 0.8);
+  if (cell === Cell.Line) return mix(dark(mix(inks.ink, inks.foot, 0.55), 0.6), COOL, 0.2);
   const base = cell === Cell.Ink ? inks.ink : inks.accent;
   const open = (stepX: number, stepY: number) => {
     const near = cells[(y + stepY) * side + x + stepX];
     return near === undefined || near === Cell.None || near >= Cell.Outline;
   };
-  // The edges toward the light lit, away from it shaded; the body falls from lit to shaded down and to the right.
-  if (open(-1, 0) || open(0, -1)) return mix(base, [255, 255, 255], 0.38);
-  if (open(1, 0) || open(0, 1)) return dark(base, 0.6);
+  // A rim of warm light along the edges toward the light, a cool shade along those away from it; the body falls
+  // through three tones from a warm light to a cool shade, down and to the right.
+  if (open(-1, 0) || open(0, -1)) return mix(base, WARM, 0.42);
+  if (open(1, 0) || open(0, 1)) return mix(dark(base, 0.58), COOL, 0.18);
   const fall = (x + y) / (side * 2) + (dither(x, y) - 0.5) * 0.18;
-  return fall < 0.38 ? mix(base, [255, 255, 255], 0.14) : fall > 0.6 ? dark(base, 0.8) : base;
+  return fall < 0.38 ? mix(base, WARM, 0.16) : fall > 0.6 ? mix(dark(base, 0.8), COOL, 0.1) : base;
 }
+
+/** The warm light and the cool shade a sign's tones shift toward, as pixel art shifts hue along its ramps. */
+const WARM: Rgb = [255, 240, 208];
+const COOL: Rgb = [28, 34, 72];
 
 /** How many frames an animated emblem's loop holds, and how many it shows a second. */
 export const EMBER_FRAMES = 12;

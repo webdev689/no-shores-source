@@ -8,12 +8,16 @@ import {
   PLATE_CELLS,
   SIGN_CELLS,
   WORDS_LUMINANCE,
+  clearOfWords,
+  emberRoom,
   emblemFrame,
   emblemOf,
   emblemPixels,
 } from './emblemArt.ts';
 import { luminance, textured } from './emblemGround.ts';
+import { Mark, SCENES } from './emblemScenes.ts';
 import { Cell, SIGN_ICONS, embers, signCells } from './emblemSign.ts';
+import { SMALL_ICONS } from './emblemSmall.ts';
 import { TITLES, sealEmblem } from './titles.ts';
 
 /** Every emblem and every title's seal, as each is drawn. */
@@ -53,8 +57,9 @@ test('each draws whole at each shape and size, no cell left empty, its icon insi
       for (const [shape, cells] of SHAPES) {
         const pixels = emblemPixels(emblem, shape, cells, size);
         assert.equal(pixels.length, cells * (size / SIGN_CELLS) * size * 4, `${emblem.id} ${shape} ${size}`);
-        for (let place = 3; place < pixels.length; place += 4)
-          assert.equal(pixels[place], 255, `${emblem.id} ${shape} opaque`);
+        let opaque = true;
+        for (let place = 3; place < pixels.length; place += 4) opaque &&= pixels[place] === 255;
+        assert.ok(opaque, `${emblem.id} ${shape} opaque`);
       }
       const sign = signCells(emblem.art.icon, size);
       const marked = sign.flatMap((cell, place) => (cell === Cell.None ? [] : [place]));
@@ -72,6 +77,7 @@ test('each draws whole at each shape and size, no cell left empty, its icon insi
 
 test('the small sign is folded from the same icon, keeping every block a mark stands in two cells of', () => {
   for (const [name, rows] of Object.entries(SIGN_ICONS)) {
+    if (SMALL_ICONS[name]) continue;
     const small = signCells(name, SIGN_CELLS);
     const big = signCells(name, FINE_CELLS);
     const count = (cells: readonly number[]) => cells.filter((cell) => cell >= Cell.Ink && cell <= Cell.Glint).length;
@@ -164,4 +170,164 @@ test("the menu's banner is drawn to the width asked for, framed all round, so no
     const inner = (y: number) => [...banner.subarray((y * width + width - 3) * 4, (y * width + width - 2) * 4)];
     assert.notDeepEqual(right(size / 2), inner(size / 2), 'its frame stands at its own end');
   }
+});
+
+/** The cells of a 16-square drawing a stroke a cell thin stands in: marked, with no mark beside it either way across
+ *  or down, so it touches others only at its corners. */
+function thinCells(cells: readonly Cell[], side: number): number {
+  const inked = (x: number, y: number) => {
+    const cell = x < 0 || y < 0 || x >= side || y >= side ? Cell.None : cells[y * side + x];
+    return cell === Cell.Ink || cell === Cell.Accent;
+  };
+  let thin = 0;
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++)
+      if (inked(x, y) && !inked(x - 1, y) && !inked(x + 1, y) && (!inked(x, y - 1) || !inked(x, y + 1))) thin++;
+  return thin;
+}
+
+test('the small signs whose lines would fold to a cell are drawn for themselves, every stroke two cells wide', () => {
+  for (const [name, rows] of Object.entries(SMALL_ICONS)) {
+    assert.ok(SIGN_ICONS[name], `${name} is an icon`);
+    assert.ok(rows.length === 16 && rows.every((row) => row.length === 16 && /^[.#+xo]+$/.test(row)), name);
+    const small = signCells(name, SIGN_CELLS);
+    const placed = small.flatMap((cell, place) => (cell === Cell.None ? [] : [place]));
+    // Drawn whole: the 16-square drawing stands in the sign centred, not folded.
+    const marks = rows.join('').replace(/\./g, '').length;
+    assert.ok(placed.length >= marks, `${name} stands whole`);
+    assert.equal(thinCells(small, SIGN_CELLS), 0, `${name} has no stroke a cell thin`);
+  }
+  // The four the critique named: the spyglass, the oars, the swords and the fort.
+  for (const name of ['spyglass', 'oar', 'cutlasses', 'aqueduct']) assert.ok(SMALL_ICONS[name], name);
+});
+
+/** An emblem as drawn with no scene and no motion: the ground its scene lies over. */
+const plain = (emblem: Emblem): Emblem => ({ ...emblem, art: { ...emblem.art, scene: undefined, motion: undefined } });
+/** The same emblem still, with its scene. */
+const still = (emblem: Emblem): Emblem => ({ ...emblem, art: { ...emblem.art, motion: undefined } });
+const lum = (pixels: Uint8ClampedArray, place: number) =>
+  luminance([pixels[place] ?? 0, pixels[place + 1] ?? 0, pixels[place + 2] ?? 0]);
+
+/** How a scene marks each emblem's drawing, against the same drawn without it: the share of its cells it marks, the
+ *  most any mark moves a cell's light either way, and the most it lifts a cell where the words stand. Every emblem
+ *  and seal as a banner and as a plate, at one size each and the other size for the next one, to keep it quick. */
+const measured = once(() =>
+  ALL.flatMap((emblem, index) =>
+    [
+      ['banner', 300, index % 2 ? SIGN_CELLS : FINE_CELLS],
+      ['plate', PLATE_CELLS, index % 2 ? FINE_CELLS : SIGN_CELLS],
+    ].map(([shape, cells, size]) => {
+      const [form, long, high] = [shape as 'plate' | 'banner', cells as number, size as 24 | 48];
+      const [seen, bare] = [
+        emblemPixels(still(emblem), form, long, high),
+        emblemPixels(plain(emblem), form, long, high),
+      ];
+      const unit = high / SIGN_CELLS;
+      const width = long * unit;
+      const [from, to] = clearOfWords(form, long);
+      let [changed, strongest, lifted] = [0, 1, 1];
+      for (let place = 0; place < seen.length; place += 4) {
+        if (seen[place] === bare[place] && seen[place + 1] === bare[place + 1] && seen[place + 2] === bare[place + 2])
+          continue;
+        changed++;
+        const lift = (lum(seen, place) + 0.05) / (lum(bare, place) + 0.05);
+        strongest = Math.max(strongest, lift, 1 / lift);
+        const x = (place / 4) % width;
+        if (x >= high && !(x / unit >= from && x / unit < to)) lifted = Math.max(lifted, lift);
+      }
+      return { name: `${emblem.id} ${form} at ${high}`, share: changed / (seen.length / 4), strongest, lifted };
+    }),
+  ),
+);
+
+/** A value made the first time it is asked for. */
+function once<T>(make: () => T): () => T {
+  let made: { readonly value: T } | null = null;
+  return () => (made ??= { value: make() }).value;
+}
+
+test('every emblem and seal has a scene of its own, shown faint across its plate and banner at each size', () => {
+  const named = ALL.map((emblem) => emblem.art.scene ?? '');
+  assert.equal(new Set(named).size, ALL.length, 'no two share a scene');
+  for (const emblem of ALL)
+    assert.ok(SCENES[emblem.art.scene ?? ''], `${emblem.id}'s scene ${emblem.art.scene} is drawn`);
+  for (const { name, share, strongest } of measured()) {
+    // Shown: a good part of it is marked; subtle: no mark is more than a soft step from the ground under it.
+    assert.ok(share > 0.03, `${name}: its scene marks ${(share * 100).toFixed(1)}%`);
+    assert.ok(strongest < 3.2, `${name}: a mark ${strongest.toFixed(2)} times the ground`);
+  }
+});
+
+test('no two scenes are the same picture', () => {
+  const marks = Object.entries(SCENES).map(([name, scene]) => {
+    const grid: number[] = [];
+    for (let down = 0; down < 24; down++) for (let across = -100; across < 60; across++) grid.push(scene(across, down));
+    return [name, grid] as const;
+  });
+  // Compared on their figures, the cells either marks with more than the sea's plain water.
+  const figure = (mark: number | undefined) => mark !== undefined && mark !== Mark.None && mark !== Mark.Water;
+  for (const [index, [name, grid]] of marks.entries())
+    for (const [other, those] of marks.slice(index + 1)) {
+      const shared = grid.flatMap((mark, cell) => (figure(mark) || figure(those[cell]) ? [cell] : []));
+      const differ = shared.filter((cell) => grid[cell] !== those[cell]).length / shared.length;
+      assert.ok(differ > 0.3, `${name} and ${other} differ in ${(differ * 100).toFixed(1)}% of their figures`);
+    }
+});
+
+test('where the words stand, a scene only shades the ground or lights it faintly: no bright marks', () => {
+  for (const { name, lifted } of measured())
+    assert.ok(lifted < 1.5, `${name}: lit ${lifted.toFixed(2)} times by its scene`);
+  // The menu's banner has room clear of the words; a plate and character select's short banner have none.
+  assert.deepEqual(clearOfWords('banner', 300), [98, 246]);
+  assert.deepEqual(clearOfWords('banner', 130), [0, 0]);
+  assert.deepEqual(clearOfWords('plate', PLATE_CELLS), [0, 0]);
+  assert.deepEqual(clearOfWords('band', 320), [0, 0]);
+});
+
+test('the embers keep clear of the words and the icon, every frame, at each size', () => {
+  const vale = emblemOf('forged_in_the_vale');
+  for (const size of SIZES)
+    for (const cells of [140, 300]) {
+      const unit = size / SIGN_CELLS;
+      const width = cells * unit;
+      const bare = emblemPixels(still(vale), 'banner', cells, size);
+      const icon = signCells(vale.art.icon, size);
+      let sparks = 0;
+      for (let frame = 0; frame < EMBER_FRAMES; frame++) {
+        const drawn = emblemPixels(vale, 'banner', cells, size, frame);
+        for (let place = 0; place < drawn.length; place += 4) {
+          if (drawn[place] === bare[place] && drawn[place + 1] === bare[place + 1]) continue;
+          sparks++;
+          const [x, y] = [(place / 4) % width, Math.floor(place / 4 / width)];
+          assert.ok(
+            emberRoom('banner', cells, x / unit, y / unit),
+            `frame ${frame} at ${size}: an ember at ${x}, ${y}`,
+          );
+          assert.ok(
+            x >= size || icon[y * size + x] === Cell.None,
+            `frame ${frame}: an ember on the icon at ${x}, ${y}`,
+          );
+        }
+      }
+      assert.ok(sparks > 40, `${sparks} ember cells over the loop at ${cells} cells and ${size}`);
+    }
+});
+
+test("a band's end runs on past it with no seam: its last columns are the colour filled on beyond it", () => {
+  for (const emblem of ALL.filter((each, index) => index % 3 === 0))
+    for (const size of SIZES) {
+      const width = 320 * (size / SIGN_CELLS);
+      const band = emblemPixels(still(emblem), 'band', 320, size);
+      for (let y = 2; y < size - 2; y++) {
+        const end = lum(band, (y * width + width - 1) * 4);
+        // The last eighth of the band against its last column, row by row, averaged across the dither.
+        let sum = 0;
+        for (let x = width - width / 8; x < width; x++) sum += lum(band, (y * width + x) * 4);
+        const mean = sum / (width / 8);
+        assert.ok(
+          Math.abs(mean - end) < 0.02,
+          `${emblem.id} at ${size}, row ${y}: ${mean.toFixed(3)} to ${end.toFixed(3)}`,
+        );
+      }
+    }
 });
