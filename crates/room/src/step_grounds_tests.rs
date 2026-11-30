@@ -333,7 +333,12 @@ fn every_puzzles_points_stand_on_ground_the_player_walks_to_from_its_place_and_a
         }
         let order = puzzle.order.clone().unwrap_or_else(|| (0..puzzle.points.len()).collect());
         for point in order {
-            assert!(room.put_player(player, points[point * 3], points[point * 3 + 1]));
+            // On the point's own ground, as a player who walked there stands: the top over it may be a gatehouse's
+            // roof.
+            let [x, y, z] = [points[point * 3], points[point * 3 + 1], points[point * 3 + 2]];
+            let mut there = *room.fighter(player).expect("in");
+            (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_under(x, y, z + 0.1));
+            room.set_fighter(player, there);
             run_once(&mut room);
             room.answer(player, Asked::UsePoint { point: u8::try_from(point).unwrap_or(u8::MAX) });
             assert_eq!(room.player(player).expect("in").answer, 0, "{}: point {point} used", goal.text);
