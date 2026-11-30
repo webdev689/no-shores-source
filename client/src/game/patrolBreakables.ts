@@ -126,7 +126,6 @@ type Owned = { readonly mesh: MeshDrawn; readonly buffers: GPUBuffer[] };
 /** Lets a mesh's buffers go: the frames that drew it are already handed to the queue, which keeps what it took. */
 const letGo = (owned: Owned | null) => owned?.buffers.forEach((buffer) => buffer.destroy());
 
-/** The breakables of the patrols near the eye, drawn as one of the land's drawers. */
 /** What patrol `id`'s breakables show at `clock` as its room was last heard: until its room is heard, each stands, and
  *  the room's first word is heard whole, never as breaking. */
 export function heardFrame(
@@ -141,6 +140,7 @@ export function heardFrame(
   return framed;
 }
 
+/** The breakables of the patrols near the eye, drawn as one of the land's drawers. */
 export class PatrolBreakablesView implements Drawer {
   private readonly gpu: Gpu;
   private readonly pipelines: CityPipelines;
