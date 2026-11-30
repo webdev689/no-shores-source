@@ -58,8 +58,9 @@ struct Strayed {
     past: f64,
 }
 
-/// The points outside a layout's ring that a body walks to from its ways, flooded on the grid.
-fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &[[f64; 2]]) -> Vec<Strayed> {
+/// The points outside a layout's ring that a body walks to from its ways, flooded on the grid, and how many points it
+/// walks to in all.
+fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &[[f64; 2]]) -> (Vec<Strayed>, usize) {
     let [west, north, east, south] = bake::bounds_of(claim);
     let columns = ((east - west) / STEP_M).ceil() as usize + 1;
     let rows = ((south - north) / STEP_M).ceil() as usize + 1;
@@ -119,12 +120,13 @@ fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &[[f64; 2]]) -
             }
         }
     }
-    (0..columns * rows)
+    let outside = (0..columns * rows)
         .filter(|&at| reached[at])
         .map(point)
         .filter(|&[x, y]| !reach::inside(&layout.ring, x, y) && !by_the_sea(ground, [x, y]))
         .map(|at| Strayed { at, past: reach::distance_to_ring(&layout.ring, at[0], at[1]) })
-        .collect()
+        .collect();
+    (outside, reached.iter().filter(|&&reached| reached).count())
 }
 
 /// Whether the sea lies within `SHORE_M` of a point, looked for every 4 m out on sixteen bearings.
@@ -152,7 +154,7 @@ fn nearest_way(layout: &Layout, at: [f64; 2]) -> (usize, f64) {
 #[test]
 fn no_ground_a_body_walks_to_from_its_ways_lies_outside_its_section() {
     let landmass = first_landmass();
-    let found: Vec<Vec<Strayed>> = std::thread::scope(|scope| {
+    let found: Vec<(Vec<Strayed>, usize)> = std::thread::scope(|scope| {
         let handles: Vec<_> = landmass
             .layouts
             .iter()
@@ -161,7 +163,9 @@ fn no_ground_a_body_walks_to_from_its_ways_lies_outside_its_section() {
         handles.into_iter().map(|handle| handle.join().expect("a section walks")).collect()
     });
     let mut report = Vec::new();
-    for (points, (layout, claim)) in found.iter().zip(&landmass.layouts) {
+    for ((points, walked), (layout, claim)) in found.iter().zip(&landmass.layouts) {
+        // A walk that reached nothing would find nothing outside: every section's ways lead over 4 ha at the least.
+        assert!(*walked > 10_000, "{}: its ways walk to only {walked} points", layout.id);
         // Only at the claim's own edge: the section's cells are whole cells whose middles lie in the claim.
         let strayed: Vec<&Strayed> = points
             .iter()

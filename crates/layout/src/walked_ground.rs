@@ -34,6 +34,7 @@ pub(crate) fn walked_cells(
         [field.west + ((at % columns) as f64 + 0.5) * STEP_M, field.north + ((at / columns) as f64 + 0.5) * STEP_M]
     };
     let cell = |at: usize| field.index((at % columns) / per, (at / columns) / per);
+    let open: Vec<bool> = (0..field.columns * field.rows).map(open).collect();
     let slope = SLOPE;
     // A point's height, and whether a body walks there: its grade no steeper than a body walks up, read across it, and
     // the land there not the rock.
@@ -41,21 +42,22 @@ pub(crate) fn walked_cells(
     let mut ground = |at: usize| {
         *known[at].get_or_insert_with(|| {
             let [x, y] = point(at);
+            let rise = raised(x, y);
+            if rise > STEP {
+                return (height(x, y), false);
+            }
             let east = height(x + GRADE_M, y) - height(x - GRADE_M, y);
             let south = height(x, y + GRADE_M) - height(x, y - GRADE_M);
             let most = slope * 2.0 * GRADE_M;
-            let walked = east * east + south * south <= most * most && raised(x, y) <= STEP;
-            (height(x, y), walked)
+            (height(x, y), east * east + south * south <= most * most)
         })
     };
     let mut reached = vec![false; columns * rows];
     let mut stack = Vec::new();
-    // The floor's points where the floor meets the land beside it: a cell deep in the floor is floor through.
+    // The floor's points where the floor meets the land beside it; a cell deep in the floor is floor through, and never
+    // walked into again.
     let deep = CELL_M;
-    for at in 0..field.columns * field.rows {
-        if !open(at) {
-            continue;
-        }
+    for (at, _) in open.iter().enumerate().filter(|&(_, &open)| open) {
         let [x, y] = field.centre(at % field.columns, at / field.columns);
         let off = floor_distance(x, y);
         if off > deep {
@@ -65,11 +67,11 @@ pub(crate) fn walked_cells(
         for inner in 0..per * per {
             let sample = (row + inner / per) * columns + column + inner % per;
             let [x, y] = point(sample);
-            if off < -deep || floor_distance(x, y) <= 0.0 {
+            if off < -deep {
                 reached[sample] = true;
-                if off >= -deep {
-                    stack.push(sample);
-                }
+            } else if floor_distance(x, y) <= 0.0 {
+                reached[sample] = true;
+                stack.push(sample);
             }
         }
     }
@@ -83,7 +85,7 @@ pub(crate) fn walked_cells(
             (row + 1 < rows).then(|| at + columns),
         ];
         for next in next.into_iter().flatten() {
-            if reached[next] || !open(cell(next)) {
+            if reached[next] || !open[cell(next)] {
                 continue;
             }
             let (there, walked) = ground(next);
@@ -108,7 +110,7 @@ pub(crate) fn walked_cells(
             let beside = (row.saturating_sub(1)..(row + 2).min(rows)).any(|row| {
                 (column.saturating_sub(1)..(column + 2).min(columns)).any(|column| held[row * columns + column])
             });
-            held[at] || (beside && open(at))
+            held[at] || (beside && open[at])
         })
         .collect()
 }

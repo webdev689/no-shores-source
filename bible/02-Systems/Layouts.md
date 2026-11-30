@@ -311,8 +311,8 @@ from the sea, fresh water and the claim's edge), then:
     the land is walked from the floor on a grid of 2 m, over its heights as carved, onto ground no steeper than a body
     walks up (movement's slope, read half a metre either side) and up no steeper rise, never onto the rock the carving
     raises more than a step (the massif, reached only up its faces) nor the rock's top beside a rampart or a ledge,
-    and every cell holding ground so walked to is taken, with each cell beside it, and the middle of each cell walked
-    to is held as a walked point is, so the edge comes where walking ground ends: at a cliff's foot or its first step,
+    and every cell holding ground so walked to is taken, with each cell beside it, and the middle of each cell taken for
+    it is held as a walked point is, so the edge comes where walking ground ends: at a cliff's foot or its first step,
     or at the claim's edge (`walked_ground::walked_cells`; `crates/bake/tests/bounds_walked.rs` walks the first
     landmass's settled ground from its ways and finds none outside a ring but within 6 m of the claim's edge, or 20 m
     of the sea). Narrow gaps of rock between floors are closed
