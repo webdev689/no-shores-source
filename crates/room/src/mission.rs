@@ -246,8 +246,7 @@ impl Room {
                 // stands one in its run, so post numbers hold. Give posts lasting ids if a story ever does.
                 let standing = self.garrison.get(post).and_then(|found| found.standing.first());
                 if let Some(foe) = standing.copied().and_then(|id| self.foes.get_mut(&id)) {
-                    foe.fighter.health *= times;
-                    foe.fighter.health_max *= times;
+                    foe.grow(times);
                 }
                 mission.fights[nth].matched = company;
             }

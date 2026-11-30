@@ -83,7 +83,7 @@ test("the mission's tile bears the story's open book on the bronze of a place of
 });
 
 test("its press lands at the Downs' landing zone its file names as nearest the mouth", () => {
-  assert.deepEqual(missionLanding('mission-1', NODES), { node: 'saltgrass-downs', zone: 1 });
+  assert.deepEqual(missionLanding('mission-1', NODES), { node: 'saltgrass-downs', zone: 0 });
   assert.deepEqual(missionLanding('mission-1', [node('saltgrass-downs', 'patrol', 'The Downs')]), {
     node: 'saltgrass-downs',
     zone: undefined,
@@ -112,5 +112,5 @@ test("pressed on the island's screen, the tile lands at that zone of the Downs, 
     },
   });
   screen.act('mission-1');
-  assert.deepEqual(done, ['choose saltgrass-downs', 'land saltgrass-downs 1']);
+  assert.deepEqual(done, ['choose saltgrass-downs', 'land saltgrass-downs 0']);
 });

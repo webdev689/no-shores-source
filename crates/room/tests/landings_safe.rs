@@ -137,3 +137,16 @@ fn only_the_downs_node_lists_patrol_beacons_two_at_most_of_its_places() {
         }
     }
 }
+
+#[test]
+fn each_missions_tile_lands_at_its_zones_landing_zone_nearest_its_mouth_as_the_room_lays_it() {
+    let nodes = nodes();
+    for def in &gear::missions::missions().missions {
+        let node = nodes.iter().find(|node| node.id == def.node).expect("the mission's patrol zone bakes");
+        let room = patrol_room(node);
+        let mouth = room.place(&def.mouth).unwrap_or_else(|| panic!("{}: its mouth laid", def.id)).at;
+        let off = |at: [f64; 2]| libm::hypot(at[0] - mouth[0], at[1] - mouth[1]);
+        let nearest = node.landings.iter().min_by(|one, other| off(one.at).total_cmp(&off(other.at)));
+        assert_eq!(nearest.map(|landing| landing.name.as_str()), Some(def.landing.as_str()), "{}", def.id);
+    }
+}

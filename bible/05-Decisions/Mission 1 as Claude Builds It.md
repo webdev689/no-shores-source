@@ -101,7 +101,7 @@ Everything below is Claude's, and the owner may change any of it.
 |---|---|
 | When it stands | From the way down to Bailiff Hask's fall: while a goal of the story's task is at the cave mouth or in the run, so a company member who left the run finds the way back; not before the stranger's word, nor once his orders are taken |
 | Where | Saltmere's screen, first among the tiles, in the region holding the Saltgrass Downs, docked or ashore |
-| Its press | Lands at the Downs' landing zone nearest the cave mouth as the room lays it on the bake's ground, Shingle Landing, named in the mission's file; no map to choose on |
+| Its press | Lands at the Downs' landing zone nearest the cave mouth as the room lays it on the bake's ground, Hollow Coven (334 m off; Shingle Landing 953 m), named in the mission's file and checked against the bake in CI; no map to choose on |
 | Its picture | The story's emblem, as every place's tile bears its kind's ([[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]): a book lying open, its pages bowed down to the spine and written in lines, a ribbon marker laid across the right-hand page, and the story's light over it, as the Playlist's crest wears its gem; every story mission's tile the same |
 | The compass | From the sea or another land it points at that landing; on the Downs at the mouth (the room's mark, else the mouth among the zone's entrances), and at the mouth too for a post of the run from outside it |
 | The held map | At the helm it rings the Saltgrass Downs for every task of the mission, the run's included |

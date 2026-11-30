@@ -186,7 +186,7 @@ test('a keeper or materials are never sought in a zone locked to the player', ()
 });
 
 test("the story's mission is pointed at its mouth: from the sea at the Downs' landing nearest it, then the mouth", () => {
-  const landings = ['Hollow Coven', 'Shingle Landing'].map((name, nth) => ({
+  const landings = ['Shingle Landing', 'Hollow Coven'].map((name, nth) => ({
     name,
     at: [5000 + nth * 500, 0] as const,
     radius: 0,
