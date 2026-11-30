@@ -26,7 +26,6 @@ import { INSTANCE_FLOATS, ISLE_FLOATS, partColours, PARTS_FLOAT, type Pipelines,
 import { gridOf, type IsleGrid, type IslePlacement, type IsleShown } from './islePlan.ts';
 import { emberBox, isleLights } from './isleLights.ts';
 import { standIn } from '../standIns.ts';
-import { surfacesOf } from '../city/surfaces.ts';
 
 /** Where the eye is, world metres; the rest of a shot (yaw, pitch, field of view) is the scene's. */
 export interface IsleShot {
@@ -231,7 +230,7 @@ export class IslesView {
   /** `manifest` says where the kits' packs are published, `prefix` overrides it (a page's `?islePacks=`),
    *  `onLoaded` is told when a pack or a ground tile comes, so the page draws again, the modules of the roles `leaves`
    *  are not drawn: another drawer draws them, and `tilesOf` paints a climate's ground tiles (without it, the ground
-   *  is drawn in its plain colours); the modules wear `surfaces` (the props' own where none are handed in). */
+   *  is drawn in its plain colours); the modules wear `surfaces`. */
   constructor(
     gpu: Gpu,
     manifest: IsleManifest | null,
@@ -239,10 +238,10 @@ export class IslesView {
     onLoaded: () => void = () => {},
     leaves: ReadonlySet<string> = new Set(),
     tilesOf: TilesOf | null = null,
-    surfaces: Surfaces | null = null,
+    surfaces: Surfaces,
   ) {
     this.gpu = gpu;
-    this.surfaces = surfaces ?? surfacesOf(gpu);
+    this.surfaces = surfaces;
     this.paintTiles = tilesOf ?? (() => plainTiles(gpu));
     this.leaves = leaves;
     this.pipelines = pipelinesOf(gpu);
