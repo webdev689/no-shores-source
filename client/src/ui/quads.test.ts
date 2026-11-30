@@ -28,6 +28,9 @@ test('a quad lays its box, texels, colour, clip edges and tiling in order; an em
   list.add({ x: 0, y: 0, width: 4, height: 4 }, [1, 1, 1, 0]);
   assert.equal(list.count, 1);
   assert.deepEqual([...list.data], [1, 2, 3, 4, 5, 6, 7, 8, 1, 0, 0, 0.5, 0, 0, 10, 20, 2, 0, 0, 0]);
+  // A forge picture's moving dye rides its tiling's last value: 1 moving, 2 still.
+  list.add({ x: 0, y: 0, width: 4, height: 4 }, [1, 1, 1, 1], UNCLIPPED, { x: 0, y: 0, width: 4, height: 4 }, 0, 1);
+  assert.equal(list.data[QUAD_FLOATS * 2 - 1], 1);
 });
 
 test('the list grows past its first room and starts again empty each frame', () => {

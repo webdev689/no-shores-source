@@ -4,6 +4,7 @@ import type { Cards } from '../../player/cards.ts';
 import { type Dress, plainDress } from '../../player/dressing.ts';
 import type { Picture } from '../../player/picture.ts';
 import { displayNode, horseOf, unhorsed } from './appearanceDisplay.ts';
+import { STILL } from '../../forge/dyeMotion.ts';
 
 /** A forge that counts the pictures asked of it, each answered by `answer` (a picture by default). */
 function countingForge(answer: () => Promise<Picture | null> = () => Promise.resolve(null)) {
@@ -83,4 +84,26 @@ test('the display draws the figure alone, standing clear of its frame at the top
   const figure = drawn && typeof drawn === 'object' ? drawn.children?.[0] : null;
   const height = figure && typeof figure === 'object' ? Number(figure.height) : 0;
   assert.ok(height > 0 && height <= 450, `the figure stands within nine tenths of the display: ${height}`);
+});
+
+test("the display's figure carries the motions its picture is marked with, still where less motion is asked for", async () => {
+  const shown = async (moves: number | undefined, still: boolean, skin: number) => {
+    const picture: Picture = {
+      width: 2,
+      height: 2,
+      pixels: new Uint8ClampedArray(16).fill(255),
+      root: [1, 1],
+      ...(moves && { moves }),
+    };
+    const { forge } = countingForge(() => Promise.resolve(picture));
+    const dress = plainDress('human', skin);
+    displayNode(forge, dress, 300, 500, 0, still);
+    await new Promise((done) => setTimeout(done));
+    const drawn = displayNode(forge, dress, 300, 500, 0, still)?.children?.[0];
+    const figure = drawn && typeof drawn === 'object' ? drawn.children?.[0] : null;
+    return figure && typeof figure === 'object' ? figure.picture?.dye : 'none';
+  };
+  assert.equal(await shown(8, false, 0.11), 8, 'the embers alone, never every motion');
+  assert.equal(await shown(1, true, 0.12), 1 | STILL, 'still where less motion is asked for');
+  assert.equal(await shown(undefined, false, 0.13), undefined, 'a still dye carries none');
 });

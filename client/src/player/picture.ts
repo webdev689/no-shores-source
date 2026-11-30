@@ -17,6 +17,8 @@ export interface Picture {
   /** The palette it keeps to (a weapon's large picture): shrunk to its box, it is cut at half cover and snapped to it
    *  again, so what shows is the palette's colours, as the figure's are. */
   readonly snap?: (pixels: Uint8ClampedArray) => void;
+  /** The motions its texels are marked with (`marksOf`), for a page that moves them; none for a still picture. */
+  readonly moves?: number;
 }
 
 /** A loadout in both hands as one picture: the left hand's (a shield or a second weapon) at this share of its size,

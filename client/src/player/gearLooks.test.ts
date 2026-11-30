@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { Outfit } from '../forge/outfit.ts';
 import type { GearItem, GearState } from '../network/gearMessages.ts';
-import { type Wardrobe, plainDress } from './dressing.ts';
+import { type Wardrobe, layerRamps, plainDress } from './dressing.ts';
+import { motionOf } from '../forge/dyeMotion.ts';
 import { readFromRoom } from '../network/messages.ts';
 import { KINDS, MELEE, RANGED_SLOT, WORN, itemName, itemWords, statless, weaponLook } from './gear.ts';
 import { SOURCES } from './sourceLooks.ts';
@@ -213,6 +214,12 @@ test("a faction's cape is the formal cloak in its faction's dye, whatever its ra
     assert.deepEqual(cape(named, 2).garments, ['formal_cloak'], named);
     assert.equal(cape(named, 2).dyes['formal_cloak'], dye, named);
     assert.equal(cape(named, 4).dyes['formal_cloak'], dye, named);
+    // Its dye moves on it as on the armour: the cape's layers are marked with the dye's motion.
+    const looks = { bodies: {}, dye: ['formal_cloak_plated', 'formal_cloak_drape'] };
+    const table = { palette: [], clothing: {}, armour: {} };
+    const { moves } = layerRamps(['formal_cloak_plated', 'formal_cloak_drape'], cape(named, 2), looks, table);
+    assert.deepEqual(moves, { formal_cloak_plated: motionOf(dye), formal_cloak_drape: motionOf(dye) }, named);
+    assert.ok(motionOf(dye) > 0, named);
   }
 });
 

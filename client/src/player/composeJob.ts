@@ -18,6 +18,8 @@ export interface ComposeJob {
   readonly whole?: readonly string[] | undefined;
   /** The layers whose ramp lies on their marked trim alone: a faction's blade (`layerRamps`). */
   readonly trimmed?: readonly string[] | undefined;
+  /** The motion of each layer a moving dye lies on, whose texels the frame marks (`layerRamps`, `dyeMotion.ts`). */
+  readonly moves?: Readonly<Record<string, number>> | undefined;
   readonly glow: GlowLook;
   readonly alone?: readonly string[] | undefined;
 }
@@ -94,6 +96,7 @@ export async function composeCard(
     strip,
     cast ? SPARK : undefined,
     covers,
+    job.moves,
   );
   if (!composed) return null;
   if (glow && cast) recolourToGlow(composed.pixels, glow, composed.held);
