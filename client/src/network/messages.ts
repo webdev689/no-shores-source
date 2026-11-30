@@ -228,8 +228,8 @@ export interface FightEvent {
    *  say leaves them out. */
   readonly crit?: boolean;
   readonly element?: number;
-  /** The fighter an Atheric's chain blow came from (the foe a leap or burst came from, the player a bite came from),
-   *  on every event of that blow; 0 or left out for none. */
+  /** The fighter an Atheric's chain blow came from (the foe a leap or burst came from, the player a bite came from,
+   *  the foe a shot struck again), on every event of that blow; 0 or left out for none. */
   readonly from?: number;
   /** The room's word on a hit of the player's own the page foresaw: its flash, sound and hold played as it landed. */
   readonly felt?: boolean;

@@ -24,7 +24,8 @@ pub enum Source {
     LeftLying = 0,
     /// A drop still lying when its player left the place.
     LeftBehind = 1,
-    /// A first clear's Vestige, paid while the carried ten and the vault were full.
+    /// A first clear's Vestige, paid while the carried ten and the vault were full; or the Steward's Errata, with its
+    /// slot's nine and the vault full.
     Clear = 2,
     /// A Vestige in flotsam gathered while the carried ten were full.
     Flotsam = 3,

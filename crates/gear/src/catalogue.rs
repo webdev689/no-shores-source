@@ -378,9 +378,14 @@ impl Catalogue {
         if item.faction.as_deref().is_some_and(|key| !known(key)) {
             problems.push(format!("{id}: its faction is none the factions' file holds"));
         }
-        // A faction's or a Breach's own is said by its `faction` or `breach`, never written as its source.
-        if matches!(item.written_source, Source::Faction | Source::Breach) {
+        // A faction's or a Breach's own is said by its `faction` or `breach`, never written as its source; but the
+        // Steward's Atheric, which is no Breach piece's make, is written the Breach's, and it alone.
+        let steward = item.given == Some(Given::Steward);
+        if item.written_source == Source::Faction || (item.written_source == Source::Breach && !steward) {
             problems.push(format!("{id}: a faction's or a Breach's piece is said by its faction or breach"));
+        }
+        if steward && item.written_source != Source::Breach {
+            problems.push(format!("{id}: the Steward's Atheric is the Breach's"));
         }
         if item.kind == Kind::Cloak {
             if !item.layout.is_empty() || item.resource.is_some() || item.intrinsic.is_some() {

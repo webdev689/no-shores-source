@@ -211,3 +211,54 @@ fn a_hard_breach_vestige_opens_to_a_hard_piece_and_a_normal_one_to_a_normal() {
         assert_eq!(item.hard, hard && item.breach, "{item:?}");
     }
 }
+
+/// Whether the character holds Errata now.
+fn holds_errata(character: &Character) -> bool {
+    character.items.values().any(|(item, _)| item.named.as_deref() == Some("errata"))
+}
+
+#[test]
+fn errata_falls_from_the_hard_steward_alone_one_first_clear_in_ten_until_it_is_kept() {
+    let mut character = Character::starting();
+    let mut weeks = Vec::new();
+    for week in WEEK..WEEK + 200 {
+        let dice = Dice { seed: week, ..DICE };
+        for find in 0..LAST {
+            character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, find, &dice);
+        }
+        assert!(!holds_errata(&character), "only the Steward gives it");
+        character.breach_cleared(&DROWNED_VALE, Tier::Normal, week, LAST, &dice);
+        assert!(!holds_errata(&character), "never at Normal");
+        character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
+        if holds_errata(&character) {
+            weeks.push(week);
+            // Dismantled, it is still had once: the Compendium gives it back, and the Steward never again.
+            character.items.retain(|_, (item, _)| item.named.as_deref() != Some("errata"));
+            character.collected.insert("named:errata".to_owned());
+        }
+    }
+    assert_eq!(weeks.len(), 1, "kept once, never again: {weeks:?}");
+    let rolls = (0..2_000).filter(|seed| Dice { seed: *seed, ..DICE }.roll(Purpose::Breach, 10) < 0.1).count();
+    assert!((150..250).contains(&rolls), "about one Hard clear in ten: {rolls} in 2000");
+}
+
+#[test]
+fn errata_found_with_its_slot_and_the_vault_full_is_posted_and_kept_as_held() {
+    let week = (WEEK..WEEK + 200)
+        .find(|week| Dice { seed: *week, ..DICE }.roll(Purpose::Breach, 10) < 0.1)
+        .expect("a week it falls");
+    let mut character = Character::starting();
+    for _ in 0..crate::character::CARRIED_MOST {
+        character.stow(Item::new(0, crate::kinds::Kind::Pistolet, Rarity::Rare, 20, Slot::Ranged));
+    }
+    for _ in 0..crate::character::VAULT_MOST {
+        character.stow(Item::new(0, crate::kinds::Kind::Bow, Rarity::Rare, 20, Slot::Ranged));
+    }
+    let dice = Dice { seed: week, ..DICE };
+    character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
+    assert!(!holds_errata(&character));
+    let posted = character.mail.iter().filter_map(|letter| letter.item.as_ref());
+    assert_eq!(posted.filter(|item| item.named.as_deref() == Some("errata")).count(), 1, "in the mail");
+    character.breach_cleared(&DROWNED_VALE, Tier::Hard, week + 1, LAST, &Dice { seed: week, ..DICE });
+    assert_eq!(character.mail.iter().filter(|letter| letter.item.is_some()).count(), 1, "one in the mail is held");
+}

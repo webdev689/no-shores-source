@@ -218,3 +218,29 @@ fn a_hidden_chest_never_opens_through_a_post_between() {
     room.tick();
     assert_eq!(told(&mut room, EventKind::ChestOpened), 1, "in the open, beside it");
 }
+
+#[test]
+fn the_steward_at_hard_alone_gives_errata_now_and_then_once_kept_never_again() {
+    let errata = |room: &Room, player: PlayerId| {
+        let items = room.players[&player].character.items.values();
+        items.filter(|(item, _)| item.named.as_deref() == Some("errata")).count()
+    };
+    for (tier, kept) in [(Tier::Hard, 1), (Tier::Normal, 0)] {
+        let (mut room, players) = run(tier, 1);
+        assert!(room.own(players[0], "ada"));
+        for _ in 0..80 {
+            room.minute += gear::clock::WEEK_MINUTES;
+            won(&mut room, MENDING);
+            assert_eq!(errata(&room, players[0]), 0, "the Mending never gives it");
+            won(&mut room, STEWARD);
+            if errata(&room, players[0]) == kept {
+                break;
+            }
+        }
+        for _ in 0..20 {
+            room.minute += gear::clock::WEEK_MINUTES;
+            won(&mut room, STEWARD);
+        }
+        assert_eq!(errata(&room, players[0]), kept, "{tier:?}: once at Hard, never at Normal");
+    }
+}

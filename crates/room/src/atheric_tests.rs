@@ -93,11 +93,11 @@ fn landed(room: &mut Room, player: PlayerId, kind: BlowKind, foe: FighterId, ver
 }
 
 #[test]
-fn ten_atheric_weapons_each_have_an_intrinsic_and_an_own_node_of_their_own() {
+fn eleven_atheric_weapons_each_have_an_intrinsic_and_an_own_node_of_their_own() {
     let content = gear::catalogue::catalogue();
     let weapons: Vec<_> =
         content.items.iter().filter(|item| item.rarity == Rarity::Atheric && item.kind.weapon()).collect();
-    assert_eq!(weapons.len(), 10);
+    assert_eq!(weapons.len(), 11);
     for weapon in weapons {
         let intrinsic = weapon.intrinsic.as_deref().expect("an intrinsic");
         assert!(content.trait_fits(intrinsic, weapon.kind, Some(&weapon.id), false), "{intrinsic} is {}'s", weapon.id);
@@ -473,4 +473,58 @@ fn nothing_chains_from_a_chain_and_its_kill_pays_the_loadout() {
     assert!(slain.fighter.dead(), "the burst killed it");
     assert_eq!(slain.struck_by.get(&player).map(|struck| struck.1), Some(Slot::Ranged), "shared by the Ranged");
     assert_eq!(told(&room, How::Burst).len(), 1, "and burst no more");
+}
+
+#[test]
+fn every_hand_breaks_any_shield_as_its_own_element_with_errata_shots_alone() {
+    let blaze = Element::Blaze as u8;
+    let took = |named: &str, kind: BlowKind| {
+        let (mut room, player, foes) = room_with(named, false, &[0.0]);
+        room.foes.get_mut(&foes[0]).expect("in").shield = Some(gear::element::Shield::whole(Element::Volt, HEALTH));
+        let how = if matches!(kind, BlowKind::Shot(_)) { How::Shot } else { How::Swing };
+        room.settle(&Blow { element: blaze, ..blow(player, kind) }, how, foes[0], HIT, Some(Slot::Ranged));
+        let shielded = room.events.iter().find(|event| event.kind == EventKind::Shielded);
+        shielded.map_or(0.0, |event| event.amount)
+    };
+    let shot = BlowKind::Shot(Ranged::Pistolet);
+    assert!(close(took("errata", shot), 10.0 * gear::element::MATCHED), "Blaze on Volt, as Volt");
+    assert!(close(took("quarterdeck", shot), 10.0 * gear::element::MISMATCHED), "a plain pistolet's Blaze");
+    assert!(close(took("errata", SWING), 10.0 * gear::element::MISMATCHED), "a punch with Errata drawn");
+}
+
+#[test]
+fn strikethrough_strikes_every_third_shot_in_a_row_on_one_foe_again_in_full_in_cosmic() {
+    let shot = BlowKind::Shot(Ranged::Pistolet);
+    let (mut room, player, foes) = room_with("errata", true, &[0.0, 3.0]);
+    let again = |room: &Room| told(room, How::Again);
+    for _ in 0..2 {
+        landed(&mut room, player, shot, foes[0], HIT);
+    }
+    assert!(again(&room).is_empty(), "two in a row");
+    landed(&mut room, player, shot, foes[0], HIT);
+    assert_eq!(again(&room), vec![(foes[0], Some(foes[0]), Element::Cosmic as u8)], "the third");
+    assert!(close(taken(&room, foes[0]), 40.0), "in full: {}", taken(&room, foes[0]));
+    // A dodge, another foe, or a shot that strikes no one breaks the row.
+    landed(&mut room, player, shot, foes[0], HIT);
+    landed(&mut room, player, shot, foes[0], Verdict::Dodged { perfect: false });
+    landed(&mut room, player, shot, foes[0], HIT);
+    landed(&mut room, player, shot, foes[1], HIT);
+    landed(&mut room, player, shot, foes[0], HIT);
+    landed(&mut room, player, shot, foes[0], HIT);
+    let held = room.held(player, Slot::Ranged);
+    room.shots
+        .push((combat::shots::loose(player, Ranged::Pistolet, [0.0, 0.0, 1.0], std::f64::consts::PI, 0.0, 1.0), held));
+    room.fly_shots();
+    landed(&mut room, player, shot, foes[0], HIT);
+    assert_eq!(again(&room).len(), 1, "every row broken");
+    for _ in 0..2 {
+        landed(&mut room, player, shot, foes[0], HIT);
+    }
+    assert_eq!(again(&room).len(), 2, "three in a row strike again");
+
+    let (mut room, player, foes) = room_with("errata", false, &[0.0]);
+    for _ in 0..3 {
+        landed(&mut room, player, shot, foes[0], HIT);
+    }
+    assert!(told(&room, How::Again).is_empty(), "not without its node");
 }

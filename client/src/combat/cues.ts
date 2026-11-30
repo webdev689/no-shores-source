@@ -46,7 +46,17 @@ export const EVENT = {
   checkpoint: 36,
   fellBack: 37,
 } as const;
-export const HOW = { swing: 1, riposte: 2, counter: 3, shot: 6, spell: 7, leap: 8, burst: 9, bite: 10 } as const;
+export const HOW = {
+  swing: 1,
+  riposte: 2,
+  counter: 3,
+  shot: 6,
+  spell: 7,
+  leap: 8,
+  burst: 9,
+  bite: 10,
+  again: 11,
+} as const;
 
 /** The events a hit is felt by, its flash, sound and hold: the player's own hits `foreseen` as they landed, and every
  *  event the room `told` but its word on one of those, felt already. */
@@ -55,9 +65,10 @@ export const feltNow = (foreseen: readonly FightEvent[], told: readonly FightEve
   ...told.filter((event) => !event.felt),
 ];
 
-/** Whether a blow lands as a spell's does, no weapon's swing behind it: a spell, or an Atheric's leap or burst. */
+/** Whether a blow lands as a spell's does, no weapon's swing behind it: a spell, or an Atheric's leap, burst or shot
+ *  struck again. */
 export const landsAsSpell = (event: FightEvent): boolean =>
-  event.how === HOW.spell || event.how === HOW.leap || event.how === HOW.burst;
+  event.how === HOW.spell || event.how === HOW.leap || event.how === HOW.burst || event.how === HOW.again;
 
 /** The fighter a blow came from, which way it pushes its defender and throws its motes: a leap's or a burst's source
  *  foe, else its striker. */
@@ -83,7 +94,7 @@ export function blowLook(
 ): GlowLook {
   const carried = event.element === 1 || event.element === 2 || event.element === 3 ? event.element : 0;
   if (event.how === HOW.spell) return carried || (spellLook?.(event.striker) ?? 0);
-  if (event.how === HOW.leap || event.how === HOW.burst) return carried;
+  if (event.how === HOW.leap || event.how === HOW.burst || event.how === HOW.again) return carried;
   if (event.striker === player && own) return own;
   return carried;
 }
