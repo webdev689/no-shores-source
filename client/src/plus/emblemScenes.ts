@@ -363,7 +363,9 @@ export const SCENES: Readonly<Record<string, Scene>> = {
         return Far;
     }
     if (down >= 20) {
-      const tongue = hash(Math.floor(across / 2), 0, 14) * 3;
+      // Tongues of flame three cells wide, each peaked in its middle, of their own heights.
+      const tongue =
+        (1 + hash(Math.floor(across / 3), 0, 14) * 2.5) * (1 - Math.abs(((((across / 3) % 1) + 1) % 1) - 0.5) * 2);
       return down >= 23 - tongue && Math.abs(across) < 34 ? Fire : Haze;
     }
     return None;
@@ -383,9 +385,10 @@ export const SCENES: Readonly<Record<string, Scene>> = {
   // Lightless: a lightless deep, the dark falling away under a far cave mouth, a few motes drifting.
   abyss(across, down) {
     const roof = 4 + rise(across, -10, 40, 3) + rise(across, 22, 30, 4);
-    if (down < roof) return Near;
+    // The cave's rock, its edge caught by a last faint light, so it reads on the darkest ground.
+    if (down < roof) return down >= roof - 0.6 ? Lit : Near;
     const floor = 22 - rise(across, 6, 50, 5);
-    if (down > floor) return Near;
+    if (down > floor) return down <= floor + 0.6 ? Lit : Near;
     if (down > roof + 2 && down < floor - 2 && hash(Math.floor(across), Math.floor(down), 12) > 0.992) return Bright;
     return Math.abs(across - 6) < 6 && down > roof && down < floor ? Water : Far;
   },
@@ -482,7 +485,10 @@ export const SCENES: Readonly<Record<string, Scene>> = {
       return Math.floor(across / 3) % 2 === 0 ? Near : Far;
     // A dusk in the accent behind them, so the black reads against it.
     if (down >= 21) return Water;
-    return down > 3 && Math.abs(across - 4) < 30 - Math.max(0, 8 - down) * 3 && dither2(across, down) ? Lit : None;
+    const dusk = 1 - Math.abs(across - 4) / 30 - Math.max(0, 8 - down) * 0.12;
+    return down > 3 && dither2(across, down) && hash(Math.floor(across), Math.floor(down * 2), 15) < dusk * 1.6
+      ? Lit
+      : None;
   },
   // The Deep's seal: shafts of light falling into the fathoms, a whale's shape passing far below.
   fathoms(across, down) {

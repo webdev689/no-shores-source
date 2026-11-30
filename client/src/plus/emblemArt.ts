@@ -129,7 +129,7 @@ function marked(colour: Rgb, mark: Mark, shade: Rgb, lit: Rgb, inked: Rgb): Rgb 
     case Mark.Far:
       return mix(colour, shade, 0.3);
     case Mark.Near:
-      return mix(colour, shade, 0.55);
+      return mix(colour, shade, 0.45);
     case Mark.Water:
       return mix(colour, shade, 0.16);
     case Mark.Lit:
