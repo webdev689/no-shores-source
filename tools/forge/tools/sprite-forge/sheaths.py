@@ -210,19 +210,18 @@ def _dagger(metal, A):
 
 
 def _finish(f):
-    """A finish's suffix on a layer's name: none for the plain, `_gilded` for the gold, `_errata` for Errata's."""
+    """A finish's suffix on a layer's name: none for the plain, `_gilded` for the gold."""
     return '' if f == 'plain' else f'_{f}'
 
 
 def _guns(lay, A):
     """The guns worn (guns3p.py): each hand's Pistolet in its holster at the other hip, or the holster empty while it
-    is drawn; the Thunderlock slung on the back. Each in each finish, and Errata at the right hand's hip. Pieces as
-    `build` gives them."""
+    is drawn; the Thunderlock slung on the back. Each in each finish. Pieces as `build` gives them."""
     kinds = []
     for hand, hold in (('', 'holster'), ('_l', 'holster_r')):
         empty = lay(hold, guns3p.build_holster(f'scabbard_pistolet{hand}', A))
         by_layer, held = {f'scabbard_pistolet{hand}': empty}, None
-        for f in guns3p.FINISHES + (() if hand else ('errata',)):
+        for f in guns3p.FINISHES:
             name = f'sheath_pistolet{_finish(f)}{hand}'
             gun = lay(hold, guns3p.build_pistolet(f, name=name))
             by_layer[name] = lay(hold, guns3p.build_holster(f'{name}.holster', A)) + gun
@@ -325,7 +324,6 @@ def build(M, A, want=()):
 LEFT_LAYERS = (*(f'{s}_sword_l' for s in ('sheath', 'scabbard')),
                *(f'{s}_dagger_{m.lower()}_l' for m in daggers3p.METALS for s in ('sheath', 'scabbard')))
 GUN_LAYERS = (*(f'sheath_pistolet{_finish(f)}{h}' for h in ('', '_l') for f in guns3p.FINISHES),
-              'sheath_pistolet_errata',
               'scabbard_pistolet', 'scabbard_pistolet_l', *(f'sheath_thunderlock{_finish(f)}' for f in guns3p.FINISHES))
 BLUNT_LAYERS = (*(f'sheath_mace_{m.lower()}{h}' for m in blunts3p.METALS for h in ('', '_l')),
                 *(f'sheath_{k}_{m.lower()}' for m in blunts3p.METALS for k in ('warhammer', 'flail')))

@@ -9,9 +9,7 @@ over a brass pan, a brass side plate on the left set with a Dwemer cog round a t
 cog on the butt; a slim brass trigger guard, a brass grip cap and butt plate. The Pistolet is a heavy horse pistol of
 the same make: a dark steel barrel ringed in brass to a finned crown, a walnut stock that runs from a brass nose cap
 back over the lock and curves down into a grip raked well back to a clawed brass pommel, and the same lock. Each has a
-gilded twin, the Hourlock's and the Sunken Sovereign's gold leaf over dark rosewood (`FINISH`). Neither is dyed. The
-Pistolet has one more, Errata's: old Vale silver over dark rosewood, its enamel the Lattice's red crystal, and shards of
-that crystal grown along its barrel (`ERRATA_SHARDS`).
+gilded twin, the Hourlock's and the Sunken Sovereign's gold leaf over dark rosewood (`FINISH`). Neither is dyed.
 
 A gun's own frame is a held weapon's (gear.py): the right fist's grip at the origin, its muzzle up +Z. Its belly (the
 grip, the guard) hangs toward +X, its top (the cock) toward -X, and its right side, the lock's, is -Y. The parts are
@@ -27,29 +25,18 @@ PISTOL_UNIT = 1.25 / 69.99125109   # a Morrowind unit, a quarter larger, in metr
 # degrees each grip is raked back from square to the barrel: a rifle's pistol grip, and a flintlock pistol's, steeper
 RAKE = {'thunderlock': 14.0, 'pistolet': 22.0}
 # each finish's colours (sRGB): dark blued steel, brass, oiled walnut, the teal of Dwemer enamel; the gilded every
-# metal gold leaf over dark rosewood, the enamel a deep gold; Errata's metal the tarnished silver of the old Vale, its
-# brass a brighter silver, its enamel the Lattice's crystal red (client/src/city/crystal.ts `CRYSTAL.red`)
+# metal gold leaf over dark rosewood, the enamel a deep gold
 FINISH = {
     'plain': {'brass': (178, 128, 58), 'steel': (62, 66, 74), 'stock': (58, 34, 21), 'teal': (34, 96, 88),
               'flint': (110, 104, 96), 'bore': (16, 14, 12)},
     'gilded': {'brass': (220, 172, 70), 'steel': (206, 168, 84), 'stock': (46, 24, 18), 'teal': (130, 88, 28),
                'flint': (150, 128, 84), 'bore': (24, 18, 10)},
-    'errata': {'brass': (188, 190, 196), 'steel': (128, 132, 140), 'stock': (40, 24, 22), 'teal': (194, 52, 63),
-               'flint': (110, 104, 96), 'bore': (16, 14, 12)},
 }
-# the finishes every gun is made in; Errata's is the one Pistolet's alone, held in the right fist only
-FINISHES = ('plain', 'gilded')
+FINISHES = tuple(FINISH)
 KINDS = ('thunderlock', 'pistolet')
-# the layers held in the hand: each gun in each finish in the right fist, Errata, and the Pistolet in the left for a
-# pair
-HELD = tuple(f'{kind}{"" if f == "plain" else "_" + f}' for kind in KINDS for f in FINISHES) + ('pistolet_errata',)
+# the layers held in the hand: each gun in each finish in the right fist, and the Pistolet in the left for a pair
+HELD = tuple(f'{kind}{"" if f == "plain" else "_" + f}' for kind in KINDS for f in FINISHES)
 OFF = tuple(f'pistolet{"" if f == "plain" else "_" + f}_l' for f in FINISHES)
-# Errata's crystal along the Pistolet's barrel, as it is built: each shard (y along the barrel, its turn about the
-# bore in degrees from the top, toward the gun's right positive, its size in metres), clustered thickest at the breech
-# and thinning toward the muzzle as if the crystal had written itself up the barrel
-ERRATA_SHARDS = ((0.160, 0.0, 0.0050), (0.172, 35.0, 0.0042), (0.181, -30.0, 0.0044), (0.196, 10.0, 0.0038),
-                 (0.208, -40.0, 0.0032), (0.221, 25.0, 0.0030), (0.243, -10.0, 0.0026), (0.262, 30.0, 0.0020))
-ERRATA_GLOW = (0.95, 0.12, 0.15)   # the crystal's own light, the Lattice's red, where the others' gems glow teal
 # the Pistolet is built at a slim pistol's size and then made a heavy horse pistol: a fifth larger every way and
 # thicker still across (its own frame's X and Z, and its Y), about its grip's middle
 PISTOL_SCALE = (1.2, 1.3, 1.2)
@@ -468,10 +455,6 @@ LOOK = {'plain': {'brass': ((1.15, 1.0, 0.5), 0.65, 0.30, (1.0, 0.56, 0.10), 0.4
                   'stock': (1.0, 0.0, 1.00, (1.0, 0.70, 0.45), 0.08, 0.0012, 0.55)},
         'gilded': {'brass': (1.0, 0.5, 0.28, (1.0, 0.80, 0.42), 0.45, 0.0010, 0.35),
                    'steel': (1.0, 0.5, 0.30, (1.0, 0.78, 0.40), 0.40, 0.0010, 0.40),
-                   'stock': (1.0, 0.0, 1.00, (1.0, 0.65, 0.45), 0.08, 0.0012, 0.55)},
-        # Errata's silver a cold sky's, its old tarnish rougher than the gilded leaf
-        'errata': {'brass': (1.0, 0.7, 0.32, (0.80, 0.84, 0.92), 0.42, 0.0010, 0.38),
-                   'steel': (1.0, 0.6, 0.40, (0.74, 0.78, 0.88), 0.36, 0.0010, 0.35),
                    'stock': (1.0, 0.0, 1.00, (1.0, 0.65, 0.45), 0.08, 0.0012, 0.55)}}
 GRAIN = (0.5, 1.45)   # the walnut's grain, dark and light against its colour: figured, so it reads at a texel a cm
 GEM_COLOUR = (0.10, 0.95, 0.80)
@@ -569,10 +552,9 @@ def dress(own, finish):
                 node.inputs['Base Color'].default_value = (c[0] * k[0], c[1] * k[1], c[2] * k[2], 1.0)
                 node.inputs['Roughness'].default_value = rough
         _look(own[n], tint, sky, edge, cavity)
-    glow = ERRATA_GLOW if finish == 'errata' else GEM_COLOUR
     for node in own['teal'].node_tree.nodes:
         if node.type == 'BSDF_PRINCIPLED':
-            node.inputs['Emission Color'].default_value = (*glow, 1.0)
+            node.inputs['Emission Color'].default_value = (*GEM_COLOUR, 1.0)
             node.inputs['Emission Strength'].default_value = GEM_GLOW[0]
     return own
 
@@ -880,12 +862,6 @@ def build_pistolet(finish='plain', name='pistolet'):
     obs.append(_swept(f'{name}.guard', [(0.0, y, z) for y, z in guard], lambda t: (0.0032, 0.0012), M['brass']))
     obs.append(_swept(f'{name}.trigger', [(0.0, 0.0610, 0.0668), (0.0, 0.0600, 0.0595), (0.0, 0.0572, 0.0530),
                                           (0.0, 0.0528, 0.0498)], lambda t: (0.0010, 0.0017 - 0.0007 * t), M['steel']))
-    if finish == 'errata':
-        # each shard half sunk in the barrel's skin, so it reads grown out of the silver, not set on it
-        for k, (y, turn, r) in enumerate(ERRATA_SHARDS):
-            a = math.radians(turn)
-            out = 0.0105 + 0.4 * r
-            obs.append(_gem(f'{name}.shard{k}', (math.sin(a) * out, y, bz + math.cos(a) * out), r, M['teal']))
     return _scaled(obs, PISTOL_SCALE, PISTOL_SHIFT)
 
 
@@ -985,8 +961,7 @@ def held_layers(body, classify, Bare, Layer):
 def build(layer):
     """A held layer's gun (`HELD`, `OFF`): its kind in its finish, each part its own object named for the layer."""
     kind = 'thunderlock' if layer.startswith('thunderlock') else 'pistolet'
-    finish = next((f for f in ('gilded', 'errata') if f in layer), 'plain')
-    return BUILD[kind](finish, name=layer)
+    return BUILD[kind]('gilded' if 'gilded' in layer else 'plain', name=layer)
 
 
 def build_all():
