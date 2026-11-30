@@ -13,11 +13,9 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
-- #299 The Lattice's own armour and weapons, in third and first person; Daedric drops in the Abyss as Abyssal
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #306 A player's feedback, acted on: reach, quest points, bounds, the first lessons, sea speed, fires, guns, looks
-- #317 The armour shaders, one by one: where each dye comes from, and four that move
+- #315 The Lattice's art published: its armour and weapons worn, held and in first person on Breach gear
 
 ## Built
 
@@ -169,13 +167,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **A player's feedback (#306)**, on the owner's "Make the best and most detailed decisions"
-  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested
-  offline only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's
-  look window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused
-  through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot
-  step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside
-  gilt guns, the beasts' shades and the new hair colours in the storm. Left:
+- **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
+  unchecked)**, on the owner's "Make the best and most detailed decisions"
+  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
+  only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's look
+  window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused through a
+  wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot step, the
+  knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside gilt guns,
+  the beasts' shades and the new hair colours in the storm. Left:
   - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
     outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
     to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
@@ -195,6 +194,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     reloads; the palette's snap of the made colours is untested (the palette is on R2). `foot.ts` and `footEntries.ts`
     import each other, used only inside functions.
   - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
+  - From the saddle E gets the rider down a step aside first (#308), and the room judges the reach from there: in a
+    rare spot it may refuse what the saddle's prompt offered (unchecked whether any such spot exists).
   - Waiting on the player: where the invisible collision and the textures they meant are.
 - **The legend, the glass and the horse (#308, merged on the owner's yes; its deploys unchecked)**, tested offline
   only, reviewed once and then audited by four read-only reviewers at 745a582, each finding measured with a test that
@@ -452,21 +453,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
-- **The Lattice's armour and weapons** (#299,
-  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
-  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`), and audited ([[Auditing Forge Work]]: the
-  page is linked in #299), its fixes made and the owner's answers recorded. Left:
-  - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
-    the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
-    word ("Nothing is private"), once the owner says to start it after the audit. The mirror holds
-    `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
-    `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
-    back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
-    named yes.
+- **The Lattice's armour and weapons** (#299, #315,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): audited ([[Auditing Forge Work]]),
+  drawn whole on the public forge mirror, laid in from a cloud session (`tools/lattice/layin.py`, [[Lattice]], "The
+  full render") and staged; #315 publishes it, its merge the owner's yes. Left, each falling back in the game:
+  - First person: the Lattice's gauntlets on the hands (the plain glove shows), a pair's left-hand frames (the right
+    hand's, mirrored), and the crossbow's firing strip (`heldPictures.ts` `CROSSBOW_METALS`, steel shows): none drawn.
+  - The short sword is drawn but not published: no item wears it.
+  - The paper-doll and item pictures of the Lattice's armour pieces are not drawn; what the gear screens show for
+    them is unchecked.
   - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
-  - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
-    from the first-person frames is untraced, so `lattice` joins that list only with the publish.
-  - Merge needs the owner's yes; the Abyssal lines are read and kept.
+  - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.
