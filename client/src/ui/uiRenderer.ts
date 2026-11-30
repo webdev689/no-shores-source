@@ -1,5 +1,6 @@
 // The interface's renderer: its atlas of glyphs, tiles and pictures, and each frame's quads drawn in one pass over
 // whatever the frame drew before it, at the frame's end, on the canvas's own texture.
+import { DYE_WRAP_S } from '../dyeMotionWgsl.ts';
 import { BUFFER_USAGE, type Gpu, TEXTURE_USAGE } from '../gpu.ts';
 import { PERF, perfZone, timedEncoder } from '../perfMeter.ts';
 import { TONES } from '../plus/tones.ts';
@@ -198,7 +199,11 @@ export class UiRenderer {
         });
       }
       device.queue.writeBuffer(this.instances, 0, data);
-      device.queue.writeBuffer(this.view, 0, new Float32Array([width, height, 0, 0]));
+      device.queue.writeBuffer(
+        this.view,
+        0,
+        new Float32Array([width, height, (performance.now() / 1000) % DYE_WRAP_S, 0]),
+      );
       const encoder = timedEncoder(device);
       perfZone('interface');
       const pass = encoder.beginRenderPass({
@@ -241,7 +246,8 @@ export class UiRenderer {
     const texels = this.pictures.texels(picture, width, height);
     if (!texels) return;
     const [red, green, blue, alpha] = picture.tint ? colourOf(picture.tint) : [1, 1, 1, 1];
-    this.quads.add(box, [red, green, blue, alpha * fade], clip, texels, ((picture.turn ?? 0) * Math.PI) / 180);
+    const dye = picture.dye === 'moving' ? 1 : picture.dye === 'still' ? 2 : 0;
+    this.quads.add(box, [red, green, blue, alpha * fade], clip, texels, ((picture.turn ?? 0) * Math.PI) / 180, dye);
   }
 
   /** The measuring readout's lines in the top left corner, over everything, each with a hard shadow. */

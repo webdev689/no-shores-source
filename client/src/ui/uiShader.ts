@@ -1,10 +1,14 @@
 // The interface's one shader: each quad a rectangle in device pixels, clipped in the vertex stage, filled with its
 // colour, times the atlas's texel under it where it shows one: read by whole texels, never filtered, so a glyph's
 // cells and a frame's pixels stay sharp. A turned quad (its tiling's third value, radians clockwise) is turned about
-// its middle and clipped pixel by pixel instead. Out comes premultiplied colour, over the scene.
+// its middle and clipped pixel by pixel instead. A forge picture's moving dye (its tiling's fourth value) moves on the
+// view's clock as the scene's figures' does (`dyeMotionWgsl.ts`). Out comes premultiplied colour, over the scene.
+
+import { DYE_WGSL, dyeLookWgsl } from '../dyeMotionWgsl.ts';
 
 export const UI_SHADER = /* wgsl */ `
-struct View { size: vec2f, pad: vec2f }
+// The screen's size in device pixels, and the moving dyes' clock in seconds.
+struct View { size: vec2f, clock: f32, pad: f32 }
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(1) var atlas: texture_2d_array<f32>;
 
@@ -25,6 +29,9 @@ struct Out {
   @location(4) @interpolate(flat) tiling: vec4f,
   @location(5) @interpolate(flat) clip: vec4f,
 }
+
+${DYE_WGSL}
+${dyeLookWgsl('ui_dye', ', base: vec2i, layer: i32', (place) => `textureLoad(atlas, base + ${place}, layer, 0)`)}
 
 @vertex
 fn vertex_main(@builtin(vertex_index) corner: u32, quad: Quad) -> Out {
@@ -74,7 +81,20 @@ fn fragment_main(in: Out) -> @location(0) vec4f {
       // Stretched: the atlas rectangle laid over the whole box.
       within = min(floor(in.local * in.texels.zw / in.box.zw), in.texels.zw - 1.0);
     }
-    colour = colour * textureLoad(atlas, vec2i(in.texels.xy + within), i32(in.tiling.y), 0);
+    if (in.tiling.w > 0.5) {
+      // A forge picture's moving dye: moved, or its marks drawn whole where it is still.
+      let clock = select(view.clock, -1.0, in.tiling.w > 1.5);
+      var dyed = vec4f(0.0);
+      if (clock < 0.0) {
+        let texel = textureLoad(atlas, vec2i(in.texels.xy + within), i32(in.tiling.y), 0);
+        dyed = vec4f(texel.rgb, select(0.0, 1.0, texel.a >= 0.5));
+      } else {
+        dyed = ui_dye(vec2i(within), vec2i(in.texels.zw), clock, 15u, vec2i(in.texels.xy), i32(in.tiling.y));
+      }
+      colour = colour * vec4f(dyed.rgb, min(dyed.a, 1.0));
+    } else {
+      colour = colour * textureLoad(atlas, vec2i(in.texels.xy + within), i32(in.tiling.y), 0);
+    }
   }
   return vec4f(colour.rgb * colour.a, colour.a);
 }

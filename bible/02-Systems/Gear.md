@@ -776,6 +776,21 @@ is a horse's hide, kept as its horse ("Horses").
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
+- **Four dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
+  `lightning` (now and then a bolt in four jagged legs flickers across it, white with a pale halo, the rest a step
+  lighter while lit), Lamplighter Gold `sun` (its gold steps rise a step past their own and set four below, over six
+  seconds), Veiled Dusk `shadow` (smoke patches drift across it, four steps darker, dithered at their edge) and Drowned
+  Embers `embers` (sparks rise a dozen texels off it, drifting right, white-gold to red, and die). They move wherever
+  the dye lies: on the armour and garments it covers, on a faction's cape drawn in its faction's dye, on other players,
+  in first person on the gauntlets and boots, and on the Appearance screen's figure. A frame is composed once, as for
+  any dye; each texel the moving dye lies on keeps its motion and ramp step in its alpha (160 plus 16 a motion past
+  the first, plus the step, `markAlpha`), and the shader that draws the picture moves it: the scene's figures, the Test
+  Ground's, first person and the interface share one WGSL (`dyeMotionWgsl.ts`). Every motion keeps the pixel look:
+  whole texels, whole steps of the dye's own ramp (a spark the emblem's ember colours), on a stepped clock that wraps
+  every 240 seconds, the same for every figure. A card names the motions its picture is marked with (`marksOf`), so a
+  figure with no moving dye draws as plainly as ever; a spark past the outline takes no status, flash or smear. Every
+  other page's picture of a moving dye (the item pictures, the inspect window, the gear window's figure, the Appearance
+  tiles) is drawn still, and a still dye's frame is as it was.
 
 ## Horses
 
@@ -929,9 +944,9 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   the forge does not draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of
   every set by worth (leather to the Lattice's); a faction's straight to the ladder.
 - **The cloak** is a casual cloak, or a formal one from Rare up, in the rarity's dye; a faction's cape is the formal
-  cloak in its faction's rank-2 dye whatever its rarity, laid on its greys as any garment dye is. It hangs from the
-  neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a mace, a warhammer
-  or a flail is worn on the body ([[Maces, Warhammers and Flails Are Worn When Put Away]]).
+  cloak in its faction's dye whatever its rarity, laid on its greys as any garment dye is, and moving as the dye does.
+  It hangs from the neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a
+  mace, a warhammer or a flail is worn on the body ([[Maces, Warhammers and Flails Are Worn When Put Away]]).
 - **The hands** hold the loadout drawn in its look (`weaponLook`); a crossbow rests in the right hand
   ([[The Crossbow Rests in the Right Hand]]). A rolled Normal weapon is iron to level 10 and steel
   past it from any content, as Normal armour is clothes; a Magic or finer one is made in its content's metals: the
