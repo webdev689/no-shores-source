@@ -2,6 +2,7 @@ import { type GlowElement, recolourToGlow } from '../elementGlow.ts';
 import type { Strip } from '../forge/compose.ts';
 import { type CoverSteps, TRIM_ALPHA, coverSteps, coversOf, lightOf } from '../forge/coverLight.ts';
 import type { DyeTable, PaletteSnap, Rgb } from '../forge/dyes.ts';
+import { markAlpha } from '../forge/dyeMotion.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import type { WeaponKind } from './weaponMachine.ts';
 
@@ -173,7 +174,8 @@ export async function paintSet(
   const ramp = setRamp(source, set, bare, part);
   const covers = set !== null && ramp !== null && (ramp === source.own?.[part] || ramp === source.dye);
   const piece = `${part === 'hands' ? 'gauntlets' : 'boots'}_${set?.toLowerCase()}`;
-  return source.painter.paint(strip, ramp, covers ? await pieceCover(source, piece) : null);
+  const moves = covers && ramp === source.dye ? (source.moves ?? 0) : 0;
+  return source.painter.paint(strip, ramp, covers ? await pieceCover(source, piece) : null, null, moves);
 }
 
 /** The ramp an armour set's grey is laid on, worn on the `part`: a faction's own colour, else the dye worn's, else the
@@ -216,15 +218,17 @@ export class FramePainter {
   /** The strip's texels painted, clear below half alpha; `ramp` the metal's, or null to snap the greys as any colour.
    *  A ramp that covers the strip (a dye worn or a faction's colour) lies on every texel by its light, where
    *  `covers` lays it: its set's, as the figure's piece takes it. A faction's blade's `trim` lies on its marked
-   *  texels alone; a strip with none draws as it did. */
+   *  texels alone; a strip with none draws as it did. A ramp that `moves` (a motion, `dyeMotion.ts`) marks the texels
+   *  it lies on with its motion and step, for the view to move. */
   paint(
     strip: Strip,
     ramp: readonly Rgb[] | null,
     covers: CoverSteps | null = null,
     trim: Trim | null = null,
+    moves = 0,
   ): Uint8Array {
     const pixels = Uint8Array.from(strip.data);
-    const dyed: [number, Rgb | undefined][] = [];
+    const dyed: [number, Rgb | undefined, number][] = [];
     for (let texel = 0; texel < pixels.length; texel += 4) {
       const marked = !!trim && pixels[texel + 3] === TRIM_ALPHA;
       const drawn = (pixels[texel + 3] ?? 0) >= 128;
@@ -232,17 +236,17 @@ export class FramePainter {
       const grey = pixels[texel] === pixels[texel + 1] && pixels[texel + 1] === pixels[texel + 2];
       const light = () => lightOf(pixels.subarray(texel, texel + 3));
       if (marked) {
-        dyed.push([texel, trim.ramp[trim.steps[light()] ?? 0]]);
+        dyed.push([texel, trim.ramp[trim.steps[light()] ?? 0], 255]);
         pixels[texel + 3] = 0;
       } else if (drawn && ramp && (grey || covers)) {
-        const colour = covers ? ramp[covers[light()] ?? 0] : ramp[this.steps[pixels[texel] ?? 0] ?? 0];
-        dyed.push([texel, colour]);
+        const step = covers ? (covers[light()] ?? 0) : (this.steps[pixels[texel] ?? 0] ?? 0);
+        dyed.push([texel, ramp[step], moves ? markAlpha(moves, step) : 255]);
         pixels[texel + 3] = 0;
       }
     }
     this.snap.snap(pixels);
-    for (const [texel, colour] of dyed) {
-      pixels.set([...(colour ?? [0, 0, 0]), 255], texel);
+    for (const [texel, colour, alpha] of dyed) {
+      pixels.set([...(colour ?? [0, 0, 0]), alpha], texel);
     }
     return pixels;
   }
@@ -285,6 +289,8 @@ export interface FrameSource {
   readonly painter: FramePainter;
   /** The cosmetic dye worn, whose ramp every armour set's grey takes in place of its own, as the figure's do. */
   readonly dye?: readonly Rgb[] | null;
+  /** The dye worn's motion, 0 or none for a still one: its texels are marked to move (`dyeMotion.ts`). */
+  readonly moves?: number;
   /** A faction's own colour on what is its: the gauntlets, the boots, the bow or staff in the right hand and the
    *  shield in the left, each over the dye worn, as the figure's are. */
   readonly own?: Own;

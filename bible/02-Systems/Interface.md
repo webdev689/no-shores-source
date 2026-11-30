@@ -995,13 +995,14 @@ never while a press is held. Each press is an ask the room answers.
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
   go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
-  a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
-  head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
-  Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its
-  preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and the barding
-  tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back to the
-  button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
+  how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters' packages."); the worn one
+  of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and
+  the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows
+  and the head stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves,
+  a piece keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or
+  barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown.
+  Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at
+  1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
@@ -1759,7 +1760,9 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
   over Crew (hull red as health and at its height, sails bone, crew green as stamina, both at stamina's height), each as
   long as the vitals' health is laid for the view, stepping and doubling with the display, with no words inside; a
   reader hears each by its name and percentage. The hull's frame flashes blood at a quarter or less as health's does.
-  Under them an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
+  Under them the helm's step in the plate's dim words (Row back, Stop, Row forward, Sail 50% or Sail 100%), heard as
+  "Helm" ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
+  and an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
   place's name gives way to the plate.
 - **The ship's bar** (`combat/shipAbilityBar.ts`) holds the ship's abilities at the bottom left, where the Arts'
   bar stands on foot ([[Arts]], "The ability bar"): the same corner (28 px in, 22 up), the same rings (44 px, 66 at

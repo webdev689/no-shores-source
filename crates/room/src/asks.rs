@@ -367,6 +367,13 @@ impl Room {
         Dice { seed: self.seed, tick: self.clock ^ (self.rolls << 32), player }
     }
 
+    /// A player's dice for a roll set beside the room's others, taking no turn from them: the next roll's dice, read
+    /// only under a purpose no other roll uses (a dye found, `gear::dice::Purpose::CosmeticDrop`), so adding it moves
+    /// no roll the room already made.
+    pub(crate) fn dice_aside(&self, player: PlayerId) -> Dice {
+        Dice { seed: self.seed, tick: self.clock ^ ((self.rolls + 1) << 32), player }
+    }
+
     /// Draws the room's chances from seeds of the host's own, kept from the players: a room on the default seed rolls
     /// what anyone with its code could foresee. The loot's seed is never the one the foes and camps are drawn from,
     /// which a player could work back from what they see.

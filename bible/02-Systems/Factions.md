@@ -72,9 +72,12 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
 - **The houses at sea.** Each friendly ship of the traffic sails for one of the three, by its id, and flies that
   house's flag, the one its rank 2 gives a player's ship (`friendlyLook`, `fleetDress.ts`;
   [[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]], [[Game]], "At sea").
-- **What a rank earns.** Rank 1 keeps nothing new; rank 2 keeps its dye and its ship's canvas and flag
-  ([[Shipyard]]) (`earn_due`). From rank 3, every rank leaves a package, and one in ten holds the faction's emblem
-  until it is kept ([[The Emblems Are Gone Through One by One]]): collected at the counter, it gives a Vestige at the
+- **What a rank earns.** Rank 1 keeps nothing new; rank 2 keeps its ship's canvas and flag ([[Shipyard]]) and gives
+  one Legendary Vestige at the player's level, once ever, that opens Legendary always (`Vestige` `sure`), kept given
+  by the faction's key beside the keepers' gifts
+  (`give_rank_vestiges_due`, in `earn_due`; [[The Armour Shaders Are Gone Through One by One]]). From rank 3, every rank
+  leaves a package, one in ten holds the faction's emblem and one in forty its dye, each until it is kept
+  ([[The Emblems Are Gone Through One by One]]): collected at the counter, it gives a Vestige at the
   player's level for a slot of the dice's (Rare, or Legendary one time in two from level 18) and 2,500 Aurem, and is
   refused while ten Vestiges are carried. One in four also holds one of the faction's three unique pieces of
   furniture not yet found, in their list's order, and none once all three are ([[Decorating]], "Where a unique piece

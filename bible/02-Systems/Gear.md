@@ -47,7 +47,7 @@ code:
   - crates/room/src/perks.rs#PerkCounts
   - crates/room/src/power.rs#drawn
   - crates/room/src/power.rs#perk_on
-  - crates/gear/src/character.rs#has_drawn_trait
+  - crates/gear/src/character_traits.rs#has_drawn_trait
   - crates/gear/src/asks.rs#Ask
   - crates/gear/src/vestige.rs#dropped
   - crates/room/src/dungeon_room.rs#keep_cache
@@ -779,13 +779,41 @@ is a horse's hide, kept as its horse ("Horses").
 - **Kept and worn** as emblems are: a character keeps every dye and barding they have had and wears one of each. A
   new one keeps and wears the starts: Own Colours and Bare. One worn that is not kept, or of another kind, is the
   start again as the character is read.
-- **Where each comes from**: the start; a faction's second rank (its dye, [[Factions]]); a Breach's dye and barding,
-  each by chance at its last encounter's weekly clear, likelier at Hard ([[Breaches]]); and the Tailor (dyes) and the
-  Tack (horses and bardings), each showing four a day of those they sell, the same for everyone that day, for Aurem,
-  some from a level.
+- **Where each comes from** ([[The Armour Shaders Are Gone Through One by One]]): the start; the Tailor (seven dyes,
+  each from level 5) and the Tack (horses and bardings), each showing four a day of those they sell, the same for
+  everyone that day, for Aurem, some from a level; a Breach's dye at each tier and its barding, by chance at its last
+  encounter's weekly clear ([[Breaches]]); and dyes found in play, each roll once, until kept (`cosmetics.rs`):
+  Saltmere Sand one run in 20 of any dungeon as its cache first opens for the account, Brine White one run in 30 of
+  any Elite Dungeon (at Normal or Elite, the week's, the playlist) and Ink Black of any Abyss run (the week's, the
+  playlist), both by the room's content (`gear::Source`, `Room::find_run_dyes`), Storm Slate one public event won in
+  the Saltgrass Downs in 40, Pale Gold one foe felled there or in its six dungeons in 2,000 (a Miniboss or Boss in
+  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]). Each roll has a number of
+  its own (`Purpose::CosmeticDrop`); the cache's and the chest's are taken beside the room's other rolls
+  (`Room::dice_aside`), so none moves a roll the room made before.
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
+- **Four dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
+  `lightning` (now and then a bolt in six jagged legs flickers across it, a texel of white with a dim edge, the rest a
+  step lighter while lit), Lamplighter Gold `sun` (its gold steps rise a step past their own and set four below, over
+  six seconds), Veiled Dusk `shadow` (large smoke patches, near black and dithered at their edge, drift across it some
+  four texels a second) and Drowned Embers `embers` (sparks born over the upper body rise 28 texels off it and out to
+  the sides, white-gold to red, and die; its pictures are grown clear above and beside, `padForEmbers`, so they rise
+  past the outline uncut). They move wherever
+  the dye lies: on the armour and garments it covers, on a faction's cape drawn in its faction's dye, on other players,
+  in first person on the gauntlets and boots, and on the Appearance screen's figure. A frame is composed once, as for
+  any dye; each texel the moving dye lies on keeps its motion and ramp step in its alpha (160 plus 16 a motion past
+  the first, plus the step, `markAlpha`), and the shader that draws the picture moves it: the scene's figures, the Test
+  Ground's, first person and the interface share one WGSL (`dyeMotionWgsl.ts`). Every motion keeps the pixel look:
+  whole texels, whole steps of the dye's own ramp (a spark the emblem's ember colours), on a stepped clock that wraps
+  every 240 seconds, the same for every figure, each motion whole over the wrap. Each motion's timing is written once
+  (`DYE_FORMULAS`): the shader embeds it and the tests evaluate the same text. A card names the motions its picture is
+  marked with (`marksOf`), so a figure with no moving dye draws as plainly as ever, and the interface and first person
+  move only the motions a picture carries; a spark past the outline takes no status, flash or smear, and what reads a
+  figure's height or middle (its arrival and death, the Veiled shimmer, its contact shade, its weapon's glow) leaves an
+  embers card's pad out. A player who asks for less motion sees every moving dye still, as a still dye draws, in the
+  world, first person and the Appearance screen. Every other page's picture of a moving dye (the item pictures, the
+  inspect window, the gear window's figure, the Appearance tiles) is drawn still, and a still dye's frame is as it was.
 
 ## Horses
 
@@ -939,9 +967,9 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   the forge does not draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of
   every set by worth (leather to the Lattice's); a faction's straight to the ladder.
 - **The cloak** is a casual cloak, or a formal one from Rare up, in the rarity's dye; a faction's cape is the formal
-  cloak in its faction's rank-2 dye whatever its rarity, laid on its greys as any garment dye is. It hangs from the
-  neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a mace, a warhammer
-  or a flail is worn on the body ([[Maces, Warhammers and Flails Are Worn When Put Away]]).
+  cloak in its faction's dye whatever its rarity, laid on its greys as any garment dye is, and moving as the dye does.
+  It hangs from the neck down the back ([[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]). Put away, a
+  mace, a warhammer or a flail is worn on the body ([[Maces, Warhammers and Flails Are Worn When Put Away]]).
 - **The hands** hold the loadout drawn in its look (`weaponLook`); a crossbow rests in the right hand
   ([[The Crossbow Rests in the Right Hand]]). A rolled Normal weapon is iron to level 10 and steel
   past it from any content, as Normal armour is clothes; a Magic or finer one is made in its content's metals: the

@@ -81,20 +81,32 @@ fn the_last_encounter_pays_two_vestiges_and_the_tiers_emblem_once_ever_and_marks
 }
 
 #[test]
-fn the_dye_and_the_horse_come_by_chance_from_the_last_encounter_hards_likelier_and_each_once() {
+fn each_tiers_dye_and_the_horse_come_by_chance_from_the_last_encounter_the_dyes_alike_and_each_once() {
     let (normal, hard) = (rewards_chance(Tier::Normal), rewards_chance(Tier::Hard));
-    assert!(hard.0 > normal.0 && hard.1 > normal.1);
-    let mut kept = (0, 0);
+    assert!(hard.0 == normal.0 && hard.1 > normal.1, "the owner's \"the same\" for the dyes; Hard's horse likelier");
+    assert_eq!((DROWNED_VALE.dye(Tier::Normal), DROWNED_VALE.dye(Tier::Hard)), ("drowned-vale", "drowned-embers"));
+    let mut kept = [0; 3];
     let mut character = Character::starting();
     for week in WEEK..WEEK + 200 {
         let dice = Dice { seed: week, ..DICE };
-        let paid = character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
-        kept.0 += paid.cosmetics.iter().filter(|id| *id == "drowned-vale").count();
-        kept.1 += paid.cosmetics.iter().filter(|id| *id == "drowned").count();
+        let hard = character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
+        let normal = character.breach_cleared(&DROWNED_VALE, Tier::Normal, week, LAST, &dice);
+        for (at, id) in ["drowned-vale", "drowned-embers", "drowned"].iter().enumerate() {
+            kept[at] += hard.cosmetics.iter().chain(&normal.cosmetics).filter(|paid| paid == id).count();
+        }
     }
-    assert_eq!(kept, (1, 1), "each kept once, never paid again");
+    assert_eq!(kept, [1, 1, 1], "each kept once, never paid again");
     let rolls = (0..2_000).filter(|seed| Dice { seed: *seed, ..DICE }.roll(Purpose::Breach, 9) < hard.1).count();
     assert!((180..320).contains(&rolls), "the horse about one Hard clear in eight: {rolls} in 2000");
+}
+
+#[test]
+fn the_catalogue_names_each_breach_dye_at_its_tier() {
+    for tier in Tier::ALL {
+        let dye = crate::cosmetics::cosmetics().iter().find(|found| found.id == DROWNED_VALE.dye(tier)).expect("a dye");
+        let at = Some(tier.key().to_owned());
+        assert_eq!(dye.source, crate::emblems::Source::Breach { tier: at }, "{}", dye.id);
+    }
 }
 
 #[test]

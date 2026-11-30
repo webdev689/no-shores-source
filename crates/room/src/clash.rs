@@ -16,7 +16,7 @@ use naval::fight::{CAPTAIN, Fight, Vessel};
 use naval::night::{night_sight, runs_dark};
 use naval::ranks::PLAYERS;
 use naval::shots::ShipId;
-use sailing::ship::{SAILS_SET, Ship};
+use sailing::ship::{FULL_SAIL, Ship};
 
 /// A ship at sea at a point, on a heading, at a rung of its ladder, lying still: its hull is its captain's or the
 /// player's Sloop.
@@ -74,11 +74,11 @@ impl Clash {
     ) -> Clash {
         let waters = CoastWaters { coasts, swell: &swell };
         let mut fight = Fight::new(tithe.seed);
-        let captain = ship_at(tithe.x, tithe.y, tithe.heading, SAILS_SET);
+        let captain = ship_at(tithe.x, tithe.y, tithe.heading, FULL_SAIL);
         fight.enlist(CAPTAIN, captain, tithe.commission, tithe.seed, &waters, time);
         fight.raise(CAPTAIN, tithe.strength());
         let friend = Friendly { level: tithe.level, ..friend };
-        let ship = ship_at(friend.x, friend.y, friend.heading, SAILS_SET);
+        let ship = ship_at(friend.x, friend.y, friend.heading, FULL_SAIL);
         fight.enlist_in(CAPTAIN + 1, ship, (friendly_commission(), friend.hull), friend.seed, &waters, time);
         fight.raise(CAPTAIN + 1, friend.strength());
         Clash { fight, crews: vec![(CAPTAIN, tithe)], friends: vec![(CAPTAIN + 1, friend)], swell, wind }

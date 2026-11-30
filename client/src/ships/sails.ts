@@ -42,14 +42,16 @@ const TRIM_DEG_S = 100;
 const TRIM_FAST_DEG_S = 300;
 /** A sail this many degrees off the wind's way luffs: it flaps on a sine of the clock. */
 const LUFF_DEG = 150;
-/** A sail is set or furled over this many seconds. */
+/** A sail is set or furled over this many seconds; at half sail it stands this share of the way from furled to set. */
 const SET_S = 2;
+const HALF_SET = 0.5;
 
-/** What the sails answer to: the degrees from its bow to where the wind blows (to starboard positive), and whether
- *  its sails are set. The sea's one steady wind is always enough to fill them. */
+/** What the sails answer to: the degrees from its bow to where the wind blows (to starboard positive), whether its
+ *  sails are set, and whether only half set (half sail). The sea's one steady wind is always enough to fill them. */
 export interface SailWind {
   readonly offDeg: number;
   readonly set: boolean;
+  readonly half?: boolean;
   /** Its way through the water (m/s), which leaves its wreckage astern of it. */
   readonly way?: number;
 }
@@ -173,7 +175,7 @@ interface Rigged {
 /** A ship's sails: stepped by the wind, and their canvas where it stands now. */
 export class SailRig {
   readonly sails: readonly Rigged[];
-  /** 1 with its sails set, 0 furled, between while they are set or furled. */
+  /** 1 with its sails set, 0 furled, `HALF_SET` at half sail, between while they are set or furled. */
   private setShare = 0;
   /** The wind's way off its bow and the clock at its last step, which its flag streams by. */
   offDeg = 0;
@@ -216,7 +218,7 @@ export class SailRig {
   private stepped(seconds: number, wind: SailWind, time: number): void {
     [this.offDeg, this.time] = [wind.offDeg, time];
     this.harm.step(seconds, wind.way ?? 0, time);
-    this.setShare = toward(this.setShare, wind.set ? 1 : 0, seconds / SET_S);
+    this.setShare = toward(this.setShare, wind.set ? (wind.half ? HALF_SET : 1) : 0, seconds / SET_S);
     this.sails.forEach((sail, index) => {
       const { kind } = sail.corners;
       const gaff = kind === 'gaff';

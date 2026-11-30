@@ -1,6 +1,7 @@
 // The city's plain colours in WGSL (cityShaders.ts holds the rest): gold, iron, bone, every cloth and still water,
 // each painted in the shader on the texels a picture would have, and the sampled picture's colour for every other
 // layer. It reads the city's view, its noise and its plain surfaces, which the shaders it is put in declare.
+import { CLOTH_STEP_WGSL } from '../dyeMotionWgsl.ts';
 import { CLOTH_COLOURS, COLOUR_LAYERS } from './pictures.ts';
 import type { ClothMaterial } from './plan.ts';
 import { type SurfaceName, surfaceLayer } from '../textures/surfaceList.ts';
@@ -20,14 +21,22 @@ export const PLAIN_SURFACES: Readonly<Record<'gold' | 'iron' | 'bone' | ClothMat
 /** A plain colour's surface at its uv (surfaces.ts `plain_surface`). */
 const wears = (plain: keyof typeof PLAIN_SURFACES): string => `plain_surface(${surfaceLayer(PLAIN_SURFACES[plain])}u)`;
 
-/** Each cloth's case of `colour_of`: its dye under the weave. */
-const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
+/** Each cloth's case of `colour_of`: its dye under the weave. The Lamplighters' follows Lamplighter Gold as the
+ *  armour wears it: the weave's light laid across the dye's ramp (cityShaders.ts' `LAMPLIGHT_CLOTH`), its brightest
+ *  threads gold and the rest black. */
+export const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
+  .filter(([cloth]) => cloth !== 'lamplighter_gold')
   .map(([cloth, colour]) => {
     const layer = COLOUR_LAYERS[cloth as ClothMaterial];
     const dye = `vec3f(${colour.map((channel) => channel.toFixed(3)).join(', ')})`;
     return `    case ${layer}u: { return ${dye} * weave_of(texel, threads, fade) * ${wears(cloth as ClothMaterial)}; }`;
   })
-  .join('\n');
+  .join('\n').concat(`
+    case ${COLOUR_LAYERS.lamplighter_gold}u: {
+      // Far off, where the threads are finer than a pixel, the weave's mean light: the cloth stays dark, never gold.
+      let light = mix(0.95, weave_of(texel, threads, fade), fade);
+      return LAMPLIGHT_CLOTH[u32(${CLOTH_STEP_WGSL})];
+    }`);
 
 export const PLAIN_COLOUR_WGSL = /* wgsl */ `
 // Cloth's weave over its dye: its threads crossing, a thread here and there thicker, the dye taken unevenly.

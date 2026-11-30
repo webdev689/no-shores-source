@@ -29,6 +29,21 @@ fn each_dungeons_room_gives_from_its_own_content() {
 }
 
 #[test]
+fn a_patrols_dungeons_foes_drop_their_zones_dyes_as_its_own_do_and_no_other_dungeons() {
+    // The owner, asked whether foes inside the Saltgrass Downs' six dungeons count for Pale Gold: "Its dungeons too".
+    let patrol = |number| RunOf::Patrol { patrol: "saltgrass-downs".into(), number };
+    let run = |of: RunOf| Room::dungeon_run(&of, Difficulty::Normal, FRIDAY_NINE).expect("a run");
+    assert_eq!(run(patrol(1)).felled_zone(), Some("saltgrass-downs"), "a run of the Downs' dungeon");
+    let shared = Room::dungeon("saltgrass-downs", 0, None).expect("shared");
+    assert_eq!(shared.felled_zone(), Some("saltgrass-downs"), "the Downs' dungeon's shared room");
+    assert_eq!(
+        run(RunOf::Elite { place: "krakens-grotto".into() }).felled_zone(),
+        None,
+        "an Elite Dungeon is no zone's"
+    );
+}
+
+#[test]
 fn an_elite_dungeons_clear_lays_its_vestiges_and_items_from_its_content() {
     let mut paid = (0, 0);
     for place in ["krakens-grotto", "pearl-tomb", "cinder-deep", "hollow-crypt", "barrow-halls", "coral-halls"] {
@@ -67,4 +82,29 @@ fn an_elite_dungeons_clear_lays_its_vestiges_and_items_from_its_content() {
         paid = (paid.0 + lying.len(), paid.1 + rolled.len());
     }
     assert!(paid.0 > 0 && paid.1 > 0, "the clears laid Vestiges and items: {paid:?}");
+}
+
+#[test]
+fn a_runs_cache_finds_its_contents_dyes_by_the_rooms_own_rolls() {
+    use std::collections::BTreeSet;
+    let dyes = |ids: &[&str]| ids.iter().map(|id| (*id).to_owned()).collect::<BTreeSet<String>>();
+    // Across the room's seeds, each run's cache finds its own content's dyes and no other's.
+    let found = |of: RunOf, tier| {
+        let mut room = Room::dungeon_run(&of, tier, FRIDAY_NINE).expect("a run");
+        let player: PlayerId = room.join().expect("a room with space");
+        let mut found = BTreeSet::new();
+        for seed in 0..400 {
+            room.seed = seed;
+            room.players.get_mut(&player).expect("joined").character = gear::Character::starting();
+            found.extend(room.find_run_dyes(player));
+        }
+        found
+    };
+    let patrol = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 1 };
+    assert_eq!(found(patrol, Difficulty::Normal), dyes(&["saltmere_sand"]), "a patrol's dungeon");
+    let elite = |place: &str| RunOf::Elite { place: place.into() };
+    let at_normal = found(elite("krakens-grotto"), Difficulty::Normal);
+    assert_eq!(at_normal, dyes(&["brine_white", "saltmere_sand"]), "an Elite Dungeon at Normal");
+    let week = found(elite("saltworm-warrens"), Difficulty::Abyss);
+    assert_eq!(week, dyes(&["ink_black", "saltmere_sand"]), "the week's Abyss Dungeon");
 }

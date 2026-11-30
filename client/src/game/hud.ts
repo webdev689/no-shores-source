@@ -185,8 +185,9 @@ export class Hud {
 
   /** Shows the sea fight's readout, or hides it for none. */
   seaFight(model: SeaFightModel | null): void {
-    // shortcut: a view too narrow for the bars beside the compass (under 908 px) runs them under it; stand the
-    // compass under them, as on foot, if the sea is played that narrow.
+    // shortcut: a view too narrow for the bars beside the compass (under 908 px) runs them under it, and the helm's
+    // step and fire chip under them into the card; stand the compass under them, as on foot, if the sea is played that
+    // narrow.
     this.fightModel = model;
     this.fight.update(model, now());
     // The ships' plates keep under the card, as under the compass.

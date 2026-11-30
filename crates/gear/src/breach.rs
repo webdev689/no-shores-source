@@ -116,8 +116,9 @@ pub struct Breach {
     pub area: &'static str,
     pub encounters: &'static [Encounter],
     pub chests: &'static [&'static str],
-    /// Its dye and its horse's barding; its emblems are the catalogue's (`EmblemSource::Breach`).
-    pub dye: &'static str,
+    /// Its dyes, Normal's and Hard's, and its horse's barding; its emblems are the catalogue's
+    /// (`EmblemSource::Breach`).
+    pub dyes: [&'static str; 2],
     pub horse: &'static str,
 }
 
@@ -136,9 +137,20 @@ pub const DROWNED_VALE: Breach = Breach {
         Encounter { key: "steward", name: "The Steward", outside: false },
     ],
     chests: &["descent", "page", "heart", "stair"],
-    dye: "drowned-vale",
+    dyes: ["drowned-vale", "drowned-embers"],
     horse: "drowned",
 };
+
+impl Breach {
+    /// Its dye at a tier: Drowned Vale's at Normal, Drowned Embers' at Hard.
+    #[must_use]
+    pub const fn dye(&self, tier: Tier) -> &'static str {
+        match tier {
+            Tier::Normal => self.dyes[0],
+            Tier::Hard => self.dyes[1],
+        }
+    }
+}
 
 /// Every Breach, in the order the wire numbers them.
 pub const BREACHES: [Breach; 1] = [DROWNED_VALE];
@@ -258,10 +270,11 @@ impl Character {
             paid.vestiges.push(vestige.from(Source::Breach).at_tier(tier));
         }
         if find == last {
-            let (dye, horse) = rewards_chance(tier);
-            if dice.roll(Purpose::Breach, 8) < dye && !self.keeps_cosmetic(breach.dye) {
-                self.keep_cosmetic(breach.dye);
-                paid.cosmetics.push(breach.dye.to_owned());
+            let (chance, horse) = rewards_chance(tier);
+            let dye = breach.dye(tier);
+            if dice.roll(Purpose::Breach, 8) < chance && !self.keeps_cosmetic(dye) {
+                self.keep_cosmetic(dye);
+                paid.cosmetics.push(dye.to_owned());
             }
             if dice.roll(Purpose::Breach, 9) < horse && !self.keeps_cosmetic(breach.horse) {
                 self.keep_cosmetic(breach.horse);
@@ -282,12 +295,13 @@ pub fn find_key(breach: &Breach, find: usize) -> Option<&'static str> {
     }
 }
 
-/// The chance at the last encounter's first clear in a week of the dye and of the horse: Hard's better.
+/// The chance at the last encounter's first clear in a week of the tier's dye (the same at both) and of the horse
+/// (Hard's better).
 #[must_use]
 pub const fn rewards_chance(tier: Tier) -> (f64, f64) {
     match tier {
         Tier::Normal => (0.2, 0.05),
-        Tier::Hard => (1.0 / 3.0, 0.125),
+        Tier::Hard => (0.2, 0.125),
     }
 }
 

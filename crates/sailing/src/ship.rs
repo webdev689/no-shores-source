@@ -12,7 +12,8 @@ use std::f64::consts::TAU;
 
 /// A ship: its middle (metres east and south), its heading (radians clockwise from north, in [0, 2π)), its way ahead
 /// and to starboard (m/s, its own frame), its swing (degrees a second, to starboard), the share of its way its canvas
-/// made (m/s), and its helm's rung: -1 oars astern, 0 at rest, 1 oars ahead, 2 sails set.
+/// made (m/s), and its helm's rung: -1 rowing back, 0 stopped (its oars at rest), 1 rowing forward, 2 half sail, 3
+/// full sail.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Ship {
     pub x: f64,
@@ -33,8 +34,12 @@ pub struct Helm {
     pub climb: i8,
 }
 
-/// The rung its sails are set at.
-pub const SAILS_SET: i8 = 2;
+/// The rung it rows forward at, and the rungs its sails are set at: half, then full.
+pub const ROW_FORWARD: i8 = 1;
+pub const HALF_SAIL: i8 = 2;
+pub const FULL_SAIL: i8 = 3;
+/// The share of its full sail's way its half sail asks.
+pub const HALF_SAIL_WAY: f64 = 0.5;
 
 /// The shares of the way its sails and its oars may ask that its hurts leave it (naval combat's: canvas shot away),
 /// and of the turn its helm asks that its trim gives it; whole for a sound ship.
@@ -94,11 +99,23 @@ struct Asked {
     turn_accel: f64,
 }
 
-fn under_sail(helm: &Helm, hull: &Hull, way: f64, forward: [f64; 2], wind: [f64; 2]) -> Asked {
+/// The most its rudder swings it at `rung` and `way` m/s (degrees a second): on its oars their swing; under full sail
+/// its steerage; under half sail halfway from that to its oars' swing, so it always comes round tighter than at full.
+#[must_use]
+pub fn swing_at(rung: i8, way: f64, gain: f64) -> f64 {
+    match rung {
+        FULL_SAIL => steerage(way / gain),
+        HALF_SAIL => (steerage(way / gain) + HANDLING.turn_speed_oar) / 2.0,
+        _ => HANDLING.turn_speed_oar,
+    }
+}
+
+fn under_sail(helm: &Helm, hull: &Hull, rung: i8, way: f64, forward: [f64; 2], wind: [f64; 2]) -> Asked {
     let blowing = sea_wind(length(wind[0], wind[1]));
-    let drive = canvas_drive(hull) * point_of_sail(off_run_deg(forward, wind)) * blowing * PACE;
+    let set = if rung == HALF_SAIL { HALF_SAIL_WAY } else { 1.0 };
+    let drive = canvas_drive(hull) * point_of_sail(off_run_deg(forward, wind)) * blowing * PACE * set;
     Asked {
-        turn: helm.steer * steerage(way / hull.gain),
+        turn: helm.steer * swing_at(rung, way, hull.gain),
         way: [drive * HANDLING.move_speed_sail, 0.0],
         accel: HANDLING.move_accel_sail * blowing * SAIL_ACCEL * hull.gain,
         turn_accel: HANDLING.turn_accel_sail * TURN_ACCEL_SAIL,
@@ -149,13 +166,13 @@ pub fn step_pulled(
     seconds: f64,
     pull: Pull,
 ) -> Ship {
-    let top = if hull.sails.is_empty() { 1 } else { SAILS_SET };
+    let top = if hull.sails.is_empty() { 1 } else { FULL_SAIL };
     let rung = ship.rung.saturating_add(helm.climb).clamp(-1, top);
     let was = length(ship.ahead, ship.abeam);
     let (forward, starboard) = frame(ship.heading);
     let sail_way = ship.sail_way.min(was);
-    let (asked, share) = if rung == SAILS_SET {
-        (under_sail(helm, hull, was, forward, wind), pull.sail)
+    let (asked, share) = if rung >= HALF_SAIL {
+        (under_sail(helm, hull, rung, was, forward, wind), pull.sail)
     } else {
         (under_oars(helm, hull, rung, was, sail_way), pull.oars)
     };
@@ -165,7 +182,7 @@ pub fn step_pulled(
     let way = length(ahead, abeam);
     let sail_way = if way < was {
         sail_way * (way / was)
-    } else if rung == SAILS_SET {
+    } else if rung >= HALF_SAIL {
         sail_way + (way - was)
     } else {
         sail_way

@@ -6,7 +6,7 @@ import type { InputFrame } from '../../player/input.ts';
 import type { FightSource } from '../../editor/fighting.ts';
 import type { SeaFightModel } from '../../plus/seaFight.ts';
 import type { MarkDrawer } from '../../editor/naval.ts';
-import { SAILS_RUNG } from '../../editor/sailing.ts';
+import { FULL_SAIL_RUNG, sailsAt } from '../../editor/sailing.ts';
 import type { CaptainAt, FightCaptain, FightEvent, FightVessel, FightView, ShipState } from '../../rules/fightRules.ts';
 import type { Swell } from '../../rules/landRules.ts';
 import { CITY_LAMPS, type LampPlace } from '../../sky/lamps.ts';
@@ -177,7 +177,7 @@ export class StoryFight {
     // The rules take a heading in [0, 2π) alone; the sea's may have turned past either end.
     const heading = ((ship.heading % TURN) + TURN) % TURN;
     const way = Math.max(0, ship.way ?? 0);
-    const rung = way > 0 ? SAILS_RUNG : 0;
+    const rung = way > 0 ? FULL_SAIL_RUNG : 0;
     const floats = new Float64Array([ship.x, ship.y, heading < TURN ? heading : 0, way, 0, 0, way, rung]);
     const first = await land.fightBegin(floats, STORY_SEED, now, ambushersAt(ship, ambushers));
     const heard: FightEvent[] = [];
@@ -236,7 +236,7 @@ export class StoryFight {
     const windBearing = input.swell?.bearing ?? 0;
     const drawn = (vessel: FightVessel | FightCaptain, hull: 'own' | 'captain', rig: SailRig) => {
       const [x = 0, y = 0, heading = 0, , , , , rung = 0] = vessel.ship;
-      rig.step(input.seconds, { offDeg: windOff(heading, windBearing), set: rung === SAILS_RUNG }, input.time);
+      rig.step(input.seconds, { offDeg: windOff(heading, windBearing), ...sailsAt(rung) }, input.time);
       const swell = this.onSwell(input, hull, { x, y, heading }, scale);
       // Its hurts and its going down settle, trim and list it as the rules have it, on the swell drawn here: the
       // rules' own pose rides a swell of theirs, so taking it as it goes down would jump it.

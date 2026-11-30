@@ -8,8 +8,14 @@ import type { Orbit } from './orbit.ts';
 
 /** Its deck and a little over, metres above its waterline: where the camera looks at it. */
 const LOOK_AT_M = 4.5;
-/** The helm's rung with its sails set (crates/sailing/src/ship.rs). */
-export const SAILS_RUNG = 2;
+/** The helm's rungs its sails are set at, half then full (crates/sailing/src/ship.rs). */
+const HALF_SAIL_RUNG = 2;
+export const FULL_SAIL_RUNG = 3;
+/** How its sails stand at `rung`, as its rig draws them: set from half sail up, hauled half up at half sail. */
+export const sailsAt = (rung: number): { readonly set: boolean; readonly half: boolean } => ({
+  set: rung >= HALF_SAIL_RUNG,
+  half: rung === HALF_SAIL_RUNG,
+});
 /** How far it runs between stirrings of the water at its bow and quarters, metres. */
 const WAKE_STEP_M = 0.5;
 
@@ -89,11 +95,11 @@ export class Afloat {
   /** What the panel says of it: its rung, its way, and the ground if it has taken it. */
   describe(): string {
     const rung = RUNG_WORDS[this.ship[7] ?? 0] ?? '';
-    return `${rung} ${this.way().toFixed(1)} m/s${this.pose.aground ? ', aground' : ''}`;
+    return `${rung}, ${this.way().toFixed(1)} m/s${this.pose.aground ? ', aground' : ''}`;
   }
 
-  /** Whether its sails are set: the helm's top rung. */
-  get sailsSet(): boolean {
-    return this.ship[7] === SAILS_RUNG;
+  /** How its sails stand at its rung. */
+  get sails(): ReturnType<typeof sailsAt> {
+    return sailsAt(this.ship[7] ?? 0);
   }
 }

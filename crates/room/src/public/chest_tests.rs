@@ -234,3 +234,17 @@ fn a_won_events_chest_now_and_then_gives_a_public_events_piece_of_furniture_not_
     assert_eq!(found, ["fissure-crystals"], "the public events' first");
     assert!(room.players[&player].gear_changed, "the gear sent again");
 }
+
+#[test]
+fn an_event_won_in_the_saltgrass_downs_finds_storm_slate_by_the_rooms_own_rolls() {
+    let (mut room, players) = room_at(0, 1);
+    let mut kept = std::collections::BTreeSet::new();
+    for seed in 0..400 {
+        room.seed = seed;
+        room.players.get_mut(&players[0]).expect("joined").character = gear::Character::starting();
+        room.lay_chest(players[0], (1, ZONE), FISSURE_AT, 5);
+        kept.extend(room.players[&players[0]].character.cosmetics.kept.iter().cloned());
+    }
+    assert!(kept.contains("storm_slate"), "an event won in the Downs: {kept:?}");
+    assert!(kept.iter().all(|id| ["storm_slate", "own_colours", "bare"].contains(&id.as_str())), "{kept:?}");
+}
