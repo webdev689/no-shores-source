@@ -19,8 +19,10 @@ import {
   struckCue,
   swingCue,
   VOICES,
+  voiceOf,
   voiceCue,
 } from './worldCues.ts';
+import { BEASTS } from './beasts.ts';
 
 /** Arms codes as the combat crate packs them: the melee class, the shooting weapon a byte up, the left hand two. */
 const arms = (melee: number, ranged = 0, offHand = 0) => melee | (ranged << 8) | (offHand << 16);
@@ -228,8 +230,10 @@ test('every cue the world can play is one the Freesound list searches for', () =
         for (const striker of [arms(SWORD), arms(MACE), arms(FISTS, BOW), arms(FISTS, PISTOLET)])
           cuesOf({ kind, how, crit: true }, striker, arms(SWORD, 0, SHIELD), look).forEach(add);
   cuesOf({ kind: EVENT.blocked }).forEach(add);
-  for (const voice of Object.values(VOICES))
-    for (const moment of ['alert', 'attack', 'hurt', 'death'] as const) add(voiceCue(voice, moment, () => true));
+  const animals = Object.keys(BEASTS).map((type) => voiceOf(Number(type), 4));
+  for (const voice of [...Object.values(VOICES), ...animals])
+    if (voice)
+      for (const moment of ['alert', 'attack', 'hurt', 'death'] as const) add(voiceCue(voice, moment, () => true));
   for (const kind of Object.values(SPELLS)) spellCues(kind).forEach(add);
   statusCues({}, { crit: 1, expose: 1, charge: 1, haste: 1, linked: 1, veiled: 1 }).forEach(add);
   for (const ground of [
@@ -267,4 +271,18 @@ test("a foe faction's voice is its own at each moment, its alert the shared one 
   );
   for (const moment of ['attack', 'hurt', 'death'] as const)
     assert.equal(voiceCue('tithe', moment, none), `foe.tithe.${moment}`, 'silent until picked, never stood in for');
+});
+
+test('each of Wildlife sounds as its own animal, a faction of people as its faction', () => {
+  assert.deepEqual(
+    [49, 50, 51, 52].map((type) => voiceOf(type, 4)),
+    ['rat', 'bat', 'spider', 'scorpion'],
+  );
+  assert.equal(voiceOf(2, 1), 'tithe', 'a Collector');
+  assert.equal(voiceOf(39, 3), 'lattice', 'a Husk');
+  assert.equal(voiceOf(19, 0), null, "the Brig's crew");
+  assert.equal(
+    voiceCue('rat', 'hurt', () => false),
+    'foe.rat.hurt',
+  );
 });

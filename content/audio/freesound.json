@@ -1384,6 +1384,150 @@
       "picked": 535320
     },
     {
+      "id": "foe.rat.alert",
+      "use": "A giant rat squeaks as it spots the player",
+      "query": "rat squeak",
+      "seconds": [
+        0.1,
+        2.0
+      ]
+    },
+    {
+      "id": "foe.rat.attack",
+      "use": "A giant rat hisses as it bites",
+      "query": "rat hiss",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.rat.hurt",
+      "use": "A giant rat squeals, struck",
+      "query": "rat squeal",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.rat.death",
+      "use": "A giant rat gives a dying squeal",
+      "query": "rat squeal death",
+      "seconds": [
+        0.3,
+        3.0
+      ]
+    },
+    {
+      "id": "foe.bat.alert",
+      "use": "A giant bat screeches as it spots the player",
+      "query": "bat screech",
+      "seconds": [
+        0.1,
+        2.0
+      ]
+    },
+    {
+      "id": "foe.bat.attack",
+      "use": "A giant bat chitters as it bites",
+      "query": "bat chirp",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.bat.hurt",
+      "use": "A giant bat shrieks, struck",
+      "query": "bat squeak",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.bat.death",
+      "use": "A giant bat gives a dying shriek",
+      "query": "bat screech death",
+      "seconds": [
+        0.3,
+        3.0
+      ]
+    },
+    {
+      "id": "foe.spider.alert",
+      "use": "A giant spider hisses as it spots the player",
+      "query": "spider hiss",
+      "seconds": [
+        0.1,
+        2.0
+      ]
+    },
+    {
+      "id": "foe.spider.attack",
+      "use": "A giant spider chitters as it bites",
+      "query": "insect chitter",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.spider.hurt",
+      "use": "A giant spider screeches, struck",
+      "query": "insect screech",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.spider.death",
+      "use": "A giant spider dies with a wet crunch",
+      "query": "bug squish",
+      "seconds": [
+        0.3,
+        3.0
+      ]
+    },
+    {
+      "id": "foe.scorpion.alert",
+      "use": "A giant scorpion clicks its claws as it spots the player",
+      "query": "claw click",
+      "seconds": [
+        0.1,
+        2.0
+      ]
+    },
+    {
+      "id": "foe.scorpion.attack",
+      "use": "A giant scorpion rattles as it stings",
+      "query": "insect rattle",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.scorpion.hurt",
+      "use": "A giant scorpion hisses, struck",
+      "query": "insect hiss",
+      "seconds": [
+        0.1,
+        1.5
+      ]
+    },
+    {
+      "id": "foe.scorpion.death",
+      "use": "A giant scorpion dies with a crack of its shell",
+      "query": "shell crack",
+      "seconds": [
+        0.3,
+        3.0
+      ]
+    },
+    {
       "id": "arrival.airship.engine",
       "use": "A Grey Tithe airship's combustible thrusters: rumbling as it comes in, opening up as it flies on",
       "query": "rocket engine",

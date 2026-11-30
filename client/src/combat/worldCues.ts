@@ -6,6 +6,7 @@ import type { FightEvent } from '../network/messages.ts';
 import type { Action, StatusName } from '../rules/fighters.ts';
 import type { Block, Mode } from '../rules/movementRules.ts';
 import { boxesNear } from '../boxesNear.ts';
+import { BEASTS } from './beasts.ts';
 import { EVENT, HOW, landsAsSpell } from './cues.ts';
 import type { Surface } from './shotMarks.ts';
 
@@ -63,13 +64,19 @@ export function struckCue(surface: Surface, ball: boolean): string | null {
 
 const ELEMENTS = ['', 'blaze', 'volt', 'cosmic'] as const;
 
-/** A foe faction's own voice: the Grey Tithe's, or the Lattice's. */
-export type Voice = 'tithe' | 'lattice';
+/** The animals that sound as themselves: Wildlife's, each by its beast's body (`beasts.ts`). */
+const ANIMALS = ['rat', 'bat', 'spider', 'scorpion'] as const;
+/** A foe faction's own voice, the Grey Tithe's or the Lattice's; or, for Wildlife, its animal's own. */
+export type Voice = 'tithe' | 'lattice' | (typeof ANIMALS)[number];
 /** The moments a foe's voice is heard: as it spots the player, as its blow swings, as it is struck, as it falls. */
 export type VoiceMoment = 'alert' | 'attack' | 'hurt' | 'death';
 
 /** Each foe faction's voice, by its number (the foes crate's `GREY_TITHE` and `LATTICE`). */
 export const VOICES: Readonly<Record<number, Voice>> = { 1: 'tithe', 3: 'lattice' };
+/** A foe's voice by its type and faction: an animal sounds as itself, where a faction of people shares one; none for
+ *  a foe of neither. */
+export const voiceOf = (type: number, faction: number): Voice | null =>
+  ANIMALS.find((animal) => animal === BEASTS[type]) ?? VOICES[faction] ?? null;
 
 /** A foe's voice at a moment; its alert is the one every foe shared (`foe.alert`) until its own is `recorded`. */
 export function voiceCue(voice: Voice, moment: VoiceMoment, recorded: (cue: string) => boolean): string {
