@@ -1,5 +1,5 @@
 ---
-id: 423
+id: 425
 title: "uiShot's island shots fail with seaShots' `before: readRooms` until the room module is built"
 status: open
 type: friction
