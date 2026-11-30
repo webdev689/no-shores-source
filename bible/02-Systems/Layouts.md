@@ -474,18 +474,18 @@ What a hit breaks in a patrol area ([[More Things Break, Inside and Outside the 
 `layout::breakables`, Claude's calls in [[The Hidden Vaults and Breakables as Claude Builds Them]]): each of its props
 inside its ring at most 2 m across and 1.6 m high, of which the bake (`breakables_of`) and the page
 (`layout/smashing.ts`, the room's ids pinned by `room-numbers.json`) keep those of the families a dungeon smashes
-(benches, chairs, tables, cabinets, shelves, racks, crates); and the pots, urns and barrels it stands, as a
-dungeon's are sized. Against each building's wall, and beside each tent, up to two clusters of one to three stand at
-corners of their own, 0.12 m off the wall and 0.06 m apart, the first piece by the corner: only where the wall behind
-them is solid from a body's shin to its head along the cluster and 1.2 m on past it (so never before a doorway), on dry
-ground falling no more than 0.15 m under them, inside the ring, clear of every way's edge by 0.8 m and of every site,
-spawn and landing by 3 m, 1.2 m clear of anything else a body meets, and apart from every other cluster. Each is listed
-with the boxes of the layout a body meets of it, a vessel's added to them. Over the nine patrol areas: 82 to 190 light
-props and 10 to 101 vessels each, 20 to 38 bytes a snapshot (`crates/room/tests/patrol_breakables.rs`, on a full sweep;
-continent 1 alone by default). The navmesh round each cluster loses no ground but its own: no patch a body could
-stand on, within 3 m of it, is cut off (that check found a cluster before a doorway, which the solid wall now keeps
-out). The page draws them out of the layouts' city (`planOfLayouts`), standing or smashed (`game/patrolBreakables.ts`),
-and both its predictions step on the course without the boxes of what lies broken (`rules/brokenCourse.ts`).
+(benches, chairs, tables, cabinets, shelves, racks, crates); and the pots, urns and barrels it stands, as a dungeon's
+are sized. Against each building's wall, and beside each tent, up to two clusters of one to three stand at corners of
+their own, 0.12 m off the wall and 0.06 m apart, the first piece by the corner: only where the wall behind them is solid
+from a body's shin to its head along the cluster and 1.2 m on past it (so never before a doorway), on dry ground falling
+no more than 0.15 m under them, inside the ring, clear of every way's edge by 0.8 m and of every site, spawn and landing
+by 3 m, 1.2 m clear of anything else a body meets, and apart from every other cluster. Each is listed with the boxes of
+the layout a body meets of it, a vessel's added to them. Over the nine patrol areas: 82 to 190 light props and 10 to 101
+vessels each, 20 to 38 bytes a snapshot (`crates/room/tests/patrol_breakables.rs`, on a full sweep; continent 1 alone by
+default). The navmesh round each cluster loses no ground but its own: no patch a body could stand on, within 3 m of it,
+is cut off. The page draws them out of the layouts' city (`planOfLayouts`), standing or smashed
+(`game/patrolBreakables.ts`), and both its predictions step on the course without the boxes of what lies broken
+(`rules/brokenCourse.ts`).
 
 ## Heights
 

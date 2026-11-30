@@ -132,5 +132,26 @@ fn a_smashed_barrel_stands_again_as_the_patrols_containers_are_drawn_again_never
     room.keep_breakables();
     assert!(room.finds.breakables.list[number].standing, "it stands again once its place is clear");
     assert_eq!(room.blocks.all().len(), count, "its blocks back in the course");
+    assert_eq!(
+        room.blocks.all(),
+        room.finds.breakables.course.as_slice(),
+        "each where it was laid, as the page lays it"
+    );
     assert!(!room_there(&room, each.at), "walling a body again");
+}
+
+#[test]
+fn every_patrol_container_that_smashes_is_known_as_its_holder() {
+    let (room, _) = patrol();
+    let same =
+        |held: &crate::finds::Holder, at: [f64; 6]| held.iter().zip(at).all(|(one, other)| (one - other).abs() < 1e-6);
+    let smashing: Vec<[f64; 6]> =
+        room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wood).map(|each| each.at).collect();
+    let near = |held: &crate::finds::Holder, at: [f64; 6]| {
+        held.iter().zip(at).take(4).all(|(one, other)| (one - other).abs() < 0.05)
+    };
+    let holders = room.finds.holders.iter().filter(|held| smashing.iter().any(|&at| near(held, at)));
+    for held in holders {
+        assert!(smashing.iter().any(|&at| same(held, at)), "a holder that smashes is matched to the bit: {held:?}");
+    }
 }

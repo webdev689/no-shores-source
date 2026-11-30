@@ -297,6 +297,7 @@ export async function startMovementRules(moduleBytes: BufferSource): Promise<Mov
       }
     },
     setRim: (blocks) => {
+      course.forget();
       const floats = blockFloats(blocks);
       const address = exports.reserve(Math.max(1, floats.length) * 8);
       const numbers = new DataView(exports.memory.buffer, address, floats.length * 8);
@@ -308,6 +309,7 @@ export async function startMovementRules(moduleBytes: BufferSource): Promise<Mov
       }
     },
     setHeights: (grid) => {
+      course.forget();
       const floats = grid ?? [];
       const address = exports.reserve(Math.max(1, floats.length) * 8);
       const numbers = new DataView(exports.memory.buffer, address, floats.length * 8);

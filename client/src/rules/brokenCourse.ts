@@ -41,6 +41,12 @@ export class BrokenCourse {
     this.handOn();
   }
 
+  /** Forgets the course and its breakables: another kind of ground (a dungeon's, a passage's, a Breach's, a deck)
+   *  lays its own course past this, which no later bits may lay over. */
+  forget(): void {
+    [this.base, this.sets, this.down] = [[], [], ''];
+  }
+
   /** Takes the room's bits of what lies broken, handing the course on again only when they changed. */
   setBroken(bits: readonly number[]): void {
     const down = this.sets.flatMap((_set, index) => (broken(bits, index) ? [index] : [])).join(',');

@@ -142,23 +142,6 @@ impl Blocks {
         taken
     }
 
-    /// Takes out, for each of `gone`, the first block equal to it (the order kept for the rest), and stands `more`
-    /// after the rest, the grid laid again once: what a hit breaks taken out, what stands again put back. Answers how
-    /// many of `gone` were found.
-    pub fn exchange(&mut self, gone: &[Block], more: &[Block]) -> usize {
-        let mut list = std::mem::take(&mut self.list);
-        let mut found = 0;
-        for block in gone {
-            if let Some(at) = list.iter().position(|each| each == block) {
-                list.remove(at);
-                found += 1;
-            }
-        }
-        list.extend_from_slice(more);
-        *self = Self::new(list);
-        found
-    }
-
     /// Lists each block in every cell its grown footprint reaches, counting first so the lists sit in one array.
     fn fill(&mut self) {
         let spans: Vec<[usize; 4]> = self

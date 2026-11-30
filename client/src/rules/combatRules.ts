@@ -166,6 +166,7 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
     setCourse: (blocks) => course.setCourse(blocks),
     setBreakables: (sets) => course.setBreakables(sets),
     setRim: (blocks) => {
+      course.forget();
       const floats = new Float64Array(blockFloats(blocks));
       return lend(floatBytes(floats), (address) => exports.fighter_rim(address, floats.byteLength)) === 1;
     },
@@ -175,18 +176,24 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
     },
     setRing: (ring) => exports.fighter_ring(ring?.[0] ?? 0, ring?.[1] ?? 0, ring?.[2] ?? 0) === 1,
     setDungeon: (ask) => {
+      course.forget();
       const text = new TextEncoder().encode(JSON.stringify(ask));
       return lend(text, (address) => exports.fighter_dungeon(address, text.length)) === 1;
     },
     setPassage: (ask) => {
+      course.forget();
       const text = new TextEncoder().encode(ask);
       return lend(text, (address) => exports.fighter_passage(address, text.length)) === 1;
     },
     setHeights: (grid) => {
+      course.forget();
       const floats = new Float64Array(grid);
       return lend(floatBytes(floats), (address) => exports.fighter_heights(address, floats.byteLength)) === 1;
     },
-    setBreach: (open, tick) => exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1,
+    setBreach: (open, tick) => {
+      course.forget();
+      return exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1;
+    },
     setBroken: (bits) => {
       course.setBroken(bits);
       const bytes = Uint8Array.from(bits);
