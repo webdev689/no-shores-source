@@ -60,8 +60,8 @@ interface Kept {
 const rankOf = (pieces: readonly Kept[], id: number) =>
   pieces.find((piece) => piece.source.kind === 'faction' && piece.source.faction === id)?.source.rank ?? null;
 
-/** What a faction's ranks keep, in words: its emblem's rank and its dye's where a rank keeps them (each is its packages'
- *  now), from their catalogues, its Legendary Vestige's, and the packages. */
+/** What a faction's ranks keep, in words: its emblem's rank and its dye's where a rank keeps them (each is its
+ *  packages' now), from their catalogues, its Legendary Vestige's, and the packages. */
 export function rankRewards(id: number): string {
   const [emblem, dye] = [rankOf(emblems.emblems, id), rankOf(cosmetics.cosmetics, id)];
   return [
