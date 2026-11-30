@@ -369,7 +369,12 @@ export function startActivities(
     if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor];
     return atSea?.() === undefined ? null : [];
   };
-  enterTestRun(sessionStorage, nodes, standing, trips, () => leaveToCharacters('test'));
+  // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the
+  // task the room last told.
+  const toPlace = (node: NodeInfo) =>
+    game.travel({ kind: 'land', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+  const story = () => game.foot()?.gear?.gear?.story ?? null;
+  enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));
   return {
     trips,
     screens,

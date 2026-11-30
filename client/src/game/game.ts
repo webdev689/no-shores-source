@@ -66,6 +66,7 @@ import { firstAnchorage, tilesLandFrom } from './seaLaw.ts';
 import { arrivalAt, type NodeInfo } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
+import { leaveOnWalk } from './characters/storyWalk.ts';
 import { returnToShip } from './toShip.ts';
 import { fastTravel } from './fastTravel.ts';
 import { dialogueWaits, speaking } from '../speech/dialogue.ts';
@@ -398,11 +399,13 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     board: rooms ? (name) => ((aboard = name), travel({ kind: 'aboard', name }, goSea)) : undefined,
   });
 
-  /** The leave held through: back to the ship on the room's yes, over the island's tiles where it waits off one, or
-   *  told why not; a yes that comes once the player is on foot elsewhere (through a gate while the room answered)
-   *  takes them nowhere. */
+  /** The leave held through: on a walk of the story, on along its way; else back to the ship on the room's yes (over
+   *  the island's tiles where it waits off one), none once the player is on foot elsewhere, or told why not. */
   const leave = () => {
     const from = playing.foot;
+    const walkTo = (node: NodeInfo, zone?: number) =>
+      travel({ kind: 'land', node: node.id, name: node.name }, () => goFoot({ ...node, landedAt: zone }, 0));
+    if (leaveOnWalk(from?.node ?? null, from?.gear?.gear?.story, playing.landmass.nodes, walkTo)) return;
     returnToShip(from, () => void (playing.foot === from && travel({ kind: 'return-to-ship' }, backAboard)), tell);
   };
 

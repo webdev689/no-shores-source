@@ -3,6 +3,7 @@
 // door on the sea, back out onto the island; and a run gone into from the sea (the Playlist's, the island's tiles'),
 // back aboard where the ship lies. Every dungeon at Elite or Abyss and every Elite Dungeon is a run: the company's
 // where a member is in one.
+import { enteringCopy, walkRun } from './characters/storyWalk.ts';
 import { delveInstance, delveWeek, regionDungeonRoom, seaDungeonRoom } from '../../../server/roomNames.ts';
 import { type RegionDungeon, regionDungeonBase, regionDungeons } from '../../../server/regionDungeons.ts';
 import { activitiesAt, eliteRun } from './activities.ts';
@@ -213,7 +214,10 @@ export function dungeonTrips(
         if (!fits(base)) return;
         const ask = { mission: mission.id, name: mission.name };
         const away = toNode(node, 'normal', number, entrance);
-        const work = into(outside, { number, ask }, 'normal', roomFor(base, 'normal', true), away, entrance);
+        // On a walk of the story, its test run at the task the walker stands at.
+        const walked = walkRun(base);
+        const room = walked ? async () => (enteringCopy(), walked) : roomFor(base, 'normal', true);
+        const work = into(outside, { number, ask }, 'normal', room, away, entrance);
         game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name }, work);
         return;
       }
