@@ -476,7 +476,7 @@ export class Foot {
       foes: foes.placed,
       ground: { blocks: this.boxes, groundAt, sea },
       landed: dropped.landed,
-      crates: this.held.gear?.crates ?? null,
+      boxesTaken: gearHeard?.boxesTaken ?? null,
       heard: [...shownPublic.sounds, ...found.sounds],
       riders,
     });

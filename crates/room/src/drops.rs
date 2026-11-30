@@ -1,9 +1,9 @@
-//! What a kill lays on the ground for each player who earned it, seen by them alone for two minutes: their Vestige, an
-//! Ammo box by the foe's rank, and a Miniboss's or a Boss's Ammo crate when they carry five already. Each is thrown out
-//! of the fallen foe in a fan toward the player, comes to rest where the fan puts it, and is taken by walking within
-//! reach once it rests. An item found as itself lies as a Vestige does. A chest's Vestige is poured out of it as its
-//! lid opens, as project-final's cache pours its loot. A Vestige not taken goes to its player's mail as its time runs
-//! out or as they leave, an item where a found item goes. And the shots a player spends, kept with their gear.
+//! What a kill lays on the ground for each player who earned it, seen by them alone for two minutes: their Vestige and
+//! an Ammo box by the foe's rank. Each is thrown out of the fallen foe in a fan toward the player, comes to rest where
+//! the fan puts it, and is taken by walking within reach once it rests. An item found as itself lies as a Vestige does.
+//! A chest's Vestige is poured out of it as its lid opens, as project-final's cache pours its loot. A Vestige not taken
+//! goes to its player's mail as its time runs out or as they leave, an item where a found item goes. And the shots a
+//! player spends, kept with their gear.
 
 use crate::{PlayerId, Room};
 use gear::activities::Modifier;
@@ -17,7 +17,7 @@ use movement::blocks::ground_at;
 pub const DROP_TICKS: u64 = 7_200;
 /// How long a Vestige may be in the air before it can be taken: the longest its crystal bounces, about 1.6 s.
 pub const VESTIGE_REST_TICKS: u64 = 94;
-/// How long an Ammo box or crate may be in the air before it can be taken: the longest it bounces, 1 s.
+/// How long an Ammo box or a chest may be in the air before it can be taken: the longest it bounces, 1 s.
 pub const AMMO_REST_TICKS: u64 = 60;
 /// How long a Vestige poured out of a chest may be before it can be taken: the 0.22 s the lid takes to open its mouth,
 /// then the longest its higher pop bounces, about 1.8 s.
@@ -38,7 +38,6 @@ pub enum Dropped {
     /// room comes as a Vestige of that level (`keep_found`).
     Item(Item, u8),
     AmmoBox,
-    Crate,
     /// A won public event's chest, of its tier (1 to 4), from an event at its level.
     Chest {
         tier: u8,
@@ -61,9 +60,8 @@ pub struct Drop {
 }
 
 impl Room {
-    /// Lays what a kill at `from` left one player: their Vestiges and items (`laid`), an Ammo box by the foe's rank
-    /// (the foes crate's number), and from a Miniboss or a Boss an Ammo crate, which goes straight into their five
-    /// while there is room.
+    /// Lays what a kill at `from` left one player: their Vestiges and items (`laid`) and an Ammo box by the foe's rank
+    /// (the foes crate's number).
     pub(crate) fn drop_spoils(
         &mut self,
         player: PlayerId,
@@ -72,14 +70,11 @@ impl Room {
         from: [f64; 3],
         dice: &Dice,
     ) {
-        // Juggler leaves no ammunition: no box, and no crate, kept or thrown.
+        // Juggler leaves no ammunition: no box.
         let juggling = self.modded(Modifier::Juggler);
-        let Some(found) = self.players.get_mut(&player) else { return };
+        let Some(found) = self.players.get(&player) else { return };
         if !juggling && dice.roll(Purpose::AmmoBox, 0) < gear::ammo::box_chance(rank) {
             spoils.push(Dropped::AmmoBox);
-        }
-        if !juggling && gear::ammo::drops_crate(rank) && !found.character.take_crate() {
-            spoils.push(Dropped::Crate);
         }
         let body = [found.fighter.body.x, found.fighter.body.y];
         for (what, angle) in spoils.iter().cloned().zip(fan(from, body, spoils.len())) {
@@ -135,7 +130,7 @@ impl Room {
             // An item flies as a Vestige does.
             Dropped::Item(..) if poured => (found.character.take_id(), POURED_REST_TICKS),
             Dropped::Item(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
-            Dropped::AmmoBox | Dropped::Crate | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
+            Dropped::AmmoBox | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
         };
         found.gear_changed = true;
         let (rests, until) = (self.clock + flies, self.clock + DROP_TICKS);
@@ -158,7 +153,7 @@ impl Room {
                     Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
                     // A chest never goes unopened: it pays its player as it goes.
                     Dropped::Chest { tier, level } => expired.push((drop.player, (tier, level), drop.at)),
-                    Dropped::AmmoBox | Dropped::Crate => {}
+                    Dropped::AmmoBox => {}
                 }
                 continue;
             }
@@ -172,11 +167,11 @@ impl Room {
                     Dropped::Vestige(vestige) => character.pick_up(vestige.clone()),
                     Dropped::Item(item, _) => character.pick_up_item(item.clone()),
                     Dropped::AmmoBox => character.take_ammo_box(),
-                    Dropped::Crate => character.take_crate(),
                     Dropped::Chest { .. } => false,
                 };
             if taken {
                 found.gear_changed = true;
+                found.character.boxes_taken += u32::from(drop.what == Dropped::AmmoBox);
                 found.fighter = found.armed(found.fighter);
             } else {
                 kept.push(drop);
@@ -202,7 +197,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftBehind, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftBehind),
-                Dropped::AmmoBox | Dropped::Crate | Dropped::Chest { .. } => {}
+                Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
     }
@@ -216,7 +211,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftLying, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
-                Dropped::AmmoBox | Dropped::Crate | Dropped::Chest { .. } => {}
+                Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
     }

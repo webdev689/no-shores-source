@@ -1,6 +1,6 @@
 //! What a player asks of their gear, and the rules each ask must pass: wearing and taking off, buying and choosing
-//! nodes, dismantling, feeding an item a Fruit of Dagon, using an Ammo crate, wearing a cosmetic and marking the
-//! prologue played anywhere; identifying a Vestige, the vault (`vault.rs`), the vendors, the factions, Shape and the
+//! nodes, dismantling, feeding an item a Fruit of Dagon, wearing a cosmetic and marking the prologue played
+//! anywhere; identifying a Vestige, the vault (`vault.rs`), the vendors, the factions, Shape and the
 //! mail only at their counters in a social space; and taking and turning in a bounty at the bounty board. An ask
 //! refused changes nothing.
 
@@ -75,10 +75,6 @@ pub enum Ask {
     BuyEmblem {
         emblem: u16,
     },
-    /// Uses an Ammo crate, filling the Ranged loadout's ammunition: anywhere.
-    UseCrate,
-    /// Buys an Ammo crate: at the Weaponsmith's counter only.
-    BuyCrate,
     /// Marks the prologue played: anywhere, and only that.
     FinishPrologue,
     /// Takes a bounty of the day's board, by its place on it and the day of the board shown: at the bounty board only,
@@ -228,8 +224,6 @@ impl Character {
             Ask::WearEmblem { emblem } => self.wear_emblem(emblem),
             Ask::WearTitle { title } => self.wear_title(title),
             Ask::BuyEmblem { emblem } => self.buy_emblem(emblem, here),
-            Ask::UseCrate => self.use_crate(),
-            Ask::BuyCrate => self.buy_crate(here),
             Ask::FinishPrologue => self.finish_prologue(),
             Ask::TakeBounty { place, day } => self.take_bounty(place, day, here),
             Ask::TurnInBounty { place, day } => self.turn_in_bounty(place, day, here),

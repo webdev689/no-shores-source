@@ -18,7 +18,7 @@ pub enum StationKind {
     Vault,
     /// Armour.
     Armorsmith,
-    /// Weapons and Ammo crates.
+    /// Weapons.
     Weaponsmith,
     /// Dyes and emblems.
     Tailor,

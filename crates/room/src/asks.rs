@@ -143,8 +143,6 @@ pub enum Grant {
     ArtsReady,
     /// The Ranged loadout's ammunition set to this share, in `gear::ammo::AMMO_FULL` parts: full, or none to run dry.
     Ammo(u16),
-    /// This many Ammo crates more, up to the five carried.
-    Crates(u16),
     /// A First Mate and a Bosun of this level signed on and sent ashore, as far as the crew has room: to see
     /// companions fight.
     Officers(u8),
@@ -214,7 +212,6 @@ pub fn counter_for(ask: &Ask) -> Option<CounterKind> {
             Some(CounterKind::Vault)
         }
         Ask::Vend { vendor, .. } => Some(CounterKind::Vendor(*vendor)),
-        Ask::BuyCrate => Some(CounterKind::Vendor(Vendor::Weaponsmith)),
         Ask::BuyEmblem { .. } => Some(CounterKind::Tailor),
         Ask::BuyCosmetic { cosmetic } => {
             cosmetics().get(usize::from(*cosmetic)).map(|found| match found.kind.seller() {

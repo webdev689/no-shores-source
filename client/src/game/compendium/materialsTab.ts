@@ -92,28 +92,17 @@ export function materialSections(context: CompendiumContext): Section[] {
     },
     {
       heading: 'Fragments, Essence and Fruit',
-      entries: [
-        ...STOCKS.map((stock, index) =>
-          material(
-            gear,
-            stock.glyph,
-            stock.rule,
-            STOCK_NAMES[index] ?? '',
-            gear?.stocks[index] ?? 0,
-            stock.from,
-            glyph(stock.glyph),
-          ),
-        ),
+      entries: STOCKS.map((stock, index) =>
         material(
           gear,
-          'ammo-crate',
-          'crates',
-          'Ammo crate',
-          gear?.crates ?? 0,
-          "Bought at the Weaponsmith's counter; it fills a Ranged weapon's ammunition.",
-          glyph('ammo-crate'),
+          stock.glyph,
+          stock.rule,
+          STOCK_NAMES[index] ?? '',
+          gear?.stocks[index] ?? 0,
+          stock.from,
+          glyph(stock.glyph),
         ),
-      ],
+      ),
     },
     {
       heading: "The islands' resources",

@@ -78,7 +78,7 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     assert_eq!(at, Some(vec![50.0, -20.0, 30.0]), "the Old Beacon, here");
 }
 
-/// A room whose first player holds a granted Legendary sword worn, a Vestige carried, two Ammo crates and half their
+/// A room whose first player holds a granted Legendary sword worn, a Vestige carried and half their
 /// ammunition, with a resource node spent, an Ammo box, a Magic Vestige and a Normal bow found as itself lying for
 /// them, and two letters in their mail: a Rare Vestige for the arms at level 9 left lying, and a Magic hull at level 6
 /// salvaged.
@@ -110,8 +110,7 @@ fn furnished() -> (Room, PlayerId) {
         kept = with_count(&kept, key, count);
     }
     assert!(room.restore_character(player, &kept), "the character kept again");
-    ask(&mut room, 6, Asked::Grant(Grant::Crates(2)));
-    ask(&mut room, 7, Asked::Grant(Grant::Ammo(gear::ammo::AMMO_FULL / 2)));
+    ask(&mut room, 6, Asked::Grant(Grant::Ammo(gear::ammo::AMMO_FULL / 2)));
     room.lay_drop(player, Dropped::AmmoBox, [1.0, 2.0, 0.0]);
     let mut kept = gear::Character::from_json(&room.kept_character(player).expect("in")).expect("a character");
     kept.post(Source::LeftLying, Posted::Vestige(Vestige::new(0, Rarity::Rare, Slot::Arms, 9).from(gear::Source::Sea)));
@@ -151,9 +150,9 @@ fn a_players_own_gear_crosses_whole_with_every_column_spelled_out() {
     let message = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message");
     let gear = message.gear().expect("the gear");
     assert!(message.snapshot().is_none() && message.joined().is_none());
-    assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 7, 0, true));
+    assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 6, 0, true));
     assert_eq!((gear.ammo(), gear.ammo_most(), gear.ammo_share()), (0, 0, 0.5), "no Ranged worn, half kept");
-    assert_eq!((gear.crates(), gear.crate_price()), (2, gear::ammo::CRATE_PRICE), "sold at the stall");
+    assert_eq!(gear.boxes_taken(), 0, "a box lying is not one taken");
     assert_eq!(gear.spent().map(|spent| spent.iter().collect::<Vec<_>>()), Some(vec![0]));
     assert_eq!(gear.resources().map(|resources| resources.get(4)), Some(3), "three gathered");
     let items: Vec<_> = gear.items().expect("items").iter().collect();
@@ -281,8 +280,8 @@ fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_tes
 fn each_smiths_ware_bought_takes_the_number_sent_and_the_gear_for_the_clients_test_is_written() {
     use gear::vendor::{Vendor, WARES};
     let (mut room, player, _) = standing();
-    // `furnished` sent seven asks.
-    let mut sequence = 7;
+    // `furnished` sent six asks.
+    let mut sequence = 6;
     let mut ask = |room: &mut Room, asked: Asked| {
         for _ in 0..room::asks::ASK_EVERY_TICKS {
             room.tick();
@@ -609,16 +608,12 @@ fn a_ruins_plaza_sells_nothing_and_a_port_citys_its_wares() {
         room.tick();
         let bytes = gear_bytes(&room, player).expect("a player of the room");
         let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-        (
-            gear.wares().map_or(0, |wares| wares.len()),
-            gear.emblems_sold().map_or(0, |sold| sold.len()),
-            gear.crate_price(),
-        )
+        (gear.wares().map_or(0, |wares| wares.len()), gear.emblems_sold().map_or(0, |sold| sold.len()))
     };
     let port = vec![Counter { kind: CounterKind::Mage, at: [500.0, 500.0] }];
-    let (wares, emblems, price) = sold(port);
-    assert!(wares > 0 && emblems > 0 && price > 0, "a port city's plaza shows the day's wares anywhere on it");
-    assert_eq!(sold(Vec::new()), (0, 0, 0), "a ruin's plaza, with no counters, shows none");
+    let (wares, emblems) = sold(port);
+    assert!(wares > 0 && emblems > 0, "a port city's plaza shows the day's wares anywhere on it");
+    assert_eq!(sold(Vec::new()), (0, 0), "a ruin's plaza, with no counters, shows none");
 }
 
 #[test]
@@ -627,7 +622,7 @@ fn the_ships_part_carries_its_power_stores_hands_and_each_officer_in_their_grid(
     for _ in 0..room::asks::ASK_EVERY_TICKS {
         room.tick();
     }
-    room.input(player, Input { sequence: 8, ask: Some(Asked::Grant(Grant::Officers(6))), ..Input::default() })
+    room.input(player, Input { sequence: 7, ask: Some(Asked::Grant(Grant::Officers(6))), ..Input::default() })
         .expect("taken");
     room.tick();
     let character = room.player(player).map(|found| found.character.clone()).expect("a player of the room");

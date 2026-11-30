@@ -20,7 +20,6 @@ pub(crate) fn drops_offset<'built>(
             let (kind, rarity, slot, tier, item) = match &drop.what {
                 Dropped::Vestige(vestige) => (0, vestige.rarity as u8, vestige.slot as u8, 0, None),
                 Dropped::AmmoBox => (1, 0, 0, 0, None),
-                Dropped::Crate => (2, 0, 0, 0, None),
                 Dropped::Chest { tier, .. } => (3, 0, 0, *tier, None),
                 Dropped::Item(item, _) => (4, item.rarity as u8, item.bucket as u8, 0, Some(item)),
             };

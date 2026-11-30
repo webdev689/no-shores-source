@@ -127,9 +127,8 @@ test('an item is named as the catalogue names it', () => {
   assert.equal(traitOf('ebb').name, 'Ebb');
   assert.equal(answerText(0), '');
   assert.equal(answerText(15), 'Not enough.');
-  for (let code = 1; code <= 24; code++)
+  for (let code = 1; code <= 21; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the gear crate's refusal ${code} has words`);
-  assert.equal(answerText(120), 'Wear a Ranged weapon first.', 'a crate used with no Ranged weapon worn');
   assert.ok(!answerText(103).startsWith('Refused'), 'a puzzle used again too soon has words');
   for (let code = 110; code <= 115; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the Arts' refusal ${code} has words`);

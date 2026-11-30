@@ -136,8 +136,8 @@ export class WeaponRows {
 
   /** Shows `arms` for the player's fighter `own`, `seconds` on, each loadout's key in `keys`. */
   update(asked: ArmsShown, own: FighterView | null, seconds: number, keys: readonly string[] = LOADOUT_KEYS): void {
-    // The rules take up another loadout, or put one away, only at rest: while the fighter is busy (a swing, a guard,
-    // a draw, a reload) the rows keep what the hands still hold.
+    // The rules take up another loadout, or put one away, only at rest (a swap cuts a landed swing to rest): while the
+    // fighter is busy (a swing, a guard, a draw, a reload) the rows keep what the hands still hold.
     const resting = !own || own.action.kind === 'idle' || own.action.kind === 'dead';
     const takenUp = resting || this.loadout === null || this.drawn === null;
     const arms = takenUp

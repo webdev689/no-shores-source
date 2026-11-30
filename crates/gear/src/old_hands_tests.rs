@@ -129,7 +129,7 @@ fn two_swords_become_their_pair_and_slots_read_past_nine_only_empty() {
     assert_eq!(kind_at(&character, 6), (Kind::Sword, At::Worn(Slot::Melee)), "Harbourwarden keeps its own kind");
     assert_eq!(kind_at(&character, 7), (Kind::Sword, At::Carried));
     assert_eq!((character.carried_in(Slot::Melee), character.carried_in(Slot::Ranged)), (13, 3));
-    assert_eq!(character.materials.aurem, crate::character::AUREM_MOST, "three Normal shields, at the most held");
+    assert_eq!(character.materials.aurem, 25_000 + 3 * 20, "three Normal shields refunded, 20 Aurem each");
     assert_eq!(character.ask(Ask::TakeOff { slot: Slot::Melee }, AFIELD, &DICE), Err(Refusal::CarriedFull));
     assert_eq!(character.ask(Ask::Wear { item: 20, slot: Slot::Melee }, AFIELD, &DICE), Ok(Done::Done), "a swap");
     assert_eq!(character.ask(Ask::Dismantle { item: 6 }, AFIELD, &DICE), Ok(Done::Done));

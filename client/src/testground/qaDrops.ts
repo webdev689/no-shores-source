@@ -5,9 +5,9 @@
 import { DROPPED, type GearDrop, type GearItem } from '../network/gearMessages.ts';
 import { CARRIED, KINDS, slotOf } from '../player/gear.ts';
 
-/** One drop to lay: a Vestige, an Ammo box or crate, or an item as itself by its kind's name (`sword`, `head`...),
- *  in a rarity, `ahead` and `aside` metres from the player (aside to their right), flying `flying` ticks from 1.5 m
- *  over where it lands (none: told of at rest). */
+/** One drop to lay: a Vestige, an Ammo box, or an item as itself by its kind's name (`sword`, `head`...), in a
+ *  rarity, `ahead` and `aside` metres from the player (aside to their right), flying `flying` ticks from 1.5 m over
+ *  where it lands (none: told of at rest). */
 export interface QaDrop {
   readonly what: string;
   readonly rarity?: number;
@@ -48,7 +48,6 @@ const THROWN_M = 1.5;
 const LAID: Readonly<Record<string, number>> = {
   vestige: DROPPED.vestige,
   ammoBox: DROPPED.ammoBox,
-  crate: DROPPED.crate,
 };
 
 /** `laid` as the room's drops, the player at `feet` facing `yaw` (0 north, its right east), on ground at `feet[2]`,

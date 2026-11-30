@@ -12,13 +12,7 @@ test('the gear panel says Aurem, the one currency, then only the stacks held, as
 });
 
 test('the gear panel shows a grant of ammunition with no Ranged weapon worn, as the share kept for one', () => {
-  assert.equal(ammoLine({ ammo: 12, ammoMost: 30, ammoShare: 0.4, crates: 2 }), 'Ammo 12 of 30 · 2 Ammo crates');
-  assert.equal(
-    ammoLine({ ammo: 0, ammoMost: 0, ammoShare: 1, crates: 0 }),
-    'No Ranged weapon worn: its ammo at 100% · 0 Ammo crates',
-  );
-  assert.equal(
-    ammoLine({ ammo: 0, ammoMost: 0, ammoShare: 0, crates: 5 }),
-    'No Ranged weapon worn: its ammo at 0% · 5 Ammo crates',
-  );
+  assert.equal(ammoLine({ ammo: 12, ammoMost: 30, ammoShare: 0.4 }), 'Ammo 12 of 30');
+  assert.equal(ammoLine({ ammo: 0, ammoMost: 0, ammoShare: 1 }), 'No Ranged weapon worn: its ammo at 100%');
+  assert.equal(ammoLine({ ammo: 0, ammoMost: 0, ammoShare: 0 }), 'No Ranged weapon worn: its ammo at 0%');
 });

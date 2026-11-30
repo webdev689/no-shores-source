@@ -64,3 +64,5 @@ Claude's calls in building [[The Harbourmaster Keeps Every Ship, Each With Its O
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: the return to the ship and the sea's gate refuse a character
 with no ship with "No ship yet. The Harbourmaster in Overlook has one for you."
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: the most Aurem held is 50,000.

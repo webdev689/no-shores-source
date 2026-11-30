@@ -364,8 +364,8 @@ At sea ([[Server]], "The sea"), each a rule the owner chose
   still owes them (its flotsam, ship XP and bounties when a captain goes down), once however often they joined it. A
   ship drops as one foe of its rank at its level does (its water's, raised by the sea's tier), by the gear loop's own
   law ([[Gear]], "Drops"): the first piece laid for each player holds its Vestige by its rank's chance (at Elite or
-  Abyss times the tier's reward, as a harder voyage's kill on land, `loot_kill`), an Ammo box by its rank, and from a
-  Miniboss or a Boss an Ammo crate. Every piece holds the ship's salvage ([[Ship Power]], "Found"); what the player has
+  Abyss times the tier's reward, as a harder voyage's kill on land, `loot_kill`), and an Ammo box by its rank. Every
+  piece holds the ship's salvage ([[Ship Power]], "Found"); what the player has
   no room for is lost with the piece. For an Elite or higher one piece of each player's is a chest, its salvage rolled
   as a ship one rank higher. A piece looks like a crate or a barrel (half each by its draw) or a chest.
 - **Striking, and boarding.** A Tithe captain who strikes lies hove to, firing nothing, their colours still flying

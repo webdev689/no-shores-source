@@ -247,16 +247,16 @@ number is one of [[Gear as Claude Shapes It]].
   weapon's stroke or trigger and holds the rates to it. Damage is a player's on a foe of level 0, half again as the
   room strikes a foe (`PLAYER_HARM`), before the Attack and the levels weigh it. A Melee loadout's: a diagonal blow's
   damage (a pair's at its pair's share), blows a second, how far the blow reaches from the feet to a body's middle, the
-  poise it fills and the stamina a swing costs. A Ranged one's: a quick shot's damage (a bow's two thirds) and a full
-  draw's, shots a second (the tick a reload ends begins nothing, so the next shot comes a tick after it; a pair of
-  pistolets fires twice, the left a brace's gap and a tick after the right, then reloads), the poise a shot fills (its
-  weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow or a bolt flies (a ball at once) and the
-  share of the pace kept aiming. How either is held: a hand free (the page says nothing of it), a shield, a pair, or
-  both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's body numbers, which armour shows: the
-  stamina back a second resting, a dodge's cost, the poise held before a stagger and a healing charge's share; a
-  weapon's with its finish's trims while it is drawn. The browser asks them of the room's module (`fighter_item_stats`),
-  as it predicts the player's fighter; an Atheric's intrinsic counts only at its catalogue entry's rarity, as the room
-  counts it.
+  poise it fills and the stamina a swing costs. A Ranged one's: a quick shot's damage (three fifths of its weapon's, a
+  bow's two fifths) and a full draw's, shots a second (the tick a reload ends begins nothing, so the next shot comes a
+  tick after it; a pair of pistolets fires twice, the left a brace's gap and a tick after the right, then reloads), the
+  poise a shot fills (its weight's alone), the shots it carries (`ammo::capacity`), how fast an arrow or a bolt flies (a
+  ball at once) and the share of the pace kept aiming. How either is held: a hand free (the page says nothing of it), a
+  shield, a pair, or both hands (a two-handed blade, a bow, a crossbow, a thunderlock). Any item's body numbers, which
+  armour shows: the stamina back a second resting, a dodge's cost, the poise held before a stagger and a healing
+  charge's share; a weapon's with its finish's trims while it is drawn. The browser asks them of the room's module
+  (`fighter_item_stats`), as it predicts the player's fighter; an Atheric's intrinsic counts only at its catalogue
+  entry's rarity, as the room counts it.
 - **Items as themselves.** A Boss's kill always leaves each player who struck it an item, not sealed, and a Miniboss's
   35 times in 100, each beside its Vestige and by a roll of its own, raised by the tier as the Vestige is
   (`vestige::found_items`, `loot_kill`). It is made as a Vestige of its rank's colours, opened, would make it, for any
@@ -502,14 +502,13 @@ shape.
 ## Drops
 
 [[Loot Drops Are Seen, and Ranged Weapons Carry Ammo]], in [[Arts and Loadouts as Claude Shapes Them]]'s shape, after
-DFO's spoils ([[Pick - Loot Drops]]).
+DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and Melee Kills, After Vermintide]]).
 
 - **What drops.** For each player who earned a kill: their Vestiges, if any dropped (by its rank, "Vestiges" above),
   and their items as themselves ("Commons drop as themselves", "Items as themselves"); an Ammo box by the foe's rank
-  (Minor one in five, Major 35 in 100, Elite 60 in 100, a Miniboss or a Boss always); and from a Miniboss or a Boss an
-  Ammo crate, straight into their crates while they carry fewer than five, else lying with the rest (`room::drops`).
+  (Minor one in five, Major 35 in 100, Elite 60 in 100, a Miniboss or a Boss always) (`room::drops`).
 - **At sea** ([[Naval Combat]], "How a fight ends"), what floats where a captain's ship sank is the same law's: a
-  ship drops as one foe of its rank and level does, its Vestige, Ammo box and crate in the first piece laid for each
+  ship drops as one foe of its rank and level does, its Vestige and Ammo box in the first piece laid for each
   player, and a boarded hold as one foe a rank higher, items from a Miniboss or a Boss kept as on land; every piece
   holds the ship's salvage ([[Ship Power]]). A kill on a boarded deck leaves no Vestige or item: the hold is the
   boarding's loot. Each piece is kept for its player, gathered by their ship within 25 m of the way it sailed each
@@ -528,11 +527,12 @@ DFO's spoils ([[Pick - Loot Drops]]).
   bounces), and is otherwise as any drop. An event's chest that lapses unopened, or is opened as its player leaves,
   puts its Vestige in the ten, else the vault, else on the ground.
 - **Taken.** Walking within 1.5 m of a piece at rest takes it: a Vestige while fewer than ten are carried, an item
-  while its slot's nine or the vault has room, a box while the ammunition is not full, a crate while fewer than five
-  are carried. A piece not taken stays two minutes; then the room sends the player's gear again without it, so their
-  page stops showing it, a Vestige among them goes to the mail, and an item is kept as an item found as itself is
-  ("Items as themselves"), never lost. A Vestige or an item still lying as its player leaves the room goes the same
-  way ("The mail"). An item flies and settles as a Vestige does, thrown or poured (`Dropped::Item`).
+  while its slot's nine or the vault has room, a box while the ammunition is not full, counted for the player's page
+  to play the ammo pickup by (`Character::boxes_taken`, [[Interface]], "World sounds"). A piece not taken stays two
+  minutes; then the room sends the player's gear again without it, so their page stops showing it, a Vestige among them
+  goes to the mail, and an item is kept as an item found as itself is ("Items as themselves"), never lost. A Vestige or
+  an item still lying as its player leaves the room goes the same way ("The mail"). An item flies and settles as a
+  Vestige does, thrown or poured (`Dropped::Item`).
 - **Ammo full.** A box walked onto at full ammunition stays where it lies
   ([[A Full Ammo Box Says Ammo Full]]). The share kept is the character's own, worn
   Ranged weapon or not: one with only Melee worn and a full share leaves the box, and one whose share is short takes it.
@@ -563,7 +563,7 @@ DFO's spoils ([[Pick - Loot Drops]]).
   where it lies, so its flight lasts as long whatever its size. A poured Vestige leaves 0.93 m over the chest's foot,
   its middle at the mouth. A Vestige's crystal is a faceted gem crusted with
   shards, in its rarity's white, green, yellow, red or cyan blue, each frame baked as its turn first reaches it,
-  cel-shaded in five bands, its outline darkened and a halo of its glow round it, added light. An Ammo box or crate is
+  cel-shaded in five bands, its outline darkened and a halo of its glow round it, added light. An Ammo box is
   its model ([[Item Pictures]]). An item found as itself is its own picture as the gear screens draw it, a weapon the
   forge's large picture dyed as they dye it, and an armour piece or a cloak as it is worn, each drawn at 1.7 times
   (a little smaller than a Vestige's twice): a weapon as long as a Vestige's frame is tall, an armour piece its worn
@@ -607,7 +607,7 @@ DFO's spoils ([[Pick - Loot Drops]]).
   its slot carried nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried
   nine and the vault was full ("Commons drop as themselves"); and the keepers' gifts on the opening's round: the
   Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The opening").
-  Each letter says in plain words where its piece came from. Ammo boxes, Ammo crates and materials
+  Each letter says in plain words where its piece came from. Ammo boxes and materials
   past their most are not items, and stay as they were.
 - **Fifty letters.** A mailbox keeps 50 (`MAIL_MOST`). One more lets go the letter holding the least (by rarity, a
   letter holding what this build does not know above all), the oldest of those and the new one among them, and the
@@ -626,18 +626,17 @@ DFO's spoils ([[Pick - Loot Drops]]).
 
 ## Ammo
 
-- **Capacity.** A Ranged loadout carries shots: a bow 60, a crossbow 30, a pistolet 24, a double pistolet 36, a
-  thunderlock 16 (`gear::ammo`). The character keeps the ammunition as a share of the full capacity, in 720 parts
-  every capacity divides, so another Ranged weapon worn keeps the same share; a character kept before ammunition reads
-  full.
+- **Capacity.** A Ranged loadout carries shots: a bow 30, a crossbow 15, a pistolet 12, a double pistolet 18, a
+  thunderlock 8 (`gear::ammo`, [[Ranged Picks Off and Melee Kills, After Vermintide]]). The character keeps the
+  ammunition as a share of the full capacity, in 720 parts every capacity divides, so another Ranged weapon worn keeps
+  the same share; a character kept before ammunition reads full.
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
-- **Back.** An Ammo box gives back a quarter of the capacity, at least one shot of any kind. An Ammo crate, used
-  anywhere by a held press on its cell (an ask, refused with none, at full, or with no Ranged weapon worn: answer
-  120, "Wear a Ranged weapon first."), fills it. Five crates are carried at
-  most; the Weaponsmith sells one for 250 Aurem every day, besides the weapons.
-- **Sent.** The gear message carries the shots left in the Ranged loadout worn, its capacity, the share and the
-  crates; the fighter carries the shots left, which the browser predicts it by.
+- **Back.** Only an Ammo box gives any back, a quarter of the capacity, at least one shot of any kind, but for the
+  Brass Chorus's Encore ("Atherics"). There is no Ammo crate: a kept character still holding some is paid 250 Aurem for
+  each, five at most, as it is read (`ammo::refund_crates`).
+- **Sent.** The gear message carries the shots left in the Ranged loadout worn, its capacity and the share; the
+  fighter carries the shots left, which the browser predicts it by.
 
 ## Vendors
 
@@ -645,7 +644,7 @@ The keepers of Overlook's counters ([[Overlook's Keepers Are the Mage, the Smith
 the factions' counters are in [[Factions]].
 
 - **The Armorsmith** sells armour (head, torso, arms, legs), and **the Weaponsmith** loadouts, two Melee to each
-  Ranged, and an Ammo crate, in a social space's arcades ([[Cities]]). Each shows six wares a day, three Rare and three
+  Ranged, in a social space's arcades ([[Cities]]). Each shows six wares a day, three Rare and three
   Magic, made at the buyer's level (at most 20), the same for everyone that day and new the next (`gear::vendor`). The
   slots turn with the day, so over four days the Armorsmith sells each armour piece at each rarity.
 - **The starter stock.** Beside the day's wares each smith always sells plain pieces to start with, Normal at the
@@ -693,7 +692,7 @@ the factions' counters are in [[Factions]].
   dyes, the Tack's pieces and, while he is here, Shape's place and his wares (none twice in a week) with a player's gear
   while they stand in a social space, sends them again as the day turns or Shape comes, goes or moves, and a purchase is
   an ask like any other: 12 a smith's ware (its place in `node` and the day it was shown, which the gear message
-  carries, so one shown before the day turned is refused as "Not sold here today."), 16 an Ammo crate, 56 a
+  carries, so one shown before the day turned is refused as "Not sold here today."), 56 a
   cosmetic (its number in `item`), 57 a piece of Shape's (its place in `node` and in `item` the number the room sent
   with it as its `id`, `gear::shape::shown`: an Atheric's place in the catalogue's items, a rolled Legendary's a hash of
   the piece, so a page shown another piece than his week now draws there, another week's or one drawn again as the
@@ -985,6 +984,8 @@ Officers ashore fight beside their player, as DFO's crew companions did
 
 ## Limits
 
+- A character holds at most 50,000 Aurem (`AUREM_MOST`, [[Ranged Picks Off and Melee Kills, After Vermintide]]): what
+  would take it past is lost, a crate refund among it.
 - A loadout's traits work whichever of its hands strikes, and every trait worn counts once however many pieces give
   it. Until a drawn loadout's new trim reaches the browser, the player's own screen predicts them by the old one.
 - A swing's kill gives the stamina of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,

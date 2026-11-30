@@ -22,8 +22,8 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
   const lines = linesOf(
     [
       [20, 100, 1, 1],
-      [21, 101, 7, 3, 1, 0],
-      [21, 101, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [21, 101, 7, 3, 1],
+      [21, 101, 8, 0, 0, 0, 0, 0, 0, 0],
       [22, 102, 0, 1, 3, 1],
       [22, 103, 4, 0, 0, 0],
     ],
@@ -48,9 +48,9 @@ test('the sea’s word becomes the player’s lines: washing up, a piece that ga
 test('a piece gathered that held anything is left to the feed, which tells it from the gear', () => {
   const words = { kinds: new Map(), ports: [], nameOf: () => null, boardable: () => false };
   for (const held of [
-    [21, 1, 7, 5, 0, 0, 0, 0, 0, 0, 0],
-    [21, 1, 7, 0, 0, 0, 4, 0, 0, 0, 0],
-    [21, 1, 7, 0, 0, 0, 0, 0, 0, 0, 1],
+    [21, 1, 7, 5, 0, 0, 0, 0, 0, 0],
+    [21, 1, 7, 0, 0, 4, 0, 0, 0, 0],
+    [21, 1, 7, 0, 0, 0, 0, 0, 0, 1],
   ])
     assert.deepEqual(linesOf([held], [], words), [], `${held.join(',')}`);
 });

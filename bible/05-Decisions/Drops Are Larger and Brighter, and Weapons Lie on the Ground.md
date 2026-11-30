@@ -54,3 +54,5 @@ On the weapons and armour lying at a Vestige's twice, the owner wrote:
 
 Links: [[Gear]], [[Combat]], [[Loot Drops Are Seen, and Ranged Weapons Carry Ammo]],
 [[Commons Drop as Themselves, Never as Vestiges]].
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: there is no Ammo crate.
