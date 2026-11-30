@@ -763,7 +763,7 @@ below).
   the click that takes the mouse to look round first while the mouse is free; dead, Respawn once death is told and
   the room would take it, and nothing while the fall plays out; fallen in a fight, Respawn once it may be pressed,
   and nothing before it or in a darkness zone; Follow first in a Breach while a company member stands. In a home or a
-  cabin, no map's key and no chat's; holding a piece there (Decorating), Place, Turn · Lift, Size · Nudge, Fine · Grid,
+  cabin, no map's key; holding a piece there (Decorating), Place, Turn · Lift, Size · Nudge, Fine · Grid,
   Take down · Copy, Hotbar and Let go, two to an entry where their keys pair. The prompt for
   Use says what it does, with Use's key or button, so the strip leaves it out. At sea: in the Oversea view the click to
   sail there, the map and the switch to sea level; at sea level the helm's controls and the switch back (the console

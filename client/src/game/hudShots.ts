@@ -1,11 +1,12 @@
 // Pictures of the key strip and the leave held, headless (`tools/uiShot.mjs`), over a plain dusk in place of the
 // world: on foot at rest with the leave half held, a melee weapon drawn, sailing over the ship's console, the pad's
-// buttons, and under a quest's tracker. The game never imports it.
+// buttons, under a quest's tracker, a piece held in a home, and in the cabin. The game never imports it.
 import { BINDS } from '../player/input.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { type OnFoot, footStrip, stripOf, withMapAndChat } from './hints.ts';
 import { Hud } from './hud.ts';
+import { HOLDING_STRIP } from './guild/decorPlacing.ts';
 
 const DUSK = '#4a5662';
 const REST: OnFoot = {
@@ -74,5 +75,21 @@ export function stripTrackedShot(ui: Interface): Node {
       task: 'Meet the houses',
       steps: [{ text: 'Hear the three houses' }, { text: 'Visit the Quartermaster' }, { text: 'Find the Tack' }],
     });
+  });
+}
+
+/** In a home, a piece held in the placer: every one of its controls. */
+export function stripHoldingShot(ui: Interface): Node {
+  return hudOver(ui, 'holding', (hud) => {
+    hud.place('your home', 'Home');
+    hud.strip(HOLDING_STRIP);
+  });
+}
+
+/** In the ship's cabin at rest, nothing held: a dwelling has no land's map, so the chat is offered but no Map. */
+export function stripCabinShot(ui: Interface): Node {
+  return hudOver(ui, 'cabin', (hud) => {
+    hud.place('your cabin', "Ship's cabin");
+    hud.strip(withMapAndChat(footStrip(REST), false));
   });
 }
