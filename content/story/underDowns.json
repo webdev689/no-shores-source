@@ -33,7 +33,7 @@
     "kerraHask": [
       {
         "who": "kerra",
-        "say": "A bailiff called Hask. When someone won't pay, Hask takes the ship."
+        "say": "A bailiff called Hask. He's seized more ships than anyone in the Tithe."
       },
       {
         "who": "kerra",
@@ -63,7 +63,7 @@
     "downsTop": [
       {
         "who": "kerra",
-        "say": "That's their way in. Don't let the guards get word down below."
+        "say": "That'll be their way in. Don't let the guards get word down below."
       }
     ],
     "downsClear": [
@@ -87,7 +87,7 @@
     "caveSecondWon": [
       {
         "who": "kerra",
-        "say": "Those are ship's ribs holding up that roof. I'd like to know whose."
+        "say": "Ship's ribs holding the roof up? Then I'd like to know whose ship."
       }
     ],
     "caveThird": [
@@ -105,7 +105,7 @@
     "caveFourth": [
       {
         "who": "kerra",
-        "say": "Is it cold down there? It shouldn't be, that deep."
+        "say": "They say it gets cold further down. It shouldn't, that deep."
       }
     ],
     "caveFourthWon": [
@@ -127,7 +127,7 @@
     "haskCalls": [
       {
         "who": "hask",
-        "say": "Collectors! On me!",
+        "say": "On me! Move!",
         "kind": "bark"
       }
     ],
@@ -144,7 +144,7 @@
     "kerraOrders": [
       {
         "who": "kerra",
-        "say": "That's Thule's hand, and this line's a place. That's where we go next."
+        "say": "Thule's own hand. The line he went over twice is where we go next."
       },
       {
         "who": "kerra",
@@ -219,7 +219,7 @@
             1.12
           ],
           "lines": [
-            "People have always kept to the coast. Every land had its great ports.",
+            "People have always kept to the coast. Every land had its great port.",
             "Ships went between them all the time. Trade, mostly. War, when it wasn't."
           ]
         },
@@ -334,7 +334,7 @@
           ],
           "lines": [
             "Sunspire's still standing, out past the sands. Rimeholt too, up in the cold.",
-            "Rimeholt belongs to the Tithe, though."
+            "The Tithe hold the water round both of them, though."
           ]
         },
         {
@@ -353,7 +353,7 @@
           ],
           "lines": [
             "And then there's here. Overlook won't give them a single coin.",
-            "You were headed here. I'd guess that's why they sank you."
+            "You were headed here. That's why they sank you."
           ]
         }
       ]

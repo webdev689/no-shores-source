@@ -99,10 +99,11 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
     calls(cue('amb.woodland.crow'), 0.5, [0.45, 0.9], { at: [0.12] }),
   ],
   // Saltmere's chart under the lamp, no one at it: the room's still air, a breeze outside on the right and a gull far
-  // off, its timbers settling on the left.
+  // off, its timbers settling on the left, a quill's scratch once as its notes are read.
   charts: [
     hiss(cue('amb.breach.chapel'), 0.8, 0),
     hiss(cue('amb.land.breeze'), 0.4, 0.5),
+    calls(cue('breach.desk.marked'), 0.35, [-0.2, 0.2], { at: [0.45] }),
     calls(cue('amb.breach.creak'), 0.35, [-0.8, -0.4], { every: [8, 13] }),
     calls(cue('amb.sea.gull'), 0.3, [0.5, 0.9], { every: [9, 15] }),
   ],
@@ -115,11 +116,12 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
     calls(cue('amb.sea.hull.slap'), 0.6, [-0.6, 0.3], { every: [4, 8] }),
     calls(cue('amb.social.bell'), 0.6, [0.4, 0.6], { at: [0.5] }),
   ],
-  // The ledger in a dark room, its pen laid down: the room's still air, the wind outside on the left, its timbers
-  // settling and dust sifting down.
+  // The ledger in a dark room, its pen laid down: the room's still air, the wind outside on the left, a quill's
+  // scratch as its last entry is made, its timbers settling and dust sifting down.
   ledger: [
     hiss(cue('amb.breach.chapel'), 0.8, 0),
     hiss(cue('amb.sea.wind'), 0.4, -0.5),
+    calls(cue('breach.desk.marked'), 0.4, [-0.1, 0.25], { at: [0.25] }),
     calls(cue('amb.breach.creak'), 0.35, [0.4, 0.85], { every: [7, 12] }),
     noise(cue('amb.dungeon.dust'), 0.3, [-0.6, -0.2], { every: [8, 12] }),
   ],

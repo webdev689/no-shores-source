@@ -94,8 +94,8 @@ its every sound a Freesound recording the owner picked
   beacon's fire high and far, a ship's bell twice as she comes in; Thule's orders the mine's air and the pit's low hum
   growing, water dripping, dust falling now and then. Every sound is a recording the owner picked for the world, the
   sea, the story or a Breach (the room's air the drowned chapel's, the hum the Spire's), never one synthesised
-  ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); a sound with no pick (a candle, paper, a
-  quill, dividers, coins, oars, a far call) is left out until the owner picks one. A bed is levelled to 0.1 over its
+  ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); a sound with no pick (a candle, paper,
+  dividers, coins, oars, a far call) is left out until the owner picks one. A bed is levelled to 0.1 over its
   whole and a call to 0.063 over its loudest 0.4 s, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that,
   all under a soft ceiling at -18 dBFS (`SCAPE_LIMIT_DB`), so a pop a bed's recording holds (the burning wreck's
   crackle, turned up with the bed) stands no louder than a call:
@@ -201,7 +201,7 @@ its every sound a Freesound recording the owner picked
 - Thunder rolls from one point on its bearing; a long bolt's parts do not each come from their own place.
 - Townsfolk step only through Saltmere's plaza.
 - A Breach's spaces and gate are levelled by their beds' gains, not yet by measuring their recordings: none is picked.
-- A reel's sounds are not yet heard, by the owner or by Claude: their levels are set by the recordings' measured
-  loudness, not measured as they play together. A candle, paper, coins, dividers, oars and a far call over the dunes
-  have no pick yet, so the plates that would have them are without them.
+- A reel's sounds are heard only on films of the reel (`tools/reelFilm.mjs`), never yet in a running game; their
+  levels are measured as they play together on those films. A candle, paper, coins, dividers, oars and a far call over
+  the dunes have no pick yet, so the plates that would have them are without them.
 - Not tested in a running game with WebGPU: tested offline, through the same code, in an offline audio context.

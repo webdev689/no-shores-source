@@ -433,7 +433,7 @@ on, and the sky over it.
   the first plate shows is begun as soon as the bus answers, in the plates' own time. Its level (`musicLevelAt`): rising
   from the black over the first plate's 2.5 s rise; falling about 4 dB under each of the teller's lines from just before
   its first letter to its last, rising again over a second after it; each section set after the press
-  (`SECTION_LIFT_DB`, -16 to -23.5 dB) so that between the lines it stands about 2 dB over her voice, the still chart
+  (`SECTION_LIFT_DB`, -17 to -23.5 dB) so that between the lines it stands about 2 dB over her voice, the still chart
   and ledger a decibel under that, the Tithe and the ports a decibel over, the burning port and Overlook 2 dB over; from
   the last fall to nothing as the black after it ends (2 s falling, 0.8 s held). Measured as the player hears it
   (`tools/reelFilm.mjs`, the score and the sounds each recorded alone): the score -36.2 dBFS whole, -36 to -33 between
@@ -524,6 +524,6 @@ peaks -3.3 to -3.9; the calm pieces -20.8 to -22.1, peaks -5.7 to -8.4.
   score follows the reel by the frames' clock, so a page that stalls for long may put a section's notes a stall behind
   its plate.
 - A score whose music bus wakes late (the music's volume raised mid-reel) comes in where the plates stand, its notes
-  before that passed over and any held note begun before it unheard until its next.
+  before that passed over but for those still held there, which sound on from then (`SongPlayer.pump`).
 - The loudness above is not yet measured across every take: a breakdown, or a take in another feel, may sit some
   decibels under it. No take has been heard by the owner on the sound sheet.

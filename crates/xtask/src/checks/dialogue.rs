@@ -227,8 +227,8 @@ fn framed(value: Option<&Value>) -> bool {
 }
 
 /// A reel, the pictures a talk may play first: told by one voiced speaker, plate after plate, each a picture, its seed,
-/// its seconds, the frame it pans from and to, and the lines heard over it. By the owner's word its lines may run past
-/// a scene's 8 and a turn's 2; each still keeps to a line's words and marks.
+/// its seconds, the frame it pans from and to, and the lines heard over it. One teller narrates it over the pictures,
+/// so its lines may run past a scene's 8 and a turn's 2; each still keeps to a line's words and marks.
 fn check_reel(key: &str, reel: &Value, speakers: &[String]) -> Vec<String> {
     let at = format!("reel \"{key}\"");
     let mut found = Vec::new();
