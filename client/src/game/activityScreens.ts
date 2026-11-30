@@ -37,8 +37,6 @@ import { companyPlaces, sharedRun } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';
 import { missionAt } from './missions.ts';
 
-/** What the screens read of the player on foot: the place and seas they stand in, the dungeon they are in, whether
- *  they have fallen, and the room's word on their gear. */
 /** What the island's panel reads of the world and the character: the day's and week's draws, the gates, and the
  *  story lane as the room last told it. */
 type Facts = {
@@ -47,6 +45,8 @@ type Facts = {
   readonly story: QuestState | null;
 };
 
+/** What the screens read of the player on foot: the place and seas they stand in, the dungeon they are in, whether
+ *  they have fallen, and the room's word on their gear. */
 export interface ScreensFoot {
   readonly node: NodeInfo;
   readonly seas: Difficulty;
