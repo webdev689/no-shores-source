@@ -2970,5 +2970,15 @@
         ]
       ]
     }
+  },
+  "cabin": {
+    "mesh": "ships/652f50744d845dedc8579703947d18f1e94415912c01219ca9e346388883c9c2.mesh",
+    "source": "sources/ea3368dedfa436b756bbf777b3b61a0afa799d31c327e07de13c497995cf0208.blend",
+    "inside": [
+      0.5,
+      0,
+      0
+    ],
+    "exit": [1, 0, 0]
   }
 }
