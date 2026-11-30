@@ -2,7 +2,7 @@
 // bus under a soft ceiling, and each plate's soundscape (reelScapes.ts) into the world's, beds looped and calls placed
 // left and right, every level as reelSoundPlan.ts says at the scene's time. While it plays the world's own ambience
 // is drawn back, so the town the reel is told in is not heard under the harbour or the fire. A recording not yet come
-// is silent and asked for again; the synthesised sounds are made once a sample rate and kept.
+// is silent and asked for again.
 
 import { ceilingOn, type MusicOut } from '../audio/music/director.ts';
 import { reelScore } from '../audio/music/reelScore.ts';
@@ -14,7 +14,6 @@ import { between, seeded } from '../audio/ambience/dsp.ts';
 import { bedPlayOf } from '../audio/ambience/player.ts';
 import type { SoundOut } from '../../cinema/ambience.ts';
 import { playSample, prefetchSamples, recordingOf, releaseSamples } from '../../soundSamples.ts';
-import { MADE_BED_RMS, MADE_CALL_LOUD, MADE_PEAK, CALL_WINDOW_S, type Made, madeSound } from './madeSounds.ts';
 import { REEL_SCAPES, type ScapeSound, type ScapeVoice, scapeCues } from './reelScapes.ts';
 import { type SoundPlan, musicLevelAt, plateLevelAt, scapeLevelAt, shapeAt } from './reelSoundPlan.ts';
 
@@ -24,16 +23,16 @@ export const SCAPE_BED_SHARE = 0.2;
 export const SCAPE_CALL_SHARE = 0.25;
 /** How far the world's own ambience is drawn back while a reel plays. */
 export const WORLD_UNDER_REEL = 0.15;
-/** A recording levelled as a bed (its whole) and as a call (its loudest 0.4 s), as the made sounds are. */
-const BED_LIKE = { measured: { peak: Infinity, loud: MADE_BED_RMS }, windowS: Infinity, most: Infinity };
-const CALL_LIKE = { measured: { peak: MADE_PEAK, loud: MADE_CALL_LOUD }, windowS: CALL_WINDOW_S };
+/** A recording levelled as a bed, to this loudness over its whole, and as a call, to this over its loudest 0.4 s with
+ *  its peak held under 0.5 (`like` in soundSamples.ts). */
+export const BED_LOUD = 0.1;
+const BED_LIKE = { measured: { peak: Infinity, loud: BED_LOUD }, windowS: Infinity, most: Infinity };
+const CALL_LIKE = { measured: { peak: 0.5, loud: 0.063 }, windowS: 0.4 };
 /** A recorded bed's plays: each 14 to 30 s from a point drawn anew, fading into the next over BED_FADE_S. */
 const BED_STRETCH_S: readonly [number, number] = [14, 30];
 const BED_FADE_S = 3;
 /** A gain written to the audio clock eases to it over this, so no level change clicks. */
 const EASE_S = 0.05;
-/** How many takes of each made call there are, played in turn. */
-const MADE_TAKES = 4;
 /** How long `stop` takes to fall silent. */
 const STOP_S = 0.1;
 /** The reel's sound falls quiet this long after its time last moved, so frames that stop (a hidden tab) leave it
@@ -78,21 +77,6 @@ interface Engine {
   readonly plates: Map<number, PlateSound>;
 }
 
-/** The made sounds, by sample rate and name: each call's takes, a bed's one. */
-const madeBuffers = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
-function madeBuffer(audio: BaseAudioContext, made: Made, take: number): AudioBuffer {
-  const kept = madeBuffers.get(audio) ?? new Map<string, AudioBuffer>();
-  madeBuffers.set(audio, kept);
-  const key = `${made}:${take}`;
-  const held = kept.get(key);
-  if (held) return held;
-  const samples = madeSound(made, audio.sampleRate, 0x5eed + take * 7919 + made.length);
-  const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
-  buffer.getChannelData(0).set(samples);
-  kept.set(key, buffer);
-  return buffer;
-}
-
 const FADE_IN = Float32Array.from({ length: 64 }, (unused, step) => Math.sin((Math.PI / 2) * (step / 63)));
 const FADE_OUT = FADE_IN.slice().reverse();
 
@@ -120,7 +104,6 @@ export class ReelSound {
     readonly player: SongPlayer;
     readonly level: GainNode;
   } | null = null;
-  private takes = 0;
   private fetched: string[] = [];
   /** The music's clock at the last frame, and how far it has run ahead of the reel's time since the score began. */
   private audioAt: number | null = null;
@@ -283,12 +266,6 @@ export class ReelSound {
     const cues = plan ? scapeCues(plan.plates.map((plate) => plate.picture)) : [];
     this.fetched = [...cues, ...(song ? cuesOf([song]) : [])];
     this.parts.prefetch(output.audio, this.fetched);
-    // The made sounds are made now, under the black, rather than mid-reel as a plate first sounds one.
-    for (const plate of plan?.plates ?? [])
-      for (const voice of REEL_SCAPES[plate.picture] ?? [])
-        if ('made' in voice.sound)
-          for (let take = 0; take < (voice.kind === 'bed' ? 1 : MADE_TAKES); take++)
-            madeBuffer(output.audio, voice.sound.made, take);
     return this.engine;
   }
 
@@ -320,8 +297,8 @@ export class ReelSound {
     return sound;
   }
 
-  /** A bed's sound kept going: a made one loops whole; a recording plays a stretch of itself from a point drawn anew,
-   *  each fading into the next at equal power. */
+  /** A bed's sound kept going: a stretch of its recording from a point drawn anew, each fading into the next at equal
+   *  power. */
   private keepBed(engine: Engine, bed: BedPlaying, now: number): void {
     const playing = bed.play;
     if (playing && now < playing.endsAt - BED_FADE_S) return;
@@ -329,23 +306,14 @@ export class ReelSound {
     const fade = audio.createGain();
     const share = this.random();
     const stretch = between(this.random, BED_STRETCH_S);
-    let source: AudioBufferSourceNode | null;
-    if ('made' in bed.voice.sound) {
-      source = audio.createBufferSource();
-      source.buffer = madeBuffer(audio, bed.voice.sound.made, 0);
-      source.loop = true;
-      source.connect(fade);
-      source.start(now);
-    } else
-      source = this.parts.play(audio, fade, bed.voice.sound.cue, 1, {
-        when: now,
-        like: BED_LIKE,
-        from: (seconds) => bedPlayOf(seconds, 1, now, share, stretch).from,
-      });
+    const source = this.parts.play(audio, fade, bed.voice.sound.cue, 1, {
+      when: now,
+      like: BED_LIKE,
+      from: (seconds) => bedPlayOf(seconds, 1, now, share, stretch).from,
+    });
     const buffer = source?.buffer;
     if (!source || !buffer) return;
-    const shape =
-      'made' in bed.voice.sound ? { loop: true, endsAt: Infinity } : bedPlayOf(buffer.duration, 1, now, share, stretch);
+    const shape = bedPlayOf(buffer.duration, 1, now, share, stretch);
     if (shape.loop) source.loop = true;
     fade.connect(bed.gain);
     fade.gain.setValueCurveAtTime(FADE_IN, now, BED_FADE_S);
@@ -377,12 +345,7 @@ export class ReelSound {
   }
 
   private callSource(audio: AudioContext, into: GainNode, sound: ScapeSound, now: number) {
-    if ('cue' in sound) return this.parts.play(audio, into, sound.cue, 1, { when: now, like: CALL_LIKE });
-    const source = audio.createBufferSource();
-    source.buffer = madeBuffer(audio, sound.made, this.takes++ % MADE_TAKES);
-    source.connect(into);
-    source.start(now);
-    return source;
+    return this.parts.play(audio, into, sound.cue, 1, { when: now, like: CALL_LIKE });
   }
 
   /** A plate gone: its sounds stopped and let go. */

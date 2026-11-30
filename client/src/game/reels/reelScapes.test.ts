@@ -5,9 +5,8 @@ import story from '../../../../content/story/underDowns.json' with { type: 'json
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
 import { SCORED_PICTURES } from '../audio/music/reelScore.ts';
 import { reelsOf } from '../../cinema/plates/reel.ts';
-import { MADE_BED_RMS, MADE_BEDS, MADE_CALLS } from './madeSounds.ts';
-import { REEL_SCAPES, type ScapeVoice, scapeCues } from './reelScapes.ts';
-import { SCAPE_BED_SHARE } from './reelSound.ts';
+import { REEL_SCAPES, type ScapeVoice } from './reelScapes.ts';
+import { BED_LOUD, SCAPE_BED_SHARE } from './reelSound.ts';
 
 const reel = reelsOf(story, PICTURE_KEYS).expanse;
 const pictures = reel?.plates.map((plate) => plate.picture) ?? [];
@@ -27,18 +26,15 @@ test('every plate of the introduction has its own soundscape, layered and placed
   assert.equal(new Set(pictures.map((picture) => JSON.stringify(REEL_SCAPES[picture]))).size, 9, 'none the same');
 });
 
-test('every recording a scape names is one the owner picked on the sound sheet, and every made sound is made', () => {
-  for (const cue of scapeCues(pictures)) assert.ok(picked.has(cue), `${cue} is picked`);
-  const made = new Set<string>([...MADE_BEDS, ...MADE_CALLS]);
-  for (const voice of pictures.flatMap((picture) => REEL_SCAPES[picture] ?? []))
-    if ('made' in voice.sound) assert.ok(made.has(voice.sound.made), voice.sound.made);
+test('every sound a scape names is a recording the owner picked on the sound sheet, never one synthesised', () => {
+  for (const picture of PICTURE_KEYS)
+    for (const voice of REEL_SCAPES[picture] ?? []) assert.ok(picked.has(voice.sound.cue), `${voice.sound.cue}`);
 });
 
 test('each plate is heard as the brief has it', () => {
-  const sounds = (picture: string) =>
-    (REEL_SCAPES[picture] ?? []).map((voice) => ('cue' in voice.sound ? voice.sound.cue : voice.sound.made));
+  const sounds = (picture: string) => (REEL_SCAPES[picture] ?? []).map((voice) => voice.sound.cue);
   assert.ok(
-    ['room', 'candle', 'paper'].every((sound) => sounds('expanse').includes(sound)),
+    ['amb.breach.chapel', 'amb.social.hum', 'amb.breach.creak'].every((sound) => sounds('expanse').includes(sound)),
     'the chart',
   );
   assert.ok(
@@ -54,24 +50,26 @@ test('each plate is heard as the brief has it', () => {
     'the fire',
   );
   assert.ok(
-    ['amb.breach.streets', 'hum', 'amb.breach.crystal'].every((sound) => sounds('changed').includes(sound)),
+    ['amb.breach.streets', 'breach.spire.fill', 'amb.breach.crystal'].every((sound) =>
+      sounds('changed').includes(sound),
+    ),
     'the ruin',
   );
   assert.ok(
-    ['quill', 'dividers'].every((sound) => sounds('charts').includes(sound)),
+    ['amb.breach.chapel', 'amb.land.breeze'].every((sound) => sounds('charts').includes(sound)),
     'the charts',
   );
   assert.ok(
-    ['oars', 'amb.sea.hull.creak', 'amb.social.bell'].every((sound) => sounds('tithe').includes(sound)),
+    ['amb.sea.hull.creak', 'amb.social.bell'].every((sound) => sounds('tithe').includes(sound)),
     'the Tithe',
   );
   assert.ok(!sounds('tithe').includes('amb.social.crowd'), 'and no voices with the Tithe');
   assert.ok(
-    ['quill', 'coins', 'candle'].every((sound) => sounds('ledger').includes(sound)),
+    ['amb.breach.chapel', 'amb.breach.creak'].every((sound) => sounds('ledger').includes(sound)),
     'the ledger',
   );
   assert.ok(
-    ['amb.desert.sand', 'farCall', 'amb.ice.crack', 'amb.sea.swell'].every((sound) => sounds('ports').includes(sound)),
+    ['amb.desert.sand', 'amb.ice.crack', 'amb.sea.swell'].every((sound) => sounds('ports').includes(sound)),
     'the ports',
   );
   assert.ok(
@@ -79,15 +77,15 @@ test('each plate is heard as the brief has it', () => {
     'Overlook',
   );
   const ruin = REEL_SCAPES.changed ?? [];
-  assert.equal(ruin.find((voice) => 'cue' in voice.sound && voice.sound.cue === 'amb.breach.streets')?.shape, 'fades');
-  assert.equal(ruin.find((voice) => 'made' in voice.sound && voice.sound.made === 'hum')?.shape, 'grows');
+  assert.equal(ruin.find((voice) => voice.sound.cue === 'amb.breach.streets')?.shape, 'fades');
+  assert.equal(ruin.find((voice) => voice.sound.cue === 'breach.spire.fill')?.shape, 'grows');
 });
 
 test("each plate's beds together stand some 30 to 36 dB under full scale, a quiet room and a burning port alike under Kerra", () => {
   for (const picture of pictures) {
     const power = (REEL_SCAPES[picture] ?? [])
       .filter((voice) => voice.kind === 'bed')
-      .reduce((sum, voice) => sum + (MADE_BED_RMS * SCAPE_BED_SHARE * voice.gain) ** 2, 0);
+      .reduce((sum, voice) => sum + (BED_LOUD * SCAPE_BED_SHARE * voice.gain) ** 2, 0);
     const level = dbfs(Math.sqrt(power));
     assert.ok(level > -36.5 && level < -30, `${picture} at ${level.toFixed(1)} dBFS`);
   }

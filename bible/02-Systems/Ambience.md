@@ -22,7 +22,6 @@ code:
   - client/src/game/audio/ambience/recordings.ts#CALL_RECORDINGS
   - client/src/game/audio/place.ts#placeOf
   - client/src/game/reels/reelScapes.ts#REEL_SCAPES
-  - client/src/game/reels/madeSounds.ts#madeSound
   - client/src/game/reels/reelSoundPlan.ts#plateLevelAt
 ---
 # Ambience
@@ -83,20 +82,21 @@ its every sound a Freesound recording the owner picked
   its wind and the thunder of its strikes. The story's own beds keep only the fire, the deep and its moments.
 - **A reel's plates** ([[Cinema]], "Story pictures"; `reelScapes.ts`). Each picture has a soundscape of its own under
   its music, beds held under the plate and calls over them, each placed left or right (a call drawn anew within its
-  span each time): the chart a room's quiet, a candle, paper moved and old timbers settling; the harbour water at the
+  span each time): the chart a still room's air, the town's murmur through a window, a halyard knocking out there and
+  old timbers settling; the harbour water at the
   quay, the rigging and its blocks, a halyard, ropes, gulls, a bell, the crowd far off; the burning port its roar,
   timbers giving way, stones falling, a far bell, the swell below; the changed ruin a cold wind down the street falling
-  to a hush, a low drone and hum growing under it, the crystal ringing faintly, a crow before the hush; Saltmere's
-  chart the room, the lamp, a quill, dividers set down twice; the Grey Tithe the fog's wind, the swell, hulls creaking
-  all round, oars in their stroke, a slap, one bell and no voice; the ledger the room, a candle, a quill scratching
-  on, coins let fall twice, a page; the two ports the desert's sand and a far call on the left, snow, ice cracking and
-  singing and a cold sea on the right; Overlook the surf and the swell at night, the beacon's fire high and far, a
-  ship's bell twice as she comes in; Thule's orders the mine's air and the dig's low hum growing, water dripping,
-  the lamp near on the left, the paper unfolded and opened, dust falling now and then. Every recording is a pick of the
-  world's, the sea's or the story's; the room, the candle, the hum, paper, the quill, dividers, coins, an oar's stroke
-  and the far call are made by the game's own synthesis (`madeSound`: noise through the ambience's filters, struck
-  partials), each the same for its seed, a bed looping without a seam. A bed is levelled to 0.1 over its whole and a
-  call to 0.063 over its loudest 0.4 s, made or recorded, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that:
+  to a hush, a low drone and the crystal's hum growing under it, the crystal ringing faintly, a crow before the hush;
+  Saltmere's chart, no one at it, the room's air, a breeze outside, a gull far off and timbers settling; the Grey Tithe
+  the fog's wind, the swell, hulls creaking all round, a slap, one bell and no voice; the ledger, its pen laid down,
+  the room's air, the wind outside, timbers settling and dust sifting down; the two ports the desert's sand on the
+  left, snow, ice cracking and singing and a cold sea on the right; Overlook the surf and the swell at night, the
+  beacon's fire high and far, a ship's bell twice as she comes in; Thule's orders the mine's air and the pit's low hum
+  growing, water dripping, dust falling now and then. Every sound is a recording the owner picked for the world, the
+  sea, the story or a Breach (the room's air the drowned chapel's, the hum the Spire's), never one synthesised
+  ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); a sound with no pick (a candle, paper, a
+  quill, dividers, coins, oars, a far call) is left out until the owner picks one. A bed is levelled to 0.1 over its
+  whole and a call to 0.063 over its loudest 0.4 s, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that:
   each plate's beds sum to -30 to -36 dBFS at the full world volume. Each plate's sounds come in at equal power as it
   bleeds in and go as it bleeds away, the first rising out of the black before its plate does, the last falling with the
   music into the black; they fall 8 dB under each of the teller's lines. While a reel plays the world's own ambience is
@@ -195,7 +195,6 @@ its every sound a Freesound recording the owner picked
 - Townsfolk step only through Saltmere's plaza.
 - A Breach's spaces and gate are levelled by their beds' gains, not yet by measuring their recordings: none is picked.
 - A reel's sounds are not yet heard, by the owner or by Claude: their levels are set by the recordings' measured
-  loudness and the made sounds' own, not measured as they play together. Some would be better recorded than made (a
-  quill on paper, coins on a ledger, dividers set down, oars and their tholes, a far call over the dunes): each is
-  one for the owner to pick on the sound sheet, if a recording is wanted.
+  loudness, not measured as they play together. A candle, paper, coins, dividers, oars and a far call over the dunes
+  have no pick yet, so the plates that would have them are without them.
 - Not tested in a running game with WebGPU: tested offline, through the same code, in an offline audio context.
