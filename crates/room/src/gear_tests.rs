@@ -238,7 +238,7 @@ fn a_vestige_left_lying_goes_to_the_mail_after_two_minutes() {
 #[test]
 fn asks_are_answered_where_the_player_stands() {
     let mut room = room();
-    room.furnish(Some([20.0, 0.0]), vec![ResourceNode { x: 0.0, y: 10.0, resource: 0 }]);
+    room.furnish(Some([20.0, 0.0]), vec![ResourceNode { x: 0.0, y: 10.0, z: 0.0, resource: 0 }]);
     let player = room.join().expect("a room with space");
     let vestige = Vestige::new(500, Rarity::Magic, Slot::Legs, 3);
     let character = &mut room.players.get_mut(&player).expect("in").character;
@@ -427,7 +427,7 @@ fn a_blow_that_cannot_harm_its_foe_shares_nothing_of_its_kill() {
 #[test]
 fn a_node_whose_resource_is_full_is_left_standing() {
     let mut room = room();
-    room.furnish(None, vec![ResourceNode { x: 0.0, y: 1.0, resource: 0 }]);
+    room.furnish(None, vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 0 }]);
     let player = room.join().expect("a room with space");
     let most = gear::character::STOCK_MOST;
     room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);

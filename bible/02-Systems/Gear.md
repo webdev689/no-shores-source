@@ -3,6 +3,12 @@ type: system
 status: live
 code:
   - crates/gear/src/finds.rs#find
+  - crates/combat/src/sight.rs#reaches
+  - crates/combat/src/sight.rs#reaches_box
+  - crates/combat/src/sight.rs#reaches_solid
+  - crates/room/src/drops.rs#within_reach
+  - client/src/game/reach.ts#reaches
+  - crates/room-wasm/src/fighter_door.rs#fighter_reaches
   - crates/gear/src/emblems.rs#emblems
   - crates/gear/src/looks.rs#shown
   - crates/gear/src/shared.rs#Shared
@@ -527,12 +533,13 @@ DFO's spoils ([[Pick - Loot Drops]]).
   taken 122 ticks after (about 2 s: the lid's 0.22 s to open its mouth, and the longest the pour's higher pop
   bounces), and is otherwise as any drop. An event's chest that lapses unopened, or is opened as its player leaves,
   puts its Vestige in the ten, else the vault, else on the ground.
-- **Taken.** Walking within 1.5 m of a piece at rest takes it: a Vestige while fewer than ten are carried, an item
-  while its slot's nine or the vault has room, a box while the ammunition is not full, a crate while fewer than five
-  are carried. A piece not taken stays two minutes; then the room sends the player's gear again without it, so their
-  page stops showing it, a Vestige among them goes to the mail, and an item is kept as an item found as itself is
-  ("Items as themselves"), never lost. A Vestige or an item still lying as its player leaves the room goes the same
-  way ("The mail"). An item flies and settles as a Vestige does, thrown or poured (`Dropped::Item`).
+- **Taken.** Walking within 1.5 m of a piece at rest, reaching it ("What a player reaches"), takes it: a Vestige while
+  fewer than ten are carried, an item while its slot's nine or the vault has room, a box while the ammunition is not
+  full, a crate while fewer than five are carried. A piece not taken stays two minutes; then the room sends the player's
+  gear again without it, so their page stops showing it, a Vestige among them goes to the mail, and an item is kept as
+  an item found as itself is ("Items as themselves"), never lost. A Vestige or an item still lying as its player leaves
+  the room goes the same way ("The mail"). An item flies and settles as a Vestige does, thrown or poured
+  (`Dropped::Item`).
 - **Ammo full.** A box walked onto at full ammunition stays where it lies
   ([[A Full Ammo Box Says Ammo Full]]). The share kept is the character's own, worn
   Ranged weapon or not: one with only Melee worn and a full share leaves the box, and one whose share is short takes it.
@@ -590,6 +597,34 @@ DFO's spoils ([[Pick - Loot Drops]]).
     rarity up, ammunition's three.
 
   A player who asks for reduced motion sees no ring and no motes, the glow and the pillar steady.
+
+## What a player reaches
+
+Everything a player takes, opens, searches, gathers, reads or uses lying or standing in the world asks the same reach
+of the room (`combat::sight::reaches`), beside how near across each thing asks: a drop walked over, a patrol's or a
+dungeon's chest or container, a public event's chest, a Fissure's shard, a resource node, a chapter of the lore, a
+wreck, a quest's puzzle point, the Breach's Lodestone and its hidden chests, and a passage's dead lamps, reliquary and
+lamp. A keeper's counter, the bounty board and a dungeon's door are not among them: a keeper is reached across their
+counter, and the marks over them are seen through walls.
+
+- **On its level.** The thing's foot lies within 2 m of the player's feet, up or down, so nothing is taken from a
+  storey above or below.
+- **Nothing solid between.** A straight line from the player's chest (1.1 m over the feet) to 0.3 m over the thing's
+  foot passes clear of every block and of the ground's own walls. The line ends 0.3 m short of the thing toward the
+  player, so the wall a lamp hangs on or a reliquary stands set into never refuses it from the room's side, while the
+  same wall refuses a player on its far side.
+- **A box.** A container stands as a box (its sides, its foot and its top), and may stand as a solid itself: its line
+  ends just short of the point of the box nearest the player's chest (`reaches_box`).
+- **Its own solids.** A wreck's hull stands over its heap, and a passage's lamp, dead lamp or reliquary over its
+  foot, as solids of their own: every block over the foot is the thing's and is left out of its line
+  (`reaches_solid`).
+- **Its foot.** A thing with no height of its own (a node on a sea island or a patrol, a chapter of the lore, a
+  wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it; a
+  passage's node and its pieces keep the height they are laid at, and a puzzle's point the height of the floor it
+  stands on.
+- **On the page.** The page offers E only where the room would take it (`client/src/game/reach.ts`): it asks the same
+  rule of the room's rules running in the browser (`fighter_reaches`, `fighter_reaches_box`, `fighter_reaches_solid`),
+  on the course and ground the player's prediction stands on, set as each room on foot is entered.
 
 ## The mail
 

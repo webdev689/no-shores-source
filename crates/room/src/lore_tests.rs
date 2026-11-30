@@ -195,3 +195,20 @@ fn a_chapter_laid_at_a_node_or_a_place_the_world_does_not_hold_is_said_to_lie_no
         ]
     );
 }
+
+#[test]
+fn a_chapter_is_never_found_through_a_post_nor_from_a_storey_up() {
+    let mut room = room();
+    let player = joined(&mut room);
+    stand_at(&mut room, player, [30.0, -28.0]);
+    let kept = crate::drops::drops_tests::post_between(&mut room, [30.0, -28.0], [30.0, -30.0]);
+    assert_eq!(find(&mut room, player, 1), OUT_OF_REACH, "a post between");
+    room.blocks = kept;
+    let mut up = *room.fighter(player).expect("in");
+    up.body.z += 3.2;
+    room.set_fighter(player, up);
+    assert_eq!(find(&mut room, player, 1), OUT_OF_REACH, "a storey up");
+    up.body.z -= 3.2;
+    room.set_fighter(player, up);
+    assert_eq!(find(&mut room, player, 1), 0, "in the open, beside it");
+}

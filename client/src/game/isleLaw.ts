@@ -8,6 +8,7 @@ import type { Point2 } from '../overworld/ground.ts';
 import type { Use } from './footGear.ts';
 import type { IsleHeld } from './isles.ts';
 import type { NodeInfo } from './worldData.ts';
+import { reachesSolid } from './reach.ts';
 import type { IslePlan } from '../islands/islePlan.ts';
 import resources from '../../../content/gear/resources.json' with { type: 'json' };
 
@@ -201,21 +202,27 @@ const DOOR_WORDS: Readonly<Record<string, string>> = {
 };
 
 /** What E does on an island where the player stands: a wreck the room has not told them is spent (`gear.scavenged`, for
- *  their account, however often they come), and not asked of and still unanswered; else the door. */
+ *  their account, however often they come), not asked of and still unanswered, and reached as the room judges it;
+ *  else the door. */
 export function isleUses(
   held: IsleHeld,
   enter: (door: DungeonDoor) => void,
   gear: { readonly gear: GearState | null },
   { continent, seas }: { readonly continent: string; readonly seas: Difficulty },
-): (x: number, y: number, ask: (asked: GearAsk) => void) => Use | null {
+): (x: number, y: number, ask: (asked: GearAsk) => void, feet?: number) => Use | null {
   const [atX, atY] = held.seen.at;
   // Each wreck asked of, and how many asks the room had answered then.
   const asked = new Map<number, number>();
   const spent = (index: number) =>
     (gear.gear?.scavenged?.includes(index) ?? false) || asked.get(index) === (gear.gear?.answered ?? 0);
-  return (x, y, ask) => {
+  return (x, y, ask, feet) => {
+    // On the player's level with nothing solid between, as the room judges it (`reach.ts`), where their feet are said.
+    const there = (wreckX: number, wreckY: number) => feet === undefined || reachesSolid([x, y, feet], wreckX, wreckY);
     const wreck = held.plan.wrecks.findIndex(
-      ([wreckX, wreckY], index) => !spent(index) && Math.hypot(wreckX + atX - x, wreckY + atY - y) <= ISLE_USE_M,
+      ([wreckX, wreckY], index) =>
+        !spent(index) &&
+        Math.hypot(wreckX + atX - x, wreckY + atY - y) <= ISLE_USE_M &&
+        there(wreckX + atX, wreckY + atY),
     );
     if (wreck >= 0)
       return {

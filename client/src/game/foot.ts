@@ -51,6 +51,7 @@ import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
 import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
 import { enterNode } from './footEntries.ts';
+import { judgeReachBy } from './reach.ts';
 
 export type { AtEntrance, FootContext, FootFight, FootFrame, Uses } from './footPlace.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -160,6 +161,8 @@ export class Foot {
     [this.otherPlayers, this.held, this.folk] = [people.otherPlayers, people.held, people.folk];
     this.foes = new FoeFigures(parts.roster);
     this.feel = new AttackFeel(parts.combat, context.movement.tickSeconds);
+    // E is offered only where this room would take it: on the player's level, nothing solid between (`reach.ts`).
+    judgeReachBy(parts.combat);
     this.prompt = context.usePrompt;
     this.floor = floorOver(node.kind === 'social' ? opened.boxes : [], (x, y) => context.movement.standing(x, y).z);
     const placing = placingFolk(this.folk, (id) => context.forge.forget(id));
@@ -460,7 +463,7 @@ export class Foot {
     };
     const placeUse = this.outpost
       ? this.outpost.uses(x, y, (asked) => fight.askGear(asked), walker.player.facing, controls.held('use'))
-      : ((this.uses ?? this.context.passageUses?.())?.(x, y, (asked) => fight.askGear(asked)) ?? null);
+      : ((this.uses ?? this.context.passageUses?.())?.(x, y, (asked) => fight.askGear(asked), here.feet) ?? null);
     const counters = countersOf(this.node);
     // A fallen ally beside the player first (as Destiny's revive) but a Breach's counting Lodestone; a chest; a find.
     const urgent = this.publicView.urgent(feet, (asked) => fight.askGear(asked));

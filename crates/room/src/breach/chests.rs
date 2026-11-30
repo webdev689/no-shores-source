@@ -26,7 +26,8 @@ fn chapter_of(find: usize) -> &'static str {
 }
 
 impl Room {
-    /// The hidden chests: each player standing at one open to them is paid its find, once a week at each tier.
+    /// The hidden chests: each player standing at one open to them, on its level with nothing solid between, is paid
+    /// its find, once a week at each tier.
     pub(crate) fn keep_chests(&mut self, breach: &mut Breach) {
         let sockets =
             [("descent", "chest-descent"), ("choir", "chest-page"), ("ways", "heart"), ("stair", "chest-stair")];
@@ -47,6 +48,7 @@ impl Room {
                         && found.owner.is_some()
                         && combat::sight::apart([body.x, body.y], [at[0], at[1]]) <= CHEST_REACH_M
                         && (body.z - at[2]).abs() < 1.5
+                        && self.within_reach(&body, at)
                 })
                 .map(|(id, _)| *id)
                 .collect();

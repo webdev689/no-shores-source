@@ -328,7 +328,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 
 - **Asks**: 85 acquires the quest walked from the keeper who offers it (`column`: their number, as 64's), answered
   only within reach of their counter and while it waits for them. 66 uses a puzzle's point (`column`: its place among
-  the goal's points), answered within 3 m of it and never while fallen. 64 speaks with a keeper (`column`: a house's
+  the goal's points), answered within 3 m of it, reached as [[Gear]] says ("What a player reaches"), and never while
+  fallen. 64 speaks with a keeper (`column`: a house's
   number, or 10 the Mage, 11 the vault, 12 the Armorsmith, 13 the Weaponsmith, 14 the Tailor, 15 the Tack, 16 the
   Harbourmaster, 17 the Postmaster), answered only within reach of that counter; 18 the stranger, answered anywhere in
   a social space; 65 chooses a fragment (`column`: the Art's number, `node`: the fragment's place in its Art's list).

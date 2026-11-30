@@ -450,3 +450,34 @@ fn a_finer_item_let_go_with_no_room_is_mailed_as_a_vestige_at_its_foes_level() {
     let sealed = mail.iter().find_map(|letter| letter.vestige.as_ref()).expect("a Vestige in the mail");
     assert_eq!((sealed.rarity, sealed.level), (gear::Rarity::Atheric, 5), "never above what its foe could drop");
 }
+
+/// Stands a post across the line between two points on the ground, from far under them to far over them: what walls
+/// a thing off from a body in the tests of reach. Answers the blocks that stood before, to stand again.
+pub(crate) fn post_between(room: &mut Room, from: [f64; 2], to: [f64; 2]) -> movement::Blocks {
+    let (x, y) = (f64::midpoint(from[0], to[0]), f64::midpoint(from[1], to[1]));
+    let mut blocks = movement::Near::all(&room.blocks).to_vec();
+    blocks.push(movement::Block {
+        min_x: x - 0.1,
+        min_y: y - 0.1,
+        max_x: x + 0.1,
+        max_y: y + 0.1,
+        top: 1e3,
+        bottom: -1e3,
+    });
+    std::mem::replace(&mut room.blocks, movement::Blocks::new(blocks))
+}
+
+#[test]
+fn a_drop_is_taken_in_the_open_but_never_through_a_post_nor_a_storey_up() {
+    for (post, rise, taken) in [(false, 0.0, true), (true, 0.0, false), (false, 3.2, false)] {
+        let (mut room, player, feet) = standing();
+        let at = [feet[0] + 1.2, feet[1], feet[2] + rise];
+        if post {
+            post_between(&mut room, [feet[0], feet[1]], [at[0], at[1]]);
+        }
+        let what = Dropped::Item(sword(), 9);
+        room.drops.push(Drop { player, id: 1, what, at, from: at, poured: false, rests: 0, until: u64::MAX });
+        room.pick_up_drops();
+        assert_eq!(items_lying(&room, player) == 0, taken, "a post between: {post}; {rise} m up");
+    }
+}

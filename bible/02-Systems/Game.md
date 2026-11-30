@@ -381,7 +381,7 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   two seconds with the menus' build-up sound; that is all, no tool and no move of the figure's. A sea island's nodes
   are offered and drawn as a patrol's ([[Islands]]). Within 2.5 m of a chest it reads "Hold to open the chest", within
   1.5 m of a container's sides "Hold to search the" and its kind (crate, cabinet, cupboard, dresser, shelves,
-  wardrobe, sarcophagus or tomb, by its model's family), each within 2 m of its foot up or down; held a second, or a
+  wardrobe, sarcophagus or tomb, by its model's family); held a second, or a
   second and a half, on the same ring and sound, it asks the room to open it, before any other use but a public
   event's chest (`findUse`). The finds are read from the room's word on the gear online or alone, as a public event's
   chests are, so a page playing alone stands, marks and opens them too. Letting go of E before the ring is full asks the

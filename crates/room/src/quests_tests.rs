@@ -290,7 +290,7 @@ fn a_node_is_entered_and_a_sea_island_landed_on_as_the_character_arrives() {
 fn a_resource_gathered_counts_for_its_goal() {
     let (key, _) = goal_where(|task, goal| goal.kind() == GoalKind::Gather && (task.goals.len() > 1 || goal.count > 1));
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, resource: 0 }]);
+    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, z: 0.0, resource: 0 }]);
     let player = joined(&mut room, &on_goal(key), [0.0, 0.0]);
     room.answer(player, Asked::Gather { node: 0 });
     assert_eq!(now(&room, player).1, counted(key, 0), "begun, not yet gathered");

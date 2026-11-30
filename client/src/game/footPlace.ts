@@ -199,7 +199,7 @@ export const joinAsk = (asked?: AtEntrance | 'relog', across?: string, landedAt?
 };
 
 /** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear. */
-export type Uses = (x: number, y: number, ask: (asked: GearAsk) => void) => Use | null;
+export type Uses = (x: number, y: number, ask: (asked: GearAsk) => void, feet?: number) => Use | null;
 
 /** What the fight's display is drawn from on foot, but the camera, the canvas and a lost room (the game's own line
  *  tells of that). */
