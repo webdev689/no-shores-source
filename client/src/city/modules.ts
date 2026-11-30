@@ -52,12 +52,14 @@ export function moduleHeight(module: number): number {
 }
 
 /** A module's name by its place in the manifest, or '' for none. */
-/** The modules whose glows are open flames, not lanterns' glass (a sconce's candle, a wall brazier's fire), and how
- *  tall their fire burns, metres: the drawn fire burns where their mesh's glow stands, and the glow itself, a flat
- *  lit shape, is not drawn (`solidMesh.ts`). */
+/** The modules whose glow is one open flame, not lanterns' glass (a sconce's torch, a wall brazier's fire, the
+ *  Beacon's keeper's raised lamp), and how tall their fire burns, metres: the drawn fire burns where their mesh's glow
+ *  stands, and the glow itself, a flat lit shape, is not drawn (`solidMesh.ts`). A module whose flames stand closer
+ *  than a light's cell (`LIGHT_CELL_M`), as candles do, or beside glass, keeps its glow: one fire would burn for all. */
 export const OPEN_MODULE_FLAMES: ReadonlyMap<string, number> = new Map([
   ['sconce', 0.3],
   ['wall-brazier', 0.6],
+  ['statue-keeper', 0.58],
 ]);
 
 export function moduleName(module: number): string {

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startLand } from '../rules/landRules.ts';
 import { glowLights } from './cityLights.ts';
-import { loadModules, moduleHeight, moduleNumber } from './modules.ts';
+import { loadModules, moduleHeight, moduleNumber, moduleShape, OPEN_MODULE_FLAMES } from './modules.ts';
 import type { CityPlan, Solid, SolidShape } from './plan.ts';
 import { solidFaces } from './solidMesh.ts';
 
@@ -92,7 +92,7 @@ test("a lamp post's lantern shows no flame; a sconce's and a wall brazier's open
     });
   const lights = (name: string) => glowLights(plan([], [module(name, [0, 0, 0])], []));
   assert.deepEqual(lights('lamp-post').fires, [], 'an enclosed light');
-  for (const name of ['sconce', 'wall-brazier']) {
+  for (const name of OPEN_MODULE_FLAMES.keys()) {
     const { fires, lamps } = lights(name);
     assert.equal(fires.length, 1, name);
     assert.equal(fires[0]?.seed, lamps[0]?.seed);
@@ -149,7 +149,12 @@ test("an open flame's glowing shape is not drawn, as its drawn fire burns there;
       width: 64,
       height: 64,
     }).length;
-  assert.deepEqual([faces('sconce', 'glow', 2), faces('wall-brazier', 'glow', 2)], [0, 0], 'their flames');
+  const glowOf = (name: string) => moduleShape(moduleNumber(name)).materials.indexOf('glow');
+  assert.deepEqual(
+    [...OPEN_MODULE_FLAMES.keys()].map((name) => [name, faces(name, 'glow', glowOf(name))]),
+    [...OPEN_MODULE_FLAMES.keys()].map((name) => [name, 0]),
+    'their flames',
+  );
   assert.deepEqual([faces('sconce', 'iron', 1), faces('wall-brazier', 'iron', 1)], [1, 1], 'their ironwork');
   assert.equal(faces('lamp-post', 'glow', 2), 1, "a lamp post's glass");
 });
