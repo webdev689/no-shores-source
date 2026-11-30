@@ -195,7 +195,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
   places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
   - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
-    in the West Court, not an alcove (a call). Not seen on a real GPU or in a deployed room.
+    in the West Court, not an alcove (a call); the tab's source rows stand apart so a hover card clears the next
+    headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
