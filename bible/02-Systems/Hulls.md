@@ -30,7 +30,8 @@ Every hull keeps what the Sloop's model holds, at its detail:
 
 - **Chunky, flat-shaded forms**: one hull mesh of broad faceted panels, no smoothing, and about 28,000 faces in all.
 - **Five painted parts**: hull, deck, spar, sail and iron. The game's painter lays planks, canvas and iron over them;
-  no hull carries a picture of its own. A window's pane is glass (below, "Stern windows").
+  no hull carries a picture of its own. A player's dress colours the hull, the sails and the iron ([[Shipyard]],
+  "Paint"). A window's pane is glass (below, "Stern windows").
 - **Flat sails with clean corners**, which the game bellies and swings, on plain round spars.
 - **Tall bulwarks with gunports**, each gun its own object named `Cannon.Port.N` or `Cannon.Starboard.N`, fore to aft
   ([[Ship Models Live on R2]]).

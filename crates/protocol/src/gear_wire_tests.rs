@@ -84,7 +84,7 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
 /// salvaged.
 fn furnished() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.furnish(Some([0.0, 0.0]), vec![ResourceNode { x: 0.0, y: 1.0, resource: 4 }]);
+    room.furnish(Some([0.0, 0.0]), vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 4 }]);
     let player = room.join().expect("a room with space");
     let ask = |room: &mut Room, sequence: u32, asked: Asked| {
         // As long after the last ask as the room takes them.

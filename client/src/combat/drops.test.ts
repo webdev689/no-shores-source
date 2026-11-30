@@ -320,6 +320,12 @@ test('an Ammo box at rest stepped onto at full ammunition is told once each time
   );
   const crystal = drop({ kind: DROPPED.vestige, flying: 0 });
   assert.deepEqual(walk(new DropsShown(), [full(onBox)], [crystal]), [false], 'an Ammo box alone');
+  const toldThrough = (clear: boolean) => {
+    const shown = new DropsShown();
+    shown.frame([box], 0, EYE);
+    return shown.ammoFull([box], onBox, true, () => clear);
+  };
+  assert.deepEqual([toldThrough(true), toldThrough(false)], [true, false], 'never through a wall or a floor');
 });
 
 test('a line is brightest where it leaves the picture and none at its tip, a glint climbing it', () => {

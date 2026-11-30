@@ -361,12 +361,12 @@ fn every_ruin_stands_on_the_ground_as_settled() {
     for layout in &laid.layouts {
         for solid in &layout.seating.solids {
             // How deep each was sunk where it was laid: a broken tower's stump 1.5 m, a length of the rim's curtain
-            // wall (outside the section, on the cliff tops) 1.2 m.
+            // wall (past the foot of its cliffs, on their tops) 1.2 m.
             let rim_wall = solid.shape == Shape::Block
                 && solid.material == Material::Stone
                 && (solid.size[0] - 1.6).abs() < 1e-9
                 && (6.2..=9.2).contains(&solid.size[1])
-                && !layout::field::ring_holds(&layout.ring, solid.at[0], solid.at[1]);
+                && !layout::field::ring_holds(&layout.cliffs, solid.at[0], solid.at[1]);
             let sunk = match solid.shape {
                 Shape::Column { sides: 12, top } if (top - 0.92).abs() < 1e-9 => 1.5,
                 _ if rim_wall => 1.2,

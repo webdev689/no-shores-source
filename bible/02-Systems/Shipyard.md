@@ -122,10 +122,20 @@ answered only within reach of that counter (`ShipAsk`).
   A hull is held to buy, paid whole or refused whole, and sailed from then on; the ship sailed before stays at the
   harbour. One kept is clicked to sail it again. Nothing is sold back.
 - **Paint**: a dress is bought once and kept for every ship (`content/gear/ship_dress.json`), then clicked to lay it on
-  the ship chosen. Four parts: the hull's paint, the stripe along its gunports, its canvas (a colour, or two on
-  alternate cloths) and its flag (a ground with a device in its ink, or the emblem its player wears). Each part has a
-  start entry, the ship as built. Prices follow the Tailor's dyes: Magic 1,000 Aurem, Rare 2,500, Legendary 5,000, each
-  from a ship level; each house's canvas and colours are kept at its second rank, never sold.
+  the ship chosen. Five parts ([[A Player's Feedback as Claude Acts On It]]): the hull's paint, the stripe along its
+  gunports, its canvas (a colour, or two on alternate cloths), its flag (a ground with a device in its ink, or the
+  emblem its player wears) and its guns, the finish of its ironwork (its guns and its fittings, the mesh's iron). Each
+  part has a start entry, the ship as built. Prices follow the Tailor's dyes: Magic 1,000 Aurem, Rare 2,500, Legendary
+  5,000, each from a ship level; each house's canvas and colours are kept at its second rank, never sold. A ship kept
+  from before the guns were dressed wears Ship's Iron, their start entry. The helm is not dressed: on the mesh its wheel
+  is one of the spars, with no part of its own.
+
+  | Guns | Rarity | Aurem | From ship level |
+  |---|---|---|---|
+  | Ship's Iron | Normal | every player's | |
+  | Blackened Iron, Bronze | Magic | 1,000 | 1 |
+  | Brass, Gunmetal | Rare | 2,500 | 5 |
+  | Gilt | Legendary | 5,000 | 20 |
 - **Name**: a ship is named from two lists of words, its first word none or one of the first list's; the first name
   is free, each after 250 Aurem, held for. Read as "the Grey Gull". The ask says which it is (`count` 1 a renaming):
   a free name asked of a ship named already is refused, and so is the name it bears, so an ask sent twice never pays.
@@ -135,11 +145,15 @@ answered only within reach of that counter (`ShipAsk`).
 
 ## Seen by others
 
-The sea's snapshot carries each player's ship's hull, its four dresses, its name's two words and its player's emblem
+The sea's snapshot carries each player's ship's hull, its five dresses, its name's two words and its player's emblem
 (`ShipLook`); every page draws each ship in them, its own by the room's word, and the plate over another player's ship
 stands over its own hull's masthead with the ship's name under the player's. The shader lays the paint and the stripe
-on the hull's shell, the canvas on every sail (its second colour on every other cloth of the painter's picture), and
-flies the flag's own picture: one a side, one a flag dress, and one an emblem (`flagPictures.ts`).
+on the hull's shell, the canvas on every sail (its second colour on every other cloth of the painter's picture), the
+guns' finish on the iron (its picture's light kept, its colour taken, a lantern's glass left as it burns, and iron set
+flush in the side, the Frigate's lower ports' dark panes, left as built: `shipTags.ts` tags it), and flies
+the flag's own picture: one a side, one a flag dress, and one an emblem (`flagPictures.ts`). A side's ship keeps its
+iron as drawn. A word between rooms naming a ship carries the same five dresses (`parked_door.rs`); one of four, as a
+room of the build before writes it, is heard with its guns as built.
 Dresses and the name's words cross the wire by their place in their lists, so both files are numbered content
 (`tools/numbered.json`): a page built from another order of either loads again, once ([[Server]]).
 

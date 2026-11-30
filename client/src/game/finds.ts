@@ -9,12 +9,13 @@ import { PROP_ROLES } from '../models/propRoles.ts';
 import type { Use } from './footGear.ts';
 import { CHEST_PICTURE, SEARCH_PICTURE } from './overheadMarks.ts';
 import { play } from './uiSounds.ts';
+import { REACH_HEIGHT_M, reaches, reachesBox } from './reach.ts';
 
 /** How near a chest's middle a player opens it, how near a container's sides they search it, how far above or below
  *  its foot, and how long E is held for each: as the room has them (`find_holds.rs`). */
 export const CHEST_REACH_M = 2.5;
 export const SEARCH_REACH_M = 1.5;
-export const FIND_HEIGHT_M = 2;
+export const FIND_HEIGHT_M = REACH_HEIGHT_M;
 export const OPEN_S = 1;
 export const SEARCH_S = 1.5;
 /** How long a chest the player opened stays drawn, open, before it goes, seconds. */
@@ -45,9 +46,9 @@ export function offBox([west, north, east, south]: readonly number[], x: number,
   return Math.hypot(across, down);
 }
 
-/** The use of the nearest chest within reach of a player at (x, y, z), else the nearest container; offered on
- *  horseback too, where E gets the rider down first (`Foot.use`). With no height (`z` null) any level is taken as
- *  theirs. */
+/** The use of the nearest chest within reach of a player at (x, y, z), else the nearest container, each on their level
+ *  with nothing solid between as the room judges it (`reach.ts`); offered on horseback too, where E gets the rider
+ *  down first (`Foot.use`). With no height (`z` null) any level is taken as theirs. */
 export function findUse(
   feet: readonly [number, number, number | null],
   gear: GearState | null,
@@ -55,16 +56,23 @@ export function findUse(
 ): Use | null {
   if (!gear) return null;
   const [x, y, z] = feet;
-  // Only finds on the player's own level, so one on a floor above never hides one beside them.
-  const level = (foot: number) => z === null || Math.abs(z - foot) <= FIND_HEIGHT_M;
-  const chests = (gear.chests ?? []).filter((each) => level(each.at[2]));
+  // Only finds the room would open, within reach across, on the player's level with nothing solid between, so one on
+  // a floor above or behind a wall never hides one beside them; the cheap distance first, the line only for those.
+  const chests = (gear.chests ?? []).filter(
+    (each) =>
+      Math.hypot(each.at[0] - x, each.at[1] - y) <= CHEST_REACH_M && (z === null || reaches([x, y, z], each.at)),
+  );
   const chest = nearest(chests, (each) => Math.hypot(each.at[0] - x, each.at[1] - y));
   if (chest && chest.off <= CHEST_REACH_M) {
     const { number } = chest.find;
     const run = () => ask({ kind: ASKS.openFind, item: number });
     return { words: 'Hold to open the chest', run, hold: { kind: 'find', index: number, seconds: OPEN_S } };
   }
-  const searchables = (gear.searchables ?? []).filter((each) => level(each.foot));
+  const searchables = (gear.searchables ?? []).filter((each) => {
+    const [west, north, east, south] = each.box;
+    if (offBox(each.box, x, y) > SEARCH_REACH_M) return false;
+    return z === null || reachesBox([x, y, z], [west, north, east, south, each.foot, each.top]);
+  });
   const held = nearest(searchables, (each) => offBox(each.box, x, y));
   if (!held || held.off > SEARCH_REACH_M) return null;
   const { number, model } = held.find;

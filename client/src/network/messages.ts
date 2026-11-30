@@ -59,7 +59,7 @@ export interface PlayerDress {
 }
 
 /** One ship as the sea room last moved it: where it is, its heading in radians clockwise from north, and its pace, 0
- *  at rest; and as its player keeps it: its hull's number, each part's dress (paint, stripe, canvas, flag) by its
+ *  at rest; and as its player keeps it: its hull's number, each part's dress (paint, stripe, canvas, flag, guns) by its
  *  number in content/gear/ship_dress.json, its name's two words by their places in content/gear/shipyard.json's lists
  *  (255 for none), and the emblem its player wears by its number, which a flag that bears one flies. */
 export interface SeenShip {

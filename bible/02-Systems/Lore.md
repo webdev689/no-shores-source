@@ -50,7 +50,8 @@ keep them, his eyes still moving behind the red. How long it stays unseen is ope
   - `story`: as the story ends.
   - `quest`: as a quest's task is done, the quest's id and the task's ([[Quests]]).
   - `place`: lying in the world, at a place of a node as its layout names it (as a quest's goals name them), `at`
-    metres from its middle at `bearing` degrees clockwise from north, as a puzzle's point stands.
+    metres from its middle at `bearing` degrees clockwise from north, at a run too, where a puzzle's point is turned by
+    the run's way in and moved onto walked ground (a chapter is neither; none lies at a run).
   - `breach`: as a Breach's encounter is first won or its hidden chest first opened, the Breach's id and the find's
     key ([[Breaches]]).
   - `lamp`: as the character lights their first lamp in the passages ([[Passages]]).
@@ -93,7 +94,8 @@ the Breach and the find).
   gives to the story or a task later reaches those who passed it.
 - **Lying in the world.** A node's room lays each chapter its file places there, at the bearing and distance from its
   place's middle; one at a place the node does not hold lies nowhere. Each player who has not found it is shown it.
-  A player alive within 2.5 m of it finds it (ask 74); out of reach, dead, already found or in another node, it is
+  A player alive within 2.5 m of it, on its level with nothing solid between ([[Gear]], "What a player reaches"; it
+  lies on the ground at its place), finds it (ask 74); out of reach, dead, already found or in another node, it is
   refused. It is shown and found only while the room holds the player's own character: never on a page playing
   alone, nor before a signed-in player's kept character has come. A chapter the room gave before then (the story's)
   is carried into it, as the story is.

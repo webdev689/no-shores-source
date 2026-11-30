@@ -1,8 +1,8 @@
 //! The ships a player keeps and the one they sail: each hull by its number (sailing's, 0 the Sloop to 3 the Frigate),
-//! its name and its dress, a dress kept for each of its four parts (its hull's paint, the stripe along its gunports,
-//! its canvas, its flag). A new player keeps none until the Harbourmaster hands over the Sloop in the welcome; a save
-//! from before fleets keeps the Sloop. What each hull costs and the words a ship is named from are
-//! `content/gear/shipyard.json`'s, the dresses `content/gear/ship_dress.json`'s.
+//! its name and its dress, a dress kept for each of its five parts (its hull's paint, the stripe along its gunports,
+//! its canvas, its flag, the finish of its guns and fittings). A new player keeps none until the Harbourmaster hands
+//! over the Sloop in the welcome; a save from before fleets keeps the Sloop. What each hull costs and the words a ship
+//! is named from are `content/gear/shipyard.json`'s, the dresses `content/gear/ship_dress.json`'s.
 
 use crate::character::{Character, UnknownKeys};
 use crate::emblems::Source;
@@ -58,10 +58,11 @@ pub enum Part {
     Stripe,
     Canvas,
     Flag,
+    Guns,
 }
 
 impl Part {
-    pub const ALL: [Part; 4] = [Part::Paint, Part::Stripe, Part::Canvas, Part::Flag];
+    pub const ALL: [Part; 5] = [Part::Paint, Part::Stripe, Part::Canvas, Part::Flag, Part::Guns];
 }
 
 /// A dress as the catalogue holds it: what the page draws of it is the page's.
@@ -114,6 +115,7 @@ pub struct Dress {
     pub stripe: String,
     pub canvas: String,
     pub flag: String,
+    pub guns: String,
     #[serde(flatten)]
     pub unknown: UnknownKeys,
 }
@@ -125,6 +127,7 @@ impl Default for Dress {
             stripe: built(Part::Stripe).to_owned(),
             canvas: built(Part::Canvas).to_owned(),
             flag: built(Part::Flag).to_owned(),
+            guns: built(Part::Guns).to_owned(),
             unknown: UnknownKeys::new(),
         }
     }
@@ -139,6 +142,7 @@ impl Dress {
             Part::Stripe => &self.stripe,
             Part::Canvas => &self.canvas,
             Part::Flag => &self.flag,
+            Part::Guns => &self.guns,
         }
     }
 
@@ -148,12 +152,13 @@ impl Dress {
             Part::Stripe => &mut self.stripe,
             Part::Canvas => &mut self.canvas,
             Part::Flag => &mut self.flag,
+            Part::Guns => &mut self.guns,
         }
     }
 
     /// Each part's dress by its number, in `Part::ALL`'s order; a part whose dress no longer reads is drawn as built.
     #[must_use]
-    pub fn numbers(&self) -> [u16; 4] {
+    pub fn numbers(&self) -> [u16; 5] {
         Part::ALL.map(|part| dress_number(self.on(part)).or_else(|| dress_number(built(part))).unwrap_or_default())
     }
 }

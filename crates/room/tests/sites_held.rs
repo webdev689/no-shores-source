@@ -215,6 +215,13 @@ fn a_player_walked_into_each_territory_and_along_each_run_of_saltmere_meets_the_
                 let middle = there && held.get(beat).is_some_and(|held| held.at == to);
                 if group.len() >= 2 && (stirred(&room, &group) || (middle && meets(&mut room, player, &group))) {
                     met[beat] = true;
+                    // Back to the line from wherever the fight took them, a gallery's floor among them.
+                    for _ in 0..600 {
+                        if !middle || apart(feet(&room, player), to) < 1.5 {
+                            break;
+                        }
+                        step(&mut room, player, to, false);
+                    }
                 } else if !middle {
                     continue;
                 }

@@ -24,7 +24,7 @@ fn baked() -> Vec<bake::NodeFile> {
     bake::nodes_of(&continent, edits, &blocks, &builders).expect("its nodes bake")
 }
 
-/// A node's room as its file opens it, its places and paths named.
+/// A node's room as its file opens it, its places, its runs' ways in and its paths named.
 pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
     let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
@@ -33,6 +33,7 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let mut room = Room::garrisoned_round(floor, blocks, section, node.kind, (&node.id, levels), arena);
     let place = |place: &bake::Place| Place { name: place.name.clone(), at: place.at, radius: place.radius };
     room.set_places(node.places.iter().map(place).collect());
+    room.set_headings(node.headings.clone());
     room.set_paths(node.paths.clone());
     room
 }

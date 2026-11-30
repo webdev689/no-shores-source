@@ -92,11 +92,12 @@ its crystal over the crack ([[Enemies]], "Arrivals";
 most), drawn from Husks, Flickers, an Idol and a Ravager. Another comes when two or fewer of its foes stand, but never
 sooner than 30 seconds after the last, or 40 seconds after the last, while fewer than ten stand: the shards come at a
 pace a group must keep up with. Each of its foes felled drops a crystal shard where it fell, an Elite or greater two. A
-player walks within 1.5 m of a shard to take it, carries one at a time and sets it within 6 m of the middle. A shard
-lies 30 seconds; a carrier who falls or leaves drops theirs where they last stood. It needs 16 shards and 6 more for
-each player seen at it at once beyond the first, 40 at most; once sealed, more players coming never raise it. Its four
-crystal spires (the module's parts) are boxes a body runs into while it stands open; its mouth is open ground. Sealed,
-it closes: every foe of it still standing shatters, sharing no kill, and it is won.
+player walks within 1.5 m of a shard, reaching it ([[Gear]], "What a player reaches"), to take it, carries one at a time
+and sets it within 6 m of the middle. A shard lies 30 seconds; a carrier who falls or leaves drops theirs where they
+last stood. It needs 16 shards and 6 more for each player seen at it at once beyond the first, 40 at most; once sealed,
+more players coming never raise it. Its four crystal spires (the module's parts) are boxes a body runs into while it
+stands open; its mouth is open ground. Sealed, it closes: every foe of it still standing shatters, sharing no kill, and
+it is won.
 - **Heroic.** At 40% of the seal a crystal growth (an Idol's Elite health, named "Crystal Growth") rises at its spot
   for 45 seconds, rising over its first 2.4 and sinking over its last 3, as the page draws it, then is gone. A body
   walks through it: a box round it would stop every blow and shot at it. Broken in time, the event turns heroic: half of
@@ -135,22 +136,22 @@ crack, the Tithe back to where they formed, at 4 m a second, each gone once it g
 **Taking part, and the chests.** A player took part who stood on the ground for 30 seconds of the event, or struck one
 of its foes, or set a shard; their part is kept by their account, so leaving and coming back loses none of it. On a win
 each of them gets a chest of their own, 3 m from the ground's middle on their side, seen by them alone: tier 1 won,
-2 won with the bonus, 3 heroic, 4 heroic with the bonus. They open it within 2.5 m (`Asked::OpenChest`, ask 21 by the
-chest's number among their drops); it pays at once and is gone, so it never pays twice. One not opened is opened for its
-player as its 2 minutes run out, or as they leave the room: the server opens a leaver's chests (`room_parting`) before
-it keeps their character. A chest is of the event's level, raised by the voyage's seas, and its XP and Aurem are the
-seas' reward times as much, as a kill's are. It holds, by tier: 1,500, 2,200, 3,200 and 4,500 XP and 120, 180, 260 and
-360 Aurem at level 5, each growing with the event's level as a kill's worth does, the XP growing the worn Art and the
-faction pledged while its cape is worn as a kill's XP does; 2, 3, 5 and 7 of each Fragment and 3, 4, 6 and 8 of the
-island's resource, the same at any level; one Essence of each stock from the first heroic chest a player opens each day,
-at any level, and none from any other, as Destiny 1's first gold event of the day sent an Ascendant material
-(`FIRST_HEROIC_ESSENCE`, kept with the day's record); and a Vestige always, of the event's level, a foe's colours from a
-plain chest (a Major's) and a Boss's from a heroic one ([[Gear]]'s colours by rank), the bonus's tier rolling twice and
-keeping the better; a Normal one comes as its item, kept in its slot's nine, else the vault, else the mail ([[Gear]],
-"Commons drop as themselves"). Opened by its player, the chest pours its Vestige out toward them, to be taken by walking
-over it ([[Gear]], "Drops"). One opened for them as it lapses puts its Vestige in the ten, else the vault, and with no
-room there either on the ground where the chest stood, as any drop does; a leaver's goes to the vault however full,
-since the ground they leave would lose it.
+2 won with the bonus, 3 heroic, 4 heroic with the bonus. They open it within 2.5 m, reaching it ([[Gear]], "What a
+player reaches") (`Asked::OpenChest`, ask 21 by the chest's number among their drops); it pays at once and is gone, so
+it never pays twice. One not opened is opened for its player as its 2 minutes run out, or as they leave the room: the
+server opens a leaver's chests (`room_parting`) before it keeps their character. A chest is of the event's level, raised
+by the voyage's seas, and its XP and Aurem are the seas' reward times as much, as a kill's are. It holds, by tier:
+1,500, 2,200, 3,200 and 4,500 XP and 120, 180, 260 and 360 Aurem at level 5, each growing with the event's level as a
+kill's worth does, the XP growing the worn Art and the faction pledged while its cape is worn as a kill's XP does; 2, 3,
+5 and 7 of each Fragment and 3, 4, 6 and 8 of the island's resource, the same at any level; one Essence of each stock
+from the first heroic chest a player opens each day, at any level, and none from any other, as Destiny 1's first gold
+event of the day sent an Ascendant material (`FIRST_HEROIC_ESSENCE`, kept with the day's record); and a Vestige always,
+of the event's level, a foe's colours from a plain chest (a Major's) and a Boss's from a heroic one ([[Gear]]'s colours
+by rank), the bonus's tier rolling twice and keeping the better; a Normal one comes as its item, kept in its slot's
+nine, else the vault, else the mail ([[Gear]], "Commons drop as themselves"). Opened by its player, the chest pours its
+Vestige out toward them, to be taken by walking over it ([[Gear]], "Drops"). One opened for them as it lapses puts its
+Vestige in the ten, else the vault, and with no room there either on the ground where the chest stood, as any drop does;
+a leaver's goes to the vault however full, since the ground they leave would lose it.
 
 **The wire.** A snapshot of a zone's room carries `public_event` ([[Server]]), but one built on a base leaves it
 out while it stands as the base's counted on, the page counting its countdowns on alike ("Limits"): the event running or

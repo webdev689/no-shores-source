@@ -184,7 +184,7 @@ test('the sea’s snapshot the server wrote reads back the traffic ids its room 
 });
 
 /** The dresses every ship is built in, by their numbers, in the parts' order. */
-const BUILT = ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag'].map((id) =>
+const BUILT = ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag', 'ships_iron'].map((id) =>
   shipDress.dress.findIndex((entry) => entry.id === id),
 );
 
@@ -208,7 +208,7 @@ test('the sea’s snapshot the server wrote reads back as its ships, its hostile
         heading: 0,
         pace: 5,
         hull: 2,
-        dress: [1, 11, 21, 31],
+        dress: [1, 11, 21, 31, 45],
         name: [255, 3],
         emblem: 4,
       },

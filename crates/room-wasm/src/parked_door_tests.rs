@@ -14,7 +14,7 @@ const SQUARE_SEA: &str = r#"{ "continents": [{ "id": "continent-2", "outline": [
 
 /// The sea's answer to the word naming Ann ashore on the square, pinned: the WebAssembly answers the same
 /// (server/parked.test.ts). It has taken no traffic ship off its route.
-pub const ANSWER: &str = r#"{"ships":[{"account":"ann","number":1,"x":98000.0,"y":150000.0,"heading":0.0,"hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0}],"taken":[]}"#;
+pub const ANSWER: &str = r#"{"ships":[{"account":"ann","number":1,"x":98000.0,"y":150000.0,"heading":0.0,"hull":0,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0}],"taken":[]}"#;
 /// The sea's answer telling of no ship parked there and none taken.
 const NONE: &str = r#"{"ships":[],"taken":[]}"#;
 
@@ -45,7 +45,7 @@ fn ann_left() -> (PlayerId, PlayerId) {
 }
 
 /// Ann as a room names her while her character sails the Sloop as built, unnamed, at level 1: as her ship lies parked.
-const ANN: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":1}"#;
+const ANN: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0,"level":1}"#;
 
 /// A room on the square's continent naming its players (`named`, each as a room names them) to the sea at the host's
 /// `seconds`.
@@ -85,6 +85,15 @@ fn a_ship_left_at_rest_is_told_to_its_islands_room_and_seen_at_sea_within_sight_
 }
 
 #[test]
+fn a_word_of_four_dresses_from_a_room_of_the_build_before_is_heard_its_guns_as_built() {
+    ann_left();
+    let four = ANN.replace("[0,10,18,30,43]", "[0,10,18,30]");
+    assert_eq!(sea_ashore(&word(&four, NOW)), ANSWER, "as a word of five, its guns Ship's Iron");
+    let three = ANN.replace("[0,10,18,30,43]", "[0,10,18]");
+    assert_eq!(sea_ashore(&word(&three, NOW)), "", "three dresses is no word");
+}
+
+#[test]
 fn a_naming_lapses_after_45_seconds_of_the_hosts_time_though_the_sea_never_ticks_and_at_sea_after_45_of_ticks() {
     let (ann, near) = ann_left();
     assert_eq!(sea_ashore(&word(ANN, NOW)), ANSWER);
@@ -117,7 +126,7 @@ fn an_islands_room_sends_everyone_every_ship_parked_at_it_their_own_too_whole_an
     assert!(gear_door::own(ann, b"ann") && gear_door::own(bea, b"bea"));
     let ship = |account: &str, number: u32| {
         format!(
-            r#"{{"account":"{account}","number":{number},"x":700100.0,"y":300200.0,"heading":1.5,"hull":1,"dress":[1,2,3,4],"name":[5,6],"emblem":7}}"#
+            r#"{{"account":"{account}","number":{number},"x":700100.0,"y":300200.0,"heading":1.5,"hull":1,"dress":[1,2,3,4,44],"name":[5,6],"emblem":7}}"#
         )
     };
     let both = format!(r#"{{"ships":[{},{}],"taken":[]}}"#, ship("ann", 7), ship("bea", 8));
@@ -143,6 +152,19 @@ fn an_islands_room_sends_everyone_every_ship_parked_at_it_their_own_too_whole_an
     assert!(land_parked(NONE.as_bytes()));
     let (shown, _, base) = seen(3, ann);
     assert_eq!((shown, base), (vec![], 0), "none now: sent whole");
+}
+
+#[test]
+fn an_islands_room_hears_a_seas_answer_of_four_dresses_from_the_build_before_and_refuses_three() {
+    let word = r#"{"seed":"41","climate":"desert","at":[700000,300000],"guards":0,"levels":null}"#;
+    assert!(isle_door::open_island(word.as_bytes()));
+    let ship = |dress: &str| {
+        format!(
+            r#"{{"ships":[{{"account":"ann","number":7,"x":700100.0,"y":300200.0,"heading":1.5,"hull":1,"dress":{dress},"name":[5,6],"emblem":7}}],"taken":[]}}"#
+        )
+    };
+    assert!(land_parked(ship("[1,2,3,4]").as_bytes()), "four, its guns as built");
+    assert!(!land_parked(ship("[1,2,3]").as_bytes()), "three is no answer");
 }
 
 #[test]
@@ -188,11 +210,11 @@ fn a_ship_whose_player_sails_another_tiers_sea_is_let_go_here_as_that_sea_says()
 
 /// Ann as an island's room names her once her character sails the Brig at a higher level, before the accounts have
 /// told it her username or guild tag, pinned: the WebAssembly names her the same (server/parked.test.ts).
-pub const REFIT: &str = r#"{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}"#;
+pub const REFIT: &str = r#"{"account":"ann","hull":2,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}"#;
 
 /// Ann as a room names her once the accounts have told it her username, Ann, and her guild's tag, SD, pinned: the
 /// WebAssembly names her the same (server/parked.test.ts).
-pub const RENAMED: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":1,"username":"Ann","tag":"SD","title":""}"#;
+pub const RENAMED: &str = r#"{"account":"ann","hull":0,"dress":[0,10,18,30,43],"name":[255,255],"emblem":0,"level":1,"username":"Ann","tag":"SD","title":""}"#;
 
 /// The name and the tag on the plate over `player`'s ship in `near`'s snapshot.
 fn plate_in(near: PlayerId, player: PlayerId) -> Option<(String, String)> {

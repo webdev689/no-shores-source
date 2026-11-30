@@ -328,3 +328,19 @@ fn a_garrison_foe_goes_for_a_player_close_by_on_an_event_grounds_own_square_but_
     let (was, now) = garrison_beside_the_square([FISSURE_AT[0], FISSURE_AT[1] + 39.0, 0.0], 45.0);
     assert!(now >= was - 0.5, "it walked from {was} m to {now} m at a player past its leash it has no way to");
 }
+
+#[test]
+fn a_shard_is_never_taken_through_a_post() {
+    let (mut room, player) = begun();
+    let at = [FISSURE_AT[0] + 15.0, FISSURE_AT[1]];
+    lay_shard(&mut room, 900, at);
+    let beside = [at[0] + 1.2, at[1]];
+    let kept = crate::drops::drops_tests::post_between(&mut room, beside, at);
+    place(&mut room, player, beside);
+    room.tick();
+    assert!(!fissure(&room).carried.contains_key(&player), "a post between");
+    room.blocks = kept;
+    place(&mut room, player, beside);
+    room.tick();
+    assert!(fissure(&room).carried.contains_key(&player), "in the open, beside it");
+}

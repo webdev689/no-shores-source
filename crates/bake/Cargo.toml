@@ -19,6 +19,8 @@ serde_json.workspace = true
 
 [dev-dependencies]
 libm.workspace = true
+movement = { path = "../movement" }
+reach = { path = "../reach" }
 
 [lints]
 workspace = true

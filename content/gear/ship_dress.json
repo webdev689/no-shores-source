@@ -1,5 +1,5 @@
 {
-  "about": "How a ship may be dressed at the Harbourmaster's: its hull's paint, the stripe along its gunports, its canvas and its flag, each bought once and kept for every ship the player owns, its wire number its place here. A part's start entry is every player's and dresses it as built: no colour of its own, or the flag's Overlook blue. A canvas may lay its ink on alternate cloths; a flag's device is drawn in its ink over its colour, and the flag \"emblem\" bears the emblem the player wears. bible/02-Systems/Shipyard.md says how each is had and drawn.",
+  "about": "How a ship may be dressed at the Harbourmaster's: its hull's paint, the stripe along its gunports, its canvas, its flag and its guns (the finish of its ironwork, its guns and its fittings), each bought once and kept for every ship the player owns, its wire number its place here. A part's start entry is every player's and dresses it as built: no colour of its own, or the flag's Overlook blue. A canvas may lay its ink on alternate cloths; a flag's device is drawn in its ink over its colour, and the flag \"emblem\" bears the emblem the player wears. bible/02-Systems/Shipyard.md says how each is had and drawn.",
   "dress": [
     { "id": "bare_timber", "part": "paint", "name": "Bare Timber", "rarity": "normal", "source": { "kind": "start" }, "colour": null, "words": "Oiled planking, as the yard built it." },
     { "id": "tar_black", "part": "paint", "name": "Tar Black", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#2a2622", "words": "Pine tar, laid thick. Keeps the worm out." },
@@ -46,6 +46,13 @@
     { "id": "gull_flag", "part": "flag", "name": "Gull", "rarity": "legendary", "source": { "kind": "sold", "aurem": 5000, "level": 20 }, "colour": "#6f97c4", "ink": "#f4f1ea", "device": "gull", "words": "A white gull on a sky." },
     { "id": "storm_flag", "part": "flag", "name": "Stormcaller Colours", "rarity": "legendary", "source": { "kind": "faction", "faction": 1, "rank": 2 }, "colour": "#3d5f9e", "ink": "#efe9dc", "device": "bolt", "words": "Reach the Stormcallers' second rank." },
     { "id": "lamp_flag", "part": "flag", "name": "Lamplighter Colours", "rarity": "legendary", "source": { "kind": "faction", "faction": 2, "rank": 2 }, "colour": "#b8892e", "ink": "#f6efd9", "device": "lamp", "words": "Reach the Lamplighters' second rank." },
-    { "id": "veiled_flag", "part": "flag", "name": "Veiled Colours", "rarity": "legendary", "source": { "kind": "faction", "faction": 3, "rank": 2 }, "colour": "#2b1d40", "ink": "#d9c8f2", "device": "moon", "words": "Reach the Veiled's second rank." }
+    { "id": "veiled_flag", "part": "flag", "name": "Veiled Colours", "rarity": "legendary", "source": { "kind": "faction", "faction": 3, "rank": 2 }, "colour": "#2b1d40", "ink": "#d9c8f2", "device": "moon", "words": "Reach the Veiled's second rank." },
+
+    { "id": "ships_iron", "part": "guns", "name": "Ship's Iron", "rarity": "normal", "source": { "kind": "start" }, "colour": null, "words": "Guns and fittings as the foundry cast them." },
+    { "id": "blackened_iron", "part": "guns", "name": "Blackened Iron", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#2b2a2c", "words": "Oiled and burnt black against the salt." },
+    { "id": "bronze", "part": "guns", "name": "Bronze", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#8a5a2b", "words": "Guns cast in bronze, as the old ships had them." },
+    { "id": "brass", "part": "guns", "name": "Brass", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#b08d3c", "words": "Brass fittings, polished every morning." },
+    { "id": "gunmetal", "part": "guns", "name": "Gunmetal", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#4b525a", "words": "A cold grey that never shines." },
+    { "id": "gilt", "part": "guns", "name": "Gilt", "rarity": "legendary", "source": { "kind": "sold", "aurem": 5000, "level": 20 }, "colour": "#c9a43a", "words": "Every gun and fitting leafed in gold." }
   ]
 }

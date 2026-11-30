@@ -48,7 +48,7 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
     let thursday = FRIDAY_NINE - 1_440;
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     room.set_minute(thursday);
-    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, resource: 0 }]);
+    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, z: 0.0, resource: 0 }]);
     let gatherer = holding(&mut room, &[0]);
     room.answer(gatherer, Asked::Gather { node: 0 });
     assert_eq!(count(&room, gatherer, 0), Some(0), "not until it is gathered");

@@ -290,7 +290,7 @@ fn a_node_is_entered_and_a_sea_island_landed_on_as_the_character_arrives() {
 fn a_resource_gathered_counts_for_its_goal() {
     let (key, _) = goal_where(|task, goal| goal.kind() == GoalKind::Gather && (task.goals.len() > 1 || goal.count > 1));
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, resource: 0 }]);
+    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, z: 0.0, resource: 0 }]);
     let player = joined(&mut room, &on_goal(key), [0.0, 0.0]);
     room.answer(player, Asked::Gather { node: 0 });
     assert_eq!(now(&room, player).1, counted(key, 0), "begun, not yet gathered");
@@ -309,7 +309,7 @@ fn a_full_stock_still_gathers_while_a_goal_asks_for_it_and_keeps_no_more() {
     character.materials.add(gear::character::Stuff::Resource(0), most);
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     let around = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0], [0.7, 0.7]];
-    room.furnish(None, around.map(|[x, y]| ResourceNode { x, y, resource: 0 }).to_vec());
+    room.furnish(None, around.map(|[x, y]| ResourceNode { x, y, z: 0.0, resource: 0 }).to_vec());
     let player = joined(&mut room, &character, [0.0, 0.0]);
     let wanted = u8::try_from(goal.count).expect("a few");
     for node in 0..wanted {
