@@ -310,6 +310,16 @@ along the bottom (`creationEye`). Its eye stands half a metre up for each metre 
 to the feet with room for a heavy swell's roll, and never higher than 2.5 m over the deck, under the spanker's boom; it
 rides the deck's rise and fall at the helm.
 
+**The look** (`lookStep`) asks for a body (Male or Female) and a race (Human, Felid or Anole), then a tone on one
+slider, named for the race: Skin for a Human, Coat for a Felid and Scales for an Anole, its ground the race's colours
+from lightest to deepest. A Human's tone is its skin's ([[Sprite Forge]], "Colours"); a Felid's or an Anole's is a
+shade of its own coat or scales, the middle one as the forge draws it. The tone is kept through a change of race. A
+Human or a Felid then picks a hair style its body has and one of twelve hair colours, each press carrying a swatch,
+darkest to lightest: Black, Raven, Brown, Chestnut, Auburn, Red, Copper, Blond, Ash, Grey, Platinum and White. An
+Anole has no hair. The look is kept as `noshores.look` in the browser and with the character on the accounts, which
+check only its shape; a look kept before there were twelve colours reads as it was. The dress the page sends carries
+the tone and the colour's name, so other players' pages draw them too.
+
 **The player** is dressed for the story in steel with no helm, a steel sword sheathed at the hip and a kite shield
 slung on the back (`armouredDress`; [[The Player's Sword and Shield Are Holstered]]): they stand at the helm with
 their hands free. The ram throws the sword and shield from them: they wake on the wreck without them (`unarmed`), in

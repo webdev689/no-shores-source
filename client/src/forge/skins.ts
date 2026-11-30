@@ -110,16 +110,49 @@ export function raceTone(skins: RaceSkins, body: string, race: string): Colour |
   ];
 }
 
+/** A Felid's or an Anole's shade before one is chosen, and the one that leaves its race as the forge draws it. */
+export const MIDDLE_SHADE = 0.5;
+/** How far toward white the lightest shade lifts its race as drawn: a lift, not a share up, so a coat's light texels
+ *  keep their shading instead of all reaching white. */
+const LIGHTEST_LIFT = 0.25;
+/** The layers a beast race draws in its own skin (`looks.ts` `layersOf`), `<race>` the forge's name for it. */
+const BEAST_OWN = ['body_<race>', 'body_<race>_helmed', 'face_<race>', 'face_hooded_<race>'];
+
+/** A channel of a race's skin in a shade from 0 (the lightest) to 1 (the deepest): lifted toward white by up to
+ *  `LIGHTEST_LIFT` at 0, as drawn at the middle, and at 1 as much darker as a Human's deepest tone is than its darkest
+ *  skin (`DEEPEST`); null at the middle, where nothing changes. */
+function shadeOf(shade: number): ((value: number) => number) | null {
+  const spot = Math.max(0, Math.min(1, shade));
+  if (spot === MIDDLE_SHADE) return null;
+  const lift = ((MIDDLE_SHADE - spot) / MIDDLE_SHADE) * LIGHTEST_LIFT;
+  const deeper = 1 - ((spot - MIDDLE_SHADE) / MIDDLE_SHADE) * (1 - DEEPEST);
+  return spot < MIDDLE_SHADE ? (value) => value + (255 - value) * lift : (value) => value * deeper;
+}
+
 /** How a layer's texels take a race in one view, changing `rgb` in place; null where the layer is not skin. The bare
- *  body follows its ramp; a painted face (`face`, `face_…`) takes the race's tone as a whole. */
+ *  body follows its ramp; a painted face (`face`, `face_…`) takes the race's tone as a whole. A beast race's own body
+ *  and face (`BEAST_OWN`) keep their colours, lighter or deeper by `shade`, from 0 (the lightest) to 1 (the
+ *  deepest). */
 export function raceSkinOf(
   skins: RaceSkins,
   layer: string,
   body: string,
   race: string | null,
   view: number,
+  shade = MIDDLE_SHADE,
 ): ((rgb: number[]) => void) | null {
   if (!race) return null;
+  if (BEAST_OWN.some((own) => layer === own.replace('<race>', race))) {
+    const shaded = shadeOf(shade);
+    // Every channel alike keeps each texel's hue: the coat or the scales stay the race's own colours.
+    return (
+      shaded &&
+      ((rgb) => {
+        for (const channel of CHANNELS)
+          rgb[channel] = Math.max(0, Math.min(255, Math.round(shaded(rgb[channel] ?? 0))));
+      })
+    );
+  }
   if (layer === 'body') {
     const lut = raceSkinLut(skins, body, race, view);
     return (
@@ -145,11 +178,53 @@ export function raceSkinOf(
 }
 
 /** A hair colour's ramp on a body for a race: 16 colours darkest first; the body's own across its races where the
- *  race has none; else null. */
+ *  race has none; one the page makes (`MADE_HAIR`) from those ramps; else null. */
 export function hairRamp(hair: HairColours, body: string, race: string | null, colour: string): Ramp | null {
   const own = hair.bodies[body];
-  return (race ? own?.[race]?.[colour] : undefined) ?? own?.['*']?.[colour] ?? null;
+  const named = <Value>(table: Readonly<Record<string, Value>> | undefined, key: string) =>
+    table && Object.hasOwn(table, key) ? table[key] : undefined;
+  const forge = (name: string) => (race ? named(named(own, race), name) : undefined) ?? named(named(own, '*'), name);
+  return forge(colour) ?? named(MADE_HAIR, colour)?.((name) => forge(name) ?? null) ?? null;
 }
+
+/** Two ramps mixed step for step, `share` of the second; null where either is missing. */
+function mixed(first: Ramp | null, second: Ramp | null, share: number): Ramp | null {
+  if (!first || !second) return null;
+  return first.map((colour, step) => {
+    const other = second[step] ?? colour;
+    const [red, green, blue] = CHANNELS.map((channel) =>
+      Math.round(colour[channel] * (1 - share) + other[channel] * share),
+    );
+    return [red ?? 0, green ?? 0, blue ?? 0] as const;
+  });
+}
+
+/** A ramp with its light kept and its hue turned cold, more so the lighter its step: a blue sheen on its light. */
+function cold(ramp: Ramp | null): Ramp | null {
+  return (
+    ramp &&
+    ramp.map((colour, step) => {
+      const lit = step / Math.max(1, ramp.length - 1);
+      const turned = [colour[0] * (1 - 0.2 * lit), colour[1] * (1 - 0.03 * lit), colour[2] * (1 + 0.22 * lit)];
+      const keep = sum3(colour) / Math.max(1, sum3(turned));
+      const [red, green, blue] = turned.map((value) => Math.max(0, Math.min(255, Math.round(value * keep))));
+      return [red ?? 0, green ?? 0, blue ?? 0] as const;
+    })
+  );
+}
+
+/** The hair colours the page makes from the forge's own ramps, step for step, as no forge render publishes them; each
+ *  is given the forge's ramp of a colour by its name. */
+const MADE_HAIR: Readonly<Record<string, (forge: (colour: string) => Ramp | null) => Ramp | null>> = {
+  raven: (forge) => cold(forge('black')),
+  chestnut: (forge) => mixed(forge('brown'), forge('auburn'), 0.5),
+  copper: (forge) => mixed(forge('red'), forge('blond'), 0.35),
+  // Blond's light steps have next to no blue: more of it would turn these yellow.
+  ash: (forge) => mixed(forge('grey'), forge('blond'), 0.35),
+  platinum: (forge) => mixed(forge('white'), forge('blond'), 0.3),
+};
+/** The made hair colours' names. */
+export const MADE_HAIR_COLOURS: readonly string[] = Object.keys(MADE_HAIR);
 
 /** The forge's skin ramps a human may take, the four of natural skin; the forge's ash-grey and golden ones are not. */
 const HUMAN_SKINS = ['nord', 'breton', 'woodelf', 'redguard'];

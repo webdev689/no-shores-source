@@ -1,7 +1,7 @@
 import { CLOTHING_DYES } from '../forge/dyes.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import { ARMOUR_PIECES, type Outfit } from '../forge/outfit.ts';
-import type { HairColours } from '../forge/skins.ts';
+import { type HairColours, MADE_HAIR_COLOURS } from '../forge/skins.ts';
 import { type Dress, LIGHTS, type Race, PLAIN_DYE, RACES, lookOutfit, wardrobeOf } from '../player/dressing.ts';
 import type { Placed } from '../player/figures.ts';
 import { KINDS, kindName, slotOf } from '../player/gear.ts';
@@ -134,7 +134,11 @@ export function dressNodes(
   };
   const wear = (patch: Partial<Outfit>) => set({ outfit: { ...outfit, ...patch } });
   const raceKey = RACES[placed.dress.race] ?? '*';
-  const colours = Object.keys(hair.bodies[placed.dress.body]?.[raceKey] ?? hair.bodies[placed.dress.body]?.['*'] ?? {});
+  const forgeColours = Object.keys(
+    hair.bodies[placed.dress.body]?.[raceKey] ?? hair.bodies[placed.dress.body]?.['*'] ?? {},
+  );
+  // The colours the page makes from the forge's own, as the helm offers them.
+  const colours = [...forgeColours, ...MADE_HAIR_COLOURS];
   const styles = placed.dress.race === 'anole' ? [] : wardrobe.hairStyles;
 
   const armour = ARMOUR_PIECES.map((piece) =>
@@ -201,11 +205,10 @@ export function dressNodes(
         (race) => set({ race: race as Race, outfit: race === 'anole' ? { ...outfit, hair: null } : outfit }),
       ),
     ),
-    placed.dress.race === 'human' &&
-      labelled(
-        'Skin tone',
-        toneSlider(ui, placed.dress.tone, (tone) => set({ tone })),
-      ),
+    labelled(
+      placed.dress.race === 'human' ? 'Skin tone' : 'Shade',
+      toneSlider(ui, placed.dress.tone, (tone) => set({ tone })),
+    ),
     labelled(
       'Hair',
       pick(ui, 'tg:dress:hair', [['', 'none'], ...pairs(styles)], outfit.hair?.style ?? '', (style) =>

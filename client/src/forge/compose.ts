@@ -150,9 +150,11 @@ export async function composeFrame(
     const trim = !dyeable.has(layer) && layer !== HORSE_LAYER ? (ramps[layer] ?? null) : null;
     const trimSteps = trim ? (covers.get(layer) ?? OWN_LIGHT) : null;
     const skin =
-      figure.tone === null
-        ? raceSkinOf(colours.skins, layer, figure.body, figure.race, view)
-        : toneSkinOf(colours.skins, layer, figure.body, figure.tone, view);
+      figure.race !== null
+        ? raceSkinOf(colours.skins, layer, figure.body, figure.race, view, figure.tone ?? undefined)
+        : figure.tone !== null
+          ? toneSkinOf(colours.skins, layer, figure.body, figure.tone, view)
+          : null;
     const column = Math.min(frame, own.frames - 1) * cellW;
     for (let row = 0; row < height; row++) {
       const cellY = row + shiftY;

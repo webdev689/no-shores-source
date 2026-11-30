@@ -394,8 +394,9 @@ though the rules keep the fighter facing its foe ([[A Locked-On Dodge Rolls the 
 The panel lists the figures. The player is first; the others stand where they are placed, each playing a chosen move
 in a loop. For the chosen figure it sets:
 
-- **Body and race:** Human with a skin tone from light to deep, Felid or Anole ([[Three Races]]).
-- **Hair:** a style and its colour.
+- **Body and race:** Human, Felid or Anole ([[Three Races]]), with a tone from light to deep: a Human's skin tone, a
+  Felid's or an Anole's shade of its own.
+- **Hair:** a style and its colour: the forge's colours for the body and race, and the five the page makes.
 - **Armour:** a set for each piece, or one set for all.
 - **Clothes:** worn in the order they are ticked, each in one of Daggerfall's dyes.
 - **Hands:** what is in each hand, and whether it is drawn. The left can carry a torch, or a lantern, which only the
