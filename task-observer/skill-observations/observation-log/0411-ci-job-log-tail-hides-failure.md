@@ -1,5 +1,5 @@
 ---
-id: 404
+id: 411
 title: "The GitHub MCP job log keeps only its last 5000 lines, so a node --test failure early in the page check is out of reach"
 status: open
 type: internal
