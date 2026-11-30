@@ -49,6 +49,7 @@ on the ground alone), [[What a Player Can Use Wears Its Mark Over It]] (a resour
 | A dungeon's portal once open, a patrol zone's mouths into the passages | The glass | Neither is a dungeon's door |
 | A public event's chest | Its gold pillar, as before | It has a mark of its own |
 | A quest's puzzle points | The glass at a crown's height, over their rings and beams | They wore no mark over them |
+| An outpost | The glass at a crown's height over its post to one who may raise it, over each structure's socket to its guild (the Delve Gate to a guest too), and over each piece of decoration to one who runs it | As E is offered there |
 | The player's own standing horse | The glass over its head | E rides it |
 | How high each glass stands | Over what it marks: a node 1.2 m (the Test Ground's nodes'), a beacon 2.1 m over its brazier, a wreck 2.5 m, a passage zone's lamp 2 m, a dead lamp 2.4 m, a reliquary 0.9 m, a mouth 3 m, a horse 1.9 m; a found island's door over its module's top (caverns 6 m, crypt 4 m, mines 4.5 m); each 0.2 m more, as every mark | Clear of what it stands over |
 

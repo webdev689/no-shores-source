@@ -160,6 +160,17 @@ fn moving_stops_a_whistle_and_no_horse_comes() {
 }
 
 #[test]
+fn a_cast_stops_a_whistle_as_the_page_stops_its_own() {
+    let (mut room, player) = ridden();
+    step(&mut room, player, 1, still(false), None);
+    step(&mut room, player, 2, still(false), Some(Asked::Whistle));
+    let cast = crate::arts::Cast { spell: 1, aim: None };
+    room.players.get_mut(&player).expect("in").casting.releasing = Some((cast, 0));
+    step(&mut room, player, 3, still(false), None);
+    assert_eq!(room.player(player).expect("in").steed.whistle, None, "a cast under way is no standing free");
+}
+
+#[test]
 fn everyone_sees_the_whistle_while_it_lasts_and_a_page_cannot_show_one_otherwise() {
     let (mut room, player) = ridden();
     let shown = |room: &Room| room.seen().find(|each| each.player == player).expect("in").shown.clone();
@@ -207,4 +218,41 @@ fn no_whistle_without_a_horse_or_on_a_deck_and_a_walled_in_rider_finds_the_horse
     step(&mut room, player, sequence, still(false), None);
     let Horse::Standing { at, called, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
     assert!(called > 0 && libm::hypot(at[0], at[1]) < 1.0, "no way in for it, so at their side: {at:?}");
+}
+
+#[test]
+fn a_rider_on_a_bridge_is_called_their_horse_along_it_never_from_the_ground_under_it() {
+    let bridge = Block { min_x: -3.0, min_y: -60.0, max_x: 3.0, max_y: 60.0, top: 3.5, bottom: 3.0 };
+    let mut room = Room::new(vec![bridge], (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    horsed(&mut room, player);
+    step(&mut room, player, 1, still(false), None);
+    assert!((feet(&room, player)[2] - 3.5).abs() < 1e-9, "on the bridge");
+    let under = Horse::Standing { at: [20.0, 0.0, 0.0], facing: 0.0, called: 0 };
+    room.players.get_mut(&player).expect("in").steed.horse = under;
+    let mut sequence = whistled(&mut room, player, 2);
+    step(&mut room, player, sequence, still(false), None);
+    let Horse::Coming { at, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
+    assert!((at[2] - 3.5).abs() < 1e-9 && at[1] > 30.0, "along the bridge from behind the look: {at:?}");
+    while matches!(horse(&room, player), Horse::Coming { .. }) {
+        sequence += 1;
+        step(&mut room, player, sequence, still(false), None);
+    }
+    let Horse::Standing { at, called, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
+    assert!(called > 0 && (at[2] - 3.5).abs() < 1e-9, "called at their side on the bridge: {at:?}");
+}
+
+#[test]
+fn a_rider_on_a_platform_with_no_way_up_finds_the_horse_at_their_side_not_on_the_ground_below() {
+    let platform = Block { min_x: -3.0, min_y: -3.0, max_x: 3.0, max_y: 3.0, top: 3.5, bottom: 3.0 };
+    let mut room = Room::new(vec![platform], (0.0, 0.0));
+    let player = room.join().expect("a room with space");
+    horsed(&mut room, player);
+    step(&mut room, player, 1, still(false), None);
+    let under = Horse::Standing { at: [20.0, 0.0, 0.0], facing: 0.0, called: 0 };
+    room.players.get_mut(&player).expect("in").steed.horse = under;
+    let sequence = whistled(&mut room, player, 2);
+    step(&mut room, player, sequence, still(false), None);
+    let Horse::Standing { at, called, .. } = horse(&room, player) else { panic!("{:?}", horse(&room, player)) };
+    assert!(called > 0 && (at[2] - 3.5).abs() < 1e-9, "no way up for it, so beside them: {at:?}");
 }

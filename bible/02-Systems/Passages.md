@@ -434,9 +434,10 @@ The page says only what a choice or an act needs, in short words:
   for one on Lanternfall's last step says "Light the lamp" ("The Tithe come while you hold"), and the tracker "Light
   the cold lamp". E held at a dead lamp ("Kindle the dead lamp") kindles it; one lit already is passed over for a mouth
   beside it. The glass stands over what E does here (`zoneMarks`;
-  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]): over the lamp's light, each dead
-  lamp not yet lit, the reliquary while the deal is undone, and the mouths on once they open; in the patrol zone over
-  each run's sealed door its mouths lead from (`mouthsMarks`). A vein's six nodes stand as the island's resource nodes
+  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]): over the lamp's light once lit, or
+  once the deal is done and the mouths open; each dead lamp not yet lit, the reliquary while the deal is undone, and
+  the mouths on once they open; once the week's web has turned, only a lit lamp. In the patrol zone it stands over each
+  run's sealed door its mouths lead from (`mouthsMarks`). A vein's six nodes stand as the island's resource nodes
   do, drawn where the room stands them for the player and gathered by E held, under ground among the dungeon's figures.
   A begin at a lamp lays the lamp's zone the room begins it at (the mouth's place among the mouths, or the last). E let
   go ends a hold, as a gather's. The haul stands on the right while anything is carried, its first five lines and then

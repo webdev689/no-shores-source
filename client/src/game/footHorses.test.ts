@@ -74,6 +74,25 @@ test('a whistle begun is asked of the room once', () => {
   assert.deepEqual(room.asked, [{ kind: ASKS.whistle }]);
 });
 
+test('a whistle begun while the horse is already on its way is none: no ask, no sound, stopped', () => {
+  const [rider, room, horses] = [walker(), fight(), new FootHorses()];
+  rider.whistle.begin();
+  horses.frame(rider, room, [horse([30, 0, 0], { galloping: true })], people, shown(forge().cards));
+  assert.deepEqual(room.asked, []);
+  assert.equal(rider.whistle.share, null);
+});
+
+test('a called horse mounts the player once: a ride the room did not take is not tried again while it waits', () => {
+  const [horses, rider] = [new FootHorses(), walker()];
+  const called = [horse([1.4, 0, 0], { called: true })];
+  horses.frame(rider, fight(), called, people, shown(forge().cards, 10));
+  assert.equal(rider.player.mounted, true);
+  horses.frame(rider, fight(), called, people, shown(forge().cards, 10 + UNTAKEN_S + 0.1));
+  assert.equal(rider.player.mounted, false, 'let go of');
+  horses.frame(rider, fight(), called, people, shown(forge().cards, 10 + UNTAKEN_S + 0.2));
+  assert.equal(rider.player.mounted, false, 'not tried again');
+});
+
 test('the player is mounted as their horse waits called at their side, its weapon put away, and only while free', () => {
   const called = [horse([1.4, 0, 0], { called: true })];
   const busy = walker();

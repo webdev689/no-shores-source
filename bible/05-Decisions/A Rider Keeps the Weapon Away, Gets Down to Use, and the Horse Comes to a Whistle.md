@@ -62,13 +62,13 @@ horseback) and [[Chests and Searchable Containers as Claude Builds Them]] ("Not 
 | No clear way in | It stands at their side at once, called | The whistle always brings it |
 | The gallop | Straight at the gallop's 12 m/s toward the player as they move, stopping 1.4 m off | The rider's own gallop |
 | A blocked or long run | It stands where it got to after a blocked stride or 10 s; E there, or another whistle, brings it | No horse runs into a wall for ever |
-| Mounted on arrival | At once while the player is on their feet and doing nothing of the fight's; it waits 3 s at their side, then stands | "You auto mount", never mid-blow |
+| Mounted on arrival | At once while the player is on their feet and doing nothing of the fight's, once in its 3 s wait at their side, then it stands; off their level (a bridge, another floor) it is called along their own level or stands at their side | "You auto mount", never mid-blow |
 | What stops the whistle | Moving, leaving the ground, any action of the fight's, a cast or a fall | The owner's moving, dodging or being knocked down, and the room's one rule for all |
 | The weapon as the whistle begins | Put away | The hand goes to the mouth |
-| A whistle while the horse is coming | Nothing | It is already on its way |
+| A whistle while the horse is coming, or on a ship's deck | Nothing, not even its sound | The horse is already on its way, or none is ridden there |
 | Until the pose is published | The figure stands as it is; in first person the weapon is put away and no hand is drawn | The owner chose the forge's pose, which a render brings |
 | The sound | 1250 to 1650 Hz over 0.3 s, then 1500 to 2400 Hz over 0.55 s with a 6 Hz warble; as loud as it is within 10 m, none past 90 m | Two rising notes, heard nearby |
-| A ride the room did not take | The page gets down after 0.75 s | The room is the authority |
+| A ride the room did not take | The page gets down after 2 s | The room is the authority; 2 s outlasts a slow link's round trip |
 | The words | E: "Ride your horse"; the Tack's gift: "Press {key} to whistle for it."; the controls: "Whistle; get down" | What the key now does |
 | A horse taken off | Gone from the world | Nothing is worn to ride |
 

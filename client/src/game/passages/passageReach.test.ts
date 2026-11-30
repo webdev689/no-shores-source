@@ -73,7 +73,7 @@ test('a vein zone holds its node pieces as its island resource’s nodes, in the
   assert.equal(zonePlace({ ...vein, pieces: [] }, patrol, 'z').resources, undefined, 'none where no node stands');
 });
 
-test('the glass stands over what E does in a zone: the lamp, a dead lamp unlit, the reliquary undone, open mouths', () => {
+test('the glass stands over what E does in a zone, and nowhere E is refused', () => {
   const pieces = [
     { module: 'lamp', kind: 'lamp', number: 0, at: [0, 20, 1], facing: 0 },
     { module: 'kindle', kind: 'kindle', number: 2, at: [30, 20, 0], facing: 0 },
@@ -82,10 +82,15 @@ test('the glass stands over what E does in a zone: the lamp, a dead lamp unlit, 
     { module: 'post', kind: 'post', number: 0, at: [50, 0, 0], facing: 0 },
   ];
   const zone = { ...plan, pieces } as unknown as PassagePlan;
-  const tops = (seen: Partial<PassageSeenState> | null) =>
-    zoneMarks(zone, seen as PassageSeenState | null).map((mark) => Math.round((mark.at[2] - OVER_HEAD_M) * 100) / 100);
-  assert.deepEqual(tops(null), [3, 2.4, 0.9], 'the lamp over its stone, a dead lamp, the reliquary; mouths shut');
-  assert.deepEqual(tops({ lit: 1 << 2, done: true, open: true }), [3, 3], 'the dead lamp lit and the deal done');
+  const tops = (seen: Partial<PassageSeenState> | null, shifted = false) =>
+    zoneMarks(zone, seen as PassageSeenState | null, shifted).map(
+      (mark) => Math.round((mark.at[2] - OVER_HEAD_M) * 100) / 100,
+    );
+  assert.deepEqual(tops(null), [2.4, 0.9], 'a dead lamp and the reliquary; the lamp guarded, the mouths shut');
+  assert.deepEqual(tops({ lit: 1 << 2, done: true, open: true }), [3, 3], 'the lamp to light, an open mouth');
+  assert.deepEqual(tops({ lampLit: true }), [3, 2.4, 0.9], 'the lamp lit takes them home');
+  assert.deepEqual(tops({ lampLit: true, open: true }, true), [3], 'the week turned: home alone');
+  assert.deepEqual(tops({ done: true, open: true }, true), [], 'the week turned, the lamp unlit: nothing');
 });
 
 test('the glass stands over each of a patrol zone’s mouths into the passages, at its run’s sealed door', () => {

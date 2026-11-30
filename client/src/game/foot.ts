@@ -414,7 +414,7 @@ export class Foot {
     const shownAt = { forge, eye: shot.eye, clock, seconds, quiet: paused };
     const horse = this.horses.frame(walker, fight, this.held.horses, this.otherPlayers, shownAt);
     figures.push(...horse.cards);
-    const uses = this.uses ?? this.context.passageUses?.() ?? null;
+    const uses = this.outpost?.uses ?? this.uses ?? this.context.passageUses?.() ?? null;
     const marked = markedHere(gearNow, countersOf(this.node), floor, trips.props(), speak, doors.entrances);
     const glass = [...glassOver(gearNow, floor, this.dungeon?.layout, this.held.cache?.open), ...horse.marks];
     marked.push(...found.marks, ...fallenMarks(fight.others), ...glass, ...(uses?.marks?.(floor) ?? []));

@@ -105,15 +105,13 @@ impl Steed {
     }
 }
 
-/// Whether a body is free to whistle on: on its feet, standing still, doing nothing of the fight's, alive.
+/// Whether a body is free to whistle on: on its feet, standing still, doing nothing of the fight's and casting
+/// nothing, alive.
 fn whistles_on(player: &Player) -> bool {
     let body = &player.fighter.body;
     let alive = !matches!(player.standing, reach::Standing::Dead { .. });
-    alive
-        && !player.mounted
-        && body.mode == Mode::Ground
-        && !body.moving
-        && matches!(player.fighter.action, Action::Idle)
+    let idle = matches!(player.fighter.action, Action::Idle) && player.casting.releasing.is_none();
+    alive && !player.mounted && body.mode == Mode::Ground && !body.moving && idle
 }
 
 /// A point `metres` from (x, y) along `bearing` (radians clockwise from north; y runs south).
@@ -207,8 +205,8 @@ impl Room {
     }
 
     /// One tick of a player's horse: a coming one a gallop's stride on toward them, standing called at their side once
-    /// within `BESIDE_M`, or where it got to if its way is blocked or it has run too long; a called one's wait run
-    /// down.
+    /// within `BESIDE_M` on their level (else standing there, as on another floor), or where it got to if its way is
+    /// blocked or it has run too long; a called one's wait run down.
     fn stride(&mut self, id: PlayerId) {
         let Some(found) = self.players.get(&id) else { return };
         let body = found.fighter.body;
@@ -222,7 +220,8 @@ impl Room {
                 let z = movement::blocks::ground_at(&self.blocks, &self.floor, x, y, at[2] + TUNING.step);
                 let to = [x, y, z];
                 if far - step <= BESIDE_M + 1e-9 {
-                    Horse::Standing { at: to, facing: toward, called: CALLED_TICKS }
+                    let level = (z - body.z).abs() <= RIDE_RISE_M;
+                    Horse::Standing { at: to, facing: toward, called: if level { CALLED_TICKS } else { 0 } }
                 } else if ran >= RUN_MOST_TICKS || !self.stride_clear(at, to) {
                     Horse::Standing { at, facing, called: 0 }
                 } else {
@@ -237,7 +236,8 @@ impl Room {
         }
     }
 
-    /// Whether a horse gallops the straight way from `from` to `to`, tried every `SAMPLE_M`: a stride clear at each.
+    /// Whether a horse gallops the straight way from `from` to `to`, tried every `SAMPLE_M`: a stride clear at each,
+    /// ending on the level of `to`, so a horse under a bridge or on another floor is not called the way below.
     fn way_clear(&self, from: [f64; 3], to: [f64; 3]) -> bool {
         let far = libm::hypot(to[0] - from[0], to[1] - from[1]);
         let steps = (far / SAMPLE_M).ceil().max(1.0);
@@ -251,7 +251,7 @@ impl Room {
             }
             (at, step) = ([x, y, z], step + 1.0);
         }
-        true
+        (at[2] - to[2]).abs() <= RIDE_RISE_M
     }
 
     /// Whether a horse goes from `from` to `to`, a stride or a sample apart: no wall across it, no block in its way

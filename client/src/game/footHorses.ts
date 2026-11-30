@@ -25,8 +25,11 @@ type Point = readonly [number, number, number];
  *  `RIDE_M`, so a ride the page begins is one the room takes. */
 export const RIDE_OFFER_M = 2.5;
 const RIDE_RISE_M = 1.5;
-/** How long a ride the page began may go untaken by the room before the page lets it go, seconds. */
-export const UNTAKEN_S = 0.75;
+/** How long a ride the page began may go untaken by the room before the page lets it go, seconds: past a slow link's
+ *  round trip. And how long a horse called to the player's side waits to be mounted (the room's `CALLED_TICKS`), in
+ *  which the page mounts them once. */
+export const UNTAKEN_S = 2;
+const CALLED_S = 3;
 /** How high over a horse's feet its glass stands, metres: over its head. */
 const HORSE_TOP_M = 1.9;
 /** How fast a drawn horse closes on where the room last said it stood (a share a second), and how far off it is
@@ -89,16 +92,20 @@ export class FootHorses {
     this.clock = shown.clock;
     const body = walker.player.body;
     const feet: Point = [body.x, body.y, body.z];
-    const began = walker.whistle.takeBegun();
+    const own = horses.find((horse) => horse.player === player) ?? null;
+    // A whistle while the horse is already on its way is none, as the room has it.
+    const began = walker.whistle.takeBegun() && !own?.galloping;
+    if (own?.galloping) walker.whistle.stop();
     if (began) fight.askGear({ kind: ASKS.whistle });
     const whistlers = [...fight.others].flatMap(([id, seen]) =>
       seen.anim === WHISTLE_MOVE ? [{ id, at: [seen.body.x, seen.body.y, seen.body.z] as const }] : [],
     );
     this.sounds.frame(began ? feet : null, whistlers, shown.quiet);
-    const own = horses.find((horse) => horse.player === player) ?? null;
     const reach = horseInReach(horses, player, feet);
     const free = body.mode === 'ground' && (!fight.own || fight.own.action.kind === 'idle');
-    if (reach?.called && !walker.player.mounted && free) this.ride(walker);
+    // Mounted once as it comes called: a ride the room did not take is not tried again while it waits.
+    const tried = shown.clock - this.rodeAt <= CALLED_S;
+    if (reach?.called && !walker.player.mounted && free && !tried) this.ride(walker);
     if (own && shown.clock - this.rodeAt > UNTAKEN_S) walker.getDown();
     this.use = reach && !walker.player.mounted ? { words: 'Ride your horse', run: () => this.ride(walker) } : null;
     const marks: Marked[] =

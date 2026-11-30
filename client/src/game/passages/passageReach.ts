@@ -35,17 +35,18 @@ export function mouthAt(
  *  lid, and a mouth's doorway. */
 const PIECE_TOP_M: Readonly<Record<string, number>> = { lamp: 2, kindle: 2.4, reliquary: 0.9, mouth: 3 };
 
-/** The glass over what E does in a zone, as the room says it stands for the player (`seen`): the lamp, each dead
- *  lamp not yet lit, the reliquary while the deal is not done, and each onward mouth once the zone's are open. */
-export function zoneMarks(plan: PassagePlan, seen: PassageSeenState | null): Marked[] {
-  const lit = seen?.lit ?? 0;
-  const used = plan.pieces.filter(
-    (piece) =>
-      piece.kind === 'lamp' ||
-      (piece.kind === 'kindle' && !((lit >> piece.number) & 1)) ||
-      (piece.kind === 'reliquary' && !(seen?.done ?? false)) ||
-      (piece.kind === 'mouth' && (seen?.open ?? false)),
-  );
+/** The glass over what E does in a zone, as the room says it stands for the player (`seen`), as `passageGame.ts`'s
+ *  uses offer it: the lamp once lit, or once its deal is done and the mouths open (before, E there is refused); each
+ *  dead lamp not yet lit; the reliquary while the deal is not done; and each onward mouth once open. Once the week's
+ *  web has turned (`shifted`) only a lit lamp, which takes the player home. */
+export function zoneMarks(plan: PassagePlan, seen: PassageSeenState | null, shifted = false): Marked[] {
+  const [lit, done, open, lampLit] = [seen?.lit ?? 0, seen?.done ?? false, seen?.open ?? false, seen?.lampLit ?? false];
+  const used = plan.pieces.filter((piece) => {
+    if (piece.kind === 'lamp') return lampLit || (!shifted && done && open);
+    if (shifted) return false;
+    if (piece.kind === 'kindle') return !((lit >> piece.number) & 1);
+    return piece.kind === 'reliquary' ? !done : piece.kind === 'mouth' && open;
+  });
   return used.map(({ at, kind }) => glassAt(at[0], at[1], at[2], PIECE_TOP_M[kind] ?? 2));
 }
 

@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { after, mock, test } from 'node:test';
 import type { AccountLink, OutpostSeen } from '../../network/accounts.ts';
 import type { Block } from '../../rules/movementRules.ts';
+import { OVER_HEAD_M } from '../../combat/marksOver.ts';
+import { BODY_HEIGHT } from '../../player/crosshair.ts';
+import { SEARCH_PICTURE } from '../overheadMarks.ts';
 import { OutpostHere, useWords } from './outpostHere.ts';
 import { letGo, placingStrip, startPlacing } from './decorPlacing.ts';
 import { guildRead, keepGuild } from './guildHeld.ts';
@@ -62,6 +65,11 @@ test('a bare site stands only the standard’s oak staff at the plot’s middle,
     null,
     'far from it, nothing',
   );
+  assert.deepEqual(
+    here.uses.marks(() => 3).map((mark) => mark.at),
+    [[x, y, 3 + BODY_HEIGHT + OVER_HEAD_M]],
+    'the glass over the staff, to one who may raise the outpost',
+  );
   // The staff flies an unmarked grey cloth, as the Grey Tithe's banner, hung as a guild's is from its cloth socket.
   const hung = here.cloth();
   assert.deepEqual([hung?.banner.cloth, hung?.banner.device, hung?.banner.sign], ['ash', 'plain', '']);
@@ -80,6 +88,9 @@ test('a raised outpost stands each structure and piece, walls them beside the no
   assert.ok((courses[0]?.length ?? 0) > 3, 'and the plot walled');
   const [countX, countY] = socketOf(structure(2, 'counting', 0, 0), GROUND, '', 'use');
   assert.equal(here.uses(countX, countY, () => undefined)?.words, 'Counting House I', 'named at its tier');
+  const marks = here.uses.marks(() => 0);
+  assert.equal(marks.length, 3, 'the glass over each structure; no piece to take up for one who does not run it');
+  assert.ok(marks.every((mark) => mark.picture === SEARCH_PICTURE));
   assert.equal(useWords(structure(3, 'horn', 12, 0, 0, 1)), 'Deliver materials', 'a scaffold takes deliveries');
   assert.equal(useWords(structure(3, 'horn', 12, 0, 1, 0), true), 'Sound the War Horn', 'to the founder or an admin');
   assert.equal(useWords(structure(3, 'horn', 12, 0, 1, 0)), 'War Horn I', 'to a member, only its name');

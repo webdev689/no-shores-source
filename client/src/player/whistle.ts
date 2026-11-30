@@ -3,6 +3,8 @@
 // moving, leaving the ground, a fight's action, a cast or a fall stops it, as the room stops its own. The room calls
 // the horse once its own whistle ends; the page's only shows and sounds it.
 
+import type { InputFrame } from './input.ts';
+
 /** How long a whistle lasts, seconds: the room's `WHISTLE_TICKS`. */
 export const WHISTLE_SECONDS = 2;
 
@@ -17,6 +19,11 @@ export class Whistle {
     if (this.elapsed !== null) return false;
     [this.elapsed, this.begun] = [0, true];
     return true;
+  }
+
+  /** Stops a whistle at once, as one begun while the horse is already on its way. */
+  stop(): void {
+    [this.elapsed, this.begun] = [null, false];
   }
 
   /** Whether a whistle began since this was last asked: the room is told of each once. */
@@ -38,3 +45,10 @@ export class Whistle {
     return this.elapsed === null ? null : Math.min(1, this.elapsed / WHISTLE_SECONDS);
   }
 }
+
+/** The controls on a ship's deck, where no horse is ridden or called (the room's `riding.rs`): the mount key's press
+ *  dropped, so it neither whistles there nor carries a whistle ashore. */
+export const deckControls = (controls: InputFrame): InputFrame => ({
+  ...controls,
+  pressed: (action) => action !== 'mount' && controls.pressed(action),
+});

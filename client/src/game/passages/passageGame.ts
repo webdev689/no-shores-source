@@ -131,7 +131,7 @@ export class PassageGame {
     if (!foot || !this.door) return null;
     const zone = this.stood.zone;
     if (zone && foot.node.id === zone.entry.room) {
-      const marks = () => zoneMarks(zone.entry.plan, foot.held.passage);
+      const marks = () => zoneMarks(zone.entry.plan, foot.held.passage, weekOf(this.host.now()) > zone.entry.week);
       return Object.assign((x: number, y: number, ask: (asked: GearAsk) => void) => this.zoneUse(zone, x, y, ask), {
         marks,
       });
