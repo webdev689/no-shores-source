@@ -40,6 +40,11 @@ const bed = (sound: ScapeSound, gain: number, pan: number, shape?: ScapeShape): 
   pan,
   ...(shape && { shape }),
 });
+/** A bed of steady noise (wind, a room's air, a town's murmur, the swell, blown sand) stands this far down, about
+ *  10 dB: the owner heard it as a constant hiss over the music. */
+const HISS = 0.3;
+const hiss = (sound: ScapeSound, gain: number, pan: number, shape?: ScapeShape): ScapeBed =>
+  bed(sound, gain * HISS, pan, shape);
 const calls = (
   sound: ScapeSound,
   gain: number,
@@ -53,8 +58,8 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // The old chart on a dark table: a still room's air, the town's murmur through a window on the left and a halyard
   // knocking out there, the room's old timbers settling far off on the right.
   expanse: [
-    bed(cue('amb.breach.chapel'), 0.8, 0),
-    bed(cue('amb.social.hum'), 0.4, -0.5),
+    hiss(cue('amb.breach.chapel'), 0.8, 0),
+    hiss(cue('amb.social.hum'), 0.4, -0.5),
     calls(cue('amb.breach.creak'), 0.4, [0.5, 0.85], { every: [7, 12] }),
     calls(cue('amb.social.halyard'), 0.3, [-0.9, -0.5], { every: [8, 13] }),
   ],
@@ -62,9 +67,9 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // the crowd's voices far off.
   coast: [
     bed(cue('amb.shore.lap'), 1, -0.35),
-    bed(cue('amb.sea.rigging'), 0.6, 0.45),
-    bed(cue('amb.social.crowd'), 0.45, 0.25),
-    bed(cue('amb.sea.wind'), 0.35, 0),
+    hiss(cue('amb.sea.rigging'), 0.6, 0.45),
+    hiss(cue('amb.social.crowd'), 0.45, 0.25),
+    hiss(cue('amb.sea.wind'), 0.35, 0),
     calls(cue('amb.sea.gull'), 0.9, [-0.85, 0.85], { every: [3.5, 8] }),
     calls(cue('amb.sea.block.knock'), 0.8, [0.2, 0.85], { every: [2.5, 6] }),
     calls(cue('amb.social.halyard'), 0.6, [0.35, 0.9], { every: [4, 8] }),
@@ -74,8 +79,8 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // The burning port over a ship's rail: its roar, timbers giving way in it, a bell far off, the sea below.
   burned: [
     bed(cue('story.fire'), 1, 0.1),
-    bed(cue('amb.sea.swell'), 0.6, -0.45),
-    bed(cue('amb.sea.wind'), 0.4, 0),
+    hiss(cue('amb.sea.swell'), 0.6, -0.45),
+    hiss(cue('amb.sea.wind'), 0.4, 0),
     calls(cue('sea.ship.break'), 0.8, [-0.6, 0.7], { every: [4.5, 8] }),
     calls(cue('amb.dungeon.rubble'), 0.7, [-0.5, 0.6], { every: [5, 9] }),
     calls(cue('amb.breach.bell.far'), 0.6, [0.6, 0.85], { every: [5, 9] }),
@@ -83,7 +88,7 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // The changed ruin: a cold wind down the street, falling to a hush; under it a low hum grows, and the crystal rings
   // faintly; a crow, early, before the hush.
   changed: [
-    bed(cue('amb.breach.streets'), 1, 0, 'fades'),
+    hiss(cue('amb.breach.streets'), 1, 0, 'fades'),
     bed(cue('amb.breach.drone'), 0.8, 0, 'grows'),
     bed(cue('breach.spire.fill'), 0.5, 0, 'grows'),
     calls(cue('amb.breach.crystal'), 0.6, [-0.6, 0.6], { every: [4, 8] }, 'grows'),
@@ -92,15 +97,15 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // Saltmere's chart under the lamp, no one at it: the room's still air, a breeze outside on the right and a gull far
   // off, its timbers settling on the left.
   charts: [
-    bed(cue('amb.breach.chapel'), 0.8, 0),
-    bed(cue('amb.land.breeze'), 0.4, 0.5),
+    hiss(cue('amb.breach.chapel'), 0.8, 0),
+    hiss(cue('amb.land.breeze'), 0.4, 0.5),
     calls(cue('amb.breach.creak'), 0.35, [-0.8, -0.4], { every: [8, 13] }),
     calls(cue('amb.sea.gull'), 0.3, [0.5, 0.9], { every: [9, 15] }),
   ],
   // The Grey Tithe out of the fog: the fog's wind, the sea, hulls creaking all round, one bell, and no voice.
   tithe: [
-    bed(cue('amb.land.moan'), 0.6, 0),
-    bed(cue('amb.sea.swell'), 0.8, -0.2),
+    hiss(cue('amb.land.moan'), 0.6, 0),
+    hiss(cue('amb.sea.swell'), 0.8, -0.2),
     bed(cue('story.creak'), 0.6, 0.2),
     calls(cue('amb.sea.hull.creak'), 0.8, [-0.85, 0.85], { every: [2.5, 5] }),
     calls(cue('amb.sea.hull.slap'), 0.6, [-0.6, 0.3], { every: [4, 8] }),
@@ -109,16 +114,16 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // The ledger in a dark room, its pen laid down: the room's still air, the wind outside on the left, its timbers
   // settling and dust sifting down.
   ledger: [
-    bed(cue('amb.breach.chapel'), 0.8, 0),
-    bed(cue('amb.sea.wind'), 0.4, -0.5),
+    hiss(cue('amb.breach.chapel'), 0.8, 0),
+    hiss(cue('amb.sea.wind'), 0.4, -0.5),
     calls(cue('amb.breach.creak'), 0.35, [0.4, 0.85], { every: [7, 12] }),
     calls(cue('amb.dungeon.dust'), 0.3, [-0.6, -0.2], { every: [8, 12] }),
   ],
   // The two ports side by side: the desert's wind on the left, ice and a cold sea on the right.
   ports: [
-    bed(cue('amb.desert.sand'), 0.6, -0.6),
-    bed(cue('amb.tundra.snow'), 0.5, 0.6),
-    bed(cue('amb.sea.swell'), 0.5, 0.55),
+    hiss(cue('amb.desert.sand'), 0.6, -0.6),
+    hiss(cue('amb.tundra.snow'), 0.5, 0.6),
+    hiss(cue('amb.sea.swell'), 0.5, 0.55),
     calls(cue('amb.sand.gust'), 0.6, [-0.9, -0.3], { every: [5, 9] }),
     calls(cue('amb.ice.crack'), 0.6, [0.45, 0.9], { every: [5, 9] }),
     calls(cue('amb.ice.ping'), 0.5, [0.35, 0.9], { every: [7, 11] }),
@@ -126,7 +131,7 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // Thule's orders by a lamp in the dig: the mine's air and the pit's low hum, water dripping, dust falling now and
   // then.
   orders: [
-    bed(cue('amb.dungeon.mine'), 0.7, 0.3),
+    hiss(cue('amb.dungeon.mine'), 0.7, 0.3),
     bed(cue('breach.spire.fill'), 0.45, -0.1, 'grows'),
     calls(cue('amb.breach.drip'), 0.5, [0.3, 0.8], { every: [3, 6] }),
     calls(cue('amb.dungeon.dust'), 0.45, [-0.6, 0.6], { every: [5, 8] }),
@@ -134,9 +139,9 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
   // Overlook from the water at night: the sea, the beacon's fire high and far, a ship's bell coming in.
   overlook: [
     bed(cue('amb.shore.surf'), 0.7, -0.3),
-    bed(cue('amb.sea.swell'), 0.7, 0.2),
+    hiss(cue('amb.sea.swell'), 0.7, 0.2),
     bed(cue('story.fire'), 0.3, 0.35),
-    bed(cue('amb.sea.wind'), 0.3, 0),
+    hiss(cue('amb.sea.wind'), 0.3, 0),
     calls(cue('amb.social.bell'), 0.6, [0.15, 0.55], { at: [0.4, 0.6] }),
     calls(cue('amb.sea.hull.creak'), 0.5, [-0.4, 0.4], { every: [5, 9] }),
   ],

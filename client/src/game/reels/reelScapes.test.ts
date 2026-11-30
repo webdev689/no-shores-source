@@ -81,13 +81,15 @@ test('each plate is heard as the brief has it', () => {
   assert.equal(ruin.find((voice) => voice.sound.cue === 'breach.spire.fill')?.shape, 'grows');
 });
 
-test("each plate's beds together stand some 30 to 36 dB under full scale, a quiet room and a burning port alike under Kerra", () => {
-  for (const picture of pictures) {
+test("each plate's beds stand under -33 dBFS together, a plate of steady noise alone (a room's air, wind) some 10 dB further down, under the music", () => {
+  const steadyAlone = new Set(['expanse', 'charts', 'ledger', 'ports']);
+  for (const picture of PICTURE_KEYS) {
     const power = (REEL_SCAPES[picture] ?? [])
       .filter((voice) => voice.kind === 'bed')
       .reduce((sum, voice) => sum + (BED_LOUD * SCAPE_BED_SHARE * voice.gain) ** 2, 0);
     const level = dbfs(Math.sqrt(power));
-    assert.ok(level > -36.5 && level < -30, `${picture} at ${level.toFixed(1)} dBFS`);
+    assert.ok(level < -33.5, `${picture} at ${level.toFixed(1)} dBFS`);
+    if (steadyAlone.has(picture)) assert.ok(level < -44, `${picture}'s hiss at ${level.toFixed(1)} dBFS`);
   }
 });
 

@@ -56,6 +56,20 @@ Watching the introduction filmed with its sound, the owner wrote:
 
 > "This is really something. I am really impressed. I do wish the narriation was lower, there's no music?"
 
+Then:
+
+> "I just feel like we really need to be detailed with the music itself because you can barely hear it. Theres too
+> much of a weird static sound"
+
+Asked which game's soundtrack they picture for the introduction's music, the owner chose:
+
+> "Darkest Dungeon's"
+
+Asked whether the static is the constant hiss under every picture (wind, a room's air, the town's murmur, blowing
+sand), the owner answered:
+
+> "Yes, the constant hiss"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -70,5 +84,7 @@ Watching the introduction filmed with its sound, the owner wrote:
 - **The pages show no hand or arm**: the ledger's plate and Thule's orders' plate draw the page alone.
 - **The mission's dialogue must not read as if AI wrote it**: its lines were rewritten for it.
 - **The introduction's narration is lower, and its music is heard under the whole telling.**
+- **The introduction's music is detailed, in the manner of Darkest Dungeon's soundtrack**, and clearly heard.
+- **The constant hiss under its pictures is pulled well down**, under the music.
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.
