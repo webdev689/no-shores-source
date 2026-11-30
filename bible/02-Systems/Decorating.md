@@ -69,8 +69,9 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   refused refuses the batch with nothing changed. Discard puts the draft back as the space stands.
 - **Furniture owned.** A character keeps furniture by its catalogue id, 99 of a piece at most. A piece owned is
   placed at no cost and goes back to its owner when taken down; a copy is bought. A find of furniture is one piece as
-  fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`, which a hidden vault's chest
-  calls ([[Every Dungeon Hides a Vault Behind a Cracked Wall]]).
+  fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`. No chest gives one yet: a
+  hidden vault's chest gives loot, lore and Aurem, and furniture drops join as their own change
+  ([[Every Dungeon Hides a Vault Behind a Cracked Wall]]).
 - **Homes** ([[Cities]], "Homes"). Each of the hub's eighteen plank doors under its ranges' arcades is a home: 8 m along
   its range and 6 m deep behind its door, one storey (5.2 m) high, plastered over a stone dado, boarded, beamed, its
   door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its

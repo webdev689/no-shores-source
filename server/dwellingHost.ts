@@ -113,6 +113,8 @@ export class DwellingHost {
   /** Whether an account may come in: its owner always, anyone into a home no one owns, and whoever its entry lets in;
    *  '' for in, else the words why not. */
   async gate(account: string): Promise<string> {
+    // A change whose answer never came may have been kept: read again, or let no one in unjudged.
+    if (this.stale) await this.read();
     const { owner, entry } = this.kept;
     if (owner === null || owner === account || entry === 'open') return '';
     const { accounts, name } = this.parts;
@@ -174,10 +176,11 @@ export class DwellingHost {
     const kept = await this.parts.saveWith(player, async (holder, saved) => {
       const answered = await this.keep({ rid, was, judged, account, holder }, saved);
       // Given back only when not kept, while the save is still asked, so no second tab takes the payment on
-      // (`Keeper.saveWith`); a player gone already took nothing with them, and one never answered is sent away.
-      if (answered !== true && answered !== null && judged.settling)
-        room.dwellingSettle(player, undone(judged.settling));
-      return answered;
+      // (`Keeper.saveWith`); a player gone already took nothing with them, and one never answered is sent away. What
+      // was paid always comes back; a refund spent meanwhile cannot be taken back, so its spender is sent away
+      // unsaved as one never answered is, to come back as the accounts kept them.
+      if (answered === true || answered === null || !judged.settling) return answered;
+      return room.dwellingSettle(player, { ...undone(judged.settling), undo: true }) === 0 ? answered : null;
     });
     if (kept !== true) {
       if (kept === null) this.stale = true;

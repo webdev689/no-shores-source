@@ -17,7 +17,7 @@ building it ([[Decorating]]); each is the owner's to change.
   page and by the space's keeper, as the outposts' law already was; what it pays and gives back moves on the character
   in Rust, all or none (`gear::furniture`). The outposts keep their own store in the accounts, their caps by the hall,
   their quarter-metre grid and fifteen-degree turns, as their plot keeps them; they share the law's prices and the one
-  placer. Homes and cabins keep their pieces in their own room's storage.
+  placer. Homes and cabins keep their pieces at the accounts, in the `dwellings` table by their room's name.
 - **DFO's refinements in the placer**: turn by 15° or 1°, lift by 5 cm or 1 cm from a metre under the floor to three
   over it, nudge by 5 cm or 1 cm, size from half to twice by a tenth, a quarter-metre grid on or off snapping along a
   wall, a piece that hangs set on the nearest wall facing out, move, copy and take down, a ten-piece hotbar of the
@@ -30,7 +30,7 @@ building it ([[Decorating]]); each is the owner's to change.
   plain, fine or grand for finds; the forged pieces drawn in the kit's timber and linen.
 - **Furniture owned**: kept on the character, 99 of a piece at most; placed at no cost, back to its owner when taken
   down; a copy is bought. A find is one piece as fine as its rank or plainer, each as likely
-  (`Character::find_furniture`), for the hidden vault's chest to give.
+  (`Character::find_furniture`); no chest gives one yet: furniture drops join as their own change.
 - **Homes are the eighteen plank doors under the hub's two ranges' arcades** (`west-1` to `east-9`), the walked hub's
   only buildings with doors (the city's buildings stand 12 m below the platform, keyed by Daggerfall's blocks). Each is
   8 m along its range and 6 m deep, one storey of 5.2 m, its range's share behind its door: plastered over a stone

@@ -11,7 +11,7 @@ import { type Count, MESSAGE_MOST, admitsFrom, counted, tellsTaken } from './bud
 import { delveAsk } from './delveHost.ts';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
 import { type Keep, Keeper, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
-import { partFrom } from './partFrom.ts';
+import { partFrom, partWhenSettled } from './partFrom.ts';
 import { keptRoomOn } from './keptRoom.ts';
 import { landOn } from './islandLanding.ts';
 import { type DwellingHost, cabinArrives, openDwelling } from './dwellingHost.ts';
@@ -485,10 +485,7 @@ export class RoomHost extends DurableObject<Env> {
       void (held.presenting ?? Promise.resolve()).then(() => this.env.ACCOUNTS.present(token, null)).catch(() => false);
     const keeper = this.tester ?? this.keeper;
     const part = () => partFrom(this.room, keeper, held.player, (call) => this.guarded(call, undefined));
-    // At an outpost, the last save waits for what the player's errands give back; in a dwelling, for their ask.
-    const settling = this.outpost?.settled(held.player) ?? this.dwelling?.settled(held.player);
-    if (settling) void settling.then(part);
-    else part();
+    partWhenSettled({ outpost: this.outpost, dwelling: this.dwelling }, held.player, part);
     this.breach?.left(held.player);
     const others = this.open().filter((each) => each !== socket);
     if (others.length === 0 && this.ticking) {
