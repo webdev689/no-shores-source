@@ -61,7 +61,7 @@ impl Room {
                 let modifiers =
                     if tier != Difficulty::Normal && today { vec![modifier_of_the_day(day)] } else { vec![] };
                 let pays = if today { Pays::Day { day } } else { Pays::Nothing };
-                let run = Run { pays, modifiers, revives, ..Run::default() };
+                let run = Run { pays, modifiers, revives, zone: Some(patrol.clone()), ..Run::default() };
                 let (seed, style) = dungeon::of_patrol(patrol, *number);
                 let name = format!("{patrol}--dungeon-{number}");
                 let levels = island_levels(island.continent);

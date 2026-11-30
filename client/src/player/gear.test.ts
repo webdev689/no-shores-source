@@ -168,6 +168,11 @@ test('the hands hold the drawn loadout in its look, or the nearest metal the for
   assert.deepEqual(gearHands(state([abyss]), WARDROBE), hands('sword_ebony', null), 'adamantium undrawn: ebony');
   const gilded = item({ id: 4, kind: 23, rarity: 3, at: 3 });
   assert.deepEqual(gearHands(state([gilded]), WARDROBE, 1), hands('pistolet_gilded', 'pistolet_gilded_l'), 'gilded');
+  // Errata wears its own silver and crystal where the forge has drawn it, else the gilded.
+  const errata = item({ id: 8, kind: 10, rarity: 4, named: 'errata', at: 3 });
+  assert.deepEqual(gearHands(state([errata]), WARDROBE, 1), hands('pistolet_gilded', null), 'not yet drawn');
+  const drawn: Wardrobe = { ...WARDROBE, right: [...WARDROBE.right, 'pistolet_errata'] };
+  assert.deepEqual(gearHands(state([errata]), drawn, 1), hands('pistolet_errata', null), 'its own, in one hand');
   const pair = item({ id: 5, kind: 1, at: 2 });
   assert.deepEqual(gearHands(state([pair]), WARDROBE), hands('dagger_iron', 'dagger_iron_l'), 'a pair');
   const greatsword = item({ id: 6, kind: 22, at: 2 });

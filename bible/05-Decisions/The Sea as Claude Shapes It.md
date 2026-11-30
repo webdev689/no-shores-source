@@ -191,10 +191,11 @@ Their courses, number and pace are replaced by
   and the others at stamina's, each as long as the vitals' health, with no words inside, as the vitals have none; its
   fire and brace chips and its battery rose under them, as the buffs stand under the vitals, the laid side glowing
   gold (the brace chip and the rose replaced by the ship's bar at the bottom left,
-  [[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]). In a fight the place's name gives way to them, as it
-  does to the ships' plates. The card stands under the compass on the ship its laid guns fall on, else the nearest. The
-  volley's tally stands under the sight for 4 s, the fight's status line at the top right. DFO's lights on nearby hulls
-  are not drawn yet.
+  [[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]; the helm's step stands under them too,
+  [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]). In a fight the
+  place's name gives way to them, as it does to the ships' plates. The card stands under the compass on the ship its
+  laid guns fall on, else the nearest. The volley's tally stands under the sight for 4 s, the fight's status line at the
+  top right. DFO's lights on nearby hulls are not drawn yet.
 - **The sea's words are notices**, as DFO's toasts are: a ship sighted, other waters entered, who joins a fight,
   colours struck, boarders away, what floats gathered and washing up, each standing 6 s at the top right; the status
   line keeps the state alone.

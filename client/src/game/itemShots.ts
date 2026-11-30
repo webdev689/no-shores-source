@@ -91,6 +91,30 @@ export const GULLWING: GearItem = sampleItem({
   bucket: 1,
 });
 
+/** Errata, the Hard Steward's Atheric pistolet, worn in Gullwing's place (`errataMenu`): Strikethrough chosen. */
+export const ERRATA: GearItem = sampleItem({
+  ...GULLWING,
+  id: 24,
+  kind: 10,
+  named: 'errata',
+  resource: 1,
+  element: 0,
+  source: 6,
+  columns: [
+    column(1, ['quick_hands', 'light_stock', 'steady_draw'], 15_000),
+    column(0, [], 30_000),
+    column(4, ['strikethrough'], 45_000),
+    column(0, [], 60_000),
+    column(2, ['balanced', 'honed'], 75_000),
+    column(3, ['executioner', 'long_shot'], 90_000),
+    column(0, [], 105_000, true),
+    column(0, [], 120_000, true),
+    column(0, [], 135_000, true),
+  ],
+  bought: bits(0, 2, 3),
+  chosen: [0, NONE, 0, NONE, NONE, NONE, NONE, NONE, NONE],
+});
+
 /** A Legendary helm, carried beside the Magic one worn. */
 export const HELM: GearItem = sampleItem({
   id: 23,
@@ -139,6 +163,17 @@ export function itemMenu(ui: Interface): Node {
   return shown.build(ui);
 }
 let shown: { readonly ui: Interface; readonly build: (ui: Interface) => Node } | null = null;
+
+/** `itemMenu` with Errata worn in Gullwing's place, for its card and its page. */
+export function errataMenu(ui: Interface): Node {
+  if (errata?.ui !== ui) {
+    const gear = itemGear();
+    const items = gear.items.map((each) => (each.id === GULLWING.id ? ERRATA : each));
+    errata = { ui, build: menuShot('character', { ...gear, items }) };
+  }
+  return errata.build(ui);
+}
+let errata: { readonly ui: Interface; readonly build: (ui: Interface) => Node } | null = null;
 
 /** Inspect on another player, each piece's card set beside the one `itemGear` wears in its slot. */
 const inspecting = new InspectWindow(() => null);

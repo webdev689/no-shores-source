@@ -136,6 +136,12 @@ fn no_vestige_or_ware_gives_an_atheric_its_quest_or_the_steward_gives() {
     for id in ["lanternfall", "the_reefwall", "saltfang", "deepwatch", "gullwing", "widows_walk", "driftwalkers"] {
         assert!(given.contains(&id), "{id} is a quest's");
     }
+    let errata = catalogue().named("errata").expect("Errata");
+    assert_eq!(
+        (errata.given, errata.source()),
+        (Some(crate::catalogue::Given::Steward), Source::Breach),
+        "the Steward's"
+    );
     for slot in Slot::VESTIGE.into_iter().chain(Slot::SHIP) {
         for source in Source::ALL {
             for seed in 0..30 {

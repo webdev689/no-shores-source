@@ -112,7 +112,7 @@ pub enum EventKind {
 }
 
 /// How a blow was struck, for the words a client shows: an Atheric's leap from one foe to the next, its burst round
-/// a foe, and its guard's bite on a foe that struck it are their own (`atheric.rs`).
+/// a foe, its guard's bite on a foe that struck it, and its shot striking a foe again are their own (`atheric.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum How {
     Swing = 1,
@@ -125,6 +125,7 @@ pub enum How {
     Leap = 8,
     Burst = 9,
     Bite = 10,
+    Again = 11,
 }
 
 /// One thing that happened in the fight, at a tick.
@@ -143,7 +144,8 @@ pub struct Event {
     pub crit: bool,
     pub element: u8,
     /// The fighter a chain blow came from: the foe a leap leapt from or a burst burst from, the player a bite came
-    /// from, on every event of that blow (its hit, kill, stagger or shield); none for any other blow.
+    /// from, the foe a shot struck again, on every event of that blow (its hit, kill, stagger or shield); none for any
+    /// other blow.
     pub from: Option<FighterId>,
 }
 
@@ -312,8 +314,10 @@ impl Room {
     /// The verdict as a foe's shield leaves it: the shield takes the blow's damage first, weighed by the blow's element
     /// against its own, and only what it could not hold reaches health. With it, what the shield took and whether it
     /// broke. A blow that lands, on the shield or past it, keeps a broken one down a while longer (`regrow_shields`).
+    /// A shot with Every Hand strikes any shield as the shield's own element.
     fn shielded(&mut self, defender: FighterId, blow: &Blow, verdict: Verdict) -> (Verdict, Option<(f64, bool)>) {
         let clock = self.clock;
+        let every_hand = matches!(blow.kind, BlowKind::Shot(_)) && self.perk_on(blow, "every_hand");
         let Some(shield) = self.foes.get_mut(&defender).and_then(|foe| foe.shield.as_mut()) else {
             return (verdict, None);
         };
@@ -323,7 +327,8 @@ impl Room {
         if shield.left <= 0.0 {
             return (verdict, None);
         }
-        let (element, held) = (gear::Element::from_number(blow.element), shield.left);
+        let element = if every_hand { Some(shield.element) } else { gear::Element::from_number(blow.element) };
+        let held = shield.left;
         let verdict = match verdict {
             // A blow the shield holds whole does not reach the foe at all, so it fills no poise either.
             Verdict::Hit { damage, poise } => {
@@ -485,7 +490,7 @@ impl Room {
                     }
                     self.shot_loosed = None;
                 }
-                Flight::Stopped { struck: None, .. } => {}
+                Flight::Stopped { struck: None, .. } => self.shot_missed(shot.owner),
             }
         }
     }
@@ -513,6 +518,8 @@ impl Room {
             let blow = held.map_or(blow, |held| Self::at_range(blow, covered, &held.trim));
             let blow = self.vigil(blow, covered);
             self.judge_now(&blow, How::Shot, defender, &then, Some(Slot::Ranged));
+        } else {
+            self.shot_missed(shot.owner);
         }
         stop
     }

@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]
 - [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
 - [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]
@@ -465,11 +466,13 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Dialogue Never Reads as if AI Wrote It]]
 - [[Where Felid and Anole Came From Is a Mystery]]
 - [[Soundings Follows the Breach, and Valeguard's Chapel Stays a Mystery]]
+- [[Kit Hooks Follow Main]]
 - [[Mission 1 Plays in the Test Room Before It Ships Live]]
 - [[Windows Unfold and Fold as DFO's Do]]
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
 - [[The Emblems Are Gone Through One by One]]
+- [[The Armour Shaders Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
 - [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]

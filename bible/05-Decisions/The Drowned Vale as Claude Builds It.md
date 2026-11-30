@@ -183,3 +183,6 @@ The owner's answers on it:
 
 Replaced in part by [[The Emblems Are Gone Through One by One]]: the banner The Drowned Vale is retired; Normal's
 first clear keeps Stewardfall and Hard's Forged in the Vale.
+
+Replaced in part by [[The Armour Shaders Are Gone Through One by One]]: the dye Drowned Vale drops on Normal only, and
+Hard drops a shader of its own, Drowned Embers.

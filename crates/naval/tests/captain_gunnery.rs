@@ -22,12 +22,22 @@ impl Waters for Open {
 const WIND: [f64; 2] = [3.0, 1.0];
 
 /// How many of a bold captain of `rank`'s balls strike the player's Sloop's hull, and how many it fires, over `minutes`
-/// of a fight on each of `seeds`, the Sloop under all plain sail and weaving: hard over one way for 4 s, steady 8 s,
-/// hard over the other 4 s, steady 8 s; or holding its course, with `weaving` false; until the fight ends.
+/// of a fight on each of `seeds`, the Sloop at half sail, the pace it fights at, and weaving: hard over one way for
+/// 4 s, steady 8 s, hard over the other 4 s, steady 8 s; or holding its course, with `weaving` false; until the fight
+/// ends.
 fn struck_share(rank: Rank, weaving: bool, minutes: u32, seeds: u32) -> (u32, u32) {
     let (mut fired, mut struck) = (0, 0);
     for seed in 1..=seeds {
-        let ship = Ship { x: 0.0, y: 0.0, heading: 0.0, ahead: 4.0, abeam: 0.0, turn: 0.0, sail_way: 4.0, rung: 2 };
+        let ship = Ship {
+            x: 0.0,
+            y: 0.0,
+            heading: 0.0,
+            ahead: 4.8,
+            abeam: 0.0,
+            turn: 0.0,
+            sail_way: 4.8,
+            rung: sailing::ship::HALF_SAIL,
+        };
         let captain = Ship { x: 300.0, y: -200.0, heading: 4.0, ..ship };
         let commission = Commission { faction: GREY_TITHE, rank };
         let Ok(mut fight) = Fight::ambush(ship, &[(captain, commission, seed)], seed, &Open, 0.0) else {

@@ -192,12 +192,15 @@ sea's soundscape ([[Ambience]]).
   or its rig where that sail is gone; a sail torn away; a mast fallen; colours struck; a ship going down; a piece of
   what floats laid, and gathered; and players gone aboard a ship.
 - **Chance** is one seeded stream (DFO's mulberry32), drawn in a fixed order, so a fight is the same on every machine.
-- **The pace** of every ship in a fight, a player's or a captain's, is 1.8 times its pace at sea, under sail and under
-  oars alike (`FIGHT_PACE`: half again, [[Ships Sail and Hit Half Again Harder in Sea Fights]], and a fifth on that,
-  [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]),
-  and it swings twice as fast and answers its helm twice as soon (`FIGHT_TURN`): the Sloop makes about 4.8 m/s with
-  the usual breeze on its quarter, swings at up to about 28 degrees a second under sail and 40 on its oars, and from
-  slow its rudder takes hold twice as fast. A captain reckons its own swing at a fight's (`swing_rate`).
+- **The pace** of every ship in a fight, a player's or a captain's, is 1.8 times its pace at sea on its oars
+  (`FIGHT_PACE`: half again, [[Ships Sail and Hit Half Again Harder in Sea Fights]], and a fifth on that,
+  [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]) and twice that under sail (`FIGHT_SAIL`,
+  [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
+  and it swings twice as fast and answers its helm twice as soon (`FIGHT_TURN`): with the usual breeze on its quarter
+  the Sloop makes about 9.6 m/s at full sail, 4.8 at half sail and 3.6 rowing; with it on its beam it swings at about
+  25 degrees a second at full sail, past the way its steerage is best at, 34 at half sail and 40 on its oars; and from
+  slow its rudder takes hold twice as fast. A captain reckons its own pace and swing at a fight's (`pace`,
+  `swing_rate`), and chooses half sail as it chooses any step, by the way it wants.
 - **The burst** (`boost.rs`, [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]): a tap of Shift
   drives a player's ship's sails and oars half again for 4 s; once the burst is over it recharges for 12 s, so it may
   burst again 16 s after the tap. A tap while it bursts or recharges does nothing, nor does one on a ship going down
@@ -261,20 +264,23 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
   3°), each at their whole want of skill and a Major's rank, scaled by both, and most often small (the mean of two
   draws). The volley flies wide by what they misjudge across the mark, as the ship swings under them, but never more
   than the 13° off its beam it ever fires within (`BEAR_DEG`), so the broadside stays square
-  ([[Ship Guns Keep Square Broadsides]]). Against a Sloop sailing on or weaving, a Minor's balls strike its hull 14 to
-  33 times in a hundred (0.3 to 1.2 hull hits a minute), a Major's about half (1.5 to 8), an Elite's to a Boss's 44 to
-  64 in a hundred (5 to 34 a minute) (`captain_gunnery`, six fights of 4 minutes a rank). Their misjudged elevation
+  ([[Ship Guns Keep Square Broadsides]]). Against a Sloop at half sail, sailing on or weaving, a Minor's balls strike
+  its hull 22 to 30 times in a hundred (2.3 to 4.5 hull hits a minute), a Major's 32 to 34 (3.4 to 5.9), an Elite's
+  and a Miniboss's 35 to 39 (6.6 to 13.9), a Boss's 38 to 46 (22 to 23 a minute) (`captain_gunnery`, six fights of 4
+  minutes a rank). Their misjudged elevation
   never passes what their carriage depresses or raises to. One run out too long unfired, or that loses its mark, is run
   in.
 - **When they break off.** A captain runs below their rank's share of their hull (a Major's 30%); a wary one runs from a
   ship that outguns them. A chase in which they neither fire nor, out of their fighting range (1.8 times the range
   they keep), close by a tenth in 150 s is given up, and its quarry spared for 5 minutes, till it strikes them: so a
-  ship that sails away gets clear, by its way or by keeping its stern to them. A quarry that struck them in the last 5
-  minutes is never given up, the 150 s counted from when its blow is let go: one that strikes and runs is chased at
-  least 7 and a half minutes after its last blow. A Sloop sailing away from a Boss, which runs it down at 1.3 times
-  its way, is not struck and is clear of the fight in 10 to 15 minutes in any wind; a lone Sloop
-  that stands and fights a Boss is sunk in 10 fights of 12 standing off and in all 12 closing to 150 m (measured by
-  hand in the naval crate's open water, eight winds and twelve fights a row). They leave the fight when they have
+  ship that sails away gets clear, by its way or by keeping its stern to them, unless they run it down and fire. A
+  quarry that struck them in the last 5 minutes is never given up, the 150 s counted from when its blow is let go: one
+  that strikes and runs is chased at least 7 and a half minutes after its last blow. A Sloop sailing away under full
+  sail from an Elite, which runs it down at 1.1 times its way, comes through afloat and is clear of the fight within
+  20 minutes (`fight_ending_tests`, one wind); a Miniboss or a Boss, at 1.2 or 1.3 times, did not give it up within
+  20 minutes in the same chase run by hand. A lone Sloop that stands and fights a Boss under
+  full sail is sunk in 11 fights of 12 standing off and in all 12 closing to 150 m (`measure_fights_by_rank`, the
+  world's hostile waters, twelve fights a row). They leave the fight when they have
   sunk, or, not fighting, lie past 1.9 km from every ship they may fight (each player's, and each afloat captain's of
   another faction), or, engaged by no captain, have lain out of all their guns' reach for 150 s, as long as they give
   a chase: so a wary ship a player chased into a fight it will not take breaks off, and the fight ends for both. The
@@ -646,7 +652,7 @@ left to beat.
   turning it up to a degree a unit of jar, the jars at once added together.
 - **The readout** (drawn by `combat/seaReadout.ts` from `plus/seaFight.ts`'s words, fed by `ships/fightDisplay.ts`,
   shown by the HUD at sea and over the World Editor's view): the Sloop's plate at the top left (its hull, canvas and
-  crew, and whether it burns); its abilities at the bottom left, where the Arts stand on foot
+  crew, the helm's step, and whether it burns); its abilities at the bottom left, where the Arts stand on foot
   ([[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]), each in a ring over its key (each broadside's
   reload, the side laid glowing gold, the burst, the brace and the shot loaded); the card under the compass on the ship
   the look is on (the captain nearest where the Sloop's laid guns fall, else the nearest), and its volley's tally under
@@ -786,7 +792,9 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
   kept while a player is within 1.1 times its sight and gone at its port or once none is. Two that parted meet again
   only once they have been 750 m apart. None meets a friendly ship lying in Overlook's home waters, which hold no
   hostile ship. A fight with no ship a player past home waters keeps at sea leaves the sea, as a ship does. Two Tithe
-  ships never meet.
+  ships never meet. Its ships sail at a fight's pace: one running away at full sail makes 9.6 m/s in the usual breeze
+  and up to 19.2 in the strongest, past the 12 m/s at most a player's ship near it is held to (×1), so in a strong wind
+  a player may not come up with it.
 - **Joining.** A player not fighting, and not in Overlook's home waters, who comes within 750 m of any ship of such a
   fight (by night as far as her lanterns show her, "Night sight"), or of a fight with players in it, joins it: their
   ship heaves to there and is put into it with the hurts it keeps, beside the friendly ship, and

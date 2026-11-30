@@ -81,20 +81,32 @@ fn the_last_encounter_pays_two_vestiges_and_the_tiers_emblem_once_ever_and_marks
 }
 
 #[test]
-fn the_dye_and_the_horse_come_by_chance_from_the_last_encounter_hards_likelier_and_each_once() {
+fn each_tiers_dye_and_the_horse_come_by_chance_from_the_last_encounter_the_dyes_alike_and_each_once() {
     let (normal, hard) = (rewards_chance(Tier::Normal), rewards_chance(Tier::Hard));
-    assert!(hard.0 > normal.0 && hard.1 > normal.1);
-    let mut kept = (0, 0);
+    assert!(hard.0 == normal.0 && hard.1 > normal.1, "the owner's \"the same\" for the dyes; Hard's horse likelier");
+    assert_eq!((DROWNED_VALE.dye(Tier::Normal), DROWNED_VALE.dye(Tier::Hard)), ("drowned-vale", "drowned-embers"));
+    let mut kept = [0; 3];
     let mut character = Character::starting();
     for week in WEEK..WEEK + 200 {
         let dice = Dice { seed: week, ..DICE };
-        let paid = character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
-        kept.0 += paid.cosmetics.iter().filter(|id| *id == "drowned-vale").count();
-        kept.1 += paid.cosmetics.iter().filter(|id| *id == "drowned").count();
+        let hard = character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
+        let normal = character.breach_cleared(&DROWNED_VALE, Tier::Normal, week, LAST, &dice);
+        for (at, id) in ["drowned-vale", "drowned-embers", "drowned"].iter().enumerate() {
+            kept[at] += hard.cosmetics.iter().chain(&normal.cosmetics).filter(|paid| paid == id).count();
+        }
     }
-    assert_eq!(kept, (1, 1), "each kept once, never paid again");
+    assert_eq!(kept, [1, 1, 1], "each kept once, never paid again");
     let rolls = (0..2_000).filter(|seed| Dice { seed: *seed, ..DICE }.roll(Purpose::Breach, 9) < hard.1).count();
     assert!((180..320).contains(&rolls), "the horse about one Hard clear in eight: {rolls} in 2000");
+}
+
+#[test]
+fn the_catalogue_names_each_breach_dye_at_its_tier() {
+    for tier in Tier::ALL {
+        let dye = crate::cosmetics::cosmetics().iter().find(|found| found.id == DROWNED_VALE.dye(tier)).expect("a dye");
+        let at = Some(tier.key().to_owned());
+        assert_eq!(dye.source, crate::emblems::Source::Breach { tier: at }, "{}", dye.id);
+    }
 }
 
 #[test]
@@ -210,4 +222,55 @@ fn a_hard_breach_vestige_opens_to_a_hard_piece_and_a_normal_one_to_a_normal() {
         let (item, _) = &character.items[&opened];
         assert_eq!(item.hard, hard && item.breach, "{item:?}");
     }
+}
+
+/// Whether the character holds Errata now.
+fn holds_errata(character: &Character) -> bool {
+    character.items.values().any(|(item, _)| item.named.as_deref() == Some("errata"))
+}
+
+#[test]
+fn errata_falls_from_the_hard_steward_alone_one_first_clear_in_ten_until_it_is_kept() {
+    let mut character = Character::starting();
+    let mut weeks = Vec::new();
+    for week in WEEK..WEEK + 200 {
+        let dice = Dice { seed: week, ..DICE };
+        for find in 0..LAST {
+            character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, find, &dice);
+        }
+        assert!(!holds_errata(&character), "only the Steward gives it");
+        character.breach_cleared(&DROWNED_VALE, Tier::Normal, week, LAST, &dice);
+        assert!(!holds_errata(&character), "never at Normal");
+        character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
+        if holds_errata(&character) {
+            weeks.push(week);
+            // Dismantled, it is still had once: the Compendium gives it back, and the Steward never again.
+            character.items.retain(|_, (item, _)| item.named.as_deref() != Some("errata"));
+            character.collected.insert("named:errata".to_owned());
+        }
+    }
+    assert_eq!(weeks.len(), 1, "kept once, never again: {weeks:?}");
+    let rolls = (0..2_000).filter(|seed| Dice { seed: *seed, ..DICE }.roll(Purpose::Breach, 10) < 0.1).count();
+    assert!((150..250).contains(&rolls), "about one Hard clear in ten: {rolls} in 2000");
+}
+
+#[test]
+fn errata_found_with_its_slot_and_the_vault_full_is_posted_and_kept_as_held() {
+    let week = (WEEK..WEEK + 200)
+        .find(|week| Dice { seed: *week, ..DICE }.roll(Purpose::Breach, 10) < 0.1)
+        .expect("a week it falls");
+    let mut character = Character::starting();
+    for _ in 0..crate::character::CARRIED_MOST {
+        character.stow(Item::new(0, crate::kinds::Kind::Pistolet, Rarity::Rare, 20, Slot::Ranged));
+    }
+    for _ in 0..crate::character::VAULT_MOST {
+        character.stow(Item::new(0, crate::kinds::Kind::Bow, Rarity::Rare, 20, Slot::Ranged));
+    }
+    let dice = Dice { seed: week, ..DICE };
+    character.breach_cleared(&DROWNED_VALE, Tier::Hard, week, LAST, &dice);
+    assert!(!holds_errata(&character));
+    let posted = character.mail.iter().filter_map(|letter| letter.item.as_ref());
+    assert_eq!(posted.filter(|item| item.named.as_deref() == Some("errata")).count(), 1, "in the mail");
+    character.breach_cleared(&DROWNED_VALE, Tier::Hard, week + 1, LAST, &Dice { seed: week, ..DICE });
+    assert_eq!(character.mail.iter().filter(|letter| letter.item.is_some()).count(), 1, "one in the mail is held");
 }

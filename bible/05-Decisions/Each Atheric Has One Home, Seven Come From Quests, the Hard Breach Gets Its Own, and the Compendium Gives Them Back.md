@@ -121,6 +121,12 @@ Each is had once a character, as Lanternfall's is.
 | Taking an Atheric back out of the Compendium costs 10,000 Aurem and 3 of its stock's Essence for a weapon, 6,000 Aurem and 3 for an armour piece, and 6,000 Aurem and 3 Heartwood for a ship's module | "Aurem and a little Essence", as Destiny 2's Collections took Glimmer and Legendary Shards. Dismantled, an Atheric gives back 300 Aurem, 5 fragments and 3 Essence, so the Essence asked is what a copy gives back and taking one out to dismantle it makes nothing |
 | A copy taken back out is as one first had: level 20, no node bought, kept with its slot's nine, else the vault, else the mail | As Destiny 2's Collections give a fresh copy |
 | A copy taken back out rolls no element | So paying for copies never rerolls one |
+| Errata's nodes ask for Cairn Iron; its columns are the Legendary pistolet Quarterdeck's, its perk column its own | Ore for a silver gun; as Lanternfall's are the Legendary thunderlock's |
+| A dropped Errata rolls no element | As a Compendium copy; Every Hand makes a shield's element moot |
+| Strikethrough's row ends on a shot that strikes no one or is dodged, and begins again after each third (the 3rd, 6th, 9th strike again) | "Every third shot in a row to land" |
+| Strikethrough's strike again is the shot's whole damage before a crit, judged as every Atheric's extra blow is: the shot's own crit does not carry to it, the Crit status still crits it, a dodge passes it, a shield takes it as Cosmic | "In full, in Cosmic", as Gear.md judges leaps, bursts and bites |
+| An Errata waiting in the mail counts as held, so a second never drops | "Until kept" |
+| Errata is drawn in old Vale silver (128, 132, 140) with dark rosewood and eight red crystal shards thinning toward the muzzle; until its layers are rendered on the owner's PC it shows gilded | The decision's look |
 | The Atherics tab stands before Weapons in the Compendium | Destiny 2's Collections keep the exotics first |
 | One click takes a copy out, its cost on the card, with no confirm | As Destiny 2's Collections do |
 | A refusal for one never held reads "Never held: find it first."; one sent to the mail reads "Taken out of the Compendium. Its slot and the vault were full." | The game's short words |

@@ -60,6 +60,9 @@ pub struct Run {
     pub triumphs_counted: std::collections::BTreeSet<String>,
     /// A story mission's run, its fights as they go (`mission.rs`).
     pub mission: Option<mission::Mission>,
+    /// The patrol zone a patrol's dungeon belongs to, by its node's id, whose dyes its foes drop as the zone's own
+    /// (`Room::felled_zone`); none for any other run.
+    pub zone: Option<String>,
 }
 
 impl Run {
@@ -67,7 +70,7 @@ impl Run {
     /// more.
     #[must_use]
     pub fn today(patrol: &str, number: usize) -> Self {
-        Run { pays: Pays::Today { patrol: patrol.to_owned(), number }, ..Run::default() }
+        Run { pays: Pays::Today { patrol: patrol.to_owned(), number }, zone: Some(patrol.to_owned()), ..Run::default() }
     }
 
     /// Notes a clear counted toward an account's bounties on `day`: false for one counted already that day,

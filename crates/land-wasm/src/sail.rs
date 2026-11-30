@@ -8,7 +8,7 @@ use super::{OPEN, error_view, view_bytes};
 use land::sea::Swell;
 use sailing::floats::{HELM_FLOATS, SHIP_FLOATS};
 use sailing::pose::pose_of;
-use sailing::ship::{Helm, SAILS_SET, Ship, step_ship};
+use sailing::ship::{FULL_SAIL, Helm, Ship, step_ship};
 use sailing::waters::{LandWaters, sea_wind_at};
 use sailing::{HullKind, TICK_SECONDS};
 use serde_json::json;
@@ -18,12 +18,12 @@ use std::f64::consts::TAU;
 pub const REQUEST_FLOATS: usize = SHIP_FLOATS + HELM_FLOATS + 3;
 /// The most ticks one request may step: a second's.
 pub const MOST_TICKS: f64 = 60.0;
-/// What no ship's numbers pass: a place a million kilometres out; a way (or its canvas's share of it) of 20 m/s, past
-/// the 14.4 a ship bursting in a fight makes in the strongest sea wind, as a fight hands its ship back to sailing; a
-/// swing of 45 degrees a second, past its oars' 40 in a fight; a world time past 30 years, where the swell's phases
-/// lose their bits.
+/// What no ship's numbers pass: a place a million kilometres out; a way (or its canvas's share of it) of 40 m/s, past
+/// the 33 a Schooner bursting under full sail in a fight makes in the strongest sea wind, as a fight hands its ship
+/// back to sailing; a swing of 45 degrees a second, past its oars' 40 in a fight; a world time past 30 years, where the
+/// swell's phases lose their bits.
 const MOST_PLACE_M: f64 = 1e9;
-pub(crate) const MOST_WAY: f64 = 20.0;
+pub(crate) const MOST_WAY: f64 = 40.0;
 const MOST_TURN_DEG: f64 = 45.0;
 const MOST_TIME_S: f64 = 1e9;
 
@@ -45,8 +45,8 @@ pub(crate) fn ship_from(numbers: &[f64]) -> Result<Ship, String> {
     if !placed || !moving || !(0.0..=MOST_WAY).contains(&sail_way) {
         return Err("its place, heading, way or swing is none a ship could have".into());
     }
-    if !is_whole(rung) || !(-1.0..=f64::from(SAILS_SET)).contains(&rung) {
-        return Err("its rung is a whole number from -1 to 2".into());
+    if !is_whole(rung) || !(-1.0..=f64::from(FULL_SAIL)).contains(&rung) {
+        return Err("its rung is a whole number from -1 to 3".into());
     }
     Ok(Ship { x, y, heading, ahead, abeam, turn, sail_way, rung: rung as i8 })
 }

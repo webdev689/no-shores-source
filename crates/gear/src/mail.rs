@@ -30,7 +30,7 @@ pub enum Source {
     Flotsam = 3,
     /// A module salvaged while its slot carried nine.
     Salvage = 4,
-    /// A Normal item found as itself while its slot carried nine and the vault was full.
+    /// A Normal item found as itself, or the Steward's Errata, while its slot carried nine and the vault was full.
     Found = 5,
     /// A keeper's gift on the opening's round: the Postmaster's letter, or a gift with no room for it where it goes.
     Gift = 6,
