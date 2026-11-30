@@ -780,6 +780,8 @@ below).
   over 0.3 s and nothing happens. Held through, it acts once until let go: the room is asked, as a return to the
   ship always is (`toShip.ts`; refused while fallen or within 10 s of a foe's blow, said in a toast), and on its yes
   the veil comes up, "Returning to your ship", unless the player has gone elsewhere on foot while the room answered.
+  Back aboard with the ship within reach of a landing on the island left, the veil lifts over that island, its tiles
+  up ([[Game]], "The flow").
   Fallen, the prompt says so while the key is held, on the keys and the pad alike, and fills nothing. On the pad the
   hold counts from the 0.3 s that tells View held from a tap. It is not offered under a window, the sheet of every
   control, the held map or the chat, behind a veil, in the story or while the stranger speaks (`leaveOffered`), and
@@ -1510,9 +1512,10 @@ its question in brass at the face's larger size ("Dock at Overlook?"), what yes 
 ## The island's tiles
 
 Over an island docked at or gone ashore on, no node is marked on the map; the island's tiles hold them
-(`islandPanel.ts`, `islandWords.ts`, `islandArt.ts`, `islandScenes.ts`, `islandDepths.ts`, `islandFrame.ts`;
+(`islandPanel.ts`, `islandWords.ts`, `islandArt.ts`, `islandEmblems.ts`, `islandFrame.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]],
 [[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]],
+[[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]],
 [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]],
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
@@ -1525,42 +1528,41 @@ is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four 
 as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
 another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
 
-Each is a pixel scene painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the
-tile's size, each texel two pixels across, dithered in one of the sheet's lights and seeded by its place, so no two
-are alike, drawn 90% opaque so the island shows through a little; its foot darkens, dithered, where its words
-stand:
+Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
+texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
+words stand, dithered from 60% of its height to solid at 95%:
 
 - **The island's own**: the island charted on the night sea, its land rising inland in bands with contours, its rock
   at the coast and shoals dithered round it, the harbour's lantern and the ship; its name in brass at the larger size,
   where the ship lies, naming its region ("Docked at Overlook, on the Beacon Shore", "Ashore on the Weirlands"), and
   Back (Esc, or the pad's B while the pad is in use).
-- **The port**, docked at a living port: Overlook by night, its town stepping up the rock to its beacon, the quay's
-  lanterns streaking the water, a ship at anchor, the moon. A click lands in its plaza.
-- **The Playlist**, docked at a living port: a crystal night thick with stars and a pale nebula, its four crests
-  (`playlistCrest.ts`) set over it as a constellation joined by dotted brass, the week's grey while shut. A click opens
-  the Playlist ([[Interface]], "The Playlist").
-- **A patrol zone**: under dawn, a clear night or the Tithe's mist, its hills fading into the distance, its landmark
-  on the highest (a windmill, its sails whole or broken, a watchtower, or standing stones), a hamlet's windows, trees
-  and a fence on the near downs, the path winding up, and its three landing zones, each a lantern on a post with a
-  brass pennant. A click lands there.
-- **An Elite Dungeon**: a stone gate in a hillside, braziers either side, steps down into the dark and its light within
-  (blue, green or amber; violet for the week's Abyss), trees on its hill. A click opens its card to go in from the sea
-  ([[Activities]], "The Elite Dungeons").
-- **A region's dungeon of the day** ([[Activities]], "A region's dungeons"): the way down its style builds above ground,
-  set in a hillside under the sky its tier brings (dawn, night or mist at Normal; ember red at Elite; the Abyss's
-  violet), its light within: a crypt's mausoleum among leaning graves, the halls' gatehouse between two towers, the
-  cells' barred grate under a gibbet, the sanctum's broken portico, the caverns' jagged mouth hung with roots, the
-  mines' timbered adit under its headframe; at Elite and Abyss something looks back out of the dark. Its name is the
-  dungeon's own, and its kind its tier ("Elite dungeon"). A click opens its card to go in from the sea at that tier
-  ([[Activities]], "A region's dungeons").
+- **Every place's** is its kind's emblem on a dark ground in its tier's tone (`islandEmblems.ts`): steel for Normal,
+  gold for Elite and every Elite Dungeon, violet for Abyss (the week's Abyss Elite Dungeon too), a duller bronze for a
+  place of no tier, so it
+  never passes for the Elite's gold. The ground fades darker to its foot and its corners, light gathers behind the
+  emblem, two rings are engraved round it at 48% of the emblem's side (a bright dotted inner one; an outer one cut as a
+  dark groove with a lit lip a texel outside it, ticked every 10°, longer every 30°, a diamond at each quarter, the top
+  one under the frame's jewel), and a few motes are scattered over it, seeded by the place. The emblem is drawn at the
+  sheet's own texels, its side 82% of the tile's height, its middle a little above the tile's: shapes shaded as metal in
+  the tier's tone, lit from the top left, with a bevel at each edge, a dithered face and an outline, laid over the
+  ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (a gem, a chevron, a
+  pennant) 72% wherever they stand, and fire and braziers solid. The port bears an anchor (a click lands in
+  its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
+  Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
+  an Elite Dungeon a stone door under a chevron between two braziers held out from its sides on brackets,
+  clear of the words, their fire in its own colours (a click opens its
+  card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
+  voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
+  tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
+  dungeons").
 
-A tile's words are its name in brass at the larger size and under it its levels in short and its kind ("Lv 1–5 ·
-Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's tier),
-the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand its
-tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
+A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
+1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
+tier), the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand
+its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
 wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
-other
-detail is a glyph at its head, each saying its words in the tile's label; with the pointer or the focus on a tile one
+other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's
+head, each saying its words in the tile's label; with the pointer or the focus on a tile one
 card stands beside it (toward the grid's middle: to its right in the grid's left half, else to its left), never
 clipped by the list: its name and skulls, its levels and kind, each glyph beside what it means at 24 px (a padlock
 "Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A"
@@ -1576,13 +1578,14 @@ it out: its name, its line, every glyph's meaning and its details. Each tile sta
 (`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at
 each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a
 point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger
-hairline at rest (steel for Normal, gold for Elite, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
-darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
-its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
-the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
-focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
-rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
-lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
+hairline at rest (steel for Normal, gold for Elite and every Elite Dungeon, violet for Abyss, the week's Abyss Elite
+Dungeon too), any other its darker brass. The tile the keys or the pad have focused is lit, else the one under the
+pointer, else the first place's: its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its
+chevron is bright. Over the tiles the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk
+them, and Enter or A presses the one focused, the game's own Enter then yielding to it; with none focused, Enter does
+what the lit tile does. A tile still rising takes no click. A shut tile's name is dim and a click on it does nothing. A
+landing chooses its node before it lands, as the flow lands only at the node chosen. A desolate city's social space is
+listed nowhere.
 
 A patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles' place as the Outposts tile opens
 its sites (`landingsNode` in `landingZones.ts`): a panel 104 px down, its name in brass and "Choose where to land", the
