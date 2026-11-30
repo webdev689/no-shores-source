@@ -32,6 +32,9 @@ status: in force
 > dark gaps seen through the backplate are closed: "Close them". Asked where the full render runs, offered the public
 > forge mirror, the owner's PC, or not yet: "Nothing is private. You also need to do first person"
 
+> Asked whether to start the full render on the mirror now: "No render yet. I want you to audit all designs throughly
+> before we begin". Shown the Abyssal set's lines, Claude's draft, and asked whether they read right: "They're fine"
+
 ## What it settles
 
 - The hold on [[The Lattice's Armour and Weapons Take Daedric's Place]] is lifted: the work is done in full, every
@@ -44,12 +47,14 @@ status: in force
   crossbow of its own.
 - The horse's armour takes no Lattice look.
 - The suit's back is closed: no gaps show through its backplate.
-- The full render runs on the public forge mirror ([[Heavy Forge Renders May Run on the Public Forge Mirror]]).
+- The full render runs on the public forge mirror ([[Heavy Forge Renders May Run on the Public Forge Mirror]]), and
+  only once every design has been audited thoroughly.
 - First person draws the Lattice's weapons too.
+- The Abyssal set's lines stand as drafted.
 
 ## Claude's calls
 
 | Call | Why |
 |---|---|
 | A Lattice weapon's swing burns in the purple crystal's light (`swingCourse.ts`) | Its edges are lit purple, as the suit's are. |
-| The Abyssal set's lines (`content/gear/words.json`) are Claude's draft, after Daedric's look: black, seamed in red, toothed | Every set has a line for each kind; the owner's yes is asked with the merge. |
+| The Abyssal set's lines (`content/gear/words.json`) are Claude's draft, after Daedric's look: black, seamed in red, toothed | Every set has a line for each kind; the owner read them and kept them. |

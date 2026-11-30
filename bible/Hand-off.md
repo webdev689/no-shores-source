@@ -380,15 +380,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`). Left:
   - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
     the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
-    word ("Nothing is private"). The mirror holds `tools/forge` alone: `tools/lattice` must join it, and a job must
-    run `arsenal.py --held` and `armoury.py` with `--force` (the forge's cache does not see `tools/lattice`) and
-    `firstperson.py --weapon <each>`. The strips come back to be laid in and staged (`R2_STAGE`), then uploaded by
-    `forge-stage.yml`: a write to R2 that needs the owner's named yes.
+    word ("Nothing is private"), once every design is audited thoroughly ("No render yet"). The mirror holds
+    `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
+    `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
+    back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
+    named yes.
   - The worn weapons other than the dagger (sheathed staff, bows, blunts, shields and crossbow) go through the
     patched builders, unchecked in a picture; the sheathed swords are the forge's generic ones.
   - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
     from the first-person frames is untraced, so `lattice` joins that list only with the publish.
-  - Merge needs the owner's yes, and the Abyssal lines (Claude's draft) their read.
+  - Merge needs the owner's yes; the Abyssal lines are read and kept.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.
