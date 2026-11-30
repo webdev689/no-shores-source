@@ -15,7 +15,10 @@ import { Lore } from './lore.ts';
 import { SAMPLE_LORE, storage } from './loreForTests.ts';
 import { NOT_FOUND, UNFOUND_GROUND } from './collection.ts';
 import { SEAL_BACK, TITLE_WEAR, sealId } from './titlesTab.ts';
-import { MARKS } from './furnitureTab.ts';
+import props from '../../../../content/forged/props.json' with { type: 'json' };
+import type { PropTable } from '../../models/tables.ts';
+import { codeDwellings } from '../decor/dwellingLooks.ts';
+import { piecePicture } from '../decor/piecePicture.ts';
 
 /** The Compendium drawn frame by frame in the menu's window over `gear`: the last tree built, the asks it made, the
  *  cards it offered by their press, and steps of frames hearing events. */
@@ -413,8 +416,24 @@ test('furniture shows every piece by where it comes from: a unique one dark unti
   assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 69 found$/);
 });
 
-test("every piece of furniture's mark reads apart from every other's", () => {
-  const marks = [...MARKS.values()];
-  assert.equal(new Set(marks).size, marks.length, marks.join(' '));
-  assert.ok(marks.every((mark) => mark.length > 0 && mark.length <= 3));
+test("each piece's tile is its own model's picture, a locked one's darkened as every locked entry's is", () => {
+  codeDwellings(props as unknown as PropTable);
+  const { tree, open } = compendiumOf(state({ uniques: ['squall-banner'] }));
+  open('furniture');
+  const pictureIn = (id: string) =>
+    nodesOf(byId(tree(), `compendium-furniture-${id}`)).find((node) => node.picture?.key.startsWith('furniture piece '))
+      ?.picture;
+  for (const id of ['squall-banner', 'drowned-bell', 'bed']) {
+    const picture = pictureIn(id);
+    assert.equal(picture?.key, piecePicture(id)?.key, `${id} shows its own picture`);
+    assert.equal(picture?.source, piecePicture(id)?.source, `${id} the one picture`);
+  }
+  assert.equal(pictureIn('squall-banner')?.tint, undefined, 'a found piece in its own colours');
+  assert.equal(pictureIn('bed')?.tint, undefined, 'an ordinary piece, never locked, in its own colours');
+  assert.ok(pictureIn('drowned-bell')?.tint, 'a locked piece darkened');
+  assert.deepEqual(
+    wordsIn(byId(tree(), 'compendium-furniture-squall-banner')),
+    ['◆◆◆'],
+    'its rarity, no letters for it',
+  );
 });

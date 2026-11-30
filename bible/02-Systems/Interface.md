@@ -1221,10 +1221,11 @@ never while a press is held. Each press is an ask the room answers.
       `content/decor/unique.json`'s order, headed by its words ("The Stormcallers' rank-up packages"), each piece dark
       until found (the gear's `uniques`); then the catalogue's 45 ordinary pieces under "Hollis Thorne, the
       Cabinetmaker", always lit, as one can always be bought, with how many are held. A unique piece is Legendary's
-      frame, an ordinary one Normal, Magic or Rare by how fine it is. A tile shows the piece's initials, as the
-      Cabinetmaker's screen marks it, three letters at most and lengthened where an earlier piece's would read the same
-      (`MARKS`); its card says where it comes from. The sources stand three across, each holding two or three pieces;
-      the ordinary pieces fill the page's width under them.
+      frame, an ordinary one Normal, Magic or Rare by how fine it is. A tile shows the piece's picture, drawn from its
+      own model as the Cabinetmaker's screen shows it ([[Decorating]], `piecePicture.ts`), a locked one's darkened as
+      every locked entry's is; its card says where it comes from. The sources stand three across, each holding two or
+      three pieces, each row of them tall enough that a card beside a tile ends above the next row's headings; the
+      ordinary pieces fill the page's width under them.
     - **Materials**: Aurem and Shapes; the fragments, Essence and Fruit of Dagon; the islands' resources;
       the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
       (`material:<name>` not collected and none held) a silhouette.

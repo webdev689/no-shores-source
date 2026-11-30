@@ -7,6 +7,21 @@ import { rowsOf } from './npcWares.ts';
 import { answerText } from '../../player/gear.ts';
 import { ASKS } from '../../network/gearMessages.ts';
 import { readFromRoom } from '../../network/messages.ts';
+import props from '../../../../content/forged/props.json' with { type: 'json' };
+import type { PropTable } from '../../models/tables.ts';
+import { state } from '../../network/gearForTests.ts';
+import type { Node } from '../../ui/node.ts';
+import { fakeInterface, nodesOf } from '../../ui/uiForTests.ts';
+import { codeDwellings } from '../decor/dwellingLooks.ts';
+import { piecePicture } from '../decor/piecePicture.ts';
+import { furnitureSections } from '../compendium/furnitureTab.ts';
+import { Holds } from '../gearHold.ts';
+import { sizesOf } from '../gearNodes.ts';
+import type { MenuContext } from '../menuPage.ts';
+import { npcOpened, npcPage } from './npcScreen.ts';
+
+// The keeper's greeting is spoken on the page's next frame.
+globalThis.requestAnimationFrame ??= () => 0;
 
 const written = async (name: string) =>
   new Uint8Array(
@@ -54,4 +69,35 @@ test('every piece costs on the page what the Cabinetmaker charges in the room', 
   >;
   assert.equal(Object.keys(charged).length, CATALOGUE.length);
   for (const piece of CATALOGUE) assert.equal(decorPrice(piece), charged[piece.id], piece.id);
+});
+
+test('the Cabinetmaker’s wares and the Compendium’s Furniture tab show each piece by the one picture of its own model', () => {
+  codeDwellings(props as unknown as PropTable);
+  const gear = state({ aurem: 5_000 });
+  const { ui, step } = fakeInterface(1280, 720);
+  const context = {
+    ui,
+    gear,
+    sizes: sizesOf(1280, 720, 1),
+    room: { width: 1280, height: 600 },
+    holds: new Holds(() => 0),
+    ask: () => undefined,
+    card: () => undefined,
+    picture: () => null,
+    forge: null,
+  } as unknown as MenuContext;
+  npcOpened('cabinetmaker');
+  let page: Node = {};
+  step(() => (page = npcPage(context, 'cabinetmaker')));
+  const shown = nodesOf(page).flatMap((node) =>
+    node.picture?.key.startsWith('furniture piece ') ? [node.picture] : [],
+  );
+  const entries = furnitureSections({ gear }).flatMap((section) => section.entries);
+  for (const piece of CATALOGUE.filter((each) => each.forged !== undefined)) {
+    const picture = piecePicture(piece.id);
+    assert.ok(picture, `${piece.id} is pictured`);
+    assert.ok(shown.includes(picture), `${piece.id} on the Cabinetmaker's screen`);
+    const icon = entries.find((entry) => entry.id === `compendium-furniture-${piece.id}`)?.icon(48);
+    assert.equal(icon?.picture, picture, `${piece.id} the same in the Compendium`);
+  }
 });

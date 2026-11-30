@@ -26,6 +26,7 @@ import {
 } from '../gearNodes.ts';
 import type { MenuContext } from '../menuPage.ts';
 import { shapesSvg } from './npcMarks.ts';
+import { pieceNode } from '../decor/piecePicture.ts';
 import { type Price, type Row, type Ware, type WarePicture, priceWord, wareCard } from './npcWares.ts';
 
 /** A tile's picture box, in pixels: the menu's cell's; and its tile and holder, a step larger where the menu is
@@ -91,9 +92,8 @@ function pictureOf(context: MenuContext, picture: WarePicture, name: string, loo
       const drawn = bardingPicture(context.forge, context.dress, picture.barding);
       return { width: TILE_PX, height: TILE_PX, ...(drawn && { picture: drawn }) };
     }
-    default:
-      // A cape not yet held stands as its initials, as Enhanced Plus shows a piece without art.
-      return initials();
+    case 'piece':
+      return pieceNode(picture.id, TILE_PX);
   }
 }
 
