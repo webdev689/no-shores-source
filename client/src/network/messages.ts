@@ -17,6 +17,7 @@ import { type PlayerPlate, platesOf } from './plateMessages.ts';
 import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './arrivalMessages.ts';
 import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
 import { ringOf } from './bossRingMessages.ts';
+import { type HorsesPart, horsesOf } from './horseMessages.ts';
 
 /** What a player's figure shows on their own screen: the forge's move, its frame, and the way it faces. */
 export interface Look {
@@ -58,7 +59,7 @@ export interface PlayerDress {
 }
 
 /** One ship as the sea room last moved it: where it is, its heading in radians clockwise from north, and its pace, 0
- *  at rest; and as its player keeps it: its hull's number, each part's dress (paint, stripe, canvas, flag) by its
+ *  at rest; and as its player keeps it: its hull's number, each part's dress (paint, stripe, canvas, flag, guns) by its
  *  number in content/gear/ship_dress.json, its name's two words by their places in content/gear/shipyard.json's lists
  *  (255 for none), and the emblem its player wears by its number, which a flag that bears one flies. */
 export interface SeenShip {
@@ -307,7 +308,8 @@ export type FromRoomMessage =
       /** A boss's ring standing round its fight: its middle's x, y and radius; null while down and elsewhere. */
       readonly bossRing?: readonly [number, number, number] | null;
     } & FleetPart &
-      HarbourPart)
+      HarbourPart &
+      HorsesPart)
   | ({ readonly kind: 'gear' } & GearState)
   /** How many messages the room has taken from this socket, told every 30th (`roomConnection.ts`, `quiet`). */
   | { readonly kind: 'taken'; readonly messages: number };
@@ -588,6 +590,7 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       bossRing: ringOf(snapshot.bossRingArray()),
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
+      ...horsesOf(snapshot),
     };
   } catch {
     return null;

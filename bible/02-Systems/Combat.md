@@ -130,17 +130,20 @@ as its lone weapon. Holding the button swings again as each blow ends. A swing c
   down: the guard rises and stays up until the swing can start. A swing, a guard, a draw or a shot starts only with the
   hands free, on foot or in the air, never hanging from a lip, climbing a wall or going over one ([[Movement]]). The
   guard, held or pressed, cuts a swing's follow-through short once its blow has landed, as the dodge does.
-- **What hands hold.** A fighter takes up new arms only at rest: never in the middle of a swing, a guard, a draw or a
-  reload. Arms no one could hold (a gun beside a blade, a two-handed weapon with a shield) are bare hands.
+- **What hands hold.** A fighter takes up new arms only at rest: never in a guard, a draw, a reload or a swing's
+  wind-up, and a swap cuts a swing's follow-through to rest ("The swap"). Arms no one could hold (a gun beside a blade,
+  a two-handed weapon with a shield) are bare hands.
 - **The swap.** A weapon changed for another, as one loadout for the other, or put away starts a swap of 24 ticks
-  (0.4 s), in which no blow or shot starts; a guard and a dodge still do. A weapon taken up from bare hands is drawn
-  at once, but a swap begun as another was put away runs on. A click made in a swap is kept until it ends, however
-  early, and its swing starts on the tick the swap ends, once, with the stroke the chain gives the new weapon
-  ([[A Click During a Weapon Swap Swings as It Ends]]); the page predicts it by the same rules, so the first person
-  and the figure swing on that tick. A trigger pulled in a swap to a ranged weapon fires then if it is loaded, as a
-  pull at rest does, and does nothing if not. The newest press wins: a guard, a dodge or another swap pressed after
-  the click lets it go, and a click after them is kept. A blow that sets the fighter reeling (a flinch, a stagger, a
-  fall) stops the keeping: the click runs out in 8 ticks as any press does.
+  (0.4 s), in which no blow or shot starts; a guard and a dodge still do. Once a swing's blow has landed, hit or miss, a
+  swap cuts its follow-through short, as the guard does, so a blade's blow is followed by a shot as the swap ends
+  ([[Ranged Picks Off and Melee Kills, After Vermintide]]); one asked for in the wind-up begins as the blow lands. A
+  weapon taken up from bare hands is drawn at once, but a swap begun as another was put away runs on. A click made in a
+  swap is kept until it ends, however early, and its swing starts on the tick the swap ends, once, with the stroke the
+  chain gives the new weapon ([[A Click During a Weapon Swap Swings as It Ends]]); the page predicts it by the same
+  rules, so the first person and the figure swing on that tick. A trigger pulled in a swap to a ranged weapon fires then
+  if it is loaded, as a pull at rest does, and does nothing if not. The newest press wins: a guard, a dodge or another
+  swap pressed after the click lets it go, and a click after them is kept. A blow that sets the fighter reeling (a
+  flinch, a stagger, a fall) stops the keeping: the click runs out in 8 ticks as any press does.
 - **Gear's trim.** A fighter carries what its armour and the loadout it has drawn trim of these numbers ([[Gear]],
   "Perks"; the other loadout trims nothing until it is drawn): what a swing, a dodge (and a dodge with a weapon drawn)
   and a guard's blow cost; how fast stamina comes back, and again below half health; a reload's time, a bow's draw to
@@ -204,11 +207,14 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
   lets go and takes none, and it faces where its player looks, through its reload too while the aim is held
   ([[Aiming, the Figure Faces Straight Ahead]]). A fresh pull fires onto the aim's mark, the point under its player's
   crosshair, an arrow laid for its fall; with no mark, along the look, and with one inside the fighter's own
-  round across the ground (looking straight down at its feet), down onto it along the look's bearing. An aimed shot
-  strikes half again as hard as a quick one: a crossbow's or a gun's at once, a bow's by its draw, from a quick shot's
-  power at none to half again at a full second; a foe's drawn shot strikes the weapon's whole damage, never half
-  again, times its might. A player's bow strikes two thirds of the bow's damage, quick or aimed (`PLAYER_BOW`): its
-  quick shots come every 0.6 s and would otherwise outstrike every blade. Letting the aim go lowers the weapon
+  round across the ground (looking straight down at its feet), down onto it along the look's bearing. A player's
+  quick shot strikes three fifths of its weapon's damage (`QUICK_POWER`), so without perks every Ranged weapon's quick
+  shots strike less a second than any Melee loadout's blows; an aimed shot strikes twice a quick one: a crossbow's or a
+  gun's at once, a bow's by its draw, from a quick shot's power at none to twice it at a full second
+  ([[Ranged Picks Off and Melee Kills, After Vermintide]]). A foe's drawn shot strikes the weapon's whole damage
+  times its might (a ball two thirds of it, below). A player's bow strikes two thirds of the bow's damage before those
+  shares, quick or aimed (`PLAYER_BOW`): its quick shots
+  come every 0.6 s and would otherwise outstrike every gun. Letting the aim go lowers the weapon
   unfired.
 - **In flight.** An arrow flies at 45 m/s and a bolt at 55, each falling 6 m/s² as it flies, until a block, the
   ground the room stands bodies on (a node's land, its hills included), a dungeon's wall where it first enters one,
@@ -232,11 +238,11 @@ A bow, a crossbow or a gun raises no guard: the guard's button fires it ([[Range
 
 | Weapon | Quick shot | Aimed in full |
 |---|---|---|
-| Bow (a foe's arrow 18) | 12 | 18, after a second's draw |
-| Crossbow | 26 | 39 |
-| Pistolet | 30 | 45 |
-| Double pistolet, each shot | 25.5 | 38.25 |
-| Thunderlock | 45 | 67.5 |
+| Bow (a foe's arrow 18) | 7.2 | 14.4, after a second's draw |
+| Crossbow (a foe's bolt 26) | 15.6 | 31.2 |
+| Pistolet | 18 | 36 |
+| Double pistolet, each shot | 15.3 | 30.6 |
+| Thunderlock | 27 | 54 |
 
 ## Statuses
 

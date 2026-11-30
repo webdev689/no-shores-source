@@ -184,7 +184,7 @@ test('the sea’s snapshot the server wrote reads back the traffic ids its room 
 });
 
 /** The dresses every ship is built in, by their numbers, in the parts' order. */
-const BUILT = ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag'].map((id) =>
+const BUILT = ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag', 'ships_iron'].map((id) =>
   shipDress.dress.findIndex((entry) => entry.id === id),
 );
 
@@ -208,7 +208,7 @@ test('the sea’s snapshot the server wrote reads back as its ships, its hostile
         heading: 0,
         pace: 5,
         hull: 2,
-        dress: [1, 11, 21, 31],
+        dress: [1, 11, 21, 31, 45],
         name: [255, 3],
         emblem: 4,
       },
@@ -325,6 +325,19 @@ test('a boss’s ring the server wrote reads back, its middle and radius; none w
   assert.deepEqual(read.bossRing, [2332758.5, 1815885.25, 28]);
   const plain = readFromRoom(await written('reviving.bin'));
   assert.equal(plain?.kind === 'snapshot' ? plain.bossRing : 'not a snapshot', null);
+});
+
+test('every horse the server wrote reads back whole, standing or galloping; none while none stands', async () => {
+  // horse_wire_tests.rs writes it: player 7's horse standing called, player 9's galloping.
+  const read = readFromRoom(await written('horses.bin'));
+  assert.equal(read?.kind, 'snapshot');
+  if (read?.kind !== 'snapshot') return;
+  assert.deepEqual(read.horses, [
+    { player: 7, at: [2332758.5, 1815885.25, 28.5], facing: 1.25, galloping: false, called: true },
+    { player: 9, at: [2332700, 1815890, 27], facing: -2.5, galloping: true, called: false },
+  ]);
+  const plain = readFromRoom(await written('reviving.bin'));
+  assert.deepEqual(plain?.kind === 'snapshot' ? plain.horses : 'not a snapshot', []);
 });
 
 test('every airship and crown the server wrote reads back whole', async () => {

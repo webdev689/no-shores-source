@@ -186,3 +186,34 @@ test('a settled rig lays its sails once, but its flag again each frame, flying o
   prepare(rig);
   assert.deepEqual(canvasWrites(), [{ buffer: 'canvas', offset: flagAt, bytes: flagAt }], 'its flag alone, flying on');
 });
+
+test("a ship's guns' finish reaches the shader where it reads it, and as built none does", () => {
+  const written: Float32Array[] = [];
+  const view = Object.create(ShipView.prototype) as ShipView;
+  Object.assign(view, {
+    slots: [{ uniforms: { label: 'uniforms' } }],
+    sails: [],
+    paint: { atM: 0, rise: 0 },
+    tags: { yards: [], pivots: [], masts: [] },
+    lanterns: [],
+    device: {
+      queue: {
+        writeBuffer: (_buffer: unknown, _offset: number, data: Float32Array) => void written.push(data.slice()),
+      },
+    },
+  });
+  const ironOf = (iron: readonly [number, number, number] | null) => {
+    written.length = 0;
+    const painted = { hull: null, stripe: null, canvas: null, ink: null, flagLayer: 0, iron };
+    (view as unknown as { prepare(...args: unknown[]): number | null }).prepare(
+      { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0 },
+      { fromEye: new Float32Array(16), eye: [0, 0, 0] },
+      0,
+      { side: 'player', painted },
+      null,
+    );
+    return [...(written[0]?.subarray(60, 64) ?? [])];
+  };
+  near(ironOf([0.79, 0.64, 0.23]), [0.79, 0.64, 0.23, 1]);
+  assert.deepEqual(ironOf(null), [0, 0, 0, 0]);
+});

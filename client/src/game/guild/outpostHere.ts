@@ -3,7 +3,10 @@ import { moduleNumber, moduleSocket } from '../../city/modules.ts';
 import type { AccountLink, OutpostSeen } from '../../network/accounts.ts';
 import { ASKS, type GearAsk } from '../../network/gearMessages.ts';
 import type { Block } from '../../rules/movementRules.ts';
+import type { Marked } from '../../combat/marksOver.ts';
+import { BODY_HEIGHT } from '../../player/crosshair.ts';
 import type { Use } from '../footGear.ts';
+import { glassAt } from '../overheadMarks.ts';
 import { OUTPOST_CHANGED, OUTPOST_DELVE, openGearWindow } from '../gearScreen.ts';
 import type { Trips } from '../footTrips.ts';
 import { DELVE_WORDS, gateOf, gateTier } from './delveRoom.ts';
@@ -340,13 +343,35 @@ export class OutpostHere {
   }
 
   /** What E does at (`x`, `y`): opens the Guild tab on the structure whose socket is near, takes up a piece of
-   *  decoration, or, while the outpost is bare, says how to raise it. */
-  readonly uses = (
+   *  decoration, or, while the outpost is bare, says how to raise it; and the glass over each (`marksAt`). */
+  readonly uses = Object.assign(
+    (x: number, y: number, ask: (asked: GearAsk) => void, facing = this.facing, useHeld = false): Use | null =>
+      this.useAt(x, y, ask, facing, useHeld),
+    { marks: (floor: (x: number, y: number) => number) => this.marksAt(floor) },
+  );
+
+  /** The glass over what E does here, on `floor`'s ground, as `useAt` offers it: the post the outpost is raised at
+   *  while it is bare, to one who may raise it; each structure, to one of its guild, and the Delve Gate to a guest as
+   *  well; and each piece of decoration, to one who runs the outpost. */
+  private marksAt(floor: (x: number, y: number) => number): Marked[] {
+    const { seen, ground } = this;
+    const guest = !this.entered.own;
+    const guild = guildLanded();
+    const glass = ([x = 0, y = 0]: readonly number[]) => glassAt(x, y, floor(x, y), BODY_HEIGHT);
+    if (!seen) return !guest && guild !== null && guild.rank <= 1 && guild.allowsAnother ? [glass(ground.plot)] : [];
+    const delves = gateTier(seen.plot) !== null && this.delve;
+    const gate = (standing: Standing) => standing.kind === 'gate' && standing.building === 0 && delves;
+    const used = this.sockets.filter(({ standing }) => !guest || gate(standing));
+    const pieces = !guest && this.link && this.runs(seen) ? this.pieces : [];
+    return [...used, ...pieces].map(({ at }) => glass(at));
+  }
+
+  private readonly useAt = (
     x: number,
     y: number,
     ask: (asked: GearAsk) => void,
-    facing = this.facing,
-    useHeld = false,
+    facing: number,
+    useHeld: boolean,
   ): Use | null => {
     this.facing = facing;
     this.hear();

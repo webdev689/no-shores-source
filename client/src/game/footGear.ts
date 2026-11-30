@@ -1,9 +1,9 @@
 // What a player's gear lays on foot: a quest's puzzle points ringed under beams, gold once lit, and a named ward it
 // defends. The marks over what they can use are `combat/marksOver.ts`'s, the drops lying for them their own pictures
-// (`combat/drops.ts`), and each resource node the forge's picture of its resource standing on the ground with no mark
-// or beam (`nodeCards.ts`). And what E does where they stand: a station's or Shape's offer opened (or its keeper spoken
-// with, while a quest asks it), a puzzle's point used, a chapter of the lore lying there found, or a node within reach
-// gathered while E is held. The room judges every use; the rings and beams only show where.
+// (`combat/drops.ts`), and each resource node the forge's picture of its resource standing on the ground, the glass
+// over it (`nodeCards.ts`, `overheadMarks.ts`). And what E does where they stand: a station's or Shape's offer opened
+// (or its keeper spoken with, while a quest asks it), a puzzle's point used, a chapter of the lore lying there found,
+// or a node within reach gathered while E is held. The room judges every use; the rings and beams only show where.
 
 import { DropsShown } from '../combat/drops.ts';
 import { itemDropPictures } from '../combat/itemDrops.ts';
@@ -21,6 +21,8 @@ import { shapeSpot } from './townsfolk.ts';
 import { chapterAt } from './compendium/loreBook.ts';
 import { beaconUse } from './patrolTasks.ts';
 import type { NodeInfo } from './worldData.ts';
+import { reachesGround } from './reach.ts';
+import type { Walker } from '../player/walker.ts';
 
 /** How near a resource node a player stands to gather it, and a puzzle's point to use it; how long E is held to gather
  *  a node, and how far the body may stir meanwhile: as the room has them (`asks.rs`). The most of a resource a player
@@ -77,8 +79,11 @@ export interface Use {
 export type Speak = (counter: string, ask: (asked: GearAsk) => void) => Use | null;
 
 /** The use within reach of a player at (x, y): a station's offer (its keeper spoken with where `speak` says so), then
- *  Shape's, before a node, so a counter is never lost to one. A node is not offered on horseback (`mounted`), nor one
- *  whose resource the player is full of. A chest or a container is offered before all of these (`finds.ts`). */
+ *  Shape's, before a node, so a counter is never lost to one. A node whose resource the player is full of is not
+ *  offered. A puzzle's point, a chapter of lore and a node are offered only on the player's level with nothing solid
+ *  between, as the room judges it (`reach.ts`), where their feet's height `feet` is said. A chest or a container is
+ *  offered before all of these (`finds.ts`); every one on horseback too, where E gets the rider down first
+ *  (`Foot.use`). */
 export function useAt(
   x: number,
   y: number,
@@ -86,20 +91,25 @@ export function useAt(
   gear: GearState | null,
   ask: (asked: GearAsk) => void,
   speak: Speak = () => null,
-  mounted = false,
+  feet: number | null = null,
 ): Use | null {
+  const there = ([thingX, thingY]: readonly [number, number]) =>
+    feet === null || reachesGround([x, y, feet], thingX, thingY);
   const shape = shapeSpot(gear?.shape, here.visitorSpots ?? []);
   const near = shape && Math.hypot(shape[0] - x, shape[1] - y) <= SERVED_M;
   const offer = offerAt(here.stations ?? [], x, y) ?? (near ? SHAPE_OFFER : null);
   if (offer) return speak(offer.opens.view, ask) ?? { words: offer.words, run: () => openGearWindow(offer.opens) };
   // A point already lit is used no more: the room would take it as a wrong one.
-  const reached = (each: { x: number; y: number }) => Math.hypot(each.x - x, each.y - y) <= POINT_REACH_M;
+  const reached = (each: { x: number; y: number }) =>
+    Math.hypot(each.x - x, each.y - y) <= POINT_REACH_M && there([each.x, each.y]);
   const point = puzzlePoints(gear?.quest).find((each) => !each.lit && reached(each));
   if (point) {
     const named = point.name.replace(/^The /, 'the ');
     return { words: `Use ${named}`, run: () => ask({ kind: ASKS.usePoint, column: point.index }) };
   }
-  const lying = gear?.loreHere?.find((each) => Math.hypot(each.at[0] - x, each.at[1] - y) <= LORE_REACH_M);
+  const lying = gear?.loreHere?.find(
+    (each) => Math.hypot(each.at[0] - x, each.at[1] - y) <= LORE_REACH_M && there([each.at[0], each.at[1]]),
+  );
   if (lying) {
     // Its book named, where this page's lore holds the chapter the room numbers.
     const words = `Read ${chapterAt(lying.chapter)?.book.name ?? 'the lore'}`;
@@ -107,8 +117,10 @@ export function useAt(
   }
   const beacon = beaconUse(x, y, gear, ask);
   if (beacon) return beacon;
-  const node = gear?.nodes.find((each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M);
-  if (!node || mounted || (gear?.resources[node.resource] ?? 0) >= STOCK_MOST) return null;
+  const node = gear?.nodes.find(
+    (each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M && there([each.x, each.y]),
+  );
+  if (!node || (gear?.resources[node.resource] ?? 0) >= STOCK_MOST) return null;
   return {
     words: `Hold to gather ${resourceName(node.resource)}`,
     run: () => ask({ kind: ASKS.gather, node: node.index }),
@@ -206,3 +218,12 @@ export function gearInRoom(
   if (!(link instanceof RoomConnection) || !link.open) return null;
   return { gear, ask, ...shown };
 }
+
+/** What the hands hold on foot, as the fight's display reads it: the gear, the loadout drawn, whether it is out, and
+ *  the dress the figure wears. */
+export const armsOf = (gear: GearState | null, walker: Pick<Walker, 'player' | 'you'>) => ({
+  gear,
+  loadout: walker.player.loadout,
+  drawn: walker.you.dress.outfit.drawn,
+  dress: walker.you.dress,
+});

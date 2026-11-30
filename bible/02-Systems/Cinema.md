@@ -22,6 +22,7 @@ code:
   - client/src/cinema/flames.ts#Flames
   - client/src/cinema/flames.ts#packFires
   - client/src/cinema/flameParts.ts#fireParts
+  - client/src/cinema/flameParts.ts#smokeClearM
   - client/src/cinema/inverted.ts#inverted
   - client/src/cinema/flamesShader.ts#FLAMES_WGSL
   - client/src/cinema/seeded.ts#hashUnit
@@ -160,7 +161,9 @@ the scene's pass with depth, and never smaller than a speck however far off.
 fire out. It is the game's one fire: the prologue's, the game's scene's (`GameScene.fires`, [[Sky]]) and every flame
 under ground ([[Dungeons]], "Its flames"; [[Lights as Claude Builds Them]]). Given `along`,
 the run in metres of an edge burning from its base (a rail, a fallen spar, a sail's foot), the fire burns all along that
-edge, its flames, smoke and embers spread over its length; without it a fire is round.
+edge, its flames, smoke and embers spread over its length; without it a fire is round. Given `stops`, the solids of
+the place it burns in, its smoke and embers drift downwind no farther than its column runs before it meets one
+(`smokeClearM`), then rise straight ([[Sky]], "Fires").
 
 A fire is drawn in the game's pixel look. Every part is laid out on a grid of 48 texels a metre, between the ships' 40
 and the figures' 62, and coloured from a stepped palette: deep red at the rim, red, orange, yellow and a pale heart.

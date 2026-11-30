@@ -14,6 +14,9 @@ import { shipAxes } from '../ships/shipAxes.ts';
 import type { Shot } from './camera.ts';
 import type { Foot, FootContext, FootFrame } from './foot.ts';
 import type { Use } from './footGear.ts';
+import { glassAt } from './overheadMarks.ts';
+import type { Marked } from '../combat/marksOver.ts';
+import { BODY_HEIGHT } from '../player/crosshair.ts';
 import type { NodeInfo } from './worldData.ts';
 import { GREY_TITHE } from '../rules/roster.ts';
 
@@ -33,6 +36,14 @@ export function coloursUse(
   if (!goals || goals.cut || Math.hypot(x - goals.mast[0], y - goals.mast[1]) > CUT_REACH_M) return null;
   const hold = { kind: 'colours', index: 0, seconds: CUT_S, stands: flying } as const;
   return { words: 'Hold to cut their flag', run: () => ask({ kind: ASKS.cutColours }), hold };
+}
+
+/** The glass over a deck's mast while its colours still fly there (`goals`), at a crown's height over the deck
+ *  (`floor`), as E is offered at it. */
+export function coloursMarks(goals: DeckGoals | null | undefined, floor: (x: number, y: number) => number): Marked[] {
+  if (!goals || goals.cut) return [];
+  const [x, y] = goals.mast;
+  return [glassAt(x, y, floor(x, y), BODY_HEIGHT)];
 }
 
 /** A deck's goals in words, on the place's line: its crew cut down of those that must be, its flag and its captain. */
@@ -227,8 +238,10 @@ export class DeckFight {
     const before = new Set(sea.flotsam.map((piece) => piece.id));
     let heard: DeckSea['hearDeck'] = null;
     const flying = () => sea.deck?.goals.cut === false;
-    const uses = (x: number, y: number, ask: (asked: GearAsk) => void) =>
-      coloursUse(sea.deck?.goals, [x, y], ask, flying);
+    const uses = Object.assign(
+      (x: number, y: number, ask: (asked: GearAsk) => void) => coloursUse(sea.deck?.goals, [x, y], ask, flying),
+      { marks: (floor: (x: number, y: number) => number) => coloursMarks(sea.deck?.goals, floor) },
+    );
     const link = (received: (snapshot: Snapshot) => void) => {
       [sea.hearDeck, heard] = [received, received];
       return deckLink(sea, boarder);

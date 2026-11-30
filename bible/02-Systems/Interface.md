@@ -80,6 +80,7 @@ code:
   - client/src/player/binds.ts#rebind
   - client/src/player/pad.ts#PadReader
   - client/src/game/compassNode.ts#compassNode
+  - client/src/game/shipLog.ts#ShipLog
   - client/src/game/shipPlates.ts#shipPlateNodes
   - client/src/game/usePrompt.ts#UsePrompt
   - client/src/game/tasks.ts#TaskTracker
@@ -555,7 +556,11 @@ below).
   and the growth or the tithe-taker with an orange one, blinking, while the heroic window is open; a chest of the
   player's waiting there with a smaller gold one, and a store under attack with a red one, blinking faster. In the
   Saltgrass Downs it marks the Sunken Gate; in a Breach's run, the stage reached, the way on, the way out and the
-  Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). The compass hides
+  Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). At sea, in a fight too, the ship's
+  way stands 10 px past the strip's right end in whole knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at
+  the world's own time (its class's and canvas's, never the voyage's pace), at rest 0, and in a fight measured off where
+  the fight lays it on the fight's own clock, however its steps bunch between frames, eased over a third of a second, a
+  jump of more than 60 m/s left out ([[A Player's Feedback as Claude Acts On It]]). The compass hides
   with the view while the held map is up at the helm.
 - **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: three long thin bars, health
   over stamina over poise, each in a fine stone frame whose ends come to a point at a brass tip (`plus/barFrame.ts`),
@@ -581,14 +586,15 @@ below).
   picture (see "Pictures" below) in a 116 by 36 px box (164 by 52 at the larger step), laid level with its point or
   muzzle to the right (`combat/weaponPicture.ts`), grown by whole pixels at the screen's own ratio where that keeps
   most of its size. A Ranged weapon's shots stand large
-  over its capacity ("18 / 24"; at none a large 0 in the loss colour with "No ammo" small beside it); a Melee one's
+  over its capacity ("9 / 12"; at none a large 0 in the loss colour with "No ammo" small beside it); a Melee one's
   name is in its rarity's colour, and a weapon whose picture has not come (still drawing, or none to be had) says its
   name instead. Under it stands the other loadout's weapon, in an 80 by 22 px box (112 by 32), with its key as bound now
   (1 or 2 at first; the pad's button, drawn on the cap, while the pad was played last) and its own shots. A weapon with
   an element bears its glyph just past its picture's top right, in the row's margin clear of a blade's point, as a gear
   tile bears it in its corner, 16 px in hand and 12 under it (22 and 16 at the larger step), and its row's words name
   the element. The rows change weapons as the fight's rules take them up, only at rest: one pressed, or put away, during
-  a swing, a guard, a draw or a reload waits with the hands until it ends. A swap trades the two rows over its 0.4 s,
+  a guard, a draw, a reload or a swing's wind-up waits with the hands until it ends, in a swing until its blow lands,
+  when the swap cuts it short ([[Combat]], "The swap"). A swap trades the two rows over its 0.4 s,
   and a swap pressed during one trades them again from the start; a reload fills a line under the count, a weapon drawn
   flashes for 0.3 s, and one put away dims and greys its picture and words over the row's own dark band. In a view too
   narrow for the vitals beside the compass, the weapons stand over the Arts, so the corner keeps clear of the view's
@@ -834,7 +840,8 @@ below).
   and its click runs until the stick comes to rest, the right stick turns and looks, RT swings and LT guards or parries
   (a ranged weapon drawn, RT fires and LT aims, in every fight on foot: ashore, on a boarded deck and in the story), A
   jumps, B tapped dodges and held crouches, X uses, Y draws or sheathes, LB and RB cast the Tenets and both together the
-  Anima, the cross's left and right draw the loadouts, its down drinks and its up mounts, the right stick's click
+  Anima, the cross's left and right draw the loadouts, its down drinks and its up whistles for the horse on foot and
+  gets a rider down, the right stick's click
   changes the view, Start opens the menu at Character, View the sheet and View held leaves ("The leave held"); dead, A
   respawns. View and Start pressed together open the chat ([[Chat]]) on foot, dead, at the helm and in a sea fight,
   so each waits 0.12 s for the other before it acts alone, the menu's own Start and View too.
@@ -941,7 +948,7 @@ never while a press is held. Each press is an ask the room answers.
   the forge drew standing. Where
   the forge draws nothing of a piece, its slot shows its name's initials. A Vestige is its crystal, still and turned
   broadside, 18 pixels square (12 where it is drawn at 24), its halo see-through ([[Gear]], "Drops"). Each island's
-  resource, the Ammo box and the Ammo crate are baked from Blender models at 18 cells, each resource mostly in its
+  resource and the Ammo box are baked from Blender models at 18 cells, each resource mostly in its
   island's colour ([[Item Pictures]]). Currencies, nodes and elements are small pixel glyphs drawn by hand. The ship's
   glyphs are 24 by 24, as the Arts' emblems are, so a module shows a picture where a piece shows the forge's: its
   materials and modules baked as the resources are, its officers' posts drawn by hand, all lit from the top left. A
@@ -962,7 +969,7 @@ never while a press is held. Each press is an ask the room answers.
   stand to its left, under the worn Art's diamond, the armour to its right, each slot its item's picture with its names,
   the worn Art's diamond first, then the Weapons heading ([[The Weapons Heading Stands Under the Art]]) level with the
   Armour heading across, under the Mount slot, in the Art's row, so each row stands level with the armour's across from
-  it; under the Ranged slot's, the ammunition left of its capacity ("Ammo 18 of 24"), or "No ammo" in the loss colour,
+  it; under the Ranged slot's, the ammunition left of its capacity ("Ammo 9 of 12"), or "No ammo" in the loss colour,
   at 22 where the menu is wide. A kind is named as the screens name it: Sword & Shield, Double Daggers, Great Axe. A
   slot's card shows as the pointer moves over it or the keys bring the focus to it; a click opens its flyout of the nine
   it may carry, toward the figure, upward from each side's two lowest slots, moved back inside the screen wherever it
@@ -1058,12 +1065,11 @@ never while a press is held. Each press is an ask the room answers.
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). Each shelf
   is a grid as Destiny's is: each thing a stack in a cell with its count, shown only while one is held, then empty
   places to the end of its row of ten, the Materials' to thirty at least.
-  Consumables holds the Fruit of Dagon and the Ammo crate; a Fruit is held (its hint "Hold, Use", a plain verb as
+  Consumables holds the Fruit of Dagon; a Fruit is held (its hint "Hold, Use", a plain verb as
   [[The Inspect Panel's Hints Are Plain Verbs, and Impact Is Damage]] has it) to grow every piece worn, and offers
   nothing while nothing worn can grow, when it says so
-  ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]); the crate is held ("Hold, Use") to fill
-  the Ranged weapon's ammunition, and offers nothing at full, nor with no Ranged weapon worn, when it says to wear one
-  first. The gear is on the Character page alone.
+  ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]). The gear is on the Character page
+  alone.
 - **Holds.** What cannot be undone is held. As a press is held, what it acts on charges: a wash of its rarity rises
   through a tile, and its picture brightens and quivers toward the end, as Destiny's dismantle does. A piece is held
   longer the rarer it is: 0.6 seconds for Normal up to 1.8 for Atheric. Once it acts, a dismantled piece breaks
@@ -1076,17 +1082,16 @@ never while a press is held. Each press is an ask the room answers.
   stay four and a half seconds and fade; a gain like one still shown adds to its row; six stand at most. Each batch
   chimes once, for its rarest gain. Over the menu the rows stand low, above its footer and under a hover card. A room's
   first word on the gear is not a gain, nor what changes in the ten seconds after it, while the player's own character
-  is claimed. Ammunition an Ammo box gives back shows as "Ammo" and its shots, and Ammo crates gained as theirs; a crate
-  used is spent, not gained. Letters newly in the mail show as one row, "Sent to the mail" and how many, under the
-  Postmaster's mark; a letter taken is not a gain, though what it held is. A Normal piece a kill, a chest or a clear
-  gives in a Vestige's place shows as its item's row, as any item new to them does
-  ([[Gear]], "Commons drop as themselves"). A chest opened in a patrol or a dungeon shows as "Chest", a dungeon's
-  vault's as "Vault chest", and a container searched as "Searched the" and its kind, under its mark and with no count,
-  over the Aurem and the resource it gave (`gainsOf`; [[Chests and Searchable Containers as Claude Builds Them]]): told
-  once the room names it as the last find it paid the player for (the gear's `opened`), so a chest that moved on is no
-  gain. A bounty taken at the board shows its name under its poster, an Atheric bounty newly held its Atheric's
-  name in the Atheric colour under the passages' lamp, and a quest acquired from its keeper its name under its road's
-  banner, each with no count, as the Journal shows them
+  is claimed. Ammunition an Ammo box gives back shows as "Ammo" and its shots. Letters newly in the mail show as one
+  row, "Sent to the mail" and how many, under the Postmaster's mark; a letter taken is not a gain, though what it held
+  is. A Normal piece a kill, a chest or a clear gives in a Vestige's place shows as its item's row, as any item new to
+  them does ([[Gear]], "Commons drop as themselves"). A chest opened in a patrol or a dungeon shows as "Chest", a
+  dungeon's vault's as "Vault chest", and a container searched as "Searched the" and its kind, under its mark and with
+  no count, over the Aurem and the resource it gave (`gainsOf`;
+  [[Chests and Searchable Containers as Claude Builds Them]]): told once the room names it as the last find it paid the
+  player for (the gear's `opened`), so a chest that moved on is no gain. A bounty taken at the board shows its name
+  under its poster, an Atheric bounty newly held its Atheric's name in the Atheric colour under the passages' lamp, and
+  a quest acquired from its keeper its name under its road's banner, each with no count, as the Journal shows them
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]) stand as short lines over the rows, as Destiny
@@ -1208,7 +1213,7 @@ never while a press is held. Each press is an ask the room answers.
       kept).
     - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
       head plated over brow and nose until the forge draws the barding), found once kept.
-    - **Materials**: Aurem and Shapes; the fragments, Essence, Fruit of Dagon and Ammo crates; the islands' resources;
+    - **Materials**: Aurem and Shapes; the fragments, Essence and Fruit of Dagon; the islands' resources;
       the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
       (`material:<name>` not collected and none held) a silhouette.
   - **Titles** (`titlesTab.ts`): the seals in a grid of the Lore's tiles (176 by 168 px, 224 by 208 where the names are
@@ -1366,7 +1371,9 @@ chosen by pure rules (`combat/worldCues.ts`):
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
   Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
-- **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo crate used, a
+- **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
+  (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],
+  "Drops"), a
   foe turning alert, and the player standing again. A drink's heal plays the same sound as standing again, as the
   health comes: there is no drinking sound.
 
@@ -1843,15 +1850,14 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   where the pointer rests on it or the keys focus it; a tap or a press (Enter, the pad's A) opens it at the head of the
   rows instead, as a phone has no pointer, and a second closes it.
 - **The keepers' rows.** The Mage: VESTIGES, those carried, each held to identify, the piece it opened to shown after.
-  The Armorsmith: TO START, the four starter pieces, then ARMOUR, the day's six. The Weaponsmith: SUPPLIES, the Ammo
-  crate with how many of the five are carried, then WEAPONS, the day's six, then TO START, every Melee kind and every
-  Ranged kind ([[Gear]], "Vendors"); while her gift is owed TO START comes first instead, each starter piece of a slot
-  still owed at no price: its tile says "Free" in place of the price, its card says "My gift to you: one Melee weapon
-  and one Ranged, your choice.", and holding it takes it as a purchase would ([[Quests]], "The opening"). Eighteen
-  pieces fill the screen, so once the gift is taken the day's wares lead. The Tailor: DYES, the day's four, each a
-  swatch of its ramp, then EMBLEMS, his six. The Tack: MOUNT, the Bay Horse first, then the day's four horses and
-  bardings, a horse as any item ware is, its picture, its card and "Normal Horse", kept once a horse in its coat is
-  held. A piece kept says so.
+  The Armorsmith: TO START, the four starter pieces, then ARMOUR, the day's six. The Weaponsmith: WEAPONS, the day's
+  six, then TO START, every Melee kind and every Ranged kind ([[Gear]], "Vendors"); while her gift is owed TO START
+  comes first instead, each starter piece of a slot still owed at no price: its tile says "Free" in place of the price,
+  its card says "My gift to you: one Melee weapon and one Ranged, your choice.", and holding it takes it as a purchase
+  would ([[Quests]], "The opening"). Eighteen pieces fill the screen, so once the gift is taken the day's wares lead.
+  The Tailor: DYES, the day's four, each a swatch of its ramp, then EMBLEMS, his six. The Tack: MOUNT, the Bay Horse
+  first, then the day's four horses and bardings, a horse as any item ware is, its picture, its card and "Normal Horse",
+  kept once a horse in its coat is held. A piece kept says so.
 - **A faction's rows** (`factionRows`), the faction's own services first and its wares after, so a short screen scrolls
   to its armour: REPUTATION (the rank, the meter, what the next ranks keep, and each package waiting held to collect),
   PLEDGE (a press, priced when it is a switch, or "Pledged"), CAPE (the faction's cape, a Legendary cloak worn at any
@@ -2207,7 +2213,7 @@ return. Each word is called once a page.
   dimmed and tinted grey, not wholly grey. Within the Core's open flyout the arrows reach the screen's other tiles
   too, as they move to the nearest that way anywhere on a drawn page; Escape still closes the flyout first.
 - No touch layer yet, and so none of DFO's narrow-screen places for the compass. The pad has no way to the land's
-  held map until a button is bound to it (the cross's up mounts there), to the menu's Details or a hold to dismantle,
+  held map until a button is bound to it (the cross's up whistles there), to the menu's Details or a hold to dismantle,
   nor to a press the pointer alone reaches (the sea's marks, the map's places).
 - At sea the ship's console stays at the screen's foot. DFO stands its helm bar under the compass and the target's
   card under that bar, measured each frame; here a Boss ship's plate is drawn at a set place under the compass, where

@@ -6,7 +6,7 @@
 //! players' side that thinks nothing and fights no one, kept out of every snapshot, which the waves' foes come at. What
 //! met counts on the player's quest log; what failed counts in the room, for the page to say its line.
 
-use crate::quests::{held_near, reached_near};
+use crate::quests::{held_near, reached_near, walked_near};
 use crate::{PlayerId, Room};
 use combat::fighter::FighterId;
 use gear::quests::{Escort, Event, Goal, GoalDef, Place, Tail, speaker_place};
@@ -321,12 +321,18 @@ impl Room {
                 let reach = puzzle.points.iter().map(|point| point.at + POINT_NUDGE).fold(0.0, f64::max);
                 let Some(ground) = self.ground_of(&middle, reach) else { return false };
                 let mesh = self.mesh_by(ground);
+                let ring = self.section.as_ref().map(|section| section.ring.as_slice());
+                // A run's points read from the way in at its mouth, so they stand in it and not in the rock.
+                let turn = self.quests.headings.get(&puzzle.place).copied().unwrap_or_default();
                 let from = held_near(mesh, &self.floor, middle.at, middle.radius);
                 let points = puzzle.points.iter().map(|point| {
-                    let [x, y] = ahead(middle.at, point.bearing.to_radians(), point.at);
+                    let [x, y] = ahead(middle.at, turn + point.bearing.to_radians(), point.at);
+                    let walked =
+                        from.and_then(|from| walked_near(mesh, &self.floor, (from, ring), [x, y], middle.radius));
                     // As far out as its place's middle, near where the walk starts.
                     let reach = POINT_NUDGE.max(point.at);
-                    let reached = from.and_then(|from| reached_near(mesh, &self.floor, from, [x, y], reach));
+                    let reached =
+                        walked.or_else(|| from.and_then(|from| reached_near(mesh, &self.floor, from, [x, y], reach)));
                     // A place whose middle the mesh does not hold still puts its points on the mesh near them.
                     let held = reached.or_else(|| held_near(mesh, &self.floor, [x, y], POINT_NUDGE));
                     held.unwrap_or([x, y, self.floor.height_at(x, y)])

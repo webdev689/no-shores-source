@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
-import { state } from '../../network/gearForTests.ts';
+import { item, state } from '../../network/gearForTests.ts';
 import type { UiEvent } from '../../ui/ui.ts';
 import { fakeInterface } from '../../ui/uiForTests.ts';
 import { Holds } from '../gearHold.ts';
 import { FOCUS, sizesOf } from '../gearNodes.ts';
+import { STOCK, WARES } from '../gearScreen.ts';
 import type { MenuContext } from '../menuPage.ts';
 import { COUNTERS, QUESTS } from '../quests/questBook.ts';
 import { npcOpened, npcPage } from './npcScreen.ts';
@@ -19,8 +20,8 @@ const OPENING = QUESTS.findIndex((quest) => quest.id === 'house') + 1;
 const ROUND = QUESTS[OPENING - 1]?.tasks.findIndex((task) => task.id === 'find-your-way') ?? 0;
 const QUEST = { quest: OPENING, task: ROUND, counts: [] as number[], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null };
 
-/** A keeper's screen drawn frame by frame, by default the Weaponsmith's offering the round (her supplies on sale),
- *  with every ask it made. */
+/** A keeper's screen drawn frame by frame, by default the Weaponsmith's offering the round (the day's six weapons on
+ *  sale), with every ask it made. */
 function screenOf(
   kind: 'weaponsmith' | 'armorsmith' = 'weaponsmith',
   quest = { ...QUEST, offered: WEAPONSMITH },
@@ -31,7 +32,11 @@ function screenOf(
   const asked: GearAsk[] = [];
   const cards: string[] = [];
   const holds = new Holds(() => 0);
-  let gear: GearState = state({ quest, story, cratePrice: 300 });
+  // The vendors' stock in turn: the Armorsmith's whole stock, then the Weaponsmith's day's six alone.
+  const wares = Array.from({ length: STOCK[0] + WARES }, (_none, id) =>
+    item({ id, kind: id < STOCK[0] ? 13 : 2, price: 600 }),
+  );
+  let gear: GearState = state({ quest, story, wares });
   const context = (): MenuContext =>
     ({
       ui,

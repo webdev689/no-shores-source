@@ -61,12 +61,15 @@ the resources' own nodes and "Match the resource").
   every node stands for everyone, one gathered spent for its gatherer alone,
   [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]).
 - **No ring and no beam**: each node is drawn as a sprite of its resource baked in the owner's Blender pipeline
-  ([[Sprite Forge]]), for its detail, and the sprite alone marks it: no mark floats over it. It stands in front of its
-  place's dressing, a few metres toward the path, and the room gathers it there, every resource at one scale, half the
-  size it was first drawn.
+  ([[Sprite Forge]]), for its detail, and the sprite alone marks it: no mark floats over it (replaced in part: the
+  searchable container's glass stands over it too,
+  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]). It stands in front of its place's
+  dressing, a few metres toward the path, and the room gathers it there, every resource at one scale, half the size it
+  was first drawn.
 - **Gathering is E held about two seconds** with a progress ring and a sound, the interaction prompt alone: no tool,
   and the figure does not work the node. Moving or being hit stops it. A node gathered looks spent until it returns
-  ([[Game]]). It is not done on horseback.
+  ([[Game]]). It is not done on horseback (replaced: E from the saddle gets the rider down and gathers,
+  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]).
 - **A node is its island's resource** ([[Gear]], each island's from its biome): it is drawn as that resource, Saltmere's
   as Brineglass, Cairnwatch's as Cairn Iron, and so on for all nine, and the 3D pile at its spot matches the
   resource. Ore, herbs, timber and salvage are no longer kinds of node.

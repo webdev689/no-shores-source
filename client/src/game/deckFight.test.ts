@@ -9,12 +9,25 @@ import { SnapshotKeeper } from '../network/snapshots.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import type { Body, Controls, MovementRules } from '../rules/movementRules.ts';
-import type { SeenDeck, SeenFlotsam } from '../network/seaHarbour.ts';
+import type { DeckGoals, SeenDeck, SeenFlotsam } from '../network/seaHarbour.ts';
 import type { CardAt } from '../player/cards.ts';
 import type { FightCaptain, FightView } from '../rules/fightRules.ts';
 import { cellHeight, deckFloats, deckToWorld, HULL_DECKS, type Lying, railSpot } from '../ships/deck.ts';
 import { fromEyeMatrix, shifted, type Shot } from './camera.ts';
-import { boardedLying, boardingSide, deckLink, deckNode, deckTurn, holdWords, laidOnDeck, times } from './deckFight.ts';
+import {
+  boardedLying,
+  boardingSide,
+  coloursMarks,
+  deckLink,
+  deckNode,
+  deckTurn,
+  holdWords,
+  laidOnDeck,
+  times,
+} from './deckFight.ts';
+import { OVER_HEAD_M } from '../combat/marksOver.ts';
+import { BODY_HEIGHT } from '../player/crosshair.ts';
+import { SEARCH_PICTURE } from './overheadMarks.ts';
 import type { FootFrame } from './foot.ts';
 import { SeaRoom } from './seaRoom.ts';
 
@@ -240,4 +253,21 @@ test('the page predicts its boarder on its deck exactly as its deck room steps t
   assert.ok(own && Math.hypot(own.x, own.y) > 1, 'walked');
   assert.ok(Math.abs(own.z - (cellHeight(schooner, own.x, own.y) ?? -9)) < 0.05, `on its planks: ${own.z}`);
   assert.equal(fighting.foes.size, 3, 'a Minor’s three hands');
+});
+
+test('the glass stands over the mast while their colours fly, and none once they are cut', () => {
+  const goals = { mast: [2, -6], cut: false } as unknown as DeckGoals;
+  assert.deepEqual(
+    coloursMarks(goals, () => 1.5).map((mark) => [mark.picture === SEARCH_PICTURE, mark.at]),
+    [[true, [2, -6, 1.5 + BODY_HEIGHT + OVER_HEAD_M]]],
+  );
+  assert.deepEqual(
+    coloursMarks({ ...goals, cut: true }, () => 1.5),
+    [],
+    'cut: E does nothing there',
+  );
+  assert.deepEqual(
+    coloursMarks(null, () => 0),
+    [],
+  );
 });

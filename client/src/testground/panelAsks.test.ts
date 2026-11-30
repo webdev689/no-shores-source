@@ -60,10 +60,10 @@ test('with the pointer free, each panel ask is answered in the frame after its p
     assert.equal(gear()?.vestiges.length, index + 1, `the Vestige of ask ${index + 1} is in the gear`);
     assert.ok(counted.ticks <= 13, `a fifth of a second of the room's time, not ${counted.ticks} ticks`);
   }
-  // A refusal is answered as quickly, with the room's word for it: no Ammo crate to use.
-  asks.ask(fighting, { kind: ASKS.useCrate });
+  // A refusal is answered as quickly, with the room's word for it: no Fruit of Dagon to eat.
+  asks.ask(fighting, { kind: ASKS.feed });
   asks.carry(fighting, () => gear()?.answered ?? 0, tick);
-  assert.deepEqual([gear()?.answered, gear()?.answer], [7, 22]);
+  assert.deepEqual([gear()?.answered, gear()?.answer], [7, 16]);
 });
 
 test('asks the room let go hold it on for a second at most, and the next ask is answered at once again', () => {

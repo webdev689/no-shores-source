@@ -195,8 +195,8 @@ pub struct Defend {
 /// The most foes a horde's wave holds, so one always fits the room's cap on foes beside its garrison.
 pub const HORDE_WAVE_MOST: usize = 8;
 
-/// One of a puzzle's points: its name, and where it stands from the place's middle: a bearing in degrees from north
-/// and metres out.
+/// One of a puzzle's points: its name, and where it stands from the place's middle: a bearing in degrees (from north at
+/// an area, from the way straight in at a run, whose points the room turns by it) and metres out.
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PointDef {

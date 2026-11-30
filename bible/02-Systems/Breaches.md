@@ -112,7 +112,8 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   the run but never climb (`Floor::Dark`), so its walls and the Ways' bars hold. Its three seals open as their
   encounters are won; the Broken Stair's six slabs come and go on an 11 s measure, standing 7 s of it. The run tells the
   zone how far it has come.
-- **The Lodestone.** The Breach's relic, taken from its plinth within 2.5 m and set down again. Its bearer fights bare
+- **The Lodestone.** The Breach's relic, taken from its plinth or where it lies within 2.5 m, reached as [[Gear]] says
+  ("What a player reaches"), and set down again. Its bearer fights bare
   handed: their swing is its Strike (three times a blow); Guard raises Hold True (4 m round the bearer, 6 s at most,
   10 s to rest), which cleanses the Rewritten and halves a foe's blow there; the Art key Grounds it once charged
   (20 s): within 8 m it breaks a ward and strips the foes there of their shields, which do not grow back. Left lying
@@ -169,7 +170,9 @@ alone:
   ([[Titles]]). Each week's first clear of it at a
   tier rolls the dye Drowned Vale (1 in 5 at Normal, 1 in 3 at Hard) and the horse barding Drowned (1 in 20, 1 in 8),
   each until kept.
-- **Hidden chests** pay Essence once a week; every find keeps its lore chapter of the book *Soundings* ([[Lore]]).
+- **Hidden chests** pay Essence once a week to a player standing within 2 m of one, within 1.5 m of its foot up or
+  down and reaching it ([[Gear]], "What a player reaches"); every find keeps its lore chapter of the book *Soundings*
+  ([[Lore]]).
 
 ## On the page
 

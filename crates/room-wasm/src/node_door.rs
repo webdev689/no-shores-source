@@ -46,6 +46,8 @@ pub(crate) struct NodeFile {
     #[serde(default)]
     pub(crate) places: Vec<gear::quests::Place>,
     #[serde(default)]
+    pub(crate) headings: std::collections::BTreeMap<String, f64>,
+    #[serde(default)]
     pub(crate) paths: Vec<Vec<[f64; 2]>>,
     #[serde(default)]
     pub(crate) doors: Vec<gear::quests::Place>,
@@ -84,6 +86,7 @@ pub fn open_node(text: &[u8]) -> bool {
     room.shape_spots = node.shape_spots;
     passage_room_door::open_mouths(&mut room, &node.continent, &node.doors, &node.places);
     room.set_places(node.places);
+    room.set_headings(node.headings);
     room.set_foe_sites(&node.foes);
     room.set_paths(node.paths);
     room.set_landings(&node.landings.iter().map(|landing| landing.at).collect::<Vec<_>>());

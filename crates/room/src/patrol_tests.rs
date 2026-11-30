@@ -283,3 +283,24 @@ fn a_full_stock_stops_a_gather() {
     room.tick();
     assert!(room.player(player).expect("in").gathering.is_none(), "full");
 }
+
+#[test]
+fn a_node_is_never_gathered_through_a_post_nor_a_storey_down_and_a_post_set_between_stops_a_gather() {
+    use crate::drops::drops_tests::post_between;
+    let (mut room, player) = patrol(Difficulty::Normal);
+    let node = room.nodes_for(player).map(|(index, _)| index).next().expect("a node standing");
+    let spot = room.resource_nodes[usize::from(node)];
+    let gathering = |room: &Room| room.player(player).expect("in").gathering.is_some();
+    stand_by(&mut room, player, node, 2.0);
+    let kept = post_between(&mut room, [spot.x + 2.0, spot.y], [spot.x, spot.y]);
+    assert_eq!(hold(&mut room, player, node, 0), asks::OUT_OF_REACH, "a post between");
+    room.blocks = kept;
+    room.resource_nodes[usize::from(node)].z = -3.2;
+    assert_eq!(hold(&mut room, player, node, 0), asks::OUT_OF_REACH, "a storey down");
+    room.resource_nodes[usize::from(node)].z = 0.0;
+    assert_eq!(hold(&mut room, player, node, 30), 0, "in the open, beside it");
+    assert!(gathering(&room));
+    post_between(&mut room, [spot.x + 2.0, spot.y], [spot.x, spot.y]);
+    room.tick();
+    assert!(!gathering(&room), "a post set between stops it");
+}

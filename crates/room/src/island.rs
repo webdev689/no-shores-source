@@ -9,6 +9,7 @@ use ::foes::Rank::{Elite, Major, Minor};
 use ::foes::roster::{COLLECTOR, CROSSBOWMAN, ENFORCER, REEVE, RUNNER};
 use gear::ship::found::{Source, salvage};
 use isle::{Kind, Plan};
+use movement::Terrain;
 use std::collections::BTreeMap;
 
 /// How near a wreck's heap a player must stand to scavenge it, metres: a little past where the browser offers it.
@@ -108,8 +109,10 @@ impl Room {
             room.stand_guards(&posts, levels);
         }
         if let Some(resource) = resource {
-            let nodes = place(&plan.sites.nodes).into_iter().map(|[x, y]| crate::ResourceNode { x, y, resource });
-            room.resource_nodes = nodes.collect();
+            let floor = &room.floor;
+            let nodes = place(&plan.sites.nodes).into_iter();
+            room.resource_nodes =
+                nodes.map(|[x, y]| crate::ResourceNode { x, y, z: floor.height_at(x, y), resource }).collect();
         }
         room
     }
@@ -186,9 +189,9 @@ impl Room {
     }
 
     /// A player scavenges a wreck by its place in the island's list: once each for their character, however often
-    /// the island's room opens, alive, within reach of its heap and, where landings are checked, landed. Its salvage,
-    /// at the island's water's middle level raised by the room's seas, is paid into their character. Answers 0 and
-    /// keeps what was taken to tell them, or why not.
+    /// the island's room opens, alive, within reach of its heap (on its level, nothing solid between) and, where
+    /// landings are checked, landed. Its salvage, at the island's water's middle level raised by the room's seas, is
+    /// paid into their character. Answers 0 and keeps what was taken to tell them, or why not.
     pub(crate) fn scavenge(&mut self, player: PlayerId, wreck: u8) -> u8 {
         let Some(fighter) = self.fighter(player).copied() else { return crate::asks::OUT_OF_REACH };
         let dice = self.dice(player);
@@ -198,7 +201,9 @@ impl Room {
         let landed =
             isle.landed.as_ref().is_none_or(|landed| found.owner.as_ref().is_some_and(|it| landed.contains_key(it)));
         let Some(&[x, y]) = isle.wrecks.get(usize::from(wreck)) else { return crate::asks::OUT_OF_REACH };
-        let far = libm::hypot(fighter.body.x - x, fighter.body.y - y) > WRECK_REACH;
+        // A wreck's heap lies on the island's open ground, its hull standing over it as solids of its own.
+        let far = libm::hypot(fighter.body.x - x, fighter.body.y - y) > WRECK_REACH
+            || !self.within_reach_solid(&fighter.body, [x, y, self.floor.height_at(x, y)]);
         let spent = found.character.scavenged_on(isle.seed).contains(&wreck);
         if far || dead || spent || !landed {
             return crate::asks::OUT_OF_REACH;

@@ -45,8 +45,7 @@ test('a patrol zone’s beacons and the task taken at one read back as the room 
 
 test('a players own gear the server wrote reads back whole, every column spelled out', async () => {
   // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed gathered at the stall's node, an
-  // Atheric Vestige for the head carried, two Ammo crates and half the ammunition, seven asks answered, and an Ammo box
-  // lying.
+  // Atheric Vestige for the head carried, half the ammunition, six asks answered, and an Ammo box lying.
   const gear = readFromRoom(await written('gear.bin'));
   assert.equal(gear?.kind, 'gear');
   if (gear?.kind !== 'gear') return;
@@ -78,8 +77,8 @@ test('a players own gear the server wrote reads back whole, every column spelled
   );
   assert.equal(gear.bountyXp, 2_500, 'at level 20');
   assert.equal(typeof gear.day, 'number');
-  assert.deepEqual([gear.level, gear.answered, gear.answer, gear.atMage, gear.spent], [20, 7, 0, true, [0]]);
-  assert.deepEqual([gear.ammo, gear.ammoMost, gear.ammoShare, gear.crates, gear.cratePrice], [0, 0, 0.5, 2, 250]);
+  assert.deepEqual([gear.level, gear.answered, gear.answer, gear.atMage, gear.spent], [20, 6, 0, true, [0]]);
+  assert.deepEqual([gear.ammo, gear.ammoMost, gear.ammoShare], [0, 0, 0.5]);
   assert.deepEqual(
     gear.drops.map((drop) => [drop.kind, drop.at, drop.from, drop.flying]),
     [
@@ -456,6 +455,7 @@ test("the roads' asks carry the numbers the protocol reads them by, with the kee
   const number = await askNumber();
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [number('SPEAK'), number('CHOOSE_FRAGMENT')]);
   assert.equal(ASKS.acquire, number('ACQUIRE'));
+  assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),

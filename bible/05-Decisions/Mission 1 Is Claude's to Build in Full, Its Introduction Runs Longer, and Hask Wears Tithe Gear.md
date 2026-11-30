@@ -90,13 +90,19 @@ the owner wrote:
 
 > "Fix the hiss sound"
 
+Asked whether Kerra telling the introduction alone over the pictures, line after line, is all right, past the
+[[Dialogue]] rule's 2 lines in a row (the earlier answer covered only its length), the owner chose:
+
+> "Yes, she tells it"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
   storytelling, everything in it to the last detail, with no exceptions. What Claude decides in building it is in
   [[Mission 1 as Claude Builds It]], each call the owner's to change.
 - **The introduction is AAA grade**, and the way it is shown is used again for later story beats.
-- **The introduction may run longer than 8 lines** ([[Dialogue]]).
+- **The introduction may run longer than 8 lines** ([[Dialogue]]), **and Kerra tells it alone, line after line**,
+  past the rule's 2 lines in a row.
 - **Kerra's talk leads into the introduction**, so it makes sense where it starts; it never starts on its own. After
   her name, her own line sets it up, and the screen fades into it: every player sees it.
 - **The fades into the introduction and out of it are timed to it**: the screen fades in as it starts.

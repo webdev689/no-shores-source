@@ -20,7 +20,8 @@ import { fighterView } from '../rules/fighters.ts';
 import type { NodeLayout } from '../layout/layouts.ts';
 import { BREACH_HEARD } from './audio/ambience/breachHeard.ts';
 import { RunCounting } from './breachCounts.ts';
-import { type MarkedFoe, dashedRing, mooringMark, runMarks } from './breachMarks.ts';
+import { type MarkedFoe, breachGlass, dashedRing, mooringMark, runMarks } from './breachMarks.ts';
+import type { Marked } from '../combat/marksOver.ts';
 import type { HeardSound } from '../combat/worldSounds.ts';
 import { MomentWords, STATE_CUES, beatOf, heardOf, momentSounds, momentsHad } from './breachMoments.ts';
 import { mooringSounds, slabSounds, stingOf } from './breachMoments.ts';
@@ -33,6 +34,7 @@ import { gateBanner, gateLine, inSentence, runBanner, teachingWords, wonWords } 
 import type { Use } from './footGear.ts';
 import type { StandingAgain } from './footRevive.ts';
 import type { NodeInfo } from './worldData.ts';
+import { reaches } from './reach.ts';
 
 type Point = readonly [number, number, number];
 
@@ -500,6 +502,13 @@ export class BreachView {
     return props;
   }
 
+  /** The glass over what E does here (`breachGlass`); none outside a Breach. */
+  glass(): Marked[] {
+    const seen = this.plan ? this.word?.seen : null;
+    if (!this.plan || !seen) return [];
+    return breachGlass(this.plan, seen, seen.gate && this.openToMe(seen) ? this.gateSocket('gate') : null);
+  }
+
   /** What E does at the player's feet in a Breach before a fallen ally's revive: takes up the Lodestone while it lies
    *  counting down to the company's unwriting; null otherwise. */
   urgent(feet: Point, ask: (asked: GearAsk) => void): Use | null {
@@ -509,7 +518,7 @@ export class BreachView {
 
   private takes(seen: BreachSeen, feet: Point): boolean {
     const lies = seen.stone === STONE.plinth || seen.stone === STONE.lying;
-    return lies && flat(feet, seen.stoneAt) <= TAKE_REACH_M && Math.abs(feet[2] - seen.stoneAt[2]) <= 2;
+    return lies && flat(feet, seen.stoneAt) <= TAKE_REACH_M && reaches(feet, seen.stoneAt);
   }
 
   private take(ask: (asked: GearAsk) => void): Use {

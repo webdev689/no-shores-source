@@ -459,6 +459,8 @@ OneContext.prototype = StandContext.prototype as unknown as AudioContext;
  *  page says back. One context only: the page has one. */
 export function soundAway(send: Send): (reply: AudioReply) => void {
   link = new Link(send);
+  // A new link is a new page, its clock begun again: the context and the clock it showed are the new page's.
+  context = null;
   const away = link;
   Object.assign(globalThis, {
     AudioContext: OneContext,

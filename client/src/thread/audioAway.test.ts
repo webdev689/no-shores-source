@@ -173,6 +173,16 @@ test("the page's clock runs on in the worker while the page's audio runs, and ne
   assert.ok(audio.currentTime > first, 'it runs on between the times the page says it');
 });
 
+test("a page joined anew begins the worker's clock again, as its own clock does", async () => {
+  joined();
+  await settled();
+  await new Promise((done) => setTimeout(done, 40));
+  const before = new AudioContext().currentTime;
+  joined();
+  await settled();
+  assert.ok(new AudioContext().currentTime < before, "the new page's clock, not the one before it held still");
+});
+
 test('a sound decoded by the page is held there and its samples read in the worker', async () => {
   joined();
   await settled();

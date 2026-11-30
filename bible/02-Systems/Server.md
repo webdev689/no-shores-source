@@ -3,6 +3,8 @@ type: system
 status: live
 code:
   - crates/room/src/lib.rs#Room
+  - crates/room/src/horses.rs#Horse
+  - crates/room/src/riding.rs#ride
   - crates/room/src/floor.rs#Floor
   - crates/room/src/dungeon_room.rs#dungeon
   - crates/room/src/finds.rs#keep_finds
@@ -121,16 +123,38 @@ on Cloudflare.
   buttons ([[Combat]]), with what the player's hands hold and the room tick their screen last showed. It steps that
   player's fighter once by combat's player tick, on the room's ground, among the fighters as that screen showed them,
   exactly as the browser that predicted it did, so a prediction can only differ where the server knows more
-  ([[Clients Predict With the Shared Rules]]). What the hands hold is taken up only at rest, never in the middle of a
-  swing, a guard, a draw or a reload.
+  ([[Clients Predict With the Shared Rules]]). What the hands hold is taken up only at rest, never in a guard, a draw,
+  a reload or a swing's wind-up, and a swap cuts a swing's follow-through to rest ([[Combat]], "The swap").
 - **A boss's ring** ([[Boss Rings]]): while one stands round a world boss's fight, the node's ground carries it, so
   bodies, looks and shots meet it; each snapshot on land sends it (`boss_ring`: its middle and radius).
 - **Riding:** a player rides wherever they walk, in a node's room, a dungeon, a run or on an island, on the room's
   word: it takes a page's mounted input only from a character with a horse worn in the Mount slot (`may_ride`,
-  [[Horses Are Items Worn in a Mount Slot]]); on a deck, the ship's own or one boarded, the
-  room walks every body on foot (`riding.rs`). A player on foot shows others no horse: a horse move their page sends
-  is relayed as the body's own, walking while it moves, else standing. Nothing is fought from the saddle, as the page
-  asks nothing there: a mounted input's swing, guard, shot and aim are dropped, and its cast refused.
+  [[Horses Are Items Worn in a Mount Slot]]), and only onto their own horse ("Horses" below); on a deck, the ship's own
+  or one boarded, the room walks every body on foot (`riding.rs`). A player on foot shows others no horse: a horse move
+  their page sends is relayed as the body's own, walking while it moves, else standing. Nothing is fought from the
+  saddle, as the page asks nothing there: a mounted input's swing, guard, shot and aim are dropped, and its cast
+  refused.
+- **Horses** (`horses.rs`; [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]): the
+  room keeps each player's horse. A player's first input once their character is given back says whether they came
+  riding; one who came on foot has theirs away. A rider who gets down leaves it standing 0.9 m to their right on the
+  ground there where it stands clear, else on the ground under them, facing as they faced, seen by everyone in the room,
+  and a page's ride is let through only from within 4 m of it, 2 m up or down. A whistle (ask 102, heard at once and
+  answered with no word) begins for one on foot with a horse to ride, standing still on the ground, alive, doing nothing
+  of the fight's and casting nothing, whose horse is not already coming; moving, leaving the ground, any action of the
+  fight's, a cast or a fall stops it, and while it lasts the room shows them in `whistle`, its four frames over its
+  120 ticks, and never a page's whistle otherwise. At its end the horse gallops from where it stands, when that is
+  within 40 m on a clear way; else from 40 m behind the bearing the player last looked along, then 30, 20 and 12 m,
+  trying behind and then 30, 60 and 90 degrees to either side, never ahead, each on the player's own level first and
+  then on higher ground there; else it stands called at their side at once. A way is clear tried at every stride of the
+  gallop (0.2 m), as it runs it: no wall across it, room for the horse's 1.6 m there among the blocks, no rise or drop
+  steeper than a body walks, ground over the sea on land and an island, and inside the section where the room has one,
+  the way ending within 2 m of the player's level, so a horse on the ground under a bridge or another floor is not
+  called that way. It gallops straight at the gallop's 12 m/s toward the player as they now stand, its feet on the
+  ground under it, and stands at their side 1.4 m off, called, waiting 180 ticks for the page to mount them (or
+  uncalled, where it reached them off their level); a stride whose way is blocked, or a run of 600 ticks, leaves it
+  standing where it got to. A horse taken off is away. A snapshot on land sends every horse standing or galloping as any
+  changes (`horses`: whose, its feet, its facing, whether it gallops and whether it waits called); left out on a
+  snapshot built on a base, they stand as the base's, and a snapshot with none where its base had some is sent whole.
 - **Foes:** on a course, a player may ask for a foe by its type and rank, at a level and with a shield (the
   [[Test Ground]]'s panel), one with each input; the room stands it 5 m along the player's aim, which follows their
   look, on its navmesh, facing them, and holds at most twelve. A foe of level 0 has none and fights by combat's own
@@ -209,7 +233,7 @@ on Cloudflare.
   arrow's or a bolt's by the Attack and perks it was loosed with), a foe's on a player by the player's Defense and
   their levels. A foe's kill pays every player whose blow landed on it in its last ten seconds and could harm it, each
   their own XP and Aurem and perhaps a Vestige, which lies where the foe fell for them alone for two minutes and is
-  picked up by walking within 1.5 m.
+  picked up by walking within 1.5 m, on its level with nothing solid between ([[Gear]], "What a player reaches").
 - **Counts:** the room counts each foe felled for each player its kill pays, each node gathered, and each dungeon
   cleared for each kept player in it as its cache opens, once a day for each account, toward their bounties and side
   quests, on the island its node's file or its dungeon names ([[Activities]], "Bounties").
@@ -222,22 +246,23 @@ on Cloudflare.
   the Tailor's, a horse or barding at the Tack's, a faction's asks and its Art's at that faction's counter, and Shape's
   at his place of the week while he is there ([[Factions]], [[Gear]]); the Test Ground's course serves them all within
   4 m of its stall. A resource node is gathered by a player alive and on foot within
-  2.5 m of it who holds E two seconds: the gather ask begins it, and the room gathers it two seconds on unless they
-  were hurt (from their health the tick before), fell, mounted or filled its resource; or they let go (the stop-gather
-  ask) or stirred 0.3 m before its last quarter second, which the room, counting from its answer while the page counts
-  from the press, gathers all the same. A stop-gather ask is heard at once, past the queue, and lets go of every gather
-  asked before it. Starting and keeping a gather share one check (`gather_refused`). It is then
+  2.5 m of it, reaching it ([[Gear]], "What a player reaches"), who holds E two seconds: the gather ask begins it, and
+  the room gathers it two seconds on unless they were hurt (from their health the tick before), fell, mounted or filled
+  its resource; or they let go (the stop-gather ask) or stirred 0.3 m before its last quarter second, which the room,
+  counting from its answer while the page counts from the press, gathers all the same. A stop-gather ask is heard at
+  once, past the queue, and lets go of every gather asked before it. Starting and keeping a gather share one check
+  (`gather_refused`), and each asks the reach too, the keeping its line alone each tick. It is then
   spent for them until it returns; a kept character's is spent for its account, however often its player
   rejoins. One whose resource the player holds the most of is left standing, and a body dead past the edge gathers
   nothing. A chest or a container to search (`finds.rs`, below) is opened the same way by the open-find ask (81, its
   number in `item`): held a second for a chest within 2.5 m of its middle, a second and a half for a container within
-  1.5 m of its sides, both within 2 m of its foot up or down, alive and on foot; the stop-gather ask lets go of it as of
-  a gather, and drops a held open-find ask too. A room answers one player's asks five times a second at most, in the
-  order asked, holding four for their turn and letting go of any past those; and sends their gear five times a second at
-  most, so each answer reaches them before the next is made and a page that asks without end cannot flood its socket or
-  slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at once, and before the
-  snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room hands out gear to
-  try the loop with.
+  1.5 m of its sides, both reached as [[Gear]] says ("What a player reaches"), alive and on foot; the stop-gather ask
+  lets go of it as of a gather, and drops a held open-find ask too. A room answers one player's asks five times a second
+  at most, in the order asked, holding four for their turn and letting go of any past those; and sends their gear five
+  times a second at most, so each answer reaches them before the next is made and a page that asks without end cannot
+  flood its socket or slow the room. A change to how they fight (their trim, or the arms their gear allows) is sent at
+  once, and before the snapshot, so their browser predicts them by it from that snapshot on. Only the Test Ground's room
+  hands out gear to try the loop with.
 - **The dead** lie where they fell until an ally revives them or they respawn, as [[Revives]] says, a Breach's by its
   own times ([[Breaches]]). A dead foe is gone after ten seconds.
 - **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (a patrol's by its number, an Elite Dungeon
@@ -642,7 +667,7 @@ seeing the last one that did. A browser takes
 another player's dress only when it has a dress's shape, and their move only where the forge draws it for that
 figure; otherwise it shows the move their body is in.
 
-| Gear | The room, to one player alone, whenever theirs changes | Their XP, level, Prestige and Defense; their Aurem, fragments, Essence, Fruit of Dagon and each island's resource; every item they hold (its number, kind, rarity, level, name, island resource, XP and most, nodes bought and chosen, where it is, its Attack, Defense and Prestige, each column of its nodes with its traits, the XP that unlocks it and its cost, so the browser draws them without the rules, a weapon's element, and a ware's price); in a social space the day's wares; their Vestiges, and the drops lying for them (a Vestige, an Ammo box or an Ammo crate, where it lies, where it was thrown from and the ticks it still flies); the resource nodes they have spent; on a sea island, the wrecks they have scavenged there (`scavenged`); whether they stand where a Vestige opens (the Mage's counter, or the stall); the answer to their last ask; their fighter's trim, which their browser puts back on the fighter a snapshot gives before it predicts them; the arms their gear lets them take up, which their browser predicts them with, bare hands for any other; how far they are to their next level and their next Fruit of Dagon; the emblems they keep, the one they wear, and in a social space the Tailor's of the day; the titles they have earned (by their place in `content/gear/triumphs.json`), the one they wear (its place plus one, 0 none), each triumph's progress in the file's order, and the Compendium's record (`collected`, [[Titles]]); the Art they wear, each Art's Core, and how far their Anima and each Tenet have charged; and the Ranged loadout's ammunition (the shots left and the capacity of the one worn, the share of a full capacity kept), the Ammo crates carried and, in a social space, the Weaponsmith's price for one; where they stand with the factions (the pledge, each faction's reputation and packages waiting) and each Art's level, XP and fragments owned; the cosmetics they keep and wear and, in a social space, those the Tailor and the Tack sell that day; their Shapes, and while Shape is in their social space his place and wares; in a social space every faction's wares ([[Factions]]); the clock's day the room's word is of (each beginning at 09:00 UTC), which a smith's ware and a bounty's ask are asked by; in a patrol or an Elite Dungeon's node, its dungeons' entrances, each where it stands, the ground's height there, its model's yaw and which model it is; whether they have finished the prologue; their day's and week's record as kept (the day it is for and the tiers of the dungeon of the day cleared then, the week it is for, the week's two cleared and the Abyss boon), sent raw for the page to judge against its own day and week; and the day's bounties on the board as they stand for them, the town's eight (its six, then the passages' two at places 15 and 16), then the pledged faction's three, then any other faction's held that day (each one's words, target, count, whether held and whether turned in, none held from another day), each one's pool (on land, at sea, in dungeons or in the passages), name, tier, place on the board and the faction that posts it, and what a first tier's pays them at their level; and their ship's part (`GearShip`, [[Ship Power]]), with the ships they keep (each one's hull, name and dress), the hull sailed and every dress kept ([[Shipyard]]); and their dive in an island's passages with its haul and whether it is homeward, the lamps lit this week on each island and its day's lamp, and their Atheric bounties ([[Passages]]) |
+| Gear | The room, to one player alone, whenever theirs changes | Their XP, level, Prestige and Defense; their Aurem, fragments, Essence, Fruit of Dagon and each island's resource; every item they hold (its number, kind, rarity, level, name, island resource, XP and most, nodes bought and chosen, where it is, its Attack, Defense and Prestige, each column of its nodes with its traits, the XP that unlocks it and its cost, so the browser draws them without the rules, a weapon's element, and a ware's price); in a social space the day's wares; their Vestiges, and the drops lying for them (a Vestige or an Ammo box, where it lies, where it was thrown from and the ticks it still flies); the resource nodes they have spent; on a sea island, the wrecks they have scavenged there (`scavenged`); whether they stand where a Vestige opens (the Mage's counter, or the stall); the answer to their last ask; their fighter's trim, which their browser puts back on the fighter a snapshot gives before it predicts them; the arms their gear lets them take up, which their browser predicts them with, bare hands for any other; how far they are to their next level and their next Fruit of Dagon; the emblems they keep, the one they wear, and in a social space the Tailor's of the day; the titles they have earned (by their place in `content/gear/triumphs.json`), the one they wear (its place plus one, 0 none), each triumph's progress in the file's order, and the Compendium's record (`collected`, [[Titles]]); the Art they wear, each Art's Core, and how far their Anima and each Tenet have charged; and the Ranged loadout's ammunition (the shots left and the capacity of the one worn, the share of a full capacity kept) and the Ammo boxes they have taken in the room; where they stand with the factions (the pledge, each faction's reputation and packages waiting) and each Art's level, XP and fragments owned; the cosmetics they keep and wear and, in a social space, those the Tailor and the Tack sell that day; their Shapes, and while Shape is in their social space his place and wares; in a social space every faction's wares ([[Factions]]); the clock's day the room's word is of (each beginning at 09:00 UTC), which a smith's ware and a bounty's ask are asked by; in a patrol or an Elite Dungeon's node, its dungeons' entrances, each where it stands, the ground's height there, its model's yaw and which model it is; whether they have finished the prologue; their day's and week's record as kept (the day it is for and the tiers of the dungeon of the day cleared then, the week it is for, the week's two cleared and the Abyss boon), sent raw for the page to judge against its own day and week; and the day's bounties on the board as they stand for them, the town's eight (its six, then the passages' two at places 15 and 16), then the pledged faction's three, then any other faction's held that day (each one's words, target, count, whether held and whether turned in, none held from another day), each one's pool (on land, at sea, in dungeons or in the passages), name, tier, place on the board and the faction that posts it, and what a first tier's pays them at their level; and their ship's part (`GearShip`, [[Ship Power]]), with the ships they keep (each one's hull, name and dress), the hull sailed and every dress kept ([[Shipyard]]); and their dive in an island's passages with its haul and whether it is homeward, the lamps lit this week on each island and its day's lamp, and their Atheric bounties ([[Passages]]) |
 | Taken | The room's host, to one socket alone, every 30th message it takes from it | How many messages the room has taken from that socket, by which the page holds what it sends ("The host") |
 
 ## The host

@@ -95,9 +95,8 @@ const ALONG: Partial<GearState> = {
   stocks: [140, 96, 12, 4, 1],
   resources: [0, 22, 0, 5],
   cosmetics: [1, 4, 16, 17, 24],
-  crates: 2,
   ship: {
-    fleet: [{ hull: 0, name: [], named: false, dress: [0, 0, 0, 0] }],
+    fleet: [{ hull: 0, name: [], named: false, dress: [0, 0, 0, 0, 0] }],
     dresses: [2, 5],
     stocks: [30, 12, 8, 1],
   } as never,

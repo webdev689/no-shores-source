@@ -11,7 +11,7 @@ import { hullNumbers } from './shipyardPart.ts';
 const number = (id: string) => SHIP_DRESSES.findIndex((entry) => entry.id === id);
 
 /** The start dresses every ship is built in, by their numbers in the parts' order. */
-const BUILT = ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag'].map(number);
+const BUILT = ['bare_timber', 'unbanded', 'plain_canvas', 'overlook_flag', 'ships_iron'].map(number);
 
 const ship = (fields: Partial<GearShip> = {}): GearShip => ({
   xp: 0n,
@@ -135,7 +135,7 @@ test('a dress kept is clicked to lay it, one sold is held to buy, and the worn o
   const rows = dressRows(gear({}, { dresses: [...BUILT, number('harbour_blue')] }), 0);
   assert.deepEqual(
     rows.map((row) => row.part),
-    ['paint', 'stripe', 'canvas', 'flag'],
+    ['paint', 'stripe', 'canvas', 'flag', 'guns'],
   );
   const paint = new Map(rows[0]?.tiles.map((tile) => [tile.entry.id, tile]));
   assert.equal(paint.get('bare_timber')?.state, 'worn');
@@ -145,6 +145,11 @@ test('a dress kept is clicked to lay it, one sold is held to buy, and the worn o
   assert.equal(paint.get('lacquer_crimson')?.state, 'locked', 'from ship level 20');
   const flags = new Map(rows[3]?.tiles.map((tile) => [tile.entry.id, tile]));
   assert.equal(flags.get('storm_flag')?.state, 'faction');
+  const guns = new Map(rows[4]?.tiles.map((tile) => [tile.entry.id, tile]));
+  assert.equal(guns.get('ships_iron')?.state, 'worn', 'as built');
+  assert.deepEqual(guns.get('bronze')?.ask, { kind: 88, item: number('bronze') });
+  assert.equal(guns.get('brass')?.state, 'buy', 'from ship level 5');
+  assert.equal(guns.get('gilt')?.state, 'locked', 'from ship level 20');
   assert.deepEqual(dressRows(gear(), 3), [], 'a ship not kept has no dress to lay');
   const page = drawn(gear({}, { dresses: [...BUILT, number('harbour_blue')] }), (context) =>
     harbourPage(context, BUILDS, ['paint', null], () => undefined),
@@ -155,7 +160,11 @@ test('a dress kept is clicked to lay it, one sold is held to buy, and the worn o
   assert.equal(page.asked.length, 1, 'one not kept is never laid with a click');
   page.hold(`dress-${number('tar_black')}`, 900);
   assert.deepEqual(page.asked.at(-1), { kind: 88, item: number('tar_black') });
-  assert.match(page.shows(), /HULL PAINT .*STRIPE .*CANVAS .*FLAG/);
+  assert.match(page.shows(), /HULL PAINT .*STRIPE .*CANVAS .*FLAG .*GUNS/);
+  // The guns' row stands below the test's screen, which the keeper's scrolling body reaches.
+  const kept = dressRows(gear({}, { dresses: [...BUILT, number('bronze')] }), 0)[4]?.tiles;
+  const bronze = kept?.find((tile) => tile.entry.id === 'bronze');
+  assert.deepEqual([bronze?.state, bronze?.ask], ['kept', { kind: 89, column: 0, item: number('bronze') }]);
 });
 
 test('a ship is named free the first time and for the yard’s price after, from words chosen on the page', () => {

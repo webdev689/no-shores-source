@@ -97,6 +97,8 @@ Replaced in part by [[The Balance and Economy Pass as Claude Shapes It]]: a fact
 | Shape | One of eight places on the plaza, by the week | Four Legendary and two Atheric pieces a week, named items at level 20, 7 Shapes for a Legendary and 15 for an Atheric |
 | The Postmaster | A counter of his own in Overlook's plaza (see "The mail") | The game's letters, each a lost Vestige or module, taken free |
 
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: the Weaponsmith sells no Ammo crate.
+
 The Harbourmaster keeps her alcove, and a chandler's stall stands last on the factions' side, for life; no other stall
 stands in the arcades.
 

@@ -1,31 +1,28 @@
 // The land map's table: one framed panel, as the sea's key is (mapKey.ts), headed by the land's name, guiding the
-// player through what is what: each glyph on the sheet beside what it is, each kind of line it draws, the player's
-// own arrow, and a bar of the ground's length at the map's zoom.
+// player through what is met there: each glyph on the sheet beside what it is, the passages' ways where the sheet names
+// them, the player's own arrow, and a bar of the ground's length at the map's zoom. The roads, walls and edges the
+// sheet draws are not keyed.
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_GROUPS, GLYPH_HALF, GLYPHS, type LandGlyph, paintGlyph } from './landGlyphs.ts';
 import type { LandSheet, MapMarks } from './landSheet.ts';
 import { FACE, INK, KEY_FONT, keyCorners, type KeyPlace } from './mapKey.ts';
 import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE } from './mapLetters.ts';
 
-/** A row of the table: a glyph, a line the sheet draws (a track, a footpath, a way inked or faint, what stands, what
- *  stands overhead, the area's edge), the loss's red on a place's levels, the player's arrow or another player's dot
- *  (a company's green, else blue), what it is, and the group it is keyed in, a column never breaking one. */
+/** A row of the table: a glyph, a way the sheet names (a track, a footpath, a way inked or faint), the loss's red on a
+ *  place's levels, the player's arrow or another player's dot (a company's green, else blue), what it is, and the
+ *  group it is keyed in, a column never breaking one. */
 export interface TableRow {
   readonly glyph: LandGlyph | Line | 'loss' | 'you' | 'company' | 'player';
   readonly word: string;
   readonly group: number;
 }
-type Line = 'track' | 'footpath' | 'inked' | 'faint' | 'standing' | 'low' | 'overhead' | 'edge';
+type Line = 'track' | 'footpath' | 'inked' | 'faint';
 
-/** The inks of the lines the sheet draws (landLetters.ts), and the table's sample of each: a track's casing and its
- *  way, a footpath, and what stands. */
+/** The inks of the ways the sheet draws (landLetters.ts), and the table's sample of a named one: a track's casing and
+ *  its way, a footpath, and the faint ways and the relief. */
 export const CASING = 'rgba(58, 40, 22, 0.6)';
 export const TRACK = 'rgb(226, 206, 164)';
 export const FOOTPATH = 'rgba(92, 70, 49, 0.6)';
-export const STANDING = 'rgba(58, 40, 22, 0.78)';
-/** What stands overhead, outlined, and the faint ways and the relief, as the sheet draws them (landLetters.ts). */
-export const OVERHEAD = 'rgba(58, 40, 22, 0.55)';
-export const LOW = 'rgba(58, 40, 22, 0.38)';
 export const FAINT = 'rgba(92, 70, 49, 0.28)';
 
 const PANEL = 'rgba(238, 222, 190, 0.94)';
@@ -37,15 +34,11 @@ const ROWS_A_COLUMN = 7;
 /** The lengths the bar may stand for, metres. */
 const BAR_LENGTHS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
 
-/** Each line's word where a path says none: a track and a footpath keyed, a faint or inked way only by its word. */
-const LINE_WORDS: Readonly<Partial<Record<Line, string>>> = { track: 'Track', footpath: 'Path' };
-
 /** The table's rows, group by group: each glyph the sheet holds, once, in `GLYPHS`' order, with what its first mark is
- *  called; the loss's red where a place is lettered in it; each kind of line it draws, a path by its word; then the
- *  player's arrow and the other players. */
+ *  called; the loss's red where a place is lettered in it; each way the sheet names (the passages' web names its
+ *  ways), by its word; then the player's arrow and the other players. A way with no word of its own is not keyed. */
 export function tableRows(
-  sheet: Pick<LandSheet, 'marks'> &
-    Partial<Pick<LandSheet, 'paths' | 'standing' | 'low' | 'overhead' | 'ring' | 'places'>>,
+  sheet: Pick<LandSheet, 'marks'> & Partial<Pick<LandSheet, 'paths' | 'places'>>,
   others: MapMarks['others'] = [],
 ): TableRow[] {
   const groupOf = (glyph: LandGlyph) => GLYPH_GROUPS.findIndex((group) => group.includes(glyph));
@@ -59,21 +52,10 @@ export function tableRows(
     : [];
   const style = (path: NonNullable<LandSheet['paths']>[number]): Line =>
     path.faint ? 'faint' : path.inked ? 'inked' : path.track ? 'track' : 'footpath';
-  const ways = (['track', 'footpath', 'inked', 'faint'] as const).flatMap((line) => {
-    const words = (sheet.paths ?? [])
-      .filter((path) => style(path) === line)
-      .map((path) => path.word ?? LINE_WORDS[line]);
+  const lines = (['track', 'footpath', 'inked', 'faint'] as const).flatMap((line) => {
+    const words = (sheet.paths ?? []).filter((path) => style(path) === line).map((path) => path.word);
     return [...new Set(words)].flatMap((word): TableRow[] => (word ? [{ glyph: line, word, group: linesGroup }] : []));
   });
-  const lines: TableRow[] = [
-    ...ways,
-    ...(sheet.standing?.length ? [{ glyph: 'standing' as const, word: 'Walls and buildings', group: linesGroup }] : []),
-    ...(sheet.low?.length ? [{ glyph: 'low' as const, word: 'Low walls and benches', group: linesGroup }] : []),
-    ...(sheet.overhead?.length
-      ? [{ glyph: 'overhead' as const, word: 'Roof or arch overhead', group: linesGroup }]
-      : []),
-    ...((sheet.ring?.length ?? 0) > 2 ? [{ glyph: 'edge' as const, word: 'Edge of the area', group: linesGroup }] : []),
-  ];
   const dots: TableRow[] = [
     ...(others.some((other) => other.company) ? [{ glyph: 'company' as const, word: 'Your company' }] : []),
     ...(others.some((other) => !other.company) ? [{ glyph: 'player' as const, word: 'Other players' }] : []),
@@ -220,19 +202,10 @@ export function paintTable(
   painter.restore();
 }
 
-const LINES: ReadonlySet<string> = new Set([
-  'track',
-  'footpath',
-  'inked',
-  'faint',
-  'standing',
-  'low',
-  'overhead',
-  'edge',
-]);
+const LINES: ReadonlySet<string> = new Set(['track', 'footpath', 'inked', 'faint']);
 const isLine = (glyph: TableRow['glyph']): glyph is Line => LINES.has(glyph);
 
-/** A sample of a line the sheet draws, a glyph's width across its middle, as the sheet draws it. */
+/** A sample of a way the sheet draws, a glyph's width across its middle, as the sheet draws it. */
 function paintLine(painter: Painter, line: Line): void {
   const stroke = (ink: string, width: number, dash: readonly number[] = []) => {
     painter.setLineDash([...dash]);
@@ -249,18 +222,7 @@ function paintLine(painter: Painter, line: Line): void {
     stroke(TRACK, 4);
   } else if (line === 'footpath') stroke(FOOTPATH, 2.4, [3, 2]);
   else if (line === 'inked') stroke(LIGHT_INK, 1.4);
-  else if (line === 'faint') stroke(FAINT, 1);
-  else if (line === 'edge') stroke(LIGHT_INK, 1, [4, 3]);
-  else if (line === 'overhead') {
-    painter.setLineDash([2.5, 2]);
-    painter.strokeStyle = OVERHEAD;
-    painter.lineWidth = 0.8;
-    painter.strokeRect(-GLYPH_HALF + 1, -4, 2 * GLYPH_HALF - 2, 8);
-    painter.setLineDash([]);
-  } else {
-    painter.fillStyle = line === 'low' ? LOW : STANDING;
-    painter.fillRect(-GLYPH_HALF, line === 'low' ? -1.5 : -2, 2 * GLYPH_HALF, line === 'low' ? 3 : 4);
-  }
+  else stroke(FAINT, 1);
 }
 
 /** The bar from `x`, its middle at `y`: a rule in two halves, filled and open, its length in metres after it. */

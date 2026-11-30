@@ -340,10 +340,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const more = {
       after: hands,
       hulls: [...moored.hulls, ...fleet.hulls].slice(0, HULLS),
-      carried,
+      ...{ carried, bare, blocks: here.boxes },
       drain: drain.share,
       dark: shown.dark,
-      bare,
     };
     const ships = [...moored.ships, ...fleet.ships];
     // Each material node as the forge draws it, standing while the room stands it for the player, or gathered.

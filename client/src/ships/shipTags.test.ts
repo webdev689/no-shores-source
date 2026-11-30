@@ -221,3 +221,23 @@ test('each hull flies its flag from the mast a boarder cuts it at: the mast of i
     assert.equal(flown, sailMast[highest], `${name}: its flag's masthead over the mast its colours are cut at`);
   }
 });
+
+test("the Frigate's lower ports' panes are set in its side, so a guns' finish passes them; every gun keeps it", async () => {
+  const iron = SHIP_PARTS.indexOf('iron');
+  for (const [hull, name] of HULL_NAMES.entries()) {
+    const mesh = await published(hull);
+    const tagged = verticesOf(tagShip(mesh, hullSails(hull)).vertices, mesh.vertexCount);
+    const ironwork = tagged.filter((vertex) => vertex.part === iron);
+    const setIn = ironwork.filter((vertex) => vertex.shell);
+    assert.ok(ironwork.length > setIn.length + 100, `${name}: its guns and fittings keep the finish`);
+    assert.ok(
+      setIn.every((vertex) => vertex.outward),
+      `${name}: each set-in pane looks out of its side`,
+    );
+    // Only the Frigate has a lower gun deck, its ports five a side.
+    if (name !== 'frigate') assert.equal(setIn.length, 0, `${name}: none of its iron is set in its side`);
+    else
+      for (const side of [1, -1])
+        assert.equal(setIn.filter(({ point }) => Math.sign(point[1]) === side).length, 20, 'five panes a side');
+  }
+});

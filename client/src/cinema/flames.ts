@@ -12,6 +12,8 @@ import {
   fireGlows,
   fireParts,
   type Point,
+  smokeClearM,
+  type Stops,
   type Wind,
 } from './flameParts.ts';
 
@@ -55,19 +57,35 @@ interface Packed {
   readonly glows: Float64Array;
 }
 const packedOf = new WeakMap<Fire, Packed>();
+/** Each fire's smoke's room downwind, as last measured against its place's solids, in the wind it was measured in. */
+const clearedOf = new WeakMap<Fire, { readonly wind: Wind; readonly stops: Stops; readonly clearM: number }>();
+/** A change of the wind under this, m/s either way, leaves a fire's room downwind as it was measured. */
+const WIND_STEADY = 0.5;
+
+/** How far `fire`'s smoke may drift in `wind` before it meets one of `stops`: measured again only as the wind or the
+ *  place's solids change. */
+function clearOf(fire: Fire, wind: Wind, stops: Stops): number {
+  const known = clearedOf.get(fire);
+  const steady =
+    known && Math.abs(known.wind[0] - wind[0]) < WIND_STEADY && Math.abs(known.wind[1] - wind[1]) < WIND_STEADY;
+  if (known?.stops === stops && steady) return known.clearM;
+  const clearM = smokeClearM(fire, wind, stops);
+  clearedOf.set(fire, { wind, stops, clearM });
+  return clearM;
+}
 
 /** The fire's packed parts at `time`, worked out again only when its frame turns or it comes near or goes `far`; a
  *  change in the wind is taken up then. Far, it is its glows alone. Its tongues go after its smoke, the core one last,
  *  so the brightest flame stands over the rest. Each part carries its kind and a noise seed of its own from the
  *  fire's, so its licks and edges never hang on its slot. */
-function packedFire(fire: Fire, time: number, wind: Wind, far: boolean): Packed {
+function packedFire(fire: Fire, time: number, wind: Wind, far: boolean, stops: Stops | null): Packed {
   const frame = fireFrame(fire, time);
   const known = packedOf.get(fire);
   if (known?.frame === frame && known.far === far) return known;
   if (far) return farPacked(fire, time, frame, known);
   const parts = far
     ? { smoke: [], wisps: [], tongues: [], embers: [], held: 0, glows: fireGlows(fire, time) }
-    : fireParts(fire, time, wind);
+    : fireParts(fire, time, wind, stops ? clearOf(fire, wind, stops) : Infinity);
   const shown: number[] = [];
   const glows: number[] = [];
   let part = 0;
@@ -126,20 +144,22 @@ function farPacked(fire: Fire, time: number, frame: number, known: Packed | unde
 const NOTHING = new Float64Array(0);
 
 /** The fires' parts at `time`, each as `PART_FLOATS` floats measured from `eye`, into `into` from its start: every
- *  fire's smoke, wisps, flames and embers, then every glow, a fire past where its tongues read its glow alone. Gives
- *  how many of each were written; past the buffer's room, parts are left out before any glow is. */
+ *  fire's smoke, wisps, flames and embers, then every glow, a fire past where its tongues read its glow alone; its
+ *  smoke held short of `stops`, the place's solids, where there are any. Gives how many of each were written; past
+ *  the buffer's room, parts are left out before any glow is. */
 export function packFires(
   fires: Iterable<Fire>,
   time: number,
   wind: Wind,
   eye: Point,
   into: Float32Array,
+  stops: Stops | null = null,
 ): { shown: number; glows: number } {
   const most = Math.floor(into.length / PART_FLOATS);
   const all: Packed[] = [];
   for (const fire of fires) {
     const away = Math.hypot(fire.at[0] - eye[0], fire.at[1] - eye[1], fire.at[2] - eye[2]);
-    if (away <= GLOW_READS_M * fire.sizeM) all.push(packedFire(fire, time, wind, farFire(fire, eye)));
+    if (away <= GLOW_READS_M * fire.sizeM) all.push(packedFire(fire, time, wind, farFire(fire, eye), stops));
   }
   const glows = Math.min(
     most,
@@ -165,6 +185,8 @@ export function packFires(
 export class Flames {
   /** The wind the smoke leans with, m/s east and south. */
   wind: Wind = [0, 0];
+  /** The solids of the place the fires burn in, which their smoke rises up the face of; none at sea. */
+  stops: Stops | null = null;
   private readonly device: GPUDevice;
   private readonly module: GPUShaderModule;
   private readonly overLayout: GPUBindGroupLayout;
@@ -292,7 +314,7 @@ export class Flames {
 
   /** Works out the fires' parts at `time`, measured from the eye of `shot`; they are drawn over the water. */
   drawInto(_pass: GPURenderPassEncoder, fromEye: Float32Array, shot: { readonly eye: Point }, time: number): void {
-    this.counts = packFires(this.fires.values(), time, this.wind, shot.eye, this.values);
+    this.counts = packFires(this.fires.values(), time, this.wind, shot.eye, this.values, this.stops);
     if (this.counts.shown + this.counts.glows === 0) return;
     const used = this.values.subarray(0, (this.counts.shown + this.counts.glows) * PART_FLOATS);
     this.instances ??= this.device.createBuffer({

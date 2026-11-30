@@ -131,7 +131,7 @@ export function installQaViews(
     };
     return true;
   };
-  // The own ship's hull, dress and emblem (`{ hull: 2, dress: [2, 17, 25, 37], emblem: 4 }`); null lets it go.
+  // The own ship's hull, dress and emblem (`{ hull: 2, dress: [2, 17, 25, 37, 45], emblem: 4 }`); null lets it go.
   const dressShip = (look: (typeof QA_SHIP)['look']) => ((QA_SHIP.look = look), true);
   // A boss's ring stood round a point (`[east, south, radius]`), drawn as the room's would be; null lets it go.
   const standRing = (ring: Ring | null) => ((QA_RING.ring = ring), true);

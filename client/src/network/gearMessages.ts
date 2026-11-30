@@ -31,9 +31,6 @@ export const ASKS = {
   buyEmblem: 14,
   /** Wears a title earned: its number plus one; 0 takes the worn one off. */
   wearTitle: 101,
-  /** An Ammo crate used, filling the Ranged loadout's ammunition; one bought at the Weaponsmith's counter. */
-  useCrate: 15,
-  buyCrate: 16,
   /** A module fed into another of its kind: the kept one in `item`, the fed one in `count`. */
   infuse: 17,
   /** The crew's: an officer of the day signed on (`column` the faction pledged to, `node` the offer), one stationed
@@ -58,9 +55,8 @@ export const ASKS = {
   grantStatus: 35,
   /** The Test Ground's grant of the Anima full and both Tenets ready. */
   grantArts: 36,
-  /** The Ranged loadout's ammunition set to `count` parts of `AMMO_FULL`; `count` Ammo crates more. */
+  /** The Ranged loadout's ammunition set to `count` parts of `AMMO_FULL`. */
   grantAmmo: 37,
-  grantCrates: 38,
   /** A loadout of `itemKind` worn: the one carried, or else a Normal one of the player's level handed out. */
   grantWorn: 39,
   /** An Art worn, by its number in `column`; a fragment set, the Art in `column`, the slot (0 to 2) in `slot` and
@@ -134,6 +130,8 @@ export const ASKS = {
    *  as a return to the ship is refused, and 100 for a zone the node has not). */
   fastTravel: 97,
   takePatrol: 98,
+  /** A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`). */
+  whistle: 102,
   /** The Harbourmaster's asks, the hull's number in `column`: a hull bought, a ship kept sailed, a dress bought by its
    *  number in `item`, a dress kept laid on a ship (`item` the dress), and a ship named (its words' places in `node`
    *  and `slot`, 255 for no first word; `count` 1 for a renaming at the shipyard's price, 0 for the first, free name).
@@ -223,7 +221,7 @@ export interface GearVestige {
 export const AMMO_FULL = 720;
 
 /** What lies on the ground, by the gear message's numbers. */
-export const DROPPED = { vestige: 0, ammoBox: 1, crate: 2, chest: 3, item: 4 } as const;
+export const DROPPED = { vestige: 0, ammoBox: 1, chest: 3, item: 4 } as const;
 
 /** A drop lying for the player: their number for it, a Vestige's or an item's rarity and slot, where it rests, what it
  *  is, where it was thrown from, the room's ticks it has still to fly, a chest's tier (1 won, 2 won with the bonus,
@@ -299,15 +297,15 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   /** What the Compendium counts found that no other list keeps: `item:<source>:<kind>` for a rolled piece from a place
    *  held at Magic or above, `named:<id>` for a named piece, `material:<name>` for a material once held. */
   readonly collected?: readonly string[];
+  /** The Ammo boxes they have walked over and taken in this room: a rise plays the ammo pickup. */
+  readonly boxesTaken?: number;
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
-  /** The shots left in the Ranged loadout worn and its capacity (0 with none worn), the share of a full capacity kept
-   *  (0 to 1), the Ammo crates carried, and in a social space the Weaponsmith's price for one (0 elsewhere). */
+  /** The shots left in the Ranged loadout worn and its capacity (0 with none worn), and the share of a full capacity
+   *  kept (0 to 1). */
   readonly ammo?: number;
   readonly ammoMost?: number;
   readonly ammoShare?: number;
-  readonly crates?: number;
-  readonly cratePrice?: number;
   /** The ship's own power and crew; none from a room that sends none. */
   readonly ship?: GearShip | null;
   /** Where they stand with the factions (content/gear/factions.json's order). */
@@ -514,12 +512,11 @@ export function gearOf(gear: Gear): GearState {
     ...(gear.title() > 0 ? { title: gear.title() - 1 } : {}),
     triumphs: Array.from(gear.triumphsArray() ?? []),
     collected: Array.from({ length: gear.collectedLength() }, (unused, index) => gear.collected(index)),
+    boxesTaken: gear.boxesTaken(),
     arts: artsOf(gear),
     ammo: gear.ammo(),
     ammoMost: gear.ammoMost(),
     ammoShare: gear.ammoShare(),
-    crates: gear.crates(),
-    cratePrice: gear.cratePrice(),
     ship: shipOf(gear.ship(), columnsOf),
     standing: {
       pledge: gear.pledge(),

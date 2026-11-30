@@ -142,6 +142,18 @@ fn a_path_s_length_counts_each_link_at_its_cost() {
 }
 
 #[test]
+fn a_walk_alone_reaches_ground_up_steps_but_never_a_top_only_a_link_reaches() {
+    let platform = block(2.0, -2.0, 6.0, 2.0, 2.0);
+    let stepped = [block(-8.0, -8.0, -6.0, -6.0, 0.25), block(-8.0, -6.0, -6.0, -4.0, 0.5)];
+    let navmesh = bake(&[&[platform][..], &stepped].concat());
+    let (ground, top, level) = ([-5.0, 0.0, 0.0], [4.0, 0.0, 2.0], [8.0, 6.0, 0.0]);
+    assert!(navmesh.path_length(ground, top).is_some(), "a link climbs the platform");
+    assert_eq!(navmesh.walk_length(ground, top), None, "but no walk does");
+    assert_eq!(navmesh.walk_length(ground, level), navmesh.path_length(ground, level), "open ground walks alike");
+    assert!(navmesh.walk_length(ground, [-7.0, -5.0, 0.5]).is_some(), "steps of a step's height are walked");
+}
+
+#[test]
 fn every_link_starts_square_to_a_side_and_costs_the_walk_of_its_crossing_time() {
     let navmesh = bake(&[block(2.0, -2.0, 6.0, 2.0, 2.0)]);
     let links: Vec<_> = navmesh.links().collect();

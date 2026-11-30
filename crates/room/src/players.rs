@@ -54,7 +54,7 @@ pub enum Refused {
 }
 
 /// What a player's figure shows, as their own browser draws it: the forge's move, its frame, and the way it faces.
-/// The room decides nothing about it; it passes it on with the fighter it goes with.
+/// The room passes it on with the fighter it goes with, deciding only a horse and a whistle (`riding.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Shown {
     pub anim: String,
@@ -182,9 +182,11 @@ pub struct Player {
     /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them: on a
     /// patrol until it returns (`patrol::RETURN_MINUTES`), on a sea island this landing.
     pub spent: Vec<(u8, u64)>,
-    /// The node they are gathering, E held, if they are, and whether their last input rode a horse.
+    /// The node they are gathering, E held, if they are; whether their last input rode a horse; and where their horse
+    /// is and their whistle for it (`horses.rs`).
     pub gathering: Option<crate::asks::Gathering>,
     pub mounted: bool,
+    pub steed: crate::horses::Steed,
     /// The account that keeps their character, if one does: what they gathered follows it across a rejoin.
     pub owner: Option<String>,
     /// What their worn gear trims of the fight's numbers with the loadout drawn; and with each drawn, Melee then
@@ -258,6 +260,7 @@ impl Player {
             spent: Vec::new(),
             gathering: None,
             mounted: false,
+            steed: crate::horses::Steed::default(),
             owner: None,
             trim: combat::Trim::PLAIN,
             trims: [combat::Trim::PLAIN; 2],
@@ -370,13 +373,10 @@ impl Room {
 
     /// The dresses that changed since this was last asked, to send to everyone once.
     pub fn take_dress_changes(&mut self) -> Vec<(PlayerId, String)> {
-        let changed = self.players.iter_mut().filter(|(_, found)| found.dress_changed);
-        changed
-            .map(|(&player, found)| {
-                found.dress_changed = false;
-                (player, found.dress.clone())
-            })
-            .collect()
+        let take = |(&player, found): (&PlayerId, &mut Player)| {
+            std::mem::take(&mut found.dress_changed).then(|| (player, found.dress.clone()))
+        };
+        self.players.iter_mut().filter_map(take).collect()
     }
 
     /// Whether a player's gear changed since it was last sent and is due to be sent to them alone: at most every

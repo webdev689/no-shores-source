@@ -172,7 +172,7 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
             "order",
         ),
         (
-            r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 45, "at": 50 }], "text": "t" }"#,
+            r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 45, "at": 36 }], "text": "t" }"#,
             "points",
         ),
         (r#"{ "kind": "race", "node": "n", "checkpoints": ["a"], "seconds": 60, "text": "t" }"#, "checkpoints"),
@@ -204,8 +204,12 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
         let problem = goal(text).expect(text).problem();
         assert!(problem.as_deref().is_some_and(|said| said.contains(field)), "{text}: {problem:?}");
     }
-    let fine = r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 45, "at": 49 }], "text": "t" }"#;
-    assert_eq!(goal(fine).expect(fine).problem(), None, "a point within its place's square, in any order");
+    let fine = r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 45, "at": 35 }], "text": "t" }"#;
+    assert_eq!(
+        goal(fine).expect(fine).problem(),
+        None,
+        "a point within its place's square however turned, in any order"
+    );
     let horde = r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[["Runner", "Minor"]]], "horde": true, "text": "t" }"#;
     assert_eq!(goal(horde).expect(horde).problem(), None, "a horde has no ward");
 }

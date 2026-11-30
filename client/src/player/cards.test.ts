@@ -409,3 +409,28 @@ test('a dress draws a move whole only where every layer it wears at rest is draw
   const sheathing = new Cards(maker, store, sheathLooks, skins, { palette: [], clothing: {}, armour: {} });
   assert.equal(sheathing.drawsWhole(sheathed, 'quaff'), true, 'a sheath the move draws');
 });
+
+test('a horse drawn alone is a frame of its own, never the rider’s with the horse under them', () => {
+  const idle = { cell: [1, 2], frames: 1, root: [0, 1] } as const;
+  const riding: ForgeLooks = { bodies: { male: { anims: { horseidle: idle }, layers: { body: ['horseidle'] } } } };
+  const keys: string[] = [];
+  const recording: Composer = {
+    offPage: true,
+    compose: (key: string) => (keys.push(key), new Promise(() => undefined)),
+    hurry: () => undefined,
+    prefetch: () => undefined,
+  };
+  const colours = { skins: { bodies: {} }, hair: { bodies: {} } };
+  const forge = new Cards(
+    maker,
+    store,
+    riding,
+    colours,
+    { palette: [], clothing: {}, armour: {} },
+    undefined,
+    recording,
+  );
+  forge.card(1, bare, 'horseidle', 0, 0);
+  forge.card(2, bare, 'horseidle', 0, 0, false, 0, undefined, ['horse']);
+  assert.equal(new Set(keys).size, 2, `each composed as itself: ${keys.join(' | ')}`);
+});

@@ -304,14 +304,26 @@ impl NavMesh {
     /// across; none where `find_path` finds no path.
     #[must_use]
     pub fn path_length(&self, from: [f64; 3], to: [f64; 3]) -> Option<f64> {
+        self.measured(from, to, true)
+    }
+
+    /// How far a walk alone goes from `from` to `to`, over the polys' own steps and across no link: no climb, vault,
+    /// mantle or drop. None where no such walk joins them, as for ground up a bank, over a roof or atop a wall.
+    #[must_use]
+    pub fn walk_length(&self, from: [f64; 3], to: [f64; 3]) -> Option<f64> {
+        self.measured(from, to, false)
+    }
+
+    /// `path_length`, over links where `links` holds, else `walk_length`.
+    fn measured(&self, from: [f64; 3], to: [f64; 3], links: bool) -> Option<f64> {
         let (_, part) = self.holding(from, to)?;
         if !core::ptr::eq(part, self) {
-            return part.path_length(from, to);
+            return part.measured(from, to, links);
         }
         if self.mesh.polys.is_empty() {
             return None;
         }
-        let corridor = self.search(self.locate(from)?, self.locate(to)?, None)?;
+        let corridor = self.search(self.locate(from)?, self.locate(to)?, None, links)?;
         let points = self.walk(&corridor, from, to)?;
         Some(self.length_of(&corridor, &points))
     }
@@ -368,13 +380,14 @@ impl NavMesh {
         if self.mesh.polys.is_empty() {
             return None;
         }
-        let corridor = self.search(self.locate(from)?, self.locate(to)?, ignore)?;
+        let corridor = self.search(self.locate(from)?, self.locate(to)?, ignore, true)?;
         self.walk(&corridor, from, to)
     }
 
     /// The A* corridor between two polys. A start inside an obstacle walks out through it. A goal reachable only
-    /// through obstacles is still reached through them: obstacles steer a path, they never sever it.
-    fn search(&self, start: usize, goal: usize, ignore: Option<ObstacleId>) -> Option<Vec<usize>> {
+    /// through obstacles is still reached through them: obstacles steer a path, they never sever it. Without `links`,
+    /// only a walk over the polys' own steps.
+    fn search(&self, start: usize, goal: usize, ignore: Option<ObstacleId>, links: bool) -> Option<Vec<usize>> {
         let has_obstacles = !self.obstacles.is_empty();
         let waive = match ignore {
             Some(id) => Waive::One(id),
@@ -382,9 +395,9 @@ impl NavMesh {
             None => Waive::None,
         };
         let mut search = self.search.borrow();
-        let corridor = path::corridor(&self.mesh, &self.obstacles, &mut search, (start, goal), waive);
+        let corridor = path::corridor(&self.mesh, &self.obstacles, &mut search, (start, goal), (waive, links));
         if corridor.is_none() && has_obstacles && ignore.is_none() {
-            return path::corridor(&self.mesh, &self.obstacles, &mut search, (start, goal), Waive::All);
+            return path::corridor(&self.mesh, &self.obstacles, &mut search, (start, goal), (Waive::All, links));
         }
         corridor
     }
@@ -451,7 +464,7 @@ impl NavMesh {
             let length = self.length_of(corridor, &points);
             return Some((points, length));
         }
-        let corridor = self.search(start, goal, None)?;
+        let corridor = self.search(start, goal, None, true)?;
         let walked = self.walk(&corridor, from, to).map(|points| {
             let length = self.length_of(&corridor, &points);
             (points, length)

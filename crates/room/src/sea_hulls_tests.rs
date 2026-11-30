@@ -92,7 +92,8 @@ fn others_see_a_ship_in_its_hull_its_dress_its_name_and_its_players_emblem() {
     let mut character = sailing(HullKind::Brig);
     let brig = character.fleet.ships.iter_mut().find(|ship| ship.hull == HullKind::Brig.number()).expect("kept");
     brig.dress.canvas = "red_ochre".to_owned();
-    character.fleet.dress.push("red_ochre".to_owned());
+    brig.dress.guns = "bronze".to_owned();
+    character.fleet.dress.extend(["red_ochre".to_owned(), "bronze".to_owned()]);
     brig.name = [String::new(), "Gull".to_owned()];
     character.emblems.push("veiled".to_owned());
     character.emblem = "veiled".to_owned();
@@ -103,6 +104,7 @@ fn others_see_a_ship_in_its_hull_its_dress_its_name_and_its_players_emblem() {
     let look = sea.look(player).expect("at sea");
     assert_eq!(look.hull, HullKind::Brig.number());
     assert_eq!(look.dress[2], dress_number("red_ochre").expect("a dress"));
+    assert_eq!(look.dress[4], dress_number("bronze").expect("a dress"), "its guns' finish");
     assert_eq!(look.name[0], gear::ship::fleet::NO_WORD);
     assert_eq!(look.emblem, gear::emblems::number_of("veiled").expect("an emblem"));
     let unkept = sea.join();

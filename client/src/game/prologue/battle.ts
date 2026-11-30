@@ -246,7 +246,7 @@ export class Battle implements Beat {
     hud.strip(stripOf(fight.aiming ? 'aim' : 'fight'));
     hud.sight(fight.aiming && !shown.over, fight.aimLine);
     hud.seaFight(shown.over ? null : shown.display);
-    hud.tasks.show(seaFightQuest(QUEST, shown.readout.left, shown.readout.men));
+    hud.tasks.show(seaFightQuest(QUEST, shown.readout));
     hud.toast(...shown.readout.said);
     const { eye, yaw, pitch, fov } = shown.shot;
     hud.shipBars(shown.bars, poseOf({ eye: [...eye], forward: forwardOf(yaw, -pitch) }, fov));

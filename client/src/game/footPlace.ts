@@ -8,6 +8,7 @@ import type { Entrances, Trips } from './footTrips.ts';
 import type { GearAsk, GearState } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { FoeAsk, Reviving, SeenShip } from '../network/messages.ts';
+import type { SeenHorse } from '../network/horseMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { Cards } from '../player/cards.ts';
 import { newPlayer } from '../player/player.ts';
@@ -21,6 +22,7 @@ import type { Speak } from './footGear.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import type { EventProp } from '../city/eventProps.ts';
 import type { HudFrame } from '../combat/hud.ts';
+import type { Marked } from '../combat/marksOver.ts';
 import type { CardAt } from '../player/cards.ts';
 import type { Shot } from './camera.ts';
 import type { Use } from './footGear.ts';
@@ -185,6 +187,8 @@ export interface Held {
    *  off their routes, as it last said. */
   ships: readonly SeenShip[];
   taken: ReadonlySet<number>;
+  /** Every horse standing or galloping, as the room last said (`footHorses.ts`). */
+  horses: readonly SeenHorse[];
 }
 
 /** What a join into a node's room asks of it besides: to stand before an entrance's door, coming out of its dungeon,
@@ -198,8 +202,12 @@ export const joinAsk = (asked?: AtEntrance | 'relog', across?: string, landedAt?
   return landedAt === undefined ? '' : `?landing=${landedAt}`;
 };
 
-/** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear. */
-export type Uses = (x: number, y: number, ask: (asked: GearAsk) => void) => Use | null;
+/** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear, and the
+ *  height of their feet where it is said; and the marks over what it may do, on `floor`'s ground
+ *  (`overheadMarks.ts`). */
+export type Uses = ((x: number, y: number, ask: (asked: GearAsk) => void, feet?: number) => Use | null) & {
+  readonly marks?: (floor: (x: number, y: number) => number) => readonly Marked[];
+};
 
 /** What the fight's display is drawn from on foot, but the camera, the canvas and a lost room (the game's own line
  *  tells of that). */

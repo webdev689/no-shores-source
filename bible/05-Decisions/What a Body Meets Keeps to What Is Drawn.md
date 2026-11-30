@@ -30,6 +30,6 @@ status: in force
 | A shaped solid | A column, a dome, a pyramid and a gable in layers that narrow as it does, a wide round in crossed boxes inside it, kept to the faces the page draws (a round's polygon, a dome's rings); laid as terraces from its foot where its layers stack too thick over the ground | A boulder's box stood its full height at its corners, over nothing |
 | A leaning or rolled solid | Halved until each half's box keeps within 0.45 m of it, however far it turns (a mill's sails turn past a half-turn); one that leans so little none of it moves 0.45 m is boxed as if upright, and a piece of 2 m or less is not halved for its tilt alone | A fallen mast or a rib was a box round all of its swing; rubble set a little off plumb stays a box or two |
 | A gate's arch | Its piers and bar as drawn, the opening under its bar kept shut as its whole box kept it | The gate closes the cleft to the instance beyond it ([[Layouts]]) |
-| A puzzle's points | Each stands on the nearest ground a walk reaches from its place, as far out as the place's middle | The Tithe Barns' points were reached only over a roof's invisible bounds |
+| A puzzle's points | Each stands on the nearest ground a walk reaches from its place, as far out as the place's middle (changed: a walk alone, inside the bounds and near the middle's height, [[A Player's Feedback as Claude Acts On It]]) | The Tithe Barns' points were reached only over a roof's invisible bounds |
 
 Links: [[Layouts]], [[Forged Models]], [[Movement]], [[Cities]], [[Modules]], [[Quests]].

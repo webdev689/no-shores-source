@@ -7,6 +7,7 @@ import type { CardAt, Cards } from '../player/cards.ts';
 import { type Dress, plainDress } from '../player/dressing.ts';
 import { cardStand, frameAt, viewOf } from '../player/figures.ts';
 import { IDLE, type InputFrame } from '../player/input.ts';
+import { deckControls } from '../player/whistle.ts';
 import { playerCamera } from '../player/player.ts';
 import type { Walker } from '../player/walker.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
@@ -210,7 +211,7 @@ export class Aboard {
     if (this.view.going === 'up') return;
     walk.correct();
     const { walker } = this.context;
-    walker.frame(paused ? IDLE : controls, walk.rules(), seconds, clock);
+    walker.frame(paused ? IDLE : deckControls(controls), walk.rules(), seconds, clock);
     // A deck is no saddle: the walk is on foot, as the room steps it.
     if (walker.player.mounted) walker.player = { ...walker.player, mounted: false };
   }

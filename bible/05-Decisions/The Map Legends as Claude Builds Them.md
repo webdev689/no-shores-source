@@ -9,6 +9,10 @@ Claude's choices in marking dungeons and the passages' mouths on the land's map 
 sense, on the owner's [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]],
 after two audits of the maps' legends. Each is the owner's to change.
 
+Replaced in part by [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]: the land's
+map keys none of the lines it draws, so "Lines keyed" and the lines in "The table's order" are replaced; a web's ways
+stand in the order where the lines stood.
+
 ## The land's map
 
 | Call | Choice | Why |

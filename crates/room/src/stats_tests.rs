@@ -57,7 +57,7 @@ fn a_gun_shoots_its_shot_and_carries_its_ammunition() {
     let (gun, _) = stats(Kind::Thunderlock, NONE);
     let (speed, damage, _, _) = shot_numbers(Ranged::Thunderlock);
     assert_eq!(gun.loadout, Loadout::Ranged);
-    assert_eq!(gun.impact, damage * PLAYER_HARM);
+    assert_eq!(gun.impact, damage * PLAYER_HARM * combat::shots::QUICK_POWER, "a quick shot's share");
     assert_eq!(gun.aimed, gun.impact * combat::shots::AIMED_POWER, "a gun aims at once to its full power");
     assert_eq!([gun.flight, gun.stamina, gun.reach], [speed, 0.0, 0.0]);
     assert_eq!(gun.ammo, f64::from(gear::ammo::capacity(Kind::Thunderlock).expect("a gun carries shots")));
@@ -66,11 +66,10 @@ fn a_gun_shoots_its_shot_and_carries_its_ammunition() {
 }
 
 #[test]
-fn a_bow_strikes_two_thirds_quick_and_draws_to_its_full_shot() {
+fn a_bow_strikes_two_thirds_of_a_quick_share_and_draws_to_twice_it() {
     let (bow, _) = stats(Kind::Bow, NONE);
-    let damage = shot_numbers(Ranged::Bow).1 * PLAYER_HARM;
-    assert!((bow.impact - damage * 2.0 / 3.0).abs() < 1e-9);
-    assert!((bow.aimed - damage).abs() < 1e-9, "a full draw strikes the bow's whole shot");
+    assert!((bow.impact - 10.8).abs() < 1e-9, "the room's 27, two thirds of it, a quick shot's share of that");
+    assert!((bow.aimed - 21.6).abs() < 1e-9, "a full draw strikes twice a quick shot");
     assert_eq!(bow.aim_pace, AIM_PACE);
     let (stocked, _) = stats(Kind::Bow, ["light_stock", "overdrawn"]);
     assert!((stocked.aim_pace - 2.0 / 3.0).abs() < 1e-9, "Light Stock keeps two thirds of the pace");
@@ -210,4 +209,21 @@ fn a_weapons_finish_moves_the_body_while_it_is_drawn() {
     assert!(balanced.dodge_cost < plain.dodge_cost);
     let (guarded, _) = stats(Kind::Bow, ["guarded"]);
     assert!(guarded.poise_held > stats(Kind::Bow, NONE).0.poise_held, "a bow's finish too");
+}
+
+#[test]
+fn every_ranged_weapons_quick_shots_strike_less_a_second_than_any_melee_loadouts_blows() {
+    let rates = |loadout: Loadout| -> Vec<(Kind, f64)> {
+        let kinds = Kind::ALL.into_iter().map(|kind| (kind, stats(kind, NONE).0));
+        kinds
+            .filter(|(_, stats)| stats.loadout == loadout)
+            .map(|(kind, stats)| (kind, stats.impact * stats.rate))
+            .collect()
+    };
+    let (melee, ranged) = (rates(Loadout::Melee), rates(Loadout::Ranged));
+    let weakest = melee.iter().copied().min_by(|a, b| a.1.total_cmp(&b.1)).expect("melee loadouts");
+    assert_eq!(weakest.0, Kind::DaggerAndShield, "a dagger beside a shield strikes least: {melee:?}");
+    for (kind, quick) in ranged {
+        assert!(quick < weakest.1, "{kind:?}'s quick shots strike {quick:.2} a second, a dagger's {:.2}", weakest.1);
+    }
 }

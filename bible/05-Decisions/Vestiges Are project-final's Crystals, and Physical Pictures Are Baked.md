@@ -50,3 +50,5 @@ says, the owner chose the first: "#1, also should we stop using R2 or keep using
 Replaces in part [[Arts and Loadouts as Claude Shapes Them]] and [[Loot Drops Are Seen, and Ranged Weapons Carry Ammo]]
 (a Vestige is project-final's crystal, and drops move as its loot does) and [[The Audit's Calls Are Claude's]] (Magic
 green and Legendary red).
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: there is no Ammo crate to bake.

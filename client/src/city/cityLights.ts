@@ -5,7 +5,7 @@
 // (the city crate's `ruins`).
 import { coalsFire, type FirePlace, glowLamp, type LampPlace, lanternLamp, seedAt } from '../sky/lamps.ts';
 import { moduleLights } from './moduleLights.ts';
-import { moduleHeight, moduleName } from './modules.ts';
+import { moduleHeight, moduleName, OPEN_MODULE_FLAMES } from './modules.ts';
 import type { CityPlan, Solid } from './plan.ts';
 import { solidTurn } from './solidMesh.ts';
 
@@ -28,13 +28,6 @@ const BEACON_LEAST_M = 8;
 const BEACON = { fires: 8, sizeM: 4, outM: 0.6 } as const;
 /** How wide a module's lantern glass (a lamp post's, a sconce's) is taken to be, metres. */
 const MODULE_GLASS_M = 0.3;
-
-/** The modules whose glows are open flames, not lanterns' glass (a sconce's candle, a wall brazier's fire), and how
- *  tall their fire burns, metres, to stand round the flame their mesh glows with. */
-const OPEN_MODULE_FLAMES: ReadonlyMap<string, number> = new Map([
-  ['sconce', 0.3],
-  ['wall-brazier', 0.6],
-]);
 
 /** A lantern into `into`: its lamp alone, as an enclosed light shows no flame. */
 function lantern(into: CityLights, middle: Point, largest: number): void {

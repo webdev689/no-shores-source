@@ -7,6 +7,7 @@
 use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, GATHER_TICKS};
 use crate::{PlayerId, ResourceNode, Room};
 use gear::Difficulty;
+use movement::Terrain;
 
 /// How many minutes of the world's clock (`Room::minute`) a node a player gathered stays spent for them. The world's
 /// clock, not the room's ticks, as an empty room does not tick.
@@ -18,7 +19,9 @@ impl Room {
     /// out from the node's id apart from them, and from the ways, landing zones, foes' sites and beacons the node's
     /// file set first (`entrances::Keeps`), then its story missions' mouths.
     pub fn start_patrol(&mut self, node: &str, resource: u8, places: &[[f64; 2]]) {
-        self.resource_nodes = places.iter().map(|&[x, y]| ResourceNode { x, y, resource }).collect();
+        let floor = &self.floor;
+        self.resource_nodes =
+            places.iter().map(|&[x, y]| ResourceNode { x, y, z: floor.height_at(x, y), resource }).collect();
         self.patrol = true;
         let Some(section) = &self.section else { return };
         let dry = |x: f64, y: f64| crate::entrances::dry(&self.floor, x, y);
@@ -71,9 +74,10 @@ impl Room {
         });
     }
 
-    /// Keeps each gather under way for a tick: one whose player may no longer gather it (`gather_refused`) or was hurt
-    /// stops; one stepped off or let go of stops, unless within `GATHER_GRACE_TICKS` of its end, when it is gathered;
-    /// one held `GATHER_TICKS` gathers its node, spent for the player until it returns.
+    /// Keeps each gather under way for a tick: one whose player may no longer gather it (`gather_refused`), no longer
+    /// reaches it past a wall or a floor (`Room::within_reach`) or was hurt stops; one stepped off or let go of stops,
+    /// unless within `GATHER_GRACE_TICKS` of its end, when it is gathered; one held `GATHER_TICKS` gathers its node,
+    /// spent for the player until it returns.
     pub(crate) fn keep_gathering(&mut self) {
         let under_way: Vec<PlayerId> =
             self.players.iter().filter(|(_, found)| found.gathering.is_some()).map(|(&id, _)| id).collect();
@@ -83,7 +87,11 @@ impl Room {
             let Some(gathering) = self.players.get(&player).and_then(|found| found.gathering) else { continue };
             let Some(fighter) = self.fighter(player).copied() else { continue };
             let stirred = libm::hypot(fighter.body.x - gathering.at[0], fighter.body.y - gathering.at[1]);
-            let broken = self.gather_refused(player, gathering.node).is_some() || fighter.health < gathering.health;
+            // Its reach across was judged as it began and stirring is judged below: here, a door or slab shut between.
+            let reached = (self.resource_nodes.get(usize::from(gathering.node)))
+                .is_some_and(|node| self.within_reach(&fighter.body, [node.x, node.y, node.z]));
+            let broken =
+                self.gather_refused(player, gathering.node).is_some() || !reached || fighter.health < gathering.health;
             let left = (gathering.since + GATHER_TICKS).saturating_sub(self.clock);
             let ended = gathering.let_go || stirred > GATHER_STIR_M;
             let done = !broken && (left == 0 || (ended && left <= GATHER_GRACE_TICKS));

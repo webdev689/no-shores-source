@@ -187,7 +187,7 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
         let ways = ways_of(&layout.paths, &layout.runs);
         let seed = land::exact::seed_of(0x1A70, &layout.id) ^ 0x3A11;
         let mut kit = crate::pieces::Kit { ground: &landmass.surface, book, seed, draws: 0, into: &mut layout.seating };
-        crate::skyline::rim(&mut kit, &layout.ring, (&ways, &layout.sculpt.outcrops), &carved_already);
+        crate::skyline::rim(&mut kit, &layout.cliffs, (&ways, &layout.sculpt.outcrops), &carved_already);
     }
     // A plot's platform swells with the land's own level under it by up to some tens of centimetres, so where it
     // stands its square (and a little past it, its corner stones with it) is padded level at its middle's height.

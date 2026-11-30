@@ -19,6 +19,7 @@ import type { Action as Control, InputFrame } from './input.ts';
 import { RUNNING } from './others.ts';
 import { CAST_SECONDS, type Player, shownBody, updatePlayer } from './player.ts';
 import { drinkMoves, likelyMoves, Loop, type Shown, shownMove, steadyMoves } from './playerMoves.ts';
+import { Whistle } from './whistle.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
 export const HIDE_FIGURE_M = 0.6;
@@ -145,6 +146,8 @@ export class Walker {
   rides = false;
   /** Set when the mount key was pressed with no horse to ride, until the page has said so. */
   noHorse = false;
+  /** The whistle for the horse, which the mount key begins on foot (`whistle.ts`). */
+  readonly whistle = new Whistle();
   /** What the figure showed last frame, and its dress as text, as a room is told with each tick. */
   look: Look = { anim: 'idle', frame: 0, facing: 0 };
   /** A fall the player died of, as the figure shows it: tumbling down or lying where it landed, facing `facing`; null
@@ -235,6 +238,11 @@ export class Walker {
     if (!this.rides && this.player.mounted) this.player = { ...this.player, mounted: false };
   }
 
+  /** Gets a rider down, as using anything from the saddle does, and as the room says it took no ride. */
+  getDown(): void {
+    if (this.player.mounted) this.player = { ...this.player, mounted: false };
+  }
+
   /** Whether the mount key was pressed with no horse since last asked; asking clears it, so it is said once. */
   takeNoHorse(): boolean {
     const refused = this.noHorse;
@@ -265,6 +273,7 @@ export class Walker {
     seconds: number,
     toward: number | null = null,
     aiming = false,
+    idle = true,
   ): void {
     const { you, firstPerson } = this;
     const wasDrawn = you.dress.outfit.drawn;
@@ -275,8 +284,18 @@ export class Walker {
     if (mount.refused) this.noHorse = true;
     const asked = mount.controls;
     this.player = updatePlayer({ ...this.player, drawn: wasDrawn }, asked, rules, seconds, swinging, toward, aiming);
+    // A whistle puts the weapon away, the hand going to the mouth; it begins only where it would run on, as the room's.
+    if (mount.whistles && idle && this.stillOnFoot() && this.whistle.begin())
+      this.player = { ...this.player, drawn: false };
     if (this.player.drawn !== wasDrawn)
       you.dress = { ...you.dress, outfit: { ...you.dress.outfit, drawn: this.player.drawn } };
+  }
+
+  /** Whether the player stands still on their feet, casting nothing and not falling: free to whistle, as the room's
+   *  `whistles_on` but for the fight's action, which the caller reads. */
+  private stillOnFoot(): boolean {
+    const { mounted, body, cast } = this.player;
+    return !mounted && body.mode === 'ground' && !body.moving && cast === null && !this.fall;
   }
 
   /** Shows the frame stepped: the first person's weapon, and the move the figure shows. In a fight (`fight`), both
@@ -297,6 +316,7 @@ export class Walker {
     // The weapon the frame before held, unless the rules already hold the one worn: drawn by a swing's own click.
     const kept = fighting && fight?.holds?.(worn.outfit) ? worn.outfit : this.dress.outfit;
     const drinking = own?.action.kind === 'drink';
+    this.whistle.frame(seconds, this.stillOnFoot() && (!own || own.action.kind === 'idle'));
     const drawn = drawnInFight({ holding, kept: kept.drawn, worn: worn.outfit.drawn, drinking, drank: this.drank });
     this.drank = drinking;
     const dress = fighting
@@ -360,6 +380,9 @@ export class Walker {
     const fought = own ? fightOf(own) : null;
     // A look the quaff drops a layer of drinks standing or walking as it is, rather than lose a piece.
     const held = fought?.kind === 'drink' && !forge.drawsWhole(dress, 'quaff') ? null : fought;
+    // The forge's whistle where the figure draws it whole; else it stands as it is.
+    const whistle = this.whistle.share;
+    const whistling = whistle !== null && forge.drawsWhole(dress, WHISTLE_MOVE) ? whistle : null;
     this.shown = shownMove(
       {
         mode: body.mode,
@@ -383,7 +406,11 @@ export class Walker {
           lands: swing.lands,
         },
         cast: player.cast === null ? null : player.cast / CAST_SECONDS,
-        act: player.act && { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds },
+        act: player.act
+          ? { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds }
+          : whistling === null
+            ? null
+            : { anim: WHISTLE_MOVE, progress: whistling },
         // A bow's draw plays with the first person's, and a shot's frames over a gun's aim pose.
         fight: this.fall
           ? { kind: this.fall.tumbling ? 'tumble' : 'down', progress: 1 }
@@ -406,6 +433,7 @@ export class Walker {
           : [
               ...likelyMoves(inRight, inLeft, draws, drawn ? (grip ?? null) : null, walking),
               ...drinkMoves(inRight, inLeft, draws, walking),
+              ...(this.rides && draws(WHISTLE_MOVE, null) ? [WHISTLE_MOVE] : []),
             ];
       forge.warm(shown, likely, glow, owner);
     };
@@ -463,15 +491,21 @@ export class Walker {
 }
 
 /** The controls with the mount key's press dropped while there is no horse to ride (`rides`), as the room drops it
- *  (`may_ride`); `refused` says a press was dropped, which the page tells. Getting down is never refused. */
+ *  (`may_ride`); `refused` says a press was dropped, which the page tells, and `whistles` that one on foot with a horse
+ *  whistles for it. Getting down is never refused. */
 export function mountAsked<Controls extends { pressed(action: Control): boolean }>(
   controls: Controls,
   mounted: boolean,
   rides: boolean,
-): { readonly controls: Controls; readonly refused: boolean } {
-  if (mounted || rides || !controls.pressed('mount')) return { controls, refused: false };
+): { readonly controls: Controls; readonly refused: boolean; readonly whistles: boolean } {
+  if (mounted || !controls.pressed('mount')) return { controls, refused: false, whistles: false };
+  if (rides) return { controls, refused: false, whistles: true };
   return {
     controls: { ...controls, pressed: (action: Control) => action !== 'mount' && controls.pressed(action) },
     refused: true,
+    whistles: false,
   };
 }
+
+/** The forge's move of the whistle, hand to mouth. */
+export const WHISTLE_MOVE = 'whistle';

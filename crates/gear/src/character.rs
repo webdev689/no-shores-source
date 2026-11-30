@@ -19,7 +19,7 @@ pub const VESTIGES_MOST: usize = 10;
 /// How many weapons, armour (cloaks with it) and Vestiges the vault holds.
 pub const VAULT_MOST: usize = 20;
 /// The most Aurem held.
-pub const AUREM_MOST: u32 = 25_000;
+pub const AUREM_MOST: u32 = 50_000;
 /// The most of any other material held.
 pub const STOCK_MOST: u16 = 200;
 /// The XP past level 20 that grows a Fruit of Dagon.
@@ -83,9 +83,6 @@ pub struct Materials {
     pub armor_essence: u16,
     pub fruit: u16,
     pub resources: Vec<u16>,
-    /// Ammo crates carried (`ammo.rs`).
-    #[serde(default)]
-    pub crates: u16,
     /// The ship's own materials (`ship::materials`).
     #[serde(default)]
     pub ship: crate::ship::materials::ShipStock,
@@ -272,6 +269,10 @@ pub struct Character {
     /// level: laid for their player, never kept here nor saved.
     #[serde(skip)]
     pub laid: Option<Vec<(crate::item::Item, u8)>>,
+    /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
+    /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
+    #[serde(skip)]
+    pub boxes_taken: u32,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
     /// this one or later keeps them.
     #[serde(flatten)]
@@ -382,6 +383,7 @@ impl Character {
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             laid: None,
+            boxes_taken: 0,
             unknown: UnknownKeys::new(),
         };
         let pieces = [
