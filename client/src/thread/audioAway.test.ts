@@ -20,6 +20,7 @@ class FakeNode extends EventTarget {
   readonly joined: unknown[] = [];
   started: number | null = null;
   buffer: unknown = null;
+  wave: unknown = null;
   constructor(kind: string) {
     super();
     this.kind = kind;
@@ -30,6 +31,9 @@ class FakeNode extends EventTarget {
   }
   start(when = 0) {
     this.started = when;
+  }
+  setPeriodicWave(wave: unknown) {
+    this.wave = wave;
   }
 }
 class FakeBuffer {
@@ -75,6 +79,12 @@ class FakeContext extends EventTarget {
   }
   createBufferSource() {
     return this.add(new FakeNode('source'));
+  }
+  createOscillator() {
+    return this.add(new FakeNode('oscillator'));
+  }
+  createPeriodicWave(real: Float32Array, imag: Float32Array) {
+    return { real, imag };
   }
   createBuffer(channels: number, length: number, rate: number) {
     return new FakeBuffer(channels, length, rate);
@@ -139,6 +149,18 @@ test("the game's sound is made on the page's audio: each node joined, each param
   madeSource.dispatchEvent(new Event('ended'));
   await settled();
   assert.equal(ended, 1, 'the page says when a sound ends');
+});
+
+test("a wave of the synthesiser's own is made on the page and set on the oscillator that plays it", async () => {
+  const page = joined();
+  await settled();
+  const audio = new AudioContext();
+  const wave = audio.createPeriodicWave(Float32Array.from([0, 0, 0]), Float32Array.from([0, 1, 0.5]));
+  const tone = audio.createOscillator();
+  tone.setPeriodicWave(wave);
+  await settled();
+  const made = page.made.find((node) => node.kind === 'oscillator');
+  assert.deepEqual(made?.wave, { real: Float32Array.from([0, 0, 0]), imag: Float32Array.from([0, 1, 0.5]) });
 });
 
 test("the page's clock runs on in the worker while the page's audio runs, and never goes back", async () => {

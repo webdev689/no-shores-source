@@ -251,13 +251,14 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   as one begins and at each stage; a shard taken (`element.cosmic`, and the player's own chimes) and set
   (`finish.cosmic`); the growth broken (`shield.break`) or the tithe-taker killed (`kill`); the seal's burst
   (`story.crash`); a store plundered (`sea.ship.break`); a chest opened (`ship.ready` and the interface's open); a
-  heroic task missed (the interface's refusal); the heroic chance (`cast.charge` at its target); the next a minute off
-  and the start (`drop.land` at the player and a chime); the Warden climbing out (`amb.ice.crack` and `story.crash`); a
-  chest coming (`drop.land`); the last ten seconds (the interface's `tab`); a Fissure failed (`amb.ice.crack`); a raid
-  won (`story.flash`) or failed (`story.crash`). The interface's own (the chimes, the `tab`, the refusal) are not played
-  while the game is paused. A chest opened shows in the reward feed with its tier as four pips,
-  its XP and its reputation. **Stings**, through the music director's `moment`, in the place's own fight score: its
-  cadence as one begins, its victory for heroic met and won, its defeat for failed.
+  heroic task missed (the interface's refusal, in its ring alone); the heroic chance (`cast.charge` at its target); the
+  Warden climbing out (`amb.ice.crack` and `story.crash`); a chest coming (`drop.land`); the last ten seconds (the
+  interface's `tab`, in its ring alone); a Fissure failed (`amb.ice.crack`); a raid won (`story.flash`) or failed
+  (`story.crash`). The next a minute off and the start make no sound of their own: the pickup's thud and chime are a
+  pickup's alone ([[No Sound in the Patrol Zone Plays at Random]]). The interface's own (the chimes, the `tab`, the
+  refusal) are not played while the game is paused. A chest opened shows in the reward feed with its tier as four pips,
+  its XP and its reputation. **Stings**, through the music director's `moment`, in the place's own fight score, for a
+  player in the event's ring alone: its victory for heroic met and won, its defeat for failed; a start stings nothing.
 - **Alone**, the page asks its land worker for the node's grounds (`land_grounds`, from
   `layout::grounds::grounds_of`, which the bake calls too, on the same layouts), so a room in the page runs the
   events the server's does. Under `npm run dev` (or a build made with `NODE_ENV=development`),
