@@ -50,7 +50,7 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   const blocks = layout.mission?.squares.length ?? 0;
   const lamps = Array.from({ length: blocks }, () => 0);
   // The ledgers' post's lantern stands at the dig; count the sets' lanterns alone.
-  for (const lamp of dig.lamps.slice(0, -1)) lamps[blockAt(layout, lamp)]! += 1;
+  for (const lamp of dig.lamps) lamps[blockAt(layout, lamp)]! += 1;
   const sets = Array.from({ length: blocks }, () => 0);
   for (const storey of dig.storeys)
     for (const set of storey.sets) sets[blockAt(layout, [...set.at, storey.floor])]! += 1;
@@ -79,7 +79,11 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.ok(deep[0]! / Math.max(1, deep[1]!) > 0.3, `cold deep down: ${JSON.stringify(coldIn)}`);
   const lit = burningOf(layout);
   const first = layout.torches.length + layout.fixtures.length + layout.glows.length;
-  assert.equal(lit.length, first + dig.lamps.length + 5, "each lantern and the pit's five cold lights burn");
+  assert.equal(
+    lit.length,
+    first + dig.lamps.length + 10,
+    "each lantern, the ledgers' and the pit's nine cold lights burn",
+  );
   assert.deepEqual(
     lit.slice(first).map((light) => light.number),
     lit.slice(first).map((_light, index) => first + index),
@@ -132,17 +136,30 @@ test("the dig's pit lies under its canvas in the dig's chamber, clear of the por
     return false;
   });
   assert.ok(!floorOver, 'no floor drawn over the hollow');
-  // A cold light seeps under each edge of its canvas, low, and one lights its hollow.
-  assert.equal(dig?.seeps.length, 5);
-  for (const [x, y, z] of dig!.seeps.slice(0, 4)) {
-    assert.ok(z > storey.floor && z < storey.floor + pit.kerb + 0.1, 'low, under the canvas edge');
-    const offEdge = Math.min(
-      Math.abs(Math.abs(x - pit.at[0]) - pit.half[0]),
-      Math.abs(Math.abs(y - pit.at[1]) - pit.half[1]),
-    );
-    assert.ok(offEdge < 0.3, 'at its edge');
+  // Two cold lights seep under each edge of its canvas, low and just out past the kerb, so they pool on the floor
+  // round it; and one lights its hollow.
+  assert.equal(dig?.seeps.length, 9);
+  for (const [x, y, z] of dig!.seeps.slice(0, 8)) {
+    assert.ok(z > storey.floor && z < storey.floor + pit.kerb, 'low, under the canvas hem');
+    const outX = Math.abs(x - pit.at[0]) - pit.half[0];
+    const outY = Math.abs(y - pit.at[1]) - pit.half[1];
+    assert.ok(Math.max(outX, outY) > 0 && Math.max(outX, outY) < 0.4, 'just out past its edge');
   }
-  assert.ok(dig!.seeps[4]![2] < storey.floor, 'down in the hollow');
+  for (const side of [-1, 1])
+    for (const axis of [0, 1])
+      assert.equal(
+        dig!.seeps
+          .slice(0, 8)
+          .filter(
+            (seep) =>
+              Math.sign(seep[axis]! - pit.at[axis]!) === side &&
+              Math.abs(seep[axis]! - pit.at[axis]!) > pit.half[axis]!,
+          ).length,
+        2,
+        'two on each edge',
+      );
+  assert.ok(dig!.seeps[8]![2] < storey.floor, 'down in the hollow');
+  assert.ok(Math.abs(pit.slipped[0]) === 1 && Math.abs(pit.slipped[1]) === 1, 'one corner of the canvas slipped');
   // Drawn, it wears canvas, rope, the cold light and the ledgers' crates.
   const plane = storeyPlanes(layout)[storey.storey]!;
   const mesh = meshBuilder();

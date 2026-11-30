@@ -41,8 +41,18 @@ export interface BossHere {
 
 /** The look across the pit: how long it holds, how long it eases in and out (s), how long it waits for the boss to be
  *  seen once he wakes (s); how near him the player may come before it eases back at once, the eye's height and how
- *  far back from the pit's edge it stands, and how far its sight line keeps off a shear leg (m). */
-export const LOOK = { hold: 3.2, ease: 0.5, wait: 2.5, near: 4.5, up: 1.9, back: 0.9, clear: 0.4 } as const;
+ *  far back from the pit's edge it stands, and how far every sight line to him keeps off a shear leg's middle (m);
+ *  and how far round the pit from his side the eye stands at the least (radians). */
+export const LOOK = {
+  hold: 3.2,
+  ease: 0.5,
+  wait: 2.5,
+  near: 4.5,
+  up: 1.9,
+  back: 0.9,
+  clear: 0.4,
+  across: 1.9,
+} as const;
 /** A call barked once for every bout of foes he calls: the next no sooner than this after the last (s). */
 export const BARK_APART_S = 6;
 
@@ -59,7 +69,9 @@ export class BossMoments {
   private look: { readonly boss: number; readonly from: number; until: number } | null = null;
   private readonly called = new Set<number>();
   private barked = -Infinity;
-  private shown: { readonly boss: Point3; readonly feet: Point3 } | null = null;
+  /** Where the look stands him and the player, and its eye once chosen, kept for the whole look so the view never
+   *  jumps as either moves and the legs' clearances are worked out once. */
+  private shown: { readonly boss: Point3; readonly feet: Point3; eye?: Point3 } | null = null;
 
   /** The scenes the boss's moments bring on this frame, in order. */
   frame(here: BossHere): string[] {
@@ -100,7 +112,7 @@ export class BossMoments {
     const looked = this.look && foes.find((foe) => foe.id === this.look?.boss);
     if (this.look && looked) {
       // Under reduced motion the framing holds still where it was first cut to: it never drifts after him.
-      if (!this.shown || !motionReduced()) this.shown = { boss: looked.at, feet: here.feet };
+      if (!this.shown || !motionReduced()) this.shown = { boss: looked.at, feet: here.feet, eye: this.shown?.eye };
       // He comes on: the view is the player's again at once, easing back.
       const near = Math.hypot(looked.at[0] - here.feet[0], looked.at[1] - here.feet[1]) < LOOK.near;
       if (near && here.now > this.look.from + LOOK.ease) this.look.until = Math.min(this.look.until, here.now);
@@ -118,7 +130,9 @@ export class BossMoments {
     const share = motionReduced()
       ? Number(now >= look.from && now <= look.until)
       : smooth((now - look.from) / LOOK.ease) * (1 - smooth((now - look.until) / LOOK.ease));
-    return share > 0 ? panShot(own, acrossThePit(own, layout, shown.boss, shown.feet), share) : own;
+    if (share <= 0) return own;
+    shown.eye ??= acrossThePit(own, layout, shown.boss, shown.feet).eye;
+    return panShot(own, { ...own, eye: shown.eye, ...lookAt(shown.eye, chestOf(shown.boss)) }, share);
   }
 
   /** How a moment's scene takes its turn among the scenes waiting (`Quests.moment`): his waking ahead of them all,
@@ -189,8 +203,9 @@ function onFloor(layout: DungeonLayout, [x, y, z]: Point3): boolean {
 }
 
 /** The look at the boss across the pit: from the pit's edge on the player's side (or behind the player where the dig
- *  has no pit), at a standing head's height, on his head; turned round the pit as little as lets the sight line pass
- *  clear of the shear legs over it. */
+ *  has no pit), at a standing head's height or a little under, on his chest, so his helm, face, mace, shield and feet
+ *  are framed; turned round the pit as little as lets every line to them pass clear of the shear legs' timbers, and
+ *  never round to his own side of it. */
 export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, feet: Point3): Shot {
   const dig = digOf(layout);
   const storey = dig?.storeys.find((each) => each.pit);
@@ -200,10 +215,10 @@ export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, fee
   const length = Math.hypot(awayX, awayY) || 1;
   const edge = pit ? Math.max(...pit.half) + LOOK.back : length + LOOK.back;
   const head: Point3 = [boss[0], boss[1], boss[2] + 1.6];
-  const eyeAt = (turn: number): Point3 => {
+  const eyeAt = (turn: number, up: number): Point3 => {
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     const [outX, outY] = [(awayX * cos - awayY * sin) / length, (awayX * sin + awayY * cos) / length];
-    return [middle[0] + outX * edge, middle[1] + outY * edge, feet[2] + LOOK.up];
+    return [middle[0] + outX * edge, middle[1] + outY * edge, feet[2] + up];
   };
   const legs = pit
     ? shearFeet(pit).map(
@@ -214,12 +229,55 @@ export function acrossThePit(own: Shot, layout: DungeonLayout, boss: Point3, fee
           ] as const,
       )
     : [];
-  const clear = (eye: Point3) => Math.min(Infinity, ...legs.map(([from, to]) => apart(eye, head, from, to)));
-  const turns = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6];
-  const eye = eyeAt(turns.find((turn) => clear(eyeAt(turn)) > LOOK.clear) ?? 0);
-  const { yaw, pitch } = lookAt(eye, head);
+  // What the framing must hold clear of every leg: his helm, his face, his shoulders and the mace and shield held out
+  // at his sides, his belt and his feet, seen from the eye; the side is square to the line from the eye.
+  const framed = (eye: Point3): Point3[] => {
+    const [toX, toY] = [boss[0] - eye[0], boss[1] - eye[1]];
+    const apartXY = Math.hypot(toX, toY) || 1;
+    const [sideX, sideY] = [-toY / apartXY, toX / apartXY];
+    const part = (side: number, up: number): Point3 => [boss[0] + sideX * side, boss[1] + sideY * side, boss[2] + up];
+    return [
+      part(0, 2.05),
+      head,
+      part(-0.8, 1.2),
+      part(0.8, 1.2),
+      part(-0.55, 0.6),
+      part(0.55, 0.6),
+      part(0, 0.9),
+      part(0, 0.1),
+    ];
+  };
+  const clear = (eye: Point3) =>
+    Math.min(Infinity, ...legs.flatMap(([from, to]) => framed(eye).map((point) => apart(eye, point, from, to))));
+  // Across the pit from him: the eye's side of the pit at least this far round from his.
+  const bossTurn = Math.atan2(boss[1] - middle[1], boss[0] - middle[0]);
+  const across = (eye: Point3) => {
+    const turn = Math.atan2(eye[1] - middle[1], eye[0] - middle[0]) - bossTurn;
+    return !pit || Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) > LOOK.across;
+  };
+  // Turned round the pit as little as lets every line from the eye pass clear, at a head's height or a little under.
+  const tries = Array.from({ length: 63 }, (_unused, nth) => (nth % 2 ? 1 : -1) * Math.ceil(nth / 2) * 0.1).flatMap(
+    (turn) => [eyeAt(turn, LOOK.up), eyeAt(turn, LOOK.up - 0.35)],
+  );
+  // The first clear enough, else the clearest: each scored once, stopping at the first that passes.
+  let [eye, most] = [eyeAt(0, LOOK.up), -Infinity];
+  // He wakes turned to the player, so the eye stands on the player's side of him, to frame his face: across the pit
+  // where it can be, else wherever it sees his front.
+  const front = (eye: Point3) =>
+    (eye[0] - boss[0]) * (feet[0] - boss[0]) + (eye[1] - boss[1]) * (feet[1] - boss[1]) > 0;
+  const facing = tries.filter(front);
+  const fair = facing.filter(across);
+  for (const each of fair.length > 0 ? fair : facing) {
+    const clearance = clear(each);
+    if (clearance > most) [eye, most] = [each, clearance];
+    if (clearance > LOOK.clear) break;
+  }
+  const { yaw, pitch } = lookAt(eye, chestOf(boss));
   return { ...own, eye, yaw, pitch };
 }
+
+/** Where the look aims on him: his chest, so his helm and his feet are both framed. */
+const chestOf = (boss: Point3): Point3 => [boss[0], boss[1], boss[2] + 1.25];
 
 /** How near two segments pass, sampled along each: enough to keep a sight line off a leg's width. */
 function apart(oneFrom: Point3, oneTo: Point3, twoFrom: Point3, twoTo: Point3): number {

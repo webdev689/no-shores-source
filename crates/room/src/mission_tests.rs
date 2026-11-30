@@ -365,3 +365,44 @@ fn the_dig_s_pit_is_solid_no_foe_stands_no_checkpoint_lies_and_no_path_or_body_c
         assert!(!inside([body.x, body.y, body.z]), "a body ran onto the pit to ({}, {})", body.x, body.y);
     }
 }
+
+#[test]
+fn hask_stands_facing_the_player_who_wakes_him_wherever_they_come_onto_the_floor() {
+    let boss = mission("mission-1").unwrap().fights.len();
+    for corner in [[1.5, 1.5], [-1.5, -1.5], [1.5, -1.5]] {
+        let mut room = run();
+        let player = room.join().expect("in");
+        let fight = &room.mission().expect("a mission").fights[boss];
+        let [west, north, east, south] = fight.span;
+        let x = if corner[0] > 0.0 { west + corner[0] } else { east + corner[0] };
+        let y = if corner[1] > 0.0 { north + corner[1] } else { south + corner[1] };
+        let at = room.nav.nearest_point([x, y, fight.floor]).expect("open floor by the corner");
+        let mut there = *room.fighter(player).expect("in");
+        (there.body.x, there.body.y, there.body.z) = (at[0], at[1], at[2]);
+        room.set_fighter(player, there);
+        room.tick();
+        let hask = room.fight_standing(boss)[0];
+        let body = room.foes[&hask].fighter.body;
+        let toward = combat::sight::bearing([body.x, body.y], [at[0], at[1]]);
+        let off = libm::remainder(body.facing - toward, core::f64::consts::TAU).abs();
+        assert!(off < 0.05, "he stands facing {} but the player is at {toward} from him", body.facing);
+    }
+}
+
+#[test]
+fn hask_is_posted_at_the_pits_kerb_across_it_from_the_chambers_way_in() {
+    let room = run();
+    let laid = mission_laid(mission("mission-1").expect("the first mission")).expect("laid");
+    let pit = laid.pit.clone().expect("the dig's pit");
+    let [west, north, east, south] = pit.span;
+    let middle = [(west + east) / 2.0, (north + south) / 2.0];
+    let fight = room.mission().expect("a mission").fights.last().expect("his fight");
+    let (doorway, _, _) = fight.checkpoint.expect("the chamber's doorway");
+    let [x, y, _] = fight.spots[0];
+    let [room_west, room_north, room_east, room_south] = fight.span;
+    assert!((room_west..=room_east).contains(&x) && (room_north..=room_south).contains(&y), "in his own chamber");
+    let off = libm::hypot(x - x.clamp(west, east), y - y.clamp(north, south));
+    assert!(off > 0.3 && off < 1.6, "beside the kerb, {off} m off it");
+    let across = (x - middle[0]) * (doorway[0] - middle[0]) + (y - middle[1]) * (doorway[1] - middle[1]);
+    assert!(across < 0.0, "across the pit from the way in: at ({x}, {y}), the doorway {doorway:?}");
+}

@@ -116,6 +116,26 @@ impl Room {
             let foes =
                 def.fights.get(nth).map_or_else(|| boss.clone(), |fight| crate::quests::foes_of(fight.foes.iter()));
             let mut spots = room.placed(&laid, number, if def.fights.get(nth).is_some() { WAVE_MOST } else { 1 });
+            let checkpoint = crate::checkpoints::doorway_of(&laid, &walks, number)
+                .map(|(at, facing)| (at, facing, f64::from(found.walk)));
+            // A boss in a dig is posted at its pit's kerb across it from the chamber's way in, in its cold light, so
+            // the look across the pit finds him there.
+            // Only where that lands on his own room's floor: else he keeps the spot nearest its middle.
+            let in_room = |[x, y, _]: [f64; 3]| {
+                let (west, north) = (found.x as f64 * CELL_M, found.y as f64 * CELL_M);
+                (west..=west + found.width as f64 * CELL_M).contains(&x)
+                    && (north..=north + found.depth as f64 * CELL_M).contains(&y)
+            };
+            if nth == def.fights.len()
+                && let (Some(pit), Some((door, _, _))) = (laid.pit.as_ref(), checkpoint)
+                && pit.room == number
+                && let Some(goal) = beyond_the_pit(pit, door)
+                && let Some(post) = room.nav.nearest_point(goal)
+                && in_room(room.floor.standing_clear(post))
+            {
+                let stood = room.floor.standing_clear(post);
+                spots = vec![[stood[0], stood[1], 0.0]];
+            }
             // A boss faces the way in; a fight's foes face out from their room's middle.
             let facing = |spot: &[f64; 3]| {
                 if nth == def.fights.len() {
@@ -130,8 +150,6 @@ impl Room {
             }
             let (west, north) = (found.x as f64 * CELL_M, found.y as f64 * CELL_M);
             let span = [west, north, west + found.width as f64 * CELL_M, north + found.depth as f64 * CELL_M];
-            let checkpoint = crate::checkpoints::doorway_of(&laid, &walks, number)
-                .map(|(at, facing)| (at, facing, f64::from(found.walk)));
             fights.push(Fight {
                 place: Place { name, at: middle, radius },
                 foes,
@@ -198,7 +216,7 @@ impl Room {
                         && (at[2] - fight.floor).abs() < STOREY_M / 2.0
                 };
                 if living.iter().any(inside) {
-                    mission.fights[nth].post = self.stand_fight(&mission.fights[nth], living.len());
+                    mission.fights[nth].post = self.stand_fight(&mission.fights[nth], &living);
                 }
                 continue;
             };
@@ -241,15 +259,25 @@ impl Room {
 
     /// Stands a fight at its post: its foes in turn, its own count and one more for every two of the `living`, at
     /// most WAVE_MOST, or its boss alone, at the island's levels, holding its post; and lays its checkpoint. Its post's
-    /// number, or none while the room's living foes leave no room for it.
-    fn stand_fight(&mut self, fight: &Fight, living: usize) -> Option<usize> {
-        let count = if fight.boss { 1 } else { (fight.foes.len() + living / 2).min(WAVE_MOST) };
+    /// number, or none while the room's living foes leave no room for it. A boss wakes turned to the nearest of the
+    /// `living` on his floor, the one who came onto it, so he faces them across his room.
+    fn stand_fight(&mut self, fight: &Fight, living: &[[f64; 3]]) -> Option<usize> {
+        let count = if fight.boss { 1 } else { (fight.foes.len() + living.len() / 2).min(WAVE_MOST) };
         if fight.foes.is_empty() || self.living_foes() + count > self.others_most() {
             return None;
         }
         let members = (0..count.min(fight.spots.len())).map(|nth| {
             let (number, rank) = fight.foes[nth % fight.foes.len()];
-            let [x, y, facing] = fight.spots[nth];
+            let [x, y, posted] = fight.spots[nth];
+            let on_floor = living.iter().filter(|at| (at[2] - fight.floor).abs() < STOREY_M / 2.0);
+            let nearest = on_floor.min_by(|one, two| {
+                let apart = |at: &&[f64; 3]| libm::hypot(at[0] - x, at[1] - y);
+                apart(one).total_cmp(&apart(two))
+            });
+            let facing = match nearest {
+                Some(at) if fight.boss => bearing([x, y], [at[0], at[1]]),
+                _ => posted,
+            };
             (number, rank, [x, y, fight.floor], facing)
         });
         let members: Vec<(u8, Rank, [f64; 3], f64)> = members.collect();
@@ -311,6 +339,27 @@ impl Room {
 /// A great foe's health times for a company of `players`, as a Breach's are.
 fn company_times(players: usize) -> f64 {
     1.0 + HEALTH_PER_PLAYER * (players.max(1) - 1) as f64
+}
+
+/// How far out past a dig's kerb its boss is posted (m).
+const BOSS_OFF_KERB_M: f64 = 1.0;
+
+/// The point `BOSS_OFF_KERB_M` out past a pit's kerb on the far side of it from `door`, on the line from the door
+/// through its middle, on its floor; none for a door at its middle.
+fn beyond_the_pit(pit: &dungeon::Pit, door: [f64; 3]) -> Option<[f64; 3]> {
+    let [west, north, east, south] = pit.span;
+    let middle = [(west + east) / 2.0, (north + south) / 2.0];
+    let (away_x, away_y) = (middle[0] - door[0], middle[1] - door[1]);
+    let length = libm::hypot(away_x, away_y);
+    if length < 1e-6 {
+        return None;
+    }
+    let (along_x, along_y) = (away_x / length, away_y / length);
+    // Out along that line to the kerb's edge, then past it.
+    let to_x = if along_x.abs() > 1e-6 { (east - west) / 2.0 / along_x.abs() } else { f64::INFINITY };
+    let to_y = if along_y.abs() > 1e-6 { (south - north) / 2.0 / along_y.abs() } else { f64::INFINITY };
+    let reach = to_x.min(to_y) + BOSS_OFF_KERB_M;
+    Some([middle[0] + along_x * reach, middle[1] + along_y * reach, pit.floor])
 }
 
 #[cfg(test)]

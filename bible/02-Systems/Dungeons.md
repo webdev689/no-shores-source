@@ -400,14 +400,16 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   stands as a living player comes into its room on its storey, its foes taken in turn, its own count and one more for
   every two living players, six at most; its boss alone, with 0.45 more health for each player of the company past the
   first, each player who has been in the run counted once as a Breach counts ([[Enemies]], type 49), grown as the
-  company grows. Each stands as a garrison post holding its ground, which
-  lays its checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told
-  to every player in the run (`Event::Cleared`, its node and place) with every fight cleared before it, all in the way's
-  order, so a story waiting on a fight the company passed by catches up; and all of them again, in that order, to each
-  player who arrives after (`mission_arrived`). A clear goal is met once, never counted up. The page's layout of it
-  (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
-  grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
-  the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+  company grows. In a dig he is posted 1 m out from the pit's kerb across it from the chamber's doorway (the one the
+  walk from the way in reaches first), in its cold light; he stands turned to the nearest living player on his floor,
+  the one who came onto it, so he wakes facing them across the pit on every machine. Each stands as a garrison post
+  holding its ground, which lays its checkpoint at its room's doorway as it stands, and never stands again once it
+  falls. A fight cleared is told to every player in the run (`Event::Cleared`, its node and place) with every fight
+  cleared before it, all in the way's order, so a story waiting on a fight the company passed by catches up; and all of
+  them again, in that order, to each player who arrives after (`mission_arrived`). A clear goal is met once, never
+  counted up. The page's layout of it (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's
+  storeys, look and square on the grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number,
+  name, storey), block and foes, the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe
@@ -809,7 +811,9 @@ as standing none (`readDungeon`).
   - *Its lamps thin out*: a set of timber hangs a lantern on its chain every time in the first block, then 0.55,
     0.3, 0.12 and none; a room's torches stand cold 0, 0.2, 0.45, 0.65 and 0.8 of the time by its block, never the
     way in's or a post's, which must be lit to be read (`coldRooms` gives the dig's own); the dig's own torches always
-    stand cold, so the pit's cold light and the Tithe's lantern by the ledgers light it.
+    stand cold, so the pit's cold light and the Tithe's lantern by the ledgers light it. The dig's block wears a mood of
+    its own (`DIG_MOOD`, darker than the mines' dusty brown), so its floor away from the pit stays dark, warm only
+    where the lantern reaches.
   - *Ship's timber holds the roof*: on every third cell of a straight way of the caves (the mines' kit lays its own),
     a set of two posts at the walls, 0.4 m in from the rock's bulge, and a cap across, its foot 0.15 m under the
     rock's lowest there, from 2.3 to 3.4 m: a hull's doubled ribs, rising straight from the foot and turning in ever
@@ -828,7 +832,8 @@ as standing none (`readDungeon`).
   - *Water*: puddles of still water under the drips, more the deeper, and from the third block a channel of it by one
     wall of every straight way, the same wall all down the block: a timber launder, its water's face 0.17 m up
     between two planks set on edge, cross-tied every 1.1 m, its ripples moving and catching the lamps as still water's
-    do.
+    do. Every dungeon's water also keeps a faint pale sheen of its own along its ripples' crests, moving with them, so
+    it reads as water where no lamp is near.
   - *The cold*: from the fourth block frost on the rock (0.14 of the walls, 0.55 at the dig), in flecks of rime a
     hand off the wall (0.24 m off a cave's, over its bulge), rime along the wall's foot and icicles from the roof.
     Rime is blue-white whatever light falls on it: it takes the light's strength and never a flame's colour, keeps a
@@ -845,24 +850,33 @@ as standing none (`readDungeon`).
     cell, the way in's or the portal's, the room's other cells one walk; one solid over them up to a kerb 0.5 m high
     (`PIT_KERB_M`), so bodies, the foes' paths and their spawns keep off it and nothing is furnished on it
     (`under_landmark`). The page lays no floor over its cells (`dungeonMesh`) and draws a hollow there: rock walls
-    falling 3.2 m to a dark bottom, shored with planks, a ladder down the west wall; a timber kerb of two courses as
-    high as the solid round its edge, a post at each corner, spoil heaped at its foot; three sheets of oiled canvas
-    resting on the kerb, drawn up over a frame in their middles, their edges lifted off the kerb here and there and
-    hanging a skirt over it, drawn on both faces; ropes over them and twelve staked out round it; shear legs over it
-    with a block and its rope going down under the canvas. The cold light seeps from under every edge: a band of it
-    behind the gaps (`hum`, drawn as its colour, breathing with its light), a light low under the middle of each edge
-    and one down in the hollow (`seepsOf`, `LIGHT_KINDS.hum`, 6.5 m, each breathing slowly on its own), which light the
-    canvas's underside, the floor round it and the legs of those near; what lies under it is never shown. At its far
+    falling 3.2 m to a bottom of the cold light itself, shored with planks, a ladder down the wall by the canvas's
+    slipped corner; a timber kerb of two courses as high as the solid round its edge, a post at each corner, spoil
+    heaped at its foot; three sheets of heavy oiled canvas (`dungeonCanvas.ts`) drawn up over a low frame down the
+    middle and sagging from it to the kerb, dented by the three ropes over each, creased in long folds where it
+    drapes and rumpled all over, laid over the shear legs where they cross the kerb, its hem hanging uneven over the
+    kerb's outer face in folds, its edges lifted off the kerb here and there; drawn on both faces, stained in blotches
+    and dull with oil where it turns edge on (the shader's `CANVAS_LAYER`). One corner, the one toward the chamber's
+    way in (`Pit.slipped`), has slipped: turned back on itself, its tip curling up, its stake's rope lying slack on
+    the floor; through the gap, from the kerb beside it, the hollow's shoring and the ladder are seen going down into
+    the light. Twelve ropes stake it out round the pit; shear legs stand over it with a block and its rope going down
+    under the canvas. The cold light seeps from under every edge: a band of it along the kerb's inner edge seen
+    through the gaps (`hum`, drawn as its colour, breathing with its light), two lights low under each edge's hem, just
+    out past the kerb (`seepsOf`, 0.3 m out, 0.22 m up), and one down in the hollow (`LIGHT_KINDS.hum`, 6.5 m, each
+    breathing slowly on its own): they pool on the floor round the kerb, light the canvas's underside and the spoil,
+    and turn cold blue those standing by it; what lies under it is never shown. At its far
     edge from the portal the Tithe's ledgers: two crates stacked with a book on them, a long crate, the open ledger on
     its lectern (the forged props 41816, 41817 and 41021) and a lantern on a post.
-  - Its lanterns, six warm panes in a blackened frame under a hood (`digLantern`), and the pit's five lights burn
+  - Its lanterns, six warm panes in a blackened frame under a hood (`digLantern`), and the pit's nine lights burn
     after the landmarks' glows (`burningOf`). The canvas, rope, frost and blackened iron are plain colours lit as a
     surface, the cold light one drawn as itself (`DUNGEON_LAYERS`, from 236; a test holds every dungeon's own
     pictures under the first).
 - **The boss's moments in a dig** (`bossMoments.ts`): as a player first stands on the dig's floor (the end room, on its
   storey) while their story is at the boss's `clear`, the page says the boss's `wakes` scene (`missions.json`; Hask's
   `haskWakes`), and once he is seen the view eases over 0.5 s to a look at him across the pit, from 0.9 m past its edge
-  on the player's side at a standing head's height, holds 3.2 s and eases back, at once if he comes within 4.5 m; under
+  on the player's side at a standing head's height or a little under, on his chest, turned round the pit as little as
+  lets every line to his helm, face, mace, shield and feet clear the shear legs' timbers by 0.4 m (and never round to
+  his own side), holds 3.2 s and eases back, at once if he comes within 4.5 m; under
   reduced motion it cuts to the framing, held still, and cuts back at the same times. His waking takes its turn ahead of
   any scene still waiting (`Quests.moment`), and the look waits for his line to begin. A latecomer, caught up on the
   fights cleared, hears it as they first come onto the floor; a story past his fight hears nothing. Each time the room

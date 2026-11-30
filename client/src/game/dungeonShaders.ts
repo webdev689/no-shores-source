@@ -117,6 +117,9 @@ const WATER_F0 = 0.02;
 // mirrors of it.
 const FLAME_M = 0.12;
 const FLAME_IN_WATER = 20.0;
+// Water's own pale sheen along its ripples' crests, moving as they move, so it reads as water where no lamp is near
+// enough to gleam in it.
+const WATER_SHEEN = vec3f(0.09, 0.11, 0.13);
 
 // Invariant, so the depth laid first and the lit draw after it reach the same depth from the same vertex.
 struct Surface {
@@ -251,7 +254,9 @@ fn water_at(point: vec3f, normal: vec3f, time: f32, mood: vec3f, bed: vec3f, spa
   let mirrors = fresnel(max(dot(rippled, to_eye), 0.0));
   let through = bed * WATER_TINT * lights_at(point, rippled, time, mood, span);
   let mirrored = ROOM_ALBEDO * lights_at(point, mirror, time, mood, span);
-  return mix(through, mirrored, mirrors) + gleam * mirrors;
+  let crest = 0.5 + 0.5 * sin(point.x * 7.1 + point.y * 4.3 + time * 1.3) * sin(point.y * 6.2 - point.x * 2.9 - time * 0.9);
+  let sheen = WATER_SHEEN * pow(crest, 6.0) * (0.35 + mirrors);
+  return mix(through, mirrored, mirrors) + gleam * mirrors + sheen;
 }
 
 // How much of a foul water's bubble shows at a point: about half the squares of the grid rise a bubble at a time, each
@@ -403,7 +408,12 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
     return vec4f(FROST * (0.06 + 1.15 * strength) + vec3f(0.85, 0.93, 1.0) * glint, 1.0);
   }
   if layer == CANVAS_LAYER {
-    return vec4f(CANVAS * light, 1.0);
+    // Heavy oiled canvas: blotched darker in stains and damp, and a dull oily sheen where it turns edge on to the eye.
+    let blot = sin(surface.point.x * 1.7 + sin(surface.point.y * 2.3)) * sin(surface.point.y * 1.9 - surface.point.x * 0.6);
+    let grime = sin(surface.point.x * 9.0 + surface.point.y * 5.0) * sin(surface.point.y * 8.0 - surface.point.x * 3.0);
+    let stain = 0.62 + 0.24 * blot + 0.08 * grime;
+    let oiled = 0.22 * pow(1.0 - abs(dot(normal, to_eye)), 3.0);
+    return vec4f(CANVAS * light * stain + light * oiled * 0.25, 1.0);
   }
   if layer == ROPE_LAYER {
     return vec4f(ROPE * light, 1.0);
