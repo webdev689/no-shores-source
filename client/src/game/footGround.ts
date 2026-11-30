@@ -22,9 +22,9 @@ export async function standOn(
 }
 
 /** A node's file as the bake writes it, for a room in the page: its section, its resource places, its foes' sites and
- *  window rect, the window of the land cut there, its boxes, the places its layout names and its runs' ways in, so the room judges a
- *  quest's reach and stands its foes as the servers' rooms do, and where it fights its public events (the land's
- *  `grounds`, JSON; `null` for none). */
+ *  window rect, the window of the land cut there, its boxes, the places its layout names and its runs' ways in, so the
+ *  room judges a quest's reach and stands its foes as the servers' rooms do, and where it fights its public events (the
+ *  land's `grounds`, JSON; `null` for none). */
 export function nodeText(
   node: NodeInfo,
   rect: Rect,
