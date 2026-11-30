@@ -45,7 +45,7 @@ on the ground alone), [[What a Player Can Use Wears Its Mark Over It]] (a resour
 | A passage web's ways | Still keyed by their own words ("The way you came", "Other ways") | They are the passages' own, which the owner kept |
 | Every other land map (a social space's, an island's) | No line keyed there either | One table draws every land map |
 | The bar of lengths | Kept | It measures the map; it keys no road or wall |
-| Where the glass shows | Only where E would do something now: none over a node of a resource the player is full of, a wreck spent, a dead lamp lit, a reliquary opened or mouths still shut | A mark over what cannot be used is a promise broken, as the containers' call says |
+| Where the glass shows | Only where E would do something now: none over a node of a resource the player is full of (as the room judges it, [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]), a wreck spent, a dead lamp lit, a reliquary opened or mouths still shut | A mark over what cannot be used is a promise broken, as the containers' call says |
 | A dungeon's way out | The door, over its lintel | The owner kept the door for dungeon doors |
 | A dungeon's portal once open, a patrol zone's mouths into the passages | The glass | Neither is a dungeon's door |
 | A public event's chest | Its gold pillar, as before | It has a mark of its own |

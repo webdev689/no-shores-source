@@ -1529,14 +1529,16 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
 those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
 only where that region holds the living port; and first of all, while the story's task leads to a mission (its way
-down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone. The
-world boss and the outposts have no tile until they are integrated. They are rectangles of one size in a grid with 16 px
-between them, across the view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px
-wide (narrower only on a view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit
-(176 to 220 px), their sides in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by
-720 view, four a row (`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over
-the island at their foot. They rise into place one after another as the view opens, each 0.04 s after the one before,
-over 0.35 s from 14 px below (none under reduced motion).
+down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone; in
+Overlook's region alone, last, an Outposts tile over the region's outpost sites
+([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world boss has no tile until it
+is integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
+(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
+280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
+is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
+as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one
+after another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced
+motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
 texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
@@ -1569,11 +1571,17 @@ words stand, dithered from 60% of its height to solid at 95%:
   it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
   details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing (a click lands at
   the Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
-  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on).
+  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on); the Outposts tile and each
+  outpost site a guild's banner hung from a pole's crossbar, a gem at its heart and its foot a swallowtail, the pole
+  planted behind eight sharpened stakes lashed twice across, tallest in the middle (the Outposts tile's card names its
+  sites, and a click stands their tiles in the tiles' place, "Outpost" under each name and no levels, a click on one
+  landing there; Escape, the pad's B or the island's Back goes back to the tiles).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
-1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
-tier), the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand
+1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon, a region's dungeon's
+tier, Outposts and Outpost), the kind left out where the name says it already, as the Playlist's and the Outposts tile's
+do; the Outposts tile's one glyph, a landing, names its sites, and while they stand open the island's own tile reads
+"Outposts" before where the ship lies. Beside a region's dungeon's name stand
 its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
 wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
 other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's

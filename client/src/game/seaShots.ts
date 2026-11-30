@@ -179,6 +179,7 @@ export const islandPortShot = panelShot(null);
 export const islandPatrolShot = panelShot('saltgrass-downs');
 export const islandDungeonShot = panelShot('krakens-grotto');
 export const islandDepthsShot = panelShot('depths-continent-1-r0-n2');
+export const islandOutpostsShot = panelShot('overlook-outposts');
 /** The story's way down under way: the mission's tile first, lit. */
 const STORY = QUESTS.findIndex((quest) => quest.id === 'under-the-downs') + 1;
 export const islandMissionShot = panelShot('mission-1', {
