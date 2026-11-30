@@ -310,6 +310,12 @@ export async function startIsleEditor(editor: EditorFrame): Promise<IsleEditor> 
   if (climateAsked && ISLE_CLIMATES.includes(climateAsked)) climate = climateAsked;
   if (asked.get('isleView') === 'afar') orbit = { ...AFAR, targetZ: 0 };
   build();
+  // `?isleNear=camp`, `wreck` or `landmark` looks at it from close by, for a picture of its modules near.
+  const near = asked.get('isleNear');
+  // `build` set it: read past the narrowing to null above.
+  const built = (shown as IsleShown | null)?.plan;
+  const point = near === 'camp' ? built?.camp : near === 'wreck' ? built?.wrecks[0] : built?.landmark?.[0];
+  if (near && point) orbit = { ...CLOSE, targetX: point[0], targetY: point[1], distance: 16, targetZ: 0 };
 
   return {
     activate: () => {
