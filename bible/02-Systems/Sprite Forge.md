@@ -30,11 +30,12 @@ The [[Test Ground]] shows them.
   layer, `hair_<style>`: a cap over the head, shaved where the style is (a strip down the middle, the crown alone, or
   one side below the parting) and raised in a knot or a braid wound round it, with what hangs from it. A style shaved
   on one side is drawn again shaved on the other (`<layer>_l`), and the views drawn mirrored wear it, so the shaved
-  side stays where it is; Shaved bald draws nothing. A man's beards (`beard_<style>`) and every body's brows
-  (`brows_<shape>`) are cut from the face's own skin, placed off its nose's tip as a helm's painted face is; where the
-  face's mesh is coarser than the brows or the moustache, the shader cuts their outline. Stubble lies on its colour's
-  darker steps, a shadow. A Khajiit's are cut from its own face, in the beast set (`beard_full_khajiit`). Each is in
-  the hair's grey, coloured as the hair is.
+  side stays where it is; Shaved bald draws nothing. A man's beards (`beard_<style>`) and every body's one brow
+  (`brows`, [[Every Figure With Hair Wears One Standard Brow]]) are cut from the face's own skin, placed off its nose's
+  tip as a helm's painted face is; where the face's mesh is coarser than the brow or the moustache, the shader cuts
+  their outline off the shaped head. Stubble lies on its colour's darker steps, a shadow. A Khajiit's are cut from its
+  own face, in the beast set (`beard_full_khajiit`, `brows_khajiit`). Each is in the hair's grey, coloured as the hair
+  is.
 - **Moves**: 127 on each adult body. They include walking, running, fighting with each weapon, the owner's blows (an
   overhead, a side cut and a thrust in each of five holds: one hand, a haft, a long hilt, a pair, and a staff in both
   hands a forearm apart), the bow's own hold, walk and sprint, casting, dying, climbing, riding, driving a wagon's

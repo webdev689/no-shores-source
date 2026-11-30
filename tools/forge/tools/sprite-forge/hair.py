@@ -77,7 +77,7 @@ STYLE = {
 }
 # a style shaved on one side is drawn again shaved on the other (`<layer>_l`), for the views drawn mirrored
 TWINNED = ('sidebraid',)
-# a man's facial hair and every body's brows (`beard_<style>`, `brows_<shape>`), cut from the face's own skin and placed
+# a man's facial hair and every body's one brow (`beard_<style>`, `brows`), cut from the face's own skin and placed
 # off the head's own nose, as a helm's painted face is: each a band across the face, its sides' reach from the middle
 # and its lower and upper edges each (height over the nose's tip, its rise across, and its rise past a kink), cut in
 # the shader where the face's mesh is too coarse to draw it (`drawn`); or a beard's whole lower face up to its `top`
@@ -88,14 +88,10 @@ FACE = {
     'beard_moustache': {'x': (0.0, 0.036), 'lo': (-0.03, 0.0, -1.3, 0.02), 'hi': (-0.007, 0.0, 0.0, 0.0),
                         'push': 0.005, 'drawn': True},
     'beard_full': {'push': 0.007, 'chin': 0.02, 'top': -0.004},
-    'brows_thin': {'x': (0.008, 0.054), 'lo': (EYE + 0.01, 0.0, 0.0, 0.0), 'hi': (EYE + 0.024, 0.0, 0.0, 0.0),
-                   'push': 0.003, 'drawn': True},
-    'brows_thick': {'x': (0.008, 0.056), 'lo': (EYE + 0.008, 0.0, 0.0, 0.0), 'hi': (EYE + 0.028, 0.0, 0.0, 0.0),
-                    'push': 0.0035, 'drawn': True},
-    'brows_furrowed': {'x': (0.008, 0.054), 'lo': (EYE + 0.002, 0.3, 0.0, 0.0), 'hi': (EYE + 0.018, 0.3, 0.0, 0.0),
-                       'push': 0.0035, 'drawn': True},
+    'brows': {'x': (0.008, 0.056), 'lo': (EYE + 0.008, 0.0, 0.0, 0.0), 'hi': (EYE + 0.028, 0.0, 0.0, 0.0),
+              'push': 0.004, 'drawn': True},
 }
-FACE_LAYERS = {'male': tuple(FACE), 'female': tuple(n for n in FACE if n.startswith('brows_'))}
+FACE_LAYERS = {'male': tuple(FACE), 'female': ('brows',)}
 EASE = 0.014   # what hangs lies this far clear of the body
 CLOAK = 0.018   # and this much farther over a cloak, which lies a cloth's ease and thickness off what it hangs over
 # each hanging style's layers: its suffix, hung clear of the armour, over a cloak
@@ -546,6 +542,10 @@ def face_layers(fighter, body, classify, race='', want=None):
         mat = face_material(name, tip) if f.get('drawn') else hair_material(f.get('shade', 1.0))
         on, push = face_of(b.rest, skull, name)
         shell = b.shell(layer, mat, on, push)
+        attrs = shell.me.attributes   # the shader cuts its outline off the shaped head, not the body as built
+        if 'rest.001' in attrs:
+            attrs.remove(attrs['rest'])
+            attrs['rest.001'].name = 'rest'
         fighter.skins.append(shell)
         out.append(layers.Layer(layer, fighter, [shell.ob], classify, dye='hair', order=ORDER, under=UNDER))
     return out
