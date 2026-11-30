@@ -68,6 +68,18 @@ const models = new Map<string, Model>();
 /** Where the pages' files stand: the page's base, none where no page is (Node's tests). */
 const BASE: string = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
 
+/** How long a failed read of the forged models waits before it is asked again, milliseconds. */
+const ASK_AGAIN_MS = 30_000;
+let forgedAsked = -Infinity;
+
+/** Reads the forged models' table, at most once a while however many tiles want it each frame. */
+function askForged(): void {
+  const now = performance.now();
+  if (now - forgedAsked < ASK_AGAIN_MS) return;
+  forgedAsked = now;
+  codeForged(BASE).catch((error: unknown) => console.warn('the forged furniture cannot be had:', error));
+}
+
 /** A piece's own model as a home draws it, once it has come; null until then, its reading begun. */
 export function pieceModel(id: string): Model | null {
   const kept = models.get(id);
@@ -82,7 +94,7 @@ export function pieceModel(id: string): Model | null {
     if (!model && number >= 0) void loadModuleOf(piece.module);
   } else {
     model = codedModule(forgedName(id))?.() ?? null;
-    if (!model) codeForged(BASE).catch((error: unknown) => console.warn('the forged furniture cannot be had:', error));
+    if (!model) askForged();
   }
   if (model) models.set(id, model);
   return model;

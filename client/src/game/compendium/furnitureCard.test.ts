@@ -5,6 +5,9 @@ import { FAKE_FACE } from '../../ui/uiForTests.ts';
 import { QuadList } from '../../ui/quads.ts';
 import { widthOf } from '../../ui/text.ts';
 import type { UiRenderer } from '../../ui/uiRenderer.ts';
+import props from '../../../../content/forged/props.json' with { type: 'json' };
+import type { PropTable } from '../../models/tables.ts';
+import { codeDwellings } from '../decor/dwellingLooks.ts';
 import { fakeWindow } from '../pageForTests.ts';
 import { UNIQUE } from '../decor/catalogue.ts';
 import { compendiumTabId } from './compendiumPage.ts';
@@ -12,6 +15,7 @@ import { furnitureShot } from './compendiumShots.ts';
 
 /** The menu as the game starts it, opened at the Compendium's Furniture tab on a view `width` by `height`. */
 function furnitureTab(width: number, height: number) {
+  codeDwellings(props as unknown as PropTable);
   fakeWindow();
   Object.assign(globalThis, {
     devicePixelRatio: 1,
