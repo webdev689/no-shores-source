@@ -12,7 +12,7 @@ import { PlacedLoop } from '../player/playerMoves.ts';
 import { type CombatRules, startCombatRules } from '../rules/combatRules.ts';
 import { type FoeType, rosterOf } from '../rules/roster.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
-import { heardBreaks, PATROL_BREAKS } from './patrolBreaksHeard.ts';
+import { heardBreaks, joinedRoom } from './patrolBreaksHeard.ts';
 
 /** Other players' figures loop a move at this many frames a second where their screen gave no frame. */
 export const OTHERS_FPS = 6;
@@ -54,7 +54,7 @@ export function hearing(
   movement?: Pick<MovementRules, 'setBroken'>,
   place?: { readonly id: string; readonly kind: string },
 ) {
-  PATROL_BREAKS.joined += 1;
+  joinedRoom();
   const players = new OtherPlayers({
     place: (dress, x, y, facing) => ({
       id: nextOtherId(),

@@ -15,6 +15,7 @@ import type { LaidBreakable, NodeLayout } from '../layout/layouts.ts';
 import { breakablesOf } from '../layout/smashing.ts';
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { propModel } from '../models/props.ts';
+import type { HeightAt } from '../overworld/ground.ts';
 import type { ShadowMap } from '../shadow.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
@@ -69,7 +70,8 @@ const from = (solid: BreakableShown['solid'], [x, y]: readonly [number, number])
   [solid[0] - x, solid[1] - y, solid[2] - x, solid[3] - y, solid[4], solid[5]] as const;
 
 /** Lays each breakable `shown` that stands (`standing`) or lies smashed into `mesh`, from `origin`: a prop as its model
- *  at its place, a vessel on its lathe; smashed, its pieces as they fly at `fallen`. */
+ *  at its place, a vessel on its lathe; smashed, its pieces as they fly at `fallen`, to lie on `ground` (its box's
+ *  bottom with none). */
 export function layBreakables(
   mesh: MeshBuilder,
   layout: Pick<NodeLayout, 'props'>,
@@ -77,7 +79,9 @@ export function layBreakables(
   look: { readonly models: readonly (ForgedModel | null)[]; readonly clay: Picture; readonly wood: Picture },
   origin: readonly [number, number],
   standing: boolean,
+  ground?: HeightAt,
 ): void {
+  const floorAt = ground && ((x: number, y: number) => ground(x + origin[0], y + origin[1]));
   for (const { kind, solid, index, fallen, prop } of shown) {
     if ((fallen === null) !== standing) continue;
     const box = from(solid, origin);
@@ -90,7 +94,7 @@ export function layBreakables(
           ? look.wood
           : model?.parts[0] && [model.parts[0].archive, model.parts[0].record];
     if (fallen !== null) {
-      if (picture) smashedProp(mesh, picture, box, index, kind, fallen);
+      if (picture) smashedProp(mesh, picture, box, index, kind, fallen, floorAt);
     } else if (kind === BREAKABLE.clay) standingPot(mesh, box, index, look.clay);
     else if (kind === BREAKABLE.barrel) standingBarrel(mesh, box, index, look.wood);
     else if (model && placed)
@@ -123,6 +127,20 @@ type Owned = { readonly mesh: MeshDrawn; readonly buffers: GPUBuffer[] };
 const letGo = (owned: Owned | null) => owned?.buffers.forEach((buffer) => buffer.destroy());
 
 /** The breakables of the patrols near the eye, drawn as one of the land's drawers. */
+/** What patrol `id`'s breakables show at `clock` as its room was last heard: until its room is heard, each stands, and
+ *  the room's first word is heard whole, never as breaking. */
+export function heardFrame(
+  seen: BreaksSeen,
+  laid: readonly BreakableLaid[],
+  id: string,
+  clock: number,
+): ReturnType<BreaksSeen['frame']> {
+  const heard = PATROL_BREAKS.node === id;
+  const framed = seen.frame(laid, heard ? PATROL_BREAKS.bits : [], clock);
+  if (!heard) seen.forget();
+  return framed;
+}
+
 export class PatrolBreakablesView implements Drawer {
   private readonly gpu: Gpu;
   private readonly pipelines: CityPipelines;
@@ -131,12 +149,15 @@ export class PatrolBreakablesView implements Drawer {
   private origin: readonly [number, number] = [0, 0];
   /** The scene's clock as last drawn, which the next frame's breaking is timed by. */
   private clock = 0;
-  private joined = -1;
   /** Whether the dust last laid is this view's, to take away when it stands nowhere. */
   private dusted = false;
 
-  constructor(gpu: Gpu) {
+  /** The land's height, which smashed pieces lie on. */
+  private readonly ground: HeightAt | undefined;
+
+  constructor(gpu: Gpu, ground?: HeightAt) {
     this.gpu = gpu;
+    this.ground = ground;
     this.pipelines = cityPipelines(gpu);
   }
 
@@ -185,14 +206,9 @@ export class PatrolBreakablesView implements Drawer {
   prepare(shot: Shot): void {
     const look = this.book;
     if (!look) return;
-    if (PATROL_BREAKS.joined !== this.joined) {
-      this.joined = PATROL_BREAKS.joined;
-      for (const kept of this.kept) kept.seen.forget();
-    }
     const dust: BreakableShown[] = [];
     for (const kept of this.kept) {
-      const bits = PATROL_BREAKS.node === kept.layout.id ? PATROL_BREAKS.bits : [];
-      const { shown, broke } = kept.seen.frame(kept.laid, bits, this.clock);
+      const { shown, broke } = heardFrame(kept.seen, kept.laid, kept.layout.id, this.clock);
       playCues(worldOutput(), broke, shot.eye, shot.yaw);
       const standingKey = shown.map(({ fallen }) => (fallen === null ? 's' : 'b')).join('');
       const smashedKey = shown.map(({ fallen }) => (fallen === null ? '' : fallen.toFixed(3))).join(',');
@@ -200,7 +216,7 @@ export class PatrolBreakablesView implements Drawer {
         letGo(was);
         const mesh = meshBuilder();
         const pictures = { models: kept.models, clay: look.clay, wood: look.wood };
-        layBreakables(mesh, kept.layout, shown, pictures, this.origin, stands);
+        layBreakables(mesh, kept.layout, shown, pictures, this.origin, stands, this.ground);
         const buffers: GPUBuffer[] = [];
         return { mesh: meshDrawn(this.gpu, buffers, mesh.model(), look.book), buffers };
       };

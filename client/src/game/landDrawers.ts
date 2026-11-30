@@ -11,6 +11,7 @@ import { paintOfLayouts } from './groundPaint.ts';
 import { PatrolBreakablesView } from './patrolBreakables.ts';
 import { landSampler, patchArea } from '../nature/ground.ts';
 import { GroundChanges } from '../nature/groundChanges.ts';
+import type { HeightAt } from '../overworld/ground.ts';
 import { MeadowView } from '../nature/meadowView.ts';
 import { MEADOW_BIOMES } from '../nature/meadowField.ts';
 import { NatureView } from '../nature/natureView.ts';
@@ -60,6 +61,7 @@ function layoutDrawer(
   assets: Promise<CityAssets | null>,
   painted: (near: readonly NodeLayout[], eye: readonly [number, number]) => void,
   rebuilt: () => void,
+  ground?: HeightAt,
 ): {
   drawer: Drawer;
   view: CityView;
@@ -67,7 +69,7 @@ function layoutDrawer(
   release(): void;
 } {
   const view = new CityView(gpu);
-  const breaks = new PatrolBreakablesView(gpu);
+  const breaks = new PatrolBreakablesView(gpu, ground);
   let [tables, coming] = [null as CityTables | null, true];
   let planted = plantedOf([], TILE_M);
   void assets.then((loaded) => (tables = loaded?.tables ?? null)).finally(() => (coming = false));
@@ -201,6 +203,8 @@ export function landDrawers(
         (near, eye) =>
           scene.paintGround(paintOfLayouts(near, eye, PAINT_REACH_M, [landmass.view.leftM, landmass.view.topM])),
         () => changes.change(null),
+        // The ground as drawn, its close patch exact; the landmass's coarse grid past it.
+        (x, y) => scene.groundAt(x, y) ?? landmass.heightAt(x, y),
       )
     : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.

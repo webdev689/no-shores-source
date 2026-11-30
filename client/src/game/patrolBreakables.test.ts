@@ -5,13 +5,16 @@ import { test } from 'node:test';
 import { type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts } from '../layout/layoutPlan.ts';
 import { breakablesOf, SMASHING } from '../layout/smashing.ts';
-import { meshBuilder } from '../models/model.ts';
+import { type ForgedModel, meshBuilder } from '../models/model.ts';
 import { builders } from '../../../server/landForTests.ts';
 import { startLand } from '../rules/landRules.ts';
 import { type Controls, startMovementRules } from '../rules/movementRules.ts';
 import { BREAKABLE, BreaksSeen, CRUMBLE_S } from './dungeonBreakables.ts';
 import { windowRect } from './nodes.ts';
-import { breakingProps, layBreakables } from './patrolBreakables.ts';
+import { hearing } from './footRoom.ts';
+import { breakingProps, heardFrame, layBreakables } from './patrolBreakables.ts';
+import { heardBreaks } from './patrolBreaksHeard.ts';
+import type { Cards } from '../player/cards.ts';
 
 const built = (name: string) =>
   readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
@@ -135,4 +138,56 @@ test("the page's props that smash are the room's", () => {
     [...SMASHING].sort((one, other) => one - other),
     written.smashing,
   );
+});
+
+test("a patrol joined again stands its breakables until its room's first word, which is heard whole, never as breaking", () => {
+  const number = breakables.findIndex((each) => each.kind === BREAKABLE.barrel);
+  const laid = breakables.map((each) => [each.kind, each.at] as const);
+  const bits = (broken: boolean) =>
+    Array.from({ length: Math.ceil(breakables.length / 8) }, (_unused, byte) =>
+      broken && byte === number >> 3 ? 1 << (number & 7) : 0,
+    );
+  const place = { id: downs.id, kind: 'patrol' };
+  const seen = new BreaksSeen();
+  hearing({} as Cards, undefined, place);
+  heardBreaks(place, bits(false));
+  assert.equal(heardFrame(seen, laid, downs.id, 0).shown[number]?.fallen, null, 'standing as heard');
+  // Away, another player smashes it; the player joins its room again.
+  hearing({} as Cards, undefined, place);
+  const before = heardFrame(seen, laid, downs.id, 1);
+  assert.equal(before.shown[number]?.fallen, null, 'standing until the room is heard');
+  heardBreaks(place, bits(true));
+  const first = heardFrame(seen, laid, downs.id, 2);
+  assert.equal(first.shown[number]?.fallen, 1, 'lying smashed at once');
+  assert.deepEqual(first.broke, [], 'never heard breaking');
+});
+
+test("a patrol's smashed pieces lie on its ground where they land, never under it", () => {
+  const ground = (x: number, y: number) => land.sample([[x, y]]).heights[0] ?? 0;
+  const laid = breakables.map((each) =>
+    each.prop === undefined ? ([each.kind, each.at] as const) : ([each.kind, each.at, each.prop] as const),
+  );
+  const bits = Array.from({ length: Math.ceil(breakables.length / 8) }, () => 0xff);
+  const seen = new BreaksSeen();
+  seen.frame(
+    laid,
+    bits.map(() => 0),
+    0,
+  );
+  const lying = seen.frame(laid, bits, 1).shown.map((each) => ({ ...each, fallen: 1 }));
+  for (const kind of [BREAKABLE.wood, BREAKABLE.clay, BREAKABLE.barrel]) {
+    const shown = lying.filter((each) => each.kind === kind).slice(0, 4);
+    const mesh = meshBuilder();
+    // Each prop's first part's picture, as its forged model's would be.
+    const models = downs.props.map(() => ({ parts: [{ archive: 364, record: 1 }] }) as unknown as ForgedModel);
+    layBreakables(mesh, downs, shown, { models, clay: [312, 1], wood: [364, 1] }, [0, 0], false, ground);
+    const positions = mesh.model().positions;
+    assert.ok(positions.length > 0, `kind ${kind}: its pieces drawn`);
+    let under = 0;
+    for (let vertex = 0; vertex < positions.length; vertex += 3) {
+      const [x = 0, y = 0, z = 0] = [positions[vertex], positions[vertex + 1], positions[vertex + 2]];
+      under = Math.max(under, ground(x, y) - z);
+    }
+    assert.ok(under < 0.03, `kind ${kind}: a piece lies ${under.toFixed(3)} m under the ground`);
+  }
 });
