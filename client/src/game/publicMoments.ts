@@ -49,13 +49,12 @@ const MARKS = {
   store: { radiusM: 2.6, widthM: 0.3, attack: [0.9, 0.24, 0.2, 0.6] as const, count: [1, 0.48, 0.24, 0.5] as const },
 } as const;
 
-/** What a frame's moments add: a beat of the page's own, the sounds and where (a chime heard by the player alone
- *  as a rarity's), the last ten seconds' tick, how hard the ground trembles, the heroic chance's call, what they do to
- *  the props, the shards in flight, the stores under attack, and each chest's seconds left to lie. */
+/** What a frame's moments add: a beat of the page's own, the sounds and where, the last ten seconds' tick, how hard
+ *  the ground trembles, the heroic chance's call, what they do to the props, the shards in flight, the stores under
+ *  attack, and each chest's seconds left to lie. */
 export interface Moments {
   readonly beat: BannerBeat | null;
   readonly sounds: { readonly cue: string; readonly at: Point }[];
-  readonly chime: number | null;
   readonly tick: boolean;
   readonly tremor: number;
   readonly call: string | null;
@@ -69,7 +68,6 @@ export interface Moments {
 const QUIET: Moments = {
   beat: null,
   sounds: [],
-  chime: null,
   tick: false,
   tremor: 0,
   call: null,
@@ -121,7 +119,7 @@ export class PublicMoments {
     const first = this.clock === null;
     [this.before, this.clock] = [event, clock];
     const sounds: { cue: string; at: Point }[] = [];
-    let [beat, chime, tremor]: [BannerBeat | null, number | null, number] = [null, null, 0];
+    let [beat, tremor]: [BannerBeat | null, number] = [null, 0];
     const fissure = event?.marks.find((mark) => mark.kind === MARK.fissure)?.at ?? event?.ground ?? feet;
     const flare = (strength: number) => this.flares.push({ at: clock, strength });
     // The heroic chance opens: called in the banner, heard where its target stands.
@@ -130,14 +128,10 @@ export class PublicMoments {
       [beat, this.chanceAt] = ['chance', clock];
       sounds.push({ cue: 'cast.charge', at: target?.at ?? event.ground });
     }
-    // The next event a minute off, and its start: a beat and a chime heard all over the zone.
+    // The next event a minute off: the banner's beat, and no sound; the pickup's thud and chime are a pickup's alone.
     const soon = (seen: PublicEvent | null) => !!seen && !running(seen) && seen.nextTicks <= LAST_MINUTE_TICKS;
     const begun = events.some((each) => each.kind === EVENT.publicBegun);
-    if ((event && before && soon(event) && !soon(before) && before.nextTicks > 0) || begun) {
-      beat = begun ? beat : 'soon';
-      chime = 2;
-      sounds.push({ cue: 'drop.land', at: feet });
-    }
+    if (!begun && event && before && soon(event) && !soon(before) && before.nextTicks > 0) beat = 'soon';
     for (const each of events) {
       if (event?.kind === PUBLIC_KIND.fissure && (each.kind === EVENT.publicBegun || each.kind === EVENT.publicStage)) {
         flare(FLARES.poured);
@@ -202,7 +196,6 @@ export class PublicMoments {
     return {
       beat,
       sounds,
-      chime,
       tick,
       tremor,
       call: offered && clock - this.chanceAt < CALL_S ? (CALLS[event.kind] ?? null) : null,

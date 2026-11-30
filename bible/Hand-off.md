@@ -17,6 +17,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #297 Characters and ships rank up with a notice of their own, over a thin gold XP bar
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #298 Hand-off: #295 merged and deployed; a format check waits on the owner
+- #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
 
 ## Built
 
@@ -73,6 +74,8 @@ yet played by hand or with other players in a deployed room.
   foes; the fights' new level under the World bus's limiter, and the steps at their third-person level in first person;
   the rain's patter and Saltmere's gutters in their stretches. Played, the mouse coming back at the next key after a
   window shut with Escape.
+- **#302's**: heard in the Downs, away from a public event, no fight-music ending, pickup sound or ticking rustle; on
+  its ground the countdown's tick and its stings; a Breach's own instruments, now made on the page (traced, not heard).
 - **Played by hand**: the prologue in one run; an hour's day; a ranged weapon's fight on foot; the travel's fade
   from the helm; a hostile ship coming out 1 km off at the helm (#235); a clash of a Tithe ship and a merchant, joined;
   the welcome's tour with its 400 Aurem and a starter
