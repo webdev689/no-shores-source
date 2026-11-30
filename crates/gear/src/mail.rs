@@ -24,14 +24,13 @@ pub enum Source {
     LeftLying = 0,
     /// A drop still lying when its player left the place.
     LeftBehind = 1,
-    /// A first clear's Vestige, paid while the carried ten and the vault were full; or the Steward's Errata, with its
-    /// slot's nine and the vault full.
+    /// A first clear's Vestige, paid while the carried ten and the vault were full.
     Clear = 2,
     /// A Vestige in flotsam gathered while the carried ten were full.
     Flotsam = 3,
     /// A module salvaged while its slot carried nine.
     Salvage = 4,
-    /// A Normal item found as itself while its slot carried nine and the vault was full.
+    /// A Normal item found as itself, or the Steward's Errata, while its slot carried nine and the vault was full.
     Found = 5,
     /// A keeper's gift on the opening's round: the Postmaster's letter, or a gift with no room for it where it goes.
     Gift = 6,

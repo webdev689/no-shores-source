@@ -286,7 +286,7 @@ impl Character {
             || self.collected.contains(&format!("named:{ERRATA}"));
         let Some(found) = crate::catalogue::catalogue().named(ERRATA).filter(|_| !held) else { return };
         if let Some(item) = self.stow(crate::vestige::named_item(0, found, found.kind.slot())) {
-            self.post(crate::mail::Source::Clear, crate::mail::Posted::Item(item));
+            self.post(crate::mail::Source::Found, crate::mail::Posted::Item(item));
         }
     }
 }

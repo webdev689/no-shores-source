@@ -511,9 +511,13 @@ fn strikethrough_strikes_every_third_shot_in_a_row_on_one_foe_again_in_full_in_c
     landed(&mut room, player, shot, foes[1], HIT);
     landed(&mut room, player, shot, foes[0], HIT);
     landed(&mut room, player, shot, foes[0], HIT);
+    // A ball that strikes no one, as a pistol's shot flies at once (`shoot_seen`), and an arrow that flies on.
+    let away = combat::shots::loose(player, Ranged::Pistolet, [0.0, 0.0, 1.0], std::f64::consts::PI, 0.0, 1.0);
+    room.shoot_seen(&away, &[]);
+    landed(&mut room, player, shot, foes[0], HIT);
+    landed(&mut room, player, shot, foes[0], HIT);
     let held = room.held(player, Slot::Ranged);
-    room.shots
-        .push((combat::shots::loose(player, Ranged::Pistolet, [0.0, 0.0, 1.0], std::f64::consts::PI, 0.0, 1.0), held));
+    room.shots.push((away, held));
     room.fly_shots();
     landed(&mut room, player, shot, foes[0], HIT);
     assert_eq!(again(&room).len(), 1, "every row broken");

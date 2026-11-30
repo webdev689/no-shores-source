@@ -548,8 +548,8 @@ shape.
   with Exposing Strikes, and Strikethrough's row of shots on one foe) is kept for each player while they are in the
   room. Every Hand is the room's too, as a foe's shield takes the shot (`Room::shielded`).
 - **Told and drawn.** The room tells each leap, burst, bite and shot struck again as a blow of its own kind (how 8,
-  9, 10 and 11), a leap's, a burst's and a shot struck again's with the foe it came from, a shot struck again's the foe
-  it strikes ([[Combat]], "Weighing a blow"). The browser draws a leap as a bolt in its element from the one foe's
+  9, 10 and 11), a leap's, a burst's and a shot struck again's with the foe it came from (for a shot struck again, the
+  foe it strikes) ([[Combat]], "Weighing a blow"). The browser draws a leap as a bolt in its element from the one foe's
   chest to the other's, a burst as a ring round the foe it came from, an impact on each foe either lands on, a shot
   struck again as an impact alone on its foe, and a bite as a blow's flash on the foe bitten; each says its damage as a
   blow does.
@@ -684,15 +684,15 @@ are not among them: a keeper is reached across their counter, and the marks over
   `mail::Source`, kept as its number, which the page words), whether it tells of a letter a full mailbox let go, and
   what it holds, a Vestige or an item, or neither. A letter keeps any key a later build wrote on it, as items and
   Vestiges do; taken, one holding such a key gives what this build knows of it and stays, so a rollback loses nothing.
-- **What goes there.** What a player owned and would lose: a Vestige drop that lay its two minutes out, or still lay
-  as they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full
-  ([[Activities]], "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while
-  its slot carried nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried
-  nine and the vault was full ("Commons drop as themselves"); an Atheric taken back out of the Compendium while its slot
-  carried nine and the vault was full ("Atherics"); and the keepers' gifts on the opening's round: the
-  Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The opening").
-  Each letter says in plain words where its piece came from. Ammo boxes and materials
-  past their most are not items, and stay as they were.
+- **What goes there.** What a player owned and would lose: a Vestige drop that lay its two minutes out, or still lay as
+  they left the room ("Drops"); a first clear's Vestige while the carried ten and the vault were full ([[Activities]],
+  "Where it is paid"); a Vestige in flotsam gathered while the ten were full; a module salvaged while its slot carried
+  nine ([[Ship Power]]); a Normal item found, or come in a Vestige's place, while its slot carried nine and the vault
+  was full ("Commons drop as themselves"), and so Errata from the Steward ([[Breaches]]); an Atheric taken back out of
+  the Compendium while its slot carried nine and the vault was full ("Atherics"); and the keepers' gifts on the
+  opening's round: the Postmaster's letter, and the Mage's Vestige while the carried ten are full ([[Quests]], "The
+  opening"). Each letter says in plain words where its piece came from. Ammo boxes and materials past their most are not
+  items, and stay as they were.
 - **Fifty letters.** A mailbox keeps 50 (`MAIL_MOST`). One more lets go the letter holding the least (by rarity, a
   letter holding what this build does not know above all), the oldest of those and the new one among them, and the
   newest letter kept says so: the new one, or the one before it when the new one held the least and went. So nothing
