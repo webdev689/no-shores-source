@@ -1,8 +1,8 @@
 // How a player's ship is dressed (content/gear/ship_dress.json, which the rules read too): its hull's paint, the stripe
 // along its gunports, its canvas (a colour, or two laid on alternate cloths), its flag (a ground, a device in its ink,
 // or the emblem its player wears) and its guns (the finish of its ironwork), each part's dress by its number in the
-// file. What the ship shader lays of it
-// is a `Painted`, a side's as its colours have it (`dress.ts`) or a player's own.
+// file. What the ship shader lays of it is a `Painted`, a side's as its colours have it (`dress.ts`) or a player's
+// own.
 import catalogue from '../../../content/gear/ship_dress.json' with { type: 'json' };
 import { EMBLEMS } from '../plus/emblemArt.ts';
 import { SHIP_PARTS } from '../textures/shipPictures.ts';
