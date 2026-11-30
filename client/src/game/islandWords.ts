@@ -3,6 +3,7 @@
 // Dungeons, the region's own dungeons of the day, and in Overlook's region its guild outposts, each with its levels,
 // its state and what a click on it does, in words short enough for a tile. The day's and week's draws (`activities.ts`)
 // add what is on there today and this week; before they are read it says what the island holds alone.
+import type { QuestState } from '../network/questMessages.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { nearestRegion, regionHolds, regionWords } from '../overworld/regions.ts';
 import { dayOf, drawnTier, openTiers, type RegionDungeon, regionDungeons } from '../../../server/regionDungeons.ts';
@@ -12,11 +13,14 @@ import { levelWords } from './activityWords.ts';
 import { ISLANDS } from './hudLaw.ts';
 import type { Landmass } from './landmass.ts';
 import { LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
+import { type Mission, missionOfGoal } from './missions.ts';
+import { openGoals } from './quests/questBook.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
 
 /** What choosing an entry does: lands at its node, opens its Elite Dungeon's card or a region's dungeon's to go in
- *  from the sea, opens the Playlist beside the port, or opens the region's outpost sites to choose from. */
-export type IslandDoes = 'land' | 'dungeon' | 'depths' | 'playlist' | 'outposts';
+ *  from the sea, opens the Playlist beside the port, opens the region's outpost sites to choose from, or lands at the
+ *  landing zone nearest a story mission's mouth. */
+export type IslandDoes = 'land' | 'dungeon' | 'depths' | 'playlist' | 'outposts' | 'mission';
 
 /** A detail a tile shows as a small icon in place of words: its icon, its colours where the icon takes others, what
  *  it says (read out, and the tile's label), and whether it stands dim. */
@@ -100,6 +104,8 @@ export interface IslandFacts {
   readonly named: (id: string) => string;
   /** A dungeon's name by its seed and its style's key, as the rooms name it (`dungeon::named`). */
   readonly dungeonName?: (seed: number, style: string) => string;
+  /** The character's story lane as its room last told it, for the mission under way. */
+  readonly story?: QuestState | null;
 }
 
 /** The counters a social space keeps, as the panel names them, by the city crate's station kind. */
@@ -337,7 +343,7 @@ function playlistBanner(city: string, facts: IslandFacts): IslandEntry {
 /** The tiers' words, by the gear crate's numbers. */
 const TIER_WORDS = ['Normal', 'Elite', 'Abyss'] as const;
 /** What each style is, in a few words. */
-const STYLE_WORDS: Readonly<Record<string, string>> = {
+export const STYLE_WORDS: Readonly<Record<string, string>> = {
   crypt: 'A crypt of the dead',
   halls: 'A fortress hewn in the rock',
   cells: 'A gaol and its cells',
@@ -380,11 +386,42 @@ function depthsEntries(island: string, region: number, facts: IslandFacts): Dept
   });
 }
 
+/** The story mission the task walked leads to, while one does: a goal not yet met at its mouth (finding the way down,
+ *  the guards there) or in its run (its fights and its boss); null for none, before its first such task and once its
+ *  boss has fallen. */
+export function missionUnderWay(story: QuestState | null | undefined): Mission | null {
+  return (
+    openGoals(story)
+      .map(({ goal }) => missionOfGoal(goal))
+      .find((mission) => mission !== null) ?? null
+  );
+}
+
+/** The story's mission under way as its tile: its name, its levels, its caves and its company, and its press landing
+ *  at the landing zone nearest its mouth. */
+function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): IslandEntry {
+  const rows: [string, string][] = [
+    ['Kind', `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`],
+    ['Company', 'Alone or with your company'],
+    ['Landing', mission.landing],
+  ];
+  return {
+    // Under a zone no one may enter yet, shut as the zone's own tile is.
+    ...base(node, 'Story mission', facts, shutOf(node)),
+    id: mission.id,
+    kind: 'mission',
+    name: mission.name,
+    rows,
+    glyphs: detailGlyphs(rows),
+    act: { words: `Land at ${mission.landing}`, does: 'mission' },
+  };
+}
+
 /** The panel over `landmass`, `docked` at its port or gone ashore on its coast. With the `ship`'s place, an island
  *  cut into regions shows the region it lies off (whose centre is nearest): its places and its dungeons of the day,
- *  and the port and the Playlist only where it holds the port; the Outposts tile over its outpost sites only where it
- *  holds Overlook. A desolate city's social space is no landing and is listed nowhere; missions and the world boss
- *  are listed nowhere yet. */
+ *  and the port and the Playlist only where it holds the port; the story's mission under way first, in its patrol
+ *  zone's region; the Outposts tile over its outpost sites only where it holds Overlook. A desolate city's social space
+ *  is no landing and is listed nowhere; the world boss is listed nowhere yet. */
 export function islandPanelOf(
   landmass: Pick<Landmass, 'id' | 'plan' | 'nodes' | 'regions'>,
   docked: boolean,
@@ -408,6 +445,11 @@ export function islandPanelOf(
       });
     return entries.length ? [{ title, entries }] : [];
   });
+  // The story's mission under way stands first, in the region holding its patrol zone.
+  const mission = missionUnderWay(facts.story);
+  const zone = mission && landmass.nodes.find((node) => node.id === mission.node);
+  if (mission && zone && (!region || regionHolds(regions, region, zone.id)))
+    groups.unshift({ title: 'Story', entries: [missionEntry(mission, zone, facts)] });
   const named = region ? regionWords(region.name) : null;
   const depths = region ? depthsEntries(landmass.id, regions.indexOf(region), facts) : [];
   if (depths.length) groups.push({ title: 'Dungeons', entries: depths });

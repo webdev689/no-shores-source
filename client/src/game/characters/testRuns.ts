@@ -2,13 +2,16 @@
 // from the rules' list, its foes at the top band's level), the week's Elite and Abyss Dungeons, and the Breach at
 // Normal and at Hard, named as the rules name them (`activities_json`, `room_breach`). A test room is named as its real
 // run is but for its last part, `--test-<instance>` for `--run-<instance>` (server/roomNames.ts).
+import book from '../../../../content/quests/quests.json' with { type: 'json' };
 import type { Activities } from '../activities.ts';
 import type { BreachPlan } from '../breachPlan.ts';
+import { MISSIONS, missionOfGoal, missionRoom } from '../missions.ts';
 import type { PlaylistKind } from '../playlistWords.ts';
 
-/** One entry: what it is, what it is called, a line under its name, and its test room for an instance. */
+/** One entry: what it is, what it is called, a line under its name, and its test room for an instance; a walk of the
+ *  story's (`storyWalk.ts`) may carry `#reel` after its room, for its introduction alone. */
 export interface TestEntry {
-  readonly kind: PlaylistKind;
+  readonly kind: PlaylistKind | 'story';
   readonly name: string;
   readonly about: string;
   readonly room: (instance: string) => string;
@@ -70,5 +73,41 @@ export function testEntries(
     week('abyss'),
     ...breach('normal'),
     ...breach('hard'),
+    ...MISSIONS.flatMap(storyEntries),
+  ];
+}
+
+/** The file's story quest's tasks. */
+const STORY_TASKS = book.quests.find((quest) => 'story' in quest && quest.story)?.tasks ?? [];
+
+/** A story mission's three entries: the whole mission from Kerra's call in Overlook, its introduction alone, and its
+ *  caves from the way down to its boss's fall; each a walk of the story through test copies, whether it is live or not
+ *  (bible: "Mission 1 Plays in the Test Room Before It Ships Live"). */
+function storyEntries(mission: (typeof MISSIONS)[number]): TestEntry[] {
+  const down = STORY_TASKS.findIndex((task) =>
+    task.goals.some((goal) => missionOfGoal(goal as { node?: string; place?: string })?.id === mission.id),
+  );
+  if (down < 0) return [];
+  const overlook = (instance: string) => `node-overlook-social--story-0--test-${instance}`;
+  const shipped = mission.live ? '' : ' · Not yet live';
+  return [
+    {
+      kind: 'story',
+      name: `${mission.name} · The whole mission`,
+      about: `From Kerra's call in Overlook to Thule's orders${shipped}`,
+      room: overlook,
+    },
+    {
+      kind: 'story',
+      name: `${mission.name} · The introduction`,
+      about: 'Her telling of the world, alone',
+      room: (instance) => `${overlook(instance)}#reel`,
+    },
+    {
+      kind: 'story',
+      name: `${mission.name} · The caves`,
+      about: `From the way down to ${mission.boss.type}'s fall${shipped}`,
+      room: (instance) => `${missionRoom(mission)}--story-${down}--test-${instance}`,
+    },
   ];
 }

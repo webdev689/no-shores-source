@@ -5,6 +5,7 @@ import type { SkyReading } from '../sky/skyLaw.ts';
 import { SKY_NOW, type ToldSky } from '../sky/skyDriver.ts';
 import { shotOfOrbit, withQaEye } from './camera.ts';
 import { QA_SHIP } from './qaShip.ts';
+import { aheadTaken } from './lateTicks.ts';
 import { installQaViews, qaEye, qaLook, type QaView } from './qaViews.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -162,4 +163,22 @@ test('a development page lends the picture driver the game it plays online too, 
   assert.equal(dev.target.__qaGame, dev.game);
   assert.equal(dev.target.__qaView, undefined, 'no arriving anywhere in a live room');
   assert.equal(lend(false).target.__qaGame, undefined);
+});
+
+test('a development page moves its clock on by the seconds asked, once, at the next frame; nothing else is asked', () => {
+  const target: { __qaClock?: (seconds: number) => boolean } = {};
+  const host = { node: () => node, arrive: async () => undefined, walker: { player: {} as Player } };
+  const error = console.error;
+  console.error = () => undefined;
+  try {
+    installQaViews(target, '?at=n&spawn=', true, host, true);
+    assert.equal(target.__qaClock?.(1.5), true);
+    assert.equal(target.__qaClock?.(0.5), true);
+    assert.equal(target.__qaClock?.(-1), false);
+    assert.equal(target.__qaClock?.(Number.NaN), false);
+    assert.equal(aheadTaken(), 2);
+    assert.equal(aheadTaken(), 0, 'taken once');
+  } finally {
+    console.error = error;
+  }
 });

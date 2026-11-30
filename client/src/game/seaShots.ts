@@ -1,11 +1,13 @@
 // Pictures of the sea's own layer, headless (`tools/uiShot.mjs`): the ship's console in each view, the landing's
 // confirmation over it, and the island's tiles docked at Overlook, over sample draws. The game never imports it.
+import type { QuestState } from '../network/questMessages.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import type { Activities } from './activities.ts';
 import { dungeonName, type StyleKey } from './dungeonLayout.ts';
 import { islandPanelNode } from './islandPanel.ts';
 import { islandPanelOf } from './islandWords.ts';
+import { QUESTS } from './quests/questBook.ts';
 import { landingAskNode } from './seaLandings.ts';
 import { type ConsoleState, shipConsoleNode } from './shipConsole.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -152,9 +154,9 @@ const OUTLINE = [
   [-950, 100],
 ] as const;
 
-/** The island's tiles docked at Overlook, `chosen` the one lit. */
+/** The island's tiles docked at Overlook, `chosen` the one lit, the story lane at `story`. */
 const panelShot =
-  (chosen: string | null) =>
+  (chosen: string | null, story: QuestState | null = null) =>
   (ui: Interface): Node => {
     const panel = islandPanelOf(
       SALTMERE,
@@ -164,6 +166,7 @@ const panelShot =
         gates: OPEN,
         named: (id) => (id === 'coral-halls' ? 'The Coral Halls' : id),
         dungeonName: (seed, style) => (rooms ? dungeonName(rooms, seed, style as StyleKey) : style),
+        story,
       },
       [600, 260],
     );
@@ -177,3 +180,8 @@ export const islandPatrolShot = panelShot('saltgrass-downs');
 export const islandDungeonShot = panelShot('krakens-grotto');
 export const islandDepthsShot = panelShot('depths-continent-1-r0-n2');
 export const islandOutpostsShot = panelShot('overlook-outposts');
+/** The story's way down under way: the mission's tile first, lit. */
+const STORY = QUESTS.findIndex((quest) => quest.id === 'under-the-downs') + 1;
+export const islandMissionShot = panelShot('mission-1', {
+  ...{ quest: STORY, task: 1, counts: [0], done: [1, 1, 1, 1, 0], choices: [], at: null },
+});

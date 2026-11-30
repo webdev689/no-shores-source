@@ -60,7 +60,7 @@ const WARDEN_BODIES: readonly string[] = [
  *  High Assessor and the Elite Dungeons' Bosses in iron from head to foot under a grey surcoat and a long grey cloak.
  *  The crew's own five types wear the Test Ground's five foes' clothes. The Brig's crew wear a plain hand's white shirt
  *  and brown breeches. The Lattice's foes wear what the ruined ports' people wore when it took them, torn and soaked;
- *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak. */
+ *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather. */
 const CLOTHES: Readonly<Record<number, Clothes>> = {
   1: clothes(
     'male',
@@ -189,6 +189,14 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
   // its crystal is drawn where it stands (`breachView.ts`).
   47: lattice('idol', { breeches: 'Grey' }, ['emitter']),
   48: lattice('heart', {}, ['fused', 'core', 'anchor', 'torn']),
+  // Bailiff Hask, the Tithe's officer under the Downs, in the Grey Tithe's own layers but cut apart from the High
+  // Assessor's: iron over leather under a grey tunic and a dark cloak, so the two officers never look alike.
+  49: clothes(
+    'male',
+    0.5,
+    { helm: 'iron', pauldrons: 'iron', cuirass: 'iron', gauntlets: 'leather', greaves: 'iron', boots: 'leather' },
+    { shirt_long_v: 'Grey', breeches: 'Grey', formal_tunic: 'Grey', formal_cloak: 'DarkBrown' },
+  ),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

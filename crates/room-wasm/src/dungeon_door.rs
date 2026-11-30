@@ -10,10 +10,12 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// Which dungeon: its place's name, and either its patrol's id and its number among the patrol's, an Elite Dungeon's
-/// place (its node's id), or the seed and the style's key it is laid by where no patrol lays it (a sea island's).
+/// place (its node's id), the seed and the style's key it is laid by where no patrol lays it (a sea island's), or a
+/// story mission's id (`content/quests/missions.json`).
 #[derive(Deserialize)]
 struct Asked {
     patrol: Option<String>,
+    mission: Option<String>,
     name: String,
     #[serde(default)]
     number: usize,
@@ -51,10 +53,75 @@ pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))
     Some((seed, style, BLOCKS))
 }
 
+/// The dungeon an ask names, laid: a story mission's as its run lays it, any other as `asked` names it; none for
+/// an ask neither reads.
+pub(crate) fn laid(text: &[u8]) -> Option<Dungeon> {
+    let mission = serde_json::from_slice::<Asked>(text).ok().and_then(|asked| asked.mission);
+    if let Some(id) = mission {
+        return room::mission_laid(gear::missions::mission(&id)?);
+    }
+    asked(text).map(|(seed, style, blocks)| Dungeon::forge_within(seed, style, blocks))
+}
+
+/// A story mission's run as JSON, under its own name (`layout_json`), with what the page hangs its dressing on
+/// (`mission_json`); null for a mission the file has not.
+fn mission_layout(id: &str, name_only: bool) -> Value {
+    let Some(def) = gear::missions::mission(id) else { return Value::Null };
+    let laid = (!name_only).then(|| room::mission_laid(def)).flatten();
+    let Some(laid) = laid else { return if name_only { json!({ "name": def.name }) } else { Value::Null } };
+    let mut layout = layout_json(&laid, &def.name);
+    layout["mission"] = mission_json(def, &laid);
+    layout
+}
+
+/// What a story mission's run lays for the page: its id and the quest place its mouth's door is, each block's storeys,
+/// look and square on the grid of blocks (`BLOCK_CELLS` cells a side), and its fights in the way's order, its boss's
+/// last: each its quest place, the dungeon room it stands in (by its number, its name and its storey there), its
+/// block, and its foes (the roster's names and ranks; its boss's type alone); and its pit in the end room, its cells,
+/// span (west, north, east, south), floor and kerb's height (m), a solid of the rules' (`dungeon::Pit`).
+fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
+    let rooms = room::fight_rooms(laid);
+    let fights: Vec<Value> = def
+        .places()
+        .zip(&rooms)
+        .enumerate()
+        .map(|(nth, (place, &number))| {
+            let found = &laid.rooms[number];
+            let square = (found.x / dungeon::BLOCK_CELLS, found.y / dungeon::BLOCK_CELLS);
+            let foes = def.fights.get(nth).map_or_else(|| json!([[def.boss.foe, "Boss"]]), |fight| json!(fight.foes));
+            json!({
+                "place": place,
+                "room": number,
+                "roomName": found.name,
+                "storey": found.storey,
+                "block": laid.squares.iter().position(|&each| each == square),
+                "foes": foes,
+                "boss": nth == def.fights.len(),
+            })
+        })
+        .collect();
+    json!({
+        "id": def.id,
+        "mouth": def.mouth,
+        "blockStoreys": laid.block_storeys,
+        "blockLooks": laid.block_looks,
+        "squares": laid.squares,
+        "blockCells": dungeon::BLOCK_CELLS,
+        "fights": fights,
+        "pit": laid.pit.as_ref().map(|pit| {
+            json!({ "cells": pit.cells, "span": pit.span, "floor": pit.floor, "kerb": dungeon::PIT_KERB_M })
+        }),
+    })
+}
+
 /// The dungeon asked for as JSON, or null for an ask that does not read (`layout_json`).
 #[must_use]
 pub fn dungeon_json(text: &[u8]) -> String {
-    let (Ok(found), Some((seed, style, blocks))) = (serde_json::from_slice::<Asked>(text), asked(text)) else {
+    let found = serde_json::from_slice::<Asked>(text).ok();
+    if let Some((id, name_only)) = found.as_ref().and_then(|found| Some((found.mission.as_deref()?, found.name_only))) {
+        return mission_layout(id, name_only).to_string();
+    }
+    let (Some(found), Some((seed, style, blocks))) = (found, asked(text)) else {
         return Value::Null.to_string();
     };
     // An Elite Dungeon has a name of its own; any other is named by its seed and style.
@@ -76,8 +143,8 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, then the props', the fixtures' and the landmarks' solids; a balustrade, the
-/// rules' rail along a gallery's edge over the open air, is a box the same way.
+/// bottom, top): the jambs, the pillars, then the props', the fixtures', the landmarks' and a mission pit's solids; a
+/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -316,248 +383,5 @@ pub extern "C" fn room_stand_where_left(player: PlayerId) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::dungeon_json;
-    use serde_json::Value;
-
-    #[test]
-    fn a_dungeon_reads_as_its_layout_named_by_its_seed_and_style() {
-        let ask = br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":0}"#;
-        let laid: Value = serde_json::from_str(&dungeon_json(ask)).unwrap();
-        let columns = laid["columns"].as_u64().unwrap();
-        let rows = laid["rows"].as_u64().unwrap();
-        let storeys = laid["storeys"].as_u64().unwrap();
-        assert_eq!(laid["cells"].as_array().unwrap().len() as u64, storeys * columns * rows);
-        let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
-        assert_eq!(laid["name"], dungeon::named(seed, &style));
-        assert_eq!(dungeon_json(ask), dungeon_json(ask), "the same ask, the same dungeon");
-        let way_in = laid["wayIn"]["cell"].as_u64().unwrap() as usize;
-        assert!(laid["cells"][way_in].as_i64().unwrap() >= 0, "the way in is a room's cell");
-    }
-
-    /// The asks the browser's agreement test makes too (client/src/rules/dungeonRules.test.ts), and the FNV-1a hash of
-    /// their answers' text, one after another: a dungeon laid anywhere is these bytes. The fourth lays five blocks, its
-    /// last a style deeper, and the fifth is laid by a seed and a style where no patrol lays it.
-    const AGREED_ASKS: [&[u8]; 5] = [
-        br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":0}"#,
-        br#"{"patrol":"highwater-fells","name":"The Highwater Fells","number":1}"#,
-        br#"{"patrol":"whitewind-tundra","name":"The Whitewind Tundra","number":2}"#,
-        br#"{"patrol":"gullwing-vale","name":"The Gullwing Vale","number":0}"#,
-        br#"{"seed":4242,"style":"caverns","name":"The Gull Cove"}"#,
-    ];
-
-    #[test]
-    fn the_agreed_dungeons_read_as_the_bytes_the_browser_checks() {
-        let hash = AGREED_ASKS
-            .iter()
-            .flat_map(|ask| dungeon_json(ask).into_bytes())
-            .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3));
-        assert_eq!(format!("{hash:016x}"), crate::door_tests::pinned("dungeon.agreed"));
-    }
-
-    /// Every Elite Dungeon's ask, as the browser's agreement test makes them too.
-    fn elite_asks() -> Vec<String> {
-        gear::activities::elite_dungeons()
-            .map(|elite| format!(r#"{{"place":"{}","name":"{}"}}"#, elite.id, elite.id))
-            .collect()
-    }
-
-    /// The 18 answers laid natively, each with its encounters, written for the browser's agreement test
-    /// (client/src/rules/dungeonRules.test.ts), which lays them through WebAssembly and compares them field by field.
-    #[test]
-    fn every_elite_dungeon_answers_its_encounters_and_writes_them_for_the_browser() {
-        let asks = elite_asks();
-        assert_eq!(asks.len(), 18);
-        let answers: Vec<Value> =
-            asks.iter().map(|ask| serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap()).collect();
-        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/room-wasm");
-        std::fs::create_dir_all(folder).unwrap();
-        std::fs::write(format!("{folder}/elite_layouts.json"), Value::from(answers).to_string()).unwrap();
-        for ask in &asks {
-            let laid: Value = serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap();
-            let seals = laid["encounters"]["seals"].as_array().unwrap();
-            assert!((2..=3).contains(&seals.len()), "{ask}");
-            assert_eq!(laid["encounters"]["anchors"].as_array().unwrap().len(), 3);
-        }
-        let patrol: Value = serde_json::from_str(&dungeon_json(AGREED_ASKS[0])).unwrap();
-        assert!(patrol.get("encounters").is_none(), "a patrol's dungeon has none");
-    }
-
-    #[test]
-    fn an_elite_dungeons_ground_predicts_on_its_ascents_pads_and_a_patrols_on_none() {
-        let climbs = elite_asks().into_iter().find(|ask| {
-            let laid: Value = serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap();
-            laid["encounters"]["seals"].as_array().unwrap().iter().any(|seal| seal["kind"] == 3)
-        });
-        let climbs = climbs.expect("an Elite Dungeon with an Ascent");
-        assert!(crate::fighter_door::set_dungeon(climbs.as_bytes()));
-        let pads = crate::fighter_door::COURSE.with(|course| movement::Near::all(&*course.borrow()).len());
-        assert!(pads >= room::encounter_plan::ASCENT_PADS.0, "its pads: {pads}");
-        // A patrol's dungeon stands no pads: its course is its galleries' balustrades alone.
-        assert!(crate::fighter_door::set_dungeon(AGREED_ASKS[0]));
-        let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
-        let rails = room::balustrade_blocks(&dungeon::Dungeon::forge(seed, style)).len();
-        assert_eq!(crate::fighter_door::COURSE.with(|course| movement::Near::all(&*course.borrow()).len()), rails);
-    }
-
-    /// A JSON object's keys, in order.
-    fn keys(value: &Value) -> Vec<&str> {
-        value.as_object().unwrap().keys().map(String::as_str).collect()
-    }
-
-    #[test]
-    fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
-        let (mut deeper, mut placing) = (0, 0);
-        // 180 dungeons, every patrol's every one.
-        for nth in 0..180 / dungeon::PER_PATROL {
-            for number in 0..dungeon::PER_PATROL {
-                let patrol = format!("patrol-{nth}");
-                let ask = format!(r#"{{"patrol":"{patrol}","name":"The Patrol","number":{number}}}"#);
-                let laid: Value = serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap();
-                let mut want = vec![
-                    "arrival",
-                    "balustrades",
-                    "boxes",
-                    "cell",
-                    "cellLooks",
-                    "ceilings",
-                    "cells",
-                    "columns",
-                    "doorway",
-                    "end",
-                    "exitDoor",
-                    "fixtures",
-                    "floors",
-                    "frames",
-                    "glows",
-                    "landmarks",
-                    "looks",
-                    "name",
-                    "pictures",
-                    "pillarHalf",
-                    "pillars",
-                    "portal",
-                    "props",
-                    "rooms",
-                    "rows",
-                    "stairs",
-                    "storeyM",
-                    "storeys",
-                    "style",
-                    "torchReach",
-                    "torches",
-                    "wayIn",
-                ];
-                want.sort_unstable();
-                assert_eq!(keys(&laid), want);
-                let (seed, style) = dungeon::of_patrol(&patrol, number);
-                let native = dungeon::Dungeon::forge(seed, style);
-                let looks = laid["looks"].as_array().unwrap();
-                assert_eq!(laid["style"], style.key);
-                assert_eq!(looks[0]["style"], style.key, "the first look is the first block's");
-                assert_eq!(laid["pictures"], looks[0]["pictures"]);
-                assert!(looks.iter().all(|look| keys(look) == ["pictures", "style"]));
-                deeper += usize::from(looks.len() == 2);
-                let cells = laid["cells"].as_array().unwrap();
-                let cell_looks = laid["cellLooks"].as_array().unwrap();
-                assert_eq!(cell_looks.len(), cells.len());
-                for (kind, look) in cells.iter().zip(cell_looks) {
-                    let look = look.as_i64().unwrap();
-                    assert_eq!(look == -1, kind.as_i64() == Some(-2), "rock alone wears no look");
-                    assert!(look < looks.len() as i64);
-                }
-                for (number, room) in laid["rooms"].as_array().unwrap().iter().enumerate() {
-                    let room_keys =
-                        ["ceiling", "depth", "height", "look", "name", "role", "storey", "walk", "width", "x", "y"];
-                    assert_eq!(keys(room), room_keys);
-                    assert!(["flat", "vault", "dome", "cave"].contains(&room["ceiling"].as_str().unwrap()));
-                    assert!(room["name"].as_str().unwrap().starts_with("the "));
-                    let look = room["look"].as_u64().unwrap() as usize;
-                    assert!(look < looks.len());
-                    let first = native.rooms[number].cells[0];
-                    assert_eq!(cell_looks[first].as_u64(), Some(look as u64), "a room wears its cells' look");
-                }
-                for fixture in laid["fixtures"].as_array().unwrap() {
-                    let numbers = fixture.as_array().unwrap();
-                    assert_eq!(numbers.len(), 4);
-                    assert!((0.0..=5.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the six");
-                }
-                assert_eq!(laid["boxes"].as_array().unwrap().len(), native.boxes().len());
-                assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
-                let landmarks = laid["landmarks"].as_array().unwrap();
-                assert_eq!(landmarks.len(), native.landmarks.len());
-                for (read, placed) in landmarks.iter().zip(&native.landmarks) {
-                    let want =
-                        serde_json::json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]);
-                    assert_eq!(*read, want, "a landmark is its module, its corner and its turns");
-                    assert_eq!(laid["rooms"][placed.room]["role"], placed.landmark.role, "its room takes its role");
-                }
-                let glows: usize = native.landmarks.iter().map(|placed| placed.glows.len()).sum();
-                assert_eq!(laid["glows"].as_array().unwrap().len(), glows);
-                placing += usize::from(!landmarks.is_empty());
-            }
-        }
-        assert!(deeper > 30 && deeper < 150, "{deeper} of 180 break into the style below");
-        assert!(placing > 170, "{placing} of 180 place a landmark");
-    }
-
-    #[test]
-    fn a_storeyed_dungeon_answers_its_storeys_their_floors_and_its_flights() {
-        let mut laid = dungeon::hand_made::two_storeys();
-        laid.balustrades.push([0.0, 2.95, 3.2, 3.2, 0.0, 1.0]);
-        let layout = super::layout_json(&laid, "Two Storeys");
-        assert_eq!(layout["balustrades"], serde_json::json!(laid.balustrades), "the rails the rules stand");
-        let plane = laid.plane();
-        assert_eq!((layout["storeys"].as_u64(), layout["storeyM"].as_f64()), (Some(2), Some(8.0)));
-        assert_eq!(layout["floors"], serde_json::json!([0.0, -8.0]));
-        let stair = laid.stairs[0];
-        let want = serde_json::json!([{ "upper": 0, "cells": stair.cells, "top": stair.top, "bottom": stair.bottom }]);
-        assert_eq!(layout["stairs"], want);
-        let cells = layout["cells"].as_array().unwrap();
-        assert_eq!(cells.len(), 2 * plane);
-        assert!(stair.cells.iter().all(|&cell| cells[cell] == -3 && cells[plane + cell] == -3), "a flight's cells");
-        let (void_x, void_y) = dungeon::hand_made::VOID_AT;
-        assert_eq!(cells[void_y * laid.columns + void_x], -4, "the Void");
-        assert_eq!(layout["cellLooks"].as_array().unwrap().len(), 2 * plane);
-        assert_eq!(layout["rooms"][2]["storey"], 1);
-        assert_eq!((layout["arrival"]["z"].as_f64(), layout["portal"]["z"].as_f64()), (Some(0.0), Some(-8.0)));
-        let boxes = layout["boxes"].as_array().unwrap();
-        assert!(boxes.iter().all(|solid| solid.as_array().unwrap().len() == 6));
-        assert!(boxes.iter().any(|solid| solid[4] == -8.0 && solid[5] == -4.0), "the pillar on the lower storey");
-    }
-
-    #[test]
-    fn an_ask_that_does_not_read_or_names_no_dungeon_is_null() {
-        assert_eq!(dungeon_json(b"not json"), "null");
-        let past =
-            format!(r#"{{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":{}}}"#, dungeon::PER_PATROL);
-        assert_eq!(dungeon_json(past.as_bytes()), "null", "a number past its patrol's dungeons");
-        assert_eq!(dungeon_json(br#"{"name":"The Cove","number":0}"#), "null", "neither a patrol nor a seed");
-        assert_eq!(dungeon_json(br#"{"name":"The Cove","seed":7}"#), "null", "a seed with no style");
-        assert_eq!(dungeon_json(br#"{"name":"The Cove","seed":7,"style":"grotto"}"#), "null", "no such style");
-    }
-
-    #[test]
-    fn a_dungeon_asked_by_its_seed_and_style_is_the_one_a_patrol_lays_by_them() {
-        let (seed, style) = dungeon::of_patrol("saltgrass-downs", 1);
-        let by_patrol = br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":1}"#;
-        let by_seed = format!(r#"{{"name":"The Saltgrass Downs","seed":{seed},"style":"{}"}}"#, style.key);
-        assert_eq!(dungeon_json(by_seed.as_bytes()), dungeon_json(by_patrol));
-        let cove = dungeon_json(br#"{"name":"The Gull Cove","seed":4242,"style":"caverns"}"#);
-        let laid: Value = serde_json::from_str(&cove).unwrap();
-        assert_eq!(laid["style"], "caverns");
-        assert_eq!(laid["name"], dungeon::named(4242, &dungeon::style_of("caverns").unwrap()));
-    }
-
-    #[test]
-    fn a_dungeon_asked_for_its_name_alone_answers_its_name_and_lays_nothing() {
-        let named = |ask: &[u8]| -> Value { serde_json::from_str(&dungeon_json(ask)).unwrap() };
-        let cove = named(br#"{"name":"","seed":4242,"style":"caverns","nameOnly":true}"#);
-        assert_eq!(cove, serde_json::json!({ "name": dungeon::named(4242, &dungeon::style_of("caverns").unwrap()) }));
-        let whole = named(br#"{"name":"","seed":4242,"style":"caverns"}"#);
-        assert_eq!(whole["name"], cove["name"], "the name the whole layout carries");
-        let elite = named(br#"{"place":"pearl-tomb","name":"The Pearl Tomb","nameOnly":true}"#);
-        assert_eq!(elite["name"], "The Pearl Tomb", "an Elite Dungeon keeps its own");
-        assert_eq!(dungeon_json(br#"{"name":"","seed":7,"style":"grotto","nameOnly":true}"#), "null");
-    }
-}
+#[path = "dungeon_door_tests.rs"]
+mod tests;

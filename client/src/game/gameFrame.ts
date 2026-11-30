@@ -3,11 +3,12 @@
 // pieces and keeps the travel; this draws what they hold, as `Playing` has it this frame.
 import { placingStrip } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
-import { IDLE, type InputFrame, axis, handsFree, pressTakenBy } from '../player/input.ts';
-import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
+import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
+import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
+import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { type Flow, next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -29,16 +30,16 @@ import { leaveOffered } from './leaveHold.ts';
 import { gearTakesKeys } from './gearScreen.ts';
 import { creationOpen } from './prologue/creation.ts';
 import { charactersOpen } from './characters/characterScreen.ts';
-import { greyed, ISLANDS, placeWords, REGION, type Standing } from './hudLaw.ts';
+import { greyed, placeWords, type Standing } from './hudLaw.ts';
 import type { LandDrawers } from './landDrawers.ts';
 import type { Landmass } from './landmass.ts';
-import { arrivalFacing, FIRST_NODE } from './nodes.ts';
+import { FIRST_NODE } from './nodes.ts';
 import type { Drawer, Overlay } from './scene.ts';
 import type { Sea } from './sea.ts';
 import type { SeaWord } from './seaWord.ts';
-import { hideSeaHud, showSeaHud } from './seaHud.ts';
+import { hideSeaHud } from './seaHud.ts';
 import type { SeaShip } from './seaShips.ts';
-import { deckHeard } from './seaTravel.ts';
+import { seaFramer } from './seaFrames.ts';
 import { standingDrawers } from './standingDrawers.ts';
 import type { NodeInfo } from './worldData.ts';
 import { type AfterStory, clearOfEye, heldHud } from './welcome/afterStory.ts';
@@ -51,10 +52,10 @@ import { mooredShips, shipsLying } from './moorings.ts';
 import { nodeCardsAt } from './nodeCards.ts';
 import { keeperLit } from './overheadMarks.ts';
 import { HULLS } from '../water/hullMask.ts';
-import { chatAtSea, chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
+import { chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts';
-import { FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
+import { aheadTaken, FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
 
 /** What the frames read and change as the game goes: the flow, the mode's own pieces, the open landmass and its
  *  drawers, whether the place behind the veil is ready and how long it has waited, whether the map is wanted, and the
@@ -87,10 +88,9 @@ export interface Playing {
 
 /** Starts the frames: one each animation frame, at most one waiting on the GPU while the next is drawn. */
 export function startFrames(parts: FrameParts, playing: Playing): void {
-  const { gpu, canvas, hud, input, scene, walker, firstPerson, footView, traffic, charting } = parts;
+  const { gpu, canvas, hud, input, scene, walker, firstPerson, footView, traffic } = parts;
   const { ui, stack, drain } = parts;
   let [last, clock, late] = [performance.now(), 0, 0];
-  let wasWalking = false;
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
 
@@ -141,6 +141,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   };
   /** An ally down, a revive given or taken, a checkpoint reached: told over the middle of the view on foot. */
   const reviveNotices = new ReviveNotices();
+  const bossMoments = new BossMoments();
   const patrolNews = new PatrolNews();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
@@ -177,23 +178,54 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       walk,
       riders: playing.quests.riders,
     });
-    const shown = { ...own, shot: parts.passages.ways.shot(playing.after.shot(own.shot, seconds)) };
+    // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
+    // asked only in a mission's run, or while its look still holds the view.
+    if (here.dungeon?.layout.mission || bossMoments.looking)
+      for (const scene of bossMoments.frame({
+        layout: here.dungeon?.layout ?? null,
+        run: here.dungeon?.room ?? null,
+        story: here.gear?.gear?.story,
+        feet: [walker.player.body.x, walker.player.body.y, walker.player.body.z],
+        foes: here.fight.foes.values(),
+        fallen: here.held.cache?.open ?? false,
+        saying: playing.quests.sayingNow,
+        now: clock,
+      }))
+        playing.quests.moment(scene, bossMoments.turnOf(scene));
+    const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
+    const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
     const underground = !!here.dungeon || !!here.run;
     const band = { musicians: musiciansOf(here.folk), listener };
-    parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
+    // While Kerra's call holds the view the story's theme rises softly over the town, whose murmur draws back.
+    const sung = playing.after.hearing();
+    if (sung) parts.music.frame(sung, seconds);
+    else parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
     // An outpost's structures and decoration are drawn as the events' props are.
     parts.eventProps.set(here.outpost?.props(shown.props, listener) ?? shown.props ?? []);
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).
     const feet = walker.player.body;
-    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z]);
+    const digNow = {
+      fighting: parts.music.fighting,
+      fallen: here.held.cache?.open ?? false,
+      trip: here.dungeon ?? undefined,
+      cleared: clearedFights(here.gear?.gear?.story),
+    };
+    const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z], digNow);
     // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.
     const ear = shown.shot === own.shot ? { eye: own.ear, yaw: own.shot.yaw } : shown.shot;
-    parts.ambience.onFoot(here.node, playing.landmass, ear, here.folk, underground, dungeonHeard);
+    parts.ambience.onFoot(
+      here.node,
+      playing.landmass,
+      ear,
+      playing.after.folkHeard(here.folk),
+      underground,
+      dungeonHeard,
+    );
     const { body } = walker.player;
     // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
     const bare = parts.passages.hollowAir();
@@ -220,6 +252,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The held map, or the player's own hands in first person, over the finished picture; while she speaks the view
     // is the tour's, never through the player's eyes.
     const hands =
+      playing.after.reel ??
       mapDraw ??
       (walker.inFirstPerson && !told && here.followable === null
         ? (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => firstPerson.draw(encoder, view, over)
@@ -228,7 +261,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const { quests } = playing;
     quests.hear(here.gear?.gear);
     playing.lore.hear(here.gear?.gear);
-    quests.frame(seconds, playing.after.past, paused, parts.music.fighting);
+    // While the stranger or Kerra holds the view, the roads' scenes wait their turn; as Kerra walks in they are said.
+    quests.frame(seconds, playing.after.past, paused || playing.after.roadsHeld, parts.music.fighting);
+    const inRun = Boolean(here.dungeon?.layout?.mission);
+    for (const scene of quests.takeSaid()) playing.after.afterScene(scene, inRun);
     // The roads' waypoint on the compass, step by step from where the player stands, and the ward a step defends
     // among the plates, as a companion's.
     const named = new Map(quests.roster.map((type) => [type.type, type.name]));
@@ -245,6 +281,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       foes: seen,
       inside: here.dungeon !== null,
       spent: here.gear?.gear?.scavenged ?? [],
+      entrances: here.held.entrances.entrances.map((entrance) => [entrance.x, entrance.y] as const),
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
     // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows.
@@ -284,9 +321,14 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       node: here.node,
       floor: here.floor,
       blocks: here.boxes,
-      held: paused,
+      held: paused || looking,
       gear: here.gear?.gear ?? null,
       ask: (asked) => here.gear?.ask(asked),
+      ground: (x, y) => scene.groundAt(x, y),
+      centre: here.node.centre,
+      quiet: !speaking() && !quests.busy && !parts.music.fighting,
+      light: (lamps) => void (scene.lamps = lamps),
+      skip: controls.held('continue'),
     });
     const carried = { left: walker.you.dress.outfit.left, feet: [body.x, body.y, body.z] as const };
     const ownShip = { docked: parts.docked(), lies: playing.sea?.passage.ship, hull: parts.builtShip()?.hull };
@@ -365,112 +407,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     return here.mapless || (scene.closeReady(body.x, body.y) && playing.drawers.ready());
   };
 
-  const seaFrame = (here: Sea, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
-    const { flow, helmMap } = playing;
-    const viewport = { width: canvas.clientWidth, height: canvas.clientHeight };
-    const paused = flow.mode !== 'sea' || gearScreenOpen() || socialUp();
-    // Her welcome is ashore only: a place left mid-welcome leaves nothing of the HUD set aside at sea.
-    hud.quiet = false;
-    chatAtSea(here.waterAt?.(here.position)?.name ?? null);
-    // The sea by weather round the ship, reaching as far as the view last looked; the land's swell until it opens.
-    const swell = parts.seaWeather()?.follow(here.position, parts.seaView.reachM, seconds) ?? scene.land?.swell;
-    parts.eventProps.set([]);
-    parts.eventProps.hang(null);
-    outOfRun();
-    // The helm's controls while the sea's own view is up: the map's and the deck's are their own, and a fight's its.
-    if (!paused && !helmMap.shown) {
-      const steer = axis(controls, 'steerLeft', 'steerRight');
-      here.helm(steer, controls.pressed('sailOn'), controls.pressed('heaveTo'), seconds);
-    }
-    // The fight's keys and pointer are heard as they come (`fightControls`); its pad, each frame, and while paused only
-    // what the pad lets go, so nothing it held stays held.
-    const pad = input.padAlone;
-    if (!here.boarding.onDeck)
-      here.fight?.padFrame(paused ? { ...IDLE, released: (id) => pad.released(id) } : pad, seconds);
-    const shown = here.frame({
-      seconds,
-      time: clock,
-      viewport,
-      turn: axis(controls, 'turnLeft', 'turnRight'),
-      tilt: axis(controls, 'lookUp', 'lookDown'),
-      swell,
-      controls,
-      paused,
-    });
-    playing.shipScale = shown.shipScale;
-    // Alone the sea's word on the gear comes only here; online the room's connection hears it too.
-    playing.quests.hear(playing.sea?.gear?.gear);
-    playing.quests.frame(seconds, playing.after.past, paused, parts.music.fighting);
-    playing.lore.hear(playing.sea?.gear?.gear);
-    hud.toast(...toldNow(), ...playing.lore.toasts);
-    const herDeck = here.boarding.drawn(footView, seconds, { size, viewport });
-    for (const stir of shown.stirs) scene.stir(stir);
-    parts.music.atSea(here, seconds);
-    const voyage = { ...shown, deck: deckHeard(here), feet: walker.player.body };
-    parts.ambience.atSea(playing.landmass, here.position, shown.shot, voyage, seconds);
-    // Back at the helm, or called to it, the pointer is the player's again.
-    const afoot = here.aboard.walking || here.boarding.onDeck;
-    if (wasWalking && !afoot && input.locked) document.exitPointerLock();
-    wasWalking = afoot;
-    const free = flow.mode === 'sea';
-    const dpr = canvas.width / Math.max(1, canvas.clientWidth);
-    const hands = walker.you.dress.outfit.armour.gauntlets ?? null;
-    const mapDraw = helmMap.frame(here, seconds, { free, viewport, dpr, hands }, parts.shown);
-    // The map at the helm, or the player's own hands walking its deck in first person, over the finished picture.
-    const after =
-      mapDraw ??
-      (shown.firstPerson
-        ? (encoder: GPUCommandEncoder, view: GPUTextureView, over: Overlay) => firstPerson.draw(encoder, view, over)
-        : undefined);
-    parts.seaView.reachM = Math.max(0, shown.shot.eye[2]) * 6;
-    const fleet = traffic.atSea(shown, parts.waterHere(), {
-      seconds,
-      time: clock,
-      taken: here.sighted?.taken ?? new Set(),
-    });
-    // Walking its deck, what the player carries lights round them as it does ashore.
-    const carried = shown.feet ? { left: walker.you.dress.outfit.left, feet: shown.feet } : undefined;
-    const more = {
-      ...{ hulls: fleet.hulls, after, focus: shown.focus, atSea: true, carried, drain: drain.share, dark: shown.dark },
-      ...(swell ? { swell } : {}),
-    };
-    const ships = [...shown.ships, ...fleet.ships];
-    const crews = parts.crews.cards(ships, shown.shot, viewport.height, seconds, clock);
-    const drawers = standing(ships, [...shown.figures, ...crews], herDeck);
-    scene.draw(shown.shot, size, clock, seconds, drawers, more);
-    // A boarder fallen on its deck is told so as on foot, Respawn with it.
-    showStanding(here.boarding.standing ?? { kind: 'inside' }, here.boarding.foot?.fell ?? null);
-    const { landmass, seaWord } = playing;
-    // The status chip keeps the state alone; the watch's and the sea's word are DFO's toasts. In a fight the fight's
-    // own messages say who is sighted, so the watch's last line gives way.
-    const watched = here.watchWords && !here.fight ? [here.watchWords] : [];
-    const notices = [...watched, ...(seaWord?.notices(here.sighted, clock) ?? [])];
-    showSeaHud(hud, here, shown, {
-      landing: flow.mode === 'landing',
-      onSea: flow.mode === 'sea',
-      island: ISLANDS[landmass.id],
-      region: REGION,
-      clock,
-      build: parts.builtShip,
-      waterline: parts.waterline(),
-      charting: charting.busy,
-      friendly: fleet.marks,
-      notices,
-      free: !input.locked && !paused,
-      quests: playing.quests,
-      chart: { nodes: playing.zones, layouts: landmass.layouts },
-      past: playing.after.past,
-    });
-    // Only while sailing: a landing chosen, or under way, stands on the landmass open now.
-    charting.tick(here.position, landmass.id, seconds, flow.mode === 'sea');
-    parts.isleFrame();
-    // Washed up, ashore once the fight's view has panned home, the ship lies moored and no landmass is opening.
-    const ashore = flow.mode === 'sea' && !here.fight && !charting.busy ? seaWord?.ashore(landmass) : null;
-    if (ashore)
-      parts.travel(ashore.washUp, () =>
-        parts.goFoot(ashore.node, arrivalFacing(ashore.node, playing.landmass.plan, null)),
-      );
-  };
+  const seaFrame = seaFramer(parts, playing, { clock: () => clock, toldNow, standing, showStanding, outOfRun });
 
   /** A frame of the story; once it ends, the player arrives at Overlook's social space in their own dress, the stranger
    *  with them if they played it through. */
@@ -528,7 +465,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const seconds = Math.min(FRAME_MOST_S, elapsed);
     late = lateSeconds(elapsed);
     last = now;
-    clock += seconds;
+    clock += seconds + aheadTaken();
     drain.step(seconds);
     const windowUp = gearTakesKeys() || creationOpen() || charactersOpen() || socialUp();
     // The open chat's field has the keys as a window's would, and the pad plays nothing of the game's under it.

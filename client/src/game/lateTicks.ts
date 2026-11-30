@@ -14,3 +14,14 @@ export const TICKS_MOST_S = 0.3;
 export function lateSeconds(elapsed: number): number {
   return Math.max(0, Math.min(TICKS_MOST_S, elapsed) - FRAME_MOST_S);
 }
+
+/** Seconds a development page's picture driver asks the page's clock moved on by, all at the next frame
+ *  (`__qaClock`, qaViews.ts): a headless frame moves it too little to picture what time drives. */
+export const QA_AHEAD = { seconds: 0 };
+
+/** The seconds asked ahead since the last frame, taken once. */
+export function aheadTaken(): number {
+  const { seconds } = QA_AHEAD;
+  QA_AHEAD.seconds = 0;
+  return seconds;
+}

@@ -39,6 +39,7 @@ import { groundUnder } from '../editor/closeUp.ts';
 import type { LandWorker } from '../terrain/landClient.ts';
 import { landSheetOf } from './landMap.ts';
 import type { Landmass } from './landmass.ts';
+import { missionLanding } from './missions.ts';
 import type { Sea } from './sea.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -80,14 +81,14 @@ export interface IslandActs {
 const RISE = { after: 0.04, seconds: 0.35, from: 14 } as const;
 /** How far a lit tile steps up. */
 const LIT_STEP = 2;
-/** The emblem each kind of place bears; the missions and the boss have no tile yet. */
+/** The emblem each kind of place bears; the boss has no tile yet. */
 const EMBLEMS: Readonly<Record<IslandEntry['kind'], Emblem>> = {
   social: 'port',
   playlist: 'playlist',
   patrol: 'patrol',
   dungeon: 'elite',
   depths: 'dungeon',
-  mission: 'dungeon',
+  mission: 'story',
   boss: 'dungeon',
   outpost: 'outpost',
   outposts: 'outpost',
@@ -454,6 +455,7 @@ export function islandScreen(game: IslandGame): {
     const facts = game.facts();
     const read = {
       ...{ activities: facts?.activities ?? null, gates: facts?.gates ?? null, named: game.named },
+      story: facts?.story ?? null,
       ...(game.dungeonName && { dungeonName: game.dungeonName }),
     };
     const panel = islandPanelOf(game.landmass(), sea.view.docked, read, sea.position);
@@ -486,6 +488,10 @@ export function islandScreen(game: IslandGame): {
       if (!landsByMap(node)) return landAt(entry.id);
       [zoning, zone, zoneSheet] = [entry.id, 0, null];
       return;
+    }
+    if (entry.act.does === 'mission') {
+      const landing = missionLanding(entry.id, landmass.nodes);
+      return landing && landAt(landing.node, landing.zone);
     }
     if (entry.act.does === 'depths') return game.does.depths(entry as DepthsEntry);
     if (entry.act.does === 'playlist') return landmass.plan && game.does.playlist(landmass.plan.id);

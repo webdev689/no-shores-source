@@ -17,7 +17,7 @@ import type { SeaLandings } from './seaLandings.ts';
 import type { StoryHost } from './prologue/host.ts';
 import { deckKey, fightAsk } from './seaWord.ts';
 import { chatOpen, openChat, socialUp } from './social/social.ts';
-import { continueDialogue, dialogueWaits } from '../speech/dialogue.ts';
+import { chooseReplyBy, continueDialogue, dialogueChoosing, dialogueWaits } from '../speech/dialogue.ts';
 
 /** What the controls reach: the game as it plays, its input, interface and display, the story, and its deeds. */
 export interface Controlled {
@@ -69,11 +69,12 @@ export function interfaceKeys(
   return ((over.window || mode === 'landing') && !over.binding) || over.sheet;
 }
 
-/** What the pad's B pressed as it let go of a piece being placed, taken from the next frame's controls. */
+/** What the pad's B pressed as it let go of a piece being placed, and what a talk's reply took, taken from the next
+ *  frame's controls. */
 let taken: ReadonlySet<Action> = new Set();
 
-/** The frame's controls without the presses the pad's B made as it let go of a piece: the letting go takes the press,
- *  so the player does not dodge as well. */
+/** The frame's controls without the presses taken: the letting go of a piece takes the pad's B, so the player does not
+ *  dodge as well, and a talk's reply takes its key, so 3 picks the third and does not heal. */
 export function withoutTaken(frame: InputFrame): InputFrame {
   const took = taken;
   if (took.size === 0) return frame;
@@ -81,12 +82,18 @@ export function withoutTaken(frame: InputFrame): InputFrame {
   return { ...frame, pressed: (action) => !took.has(action) && frame.pressed(action) };
 }
 
+/** Takes every control `bound` names from the next frame's presses, as a talk's reply took its key or button. */
+function takeFrom(bound: (id: Action) => boolean): void {
+  taken = new Set([...taken, ...(Object.keys(BINDS.now) as Action[]).filter(bound)]);
+}
+
 /** A click on the view while a line of the dialogue box waits (`locked`, whether the pointer is the game's): a free
  *  pointer's moves the line on, where the left button is bound to Continue, and does nothing else; true where the
  *  click is the line's. A locked pointer's click is heard in the frame, as any button's press is. */
 export function clickedOnLine(locked: boolean): boolean {
   if (locked || !dialogueWaits()) return false;
-  if (BINDS.now.continue.keys.includes('mouse0')) continueDialogue();
+  // Off a talk's replies a click picks none: only a click on a reply does (`dialogue.ts`).
+  if (BINDS.now.continue.keys.includes('mouse0') && !dialogueChoosing()) continueDialogue();
   return true;
 }
 
@@ -170,6 +177,9 @@ export function listenForControls(game: Controlled): void {
     // goes on turning or panning it, but never shuts it again.
     if (DUNGEON_MAP.key(key, event.repeat ? [] : BINDS.now.landMap.keys)) return;
     if (event.repeat) return;
+    // A talk's replies listed with nothing over them, the arrows, W and S and the numbers are theirs alone.
+    if (dialogueChoosing() && !overGame() && !hud.controls.open && chooseReplyBy(key))
+      return takeFrom((id) => BINDS.now[id].keys.includes(key));
     const continues = BINDS.now.continue.keys.includes(key);
     if (continues && dialogueWaits()) return;
     if (playing.flow.mode === 'story') return void story?.key(key, true);
@@ -185,10 +195,14 @@ export function listenForControls(game: Controlled): void {
   input.onPad((pressed, buttons) => {
     // A button being bound in the sheet is the sheet's alone.
     if (hud.controls.rebinding.slot) return;
+    const covered = gearScreenOpen() || hud.controls.open || socialUp() || chatOpen();
+    // A talk's replies listed with nothing over them, the D-pad's up and down walk them, and do nothing else.
+    const button = buttons.has('Up') ? 'Up' : buttons.has('Down') ? 'Down' : '';
+    if (button && !covered && chooseReplyBy(button === 'Up' ? 'arrowup' : 'arrowdown'))
+      return takeFrom((id) => BINDS.now[id].pad.includes(button));
     const waits = dialogueWaits() && pressed.has('continue');
     const welcome = playing.after.holding;
     if (welcome && !waits && pressed.has('continue')) playing.after.press();
-    const covered = gearScreenOpen() || hud.controls.open || socialUp() || chatOpen();
     const asking = playing.flow.mode === 'sea' && !!game.landings.asking;
     const escape =
       buttons.has('B') && (playing.helmMap.busy || playing.flow.mode === 'landing' || !!placingNow() || asking);

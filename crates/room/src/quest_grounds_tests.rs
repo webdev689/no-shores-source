@@ -24,7 +24,8 @@ fn baked() -> Vec<bake::NodeFile> {
     bake::nodes_of(&continent, edits, &blocks, &builders).expect("its nodes bake")
 }
 
-/// A node's room as its file opens it, its places, its runs' ways in and its paths named.
+/// A node's room as its file opens it, its places, its runs' ways in and its paths named, and a patrol zone's
+/// entrances and its missions' mouths laid, each mouth's door one of its places.
 pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
     let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
@@ -35,6 +36,9 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     room.set_places(node.places.iter().map(place).collect());
     room.set_headings(node.headings.clone());
     room.set_paths(node.paths.clone());
+    if node.kind == crate::NodeKind::Patrol {
+        room.start_patrol(&node.id, 0, &node.resources);
+    }
     room
 }
 
@@ -50,6 +54,11 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         let def = &quests().quests[key[0]];
         let file = nodes.iter().find(|file| file.id == *node).unwrap_or_else(|| panic!("{node} is baked"));
         let mut room = opened(file);
+        // A story whose mission is not yet live stands in a test room alone, walked by its test character.
+        let live = gear::missions::live_for(def);
+        if !live {
+            room.make_test();
+        }
         let place = room.quests.places.iter().find(|place| place.name == *name).cloned();
         let place = place.unwrap_or_else(|| panic!("{name} is a place of {node}"));
         let player = room.join().expect("a room with space");

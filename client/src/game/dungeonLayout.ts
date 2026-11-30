@@ -102,6 +102,36 @@ export interface DungeonLayout {
   readonly glows: readonly (readonly [number, number, number, number])[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
+  /** A story mission's run: what its dressing hangs on (`dungeonDig.ts`); none in any other dungeon. */
+  readonly mission?: MissionLaid;
+}
+
+/** A story mission's run as its room lays it (crates/room-wasm/src/dungeon_door.rs `mission_json`): its id, its
+ *  mouth's quest place, each block's storeys, look and square (`blockCells` cells a side) in the way's order, and its
+ *  fights in that order, its boss's last: each its quest place and the room it stands in. */
+export interface MissionLaid {
+  readonly id: string;
+  readonly mouth: string;
+  readonly blockStoreys: readonly number[];
+  readonly blockLooks: readonly number[];
+  readonly squares: readonly (readonly [number, number])[];
+  readonly blockCells: number;
+  readonly fights: readonly {
+    readonly place: string;
+    readonly room: number;
+    readonly roomName: string;
+    readonly storey: number;
+    readonly block: number;
+    readonly boss: boolean;
+  }[];
+  /** Its pit in the end room, a solid of the rules' (crates/dungeon/src/pit.rs): the cells it covers, its span (west,
+   *  north, east and south), the floor it is dug into and its kerb's height (m); none in a module older than it. */
+  readonly pit?: {
+    readonly cells: readonly number[];
+    readonly span: readonly [number, number, number, number];
+    readonly floor: number;
+    readonly kerb: number;
+  } | null;
 }
 
 /** A solid: min x, min y, max x, max y, bottom and top. */
@@ -181,7 +211,8 @@ function laidOf(module: WebAssembly.Module): Map<string, DungeonLayout> {
 export type DungeonAsk =
   | { readonly patrol: string; readonly name: string; readonly number: number }
   | { readonly place: string; readonly name: string }
-  | { readonly seed: number; readonly style: StyleKey; readonly name: string };
+  | { readonly seed: number; readonly style: StyleKey; readonly name: string }
+  | { readonly mission: string; readonly name: string };
 
 /** The dungeon an ask names, laid by the room module's own rules; an ask it does not answer throws. */
 export function askLayout(module: WebAssembly.Module, ask: DungeonAsk): DungeonLayout {

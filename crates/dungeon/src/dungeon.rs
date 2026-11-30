@@ -122,6 +122,8 @@ pub struct Dungeon {
     pub landmarks: Vec<Placed>,
     /// The block storeys laid as warrens, each its block's number and its storey (`warren.rs`).
     pub warrens: Vec<(usize, usize)>,
+    /// A mission's pit in its end room (`pit.rs`): only a linear way digs one.
+    pub pit: Option<crate::Pit>,
 }
 
 impl Dungeon {
@@ -379,7 +381,8 @@ impl Dungeon {
 
     /// What a body runs into beside the rock, each (min x, min y, max x, max y, bottom, top), absolute: every
     /// doorway's two jambs, up to its ceiling, then every pillar, then every prop's solid (a hanging has none), then
-    /// every fixture's, then every landmark's. Each stands on the floor of the storey its top is over.
+    /// every fixture's, then every landmark's, then a mission pit's. Each stands on the floor of the storey its top is
+    /// over.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
         let half = CELL_M / 2.0;
@@ -412,6 +415,7 @@ impl Dungeon {
         solids.extend(self.props.iter().filter_map(|prop| prop.solid));
         solids.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid));
         solids.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()));
+        solids.extend(self.pit.iter().map(crate::Pit::solid));
         boxes.extend(solids.into_iter().map(|[min_x, min_y, max_x, max_y, top]| {
             [min_x, min_y, max_x, max_y, crate::storey_floor(self.storey_under(top)), top]
         }));

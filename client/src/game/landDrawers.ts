@@ -22,6 +22,7 @@ import type { Drawer, GameScene } from './scene.ts';
 import { withWrecks } from './wrecks.ts';
 import { cityPlantings } from './cityPlants.ts';
 import { grassShare } from './graphicsChoices.ts';
+import { clearedForWorks, forgetWorksCleared, onWorksCleared } from './titheWorks.ts';
 
 /** The forged models' tables and the RMB blocks read so far, shared by every landmass's city. */
 export interface CityAssets {
@@ -191,7 +192,12 @@ export function landDrawers(
     : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.
   const cleared = (x: number, y: number) =>
-    landmass.cleared(x, y) || (city?.cleared(x, y) ?? false) || (laid?.view.cleared(x, y) ?? false);
+    landmass.cleared(x, y) ||
+    (city?.cleared(x, y) ?? false) ||
+    (laid?.view.cleared(x, y) ?? false) ||
+    clearedForWorks(x, y);
+  // A story mission's works clear their ground as their mouth is laid, and nature grows again round them.
+  const unhearWorks = onWorksCleared((area) => changes.change([area]));
   const nature = biome ? new NatureView(gpu) : null;
   const meadow = biome && MEADOW_BIOMES.has(biome) ? new MeadowView(gpu, undefined, grassShare) : null;
   const cityPlanted = cityPlantings(plan?.social.plants ?? [], biome ?? '');
@@ -214,7 +220,10 @@ export function landDrawers(
       unchanged: changes.unchanged,
       sample,
       cleared,
-      planted: (tileX: number, tileY: number) => [...(laid?.planted(tileX, tileY) ?? []), ...cityPlanted(tileX, tileY)],
+      planted: (tileX: number, tileY: number) =>
+        [...(laid?.planted(tileX, tileY) ?? []), ...cityPlanted(tileX, tileY)].filter(
+          ({ at }) => !clearedForWorks(at[0], at[1]),
+        ),
       groundColour: land.ground,
     };
     view.update({ fromEye, eye: shot.eye, exaggeration: 1, time }, ground, shadow);
@@ -238,6 +247,8 @@ export function landDrawers(
     ready: () => cityStands,
     release: () => {
       released = true;
+      unhearWorks();
+      forgetWorksCleared();
       city?.clear();
       laid?.release();
       nature?.destroy();

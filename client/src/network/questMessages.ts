@@ -1,5 +1,5 @@
 // The houses' roads as the gear message carries them (crates/protocol quest_wire): where the player stands on them and
-// what the task's varied steps stand in the player's room.
+// what the task's varied steps stand in the player's room; and the story walked beside the road, from the pledge.
 import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts';
 
 /** Where a player stands on the houses' roads (content/quests/quests.json): the quest walked by its place counted
@@ -97,6 +97,22 @@ export function questOf(gear: Gear): QuestState {
     ward: wardOf(Array.from(gear.questWardArray() ?? [])),
     horde: hordeOf(Array.from(gear.questHordeArray() ?? [])),
     offered: gear.questOffered(),
+    claimed: gear.claimed(),
+  };
+}
+
+/** The story walked beside the road as a message holds it, read as a road is (`questOf`): the story quest by its
+ *  place counted from 1 (0 for none), its task, its counts, each quest done, and where its next goal with a place
+ *  stands in the player's room. A story holds no varied step. */
+export function storyOf(gear: Gear): QuestState {
+  const [x, y, reach] = Array.from(gear.storyAtArray() ?? []);
+  return {
+    quest: gear.story(),
+    task: gear.storyTask(),
+    counts: Array.from(gear.storyCountsArray() ?? []),
+    done: Array.from(gear.questsDoneArray() ?? []),
+    choices: [],
+    at: x === undefined || y === undefined || reach === undefined ? null : [x, y, reach],
     claimed: gear.claimed(),
   };
 }

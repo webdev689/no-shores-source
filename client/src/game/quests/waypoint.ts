@@ -10,6 +10,7 @@ import type { NodeInfo } from '../worldData.ts';
 import { type Goal, SMITH_OF, openGoals } from './questBook.ts';
 import { doneAnywhere } from './lessons.ts';
 import { askedKey } from '../controls.ts';
+import { missionOfGoal, mouthOf } from '../missions.ts';
 
 type Point = readonly [number, number];
 
@@ -34,6 +35,8 @@ export type Standing =
       readonly foes: readonly SeenFoe[];
       readonly inside?: boolean;
       readonly spent?: readonly number[];
+      /** The patrol zone's entrances as its room stands them, its dungeons' then its missions' mouths. */
+      readonly entrances?: readonly Point[];
     }
   | {
       readonly on: 'sea';
@@ -92,8 +95,19 @@ const nearest = <T>(from: Point, all: readonly T[], spot: (each: T) => Point): T
     null,
   );
 
-/** Where a zone is landed at: its first spawn, or its middle. */
-const landingOf = (node: NodeInfo): Point => node.spawns[0] ?? node.centre;
+/** Where a zone is landed at: its first spawn, or its middle; for a goal at a story mission's mouth, the landing zone
+ *  its file names as nearest the mouth. */
+function landingOf(node: NodeInfo, goal?: Goal): Point {
+  const mission = goal && missionOfGoal(goal);
+  const nearest = mission?.node === node.id ? node.landings?.find((zone) => zone.name === mission.landing) : undefined;
+  return nearest?.at ?? node.spawns[0] ?? node.centre;
+}
+
+/** A goal in a story mission's run as it reads from outside the run: the way to its mouth. */
+function fromOutside(goal: Goal, standing: Standing): Goal {
+  const mission = !(standing.on === 'land' && standing.inside) && missionOfGoal(goal);
+  return mission ? { ...goal, node: mission.node, place: mission.mouth } : goal;
+}
 
 /** Whether a goal is done at a keeper's counter: a talk, a pledge, a buy, riding up to one, or a gift used at one. */
 const atCounter = (goal: Goal): boolean =>
@@ -160,6 +174,10 @@ function within(goal: Goal, zone: NodeInfo, standing: Extract<Standing, { on: 'l
   if (named !== undefined && standing.marked) return standing.marked;
   const place = named === undefined ? undefined : zone.places?.find((each) => each.name === named);
   if (place) return place.at;
+  // A story mission's mouth is one of the zone's entrances, after its dungeons'.
+  const mission = missionOfGoal(goal);
+  const mouth = mission ? mouthOf(zone.id, mission.id) : null;
+  if (mouth !== null && standing.entrances?.[mouth]) return standing.entrances[mouth];
   if (atCounter(goal)) {
     const counters = countersOf(goal);
     const stations = (zone.stations ?? []).filter((station) => counters.includes(station.kind));
@@ -213,12 +231,14 @@ interface Leg {
   readonly here?: boolean;
 }
 
-function legOf(goal: Goal, standing: Standing, chart: Chart): Leg | null {
+function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
+  const goal = fromOutside(asked, standing);
   const zone = zoneOf(goal, standing, chart);
   // Inside a dungeon its ground is in its own frame: only what stands in it is pointed at (a foe of the goal's types,
-  // the room's own mark), the rest waiting until the player is out.
+  // the room's own mark), the rest waiting until the player is out. A story mission's run is no zone of the chart: its
+  // goals are there inside its patrol zone's mouth.
   if (standing.on === 'land' && standing.inside) {
-    const there = zone === 'sea' || zone?.id === standing.node.id;
+    const there = zone === 'sea' || zone?.id === standing.node.id || missionOfGoal(goal)?.node === standing.node.id;
     return { at: there ? (foeOf(goal, standing) ?? standing.marked) : null, note: null, here: true };
   }
   if (zone === 'sea') {
@@ -239,14 +259,14 @@ function legOf(goal: Goal, standing: Standing, chart: Chart): Leg | null {
   // A dungeon or a boss's zone is reached through its patrol's gate; any other zone is landed at.
   const gated = zone.kind === 'patrol' || zone.kind === 'social' ? null : gatedFrom(zone.id, chart);
   const landed = gated ? (chart.nodes.find((node) => node.id === gated.node) ?? zone) : zone;
-  if (standing.on === 'sea') return { at: landingOf(landed), note: LEGS.sail(landed.name) };
+  if (standing.on === 'sea') return { at: landingOf(landed, goal), note: LEGS.sail(landed.name) };
   if (gated && standing.node.id === gated.node) return { at: gated.gate, note: LEGS.gate(zone.name) };
   // In an instance reached through a gate, back through it to the zone that leads on.
   const back = chart.layouts
     .find((layout) => layout.id === standing.node.id)
     ?.areas.find((area) => area.leads_to === landed.id);
   if (back) return { at: back.at, note: LEGS.gate(landed.name) };
-  return { at: landingOf(landed), note: LEGS.ship };
+  return { at: landingOf(landed, goal), note: LEGS.ship };
 }
 
 /** Where the compass points for the task walked, `state` the room's word on it, from where the player stands, over

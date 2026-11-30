@@ -86,6 +86,11 @@ const BLOOD_LAYER = ${DUNGEON_LAYERS.blood}u;
 const BONE_LAYER = ${DUNGEON_LAYERS.bone}u;
 const SHROUD_LAYER = ${DUNGEON_LAYERS.shroud}u;
 const EYES_LAYER = ${DUNGEON_LAYERS.eyes}u;
+const FROST_LAYER = ${DUNGEON_LAYERS.frost}u;
+const CANVAS_LAYER = ${DUNGEON_LAYERS.canvas}u;
+const ROPE_LAYER = ${DUNGEON_LAYERS.rope}u;
+const SOOT_LAYER = ${DUNGEON_LAYERS.soot}u;
+const HUM_LAYER = ${DUNGEON_LAYERS.hum}u;
 const EMBER = ${DUNGEON_LAYERS.ember}u;
 const LANTERN_GLASS = ${DUNGEON_LAYERS.lanternGlass}u;
 const CRYSTAL = ${DUNGEON_LAYERS.crystal}u;
@@ -112,6 +117,9 @@ const WATER_F0 = 0.02;
 // mirrors of it.
 const FLAME_M = 0.12;
 const FLAME_IN_WATER = 20.0;
+// Water's own pale sheen along its ripples' crests, moving as they move, so it reads as water where no lamp is near
+// enough to gleam in it.
+const WATER_SHEEN = vec3f(0.09, 0.11, 0.13);
 
 // Invariant, so the depth laid first and the lit draw after it reach the same depth from the same vertex.
 struct Surface {
@@ -246,7 +254,9 @@ fn water_at(point: vec3f, normal: vec3f, time: f32, mood: vec3f, bed: vec3f, spa
   let mirrors = fresnel(max(dot(rippled, to_eye), 0.0));
   let through = bed * WATER_TINT * lights_at(point, rippled, time, mood, span);
   let mirrored = ROOM_ALBEDO * lights_at(point, mirror, time, mood, span);
-  return mix(through, mirrored, mirrors) + gleam * mirrors;
+  let crest = 0.5 + 0.5 * sin(point.x * 7.1 + point.y * 4.3 + time * 1.3) * sin(point.y * 6.2 - point.x * 2.9 - time * 0.9);
+  let sheen = WATER_SHEEN * pow(crest, 6.0) * (0.35 + mirrors);
+  return mix(through, mirrored, mirrors) + gleam * mirrors + sheen;
 }
 
 // How much of a foul water's bubble shows at a point: about half the squares of the grid rise a bubble at a time, each
@@ -324,7 +334,7 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   // Each glow moves with the light nearest it: a flame's embers and a lantern's glass flicker with their light, a
   // crystal, a fungus cap and the open portal breathe as their light does.
   let fiery = layer == GLOW || layer == EMBER || layer == LANTERN_GLASS;
-  let glows = fiery || layer == CRYSTAL || layer == FUNGUS || portal;
+  let glows = fiery || layer == CRYSTAL || layer == FUNGUS || layer == HUM_LAYER || portal;
   var seed = 0.0;
   if glows {
     seed = nearest_seed(surface.point, span);
@@ -343,6 +353,10 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   if layer == FUNGUS {
     return vec4f(FUNGUS_GLOW * light_breath(seed, time, 0.75), 1.0);
+  }
+  if layer == HUM_LAYER {
+    // The dig's cold light under its canvas, breathing slowly with the light it sheds.
+    return vec4f(HUM_GLOW * light_breath(seed, time, 1.0), 1.0);
   }
   if layer == EYES_LAYER {
     // Eyes in the dark: they catch the light far off, blink now and then, and are gone within a few metres.
@@ -384,6 +398,30 @@ fn dungeon_fragment(surface: Surface) -> @location(0) vec4f {
   }
   if layer == SHROUD_LAYER {
     return vec4f(SHROUD * light, 1.0);
+  }
+  if layer == FROST_LAYER {
+    // Rime stays cold under a torch: the light's strength on its blue-white, never the flame's colour, a little of
+    // its own so it reads in the dark, and a glint where one of its crystals turns to the eye as the eye moves.
+    let strength = dot(light, vec3f(0.3, 0.5, 0.2));
+    let crystal = fract(sin(dot(floor(surface.point * 70.0) + floor(to_eye * 7.0), vec3f(12.9898, 78.233, 37.719))) * 43758.547);
+    let glint = step(0.955, crystal) * (0.35 + 2.2 * strength);
+    return vec4f(FROST * (0.06 + 1.15 * strength) + vec3f(0.85, 0.93, 1.0) * glint, 1.0);
+  }
+  if layer == CANVAS_LAYER {
+    // Heavy oiled canvas: blotched darker in stains and damp, and a dull oily sheen where it turns edge on to the eye.
+    let blot = sin(surface.point.x * 1.7 + sin(surface.point.y * 2.3)) * sin(surface.point.y * 1.9 - surface.point.x * 0.6);
+    let grime = sin(surface.point.x * 9.0 + surface.point.y * 5.0) * sin(surface.point.y * 8.0 - surface.point.x * 3.0);
+    let stain = 0.62 + 0.24 * blot + 0.08 * grime;
+    let oiled = 0.22 * pow(1.0 - abs(dot(normal, to_eye)), 3.0);
+    return vec4f(CANVAS * light * stain + light * oiled * 0.25, 1.0);
+  }
+  if layer == ROPE_LAYER {
+    return vec4f(ROPE * light, 1.0);
+  }
+  if layer == SOOT_LAYER {
+    // Blackened iron: dark, its worn edges catching a little of the light square on to the eye.
+    let worn = pow(max(dot(normal, to_eye), 0.0), 6.0) * 0.25;
+    return vec4f(SOOT * light * (1.0 + worn * 4.0), 1.0);
   }
   // Shut, the portal's face is sealed stone, sunk in shadow so its arch stands out round it.
   let albedo = sampled * select(1.0, 0.12, portal);

@@ -5,9 +5,9 @@
 import { disc, dot, line, makeSheet, patternOn, shape, type Sheet } from '../art/sheet.ts';
 
 /** The kinds of emblem: the port's anchor, the Playlist's crest, a patrol zone's snowy peaks and pennant, an Elite
- *  Dungeon's door under its chevron between braziers, a region's dungeon's door, and the outposts' banner over a
- *  palisade. */
-export type Emblem = 'port' | 'playlist' | 'patrol' | 'elite' | 'dungeon' | 'outpost';
+ *  Dungeon's door under its chevron between braziers, a region's dungeon's door, the outposts' banner over a palisade,
+ *  and the story's open book. */
+export type Emblem = 'port' | 'playlist' | 'patrol' | 'elite' | 'dungeon' | 'outpost' | 'story';
 
 /** A metal's ramp: its outline, shade, body, lit face and highlight. */
 type Ramp = readonly [string, string, string, string, string];
@@ -370,6 +370,74 @@ function banner(pen: Pen): void {
   rect(pen, 0.01, 0.9, 0.99, 0.94, METAL);
 }
 
+/** The story's mission: a book lying open, its pages bowed down to the spine and written in lines, a ribbon marker
+ *  laid across the right-hand page, and the story's light over it, as the Playlist's crest wears its gem. */
+function book(wide: Pen): void {
+  // Drawn across the square, then narrowed to stand as wide as the other emblems.
+  const pen: Pen = { ...wide, at: (x, y) => wide.at(0.5 + (x - 0.5) * 0.84, y) };
+  // The cover, showing a little past the pages at their foot and outer edges.
+  poly(
+    pen,
+    [
+      [0.03, 0.34],
+      [0.5, 0.42],
+      [0.97, 0.34],
+      [0.97, 0.84],
+      [0.5, 0.92],
+      [0.03, 0.84],
+    ],
+    METAL,
+  );
+  const page = (side: -1 | 1, ink: string) =>
+    poly(
+      pen,
+      (
+        [
+          [0.02, 0.3],
+          [0.16, 0.26],
+          [0.32, 0.28],
+          [0.46, 0.36],
+          [0.46, 0.85],
+          [0.32, 0.77],
+          [0.16, 0.75],
+          [0.02, 0.79],
+        ] as const
+      ).map(([x, y]) => [0.5 + side * (0.5 - x - 0.02), y] as const),
+      ink,
+    );
+  page(-1, METAL);
+  page(1, SHADED);
+  // Each page's foot cut from the cover under it, and the gutter dark between the pages.
+  for (const side of [-1, 1]) {
+    cut(pen, 0.5 + side * 0.46, 0.79, 0.5 + side * 0.34, 0.77);
+    cut(pen, 0.5 + side * 0.34, 0.77, 0.5 + side * 0.18, 0.78);
+    cut(pen, 0.5 + side * 0.18, 0.78, 0.5 + side * 0.04, 0.85);
+  }
+  rect(pen, 0.47, 0.37, 0.53, 0.87, VOID);
+  // The lines of writing, following each page's bow down to the spine; on the page turned from the light, cut dark
+  // so they read on its shade.
+  for (const row of [0.38, 0.46, 0.54, 0.62, 0.7])
+    for (const side of [-1, 1] as const) {
+      const [outer, inner, ink] = [0.5 + side * 0.4, 0.5 + side * 0.08, side < 0 ? JOINT : VOID];
+      const short = row === 0.7 ? 0.14 : 0;
+      cut(pen, outer, row - 0.02, 0.5 + side * 0.24, row - 0.01, ink);
+      cut(pen, 0.5 + side * 0.24, row - 0.01, inner - side * short, row + 0.04, ink);
+    }
+  // The ribbon marker, from the head of the spine across the right-hand page, its tail forked.
+  poly(
+    pen,
+    [
+      [0.515, 0.33],
+      [0.59, 0.34],
+      [0.7, 0.79],
+      [0.65, 0.73],
+      [0.615, 0.8],
+    ],
+    LIGHT,
+  );
+  round(pen, 0.5, 0.15, 0.05, LIGHT);
+}
+
 const DRAWN: Readonly<Record<Emblem, (pen: Pen) => void>> = {
   port: anchor,
   playlist: crest,
@@ -377,6 +445,7 @@ const DRAWN: Readonly<Record<Emblem, (pen: Pen) => void>> = {
   elite: eliteDoor,
   dungeon: door,
   outpost: banner,
+  story: book,
 };
 
 /** How opaque the emblem stands at its head and at its foot; its lights stand as at its head throughout. */

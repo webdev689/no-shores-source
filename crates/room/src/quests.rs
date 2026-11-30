@@ -12,7 +12,7 @@ use ::foes::Rank;
 use ::foes::roster::{FoeType, ROSTER};
 use combat::fighter::FighterId;
 use core::f64::consts::TAU;
-use gear::quests::{Event, Goal, GoalDef, Kill, Place, RANKS, SPAWN_NEAR, Slay};
+use gear::quests::{Event, Goal, GoalDef, Kill, LANES, Lane, Place, QuestsDef, RANKS, SPAWN_NEAR, Slay, quests};
 use movement::Terrain;
 use navmesh::NavMesh;
 use std::collections::BTreeMap;
@@ -64,6 +64,8 @@ pub(crate) struct QuestGround {
     pub mark: Option<[f64; 3]>,
     /// The lore read for what lies in its node (`lore.rs`): the file's, unless a test gives its own.
     pub lore: Option<&'static gear::lore::LoreDef>,
+    /// The quests read for both lanes (`gear::quests`): the file's, unless a test gives its own.
+    pub defs: Option<&'static QuestsDef>,
 }
 
 /// The side of the sea a hostile ship sails for, by its faction (the foes crate's), as a goal names it.
@@ -152,14 +154,31 @@ fn held_where(
     })
 }
 
-/// Tells a player's quest log of an event; their gear goes out again when it counted.
-fn tell_one(players: &mut BTreeMap<PlayerId, Player>, player: PlayerId, event: &Event<'_>) {
-    if let Some(found) = players.get_mut(&player) {
-        found.gear_changed |= found.character.tell(event);
-    }
+/// Tells a player's quest log of an event, in both lanes; their gear goes out again when it counted.
+fn tell_one(
+    players: &mut BTreeMap<PlayerId, Player>,
+    defs: Option<&'static QuestsDef>,
+    player: PlayerId,
+    event: &Event<'_>,
+) -> bool {
+    let Some(found) = players.get_mut(&player) else { return false };
+    let counted = found.character.tell_in(defs.unwrap_or_else(quests), event);
+    found.gear_changed |= counted;
+    counted
 }
 
 impl Room {
+    /// The quests this room reads for both lanes, in place of the file's: a test's own story quests.
+    pub fn set_quest_defs(&mut self, defs: &'static QuestsDef) {
+        self.quests.defs = Some(defs);
+    }
+
+    /// The quests this room reads: the file's, unless a test gave its own.
+    #[must_use]
+    pub fn quest_defs(&self) -> &'static QuestsDef {
+        self.quests.defs.unwrap_or_else(quests)
+    }
+
     /// The places of the node this room is, as its file names them, and its own square, which comes before theirs.
     pub fn set_places(&mut self, places: Vec<Place>) {
         self.quests.places = places;
@@ -249,9 +268,9 @@ impl Room {
         self.quests.mark = mark;
     }
 
-    /// Tells a player's quest log of something they did here.
-    pub(crate) fn tell_quest(&mut self, player: PlayerId, event: &Event<'_>) {
-        tell_one(&mut self.players, player, event);
+    /// Tells a player's quest log of something they did here; whether it counted toward their quests.
+    pub(crate) fn tell_quest(&mut self, player: PlayerId, event: &Event<'_>) -> bool {
+        tell_one(&mut self.players, self.quests.defs, player, event)
     }
 
     /// The kind of sea island this room is, as a goal names it.
@@ -270,17 +289,18 @@ impl Room {
     /// Tells a player's quest log they landed on this sea island, once the room knows they did.
     pub(crate) fn tell_landed(&mut self, player: PlayerId) {
         if let Some(island) = self.island_kind().filter(|_| self.landed(player)) {
-            tell_one(&mut self.players, player, &Event::Land(island));
+            tell_one(&mut self.players, self.quests.defs, player, &Event::Land(island));
         }
     }
 
-    /// A player arrived: in this node, and on this sea island if they landed.
+    /// A player arrived: in this node, on this sea island if they landed, and caught up on a mission's fights.
     pub(crate) fn arrived(&mut self, player: PlayerId) {
         if let Some(node) = self.quests.node.as_deref() {
-            tell_one(&mut self.players, player, &Event::Enter(node));
+            tell_one(&mut self.players, self.quests.defs, player, &Event::Enter(node));
         }
         self.tell_landed(player);
         self.passage_arrived(player);
+        self.mission_arrived(player);
     }
 
     /// A foe's fall a player struck: its roster's name and rank's number, where it fell; on a sea island only for one
@@ -288,7 +308,12 @@ impl Room {
     pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2]) {
         let island = self.island_kind().filter(|_| self.landed(player));
         let (node, places) = (self.quests.node.as_deref(), self.quests.places.as_slice());
-        tell_one(&mut self.players, player, &Event::Kill(Kill { node, at, places, foe, rank, island }));
+        tell_one(
+            &mut self.players,
+            self.quests.defs,
+            player,
+            &Event::Kill(Kill { node, at, places, foe, rank, island }),
+        );
     }
 
     /// Each tick: a player whose task waits on a place of this node standing within its reach reaches it; one on a
@@ -297,10 +322,12 @@ impl Room {
     pub(crate) fn keep_quests(&mut self) {
         let Some(node) = self.quests.node.as_deref() else { return };
         let (mut reached, mut near, mut pursued) = (Vec::new(), Vec::new(), Vec::new());
-        for (id, found) in &self.players {
+        let defs = self.quest_defs();
+        let lanes = self.players.iter().flat_map(|found| LANES.map(|lane| (found, lane)));
+        for ((id, found), lane) in lanes {
             let at = [found.fighter.body.x, found.fighter.body.y];
-            let now = found.character.quest_now();
-            for (goal_at, goal) in found.character.goals_unmet() {
+            let now = found.character.now_in(defs, lane);
+            for (goal_at, goal) in found.character.unmet_in(defs, lane) {
                 let (Some(name), Some((quest, task))) = (goal.goal.place(), now) else { continue };
                 if goal.goal.node() != Some(node) {
                     continue;
@@ -334,7 +361,8 @@ impl Room {
                     | Goal::Defend(_)
                     | Goal::Puzzle(_)
                     | Goal::Unseen(_)
-                    | Goal::Race(_) => {}
+                    | Goal::Race(_)
+                    | Goal::Clear(_) => {}
                 }
             }
         }
@@ -430,17 +458,27 @@ impl Room {
         Some(self.garrison[stood].standing.clone())
     }
 
-    /// Where the first goal not yet met of a player's task with a place in this room stands: its middle and its
-    /// reach, or a step's own spot (`step_spot`); none when no such goal is here. A mark set from another room
+    /// Where the first goal not yet met of a player's task on the road with a place in this room stands: its middle
+    /// and its reach, or a step's own spot (`step_spot`); none when no such goal is here. A mark set from another room
     /// (`mark_quest`) stands for it.
     #[must_use]
     pub fn quest_at(&self, player: PlayerId) -> Option<[f64; 3]> {
         if self.quests.mark.is_some() {
             return self.quests.mark;
         }
+        self.lane_at(player, Lane::Road)
+    }
+
+    /// Where the first goal not yet met of a player's story task with a place in this room stands, as `quest_at`.
+    #[must_use]
+    pub fn story_at(&self, player: PlayerId) -> Option<[f64; 3]> {
+        self.lane_at(player, Lane::Story)
+    }
+
+    fn lane_at(&self, player: PlayerId, lane: Lane) -> Option<[f64; 3]> {
         let node = self.quests.node.as_deref()?;
         let found = self.players.get(&player)?;
-        found.character.goals_unmet().find_map(|(at, goal)| {
+        found.character.unmet_in(self.quest_defs(), lane).find_map(|(at, goal)| {
             if goal.goal.node() != Some(node) {
                 return None;
             }
@@ -464,3 +502,7 @@ pub(crate) mod quest_grounds_tests;
 #[cfg(test)]
 #[path = "welcome_tests.rs"]
 mod welcome_tests;
+
+#[cfg(test)]
+#[path = "story_lane_tests.rs"]
+mod story_lane_tests;

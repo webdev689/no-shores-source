@@ -1,7 +1,7 @@
 //! What the gear message carries of the houses' roads: the quest walked, the keeper offering it while it waits, its
 //! task and that task's counts, each quest done, each Art's earned bits and fragment choices, where the task's first
 //! unmet goal with a place stands in the player's room, and their step there: its clock, each goal's failures, its
-//! points, its figure, its ward and its horde.
+//! points, its figure, its ward and its horde; and the story quest walked beside the road (`with_story`).
 
 use flatbuffers::{FlatBufferBuilder, Vector, WIPOffset};
 use gear::Character;
@@ -59,3 +59,29 @@ pub(crate) fn quests_of<'built>(
         horde: builder.create_vector(&step.horde),
     }
 }
+
+/// The gear message's story fields for a player of `room`: the story quest walked beside the road by its place in the
+/// file counted from 1 (0 for none), its task, that task's counts, and where its first unmet goal with a place stands.
+pub(crate) fn with_story<'built>(
+    builder: &mut FlatBufferBuilder<'built>,
+    room: &Room,
+    player: PlayerId,
+    args: crate::wire::overlook::wire::GearArgs<'built>,
+) -> crate::wire::overlook::wire::GearArgs<'built> {
+    let Some(character) = room.player(player).map(|found| &found.character) else { return args };
+    let (defs, lane) = (room.quest_defs(), gear::quests::Lane::Story);
+    let now = character.now_in(defs, lane);
+    let number = |at: usize| u8::try_from(at).unwrap_or(u8::MAX);
+    let at = room.story_at(player).map_or_else(Vec::new, |at| at.to_vec());
+    crate::wire::overlook::wire::GearArgs {
+        story: now.map_or(0, |(quest, _)| number(quest).saturating_add(1)),
+        story_task: now.map_or(0, |(_, task)| number(task)),
+        story_counts: Some(builder.create_vector(&character.counts_in(defs, lane))),
+        story_at: Some(builder.create_vector(&at)),
+        ..args
+    }
+}
+
+#[cfg(test)]
+#[path = "story_wire_tests.rs"]
+mod story_wire_tests;

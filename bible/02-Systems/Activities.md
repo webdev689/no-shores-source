@@ -531,8 +531,17 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
     copy of the zone of its own, `node-saltgrass-downs--test-<instance>`, the same instance. The page joins the zone
     copy with `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's
     test").
-  Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal, of a guild's, or of one marked
-  `--sea`, and no zone copy of a zone with no Breach's gate. A test room is never a real run's room or a real zone's.
+  - a story mission's: `node-<zone>--<mission id>--test-<instance>` at Normal, its run's test whether the mission is
+    live or not;
+  - a copy on the story's way, naming the task of the file's story its test character begins at before its instance
+    ([[Mission 1 Plays in the Test Room Before It Ships Live]]): Overlook's,
+    `node-overlook-social--story-<task>--test-<instance>`, a mission's patrol zone's,
+    `node-<zone>--story-<task>--test-<instance>`, or a mission's run,
+    `node-<zone>--<mission id>--story-<task>--test-<instance>` (`STORY`, `STORY_PLACES`); the host has its room start
+    each test character there (`setTestStory`, `room::Room::set_test_story`), pledged to a house if not yet.
+  Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal but a mission's, of a guild's, or of
+  one marked `--sea`, no zone copy of a zone with no Breach's gate, and no copy on the story's way of another place. A
+  test room is never a real run's room or a real zone's.
 - **Who may join**: developers alone ([[Accounts]], "How it works"). Each socket's token is asked of the accounts as it
   comes, and nothing else is (`TestRun`): no character is claimed or saved, and no presence, found run, company or
   arrival is asked. A player who is no developer is sent away with 4003 and "Test runs are for developers."; one the
