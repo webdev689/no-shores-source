@@ -20,7 +20,7 @@ test('A and D steer, together they cancel, and Shift held asks nothing of the he
 
 test('every rung has its words', () => {
   assert.deepEqual(
-    [-1, 0, 1, 2].map((rung) => RUNG_WORDS[rung]),
-    ['Oars: backing water.', 'Oars: at rest.', 'Oars: pulling ahead.', 'Sails set.'],
+    [-1, 0, 1, 2, 3].map((rung) => RUNG_WORDS[rung]),
+    ['Row back', 'Stop', 'Row forward', 'Sail 50%', 'Sail 100%'],
   );
 });

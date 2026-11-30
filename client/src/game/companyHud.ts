@@ -6,6 +6,7 @@
 
 import type { AccountLink, Roster } from '../network/accounts.ts';
 import type { Child, Node } from '../ui/node.ts';
+import { COMPANY_TOP } from '../plus/barFrame.ts';
 import { emblemOf } from '../plus/emblemArt.ts';
 import { ACCOUNT_CHANGED, ROSTER_HEARD } from './gearScreen.ts';
 import { INK, emblemNode, words } from './gearNodes.ts';
@@ -115,7 +116,7 @@ export function companyNode(roster: Roster | null, fighting = false): Child {
   return {
     direction: 'column',
     gap: 4,
-    float: { to: 'screen', x: 28, y: fighting ? 140 : 96, z: 18 },
+    float: { to: 'screen', x: 28, y: fighting ? 140 : COMPANY_TOP, z: 18 },
     children: [
       ...plates,
       invite && {

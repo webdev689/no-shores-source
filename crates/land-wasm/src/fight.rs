@@ -15,7 +15,7 @@ use naval::fight::{Aim, CAPTAIN, Command, End, Event, Fight, Orders, PLAYER, Par
 use naval::guns::Shot;
 use naval::ranks::{Commission, Rank};
 use naval::shots::ShotEvent;
-use sailing::ship::{SAILS_SET, Ship};
+use sailing::ship::{FULL_SAIL, Ship};
 use sailing::waters::{LandWaters, Waters, sail_wind, sea_wind_at};
 use sailing::{HullKind, TICK_SECONDS};
 use serde_json::{Value, json};
@@ -292,7 +292,7 @@ fn captains_of(request: &Value, seed: u32) -> Result<Option<Vec<Enlisted>>, Stri
         if !(0.0..=MOST_WAY).contains(&way) {
             return Err("a captain's way is none a ship could have".into());
         }
-        let rung = if way > 0.0 { SAILS_SET } else { 0 };
+        let rung = if way > 0.0 { FULL_SAIL } else { 0 };
         let ship = Ship { x, y, heading, ahead: way, abeam: 0.0, turn: 0.0, sail_way: way, rung };
         Ok((ship, commission, seed.wrapping_add(u32::try_from(at).unwrap_or(0)).wrapping_add(1)))
     };

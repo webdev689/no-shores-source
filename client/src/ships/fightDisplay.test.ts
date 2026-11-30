@@ -45,7 +45,7 @@ const VIEW: FightView = {
   fingerprint: '',
 };
 
-test("the plate shows the ship's hurts and fire, and its bar each side's reload, its burst, brace and load", () => {
+test("the plate shows the ship's hurts, fire and helm, and its bar each side's reload, its burst, brace and load", () => {
   const model = fightDisplay(VIEW, new FightFeel(1), 0, { boardable: false, boardKey: 'E', braceKey: 'C' });
   assert.deepEqual(model.ship && [model.ship.hull, model.ship.sail, model.ship.crew, model.ship.fire], [
     0.5,
@@ -53,6 +53,7 @@ test("the plate shows the ship's hurts and fire, and its bar each side's reload,
     0.8,
     true,
   ]);
+  assert.equal(model.ship?.helm, 'Sail 50%', 'its helm at half sail');
   const shown = (model.ship?.abilities ?? []).map((ability) => [ability.id, ability.state, ability.unable]);
   assert.deepEqual(shown, [
     ['port', 'charging', true],

@@ -9,7 +9,7 @@ import { type FightInput, type FightSource, Fighting } from '../editor/fighting.
 import { type MarkDrawer, Naval, type Window } from '../editor/naval.ts';
 import { cameraOf, type Orbit } from '../editor/orbit.ts';
 import { ORBIT_CLEAR_M, orbitClearance } from '../editor/shipClear.ts';
-import { SAILS_RUNG } from '../editor/sailing.ts';
+import { sailsAt } from '../editor/sailing.ts';
 import { FIELD_OF_VIEW, smooth01 } from '../overworld/overworldCamera.ts';
 import type { SeaFightModel } from '../plus/seaFight.ts';
 import type { FightCaptain, FightVessel, FightView } from '../rules/fightRules.ts';
@@ -483,7 +483,7 @@ export class SeaCombat {
     const captains = new Map(this.captains.map((captain) => [captain.id, captain]));
     return this.placed(time, scale).map(({ ship, place, number }) => {
       const [, , heading = 0, ahead = 0, , , , rung = 0] = ship.vessel.ship;
-      const wind = { offDeg: windOff(heading, windBearing), set: rung === SAILS_RUNG, way: ahead };
+      const wind = { offDeg: windOff(heading, windBearing), ...sailsAt(rung), way: ahead };
       ship.rig?.step(seconds, wind, time);
       const captain = number === boarded ? undefined : captains.get(number);
       const below = !!captain && !!this.room?.boardable(captain);

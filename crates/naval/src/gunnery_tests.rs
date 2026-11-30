@@ -59,7 +59,7 @@ fn a_loaded_battery_drawn_for_a_new_load_takes_half_the_reload_its_hands_left_an
 }
 
 fn sailing_north(ahead: f64) -> Ship {
-    Ship { x: 0.0, y: 0.0, heading: 0.0, ahead, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 2 }
+    Ship { x: 0.0, y: 0.0, heading: 0.0, ahead, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: sailing::ship::FULL_SAIL }
 }
 
 const LEVEL: Pose = Pose { heave: 0.0, pitch: 0.0, roll: 0.0, aground: false };

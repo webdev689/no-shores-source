@@ -13,7 +13,7 @@ impl Waters for Open {
 }
 
 fn sloop_at(x: f64, y: f64, heading: f64) -> Ship {
-    Ship { x, y, heading, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 2 }
+    Ship { x, y, heading, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: sailing::ship::FULL_SAIL }
 }
 
 #[test]

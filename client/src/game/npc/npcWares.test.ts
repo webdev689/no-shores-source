@@ -61,7 +61,7 @@ test('the smiths sell their starter stock under To start, then six of the day’
 });
 
 test('the Tailor sells the day’s dyes as swatches, then emblems; the kept say so, the low say from when', () => {
-  const gear = state({ cosmeticsSold: [1, 6, 17], cosmetics: [1], emblemsSold: [0], emblems: [0], aurem: 5_000 });
+  const gear = state({ cosmeticsSold: [1, 8, 17], cosmetics: [1], emblemsSold: [0], emblems: [0], aurem: 5_000 });
   const [dyes, emblems] = rowsOf('tailor', gear);
   assert.deepEqual(headings(rowsOf('tailor', gear)), ['Dyes', 'Emblems']);
   assert.equal(dyes?.wares.length, 2, 'the coat is the Tack’s');
@@ -70,8 +70,8 @@ test('the Tailor sells the day’s dyes as swatches, then emblems; the kept say 
   assert.equal(dyes?.wares[1]?.note, 'From level 5');
   assert.equal(dyes?.wares[1]?.ask, null);
   assert.equal(emblems?.wares[0]?.note, 'Kept');
-  const able = rowsOf('tailor', state({ cosmeticsSold: [6], level: 5, aurem: 2_500 }))[0]?.wares[0];
-  assert.deepEqual(able?.ask, { kind: ASKS.buyCosmetic, item: 6 });
+  const able = rowsOf('tailor', state({ cosmeticsSold: [8], level: 5, aurem: 2_500 }))[0]?.wares[0];
+  assert.deepEqual(able?.ask, { kind: ASKS.buyCosmetic, item: 8 });
   assert.deepEqual(able?.price, { amount: 2_500, currency: 'aurem' });
 });
 
@@ -122,9 +122,9 @@ test('Shape sells his week’s wares for Shapes while here, each asked for by th
 });
 
 test('a ware that cannot be asked for says why under its price, not "Not enough"; one that can is red when short', () => {
-  const low = rowsOf('tailor', state({ aurem: 0, cosmeticsSold: [6], level: 1 }))[0]?.wares[0];
+  const low = rowsOf('tailor', state({ aurem: 0, cosmeticsSold: [8], level: 1 }))[0]?.wares[0];
   assert.deepEqual(low && priceWord(low), { words: 'From level 5', short: false });
-  const able = rowsOf('tailor', state({ aurem: 0, cosmeticsSold: [6], level: 5 }))[0]?.wares[0];
+  const able = rowsOf('tailor', state({ aurem: 0, cosmeticsSold: [8], level: 5 }))[0]?.wares[0];
   assert.deepEqual(able && priceWord(able), { words: 'Not enough', short: true });
 });
 

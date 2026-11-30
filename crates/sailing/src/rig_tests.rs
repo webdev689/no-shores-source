@@ -20,7 +20,7 @@ const EAST: [f64; 2] = [1.5, 0.0];
 const STILL: Helm = Helm { steer: 0.0, climb: 0 };
 
 fn under_sail(heading: f64) -> Ship {
-    Ship { x: 0.0, y: 0.0, heading, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: SAILS_SET }
+    Ship { x: 0.0, y: 0.0, heading, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: FULL_SAIL }
 }
 
 fn sail(mut ship: Ship, helm: Helm, hull: &Hull, ticks: u32) -> Ship {
@@ -155,7 +155,7 @@ fn a_square_rigged_hull_strikes_its_sails_and_coasts_to_its_oars() {
     for hull in [&BRIG, &FRIGATE] {
         let mut ship = sail(under_sail(0.0), STILL, hull, 1200);
         ship = sail(ship, Helm { climb: -1, ..STILL }, hull, 1);
-        ship = sail(ship, Helm { climb: 0, ..STILL }, hull, 1);
+        ship = sail(ship, Helm { climb: -1, ..STILL }, hull, 1);
         assert_eq!(ship.rung, 1, "{} on its oars", hull.name);
         let ship = sail(ship, STILL, hull, 3000);
         assert!((ship.ahead - HANDLING.move_speed_oar).abs() < 1e-9, "{}: {}", hull.name, ship.ahead);

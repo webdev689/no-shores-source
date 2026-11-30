@@ -82,7 +82,9 @@ test("the run's blocks are kept as they stand now, in the one array, made anew o
 });
 
 test('the plan carries the dye and horse the room writes, and no banner', () => {
-  assert.ok(typeof plan.dye === 'string' && typeof plan.horse === 'string');
+  assert.ok(
+    plan.dyes.length === 2 && plan.dyes.every((dye) => typeof dye === 'string') && typeof plan.horse === 'string',
+  );
   assert.equal('banner' in plan, false);
   // @ts-expect-error the plan's type names no banner
   assert.equal(plan.banner, undefined);
