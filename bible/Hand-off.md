@@ -473,7 +473,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The Lattice's armour and weapons** (#299, #315,
   [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): audited ([[Auditing Forge Work]]),
   drawn whole on the public forge mirror, laid in from a cloud session (`tools/lattice/layin.py`, [[Lattice]], "The
-  full render") and staged; #315 publishes it, its merge the owner's yes. Left, each falling back in the game:
+  full render") and published by #315, merged and deployed. Left, each falling back in the game:
   - First person: the Lattice's gauntlets on the hands (the plain glove shows), a pair's left-hand frames (the right
     hand's, mirrored), and the crossbow's firing strip (`heldPictures.ts` `CROSSBOW_METALS`, steel shows): none drawn.
   - The short sword is drawn but not published: no item wears it.
