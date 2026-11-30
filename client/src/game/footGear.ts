@@ -24,15 +24,14 @@ import type { NodeInfo } from './worldData.ts';
 import type { Walker } from '../player/walker.ts';
 
 /** How near a resource node a player stands to gather it, and a puzzle's point to use it; how long E is held to gather
- *  a node, and how far the body may stir meanwhile: as the room has them (`asks.rs`). The most of a resource a player
- *  carries, as the gear crate has it (`character.rs`): a node of one they are full of is not offered. */
+ *  a node, and how far the body may stir meanwhile: as the room has them (`asks.rs`). A node of a resource the room
+ *  says they are full of (`full`) is not offered. */
 export const NODE_REACH_M = 2.5;
 export const POINT_REACH_M = 3;
 /** How near a chapter of the lore lying in the world a player stands to find it, as the room has it (`lore.rs`). */
 export const LORE_REACH_M = 2.5;
 export const GATHER_S = 2;
 export const GATHER_STIR_M = 0.3;
-export const STOCK_MOST = 200;
 /** A puzzle's point unlit and lit, and a ward a quest defends, in the players' green. */
 const UNLIT = [0.62, 0.72, 0.9] as const;
 const LIT = [0.98, 0.84, 0.45] as const;
@@ -109,7 +108,7 @@ export function useAt(
   const beacon = beaconUse(x, y, gear, ask);
   if (beacon) return beacon;
   const node = gear?.nodes.find((each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M);
-  if (!node || (gear?.resources[node.resource] ?? 0) >= STOCK_MOST) return null;
+  if (!node || gear?.full?.includes(node.resource)) return null;
   return {
     words: `Hold to gather ${resourceName(node.resource)}`,
     run: () => ask({ kind: ASKS.gather, node: node.index }),

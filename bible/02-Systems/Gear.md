@@ -148,7 +148,11 @@ number is one of [[Gear as Claude Shapes It]].
   gathered at its island's nodes, each drawn as the forge's picture of the resource
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
   one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]).
+  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). A character
+  carries at most 200 of each resource; full, they gather no more of it, unless a gather still counts toward a quest's
+  goal, a bounty, a guild bounty or a patrol task they hold, when the node is worked and counted and what the stock
+  cannot hold is lost. The room says which resources they are full of (`Room::full_of`), and the page offers and marks
+  no node of those ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **A kill's pay.** XP and Aurem are the foe's kind's as a Major at level 5 (Skirmisher 80 and 7, Archer 85 and 7,
   Swordsman 95 and 7, Brute 110 and 8, Captain 120 and 8), times its rank's health against a Major's (Minor 0.6,
   Elite 2.2, Miniboss 4, Boss 7; `rewards::RANK_PAY`), times (5 + its level) ÷ 10, times the voyage's tier. The kinds

@@ -1522,13 +1522,15 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
 those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
-only where that region holds the living port. The missions, the world boss and the outposts have no tile until they are
-integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
-(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
-280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
-is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
-as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
-another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
+only where that region holds the living port; in Overlook's region alone, last, an Outposts tile over the region's
+outpost sites ([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The missions and the
+world boss have no tile until they are integrated. They are rectangles of one size in a grid with 16 px between them,
+across the view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower
+only on a view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px),
+their sides in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a
+row (`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over the island at their
+foot. They rise into place one after another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px
+below (none under reduced motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
 texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
@@ -1556,7 +1558,10 @@ words stand, dithered from 60% of its height to solid at 95%:
   card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
   voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
   tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
-  dungeons").
+  dungeons"); the Outposts tile and each outpost site a guild's banner hung from a pole's crossbar, a gem at its heart
+  and its foot a swallowtail, the pole planted behind eight sharpened stakes lashed twice across, lowest in the middle
+  (the Outposts tile's card names its sites, and a click stands their tiles in the tiles' place, "Outpost" under each
+  name and no levels, a click on one landing there; Escape, the pad's B or the island's Back goes back to the tiles).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
 1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's

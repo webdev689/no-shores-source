@@ -176,3 +176,4 @@ export const islandPortShot = panelShot(null);
 export const islandPatrolShot = panelShot('saltgrass-downs');
 export const islandDungeonShot = panelShot('krakens-grotto');
 export const islandDepthsShot = panelShot('depths-continent-1-r0-n2');
+export const islandOutpostsShot = panelShot('overlook-outposts');

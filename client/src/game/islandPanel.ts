@@ -3,7 +3,8 @@
 // frame, with its name and levels at its foot and its details as small glyphs at its head, the island seen between
 // them. The tile lit by the pointer, the keys or the pad opens a card beside it saying every glyph's meaning at once.
 // The island's own with its chart and the way back to the sea, its port, the Playlist, and its places by kind; they
-// rise into place as the view opens, and a click, or Enter on the one lit, does what a tile does.
+// rise into place as the view opens, and a click, or Enter on the one lit, does what a tile does. The Outposts tile
+// opens its sites in the tiles' place.
 import type { Point2 } from '../overworld/ground.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
@@ -18,6 +19,7 @@ import {
   type IslandEntry,
   type IslandFacts,
   type IslandPanel,
+  type OutpostsEntry,
   entriesOf,
   islandPanelOf,
   kindOf,
@@ -78,7 +80,7 @@ export interface IslandActs {
 const RISE = { after: 0.04, seconds: 0.35, from: 14 } as const;
 /** How far a lit tile steps up. */
 const LIT_STEP = 2;
-/** The emblem each kind of place bears; the missions, the boss and the outposts have no tile yet. */
+/** The emblem each kind of place bears; the missions and the boss have no tile yet. */
 const EMBLEMS: Readonly<Record<IslandEntry['kind'], Emblem>> = {
   social: 'port',
   playlist: 'playlist',
@@ -87,7 +89,8 @@ const EMBLEMS: Readonly<Record<IslandEntry['kind'], Emblem>> = {
   depths: 'dungeon',
   mission: 'dungeon',
   boss: 'dungeon',
-  outpost: 'dungeon',
+  outpost: 'outpost',
+  outposts: 'outpost',
 };
 
 /** How far tile `place` has risen into place `opened` seconds after the view opened, 0 to 1, eased to a stop. */
@@ -431,7 +434,8 @@ export function zoneMapOf(
 
 /** The island's tiles as the game shows them while a landing is chosen, and what Enter does: the lit tile's press,
  *  the first place's while none is lit. A patrol zone with landing zones opens its map in the tiles' place
- *  (`landingZones.ts`), where Enter lands at the zone lit and Escape closes it back to the tiles. */
+ *  (`landingZones.ts`), where Enter lands at the zone lit and Escape closes it back to the tiles; the Outposts tile
+ *  opens its sites' tiles in their place, which Escape or the island's Back closes as well. */
 export function islandScreen(game: IslandGame): {
   readonly node: (ui: Interface) => Node | null;
   readonly act: (id: string | null) => void;
@@ -442,6 +446,8 @@ export function islandScreen(game: IslandGame): {
   let zoning: string | null = null;
   let zone = 0;
   let zoneSheet: { readonly id: string; readonly sheet: LandSheet; readonly exact: boolean } | null = null;
+  /** The Outposts tile whose sites stand open in the tiles' place, by its id. */
+  let siting: string | null = null;
   const panelNow = (): IslandPanel | null => {
     const sea = game.sea();
     if (!sea) return null;
@@ -450,14 +456,19 @@ export function islandScreen(game: IslandGame): {
       ...{ activities: facts?.activities ?? null, gates: facts?.gates ?? null, named: game.named },
       ...(game.dungeonName && { dungeonName: game.dungeonName }),
     };
-    return islandPanelOf(game.landmass(), sea.view.docked, read, sea.position);
+    const panel = islandPanelOf(game.landmass(), sea.view.docked, read, sea.position);
+    const outposts = panel.groups.flatMap((group) => group.entries).find((entry) => entry.id === siting);
+    if (!outposts) return panel;
+    const { sites } = outposts as OutpostsEntry;
+    return { ...panel, port: null, playlist: null, groups: [{ title: outposts.name, entries: sites }] };
   };
   // The flow lands only at the node chosen, so a landing chooses its node first.
-  const landAt = (id: string, chose?: number) => ((zoning = null), game.choose(id), game.does.land(id, chose));
-  // Closing the zone's map lights its tile again, so Enter on the tiles never holds an id no tile has.
+  const landAt = (id: string, chose?: number) => ((zoning = siting = null), game.choose(id), game.does.land(id, chose));
+  // Closing the zone's map or the sites lights their tile again, so Enter on the tiles never holds an id no tile has.
   const close = () => {
-    if (zoning !== null) game.choose(zoning);
-    zoning = null;
+    const open = zoning ?? siting;
+    if (open !== null) game.choose(open);
+    zoning = siting = null;
   };
   const zoned = () => (zoning === null ? undefined : game.landmass().nodes.find((node) => node.id === zoning));
   const act = (entry: IslandEntry) => {
@@ -471,6 +482,11 @@ export function islandScreen(game: IslandGame): {
     }
     if (entry.act.does === 'depths') return game.does.depths(entry as DepthsEntry);
     if (entry.act.does === 'playlist') return landmass.plan && game.does.playlist(landmass.plan.id);
+    if (entry.act.does === 'outposts') {
+      siting = entry.id;
+      const first = (entry as OutpostsEntry).sites[0];
+      return first && game.choose(first.id);
+    }
     const node = landmass.nodes.find((each) => each.id === entry.id);
     if (node) game.does.dungeon(node);
   };
@@ -497,7 +513,8 @@ export function islandScreen(game: IslandGame): {
       const landmass = game.landmass();
       const harbour = landmass.plan && !landmass.plan.ruined ? landmass.plan.harbour : null;
       const chart = { id: landmass.id, outline: landmass.outline, harbour, ship: sea.position };
-      return islandPanelNode(ui, panel, game.chosen(), chart, { choose: game.choose, act, back: game.back });
+      const back = siting === null ? game.back : close;
+      return islandPanelNode(ui, panel, game.chosen(), chart, { choose: game.choose, act, back });
     },
     act: (id) => {
       const node = zoned();
@@ -507,10 +524,10 @@ export function islandScreen(game: IslandGame): {
       const entry = entries.find((each) => each.id === id) ?? (id === null ? entries[0] : undefined);
       if (entry) act(entry);
     },
-    // Escape and the pad's B close the zone's map first, back to the tiles; else they go back to the sea, as the
-    // island's own tile's Back does.
+    // Escape and the pad's B close the zone's map or the sites first, back to the tiles; else they go back to the sea,
+    // as the island's own tile's Back does.
     back: () => {
-      const open = zoned() !== undefined;
+      const open = zoned() !== undefined || siting !== null;
       close();
       return open;
     },

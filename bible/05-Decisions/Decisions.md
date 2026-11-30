@@ -463,6 +463,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Emblems Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
+- [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]
+- [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]
 
 ## Claude's calls
 

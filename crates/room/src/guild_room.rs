@@ -16,7 +16,7 @@ impl Room {
     }
 
     /// The week by the room's minute.
-    fn guild_week(&self) -> u64 {
+    pub(crate) fn guild_week(&self) -> u64 {
         gear::clock::week_of(self.minute)
     }
 

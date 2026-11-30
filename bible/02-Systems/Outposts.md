@@ -111,8 +111,12 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
   stop for Tab, its arrows moving a cursor. The Treasury page reads the ledger in the world's words (placed, took up)
   under its column heads, and lets a member at an outpost put Aurem in, saying why when the treasury cannot hold it
   ([[Interface]]).
-- **Reaching a site.** The island's tiles hold no Outposts tile until outposts are integrated in a meaningful way
-  ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]), so no site is reached from them now.
+- **Reaching a site.** Among the island's tiles in Overlook's region (the Beacon Shore) an Outposts tile, a guild's
+  banner over a palisade, opens that region's sites as tiles of their own in the tiles' place, each landed at as a
+  patrol zone is, and Back closes them again ([[Interface]], "The island's tiles";
+  [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). No other region shows one until
+  outposts are integrated in a meaningful way
+  ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]).
 - **The room.** Each guild plays its outpost at a site in a room of its own, `node-<site>--guild-<key>`, the key its
   whole id; the bare site is nobody's ([[Server]], "An outpost's room"). Its members come in, and anyone in a company
   with a member there; a guest so let in stays until they leave. Only one whose own guild changed away from it (they

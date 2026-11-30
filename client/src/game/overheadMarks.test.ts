@@ -11,7 +11,6 @@ import { entrancesOf } from './entrances.ts';
 import { DOOR_PICTURE, SEARCH_PICTURE, glassOver, keeperLit, markOfKind, markedHere } from './overheadMarks.ts';
 import { OVER_NODE_M } from '../combat/marksOver.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
-import { STOCK_MOST } from './footGear.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { countersOf } from './plazaLife.ts';
 import { STATIONS } from './welcome/plazaForTests.ts';
@@ -192,7 +191,7 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
       { index: 0, x: 4, y: 0, resource: 0 },
       { index: 1, x: 8, y: 0, resource: 1 },
     ],
-    resources: [0, STOCK_MOST],
+    full: [1],
     beacons: [{ number: 0, x: 0, y: 20 }],
     quest: null,
   } as unknown as GearState;
