@@ -72,8 +72,8 @@ export class QuadList {
   }
 
   /** `box` filled with `colour`, showing `texels` of the atlas where given, inside `clip`, turned `turn` radians
-   *  clockwise about its middle. */
-  add(box: Box, colour: Colour, clip: Box = UNCLIPPED, texels?: Texels, turn = 0): void {
+   *  clockwise about its middle; `dye` 1 where its texels' moving dye moves, 2 where it is drawn still. */
+  add(box: Box, colour: Colour, clip: Box = UNCLIPPED, texels?: Texels, turn = 0, dye = 0): void {
     if (box.width <= 0 || box.height <= 0 || colour[3] <= 0) return;
     if ((this.count + 1) * QUAD_FLOATS > this.floats.length) {
       const grown = new Float32Array(this.floats.length * 2);
@@ -101,7 +101,7 @@ export class QuadList {
     floats[start + 16] = texels?.tile ?? 0;
     floats[start + 17] = texels?.layer ?? 0;
     floats[start + 18] = turn;
-    floats[start + 19] = 0;
+    floats[start + 19] = dye;
     this.count += 1;
   }
 }

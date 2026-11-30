@@ -66,6 +66,8 @@ export interface Picture {
   readonly tint?: string;
   /** Turned this many degrees clockwise about its middle. */
   readonly turn?: number;
+  /** A forge picture whose moving dye is marked in its texels (`dyeMotion.ts`): drawn moving, or still. */
+  readonly dye?: 'moving' | 'still';
 }
 
 /** A node lifted out of its parent's flow and set against its parent or the screen: its own point at `anchor` (0 to

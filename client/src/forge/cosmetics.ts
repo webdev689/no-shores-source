@@ -32,6 +32,8 @@ export interface Cosmetic {
   readonly source: CosmeticSource;
   readonly words: string;
   readonly look: readonly string[];
+  /** How a dye moves on what it covers (`dyeMotion.ts` MOTIONS); none for a still one. */
+  readonly moves?: string;
 }
 
 /** Every cosmetic, in the catalogue's order, which numbers them on the wire. */

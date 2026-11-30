@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { Strip } from '../forge/compose.ts';
 import { coverSteps } from '../forge/coverLight.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
+import { markAlpha } from '../forge/dyeMotion.ts';
 import {
   type FrameSource,
   type FramesTable,
@@ -170,6 +171,27 @@ test('a dye worn takes the gauntlets and boots, whatever their set, and leaves b
   );
   const barehanded = await weaponPicture(source, fists, none, 2, 0, false);
   assert.deepEqual(pixelAt(barehanded?.pixels ?? new Uint8Array(), 0), [...(dyes.armour.Iron?.[4] ?? []), 255]);
+});
+
+test('a moving dye worn marks the gauntlets and boots it lies on with its motion and step; a faction colour never', async () => {
+  const punch = wholePath('WEAPON10', 2, 0, 'Fighters');
+  const kick = wholePath('WEAPON10', 1, 0, 'Daedric');
+  const plain = sourceOf({ [punch]: strip([grey(4)]), [kick]: strip([grey(4)]) }, [punch, kick]);
+  const source = { ...plain, dye: dyes.armour.Ebony ?? null, moves: 2 };
+  const [fists, worn] = [wield(null), { hands: 'Fighters', feet: 'Daedric' }];
+  const green = [...(dyes.armour.Ebony?.[4] ?? []), markAlpha(2, 4)];
+  for (const record of [2, 1])
+    assert.deepEqual(
+      pixelAt((await weaponPicture(source, fists, worn, record, 0, false))?.pixels ?? new Uint8Array(), 0),
+      green,
+    );
+  const own = { ...source, own: { hands: dyes.armour.Daedric ?? null } };
+  const punched = await weaponPicture(own, fists, worn, 2, 0, false);
+  assert.deepEqual(
+    pixelAt(punched?.pixels ?? new Uint8Array(), 0),
+    [...(dyes.armour.Daedric?.[4] ?? []), 255],
+    'still',
+  );
 });
 
 test("a faction's own colour takes its gauntlets and boots over the dye worn, and the other part keeps the dye", async () => {

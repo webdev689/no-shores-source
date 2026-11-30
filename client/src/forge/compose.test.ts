@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { type Strip, PART, composeFrame, ordersMeet } from './compose.ts';
 import { coverSteps } from './coverLight.ts';
+import { markAlpha, markOf } from './dyeMotion.ts';
 import { PaletteSnap } from './dyes.ts';
 import { type ForgeLooks, layersOf, lookCell } from './looks.ts';
 
@@ -93,6 +94,19 @@ test('a ramp that covers its layer lies on every texel by its light, not on its 
   // The cuirass's light, 91, is all its strip holds: a span too narrow to stretch, it takes step 5 of 15 by its light.
   assert.deepEqual([...(covered?.pixels.subarray(0, 4) ?? [])], [0, 0, 80, 255]);
   assert.deepEqual([...(covered?.pixels.subarray(4, 8) ?? [])], [0, 0, 80, 255]);
+});
+
+test("a dye that moves marks the texels it lays with its motion and step; a still dye's frame is as it was", async () => {
+  const bare = { ...figure, gear: ['shirt'] };
+  const still = await composeFrame(bare, 'idle', 0, 0, looks, colours, { shirt: blue }, read);
+  // As the frame was before any dye moved: the shirt's grey 128 at step 8, every drawn texel whole.
+  assert.deepEqual([...(still?.pixels ?? [])], [0, 0, 128, 255, 200, 150, 120, 255]);
+  const moving = await composeFrame(bare, 'idle', 0, 0, looks, colours, { shirt: blue }, read, undefined, new Map(), {
+    shirt: 3,
+  });
+  // The same colours; the dyed texel marked with the shadow (3) at step 8, the body left whole.
+  assert.deepEqual([...(moving?.pixels ?? [])], [0, 0, 128, markAlpha(3, 8), 200, 150, 120, 255]);
+  assert.deepEqual(markOf(moving?.pixels[3] ?? 0), [3, 8]);
 });
 
 test('a frame says which pixels are the weapon', async () => {

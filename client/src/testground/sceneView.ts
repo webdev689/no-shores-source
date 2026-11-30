@@ -2,6 +2,8 @@ import type { GlowField } from '../elementGlow.ts';
 import { BUFFER_USAGE, SHADER_STAGE, TEXTURE_USAGE, type Gpu } from '../gpu.ts';
 import { type Orbit, REVERSED_DEPTH, cameraOf, viewProjection } from '../editor/orbit.ts';
 import { FEEL } from '../combat/attackFeel.ts';
+import { DYE_SPREAD_S } from '../forge/dyeMotion.ts';
+import { DYE_WGSL, dyeLookWgsl } from '../dyeMotionWgsl.ts';
 import { LIGHT_DEPTH, LIGHT_TARGET, LightLayer } from '../combat/lightLayer.ts';
 import { MarkDraw } from '../combat/markDraw.ts';
 import { SWING_FLOATS } from '../combat/swingArcs.ts';
@@ -99,6 +101,8 @@ struct BlockOut { @builtin(position) position: vec4f, @location(0) normal: vec3f
 
 ${SWING_WGSL}
 ${STATUS_WGSL}
+${DYE_WGSL}
+${dyeLookWgsl('card_dye', '', (place) => `textureLoad(picture, ${place}, 0)`)}
 
 struct Card { feet: vec4f, side: vec4f, root: vec4f, status: vec4f, look: vec4f, tint: vec4f }
 @group(1) @binding(0) var<uniform> card: Card;
@@ -131,8 +135,9 @@ struct CardOut { @builtin(position) position: vec4f, @location(0) corner: vec2f 
   let root = vec2f(select(rootAcross, 1.0 - rootAcross, flipped), card.root.y / card.side.w) * size;
   let place = card_texel(card.status, card.look, vec2i(min(at * size, size - 1.0)), vec2i(size), root);
   if (place.x < 0) { discard; }
-  let texel = textureLoad(picture, place, 0);
-  if (texel.a < 0.5) { discard; }
+  // Its moving dye moved, run ahead by where it stands, as the game's figures' is.
+  let texel = card_dye(place, vec2i(size), card.status.z + (card.feet.x + card.feet.y) * ${DYE_SPREAD_S});
+  if (texel.w < 0.5) { discard; }
   let shown = card_shade(card.status, card.look, card.tint, picture, place, texel.rgb, root);
   if (shown.a < 0.5) { discard; }
   return vec4f(shown.rgb, 1.0);

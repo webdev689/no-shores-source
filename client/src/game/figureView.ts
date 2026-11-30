@@ -3,6 +3,8 @@ import { BUFFER_USAGE, SHADER_STAGE, TEXTURE_USAGE, type Gpu } from '../gpu.ts';
 import { PULL_WGSL } from '../city/cityShaders.ts';
 import { REVERSED_DEPTH } from '../editor/orbit.ts';
 import { boxSeen, type Planes, sphereSeen, viewPlanes } from '../frustum.ts';
+import { DYE_SPREAD_S } from '../forge/dyeMotion.ts';
+import { DYE_WGSL, dyeLookWgsl } from '../dyeMotionWgsl.ts';
 import { PX_PER_M } from '../player/figures.ts';
 import { CARD_LOOK_FLOATS, STATUS_WGSL, cardLookInto, statusClock } from '../player/cardLooks.ts';
 import type { Card, CardAt, CardMaker } from '../player/cards.ts';
@@ -89,6 +91,8 @@ export const SHADER = /* wgsl */ `
 ${CARD}
 ${SHADOW_WGSL}
 ${STATUS_WGSL}
+${DYE_WGSL}
+${dyeLookWgsl('card_dye', '', (place) => `textureLoad(picture, ${place}, 0)`)}
 
 struct Out { @builtin(position) position: vec4f, @location(0) corner: vec2f, @location(1) from_eye: vec3f }
 
@@ -118,8 +122,10 @@ struct Drawn { @location(0) colour: vec4f, @builtin(frag_depth) depth: f32 }
   let root = root_texel();
   let at = card_texel(card.status, card.look, texel_at(in.corner), vec2i(textureDimensions(picture)), root);
   if (at.x < 0) { discard; }
-  let texel = textureLoad(picture, at, 0);
-  if (texel.a < 0.5) { discard; }
+  // Its moving dye moved, on the cards' clock run ahead by where it stands, so no two figures move as one.
+  let dyed = card_dye(at, vec2i(textureDimensions(picture)), card.status.z + (card.feet.x + card.feet.y) * ${DYE_SPREAD_S});
+  if (dyed.w < 0.5) { discard; }
+  let texel = vec4f(dyed.rgb, 1.0);
   // A figure's shadow is drawn from its card turned square to the sun about its feet. A point of the card the eye sees
   // that lies behind that one from the sun is asked of the map from past it, so a figure never shades itself.
   // The way the light runs over the ground, away from the key light, and how much of a step along it is across.
@@ -136,7 +142,8 @@ struct Drawn { @location(0) colour: vec4f, @builtin(frag_depth) depth: f32 }
   // A Lattice figure is shaded darker than a man, but for its crystal's bright points, which glow (latticeShade.ts).
   if (card.size.w > 0.5) { light = lattice_lit(texel.rgb, light); }
   // Where no sun shines (a dungeon), the light the page found where the figure stands.
-  let lit = select(texel.rgb * light, texel.rgb * card.light.rgb, card.light.w > 0.5);
+  // A bolt and a spark glow of themselves.
+  let lit = select(select(texel.rgb * light, texel.rgb * card.light.rgb, card.light.w > 0.5), texel.rgb, dyed.w > 1.5);
   // What befalls the figure shows in its own pixels, unshaded: a flash, its statuses, its death.
   let shown = card_shade(card.status, card.look, card.tint, picture, at, lit, root);
   if (shown.a < 0.5) { discard; }

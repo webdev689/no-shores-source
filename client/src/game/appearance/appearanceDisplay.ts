@@ -52,7 +52,8 @@ function pictureOf(
   }
   // A picture that failed is not kept, so it is asked for again once the forge's store retries its strips.
   const entry: { readonly asked: Promise<Picture | null>; come?: Picture | null } = {
-    asked: forge.picture(dress, anim, view, 0, alone, flip).catch(() => {
+    // The figure keeps its moving dye's marks, which the interface moves; a horse wears no dye.
+    asked: forge.picture(dress, anim, view, 0, alone, flip, !alone).catch(() => {
       if (kept.get(key) === entry) kept.delete(key);
       return null;
     }),
@@ -102,8 +103,9 @@ export const pictureName = (picture: Picture): string => {
   return name;
 };
 
-/** A forge picture as the interface draws it, its texels kept whole. */
-export const pixelsOf = (picture: Picture): Node['picture'] => ({
+/** A forge picture as the interface draws it, its texels kept whole; its moving dye's marks drawn as `dye` says. */
+export const pixelsOf = (picture: Picture, dye?: 'moving' | 'still'): Node['picture'] => ({
+  ...(dye && { dye }),
   key: pictureName(picture),
   source: { pixels: () => new Uint8Array(picture.pixels.buffer, picture.pixels.byteOffset, picture.pixels.byteLength) },
   pixel: { width: picture.width, height: picture.height },
@@ -119,8 +121,8 @@ function scaleIn(picture: Picture, box: readonly [number, number]): number {
 }
 
 /** A picture in a box `box` pixels at `scale` texels a pixel, standing on the box's foot, centred on its feet
- *  (`root`), so a turning figure stays where it stands. */
-function stood(picture: Picture | null, scale: number, box: readonly [number, number]): Node {
+ *  (`root`), so a turning figure stays where it stands; its moving dye moving, unless `still`. */
+function stood(picture: Picture | null, scale: number, box: readonly [number, number], still = false): Node {
   const holder: Node = { width: box[0], height: box[1], clip: true };
   if (!picture) return holder;
   const [, north, , tall] = boundsOf(picture);
@@ -132,7 +134,7 @@ function stood(picture: Picture | null, scale: number, box: readonly [number, nu
       {
         width: picture.width * scale,
         height: picture.height * scale,
-        picture: pixelsOf(picture),
+        picture: pixelsOf(picture, still ? 'still' : 'moving'),
         float: { to: 'parent', x: left, y: top },
       },
     ],
@@ -166,5 +168,5 @@ export function displayNode(
     scales.set(dressKey, scale);
     [shown.figure, shown.scale] = [figure, scale];
   }
-  return { direction: 'column', children: [stood(shown.figure, shown.scale, figureBox)] };
+  return { direction: 'column', children: [stood(shown.figure, shown.scale, figureBox, still)] };
 }

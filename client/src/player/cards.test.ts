@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PART, type Strip } from '../forge/compose.ts';
+import { markAlpha } from '../forge/dyeMotion.ts';
 import type { ForgeLooks } from '../forge/looks.ts';
 import type { ForgeStore } from '../forge/store.ts';
 import { type Card, type CardMaker, Cards } from './cards.ts';
@@ -331,6 +332,33 @@ test('a dye worn reaches the composer with the armour it covers whole', () => {
   assert.deepEqual(jobs[0]?.whole, ['cuirass_iron']);
   forge.card(2, { ...dyed, outfit: { ...dyed.outfit, dye: null } }, 'idle', 0, 0);
   assert.deepEqual(jobs[1]?.whole, [], 'own colours cover nothing');
+  assert.deepEqual(jobs[0]?.moves, {}, 'a still dye moves nothing');
+  forge.card(3, { ...dyed, outfit: { ...dyed.outfit, dye: 'veiled_dusk' } }, 'idle', 0, 0);
+  assert.deepEqual(jobs[2]?.moves, { cuirass_iron: 3 }, 'a moving dye rides the job to the composer, which marks it');
+});
+
+test("a page's picture keeps a moving dye's marks only for a page that moves them; any other draws it still", async () => {
+  const marked = Uint8Array.from([9, 9, 9, markAlpha(4, 6), 1, 2, 3, 255]);
+  const composing: Composer = {
+    offPage: true,
+    compose: () => Promise.resolve({ width: 2, height: 1, root: [1, 1], pixels: marked.slice(), field: null }),
+    hurry: () => undefined,
+    prefetch: () => undefined,
+  };
+  const colours = { skins: { bodies: {} }, hair: { bodies: {} } };
+  const forge = new Cards(
+    maker,
+    store,
+    looks,
+    colours,
+    { palette: [], clothing: {}, armour: {} },
+    undefined,
+    composing,
+  );
+  const still = await forge.picture(bare, 'idle', 0);
+  assert.deepEqual([...(still?.pixels ?? [])], [9, 9, 9, 255, 1, 2, 3, 255]);
+  const moving = await forge.picture(bare, 'idle', 0, 0, undefined, false, true);
+  assert.deepEqual([...(moving?.pixels ?? [])], [...marked]);
 });
 
 test("a figure placed in the world keeps its card between the frames its scene poses it on, its move's clock running", async () => {
