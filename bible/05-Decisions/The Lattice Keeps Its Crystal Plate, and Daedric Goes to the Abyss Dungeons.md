@@ -35,6 +35,12 @@ status: in force
 > Asked whether to start the full render on the mirror now: "No render yet. I want you to audit all designs throughly
 > before we begin". Shown the Abyssal set's lines, Claude's draft, and asked whether they read right: "They're fine"
 
+> Shown the audit: in first person the warhammer's leather, wound most of its haft's length, read up close as a stack
+> of coils and then a solid black shape. Offered leather only where the hands hold it, the bare haft lightened so it
+> keeps its shape, or leaving it: "Wrap only the grip". Shown the flail's head hanging below the screen at rest in
+> first person, and offered a chain of the forge's length: "Leave it as is". Then: "The underneath of the warhammer is
+> see through"
+
 ## What it settles
 
 - The hold on [[The Lattice's Armour and Weapons Take Daedric's Place]] is lifted: the work is done in full, every
@@ -51,6 +57,9 @@ status: in force
   only once every design has been audited thoroughly.
 - First person draws the Lattice's weapons too.
 - The Abyssal set's lines stand as drafted.
+- The warhammer's leather is wound only where the hands hold it, and its bare haft keeps its shape up close; its head
+  is solid, never seen through from below.
+- The flail keeps its six-link chain, its head out of view at rest in first person.
 
 ## Claude's calls
 

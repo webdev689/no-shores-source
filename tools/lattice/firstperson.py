@@ -23,6 +23,9 @@ METAL = arsenal.METAL
 CRYSTAL = {'share': [[1.0, 10.0, 30.0, 50.0, 70.0, 90.0, 99.0], [70.0, 120.0, 160.0, 185.0, 205.0, 228.0, 248.0]],
            'colours': armoury.CRYSTAL}
 EDGE = 0.002   # a lit edge seen this close: a third person's would be a band
+# the warhammer's bare haft, lit: the archive's haft grade takes it down to the dark core it is, its shading kept (the
+# suit's own dark, so near black before the grade, fell on the grade's blacks, a flat shape up close)
+HAFT_TONE = (92, 86, 96)
 
 
 def arrays(mesh, roles, turn=None):
@@ -107,9 +110,17 @@ def warhammer():
              A.S_LEATHER: W.GRIP, A.S_STRAP: W.GRIP}
     turn = lambda v: ((v - (0.0, 0.0, blunts3p.HAMMER_LOW)) * (-1.0, 1.0, 1.0), True)  # noqa: E731
     W.part = lambda S, metal: arrays(arsenal.warhammer(), roles, turn) if metal == METAL else part(S, metal)
-    W.palette = lambda metal: stuffs({'hammer_head': 'crystal', 'hammer_collar': 'crystal', 'hammer_accent': 'crystal',
-                                      'hammer_glow': 'glow', 'hammer_grip': 'leather', 'haft': 'dark'}) \
-        if metal == METAL else palette(metal)
+
+    def lattice_palette():
+        """Its materials, the haft and grip lit as the forge's own are: the grip lifted, the haft lit at `HAFT_TONE`
+        and casting no shadow, so up close neither falls on the grade's blacks."""
+        lift = lambda rgb: tuple(min(255.0, c * W.GRIP_LIFT ** (1 / 2.2)) for c in rgb)  # noqa: E731  (linear x2.5)
+        out = stuffs({'hammer_head': 'crystal', 'hammer_collar': 'crystal', 'hammer_accent': 'crystal',
+                      'hammer_glow': 'glow'})
+        out['hammer_grip'] = plain('hammer_grip', lift(A.LEATHER))
+        out['haft'] = fpwarhammer.shadowless(plain('haft', HAFT_TONE))
+        return out
+    W.palette = lambda metal: lattice_palette() if metal == METAL else palette(metal)
     W.own_grade = lambda metal: dict.fromkeys(W.METAL, CRYSTAL) if metal == METAL else own(metal)
     return W.main
 

@@ -96,13 +96,16 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   each builder handed the Lattice's make for it, so the figure holds every kind, a pair's left hand too, and the worn
   dagger sits in a sheath fitted to its blade. The crossbow is built in the owner's crossbows' held frame. The forge
   grades a layer by the set its name ends in, so the crossbow slung over a shield (`sheath_crossbow_lattice_kite`) is
-  told to it as the Lattice's.
+  told to it as the Lattice's. The warhammer's head is solid between its two faceted halves, and its leather is wound
+  only where the hands hold it.
 - **In first person** (`firstperson.py`): each kind's own first-person forge run for the metal `Lattice` (the mace's,
   the warhammer's, the staff's, the battleaxe's, the crossbow's carry, the dagger's and the swords' layers over the
   hand, the flail's, the bows' and the shields'), handed the Lattice's mesh in that forge's frame, every facet its
   own, and its materials on that forge's roles. Its crystal is graded from each frame's own light onto the suit's
   colours, never grey, so no dye touches it; the flail's chain and the bows' limbs are made again at each pose. A
-  shield shows no wear in any condition tier. `python -I ../lattice/firstperson.py --weapon mace --out <folder>`.
+  shield shows no wear in any condition tier. The warhammer's bare haft and grip are lit lighter than the suit's dark,
+  the haft casting no shadow as the forge's own hafts, so the archive's grade keeps their shading up close.
+  `python -I ../lattice/firstperson.py --weapon mace --out <folder>`.
 - **The forge's cache does not see `tools/lattice/`**: a strip whose forge inputs did not change is kept, though the
   Lattice's code did; the full render draws every Lattice strip afresh (`--force`).
 - **Its props** (`props.py`), for the places it corrupts and for world events

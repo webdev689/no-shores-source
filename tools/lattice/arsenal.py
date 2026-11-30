@@ -256,12 +256,19 @@ def warhammer(low=0.12):
     cut in a crown of points, and a long pick raked down on -X; a point crowning it, its neck in a collar of
     crystal."""
     m = Mesh()
-    haft(m, low - 0.39, 0.82, 0.019, wraps=[(low - 0.37, low + 0.24)], bands=(0.45, 0.62))
+    haft(m, low - 0.39, 0.82, 0.019, wraps=[(low - 0.37, 0.12)], bands=(0.45, 0.62))   # wound where the hands hold it
     z = 0.76
     for dy in (-1.0, 1.0):   # the head's two halves, each a wedge widening to its face
         o = [(0.0, dy * 0.012, z - 0.045), (0.07, dy * 0.034, z - 0.06), (0.105, dy * 0.034, z - 0.06),
              (0.105, dy * 0.034, z + 0.06), (0.07, dy * 0.034, z + 0.06), (0.0, dy * 0.012, z + 0.045)]
         plate(m, np.array(o, float), 0.006, 0.01, centre=(0.06, dy * 0.034, z), face=(0, dy, 0))
+    # the halves' core, so the head is solid between them: its underside, top and face closed (wound outward)
+    side = [(0.0, 0.012, -0.045), (0.07, 0.034, -0.06), (0.105, 0.034, -0.06), (0.105, 0.034, 0.06),
+            (0.07, 0.034, 0.06), (0.0, 0.012, 0.045)]
+    n = len(side)
+    core = [(x, s * w, z + dz) for s in (1.0, -1.0) for x, w, dz in side]
+    m.add(np.array(core, float), [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] +
+          [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], PLATE)
     for dz in (-0.04, 0.0, 0.04):   # the face's points, as a maul's is cut
         for dy in (-0.02, 0.02):
             crystal(m, (0.1, dy, z + dz), (1, 0, 0), 0.04, 0.017, sides=4, face=(0, 0, 1), spin=math.pi / 4)
