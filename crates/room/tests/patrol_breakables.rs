@@ -54,8 +54,10 @@ fn every_patrol_breaks_light_props_and_vessels_each_boxes_its_node_holds_and_its
             if each.prop.is_none() {
                 assert_eq!(each.boxes.len(), 1, "a vessel is one box");
                 let middle = [f64::midpoint(min_x, max_x), f64::midpoint(min_y, max_y)];
-                let near =
-                    node.landings.iter().map(|landing| libm::hypot(middle[0] - landing.at[0], middle[1] - landing.at[1]));
+                let near = node
+                    .landings
+                    .iter()
+                    .map(|landing| libm::hypot(middle[0] - landing.at[0], middle[1] - landing.at[1]));
                 assert!(near.fold(f64::INFINITY, f64::min) >= 3.0, "{}: a vessel 3 m clear of every landing", node.id);
             }
         }
