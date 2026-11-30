@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]
 - [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
 - [[Every Figure With Hair Wears One Standard Brow]]
 - [[Character Creation Gains Skyrim's Hair, Beards and Brows]]

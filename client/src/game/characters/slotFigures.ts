@@ -7,6 +7,7 @@ import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { gearOutfit } from '../../player/gearLooks.ts';
 import type { Picture } from '../../player/picture.ts';
+import { shownOutfit } from '../gameplayChoices.ts';
 import { FIRST_LOOK, plainDressOf } from '../prologue/look.ts';
 import { inspectedGear } from '../social/inspectGear.ts';
 import { lookOf } from './characterMark.ts';
@@ -14,12 +15,13 @@ import { lookOf } from './characterMark.ts';
 /** The shadow an empty slot's figure is cast in. */
 const SHADOW = [26, 29, 36] as const;
 
-/** A slot's character's dress: its look (the first look where none is kept), and the pieces it wears. */
+/** A slot's character's dress: its look (the first look where none is kept), and the pieces it wears, the helm left out
+ *  while Settings hides it. */
 export function slotDress(forge: Pick<Cards, 'wardrobe'>, slot: Slot): Dress {
   const plain = plainDressOf(lookOf(slot.look) ?? FIRST_LOOK);
   const gear = slot.shown ? inspectedGear({ shown: slot.shown } as Details) : null;
   const wardrobe = gear ? forge.wardrobe(plain.body) : null;
-  return gear && wardrobe ? { ...plain, outfit: gearOutfit(gear, wardrobe, plain.outfit) } : plain;
+  return gear && wardrobe ? { ...plain, outfit: shownOutfit(gearOutfit(gear, wardrobe, plain.outfit)) } : plain;
 }
 
 /** A figure in shadow: every pixel drawn the one dark colour, as it was clear or not. */
