@@ -490,3 +490,12 @@ fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mi
     let walked = plain.player(unstoried).expect("in").character.now_in(defs, Lane::Story);
     assert!(walked.is_none_or(|(_, task)| task == 0), "a test room with no story task leaves the story at its start");
 }
+
+#[test]
+fn a_missions_run_is_gated_as_its_patrol_zones_dungeons_are_the_prologue_played_first() {
+    let room = run();
+    assert_eq!(room.shut(&Character::starting()), Some(gear::gate::Shut::Prologue), "not before the prologue");
+    let mut played = Character::starting();
+    played.story.prologue = true;
+    assert_eq!(room.shut(&played), None, "open once it is played");
+}

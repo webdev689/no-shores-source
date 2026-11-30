@@ -95,6 +95,8 @@ impl Room {
         room.quests.node = Some(def.run_node());
         room.quests.levels = gear::world::island_levels(island.continent);
         room.set_island(island.continent);
+        // Gated as its patrol zone's dungeons are, the prologue played first, not by its seas alone.
+        room.place = Some(gear::gate::Place::PatrolDungeon);
         let walks = crate::encounter_plan::walks(&laid);
         let (arrival, _) = laid.arrival();
         let rooms = fight_rooms(&laid);

@@ -118,7 +118,7 @@ Everything below is Claude's, and the owner may change any of it.
 | When they stand | Nothing stands until a living player comes into a fight's room; a fight cleared never stands again, and its room's doorway is the company's checkpoint |
 | Hask | Alone, with 0.45 more of his health for each player past the first, grown as more of the company come; Corvane's three phases and calls, and Corvane's score |
 | His look | The Grey Tithe's layers in his own cut: iron over leather, a grey tunic and a dark cloak, never the High Assessor's |
-| Its tier | At Normal alone, whatever the Downs' seas; out again to the Downs at Normal, before the mouth |
+| Its tier | At Normal alone, whatever the Downs' seas; out again to the Downs at Normal, before the mouth; shut as the Downs' dungeons are, the prologue played first |
 | The chest at the end | None: no chest stands by Hask and nothing is poured as he falls; the portal home opens there alone, and Thule's orders are what lies there. The mission's own gear and Aurem are paid at its end, by Kerra |
 | Thule's orders | As Hask's fight is cleared, a notice, "Thule's orders", with no piece carried |
 | A latecomer | Told each fight the company cleared before they came, in order, so their story catches up; one whose story still waits at the mouth (its way down, its guards) is past it by coming in, as a companion may have felled the guards first or they joined the company's run by name |
