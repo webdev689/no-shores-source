@@ -52,6 +52,15 @@ and most detailed decisions". Each is the owner's to change.
 | The helm | Not dressed | The ship's painter lays the wheel among the spars, with no part of its own to dress |
 | A deploy's two builds | A room's word of a ship's four dresses, as the build before writes it, is heard with the guns as built | Rooms of both builds may run for a moment as one deploys; a parked ship goes on lying where it was |
 
+## Character creation
+
+| Call | Chosen | Why |
+|---|---|---|
+| What is added | A Felid and an Anole each take a shade of their own on the slider a Human's tone has, read "Coat", "Scales" and "Skin"; hair from seven colours to twelve: Raven, Chestnut, Copper, Ash and Platinum among the seven, darkest to lightest | More choice at the helm that the forge's renders already hold; new hair styles, faces or builds need renders made on the owner's computer ([[Heavy Renders Run on the Owner's PC, Not on Actions]]) |
+| A beast's shade | Its own body and face lifted toward white by up to a quarter, or darkened to 0.6 of their light, every channel alike, the middle shade the forge's own; a Human's tone as before | The forge publishes no skin ramp for the beasts, which wear layers of their own; changing each channel alike keeps their hue |
+| The five new colours | Made in the page from the forge's own ramps, step for step: Raven black's with a cold blue in its light steps, Chestnut half brown and half auburn, Copper red with a third of blond, Ash grey with a third of blond, Platinum white with a third of blond | No new published file, and each keeps the forge's sixteen steps of light |
+| Looks kept before | A Felid's or an Anole's look kept with a tone draws in that shade; the keepers and townsfolk of the beast races stand at the middle shade, as drawn before | The tone the look holds is the player's own choice; nothing decided ever varied the keepers |
+
 ## The fires
 
 | Call | Chosen | Why |
