@@ -64,7 +64,7 @@ STYLE = {
     'topknot': {'cap': (0.008, 0.003), 'shave': ('crown', 1.72),
                 'knots': [((0.0, 0.01, 1.775), 0.028, 0.044), ((0.0, 0.045, 1.752), 0.018, 0.03)]},
     'warrior': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012},
-                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.016, 0.011), 'braid': 1.0, 'kick': 0.012}
+                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.019, 0.013), 'braid': 1.0, 'kick': 0.012}
                           for a in (2.45, -2.45)]},
     'crest': {'cap': (0.05, 0.012), 'shave': ('strip', 0.036)},
     'crown': {'cap': (0.004, 0.002), 'ring': (1.735, 1.69, 0.024, 0.009, 9)},
@@ -84,11 +84,11 @@ TWINNED = ('sidebraid',)
 # over the nose's tip, rising toward the ears, standing out farther at the `chin`; and how far out each stands
 EYE = 0.034   # the eyes over the nose's tip (layers.py `painted_face`)
 FACE = {
-    'beard_stubble': {'push': 0.0012, 'shade': 0.75, 'top': -0.016},   # a shadow: on the colour's darker steps
+    'beard_stubble': {'push': 0.0012, 'shade': 0.75, 'top': -0.022},   # a shadow: on the colour's darker steps
     'beard_moustache': {'x': (0.0, 0.036), 'lo': (-0.03, 0.0, -1.3, 0.02), 'hi': (-0.007, 0.0, 0.0, 0.0),
                         'push': 0.005, 'drawn': True},
-    'beard_full': {'push': 0.006, 'chin': 0.012, 'top': -0.004},
-    'brows_thin': {'x': (0.008, 0.054), 'lo': (EYE + 0.012, 0.0, 0.0, 0.0), 'hi': (EYE + 0.022, 0.0, 0.0, 0.0),
+    'beard_full': {'push': 0.007, 'chin': 0.02, 'top': -0.004},
+    'brows_thin': {'x': (0.008, 0.054), 'lo': (EYE + 0.01, 0.0, 0.0, 0.0), 'hi': (EYE + 0.024, 0.0, 0.0, 0.0),
                    'push': 0.003, 'drawn': True},
     'brows_thick': {'x': (0.008, 0.056), 'lo': (EYE + 0.008, 0.0, 0.0, 0.0), 'hi': (EYE + 0.028, 0.0, 0.0, 0.0),
                     'push': 0.0035, 'drawn': True},
@@ -205,7 +205,7 @@ def face_of(p, skull, name, eye=EYE):
               & (z > edge(f['lo'], x) + lift - more) & (z < edge(f['hi'], x) + lift + more))
         return on, np.full(len(p), f['push'])
     on = skull & (y < 0.11) & (z < f['top'] + 0.3 * np.clip(x - 0.022, 0.0, None))
-    chin = np.exp(-((x / 0.03) ** 2 + ((z + 0.065) / 0.025) ** 2))
+    chin = np.exp(-((x / 0.035) ** 2 + ((z + 0.07) / 0.03) ** 2))
     return on, f['push'] + f.get('chin', 0.0) * chin
 
 
