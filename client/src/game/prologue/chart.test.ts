@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chartLines, drawChart, OLD_CHART_SHARE } from './chart.ts';
+import { chartLines, OLD_CHART_SHARE } from '../../cinema/chartLines.ts';
+import { drawChart } from './chart.ts';
 
 /** A square island 100 km a side, its town on its west coast, the storm 24 km out to its west. */
 const ISLAND: readonly (readonly [number, number])[] = [

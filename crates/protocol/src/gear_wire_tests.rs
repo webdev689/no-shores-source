@@ -51,7 +51,8 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     let list = |vector: Option<flatbuffers::Vector<'_, u8>>| vector.map(|found| found.iter().collect::<Vec<_>>());
     assert_eq!((gear.quest(), gear.quest_task(), gear.art()), (1, 0, 0), "the opening, no Art worn");
     assert_eq!(gear.quest_counts().map(|counts| counts.iter().collect::<Vec<_>>()), Some(vec![0]), "the stranger");
-    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![0; 4]), Some(vec![0; 3])));
+    let quests = gear::quests::quests().quests.len();
+    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![0; quests]), Some(vec![0; 3])));
     assert_eq!(gear.quest_at().map(|at| at.len()), Some(0), "no place of the opening's is here");
     assert_eq!(gear.quest_offered(), 0, "the stranger's task waits on no keeper");
     let mut welcomed = gear::Character::starting();
@@ -69,7 +70,7 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     let bytes = quest_gear(&pledged);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     assert_eq!((gear.quest(), gear.quest_task(), gear.art()), (2, 3, 1), "the Stormcallers' fourth task, Storm worn");
-    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![1, 0, 0, 0]), Some(vec![1, 0, 0])));
+    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![1, 0, 0, 0, 0]), Some(vec![1, 0, 0])));
     assert_eq!(list(gear.fragment_choices()), Some(vec![2, 0, 0]));
     pledged.quests.set_task(1, 0);
     let bytes = quest_gear(&pledged);

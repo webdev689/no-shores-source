@@ -173,5 +173,8 @@ export function placeCall(
     }
     case 'smithy':
       return lay.smithy && [lay.smithy[0], lay.smithy[1], lay.smithy[2] + lift];
+    case 'picks':
+      // A dig's diggers stand where its hearing says (`ScapePlayer`), not round the ear.
+      return null;
   }
 }

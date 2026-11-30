@@ -217,7 +217,10 @@ impl Room {
     /// nor a group holding the ground its fall won while anyone is in the room (`checkpoints.rs`).
     pub(crate) fn stands_again(&self, post: usize) -> bool {
         // A passage zone's guards stand again only as its deal begins again (`passage_deal.rs`).
-        (post != 0 || self.encounters.is_none()) && !self.holds_ground(post) && self.zone().is_none()
+        (post != 0 || self.encounters.is_none())
+            && !self.holds_ground(post)
+            && self.zone().is_none()
+            && !self.mission_post(post)
     }
 
     /// Whether a garrison post is held back: an Elite Dungeon's Boss's while a seal holds.

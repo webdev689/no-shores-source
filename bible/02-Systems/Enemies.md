@@ -144,6 +144,7 @@ out among them ([[Foes]]).
 | 46 | Bell (Lattice) | Brute, never moving or striking | | | Minor |
 | 47 | The Scrivener (Lattice) | Archer, standing off half as far again | `bow_short_iron` | | Boss |
 | 48 | The Steward (Lattice) | Captain | `flail_iron` | | Boss |
+| 49 | Bailiff Hask (the first story mission's Boss) | Captain | `mace_iron` | `shield_kite_iron` | Boss |
 
 Types 21 to 38 are the Elite Dungeons' Bosses, one each ([[Activities]]): each a Grey Tithe land Captain, the faction
 of the dungeon garrison it ends, at Boss rank, fighting in Corvane's three phases under a name of its own over its
@@ -151,6 +152,14 @@ bar, dressed as Corvane is.
 
 Types 46 to 48 are the Drowned Vale's own ([[Breaches]]): its crystal bells, which the room keeps and which have no
 figure, and its two great foes, the Scrivener in the Idol's body and the Steward in the Heart's.
+
+Type 49 is Bailiff Hask, the Grey Tithe officer at the end of the first story mission's run under the Saltgrass Downs
+([[Dungeons]], "A story mission's run"): made as the Elite Dungeons' Bosses are, so he fights in Corvane's three
+phases and calls two Minor Crossbowmen behind him at two thirds and two Major Collectors to his sides at one third. He
+stands alone in the run's end room, with 0.45 more of his health for each player of the company past the first, as a
+Breach's great foes have, grown as the company grows while he stands. He wears the Grey Tithe's own layers in a cut
+of his own, iron over leather under a grey tunic and a dark cloak, never the High Assessor's, and his fight plays
+Corvane's score.
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a

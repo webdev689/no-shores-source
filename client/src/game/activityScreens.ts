@@ -30,10 +30,20 @@ import type { RegionDungeon } from '../../../server/regionDungeons.ts';
 import { setGearScreenOpen } from './gearScreen.ts';
 import type { AccountLink } from '../network/accounts.ts';
 import type { GearState } from '../network/gearMessages.ts';
+import type { QuestState } from '../network/questMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { startPlaylists } from './playlistScreens.ts';
 import { companyPlaces, sharedRun } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';
+import { missionAt } from './missions.ts';
+
+/** What the island's panel reads of the world and the character: the day's and week's draws, the gates, and the
+ *  story lane as the room last told it. */
+type Facts = {
+  readonly activities: Activities;
+  readonly gates: Gates | null;
+  readonly story: QuestState | null;
+};
 
 /** What the screens read of the player on foot: the place and seas they stand in, the dungeon they are in, whether
  *  they have fallen, and the room's word on their gear. */
@@ -74,8 +84,9 @@ export interface ActivityScreens {
   regionCard(entry: DepthsEntry): void;
   /** A dungeon's name by its seed and style, as the rooms name it; its style's word before the room module. */
   dungeonName(seed: number, style: string): string;
-  /** The day's and week's draws and the character's gates now, for the island's panel; null before the room module. */
-  facts(): { readonly activities: Activities; readonly gates: Gates | null } | null;
+  /** The day's and week's draws, the character's gates and its story lane now, for the island's panel; null before
+   *  the room module. */
+  facts(): Facts | null;
   /** The entrance's card or the Playlist as the interface draws it, while one stands. */
   readonly layer: Layer;
 }
@@ -112,7 +123,7 @@ export function startActivityScreens(
   let drawnNow: {
     readonly minute: number;
     readonly gear: GearState | null;
-    readonly facts: { readonly activities: Activities; readonly gates: Gates | null };
+    readonly facts: Facts;
   } | null = null;
   const placeName = (id: string) => nodes.find((node) => node.id === id)?.name ?? id;
   /** The card standing: where it was opened (`atSea`: from the island's panel, its run started at sea), what it says,
@@ -260,7 +271,8 @@ export function startActivityScreens(
       const minute = Math.floor(clock.now() / 60_000);
       if (drawnNow?.minute === minute && drawnNow.gear === kept) return drawnNow.facts;
       const gates = kept ? gatesAt(compiled, kept.level, kept.prologueDone ?? true) : null;
-      drawnNow = { minute, gear: kept, facts: { activities: activitiesAt(compiled, minute), gates } };
+      const facts = { activities: activitiesAt(compiled, minute), gates, story: kept?.story ?? null };
+      drawnNow = { minute, gear: kept, facts };
       return drawnNow.facts;
     },
     week: () => {
@@ -289,7 +301,8 @@ export function startActivityScreens(
     card: (number, name) => {
       const here = foot();
       if (!here || here.dungeon || here.fallen) return;
-      if (!compiled) return trips.enter(number, name);
+      // A story mission's mouth opens no card: its run is the mission's alone, at Normal.
+      if (!compiled || missionAt(here.node.id, number)) return trips.enter(number, name);
       kept = here.gear?.gear ?? kept;
       showCard(compiled, { node: here.node, seas: here.seas, number, name }, false);
     },
@@ -356,7 +369,12 @@ export function startActivities(
     if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor];
     return atSea?.() === undefined ? null : [];
   };
-  enterTestRun(sessionStorage, nodes, standing, trips, () => leaveToCharacters('test'));
+  // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the
+  // task the room last told.
+  const toPlace = (node: NodeInfo) =>
+    game.travel({ kind: 'land', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+  const story = () => game.foot()?.gear?.gear?.story ?? null;
+  enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));
   return {
     trips,
     screens,

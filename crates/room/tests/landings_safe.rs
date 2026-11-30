@@ -1,6 +1,6 @@
 //! A patrol zone's landing is a safe place to arrive: on continent 1's patrol zones as the bake makes them, a player
 //! who stands a minute where they land, or at any of its landing zones, is never struck, and the zone's garrison
-//! still stands beyond it. Its dungeons' entrances stand beside its ways, never on them.
+//! still stands beyond it. Its dungeons' entrances and its missions' mouths stand beside its ways, never on them.
 
 use combat::sight::{apart, bearing, off};
 use movement::Block;
@@ -85,8 +85,17 @@ fn off_ways(paths: &[Vec<[f64; 2]>], at: [f64; 2]) -> (f64, [f64; 2]) {
 fn a_patrol_zone_s_dungeon_entrances_stand_beside_its_ways_clear_of_them_and_of_every_box() {
     for node in nodes().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
-        let room = patrol_room(node);
-        assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "{}: each dungeon its entrance", node.id);
+        let mut room = patrol_room(node);
+        // Laid as a test room lays them, so a mission not yet live is checked too.
+        room.make_test();
+        let mouths = gear::missions::of_node(&node.id).count();
+        let laid = room.entrances().len();
+        assert_eq!(
+            laid,
+            dungeon::PER_PATROL + mouths,
+            "{}: each dungeon its entrance, each mission its mouth",
+            node.id
+        );
         for (number, entrance) in room.entrances().iter().enumerate() {
             let ground = node.ground.height_at(entrance.at[0], entrance.at[1]);
             let near = blocks.iter().find(|block| {
@@ -128,5 +137,20 @@ fn only_the_downs_node_lists_patrol_beacons_two_at_most_of_its_places() {
             let text = serde_json::to_string(&node).expect("the node file");
             assert!(text.contains("\"beacons\":["), "the node file carries them");
         }
+    }
+}
+
+#[test]
+fn each_missions_tile_lands_at_its_zones_landing_zone_nearest_its_mouth_as_the_room_lays_it() {
+    let nodes = nodes();
+    for def in &gear::missions::missions().missions {
+        let node = nodes.iter().find(|node| node.id == def.node).expect("the mission's patrol zone bakes");
+        let mut room = patrol_room(node);
+        // Laid as a test room lays it, so a mission not yet live is checked too.
+        room.make_test();
+        let mouth = room.place(&def.mouth).unwrap_or_else(|| panic!("{}: its mouth laid", def.id)).at;
+        let off = |at: [f64; 2]| libm::hypot(at[0] - mouth[0], at[1] - mouth[1]);
+        let nearest = node.landings.iter().min_by(|one, other| off(one.at).total_cmp(&off(other.at)));
+        assert_eq!(nearest.map(|landing| landing.name.as_str()), Some(def.landing.as_str()), "{}", def.id);
     }
 }

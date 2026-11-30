@@ -6,7 +6,7 @@ use combat::arms::{OffHand, Ranged, WeaponClass};
 use combat::fighter::{Fighter, Side, Weight};
 use combat::shapes::Shape;
 use foes::ranks::{CORVANE, DEFENCE_MOST, Phase, REACTION_LEAST, THULE, shapes};
-use foes::roster::{COLLECTOR, CROSSBOWMAN, DECKHAND, Domain, HIGH_ASSESSOR, REEVE};
+use foes::roster::{BAILIFF, COLLECTOR, CROSSBOWMAN, DECKHAND, Domain, HIGH_ASSESSOR, REEVE};
 use foes::{Call, FACTIONS, Place, ROSTER, Rank, Role, faction, foe_type, spawn};
 
 const CLOSE: f64 = 1e-9;
@@ -146,6 +146,13 @@ fn thule_fights_in_the_phases_he_always_had_and_corvane_in_his_own() {
     assert_eq!((fighter.arms.melee, fighter.arms.off_hand), (WeaponClass::Flail, OffHand::Shield));
     assert!((fighter.health_max - 1120.0).abs() < CLOSE && (fighter.poise_max - 210.0).abs() < CLOSE);
     assert_eq!((brain.numbers().phases, foe_type(17).unwrap().numbers(Rank::Miniboss, 1).phases), (3, 2));
+    // Bailiff Hask, under the Downs, fights in Corvane's three phases and calls, with a mace and a kite shield.
+    let hask = foe_type(BAILIFF).unwrap();
+    assert_eq!((hask.name, hask.faction, hask.domain, hask.role), ("Bailiff Hask", 1, Domain::Land, Role::Captain));
+    assert_eq!(
+        (hask.boss_phases, hask.ranks, hask.right, hask.left),
+        (&CORVANE[..], &[Rank::Boss][..], "mace_iron", "shield_kite_iron")
+    );
 }
 
 #[test]
@@ -176,14 +183,14 @@ fn roles_ranks_types_and_factions_read_back_by_number() {
     }
     assert_eq!(Rank::from_number(0), None);
     let numbers: Vec<u8> = ROSTER.iter().map(|foe| foe.number).collect();
-    assert_eq!(numbers, (1..=48).collect::<Vec<u8>>(), "numbered 1 to 48 in order");
+    assert_eq!(numbers, (1..=49).collect::<Vec<u8>>(), "numbered 1 to 49 in order");
     assert_eq!(foe_type(0), None);
     let tithe = faction(1).unwrap();
     assert_eq!((tithe.name, tithe.side()), ("The Grey Tithe", Side::Faction(1)));
     let land: Vec<&str> = tithe.types(Domain::Land).map(|foe| foe.name).collect();
     let wardens = foes::ROSTER[20..38].iter().map(|foe| foe.name);
     let tithe_land = ["Runner", "Collector", "Crossbowman", "Enforcer", "Marksman", "Reeve", "High Assessor Corvane"];
-    let after = wardens.chain(["Tithe-Taker"]);
+    let after = wardens.chain(["Tithe-Taker", "Bailiff Hask"]);
     assert_eq!(land, tithe_land.into_iter().chain(after).collect::<Vec<_>>(), "the Elite Dungeons' Bosses after");
     assert_eq!(tithe.types(Domain::Deck).last().unwrap().name, "Captain Brannoc Thule");
     assert_eq!(faction(2), None, "no faction of that number");

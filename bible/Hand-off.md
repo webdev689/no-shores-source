@@ -458,21 +458,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
-- **The Lattice's armour and weapons** (#299,
-  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
-  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`), and audited ([[Auditing Forge Work]]: the
-  page is linked in #299), its fixes made and the owner's answers recorded. Left:
-  - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
-    the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
-    word ("Nothing is private"), once the owner says to start it after the audit. The mirror holds
-    `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
-    `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
-    back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
-    named yes.
+- **The Lattice's armour and weapons** (#299, #315,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): audited ([[Auditing Forge Work]]),
+  drawn whole on the public forge mirror, laid in from a cloud session (`tools/lattice/layin.py`, [[Lattice]], "The
+  full render") and published by #315, merged and deployed. Left, each falling back in the game:
+  - First person: the Lattice's gauntlets on the hands (the plain glove shows), a pair's left-hand frames (the right
+    hand's, mirrored), and the crossbow's firing strip (`heldPictures.ts` `CROSSBOW_METALS`, steel shows): none drawn.
+  - The short sword is drawn but not published: no item wears it.
+  - The paper-doll and item pictures of the Lattice's armour pieces are not drawn; what the gear screens show for
+    them is unchecked.
   - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
-  - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
-    from the first-person frames is untraced, so `lattice` joins that list only with the publish.
-  - Merge needs the owner's yes; the Abyssal lines are read and kept.
+  - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.

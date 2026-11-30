@@ -445,3 +445,58 @@ test('the interface takes keys and pad over a window, the sheet and the island�
   assert.equal(interfaceKeys('landing', { window: false, binding: true, sheet: false }), false, 'a control binding');
   assert.equal(interfaceKeys('foot', { window: false, binding: true, sheet: true }), true, 'the sheet waits on it');
 });
+
+test("a talk's replies take the arrows, W and S, the numbers and the D-pad, and a click off them picks none", async () => {
+  const { window } = fakeWindow();
+  const changes: unknown[] = [];
+  const pads: ((pressed: Set<string>, buttons: Set<string>) => void)[] = [];
+  const playing = {
+    flow: { mode: 'foot' },
+    sea: null,
+    foot: { standing: { kind: 'inside' }, use: () => changes.push('used') },
+    helmMap: { key: () => false },
+    through: null,
+    after: { holding: false },
+  };
+  listenForControls({
+    playing,
+    input: { onPad: (heard: (pressed: Set<string>, buttons: Set<string>) => void) => pads.push(heard) },
+    ui: { typing: false },
+    hud: { controls: { rebinding: {}, open: false, toggle: () => changes.push('sheet') }, keysOffered: true },
+    story: null,
+    retry: () => null,
+    landings: { asking: null },
+    change: (asked: unknown) => changes.push(asked),
+    openMap: () => changes.push('map'),
+    respawn: () => changes.push('respawn'),
+    islandBack: () => false,
+  } as unknown as Controlled);
+  const box = new DialogueBox(new Stack(), () => null);
+  const cast = {
+    speakers: { mate: { name: 'First Mate', voice: 'mate', colour: null } },
+    voices: { mate: { pitchHz: 120, spreadHz: 10, muffleHz: 1400, volume: 0.3, syllableS: 0.1 } },
+  };
+  const replies = ['One.', 'Two.', 'Three.'].map((say) => ({ say, asked: false }));
+  const picked = box.choose([{ who: 'mate', say: 'Well?' }], cast, replies);
+  box.advance();
+  const key = (name: string, code: string) => window.dispatchEvent(new FakeEvent('keydown', { key: name, code }));
+  key('ArrowDown', 'ArrowDown');
+  key('s', 'KeyS');
+  const everything = { pressed: () => true } as unknown as InputFrame;
+  const walked = withoutTaken(everything);
+  for (const id of Object.keys(BINDS.now) as (keyof typeof BINDS.now)[])
+    if (BINDS.now[id].keys.includes('s')) assert.equal(walked.pressed(id), false, `S does not ${id} too`);
+  assert.equal(clickedOnLine(false), true, 'a click off the replies is the talk’s');
+  pads[0]?.(new Set(['mount']), new Set(['Up']));
+  assert.deepEqual(changes, [], 'nothing of the game’s acts');
+  box.advance();
+  assert.equal(await picked, 1, 'down, down, then up: the second');
+  const again = box.choose([{ who: 'mate', say: 'Well?' }], cast, replies);
+  box.advance();
+  setGearScreenOpen(true);
+  key('1', 'Digit1');
+  setGearScreenOpen(false);
+  key('3', 'Digit3');
+  assert.equal(await again, 2, 'the number picks, never under a window');
+  box.remove();
+});

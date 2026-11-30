@@ -273,6 +273,10 @@ pub struct Character {
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
     pub boxes_taken: u32,
+    /// Whether it is a developer's test character (`max_test`), which walks a story whose mission is not yet live.
+    /// Written only when set, and a test character is kept nowhere, so no player's save ever holds it.
+    #[serde(default, skip_serializing_if = "core::ops::Not::not")]
+    pub testing: bool,
     /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
     /// this one or later keeps them.
     #[serde(flatten)]
@@ -384,6 +388,7 @@ impl Character {
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             laid: None,
             boxes_taken: 0,
+            testing: false,
             unknown: UnknownKeys::new(),
         };
         let pieces = [

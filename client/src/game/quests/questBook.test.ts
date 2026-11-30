@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import castFile from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
+import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
 import welcome from '../../../../content/story/welcome.json' with { type: 'json' };
 import type { QuestState } from '../../network/questMessages.ts';
 import { castOf, scenesOf } from '../../speech/cast.ts';
@@ -270,7 +271,7 @@ test("no puzzle's order uses a point twice, or one it does not have", () => {
 
 test('no speaker says more than two lines in a row where one scene follows another (Dialogue rule 2)', () => {
   const cast = castOf(castFile);
-  const scenes = { ...scenesOf(welcome, cast), ...scenesOf(houses, cast) };
+  const scenes = { ...scenesOf(welcome, cast), ...scenesOf(houses, cast), ...scenesOf(underDowns, cast) };
   const joined = (names: readonly (string | undefined)[]) =>
     names.flatMap((name) => (name === undefined ? [] : (scenes[name] ?? assert.fail(`${name} is not a scene`))));
   // The stranger's welcome says its scenes in turn, and the opening's begin follows it.
@@ -298,7 +299,8 @@ test('no speaker says more than two lines in a row where one scene follows anoth
 });
 
 test('every scene a road names is in its lines: begins, starts, ends, goals met, greetings, failures, shouts and mounts', () => {
-  const scenes = scenesOf(houses, castOf(castFile));
+  const cast = castOf(castFile);
+  const scenes = { ...scenesOf(houses, cast), ...scenesOf(underDowns, cast) };
   for (const quest of QUESTS)
     for (const named of [
       quest.begin,

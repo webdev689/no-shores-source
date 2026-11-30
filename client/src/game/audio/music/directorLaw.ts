@@ -33,6 +33,8 @@ export type Boss = 'boarding' | 'reckoning' | 'wrath' | 'scrivener' | 'steward';
 export const BOSS_SCORES: Readonly<Record<string, Boss>> = {
   'Captain Brannoc Thule': 'boarding',
   'High Assessor Corvane': 'reckoning',
+  // Bailiff Hask fights in Corvane's phases, so his fight is scored as Corvane's.
+  'Bailiff Hask': 'reckoning',
   'The Scrivener': 'scrivener',
   'The Steward': 'steward',
 };
@@ -59,11 +61,12 @@ export type Cue =
   | { readonly kind: 'story'; readonly song: StorySong };
 
 /** What the story asks of the music this frame: a song of its own in a mood's layers; silence, cut at once or let
- *  ring out; or the fight it plays heard as the game hears any, a fight on foot at sea playing a boss's first part
- *  (`score`), in no less than the mood `least`. */
+ *  ring out (`reel` while a reel plays its own score, which draws the world's sounds back itself); or the fight it
+ *  plays heard as the game hears any, a fight on foot at sea playing a boss's first part (`score`), in no less than the
+ *  mood `least`. */
 export type StoryHeard =
   | { readonly kind: 'song'; readonly song: StorySong; readonly mood: Mood }
-  | { readonly kind: 'silence'; readonly cut: boolean }
+  | { readonly kind: 'silence'; readonly cut: boolean; readonly reel?: boolean }
   | { readonly kind: 'fight'; readonly score: Boss | null; readonly least: Mood };
 
 /** A moment: a fight won, lost or simply over (its cadence), in the score that was playing; a boss waking or

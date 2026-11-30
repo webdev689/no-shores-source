@@ -41,7 +41,7 @@ import { PlazaLife, countersOf, floorOver } from './plazaLife.ts';
 import { PublicView } from './publicView.ts';
 import { hearRoom, type InDungeon, roomNameAt, unheard, useOnFoot } from './footTrips.ts';
 import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts';
-import { feltAt } from './dungeonLayout.ts';
+import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
@@ -82,6 +82,8 @@ export class Foot {
   readonly seas: Difficulty;
   /** The ground's height under a world point as drawn: the land's, or a dungeon's floor under a height there. */
   readonly groundAt: GroundAt;
+  /** The land's own ground, even from under it in a dungeon: what the works round a mission's mouth stand on. */
+  readonly land: GroundAt;
   /** The floor a placed figure stands on: in a social space on a podium or a landing (`floorOver`). */
   readonly floor: (x: number, y: number) => number;
   /** The ground and the ceiling (none on a node's land) the camera keeps between: a dungeon's, the feet's storey's. */
@@ -148,8 +150,9 @@ export class Foot {
     [this.run, this.launchedFor] = [opened.run ?? null, opened.launchedFor ?? null];
     this.module = people.module;
     people.held.entrances.namesFrom(people.module, node);
-    const felt = opened.dungeon?.layout && feltAt(opened.dungeon.layout, () => context.walker.player.body.z);
+    const felt = opened.dungeon?.layout && cameraFelt(opened.dungeon.layout, () => context.walker.player.body.z);
     const land = opened.groundAt ?? context.groundAt;
+    this.land = land;
     [this.groundAt, this.camera] = felt ? [felt.line, felt] : [land, { ground: land, roof: null }];
     this.link = parts.link;
     this.fight = parts.fight;

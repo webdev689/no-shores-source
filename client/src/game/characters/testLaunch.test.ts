@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { NodeInfo } from '../worldData.ts';
 import { characterMarked, keepTestRun } from './characterMark.ts';
+import { endWalk, enteringCopy, walkRoom, walking } from './storyWalk.ts';
 import { type StandingIn, enterTestRun } from './testLaunch.ts';
 
 const storeOf = (kept: Record<string, string> = {}) => ({
@@ -13,6 +14,7 @@ const storeOf = (kept: Record<string, string> = {}) => ({
 const NODES = [
   { id: 'pearl-tomb', kind: 'patrol' },
   { id: 'saltgrass-downs', kind: 'patrol' },
+  { id: 'overlook-social', kind: 'social' },
 ] as NodeInfo[];
 
 /** The watch over a tab kept for `room`, the player standing as `standing` says, a second a look. */
@@ -30,6 +32,8 @@ function watching(room: string | null) {
     {
       intoRun: (node, run) => asked.push(`run ${node.id} ${run}`),
       toBreach: (run) => asked.push(`breach ${run}`),
+      toPlace: (node) => asked.push(`place ${node.id}`),
+      story: () => ({ quest: 1, task: 3, counts: [], done: [], choices: [], at: null }),
     },
     () => left++,
     { every: (work) => ((look = work), () => (stopped = true)), now: () => now },
@@ -85,4 +89,30 @@ test('a test room refused ten times over goes back to the Test Room', () => {
   assert.equal(watch.asked.length, 10);
   assert.equal(watch.left(), 1);
   assert.ok(watch.stopped());
+});
+
+test("a walk of the story goes onto its first place's copy, counts as the test through every copy, and ends back in the Test Room", () => {
+  const watch = watching('node-overlook-social--story-0--test-ab12cd34');
+  assert.deepEqual(walking(), { instance: 'ab12cd34', task: 0, reelOnly: false, entered: false }, 'begun at task 0');
+  watch.tick(['node-overlook-social', null, null]);
+  assert.deepEqual(watch.asked, ['place overlook-social'], 'onto Overlook, which the walk joins as its copy');
+  assert.equal(
+    walkRoom('overlook-social'),
+    'node-overlook-social--story-3--test-ab12cd34',
+    'at the task the room told',
+  );
+  enteringCopy();
+  watch.tick([null, null, null]);
+  assert.equal(characterMarked(watch.tab), 'test');
+  watch.tick([null, null, null]);
+  assert.equal(watch.left(), 0, 'on foot in a copy, though no run is named');
+  endWalk();
+  watch.tick([null, null, null]);
+  assert.equal(watch.left(), 1, 'the walk over, back to the Test Room');
+});
+
+test('the introduction alone is a walk marked for its reel', () => {
+  watching('node-overlook-social--story-0--test-ab12cd34#reel');
+  assert.equal(walking()?.reelOnly, true);
+  endWalk();
 });
