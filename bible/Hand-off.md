@@ -18,7 +18,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 - #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
-- #304 Each island tile bears its kind's emblem on engraved rings; leaving a place goes back to the tiles
 
 ## Built
 
@@ -48,7 +47,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
-  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300).
+  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300); each island tile its kind's
+  emblem on engraved rings, and leaving a place on an island back to its tiles (#304).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
@@ -169,6 +169,15 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The island's emblem tiles and the leave back to them (#304, merged; the page deployed)**, tested offline only,
+  pictured headless, audited for its code and its look and each finding fixed
+  ([[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]). Not seen on
+  a real GPU or in a deployed room. Unchecked: leaving a run gone into from the tiles (offline the dungeon of the
+  day's Enter fails, "the dungeon is not one a room can stand in", from the room module; its cause unchecked); a fresh
+  page whose server keeps the ship away from Overlook may stand the tiles before the room moves it; a trip from the
+  tiles that fails still falls back to the sea, not the tiles. A tile paints in some 5 ms, the old scenes' 1.4 to
+  4.8. The site's and the bot's deploys of 665c4508 unchecked: the deployments list only the page's, and the kit's
+  Bash guard refuses reading CI with `gh` now the GitHub MCP tools are retired (observation 406).
 - **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
   four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
   [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
