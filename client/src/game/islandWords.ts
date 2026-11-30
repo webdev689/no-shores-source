@@ -1,8 +1,8 @@
 // What the island's tiles say, docked at its port or gone ashore on its coast, in place of marks on the map: its port
 // (a snapshot of the city, its counters and its moorings), the Playlist beside it, its patrol zones and Elite
-// Dungeons, and the region's own dungeons of the day, each with its levels, its state and what a click on it does, in
-// words short enough for a tile. The day's and week's draws (`activities.ts`) add what is on there today and this
-// week; before they are read it says what the island holds alone.
+// Dungeons, the region's own dungeons of the day, and in Overlook's region its guild outposts, each with its levels,
+// its state and what a click on it does, in words short enough for a tile. The day's and week's draws (`activities.ts`)
+// add what is on there today and this week; before they are read it says what the island holds alone.
 import type { QuestState } from '../network/questMessages.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { nearestRegion, regionHolds, regionWords } from '../overworld/regions.ts';
@@ -18,8 +18,9 @@ import { openGoals } from './quests/questBook.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
 
 /** What choosing an entry does: lands at its node, opens its Elite Dungeon's card or a region's dungeon's to go in
- *  from the sea, opens the Playlist beside the port, or lands at the landing zone nearest a story mission's mouth. */
-export type IslandDoes = 'land' | 'dungeon' | 'depths' | 'playlist' | 'mission';
+ *  from the sea, opens the Playlist beside the port, opens the region's outpost sites to choose from, or lands at the
+ *  landing zone nearest a story mission's mouth. */
+export type IslandDoes = 'land' | 'dungeon' | 'depths' | 'playlist' | 'outposts' | 'mission';
 
 /** A detail a tile shows as a small icon in place of words: its icon, its colours where the icon takes others, what
  *  it says (read out, and the tile's label), and whether it stands dim. */
@@ -35,7 +36,7 @@ export interface IslandGlyph {
  *  it cannot, and its press. An Elite Dungeon that is the week's Abyss is `abyss`. */
 export interface IslandEntry {
   readonly id: string;
-  readonly kind: NodeKind | 'playlist' | 'depths';
+  readonly kind: NodeKind | 'playlist' | 'depths' | 'outposts';
   readonly name: string;
   readonly line: string;
   readonly levels: string | null;
@@ -54,6 +55,14 @@ export interface DepthsEntry extends IslandEntry {
   readonly tier: number;
 }
 
+/** The Outposts tile: its region's outpost sites, each a tile of its own once it is opened. */
+export interface OutpostsEntry extends IslandEntry {
+  readonly sites: readonly IslandEntry[];
+}
+
+/** The city whose region alone shows the Outposts tile. */
+const OUTPOSTS_AT = 'overlook';
+
 /** Each kind of tile in a word or two, said after its levels ("Lv 1–5 · Patrol zone"). */
 export const KIND_WORDS: Readonly<Record<IslandEntry['kind'], string>> = {
   social: 'Port',
@@ -64,6 +73,7 @@ export const KIND_WORDS: Readonly<Record<IslandEntry['kind'], string>> = {
   mission: 'Mission',
   boss: 'World boss',
   outpost: 'Outpost',
+  outposts: 'Outposts',
 };
 
 /** What kind of place an entry is, in a word or two: a region's dungeon by the tier it is met at. */
@@ -159,6 +169,7 @@ const DETAIL_ICONS: Readonly<Record<string, IconName>> = {
   "Week's Elite": 'elite-dungeon',
   "Week's Abyss": 'abyss-dungeon',
   Rewards: 'cache',
+  Sites: 'land',
 };
 
 /** The details as glyphs, each saying its label and value as the tile's label reads them; those labelled `dim`
@@ -283,6 +294,28 @@ function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | nu
   };
 }
 
+/** The Outposts tile over a region's outpost sites, each landed at as a guild's outpost there, or the wild site. An
+ *  outpost is no fight, so neither it nor a site names levels. */
+function outpostsEntry(id: string, sites: readonly NodeInfo[]): OutpostsEntry {
+  const siteOf = (site: NodeInfo, shut: string | null): IslandEntry => ({
+    ...{ id: site.id, kind: site.kind, name: site.name, line: shut ?? 'Outpost', levels: null, rows: [], glyphs: [] },
+    ...{ shut, act: LAND },
+  });
+  const rows: [string, string][] = [['Sites', sites.map((site) => site.name).join(', ')]];
+  return {
+    ...{
+      id,
+      kind: 'outposts',
+      name: 'Outposts',
+      line: `${sites.length} guild outpost site${sites.length === 1 ? '' : 's'}`,
+      levels: null,
+      rows,
+    },
+    ...{ glyphs: detailGlyphs(rows), shut: null, act: { words: 'Choose a site', does: 'outposts' } },
+    sites: sites.map((site) => siteOf(site, shutOf(site))),
+  };
+}
+
 /** The Playlist's banner beside a port city `city`: what is on today and this week. */
 function playlistBanner(city: string, facts: IslandFacts): IslandEntry {
   const drawn = facts.activities;
@@ -387,8 +420,8 @@ function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): Isl
 /** The panel over `landmass`, `docked` at its port or gone ashore on its coast. With the `ship`'s place, an island
  *  cut into regions shows the region it lies off (whose centre is nearest): its places and its dungeons of the day,
  *  and the port and the Playlist only where it holds the port; the story's mission under way first, in its patrol
- *  zone's region. A desolate city's social space is no landing and is listed nowhere; the world boss and outposts are
- *  listed nowhere yet. */
+ *  zone's region; the Outposts tile over its outpost sites only where it holds Overlook. A desolate city's social space
+ *  is no landing and is listed nowhere; the world boss is listed nowhere yet. */
 export function islandPanelOf(
   landmass: Pick<Landmass, 'id' | 'plan' | 'nodes' | 'regions'>,
   docked: boolean,
@@ -420,6 +453,11 @@ export function islandPanelOf(
   const named = region ? regionWords(region.name) : null;
   const depths = region ? depthsEntries(landmass.id, regions.indexOf(region), facts) : [];
   if (depths.length) groups.push({ title: 'Dungeons', entries: depths });
+  const sites = landmass.nodes.filter(
+    (node) => node.kind === 'outpost' && (!region || regionHolds(regions, region, node.id)),
+  );
+  if (portHere && landmass.plan?.id === OUTPOSTS_AT && sites.length)
+    groups.push({ title: 'Outposts', entries: [outpostsEntry(`${OUTPOSTS_AT}-outposts`, sites)] });
   const ashore = named ? `Ashore on ${named}` : `Ashore on the coast of ${island}`;
   return {
     title: island,

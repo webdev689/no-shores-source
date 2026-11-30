@@ -73,6 +73,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let triumphs = Some(builder.create_vector(&triumphs));
     let collected: Vec<_> = character.collected.iter().map(|key| builder.create_string(key)).collect();
     let collected = Some(builder.create_vector(&collected));
+    let full = builder.create_vector(&room.full_of(player));
     let args = messages::GearArgs {
         xp: character.xp,
         level: character.level(),
@@ -173,6 +174,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         triumphs,
         collected,
         boxes_taken: character.boxes_taken,
+        full: Some(full),
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);

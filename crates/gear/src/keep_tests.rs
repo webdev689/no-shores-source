@@ -364,7 +364,7 @@ fn keys_a_room_does_not_know_are_kept_through_a_read_and_a_write() {
 #[test]
 fn a_save_holding_more_shapes_than_a_stock_keeps_reads_with_a_full_stock() {
     let mut character = Character::starting();
-    character.materials.shapes = 999;
+    character.materials.shapes = crate::character::STOCK_MOST;
     let back = Character::from_json(&character.to_json()).expect("a character");
-    assert_eq!(back.materials.shapes, crate::character::STOCK_MOST);
+    assert_eq!(back.materials.shapes, crate::character::SHAPES_MOST);
 }

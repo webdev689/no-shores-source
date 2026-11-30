@@ -324,6 +324,7 @@
             },
             {
               "kind": "gather",
+              "resource": "brineglass",
               "count": 3,
               "text": "Brineglass to gather"
             }
