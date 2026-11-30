@@ -18,6 +18,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 - #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
+- #304 Each island tile bears its kind's emblem on engraved rings; leaving a place goes back to the tiles
 - #307 Ranged picks off and melee kills: no Ammo crate, half the shots, weaker shots, swap cuts a swing
 
 ## Built

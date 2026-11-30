@@ -119,6 +119,10 @@ export type Landfall =
   | { readonly kind: 'isle'; readonly id: number; readonly words: string }
   | null;
 
+/** Whether `landfall` is one the island's tiles land from: a dock or a going ashore on the open landmass's coast, never
+ *  a sea island's anchorage, which has no tiles. */
+export const tilesLandFrom = (landfall: Landfall): boolean => landfall?.kind === 'dock' || landfall?.kind === 'ashore';
+
 /** The landfall offered a ship that lies off an island's coast (`offCoast`), whose port, if it has one, has its harbour
  *  at `harbour`, and which may be cut into `regions`. */
 export function landfallOf(
