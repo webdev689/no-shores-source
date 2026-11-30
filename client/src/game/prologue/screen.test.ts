@@ -37,8 +37,10 @@ test('played by touch, the skip is a hold on the view; with keys, a hold on Spac
   Object.assign(globalThis, { matchMedia: undefined });
 });
 
-test("while the screen stands, a touch on the view is the story's, and the blur is the scene's to draw", () => {
+test("while the screen holds the view, a touch on it is the story's, and the blur is the scene's to draw", () => {
   const { screen, canvas } = made();
+  assert.equal(canvas.style.touchAction, '', 'the page keeps its touches until the screen asks for them');
+  screen.holdTouches(true);
   assert.equal(canvas.style.touchAction, 'none', 'no drag on the view pans or reloads the page');
   screen.blur(6);
   assert.equal(screen.blurPixels, 6);
@@ -46,6 +48,20 @@ test("while the screen stands, a touch on the view is the story's, and the blur 
   assert.equal(screen.blurPixels, 0);
   screen.remove();
   assert.equal(canvas.style.touchAction, '');
+});
+
+test('two screens on one view hold its touches together, given back only once neither holds them', () => {
+  const canvas = { style: { touchAction: '' } };
+  const [one, other] = [0, 1].map(() => new Screen(new Stack(), canvas as never, () => 0));
+  one?.holdTouches(true);
+  other?.holdTouches(true);
+  one?.holdTouches(true);
+  other?.holdTouches(false);
+  assert.equal(canvas.style.touchAction, 'none', 'still held by the first');
+  one?.remove();
+  assert.equal(canvas.style.touchAction, '', 'given back');
+  other?.holdTouches(false);
+  assert.equal(canvas.style.touchAction, '', 'a screen letting go twice gives back nothing more');
 });
 
 test('the screen stands over every layer and lets the pointer through to the view', () => {

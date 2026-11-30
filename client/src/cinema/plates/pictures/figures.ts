@@ -17,8 +17,9 @@ export interface PersonAsked {
   readonly facing: Facing;
   /** What it wears: a long coat to the shins, a short jacket, a skirt, a cloak with its hood up. */
   readonly dress?: 'coat' | 'jacket' | 'skirt' | 'cloak';
-  /** What its arms do: hang, one raised to haul or point, both carrying a load before it. */
-  readonly arms?: 'hang' | 'raise' | 'carry';
+  /** What its arms do: hang, one raised to haul or point, both carrying a load before it, or the hands hooked at the
+   *  belt, the elbows out and the arms' weight hung from them. */
+  readonly arms?: 'hang' | 'raise' | 'carry' | 'belt';
   readonly cloth?: Colour;
   readonly ink?: Colour;
   readonly light: Point;
@@ -269,12 +270,17 @@ export function person(context: Ink2D, asked: PersonAsked, random: Random): Draw
       ? [shoulder[0] + way * tall * 0.06, shoulder[1] - tall * 0.21]
       : arms === 'carry'
         ? [hips[0] + way * tall * 0.05 + side * tall * 0.09, hips[1] - tall * 0.04]
-        : [shoulder[0] + way * tall * between(random, 0.005, 0.025) + side * tall * 0.03, hips[1] + tall * 0.03];
+        : arms === 'belt'
+          ? [hips[0] + way * tall * 0.085, hips[1] - tall * 0.025]
+          : [shoulder[0] + way * tall * between(random, 0.005, 0.025) + side * tall * 0.03, hips[1] + tall * 0.03];
     // A hanging arm is never a rod: its elbow kept back and out, the hand easing in toward the thigh.
     // A raised arm bends hard at the elbow, held out from the body, the forearm up.
+    // A hand at the belt hangs the arm from it, the elbow well out from the body.
     const elbow: Point = raised
       ? [shoulder[0] + way * tall * 0.14, shoulder[1] - tall * 0.03]
-      : [shoulder[0] + way * tall * 0.055 + side * tall * 0.01, (shoulder[1] + hand[1]) / 2 + tall * 0.01];
+      : arms === 'belt'
+        ? [shoulder[0] + way * tall * 0.1, (shoulder[1] + hand[1]) / 2 + tall * 0.02]
+        : [shoulder[0] + way * tall * 0.055 + side * tall * 0.01, (shoulder[1] + hand[1]) / 2 + tall * 0.01];
     hands[index] = hand;
     if (asked.without === index) continue;
     // An arm on the far side of a body turned away is hidden by it.

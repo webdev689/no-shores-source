@@ -17,6 +17,7 @@ import {
   typedSeconds,
 } from './reelPlayer.ts';
 import { REEL_SCAPES } from './reelScapes.ts';
+import { drawnAtOnce } from './reelsForTests.ts';
 import { ReelSound, WORLD_UNDER_REEL } from './reelSound.ts';
 import { MUSIC_UNDER_LINE, musicLevelAt, soundPlan } from './reelSoundPlan.ts';
 
@@ -96,12 +97,16 @@ function staged() {
   const cast = { speakers: { kerra: { name: 'Kerra', voice: 'kerra', colour: null } }, voices: {} };
   const player = new ReelPlayer({
     ...{ gpu: countingGpu().gpu, stack: new Stack(), cast, reels },
-    screen: { fade: () => undefined, bars: () => undefined, showLoading: () => undefined, showSkip: () => undefined },
+    screen: {
+      ...{ fade: () => undefined, bars: () => undefined, showLoading: () => undefined, showSkip: () => undefined },
+      skipClear: () => ({ width: 0, height: 0 }),
+      holdTouches: () => undefined,
+    },
     soundOut: () => ({ audio: world.audio, out: world.out }) as never,
     musicOut: () => ({ audio: music.audio, out: music.out }) as never,
     duck: (level, seconds) => void ducks.push({ level, time: time + seconds }),
     viewSize: () => ({ width: 64, height: 36 }),
-    draw: () => Promise.resolve([]),
+    draw: drawnAtOnce,
     view: () => ({ draw: () => undefined, destroy: () => undefined }),
     play,
   });
@@ -283,4 +288,70 @@ test('a score whose music bus wakes only after the first plate shows still begin
   music.audio.currentTime += 1;
   const levels = level.sent.filter((sent) => sent.how === 'target').map((sent) => sent.value);
   assert.ok(Math.abs((levels.at(-1) ?? 0) - musicLevelAt(plan, 4)) < 0.01, 'at its level for the plates at 4 s');
+});
+
+test("while the reel's time stands still its score and beds fall quiet, and come back in step once it moves", () => {
+  const world = fakeAudio('world');
+  const music = fakeAudio('music');
+  const reel = reels.expanse;
+  assert.ok(reel);
+  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds), scene);
+  const sound = new ReelSound({
+    soundOut: () => ({ audio: world.audio, out: world.out }) as never,
+    musicOut: () => ({ audio: music.audio, out: music.out }) as never,
+    duck: () => undefined,
+    play: (() => null) as never,
+    prefetch: () => undefined,
+    release: () => undefined,
+  });
+  const step = (seconds: number, audioSeconds = seconds) => {
+    sound.frame(seconds);
+    world.audio.currentTime += audioSeconds;
+    music.audio.currentTime += audioSeconds;
+  };
+  sound.begin(plan, INTO_S + BLACK_IN_S);
+  sound.start();
+  for (let frame = 0; frame < 80; frame++) step(1 / 20);
+  type Sent = { how: string; value: number; at: number }[];
+  const sentOn = (node: Record<string, unknown> | undefined) => (node?.gain as { sent: Sent } | undefined)?.sent ?? [];
+  const level = music.nodes.find((each) => each.kind === 'gain')?.node;
+  const master = world.nodes.find((each) => each.kind === 'gain')?.node;
+  const lastTarget = (node: Record<string, unknown> | undefined) =>
+    sentOn(node)
+      .filter((each) => each.how === 'target')
+      .at(-1);
+  assert.ok((lastTarget(level)?.value ?? 0) > 0, 'the score heard while the reel plays');
+  // Frames that move the reel never let it fall; frames stopping (a hidden tab) leave a fall already set ahead.
+  const ahead = sentOn(level).filter((each) => each.how === 'target' && each.at > music.audio.currentTime - 1 / 20);
+  assert.ok(
+    ahead.some((each) => each.value === 0),
+    'a fall set just ahead, in case the frames stop',
+  );
+  // A menu over the view: the reel's frames take no time while the clocks run on.
+  const gains = music.nodes.filter((each) => each.kind === 'gain').length;
+  for (let frame = 0; frame < 40; frame++) step(0, 1 / 20);
+  assert.equal(lastTarget(level)?.value, 0, 'the score falls quiet');
+  assert.equal(lastTarget(master)?.value, 0, 'and the beds');
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, gains, 'nothing begun while still');
+  for (let frame = 0; frame < 10; frame++) step(1 / 20);
+  assert.ok(music.nodes.filter((each) => each.kind === 'gain').length > gains, 'the score begun again, in step');
+  assert.ok((lastTarget(master)?.value ?? 0) > 0, 'the beds back');
+  // A slow device: each frame's time capped short of the clock's, a little lag every frame, never begun again for it.
+  const steady = music.nodes.filter((each) => each.kind === 'gain').length;
+  for (let frame = 0; frame < 100; frame++) step(0.1, 0.125);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, steady, 'a slow lag is let be');
+  // A clock suspended (a phone's interruption): nothing begun again while it stands, once as it runs again.
+  Object.assign(music.audio, { state: 'suspended' });
+  for (let frame = 0; frame < 40; frame++) step(1 / 20, 0);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, steady, 'never while it stands');
+  Object.assign(music.audio, { state: 'running' });
+  step(1 / 20);
+  const resumed = music.nodes.filter((each) => each.kind === 'gain').length;
+  assert.ok(resumed > steady, 'begun again in step once it runs');
+  for (let frame = 0; frame < 40; frame++) step(1 / 20);
+  assert.equal(music.nodes.filter((each) => each.kind === 'gain').length, resumed, 'and only once');
+  sound.stop();
+  // Past every fall, so each song player's own clock lets it go.
+  music.audio.currentTime += 1;
 });

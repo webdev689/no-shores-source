@@ -228,6 +228,11 @@ export class ReelClock {
     return reelAt(this.timed, this.time);
   }
 
+  /** The moment `seconds` on from now, the clock left where it is. */
+  ahead(seconds: number): ReelMoment {
+    return reelAt(this.timed, Math.min(this.timed.total, this.time + Math.max(0, seconds)));
+  }
+
   get done(): boolean {
     return this.time >= this.timed.total;
   }

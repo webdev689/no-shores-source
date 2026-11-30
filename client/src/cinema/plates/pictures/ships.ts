@@ -199,7 +199,7 @@ export function drawShip(context: Ink2D, asked: ShipAsked, random: Random): Draw
     for (const yard of own) {
       strokes(context, [yard], Math.max(0.8, length * 0.007), { colour: ink, alpha: 0.95 });
       if (sails === 'furled')
-        furled(context, yard, Math.max(1.2, length * 0.018 * scale), darker(canvas, 0.4), ink, random);
+        furled(context, yard, Math.max(1.2, length * 0.026 * scale), darker(canvas, 0.4), ink, random);
       // The lifts, from the yard's ends up to the mast.
       if (!tiny) for (const end of yard) rope.push([end, [foot[0], yard[0][1] - length * 0.06]]);
     }

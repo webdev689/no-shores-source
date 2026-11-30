@@ -84,7 +84,60 @@ export function drawHead(context: Ink2D, placed: HeadAt, asked: PersonAsked, ran
           [head[0] - side * headSize * 0.3, head[1] - headSize * (0.35 - back * 0.9)],
           [head[0] - headSize * 0.85 - side * headSize * 0.6, head[1] + headSize * (0.1 + back * 0.6)],
         ];
+    // Near and seen from behind, the ears stand out from the skull's sides, the one away from the light in shadow.
+    if (back && tall > 150)
+      for (const way of [-1, 1]) {
+        const middle: Point = [head[0] + way * headSize * 0.8, head[1] + headSize * 0.15];
+        const ear = ellipseArc(middle, headSize * 0.2, headSize * 0.32, 0, Math.PI * 2, 12);
+        knockOut(context, ear);
+        wash(context, ear, darker(skin, way === away ? 0.5 : 0), random, {
+          alpha: 0.95,
+          layers: 1,
+          grains: 0,
+          edge: 0,
+        });
+        const fold = ellipseArc(
+          middle,
+          headSize * 0.1,
+          headSize * 0.2,
+          Math.PI * (way > 0 ? -0.5 : 0.5),
+          Math.PI * (way > 0 ? 0.5 : 1.5),
+          6,
+        );
+        strokes(context, [fold], Math.max(0.5, headSize * 0.05), { colour: ink, alpha: 0.75 });
+        contour(context, ear, Math.max(0.6, tall * 0.006), light, random, { colour: ink });
+        if (asked.rim) rim(context, ear, Math.max(0.6, tall * 0.004), light, asked.rim, 0.75);
+      }
     wash(context, hair, [44, 34, 26], random, { alpha: 0.9, layers: 1, grains: 0, edge: 0.3 });
+    if (back && tall > 150) {
+      // The hair in strands from under the crown down to the nape, ragged at its ends, lit along the side to the light.
+      const strands: Point[][] = [];
+      for (let strand = 0; strand < 22; strand++) {
+        const across = -0.78 + (strand / 21) * 1.56;
+        const x = head[0] + across * headSize;
+        const top = head[1] - headSize * 0.5;
+        const low = head[1] + headSize * (0.95 - Math.abs(across) * 0.4 + between(random, -0.08, 0.12));
+        strands.push(
+          smoothed(
+            [
+              [x, top],
+              [x + across * headSize * 0.1, (top + low) / 2],
+              [x + across * headSize * 0.05 + between(random, -0.06, 0.06) * headSize, low],
+            ],
+            2,
+            true,
+          ),
+        );
+      }
+      strokes(context, strands, Math.max(0.6, headSize * 0.045), { colour: [12, 9, 7], alpha: 0.85 });
+      if (asked.rim)
+        strokes(
+          context,
+          strands.filter((_strand, index) => (away > 0 ? index < 5 : index > 16)),
+          Math.max(0.5, headSize * 0.025),
+          { colour: asked.rim, alpha: 0.55, mode: 'screen' },
+        );
+    }
     if (asked.hat) {
       const brim: Point[] = ellipseArc(
         [head[0], head[1] - headSize * 0.55],
@@ -222,4 +275,45 @@ export function drawHead(context: Ink2D, placed: HeadAt, asked: PersonAsked, ran
   }
   contour(context, skull, Math.max(0.6, tall * 0.009), light, random, { colour: ink });
   if (asked.rim) rim(context, skull, Math.max(0.5, tall * 0.0035), light, asked.rim, 0.6);
+  if (facing === 'back' && dress !== 'cloak' && tall > 150) {
+    // Near and from behind, the coat's collar turned up round the nape: a band of the cloth standing from the
+    // shoulders, its top folded over, creased where it bends round, its side to the light catching it.
+    const collar: Point[] = smoothed(
+      [
+        [neck[0] - tall * 0.075, neck[1] + tall * 0.04],
+        [neck[0] - tall * 0.05, neck[1] - tall * 0.008],
+        [neck[0], neck[1] - tall * 0.024],
+        [neck[0] + tall * 0.05, neck[1] - tall * 0.008],
+        [neck[0] + tall * 0.075, neck[1] + tall * 0.04],
+        [neck[0], neck[1] + tall * 0.05],
+      ],
+      1,
+    );
+    knockOut(context, collar);
+    wash(context, collar, darker(cloth, 0.1), random, { alpha: 0.97, layers: 1, grains: 1, edge: 0.3 });
+    const turned: Point[] = smoothed(
+      [
+        [neck[0] - tall * 0.068, neck[1] + tall * 0.022],
+        [neck[0], neck[1] - tall * 0.002],
+        [neck[0] + tall * 0.068, neck[1] + tall * 0.022],
+      ],
+      2,
+      true,
+    );
+    const creases: Point[][] = [-0.035, 0.012, 0.045].map((across): Point[] => [
+      [neck[0] + across * tall, neck[1] - tall * 0.004],
+      [neck[0] + across * tall * 1.15, neck[1] + tall * 0.03],
+    ]);
+    strokes(context, [turned], Math.max(0.6, tall * 0.006), { colour: ink, alpha: 0.85 });
+    strokes(context, creases, Math.max(0.5, tall * 0.004), { colour: ink, alpha: 0.6 });
+    lay(context, collar, random, {
+      angle: 1.2,
+      spacing: Math.max(1.2, tall * 0.006),
+      colour: ink,
+      alpha: 0.5,
+      density: (x) => Math.max(0, Math.min(1, 0.3 + (away * (x - neck[0])) / (tall * 0.08))),
+    });
+    contour(context, collar, Math.max(0.6, tall * 0.008), light, random, { colour: ink });
+    if (asked.rim) rim(context, collar, Math.max(0.5, tall * 0.004), light, asked.rim, 0.7);
+  }
 }

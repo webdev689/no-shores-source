@@ -1,7 +1,7 @@
 // A ship's canvas as the plates draw it: a sail furled on its yard, a square sail set and bellied and shaded in curves
 // down its cloths, what is left of one burned, and the triangles of the jibs.
 import { between, type Colour, darker, type Ink2D, type Point, type Random, wash } from '../inkKit.ts';
-import { contour, follow, lay, rowsBetween, solid, strokes } from '../inkForm.ts';
+import { contour, follow, lay, rowsBetween, solid, strokes, within } from '../inkForm.ts';
 import { smoothed } from '../shapes.ts';
 import { flames } from './fire.ts';
 import { knockOut } from './scenery.ts';
@@ -23,7 +23,8 @@ export function furled(
   for (let bunch = 0; bunch <= bunches; bunch++) {
     const share = bunch / bunches;
     const [x, y] = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
-    const swell = thick * (0.5 + 0.7 * Math.sin(share * Math.PI)) * between(random, 0.75, 1.2);
+    // Near even along the yard, swelling a little at its middle where the most cloth is gathered.
+    const swell = thick * (0.75 + 0.35 * Math.sin(share * Math.PI)) * between(random, 0.8, 1.15);
     top.push([x, y - swell * 0.25]);
     bottom.push([x + between(random, -0.3, 0.3) * thick, y + swell]);
   }
@@ -176,29 +177,32 @@ export function rags(context: Ink2D, yard: [Point, Point], drop: number, ink: Co
     const long = drop * between(random, 0.45, 1);
     const [left, right] = [along(from), along(to)];
     const wide = right[0] - left[0];
-    // Its sides hang in a little and sag; its foot burned off ragged, licks bitten up into it.
-    const side = (share: number, toward: number): Point => [
-      left[0] + wide * toward + Math.sin(share * Math.PI) * wide * 0.04 * (toward < 0.5 ? 1 : -1),
-      left[1] + (right[1] - left[1]) * toward + long * share,
-    ];
+    // Its sides sag in more the further they hang from the yard, torn in bites; its foot burned off ragged, licks
+    // bitten up into it.
+    const inset = (share: number) => 0.03 + 0.12 * share * share;
+    const side = (toward: number): Point[] =>
+      Array.from({ length: 9 }, (_none, step): Point => {
+        const share = ((step + 1) / 10) * 0.9;
+        const tear = random() < 0.35 ? between(random, 0.02, 0.07) : between(random, 0, 0.015);
+        return [
+          left[0] + wide * toward + (toward < 0.5 ? 1 : -1) * wide * (inset(share) + tear),
+          left[1] + (right[1] - left[1]) * toward + long * share,
+        ];
+      });
+    const footIn = inset(0.9);
     const foot: Point[] = Array.from({ length: 14 }, (_none, step): Point => {
-      const toward = 1 - step / 13;
+      const toward = 1 - footIn - (1 - 2 * footIn) * (step / 13);
       const bite = random() < 0.3 ? between(random, 0.15, 0.45) : between(random, 0, 0.1);
       return [left[0] + wide * toward + between(random, -1, 1) * wide * 0.02, left[1] + long * (1 - bite)];
     });
-    const shape: Point[] = [
-      left,
-      right,
-      ...[0.3, 0.6, 0.85].map((share) => side(share, 1)),
-      ...foot,
-      ...[0.85, 0.6, 0.3].map((share) => side(share, 0)),
-    ];
+    const shape: Point[] = [left, right, ...side(1), ...foot, ...side(0).reverse()];
     // Holes burned through, the night showing in them.
     const holes: Point[][] = [];
     for (let hole = 0, count = Math.floor(between(random, 1, 4)); hole < count; hole++) {
       // Kept above the burned foot, which may be bitten up to 0.45 of the drop.
-      const middle: Point = [left[0] + wide * between(random, 0.2, 0.8), left[1] + long * between(random, 0.2, 0.4)];
-      const reach = Math.min(wide * between(random, 0.07, 0.17), long * 0.11);
+      const middle: Point = [left[0] + wide * between(random, 0.32, 0.68), left[1] + long * between(random, 0.2, 0.4)];
+      // Kept inside the cloth's sagging sides.
+      const reach = Math.min(wide * between(random, 0.09, 0.15), long * 0.13);
       holes.push(
         Array.from({ length: 11 }, (_none, step): Point => {
           const angle = (step / 11) * Math.PI * 2;
@@ -243,7 +247,9 @@ export function rags(context: Ink2D, yard: [Point, Point], drop: number, ink: Co
         ),
       );
     }
-    follow(context, folds, random, { width: Math.max(0.8, wide * 0.02), colour: ink, alpha: 0.45 });
+    within(context, shape, () =>
+      follow(context, folds, random, { width: Math.max(0.8, wide * 0.02), colour: ink, alpha: 0.45 }),
+    );
     lay(context, shape, random, {
       angle: Math.PI / 2,
       spacing: Math.max(1.5, drop * 0.025),
@@ -262,11 +268,52 @@ export function rags(context: Ink2D, yard: [Point, Point], drop: number, ink: Co
       ],
     });
     for (const hole of holes)
-      strokes(context, [[...hole, hole[0] as Point]], Math.max(1, span * 0.03), { colour: [26, 14, 10], alpha: 0.8 });
+      strokes(context, [[...hole, hole[0] as Point]], Math.max(0.6, span * 0.012), {
+        colour: [26, 14, 10],
+        alpha: 0.7,
+      });
     contour(context, shape, Math.max(0.6, span * 0.006), [left[0], left[1] + long * 2], random, { colour: ink });
     context.restore();
+    // Through each hole the night beyond: the dark sky and the smoke rolling across it, lit faintly from below.
+    for (const hole of holes) {
+      knockOut(context, hole);
+      solid(context, hole, [9, 7, 8]);
+      const [top, low] = [Math.min(...hole.map((point) => point[1])), Math.max(...hole.map((point) => point[1]))];
+      const leftmost = Math.min(...hole.map((point) => point[0]));
+      wash(context, hole, [70, 36, 24], random, {
+        alpha: 0.35,
+        layers: 1,
+        grains: 2,
+        edge: 0,
+        fade: [
+          [leftmost, low],
+          [leftmost, top],
+        ],
+      });
+      within(context, hole, () => {
+        const curls: Point[][] = [];
+        for (let curl = 0; curl < 3; curl++) {
+          const y = top + (low - top) * (0.25 + curl * 0.25);
+          const x = leftmost - span * 0.2;
+          curls.push(
+            Array.from({ length: 8 }, (_none, step): Point => [
+              x + step * span * 0.3,
+              y + Math.sin(step + curl) * (low - top) * 0.08,
+            ]),
+          );
+        }
+        strokes(context, curls, Math.max(0.8, (low - top) * 0.14), { colour: [96, 58, 42], alpha: 0.55 });
+      });
+    }
     // The charred edges still glowing in places, and a few still burning.
-    const embers = [foot, ...holes.map((hole) => [...hole, hole[0] as Point])];
+    // A hole glows along a part of its edge only, never ringed whole as a patch would be.
+    const embers = [
+      foot,
+      ...holes.map((hole) => {
+        const from = Math.floor(random() * hole.length);
+        return [...hole, ...hole].slice(from, from + 4 + Math.floor(random() * 3));
+      }),
+    ];
     strokes(context, embers, Math.max(0.6, span * 0.008), { colour: [236, 120, 46], alpha: 0.7, mode: 'screen' });
     if (random() < 0.45) {
       const lowest = foot.reduce((most, point) => (point[1] > most[1] ? point : most));
