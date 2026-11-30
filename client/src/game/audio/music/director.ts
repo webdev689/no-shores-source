@@ -191,10 +191,11 @@ const ONCE: ReadonlySet<StorySong> = new Set(['ram']);
 const barOf = (song: Song): number => song.ticksPerBar * song.secondsPerTick;
 const beatOf = (song: Song): number => TICKS_PER_BEAT * song.secondsPerTick;
 
-/** A soft ceiling into `out`: c tanh(x / c), as good as untouched under -6 dBFS, never past c; it reads inputs to
- *  +6 dBFS (halved into the shaper's -1 to 1), oversampled so its rounding folds nothing back into the band. */
-function ceilingOn(audio: BaseAudioContext, out: AudioNode): AudioNode {
-  const top = 10 ** (CEILING_DB / 20);
+/** A soft ceiling into `out` at `ceilingDb`: c tanh(x / c), as good as untouched 6 dB under c, never past it; it reads
+ *  inputs to +6 dBFS (halved into the shaper's -1 to 1), oversampled so its rounding folds nothing back into the
+ *  band. */
+export function ceilingOn(audio: BaseAudioContext, out: AudioNode, ceilingDb = CEILING_DB): AudioNode {
+  const top = 10 ** (ceilingDb / 20);
   const half = audio.createGain();
   half.gain.value = 0.5;
   const shaper = audio.createWaveShaper();
@@ -343,10 +344,21 @@ export class MusicDirector {
     const story = verdict.cue.kind === 'story' ? verdict.cue.song : null;
     const once = calm || (story !== null && ONCE.has(story));
     this.follow(next, roles, whole ? themeUnder(social ? nearBand : 0) : MOOD_LEVEL[verdict.mood], now, !once);
+    // A reel's silence lets a sting ring out with the song, and leaves the ambience where it stands for the reel,
+    // which draws the world's sounds back itself.
+    if (hearing.story?.kind === 'silence' && hearing.story.reel) return this.ringOut(now);
     // The story's songs leave its sea and storm heard under them, as the social space's theme leaves the harbour.
     const under = !next ? 1 : whole || story ? SOCIAL_DUCK : MOOD_DUCK[verdict.mood];
     // A sting is music too: the ambience stays lowered under it.
     this.duck(now < this.holdUntil ? Math.min(under, MOOD_DUCK.combat) : under);
+  }
+
+  /** A sting still held fades out over a bar from now, under the reel's own score, and holds nothing after. */
+  private ringOut(now: number): void {
+    const { stinger } = this;
+    if (!stinger?.song || now >= this.holdUntil) return;
+    stinger.fade(0, now, barOf(stinger.song));
+    this.holdUntil = -Infinity;
   }
 
   /** Plays a fight score's moment on the next frame: a Breach's encounter begun (its cadence), and a public event or an

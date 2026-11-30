@@ -46,8 +46,11 @@ export class StrangerWelcome {
   last: Shot | null = null;
   private ended = false;
 
-  constructor(blocks: readonly Block[], voice: WelcomeVoice) {
-    [this.blocks, this.voice] = [blocks, voice];
+  /** The steps said, her welcome's (`TOUR`) unless another of her words is (Kerra's call, `kerraCall.ts`). */
+  private readonly steps: readonly TourStep[];
+
+  constructor(blocks: readonly Block[], voice: WelcomeVoice, steps: readonly TourStep[] = TOUR) {
+    [this.blocks, this.voice, this.steps] = [blocks, voice, steps];
   }
 
   /** Says each step in turn, the pair framed as the first begins; then asks her task heard. Resolves once said, or
@@ -55,7 +58,7 @@ export class StrangerWelcome {
   async run(): Promise<void> {
     this.holding = !this.ended;
     this.asked = !this.ended;
-    for (const step of TOUR) {
+    for (const step of this.steps) {
       if (this.ended) return;
       try {
         await this.voice.play(step.scene);

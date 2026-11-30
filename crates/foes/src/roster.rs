@@ -99,11 +99,14 @@ pub const TITHE_TAKER: u8 = 45;
 pub const BELL: u8 = 46;
 pub const SCRIVENER: u8 = 47;
 pub const STEWARD: u8 = 48;
+/// The first story mission's boss under the Downs, a Grey Tithe officer fighting as the wardens do.
+pub const BAILIFF: u8 = 49;
 /// Every type. The marksman stands off half as far again as an archer; each Boss fights in its own phases. The Brig's
 /// crew fight by a swordsman's and a skirmisher's numbers, as the boarders they fight do. Types 21 to 38 are the Elite
 /// Dungeons' Bosses, one each, in `gear::activities`' order. The Lattice fight by their roles' numbers in arms of the
-/// same reach; the Heart is a Boss with no phases of its own yet, the Scrivener and the Steward each have theirs.
-pub const ROSTER: [FoeType; 48] = [
+/// same reach; the Heart is a Boss with no phases of its own yet, the Scrivener and the Steward each have theirs, and
+/// Bailiff Hask fights in Corvane's.
+pub const ROSTER: [FoeType; 49] = [
     row(RUNNER, GREY_TITHE, Land, "Runner", Skirmisher, "dagger_iron", "dagger_iron_l", LOW),
     row(COLLECTOR, GREY_TITHE, Land, "Collector", Swordsman, "sword_iron", "shield_kite_iron", LOW),
     row(CROSSBOWMAN, GREY_TITHE, Land, "Crossbowman", Archer, "crossbow_iron", "", LOW),
@@ -174,6 +177,7 @@ pub const ROSTER: [FoeType; 48] = [
         boss_phases: &STEWARD_PHASES,
         ..row(STEWARD, LATTICE, Land, "The Steward", Captain, "flail_iron", "", &[Rank::Boss])
     },
+    warden(BAILIFF, "Bailiff Hask", "mace_iron", "shield_kite_iron"),
 ];
 
 /// The type a number names, or none.

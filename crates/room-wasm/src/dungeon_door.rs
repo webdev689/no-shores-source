@@ -10,10 +10,12 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// Which dungeon: its place's name, and either its patrol's id and its number among the patrol's, an Elite Dungeon's
-/// place (its node's id), or the seed and the style's key it is laid by where no patrol lays it (a sea island's).
+/// place (its node's id), the seed and the style's key it is laid by where no patrol lays it (a sea island's), or a
+/// story mission's id (`content/quests/missions.json`).
 #[derive(Deserialize)]
 struct Asked {
     patrol: Option<String>,
+    mission: Option<String>,
     name: String,
     #[serde(default)]
     number: usize,
@@ -51,10 +53,76 @@ pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))
     Some((seed, style, BLOCKS))
 }
 
+/// The dungeon an ask names, laid: a story mission's as its run lays it, any other as `asked` names it; none for
+/// an ask neither reads.
+pub(crate) fn laid(text: &[u8]) -> Option<Dungeon> {
+    let mission = serde_json::from_slice::<Asked>(text).ok().and_then(|asked| asked.mission);
+    if let Some(id) = mission {
+        return room::mission_laid(gear::missions::mission(&id)?);
+    }
+    asked(text).map(|(seed, style, blocks)| Dungeon::forge_within(seed, style, blocks))
+}
+
+/// A story mission's run as JSON, under its own name (`layout_json`), with what the page hangs its dressing on
+/// (`mission_json`); null for a mission the file has not.
+fn mission_layout(id: &str, name_only: bool) -> Value {
+    let Some(def) = gear::missions::mission(id) else { return Value::Null };
+    let laid = (!name_only).then(|| room::mission_laid(def)).flatten();
+    let Some(laid) = laid else { return if name_only { json!({ "name": def.name }) } else { Value::Null } };
+    let mut layout = layout_json(&laid, &def.name);
+    layout["breakables"] = breakables_json(&laid, &[]);
+    layout["mission"] = mission_json(def, &laid);
+    layout
+}
+
+/// What a story mission's run lays for the page: its id and the quest place its mouth's door is, each block's storeys,
+/// look and square on the grid of blocks (`BLOCK_CELLS` cells a side), and its fights in the way's order, its boss's
+/// last: each its quest place, the dungeon room it stands in (by its number, its name and its storey there), its
+/// block, and its foes (the roster's names and ranks; its boss's type alone); and its pit in the end room, its cells,
+/// span (west, north, east, south), floor and kerb's height (m), a solid of the rules' (`dungeon::Pit`).
+fn mission_json(def: &gear::missions::MissionDef, laid: &Dungeon) -> Value {
+    let rooms = room::fight_rooms(laid);
+    let fights: Vec<Value> = def
+        .places()
+        .zip(&rooms)
+        .enumerate()
+        .map(|(nth, (place, &number))| {
+            let found = &laid.rooms[number];
+            let square = (found.x / dungeon::BLOCK_CELLS, found.y / dungeon::BLOCK_CELLS);
+            let foes = def.fights.get(nth).map_or_else(|| json!([[def.boss.foe, "Boss"]]), |fight| json!(fight.foes));
+            json!({
+                "place": place,
+                "room": number,
+                "roomName": found.name,
+                "storey": found.storey,
+                "block": laid.squares.iter().position(|&each| each == square),
+                "foes": foes,
+                "boss": nth == def.fights.len(),
+            })
+        })
+        .collect();
+    json!({
+        "id": def.id,
+        "mouth": def.mouth,
+        "blockStoreys": laid.block_storeys,
+        "blockLooks": laid.block_looks,
+        "squares": laid.squares,
+        "blockCells": dungeon::BLOCK_CELLS,
+        "fights": fights,
+        "pit": laid.pit.as_ref().map(|pit| {
+            json!({ "cells": pit.cells, "span": pit.span, "floor": pit.floor, "kerb": dungeon::PIT_KERB_M })
+        }),
+    })
+}
+
 /// The dungeon asked for as JSON, or null for an ask that does not read (`layout_json`).
 #[must_use]
 pub fn dungeon_json(text: &[u8]) -> String {
-    let (Ok(found), Some((seed, style, blocks))) = (serde_json::from_slice::<Asked>(text), asked(text)) else {
+    let found = serde_json::from_slice::<Asked>(text).ok();
+    if let Some((id, name_only)) = found.as_ref().and_then(|found| Some((found.mission.as_deref()?, found.name_only))) {
+        return mission_layout(id, name_only).to_string();
+    }
+    let (Some(found), Some((seed, style, blocks))) = (found, asked(text)) else {
         return Value::Null.to_string();
     };
     // An Elite Dungeon has a name of its own; any other is named by its seed and style.
@@ -64,15 +132,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
     }
     let laid = Dungeon::forge_within(seed, style, blocks);
     let mut layout = layout_json(&laid, &name);
-    // What a hit breaks there, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an
-    // urn, 3 a barrel), its box and a prop's number among the layout's, in the order the snapshot's bits name them.
-    let ground = room::dungeon_ground::DungeonGround::of_room(&laid, &unbroken_of(text, &laid));
-    let breakables: Vec<Value> = ground
-        .iter()
-        .flat_map(|ground| ground.breakables())
-        .map(|(kind, at, prop)| prop.map_or_else(|| json!([kind as u8, at]), |prop| json!([kind as u8, at, prop])))
-        .collect();
-    layout["breakables"] = Value::Array(breakables);
+    layout["breakables"] = breakables_json(&laid, &unbroken_of(text, &laid));
     // An Elite Dungeon's encounters, laid by the room's own rules from the same dungeon.
     if found.place.is_some() {
         layout["encounters"] = encounters_json(&room::encounter_plan::plan_encounters(&laid));
@@ -85,8 +145,8 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, then the props', the fixtures' and the landmarks' solids; a balustrade, the
-/// rules' rail along a gallery's edge over the open air, is a box the same way.
+/// bottom, top): the jambs, the pillars, then the props', the fixtures', the landmarks' and a mission pit's solids; a
+/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -248,6 +308,17 @@ pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
 }
 
 /// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
+/// What a hit breaks in `laid`, as its room stands it but in the rooms of `unbroken`: each its kind (0 a cracked wall,
+/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel), its box and a prop's number among the layout's, in the order the
+/// snapshot's bits name them.
+fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
+    let ground = room::dungeon_ground::DungeonGround::of_room(laid, unbroken);
+    let breakables = ground.iter().flat_map(|ground| ground.breakables());
+    let laid_out = breakables
+        .map(|(kind, at, prop)| prop.map_or_else(|| json!([kind as u8, at]), |prop| json!([kind as u8, at, prop])));
+    Value::Array(laid_out.collect())
+}
+
 pub(crate) fn unbroken_of(text: &[u8], laid: &Dungeon) -> Vec<usize> {
     let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
     let plan = placed.then(|| room::encounter_plan::plan_encounters(laid));

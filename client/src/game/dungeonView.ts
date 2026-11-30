@@ -23,10 +23,12 @@ import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type 
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
 import { dressingOf } from './dungeonDressing.ts';
 import { joinedOn } from './dungeonJoins.ts';
-import { burningOf, cellWords, LIGHT_KINDS, type Light, lightAt, MOODS, NearestLights } from './dungeonLight.ts';
+import { burningOf, cellWords, LIGHT_KINDS, type Light, lightAt, moodOf, NearestLights } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
 import { layDread } from './dungeonDread.ts';
+import { digOf } from './dungeonDig.ts';
+import { layDig } from './dungeonDigMesh.ts';
 import { drownedNow, layEncounters, waterMesh } from './encounterMesh.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { ModulePack } from './dungeonModules.ts';
@@ -188,6 +190,7 @@ export class DungeonView {
     const forgedOn = (plane: StoreyPlane) => plane.props.map((index) => forged[index] ?? null);
     const dressing = dressingOf(layout, packs, climate.climate, (plane) => propPlans(plane.layout, forgedOn(plane)));
     const joined = joinedOn(layout);
+    const dig = digOf(layout);
     const model = dungeonMesh(
       layout,
       door,
@@ -200,6 +203,8 @@ export class DungeonView {
         for (const fixture of plane.layout.fixtures) fixtureMesh(mesh, fixture, bedOf(plane.layout, fixture));
         dressing.lay(mesh, plane);
         layDread(mesh, plane, joined(plane.storey).opened);
+        const digHere = dig?.storeys[plane.storey];
+        if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
         layEncounters(mesh, plane.layout);
       },
       dressing,
@@ -237,7 +242,9 @@ export class DungeonView {
     fixed.set([layout.cell, layout.columns, layout.rows, layout.storeyM ?? STOREY_M]);
     layout.looks
       .slice(0, MOST_LOOKS)
-      .forEach((look, index) => fixed.set([...MOODS[look.style], 0], VIEW_FLOATS.moods - VIEW_FLOATS.grid + index * 4));
+      .forEach((look, index) =>
+        fixed.set([...moodOf(layout, look.style), 0], VIEW_FLOATS.moods - VIEW_FLOATS.grid + index * 4),
+      );
     device.queue.writeBuffer(view, VIEW_FLOATS.grid * 4, fixed);
     const sampler = device.createSampler({
       addressModeU: 'repeat',
@@ -389,7 +396,13 @@ export class DungeonView {
     const cell = (storeyUnder(layout, point[2]) * layout.rows + row) * layout.columns + column;
     const look = layout.looks[Math.max(0, inside ? (layout.cellLooks[cell] ?? 0) : 0)];
     const space = spaceAt(layout, drawn.spaces, point);
-    return lightAt(drawn.nearest ?? this.lights(drawn), point, time, MOODS[look?.style ?? layout.style], space);
+    return lightAt(
+      drawn.nearest ?? this.lights(drawn),
+      point,
+      time,
+      moodOf(layout, look?.style ?? layout.style),
+      space,
+    );
   }
 
   /** The torches, the fixtures, the pieces' lights and the carried one, and the portal while it stands open, which is

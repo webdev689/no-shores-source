@@ -1,0 +1,53 @@
+{
+  "missions": [
+    {
+      "id": "mission-1",
+      "name": "Under the Downs",
+      "live": false,
+      "node": "saltgrass-downs",
+      "mouth": "The cave mouth",
+      "landing": "Hollow Coven",
+      "seed": 1,
+      "style": "caverns",
+      "last": "mines",
+      "storeys": [1, 2, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The first post",
+          "foes": [
+            ["Collector", "Major"],
+            ["Runner", "Minor"],
+            ["Crossbowman", "Minor"]
+          ]
+        },
+        {
+          "place": "The second post",
+          "foes": [
+            ["Collector", "Major"],
+            ["Crossbowman", "Major"],
+            ["Runner", "Major"]
+          ]
+        },
+        {
+          "place": "The third post",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Collector", "Major"],
+            ["Crossbowman", "Major"]
+          ]
+        },
+        {
+          "place": "The fourth post",
+          "foes": [
+            ["Reeve", "Elite"],
+            ["Enforcer", "Major"],
+            ["Collector", "Major"],
+            ["Marksman", "Elite"]
+          ]
+        }
+      ],
+      "boss": { "place": "The Bailiff's dig", "type": "Bailiff Hask", "wakes": "haskWakes", "calls": "haskCalls" },
+      "orders": { "title": "Thule's orders", "line": "Taken from Bailiff Hask" }
+    }
+  ]
+}

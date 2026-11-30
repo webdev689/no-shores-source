@@ -44,7 +44,7 @@ import {
 } from './roomNames.ts';
 import { regionAsk } from './regionDungeons.ts';
 import { behindDoor, type HeldIsland, openIsland } from './seaIsland.ts';
-import { TestRun } from './testRuns.ts';
+import { TestRun, testStory } from './testRuns.ts';
 import { present } from './presence.ts';
 import { SEA_REQUEST } from './seaPorts.ts';
 import { Aboard, boardingOn } from './aboard.ts';
@@ -185,8 +185,9 @@ export class RoomHost extends DurableObject<Env> {
       return new Response(null, { status: 101, webSocket: client });
     };
     if (!opened) return this.why === '' ? new Response('No such room', { status: 404 }) : refused(SHUT, this.why);
-    // A test room opened as its run or node does is made one before anyone joins it.
-    if (this.tester) this.guarded(() => this.room.makeTest(), false);
+    // A test room opened as its run or node does is made one before anyone joins it, at its story's task if it names
+    // one.
+    if (this.tester) this.guarded(() => this.room.makeTest(testStory(this.name)), false);
     if (this.players.size >= socketsMost(this.name)) return refused(1013, roomFull(this.name));
     const address = addressKey(request.headers.get('CF-Connecting-IP') ?? 'nowhere');
     if (!admitsFrom(this.players.values(), address)) return refused(AGAIN, 'too many joins from one address');

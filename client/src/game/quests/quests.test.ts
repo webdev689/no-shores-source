@@ -229,6 +229,7 @@ test('a keeper offering the quest walked is spoken with to acquire it, and lit u
 
 test("lines are said one scene after another: a keeper's scene, then what the room's word begins", async () => {
   const { quests, said, frame, finish } = roads();
+  assert.equal(quests.busy, false, 'nothing said or waiting');
   const goals = QUESTS[0]?.tasks[HEAR]?.goals ?? [];
   quests.hear(gear(1, HEAR, { counts: [1, 1, 0] }));
   await frame();
@@ -238,6 +239,8 @@ test("lines are said one scene after another: a keeper's scene, then what the ro
   await frame();
   assert.deepEqual(said, [opening(goals[2]?.scene)], 'the road waits for her words');
   finish();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(quests.busy, true, 'between two scenes the next waits its turn, so Kerra’s call waits for it too');
   await frame();
   await frame();
   assert.deepEqual(said, [opening(goals[2]?.scene), opening(QUESTS[STORM - 1]?.begin)]);

@@ -190,6 +190,8 @@ test('a Boss engaged plays its own score, its phase by its health, the last stan
     { ...calm, foes: [foe({ name: 'High Assessor Corvane', rank: 5, engaged: true, health: 0.05 })] },
   ]);
   assert.deepEqual(corvane.cue, { kind: 'boss', boss: 'reckoning', part: 'last' });
+  const hask = run([{ ...calm, foes: [foe({ name: 'Bailiff Hask', rank: 5, engaged: true })] }]);
+  assert.deepEqual(hask.cue, { kind: 'boss', boss: 'reckoning', part: 1 }, 'Hask is scored as Corvane is');
   const stranger = run([{ ...calm, foes: [foe({ name: 'A Boss to Come', rank: 5, engaged: true })] }]);
   assert.deepEqual(stranger.cue, { kind: 'boss', boss: 'wrath', part: 1 });
 });

@@ -925,8 +925,8 @@ to every other player. Every garment is armour ([[Clothing Is Armour, With a War
   its own content's (a test holds every one to it). A Breach's
   pieces wear the Lattice's own armour and weapons, and Daedric's drop in the Abyss Dungeons as Abyssal
   ([[The Lattice's Armour and Weapons Take Daedric's Place]],
-  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]); until the forge publishes the
-  Lattice's, they fall to daedric as any set not drawn falls. A faction's armour is its guild's
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]); its short sword is not published,
+  as no item wears it. A faction's armour is its guild's
   set instead, in the faction's own colour over any dye ([[Factions]], "Its own colour"). A torso wears its set's
   cuirass, with its pauldrons where the forge draws them (chain has none); the legs wear its greaves and boots. A set
   the forge does not draw for a body falls to the nearest of its own content's, then to the nearest on the ladder of

@@ -3,9 +3,11 @@
 // back to the character screen with the Test Room open once they leave it, by its way out or any other. While in it,
 // the tab is marked, so Exit to Menu or a reload opens the Test Room too.
 import type { Kept } from '../../network/accounts.ts';
+import type { QuestState } from '../../network/questMessages.ts';
 import { nodeOfRoom } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { markCharacters, takeTestRun } from './characterMark.ts';
+import { beginWalk, heardTask, walking } from './storyWalk.ts';
 
 /** How often the page looks, ms. */
 const LOOK_EVERY_MS = 1_000;
@@ -28,6 +30,10 @@ export function enterTestRun(
   ways: {
     readonly intoRun: (node: NodeInfo, run: string) => void;
     readonly toBreach: (run: string) => void;
+    /** Onto a place on the story's way, which a walk of it joins as its test copy (`storyWalk.ts`). */
+    readonly toPlace?: (node: NodeInfo) => void;
+    /** The story lane as the room last told it, whose task a walk's next copy begins at. */
+    readonly story?: () => QuestState | null;
   },
   leave: () => void,
   clock: { readonly every: (work: () => void, span: number) => () => void; readonly now: () => number } = {
@@ -38,15 +44,21 @@ export function enterTestRun(
     now: () => performance.now(),
   },
 ): void {
-  const room = takeTestRun(tab);
+  const [room = null, mark] = takeTestRun(tab)?.split('#') ?? [];
   const named = room === null ? null : nodeOfRoom(room);
   const node = named && nodes.find((each) => each.id === named.id);
   if (room === null || !named?.test || !node) return;
+  // A copy on the story's way begins a walk of it, which goes on through its copies until it ends.
+  if (named.story !== undefined) beginWalk(room.slice(-8), named.story, mark === 'reel');
+  const walk = named.story !== undefined;
   let [inside, askedAt, asked] = [false, -Infinity, 0];
   const stop = clock.every(() => {
     const rooms = standing();
     if (rooms === null) return;
-    const testing = rooms.some(testRoomName);
+    if (walk) heardTask(ways.story?.()?.task);
+    const testing = walk
+      ? walking() !== null && (walking()?.entered || rooms.some(testRoomName))
+      : rooms.some(testRoomName);
     if (testing && !inside) {
       inside = true;
       markCharacters(tab, 'test');
@@ -64,6 +76,7 @@ export function enterTestRun(
     }
     askedAt = clock.now();
     if (named.breach !== null) ways.toBreach(room);
+    else if (named.run === null) ways.toPlace?.(node);
     else ways.intoRun(node, room);
   }, LOOK_EVERY_MS);
 }

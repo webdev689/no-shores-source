@@ -150,7 +150,7 @@ function crack(
     readonly draw: () => number;
   },
 ): void {
-  const soot: Picture = [COLOUR.soot, 0];
+  const soot: Picture = [COLOUR.crack, 0];
   const tall = wall.top - wall.bottom;
   const [from, height, thin] = [
     wall.bottom + tall * (path.foot ?? 0),

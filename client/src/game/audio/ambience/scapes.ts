@@ -7,8 +7,9 @@ import { BED_RECORDINGS, type BedKey, CALL_RECORDINGS, type SoundKey } from './r
 
 /** Where a voice is placed round the listener: in the open round them, on the ground near, in the trees, high in the
  *  sky, on the highest ground near, at the sea's edge or over the water past it; in a port city, at its harbour, in
- *  its streets below, on its plaza's ledges or at its smith; aboard, in its hull or its rigging; at the ear; or
- *  under the ground, in the rock round them by their own height (a Breach's run has no land to read). */
+ *  its streets below, on its plaza's ledges or at its smith; aboard, in its hull or its rigging; at the ear; under
+ *  the ground, in the rock round them by their own height (a Breach's run has no land to read); or in a story
+ *  mission's dig, at the next post's diggers ahead (`dungeonHeard.ts`). */
 export type Spot =
   | 'around'
   | 'ground'
@@ -24,12 +25,30 @@ export type Spot =
   | 'hull'
   | 'rigging'
   | 'ear'
-  | 'cave';
+  | 'cave'
+  | 'picks';
 
 /** What scales a bed or a voice besides the hour: a ship's way, its stillness, the coast's nearness, the deck's
  *  nearness to the ear, the wind's strength, how hard rain falls, how hard sand blows, and how full a Breach's Spire
- *  stands for the listener's company. */
-export type Drive = 'way' | 'still' | 'coast' | 'deck' | 'wind' | 'rain' | 'sand' | 'fill' | 'deep' | 'dread' | 'lit';
+ *  stands for the listener's company; under ground, how deep, a room of dread, a torch burning near; and in a story
+ *  mission's dig its mouth's nearness, its diggers at work ahead, the pit's hum near and the dig itself
+ *  (`dungeonHeard.ts`). */
+export type Drive =
+  | 'way'
+  | 'still'
+  | 'coast'
+  | 'deck'
+  | 'wind'
+  | 'rain'
+  | 'sand'
+  | 'fill'
+  | 'deep'
+  | 'dread'
+  | 'lit'
+  | 'mouth'
+  | 'picks'
+  | 'hum'
+  | 'tithe';
 
 /** A bed: wide about the listener, or standing at a point (the sea's edge, the harbour, the nearest river, the city
  *  below, a Breach's gate or its Spire) through a panner. */
@@ -39,7 +58,7 @@ export interface BedLayer {
   readonly when: ByPhase;
   /** How deep its slow breathing goes, 0 to 1. */
   readonly breath: number;
-  readonly at: 'wide' | 'shore' | 'harbour' | 'river' | 'city' | 'gate' | 'spire';
+  readonly at: 'wide' | 'shore' | 'harbour' | 'river' | 'city' | 'gate' | 'spire' | 'pit';
   /** What scales it; several scale it together. */
   readonly drive?: Drive | readonly Drive[];
   /** Its gain rides the sea's swell. */
@@ -106,6 +125,7 @@ const SPOTS: Readonly<Record<Spot, { distance: [number, number]; lift: [number, 
   rigging: { distance: [1, 6], lift: [3, 14], near: 3 },
   ear: { distance: [0.4, 1.5], lift: [-0.3, 0.4], near: 0.5 },
   cave: { distance: [4, 30], lift: [-1.5, 5], near: 4 },
+  picks: { distance: [0, 3], lift: [-0.6, 0.4], near: 6 },
 };
 
 const voice = (

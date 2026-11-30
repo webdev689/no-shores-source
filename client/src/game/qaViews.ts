@@ -1,5 +1,6 @@
 // Offline QA: stands the player at a point of the loaded node, to picture many places in one page load. Only an
 // offline page with `&spawn=` in its address installs it; online play never does.
+import { QA_BOSS } from './bossMoments.ts';
 import { insideRing, type Spot } from '../editor/placeDrawing.ts';
 import type { Player } from '../player/player.ts';
 import { FIRST_PERSON, type ViewMode } from '../player/playerCamera.ts';
@@ -7,6 +8,7 @@ import { SKY_NOW, type ToldSky } from '../sky/skyDriver.ts';
 import { drawnWhole } from '../standIns.ts';
 import { QA_EYE } from './camera.ts';
 import { QA_SHIP } from './qaShip.ts';
+import { QA_AHEAD } from './lateTicks.ts';
 import type { Ring } from './bossRingLook.ts';
 import { QA_RING } from './bossRingView.ts';
 import { QA_RANK } from './rankLayer.ts';
@@ -68,10 +70,10 @@ export function qaEye(eye: readonly number[] | null): boolean {
 
 /** Puts `__qaView(view)`, `__qaEye(eye)` and `__qaWhere()` on `target` for the picture driver, when the page plays
  *  alone (`offline`) and asks for a spawn, and on a development page (`dev`) `__qaLook(view)`, `__qaSea()`,
- *  `__qaSky(weather)`, `__qaShip(look)`, `__qaRing(ring)` and `__qaRank(gear, clock)` too; a development page lends
- *  `__qaGame` whether it plays alone or in a live room. A view arrives again in the same node with its point as the
- *  spawn, as `&spawn=` does, then sets the camera. Each hook answers whether it did, and one that did nothing says why
- *  on the console. */
+ *  `__qaSky(weather)`, `__qaShip(look)`, `__qaRing(ring)`, `__qaRank(gear, clock)`, `__qaBoss(staged)` and
+ *  `__qaClock(seconds)` too; a development page lends `__qaGame` whether it plays alone or in a live room. A view
+ *  arrives again in the same node with its point as the spawn, as `&spawn=` does, then sets the camera. Each hook
+ *  answers whether it did, and one that did nothing says why on the console. */
 export function installQaViews(
   target: object,
   search: string,
@@ -133,6 +135,14 @@ export function installQaViews(
   const dressShip = (look: (typeof QA_SHIP)['look']) => ((QA_SHIP.look = look), true);
   // A boss's ring stood round a point (`[east, south, radius]`), drawn as the room's would be; null lets it go.
   const standRing = (ring: Ring | null) => ((QA_RING.ring = ring), true);
+  // A story mission's boss staged as the story would have him (`{ atFight: true }`, `{ call: true }`).
+  const stageBoss = (staged: Partial<typeof QA_BOSS>) => (Object.assign(QA_BOSS, staged), true);
+  // The page's clock moved on by `seconds` at the next frame, so a breath, a light's breathing or a flicker can be
+  // pictured at a moment of its own: a headless frame moves it too little.
+  const clockAhead = (seconds: number) =>
+    Number.isFinite(seconds) && seconds > 0
+      ? ((QA_AHEAD.seconds += seconds), true)
+      : refused('__qaClock', `${seconds} is not seconds ahead`);
   // The gear the rank-ups read in the room's place: its level, shares and ship (`{ level: 10, toNext: 0.4, ship: {
   // level: 7, toNext: 0.5 } }`), each call a message of its own, and the seconds their clock stands at (the page's
   // own unless given); null lets it go.
@@ -147,5 +157,7 @@ export function installQaViews(
     __qaSky: tellSky,
     __qaShip: dressShip,
     __qaRing: standRing,
+    __qaBoss: stageBoss,
+    __qaClock: clockAhead,
   });
 }

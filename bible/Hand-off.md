@@ -17,6 +17,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #301 Dungeon secrets, breakables, homes and the cabin, and textured props (draft)
 - #311 Unique furniture across the game, a furniture keeper in Overlook, and a Compendium tab (draft)
+- #319 Dialogue, lore and flavour text read as people wrote them
 
 ## Built
 
@@ -42,7 +43,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
-  Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
+  Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]]; the story's first mission, Under the
+  Downs, held for the Test Room until the owner ships it live (#316).
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
@@ -108,10 +110,14 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **#301 to merge**: ready for the owner's review and yes once CI is green on its head (Next). Its drafts to read: the
-  lore book "What the Walls Kept" (twelve chapters, `content/lore/lore.json`) and the calls notes
+- **#301, then #311, to merge**: both drafts, CI green on their heads (Next); #311 is stacked on #301. Drafts to read:
+  the lore book "What the Walls Kept" (twelve chapters, `content/lore/lore.json`); the calls notes
   [[Decorating and Homes as Claude Builds Them]], [[The Hidden Vaults and Breakables as Claude Builds Them]] and
-  [[Prop Textures as Claude Paints Them]].
+  [[Prop Textures as Claude Paints Them]]; and [[Unique Furniture as Claude Drafts It]] (the 24 pieces, Hollis Thorne
+  the Cabinetmaker, and every source's rate).
+- **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
+  caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
+  ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -172,23 +178,37 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **#301 (draft), branch `ccr-ed63f3c3-qjwoc1`**, tested offline only. CI's Rust and page parts passed on b1966b4a7;
-  its rest part failed there on one line's Rust format, fixed in f86a1092d, which passes `cargo xtask check rest` here:
-  - In it: decorating (Overlook's homes, the cabin, DFO's placer), every dungeon's hidden vault, the dungeons' and the
-    patrols' breakables with the break's dust, the props' procedural textures, and `main` merged. The cabin's mesh is
-    published (`ships` run 114) and drawn by it. The deck's `cabin` spot is the boarded captain's doorstep too: `Deck`
-    keeps `companionway`, read from the export's measured spot (3.5, 4.15, 6.115, 6.95), not `main`'s hand-set one.
-  - Not pictured: a city's stall, banner and lamp (Overlook's hub never draws whole headless); a dungeon's pots; the
-    bench and the pot broken since smashed pieces lie on the drawn ground.
+- **#301 (draft), branch `ccr-ed63f3c3-qjwoc1`**, tested offline only, CI green: decorating (Overlook's homes, the
+  cabin, DFO's placer), every dungeon's hidden vault (a story mission's run too), the dungeons' and the patrols'
+  breakables with the break's dust, and the props' procedural textures. Audited by four reviewers, each finding fixed by
+  its own worker and merged. The cabin's mesh is published (`ships` run 114) and drawn by it.
+  - Not pictured: a city's stall, banner and lamp (Overlook's hub never draws whole headless); a dungeon's pots; a
+    mission's cracked wall.
   - To judge as a player sees it: the break's dust reads as a large opaque cloud from close by; the outpost hall's
-    shields are flat discs; a Breach gate's side walls are near black; an outpost planter's earth shows two triangles
-    of different shade (cause unchecked).
-  - Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame and sample the
-    ground some 18 times a piece.
+    shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks into its table.
+  - Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame.
   - The ships run builds the Sloop as mesh `49355ee0…`, which ships.json does not name (`b68a71f6…`); R2 serves both.
-    Unchecked whether `main`'s ships runs do the same.
-  - Known: the cabin's at-rest check is the page's (a call); worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts
-    (594 lines) and isleView.ts (576) stand near the 600-line cap.
+  - Near the 600-line cap: worker.ts, keeping.ts, game.ts, gameFrame.ts, cityView.ts and isleView.ts.
+- **#311 (draft), branch `claude/ccr-ed63f3c3-qjwoc1-v76a5f`, on #301**, tested offline only
+  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]): 24 unique pieces, each a
+  model of its own, found from the factions' packages, Elite and Abyss dungeons, public events and the raid, the
+  Breach, world foes and every hidden vault; Hollis Thorne sells the ordinary pieces in the West Court; decorating
+  places what is held; a "Found:" toast; the Compendium's Furniture tab, each piece pictured from its model.
+  - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
+    in the West Court, not an alcove (a call). Not seen on a real GPU or in a deployed room.
+- **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
+  deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
+  ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
+  audited by six independent reviewers and each finding fixed with a test seen failing first; the introduction filmed
+  headless with its sound and its levels measured from the films. Not seen on a real GPU, played by hand or in a
+  deployed room: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the Tithe's
+  dig, Hask's phases, Thule's orders, the Test Room's three walks. Left:
+  - The owner's walk in the Test Room and word to ship it live (under Waiting on the owner).
+  - The owner's ask in [[Dialogue Never Reads as if AI Wrote It]], a comprehensive pass on all dialogue, lore and
+    flavour text: done in #319, open for the owner's read; the felids' and anoles' origins a mystery, the owner's
+    answer recorded and shown there in two touches.
+  - The kit's hooks are copied once, at a session's start: a merge of `main` that changes them leaves the session on
+    the old ones (observation 0418, its fix the owner's to agree).
 - **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
   unchecked)**, on the owner's "Make the best and most detailed decisions"
   ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
@@ -475,21 +495,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
-- **The Lattice's armour and weapons** (#299,
-  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
-  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`), and audited ([[Auditing Forge Work]]: the
-  page is linked in #299), its fixes made and the owner's answers recorded. Left:
-  - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
-    the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
-    word ("Nothing is private"), once the owner says to start it after the audit. The mirror holds
-    `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
-    `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
-    back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
-    named yes.
+- **The Lattice's armour and weapons** (#299, #315,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): audited ([[Auditing Forge Work]]),
+  drawn whole on the public forge mirror, laid in from a cloud session (`tools/lattice/layin.py`, [[Lattice]], "The
+  full render") and published by #315, merged and deployed. Left, each falling back in the game:
+  - First person: the Lattice's gauntlets on the hands (the plain glove shows), a pair's left-hand frames (the right
+    hand's, mirrored), and the crossbow's firing strip (`heldPictures.ts` `CROSSBOW_METALS`, steel shows): none drawn.
+  - The short sword is drawn but not published: no item wears it.
+  - The paper-doll and item pictures of the Lattice's armour pieces are not drawn; what the gear screens show for
+    them is unchecked.
   - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
-  - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
-    from the first-person frames is untraced, so `lattice` joins that list only with the publish.
-  - Merge needs the owner's yes; the Abyssal lines are read and kept.
+  - The mirror keeps the run's tars on its releases and the stage on its branch `stage-057759626c5e`.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.

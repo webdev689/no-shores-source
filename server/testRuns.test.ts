@@ -6,7 +6,7 @@ import { GATE_SHUT, breachAsked } from './breach.ts';
 import { ACCOUNTS_TROUBLE, SIGN_IN_FOR_RUN } from './keeping.ts';
 import { breachAsk, runAsk } from './roomNames.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
-import { DEVELOPERS_ONLY, type Developers, TestRun } from './testRuns.ts';
+import { DEVELOPERS_ONLY, type Developers, TestRun, testStory } from './testRuns.ts';
 
 const compiled = new WebAssembly.Module(
   await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
@@ -120,4 +120,20 @@ test('a test room sends away for now one the accounts do not answer for, and one
     [player, ACCOUNTS_TROUBLE, true],
     [7, SIGN_IN_FOR_RUN, false],
   ]);
+});
+
+test("a test copy on the story's way starts its test character at the task it names: the caves' at the way down, past it once in", () => {
+  const name = 'node-saltgrass-downs--mission-1--story-1--test-k3j4h5g6';
+  assert.equal(testStory(name), 1);
+  assert.equal(testStory(PLAYLIST), undefined, 'a test run with no story task leaves the story as it is');
+  const room = startRoomDoor(compiled);
+  assert.ok(room.openRun(runAsk(name, MINUTE) ?? ''), 'the mission opens as a test run before it is live');
+  assert.ok(room.makeTest(testStory(name)));
+  const player = room.join();
+  const kept = JSON.parse(room.character(player) ?? 'null') as { quests: { roads: Record<string, { task: string }> } };
+  assert.equal(
+    kept.quests.roads['under-the-downs']?.task,
+    'the-first-post',
+    'in the caves, past the mouth and its guards',
+  );
 });
