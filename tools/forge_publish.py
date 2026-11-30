@@ -251,6 +251,7 @@ def merge_foe(looks, skins, own):
             listed = kept.setdefault('layers', {}).setdefault(layer, [])
             listed += [move for move in moves if move not in listed]
         if name in own.get('beasts', ()):
+            skins['bodies'].pop(name, None)
             continue
         skins['bodies'][name] = {'skin': [dead_skin(ramp) for ramp in man['skin']],
                                  'races': {race: dead_skin(ramp) for race, ramp in man['races'].items()}}

@@ -23,6 +23,8 @@ const DEN_EVERY_M: f64 = 150.0;
 const DEN_PLACE_CLEAR_M: f64 = 60.0;
 const DEN_SITE_CLEAR_M: f64 = 100.0;
 const DEN_LANDING_CLEAR_M: f64 = 80.0;
+/// Nor nearer a dungeon's entrance than a landing, where a player leaving it stands.
+const DEN_ENTRANCE_CLEAR_M: f64 = 80.0;
 const DENS_MOST: usize = 12;
 const PACKS_OUT: usize = 3;
 /// Which dens hold the packs is drawn from a stream of its own, and each pack from its site's stream mixed with
@@ -49,6 +51,18 @@ pub(crate) fn room_pack(seed: u64, room: usize, count: usize) -> Option<Group> {
     (draws.draw() < PACK_ROOM_CHANCE).then(|| pack(&mut draws, Some(count)))
 }
 
+/// The packs a dungeon's band rooms hold, each `(room, its band's count)` in turn: each as `room_pack` draws it, and,
+/// where none drew one, one room of two or more holds a pack all the same, drawn, so "a few rooms" never comes to none.
+pub(crate) fn pack_rooms(seed: u64, rooms: &[(usize, usize)]) -> Vec<Option<Group>> {
+    let mut packs: Vec<Option<Group>> = rooms.iter().map(|&(room, count)| room_pack(seed, room, count)).collect();
+    if rooms.len() > 1 && packs.iter().all(Option::is_none) {
+        let mut draws = draws_of(seed ^ PACK_ROOM_STREAM);
+        let nth = index(&mut draws, rooms.len());
+        packs[nth] = Some(pack(&mut draws, Some(rooms[nth].1)));
+    }
+    packs
+}
+
 impl Room {
     /// Lays a patrol's dens once its foes' sites, ways, places, landings and public events are known: a point of a
     /// way each DEN_EVERY_M along it, clear of the places, the Tithe's sites, the landings, the room's own square and
@@ -57,13 +71,18 @@ impl Room {
         if self.place != Some(gear::gate::Place::Patrol) {
             return;
         }
-        let Some(square) = self.own_square() else { return };
+        let (Some(square), Some(section)) = (self.own_square(), self.section.as_ref()) else { return };
         let events = self.event_grounds();
         let sites: Vec<[f64; 2]> = self.foe_sites.iter().map(|site| site.at).collect();
         let clear = |at: [f64; 2]| {
             let [x, y] = at;
             let in_square = (square.min_x..=square.max_x).contains(&x) && (square.min_y..=square.max_y).contains(&y);
             !in_square
+                && reach::inside(&section.ring, x, y)
+                && self
+                    .entrances
+                    .iter()
+                    .all(|entrance| apart([entrance.at[0], entrance.at[1]], at) >= DEN_ENTRANCE_CLEAR_M)
                 && self.quests.places.iter().all(|place| apart(place.at, at) - place.radius >= DEN_PLACE_CLEAR_M)
                 && sites.iter().all(|&site| apart(site, at) >= DEN_SITE_CLEAR_M)
                 && self.landings.iter().all(|&landing| apart(landing, at) >= DEN_LANDING_CLEAR_M)
@@ -74,7 +93,9 @@ impl Room {
             let mut travelled = 0.0;
             for pair in way.windows(2) {
                 travelled += apart(pair[0], pair[1]);
-                if travelled < DEN_EVERY_M || dens.len() >= DENS_MOST || !clear(pair[1]) {
+                // Ways along one trunk lay no two dens together: they keep as far apart as from a Tithe site.
+                let crowded = dens.iter().any(|&den| apart(den, pair[1]) < DEN_SITE_CLEAR_M);
+                if travelled < DEN_EVERY_M || dens.len() >= DENS_MOST || crowded || !clear(pair[1]) {
                     continue;
                 }
                 travelled = 0.0;
@@ -96,17 +117,25 @@ impl Room {
         self.foe_sites.iter().any(|site| site.wild && site.post == Some(found.at))
     }
 
-    /// Moves each pack whose last animal fell STAND_AGAIN ago to a den holding none, not its own, with no player
-    /// within SITE_NEAR of it, drawn; its post is dropped, and the new den's pack stands when a player comes near. One
-    /// with no such den waits a tick.
+    /// Moves each pack whose last animal fell STAND_AGAIN ago, or whose den held no post on its ground (`stand_sites`
+    /// gives that den up), to a den holding none, not its own, with no player within SITE_NEAR of it, drawn; a fallen
+    /// pack's post is dropped, and the new den's pack stands when a player comes near. One with no such den waits a
+    /// tick.
     pub(super) fn move_packs(&mut self) {
         for site in 0..self.foe_sites.len() {
-            let Site { post: Some(at), wild: true, .. } = self.foe_sites[site] else { continue };
-            let Some(post) = self.garrison.iter().position(|post| post.at == at) else { continue };
-            let Some(cleared) = self.garrison[post].cleared_at else { continue };
-            if self.clock < cleared + STAND_AGAIN {
-                continue;
-            }
+            let Site { post: at, stood, wild: true, .. } = self.foe_sites[site] else { continue };
+            let fell = match at {
+                Some(at) => {
+                    let Some(post) = self.garrison.iter().position(|post| post.at == at) else { continue };
+                    let Some(cleared) = self.garrison[post].cleared_at else { continue };
+                    if self.clock < cleared + STAND_AGAIN {
+                        continue;
+                    }
+                    Some(post)
+                }
+                None if stood => None,
+                None => continue,
+            };
             let held: Vec<[f64; 2]> = self.foe_sites.iter().filter(|site| site.wild).map(|site| site.at).collect();
             let unseen = |den: &[f64; 2]| {
                 self.players
@@ -115,16 +144,18 @@ impl Room {
             };
             let mut free: Vec<[f64; 2]> =
                 self.quests.dens.iter().copied().filter(|den| !held.contains(den) && unseen(den)).collect();
-            // A zone whose every den holds a pack stands it again at its own, once no player is near it.
+            // A zone whose every den holds a pack stands a fallen one again at its own, once no player is near it.
             let own = self.foe_sites[site].at;
-            if free.is_empty() && unseen(&own) {
+            if free.is_empty() && fell.is_some() && unseen(&own) {
                 free.push(own);
             }
             if free.is_empty() {
                 continue;
             }
             let den = free[index(&mut draws_of(self.world_seed ^ PACK_STREAM ^ self.clock), free.len())];
-            self.garrison.remove(post);
+            if let Some(post) = fell {
+                self.garrison.remove(post);
+            }
             self.foe_sites[site] = Site { at: den, stood: false, post: None, near: 0, own: false, wild: true };
         }
     }

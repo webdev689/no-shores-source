@@ -3,11 +3,11 @@
 //! walking its way, fighting the Tithe, never made whole, and moving to an unseen den once cleared; and a quarter of a
 //! dungeon's band rooms holding a pack in place of the Tithe, every other room's band drawn as before.
 
-use super::packs::{pack, room_pack};
+use super::packs::{pack, pack_rooms, room_pack};
 use super::{LIFT_AFTER, LIFT_FAR, SITE_NEAR};
 use crate::garrison::garrison_tests::{clear, node, run_baked, stand_player};
 use crate::garrison::{CLEAR_AROUND, DUNGEON, STAND_AGAIN, draws_of, index};
-use crate::{NodeKind, Room};
+use crate::{Entrance, NodeKind, Room};
 use ::foes::Rank::{self, Major, Miniboss, Minor};
 use ::foes::roster::{GIANT_BAT, GIANT_RAT, GIANT_SCORPION, GIANT_SPIDER, REEVE, RUNNER};
 use combat::sight::apart;
@@ -17,6 +17,8 @@ use gear::quests::Place;
 const TITHE: [f64; 2] = [-90.0, -20.0];
 const CAMP: [f64; 2] = [170.0, -20.0];
 const LANDING: [f64; 2] = [-30.0, -170.0];
+/// A den holding no pack, far from where the tests' player stands near the others.
+const FAR_DEN: [f64; 2] = [-190.0, 190.0];
 
 fn ways() -> Vec<Vec<[f64; 2]>> {
     let steps = |from: i32, to: i32| (from..=to).map(|step| f64::from(step) * 10.0);
@@ -101,10 +103,14 @@ fn dens_lie_on_the_ways_150_m_apart_clear_of_places_sites_landings_and_the_squar
         assert!(on.first().is_none_or(|&first| first >= 150.0 - 1e-6), "{on:?}");
         assert!(on.windows(2).all(|pair| pair[1] - pair[0] >= 150.0 - 1e-6), "{on:?}");
     }
-    // A way walked over and over lays twelve and no more.
+    // A way walked over and over lays twelve at most, never two together.
     let long: Vec<[f64; 2]> =
         (0..8).flat_map(|_| ways()[0].clone().into_iter().chain(ways()[0].clone().into_iter().rev())).collect();
-    assert_eq!(wild_room("glade", vec![long]).quests.dens.len(), 12);
+    let dens = wild_room("glade", vec![long]).quests.dens;
+    assert!(dens.len() <= 12, "{dens:?}");
+    for (nth, &one) in dens.iter().enumerate() {
+        assert!(dens[nth + 1..].iter().all(|&other| apart(one, other) >= 100.0), "{dens:?}");
+    }
     // And none in a room but a patrol's.
     let mut mission = node(NodeKind::Mission, "glade");
     mission.set_paths(ways());
@@ -196,6 +202,7 @@ fn a_tithe_foe_and_an_animal_near_each_other_fight() {
 #[test]
 fn a_cleared_pack_moves_to_a_den_no_player_sees_and_never_stands_again_where_it_fell() {
     let mut room = wild_room("glade", ways());
+    room.quests.dens.push(FAR_DEN);
     let (player, den, post) = stood_pack(&mut room);
     let before = packs_at(&room);
     let fell_at = room.garrison[post].at;
@@ -307,16 +314,83 @@ fn a_dungeon_room_holds_a_pack_one_time_in_four_never_the_end_room_every_other_b
         let dungeon = dungeon::Dungeon::forge(seed, style);
         let room = Room::laid_dungeon("isle-test--dungeon", &dungeon, None, (REEVE, Miniboss), None).unwrap();
         let mut draws = draws_of(room.world_seed);
-        for found in &room.garrison[1..] {
-            let at = dungeon.room_at(dungeon.cell_at(found.at)).unwrap();
+        let rooms: Vec<(usize, usize)> = room.garrison[1..]
+            .iter()
+            .map(|found| (dungeon.room_at(dungeon.cell_at(found.at)).unwrap(), found.members.len()))
+            .collect();
+        let drawn = pack_rooms(room.world_seed, &rooms);
+        assert!(drawn.iter().any(Option::is_some), "a few rooms hold a pack, never none");
+        for ((found, &(at, count)), pack) in room.garrison[1..].iter().zip(&rooms).zip(drawn) {
             assert_ne!(at, dungeon.end(), "never the end room");
-            let count = found.members.len();
             let tithe: Vec<(u8, Rank)> = (0..count).map(|_| DUNGEON[index(&mut draws, DUNGEON.len())]).collect();
-            let wanted = room_pack(room.world_seed, at, count).map_or(tithe, |pack| pack.members);
+            let wanted = pack.map_or(tithe, |pack| pack.members);
             let stood: Vec<(u8, Rank)> = found.members.iter().map(|member| (member.0, member.1)).collect();
             assert_eq!(stood, wanted);
             packs += usize::from(stood.iter().all(|member| is_animal(member.0)));
         }
     }
     assert!(packs > 0, "some room holds a pack");
+}
+
+#[test]
+fn a_dungeon_of_two_band_rooms_or_more_holds_a_pack_in_one_at_least_each_drawn_as_before() {
+    let rooms = [(1, 3), (2, 3), (3, 2), (4, 4)];
+    for seed in 0..300 {
+        let packs = pack_rooms(seed, &rooms);
+        assert!(packs.iter().any(Option::is_some), "seed {seed}: none of its rooms holds a pack");
+        let drawn: Vec<Option<Vec<(u8, Rank)>>> =
+            rooms.iter().map(|&(room, count)| room_pack(seed, room, count).map(|pack| pack.members)).collect();
+        if drawn.iter().any(Option::is_some) {
+            assert_eq!(packs.into_iter().map(|pack| pack.map(|pack| pack.members)).collect::<Vec<_>>(), drawn);
+        }
+    }
+    assert!(pack_rooms(5, &[(1, 3)]).len() == 1, "one band room is left to its own draw");
+}
+
+/// A patrol's room as `wild_room` lays it, with a dungeon's entrance standing at `entrance` and its ways `ways`.
+fn wild_room_with(ways: Vec<Vec<[f64; 2]>>, entrance: Option<[f64; 2]>) -> Room {
+    let mut room = node(NodeKind::Patrol, "glade");
+    room.set_places(vec![Place { name: "Camp".into(), at: CAMP, radius: 10.0 }]);
+    room.set_foe_sites(&[TITHE]);
+    room.set_paths(ways);
+    room.set_landings(&[LANDING]);
+    if let Some([x, y]) = entrance {
+        room.entrances.push(Entrance { at: [x, y, 0.0], yaw: 0.0, model: 0 });
+    }
+    room.lay_dens();
+    room
+}
+
+#[test]
+fn dens_keep_clear_of_a_dungeon_s_entrance_and_of_each_other_across_ways() {
+    let first = wild_room_with(ways(), None).quests.dens[0];
+    let entrance = [first[0] + 20.0, first[1]];
+    let room = wild_room_with(ways(), Some(entrance));
+    assert!(room.quests.dens.iter().all(|&den| apart(den, entrance) >= 80.0), "{:?}", room.quests.dens);
+    // Two ways along one trunk lay no two dens on top of each other.
+    let mut shared = ways();
+    shared.push(shared[0].clone());
+    let room = wild_room_with(shared, None);
+    for (nth, &one) in room.quests.dens.iter().enumerate() {
+        for &other in &room.quests.dens[nth + 1..] {
+            assert!(apart(one, other) >= 100.0, "{one:?} and {other:?}");
+        }
+    }
+}
+
+#[test]
+fn a_pack_whose_den_held_no_post_moves_on_to_another_den_not_lost() {
+    let mut room = wild_room("glade", ways());
+    room.quests.dens.push(FAR_DEN);
+    let site = room.foe_sites.iter().position(|site| site.wild).unwrap();
+    let den = room.foe_sites[site].at;
+    // As `stand_sites` leaves a den whose ground held no post for its pack: given up.
+    room.quests.dens.retain(|other| *other != den);
+    (room.foe_sites[site].stood, room.foe_sites[site].post) = (true, None);
+    let player = room.join().unwrap();
+    stand_player(&mut room, player, [-180.0, 180.0]);
+    room.tick();
+    let moved = room.foe_sites[site];
+    assert!(moved.wild && !moved.stood && moved.at != den, "{moved:?}");
+    assert!(room.quests.dens.contains(&moved.at), "to one of the zone's dens");
 }

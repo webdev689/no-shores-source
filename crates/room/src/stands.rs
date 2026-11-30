@@ -174,7 +174,13 @@ impl Room {
             let stood = |point, draws: &mut Mulberry32| {
                 self.post_at(&group, point, (&section, &lattice, keep), (draws, &mut beats))
             };
-            let Some(mut post) = first_post(&mut tries, &mut draws, |_, _| 0, stood) else { continue };
+            let Some(mut post) = first_post(&mut tries, &mut draws, |_, _| 0, stood) else {
+                if wild {
+                    // A den whose ground holds no pack is given up; its pack moves on (`move_packs`).
+                    self.quests.dens.retain(|den| *den != at);
+                }
+                continue;
+            };
             let (levels, chance) = (self.quests.levels, self.shield_chance());
             post.girds = (0..post.members.len()).map(|nth| gird_of(seed, nth as u32, levels, chance)).collect();
             self.foe_sites[site] = Site { at, stood: true, post: Some(post.at), near: self.clock, own: false, wild };
@@ -317,7 +323,7 @@ impl Room {
 
 #[path = "packs.rs"]
 mod packs;
-pub(crate) use packs::room_pack;
+pub(crate) use packs::pack_rooms;
 
 #[cfg(test)]
 #[path = "packs_tests.rs"]

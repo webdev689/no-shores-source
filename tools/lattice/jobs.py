@@ -33,7 +33,7 @@ def jobs(foes):
         raise SystemExit(f'no such foe: {", ".join(unknown)}')
     lattice = [foe for foe in foes if foe in FOES]
     planned = [{'foe': foe, 'move': move} for foe in lattice for move in moves_of(foe)]
-    planned += [{'foe': 'wave', 'move': 'wave'}] if lattice else []
+    planned += [{'foe': 'wave', 'move': 'wave'}] if lattice or not foes else []   # a request naming none: the wave
     planned += [{'foe': foe, 'move': f'beast-{foe}', 'beast': True} for foe in foes if foe in BEASTS]
     return [{**job, 'check': n == 0} for n, job in enumerate(planned)]
 

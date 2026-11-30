@@ -300,15 +300,16 @@ through WebAssembly, so names, factions and weapons are read in one place.
   is a band, never one of the smaller groups.
 - **Wildlife's packs** ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): a patrol lays its dens
   once its sites, places, landings and public events are known: a point of a way each 150 m along it, 60 m past every
-  place's reach, 100 m from every Tithe site, 80 m from every landing, outside its own square and 60 m past each public
-  event's ground, twelve at most. Three hold a pack at a time, drawn from the room's seed apart from every Tithe draw. A
-  pack is of one kind, drawn evenly: three or four giant rats, two or three bats, two or three spiders, or one or two
-  scorpions; rats and bats all Minor, a pack of spiders or scorpions led by a Major. A den holding a pack is a site and
-  stands it as a territory stands its band, at the island's levels, already on the ground, walking a beat along its way,
-  and is let go as a territory is. A pack is never made whole and never comes by airship: 120 s after its last animal
-  fell it moves to a den holding none, not its own, with no player within 150 m, and stands there when a player comes
-  near; with no such den, its own once no player is within 150 m of it. So a killed pack is replaced where no player
-  sees it (`lay_dens`, `move_packs`).
+  place's reach, 100 m from every Tithe site and every other den, 80 m from every landing and every dungeon's entrance,
+  inside its section and outside its own square, and 60 m past each public event's ground, twelve at most. Three hold a
+  pack at a time, drawn from the room's seed apart from every Tithe draw. A pack is of one kind, drawn evenly: three or
+  four giant rats, two or three bats, two or three spiders, or one or two scorpions; rats and bats all Minor, a pack of
+  spiders or scorpions led by a Major. A den holding a pack is a site and stands it as a territory stands its band, at
+  the island's levels, already on the ground, walking a beat along its way, and is let go as a territory is. A pack is
+  never made whole and never comes by airship: 120 s after its last animal fell it moves to a den holding none, not its
+  own, with no player within 150 m, and stands there when a player comes near; with no such den, its own once no player
+  is within 150 m of it. A den whose ground holds no post for its pack is given up, and its pack moves on as a fallen
+  one does. So a killed pack is replaced where no player sees it (`lay_dens`, `move_packs`).
 - **The beats**: every group patrols a beat from its post but a Boss's or a Miniboss's, which holds its post, the
   fight a player seeks out at the node's far end, its phases calling foes about it in a known place. A beat is the
   post and up to three more points of the lattice, each 12 to 30 m from the one before and 10 m from every other,
@@ -332,8 +333,9 @@ through WebAssembly, so names, factions and weapons are read in one place.
   along the walk ([[Dungeons]], "In the rooms"). A dungeon has no lattice to draw beats from, so its bands hold their
   posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band. One band room
   in four, never the end room, holds a pack of Wildlife of as many animals in place of its band, at the same places,
-  ranked as a patrol's pack, drawn from a stream of the room's own after its band, so every other room's band stays as
-  it was (`room_pack`).
+  ranked as a patrol's pack, drawn from a stream of the room's own after the bands, so every band stays as it was
+  drawn; a dungeon of two band rooms or more where none drew one holds one all the same, its room drawn
+  (`pack_rooms`).
 - **The leash**: a garrison foe, a world boss and its escort too, gives its fight up (never inside a boss's ring while
   it stands, [[Boss Rings]]) once its target stands 50 m from its
   place in its group or, farther than 14 m from the foe, stands on the ground off the room's navmesh
