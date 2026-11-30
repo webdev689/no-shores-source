@@ -5,7 +5,10 @@ import { TELL_SHARE } from './lattice.ts';
 import { HEAD_M } from './plateSight.ts';
 
 /** Each Wildlife type's body by its number (the rules' roster), as tools/beasts/ draws it. */
-export const BEASTS: Readonly<Record<number, string>> = { 50: 'rat', 51: 'bat', 52: 'spider', 53: 'scorpion' };
+const BODY_OF = { 50: 'rat', 51: 'bat', 52: 'spider', 53: 'scorpion' } as const;
+/** A beast's body: its name in the forge, and the voice it is heard in. */
+export type Beast = (typeof BODY_OF)[keyof typeof BODY_OF];
+export const BEASTS: Readonly<Record<number, Beast>> = BODY_OF;
 const BODIES: ReadonlySet<string> = new Set(Object.values(BEASTS));
 
 /** How tall each beast stands, metres, its top over the ground as tools/beasts/ draws it (the bat's body in flight, not

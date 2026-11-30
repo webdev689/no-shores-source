@@ -12,7 +12,7 @@ import { animaEdgeNode } from './animaMoment.ts';
 import { healEdgeNode } from './healLight.ts';
 import { EVENT, edgeArrow, parryCue, threatens } from './cues.ts';
 import { FoeBars, type MarkedFoe, type PlateViewing } from './foeBars.ts';
-import { FoePlate, headShare } from './foePlate.ts';
+import { FoePlate, headShare, lockHeight } from './foePlate.ts';
 import { FoeTarget } from './foeTarget.ts';
 import { type Box, type Said, Words, wordsOf } from './hitWords.ts';
 import { RING, arrowNode, hurtNode, lockMarkNode, parryNode, veilNode } from './hudCues.ts';
@@ -359,7 +359,12 @@ export class Hud {
     const locked = frame.foes.find((each) => each.id === lock);
     this.lockSpot =
       (locked &&
-        project(frame.matrix, [locked.view.x, locked.view.y, locked.view.z + 1.1], frame.width, frame.height)) ??
+        project(
+          frame.matrix,
+          [locked.view.x, locked.view.y, locked.view.z + lockHeight(locked)],
+          frame.width,
+          frame.height,
+        )) ??
       null;
     const foe = chosen && chosen.id !== boss?.id ? frame.foes.find((each) => each.id === chosen.id) : undefined;
     this.target.keep(new Set(frame.foes.map((each) => each.id)));

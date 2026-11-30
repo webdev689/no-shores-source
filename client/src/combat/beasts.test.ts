@@ -4,7 +4,7 @@ import type { Doing } from '../player/playerMoves.ts';
 import { foeDress } from '../player/foeDress.ts';
 import type { FoeType } from '../rules/roster.ts';
 import { BEASTS, beastAnims, beastMove, beastStature, isBeast } from './beasts.ts';
-import { headShare } from './foePlate.ts';
+import { headShare, lockHeight } from './foePlate.ts';
 import { HEAD_M, PLATE_OVER_M } from './plateSight.ts';
 import { TELL_SHARE } from './lattice.ts';
 
@@ -74,18 +74,19 @@ test('a beast struck flinches, knocked down lies struck, and dying falls to its 
   assert.deepEqual(falls, [0, 1, 2, 3, 3]);
 });
 
-test("each beast's bar sits just over it, not at a man's head height; a man's stays where it was", () => {
+test("each beast's bar sits just over its drawn top, its lock mark on it; a man's stay where they were", () => {
+  // Each beast's top as tools/beasts/ draws it, side on (the bat's body in flight, not its raised wings), metres.
+  const DRAWN = { rat: 0.77, bat: 1.45, spider: 1.31, scorpion: 0.95 };
   for (const [type, body] of Object.entries(BEASTS)) {
     const stature = beastStature(Number(type));
-    assert.ok(stature !== undefined && stature < 1, body);
+    const top = DRAWN[body as keyof typeof DRAWN];
+    assert.ok(stature !== undefined && Math.abs(stature * HEAD_M - top) < 0.1, `${body}: ${stature} for ${top} m`);
     const bar = PLATE_OVER_M * headShare({ rank: 1, stature });
-    const top = stature * HEAD_M;
-    assert.ok(
-      bar > top && bar < top + 0.3,
-      `${body}: its bar ${bar.toFixed(2)} m just over its top ${top.toFixed(2)} m`,
-    );
+    assert.ok(bar > top && bar < top + 0.3, `${body}: its bar ${bar.toFixed(2)} m just over its top ${top} m`);
+    assert.ok(lockHeight({ stature }) < top, `${body}: its lock mark on it`);
   }
   assert.equal(beastStature(2), undefined, 'a Collector is a man');
   assert.equal(headShare({ rank: 1 }), 1);
   assert.equal(headShare({ rank: 5 }), 1.5, "a Boss's as its rank draws it");
+  assert.equal(lockHeight({}), 1.1, "a man's lock mark at his chest, whatever his rank");
 });

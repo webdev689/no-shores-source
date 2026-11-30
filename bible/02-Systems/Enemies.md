@@ -437,6 +437,12 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   and the line to its head a plate is seen by, its parry ring, "Dodge!", a stagger's stars, the Exposed diamond, a
   Lattice foe's looks and wave (`rankSize`). Only the drawing grows: the rules' body, its hit box and its reach, stays
   its type's, and the crosshair rests on that body.
+- **A beast stands its own height**, not a man's
+  ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): Wildlife's are drawn from their own
+  pictures in their own moves (`combat/beasts.ts`), and what stands over a man's head stands over a beast's own top
+  instead (its stature, the rat 0.8 m, the bat in flight 1.5 m, the spider 1.35 m, the scorpion 1 m): its plate, its
+  parry ring, "Dodge!", its stars and diamond, and the soft lock's mark, which sits as far up its body as on a man's
+  chest (`headShare`, `lockHeight`).
 - **Over each foe**, just over its head (1.9 m over a man-sized foe's feet, over its parry ring round the head), its
   plate in the [[Interface]]'s kit: its level in a square at the left (empty for a foe of no level;
   [[Foes Show Their Level, Patrol in Groups and Climb]]), and to its right

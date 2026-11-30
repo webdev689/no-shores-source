@@ -43,6 +43,10 @@ export interface MarkedFoe {
 /** How many times a man's height a foe's head stands: its rank's size, times its stature. */
 export const headShare = (foe: Pick<MarkedFoe, 'rank' | 'stature'>): number => rankSize(foe.rank) * (foe.stature ?? 1);
 
+/** How high over a foe's feet the soft lock's mark stands, metres: a man's chest, whatever his rank, or as far up a
+ *  beast's own height. */
+export const lockHeight = (foe: Pick<MarkedFoe, 'stature'>): number => 1.1 * (foe.stature ?? 1);
+
 /** A plate's tier by its foe's rank: a Minor's, a Major's, or an Elite's and up. */
 export type PlateTier = 'minor' | 'major' | 'elite';
 export function plateTier(rank: number): PlateTier {

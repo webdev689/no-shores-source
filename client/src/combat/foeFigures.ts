@@ -308,7 +308,9 @@ export class FoeFigures {
             : this.dissolving(kept.id, alive, clock);
       const exposed = (kept.statuses?.expose ?? 0) > 0;
       const staggered = action.kind === 'staggered' && action.cause !== 'charged';
-      this.over.set(kept.id, { feet: drawnAt, staggered, exposed: exposed && alive, size });
+      // Its stars and diamond stand where its plate does: over a beast's own height.
+      const overSize = size * (beastStature(kept.type) ?? 1);
+      this.over.set(kept.id, { feet: drawnAt, staggered, exposed: exposed && alive, size: overSize });
       if (own && alive)
         this.lattice.set(kept.id, {
           ...own,
