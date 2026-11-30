@@ -2,11 +2,13 @@
 //! spaces its plan stands (`plan.rs`), walked from the Descent's arrival to the Steward's court; its encounters fought
 //! in turn, each waiting until a living player stands in its space, running, then won, its seal on opening; the stages
 //! a fallen player stands again at; how the fallen stand at each tier (`fallen.rs`); the Lodestone and the marks it
-//! cleanses (`lodestone.rs`); each encounter's rules in a file of its own; and the checkpoint it keeps past its room's
-//! life (`kept.rs`). Its opening, the Waking, is fought in the patrol zone (`gate.rs`).
+//! cleanses (`lodestone.rs`); its hidden chests (`chests.rs`); each encounter's rules in a file of its own; and the
+//! checkpoint it keeps past its room's life (`kept.rs`). Its opening, the Waking, is fought in the patrol zone
+//! (`gate.rs`).
 
 pub mod plan;
 
+mod chests;
 mod choir;
 mod fallen;
 pub mod gate;
@@ -432,78 +434,12 @@ impl Room {
         let steward = matches!(breach.phases[STEWARD], Phase::Running(_)) && self.ground_steward(breach, at);
         scrivener || steward
     }
-
-    /// The hidden chests: each player standing at one open to them is paid its find, once a week at each tier.
-    pub(crate) fn keep_chests(&mut self, breach: &mut Breach) {
-        let sockets =
-            [("descent", "chest-descent"), ("choir", "chest-page"), ("ways", "heart"), ("stair", "chest-stair")];
-        for (nth, (space, socket)) in sockets.into_iter().enumerate() {
-            let open = match nth {
-                1 => breach.phases[CHOIR] == Phase::Won && breach.chests.contains(&1),
-                2 => breach.chests.contains(&2),
-                _ => true,
-            };
-            let Some((at, _)) = breach.plan.socket(space, socket).filter(|_| open) else { continue };
-            let find = DROWNED_VALE.encounters.len() + nth;
-            let near: Vec<PlayerId> = self
-                .players
-                .iter()
-                .filter(|(_, found)| {
-                    let body = found.fighter.body;
-                    found.living()
-                        && found.owner.is_some()
-                        && combat::sight::apart([body.x, body.y], [at[0], at[1]]) <= CHEST_REACH_M
-                        && (body.z - at[2]).abs() < 1.5
-                })
-                .map(|(id, _)| *id)
-                .collect();
-            let week = gear::clock::week_of(self.minute);
-            for id in near {
-                // A character whose week is past the room's is paid nothing more this week, as `breach_cleared` says.
-                let paid = self.players.get(&id).is_some_and(|found| {
-                    let character = &found.character;
-                    let behind = week < character.activity.this_week.week;
-                    (behind || character.breach_paid(&DROWNED_VALE, breach.tier, week, find))
-                        && character.finds_lore(&format!("{}/{}", DROWNED_VALE.id, chapter_of(find)))
-                });
-                if paid {
-                    continue;
-                }
-                let dice = self.dice(id);
-                if let Some(found) = self.players.get_mut(&id) {
-                    found.character.breach_cleared(&DROWNED_VALE, breach.tier, week, find, &dice);
-                    found.gear_changed = true;
-                }
-                self.tell(EventKind::ChestOpened, None, id, id, find as f64);
-            }
-        }
-    }
 }
 
 /// The Lodestone's Strike, what its bearer's swing weighs.
 #[must_use]
 pub fn lodestone_strike() -> f64 {
     lodestone::STRIKE_TIMES
-}
-
-/// How near a hidden chest a body opens it, metres.
-pub const CHEST_REACH_M: f64 = 2.0;
-
-/// The lore chapter's key a find of the Drowned Vale gives.
-fn chapter_of(find: usize) -> &'static str {
-    const CHAPTERS: [&str; 10] = [
-        "mooring-stones",
-        "the-green",
-        "the-chapel",
-        "the-unlit-ways",
-        "what-was-and-what-is",
-        "the-steward",
-        "the-line",
-        "the-unwritten-page",
-        "the-heart-of-the-ways",
-        "the-broken-stair",
-    ];
-    CHAPTERS.get(find).copied().unwrap_or_default()
 }
 
 impl Breach {
