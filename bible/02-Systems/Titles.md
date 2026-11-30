@@ -72,7 +72,7 @@ Its keys, exactly:
   `normal`, `magic`, `rare`, `legendary`, `atheric`.
 - `named:<id>`: a named piece held, by its id in `content/gear/items.json`.
 - `material:<name>`: a material once held at all; `<name>` one of `aurem`, `shapes`, `weapon_fragments`,
-  `armor_fragments`, `weapon_essence`, `armor_essence`, `fruit`, `crates`, `resource:<id>` (an island's resource by its
+  `armor_fragments`, `weapon_essence`, `armor_essence`, `fruit`, `resource:<id>` (an island's resource by its
   id in `content/gear/resources.json`), `ship:timber`, `ship:canvas`, `ship:iron`, `ship:heartwood`.
 
 Emblems, cosmetics, hulls and dress are their own lists, already kept.

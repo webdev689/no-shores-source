@@ -631,9 +631,9 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   the same share; a character kept before ammunition reads full.
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
-- **Back.** Only an Ammo box gives any back: a quarter of the capacity, at least one shot of any kind. There is no Ammo
-  crate: a kept character still holding some is paid 250 Aurem for each, five at most, as it is read
-  (`ammo::refund_crates`).
+- **Back.** Only an Ammo box gives any back, a quarter of the capacity, at least one shot of any kind, but for the
+  Brass Chorus's Encore ("Atherics"). There is no Ammo crate: a kept character still holding some is paid 250 Aurem for
+  each, five at most, as it is read (`ammo::refund_crates`).
 - **Sent.** The gear message carries the shots left in the Ranged loadout worn, its capacity and the share; the
   fighter carries the shots left, which the browser predicts it by.
 

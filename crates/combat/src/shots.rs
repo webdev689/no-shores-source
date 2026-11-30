@@ -78,8 +78,7 @@ fn ball_spent(shot: &Shot) -> bool {
     flown.is_nan() || flown >= BALL_REACH * (1.0 - 1e-9)
 }
 /// An aimed shot strikes this many times as hard as a quick one: a gun's or a crossbow's at once, a bow's once it has
-/// been aimed this many ticks, and by its share of them before. With `QUICK_POWER` it strikes a fifth less than its
-/// weapon's half again, so taking the aim is worth twice a quick shot's seeking.
+/// been aimed this many ticks, and by its share of them before: taking the aim is worth twice the lock's seeking.
 pub const AIMED_POWER: f64 = 2.0;
 pub const DRAW_FULL: u32 = 60;
 /// A flight is let go after this many ticks.
@@ -106,7 +105,7 @@ pub fn loose(owner: FighterId, ranged: Ranged, chest: [f64; 3], bearing: f64, pi
 }
 
 /// The share of its weapon's damage a player's shot strikes with before its aim: `QUICK_POWER` of it, and of a bow's
-/// two thirds, as its shots come three times as fast as a crossbow's and would otherwise outstrike every blade. A
+/// two thirds, as its shots come three times as fast as a crossbow's and would otherwise outstrike every gun. A
 /// foe's shot is whole, quick or aimed.
 #[must_use]
 pub fn player_power(ranged: Ranged) -> f64 {
@@ -114,8 +113,8 @@ pub fn player_power(ranged: Ranged) -> f64 {
 }
 
 /// A player's quick shot finds its locked foe without aiming, so it strikes only this share of its weapon's damage:
-/// every Ranged weapon's quick shots strike less a second than any Melee loadout's blows, and a shot picks a foe off
-/// where a blade does the killing.
+/// untrimmed, every Ranged weapon's quick shots strike less a second than any Melee loadout's blows, and a shot picks
+/// a foe off where a blade does the killing.
 pub const QUICK_POWER: f64 = 0.6;
 
 /// A player's bow strikes two thirds of the bow's damage, so its quick shots come about as fast as a thunderlock's, a

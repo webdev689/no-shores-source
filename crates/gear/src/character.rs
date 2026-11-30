@@ -19,7 +19,7 @@ pub const VESTIGES_MOST: usize = 10;
 /// How many weapons, armour (cloaks with it) and Vestiges the vault holds.
 pub const VAULT_MOST: usize = 20;
 /// The most Aurem held.
-pub const AUREM_MOST: u32 = 25_000;
+pub const AUREM_MOST: u32 = 50_000;
 /// The most of any other material held.
 pub const STOCK_MOST: u16 = 200;
 /// The XP past level 20 that grows a Fruit of Dagon.

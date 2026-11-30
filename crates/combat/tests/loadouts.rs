@@ -93,7 +93,7 @@ fn a_swap_holds_off_every_blow_and_shot_for_its_ticks() {
 }
 
 #[test]
-fn a_swap_once_a_blow_has_landed_cuts_its_follow_through_and_a_pull_in_it_fires_as_it_ends() {
+fn a_swap_once_a_blow_has_landed_cuts_its_follow_through_and_a_pull_in_it_is_kept_to_its_end() {
     let swordsman = Fighter { arms: SWORD, ..player_at(0.0, 0.0) };
     let (_, swung) = run(swordsman, swinging(0.0, Stroke::Down), 60, None);
     let struck = |(tick, happening): &(u32, Happening)| matches!(happening, Happening::Struck(_)).then_some(*tick);
@@ -106,10 +106,12 @@ fn a_swap_once_a_blow_has_landed_cuts_its_follow_through_and_a_pull_in_it_fires_
     assert_eq!(following.holding(SWORD), following, "the same arms asked cut nothing");
     let cut = following.holding(BRACE);
     assert_eq!((cut.arms, cut.swap, cut.action), (BRACE, SWAP_TICKS, Action::Idle), "the swap cuts it short");
-    let (_, shots) = run(cut, asking(0.0, TRIGGER), SWAP_TICKS + 1, None);
+    let (pulled, none) = run(cut, asking(0.0, TRIGGER), 1, None);
+    assert!(none.is_empty(), "no shot in the swap");
+    let (_, shots) = run(pulled, idle(0.0), SWAP_TICKS, None);
     let fired: Vec<u32> =
         shots.iter().filter(|(_, shot)| matches!(shot, Happening::Loosed(_))).map(|(at, _)| *at).collect();
-    assert_eq!(fired, [SWAP_TICKS], "a pull in the swap fires as it ends");
+    assert_eq!(fired, [SWAP_TICKS - 1], "one pull, let go, is kept and fires as the swap ends");
 }
 
 /// A player at rest, its other loadout just taken up: the swap to `arms` begun.

@@ -355,12 +355,12 @@ impl Fighter {
         }
     }
 
-    /// The fighter holding `arms`, taken up only at rest (or dead): a weapon is never changed in the middle of a swing,
-    /// a guard, a draw or a reload. A weapon changed for another, as a loadout for the other, or put away starts a
-    /// swap; one taken up from bare hands is drawn at once, though a swap begun as another was put away runs on. A swap
-    /// begun is the newest press: a click or a pull kept for an earlier one's end is let go. Once a swing's blow has
-    /// landed, a swap cuts its follow-through short, as the guard and the dodge do, so a blade's blow can be followed
-    /// by a shot as soon as the other loadout is up.
+    /// The fighter holding `arms`, taken up at rest (or dead), never in a guard, a draw, a reload or a swing's wind-up;
+    /// once a swing's blow has landed, hit or miss, a change that starts a swap cuts its follow-through short, as the
+    /// guard and the dodge do, so a blade's blow can be followed by a shot as soon as the other loadout is up. A weapon
+    /// changed for another, as a loadout for the other, or put away starts a swap; one taken up from bare hands is
+    /// drawn at once, though a swap begun as another was put away runs on. A swap begun is the newest press: a click or
+    /// a pull kept for an earlier one's end is let go.
     #[must_use]
     pub fn holding(&self, arms: Arms) -> Self {
         let weapon = |arms: Arms| arms.melee != crate::arms::WeaponClass::Fists || arms.ranged.is_some();

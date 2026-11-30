@@ -348,3 +348,5 @@ The call [[Weapons and Armour Carry Flavour Text]] leaves open, made on the owne
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: the Mage's role reads "Vestiges", and a Vestige's line names
 its slot ("Head, level 20, from an Abyss Dungeon.").
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: the most Aurem held is the owner's 50,000.

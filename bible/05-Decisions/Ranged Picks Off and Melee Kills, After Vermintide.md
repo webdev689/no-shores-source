@@ -31,16 +31,29 @@ melee blow lands:
 
 > "Whatever is best"
 
-Asked what becomes of the crate's ammo pickup sound, the owner chose "Box plays it" (offered as "Walking over an Ammo
-box and taking its shots plays the ammo pickup sound.").
+Asked what becomes of the crate's ammo pickup sound, the owner chose "Box plays it (Recommended)" (offered as "Walking
+over an Ammo box and taking its shots plays the ammo pickup sound.").
+
+Asked whether aimed shots should also always deal less damage over time than any melee weapon, the owner chose "Aimed
+may match blades" (offered as "Keep it as now. Unaimed shots stay below every blade; careful aimed shots keep pace with
+a sword, the thunderlock with a big two-handed weapon."); how much harder an aimed shot hits than one fired without
+aiming, "Twice as hard (as now)" (offered as "Aiming pays off more. Aimed shots end up a little weaker than before this
+change; unaimed ones much weaker."); what becomes of the Brass Chorus's Encore, a kill giving back two shots, "Keep
+Encore" (offered as "It stays as the one exception: the Brass Chorus refills a little on kills."); and what happens to
+a crate refund that would take a player past the most Aurem held:
+
+> "Up cap to 50k"
 
 ## What it settles
 
 - **No Ammo crate.** None is carried, bought, dropped or used. Each one a player held is paid back at 250 Aurem.
-- **Ammunition comes back only from Ammo boxes** that foes drop ([[Gear]], "Ammo").
+- **Ammunition comes back only from Ammo boxes** that foes drop ([[Gear]], "Ammo"), and the Brass Chorus's Encore, a
+  kill giving back two shots, stays as the one exception.
 - **Half the shots:** a bow carries 30, a crossbow 15, a pistolet 12, a double pistolet 18, a thunderlock 8.
 - **A quick shot still seeks the locked foe**, and strikes less than it did ([[Combat]], "Shots").
-- **Every shot strikes a little less hard**, the same against every foe.
+- **Every shot strikes a little less hard**, the same against every foe; an aimed one may still keep pace with a blade.
+- **An aimed shot strikes twice as hard as a quick one.**
+- **The most Aurem held is 50,000.**
 - **An Ammo box taken plays the ammo pickup** the crate played ([[Interface]], "World sounds").
 - **A swap cuts a landed swing short:** once a melee blow has landed, swapping to the other loadout ends the rest of
   the swing ([[Combat]], "The swap").
@@ -50,12 +63,18 @@ box and taking its shots plays the ammo pickup sound.").
 | Call | Choice | Why |
 |---|---|---|
 | A quick shot | Strikes three fifths of what it did: a bow's 7.2, a crossbow's 15.6, a pistolet's 18, a double pistolet's 15.3 each, a thunderlock's 27 | Every Ranged weapon's quick shots then strike less a second than any Melee loadout's blows, a dagger beside a shield's the least |
-| An aimed shot | Strikes twice a quick one, a fifth less than before: a bow's full draw 14.4, a crossbow's 31.2, a pistolet's 36, a double pistolet's 30.6 each, a thunderlock's 54 | "A little less hard"; taking the aim is worth twice the lock's seeking. An aimed gun now strikes about what a one-handed blade does a second, a thunderlock about a two-handed one's, at half pace and with 8 shots |
+| An aimed shot | The owner's twice a quick one, a fifth less than before: a bow's full draw 14.4, a crossbow's 31.2, a pistolet's 36, a double pistolet's 30.6 each, a thunderlock's 54 | An aimed crossbow or gun strikes about what a sword does a second, a thunderlock about a two-handed blade, at half pace and with 8 shots |
 | The swap's time | Stays 0.4 s: a trigger pulled in it fires as it ends | A shot at the instant of the swap would stack a blade's blow and a gun's shot with no gap between, against "the blade does most of the killing" |
+| When a swing is cut | On its blow's tick, hit or miss, by any swap (the other loadout, a weapon put away, the Lodestone taken up), and a swap asked in the wind-up begins as the blow lands | As the guard and the dodge cut it; "lands" read as the guard reads it |
+| The pickup sound | Plays when a box the player's feet reached is gone as the ammunition rises | Encore's shots, the Test Ground's grant and a rejoin's first gear raise it too, and none is a box walked over |
 | A Miniboss or a Boss | Drops its sure Ammo box, and nothing in the crate's place | The least change: boxes are the one way back |
 | The Weaponsmith | Sells weapons only: the Supplies row goes | Nothing is left in it |
 
 Replaces in part [[Loot Drops Are Seen, and Ranged Weapons Carry Ammo]] (no Ammo crate),
 [[Ranged Weapons Aim and Fire]] (an aimed shot twice a quick one), [[Arts and Loadouts as Claude Shapes Them]] (the
 capacities, the Ammo crate and a swap only at rest), [[Factions and Vendors as Claude Shapes Them]] (the Weaponsmith's
-crate) and [[The Balance and Economy Pass as Claude Shapes It]] (a bow's 12 and 18).
+crate), [[The Balance and Economy Pass as Claude Shapes It]] (a player's shots and the crate's price),
+[[Gear as Claude Shapes It]] (the most Aurem held), [[Drops Are Larger and Brighter, and Weapons Lie on the Ground]],
+[[Vestiges Are project-final's Crystals, and Physical Pictures Are Baked]],
+[[The Balance Pass Goes Halfway Back, and Loot Follows Destiny 1's Order]] and [[The Text Pass as Claude Makes It]]
+(each, the Ammo crate).

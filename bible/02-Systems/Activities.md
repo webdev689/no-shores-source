@@ -256,7 +256,7 @@ the owner approved ([[Where You Go and the Seas You Choose Set the Difficulty]])
   - Ironclad: half of all foes stand with a shield, against one in five; every foe shielded without it keeps its
     shield and element, since the same roll is read at a higher bar ("Half of all foes carry shields.").
   - Trickle: an Art's recharge takes 1.5 times as long ("Arts take 50% longer to recharge.").
-  - Juggler: no Ammo box and no crate drop ("No ammunition drops.").
+  - Juggler: no Ammo box drops ("No ammunition drops.").
   - Exposure: a heal on a player gives half, the healing drink's among them; foes heal in full ("Heals restore half
     as much.").
 

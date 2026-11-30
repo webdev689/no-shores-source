@@ -1,4 +1,4 @@
-//! Shots: a quick shot from the hip at once, at the soft lock's foe; an aimed one half again as hard, a bow's charged
+//! Shots: a quick shot from the hip at once, at the soft lock's foe; an aimed one twice as hard, a bow's charged
 //! by its aiming; no guard behind a ranged weapon; an arrow flying and falling until a block, the ground or a body
 //! stops it, on sloping ground as on level; a
 //! player's gun's ball reaching its mark at once and a foe's flying at its gun's speed; and the number layout every

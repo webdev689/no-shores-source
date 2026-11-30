@@ -31,3 +31,6 @@ Links: [[Plain Text]], [[Interface]].
 
 Replaced in part by [[Boarded Decks as Claude Builds Them]]: the fight card says a struck ship "Gave up", its colours
 flying until cut.
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: there is no Ammo crate, so nothing says
+"Ammo crates full.".

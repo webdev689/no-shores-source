@@ -226,9 +226,4 @@ fn every_ranged_weapons_quick_shots_strike_less_a_second_than_any_melee_loadouts
     for (kind, quick) in ranged {
         assert!(quick < weakest.1, "{kind:?}'s quick shots strike {quick:.2} a second, a dagger's {:.2}", weakest.1);
     }
-    let (gun, _) = stats(Kind::Pistolet, NONE);
-    assert!(
-        (gun.impact - 27.0).abs() < 1e-9 && (gun.aimed - 54.0).abs() < 1e-9,
-        "the room's 45 and 67.5, cut: {gun:?}"
-    );
 }

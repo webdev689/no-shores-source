@@ -43,7 +43,7 @@ the page ([[Gear]], "Drops").
 
 | Command | Does |
 |---|---|
-| `python3 -I tools/item-pictures/write.py [sheet.png]` | Bakes every picture, writes the four files, and a sheet of them at 8 times |
+| `python3 -I tools/item-pictures/write.py [sheet.png]` | Bakes every picture, writes the three files, and a sheet of them at 8 times |
 | `python3 -I tools/item-pictures/test_pixels.py` | Checks a render is made a glyph as the hand-drawn ones are, without Blender |
 
 bpy is Blender as a Python module, as for the [[Flora]]: `pip install bpy==5.3.0` on Python 3.13; the sheet needs

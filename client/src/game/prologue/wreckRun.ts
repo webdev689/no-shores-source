@@ -532,7 +532,7 @@ export class WreckRun {
       // The wreck is timber throughout: every step on it is on planks.
       ground: { blocks: this.course, wooden: this.course, groundAt },
       landed: [],
-      ammoShare: null,
+      boxTaken: false,
     });
     const handsOf = (dress: Dress | null | undefined) => ({
       right: dress?.outfit.right ?? null,

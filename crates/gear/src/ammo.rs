@@ -1,6 +1,6 @@
 //! Ammunition for the Ranged loadout: each kind's capacity, kept on the character as a share of the full one so a
 //! different Ranged weapon worn keeps the same share; a shot spends one; an Ammo box taken gives back a quarter, and
-//! nothing else gives any back. A kill drops a box by the foe's rank.
+//! nothing else does but the Brass Chorus's Encore (`room::atheric`). A kill drops a box by the foe's rank.
 
 use crate::character::Character;
 use crate::kinds::{Kind, Slot};
@@ -9,17 +9,24 @@ use crate::kinds::{Kind, Slot};
 pub const AMMO_FULL: u16 = 720;
 /// What an Ammo box gives back: a quarter of the capacity, at least one shot of any kind.
 pub const BOX_SHARE: u16 = AMMO_FULL / 4;
-/// The Aurem paid for each Ammo crate a kept character still holds as it is read, the price it was bought at, and the
-/// most it can hold: no crate is carried or used any more, so none is lost unpaid.
+/// The Aurem paid for each Ammo crate a kept character holds as it is read, the price it was bought at, and the most
+/// it can hold: no crate is carried or used, so none is lost unpaid.
 pub const CRATE_REFUND: u32 = 250;
 pub const CRATES_MOST: u32 = 5;
 
-/// Takes the Ammo crates a kept character's materials hold out of its JSON, so none stays among its unknown keys, and
-/// answers the Aurem they are worth.
+/// Takes every Ammo crate count out of a kept character's JSON (its own materials and a dive's haul, each a
+/// `Materials`) and its Compendium's crate key, so none stays among its unknown keys or its record, and answers the
+/// Aurem its own crates are worth.
 pub(crate) fn refund_crates(kept: &mut serde_json::Value) -> u32 {
-    let materials = kept.get_mut("materials").and_then(serde_json::Value::as_object_mut);
-    let held = materials.and_then(|materials| materials.remove("crates")).and_then(|count| count.as_u64());
-    u32::try_from(held.unwrap_or(0).min(u64::from(CRATES_MOST))).unwrap_or(0) * CRATE_REFUND
+    let crates = |materials: Option<&mut serde_json::Value>| {
+        let count = materials.and_then(serde_json::Value::as_object_mut).and_then(|held| held.remove("crates"));
+        count.and_then(|count| count.as_u64()).unwrap_or(0)
+    };
+    crates(kept.pointer_mut("/passage/haul/materials"));
+    if let Some(collected) = kept.get_mut("collected").and_then(serde_json::Value::as_array_mut) {
+        collected.retain(|key| key != "material:crates");
+    }
+    u32::try_from(crates(kept.get_mut("materials")).min(u64::from(CRATES_MOST))).unwrap_or(0) * CRATE_REFUND
 }
 
 /// A share of none spent: what a character kept before ammunition reads with.

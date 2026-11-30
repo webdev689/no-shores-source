@@ -588,7 +588,8 @@ below).
   an element bears its glyph just past its picture's top right, in the row's margin clear of a blade's point, as a gear
   tile bears it in its corner, 16 px in hand and 12 under it (22 and 16 at the larger step), and its row's words name
   the element. The rows change weapons as the fight's rules take them up, only at rest: one pressed, or put away, during
-  a swing, a guard, a draw or a reload waits with the hands until it ends. A swap trades the two rows over its 0.4 s,
+  a guard, a draw, a reload or a swing's wind-up waits with the hands until it ends, in a swing until its blow lands,
+  when the swap cuts it short ([[Combat]], "The swap"). A swap trades the two rows over its 0.4 s,
   and a swap pressed during one trades them again from the start; a reload fills a line under the count, a weapon drawn
   flashes for 0.3 s, and one put away dims and greys its picture and words over the row's own dark band. In a view too
   narrow for the vitals beside the compass, the weapons stand over the Arts, so the corner keeps clear of the view's
@@ -1363,7 +1364,8 @@ chosen by pure rules (`combat/worldCues.ts`):
   Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
-  (the ammo pickup, as the share of ammunition kept rises: [[Ranged Picks Off and Melee Kills, After Vermintide]]), a
+  (the ammo pickup, as a box the player's feet reached goes while the ammunition kept rises, so no perk, grant or
+  rejoin plays it: [[Ranged Picks Off and Melee Kills, After Vermintide]]), a
   foe turning alert, and the player standing again. A drink's heal plays the same sound as standing again, as the
   health comes: there is no drinking sound.
 

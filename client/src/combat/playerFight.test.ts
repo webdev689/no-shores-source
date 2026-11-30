@@ -161,7 +161,7 @@ test('the dress the room is told carries the element the weapon glows in, for ot
   assert.deepEqual(JSON.parse(walker.lookDress).glow, [2, 0]);
 });
 
-test('a weapon changed mid-swing is shown as the rules take it up, once the swing is over', () => {
+test("a weapon changed mid-swing is shown as the rules take it up, once the swing's blow has landed", () => {
   const { fighting, walker, shown, frame } = fightingPlayer();
   frame(controls());
   frame(controls(['swing'], ['swing']));
@@ -176,7 +176,7 @@ test('a weapon changed mid-swing is shown as the rules take it up, once the swin
     ruled.push(fighting.own?.action.kind === 'attack' ? 'sword' : 'after');
   }
   const swinging = ruled.lastIndexOf('sword');
-  assert.ok(swinging > 10 && swinging < 50, `the swing ran on (${swinging})`);
+  assert.ok(swinging > 10 && swinging < 50, `the swing ran to its blow (${swinging})`);
   assert.ok(
     shown.slice(0, swinging + 1).every((each) => each.right === 'sword_iron'),
     'the sword in hand while the rules swing it',

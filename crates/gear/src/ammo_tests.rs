@@ -102,7 +102,23 @@ fn ammo_crates_a_kept_character_holds_are_paid_for_in_aurem_once() {
     old["materials"]["crates"] = serde_json::json!(40);
     let broken = Character::from_json(&old.to_string()).expect("a broken count reads");
     assert_eq!(broken.materials.aurem, 100 + 5 * CRATE_REFUND, "five at most were held");
-    old["materials"]["aurem"] = serde_json::json!(AUREM_MOST);
+    old["materials"]["aurem"] = serde_json::json!(24_500);
     let rich = Character::from_json(&old.to_string()).expect("a full purse reads");
-    assert_eq!(rich.materials.aurem, AUREM_MOST, "within the most Aurem held");
+    assert_eq!(rich.materials.aurem, 24_500 + 5 * CRATE_REFUND, "paid whole by the old most of 25,000");
+    old["materials"]["aurem"] = serde_json::json!(AUREM_MOST);
+    let full = Character::from_json(&old.to_string()).expect("a full purse reads");
+    assert_eq!(full.materials.aurem, AUREM_MOST, "within the most Aurem held");
+}
+
+#[test]
+fn a_dives_haul_and_the_compendium_read_without_any_crate() {
+    let mut diving = crate::dive::dive_tests::diving();
+    diving.collected.insert("material:fruit".to_owned());
+    let mut old: serde_json::Value = serde_json::from_str(&diving.to_json()).expect("json");
+    old["passage"]["haul"]["materials"]["crates"] = serde_json::json!(0);
+    old["collected"] = serde_json::json!(["material:crates", "material:fruit"]);
+    let read = Character::from_json(&old.to_string()).expect("reads");
+    assert!(read.passage.as_ref().is_some_and(|dive| dive.haul.is_empty()), "an empty haul is empty");
+    assert!(!read.to_json().contains("crates"), "no crate is written back: {}", read.to_json());
+    assert!(read.collected.contains("material:fruit"), "the rest of the record kept");
 }

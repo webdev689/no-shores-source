@@ -322,6 +322,56 @@ test('an Ammo box at rest stepped onto at full ammunition is told once each time
   assert.deepEqual(walk(new DropsShown(), [full(onBox)], [crystal]), [false], 'an Ammo box alone');
 });
 
+test('an Ammo box is taken when one the feet reached is gone as the ammunition rises, and by nothing else', () => {
+  const box = drop({ kind: DROPPED.ammoBox, flying: 0 });
+  const [far, onBox] = [[0, -11, 0.5] as Point, [0.4, -8.2, 0.5] as Point];
+  const walk = (steps: readonly (readonly [Point, readonly GearDrop[], number | null])[]) => {
+    const shown = new DropsShown();
+    return steps.map(([feet, drops, share], step) => {
+      shown.frame(drops, step / 60, EYE);
+      return shown.boxTaken(drops, feet, share);
+    });
+  };
+  const taken = walk([
+    [far, [box], 0.5],
+    [onBox, [box], 0.5],
+    [far, [], 0.75],
+  ]);
+  assert.deepEqual(taken, [false, false, true], 'reached, then gone as the share rose, the feet already past it');
+  assert.deepEqual(
+    walk([
+      [far, [box], 0.5],
+      [far, [box], 0.75],
+    ]),
+    [false, false],
+    'a perk or a grant: no box gone',
+  );
+  assert.deepEqual(
+    walk([
+      [onBox, [box], 1],
+      [onBox, [], 1],
+    ]),
+    [false, false],
+    'a box lapsing at full ammunition',
+  );
+  assert.deepEqual(
+    walk([
+      [far, [box], 0.5],
+      [far, [], 1],
+    ]),
+    [false, false],
+    'one never reached: a rejoin, not a take',
+  );
+  assert.deepEqual(
+    walk([
+      [onBox, [box], null],
+      [onBox, [], 0.5],
+    ]),
+    [false, false],
+    'nor before the gear has come',
+  );
+});
+
 test('a line is brightest where it leaves the picture and none at its tip, a glint climbing it', () => {
   assert.ok(lineLight(0, 0) > lineLight(0.5, 0.25) && lineLight(1, 0) < 1e-5);
   const glint = (seconds: number) => lineLight(0.5, seconds);

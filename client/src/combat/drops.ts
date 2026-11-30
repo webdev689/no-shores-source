@@ -484,6 +484,9 @@ export class DropsShown {
   private readonly landedAt = new Map<string, number>();
   /** The Ammo boxes at rest the player stood on at the last `ammoFull`, their ammunition full. */
   private refused = new Set<string>();
+  /** The Ammo boxes lying that the feet have reached since each rested, and the share kept at the last `boxTaken`. */
+  private reached = new Set<string>();
+  private share: number | null = null;
   /** Whether the player asked for reduced motion: no ring, no motes, no pulse. */
   private readonly still: () => boolean;
 
@@ -579,5 +582,19 @@ export class DropsShown {
     const boxes = drops.filter((drop) => drop.kind === DROPPED.ammoBox && this.rested.has(keyOf(drop)) && under(drop));
     this.refused = new Set(full ? boxes.map(keyOf) : []);
     return [...this.refused].some((key) => !was.has(key));
+  }
+
+  /** Whether the player, feet at `feet` and ammunition kept `share`, has just taken an Ammo box: one their feet reached
+   *  (at any frame, as the page's feet run ahead of the room's) is gone as the share rose, so no perk, grant, rejoin or
+   *  box lapsing is taken for one. Asked after `frame`, which knows which drops rest. */
+  boxTaken(drops: readonly GearDrop[], feet: Point, share: number | null): boolean {
+    const lying = new Set(drops.map(keyOf));
+    const gone = [...this.reached].some((key) => !lying.has(key));
+    const rose = share !== null && this.share !== null && share > this.share;
+    const near = drops.filter((drop) => drop.kind === DROPPED.ammoBox && this.rested.has(keyOf(drop)));
+    const reach = near.filter((drop) => inReach(feet, drop.at)).map(keyOf);
+    this.reached = new Set([...[...this.reached].filter((key) => lying.has(key)), ...reach]);
+    this.share = share;
+    return gone && rose;
   }
 }

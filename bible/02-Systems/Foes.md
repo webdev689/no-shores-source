@@ -298,8 +298,8 @@ strikes ([[Public Events]]).
   stands), or, for a foe that guards or dodges, its poise four fifths full: it hands its turn on and walks out to a ring
   2 m farther, then holds it facing its target, for 2 s in all, at most once in 10 s.
 - **Shooters.** A shooter shoots its own weapon: a bow drawn 1.0 s, a crossbow 1.3 s, a pistolet 1.2 s, a thunderlock
-  1.5 s, aiming up for a bolt's or arrow's fall, 0.5 to 1.5 s between shots; its shots strike as a player's quick shot
-  does ([[Combat]], [[Ranged Weapons Aim and Fire]]). A foe's gun ball flies at 70 m/s (pistolet) or 110 m/s
+  1.5 s, aiming up for a bolt's or arrow's fall, 0.5 to 1.5 s between shots; its shots strike as a foe's do in
+  [[Combat]] ("Shots", [[Ranged Weapons Aim and Fire]]). A foe's gun ball flies at 70 m/s (pistolet) or 110 m/s
   (thunderlock), so it can be read and dodged, where a player's reaches its mark at once. A ranged turn gates a shot
   and a shot spends it; held 5 s unused it goes on, and a shot drawn with it goes too: the shooter lowers its weapon.
   Drawn, it looses in the beat between its allies' blows (above). A drawn shot strikes times the foe's might, as its
