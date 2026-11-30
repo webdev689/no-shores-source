@@ -87,9 +87,10 @@ weapon rack, lanterns, and stores by the stairs. `Cabin.Inside` marks
 where a player stands on coming down, and `Cabin.Exit` the foot of the stairs, where they go back up. The `ships`
 workflow builds, paints and publishes it as it does a ship: `export_cabin.py` writes its mesh in a ship's frame (her
 bow east, her starboard south, as the cabin's room stands it) and names it, its source and its two marks in the
-manifest's `cabin`; the game draws it by that mesh once the manifest names it, and from these numbers until then,
-its furnishings as the forged furniture pieces ([[Decorating]]). Leaving it stands the player on her deck at her
-companionway's doors, facing out (the deck's `cabin` spot, `deck_door.rs`).
+manifest's `cabin`; the game draws it by that mesh, a way in waiting for it ([[Decorating]]); the page's
+`dwellings.ts` keeps where its marks stand, tested against the manifest's, and where its built furniture stands,
+copied from `cabin_props.py`. Leaving it stands the player on her deck at her companionway's doors, facing out
+(the deck's `cabin` spot, `deck_door.rs`).
 
 Each ship's deck entry names where a player stands to open her cabin's doors (`cabin`, in the deck's walk frame), the
 doorstep a boarded deck's captain climbs up at too ([[Naval Combat]], "Its goals"): the

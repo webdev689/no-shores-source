@@ -66,7 +66,9 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   drawn as it will stand and walked through until kept. Confirm sends its difference from what the space holds as one
   batch, at most 64 changes: the host judges it whole, settles what it pays and gives back on the owner's character in
   the room (`gear::furniture`, never short and never past 25,000 Aurem), keeps it, and tells everyone there; any change
-  refused refuses the batch with nothing changed. Discard puts the draft back as the space stands.
+  refused refuses the batch with nothing changed. Discard puts the draft back as the space stands. Each time the host
+  says how the space stands (after a Confirm, another's change or a rejoin), the draft's own changes not yet kept
+  stand on it; a piece it moved that the space no longer holds is dropped.
 - **Furniture owned.** A character keeps furniture by its catalogue id, 99 of a piece at most. A piece owned is
   placed at no cost and goes back to its owner when taken down; a copy is bought. A find of furniture is one piece as
   fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`. No chest gives one yet: a
@@ -79,7 +81,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   account. Its owner enters it at its door; selling it, bare of furniture, pays 85% (10,200) back.
 - **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking her deck, the player
   opens their ship's cabin at her companionway's doors; it is the one built cabin, drawn from its own published mesh
-  once the ships' workflow has published it and from `build_cabin.py`'s and `cabin_props.py`'s numbers until then.
+  (the ships' workflow publishes it, [[Hulls]]); a way into the cabin waits for it, and a failed read is read again
+  at the next way in.
 - **Who comes in.** A home's or a cabin's room lets in its owner and, as its owner sets it, their company, their guild
   or anyone; a home no one owns lets anyone in to buy it. Inside, E by the door leaves: a home back before its door in
   Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
