@@ -2,7 +2,8 @@
 //! section and over ground a body walks, the figure arriving with the player keeping up; each race's way between its
 //! checkpoints inside its section, over ground a body walks and past no box, run within its clock with a tenth to
 //! spare at a run, and what it takes at a run and at a gallop (printed); each puzzle's points on ground the player
-//! reaches from its place; each defence's waves standing in full and coming at the ward; and each horde's at the
+//! walks to from its place, over no climb, inside its section, near its middle's height and, at a run, in from its
+//! mouth (each walk printed); each defence's waves standing in full and coming at the ward; and each horde's at the
 //! player.
 
 use super::*;
@@ -292,11 +293,12 @@ fn every_race_is_run_over_the_ground_with_a_tenth_of_its_clock_to_spare_and_met_
 }
 
 #[test]
-fn every_puzzles_points_stand_on_ground_the_player_reaches_from_its_place_and_are_used_in_order() {
+fn every_puzzles_points_stand_on_ground_the_player_walks_to_from_its_place_and_are_used_in_order() {
     for (key, goal) in steps_of(GoalKind::Puzzle) {
         let Goal::Puzzle(puzzle) = &goal.goal else { unreachable!("a puzzle") };
         let node = node_of(goal);
         let place = place_of(node, &puzzle.place);
+        let heading = node.headings.get(&puzzle.place).copied();
         let (mut room, player) = on_step(node, key, place.at);
         run_baked(&mut room, 2);
         let points = room.step_seen(player).points;
@@ -305,21 +307,28 @@ fn every_puzzles_points_stand_on_ground_the_player_reaches_from_its_place_and_ar
         let mesh = room.mesh_by(ground);
         let middle = crate::quests::held_near(mesh, &room.floor, place.at, place.radius).expect("its place's ground");
         for (at, point) in points.chunks(3).enumerate() {
+            let (name, def) = (&puzzle.points[at].name, &puzzle.points[at]);
             let floor = room.floor.height_at(point[0], point[1]);
             let near = mesh.nearest_point([point[0], point[1], floor]).expect("on the mesh");
-            assert!(apart([near[0], near[1]], [point[0], point[1]]) < 0.5, "{}: point {at} on its ground", goal.text);
-            let path = mesh.find_path(middle, near);
-            assert!(path.is_some(), "{}: point {at} reached from its place", goal.text);
-            let meant = ahead(place.at, puzzle.points[at].bearing.to_radians(), puzzle.points[at].at);
-            let walked: f64 = path
-                .unwrap_or_default()
-                .windows(2)
-                .map(|leg| apart([leg[0][0], leg[0][1]], [leg[1][0], leg[1][1]]))
-                .sum();
+            assert!(apart([near[0], near[1]], [point[0], point[1]]) < 0.5, "{}: {name} on its ground", goal.text);
+            let walked = mesh.walk_length(middle, near);
+            assert!(walked.is_some(), "{}: {name} walked to from its place, over no climb", goal.text);
+            assert!(reach::inside(&node.ring, near[0], near[1]), "{}: {name} inside the section", goal.text);
+            let rise = near[2] - middle[2];
+            assert!(rise.abs() <= crate::quests::POINT_RISE, "{}: {name} {rise:.1} m over its place", goal.text);
+            let meant = ahead(place.at, heading.unwrap_or_default() + def.bearing.to_radians(), def.at);
             let nudged = apart(meant, [point[0], point[1]]);
+            // A run's point stands in from its mouth, never out in front of it or in the rock either side.
+            let (east, south) = (point[0] - place.at[0], point[1] - place.at[1]);
+            let inward = heading.map(|way| east * libm::sin(way) - south * libm::cos(way));
+            assert!(inward.is_none_or(|inward| inward > 0.0), "{}: {name} in from the mouth: {inward:?}", goal.text);
+            // A run's points are authored to stand in it where meant, so none is moved off into the next court.
+            assert!(heading.is_none() || nudged < 1.0, "{}: {name} {nudged:.1} m from where meant", goal.text);
             eprintln!(
-                "{}: {} {nudged:.1} m from where meant, {walked:.0} m walk from its place",
-                goal.text, puzzle.points[at].name
+                "{}: {name} {nudged:.1} m from where meant, {:.0} m walk from its place, {rise:.1} m up{}",
+                goal.text,
+                walked.unwrap_or_default(),
+                inward.map_or(String::new(), |inward| format!(", {inward:.1} m in from the mouth")),
             );
         }
         let order = puzzle.order.clone().unwrap_or_else(|| (0..puzzle.points.len()).collect());

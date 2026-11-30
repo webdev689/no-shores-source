@@ -124,13 +124,14 @@ impl core::fmt::Debug for Scratch {
 /// A* over the polys and links from `start` to `goal`, measured centre to centre, a link's cost added to the way to
 /// its start; the heuristic is the straight line to the goal's centre from a poly's centre or a link's end, which
 /// never overestimates. A blocked poly cannot be entered unless it is the goal or its obstacle is waived; leaving the
-/// start is always allowed. Answers the corridor of nodes, start to goal; none at once when no walk joins the two.
+/// start is always allowed. Without `links`, no link is taken: a walk over the polys' own steps alone. Answers the
+/// corridor of nodes, start to goal; none at once when no walk joins the two.
 pub(crate) fn corridor(
     mesh: &Mesh,
     obstacles: &Obstacles,
     search: &mut Search,
     (start, goal): (usize, usize),
-    waive: Waive,
+    (waive, links): (Waive, bool),
 ) -> Option<Vec<usize>> {
     if mesh.islands[start] != mesh.islands[goal] {
         return None;
@@ -163,7 +164,8 @@ pub(crate) fn corridor(
             let edges = mesh.polys[current].neighbours.iter().zip(&mesh.steps[current]);
             ways.extend(edges.filter_map(|(next, step)| Some((*next.as_ref()?, *step))));
             let centre = mesh.centres[current];
-            ways.extend(mesh.exits[current].iter().map(|&at| {
+            let exits = if links { mesh.exits[current].as_slice() } else { &[] };
+            ways.extend(exits.iter().map(|&at| {
                 let laid = &mesh.links[at];
                 (mesh.polys.len() + at, libm::hypot(laid.from.0 - centre.0, laid.from.1 - centre.1) + laid.cost)
             }));
