@@ -271,22 +271,22 @@
               "place": "The Tithe Barns",
               "points": [
                 {
-                  "name": "The gatehouse",
+                  "name": "The gate",
                   "bearing": 0,
                   "at": 6
                 },
                 {
-                  "name": "The guardroom",
+                  "name": "The guards' bench",
                   "bearing": 14,
                   "at": 12
                 },
                 {
-                  "name": "The tally room",
+                  "name": "The tally board",
                   "bearing": 352,
                   "at": 17
                 },
                 {
-                  "name": "The tithe store",
+                  "name": "The tithe sacks",
                   "bearing": 0,
                   "at": 21
                 }

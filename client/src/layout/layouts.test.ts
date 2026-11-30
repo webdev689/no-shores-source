@@ -162,6 +162,27 @@ test("a run's way in reads from its mouth along its line's first leg, as the bak
   assert.deepEqual(Object.keys(headings), ['The Tithe Barns', 'The Beacon Stair'], "an area's name is the area's");
   assert.ok(Math.abs((headings['The Tithe Barns'] ?? 0) - Math.PI / 2) < 1e-12, 'east, along its first leg');
   assert.ok(Math.abs(headings['The Beacon Stair'] ?? 1) < 1e-12, 'north, toward its door with no line');
+  const drawn: Parameters<typeof laidNodes>[0][number] = {
+    id: 'saltgrass-downs',
+    ring: [],
+    spawns: [],
+    centre: [0, 0],
+  };
+  const [laidNode] = laidNodes(
+    [drawn],
+    [
+      {
+        ...laid,
+        ring: [
+          [0, 0],
+          [1, 0],
+          [0, 1],
+        ],
+        spawns: [[0, 0]],
+      },
+    ],
+  );
+  assert.deepEqual(laidNode?.headings, headings, 'the laid node carries them to its room');
 });
 
 test('a run whose name an area has already is left to the area, as the bake leaves it', () => {

@@ -299,6 +299,9 @@ fn every_puzzles_points_stand_on_ground_the_player_walks_to_from_its_place_and_a
         let node = node_of(goal);
         let place = place_of(node, &puzzle.place);
         let heading = node.headings.get(&puzzle.place).copied();
+        // The bake writes a run's way in, which its points are read from, and an area's none.
+        let run = node.doors.iter().any(|door| door.name == puzzle.place);
+        assert_eq!(heading.is_some(), run, "{}: a way in written for a run alone", goal.text);
         let (mut room, player) = on_step(node, key, place.at);
         run_baked(&mut room, 2);
         let points = room.step_seen(player).points;
