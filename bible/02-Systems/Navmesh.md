@@ -27,6 +27,7 @@ code:
   - crates/navmesh/src/links.rs#Linking
   - crates/navmesh/src/lib.rs#crossing
   - crates/navmesh/src/lib.rs#path_length
+  - crates/navmesh/src/lib.rs#walk_length
   - crates/room/src/foes.rs#MeshSpots
   - crates/room/src/foes.rs#MeshRoutes
   - crates/room/src/routes.rs#think_foes
@@ -143,7 +144,10 @@ ground sampled under that edge, halfway between the storeys; the bake's own look
 nearest the level of the waypoint before it, so a path that runs under a bridge and climbs onto it ends on its deck; a
 link's start and end stand in it, one after the other. There is no path when an end is off the mesh or nothing joins
 them. The bake numbers the islands of polys a walk or a link joins, so a goal on another island has no path without a
-search. A path's length, as a foe weighs a walk, counts each link at its cost rather than its leg across. The search
+search. A path's length, as a foe weighs a walk, counts each link at its cost rather than its leg across. A walk's
+length (`walk_length`) is the same search taking no link at all, only the polys' own steps: no climb, vault, mantle or
+drop, so ground up a bank, on a roof or atop a wall has none; a quest's search point stands only where it has one
+([[Quests]]). The search
 keeps its buffers from one path to the next, so a path costs the polys it visits, not the whole mesh.
 
 **Obstacles** are circles that can be laid over the mesh, such as a big foe's body; no room lays any yet, so they are

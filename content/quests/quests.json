@@ -271,24 +271,24 @@
               "place": "The Tithe Barns",
               "points": [
                 {
-                  "name": "The hay barn",
-                  "bearing": 65,
+                  "name": "The gatehouse",
+                  "bearing": 0,
+                  "at": 6
+                },
+                {
+                  "name": "The guardroom",
+                  "bearing": 14,
                   "at": 12
                 },
                 {
-                  "name": "The long barn",
-                  "bearing": 125,
-                  "at": 13
+                  "name": "The tally room",
+                  "bearing": 352,
+                  "at": 17
                 },
                 {
-                  "name": "The cart shed",
-                  "bearing": 185,
-                  "at": 11
-                },
-                {
-                  "name": "The threshing floor",
-                  "bearing": 240,
-                  "at": 13
+                  "name": "The tithe store",
+                  "bearing": 0,
+                  "at": 21
                 }
               ],
               "text": "Search the Tithe Barns"

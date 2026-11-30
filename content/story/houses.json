@@ -72,7 +72,7 @@
       { "who": "stormcaller", "say": "Empty racks, and Pell's knife in the floor. He'd never leave that behind." }
     ],
     "stormCamp": [
-      { "who": "stormcaller", "say": "Their tracks go down to the barns. Search them. Gather Brineglass too." }
+      { "who": "stormcaller", "say": "Their tracks lead into the Tithe Barns. Search the keep. Gather Brineglass too." }
     ],
     "stormGlass": [
       { "who": "stormcaller", "say": "That's ours. Feel it hum? Now climb, as high as you can." }

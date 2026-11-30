@@ -20,6 +20,9 @@ code:
   - crates/room/src/quests.rs#set_places
   - crates/room/src/quests.rs#ground_of
   - crates/room/src/quests.rs#held_near
+  - crates/room/src/quests.rs#walked_near
+  - crates/room/src/quests.rs#set_headings
+  - crates/bake/src/sites.rs#headings_of
   - crates/gear/src/quest_goals.rs#GoalDef
   - crates/gear/src/quest_lessons.rs#RideAct
   - crates/gear/src/quest_lessons.rs#SailAct
@@ -94,7 +97,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `escort` | A figure met at a place riding a horse at a gallop to another while the player rides with it; it waits while they lag, while they are off their horse and while an ambush stands | `node`, `from`, `to` (places), `who` (a speaker of the cast), `horse` (the coat its horse wears), `near` (metres; 30 on both roads), `ambush` (`[type, rank]`s stood halfway), `shout` (its bark as they come), `greet` (said as its figure first rides), `mount` (said as it waits for the player to get on their horse) |
 | `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
 | `defend` | A ward standing at a place through its waves of foes, one after another, each brought by a Grey Tithe airship under the open sky ([[Foe Arrivals as Claude Builds Them]]; [[Enemies]], "Arrivals"); if it falls, the waves leave and it is tried again after a wait. With `horde`, no ward: the waves come at the player (below, "A house's horde") | `node`, `place`, `ward` (its name) or `who`, or `horde: true` and neither, `waves` (lists of `[type, rank]`; a horde's 8 foes at most a wave), `lost` (its line, a horde's said as the player falls) |
-| `puzzle` | Points round a place used in the right order, or in any order when it gives none (a point lit already does nothing); a wrong one puts them all out and stops uses for 2 s, then 4, then 8 (ask 66 answers 103 meanwhile) | `node`, `place`, `points` (each a `name`, a `bearing` in degrees from north and `at` metres out), `order` (any order when left out), `wrong` (its line) |
+| `puzzle` | Points round a place used in the right order, or in any order when it gives none (a point lit already does nothing); a wrong one puts them all out and stops uses for 2 s, then 4, then 8 (ask 66 answers 103 meanwhile) | `node`, `place`, `points` (each a `name`, a `bearing` in degrees from north, or at a run from the way straight in at its mouth, and `at` metres out), `order` (any order when left out), `wrong` (its line) |
 | `unseen` | Standing within `within` m of a place's middle with no foe turned alert on the player; seen, it waits until no foe has been on them for 10 s. Its watch stands idle on a ring `within` m round the middle as the step begins, each facing outward; only a foe within 60 m of the middle counts as seeing | `node`, `place`, `seen` (its line), `spawn` (`[type, rank]`s), `within` (metres, 8 when left out, at most 35) |
 | `buy` | A smith's ware bought, of the day's or the starter stock: the character keeps each slot a smith has sold it a piece for (`bought`), so one bought before its task counts as the task begins; a piece looted or given never does; the slots are let go once a task with a buy goal is met, so a later one counts only its own purchases | `slot`: `melee`, `ranged`, `head`, `torso`, `arms` or `legs` |
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
@@ -444,9 +447,15 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   layout's paths between its places (each path's points within 6 m join it to another), straight where none comes
   within a place's reach, on the ground's height, and is no fighter. An ambush stands 6 m round it, on a mesh baked
   there. A ward has 700 health (a player's is 100), stands where it is put and fights no one, and only its player is
-  sent it. Waves stand 25 to 30 m out. A puzzle's point is moved onto the nearest ground a walk reaches from its place's
-  middle, as far out as the point stands from it (6 m at least), or, where the middle is off the mesh, onto the mesh
-  within 6 m ([[What a Body Meets Keeps to What Is Drawn]]). A failed defence waits 10 s, then 20, then 40 (its foes
+  sent it. Waves stand 25 to 30 m out. A puzzle's point stands at its bearing and distance from its place's middle: at
+  an area, its bearing from north; at a run (a keep, a mine, ...), whose middle is its mouth at the foot of the rock,
+  its bearing from the way straight in (0 straight in, the bake's `headings` in the node's file), so its points stand in
+  the run, not in the rock. It stands only on ground the player walks to from the middle's ground by a walk alone (no
+  climb, vault, mantle or drop: `walk_length` in [[Navmesh]]), inside the node's section, and within 3 m of the middle's
+  ground's height, so never on a roof, a wall's top or up a bank. A point that cannot stand where it is meant moves to
+  the nearest ground that can, out to its place's reach; failing that, onto the nearest ground any path reaches from
+  the middle, as far out as the point stands (6 m at least), or, where the middle is off the mesh, onto the mesh within
+  6 m ([[What a Body Meets Keeps to What Is Drawn]]). A failed defence waits 10 s, then 20, then 40 (its foes
   after the first failure in a task drop nothing, and so do those of a wave or an escort's ambush (its one wave) the
   character stood before in the task, kept with their road, so a rejoin or a return pays no wave twice:
   [[The Audit's Leftovers Are Fixed as Claude Suggested]]); a tail noticed waits 10 s and walks back, whichever is
