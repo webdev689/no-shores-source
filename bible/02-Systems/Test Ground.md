@@ -81,7 +81,7 @@ Click the view to play; Escape frees the mouse. The body moves by the [[Movement
 | Left click, held | Guard; pressed just as a blow lands, parry. With a bow, a crossbow or a gun drawn: fire, a quick shot at the locked foe, or the aimed shot onto the crosshair; holding fires again as it reloads |
 | `V` or Mouse5 | Dodge the way you move, or straight back |
 | `R`, `Q`, `G` | Cast the worn Art's Anima, first Tenet and second Tenet, each once ready ([[Arts]]). Shadow's Dusk Daggers aims while `Q` is held, a ring on the ground at the crosshair, and casts as it is let go |
-| `,` | Mount or dismount, with a horse worn in the Mount slot ([[Gear]]); the Test Ground gives none: 6 m/s, galloping at 12 with `Shift` |
+| `,` | Whistle for a horse worn in the Mount slot ([[Gear]]), or get down; the Test Ground gives none: 6 m/s, galloping at 12 with `Shift` |
 | Wheel, Mouse4 | Pull back into third person and further, or come back into first person; Mouse4 switches straight |
 
 Third person starts 2 m behind the head and 0.5 m up, and each wheel notch moves it 0.2 m, up to 10 m. Nearer than
@@ -295,7 +295,7 @@ Vestiges, those lying for them on the ground, and the vault; and the answer to t
 - **Resource nodes** stand west of the start, each with its resource's mark over it as the course's marker (the
   game's nodes wear none), two of Saltmere's Brineglass and one of Cairnwatch's Cairn Iron; within 2.5 m one is
   gathered two seconds after its panel's press, the player standing still, and its mark goes once it is spent.
-- **Drops** a kill leaves (a Vestige, an Ammo box, an Ammo crate) are thrown out of the foe and hover, a Vestige as its
+- **Drops** a kill leaves (a Vestige, an Ammo box) are thrown out of the foe and hover, a Vestige as its
   crystal, under their lines, as in the game ([[Gear]], "Drops"), and are taken by walking over them. The stall
   wears a Vestige's crystal for its mark.
 - **The hands** hold what the gear wears: the room takes no other arms. So the player's own hands in the dress
@@ -305,9 +305,8 @@ Vestiges, those lying for them on the ground, and the vault; and the answer to t
   the rooms"); beside a shield, a second weapon or a greatsword's grip, the loadout's own left is held.
 - **Hand out**, to try the loop without playing it through: a Vestige of Magic or finer for any slot and level
   (no Normal one: the room would hand it out as its item ([[Gear]], "Commons drop as themselves")), a lesser
-  item of any kind, rarity and level, any named item, 50 of every material, and XP; and ammunition full or none, five
-  Ammo crates, and one used. The panel shows the shots left and the crates carried; with no Ranged weapon worn, the
-  share of a full load kept for one.
+  item of any kind, rarity and level, any named item, 50 of every material, and XP; and ammunition full or none. The
+  panel shows the shots left; with no Ranged weapon worn, the share of a full load kept for one.
 
 The room in the page runs one tick as the page opens, so the gear is there before the player first plays.
 
@@ -394,8 +393,9 @@ though the rules keep the fighter facing its foe ([[A Locked-On Dodge Rolls the 
 The panel lists the figures. The player is first; the others stand where they are placed, each playing a chosen move
 in a loop. For the chosen figure it sets:
 
-- **Body and race:** Human with a skin tone from light to deep, Felid or Anole ([[Three Races]]).
-- **Hair:** a style and its colour.
+- **Body and race:** Human, Felid or Anole ([[Three Races]]), with a tone from light to deep: a Human's skin tone, a
+  Felid's or an Anole's shade of its own.
+- **Hair:** a style and its colour: the forge's colours for the body and race, and the five the page makes.
 - **Armour:** a set for each piece, or one set for all.
 - **Clothes:** worn in the order they are ticked, each in one of Daggerfall's dyes.
 - **Hands:** what is in each hand, and whether it is drawn. The left can carry a torch, or a lantern, which only the

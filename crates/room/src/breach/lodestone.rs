@@ -100,15 +100,16 @@ impl Room {
             Lodestone { stone: super::lodestone::Stone::Plinth(at), needed, home: at, ..Lodestone::default() };
     }
 
-    /// A player takes the Lodestone up, living and within reach of where it stands.
+    /// A player takes the Lodestone up, living and within reach of where it stands, on its level with nothing solid
+    /// between.
     pub(crate) fn take_lodestone(&mut self, id: PlayerId) -> bool {
         let Some(found) = self.players.get(&id).filter(|found| found.living()) else { return false };
         let body = found.fighter.body;
-        let Some(breach) = self.breach.as_mut() else { return false };
-        let Some(at) = breach.lodestone.lying_at() else { return false };
-        if apart([body.x, body.y], [at[0], at[1]]) > TAKE_REACH_M || (body.z - at[2]).abs() > 2.0 {
+        let Some(at) = self.breach.as_ref().and_then(|breach| breach.lodestone.lying_at()) else { return false };
+        if apart([body.x, body.y], [at[0], at[1]]) > TAKE_REACH_M || !self.within_reach(&body, at) {
             return false;
         }
+        let Some(breach) = self.breach.as_mut() else { return false };
         breach.lodestone.stone = Stone::Borne(id);
         self.tell(EventKind::LodestoneTaken, None, id, id, 0.0);
         true

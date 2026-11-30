@@ -238,7 +238,7 @@ fn a_vestige_left_lying_goes_to_the_mail_after_two_minutes() {
 #[test]
 fn asks_are_answered_where_the_player_stands() {
     let mut room = room();
-    room.furnish(Some([20.0, 0.0]), vec![ResourceNode { x: 0.0, y: 10.0, resource: 0 }]);
+    room.furnish(Some([20.0, 0.0]), vec![ResourceNode { x: 0.0, y: 10.0, z: 0.0, resource: 0 }]);
     let player = room.join().expect("a room with space");
     let vestige = Vestige::new(500, Rarity::Magic, Slot::Legs, 3);
     let character = &mut room.players.get_mut(&player).expect("in").character;
@@ -427,7 +427,7 @@ fn a_blow_that_cannot_harm_its_foe_shares_nothing_of_its_kill() {
 #[test]
 fn a_node_whose_resource_is_full_is_left_standing() {
     let mut room = room();
-    room.furnish(None, vec![ResourceNode { x: 0.0, y: 1.0, resource: 0 }]);
+    room.furnish(None, vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 0 }]);
     let player = room.join().expect("a room with space");
     let most = gear::character::STOCK_MOST;
     room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
@@ -623,7 +623,7 @@ fn the_vendors_day_turns_at_nine_utc_and_every_player_is_sent_the_new_wares() {
     room.set_minute(29_919_420);
     assert_eq!(room.day(), 20_778);
     assert!(room.player(player).expect("in").gear_changed, "the new day's wares go out");
-    let here = room.here(player, &gear::Ask::UseCrate);
+    let here = room.here(player, &gear::Ask::FinishPrologue);
     assert_eq!((here.day, here.week), (20_778, 2_968));
 }
 
@@ -750,8 +750,9 @@ fn a_page_saying_its_player_is_mounted_rides_only_with_a_horse_and_never_on_a_bo
     let mut room = room();
     let player = room.join().expect("a room with space");
     assert!(!ask_mounted(&mut room, player, 1), "a new rider has no horse, so stays on foot");
-    horsed(&mut room, player);
-    assert!(ask_mounted(&mut room, player, 2), "with a horse worn in the Mount slot, mounted");
+    let rider = room.join().expect("a room with space");
+    horsed(&mut room, rider);
+    assert!(ask_mounted(&mut room, rider, 1), "with a horse worn in the Mount slot, one who came riding rides");
     let mut deck = Room::deck(&crate::deck::test_deck(), 1, ::foes::Rank::Minor, 1);
     let boarder = deck.join().expect("a deck with space");
     assert!(!ask_mounted(&mut deck, boarder, 1), "no horse comes aboard");
@@ -787,10 +788,11 @@ fn a_player_on_foot_shows_others_no_horse_whatever_the_page_sends() {
     let shown = &room.player(player).expect("in").shown;
     assert_eq!((shown.anim.as_str(), shown.facing), ("idle", 0.5), "no horse worn: the body stands");
     horsed(&mut room, player);
+    crate::horses_tests::beside(&mut room, player);
     let mut riding = asking(2, &room, CombatInput::default());
     riding.intent.controls.mounted = true;
     riding.shown = crate::players::Shown { anim: "horsegallop".to_owned(), frame: 2, facing: 0.5 };
     room.input(player, riding).unwrap();
     room.tick();
-    assert_eq!(room.player(player).expect("in").shown.anim, "horsegallop", "with one, the horse shows");
+    assert_eq!(room.player(player).expect("in").shown.anim, "horsegallop", "with one at hand, the horse shows");
 }

@@ -184,25 +184,7 @@ test('the port’s snapshot names its counters and moorings; the Playlist’s ba
   assert.equal(banner['Today'], 'Burn (Shadow)');
   assert.equal(banner["Week's Elite"], 'krakens-grotto, level 26');
   assert.equal(banner["Week's Abyss"], 'The Coral Halls, level 30');
-  assert.deepEqual(
-    panel.playlist?.crests.map((crest) => crest.kind),
-    ['elite', 'abyss', 'week-elite', 'week-abyss'],
-  );
   assert.equal(panel.playlist?.act.does, 'playlist');
-});
-
-test('the Playlist’s crests are shut on its tile as on the screen it opens: each playlist and week by its gate', () => {
-  const gates = { ...OPEN, playlists: [null, 'Opens at level 24'], weekAbyss: 'Opens at level 24' };
-  const panel = islandPanelOf(ISLAND, true, { ...FACTS, gates });
-  assert.deepEqual(
-    panel.playlist?.crests.map((crest) => [crest.kind, crest.shut]),
-    [
-      ['elite', false],
-      ['abyss', true],
-      ['week-elite', false],
-      ['week-abyss', true],
-    ],
-  );
 });
 
 test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources, foes and the harder seas', () => {
@@ -305,7 +287,7 @@ test('every tile is the same size, and a click on one does what it does, the Pla
   assert.ok(byId(node, 'island:back'));
 });
 
-test('each scene is painted at the box it is drawn in, a texel two pixels across, its crests over its own lines', () => {
+test('each scene is painted at the box it is drawn in, a texel two pixels across', () => {
   const { ui } = clicked('island:island');
   const scenes = ui.laid.filter((each) => each.node.picture?.key.startsWith('island scene') === true);
   assert.equal(scenes.length, 8, 'the island’s own and its seven places, three of them its dungeons of the day');
@@ -433,32 +415,19 @@ function within(laid: Laid, id: string): boolean {
   return false;
 }
 
-test("the Playlist's crests stand clear of the glyphs at its tile's head, at every size a tile is laid", () => {
-  for (const [width, height] of [
-    [1280, 720],
-    [1600, 900],
-    [1920, 1080],
-    [1024, 640],
-  ] as const) {
-    const panel = panelOf(FACTS);
-    const { ui, step } = fakeInterface(width, height);
-    const acts = { choose: () => undefined, act: () => undefined, back: () => undefined };
-    step(() => islandPanelNode(ui, panel, null, null, acts));
-    const playlist = ui.laid.find((each) => each.node.id?.endsWith('-playlist') && each.node.id.startsWith('island:'));
-    assert.ok(playlist, 'a Playlist tile');
-    const inTile = ui.laid.filter((each) => within(each, playlist.node.id ?? ''));
-    const crests = inTile.filter((each) => each.node.picture?.key.startsWith('island crest'));
-    const glyphs = inTile.filter((each) => each.node.picture?.key.startsWith('journal icon'));
-    assert.equal(crests.length, 4, `${width} by ${height}: four crests`);
-    assert.ok(glyphs.length > 0);
-    const meet = (one: Laid, other: Laid) =>
-      one.box.x < other.box.x + other.box.width &&
-      other.box.x < one.box.x + one.box.width &&
-      one.box.y < other.box.y + other.box.height &&
-      other.box.y < one.box.y + one.box.height;
-    for (const crest of crests)
-      assert.ok(!glyphs.some((glyph) => meet(crest, glyph)), `${width} by ${height}: ${crest.node.picture?.key}`);
+test("each place's tile is its kind's emblem on its tier's ground, the island's own its chart", () => {
+  const { ui } = clicked('island:island', DEPTHS[0] ?? null, { ...FACTS, gates: OPEN });
+  const sceneOf = (id: string) => ui.laid.find((each) => each.node.id === `island:${id}`)?.node.picture?.key ?? '';
+  const emblems = { social: 'port', playlist: 'playlist', patrol: 'patrol', dungeon: 'elite', depths: 'dungeon' };
+  const entries = entriesOf(panelOf({ ...FACTS, gates: OPEN }));
+  assert.deepEqual([...new Set(entries.map((entry) => entry.kind))].sort(), Object.keys(emblems).sort());
+  for (const entry of entries) {
+    const tier = entry.tier ?? (entry.abyss === true ? 2 : entry.kind === 'dungeon' ? 1 : '-');
+    const emblem = emblems[entry.kind as keyof typeof emblems];
+    assert.ok(sceneOf(entry.id).startsWith(`island scene emblem ${emblem} ${tier} ${entry.id} `), entry.id);
   }
+  assert.match(sceneOf('island'), /^island scene island /, 'the island charted');
+  assert.ok(!ui.laid.some((each) => each.node.picture?.key.startsWith('island crest')), 'no crest over any tile');
 });
 
 test('each tile stands in a carved frame, in its tier’s tone where it is met at one, lit brighter', () => {
@@ -699,9 +668,9 @@ test('tiles step their size four pixels at a time: each texel of a scene two pix
     const { ui, step } = fakeInterface(width, 720 + (width - 1280));
     step(() => islandPanelNode(ui, panel, null, null, acts));
     for (const { node } of ui.laid)
-      if (node.picture?.key.startsWith('island scene patrol') === true) keys.add(node.picture.key);
+      if (node.picture?.key.startsWith('island scene emblem patrol') === true) keys.add(node.picture.key);
   }
-  assert.ok(keys.size <= 10, `${keys.size} paintings over 64 pixels of a resize`);
+  assert.ok(keys.size > 0 && keys.size <= 10, `${keys.size} paintings over 64 pixels of a resize`);
 });
 
 test('each tile’s scene, the island’s own among them, is drawn 90% opaque, so the island shows through a little', () => {

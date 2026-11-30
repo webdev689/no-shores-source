@@ -13,6 +13,7 @@ code:
   - crates/room-wasm/src/isle_door.rs#plan_json
   - server/roomNames.ts#isleRoom
   - client/src/game/isleLaw.ts#detour
+  - client/src/game/isleLaw.ts#isleMarks
   - client/src/game/isles.ts#Isles
   - client/src/game/isleVisit.ts#ashoreOn
   - content/islands/kits.json
@@ -158,8 +159,11 @@ The sea room holds its islands (`sea_islands.rs`):
   room may have taken the character from it. Ashore, their ship is drawn anchored where it lies ([[Game]], "On foot").
   The leave held ([[Interface]], "The leave held") takes them back aboard, where the ship lies, and it sails out to the
   island's offing ([[Game]], "Landings").
-- On foot E scavenges a wreck within 3 m not spent for them ("Scavenge the wreck") and tries the door ("Enter the
-  caverns").
+- On foot E scavenges a wreck within 3 m not spent for them and reached ([[Gear]], "What a player reaches"; its hull
+  over its heap never hides it) ("Scavenge the wreck") and tries the door ("Enter the caverns"). The glass stands 5.7 m
+  over each wreck not spent for them, over its tallest hull, and over the door the door a patrol's dungeon entrance
+  wears, over its module's top (`isleMarks`;
+  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]); a node's glass stands as a patrol's.
 
 ## Limits
 

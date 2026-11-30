@@ -64,6 +64,9 @@ pub struct Snapshot<'snapshot> {
     pub passage: Option<room::PassageSeen>,
     /// A boss's ring standing round its fight (`Room::boss_ring_seen`): its middle and radius; none while it is down.
     pub boss_ring: Option<[f64; 3]>,
+    /// Every player's horse standing or galloping (`Room::horses_seen`), all of them as any changes; left out when
+    /// there are none, or when they stand as the base's.
+    pub horses: &'snapshot [room::horses::HorseSeen],
 }
 
 /// How many numbers a foe crosses as, packed: its glance, then its role, type, rank, faction, phase, alertness and
@@ -244,6 +247,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         .collect();
     let ships = (!ships.is_empty()).then(|| builder.create_vector(&ships));
     let taken = (!snapshot.taken.is_empty()).then(|| builder.create_vector(snapshot.taken));
+    let horses = (!snapshot.horses.is_empty()).then(|| horses_vector(&mut builder, snapshot.horses));
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -270,9 +274,26 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         taken,
         passage,
         boss_ring,
+        horses,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
+}
+
+/// Every horse standing or galloping, as the snapshot carries them.
+fn horses_vector<'built>(
+    builder: &mut flatbuffers::FlatBufferBuilder<'built>,
+    horses: &[room::horses::HorseSeen],
+) -> flatbuffers::WIPOffset<flatbuffers::Vector<'built, flatbuffers::ForwardsUOffset<messages::Horse<'built>>>> {
+    let each: Vec<_> = (horses.iter())
+        .map(|horse| {
+            let [x, y, z] = horse.at;
+            let (player, facing, galloping, called) = (horse.player, horse.facing, horse.galloping, horse.called);
+            let args = messages::HorseArgs { player, x, y, z, facing, galloping, called };
+            messages::Horse::create(builder, &args)
+        })
+        .collect();
+    builder.create_vector(&each)
 }
 
 /// What brings a foe, as the wire numbers it (`arrivalMessages.ts` BRINGER): its numbers kept here, in a file the

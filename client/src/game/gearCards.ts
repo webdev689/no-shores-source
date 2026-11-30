@@ -31,13 +31,11 @@ import type { ShipGlyph } from './shipGlyphs.ts';
 import { earnedFrom } from '../player/sourceLooks.ts';
 import { type StatSheet, givenTraits, intrinsicIdOf, sheetOf, statsOf } from './itemStats.ts';
 
-/** How many items a slot carries beside the one worn, how many Vestiges are carried, how many of each the vault
- *  keeps, and how many Ammo crates are carried (the gear crate's `CARRIED_MOST`, `VESTIGES_MOST`, `VAULT_MOST` and
- *  `CRATES_MOST`). */
+/** How many items a slot carries beside the one worn, how many Vestiges are carried, and how many of each the vault
+ *  keeps (the gear crate's `CARRIED_MOST`, `VESTIGES_MOST` and `VAULT_MOST`). */
 export const CARRIED_MOST = 9;
 export const VESTIGES_MOST = 10;
 export const VAULT_MOST = 20;
-export const CRATES_MOST = 5;
 
 /** An item's card, as Enhanced Plus's hover card shows it. */
 export interface Card {
@@ -199,7 +197,6 @@ export type Glyph =
   | 'resource'
   | 'vestige'
   | 'ammo-box'
-  | 'ammo-crate'
   | 'xp'
   | 'empty'
   | 'horse'
@@ -285,17 +282,6 @@ export function inventoryPageOf(state: GearState): InventoryPage {
         ? { label: 'Use', ask: { kind: ASKS.feed }, role: 'button', held: true, burst: 'pulse' }
         : null,
   });
-  const crates = state.crates ?? 0;
-  const [full, unarmed] = [(state.ammoShare ?? 1) >= 1, state.ammoMost === 0];
-  const why = unarmed ? ' Wear a Ranged weapon first.' : full ? ' Yours is full.' : '';
-  const crate = cell('ammo-crate', 'ammo-crate', 'Ammo crate', {
-    count: crates,
-    words: `It fills your Ranged weapon's ammunition at once. You carry five at most.${why}`,
-    press:
-      crates > 0 && !full && !unarmed
-        ? { label: 'Use', ask: { kind: ASKS.useCrate }, role: 'button', held: true, burst: 'pulse' }
-        : null,
-  });
   const materials = Array.from({ length: RESOURCE_COUNT }, (unused, index) =>
     cell(`resource-${index}`, 'resource', resourceName(index), {
       count: state.resources[index] ?? 0,
@@ -321,7 +307,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     currencies,
     vestiges: { held: carried.length, most: VESTIGES_MOST, cells: [...carried, ...empties] },
     tabs: [
-      { id: 'consumables', name: 'Consumables', cells: [fruit, crate].filter(held) },
+      { id: 'consumables', name: 'Consumables', cells: [fruit].filter(held) },
       { id: 'materials', name: 'Materials', cells: [...stocks, ...materials, ...shipMaterials].filter(held) },
     ],
   };

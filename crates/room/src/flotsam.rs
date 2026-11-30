@@ -67,13 +67,12 @@ pub struct Floating {
     pub wind: [f64; 2],
 }
 
-/// What a piece held once gathered: a Vestige, an Ammo box and an Ammo crate, each if it held one and there was room
-/// (a Vestige without room goes to the mail), and the ship's salvage taken (`gear::ship::found`).
+/// What a piece held once gathered: a Vestige and an Ammo box, each if it held one and there was room (a Vestige
+/// without room goes to the mail), and the ship's salvage taken (`gear::ship::found`).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Held {
     pub vestige: Option<Vestige>,
     pub ammo_box: bool,
-    pub ammo_crate: bool,
     pub salvage: gear::ship::found::Taken,
 }
 
@@ -179,7 +178,6 @@ fn open(piece: &Floating, seed: u64, difficulty: gear::Difficulty, character: &m
     taken.retain(|vestige| character.carry_or_post(vestige.clone(), gear::mail::Source::Flotsam));
     held.vestige = taken.into_iter().max_by_key(|vestige| vestige.rarity);
     held.ammo_box = dice.roll(Purpose::AmmoBox, 0) < gear::ammo::box_chance(rank) && character.take_ammo_box();
-    held.ammo_crate = gear::ammo::drops_crate(rank) && character.take_crate();
     held
 }
 

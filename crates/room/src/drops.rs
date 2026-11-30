@@ -1,9 +1,9 @@
-//! What a kill lays on the ground for each player who earned it, seen by them alone for two minutes: their Vestige, an
-//! Ammo box by the foe's rank, and a Miniboss's or a Boss's Ammo crate when they carry five already. Each is thrown out
-//! of the fallen foe in a fan toward the player, comes to rest where the fan puts it, and is taken by walking within
-//! reach once it rests. An item found as itself lies as a Vestige does. A chest's Vestige is poured out of it as its
-//! lid opens, as project-final's cache pours its loot. A Vestige not taken goes to its player's mail as its time runs
-//! out or as they leave, an item where a found item goes. And the shots a player spends, kept with their gear.
+//! What a kill lays on the ground for each player who earned it, seen by them alone for two minutes: their Vestige and
+//! an Ammo box by the foe's rank. Each is thrown out of the fallen foe in a fan toward the player, comes to rest where
+//! the fan puts it, and is taken by walking within reach once it rests. An item found as itself lies as a Vestige does.
+//! A chest's Vestige is poured out of it as its lid opens, as project-final's cache pours its loot. A Vestige not taken
+//! goes to its player's mail as its time runs out or as they leave, an item where a found item goes. And the shots a
+//! player spends, kept with their gear.
 
 use crate::{PlayerId, Room};
 use gear::activities::Modifier;
@@ -17,14 +17,14 @@ use movement::blocks::ground_at;
 pub const DROP_TICKS: u64 = 7_200;
 /// How long a Vestige may be in the air before it can be taken: the longest its crystal bounces, about 1.6 s.
 pub const VESTIGE_REST_TICKS: u64 = 94;
-/// How long an Ammo box or crate may be in the air before it can be taken: the longest it bounces, 1 s.
+/// How long an Ammo box or a chest may be in the air before it can be taken: the longest it bounces, 1 s.
 pub const AMMO_REST_TICKS: u64 = 60;
 /// How long a Vestige poured out of a chest may be before it can be taken: the 0.22 s the lid takes to open its mouth,
 /// then the longest its higher pop bounces, about 1.8 s.
 pub const POURED_REST_TICKS: u64 = 122;
-/// How near a player walks to a drop to take it, across and up, in metres.
+/// How near a player walks to a drop to take it, across, in metres; how far up or down is
+/// `combat::sight::REACH_HEIGHT`, with nothing solid between (`Room::within_reach`).
 pub const PICK_UP_REACH: f64 = 1.5;
-const PICK_UP_HEIGHT: f64 = 2.0;
 /// How far from the body a drop comes to rest, metres, and how far either side of the way to the player its fan opens,
 /// radians.
 pub const THROW_M: f64 = 2.0;
@@ -38,7 +38,6 @@ pub enum Dropped {
     /// room comes as a Vestige of that level (`keep_found`).
     Item(Item, u8),
     AmmoBox,
-    Crate,
     /// A won public event's chest, of its tier (1 to 4), from an event at its level.
     Chest {
         tier: u8,
@@ -61,9 +60,8 @@ pub struct Drop {
 }
 
 impl Room {
-    /// Lays what a kill at `from` left one player: their Vestiges and items (`laid`), an Ammo box by the foe's rank
-    /// (the foes crate's number), and from a Miniboss or a Boss an Ammo crate, which goes straight into their five
-    /// while there is room.
+    /// Lays what a kill at `from` left one player: their Vestiges and items (`laid`) and an Ammo box by the foe's rank
+    /// (the foes crate's number).
     pub(crate) fn drop_spoils(
         &mut self,
         player: PlayerId,
@@ -72,14 +70,11 @@ impl Room {
         from: [f64; 3],
         dice: &Dice,
     ) {
-        // Juggler leaves no ammunition: no box, and no crate, kept or thrown.
+        // Juggler leaves no ammunition: no box.
         let juggling = self.modded(Modifier::Juggler);
-        let Some(found) = self.players.get_mut(&player) else { return };
+        let Some(found) = self.players.get(&player) else { return };
         if !juggling && dice.roll(Purpose::AmmoBox, 0) < gear::ammo::box_chance(rank) {
             spoils.push(Dropped::AmmoBox);
-        }
-        if !juggling && gear::ammo::drops_crate(rank) && !found.character.take_crate() {
-            spoils.push(Dropped::Crate);
         }
         let body = [found.fighter.body.x, found.fighter.body.y];
         for (what, angle) in spoils.iter().cloned().zip(fan(from, body, spoils.len())) {
@@ -115,6 +110,24 @@ impl Room {
         if walled || outside || buried || ground < from[2] - TUNING.step { from } else { [x, y, ground] }
     }
 
+    /// Whether a body reaches a thing lying or standing here with its foot at `foot`, on its level and with nothing
+    /// solid between (`combat::sight::reaches`): what every take, open, search, gather, read and use asks.
+    pub(crate) fn within_reach(&self, body: &movement::Body, foot: [f64; 3]) -> bool {
+        combat::sight::reaches(&self.blocks, &self.floor, [body.x, body.y, body.z], foot)
+    }
+
+    /// Whether a body reaches a thing standing here as a box (west, north, east, south, foot, top), which may stand as
+    /// a block itself (`combat::sight::reaches_box`).
+    pub(crate) fn within_reach_box(&self, body: &movement::Body, held: [f64; 6]) -> bool {
+        combat::sight::reaches_box(&self.blocks, &self.floor, [body.x, body.y, body.z], held)
+    }
+
+    /// Whether a body reaches a thing here whose own solids stand over its foot, as a wreck's hull or a passage's
+    /// piece does (`combat::sight::reaches_solid`).
+    pub(crate) fn within_reach_solid(&self, body: &movement::Body, foot: [f64; 3]) -> bool {
+        combat::sight::reaches_solid(&self.blocks, &self.floor, [body.x, body.y, body.z], foot)
+    }
+
     /// Lays a drop for a player where it lies already, thrown from nowhere: a public event's chest, and the drops of
     /// this crate's and the door's tests.
     pub fn lay_drop(&mut self, player: PlayerId, what: Dropped, at: [f64; 3]) {
@@ -135,21 +148,24 @@ impl Room {
             // An item flies as a Vestige does.
             Dropped::Item(..) if poured => (found.character.take_id(), POURED_REST_TICKS),
             Dropped::Item(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
-            Dropped::AmmoBox | Dropped::Crate | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
+            Dropped::AmmoBox | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
         };
         found.gear_changed = true;
         let (rests, until) = (self.clock + flies, self.clock + DROP_TICKS);
         self.drops.push(Drop { player, id, what, at, from, poured, rests, until });
     }
 
-    /// Takes every drop at rest a player has walked over and has room for, and lets go of those that have lain their
-    /// time, a Vestige to their mail and an item kept as a found item is, telling their player so their page stops
-    /// showing them.
+    /// Takes every drop at rest a player has walked over, on their level with nothing solid between, and has room
+    /// for, and lets go of those that have lain their time, a Vestige to their mail and an item kept as a found item
+    /// is, telling their player so their page stops showing them.
     pub(crate) fn pick_up_drops(&mut self) {
         let clock = self.clock;
         let mut kept = Vec::with_capacity(self.drops.len());
         let mut expired = Vec::new();
         for drop in std::mem::take(&mut self.drops) {
+            let Some(body) = self.players.get(&drop.player).map(|found| found.fighter.body) else { continue };
+            let near = libm::hypot(body.x - drop.at[0], body.y - drop.at[1]) <= PICK_UP_REACH
+                && self.within_reach(&body, drop.at);
             let Some(found) = self.players.get_mut(&drop.player) else { continue };
             if clock >= drop.until {
                 found.gear_changed = true;
@@ -158,13 +174,10 @@ impl Room {
                     Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
                     // A chest never goes unopened: it pays its player as it goes.
                     Dropped::Chest { tier, level } => expired.push((drop.player, (tier, level), drop.at)),
-                    Dropped::AmmoBox | Dropped::Crate => {}
+                    Dropped::AmmoBox => {}
                 }
                 continue;
             }
-            let body = found.fighter.body;
-            let near = libm::hypot(body.x - drop.at[0], body.y - drop.at[1]) <= PICK_UP_REACH
-                && (body.z - drop.at[2]).abs() <= PICK_UP_HEIGHT;
             let character = &mut found.character;
             let taken = clock >= drop.rests
                 && near
@@ -172,11 +185,11 @@ impl Room {
                     Dropped::Vestige(vestige) => character.pick_up(vestige.clone()),
                     Dropped::Item(item, _) => character.pick_up_item(item.clone()),
                     Dropped::AmmoBox => character.take_ammo_box(),
-                    Dropped::Crate => character.take_crate(),
                     Dropped::Chest { .. } => false,
                 };
             if taken {
                 found.gear_changed = true;
+                found.character.boxes_taken += u32::from(drop.what == Dropped::AmmoBox);
                 found.fighter = found.armed(found.fighter);
             } else {
                 kept.push(drop);
@@ -202,7 +215,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftBehind, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftBehind),
-                Dropped::AmmoBox | Dropped::Crate | Dropped::Chest { .. } => {}
+                Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
     }
@@ -216,7 +229,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftLying, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
-                Dropped::AmmoBox | Dropped::Crate | Dropped::Chest { .. } => {}
+                Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
     }
@@ -263,4 +276,4 @@ fn fan(from: [f64; 3], body: [f64; 2], count: usize) -> impl Iterator<Item = f64
 
 #[cfg(test)]
 #[path = "drops_tests.rs"]
-mod drops_tests;
+pub(crate) mod drops_tests;

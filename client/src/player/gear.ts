@@ -135,9 +135,6 @@ const REFUSALS: Readonly<Record<number, string>> = {
   19: 'Not owned.',
   20: 'Already owned.',
   21: 'Not sold here today.',
-  22: 'No Ammo crate.',
-  23: 'Ammo full.',
-  24: 'Ammo crates full.',
   25: 'No such faction.',
   26: 'Pledge to them first.',
   27: 'Already pledged.',
@@ -167,7 +164,6 @@ const REFUSALS: Readonly<Record<number, string>> = {
   113: 'Set in another slot.',
   114: 'Not owned yet.',
   115: 'Not yours yet.',
-  120: 'Wear a Ranged weapon first.',
   136: 'No such keeper.',
   137: 'Nothing more to say.',
   138: 'No fragment to choose.',
@@ -438,7 +434,19 @@ export function heldElements(state: GearState | null, loadout: number): readonly
 
 /** The forge's metals by their worth: a Normal weapon climbs it (`rung`), and a metal the forge does not draw for a
  *  kind falls to the nearest one it does. */
-const WORTH = ['iron', 'steel', 'silver', 'elven', 'dwarven', 'orcish', 'mithril', 'adamantium', 'ebony', 'daedric'];
+const WORTH = [
+  'iron',
+  'steel',
+  'silver',
+  'elven',
+  'dwarven',
+  'orcish',
+  'mithril',
+  'adamantium',
+  'ebony',
+  'daedric',
+  'lattice',
+];
 /** A Normal weapon's place on the metals: iron to level 10 and steel past it, from any content. A finer one is made
  *  in its content's metals (`rolledMetal`). */
 const NORMAL_METALS = { start: 0, climb: 1, spread: 1 } as const;

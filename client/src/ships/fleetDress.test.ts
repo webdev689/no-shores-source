@@ -26,29 +26,33 @@ test('the dresses read whole: one start a part, every part one the wire numbers,
   }
 });
 
-test("a ship's four dresses paint its hull, stripe and canvas, its cloths turn about, and fly its flag", () => {
+test("a ship's five dresses paint its hull, stripe, canvas and iron, its cloths turn about, and fly its flag", () => {
   const plain = paintedOf(
-    [number('bare_timber'), number('unbanded'), number('plain_canvas'), number('overlook_flag')],
+    [number('bare_timber'), number('unbanded'), number('plain_canvas'), number('overlook_flag'), number('ships_iron')],
     0,
   );
-  assert.deepEqual([plain.hull, plain.stripe, plain.canvas, plain.ink], [null, null, null, null], 'as built');
+  const unpainted = [plain.hull, plain.stripe, plain.canvas, plain.ink, plain.iron];
+  assert.deepEqual(unpainted, [null, null, null, null, null], 'as built');
   assert.equal(
     plain.flagLayer,
     FIRST_FLAG + FLAG_DESIGNS.findIndex((design) => design.id === 'overlook_flag') + SHIP_SIDES.length,
   );
   const dressed = paintedOf(
-    [number('oxblood'), number('gold_leaf'), number('harbour_cloths'), number('red_saltire')],
+    [number('oxblood'), number('gold_leaf'), number('harbour_cloths'), number('red_saltire'), number('bronze')],
     0,
   );
   assert.deepEqual(dressed.hull, colourOf('#6e2a22'));
+  assert.deepEqual(dressed.iron, colourOf('#8a5a2b'), 'its guns and fittings in bronze');
   assert.deepEqual(dressed.stripe, colourOf('#d4ae55'));
   assert.deepEqual([dressed.canvas, dressed.ink], [colourOf('#f0ebdf'), colourOf('#2f5d9a')]);
   const saltire = FLAG_DESIGNS.findIndex((design) => design.id === 'red_saltire');
   assert.equal(dressed.flagLayer, FIRST_FLAG + SHIP_SIDES.length + saltire);
   // One not of its part, or none, is drawn as built.
-  const wrong = paintedOf([number('red_saltire'), 9_999], 0);
-  assert.deepEqual([wrong.hull, wrong.stripe, wrong.canvas], [null, null, null]);
+  const wrong = paintedOf([number('red_saltire'), 9_999, 0, 0, number('gold_leaf')], 0);
+  assert.deepEqual([wrong.hull, wrong.stripe, wrong.canvas, wrong.iron], [null, null, null, null]);
+  assert.equal(paintedOf([0, 0, 0, 0], 0).iron, null, 'a ship sent with four dresses keeps its iron as built');
   assert.equal(sidePainted('tithe').flagLayer, FIRST_FLAG + SHIP_SIDES.indexOf('tithe'));
+  assert.equal(sidePainted('tithe').iron, null, "a side's iron as it is drawn");
 });
 
 test('a flag bearing its player’s emblem flies the flag of the emblem they wear', () => {

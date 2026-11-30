@@ -62,7 +62,8 @@ export function wardrobeOf(body: string, drawn: ForgeBody['layers']): Wardrobe {
   };
 }
 
-/** A figure placed on the Test Ground, as it is chosen: a body, a race and a skin tone, and what it wears. */
+/** A figure placed on the Test Ground, as it is chosen: a body, a race and its tone (a Human's skin, a beast's shade),
+ *  and what it wears. */
 export interface Dress {
   readonly body: string;
   readonly race: Race;
@@ -128,20 +129,21 @@ export function dressFrom(text: string): Dress | null {
   return plain as unknown as Dress;
 }
 
-/** The forge figure a dress stacks in a move: the race's own body or the human tone, and its outfit's layers and hair,
- *  what is in hand worn for a move the forge does not draw it in, and its barding where the move draws the horse. */
+/** The forge figure a dress stacks in a move: the race's own body in its shade, or the human tone, and its outfit's
+ *  layers and hair, what is in hand worn for a move the forge does not draw it in, and its barding where the move
+ *  draws the horse. */
 export function figureOf(dress: Dress, drawn: ForgeBody['layers'], anim?: string): Figure {
   const { gear, hair } = outfitLayers(dress.outfit, drawn, anim);
   const race = RACES[dress.race];
   const mounted = anim === undefined || !!drawn[HORSE_LAYER]?.includes(anim);
   const barding = mounted ? bardingLayer(dress.outfit.barding) : null;
-  return { body: dress.body, race, tone: race ? null : dress.tone, hair, gear, ...(barding && { barding }) };
+  return { body: dress.body, race, tone: dress.tone, hair, gear, ...(barding && { barding }) };
 }
 
 /** One of the forge's dressed looks as an outfit: its armour by piece and set, its garments, its weapon drawn. */
 export function lookOutfit(look: IndexLook, keep: Outfit): Outfit {
   const pieces =
-    /^(helm|pauldrons|cuirass|gauntlets|greaves|boots)_(iron|steel|silver|elven|dwarven|mithril|adamantium|ebony|orcish|daedric|leather|chain|brotherhood|fighters|knights|mages|thieves)$/;
+    /^(helm|pauldrons|cuirass|gauntlets|greaves|boots)_(iron|steel|silver|elven|dwarven|mithril|adamantium|ebony|orcish|daedric|lattice|leather|chain|brotherhood|fighters|knights|mages|thieves)$/;
   const armour: Partial<Record<ArmourPiece, string>> = {};
   const garments: string[] = [];
   const dyes: Record<string, string> = {};

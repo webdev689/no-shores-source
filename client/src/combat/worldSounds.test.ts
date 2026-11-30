@@ -84,7 +84,7 @@ function frameOf(over: { own?: FighterView; foe?: KeptFoe; events?: FightEvent[]
     foes: new Map(),
     ground: { blocks: [] },
     landed: [],
-    crates: null,
+    boxesTaken: null,
   };
 }
 
@@ -329,6 +329,17 @@ test("a drop lands in its rarity's weight: a light chime for a Normal or a Magic
   assert.deepEqual(
     played.map((one) => one.id),
     landingCues(3),
+  );
+});
+
+test("the ammo pickup plays at the feet as the room's count of boxes taken rises, never as it first comes", () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  for (const boxesTaken of [null, 2, 2, 3, 3, 0, null]) sounds.frame({ ...frameOf(), boxesTaken });
+  assert.deepEqual(
+    played.map(({ id, at }) => [id, at]),
+    [['ammo.refill', [0, 0, 0]]],
+    'once, for the third box: not for the two already taken, a rejoin counting afresh or the gear going',
   );
 });
 

@@ -13,11 +13,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
+- #299 The Lattice's own armour and weapons, in third and first person; Daedric drops in the Abyss as Abyssal
 - #292 Hand-off: #285 merged and deployed
-- #297 Characters and ships rank up with a notice of their own, over a thin gold XP bar
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #298 Hand-off: #295 merged and deployed; a format check waits on the owner
-- #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
+- #306 A player's feedback, acted on: reach, quest points, bounds, the first lessons, sea speed, fires, guns, looks
 - #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
 
 ## Built
@@ -48,7 +47,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
-  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300).
+  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300); each island tile its kind's
+  emblem on engraved rings, and leaving a place on an island back to its tiles (#304).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
@@ -109,12 +109,9 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **#305's hair, beards and brow**: whether the looks after the design pass stand; whether the game's own people wear
-  the one standard brow too (they do now) or players alone; a yes to push the forge's half, which starts
-  `modules.yml`; and where the full render runs (GitHub's runners are free for this public repository). The forge's
-  half is four commits on the local branch `hair-forge-local` of the session that made it, never pushed on the owner's
-  word: a container that ends loses them, and they are drawn again from the pull request's text.
-
+- **#305's hair, beards and brow**: the owner approved the looks, the brow on everyone with hair, the forge's half and
+  its render on GitHub's runners; the render of 122 moves is published and in the pull request's manifest. Merging
+  waits on the owner's yes.
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -158,8 +155,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
   ([[The Map Legends as Claude Builds Them]]).
-- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
-  on hold, whose 48,000 renders publish with the repository's Cloudflare key.
+- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour
+  and weapons (#299), every move, both bodies and first person, which publish with the repository's Cloudflare key.
 - **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
   chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
@@ -175,6 +172,58 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **A player's feedback (#306)**, on the owner's "Make the best and most detailed decisions"
+  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested
+  offline only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's
+  look window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused
+  through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot
+  step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside
+  gilt guns, the beasts' shades and the new hair colours in the storm. Left:
+  - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
+    outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
+    to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
+    owner's computer.
+  - Reach: the line ends 0.3 m short of a thing, so one within that of a thinner wall is still reached; a knee-high
+    block between refuses. The page judges a quest point at the ground's height and the room at its navmesh height:
+    one on a block's top could hide its prompt (unchecked whether any stands so). Found and left as it was: an
+    outpost's Take, Deliver and Deposit ask no place of the player at all (`outpost.rs`).
+  - Bounds: a claim's edge across open ground is still out of bounds, as near as 14 m to a way; dry ground within some
+    20 m of the sea stays outside; ground reached only by stepping down a drop stays outside; whether rock between two
+    floors under about two cells apart beside a rampart run is closed in is unchecked. A layout's walked ground takes
+    a field of some 1.9 million samples (about 30 MB) in the land's worker for the Saltgrass Downs, built again on each
+    editor stroke; unmeasured.
+  - A quest step's first ticks bake its place's ground: 160 to 570 ms natively on the first landmass's puzzles
+    (Moorhold's the longest), as before this change; the walked placement's share is within that run's noise.
+  - Looks: a page of the build before rejects a kept look holding a made hair colour and draws the first look until it
+    reloads; the palette's snap of the made colours is untested (the palette is on R2). `foot.ts` and `footEntries.ts`
+    import each other, used only inside functions.
+  - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
+  - Waiting on the player: where the invisible collision and the textures they meant are.
+- **The legend, the glass and the horse (#308, merged on the owner's yes; its deploys unchecked)**, tested offline
+  only, reviewed once and then audited by four read-only reviewers at 745a582, each finding measured with a test that
+  fails without its fix
+  ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
+  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). Not seen on a real GPU,
+  heard, played by hand or run in a deployed room: the glass over every unmarked use, a horse standing and galloping
+  in, the whistle's two notes, E from the saddle, the forge's `whistle` (rendered for every body and outfit by
+  `figures` run 46346068404 on the owner's yes, its manifest in `content/forge/renders.json`). Left: in first person the
+  whistle shows the weapon put away and no hand; a horse gallops straight, with no path round what stands, so where no
+  straight way is clear it is called to the rider's side at once; the room does not put a rider's weapon away in the
+  dress it relays (every page draws it away); a player always arrives on foot in a new room, so the room's "came riding"
+  holds only for a socket rejoining the same room, once its character is given back; a public event's chest keeps its
+  gold pillar, no chest mark; a horse's card is not warmed ahead, so its first frame in a new view may be blank.
+  CI passed on the merged head 7c095d65; the page's, site's, rooms', bot's and desktop app's runs for 46dd5a40 are
+  unchecked, as the kit's Bash guard refuses reading them with `gh` (observation 406).
+
+- **The island's emblem tiles and the leave back to them (#304, merged; the page deployed)**, tested offline only,
+  pictured headless, audited for its code and its look and each finding fixed
+  ([[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]). Not seen on
+  a real GPU or in a deployed room. Unchecked: leaving a run gone into from the tiles (offline the dungeon of the
+  day's Enter fails, "the dungeon is not one a room can stand in", from the room module; its cause unchecked); a fresh
+  page whose server keeps the ship away from Overlook may stand the tiles before the room moves it; a trip from the
+  tiles that fails still falls back to the sea, not the tiles. A tile paints in some 5 ms, the old scenes' 1.4 to
+  4.8. The site's and the bot's deploys of 665c4508 unchecked: the deployments list only the page's, and the kit's
+  Bash guard refuses reading CI with `gh` now the GitHub MCP tools are retired (observation 406).
 - **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
   four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
   [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
@@ -289,7 +338,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
-    held map's table keying its lines ("Track", "Path", "Walls and buildings"; pictured headless on the Downs). Not
+    held map's table keying none of its lines (#308). Not
     yet seen: the patrols on the roads, the six entrances beside the ways (#285), a camp standing again round a
     player.
   - The comprehensive audit and design pass (three reviews, each finding checked, then fixed) and the patrol tasks at
@@ -406,12 +455,21 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
-- **The Lattice's armour and weapons in Daedric's place**, on hold by the owner's word
-  ([[The Lattice's Armour and Weapons Take Daedric's Place]]). The armour is built after the owner's reference and the
-  owner likes it (`tools/lattice/armoury.py`, drawn standing still on the man's and the woman's bodies). Still to do
-  when it resumes: the woman's body; every move, about 48,000 renders, in a workflow that renders in parallel and
-  publishes to R2; first person; the weapons and shields; and the game's own names (gear tiers, dyes, outfits, first
-  person's metals, the swing's tint, their tests) from Daedric to Lattice.
+- **The Lattice's armour and weapons** (#299,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
+  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`), and audited ([[Auditing Forge Work]]: the
+  page is linked in #299), its fixes made and the owner's answers recorded. Left:
+  - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
+    the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
+    word ("Nothing is private"), once the owner says to start it after the audit. The mirror holds
+    `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
+    `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
+    back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
+    named yes.
+  - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
+  - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
+    from the first-person frames is untraced, so `lattice` joins that list only with the publish.
+  - Merge needs the owner's yes; the Abyssal lines are read and kept.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.

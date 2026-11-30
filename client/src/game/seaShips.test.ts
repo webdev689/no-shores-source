@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import type { SeenHostile, SeenShip } from '../network/messages.ts';
 import type { SeenFriendly } from '../network/seaHarbour.ts';
 import { HULL_DECKS } from '../ships/deck.ts';
-import { friendlyLook } from '../ships/fleetDress.ts';
+import { colourOf } from '../ships/dress.ts';
+import { friendlyLook, SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { hullOfCaptain, hullSails, hullWaterline, SLOOP_HULL } from '../ships/hulls.ts';
 import { SailRig, windOff } from '../ships/sails.ts';
 import { captainAtSea, plainCrew } from '../ships/shipCrew.ts';
@@ -172,7 +173,7 @@ test('a friendly ship the room keeps at sea is drawn where the room has it, in i
 });
 
 test("each player's ship is drawn in the hull they sail and the dress they keep, the player's own by the room's word", () => {
-  const dress = [1, 11, 21, 31];
+  const dress = [1, 11, 21, 31, SHIP_DRESSES.findIndex((entry) => entry.id === 'gilt')];
   const own: SeenShip = { player: 1, x: 0, y: 0, heading: 0, pace: 0, hull: 3, dress, name: [], emblem: 2 };
   const other: SeenShip = { player: 2, x: 500, y: 0, heading: 0, pace: 0, hull: 2, dress: [], name: [], emblem: 0 };
   const ships = new SeaShips(undefined, FAIR_LINES, () => own);
@@ -180,6 +181,8 @@ test("each player's ship is drawn in the hull they sail and the dress they keep,
   assert.deepEqual([drawnOwn?.hull, drawnOther?.hull], [3, 2], 'the Frigate sailed, and the other player’s Brig');
   assert.deepEqual(drawnOwn?.look, playerLook(own), 'in the dress the room says they keep');
   assert.deepEqual(drawnOther?.look, playerLook(other));
+  assert.deepEqual(drawnOwn?.look.painted?.iron, colourOf('#c9a43a'), 'its guns gilt');
+  assert.equal(drawnOther?.look.painted?.iron, null, 'and the other player’s iron as built');
   assert.equal(ships.ownDeck(), HULL_DECKS[3], 'its deck the Frigate’s, walked and steered from');
   const [ownFootprint] = ships.hulls(OWN.lies, [], [], 1);
   assert.equal(ownFootprint?.halfLength, hullWaterline(3).lengthM / 2, 'its footprint the Frigate’s');

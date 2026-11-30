@@ -58,6 +58,8 @@ pub enum Asked {
         node: u8,
     },
     StopGather,
+    /// Whistles for one's horse, heard at once and answered with no word (`horses.rs`).
+    Whistle,
     /// Scavenges a sea island's wreck by its place in the island's list.
     Scavenge {
         wreck: u8,
@@ -141,8 +143,6 @@ pub enum Grant {
     ArtsReady,
     /// The Ranged loadout's ammunition set to this share, in `gear::ammo::AMMO_FULL` parts: full, or none to run dry.
     Ammo(u16),
-    /// This many Ammo crates more, up to the five carried.
-    Crates(u16),
     /// A First Mate and a Bosun of this level signed on and sent ashore, as far as the crew has room: to see
     /// companions fight.
     Officers(u8),
@@ -154,12 +154,13 @@ pub enum Grant {
     },
 }
 
-/// A resource node in a room: where it stands, and which island's resource it gives (its place in the catalogue's
-/// list).
+/// A resource node in a room: where it stands, its foot's height on the floor it stands on, and which island's
+/// resource it gives (its place in the catalogue's list).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ResourceNode {
     pub x: f64,
     pub y: f64,
+    pub z: f64,
     pub resource: u8,
 }
 
@@ -212,7 +213,6 @@ pub fn counter_for(ask: &Ask) -> Option<CounterKind> {
             Some(CounterKind::Vault)
         }
         Ask::Vend { vendor, .. } => Some(CounterKind::Vendor(*vendor)),
-        Ask::BuyCrate => Some(CounterKind::Vendor(Vendor::Weaponsmith)),
         Ask::BuyEmblem { .. } => Some(CounterKind::Tailor),
         Ask::BuyCosmetic { cosmetic } => {
             cosmetics().get(usize::from(*cosmetic)).map(|found| match found.kind.seller() {
@@ -388,6 +388,10 @@ impl Room {
             self.let_go_colours(player);
             return;
         }
+        if asked == Asked::Whistle {
+            self.whistle(player);
+            return;
+        }
         if found.asks.len() < ASKS_HELD {
             found.asks.push_back(asked);
         }
@@ -430,6 +434,8 @@ impl Room {
                 }
             }
             Asked::Gather { node } => self.gather(player, node),
+            // Heard at once as it comes (`take_ask`), never held to be answered.
+            Asked::Whistle => 0,
             Asked::StopGather => {
                 if let Some(gathering) = self.players.get_mut(&player).and_then(|found| found.gathering.as_mut()) {
                     gathering.let_go = true;
@@ -492,7 +498,7 @@ impl Room {
         let (Some(spot), Some(fighter)) = (self.resource_nodes.get(usize::from(node)), self.fighter(player)) else {
             return OUT_OF_REACH;
         };
-        if libm::hypot(fighter.body.x - spot.x, fighter.body.y - spot.y) > NODE_REACH {
+        if !self.node_reached(&fighter.body, spot) {
             return OUT_OF_REACH;
         }
         let (since, at, health) = (self.clock, [fighter.body.x, fighter.body.y], fighter.health);
@@ -527,6 +533,12 @@ impl Room {
         } else {
             None
         }
+    }
+
+    /// Whether a body reaches a node to gather it: within NODE_REACH across, on its level and with nothing solid
+    /// between (`Room::within_reach`).
+    pub(crate) fn node_reached(&self, body: &movement::Body, node: &ResourceNode) -> bool {
+        libm::hypot(body.x - node.x, body.y - node.y) <= NODE_REACH && self.within_reach(body, [node.x, node.y, node.z])
     }
 }
 

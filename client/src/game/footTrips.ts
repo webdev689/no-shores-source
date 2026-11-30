@@ -7,6 +7,7 @@ import { roomNow } from '../sky/worldClock.ts';
 import type { GearAsk } from '../network/gearMessages.ts';
 import { RoomThread } from '../network/roomThread.ts';
 import type { Reviving, SeenShip } from '../network/messages.ts';
+import type { SeenHorse } from '../network/horseMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
@@ -123,6 +124,7 @@ export function hearRoom(
       held.plots = snapshot.outpost;
       [held.ships, held.taken] = [snapshot.ships, new Set(snapshot.taken)];
       held.passage = snapshot.passage ?? null;
+      held.horses = snapshot.horses ?? [];
     },
     gear: (sent) => {
       if (online) held.gear = sent;
@@ -275,8 +277,7 @@ export function tripAt(
 }
 
 /** What E does at (x, y) on foot: the place's own use, else a counter's within reach (the board's among them; its
- *  keeper spoken with where `speak` says so) or a node's, none on horseback (`mounted`), else a way in or out of a
- *  dungeon. */
+ *  keeper spoken with where `speak` says so) or a node's, else a way in or out of a dungeon. */
 export function useOnFoot(
   x: number,
   y: number,
@@ -286,10 +287,10 @@ export function useOnFoot(
   here: Parameters<typeof tripAt>[2],
   trips: Trips,
   speak?: Speak,
-  mounted = false,
 ): Use | null {
   const ask = (asked: GearAsk) => gear?.ask(asked);
-  return place ?? useAt(x, y, counters, gear?.gear ?? null, ask, speak, mounted) ?? tripAt(x, y, here, trips);
+  const use = useAt(x, y, counters, gear?.gear ?? null, ask, speak, here.feet ?? null);
+  return place ?? use ?? tripAt(x, y, here, trips);
 }
 
 /** What a room has said of a place before it says anything: no entrances, no cache, no run, no encounters, no plot,
@@ -307,4 +308,5 @@ export const unheard = () => ({
   breach: null as BreachSeen | null,
   ships: [] as readonly SeenShip[],
   taken: new Set() as ReadonlySet<number>,
+  horses: [] as readonly SeenHorse[],
 });

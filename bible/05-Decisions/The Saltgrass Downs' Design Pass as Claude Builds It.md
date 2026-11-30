@@ -10,7 +10,8 @@ The owner handed the rest of the Downs' design pass over: "Stop asking me questi
 and a second pass: "I want you to take autonomy, time and ensure this is as detailed as possible"
 ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]).
 Claude's choices in building it, each the owner's to change; the landing zones' own are in
-[[The Downs' Landing Zones as Claude Builds Them]].
+[[The Downs' Landing Zones as Claude Builds Them]]. The table's keying of the map's lines is replaced by
+[[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]].
 
 | Call | Choice | Why |
 |---|---|---|

@@ -201,3 +201,20 @@ fn a_foe_of_the_waking_felled_at_the_gate_counts_as_felled_in_the_drowned_vale_a
         assert_eq!(host(&room), u32::from(foe == waking), "foe {foe}");
     }
 }
+
+#[test]
+fn a_hidden_chest_never_opens_through_a_post_between() {
+    let (mut room, players) = run(Tier::Normal, 1);
+    assert!(room.own(players[0], "ada"));
+    let chest = at(&room, "descent", "chest-descent");
+    let beside = [chest[0] + 1.2, chest[1], chest[2]];
+    stand_at(&mut room, players[0], beside);
+    let kept = crate::drops::drops_tests::post_between(&mut room, [beside[0], beside[1]], [chest[0], chest[1]]);
+    room.take_events();
+    room.tick();
+    assert_eq!(told(&mut room, EventKind::ChestOpened), 0, "a post between");
+    room.blocks = kept;
+    stand_at(&mut room, players[0], beside);
+    room.tick();
+    assert_eq!(told(&mut room, EventKind::ChestOpened), 1, "in the open, beside it");
+}

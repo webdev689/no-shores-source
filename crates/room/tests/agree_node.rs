@@ -46,7 +46,7 @@ const RUNS: [Run; 4] = [
     Run {
         continent: "continent-6",
         node: "emerald-tangle",
-        bounds: [489_114.5, 2_279_164.5, 490_901.0, 2_280_862.5],
+        bounds: [489_113.5, 2_279_153.0, 490_911.0, 2_280_865.0],
         from: None,
         script: &[
             (600, 1.0, 0.0, 0.0, true, false),
@@ -59,7 +59,7 @@ const RUNS: [Run; 4] = [
     Run {
         continent: "continent-1",
         node: "saltgrass-downs",
-        bounds: [2_806_241.0, 1_206_595.5, 2_807_982.0, 1_208_301.5],
+        bounds: [2_806_233.0, 1_206_592.0, 2_807_993.0, 1_208_304.0],
         from: None,
         script: &[
             (900, 1.0, 0.0, PI * 1.5, true, false),
@@ -72,7 +72,7 @@ const RUNS: [Run; 4] = [
     Run {
         continent: "continent-1",
         node: "saltgrass-downs",
-        bounds: [2_806_241.0, 1_206_595.5, 2_807_982.0, 1_208_301.5],
+        bounds: [2_806_233.0, 1_206_592.0, 2_807_993.0, 1_208_304.0],
         from: Some(OVER_A_WHALEBACK.0),
         script: &[(600, 1.0, 0.0, OVER_A_WHALEBACK.1, true, false)],
     },

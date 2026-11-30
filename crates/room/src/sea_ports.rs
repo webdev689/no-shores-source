@@ -243,8 +243,7 @@ impl Sea {
             self.harbour.changed.insert(player);
             self.harbour.told.extend(told_numbers(&event, tick).map(|numbers| (player, numbers)));
             let rarity = held.vestige.map_or(0.0, |vestige| f64::from(vestige.rarity as u8) + 1.0);
-            let parts = [f64::from(u8::from(held.ammo_box)), f64::from(u8::from(held.ammo_crate))];
-            let mut numbers = vec![HELD, tick, f64::from(id), rarity, parts[0], parts[1]];
+            let mut numbers = vec![HELD, tick, f64::from(id), rarity, f64::from(u8::from(held.ammo_box))];
             let taken = held.salvage;
             numbers.extend(ShipMaterial::ALL.map(|material| f64::from(taken.materials.of(material))));
             numbers.push(f64::from(u8::from(taken.module.is_some())));

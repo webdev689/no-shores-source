@@ -127,9 +127,8 @@ test('an item is named as the catalogue names it', () => {
   assert.equal(traitOf('ebb').name, 'Ebb');
   assert.equal(answerText(0), '');
   assert.equal(answerText(15), 'Not enough.');
-  for (let code = 1; code <= 24; code++)
+  for (let code = 1; code <= 21; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the gear crate's refusal ${code} has words`);
-  assert.equal(answerText(120), 'Wear a Ranged weapon first.', 'a crate used with no Ranged weapon worn');
   assert.ok(!answerText(103).startsWith('Refused'), 'a puzzle used again too soon has words');
   for (let code = 110; code <= 115; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the Arts' refusal ${code} has words`);
@@ -245,10 +244,10 @@ test("a weapon's look: a named piece's as written; a rolled one climbs with its 
     [0, 1, 2].map((name) => look({ rarity, level, name, source }).metal).join(' ');
   assert.deepEqual([from(0, 1, 1), from(0, 1, 20)], ['iron steel iron', 'steel steel steel'], 'the world');
   assert.deepEqual([from(3, 2, 1), from(3, 2, 20)], ['orcish mithril orcish', 'orcish mithril orcish'], 'Elite');
-  assert.deepEqual(from(4, 2, 20), 'adamantium ebony adamantium', 'an Abyss Dungeon, whose drops are all at 20');
+  assert.deepEqual(from(4, 2, 20), 'adamantium ebony daedric', 'an Abyss Dungeon, whose drops are all at 20');
   assert.deepEqual(
     [from(2, 2, 1), from(5, 1, 1), from(6, 2, 20)],
-    ['silver silver silver', 'elven dwarven elven', 'daedric daedric daedric'],
+    ['silver silver silver', 'elven dwarven elven', 'lattice lattice lattice'],
   );
   // Its make by its look roll's sixths, apart from the remainder its metal climbs by.
   const makes = (kind: number) => [6, 12, 18].map((name) => look({ kind, rarity: 1, name }).make).join(' ');

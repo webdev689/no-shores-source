@@ -29,3 +29,15 @@ test('the quest’s waypoint stands on the compass at sea with how far it is und
   const none = (compassNode(1280, 0).children ?? []).filter((child) => child && child.label === 'Quest');
   assert.equal(none.length, 0, 'none without a waypoint');
 });
+
+test("at sea the ship's way stands in knots past the compass's right end, and on land none", () => {
+  const words = (knots: number | null) =>
+    (compassNode(1280, 0, [0, 0], [], null, knots).children ?? []).flatMap((child) =>
+      child && typeof child.text?.words === 'string' && child.text.words.endsWith(' kn')
+        ? [[child.text.words, child.float?.at]]
+        : [],
+    );
+  assert.deepEqual(words(14), [['14 kn', [1, 0]]]);
+  assert.deepEqual(words(0), [['0 kn', [1, 0]]], 'a ship at rest reads none');
+  assert.deepEqual(words(null), []);
+});

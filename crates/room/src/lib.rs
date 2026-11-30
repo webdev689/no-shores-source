@@ -48,6 +48,7 @@ mod guild_book;
 mod guild_room;
 mod happening;
 pub mod harbour;
+pub mod horses;
 pub mod hostiles;
 pub mod island;
 mod judged;
@@ -502,6 +503,7 @@ impl Room {
         self.keep_arrivals();
         self.keep_patrol();
         self.keep_gathering();
+        self.keep_horses();
         self.keep_finds();
         self.keep_opening();
         self.keep_deck_goals();
@@ -566,6 +568,8 @@ mod foe_tests;
 mod gate_tests;
 #[cfg(test)]
 mod gear_tests;
+#[cfg(test)]
+mod horses_tests;
 #[cfg(test)]
 mod loadout_tests;
 #[cfg(test)]

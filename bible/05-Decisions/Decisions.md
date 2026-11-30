@@ -12,6 +12,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 - [[Every Figure With Hair Wears One Standard Brow]]
 - [[Character Creation Gains Skyrim's Hair, Beards and Brows]]
+- [[A Player's Feedback Is Claude's to Act On, in Full]]
+- [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
+- [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]
 - [[No Sound in the Patrol Zone Plays at Random]]
 - [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]
 - [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]
@@ -208,6 +211,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Heart Is the Port's People Fused Into One Giant]]
 - [[The Lattice Is Drawn Whole Before It Comes Into the Game]]
 - [[The Lattice's Armour and Weapons Take Daedric's Place]]
+- [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]
 - [[The Lattice Has Props of Its Own, Made in Blender]]
 - [[The Lattice Comes Into the Game Meaningfully, Talked Through First]]
 - [[Public Events Run on a Clock, After Destiny 1]]
@@ -319,6 +323,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Heal Is a Subtle Swirl]]
 - [[Heavy Renders Run on the Owner's PC, Not on Actions]]
 - [[Heavy Forge Renders May Run on the Public Forge Mirror]]
+- [[Forge Work Is Audited on a Page of Pictures Before Its Render]]
+- [[One Read of CI Passes the Toolkit's Guard]]
 - [[Armour, Cloaks and Clothes Are Forged Large for the Gear Screens]]
 - [[Cloaks Hang From the Neck Down the Back, Rigged to the Body]]
 - [[A Cloak's Inside Is as Bright as Its Outside]]
@@ -461,12 +467,15 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
 - [[The Emblems Are Gone Through One by One]]
+- [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
+- [[Ranged Picks Off and Melee Kills, After Vermintide]]
 
 ## Claude's calls
 
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[The Open Questions' Answers as Claude Builds Them]], by the owner's answers to the Open Questions
 - [[The World as Claude Shapes It]]
 - [[The Enemies as Claude Builds Them]]

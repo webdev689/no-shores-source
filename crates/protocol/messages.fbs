@@ -699,6 +699,20 @@ table Snapshot {
   // On land, while a boss's ring stands round its fight: its middle's x and y and its radius, metres
   // (crates/room/src/boss_ring.rs). Empty while it is down, and in any other room.
   boss_ring: [double];
+  // On land, every player's horse standing or galloping (Horse), whole in each snapshot; none ridden or away.
+  horses: [Horse];
+}
+
+// A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it
+// faces (radians clockwise from north), whether it gallops, and whether it waits at its rider's side to be mounted.
+table Horse {
+  player: uint;
+  x: double;
+  y: double;
+  z: double;
+  facing: double;
+  galloping: bool;
+  called: bool;
 }
 
 // A passage zone's deal for one player: its key (crates/passage's `Deal::key`), whether it is done, its dead lamps

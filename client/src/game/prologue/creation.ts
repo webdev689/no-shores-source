@@ -25,6 +25,7 @@ import {
   markHelm,
 } from './accountAsk.ts';
 import { tapStanding } from './tap.ts';
+import { shaded } from '../../forge/skins.ts';
 import { BEARDS, HAIR_COLOURS, type Look, hairStylesOf, withBody, withHair, withRace, withTone } from './look.ts';
 
 export type { AccountOutcome };
@@ -32,11 +33,17 @@ export type { AccountOutcome };
 /** Each hair colour as its swatch shows it. */
 const SWATCHES: Readonly<Record<string, string>> = {
   black: '#1d1a18',
+  // Black's light, its cold blue just showing: darker than Brown, as its ramp is.
+  raven: '#192030',
   brown: '#5a3a22',
+  chestnut: '#6a3821',
   auburn: '#7a3520',
   red: '#a8462a',
+  copper: '#b76c40',
   blond: '#d2b26a',
+  ash: '#a3977c',
   grey: '#8a8986',
+  platinum: '#e0d3b8',
   white: '#e6e2da',
 };
 /** What a hair style, beard or brow is called where its own name does not say it. */
@@ -61,20 +68,38 @@ const BODY_WORDS: readonly (readonly [Look['body'], string])[] = [
 const WORD = '#efe8d6';
 const FAINT = '#a89f88';
 export const REFUSED = '#e8968a';
-/** Lightest to deepest under the slider, so its ends say which way the tone goes. */
-const TONE_GROUND: Picture = {
-  key: 'creation tone',
+/** What each race's tone is called over its slider: a Human's skin, a Felid's coat, an Anole's scales. */
+const TONE_WORDS: Readonly<Record<Race, string>> = { human: 'Skin', felid: 'Coat', anole: 'Scales' };
+/** A Felid's coat and an Anole's scales as the forge draws them, the middle of their sliders. */
+const BEAST_MIDDLES: Readonly<Record<Exclude<Race, 'human'>, readonly number[]>> = {
+  felid: [0xa6, 0x7a, 0x4c],
+  anole: [0x63, 0x8a, 0x56],
+};
+const hexOf = (colour: readonly number[]) => `#${colour.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+/** Each race's lightest to deepest under the slider, so its ends say which way the tone goes: a beast's as its shade
+ *  lays it on its own colours (`shaded`), at a quarter's steps. */
+export const TONE_COLOURS: Readonly<Record<Race, readonly string[]>> = {
+  human: ['#f1d6c0', '#c79a76', '#8a5a3b', '#4a2c1c', '#2a180f'],
+  felid: [0, 0.25, 0.5, 0.75, 1].map((shade) => hexOf(shaded(BEAST_MIDDLES.felid, shade))),
+  anole: [0, 0.25, 0.5, 0.75, 1].map((shade) => hexOf(shaded(BEAST_MIDDLES.anole, shade))),
+};
+const groundOf = (race: Race): Picture => ({
+  key: `creation tone ${race}`,
   pixel: { width: 100, height: 1 },
   source: {
     draw: (context, width, height) => {
       const gradient = context.createLinearGradient(0, 0, width, 0);
-      ['#f1d6c0', '#c79a76', '#8a5a3b', '#4a2c1c', '#2a180f'].forEach((colour, place) =>
-        gradient.addColorStop(place / 4, colour),
-      );
+      TONE_COLOURS[race].forEach((colour, place) => gradient.addColorStop(place / 4, colour));
       context.fillStyle = gradient;
       context.fillRect(0, 0, width, height);
     },
   },
+});
+/** Each race's ground, made once, as a picture is kept by its key. */
+const TONE_GROUNDS: Readonly<Record<Race, Picture>> = {
+  human: groundOf('human'),
+  felid: groundOf('felid'),
+  anole: groundOf('anole'),
 };
 
 /** The windows of the helm up now, whose keys (Tab, Enter, typing) are the interface's while any is. */
@@ -431,8 +456,8 @@ function choices<T extends string>(
   };
 }
 
-/** The skin tone's slider over its gradient, 0 to 100; answers the node and the value now. */
-function toneSlider(ui: Interface, tone: number): { node: Node; value: number } {
+/** The race's tone's slider over its gradient, 0 to 100; answers the node and the value now. */
+function toneSlider(ui: Interface, race: Race, tone: number): { node: Node; value: number } {
   const slid = slider(ui, 'creation-tone', tone, { low: 0, high: 100, step: 1 });
   const share = slid.value / 100;
   return {
@@ -440,12 +465,12 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
     node: {
       ...slid.node,
       role: undefined,
-      label: `Skin tone: ${slid.value}`,
+      label: `${TONE_WORDS[race]}: ${slid.value}`,
       height: 22,
       padding: 0,
       alignY: 'center',
       children: [
-        { width: 'grow', height: 14, picture: TONE_GROUND, outline: { width: 1, colour: TONES.outline } },
+        { width: 'grow', height: 14, picture: TONE_GROUNDS[race], outline: { width: 1, colour: TONES.outline } },
         {
           width: 12,
           height: 22,
@@ -459,9 +484,9 @@ function toneSlider(ui: Interface, tone: number): { node: Node; value: number } 
 }
 
 /**
- * The second step: the body, the race, a human's skin tone, the hair and the colour of it, a man's beard, turning the
- * figure, and Done. Every change calls `changed` at once, so the figure at the helm is redressed as the player watches;
- * `turn` turns the figure.
+ * The second step: the body, the race, its tone (a Human's skin, a Felid's coat, an Anole's scales), the hair and the
+ * colour of it, a man's beard, turning the figure, and Done. Every change calls `changed` at once, so the figure at the
+ * helm is redressed as the player watches; `turn` turns the figure.
  */
 export function lookStep(
   stack: Stack,
@@ -506,16 +531,14 @@ export function lookStep(
           gap: 24,
         },
       ];
-      if (look.race === 'human') {
-        const tone = toneSlider(ui, Math.round(look.tone * 100));
-        if (tone.value !== Math.round(look.tone * 100)) set(withTone(look, tone.value / 100));
-        parts.push({
-          width: 'grow',
-          direction: 'column',
-          gap: 6,
-          children: [words('Skin tone', size, FAINT), tone.node],
-        });
-      }
+      const tone = toneSlider(ui, look.race, Math.round(look.tone * 100));
+      if (tone.value !== Math.round(look.tone * 100)) set(withTone(look, tone.value / 100));
+      parts.push({
+        width: 'grow',
+        direction: 'column',
+        gap: 6,
+        children: [words(TONE_WORDS[look.race], size, FAINT), tone.node],
+      });
       if (hair) {
         const styles = hairStylesOf(look.body).map(lookWords);
         parts.push(choices(ui, 'Hair', styles, hair.style, (style) => set(withHair(look, { ...hair, style }))));

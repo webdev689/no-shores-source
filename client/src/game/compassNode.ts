@@ -1,5 +1,6 @@
 // The compass (`compass.ts`) as the game draws it: its strip of points over the rule, the brass needle under its
-// middle, and its ships' marks on its top edge, a bow pointing up, for a view `width` CSS pixels wide. A point near an
+// middle, its ships' marks on its top edge, a bow pointing up, and at sea the ship's way in knots past its right end,
+// for a view `width` CSS pixels wide. A point near an
 // end fades out rather than being cut in half, where half of NE would read as N.
 import type { Node } from '../ui/node.ts';
 import {
@@ -42,13 +43,14 @@ const bow = (colour: string): Node['picture'] => ({
 });
 
 /** The compass turned to `heading` (turns from north), marking `ships` and the quest's waypoint at `quest` round a
- *  player at `from`, in a view `width` CSS pixels wide. */
+ *  player at `from`, and the ship's way, `knots`, where there is one, in a view `width` CSS pixels wide. */
 export function compassNode(
   width: number,
   heading: number,
   from: readonly [number, number] = [0, 0],
   ships: readonly ShipMark[] = [],
   quest: readonly [number, number] | null = null,
+  knots: number | null = null,
 ): Node {
   const span = Math.round(Math.min(COMPASS.width, COMPASS.share * width));
   const { height, rule } = COMPASS;
@@ -96,6 +98,10 @@ export function compassNode(
       },
       ...marks,
       ...(quest ? questMark(quest, from, heading) : []),
+      knots !== null && {
+        float: { at: [1, 0], anchor: [0, 0], x: COMPASS.gap, y: 2 },
+        text: { words: `${knots} kn`, size: 2, colour: TONES.word, edge: 'halo', wrap: false, tracking: 4 },
+      },
     ],
   };
 }

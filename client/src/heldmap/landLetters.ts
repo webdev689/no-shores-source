@@ -8,20 +8,7 @@ import type { Point2 } from '../overworld/ground.ts';
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_HALF, paintGlyph } from './landGlyphs.ts';
 import type { GroundKind, LandSheet, MapMarks, Quad } from './landSheet.ts';
-import {
-  barOf,
-  CASING,
-  FAINT,
-  FOOTPATH,
-  LOW,
-  OVERHEAD,
-  paintTable,
-  STANDING,
-  tablePlace,
-  TRACK,
-  tableRows,
-  tableSize,
-} from './landTable.ts';
+import { barOf, CASING, FAINT, FOOTPATH, paintTable, tablePlace, TRACK, tableRows, tableSize } from './landTable.ts';
 import { FACE, INK, type KeyPlace } from './mapKey.ts';
 import { PORT_PX } from './mapLayout.ts';
 import { LIGHT_INK, paintArrow, paintDot, type Painter, ROUTE, word } from './mapLetters.ts';
@@ -44,8 +31,8 @@ export interface LandPainting {
 }
 
 /** The washes and inks of the land, as a surveyor colours a plan: the sea, each ground, the walks, the shadow of what
- *  stands, the relief and its index lines, the trees; what stands, the tracks and footpaths are inked as the table's
- *  samples of them are (landTable.ts). */
+ *  stands, the relief and its index lines, the trees; the tracks and footpaths are inked as the table's samples of a
+ *  named way are (landTable.ts). */
 const SEA = 'rgba(96, 128, 140, 0.24)';
 const GROUNDS: Readonly<Record<GroundKind, string>> = {
   paving: 'rgba(58, 40, 22, 0.07)',
@@ -54,6 +41,10 @@ const GROUNDS: Readonly<Record<GroundKind, string>> = {
   water: 'rgba(80, 122, 142, 0.38)',
 };
 const WALK = 'rgba(92, 70, 49, 0.26)';
+/** What stands, what stands low, and what stands overhead, outlined. */
+const STANDING = 'rgba(58, 40, 22, 0.78)';
+const LOW = 'rgba(58, 40, 22, 0.38)';
+const OVERHEAD = 'rgba(58, 40, 22, 0.55)';
 const SHADOW = 'rgba(58, 40, 22, 0.22)';
 /** The relief's lines, in the faint ways' ink. */
 const RELIEF = FAINT;

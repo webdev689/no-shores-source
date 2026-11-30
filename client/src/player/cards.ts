@@ -349,14 +349,23 @@ export class Cards {
     return { ...dressed, gear: mirroredGear(gear, anim, layers, held), hair: mirroredHair(dressed.hair, anim, layers) };
   }
 
-  private framed(dress: Dress, anim: string, view: number, frame: number, flip: boolean, glow: GlowLook) {
+  private framed(
+    dress: Dress,
+    anim: string,
+    view: number,
+    frame: number,
+    flip: boolean,
+    glow: GlowLook,
+    alone?: readonly string[],
+  ) {
     let moves = this.dressedIn.get(dress);
     if (!moves) this.dressedIn.set(dress, (moves = new Map()));
     const move = `${flip ? 1 : 0}${anim}`;
     let dressed = moves.get(move);
     if (!dressed) moves.set(move, (dressed = this.dressedFor(dress, anim, flip)));
-    // The key is JSON.stringify([figure, dyes, dyed, horse, anim, view, frame, glow]), its stem made once a move.
-    return { ...dressed, key: `${dressed.stem},${view},${frame},${glow}]` };
+    // The key is JSON.stringify([figure, dyes, dyed, horse, anim, view, frame, glow]), its stem made once a move, and
+    // the layers drawn alone after it.
+    return { ...dressed, key: `${dressed.stem},${view},${frame},${glow}]${alone ? alone.join() : ''}` };
   }
 
   private dressedFor(dress: Dress, anim: string, flip: boolean): Dressed {
@@ -385,8 +394,9 @@ export class Cards {
     flip = false,
     glow: GlowLook = 0,
     haste: Haste = 'now',
+    alone?: readonly string[],
   ): Card | 'coming' | null {
-    const { figure, ramps, whole, trimmed, key } = this.framed(dress, anim, view, frame, flip, glow);
+    const { figure, ramps, whole, trimmed, key } = this.framed(dress, anim, view, frame, flip, glow, alone);
     const kept = this.kept.get(key);
     if (kept !== undefined) {
       // Asked again, it is kept the longest of all.
@@ -403,7 +413,7 @@ export class Cards {
     this.failedAt.delete(key);
     this.composing.add(key);
     this.composer
-      .compose(key, { figure, anim, view, frame, ramps, whole, trimmed, glow }, haste)
+      .compose(key, { figure, anim, view, frame, ramps, whole, trimmed, glow, ...(alone && { alone }) }, haste)
       .then((composed) => {
         const card = composed && this.scene.card(composed.pixels, composed.width, composed.height, composed.root);
         const field = composed?.field;
@@ -420,14 +430,15 @@ export class Cards {
     if (haste === 'now') {
       const frames = this.frames(dress.body, anim);
       for (let ahead = 1; ahead < frames; ahead++)
-        this.ask(dress, anim, view, (frame + ahead) % frames, flip, glow, 'ahead');
+        this.ask(dress, anim, view, (frame + ahead) % frames, flip, glow, 'ahead', alone);
     }
     return 'coming';
   }
 
   /** A figure's card in a move, a view and a frame, its weapon glowing in `glow`, or the last card it showed while
-   *  this one is composed. A figure whose `feet` stand in the world (metres) keeps the card it showed on the frames the
-   *  scene does not pose it (`CardMaker.poseDue`), unless it is now seen in another view or from its other side. */
+   *  this one is composed: given `alone`, those of its layers by themselves (a horse without its rider). A figure whose
+   *  `feet` stand in the world (metres) keeps the card it showed on the frames the scene does not pose it
+   *  (`CardMaker.poseDue`), unless it is now seen in another view or from its other side. */
   card(
     id: number,
     dress: Dress,
@@ -437,6 +448,7 @@ export class Cards {
     flip = false,
     glow: GlowLook = 0,
     feet?: readonly [number, number, number],
+    alone?: readonly string[],
   ): Card | null {
     const last = this.last.get(id);
     if (feet) {
@@ -444,7 +456,7 @@ export class Cards {
       if (last && this.sides.get(id) === side && this.scene.poseDue?.(id, feet) === false) return last;
       this.sides.set(id, side);
     }
-    const asked = this.ask(dress, anim, view, frame, flip, glow);
+    const asked = this.ask(dress, anim, view, frame, flip, glow, 'now', alone);
     const card = asked === 'coming' ? null : asked;
     if (card) this.last.set(id, card);
     const shown = card ?? last ?? null;

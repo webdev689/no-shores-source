@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import { DROPPED, type GearDrop } from '../network/gearMessages.ts';
 import { readFromRoom } from '../network/messages.ts';
 import { AMMO_BOX_TURN } from './ammoBoxPictures.ts';
-import { AMMO_CRATE_TURN } from './ammoCratePictures.ts';
-import { AMMO_BOX, AMMO_CRATE, type PixelPicture, resourcePicture } from './dropPictures.ts';
+import { AMMO_BOX, type PixelPicture, resourcePicture } from './dropPictures.ts';
 import {
   AMMO_FEEL,
   AMMO_SCALE,
@@ -116,7 +115,6 @@ test('at the foot of every bounce, no frame of any drop dips into the ground', (
   const sets: [Feel, readonly PixelPicture[], number][] = [
     [CRYSTAL_FEEL, crystals.map((frame) => frame.body), VESTIGE_SCALE],
     [AMMO_FEEL, AMMO_BOX_TURN, AMMO_SCALE],
-    [AMMO_FEEL, AMMO_CRATE_TURN, AMMO_SCALE],
   ];
   for (const [feel, frames, scale] of sets)
     for (const frame of frames) {
@@ -165,10 +163,9 @@ test('a Vestige is its crystal, turning through its frames, in its rarity; ammun
   const [legendRed = 0, legendGreen = 0] = mostly(3);
   assert.ok(legendRed > legendGreen * 2, 'Legendary red');
   assert.deepEqual(pictureOf(drop({ kind: DROPPED.ammoBox })), { body: AMMO_BOX_TURN[0], halo: null });
-  assert.deepEqual(pictureOf(drop({ kind: DROPPED.crate })), { body: AMMO_CRATE_TURN[0], halo: null });
   const turned = new Set(
     Array.from({ length: SPIN_FRAMES }, (unused, frame) => {
-      const { body } = pictureOf(drop({ kind: DROPPED.crate }), (frame + 0.5) * ((2 * Math.PI) / SPIN_FRAMES));
+      const { body } = pictureOf(drop({ kind: DROPPED.ammoBox }), (frame + 0.5) * ((2 * Math.PI) / SPIN_FRAMES));
       assert.equal(body.rows.length, 18);
       for (const row of body.rows) assert.equal(row.length, 18);
       return body;
@@ -190,7 +187,6 @@ test('a Vestige lies twice its size and ammunition 0.6 of its own, raised to hov
   for (const [kind, scale, feel] of [
     [DROPPED.vestige, VESTIGE_SCALE, CRYSTAL_FEEL],
     [DROPPED.ammoBox, AMMO_SCALE, AMMO_FEEL],
-    [DROPPED.crate, AMMO_SCALE, AMMO_FEEL],
   ] as const) {
     const lying = drop({ kind, rarity: 2 });
     const { turn } = motionAt(feel, FROM, REST, lying.id * 7 + kind, 0);
@@ -322,8 +318,14 @@ test('an Ammo box at rest stepped onto at full ammunition is told once each time
     told > 20 && told <= AMMO_FEEL.restS * 60,
     `only once it settles, by the time the room lets it be taken: ${told}`,
   );
-  for (const kind of [DROPPED.vestige, DROPPED.crate])
-    assert.deepEqual(walk(new DropsShown(), [full(onBox)], [drop({ kind, flying: 0 })]), [false], 'an Ammo box alone');
+  const crystal = drop({ kind: DROPPED.vestige, flying: 0 });
+  assert.deepEqual(walk(new DropsShown(), [full(onBox)], [crystal]), [false], 'an Ammo box alone');
+  const toldThrough = (clear: boolean) => {
+    const shown = new DropsShown();
+    shown.frame([box], 0, EYE);
+    return shown.ammoFull([box], onBox, true, () => clear);
+  };
+  assert.deepEqual([toldThrough(true), toldThrough(false)], [true, false], 'never through a wall or a floor');
 });
 
 test('a line is brightest where it leaves the picture and none at its tip, a glint climbing it', () => {
@@ -368,7 +370,7 @@ const drawn = (picture: PixelPicture): string[][] =>
   );
 
 test('a picture is laid in layers, each colour over those laid before it, in fewer quads, and reads as drawn', () => {
-  const pictures = [AMMO_BOX, AMMO_CRATE, resourcePicture(4)];
+  const pictures = [AMMO_BOX, resourcePicture(4)];
   for (const picture of pictures) {
     assert.ok(picture);
     const layered: number[] = [];

@@ -2,7 +2,7 @@
 // searched. Begun on E, let go of when E is released, the body stirs or is hurt, or E can do nothing; done once the
 // room no longer stands it for the player, or refuses it. The room judges it all; this only shows how far it has been
 // held, and sounds the hold's build-up as the menus' holds do.
-import type { GearState } from '../network/gearMessages.ts';
+import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import { GATHER_STIR_M, type HeldUse } from './footGear.ts';
 import { charge } from './uiSounds.ts';
 
@@ -82,4 +82,16 @@ export class GatherHold {
     else held.health = health;
     return this.held ? Math.min(1, share) : null;
   }
+}
+
+/** The hold of a player on foot, `now` reading their fight and body: let go of by asking the fight's room to stop,
+ *  read from the body and the fight's health. */
+export function footHold(
+  now: () => {
+    readonly fight: { askGear(asked: GearAsk): void; readonly own: { readonly health: number } | null };
+    readonly body: { readonly x: number; readonly y: number };
+  },
+): GatherHold {
+  const letGo = () => now().fight.askGear({ kind: ASKS.stopGather });
+  return new GatherHold(letGo, () => ({ at: [now().body.x, now().body.y], health: now().fight.own?.health ?? 0 }));
 }

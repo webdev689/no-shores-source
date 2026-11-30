@@ -181,3 +181,18 @@ test("off the helm the page waits on the room's word: with none in 2 s it takes 
   assert.equal(aboard.active, false, 'the room has them at the helm again: the view has gone back up');
   assert.deepEqual(asked, ['leave', 'take', 'leave'], 'and nothing more was asked of it');
 });
+
+test('walking its deck, the mount key whistles for no horse', () => {
+  const mounting: boolean[] = [];
+  const walker = {
+    player: { view: 'third', mounted: false },
+    frame: (controls: { pressed(action: string): boolean }) => mounting.push(controls.pressed('mount')),
+  } as unknown as Walker;
+  const room = { onDeck: null, words: 0, walk: () => undefined, leaveHelm: () => undefined, takeHelm: () => undefined };
+  const aboard = new Aboard({ movement: rules, walker, forge: {} as Cards }, SLOOP_DECK);
+  aboard.leaveHelm({ ...room, gearSent: null });
+  const deck = { ...room, gearSent: null, onDeck: { acknowledged: 0, body: rules.standing(0, 0) } };
+  const mount = { ...IDLE, locked: true, pressed: (action: string) => action === 'mount' };
+  for (let frame = 0; frame < 5; frame++) aboard.step(1 / 60, frame / 60, mount, false, deck);
+  assert.ok(mounting.length > 0 && mounting.every((pressed) => !pressed), `pressed: ${mounting.join()}`);
+});
