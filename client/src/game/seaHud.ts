@@ -1,6 +1,7 @@
 // What the heads-up display shows at sea each frame: where the player is, the keys for what they are doing, the marks,
-// the compass, the ships on it and the ship's way in knots; in a fight each captain's bar, the fight's readout, its task and DFO's notices;
-// Manage's panel, the offer at the ship's wheel, and the voyage's line. The ship's console is `seaScreen.ts`.
+// the compass, the ships on it and the ship's way in knots; in a fight each captain's bar, the fight's readout, its
+// task and DFO's notices; Manage's panel, the offer at the ship's wheel, and the voyage's line. The ship's console is
+// `seaScreen.ts`.
 import { forwardOf, poseOf } from '../overworld/overworldCamera.ts';
 import { headingOf, type ShipMark } from '../plus/compass.ts';
 import type { FightCaptain } from '../rules/fightRules.ts';

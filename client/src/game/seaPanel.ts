@@ -1,6 +1,7 @@
 // A sea fight as the tracker reads it: DFO's messages now, and the fight's task, which counts the ships still afloat
-// and their men, and names the shot loaded and what it does, beside the keys that change it. The player's ship, the card and the broadside's warning are the drawn readout's
-// (`combat/seaReadout.ts`), and DFO's messages are the HUD's toasts.
+// and their men, and names the shot loaded and what it does, beside the keys that change it. The player's ship, the
+// card and the broadside's warning are the drawn readout's (`combat/seaReadout.ts`), and DFO's messages are the HUD's
+// toasts.
 import { BINDS } from '../player/input.ts';
 import type { FightView, ShotName } from '../rules/fightRules.ts';
 import { keysOf } from './hints.ts';

@@ -140,8 +140,9 @@ what show the ground there.
   A flame is hidden by whatever stands nearer, and its smoke and embers lean with the wind, the same weather's wind
   the ships' sails take, until they meet a solid of the place on foot: each fire's column is cast once along its line
   against the place's boxes (`smokeClearM`, measured again as the wind moves half a metre a second either way), and its
-  drift downwind held short of the first face it meets by half the fire's height, so it rises up that face. A lantern is an enclosed light and
-  burns no fire: its glass glows and flickers with its lamp (`lanternLamp`, [[An Enclosed Light Hides Its Flame]]).
+  drift downwind held short of the first face it meets by half the fire's height, so it rises up that face. A lantern is
+  an enclosed light and burns no fire: its glass glows and flickers with its lamp (`lanternLamp`,
+  [[An Enclosed Light Hides Its Flame]]).
 - **Lamps at sea.** Each ship's lanterns are lamps where they burn, moved with it each frame, reaching thirteen metres
   as a carried lantern does; a ship running dark lights none ([[Sailing]], "Lanterns at night";
   [[Ships' Lanterns Come Over From DFO]]). A sea fight's flashes, blasts and fires are lamps for as long as each lasts

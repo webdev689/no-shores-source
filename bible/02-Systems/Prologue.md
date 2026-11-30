@@ -522,9 +522,9 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
   - "Arm yourself with the bow": the boarder brought down once both lessons are made drops a bow where it fell, the
     story's own Normal Bow of level 1, lying as the sword and shield lay (`LyingArms`: popped up, bouncing, hovering,
     its pillar of light), drawn half again its true size so the thin bow reads where it fell until walked over, when the
-    room puts it in the pack (`Room::story_take`) and its notice names the Ranged slot; a boarder brought down before then drops nothing, and none comes
-    after. Steps: Take up the bow, Equip it from the Ranged slot (I), Switch to the bow (2), Loose an arrow
-    (Left button or F, an arrow gone from the bow), Back to your sword (1).
+    room puts it in the pack (`Room::story_take`) and its notice names the Ranged slot; a boarder brought down before
+    then drops nothing, and none comes after. Steps: Take up the bow, Equip it from the Ranged slot (I), Switch to the
+    bow (2), Loose an arrow (Left button or F, an arrow gone from the bow), Back to your sword (1).
   - The wisp ([[The Game Shows the Mystery and Explains Almost None of It]]): once the bow is taught, one of the
     Stormcallers' hounds ("The Six Hounds") comes out of the storm, shown and never explained (`WispScene`), the
     fight held and the tracker hidden: an apple's size of white-blue light in Volt's colours, a white-hot core in
