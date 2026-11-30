@@ -1,0 +1,91 @@
+---
+type: decision
+date: 2026-11-30
+status: in force
+---
+# The Armour Shaders Are Gone Through One by One
+
+The owner wrote: "So I want to go over each shader currently available ingame, designate sources, and approve", then
+"I was talking about the armor shaders" and "Lets go one by one. Starting with purchaseable shaders". Shown each of the
+17 dyes worn on the same armour by the Appearance screen, with how it was had, and asked what should happen to it, the
+owner answered:
+
+- Harbour Blue (the Tailor, 1,000 Aurem from level 1): "Approve, level 5 purchase"
+- Kelp Green (the same): "Approve, level 5"
+- Rust Red (the same): "Approve level 5"
+- Saltmere Sand (the same): "Rare drop from dungeon". Asked whether rare meant it drops only now and then or becomes a
+  Rare dye: "Drops only now and then" (the option offered: it stays a Magic dye; a run drops it only once in a while);
+  which dungeons: "Any dungeon"; whether the Tailor still sells it: "Dungeons only"
+- Storm Slate (the same): "Very rare drop patrol of saltmire". Asked, it staying a Magic dye and the Tailor no longer
+  selling it, what in the Saltgrass Downs should drop it: "Public events there" (the option offered: finishing a public
+  event in the Downs has a very small chance to give it)
+- Brine White (2,500 Aurem from level 5): "Very rare drop elite dungeon"
+- Ink Black (the same): "Very rare drop abyss dungeon"
+- Coral (the same): "Approve, level 5"
+- Seafoam (the same): "Approve level 5"
+- Ember (2,500 Aurem from level 10): "Comes from elsewhere", then, asked where: "Sorry. Approved level 5"
+- Heather (5,000 Aurem from level 20): "Approved level 5"
+- Pale Gold (the same): "Very rare patrol drop"; which patrol zones: "Saltmere's only" (the option offered: only the
+  Saltgrass Downs); what drops it: "Any foe there" (the option offered: any foe killed in the zone has a very small
+  chance to drop it)
+- Stormcaller Blue (the Stormcallers' second rank): "Very rare package drop. Change to an animated storm look"; what
+  moves on it: "Lightning crackling" (the option offered: the blue armour with lightning flickering across it now and
+  then); whose packages: "The Stormcallers' only"
+- Lamplighter Gold (the Lamplighters' second rank): "Black with lamplighter gold accents, pulsing sun animation"; where
+  the gold shows: "On the highlights" (the option offered: the brightest edges of each plate shine gold; everything
+  else is black); what pulses: "The gold glows and fades" (the option offered: the gold accents brighten and dim
+  slowly, like a sun rising and setting); where it is had: "Very rare package drop" (the option offered: like
+  Stormcaller Blue, very rarely in the Lamplighters' own packages)
+- Veiled Dusk (the Veiled's second rank): "Same color with a dark shadow animation"; what moves: "Shadows drift over
+  it" (the option offered: dark patches drift slowly across the armour, like smoke passing over); where it is had:
+  "Very rare package drop"
+- Drowned Vale (the Breach, by chance at its last encounter's first clear of the week, likelier at Hard): "Breach
+  normal mode rare drop"; Hard: "Hard gets the same look with embers animation"; when: "Last encounter, weekly" (the
+  option offered: as now, the last encounter's first clear each week); the embers: "Embers rise off it" (the option
+  offered: small glowing sparks drift up from the armour and fade); its name: "A name of its own", then "You choose";
+  Hard's drop: "Yes, the same" (the option offered: rare, the last encounter's first clear each week, on Hard)
+- Own Colours (the start): "Approve as it is"
+- A faction's second rank, its dye gone to the packages, keeping the ship's sails and flag and the armour set's unlock:
+  "Rank 2. Hmmm give me options", then "A Legendary Vestige" (the option offered: rank 2 gives one Legendary Vestige at
+  the player's level, once)
+- The faction capes, each drawn in its faction's dye: "Follow, animated too" (the option offered: each cape takes its
+  dye's new look, moving as the armour does)
+- Asked whether to record and build them on one pull request: "Record and build"
+
+## What it settles
+
+- **The Tailor sells seven dyes, every one from level 5**, each at its price as before: Harbour Blue, Kelp Green and
+  Rust Red at 1,000 Aurem; Coral, Seafoam and Ember at 2,500; Heather at 5,000. It still shows four a day.
+- **Five dyes are no longer sold, each a drop that keeps its rarity:**
+  - Saltmere Sand drops now and then from any dungeon.
+  - Storm Slate is a very rare reward for finishing a public event in the Saltgrass Downs.
+  - Brine White is a very rare drop from the Elite Dungeons.
+  - Ink Black is a very rare drop from the Abyss Dungeons.
+  - Pale Gold is a very rare drop from any foe in the Saltgrass Downs.
+- **Each faction's dye is a very rare drop from that faction's own packages**, no longer had at its second rank, and
+  each is animated:
+  - Stormcaller Blue keeps its blue, with lightning flickering across it now and then.
+  - Lamplighter Gold turns black, its highlights gold, the gold glowing and fading slowly like a sun rising and
+    setting.
+  - Veiled Dusk keeps its colour, dark patches drifting slowly across it like smoke passing over.
+- **Each faction's cape follows its dye**: the new look, moving as the armour does.
+- **A faction's second rank gives one Legendary Vestige at the player's level, once**, beside the ship's sails and flag
+  and the armour set's unlock.
+- **Drowned Vale drops in the Breach on Normal only**, by chance at the last encounter's first clear each week.
+- **Hard has a shader of its own**: Drowned Vale's look with small glowing sparks drifting up from the armour and
+  fading, dropping on Hard as Drowned Vale does on Normal. Its name is Claude's (below).
+- **Own Colours stays as it is**, every character's from the start.
+
+How often each drop falls ("now and then", "rare", "very rare") is Claude's to propose and the owner's to approve
+before the change merges.
+
+It replaces in part [[Factions and Vendors as Claude Shapes Them]] (the twelve dyes sold, their levels, and rank 2
+keeping the faction's dye) and [[The Drowned Vale as Claude Builds It]] (its dye at both tiers).
+
+## Claude's calls
+
+| Choice | Call | Why |
+|---|---|---|
+| Hard's shader's name | Drowned Embers | The owner: "You choose"; the Vale's own name, and the embers it adds |
+
+Links: [[Gear]], [[Factions]], [[Breaches]].

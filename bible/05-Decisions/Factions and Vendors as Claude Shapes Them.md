@@ -161,6 +161,10 @@ Sunday 21:00 UTC ([[Activities]], "The clock").
 Replaced in part by [[Horses Are Items Worn in a Mount Slot]]: each coat is a horse, an item worn in the Mount slot;
 no one starts with the Bay, which the Tack always sells.
 
+Replaced in part by [[The Armour Shaders Are Gone Through One by One]]: the Tailor sells seven dyes, each from level
+5; five others drop instead; each faction's dye is a very rare drop from its own packages, animated, and its second
+rank gives a Legendary Vestige.
+
 ## The plaza's people
 
 | Keeper | Dress |
