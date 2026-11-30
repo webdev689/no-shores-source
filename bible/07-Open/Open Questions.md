@@ -86,7 +86,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - The Discord rules the bot keeps are named "No Shores: ", and its own cases "The bot". Are those the names wanted?
   - The subreddit's layout, boards, strikes and AutoModerator rules ([[The Subreddit as Claude Builds It]]). Do they
     suit the subreddit? None has run on Reddit yet.
-  - Should the website link the subreddit beside the Discord? The Discord's guide does; the website does not yet.
   - Each of the 139 perks has a short line on its hover card. Does each read right?
   - The item pictures baked in Blender are a first pass ([[Item Pictures]]). Do they look right?
   - The houses' three lore books hold a chapter for each task of each road

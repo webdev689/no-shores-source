@@ -50,6 +50,7 @@ const SHELL = {
   'shell.navPanel': 'Discord bot',
   'shell.navPlay': 'Play',
   'shell.navDiscord': 'Discord',
+  'shell.navReddit': 'Reddit',
   'shell.copyright': '© Vestige Studios',
 } as const;
 
@@ -64,6 +65,7 @@ const HOME = {
     'Captain your own ship, fight on land and at sea, and play alongside other captains, right in your browser.',
   'home.play': 'Play now',
   'home.discord': 'Join the Discord',
+  'home.reddit': 'Visit the subreddit',
   'home.needs': 'Runs in your browser with WebGPU. Keyboard and mouse or gamepad.',
   'home.introHead': 'What is No Shores?',
   'home.intro':
@@ -131,7 +133,7 @@ const HOME = {
   'home.stepCrewText': 'Join the No Shores Discord to meet other captains and form a company for your next run.',
   'home.communityHead': 'Join the community',
   'home.communityText':
-    'Talk with other captains, find a company for your next run and follow the game as it grows, on the No Shores Discord.',
+    'Talk with other captains, find a company for your next run and follow the game as it grows, on the No Shores Discord and subreddit.',
 } as const;
 
 // The World: the premise, told as it was written, under headings of its own places.
