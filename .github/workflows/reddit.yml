@@ -1,0 +1,44 @@
+name: reddit
+
+# Uploads the subreddit's app to Reddit and installs that version on the subreddit, run by hand from main. Devvit's
+# command line signs in with the owner's Reddit token (the secret DEVVIT_AUTH_TOKEN, what `npx devvit login` keeps in
+# ~/.devvit/token) and finds the subreddit in the repository variable REDDIT_SUBREDDIT. Without either it says so and
+# changes nothing. The token reaches only the upload step, never `npm ci` and the packages it installs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: reddit
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the TypeScript tools and Devvit's command line
+        run: |
+          npm ci
+          npm install --no-save devvit@0.15.6
+      - name: Upload the app and install it on the subreddit
+        working-directory: server/reddit
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+          DEVVIT_SUBREDDIT: ${{ vars.REDDIT_SUBREDDIT }}
+          DEVVIT_DISABLE_METRICS: 'true'
+        run: |
+          set -euo pipefail
+          if [ -z "$DEVVIT_AUTH_TOKEN" ] || [ -z "$DEVVIT_SUBREDDIT" ]; then
+            echo "::warning::Add the DEVVIT_AUTH_TOKEN secret and the REDDIT_SUBREDDIT variable, then run this again."
+            exit 0
+          fi
+          npx --no-install devvit upload
+          npx --no-install devvit install "$DEVVIT_SUBREDDIT"

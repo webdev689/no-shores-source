@@ -1,0 +1,136 @@
+// The app's server on Reddit: each menu item, form and trigger `devvit.json` names is a POST to one route here, and
+// each answers with what the moderator sees next, a form, a toast or a page to open.
+
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+import type { JsonObject, MenuItemRequest, UiResponse } from '@devvit/web/shared';
+import { context, createServer, getServerPort } from '@devvit/web/server';
+
+import { markState, postNews, strikeItem, topModerator } from '../actions.ts';
+import type { Answer } from '../actions.ts';
+import { CHECKLIST_PAGE, runLayout } from '../layout/build.ts';
+import type { State } from '../law/words.ts';
+import { STATES } from '../law/words.ts';
+import { DevvitReddit } from './devvitPort.ts';
+import { announcementForm, patchNotesForm, setupForm, stateForm, strikeForm } from './forms.ts';
+
+type Route = (body: JsonObject) => Promise<UiResponse | JsonObject>;
+
+const text = (body: JsonObject, name: string) => (typeof body[name] === 'string' ? body[name] : undefined);
+
+/** A select field's value: the first of the list Reddit sends. */
+const picked = (body: JsonObject, name: string) => {
+  const value = body[name];
+  return Array.isArray(value) && typeof value[0] === 'string' ? value[0] : undefined;
+};
+
+const answered = (answer: Answer): UiResponse => ({
+  showToast: answer.toast,
+  ...(answer.url ? { navigateTo: answer.url } : {}),
+});
+
+const wikiUrl = (page: string) => `https://www.reddit.com/r/${context.subredditName}/wiki/${page}`;
+
+async function setupMenu(): Promise<UiResponse> {
+  const port = new DevvitReddit();
+  if (!(await topModerator(port, context.username))) {
+    const [top] = await port.moderators();
+    return { showToast: `Only the top moderator${top ? `, u/${top.name},` : ''} sets the subreddit up.` };
+  }
+  const plan = await runLayout(port, port, context.subredditName, false, Date.now());
+  return { showForm: { name: 'setupForm', form: setupForm(context.subredditName, plan.lines) } };
+}
+
+async function setupBuild(): Promise<UiResponse> {
+  const port = new DevvitReddit();
+  if (!(await topModerator(port, context.username))) return { showToast: 'Only the top moderator sets it up.' };
+  const outcome = await runLayout(port, port, context.subredditName, true, Date.now());
+  if (!outcome.ran) return { showToast: 'A setup is running already. Try again in a few minutes.' };
+  const open = outcome.steps.filter((step) => !step.done).length;
+  if (!outcome.steps[0]?.done) return { showToast: 'Set up. Turn on the wiki in Mod Tools, then run the setup again.' };
+  return {
+    showToast: open ? `Set up. ${open} steps are yours: here they are.` : 'Set up, and nothing is left to do.',
+    navigateTo: wikiUrl(CHECKLIST_PAGE),
+  };
+}
+
+const ROUTES: Record<string, Route> = {
+  '/internal/menu/setup': setupMenu,
+  '/internal/form/setup': setupBuild,
+  '/internal/menu/strike': async (body) => ({
+    showForm: { name: 'strikeForm', form: strikeForm, data: { itemId: (body as MenuItemRequest).targetId } },
+  }),
+  '/internal/form/strike': async (body) => {
+    const port = new DevvitReddit();
+    const ruleIndex = Number(picked(body, 'rule'));
+    const itemId = text(body, 'itemId') ?? '';
+    const ask = { moderator: context.username, itemId, ruleIndex, note: text(body, 'note'), now: Date.now() };
+    return answered(await strikeItem(port, port, ask));
+  },
+  '/internal/menu/state': async (body) => ({
+    showForm: { name: 'stateForm', form: stateForm, data: { postId: (body as MenuItemRequest).targetId } },
+  }),
+  '/internal/form/state': async (body) => {
+    const port = new DevvitReddit();
+    const state = picked(body, 'state');
+    if (!STATES.includes(state as State)) return { showToast: 'Pick a state.' };
+    const ask = { moderator: context.username, postId: text(body, 'postId') ?? '', state: state as State };
+    return answered(await markState(port, port, { ...ask, note: text(body, 'note') }));
+  },
+  '/internal/menu/patch-notes': async () => ({ showForm: { name: 'patchNotesForm', form: patchNotesForm } }),
+  '/internal/form/patch-notes': (body) => news('patchNotes', body),
+  '/internal/menu/announcement': async () => ({ showForm: { name: 'announcementForm', form: announcementForm } }),
+  '/internal/form/announcement': (body) => news('announcement', body),
+  '/internal/triggers/install': async () => {
+    await new DevvitReddit().notify(
+      'No Shores is installed',
+      'To set the subreddit up, open its moderator menu, the three dots beside its name, and pick **No Shores: set ' +
+        'up the subreddit**. It shows everything it will make before it makes anything.',
+    );
+    return {};
+  },
+};
+
+async function news(kind: 'patchNotes' | 'announcement', body: JsonObject): Promise<UiResponse> {
+  const port = new DevvitReddit();
+  const form = {
+    title: text(body, 'title') ?? '',
+    summary: text(body, 'summary'),
+    added: text(body, 'added'),
+    changed: text(body, 'changed'),
+    fixed: text(body, 'fixed'),
+    known: text(body, 'known'),
+    text: text(body, 'text'),
+  };
+  const ask = { moderator: context.username, subreddit: context.subredditName, kind, form };
+  return answered(await postNews(port, port, ask));
+}
+
+async function readBody(request: IncomingMessage): Promise<JsonObject> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  if (!chunks.length) return {};
+  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as JsonObject) : {};
+}
+
+async function handle(request: IncomingMessage, response: ServerResponse) {
+  const route = request.method === 'POST' ? ROUTES[(request.url ?? '').split('?')[0]!] : undefined;
+  let status = 200;
+  let answer: UiResponse | JsonObject;
+  if (!route) {
+    status = 404;
+    answer = { error: 'No such route.' };
+  } else {
+    try {
+      answer = await route(await readBody(request));
+    } catch (error) {
+      console.error(`No Shores: ${request.url} failed`, error);
+      answer = { showToast: 'That did not work. Reddit said no or did not answer; try again in a moment.' };
+    }
+  }
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(answer));
+}
+
+createServer(handle).listen(getServerPort());

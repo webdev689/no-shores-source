@@ -472,6 +472,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Emblems Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
+- [[The Subreddit Is Claude's to Build, as Detailed as the Discord Bot]]
 
 ## Claude's calls
 
@@ -541,6 +542,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Text Pass as Claude Makes It]]
 - [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
+- [[The Subreddit as Claude Builds It]]
 
 ## Replaced
 
