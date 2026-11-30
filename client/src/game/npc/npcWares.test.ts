@@ -36,7 +36,7 @@ test('the smiths sell their starter stock under To start, then six of the day’
     ...six({ kind: 2, rarity: 2, price: 600 }),
     ...plain([12, 8]),
   ];
-  const gear = state({ wares, aurem: 1_000, cratePrice: 300, crates: 5 });
+  const gear = state({ wares, aurem: 1_000 });
   const [start, armour] = rowsOf('armorsmith', gear);
   assert.deepEqual(headings(rowsOf('armorsmith', gear)), ['To start', 'Armour']);
   assert.deepEqual(
@@ -51,19 +51,13 @@ test('the smiths sell their starter stock under To start, then six of the day’
     'a short ware is still held, for the room to refuse and its keeper to answer',
   );
   // Her gift taken, the day's wares lead and her plain pieces, every Melee and Ranged kind, follow.
-  const [supplies, weapons, first] = rowsOf('weaponsmith', gear);
-  assert.deepEqual([supplies?.heading, weapons?.heading, first?.heading], ['Supplies', 'Weapons', 'To start']);
+  const [weapons, first] = rowsOf('weaponsmith', gear);
+  assert.deepEqual([weapons?.heading, first?.heading], ['Weapons', 'To start']);
   assert.deepEqual(
     first?.wares.map((ware) => ware.ask),
     [6, 7].map((node) => ({ kind: ASKS.vend, column: 1, node })),
   );
   assert.deepEqual(weapons?.wares[0]?.ask, { kind: ASKS.vend, column: 1, node: 0 });
-  assert.equal(
-    supplies?.wares[0]?.note,
-    'Ammo crates full',
-    'five crates is as many as are carried, said in a line its tile holds',
-  );
-  assert.equal(supplies?.wares[0]?.ask, null);
 });
 
 test('the Tailor sells the day’s dyes as swatches, then emblems; the kept say so, the low say from when', () => {
@@ -128,14 +122,9 @@ test('Shape sells his week’s wares for Shapes while here, each asked for by th
 });
 
 test('a ware that cannot be asked for says why under its price, not "Not enough"; one that can is red when short', () => {
-  const poor = state({ aurem: 0, cratePrice: 300, crates: 5, cosmeticsSold: [6], level: 1 });
-  const crate = rowsOf('weaponsmith', poor).find((row) => row.heading === 'Supplies')?.wares[0];
-  const low = rowsOf('tailor', poor)[0]?.wares[0];
-  assert.deepEqual(crate && priceWord(crate), { words: 'Ammo crates full', short: false });
+  const low = rowsOf('tailor', state({ aurem: 0, cosmeticsSold: [6], level: 1 }))[0]?.wares[0];
   assert.deepEqual(low && priceWord(low), { words: 'From level 5', short: false });
-  const able = rowsOf('weaponsmith', state({ aurem: 0, cratePrice: 300, crates: 1 })).find(
-    (row) => row.heading === 'Supplies',
-  )?.wares[0];
+  const able = rowsOf('tailor', state({ aurem: 0, cosmeticsSold: [6], level: 5 }))[0]?.wares[0];
   assert.deepEqual(able && priceWord(able), { words: 'Not enough', short: true });
 });
 
@@ -144,10 +133,10 @@ test("the Weaponsmith's starter pieces sent at no price are her gift: free, and 
   const armour = [...six, ...[13, 14, 15, 16].map((kind) => item({ kind, rarity: 0, price: 50 }))];
   // A Melee piece still owed free, the Ranged one taken: the room sends each at its price for this player.
   const weapons = [...six, item({ kind: 12, rarity: 0, price: 0 }), item({ kind: 8, rarity: 0, price: 50 })];
-  const rows = rowsOf('weaponsmith', state({ wares: [...armour, ...weapons], aurem: 0, cratePrice: 300 }));
+  const rows = rowsOf('weaponsmith', state({ wares: [...armour, ...weapons], aurem: 0 }));
   assert.deepEqual(
     rows.map((row) => row.heading),
-    ['To start', 'Supplies', 'Weapons'],
+    ['To start', 'Weapons'],
     'her gift owed, it leads',
   );
   const [start] = rows;

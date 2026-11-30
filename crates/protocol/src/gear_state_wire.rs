@@ -107,8 +107,6 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         ammo: character.shots(),
         ammo_most: character.ammo_most().unwrap_or(0),
         ammo_share: f64::from(character.ammo) / f64::from(gear::ammo::AMMO_FULL),
-        crates: u8::try_from(held.crates).unwrap_or(u8::MAX),
-        crate_price: if room.in_social_space(player) { gear::ammo::CRATE_PRICE } else { 0 },
         ship,
         pledge: character.allegiance.pledge,
         reputation: Some(more.reputation),

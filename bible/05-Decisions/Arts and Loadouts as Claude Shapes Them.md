@@ -295,6 +295,10 @@ project-final's crystal, and every drop moves as project-final's loot does; the 
 
 Replaced in part by [[Factions and Vendors as Claude Shapes Them]]: the Weaponsmith sells the Ammo crate.
 
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a bow carries 30, a crossbow 15, a pistolet
+12, a double pistolet 18 and a thunderlock 8; there is no Ammo crate; and a swap cuts a swing's follow-through short
+once its blow has landed.
+
 ## Not now
 
 A Relic slot (the owner dropped it); Arts beyond the three; a separate greatsword picture; spells against other

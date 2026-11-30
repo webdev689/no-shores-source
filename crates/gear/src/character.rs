@@ -83,9 +83,6 @@ pub struct Materials {
     pub armor_essence: u16,
     pub fruit: u16,
     pub resources: Vec<u16>,
-    /// Ammo crates carried (`ammo.rs`).
-    #[serde(default)]
-    pub crates: u16,
     /// The ship's own materials (`ship::materials`).
     #[serde(default)]
     pub ship: crate::ship::materials::ShipStock,

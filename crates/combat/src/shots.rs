@@ -78,8 +78,9 @@ fn ball_spent(shot: &Shot) -> bool {
     flown.is_nan() || flown >= BALL_REACH * (1.0 - 1e-9)
 }
 /// An aimed shot strikes this many times as hard as a quick one: a gun's or a crossbow's at once, a bow's once it has
-/// been aimed this many ticks, and by its share of them before.
-pub const AIMED_POWER: f64 = 1.5;
+/// been aimed this many ticks, and by its share of them before. With `QUICK_POWER` it strikes a fifth less than its
+/// weapon's half again, so taking the aim is worth twice a quick shot's seeking.
+pub const AIMED_POWER: f64 = 2.0;
 pub const DRAW_FULL: u32 = 60;
 /// A flight is let go after this many ticks.
 pub const FLIGHT_TICKS: u32 = 240;
@@ -104,21 +105,26 @@ pub fn loose(owner: FighterId, ranged: Ranged, chest: [f64; 3], bearing: f64, pi
     }
 }
 
-/// The share of its weapon's damage a player's shot strikes with before its aim: a bow's two thirds, as its shots come
-/// three times as fast as a crossbow's and would otherwise outstrike every blade; a crossbow's or a gun's whole. A
+/// The share of its weapon's damage a player's shot strikes with before its aim: `QUICK_POWER` of it, and of a bow's
+/// two thirds, as its shots come three times as fast as a crossbow's and would otherwise outstrike every blade. A
 /// foe's shot is whole, quick or aimed.
 #[must_use]
 pub fn player_power(ranged: Ranged) -> f64 {
-    if ranged == Ranged::Bow { PLAYER_BOW } else { 1.0 }
+    QUICK_POWER * if ranged == Ranged::Bow { PLAYER_BOW } else { 1.0 }
 }
 
-/// A player's bow strikes 12 of its 18 quick and 18 at a full draw, so its quick shots come about as fast as a
-/// thunderlock's (19.5 a second against 20.5), a quiver of either kind of shot strikes as hard as a gun's carried
-/// shots, and an aimed shot is still half again a quick one.
+/// A player's quick shot finds its locked foe without aiming, so it strikes only this share of its weapon's damage:
+/// every Ranged weapon's quick shots strike less a second than any Melee loadout's blows, and a shot picks a foe off
+/// where a blade does the killing.
+pub const QUICK_POWER: f64 = 0.6;
+
+/// A player's bow strikes two thirds of the bow's damage, so its quick shots come about as fast as a thunderlock's, a
+/// quiver of either kind of shot strikes as hard as a gun's carried shots, and an aimed shot is still the same share
+/// more than a quick one as a gun's.
 pub const PLAYER_BOW: f64 = 2.0 / 3.0;
 
-/// The power of a player's shot aimed `aimed` ticks: a bow's grows from a quick shot's to half again as much over
-/// `DRAW_FULL`, a crossbow's or a gun's is `AIMED_POWER` at once.
+/// The power of a player's shot aimed `aimed` ticks: a bow's grows from a quick shot's to `AIMED_POWER` times as much
+/// over `DRAW_FULL`, a crossbow's or a gun's is `AIMED_POWER` times a quick shot's at once.
 #[must_use]
 pub fn aimed_power(ranged: Ranged, aimed: u32) -> f64 {
     let share = if ranged == Ranged::Bow { (f64::from(aimed) / f64::from(DRAW_FULL)).min(1.0) } else { 1.0 };

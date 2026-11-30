@@ -38,13 +38,10 @@ test('each drawn glyph is twelve pixels square, a Vestige its crystal, 18, in it
   );
 });
 
-test('an Ammo box and an Ammo crate are baked pictures of their own, 18 pixels square', () => {
-  const [box, crate] = [glyphSvg('ammo-box'), glyphSvg('ammo-crate')];
-  for (const svg of [box, crate]) {
-    assert.match(svg, /viewBox="0 0 18 18"/);
-    assert.ok(pixelsOf(svg).length > 60, 'mostly filled');
-  }
-  assert.notEqual(shapeOf(box), shapeOf(crate));
+test('an Ammo box is a baked picture, 18 pixels square', () => {
+  const box = glyphSvg('ammo-box');
+  assert.match(box, /viewBox="0 0 18 18"/);
+  assert.ok(pixelsOf(box).length > 60, 'mostly filled');
 });
 
 test('each island’s resource is a baked picture of its own, 18 pixels square, mostly in a colour of its own', () => {

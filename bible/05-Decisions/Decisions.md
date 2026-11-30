@@ -459,6 +459,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
 - [[The Emblems Are Gone Through One by One]]
+- [[Ranged Picks Off and Melee Kills, After Vermintide]]
 
 ## Claude's calls
 

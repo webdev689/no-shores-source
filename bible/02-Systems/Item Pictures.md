@@ -8,12 +8,11 @@ code:
   - tools/item-pictures/write.py#ammunition_file
   - client/src/combat/resourcePictures.ts
   - client/src/combat/ammoBoxPictures.ts
-  - client/src/combat/ammoCratePictures.ts
   - client/src/game/shipGlyphs.ts
 ---
 # Item Pictures
 
-The pictures of the items that are things rather than signs: each island's resource, the Ammo box and crate, and the
+The pictures of the items that are things rather than signs: each island's resource, the Ammo box, and the
 ship's materials and modules. Each is a model built in Blender and baked to a pixel glyph
 ([[Vestiges Are project-final's Crystals, and Physical Pictures Are Baked]]). The signs are drawn by hand in code:
 currencies, elements, statuses, nodes, the Arts' emblems and the officers' posts. A Vestige is its crystal, baked in
@@ -31,8 +30,8 @@ the page ([[Gear]], "Drops").
   are cut to 11 by k-means, the same each run. The outline is traced round it as the hand-drawn glyphs' is: an empty
   cell beside a drawn one, side by side, never at a corner. The letters go outline first, then light to dark.
 - **Written into the client** (`write.py`), about 7 s for the whole bake:
-  - into `client/src/combat/`: the resources at 18 cells (`resourcePictures.ts`); the Ammo box and crate still at 18,
-    and their turns, 12 frames of 0.038 m a pixel (`ammoBoxPictures.ts`, `ammoCratePictures.ts`).
+  - into `client/src/combat/`: the resources at 18 cells (`resourcePictures.ts`); the Ammo box still at 18, and its
+    turn, 12 frames of 0.038 m a pixel (`ammoBoxPictures.ts`).
   - into `client/src/game/shipGlyphs.ts`: the ship's materials and modules at 24, with the officers' posts drawn by
     `posts.py` on `pix.py`'s canvas.
   - Prettier then lays them out, so writing them again changes nothing that did not change.

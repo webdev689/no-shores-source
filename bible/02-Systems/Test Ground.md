@@ -295,7 +295,7 @@ Vestiges, those lying for them on the ground, and the vault; and the answer to t
 - **Resource nodes** stand west of the start, each with its resource's mark over it as the course's marker (the
   game's nodes wear none), two of Saltmere's Brineglass and one of Cairnwatch's Cairn Iron; within 2.5 m one is
   gathered two seconds after its panel's press, the player standing still, and its mark goes once it is spent.
-- **Drops** a kill leaves (a Vestige, an Ammo box, an Ammo crate) are thrown out of the foe and hover, a Vestige as its
+- **Drops** a kill leaves (a Vestige, an Ammo box) are thrown out of the foe and hover, a Vestige as its
   crystal, under their lines, as in the game ([[Gear]], "Drops"), and are taken by walking over them. The stall
   wears a Vestige's crystal for its mark.
 - **The hands** hold what the gear wears: the room takes no other arms. So the player's own hands in the dress
@@ -305,9 +305,8 @@ Vestiges, those lying for them on the ground, and the vault; and the answer to t
   the rooms"); beside a shield, a second weapon or a greatsword's grip, the loadout's own left is held.
 - **Hand out**, to try the loop without playing it through: a Vestige of Magic or finer for any slot and level
   (no Normal one: the room would hand it out as its item ([[Gear]], "Commons drop as themselves")), a lesser
-  item of any kind, rarity and level, any named item, 50 of every material, and XP; and ammunition full or none, five
-  Ammo crates, and one used. The panel shows the shots left and the crates carried; with no Ranged weapon worn, the
-  share of a full load kept for one.
+  item of any kind, rarity and level, any named item, 50 of every material, and XP; and ammunition full or none. The
+  panel shows the shots left; with no Ranged weapon worn, the share of a full load kept for one.
 
 The room in the page runs one tick as the page opens, so the gear is there before the player first plays.
 

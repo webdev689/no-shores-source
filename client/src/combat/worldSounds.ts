@@ -62,7 +62,7 @@ export type HeardFight = Pick<
 
 /** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
  *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that
- *  came to rest, the Ammo crates carried, and whether a menu holds the world quiet. */
+ *  came to rest, the share of a full load of ammunition the gear keeps, and whether a menu holds the world quiet. */
 export interface WorldFrame {
   readonly seconds: number;
   readonly quiet: boolean;
@@ -88,7 +88,8 @@ export interface WorldFrame {
   readonly foes: ReadonlyMap<number, Placed>;
   readonly ground: StepGround;
   readonly landed: readonly Landing[];
-  readonly crates: number | null;
+  /** Null before the gear has come. It rises only as an Ammo box is taken, which plays the ammo pickup. */
+  readonly ammoShare: number | null;
   /** Cues heard where something else happened (game/publicView.ts): a public event's beats, a Breach's moments. */
   readonly heard?: readonly HeardSound[];
   /** Riders who are no player: a road's escort on its horse (quests.ts `riders`). */
@@ -203,7 +204,7 @@ export class WorldSounds {
   private readonly heardAt = new Map<string, number>();
   private youngest = new Map<number, number>();
   private castSent: object | null = null;
-  private crates: number | null = null;
+  private ammoShare: number | null = null;
   private down = false;
   private voices: { readonly source: AudioBufferSourceNode; readonly distance: number }[] = [];
   /** When each foe voice in the last VOICE_WINDOW_S began, and when each foe last spoke, on `clock`. */
@@ -260,9 +261,9 @@ export class WorldSounds {
     for (const { at, rarity } of frame.landed) for (const cue of landingCues(rarity)) hear(cue, at, null);
     for (const { cue, at, rate, whole } of frame.heard ?? [])
       heard.push(whole ? { cue, at, key: null, rate, whole } : { cue, at, key: null, short: true, rate });
-    if (this.crates !== null && frame.crates !== null && frame.crates < this.crates)
+    if (this.ammoShare !== null && frame.ammoShare !== null && frame.ammoShare > this.ammoShare)
       hear('ammo.refill', walker.feet, fight.player);
-    this.crates = frame.crates;
+    this.ammoShare = frame.ammoShare;
     const sent = fight.castSent;
     if (sent && sent !== this.castSent && isAnima(sent.spell)) hear('cast.charge', walker.feet, fight.player);
     this.castSent = sent;

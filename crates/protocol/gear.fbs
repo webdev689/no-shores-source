@@ -63,7 +63,7 @@ table GearVestige {
 }
 
 // A drop lying on the ground for this player alone: their number for it, a Vestige's or an item's colour and slot,
-// and where it lies (x, y, z); then what it is (0 a Vestige, 1 an Ammo box, 2 an Ammo crate, 3 a public event's chest,
+// and where it lies (x, y, z); then what it is (0 a Vestige, 1 an Ammo box, 3 a public event's chest,
 // 4 an item found as itself), where it was thrown from (x, y, z) and how many ticks it has still to fly before it
 // rests; then a chest's tier (1 won, 2 won with the bonus, 3 heroic, 4 heroic with the bonus; 0 for anything else);
 // whether it was poured out of a chest; and the item, for an item.
@@ -164,13 +164,13 @@ table Gear {
   anima: double;
   tenets: [double];
   // The Ranged loadout's ammunition: the shots left in the one worn and its capacity (0 with none worn), and the share
-  // of a full capacity kept, 0 to 1, which any Ranged weapon worn holds. Then the Ammo crates carried, and in a social
-  // space the Weaponsmith's price for one (0 elsewhere).
+  // of a full capacity kept, 0 to 1, which any Ranged weapon worn holds. The two fields after them are kept deprecated
+  // only so the table's field numbers hold.
   ammo: ushort;
   ammo_most: ushort;
   ammo_share: double;
-  crates: ubyte;
-  crate_price: uint;
+  crates: ubyte (deprecated);
+  crate_price: uint (deprecated);
   ship: GearShip;
   // Where they stand with the factions: the one pledged to (0 none), and for each faction in content/gear/factions.json's
   // order the reputation earned with it and the packages it holds for them.
