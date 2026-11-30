@@ -173,14 +173,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   finding fixed with its test ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]],
   [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). Not seen on a real GPU,
   heard, played by hand or run in a deployed room: the glass over every unmarked use, a horse standing and galloping
-  in, the whistle's two notes, E from the saddle. The forge's `whistle` was rendered for every body and outfit by
-  `figures` run 46346068404 on the owner's yes; until its manifest is in `content/forge/renders.json` the figure
-  stands as it is while whistling. Left: in first person the whistle shows the weapon put away and no hand; a horse
-  gallops straight, with no path round what stands, so where no straight way is clear it is called to the rider's side
-  at once; the room does not put a rider's weapon away in the dress it relays (every page draws it away); a player
-  always arrives on foot in a new room, so the room's "came riding" holds only for a socket rejoining the same room; a
-  public event's chest keeps its gold pillar, no chest mark. `client/src/thread/audioAway.test.ts`'s page clock test
-  (20 ms of wall clock) failed once in CI on #308's head and passed on its re-run; it is outside #308's diff.
+  in, the whistle's two notes, E from the saddle, the forge's `whistle` (rendered for every body and outfit by
+  `figures` run 46346068404 on the owner's yes, its manifest in `content/forge/renders.json`). Left: in first person the
+  whistle shows the weapon put away and no hand; a horse gallops straight, with no path round what stands, so where no
+  straight way is clear it is called to the rider's side at once; the room does not put a rider's weapon away in the
+  dress it relays (every page draws it away); a player always arrives on foot in a new room, so the room's "came riding"
+  holds only for a socket rejoining the same room; a public event's chest keeps its gold pillar, no chest mark.
+  `client/src/thread/audioAway.test.ts`'s page clock test (20 ms of wall clock) failed once in CI on #308's head and
+  passed on its re-run; it is outside #308's diff.
 
 - **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
   four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
