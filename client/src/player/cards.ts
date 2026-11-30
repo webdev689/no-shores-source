@@ -236,9 +236,11 @@ export class Cards {
         }
     if (!moving) unmarked(pixels);
     const root = flip ? ([width - 1 - composed.root[0], composed.root[1]] as const) : composed.root;
-    if (!moving || !(marksOf(pixels) & EMBERS)) return { width, height, pixels, root };
+    const marks = moving ? marksOf(pixels) : 0;
+    if (!marks) return { width, height, pixels, root };
+    if (!(marks & EMBERS)) return { width, height, pixels, root, moves: marks };
     const grown = padForEmbers(new Uint8Array(pixels.buffer), width, height, root);
-    return { ...grown, pixels: new Uint8ClampedArray(grown.pixels.buffer) };
+    return { ...grown, pixels: new Uint8ClampedArray(grown.pixels.buffer), moves: marks };
   }
 
   /** A layer in hand as the forge draws it large and alone (`weaponArtPath`), level with its business end to the

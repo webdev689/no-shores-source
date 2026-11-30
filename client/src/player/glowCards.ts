@@ -1,6 +1,7 @@
 import { GLOW_PAD, GLOW_WGSL } from '../elementGlow.ts';
 import { BUFFER_USAGE, SHADER_STAGE, type Gpu } from '../gpu.ts';
 import type { Card } from './cards.ts';
+import { EMBERS, EMBER_PAD } from '../forge/dyeMotion.ts';
 
 /** A glowing card to draw: its card, where its feet stand in the view's own space, whether it is mirrored, how
  *  many metres a pixel of its picture is, and how hard its glow surges (1 at rest unless said). */
@@ -64,7 +65,9 @@ struct Out { @builtin(position) position: vec4f, @location(0) corner: vec2f }
   if (card.feet.w > 0.5) { at.x = 1.0 - at.x; }
   let texel = glow_texel(at, size);
   let field = textureLoad(glow_field, vec2i(texel), 0);
-  let colour = glow_colour(u32(card.size.z), field, texel - floor(size / 2.0), view.right.z, max(card.size.w, 1.0));
+  // Measured from the figure's own middle: an embers card's field is grown above it by root.z rows.
+  let middle = floor((size + vec2f(0.0, card.root.z)) / 2.0);
+  let colour = glow_colour(u32(card.size.z), field, texel - middle, view.right.z, max(card.size.w, 1.0));
   if (colour.a <= 0.0) { discard; }
   return colour;
 }
@@ -158,7 +161,21 @@ export class GlowCards {
       const quad = glowQuad(card, metres);
       const rootX = flip ? quad.width - quad.root[0] : quad.root[0];
       const { buffer, group } = this.slot(index, card.glow.texture);
-      const values = [x, y, z, flip ? 1 : 0, quad.width, quad.height, card.glow.look, surge, rootX, quad.root[1], 0, 0];
+      const pad = (card.moves ?? 0) & EMBERS ? EMBER_PAD.top : 0;
+      const values = [
+        x,
+        y,
+        z,
+        flip ? 1 : 0,
+        quad.width,
+        quad.height,
+        card.glow.look,
+        surge,
+        rootX,
+        quad.root[1],
+        pad,
+        0,
+      ];
       queue.writeBuffer(buffer, 0, new Float32Array(values));
       pass.setBindGroup(1, group);
       pass.draw(6);

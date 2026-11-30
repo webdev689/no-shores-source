@@ -82,15 +82,9 @@ fn fragment_main(in: Out) -> @location(0) vec4f {
       within = min(floor(in.local * in.texels.zw / in.box.zw), in.texels.zw - 1.0);
     }
     if (in.tiling.w > 0.5) {
-      // A forge picture's moving dye: moved, or its marks drawn whole where it is still.
-      let clock = select(view.clock, -1.0, in.tiling.w > 1.5);
-      var dyed = vec4f(0.0);
-      if (clock < 0.0) {
-        let texel = textureLoad(atlas, vec2i(in.texels.xy + within), i32(in.tiling.y), 0);
-        dyed = vec4f(texel.rgb, select(0.0, 1.0, texel.a >= 0.5));
-      } else {
-        dyed = ui_dye(vec2i(within), vec2i(in.texels.zw), clock, 15u, vec2i(in.texels.xy), i32(in.tiling.y));
-      }
+      // A forge picture's moving dye, its motions one less than the tiling's fourth value: moved, or drawn whole.
+      let moves = u32(round(in.tiling.w)) - 1u;
+      let dyed = ui_dye(vec2i(within), vec2i(in.texels.zw), view.clock, moves, vec2i(in.texels.xy), i32(in.tiling.y));
       colour = colour * vec4f(dyed.rgb, min(dyed.a, 1.0));
     } else {
       colour = colour * textureLoad(atlas, vec2i(in.texels.xy + within), i32(in.tiling.y), 0);

@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import type { Strip } from '../forge/compose.ts';
 import { type DyeTable, PaletteSnap, type Rgb } from '../forge/dyes.ts';
+import { STILL } from '../forge/dyeMotion.ts';
 import { FirstPerson, type FirstPersonState, type QuadDrawer } from './firstPerson.ts';
 import type { ScreenQuad } from './firstPersonView.ts';
 import { FramePainter, type FramesTable } from './fpFrames.ts';
@@ -333,6 +334,18 @@ test("the hands' view is told the dye worn's motion, so only a moving dye's texe
   assert.equal(moved.at(-1), 8, 'the embers');
   await frame(0.016, { ...gauntleted, dye: 'stormcaller_blue' });
   assert.equal(moved.at(-1), 1, 'the lightning');
+});
+
+test('a player who asks for less motion sees the dye worn still in first person', async () => {
+  const { frame, moved } = firstPerson(() => true);
+  const asked = globalThis.matchMedia;
+  globalThis.matchMedia = ((query: string) => ({ matches: query.includes('reduce') })) as typeof matchMedia;
+  try {
+    await frame(0.016, { ...standing, armour: { gauntlets: 'gauntlets_daedric' }, dye: 'drowned-embers' });
+    assert.equal(moved.at(-1), 8 | STILL);
+  } finally {
+    globalThis.matchMedia = asked;
+  }
 });
 
 test('a picture still composing in the old dye when the dye changes is never kept', async () => {

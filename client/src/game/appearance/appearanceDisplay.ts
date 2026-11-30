@@ -6,6 +6,7 @@
 
 import { HORSE_LAYER } from '../../forge/looks.ts';
 import { bardingLayer } from '../../forge/cosmetics.ts';
+import { STILL } from '../../forge/dyeMotion.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { drawnBounds } from '../../player/iconFit.ts';
@@ -103,9 +104,9 @@ export const pictureName = (picture: Picture): string => {
   return name;
 };
 
-/** A forge picture as the interface draws it, its texels kept whole; its moving dye's marks drawn as `dye` says. */
-export const pixelsOf = (picture: Picture, dye?: 'moving' | 'still'): Node['picture'] => ({
-  ...(dye && { dye }),
+/** A forge picture as the interface draws it, its texels kept whole; its moving dye's marks as `dye` names them. */
+export const pixelsOf = (picture: Picture, dye?: number): Node['picture'] => ({
+  ...(dye !== undefined && { dye }),
   key: pictureName(picture),
   source: { pixels: () => new Uint8Array(picture.pixels.buffer, picture.pixels.byteOffset, picture.pixels.byteLength) },
   pixel: { width: picture.width, height: picture.height },
@@ -134,7 +135,7 @@ function stood(picture: Picture | null, scale: number, box: readonly [number, nu
       {
         width: picture.width * scale,
         height: picture.height * scale,
-        picture: pixelsOf(picture, still ? 'still' : 'moving'),
+        picture: pixelsOf(picture, picture.moves ? picture.moves | (still ? STILL : 0) : undefined),
         float: { to: 'parent', x: left, y: top },
       },
     ],

@@ -5,6 +5,7 @@ import { LIGHT_MOTION_WGSL } from '../sky/flicker.ts';
 import { SHADOW_CAST_WGSL, SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { CRYSTAL_WGSL } from './crystal.ts';
+import { CLOTH_STEP_WGSL, dyeRampWgsl } from '../dyeMotionWgsl.ts';
 import { CLEAR_GLASS, CLOTH_COLOURS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
 import { FAR_BAND_M, FAR_M, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
 import { TEXELS_PER_METRE } from '../models/parts.ts';
@@ -37,13 +38,19 @@ const SCORCH = 0.78;
 /** How far under its break a ruin's wall edge falls at most, metres, so the break is ragged. */
 const JAG_M = 3;
 
-/** Each cloth's case of `colour_of`: its dye under the weave. */
-const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
+/** Each cloth's case of `colour_of`: its dye under the weave. The Lamplighters' follows Lamplighter Gold as the
+ *  armour wears it: the weave's light laid across the dye's ramp, its brightest threads gold and the rest black. */
+export const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
+  .filter(([cloth]) => cloth !== 'lamplighter_gold')
   .map(([cloth, colour]) => {
     const layer = COLOUR_LAYERS[cloth as keyof typeof CLOTH_COLOURS];
     return `    case ${layer}u: { return vec3f(${colour.map((channel) => channel.toFixed(3)).join(', ')}) * weave_of(texel, threads, fade); }`;
   })
-  .join('\n');
+  .join('\n').concat(`
+    case ${COLOUR_LAYERS.lamplighter_gold}u: {
+      let light = weave_of(texel, threads, fade);
+      return LAMPLIGHT_CLOTH[u32(${CLOTH_STEP_WGSL})];
+    }`);
 
 const VIEW = /* wgsl */ `
 ${SHARED_WGSL}
@@ -67,6 +74,7 @@ struct View {
 `;
 
 const COMMON = /* wgsl */ `
+${dyeRampWgsl('LAMPLIGHT_CLOTH', 'lamplighter_gold')}
 ${VIEW}
 ${SHADOW_WGSL}
 

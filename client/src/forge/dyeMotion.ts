@@ -49,6 +49,9 @@ export function marksOf(pixels: Uint8Array | Uint8ClampedArray): number {
 
 /** The bit `marksOf` sets for the embers, whose sparks rise past a picture's outline. */
 export const EMBERS = 8;
+/** A bit added to a picture's motions where they are drawn still, for a player who asks for less motion: the dye then
+ *  draws as a still dye does. */
+export const STILL = 16;
 
 /** Clears the marks of a picture in place, each marked texel drawn whole, for a page that draws it still. */
 export function unmarked(pixels: Uint8Array | Uint8ClampedArray): void {
@@ -88,49 +91,46 @@ export function dyeHash(value: number): number {
   return (((x >>> 22) ^ x) >>> 0) / 4294967296;
 }
 
-/** Whether a bolt is lit at `time` (seconds on the wrapped clock), and the window it strikes in. */
-export function strikeAt(time: number): { readonly lit: boolean; readonly window: number } {
-  const window = Math.floor(time / STRIKE_S);
-  if (dyeHash(window * 16) >= STRIKE_SHARE) return { lit: false, window };
-  const start = dyeHash(window * 16 + 1) * (STRIKE_S - 0.4);
-  const frame = Math.floor((time - window * STRIKE_S - start) * 12);
-  return { lit: STRIKE_LIT[frame] ?? false, window };
-}
+/** A number as a WGSL float literal, which the formulas' evaluator reads too. */
+const float = (value: number): string => (Number.isInteger(value) ? `${value}.0` : String(value));
 
-/** How many steps the sun's gold stands above (1) or below (to -4) its own at `time`. */
-export const sunShift = (time: number): number => Math.round(2.5 * Math.cos((time / SUN_S) * 2 * Math.PI) - 1.5);
-
-/** The smoke's drift at `time`, whole texels across and up. */
-export const shadowDrift = (time: number): readonly [number, number] => [
-  Math.floor(time * SHADOW_DRIFT[0]),
-  Math.floor(time * SHADOW_DRIFT[1]),
-];
-
-/** Where the spark `lane` (0 or 1) of a picture's `column` is at `time`, in a picture `wide` by `high` texels: its
- *  texel, its age's stage (0 young, 1 burning, 2 dying) and the texel it rose from, or null while it rests. It is born
- *  in the upper three fifths of the figure below the pad, rises and drifts out from the middle; it shows only where it
- *  rose from a texel the embers mark. */
-export function sparkAt(
-  column: number,
-  lane: number,
-  wide: number,
-  high: number,
-  time: number,
-): { readonly at: readonly [number, number]; readonly stage: number; readonly from: readonly [number, number] } | null {
-  const seed = column * 8 + lane * 2;
-  if (dyeHash(seed + 2) >= EMBER_SHARE) return null;
-  const lap = time / EMBER_S + dyeHash(seed + 1);
-  const age = lap - Math.floor(lap);
-  if (age >= EMBER_LIFE) return null;
-  const share = age / EMBER_LIFE;
-  const rise = Math.floor(share * EMBER_RISE);
-  const out = (column * 2 >= wide ? 1 : -1) * Math.floor(share * (EMBER_DRIFT + 1));
-  // Born in the figure's upper three fifths, measured below the pad its picture is grown by.
-  const born = 0.15 + 0.6 * dyeHash(seed * 7919 + Math.floor(lap) * 31 + 5);
-  const origin = EMBER_PAD.top + Math.floor(born * (high - EMBER_PAD.top));
-  const stage = share < 0.3 ? 0 : share < 0.65 ? 1 : 2;
-  return { at: [column + out, origin - rise], stage, from: [column, origin] };
-}
+/**
+ * Each motion's timing, written once: the WGSL that draws (`dyeMotionWgsl.ts`) embeds these expressions as they are,
+ * and the tests evaluate the same text, so what they hold is what is drawn. They use only floats, + - * / %, the
+ * comparisons, `floor`, `fract`, `round` (half to even), `cos`, `clamp`, `select` and `hash` (`dyeHash`, WGSL
+ * `dye_hashf`), over the names each lists: `time` on the wrapped clock; a spark's `column`, `lane`, `seed` (the
+ * column's and lane's), `lap`, `age` and the picture's `wide` and `high`; a bolt's `window`; the cloth's `light`.
+ */
+export const DYE_FORMULAS = {
+  /** The bolt's window: each strikes or not. */
+  strikeWindow: `floor(time / ${float(STRIKE_S)})`,
+  /** The strike's frame at 12 a second within its window, below 0 before it or where the window does not strike. */
+  strikeFrame:
+    `select(-1.0, floor((time - window * ${float(STRIKE_S)} - hash(window * 16.0 + 1.0) * ${float(STRIKE_S - 0.4)})` +
+    ` * 12.0), hash(window * 16.0) < ${float(STRIKE_SHARE)})`,
+  /** How many steps the gold stands above (1) or below (to -4) its own. */
+  sunShift: `round(2.5 * cos(time / ${float(SUN_S)} * 6.2831853) - 1.5)`,
+  /** The smoke's drift, whole texels across and up. */
+  shadowX: `floor(time * ${float(SHADOW_DRIFT[0])})`,
+  shadowY: `floor(time * ${float(SHADOW_DRIFT[1])})`,
+  /** A column's lane's own number, and whether it sparks at all (1) or rests (0). */
+  sparkSeed: `column * 8.0 + lane * 2.0`,
+  sparkOn: `select(0.0, 1.0, hash(seed + 2.0) < ${float(EMBER_SHARE)})`,
+  /** Its loop, and its age through the loop: it lives while the age is under the life's share. */
+  sparkLap: `time / ${float(EMBER_S)} + hash(seed + 1.0)`,
+  sparkAge: `fract(lap)`,
+  /** How far it has risen, and how far drifted out from the picture's middle, in whole texels. */
+  sparkRise: `floor(age / ${float(EMBER_LIFE)} * ${float(EMBER_RISE)})`,
+  sparkOut: `select(-1.0, 1.0, column * 2.0 >= wide) * floor(age / ${float(EMBER_LIFE)} * ${float(EMBER_DRIFT + 1)})`,
+  /** The row it is born in: in the figure's upper three fifths below the pad, the loop counted whole over the wrap. */
+  sparkOrigin:
+    `${float(EMBER_PAD.top)} + floor((0.15 + 0.6 * hash(seed * 7919.0 + (floor(lap) % ${float(DYE_WRAP_S / EMBER_S)})` +
+    ` * 31.0 + 5.0)) * (high - ${float(EMBER_PAD.top)}))`,
+  /** Young (0), burning (1) or dying (2). */
+  sparkStage: `select(select(2.0, 1.0, age / ${float(EMBER_LIFE)} < 0.65), 0.0, age / ${float(EMBER_LIFE)} < 0.3)`,
+  /** The Lamplighters' cloth: the step of Lamplighter Gold's ramp a weave's light takes, its brightest gold. */
+  clothStep: `floor(clamp((light - 0.88) / 0.14, 0.0, 1.0) * 15.0)`,
+} as const;
 
 /** A picture grown by `EMBER_PAD`'s clear texels (or `fill`'s, as a glow field's far texels), its feet (`root`) moved
  *  with it, for one an embers dye lies on. */

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  DYE_FORMULAS,
   DYE_WRAP_S,
   EMBER_DRIFT,
   EMBER_LIFE,
@@ -17,12 +18,60 @@ import {
   padForEmbers,
   marksOf,
   motionOf,
-  shadowDrift,
-  sparkAt,
-  strikeAt,
-  sunShift,
   unmarked,
 } from './dyeMotion.ts';
+import { COSMETICS } from './cosmetics.ts';
+import { runInNewContext } from 'node:vm';
+
+/** A formula (`DYE_FORMULAS`) as a function, evaluated as the WGSL that embeds it evaluates it: the same text, its
+ *  `round` a half to even as WGSL's is, its `hash` the shader's `dye_hash`. */
+const formulaOf = (text: string): ((scope: Readonly<Record<string, number>>) => number) => {
+  const calls = {
+    floor: Math.floor,
+    fract: (value: number) => value - Math.floor(value),
+    round: (value: number) => {
+      const down = Math.floor(value);
+      const share = value - down;
+      return share > 0.5 || (share === 0.5 && down % 2 !== 0) ? down + 1 : down;
+    },
+    cos: Math.cos,
+    clamp: (value: number, low: number, high: number) => Math.min(Math.max(value, low), high),
+    select: (unless: number, when: number, chosen: boolean) => (chosen ? when : unless),
+    hash: dyeHash,
+  };
+  const names = 'time, window, column, lane, seed, lap, age, wide, high, light';
+  const run = runInNewContext(`({ ${names} }) => ${text}`, calls) as (scope: object) => number | boolean;
+  return (scope) => Number(run(scope));
+};
+
+// Each motion's timing read from the formulas the WGSL embeds (`DYE_FORMULAS`), evaluated as it evaluates them.
+const STRIKE_LIT_FRAMES = new Set([0, 2, 3]);
+const TIMING = Object.fromEntries(
+  Object.entries(DYE_FORMULAS).map(([name, text]) => [name, formulaOf(text)]),
+) as Record<keyof typeof DYE_FORMULAS, ReturnType<typeof formulaOf>>;
+/** Whether a bolt is lit at `time`, and its window. */
+const strikeAt = (time: number) => {
+  const window = TIMING.strikeWindow({ time });
+  return { lit: STRIKE_LIT_FRAMES.has(TIMING.strikeFrame({ time, window })), window };
+};
+const sunShift = (time: number) => TIMING.sunShift({ time });
+const shadowDrift = (time: number) => [TIMING.shadowX({ time }), TIMING.shadowY({ time })];
+/** Where the spark `lane` of a picture's `column` stands at `time`, as the WGSL's `dye_spark` places it. */
+function sparkAt(column: number, lane: number, wide: number, high: number, time: number) {
+  const seed = TIMING.sparkSeed({ column, lane });
+  if (!TIMING.sparkOn({ seed })) return null;
+  const lap = TIMING.sparkLap({ time, seed });
+  const age = TIMING.sparkAge({ lap });
+  if (age >= EMBER_LIFE) return null;
+  const scope = { time, seed, lap, age, column, wide, high };
+  const rise = TIMING.sparkRise(scope);
+  const origin = TIMING.sparkOrigin(scope);
+  return {
+    at: [column + TIMING.sparkOut(scope), origin - rise],
+    stage: TIMING.sparkStage(scope),
+    from: [column, origin],
+  } as const;
+}
 
 test('each of the four dyes the owner set moving moves as the owner chose, and no other dye moves', () => {
   assert.deepEqual(MOVING_DYES, ['stormcaller_blue', 'lamplighter_gold', 'veiled_dusk', 'drowned-embers']);
@@ -30,7 +79,8 @@ test('each of the four dyes the owner set moving moves as the owner chose, and n
     MOVING_DYES.map((id) => MOTIONS[motionOf(id) - 1]),
     ['lightning', 'sun', 'shadow', 'embers'],
   );
-  for (const still of ['harbour_blue', 'drowned', 'grey', null, undefined]) assert.equal(motionOf(still), 0);
+  for (const each of COSMETICS) assert.equal(motionOf(each.id) > 0, MOVING_DYES.includes(each.id), each.id);
+  for (const none of [null, undefined, 'no such dye']) assert.equal(motionOf(none), 0);
 });
 
 test('a mark keeps its motion and step, is drawn and is never a still texel, and clears to a whole texel', () => {
@@ -108,6 +158,26 @@ test('the shadow drifts slowly but plainly: some six texels in a second and a ha
   assert.deepEqual(shadowDrift(0), [0, 0]);
   assert.deepEqual(shadowDrift(1.5), [6, 3]);
   assert.deepEqual(shadowDrift(DYE_WRAP_S - 1e-6), [959, 479]);
+});
+
+test("every motion is whole over the clock's wrap: a spark in flight as the clock wraps stays where it was", () => {
+  const [wide, high] = [80, 128];
+  let flying = 0;
+  for (let column = 0; column < wide; column++)
+    for (const lane of [0, 1]) {
+      const before = sparkAt(column, lane, wide, high, DYE_WRAP_S - 1 / 240);
+      const after = sparkAt(column, lane, wide, high, 0);
+      if (!before || !after) continue;
+      flying += 1;
+      assert.deepEqual(after.from, before.from, `column ${column} lane ${lane} keeps where it rose from`);
+      assert.ok(Math.abs(after.at[1] - before.at[1]) <= 1);
+    }
+  assert.ok(flying > 20, `${flying} sparks in flight`);
+  assert.equal(sunShift(0), sunShift(DYE_WRAP_S));
+  assert.deepEqual(
+    shadowDrift(DYE_WRAP_S).map((texels, axis) => texels % (axis ? 480 : 960)),
+    [0, 0],
+  );
 });
 
 test('embers rise off it: each spark climbs past the outline, drifting out from the middle, and dies', () => {
