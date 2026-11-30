@@ -11,13 +11,14 @@ Points and ways are in body space, as poses.py's: the ground under the body, +X 
 from mathutils import Vector
 
 import poses
-from playing import mouth, stand
+import shape
+from playing import MOUTH, stand
 from quaff import FREE_L
 
 WHISTLE = {'whistle': 4}
 ELBOW_R = (-1.0, 0.1, -0.6)   # the right elbow's way: out to the side and down
 TO_LIPS = (0.15, 0.95, 0.25)  # the fist's way from its little finger to its index, toward the lips from before them
-REACH = 0.045                 # the fist's middle to its index's curl, along that way
+REACH = 0.017                 # the fist's middle back from the lips (`lips`), along that way
 # each key: the trunk's bend (spine, chest, neck, head, degrees forward), then the fist's middle from the lips. Rising
 # past the chest under the chin; at the lips; the blow, the head tipped back and the chest risen; lowering, down
 # and out to the right before the ribs
@@ -29,13 +30,21 @@ KEYS = [
 ]
 
 
+def lips(pose):
+    """The lips in body space, where the body's own head is drawn: playing.py's `MOUTH` sized and moved with the head
+    as shape.py lays it on its neck, as the woman's head sits further back and higher than the man's."""
+    S = shape.SHAPE
+    at = MOUTH * S.get('head', 1.0) + Vector((0.0, S.get('head_dy', 0.0), S.get('head_dz', 0.0)))
+    return poses.root_matrix(pose).inverted() @ (pose.world()['head'] @ at)
+
+
 def whistle(frame, view, yaw):
     """A key of the whistle (`KEYS`): the right fist at or toward the lips, the left arm hanging."""
     (spine, chest, neck, head), off = KEYS[frame]
     p = stand({'spine': (spine, 0, 0), 'chest': (chest, 0, 0), 'neck': (neck, 0, 0), 'head': (head, 0, 0), **FREE_L},
               yaw)
     way = Vector(TO_LIPS).normalized()
-    at = mouth(p) + (Vector(off) if off is not None else -way * REACH)
+    at = lips(p) + (Vector(off) if off is not None else -way * REACH)
     poses.grip(p, 'R', tuple(at), tuple(way), ELBOW_R)
     return p, {'fist': {'L': False, 'R': True}}
 
