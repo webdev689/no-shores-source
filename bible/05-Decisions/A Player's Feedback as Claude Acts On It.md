@@ -42,6 +42,16 @@ and most detailed decisions". Each is the owner's to change.
 | Where it shows | At sea after the prologue: the prologue's storm and its fight show no compass, so no speed | The player asked for it when sailing; the story's beats keep their own display |
 | What it reads | On a voyage its way at the world's own time (a Sloop under full canvas 23 knots, its class's way and the canvas it keeps), never the voyage's pace, which hurries the world's time; at rest 0; in a fight, measured off where the fight lays the ship each frame, eased over a third of a second | The pace is how fast the world's time runs, not how fast the ship sails; the fight sails in the world's own time |
 
+## A ship of the player's own
+
+| Call | Chosen | Why |
+|---|---|---|
+| What more is dressed | The guns: a fifth part, the finish of the ship's ironwork (its guns and fittings, the mesh's iron), after the flag. Sails, trim and hull were dressed already (canvas, stripe, paint), with the flag | Of the parts the player named, the guns were the one a ship's mesh draws apart and nothing dressed |
+| The finishes | Ship's Iron as built; Blackened Iron and Bronze (Magic, 1,000 Aurem, ship level 1); Brass and Gunmetal (Rare, 2,500, level 5); Gilt (Legendary, 5,000, level 20); bought once and kept for every ship, as every dress is | The other parts' prices and levels; Gilt's level the paint's and stripe's Legendary entries' own |
+| How it looks | The finish's colour laid over the iron's picture with its light kept, as the hull's paint is laid | The guns keep their shading and read as bronze or gilt, not as flat colour |
+| The helm | Not dressed | The ship's painter lays the wheel among the spars, with no part of its own to dress |
+| A deploy's two builds | A room's word of a ship's four dresses, as the build before writes it, is heard with the guns as built | Rooms of both builds may run for a moment as one deploys; a parked ship goes on lying where it was |
+
 ## The fires
 
 | Call | Chosen | Why |

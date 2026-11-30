@@ -151,7 +151,8 @@ stands over its own hull's masthead with the ship's name under the player's. The
 on the hull's shell, the canvas on every sail (its second colour on every other cloth of the painter's picture), the
 guns' finish on the iron (its picture's light kept, its colour taken, a lantern's glass left as it burns), and flies
 the flag's own picture: one a side, one a flag dress, and one an emblem (`flagPictures.ts`). A side's ship keeps its
-iron as drawn. A word between rooms naming a ship carries the same five dresses (`parked_door.rs`).
+iron as drawn. A word between rooms naming a ship carries the same five dresses (`parked_door.rs`); one of four, as a
+room of the build before writes it, is heard with its guns as built.
 Dresses and the name's words cross the wire by their place in their lists, so both files are numbered content
 (`tools/numbered.json`): a page built from another order of either loads again, once ([[Server]]).
 

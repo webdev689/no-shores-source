@@ -85,6 +85,15 @@ fn a_ship_left_at_rest_is_told_to_its_islands_room_and_seen_at_sea_within_sight_
 }
 
 #[test]
+fn a_word_of_four_dresses_from_a_room_of_the_build_before_is_heard_its_guns_as_built() {
+    ann_left();
+    let four = ANN.replace("[0,10,18,30,43]", "[0,10,18,30]");
+    assert_eq!(sea_ashore(&word(&four, NOW)), ANSWER, "as a word of five, its guns Ship's Iron");
+    let three = ANN.replace("[0,10,18,30,43]", "[0,10,18]");
+    assert_eq!(sea_ashore(&word(&three, NOW)), "", "three dresses is no word");
+}
+
+#[test]
 fn a_naming_lapses_after_45_seconds_of_the_hosts_time_though_the_sea_never_ticks_and_at_sea_after_45_of_ticks() {
     let (ann, near) = ann_left();
     assert_eq!(sea_ashore(&word(ANN, NOW)), ANSWER);
