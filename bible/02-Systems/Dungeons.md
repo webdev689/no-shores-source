@@ -236,7 +236,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **The vaults** (`vaults`): one in a dungeon of two or three blocks, two in one of four or five, each a room off the
   main way but the way in's and the end, on the deepest storey it can, a dead end first, then the farthest along the
   walk. Before a vault is furnished, its first open cell away from its doorways with a rock wall no torch hangs on is
-  kept clear (`keep_chest_place`), so its gold chest always has a place.
+  kept clear (`keep_chest_place`), so its gold chest always has a place; a vault of one cell, which has none away from
+  its doorway, stands its chest in that cell.
 - **The hidden vault** (`hidden`, `hidden.rs`; [[Every Dungeon Hides a Vault Behind a Cracked Wall]], Claude's calls in
   [[The Hidden Vaults and Breakables as Claude Builds Them]]): every forged dungeon hides one vault behind cracked
   walls, the first of its vaults whose walling off leaves every other room the walk reaches still reached from the way
@@ -467,19 +468,19 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   calls in [[Chests and Searchable Containers as Claude Builds Them]]): every dungeon's room, whatever runs it, lays
   the places a chest may stand (`of_dungeon`): against each rock wall of each cell of every room past the way in's but
   the end, and never an Elite Dungeon's seal's room, its back 0.5 m off the wall and facing into the room, its box
-  (0.9 by 0.5 m) clear of rock and every solid; none on a doorway's cell, the way in's or the portal's, one holding a
-  prop, a fixture or a landmark, or under a torch (`against_walls`). It stands a chest for each storey of each block
-  (`dungeon_chests`), each in a room of its own, the dead ends its generator names first (`chest_rooms`) and then
-  rooms drawn on the room's loot seed, and where rooms run short a room holds a second, two cells from every other;
-  a vault's chest in each of its generator's vaults (no seal's room is a vault), against the wall its furnishing kept
-  clear (`stand_vault`), and no plain chest there; the hidden vault's chest is the best a dungeon holds, refused while
-  every wall of its room stands. Each draw rolls on a lane of its own,
-  wider than the most chests a dungeon stands. A dungeon's chest pays more than a patrol's, a vault's the most
-  ([[Gear]], "A find"). Each player's gear counts the chests they have opened of all it stands, and the screen names
-  them under the place's name ("Chests 2 of 5"). It makes one of its props of the holding families in four
-  searchable, 16 at most, none in a seal's room nor one that rock and solids leave no body room to stand beside. All
-  are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each player opens each
-  once, as a patrol's ([[Server]], "Chests and containers").
+  (0.9 by 0.5 m) clear of rock and every solid; none on a doorway's cell (but a room's only cell), the way in's or the
+  portal's, one holding a prop, a fixture or a landmark, or under a torch (`against_walls`). It stands a chest for each
+  storey of each block (`dungeon_chests`), each in a room of its own, the dead ends its generator names first
+  (`chest_rooms`) and then rooms drawn on the room's loot seed, and where rooms run short a room holds a second, two
+  cells from every other; a vault's chest in each of its generator's vaults (no seal's room is a vault), against the
+  wall its furnishing kept clear (`stand_vault`), and no plain chest there; the hidden vault's chest is the best a
+  dungeon holds, refused and sent to no page while every wall of its room stands, as is any container searchable in it.
+  Each draw rolls on a lane of its own, wider than the most chests a dungeon stands. A dungeon's chest pays more than a
+  patrol's, a vault's the most ([[Gear]], "A find"). Each player's gear counts the chests they have opened of all it
+  stands, and the screen names them under the place's name ("Chests 2 of 5"). It makes one of its props of the holding
+  families in four searchable, 16 at most, none in a seal's room nor one that rock and solids leave no body room to
+  stand beside. All are drawn again as the cache shuts, when the end foe stands again, never at an Abyss wipe. Each
+  player opens each once, as a patrol's ([[Server]], "Chests and containers").
 - **The hidden vault's walls** (`breakables.rs`): solids of the room's ground after the Forge's boxes, so a body, a
   shot and a look stop at them, and the navmesh is baked with them standing. Any player's hit breaks one: a swing
   whose stroke reaches its face nearest them, a shot stopping within 0.15 m of it, and each Art that strikes (an orb
@@ -490,8 +491,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   hidden vault's grade ([[Gear]], "A find") and the next chapter of "What the Walls Kept" ([[Lore]]).
 - **What smashes** (`models::smashed`; [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]):
   its light props, benches, chairs, tables, cabinets, shelves, racks and crates no more than 2 m across and 1.6 m high,
-  but in an Elite Dungeon's seals' rooms and its end room, are breakables after the walls. Any player's hit smashes
-  one as it breaks a wall; one searchable pays its search to whoever smashed it, once, and one smash in five turns up
+  but in an Elite Dungeon's seals' rooms and its end room and but a piece candles burn on, are breakables after the
+  walls. Any player's hit smashes one as it breaks a wall, and every player's gear is sent again; one searchable pays
+  its search to whoever smashed it, once, and is searchable to no one while it lies smashed, keeping its number if it
+  is drawn again (`Breakables::lies_smashed`); one smash in five turns up
   a search's Aurem, an Ammo box, a healing drink or now and then a Minor's Vestige ([[Gear]], "A find"). They stand
   again with the walls.
 - **Its pots, urns and barrels** (`dungeon_pots.rs`): one to three in a cluster in a room's corners, one cluster for
@@ -833,7 +836,8 @@ as standing none (`readDungeon`).
   barrel in the climate's timber with two iron hoops (`dungeonVessels.ts`). A break's dust is see-through puffs
   among the fight's marks, each a round pixel picture densest at its middle, fraying cell by cell to nothing
   (`combat/breakDust.ts`); a wall's stones lie as low irregular rubble. The
-  camera keeps short of a standing wall (`seenBlocks`).
+  camera keeps short of a standing wall, prop, pot, urn or barrel, and the crosshair stops on one; once smashed, both
+  pass (`seenBlocks`, `seenBreakables`, the foot's `seenCourse`).
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
 - **Its pictures**, every one painted by the procedural textures: each look's sets (records 0 to 4, each turned by

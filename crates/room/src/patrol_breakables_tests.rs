@@ -170,3 +170,54 @@ fn every_patrol_container_that_smashes_is_known_as_its_holder() {
         assert!(smashing.iter().any(|&at| same(held, at)), "a holder that smashes is matched to the bit: {held:?}");
     }
 }
+
+#[test]
+fn a_smashed_container_drawn_again_keeps_its_number_and_is_searchable_only_once_it_stands() {
+    let (mut room, player) = patrol();
+    let smashing = |held: &crate::finds::Holder| {
+        room.finds.breakables.list.iter().any(|each| {
+            each.kind == Kind::Wood && held.iter().zip(each.at).all(|(one, other)| (one - other).abs() < 1e-6)
+        })
+    };
+    let held = *room.finds.holders.iter().find(|held| smashing(held)).expect("a container that smashes");
+    // It alone, so it is drawn again on every turn.
+    room.finds.holders = vec![held];
+    room.finds.searchable = vec![(0, 9_999)];
+    let other = room.join().expect("space");
+    let searchable = |room: &Room, who: PlayerId| room.searchables_for(who).iter().any(|&(_, box_of)| box_of == held);
+    let [x, y, z] = middle(held[..6].try_into().expect("a box"));
+    assert!(room.break_at(player, [x, y, z + 0.3], 0.15));
+    assert!(room.opened_by(player).contains(&9_999), "its search paid");
+    // Drawn again while it lies smashed: someone stands in its place.
+    let mut there = *room.fighter(other).expect("in");
+    (there.body.x, there.body.y, there.body.z) = (x, y, z);
+    room.set_fighter(other, there);
+    room.finds.searchable_until = room.clock;
+    room.keep_finds();
+    assert_eq!(room.finds.searchable, vec![(0, 9_999)], "drawn again, it keeps its number");
+    assert!(!searchable(&room, other), "not searchable while it lies smashed");
+    assert!(room.finds.standing(9_999).is_none(), "nor searched");
+    there.body.x += 6.0;
+    room.set_fighter(other, there);
+    room.keep_breakables();
+    assert!(searchable(&room, other), "searchable once it stands");
+    assert!(!searchable(&room, player), "but not again by whoever smashed it");
+}
+
+#[test]
+fn a_block_stood_since_the_course_was_laid_survives_a_breakable_broken_and_stood_again() {
+    let (mut room, player) = patrol();
+    // A fissure's spire, stood on the course after it was laid.
+    let spire = Block::from_floats(&[10.0, 10.0, 11.0, 11.0, 4.0, 0.0]);
+    room.stand_block(spire);
+    let (number, each) = barrel(&room);
+    assert!(room.break_at(player, middle(each.at), 0.15));
+    assert!(room.blocks.all().contains(&spire), "the spire stands as the barrel breaks");
+    room.finds.searchable_until = room.clock;
+    room.keep_finds();
+    room.keep_breakables();
+    assert!(room.finds.breakables.list[number].standing, "the barrel stands again");
+    assert!(room.blocks.all().contains(&spire), "and the spire with it");
+    let course = room.finds.breakables.course.len();
+    assert_eq!(room.blocks.all().len(), course + 1, "the course as laid, and the spire");
+}
