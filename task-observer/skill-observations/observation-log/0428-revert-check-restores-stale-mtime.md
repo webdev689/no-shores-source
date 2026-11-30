@@ -1,5 +1,5 @@
 ---
-id: 426
+id: 428
 title: "An audit's revert check that restores a Rust file by moving a saved copy back leaves cargo running the reverted build"
 status: open
 type: friction
