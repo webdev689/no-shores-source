@@ -219,10 +219,11 @@ pub(crate) enum Standing {
 
 /// The places against the rock walls of a room's cell: its back OFF_WALL_M off the wall, facing into the room, the
 /// chest clear of rock and every solid; none on a doorway's cell, the way in's or the portal's, one holding a prop,
-/// a fixture or a landmark, or under a torch. A room of one cell stands its chest in its doorway's cell.
+/// a fixture or a landmark, or under a torch. A hidden vault of one cell stands its chest in its doorway's cell.
 fn against_walls(dungeon: &Dungeon, ground: &crate::dungeon_ground::DungeonGround, cell: usize) -> Vec<ChestPlace> {
-    // A room of one cell (a hidden vault carved 1 by 1) has only its doorway's cell to stand its chest in.
-    let lone = dungeon.room_at(cell).is_some_and(|room| dungeon.rooms[room].cells.len() == 1);
+    // A hidden vault carved 1 by 1 has only its doorway's cell to stand its chest in.
+    let lone =
+        dungeon.room_at(cell).is_some_and(|room| dungeon.hidden == Some(room) && dungeon.rooms[room].cells.len() == 1);
     let doorway = dungeon.frames.iter().any(|frame| frame.cell == cell);
     if (doorway && !lone) || cell == dungeon.way_in.cell || cell == dungeon.portal.cell || dungeon.holds_solid(cell) {
         return Vec::new();
@@ -489,7 +490,7 @@ impl Room {
     }
 
     /// Whether a container stands in the hidden vault.
-    fn in_hidden(&self, held: &Holder) -> bool {
+    pub(crate) fn in_hidden(&self, held: &Holder) -> bool {
         let (Some(hidden), Floor::Dungeon(ground)) = (self.finds.hidden, &self.floor) else { return false };
         let middle = [f64::midpoint(held[0], held[2]), f64::midpoint(held[1], held[3]), held[4]];
         ground.room_at_feet(middle) == Some(hidden)

@@ -49,7 +49,8 @@ impl Room {
     }
 
     /// Why `player` may not open a find now, as its answer's code: it stands not, or not for them (opened already),
-    /// it is the hidden vault's and every wall of its room stands, they are down, out of its reach, or on horseback.
+    /// it is the hidden vault's or in it and every wall of its room stands, they are down, out of its reach, or on
+    /// horseback.
     pub(crate) fn find_refused(&self, player: PlayerId, number: u32) -> Option<u8> {
         let Some(standing) = self.finds.standing(number) else { return Some(OUT_OF_REACH) };
         let (Some(fighter), Some(found)) = (self.fighter(player), self.players.get(&player)) else {
@@ -62,8 +63,12 @@ impl Room {
             Standing::Holder(holder) => (off_box(&holder, body), holder[4], SEARCH_REACH),
         };
         let far = across > reach || (fighter.body.z - foot).abs() > FIND_HEIGHT;
-        // The hidden vault's chest opens only once a wall of its room is broken.
-        let walled = self.finds.chest_find(number) == Find::HiddenChest && self.finds.breakables.hidden_shut();
+        // The hidden vault's chest, and any container in it, opens only once a wall of its room is broken.
+        let hidden = match standing {
+            Standing::Chest(_) => self.finds.chest_find(number) == Find::HiddenChest,
+            Standing::Holder(holder) => self.in_hidden(&holder),
+        };
+        let walled = hidden && self.finds.breakables.hidden_shut();
         if dead || far || walled || self.opened_by(player).contains(&number) {
             Some(OUT_OF_REACH)
         } else if found.mounted {

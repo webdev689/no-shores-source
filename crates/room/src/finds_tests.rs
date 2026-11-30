@@ -536,6 +536,16 @@ fn a_searchable_container_in_the_hidden_vault_is_sent_to_no_page_until_a_wall_br
         .expect("a hidden vault standing a container");
     let sent = |room: &Room| room.searchables_for(player).iter().any(|&(each, _)| each == number);
     assert!(!sent(&room), "kept off the wire while every wall stands");
+    // Beside it, where it is searched once a wall is broken, it is refused while every wall stands.
+    let held = room.finds.holders[room.finds.searchable.last().expect("drawn").0];
+    let reached = beside(&held).into_iter().any(|[x, y]| {
+        stand_at(&mut room, player, [x, y, held[4]]);
+        room.finds.breakables.list[0].standing = false;
+        let open = room.find_refused(player, number).is_none();
+        room.finds.breakables.list[0].standing = true;
+        open && room.find_refused(player, number) == Some(OUT_OF_REACH)
+    });
+    assert!(reached, "searched only once a wall is broken");
     room.finds.breakables.list[0].standing = false;
     assert!(sent(&room), "sent once a wall is broken");
 }
