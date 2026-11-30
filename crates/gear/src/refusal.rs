@@ -36,12 +36,7 @@ pub enum Refusal {
     Kept,
     /// The Tailor or the Tack does not sell it that day.
     NotSold,
-    NoCrate,
-    /// The Ranged loadout's ammunition is full already.
-    AmmoFull,
-    /// Five Ammo crates are carried already.
-    CratesFull,
-    NoSuchFaction,
+    NoSuchFaction = 24,
     /// The player is not pledged to the faction.
     NotPledged,
     /// The player is pledged to the faction already.
@@ -68,8 +63,6 @@ pub enum Refusal {
     /// Not held, or its count short of its target.
     BountyNotDone,
     BountyPaid,
-    /// No Ranged weapon is worn for an Ammo crate to fill: answered as 120, one past its number as every refusal is.
-    NoRanged = 119,
     NoSuchOfficer = 130,
     /// The player is pledged to no faction, whose counter signs officers on.
     NoPledge = 131,

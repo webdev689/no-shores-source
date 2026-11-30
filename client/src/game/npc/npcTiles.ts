@@ -71,8 +71,6 @@ function pictureOf(context: MenuContext, picture: WarePicture, name: string, loo
       return glyphNode('vestige', 36, picture.rarity);
     case 'package':
       return glyphNode('vestige', 36, 2);
-    case 'crate':
-      return glyphNode('ammo-crate');
     case 'swatch':
       return swatch(picture.colours, look.wide ? 66 : 44);
     case 'emblem':

@@ -313,7 +313,6 @@ impl Character {
             ("weapon_essence", u32::from(held.weapon_essence)),
             ("armor_essence", u32::from(held.armor_essence)),
             ("fruit", u32::from(held.fruit)),
-            ("crates", u32::from(held.crates)),
             ("ship:timber", u32::from(ship.timber)),
             ("ship:canvas", u32::from(ship.canvas)),
             ("ship:iron", u32::from(ship.iron)),

@@ -104,13 +104,13 @@ fn ironclad_shields_more_foes_and_every_foe_shielded_without_it_keeps_its_shield
 
 #[test]
 fn juggler_drops_no_ammunition_and_trickle_and_exposure_slow_what_returns() {
-    for (modifiers, dropped) in [(vec![], (1, 1)), (vec![Modifier::Juggler], (0, 0))] {
+    for (modifiers, dropped) in [(vec![], 1), (vec![Modifier::Juggler], 0)] {
         let mut room = Room::new(Vec::new(), (0.0, 0.0));
         room.run = Some(run_of(modifiers));
         let player = room.join().expect("in");
         let dice = room.dice(player);
-        room.drop_spoils(player, Vec::new(), 4, [2.0, 0.0, 0.0], &dice); // a Miniboss: a box, and a crate taken
-        assert_eq!((room.drops.len(), room.players[&player].character.materials.crates), dropped);
+        room.drop_spoils(player, Vec::new(), 4, [2.0, 0.0, 0.0], &dice); // a Miniboss: a sure box
+        assert_eq!(room.drops.len(), dropped);
     }
     let filled = |modifiers: Vec<Modifier>| {
         let mut room = Room::new(Vec::new(), (0.0, 0.0));

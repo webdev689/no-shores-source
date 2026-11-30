@@ -102,8 +102,6 @@ fn a_players_ship_gathers_their_own_pieces_within_twenty_five_metres_and_no_one_
     // Every one of a Miniboss's pieces lies within 30 m, so some lie past the ship's 25 m.
     assert!(!gathered.is_empty() && gathered.iter().all(|(_, by, _)| *by == 1));
     assert_eq!(theirs(&flotsam, 2).count(), 6, "the other player's pieces stay theirs");
-    let crates = gathered.iter().filter(|(_, _, held)| held.ammo_crate).count();
-    assert!(crates <= 1, "a Miniboss's ship holds one kill's Ammo crate at most: {crates}");
     let far = flotsam.tick(2, &[(1, [[5_000.0, 2_000.0]; 2])], &mut characters);
     assert!(far.is_empty());
 }

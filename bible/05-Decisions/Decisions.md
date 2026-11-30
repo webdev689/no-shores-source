@@ -463,6 +463,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Titles Are Earned Through Triumphs and Seen by Everyone]]
 - [[The Emblems Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
+- [[Ranged Picks Off and Melee Kills, After Vermintide]]
 
 ## Claude's calls
 

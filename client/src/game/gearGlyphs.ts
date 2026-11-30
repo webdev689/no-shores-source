@@ -1,16 +1,15 @@
 // The gear screens' glyphs, pixel pictures to sit with the forge's pixel figures and Enhanced Plus's carved frames:
 // drawn by hand, Aurem, the fragments and Essence, the Fruit of Dagon, an empty place and an empty Mount slot's horse;
-// baked, each island's resource, a Vestige's crystal, an Ammo box and an Ammo crate (the pictures drops stand as on
-// the ground). Enhanced Plus has no icons of its own for these, and the classic item art stays behind, so they are
-// ours.
+// baked, each island's resource, a Vestige's crystal and an Ammo box (the pictures drops stand as on the ground).
+// Enhanced Plus has no icons of its own for these, and the classic item art stays behind, so they are ours.
 
-import { AMMO_BOX, AMMO_CRATE, OUTLINE, resourcePicture } from '../combat/dropPictures.ts';
+import { AMMO_BOX, OUTLINE, resourcePicture } from '../combat/dropPictures.ts';
 import { crystalStill } from '../combat/vestigeCrystal.ts';
 import type { Glyph } from './gearCards.ts';
 import { SHIP_MAPS, SHIP_PALETTES } from './shipGlyphs.ts';
 
 /** Each glyph as rows of letters, each letter a colour of its palette and a dot none: 12 × 12 drawn by hand, 18 × 18
- *  an Ammo box's or crate's, 24 × 24 a ship's. */
+ *  an Ammo box's, 24 × 24 a ship's. */
 const MAPS: Readonly<Record<Exclude<Glyph, 'item' | 'resource' | 'vestige'>, readonly string[]>> = {
   ...SHIP_MAPS,
   // XP: a four-pointed spark, lit at its heart.
@@ -113,7 +112,6 @@ const MAPS: Readonly<Record<Exclude<Glyph, 'item' | 'resource' | 'vestige'>, rea
     '....aaaa....',
   ],
   'ammo-box': AMMO_BOX.rows,
-  'ammo-crate': AMMO_CRATE.rows,
   // An empty Mount slot: a horse's head, ears up, looking left.
   horse: [
     '.......a.a..',
@@ -156,7 +154,6 @@ const PALETTES: Readonly<Record<string, readonly string[]>> = {
   'armor-essence': [OUTLINE, '#8a7a5e', '#d8c9a8', '#e08a3e'],
   fruit: [OUTLINE, '#8c2a2a', '#d86a5a', '#5a3a1e', '#4e7f3e'],
   'ammo-box': AMMO_BOX.colours,
-  'ammo-crate': AMMO_CRATE.colours,
   empty: ['#6b665c'],
   horse: ['#6b665c'],
 };

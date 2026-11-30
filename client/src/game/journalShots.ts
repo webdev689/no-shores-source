@@ -288,8 +288,6 @@ export const ARRIVED: GearState = {
   level: 1,
   defense: 0,
   aurem: 0,
-  cratePrice: 300,
-  crates: 0,
   wares: [
     ...day([13, 14, 15, 16, 13, 14]),
     ...plain([
@@ -309,8 +307,6 @@ export const ARRIVED: GearState = {
 export const armorsmithShot = menuShot('armorsmith', undefined, ARRIVED);
 /** The Weaponsmith's screen, its starter stock first. */
 export const weaponsmithShot = menuShot('weaponsmith', undefined, ARRIVED);
-/** The Weaponsmith's screen for one who carries all five Ammo crates, which the supplies' row says. */
-export const weaponsmithFullShot = menuShot('weaponsmith', undefined, { ...ARRIVED, crates: 5 });
 /** The Weaponsmith's screen once her gift is taken: the day's wares first, her plain pieces after at 50 Aurem. */
 export const weaponsmithTakenShot = menuShot('weaponsmith', undefined, {
   ...ARRIVED,

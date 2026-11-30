@@ -1,7 +1,7 @@
-// The pictures an Ammo box and an Ammo crate stand as on the ground, and each island's resource as the screens show
-// it (and as the Test Ground marks its nodes): baked from Blender models (`resourcePictures.ts`, `ammoBoxPictures.ts`,
-// `ammoCratePictures.ts`). The gear screens draw the same rows as their glyphs, so a drop looks on the ground as it
-// does in the pack; a Vestige is its crystal (`vestigeCrystal.ts`).
+// The picture an Ammo box stands as on the ground, and each island's resource as the screens show it (and as the
+// Test Ground marks its nodes): baked from Blender models (`resourcePictures.ts`, `ammoBoxPictures.ts`). The gear
+// screens draw the same rows as their glyphs, so a drop looks on the ground as it does in the pack; a Vestige is its
+// crystal (`vestigeCrystal.ts`).
 
 import { RESOURCE_PICTURES } from './resourcePictures.ts';
 
@@ -17,7 +17,6 @@ export interface PixelPicture {
 export const OUTLINE = '#120e0a';
 
 export { AMMO_BOX } from './ammoBoxPictures.ts';
-export { AMMO_CRATE } from './ammoCratePictures.ts';
 
 /** An island's resource as its picture, by its place in the catalogue; none past its end. */
 export function resourcePicture(place: number): PixelPicture | null {

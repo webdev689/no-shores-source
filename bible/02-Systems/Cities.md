@@ -429,7 +429,7 @@ be, so its land, its nodes and its plaza's floor stand as they would. Then what 
   high, turned at random, seeded by the cell; none within 110 m of the plaza, so no heap stands in its node.
 - **Its plaza** is walkable and empty: its counters stand bare, without their goods, and no station is kept, so no
   keeper or townsfolk stand there, no counter is served by its room, and nothing is offered (`stations`): with no
-  counters its room is no social space, so it sends no wares, no emblems of the day and no crate's price. Its room's
+  counters its room is no social space, so it sends no wares and no emblems of the day. Its room's
   boxes are a port city's but for the goods and what of the landmark is gone.
 - **Its buildings** are broken where the page stands them (`ruins.ts`), each by its place to the centimetre, the same
   on every machine: one in four has fallen to a heap of rubble over its hull's footprint, a quarter of its walls'

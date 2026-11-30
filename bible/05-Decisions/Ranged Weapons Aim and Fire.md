@@ -36,4 +36,7 @@ hard a foe archer's arrow should hit now that foes draw and aim their bows as pl
   bow's damage, 12 quick and 18 at a full draw, an aimed shot still half again a quick one; a foe archer's arrow keeps
   the 18 chosen here.
 
+  Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a quick shot strikes three fifths of what
+  it did, and an aimed shot twice a quick one.
+
 - Every shot draws a tracer from the barrel or the arrow, along its flight to where it stops.

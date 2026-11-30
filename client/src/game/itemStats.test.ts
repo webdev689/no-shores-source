@@ -65,7 +65,7 @@ test("a weapon's bars name what it does in a fight, a bow's with its ammunition,
   const bow = sheetOf(item({ kind: kind('bow') }));
   assert.deepEqual(labels(bow), ['Damage', 'Aimed', 'Fire rate', 'Poise', 'Pace aiming', 'Ammo']);
   const ammo = bow?.rows.at(-1);
-  assert.ok(ammo && !ammo.bar && ammo.said === '60', "its ammunition a count, as Destiny's magazine, no bar");
+  assert.ok(ammo && !ammo.bar && ammo.said === '30', "its ammunition a count, as Destiny's magazine, no bar");
   assert.ok(bow?.notes.includes('Two-handed'), JSON.stringify(bow?.notes));
   assert.ok(sheetOf(item({ kind: kind('thunderlock') }))?.notes.includes('Strikes at once'), 'a gun strikes at once');
   assert.deepEqual(labels(sheetOf(item({ kind: kind('head') }))), [

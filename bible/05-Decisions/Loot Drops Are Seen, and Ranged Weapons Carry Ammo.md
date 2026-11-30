@@ -24,3 +24,6 @@ How the drops look and are picked up, the capacities and how ammo is found, kept
 
 Replaced in part by [[Vestiges Are project-final's Crystals, and Physical Pictures Are Baked]]: a Vestige is
 project-final's crystal and drops move as its loot does; DFO's line stays.
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: there is no Ammo crate, and ammunition comes
+back only from Ammo boxes and the Brass Chorus's Encore.

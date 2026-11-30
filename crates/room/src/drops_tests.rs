@@ -8,7 +8,7 @@ use crate::power::{hold, loadout_arms};
 use crate::{AMMO_REST_TICKS, Input, VESTIGE_REST_TICKS};
 use combat::{CombatInput, Intent};
 use dungeon::{CELL_M, Cell, Dungeon, Side};
-use gear::ammo::{AMMO_FULL, CRATES_MOST};
+use gear::ammo::AMMO_FULL;
 use gear::{Kind, Slot};
 use movement::Controls;
 use std::collections::BTreeMap;
@@ -54,21 +54,6 @@ fn a_kill_drops_an_ammo_box_by_the_foes_rank() {
     room.drops.clear();
     kill(&mut room, player, ::foes::Rank::Miniboss, -30.0);
     assert_eq!(lying(&room, player, Dropped::AmmoBox), 1, "a Miniboss always drops one");
-}
-
-#[test]
-fn a_miniboss_or_a_boss_gives_a_crate_into_the_five_or_lays_it_when_they_are_full() {
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    let player = room.join().expect("a room with space");
-    kill(&mut room, player, ::foes::Rank::Boss, -30.0);
-    let crates = |room: &Room| room.player(player).expect("in").character.materials.crates;
-    assert_eq!((crates(&room), lying(&room, player, Dropped::Crate)), (1, 0), "straight into the counter");
-    for _ in 1..CRATES_MOST {
-        kill(&mut room, player, ::foes::Rank::Miniboss, -30.0);
-    }
-    assert_eq!(crates(&room), CRATES_MOST);
-    kill(&mut room, player, ::foes::Rank::Boss, -30.0);
-    assert_eq!((crates(&room), lying(&room, player, Dropped::Crate)), (CRATES_MOST, 1), "a sixth lies for them");
 }
 
 #[test]
@@ -192,12 +177,11 @@ fn a_kills_drops_are_thrown_out_in_a_fan_toward_the_player_and_taken_at_rest() {
     let player = room.join().expect("a room with space");
     hold(&mut room, player, Kind::Bow);
     if let Some(found) = room.players.get_mut(&player) {
-        found.character.materials.crates = CRATES_MOST;
         found.character.ammo = 0;
     }
     kill(&mut room, player, ::foes::Rank::Boss, -10.0);
     let drops: Vec<Drop> = room.drops_for(player).cloned().collect();
-    assert_eq!(drops.len(), 4, "a Vestige, a Boss's item as itself, a box and a crate: {drops:?}");
+    assert_eq!(drops.len(), 3, "a Vestige, a Boss's item as itself and a box: {drops:?}");
     for drop in &drops {
         assert_eq!(drop.from, [0.0, -10.0, 0.0], "thrown from the body");
         let out = libm::hypot(drop.at[0], drop.at[1] + 10.0);
@@ -228,6 +212,8 @@ fn a_kills_drops_are_thrown_out_in_a_fan_toward_the_player_and_taken_at_rest() {
         room.tick();
     }
     assert_eq!(lying(&room, player, Dropped::AmmoBox), 1, "full, the box stays where it lies");
+    let taken = room.player(player).expect("in").character.boxes_taken;
+    assert_eq!(taken, 1, "the box taken counted, the one left lying not");
 }
 
 #[test]
@@ -236,7 +222,7 @@ fn a_players_shots_spend_their_gears_ammunition_and_at_none_the_room_refuses_the
     let player = room.join().expect("a room with space");
     hold(&mut room, player, Kind::Pistolet);
     if let Some(found) = room.players.get_mut(&player) {
-        found.character.ammo = 2 * AMMO_FULL / 24;
+        found.character.ammo = 2 * AMMO_FULL / 12;
     }
     for sequence in 1..=600 {
         room.input(player, trigger(sequence, &room)).expect("taken");
@@ -271,7 +257,8 @@ fn a_player_walking_over_a_kills_ammo_box_takes_it_and_their_bow_holds_its_shots
     assert!(found.fighter.body.y < -10.0, "walked past it: {:?}", found.fighter.body);
     assert_eq!(lying(&room, player, Dropped::AmmoBox), 0, "taken");
     assert_eq!(found.character.ammo, gear::ammo::BOX_SHARE, "a quarter back");
-    assert_eq!(found.fighter.ammo, Some(15), "the bow holds a quarter of its 60");
+    assert_eq!(found.fighter.ammo, Some(7), "the bow holds a quarter of its 30, seven and a half read as seven");
+    assert_eq!(found.character.boxes_taken, 1, "counted for the page's pickup sound");
 }
 
 #[test]

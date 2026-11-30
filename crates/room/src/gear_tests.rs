@@ -623,7 +623,7 @@ fn the_vendors_day_turns_at_nine_utc_and_every_player_is_sent_the_new_wares() {
     room.set_minute(29_919_420);
     assert_eq!(room.day(), 20_778);
     assert!(room.player(player).expect("in").gear_changed, "the new day's wares go out");
-    let here = room.here(player, &gear::Ask::UseCrate);
+    let here = room.here(player, &gear::Ask::FinishPrologue);
     assert_eq!((here.day, here.week), (20_778, 2_968));
 }
 

@@ -68,11 +68,6 @@ impl Room {
             }
             Grant::Xp(xp) => character.earn_xp(xp, None),
             Grant::Ammo(share) => character.ammo = share.min(gear::ammo::AMMO_FULL),
-            Grant::Crates(count) => {
-                for _ in 0..count.min(gear::ammo::CRATES_MOST) {
-                    character.take_crate();
-                }
-            }
             Grant::Officers(level) => {
                 use gear::crew::{ASHORE_MOST, Duty, Officer, Post};
                 for post in [Post::FirstMate, Post::Bosun] {
