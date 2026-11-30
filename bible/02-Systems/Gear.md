@@ -487,16 +487,17 @@ shape.
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall (its Atheric bounty, [[Passages]]), The Reefwall, Saltfang,
     Deepwatch, Gullwing, Widow's Walk and Driftwalkers, each had once and never dropping;
-  - the Steward (`"given": "steward"`): the Hard Breach's own, which no Vestige or ware gives.
+  - the Steward: a piece the catalogue marks `"given": "steward"` is the Hard Breach Steward's alone, and no Vestige
+    or ware gives it.
   A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
 - **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
   is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
   ask 104 names it by its catalogue id in `named`, anywhere on foot with no counter (`gear::compendium`). A weapon
   costs 10,000 Aurem and 3 Weapon Essence, an armour piece 6,000 Aurem and 3 Armour Essence, a ship's module 6,000
   Aurem and 3 Heartwood: the Essence what a dismantled Atheric gives back, so taking one out to dismantle it makes
-  nothing. The copy is fresh, at level 20 with no node bought, kept with its slot's nine, else the vault, else the mail
-  ("The mail"). One never held is refused ("Never held: find it first."), one short of its cost "Not enough.", and a
-  ship's module on a boarded deck as the ship's other asks are ([[Crew]]).
+  nothing. The copy is fresh, as the catalogue holds it: level 20, no node bought and no element rolled, kept with its
+  slot's nine, else the vault, else the mail ("The mail"). One never held is refused ("Never held: find it first."), one
+  short of its cost "Not enough.", and a ship's module on a boarded deck as the ship's other asks are ([[Crew]]).
 - **The ten.**
   - Gullwing, a bow. Storm Gull: an aimed shot (one loosed from the draw, which strikes harder than a quick one) that
     lands leaps as lightning to up to 3 more foes, each the nearest within 8 m of the foe struck before it that none

@@ -22,21 +22,16 @@ pub fn named_number(id: &str) -> Option<u16> {
     catalogue().items.iter().position(|named| named.id == id).and_then(|place| u16::try_from(place).ok())
 }
 
-/// The Atheric a number names, or none for one that names no Atheric.
-fn atheric(named: u16) -> Option<&'static NamedDef> {
-    catalogue().items.get(usize::from(named)).filter(|named| named.rarity == Rarity::Atheric)
-}
-
-/// What taking an Atheric out costs: its Aurem, and its stock with the count of that stock's Essence (a ship's
-/// module's being Heartwood); none for a number that names no Atheric.
+/// The Atheric a number names, with what taking it out costs: its Aurem, and its stock with the count of that stock's
+/// Essence (a ship's module's being Heartwood); none for a number that names no Atheric.
 #[must_use]
-pub fn cost(named: u16) -> Option<(u32, Stock, u16)> {
-    let found = atheric(named)?;
+pub fn cost(named: u16) -> Option<(&'static NamedDef, u32, Stock, u16)> {
+    let found = catalogue().items.get(usize::from(named)).filter(|named| named.rarity == Rarity::Atheric)?;
     let stock = found.kind.stock();
     Some(match stock {
-        Stock::Weapon => (WEAPON_AUREM, stock, ESSENCE),
-        Stock::Armor => (PIECE_AUREM, stock, ESSENCE),
-        Stock::Ship => (PIECE_AUREM, stock, HEARTWOOD),
+        Stock::Weapon => (found, WEAPON_AUREM, stock, ESSENCE),
+        Stock::Armor => (found, PIECE_AUREM, stock, ESSENCE),
+        Stock::Ship => (found, PIECE_AUREM, stock, HEARTWOOD),
     })
 }
 
@@ -44,8 +39,7 @@ impl Character {
     /// Takes a fresh copy of an Atheric ever held back out of the Compendium, anywhere: refused for a number that names
     /// no Atheric, for one never held, and when short of its cost; never for want of room, the mail taking it then.
     pub(crate) fn take_out(&mut self, named: u16) -> Result<Option<Done>, Refusal> {
-        let found = atheric(named).ok_or(Refusal::NoSuchItem)?;
-        let (aurem, stock, count) = cost(named).ok_or(Refusal::NoSuchItem)?;
+        let (found, aurem, stock, count) = cost(named).ok_or(Refusal::NoSuchItem)?;
         let held_now = self.items.values().any(|(item, _)| item.named.as_deref() == Some(found.id.as_str()));
         if !held_now && !self.collected.contains(&format!("named:{}", found.id)) {
             return Err(Refusal::NeverHeld);
@@ -61,6 +55,7 @@ impl Character {
         }
         *essence -= count;
         materials.aurem -= aurem;
+        // As the catalogue holds it, with no element rolled, so paying for copies never rerolls one.
         let item = crate::vestige::named_item(0, found, found.kind.slot());
         if let Some(item) = self.stow(item) {
             self.post(crate::mail::Source::Compendium, crate::mail::Posted::Item(item));

@@ -1187,15 +1187,14 @@ never while a press is held. Each press is an ask the room answers.
     Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
     last added to the character's record (`collected`, in the order found), newest first.
   - **A collection's page** (Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections,
-    each its
-    heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"), then its
-    tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's ground (its
-    hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at its foot; one
-    not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A tile hovered
-    or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark strip at its
-    foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else under or
-    over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are held) or
-    "Not found yet.", and where it comes from where anything gives it.
+    each its heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"),
+    then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's
+    ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at
+    its foot; one not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A
+    tile hovered or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark
+    strip at its foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else
+    under or over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are
+    held) or "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
       playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
       words), with where it comes from only where that says more than its words (an island's, the Breach's and the

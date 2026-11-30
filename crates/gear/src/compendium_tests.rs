@@ -98,10 +98,14 @@ fn short_of_aurem_or_its_essence_is_refused_and_takes_nothing() {
     assert_eq!(poor, before);
     let mut no_essence = rich_with("the_last_bell");
     no_essence.materials.weapon_essence = ESSENCE - 1;
+    let before = no_essence.clone();
     assert_eq!(no_essence.ask(take_out("the_last_bell"), AFIELD, &DICE), Err(Refusal::Short));
+    assert_eq!(no_essence, before);
     let mut no_heartwood = rich_with("krakens_roar");
     no_heartwood.materials.ship.heartwood = HEARTWOOD - 1;
+    let before = no_heartwood.clone();
     assert_eq!(no_heartwood.ask(take_out("krakens_roar"), AFIELD, &DICE), Err(Refusal::Short));
+    assert_eq!(no_heartwood, before);
 }
 
 #[test]
@@ -123,4 +127,6 @@ fn with_its_slot_full_it_goes_to_the_vault_and_with_both_full_to_the_mail() {
     assert_eq!(the_copy(&character, "the_last_bell").len(), 1, "the second is not carried nor vaulted");
     let letter = character.mail.last().expect("posted");
     assert_eq!(letter.from, crate::mail::Source::Compendium as u8);
+    let posted = letter.item.as_ref().expect("an item posted");
+    assert_eq!((posted.named.as_deref(), posted.level), (Some("the_last_bell"), 20));
 }
