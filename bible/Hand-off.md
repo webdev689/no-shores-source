@@ -166,14 +166,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **A player's feedback (#306, merged on the owner's yes; its deploys unchecked)**, on the owner's "Make the best and
-  most detailed decisions" ([[A Player's Feedback Is Claude's to Act On, in Full]],
-  [[A Player's Feedback as Claude Acts On It]]): tested offline only, audited by seven independent reviewers and each
-  finding fixed or recorded; the gilt guns and the helm's look window pictured headless. Not seen on a real GPU, played
-  by hand or in a deployed room: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride
-  finished on foot, the wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights'
-  drawn flames, a Frigate's dark lower ports beside gilt guns, the beasts' shades and the new hair colours in the storm.
-  Left:
+- **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
+  unchecked)**, on the owner's "Make the best and most detailed decisions"
+  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
+  only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's look
+  window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused through a
+  wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot step, the
+  knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside gilt guns,
+  the beasts' shades and the new hair colours in the storm. Left:
   - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
     outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
     to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
