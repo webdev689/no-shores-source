@@ -173,10 +173,11 @@ fn a_whole_coves_wreckage_holds_less_than_a_minor_ships_whole_lot_and_an_isles_m
 #[test]
 fn salvage_taken_fills_its_stocks_to_their_most_and_carries_its_module() {
     let mut character = captain();
-    character.materials.ship = ShipStock { timber: 199, ..ShipStock::default() };
+    let most = crate::character::STOCK_MOST;
+    character.materials.ship = ShipStock { timber: most - 1, ..ShipStock::default() };
     let found = salvage(Source::Breach, 20, 1.0, &dice(3));
     let taken = character.take_salvage(found.clone());
-    assert!(taken.materials.timber <= 1 && character.materials.ship.timber <= 200);
+    assert!(taken.materials.timber <= 1 && character.materials.ship.timber <= most);
     let id = taken.module.expect("carried");
     assert_eq!(character.at(id), Some(At::Carried));
     assert_eq!(character.item(id).map(|module| module.kind), found.module.map(|module| module.kind));

@@ -157,6 +157,25 @@ test('gathering points at the materials of the zone the player stands in before 
   assert.deepEqual(guide(storm, land(SALTGRASS, [5900, 1000]), CHART).at, [5900, 900]);
 });
 
+test('a gather of brineglass points at a patrol of its own island, never at a nearer one of another resource', () => {
+  const storm = onTask('stormcallers', 'take-back-storm', [1, 5]);
+  const cairn = node({
+    ...{ id: 'cairn-moor', kind: 'patrol', name: 'Cairn Moor', continent: 'continent-2', spawns: [[-1000, 0]] },
+    resources: [{ at: [-1100, 0] }],
+  });
+  const chart = { ...CHART, nodes: [...CHART.nodes, cairn] };
+  const ashore = guide(storm, land(cairn, [-1000, 0]), chart);
+  assert.deepEqual([ashore.at, ashore.notes.at(-1)], [[5000, 0], LEGS.ship], 'back to the ship, for the Downs');
+  assert.equal(guide(storm, sea([-1200, 0]), chart).notes.at(-1), LEGS.sail('Saltgrass Downs'), 'past Cairn Moor');
+});
+
+test('from the sea, a gather points at a patrol of its island though the world’s nodes carry no resource places', () => {
+  const storm = onTask('stormcallers', 'take-back-storm', [1, 5]);
+  const world = { ...CHART, nodes: CHART.nodes.map((each) => ({ ...each, resources: undefined })) };
+  const guided = guide(storm, sea([3000, 0]), world);
+  assert.deepEqual([guided.at, guided.notes.at(-1)], [[5000, 0], LEGS.sail('Saltgrass Downs')]);
+});
+
 test('on a sea’s island: its wrecks not yet searched, its leader if it is of the goal’s kind, else back to the ship', () => {
   const wrecks = [
     [100, 0],

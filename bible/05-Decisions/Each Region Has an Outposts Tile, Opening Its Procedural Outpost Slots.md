@@ -29,7 +29,8 @@ The owner's answers to the questions that followed:
   ([[Outposts]]).
 - **Each region of an island has an outposts tile**, which opens a procedural assortment of that region's outpost
   slots, each a node of the island, to choose from. (Replaced in part: the outposts tile is taken off until outposts
-  are integrated in a meaningful way, [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]].)
+  are integrated in a meaningful way, [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]],
+  and back in Overlook's region, [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]].)
 
 ## Claude's calls
 
