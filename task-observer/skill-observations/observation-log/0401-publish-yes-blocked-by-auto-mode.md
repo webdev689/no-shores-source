@@ -1,5 +1,5 @@
 ---
-id: 394
+id: 401
 title: "An owner-approved publishing push is refused by the session's auto mode, and a main merge needs one"
 status: open
 type: internal
