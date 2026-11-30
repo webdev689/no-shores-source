@@ -25,6 +25,7 @@ import type { Hearing } from '../audio/music/directorLaw.ts';
 import type { Shot } from '../camera.ts';
 import { askedKey } from '../controls.ts';
 import { continueCap } from '../hudParts.ts';
+import { endWalk, walking } from '../characters/storyWalk.ts';
 import { FIRST_NODE } from '../nodes.ts';
 import { type Actor, actorCards } from '../prologue/actors.ts';
 import { inSight } from '../prologue/epilogue.ts';
@@ -39,6 +40,8 @@ import { StrangerWelcome } from './tour.ts';
 
 /** How far off she sets out toward the player, and how far before them she stops, metres. */
 export const COME_M = 11;
+/** The introduction's reel, played alone on a walk of the Test Room's (`storyWalk.ts`). */
+export const INTRODUCTION = 'expanse';
 export const SPOT_M = 2.2;
 /** Her pace, as the stranger's after the shore. */
 const WALK_M_S = 1.3;
@@ -56,6 +59,8 @@ const TURNS = [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI];
  *  and her words hushed as the place is left. */
 export interface CallVoice {
   say(scene: string): Promise<void>;
+  /** Plays a reel on its own, its promise kept once it has fallen back into the view. */
+  reel?(key: string): Promise<void>;
   advance(): void;
   frame(seconds: number, skip: boolean): void;
   readonly after:
@@ -107,6 +112,8 @@ export class KerraCall {
   /** Seconds since she set off back into the town. */
   private going = 0;
   private walking = false;
+  /** Whether the introduction alone has been played, on a walk of the Test Room's. */
+  private alone = false;
   private light: ((lamps: readonly LampPlace[]) => void) | null = null;
   private lit = false;
   private you: You = { x: 0, y: 0, z: 0, facing: 0 };
@@ -150,6 +157,15 @@ export class KerraCall {
   /** She sets out toward the player once her word is due here, nothing else holding the view, from a way she can walk
    *  in their sight: the player turned to see her come. */
   private begin(you: You, here: CallHere): void {
+    // The introduction alone, launched from the Test Room: its reel at once in Overlook, and the walk done as it ends.
+    if (walking()?.reelOnly) {
+      const overlook = here.node.id === FIRST_NODE && here.node.kind === 'social';
+      if (overlook && !this.alone && !here.held && this.voice.reel) {
+        this.alone = true;
+        void this.voice.reel(INTRODUCTION).then(endWalk);
+      }
+      return;
+    }
     const due = callDue(here.gear);
     // A reel holding the view (Thule's orders, after Hask's fall said here) is something said too.
     const quiet = here.quiet !== false && !here.held && !this.voice.reeling;
@@ -422,6 +438,7 @@ export function callOn(parts: {
       const following = reelAfter(shown, scene);
       if (following) void reels.playReel(following);
     },
+    reel: (key) => reels.playReel(key),
     get reeling() {
       return reels.stage !== null;
     },

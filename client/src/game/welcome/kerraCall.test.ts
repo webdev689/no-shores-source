@@ -20,7 +20,8 @@ import { countingGpu } from '../../gpuForTests.ts';
 import type { Cards } from '../../player/cards.ts';
 import { Stack } from '../../ui/stack.ts';
 import { BACK_IN_S, BLACK_OUT_S } from '../reels/reelPlayer.ts';
-import { COME_M, type CallHere, KerraCall, SPOT_M, callOn, callSay, reelAfter } from './kerraCall.ts';
+import { beginWalk, endWalk, walking } from '../characters/storyWalk.ts';
+import { COME_M, type CallHere, INTRODUCTION, KerraCall, SPOT_M, callOn, callSay, reelAfter } from './kerraCall.ts';
 import { SOCIAL } from './plazaForTests.ts';
 import { FLY_S } from './tour.ts';
 
@@ -52,6 +53,12 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
     hush: () => undefined,
     reeling: false,
     back: false,
+    played: [] as string[],
+    ending: [] as (() => void)[],
+    reel(key: string) {
+      voice.played.push(key);
+      return new Promise<void>((done) => void voice.ending.push(done));
+    },
   };
   const reel = (playing: boolean) => void (voice.reeling = playing);
   let drawn: Actor | null = null;
@@ -70,7 +77,7 @@ function staged(gear = state({ standing: standing({ pledge: 1 }), story: lane(0)
   };
   const away = () => (drawn ? Math.hypot(drawn.x - YOU.x, drawn.y - YOU.y) : null);
   const finish = () => finishes.shift()?.();
-  return { call, said, asks, voiced, frame, here, away, finish, reel, lamps: () => lamps };
+  return { call, said, asks, voiced, frame, here, away, finish, reel, voice, lamps: () => lamps };
 }
 
 test('Kerra walks out of the town to the player, seen coming, the keys held, and speaks only once before them', async () => {
@@ -301,4 +308,18 @@ test("Thule's orders: their plate follows Hask's fall where it is said in the ru
     ['haskFalls', 'hushed'],
     'the place left, the reel goes with it, though she was not about',
   );
+});
+
+test('the introduction alone, from the Test Room: its reel at once in Overlook, no call, and the walk done as it ends', async () => {
+  beginWalk('ab12cd34', 0, true);
+  const { call, said, frame, voice } = staged();
+  frame();
+  frame();
+  assert.deepEqual(voice.played, [INTRODUCTION], 'the introduction played once, at once');
+  assert.deepEqual(said, [], 'she says nothing');
+  assert.equal(call.holding, false, 'and never sets out: the reel holds the view itself');
+  voice.ending.shift()?.();
+  await settled();
+  assert.equal(walking(), null, 'the walk done, back to the Test Room');
+  endWalk();
 });
