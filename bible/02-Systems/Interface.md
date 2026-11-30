@@ -1556,11 +1556,12 @@ words stand, dithered from 60% of its height to solid at 95%:
   card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
   voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
   tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
-  dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") the region's dungeon's
-  arch, its name the mission's ("Under the Downs"), its kind "Story mission", its details its caves (Caverns of raw
-  rock, then worked-out mines), its company and its landing (a click lands at the Downs' landing zone nearest the cave
-  mouth as the room lays it, which the mission's file names, `content/quests/missions.json` `landing` and
-  `missionLanding`, with no map to choose on).
+  dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") a book lying open, its
+  pages bowed to the spine and written in lines, a ribbon marker across the right-hand page and the story's light over
+  it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
+  details its caves (Caverns of raw rock, then worked-out mines), its company and its landing (a click lands at the
+  Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
+  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
 1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's

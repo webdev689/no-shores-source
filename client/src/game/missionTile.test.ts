@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import book from '../../../content/quests/quests.json' with { type: 'json' };
 import type { QuestState } from '../network/questMessages.ts';
 import { regionsOf } from '../overworld/regions.ts';
-import { islandScreen } from './islandPanel.ts';
+import { fakeInterface } from '../ui/uiForTests.ts';
+import { islandPanelNode, islandScreen } from './islandPanel.ts';
 import { entriesOf, islandPanelOf } from './islandWords.ts';
 import { MISSIONS, missionLanding } from './missions.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -63,6 +64,22 @@ test("the mission's tile stands first in the Downs' region while its way down an
   assert.ok(!tiles(onTask('the-way-down'), WEIRLANDS_SEA).some((entry) => entry.kind === 'mission'), 'none elsewhere');
   const met = { ...onTask('the-way-down'), counts: [1] };
   assert.ok(!tiles(met).some((entry) => entry.kind === 'mission'), 'none once its goal there is met');
+});
+
+test("the mission's tile bears the story's open book on the bronze of a place of no tier", () => {
+  const panel = islandPanelOf(
+    SALTMERE,
+    false,
+    { activities: null, gates: null, named: (id) => id, story: onTask('the-way-down') },
+    DOWNS_SEA,
+  );
+  const { ui, step } = fakeInterface(1280, 720);
+  const acts = { choose: () => undefined, act: () => undefined, back: () => undefined };
+  const root = () => islandPanelNode(ui, panel, null, null, acts);
+  step(root);
+  step(root, [], 1);
+  const picture = ui.laid.find((each) => each.node.id === 'island:mission-1')?.node.picture?.key ?? '';
+  assert.ok(picture.startsWith('island scene emblem story - mission-1 '), picture);
 });
 
 test("its press lands at the Downs' landing zone its file names as nearest the mouth", () => {

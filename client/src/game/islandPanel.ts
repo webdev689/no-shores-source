@@ -79,14 +79,14 @@ export interface IslandActs {
 const RISE = { after: 0.04, seconds: 0.35, from: 14 } as const;
 /** How far a lit tile steps up. */
 const LIT_STEP = 2;
-/** The emblem each kind of place bears; the missions, the boss and the outposts have no tile yet. */
+/** The emblem each kind of place bears; the boss and the outposts have no tile yet. */
 const EMBLEMS: Readonly<Record<IslandEntry['kind'], Emblem>> = {
   social: 'port',
   playlist: 'playlist',
   patrol: 'patrol',
   dungeon: 'elite',
   depths: 'dungeon',
-  mission: 'dungeon',
+  mission: 'story',
   boss: 'dungeon',
   outpost: 'dungeon',
 };
