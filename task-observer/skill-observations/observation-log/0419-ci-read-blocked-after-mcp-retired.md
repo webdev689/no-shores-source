@@ -1,5 +1,5 @@
 ---
-id: 414
+id: 419
 title: "With the GitHub MCP tools retired, the kit's Bash guard leaves no way to read a pull request's CI"
 status: open
 type: internal
