@@ -14,8 +14,8 @@ code:
   - client/src/game/isleTiles.ts#isleTiles
   - client/src/groundGrain.ts#TILE_GRAIN_WGSL
   - client/src/islands/isleView.ts#IslesView
-  - client/src/islands/isleView.ts#placedPoint
-  - client/src/islands/isleView.ts#isleBox
+  - client/src/islands/islePlaced.ts#placedPoint
+  - client/src/islands/islePlaced.ts#isleBox
   - client/src/islands/isleShader.ts#pipelinesOf
   - client/src/islands/isleShader.ts#partColours
   - client/src/editor/isleEditor.ts#startIsleEditor
