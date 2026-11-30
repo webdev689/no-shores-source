@@ -281,7 +281,7 @@ export const shellProp = (kind: 'home' | 'cabin'): EventProp => ({
 /** The kit's material for each part a ship's mesh numbers (tools/ships/export_ship.py `PARTS`), and for its glass. */
 const SHIP_PART_LOOKS: readonly Material[] = ['timber', 'timber', 'timber', 'linen', 'iron'];
 
-/** The cabin's published mesh as a module, its frame the room's own. */
+/** The cabin's published mesh (tools/ships/export_cabin.py) as a module, its frame the room's own. */
 export function cabinModule(mesh: ShipMesh): Coded {
   const count = mesh.vertexCount;
   const from = new DataView(mesh.vertices);
