@@ -9,13 +9,14 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 
 ## Open pull requests
 
+- #323 The subreddit's own app, laid out like the Discord
 - #159 The rooms' worker tests wait for what they check, not for the clock
 - #253 Record No Shores (Mobile): rebuilt in Rust, beside the browser game
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #323 The subreddit's own app, laid out like the Discord
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
 
 ## Built
 
