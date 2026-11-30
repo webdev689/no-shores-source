@@ -263,9 +263,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const { quests } = playing;
     quests.hear(here.gear?.gear);
     playing.lore.hear(here.gear?.gear);
-    // While the stranger or Kerra holds the view, the roads' scenes wait their turn.
-    quests.frame(seconds, playing.after.past, paused || playing.after.holding, parts.music.fighting);
-    for (const scene of quests.takeSaid()) playing.after.afterScene(scene);
+    // While the stranger or Kerra holds the view, the roads' scenes wait their turn; as Kerra walks in they are said.
+    quests.frame(seconds, playing.after.past, paused || playing.after.roadsHeld, parts.music.fighting);
+    const inRun = Boolean(here.dungeon?.layout?.mission);
+    for (const scene of quests.takeSaid()) playing.after.afterScene(scene, inRun);
     // The roads' waypoint on the compass, step by step from where the player stands, and the ward a step defends
     // among the plates, as a companion's.
     const named = new Map(quests.roster.map((type) => [type.type, type.name]));

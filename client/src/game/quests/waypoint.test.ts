@@ -206,3 +206,15 @@ test("the story's mission is pointed at its mouth: from the sea at the Downs' la
   assert.deepEqual(guide(post, sea([0, -2000]), chart).at, [5500, 0]);
   assert.deepEqual(goalNodes(post), ['saltgrass-downs'], "the held map rings the run's patrol zone");
 });
+
+test("inside the mission's run each post and the dig point at the room's mark for them", () => {
+  const chart = { ...CHART, nodes: [OVERLOOK, SALTGRASS, GULLWING, MAW, MILL] };
+  const ids = ['the-first-post', 'the-second-post', 'the-third-post', 'the-fourth-post', 'bring-down-hask'];
+  const story = QUESTS.find((line) => line.id === 'under-the-downs');
+  const runTasks = story?.tasks.filter((task) => task.goals.some((goal) => goal.node?.includes('--mission-'))) ?? [];
+  assert.equal(runTasks.length, ids.length, `the five tasks of the run: ${runTasks.map((task) => task.id).join()}`);
+  for (const task of runTasks) {
+    const inRun = land(SALTGRASS, [10, 10], { inside: true, marked: [40, 60] });
+    assert.deepEqual(guide(onTask('under-the-downs', task.id), inRun, chart).at, [40, 60], task.id);
+  }
+});

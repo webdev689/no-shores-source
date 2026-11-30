@@ -1,5 +1,5 @@
 // When a reel's music and sounds stand where, a pure function of the scene's seconds since its plates began to show
-// (the time the reel's own clock keeps, and past it the last plate's hold). The score is laid against the plates'
+// (the time the reel's own clock keeps, the last plate's hold in it). The score is laid against the plates'
 // times; its level rises with the first plate, falls under each of the teller's lines and rises between them, and
 // resolves into the black after the last; each plate's sounds come in as it bleeds in and go as it bleeds away, the
 // first rising from the black before the plate does. reelSound.ts plays what this says.
@@ -7,10 +7,9 @@
 import { SECTION_LIFT_DB, type ScorePlan } from '../audio/music/reelScore.ts';
 import { BLEED_S, FADE_S, type Reel, type TimedReel } from '../../cinema/plates/reel.ts';
 
-/** The scene round the plates, seconds (reelPlayer.ts): how long the reel's last plate is held past its own time,
- *  how long the black holds before the first plate and after the last, and how long the first plate rises. */
+/** The scene round the plates, seconds (reelPlayer.ts): how long the black holds before the first plate and after the
+ *  last, and how long the first plate rises. */
 export interface SceneTimes {
-  readonly hold: number;
   readonly blackIn: number;
   readonly rise: number;
   readonly blackOut: number;
@@ -37,14 +36,12 @@ const smooth = (share: number): number => {
   return clamped * clamped * (3 - 2 * clamped);
 };
 
-/** The reel's sound plan from its timing: the last plate held `scene.hold` past its own close, and its fall from
- *  there. */
+/** The reel's sound plan from its timing (the last plate's hold in it), and its fall from the last plate's close. */
 export function soundPlan(reel: Reel, timed: TimedReel, scene: SceneTimes): SoundPlan {
-  const last = timed.plates.length - 1;
   const plates = timed.plates.map((plate, nth) => ({
     picture: reel.plates[nth]?.picture ?? '',
     open: plate.open,
-    close: plate.close + (nth === last ? scene.hold : 0),
+    close: plate.close,
   }));
   const end = plates.at(-1)?.close ?? 0;
   return {

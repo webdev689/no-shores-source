@@ -56,6 +56,7 @@ import { shipTab } from './shipPages.ts';
 import type { HullBuild, ShipPanel } from './shipPanel.ts';
 import { stationPage, stationTitle } from './stationView.ts';
 import { play } from './uiSounds.ts';
+import { reelHoldsView } from './reels/reelPlayer.ts';
 
 export { gearScreenOpen } from './gearScreen.ts';
 
@@ -73,9 +74,9 @@ const ofGear = (view: View) => view === 'character' || view === 'inventory' || v
  * Journal, Compendium, Ship, Social, Guild, Settings), a station's screen in their place at its counter, and an item's
  * page over either. While open the world is dimmed and the pointer, keys and pad are its; Escape or the pad's B steps
  * back: the item's page, then a slot's flyout, then the menu. Gear shows as the room last sent it, each press an ask;
- * while `resting` (the story, all but the wreck, and a travel's fade) it never opens. The Journal, the Compendium and
- * the bounty board read `source`, the Compendium what is read with `lore`. Answers the layer that draws it, with the
- * company and what the player gains, shown in play too.
+ * while `resting` (the story, all but the wreck, and a travel's fade) or a reel holds the view it never opens. The
+ * Journal, the Compendium and the bounty board read `source`, the Compendium what is read with `lore`. Answers the
+ * layer that draws it, with the company and what the player gains, shown in play too.
  */
 export function startGearWindow(
   fighting: () => boolean,
@@ -89,6 +90,8 @@ export function startGearWindow(
   lore: Lore | null = null,
   hulls: () => readonly HullBuild[] | null = () => null,
 ): Layer {
+  // Nor under a reel's black, where it would stand unseen and freeze the reel.
+  const rests = () => resting() || reelHoldsView();
   // What the player gains shows at the right, in play and over the menu alike, its pieces drawn by the menu's forge.
   let pictures: ItemPictures | null = null;
   const picturesOf = (forge: Cards) => (pictures ??= new ItemPictures(forge));
@@ -483,7 +486,7 @@ export function startGearWindow(
     ui = frame;
     // Where the menu may no longer open (the story's wreck over, its gear let go), an open one shuts, so it never
     // keeps the keys from what plays after it.
-    if (view !== null && resting()) shut();
+    if (view !== null && rests()) shut();
     // Escape, or the pad's B, steps back once, letting go of a hold under way before it could act.
     if (view !== null && frame.escaped && !fresh) stepOnce();
     fresh = false;
@@ -506,7 +509,7 @@ export function startGearWindow(
   };
 
   addEventListener(OPEN_AT, (event) => {
-    if (resting()) return;
+    if (rests()) return;
     const { view: wanted, shelf: onShelf, toggle, outpost } = (event as CustomEvent<Opening>).detail;
     if (outpost && link) (guild ??= new GuildPage({ link, here })).open('outposts', outpost);
     if (view !== wanted || onShelf !== undefined || toggle) open(wanted, onShelf);
@@ -519,7 +522,7 @@ export function startGearWindow(
         BINDS.now[id].keys.includes(keyNameOf(event));
       // A drawn field typed in anywhere keeps its letters.
       const typing = Boolean(ui?.typing);
-      const opens = !typing && !resting() && (bound('character') || bound('inventory'));
+      const opens = !typing && !rests() && (bound('character') || bound('inventory'));
       if (!opens && view === null) return;
       // While the menu is open, a key meant for nothing on it never reaches the game; the drawn menu has heard it.
       if (view !== null) event.stopPropagation();

@@ -164,6 +164,17 @@ export class AfterStory {
     return (this.welcome?.holding ?? false) || (this.call?.holding ?? false);
   }
 
+  /** Whether the roads' scenes wait their turn: while she speaks her welcome, and while Kerra's words or reel hold
+   *  the view, though not as Kerra walks in (`KerraCall.roadsHeld`). */
+  get roadsHeld(): boolean {
+    return (this.welcome?.holding ?? false) || (this.call?.roadsHeld ?? false);
+  }
+
+  /** Whether a reel holds the view, its fades into it and out of it included. */
+  get reeling(): boolean {
+    return this.call?.reeling ?? false;
+  }
+
   /** What the music hears while Kerra's call holds the view (the story's theme, softly); null for the place's own. */
   hearing(): Hearing | null {
     return this.call?.hearing() ?? null;
@@ -179,9 +190,10 @@ export class AfterStory {
     return this.call?.after;
   }
 
-  /** A scene of the roads was said: the reel that follows it plays, if one does. */
-  afterScene(scene: string): void {
-    this.call?.afterScene(scene);
+  /** A scene of the roads was said: the reel that follows it plays, if one does, said in a story mission's run
+   *  (`inRun`). */
+  afterScene(scene: string, inRun: boolean): void {
+    this.call?.afterScene(scene, inRun);
   }
 
   /** The keys the player's own play hears this frame of those pressed (`controls`): none while she speaks, Continue

@@ -1124,7 +1124,8 @@ never while a press is held. Each press is an ask the room answers.
     watchtower, an anchor, an open eye or a ship, one to each road by its place in the roads' file, so no two roads
     wear the same (a side quest's shield, its field stone, plum, sea, moss, ochre or slate, charged with a lozenge, a
     key, a fish, a sheaf of wheat, a hammer or a compass rose, is drawn for quests of other kinds). Then its name, the
-    first line its opening scene says as a line of its tale, and its task's number in a brass badge with the task's
+    first line its opening scene says as a line of its tale (none while that scene is a talk still to come, as the
+    stranger's, which names her), and its task's number in a brass badge with the task's
     words, the last task with a brass tick once the road is done. A card under way is a press that makes its quest
     the active quest, which the task tracker shows (`activeQuest.ts`); the active quest's card is edged in brass, with
     none clicked the first under way, and a road done is no press. The keys' focus edges a card white. A name too long
@@ -1566,8 +1567,8 @@ words stand, dithered from 60% of its height to solid at 95%:
   dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") a book lying open, its
   pages bowed to the spine and written in lines, a ribbon marker across the right-hand page and the story's light over
   it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
-  details its caves (Caverns of raw rock, then worked-out mines), its company and its landing (a click lands at the
-  Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
+  details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing (a click lands at
+  the Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
   `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv

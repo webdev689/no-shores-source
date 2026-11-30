@@ -5,7 +5,7 @@ import type { QuestState } from '../network/questMessages.ts';
 import { regionsOf } from '../overworld/regions.ts';
 import { fakeInterface } from '../ui/uiForTests.ts';
 import { islandPanelNode, islandScreen } from './islandPanel.ts';
-import { entriesOf, islandPanelOf } from './islandWords.ts';
+import { STYLE_WORDS, entriesOf, islandPanelOf } from './islandWords.ts';
 import { MISSIONS, missionLanding } from './missions.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -79,7 +79,33 @@ test("the mission's tile bears the story's open book on the bronze of a place of
   step(root);
   step(root, [], 1);
   const picture = ui.laid.find((each) => each.node.id === 'island:mission-1')?.node.picture?.key ?? '';
-  assert.ok(picture.startsWith('island scene emblem story - mission-1 '), picture);
+  // The key names the emblem, its tier (`-` for none, its metal the bronze) and the entry.
+  const [emblem, tier, id] = picture.split(' ').slice(3, 6);
+  assert.deepEqual([emblem, tier, id], ['story', '-', 'mission-1'], `the story's book on the bronze: ${picture}`);
+  const [entry] = tiles(onTask('the-way-down'));
+  assert.equal(entry?.tier, undefined, 'a mission is of no tier');
+});
+
+test("the mission's tile says its caves are a dig still being worked, and is shut as its locked zone's tile would be", () => {
+  const [entry] = tiles(onTask('the-way-down'));
+  const [mission] = MISSIONS;
+  assert.ok(mission && entry?.kind === 'mission');
+  assert.deepEqual(entry.rows[0], [
+    'Kind',
+    `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`,
+  ]);
+  assert.equal(entry.shut, null, 'open while its zone is');
+  const locked = { ...SALTMERE, nodes: SALTMERE.nodes.map((each) => ({ ...each, locked: true })) };
+  const panel = islandPanelOf(
+    locked,
+    false,
+    { activities: null, gates: null, named: (id) => id, story: onTask('the-way-down') },
+    DOWNS_SEA,
+  );
+  const shut = entriesOf(panel).find((each) => each.kind === 'mission');
+  const zone = entriesOf(panel).find((each) => each.id === 'saltgrass-downs');
+  assert.ok(shut?.shut, 'shut under a locked zone');
+  assert.equal(shut.shut, zone?.shut ?? shut.shut, 'for the zone’s own reason');
 });
 
 test("its press lands at the Downs' landing zone its file names as nearest the mouth", () => {
