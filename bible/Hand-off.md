@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #315 The Lattice's art published: its armour and weapons worn, held and in first person on Breach gear
+- #318 Wildlife: giant rats, bats, spiders and scorpions as fodder
 
 ## Built
 
