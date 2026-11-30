@@ -1395,10 +1395,10 @@
     {
       "id": "foe.rat.attack",
       "use": "A giant rat hisses as it bites",
-      "query": "rat hiss",
+      "query": "rodent",
       "seconds": [
         0.1,
-        1.5
+        2.0
       ]
     },
     {
@@ -1431,10 +1431,10 @@
     {
       "id": "foe.bat.attack",
       "use": "A giant bat chitters as it bites",
-      "query": "bat chirp",
+      "query": "bat",
       "seconds": [
         0.1,
-        1.5
+        2.0
       ]
     },
     {
@@ -1449,7 +1449,7 @@
     {
       "id": "foe.bat.death",
       "use": "A giant bat gives a dying shriek",
-      "query": "bat screech death",
+      "query": "screech",
       "seconds": [
         0.3,
         3.0
@@ -1467,10 +1467,10 @@
     {
       "id": "foe.spider.attack",
       "use": "A giant spider chitters as it bites",
-      "query": "insect chitter",
+      "query": "creature hiss",
       "seconds": [
         0.1,
-        1.5
+        2.0
       ]
     },
     {
@@ -1503,10 +1503,10 @@
     {
       "id": "foe.scorpion.attack",
       "use": "A giant scorpion rattles as it stings",
-      "query": "insect rattle",
+      "query": "rattle",
       "seconds": [
         0.1,
-        1.5
+        2.0
       ]
     },
     {
