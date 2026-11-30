@@ -632,10 +632,13 @@ def _():
     want = {'pkill -f vite': True, 'pkill -P $(pgrep -f run-worker)': True, 'sleep 1; pkill -9f node': True, 'pkill vite': False,
             'echo "never pkill -f x"': False, "cat > n.md <<'EOF'\npkill -f x\nEOF": False}
     got = {c: denied(c) for c in want}
-    ci = (denied('gh pr checks 5', cloud), denied('gh run watch 1', cloud), denied('gh api repos/o/r/commits/x/check-runs', cloud),
-          denied('gh pr checks 5', local), denied('gh search code x', cloud), denied('gh api repos/o/r/actions/runs/7/rerun -X POST', cloud))
-    ok = got == want and ci == (True, True, True, False, False, False) and mid and not calm
-    out('PASS' if ok else 'FAIL', 'bash guard', 'refuses `pkill -f`, gh CI polling in a cloud session and `git stash` mid-merge, each saying what to do instead; '
+    poll = 'while true; do\n  gh api repos/o/r/commits/x/check-runs\n  sleep 30\ndone'
+    ci = (denied('gh pr checks 5 --watch', cloud), denied('gh run watch 1', cloud), denied(poll, cloud),
+          denied('until gh api repos/o/r/actions/runs/7 --jq .status | grep -q completed; do sleep 20; done', cloud),
+          denied('gh api repos/o/r/commits/x/check-runs', cloud), denied('gh api repos/o/r/actions/runs/7', cloud),
+          denied(poll, local), denied('gh search code x', cloud), denied('gh api repos/o/r/actions/runs/7/rerun -X POST', cloud))
+    ok = got == want and ci == (True,) * 4 + (False,) * 5 and mid and not calm
+    out('PASS' if ok else 'FAIL', 'bash guard', 'refuses `pkill -f`, gh CI polling in a cloud session (one read passes) and `git stash` mid-merge, each saying what to do instead; '
         'text in strings and heredocs passes' if ok else f'wrong: pkill {got}, gh {ci}, stash mid-merge {mid}, stash calm {calm}')
 
 
