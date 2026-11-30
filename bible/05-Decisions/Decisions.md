@@ -467,6 +467,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
 - [[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]
 - [[Dialogue Never Reads as if AI Wrote It]]
+- [[Where Felid and Anole Came From Is a Mystery]]
+- [[Soundings Follows the Breach, and Valeguard's Chapel Stays a Mystery]]
 - [[Mission 1 Plays in the Test Room Before It Ships Live]]
 - [[Windows Unfold and Fold as DFO's Do]]
 - [[The Compendium Becomes Destiny 2's Collections and Triumphs]]

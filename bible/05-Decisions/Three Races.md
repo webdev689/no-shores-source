@@ -19,3 +19,5 @@ status: in force
 - A Human may have any skin colour. The [[Sprite Forge]]'s skin ramps give the range.
 - Felid wear the forge's Khajiit body, and Anole its Argonian body.
 - The armour sets and weapons will be renamed to fit Overlook. Until the owner names them, they keep the forge's names.
+
+Their lore: [[Where Felid and Anole Came From Is a Mystery]].

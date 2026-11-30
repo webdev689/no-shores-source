@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
+- #319 Dialogue, lore and flavour text read as people wrote them
 
 ## Built
 
@@ -41,7 +42,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
 - **The sea**: [[Sailing]], [[Naval Combat]], [[Hulls]], [[Ship Power]], [[Crew]].
 - **Story and activities**: the [[Prologue]], [[Quests]] with the houses' roads, the welcome's gifts, the hordes,
   the riding escort and the riding and sailing lessons, [[Dungeons]], [[Breaches]] (the
-  Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
+  Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]]; the story's first mission, Under the
+  Downs, held for the Test Room until the owner ships it live (#316).
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
 - **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
@@ -107,11 +109,9 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **#305's hair, beards and brow**: the owner approved the looks, the brow on everyone with hair, the forge's half and
-  its render on GitHub's runners; the render of every move the hair is drawn in is published and in the pull request's
-  manifest. It also carries the Helmet toggle in Settings' new Gameplay tab the owner asked for. Merging waits on the
-  owner's yes.
-
+- **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
+  caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
+  ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -172,6 +172,19 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
+  deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
+  ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,
+  audited by six independent reviewers and each finding fixed with a test seen failing first; the introduction filmed
+  headless with its sound and its levels measured from the films. Not seen on a real GPU, played by hand or in a
+  deployed room: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the Tithe's
+  dig, Hask's phases, Thule's orders, the Test Room's three walks. Left:
+  - The owner's walk in the Test Room and word to ship it live (under Waiting on the owner).
+  - The owner's ask in [[Dialogue Never Reads as if AI Wrote It]], a comprehensive pass on all dialogue, lore and
+    flavour text: done in #319, open for the owner's read; the felids' and anoles' origins a mystery, the owner's
+    answer recorded and shown there in two touches.
+  - The kit's hooks are copied once, at a session's start: a merge of `main` that changes them leaves the session on
+    the old ones (observation 0418, its fix the owner's to agree).
 - **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
   unchecked)**, on the owner's "Make the best and most detailed decisions"
   ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
