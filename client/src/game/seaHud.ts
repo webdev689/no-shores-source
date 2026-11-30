@@ -114,12 +114,13 @@ const travelVeiled = new WeakSet<Hud>();
 /** Each sea's log of its ship's way, in a fight measured frame by frame. */
 const logs = new WeakMap<Sea, ShipLog>();
 
-/** The ship's way in knots this frame: its voyage's at sea, at rest none; in a fight, measured where it is laid. */
-function knotsAt(here: Sea, shown: SeaFrame, clock: number): number {
+/** The ship's way in knots this frame: its voyage's at sea, at rest none; in a fight, measured where the fight lays it
+ *  on the fight's own clock, as its steps come, however they bunch between frames. */
+function knotsAt(here: Sea, shown: SeaFrame): number {
   const log = logs.get(here) ?? new ShipLog();
   logs.set(here, log);
-  const { passage } = here;
-  return knotsOf(here.fight ? log.measure(shown.focus, clock) : log.given(passage.sailing ? passage.speed : 0));
+  const { passage, fight } = here;
+  return knotsOf(fight ? log.measure(shown.focus, fight.view.clock) : log.given(passage.sailing ? passage.speed : 0));
 }
 
 /** Shows one frame at sea, `shown`, on the display. */
@@ -185,7 +186,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
           from: shown.focus,
           ships: [...ships, ...state.friendly],
           quest: guided.at,
-          knots: knotsAt(here, shown, state.clock),
+          knots: knotsAt(here, shown),
         },
   );
   showSight(hud, here, deck !== null);

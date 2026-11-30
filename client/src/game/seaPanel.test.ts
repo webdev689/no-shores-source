@@ -60,7 +60,11 @@ test('the task names the shot in the guns and what it does, beside the keys that
       'Sea fight',
       readoutOf({ ...view([captain('afloat')]), player: { ...VESSEL, guns: { ...VESSEL.guns, load } } }, []),
     ).steps[3];
-  assert.deepEqual(loaded('grape'), { text: 'Change shot', note: 'Grapeshot: cuts down their crew', keys: ['Wheel'] });
+  assert.deepEqual(loaded('grape'), {
+    text: 'Aim, then change shot',
+    note: 'Grapeshot: cuts down their crew',
+    keys: ['Right button', 'Wheel'],
+  });
   assert.deepEqual(
     (['round', 'chain', 'heated'] as const).map((load) => loaded(load)?.note),
     ['Round shot: holes their hull', 'Chain shot: tears their sails, slowing them', 'Heated shot: sets them alight'],

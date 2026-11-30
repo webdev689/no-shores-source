@@ -93,15 +93,21 @@ function drifted(wind: Wind, aloft: number, pull: number, clearM: number): Wind 
 }
 
 /** How far downwind, metres, `fire`'s smoke column runs in `wind` before it meets one of `stops`, less a puff's width
- *  at the fire's size; unbounded where it meets none. */
+ *  at the fire's size; unbounded where it meets none. Along an edge, the shorter of its two ends' columns. */
 export function smokeClearM(fire: Fire, wind: Wind, stops: Stops): number {
   const { at, sizeM: size } = fire;
   const rise = 0.6 + 0.9 * Math.sqrt(size);
   const [east, south, up] = [wind[0] * SMOKE_LIFE_S * 0.7, wind[1] * SMOKE_LIFE_S * 0.7, rise * SMOKE_LIFE_S];
   const [length, level] = [Math.hypot(east, south, up), Math.hypot(east, south)];
   if (level === 0) return Infinity;
-  const met = stops([at[0], at[1], at[2] + size * 0.8], [east / length, south / length, up / length], length);
-  return met ? Math.max(0, (met.distance / length) * level - size * 0.5) : Infinity;
+  const along = fire.along ?? ([0, 0, 0] as Point);
+  const ends = fire.along ? [0, 1] : [0];
+  const clear = ends.map((share) => {
+    const from: Point = [at[0] + along[0] * share, at[1] + along[1] * share, at[2] + along[2] * share + size * 0.8];
+    const met = stops(from, [east / length, south / length, up / length], length);
+    return met ? Math.max(0, (met.distance / length) * level - size * 0.5) : Infinity;
+  });
+  return Math.min(...clear);
 }
 
 /** The fire's parts at `seconds` in a `wind` (m/s east and south). Its tongues wander in height, sway and lean a

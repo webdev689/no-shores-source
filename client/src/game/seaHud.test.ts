@@ -222,7 +222,7 @@ test('a travel the room ends at once, as a fight met does, lifts its veil the ne
   assert.deepEqual(veils, ['Sailing for The Elmwater', null]);
 });
 
-test("the compass gives the ship's way in knots: a voyage's as it sails, none at rest, and a fight's as it is laid", () => {
+test("the compass gives the ship's way in knots: a voyage's as it sails, none at rest, a fight's on the fight's clock", () => {
   const knots: unknown[] = [];
   const hud = new Proxy(
     {},
@@ -236,6 +236,13 @@ test("the compass gives the ship's way in knots: a voyage's as it sails, none at
     },
   );
   const fight = { messages: () => [], readout: () => ({ left: 1, men: 4, load: 'round' }), captains: [] };
+  let fightClock = 0;
+  const fightView = {
+    lay: null,
+    get clock() {
+      return fightClock;
+    },
+  };
   const sea = (sailing: boolean, fighting: boolean) =>
     ({
       view: { helmView: false },
@@ -243,7 +250,7 @@ test("the compass gives the ship's way in knots: a voyage's as it sails, none at
       boarding: { words: null },
       waterWords: null,
       fight: fighting
-        ? { ...fight, vessel: { ship: [0, 0, 0] }, aimingNow: false, view: { lay: null }, display: () => null }
+        ? { ...fight, vessel: { ship: [0, 0, 0] }, aimingNow: false, view: fightView, display: () => null }
         : null,
       sighted: null,
       passage: { sailing, speed: 9 },
@@ -268,11 +275,16 @@ test("the compass gives the ship's way in knots: a voyage's as it sails, none at
   show(sea(true, false), 0, 0);
   show(sea(false, false), 0, 0);
   const fighting = sea(true, true);
-  for (let frame = 0; frame <= 180; frame += 1) show(fighting, frame * 0.1, frame / 60);
+  // A 240 Hz display, the fight's steps reaching it three at a time: 0.3 m in 0.05 s of the fight, 6 m/s, every 12th.
+  let x = 0;
+  for (let frame = 0; frame <= 720; frame += 1) {
+    if (frame % 12 === 0) [fightClock, x] = [fightClock + 0.05, x + 0.3];
+    show(fighting, x, frame / 240);
+  }
   assert.deepEqual(
     [knots[0], knots[1], knots.at(-1)],
     [17, 0, 12],
-    '9 m/s on the voyage, then 6 m/s measured in the fight',
+    '9 m/s on the voyage, then 6 m/s measured in the fight, however its steps bunch',
   );
 });
 

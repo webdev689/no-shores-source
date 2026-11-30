@@ -324,9 +324,9 @@ export class GameScene {
       readonly blocks?: readonly Block[];
     } = {},
   ): void {
+    this.fires.stops = more.blocks ? this.stopsOf(more.blocks) : null;
     const terrain = this.terrain;
     if (!terrain) return;
-    this.fires.stops = more.blocks ? this.stopsOf(more.blocks) : null;
     this.burnLandFires();
     const drawers: readonly Drawer[] = this.fires.count > 0 ? [...handed, this.fires] : handed;
     const { view, drawn } = terrain;

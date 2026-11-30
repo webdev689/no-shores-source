@@ -98,6 +98,10 @@ test('smoke blown at a wall rises up its face, never through it, and blows on fr
   const clear = smokeClearM(FIRE, blown, stops);
   assert.ok(clear > 1 && clear < 2, `held ${clear} m downwind, short of the wall's face 2 m off`);
   assert.equal(smokeClearM(FIRE, blown, surfacesOf([])), Infinity);
+  // Along an edge running toward the wall from 5 m off, its far end's column meets the wall first.
+  const edge: Fire = { ...FIRE, at: [5, 20, 3], along: [5, 0, 0] };
+  const edgeClear = smokeClearM(edge, blown, stops);
+  assert.ok(edgeClear > 1 && edgeClear < 2, `an edge's smoke held ${edgeClear} m, by its end nearer the wall`);
   const east = (parts: ReturnType<typeof fireParts>) =>
     Math.max(...parts.smoke.map((puff) => puff.position[0]), ...parts.embers.map((ember) => ember.position[0]));
   assert.ok(east(fireParts(FIRE, 3, blown)) > 13, 'with no wall, the smoke blows past where it stands');

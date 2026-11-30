@@ -1,7 +1,7 @@
 // A sea fight as the tracker reads it: DFO's messages now, and the fight's task, which counts the ships still afloat
-// and their men, and names the shot loaded and what it does, beside the keys that change it. The player's ship, the
-// card and the broadside's warning are the drawn readout's (`combat/seaReadout.ts`), and DFO's messages are the HUD's
-// toasts.
+// and their men, and names the shot loaded and what it does, beside the keys that lay the guns and change it. The
+// player's ship, the card and the broadside's warning are the drawn readout's (`combat/seaReadout.ts`), and DFO's
+// messages are the HUD's toasts.
 import { BINDS } from '../player/input.ts';
 import type { FightView, ShotName } from '../rules/fightRules.ts';
 import { keysOf } from './hints.ts';
@@ -37,7 +37,8 @@ export function readoutOf(view: FightView, said: readonly string[]): FightReadou
  *  captain strikes once its men are gone (or its hull is beaten low), and a struck ship is beaten without sinking.
  *  Under it, the keys that change the shot, as bound now, and what the `load` in the guns does. */
 export function seaFightQuest(name: string, { left, men, load }: Pick<FightReadout, 'left' | 'men' | 'load'>): Quest {
-  const keys = keysOf('Wheel|shotBack / Wheel|shotNext', BINDS.device, BINDS.now, true);
+  // The wheel changes the shot only while the guns are laid (out of the aim it zooms), so the step names the aim too.
+  const keys = keysOf('aim / Wheel|shotBack / Wheel|shotNext', BINDS.device, BINDS.now, true);
   return {
     name,
     task: 'Defeat their crews',
@@ -45,7 +46,7 @@ export function seaFightQuest(name: string, { left, men, load }: Pick<FightReado
       { text: 'Ships left', count: left },
       { text: 'Their men', count: men },
       { text: 'No need to sink them' },
-      { text: 'Change shot', note: SHOT_DOES[load], ...(keys.length > 0 && { keys }) },
+      { text: 'Aim, then change shot', note: SHOT_DOES[load], ...(keys.length > 0 && { keys }) },
     ],
   };
 }
