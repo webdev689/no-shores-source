@@ -470,7 +470,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Emblems Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
-- [[Each Atheric Has One Home, Seven Come From Quests, and the Compendium Gives Them Back]]
+- [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]
 
 ## Claude's calls
 
