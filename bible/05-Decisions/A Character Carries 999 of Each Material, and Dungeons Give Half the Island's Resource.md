@@ -17,10 +17,19 @@ that one dungeon run gave some 25 to 75 of the island's resource from its chests
 nodes, and asked how much dungeons should give of it, the owner chose "About half as much": dungeon chests and
 containers give about half the island's resource they did, every dungeon alike.
 
+Told that a patrol zone's chest (2 to 4 of the island's resource) then gives more of it than a dungeon's chest (1 to 3)
+or a vault's (2 or 3), dungeons still giving more Aurem and Vestiges, against the earlier "Dungeon chests pay more",
+the owner chose "Leave it as is".
+
 ## What it settles
 
 - **A character carries 999 of each material**, where it was 200.
 - **Every dungeon's chests and containers give about half the island's resource they gave.**
+- **A patrol zone's chest gives more of the island's resource than a dungeon's**, as left; a dungeon's still gives
+  more Aurem and Vestiges.
+
+It replaces, in part, [[Dungeons Go Deeper, With Storeys, Stairs, More Ways and DFO's 3D Map]]: of the island's
+resource a dungeon's chest no longer pays more.
 
 Links: [[Gear]], [[Dungeons]], [[Outposts]],
 [[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]].
