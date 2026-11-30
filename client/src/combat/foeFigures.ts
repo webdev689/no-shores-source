@@ -29,7 +29,7 @@ import {
   withoutLayers,
 } from './lattice.ts';
 import { type LatticeShown, WAVE, latticeWaves, layLatticeLooks, waveFade } from './latticeLooks.ts';
-import { beastAnims, beastMove, isBeast } from './beasts.ts';
+import { beastAnims, beastMove, beastStature, isBeast } from './beasts.ts';
 import { overheadMarks } from './overheads.ts';
 import { MARK, PUBLIC_KIND, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import { officerName } from './companions.ts';
@@ -445,6 +445,7 @@ export class FoeFigures {
           faction: type?.factionName ?? '',
           factionNumber: kept.faction || (type?.faction ?? 0),
           view,
+          ...(beastStature(kept.type) !== undefined && { stature: beastStature(kept.type) }),
         };
       });
   }

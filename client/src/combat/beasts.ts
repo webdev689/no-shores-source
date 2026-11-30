@@ -2,10 +2,21 @@
 // and the moves it plays in place of a man's.
 import type { Doing, Shown } from '../player/playerMoves.ts';
 import { TELL_SHARE } from './lattice.ts';
+import { HEAD_M } from './plateSight.ts';
 
 /** Each Wildlife type's body by its number (the rules' roster), as tools/beasts/ draws it. */
 export const BEASTS: Readonly<Record<number, string>> = { 49: 'rat', 50: 'bat', 51: 'spider', 52: 'scorpion' };
 const BODIES: ReadonlySet<string> = new Set(Object.values(BEASTS));
+
+/** How tall each beast stands, metres, its top over the ground as tools/beasts/ draws it (the bat's body in flight, not
+ *  its raised wings): its bar sits just over it. */
+const TALL_M: Readonly<Record<string, number>> = { rat: 0.8, bat: 1.5, spider: 1.35, scorpion: 1.0 };
+
+/** How tall a Wildlife type stands as a share of a man's height; none for a type not a beast. */
+export const beastStature = (type: number): number | undefined => {
+  const body = BEASTS[type];
+  return body === undefined ? undefined : (TALL_M[body] ?? HEAD_M) / HEAD_M;
+};
 
 /** Whether a forge body is a beast's. */
 export const isBeast = (body: string): boolean => BODIES.has(body);

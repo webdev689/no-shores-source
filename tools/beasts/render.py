@@ -33,7 +33,10 @@ import stage  # noqa: E402
 # Each beast's spec (its archive in the forge), and its work frame: wide enough for the scorpion side on, with room
 # under the ground for what reaches toward the eye.
 SPECS = {'rat': 255, 'bat': 258, 'spider': 261, 'scorpion': 275}
-WORK = {'rat': (300, 200), 'bat': (360, 240), 'spider': (320, 200), 'scorpion': (480, 240)}
+WORK = {'rat': (300, 200), 'bat': (360, 240), 'spider': (320, 200), 'scorpion': (320, 200)}
+# Each beast's size against the forge's: the scorpion about 2 m from claw to sting, the forge's near 4.8 m
+# (Wildlife's decision), so no taller than the spider.
+SIZE = {'scorpion': 0.42}
 BELOW = 40
 DEPTH_BASE, DEPTH_SCALE = -3.0, 10000.0   # as layers.py: a depth from -3 m to 3.5 m in tenths of a millimetre
 PART = 1   # the part of the body every texel shows: the game reads none
@@ -130,7 +133,7 @@ def main():
     spec, tables = beastforge.read_spec(spec_path)
     beastforge.load_tables(tables)   # its shape, tints, grade and lights; its view's elevation stays the figures'
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    stage.ELEVATION, stage.PX_PER_M = 8.0, 62.0 * beastshape.SHAPE['scale']
+    stage.ELEVATION, stage.PX_PER_M = 8.0, 62.0 * beastshape.SHAPE['scale'] * SIZE.get(name, 1.0)
     stage.setup(args.samples)
     stage.resize(*WORK[name], below=BELOW)
     beast = beastforge.Beast(spec['beast'])

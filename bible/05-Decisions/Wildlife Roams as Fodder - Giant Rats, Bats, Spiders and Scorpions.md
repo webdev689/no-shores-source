@@ -34,6 +34,22 @@ status: in force
 > Asked whether the spider's and scorpion's bites should poison: "No, plain bites": "Every animal just bites, claws or
 > stings for damage."
 
+Shown the four beasts drawn on a page of pictures before their render
+([[Forge Work Is Audited on a Page of Pictures Before Its Render]]):
+
+> Told the giant scorpion is Daggerfall's size, nearly 5 metres from claw to sting with its tail over a man's head, and
+> asked whether to keep it: "Smaller, about 2 m": "Drawn at about two fifths: a big scorpion, but no taller than the
+> spider."
+
+> Asked whether a Major scorpion's heavy sting, its one telegraphed blow, should knock a player down if it lands, as the
+> Tithe Enforcer's slam does: "Yes, it knocks you down"
+
+> Told a foe's red bar is drawn at a man's head height whatever stands under it, and asked whether to lower each
+> animal's bar to sit just over it: "Yes, just over the animal"
+
+> Told the animals have no voice yet, and asked whether to search the sound library for their own sounds: "Yes, search
+> for sounds"
+
 ## What it settles
 
 - **The fodder is wildlife**: the giant rat, the giant bat, the giant spider and the giant scorpion, made by the
@@ -46,6 +62,9 @@ status: in force
 - **In a dungeon, a few rooms hold a pack** where a Tithe band would have stood.
 - **Rats and bats are Minor**; **spiders and scorpions come Minor or Major**
   ([[Enemies Come in Five Ranks, After Destiny]]).
-- **Plain bites, claws and stings**: no poison.
+- **Plain bites, claws and stings**: no poison. A Major scorpion's heavy sting knocks a player down if it lands.
+- **The giant scorpion is about 2 metres long**, no taller than the spider.
+- **Each animal's bar sits just over it**, not at a man's head height.
+- **The animals get sounds of their own**, searched for in the sound library as the foes' were.
 
 Links: [[Enemies]], [[Foes]], [[Sprite Forge]].

@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import type { Doing } from '../player/playerMoves.ts';
 import { foeDress } from '../player/foeDress.ts';
 import type { FoeType } from '../rules/roster.ts';
-import { BEASTS, beastAnims, beastMove, isBeast } from './beasts.ts';
+import { BEASTS, beastAnims, beastMove, beastStature, isBeast } from './beasts.ts';
+import { headShare } from './foePlate.ts';
+import { HEAD_M, PLATE_OVER_M } from './plateSight.ts';
 import { TELL_SHARE } from './lattice.ts';
 
 const STILL: Doing = {
@@ -70,4 +72,20 @@ test('a beast struck flinches, knocked down lies struck, and dying falls to its 
   assert.equal(move('rat', { fight: { kind: 'down', progress: 0.5 } })?.anim, 'rat_hurt');
   const falls = [0, 0.3, 0.6, 1, 3].map((progress) => move('rat', { fight: { kind: 'dead', progress } })?.frame);
   assert.deepEqual(falls, [0, 1, 2, 3, 3]);
+});
+
+test("each beast's bar sits just over it, not at a man's head height; a man's stays where it was", () => {
+  for (const [type, body] of Object.entries(BEASTS)) {
+    const stature = beastStature(Number(type));
+    assert.ok(stature !== undefined && stature < 1, body);
+    const bar = PLATE_OVER_M * headShare({ rank: 1, stature });
+    const top = stature * HEAD_M;
+    assert.ok(
+      bar > top && bar < top + 0.3,
+      `${body}: its bar ${bar.toFixed(2)} m just over its top ${top.toFixed(2)} m`,
+    );
+  }
+  assert.equal(beastStature(2), undefined, 'a Collector is a man');
+  assert.equal(headShare({ rank: 1 }), 1);
+  assert.equal(headShare({ rank: 5 }), 1.5, "a Boss's as its rank draws it");
 });
