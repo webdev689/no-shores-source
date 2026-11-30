@@ -46,7 +46,8 @@ when its code changed ([[The Rooms Deploy When Their Code Changes]], [[The Disco
   Drowned Vale), the [[Passages]], [[Activities]], [[Public Events]], [[Lore]].
 - **Sound**: [[Music]] and [[Ambience]], every recording the owner's Freesound pick but four synthesised ones; the
   Breach's music on the game's own instruments.
-- **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]).
+- **The interface**: [[Interface]], drawn without HTML; the game in a worker of its own ([[Game]]); the Compendium
+  after Destiny 2's Collections and Triumphs, [[Titles]] and the emblems redrawn (#300).
 - **Outside the game**: the [[Website]] at noshores.online, the [[Discord Bot]] and the server it lays out, the
   [[Desktop App]].
 
@@ -167,8 +168,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **Emblems, the Compendium and titles (#300)**, tested offline only, pictured headless, audited by four independent
-  reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
+- **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
+  four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
   [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
   [[Titles Are Earned Through Triumphs and Seen by Everyone]],
   [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Titles]]). Not seen on a real GPU or in a deployed
