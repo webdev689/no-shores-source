@@ -36,6 +36,7 @@ const SETS = [
   'adamantium',
   'ebony',
   'daedric',
+  'lattice',
 ];
 /** Each armour slot's pieces of a set. */
 const PIECES: Readonly<Record<number, readonly ArmourPiece[]>> = {

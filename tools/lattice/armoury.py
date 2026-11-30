@@ -65,12 +65,14 @@ def lattice_cuirass(parts, fit, mat):
     torso = ['torso']
     for at, vee, foot in ((FRONT, 0.06, 0.05), (BACK, 0.02, 0.03)):
         g = fit.band(torso, np.linspace(1.5, 1.18, 7), gap, th=np.linspace(at - 1.45, at + 1.45, 15),
-                     keel_h=s['keel'] * 1.6, bulge=(lambda z, t: 0.012 * A._toward(t, FRONT, 1.1)) if at == FRONT else None,
+                     keel_h=s['keel'] * 1.6, bulge=lambda z, t, at=at: 0.012 * A._toward(t, at, 1.1),   # clear of the
+                     # shoulder blades too, which bulge between the band's columns
                      top=lambda t, at=at, vee=vee: -vee * A._toward(t, at, 0.5),
                      hem=lambda t, at=at, foot=foot: foot * A._toward(t, at, 0.6))
         solid(chest, g, thick, A.S_PLATE, closed=False)
         lit(chest, g)
-        g = fit.band(torso, np.linspace(1.17, 1.06, 3), gap * 0.8, th=np.linspace(at - 1.15, at + 1.15, 11),
+        g = fit.band(torso, np.linspace(1.17, 1.06, 3), gap * (0.8 if at == FRONT else 1.0),
+                     th=np.linspace(at - 1.15, at + 1.15, 11),
                      keel_h=s['keel'])
         solid(spine, g, thick, A.S_PLATE, closed=False)
         lit(spine, g)
@@ -191,6 +193,20 @@ def lattice_boots(parts, fit, mat):
                                (f'armour_boots.foot_{side}', ft, f'foot_{side}')])
 
 
+def enclosing(hc, sr, skull, peak, room):
+    """The helm's radii grown, keeping their proportions, until the skull's crown lies `room` inside its shell drawn
+    in toward its top by `peak`: the forge fits a skull to the shell before it is drawn in (armour.py `skull`)."""
+    q = skull[skull[:, 2] > hc[2]] - hc   # below its middle the shell is not drawn in
+    grow = 1.0
+    while True:
+        r = np.asarray(sr) * grow - room
+        z = np.clip(q[:, 2] / r[2], 0.0, 1.0)
+        across = (q[:, 0] / r[0]) ** 2 + (q[:, 1] / r[1]) ** 2
+        if np.all(across <= (1.0 - z ** 2) * (1.0 - peak * z ** 2) ** 2):
+            return np.asarray(sr) * grow
+        grow += 0.005
+
+
 def lattice_helm(parts, fit, mat):
     """A tall closed helm drawn up to a point, a dark V across its eyes, its foot rolled in the crystal's light; crest
     blades swept back from its crown, the middle one tallest; a blade back from each temple."""
@@ -198,6 +214,7 @@ def lattice_helm(parts, fit, mat):
     m = Mesh()
     hc, sr, low, p = helm_frame(fit, tall=1.2)
     peak = 0.6
+    sr = enclosing(hc, sr, p, peak, s['thick'] + 0.004)
     shell = cap_band(m, hc, sr, (low - 0.6, 1.5707), (0, TAU), s['thick'], A.S_PLATE, rows=14, cols=28, point=peak)
     tube(m, shell[0], EDGE, A.S_GLOW, n=5, closed=True)
     eyes = math.asin(max(-1.0, min(1.0, (eye_z(p) - hc[2]) / sr[2])))

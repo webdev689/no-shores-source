@@ -15,7 +15,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #306 A player's feedback, acted on: reach, quest points, bounds, the first lessons, sea speed, fires, guns, looks
 - #313 A full bag gathers while a quest asks; the Outposts tile is back for Overlook
 
 ## Built
@@ -151,8 +150,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   anvil, a helm, shears, a ship's wheel, a key), over them in the world another (an eye, a sword, a shield, a needle,
   an anchor, a locked chest); which set both should wear is the owner's
   ([[The Map Legends as Claude Builds Them]]).
-- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour,
-  on hold, whose 48,000 renders publish with the repository's Cloudflare key.
+- **Writes to R2 that need the owner's named yes**: a test upload for R2's own `Cache-Control`; the Lattice's armour
+  and weapons (#299), every move, both bodies and first person, which publish with the repository's Cloudflare key.
 - **The codebase audit's three calls** (asked in its session, none decided): signing out everywhere ends a player's
   chat within a minute but leaves them playing in a room or at sea until they leave; in a public Gauntlet the first
   runner at the far end ends the round, so one who came later and is still within their own 90 s is paid no cache;
@@ -168,13 +167,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **A player's feedback (#306)**, on the owner's "Make the best and most detailed decisions"
-  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested
-  offline only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's
-  look window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused
-  through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot
-  step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside
-  gilt guns, the beasts' shades and the new hair colours in the storm. Left:
+- **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
+  unchecked)**, on the owner's "Make the best and most detailed decisions"
+  ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
+  only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's look
+  window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused through a
+  wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot step, the
+  knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside gilt guns,
+  the beasts' shades and the new hair colours in the storm. Left:
   - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
     outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
     to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
@@ -194,6 +194,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     reloads; the palette's snap of the made colours is untested (the palette is on R2). `foot.ts` and `footEntries.ts`
     import each other, used only inside functions.
   - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
+  - From the saddle E gets the rider down a step aside first (#308), and the room judges the reach from there: in a
+    rare spot it may refuse what the saddle's prompt offered (unchecked whether any such spot exists).
   - Waiting on the player: where the invisible collision and the textures they meant are.
 - **The legend, the glass and the horse (#308, merged on the owner's yes; its deploys unchecked)**, tested offline
   only, reviewed once and then audited by four read-only reviewers at 745a582, each finding measured with a test that
@@ -451,12 +453,21 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `horseidle,horsewalk,horsegallop|horse_drowned`, a write to R2), its first-person frames in no workflow; the
   Scrivener and the Steward wear the Idol's and the Heart's bodies until their own are drawn; the Wraith Mist barding's
   blank ride strips on R2; a hide and mane mask for coats.
-- **The Lattice's armour and weapons in Daedric's place**, on hold by the owner's word
-  ([[The Lattice's Armour and Weapons Take Daedric's Place]]). The armour is built after the owner's reference and the
-  owner likes it (`tools/lattice/armoury.py`, drawn standing still on the man's and the woman's bodies). Still to do
-  when it resumes: the woman's body; every move, about 48,000 renders, in a workflow that renders in parallel and
-  publishes to R2; first person; the weapons and shields; and the game's own names (gear tiers, dyes, outfits, first
-  person's metals, the swing's tint, their tests) from Daedric to Lattice.
+- **The Lattice's armour and weapons** (#299,
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
+  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`), and audited ([[Auditing Forge Work]]: the
+  page is linked in #299), its fixes made and the owner's answers recorded. Left:
+  - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
+    the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
+    word ("Nothing is private"), once the owner says to start it after the audit. The mirror holds
+    `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
+    `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
+    back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
+    named yes.
+  - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
+  - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
+    from the first-person frames is untraced, so `lattice` joins that list only with the publish.
+  - Merge needs the owner's yes; the Abyssal lines are read and kept.
 - **Foe arrivals' leftovers**: tests that tell a smaller group by its make-up, a test of the airship's roll's sign,
   the quest guide pointing at a foe still arriving; the scripted pair in the door test loses the heroic raid's last
   wave, pinned as it is.
