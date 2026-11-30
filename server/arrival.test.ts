@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MISSIONS } from '../client/src/game/missions.ts';
 import { SIDE, coastDistance } from '../client/src/overworld/islandView.ts';
 import { accounts } from './accounts/accountsForTests.ts';
 import { characters } from './accounts/characters.ts';
@@ -512,4 +513,16 @@ test("a region's dungeon's run is entered from the sea alone, its ship off that 
   assert.equal(arrives(run, null, beacon, island), false, 'from nowhere');
   assert.equal(arrives(run, run, null, island), true, 'back into it');
   assert.equal(arrives(run, 'sea', beacon, { ...island, locked: true }), false, 'an island not yet named');
+});
+
+test('a story mission’s run is entered from its patrol zone and left back before its mouth alone', () => {
+  const [zone, run] = ['node-saltgrass-downs', 'node-saltgrass-downs--mission-1--run-k3j4h5g6'];
+  // A mission not yet live has no run anyone arrives in but in a test room, which keeps no one's character.
+  const live = MISSIONS.find((mission) => mission.id === 'mission-1')?.live === true;
+  assert.equal(arrives(run, zone, null, null), live, 'in from its zone');
+  assert.equal(arrives(zone, run, null, null), live, 'out to it');
+  assert.equal(arrives(run, 'node-highwater-fells', null, null), false, 'from no other zone');
+  const mouth = 6;
+  assert.equal(cameOutOf(zone, run, mouth), live, 'out before its mouth');
+  assert.equal(cameOutOf(zone, run, 0), false, 'not before a dungeon’s door');
 });

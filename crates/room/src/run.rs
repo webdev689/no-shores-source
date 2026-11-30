@@ -58,6 +58,8 @@ pub struct Run {
     pub place: Option<String>,
     /// The accounts its clear has counted toward the triumphs: once a room each (`keep_cache`).
     pub triumphs_counted: std::collections::BTreeSet<String>,
+    /// A story mission's run, its fights as they go (`mission.rs`).
+    pub mission: Option<mission::Mission>,
 }
 
 impl Run {
@@ -174,3 +176,7 @@ mod abyss;
 
 #[path = "playlist_run.rs"]
 mod playlist_run;
+
+#[path = "mission.rs"]
+mod mission;
+pub use mission::{Mission, fight_rooms, mission_laid};

@@ -8,6 +8,7 @@ import type { MeshBuilder } from '../models/model.ts';
 import { type DungeonLayout, CORRIDOR, storeyUnder } from './dungeonLayout.ts';
 import { cellAt, centreOf, isOpen, rockOn, SIDES, stepOf, wallPoint } from './dungeonCells.ts';
 import { ceilingHeights } from './dungeonCeilings.ts';
+import { digOf } from './dungeonDig.ts';
 import { kitHash } from './dungeonKits.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
@@ -63,6 +64,9 @@ const storeyOfRoom = (layout: DungeonLayout, room: number) => layout.rooms[room]
 /** The rooms whose torches stand cold: by chance, more the deeper a storey, and every dread room's; never the way in's,
  *  the end's or a seal's room, which must be lit to be read. */
 export function coldRooms(layout: DungeonLayout): ReadonlySet<number> {
+  // A story mission's run thins its lamps by its own way down (`dungeonDig.ts`).
+  const dig = digOf(layout);
+  if (dig) return dig.cold;
   const kept = new Set([layout.wayIn.room, layout.end, ...(layout.encounters?.seals ?? []).map((seal) => seal.room)]);
   const cold = new Set<number>();
   layout.rooms.forEach((room, number) => {

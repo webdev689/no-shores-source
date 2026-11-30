@@ -1124,7 +1124,8 @@ never while a press is held. Each press is an ask the room answers.
     watchtower, an anchor, an open eye or a ship, one to each road by its place in the roads' file, so no two roads
     wear the same (a side quest's shield, its field stone, plum, sea, moss, ochre or slate, charged with a lozenge, a
     key, a fish, a sheaf of wheat, a hammer or a compass rose, is drawn for quests of other kinds). Then its name, the
-    first line its opening scene says as a line of its tale, and its task's number in a brass badge with the task's
+    first line its opening scene says as a line of its tale (none while that scene is a talk still to come, as the
+    stranger's, which names her), and its task's number in a brass badge with the task's
     words, the last task with a brass tick once the road is done. A card under way is a press that makes its quest
     the active quest, which the task tracker shows (`activeQuest.ts`); the active quest's card is edged in brass, with
     none clicked the first under way, and a road done is no press. The keys' focus edges a card white. A name too long
@@ -1527,13 +1528,15 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
 those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
-only where that region holds the living port. The missions, the world boss and the outposts have no tile until they are
-integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
-(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
-280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
-is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
-as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
-another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
+only where that region holds the living port; and first of all, while the story's task leads to a mission (its way
+down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone. The
+world boss and the outposts have no tile until they are integrated. They are rectangles of one size in a grid with 16 px
+between them, across the view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px
+wide (narrower only on a view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit
+(176 to 220 px), their sides in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by
+720 view, four a row (`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over
+the island at their foot. They rise into place one after another as the view opens, each 0.04 s after the one before,
+over 0.35 s from 14 px below (none under reduced motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
 texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
@@ -1561,7 +1564,12 @@ words stand, dithered from 60% of its height to solid at 95%:
   card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
   voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
   tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
-  dungeons").
+  dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") a book lying open, its
+  pages bowed to the spine and written in lines, a ribbon marker across the right-hand page and the story's light over
+  it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
+  details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing (a click lands at
+  the Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
+  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
 1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
@@ -1664,18 +1672,27 @@ once, the title's scene coming up behind it from black.
 **The Test Room** ([[Developers Launch Activities From a Test Room, in Max Gear]]; `testRoomNodes.ts`), for a
 developer alone (`developer` in the four's answer), is a screen of its own in the same frame: "TEST ROOM" and Back,
 the test character summarised in a well (Level 30, Prestige 120, Max gear, and "Test runs: ten times the harm, never
-falls, one counts as a company"), and six banners, each its name, its line and Launch: the Elite Playlist and the Abyss
+falls, one counts as a company"), and its banners, each its name, its line and Launch: the Elite Playlist and the Abyss
 Playlist ("An Elite Dungeon drawn as it starts · Foes at level 32"), the Elite and the Abyss Dungeon of the week (its
 place and its foes' level), and the Breach at Normal and at Hard ("From the gate in a copy of <zone> of its own",
 the Saltgrass Downs' name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
-`room_breach`). Launch waits, saying "A test run starts from your character in play. Finish its prologue first.", while
+`room_breach`); then, for each story mission, live or not ([[Mission 1 Plays in the Test Room Before It Ships Live]]),
+three: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", "· Not yet live" while it is
+not), "<mission> · The introduction" ("Her telling of the world, alone") and "<mission> · The caves" ("From the way down
+to <its boss>'s fall"). Each of the three is a walk of the story (`storyWalk.ts`): from Overlook's test copy at the
+story's first task, the same marked `#reel`, or the mission's test run at its way down. While a walk runs, every place
+on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
+in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
+zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. The
+introduction alone plays its reel at once in Overlook, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).
+Launch waits, saying "A test run starts from your character in play. Finish its prologue first.", while
 the character in play is none or has not played the prologue, as arriving on foot would mark it past; a screen opened at
 the Test Room for an account no longer a developer's shows the characters. Launch keeps the test room in the tab and
 goes past the title with no character put in play; once the player stands on foot the page goes into it as any trip goes
-in, behind the veil (`testLaunch.ts`: a playlist's or a week's run by `intoRun`, the Breach to its gate in its zone
-copy, `node-<zone>--test-<instance>`, launched as a company is). While in it the tab is marked, so Exit to Menu or
-Switch character opens the Test Room; leaving it any way loads the page again at the Test Room. Back or Escape returns
-to the characters.
+in, behind the veil (`testLaunch.ts`: a playlist's, a week's or a mission's run by `intoRun`, the Breach to its gate in
+its zone copy, `node-<zone>--test-<instance>`, launched as a company is, and a place on the story's way by `toPlace`).
+While in it the tab is marked, so Exit to Menu or Switch character opens the Test Room; leaving it any way loads the
+page again at the Test Room. Back or Escape returns to the characters.
 
 ## How recordings load
 
@@ -2086,6 +2103,38 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
   next Fruit; at sea the ship's, aboard the player's own, toward its next level, and past its XP levels full and still.
   It hides with the rest of the play view, its run waiting with the notice.
 - A development page playing alone stages the gear both read with `__qaRank` ([[Browser QA]]).
+
+## Kerra's call
+
+When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders) and the
+player stands in Overlook's social space with nothing else said or waiting its turn, no menu or held map up, no fight
+and no veil up, Kerra comes to them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]], "Kerra's call"). The
+roads' scenes wait while her words or a reel hold the view, but are said as she walks in; one begun then, she waits
+before the player until it ends; a menu opened mid-call holds her words where they stand, and none opens under a reel.
+She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on the player's floor,
+every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them; the player is turned
+to see her come, never finding her beside them. From the moment she sets out the keys are held, as for the welcome after
+the shore: no key moves, looks or acts but Continue, Escape and the menu keys, so W and S walk no one while her replies
+wait (they move the choice, [[Speech]]). The town's murmur draws back (every other one of its folk heard) and the
+story's theme rises softly in its quiet layers.
+
+As she stops before them they are framed face to face as after the shore (`framing.ts`), the pair's lamp over them,
+the HUD hidden as in any cutscene. Her greeting is said in the dialogue box; for her first talk her own line leads into
+the introduction, and once it is moved on (Continue, or Auto's hold) the reel plays as a scene
+(`game/reels/reelPlayer.ts`, the owner's timing in
+[[Mission 1 Is Claude's to Build in Full, Its Introduction Runs Longer, and Hask Wears Tithe Gear]]):
+the framed pair fades to black over 1.2 s as the town's murmur falls away; the
+black holds 0.6 s as the first plate's sounds and the story's song come in; the first plate rises out of it over 2.5 s,
+its pan already moving; her lines are captions under the plates; after the last line the last plate holds 2 s, falls to
+black over 2 s, the black holds 0.8 s, and the pair fades back in over 1.5 s, the town's sound returning. Held
+Continue (the hint names its key, or the pad's button) or a touch held anywhere skips, keeping each fade at 0.6 s, never
+a cut; a hold carried in from before the reel skips only once let go and pressed again. Her ask follows with the
+player's replies under its last line until carry on. The keys and the HUD stay held throughout. The room is
+then asked to hear the word, the view eases back over the player's shoulder in 2.4 s, the keys are theirs again, and
+she walks back toward the town's middle, let go once out of sight (or after 40 s). Her orders at the mission's end are
+staged the same way, her scene alone; Thule's orders play after Hask's fall only where it is said in the dig's run.
+Leaving the place ends the call at once; a word not yet heard brings her again on return. Each word is called once a
+page.
 
 ## Limits
 

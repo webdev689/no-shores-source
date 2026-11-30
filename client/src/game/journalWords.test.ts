@@ -5,7 +5,7 @@ import type { QuestState } from '../network/questMessages.ts';
 import { BANNER_KEYS } from '../plus/journalArt.ts';
 import { stateWords } from './bountyTiles.ts';
 import { bountyColumnOf, countdownWords, questCardsOf, whenWords } from './journalWords.ts';
-import type { QuestLine } from './quests/questBook.ts';
+import { QUESTS, type QuestLine } from './quests/questBook.ts';
 
 const bounty = (words: string, target: number, count = 0, held = false, paid = false, pool = 0) => ({
   words,
@@ -77,6 +77,15 @@ test('the roads are cards: the one walked at its task from one, each done at its
   assert.deepEqual(questCardsOf(walking(0, 0, [0, 0, 0]), roads), [], 'none walked and none done');
 });
 
+test('the story’s card quotes no line of the stranger’s talk before it is heard, which names her', () => {
+  const place = QUESTS.findIndex((quest) => quest.id === 'under-the-downs');
+  assert.ok(place >= 0);
+  const story = (task: number) => questCardsOf(walking(1, 0, [0]), QUESTS, walking(place + 1, task, []));
+  const card = (task: number) => story(task).find((each) => each.id === 'under-the-downs');
+  assert.equal(card(0)?.tale, '', 'her talk not yet heard: the stranger, unnamed');
+  assert.match(card(1)?.tale ?? '', /Kerra Penrose/, 'heard, its first line is the tale');
+});
+
 test('the bounties taken stand in the board’s order, each with its count, done or turned in, the rest slots', () => {
   const gear = { prologueDone: true, day: 20_778, bounties: BOARD } as unknown as GearState;
   const column = bountyColumnOf(gear);
@@ -107,4 +116,12 @@ test('every road the rules keep has a card to show: a banner of its own drawn, a
     assert.ok(card.tale !== '' && card.stepName !== '', `${card.id} has a tale and a task`);
   }
   assert.equal(new Set(cards.map((card) => card.banner)).size, 4, 'no two roads wear the same banner');
+});
+
+test('the story walked beside the road has its card, with a line of its own tale from its own story file', () => {
+  const story = QUESTS.findIndex((quest) => quest.story);
+  assert.ok(story >= 0, 'the roads’ file holds a story');
+  const cards = questCardsOf(walking(0, 0, [1, 1, 1, 1]), QUESTS, walking(story + 1, 1, []));
+  const card = cards.find((each) => each.id === QUESTS[story]?.id);
+  assert.ok(card && card.tale !== '' && card.stepName !== '', 'the story’s card, past her talk, has a tale and a task');
 });

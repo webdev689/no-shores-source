@@ -2,6 +2,7 @@
 // cards, and the bounties taken. The page judges no rule: where the player stands on the roads comes from the gear,
 // the words from the content the rules read (content/quests/quests.json) and the scenes the roads say.
 import houses from '../../../content/story/houses.json' with { type: 'json' };
+import underDowns from '../../../content/story/underDowns.json' with { type: 'json' };
 import type { GearState } from '../network/gearMessages.ts';
 import type { QuestState } from '../network/questMessages.ts';
 import { BANNER_KEYS } from '../plus/journalArt.ts';
@@ -15,7 +16,7 @@ export interface QuestCard {
   /** The banner's key: one of its kind's chosen by its id. */
   readonly banner: string;
   readonly name: string;
-  /** The first line its opening scene says, as a line of its tale. */
+  /** The first line its opening scene says, as a line of its tale; none while that scene is a talk still to come. */
   readonly tale: string;
   /** Its task's number from 1, and its words; a quest done stands at its last. */
   readonly step: number;
@@ -55,7 +56,10 @@ export function whenWords(moment: number, now: number): string {
   return `${weekday} ${date.getDate()} ${MONTHS[date.getMonth()] ?? ''} ${time}`;
 }
 
-const SCENES: Readonly<Record<string, readonly { readonly say: string }[]>> = houses.scenes;
+const SCENES: Readonly<Record<string, readonly { readonly say: string }[]>> = {
+  ...houses.scenes,
+  ...underDowns.scenes,
+};
 /** The story missions' pennants, one to each road by its place in the roads' file, so no two roads wear the same. */
 const PENNANTS = BANNER_KEYS.filter((key) => key.startsWith('story-'));
 /** The banner of the road at `road`, its place in the roads' file. */
@@ -64,24 +68,32 @@ export const pennantOf = (road: number): string => PENNANTS[road % PENNANTS.leng
 /** The quest at `road` (its place in the roads' file) as its card, at task `task` (from 0), or done. */
 function cardOf(quest: QuestLine, road: number, task: number, done: boolean): QuestCard {
   const place = Math.min(task, quest.tasks.length - 1);
+  // An opening scene said in a talk still to come (the stranger's, which names her) is no tale until it is heard.
+  const ahead = quest.tasks.slice(place).some((each) => each.goals.some((goal) => goal.scene === quest.begin));
   return {
     id: quest.id,
     kind: 'story',
     banner: pennantOf(road),
     name: quest.name,
-    tale: SCENES[quest.begin]?.[0]?.say ?? '',
+    tale: !done && ahead ? '' : (SCENES[quest.begin]?.[0]?.say ?? ''),
     step: place + 1,
     stepName: quest.tasks[place]?.task ?? '',
     done,
   };
 }
 
-/** The houses' roads as cards, in the file's order (the opening first): the quest walked at its task and each quest
- *  done, as the gear says them; none from a word not on the player's own character, which shows nothing. */
-export function questCardsOf(state: QuestState | null | undefined, quests: readonly QuestLine[] = QUESTS) {
+/** The houses' roads and the story as cards, in the file's order (the opening first): the road walked and the story
+ *  walked beside it (`story`) each at its task, and each quest done, as the gear says them; none from a word not on
+ *  the player's own character, which shows nothing. */
+export function questCardsOf(
+  state: QuestState | null | undefined,
+  quests: readonly QuestLine[] = QUESTS,
+  story?: QuestState | null,
+) {
   if (!state || state.claimed === false) return [];
   return quests.flatMap((quest, place): QuestCard[] => {
     if (state.quest === place + 1) return [cardOf(quest, place, state.task, false)];
+    if (story?.quest === place + 1) return [cardOf(quest, place, story.task, false)];
     return state.done[place] === 1 ? [cardOf(quest, place, quest.tasks.length - 1, true)] : [];
   });
 }

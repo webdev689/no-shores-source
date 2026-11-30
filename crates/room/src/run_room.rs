@@ -28,6 +28,8 @@ pub enum RunOf {
     Playlist { place: String, foes_at: u8 },
     /// A sea island's, by its seed, its style's key and its continent.
     Sea { seed: u32, style: String, continent: String },
+    /// A story mission's, by its id in `content/quests/missions.json`, at Normal alone (`mission.rs`).
+    Mission { id: String },
 }
 
 /// An Elite Dungeon's seed and style, fixed by its place: none for a place that is none.
@@ -46,6 +48,9 @@ impl Room {
         let revives = (tier == Difficulty::Abyss).then_some(REVIVES);
         let end_reeve = (REEVE, Rank::Miniboss);
         let mut room = match of {
+            RunOf::Mission { id } => {
+                return (tier == Difficulty::Normal).then(|| Self::mission_run(id, minute)).flatten();
+            }
             RunOf::Patrol { patrol, number } => {
                 let island = island_of(patrol).filter(|island| island.patrols.contains(&patrol.as_str()))?;
                 if *number >= dungeon::PER_PATROL {
@@ -117,6 +122,7 @@ impl Room {
             RunOf::Patrol { .. } => gear::Source::Dungeon,
             RunOf::Elite { .. } | RunOf::Playlist { .. } => gear::Source::elite_at(tier),
             RunOf::Sea { .. } => gear::Source::Sea,
+            RunOf::Mission { .. } => gear::Source::Dungeon,
         };
         if let (RunOf::Elite { place } | RunOf::Playlist { place, .. }, Some(run)) = (of, room.run.as_mut()) {
             run.place = Some(place.clone());

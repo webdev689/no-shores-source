@@ -1,0 +1,131 @@
+"""Lays a Lattice run of the public forge mirror into the source, for forge_publish.py add to stage.
+
+    python3 -I tools/lattice/layin.py <work folder> [<release tag>]   # a tag's tars fetched into <work>/jobs first
+
+Each figure job's index (suit-*, arms-*: begun from the published index) is cut to the Lattice's layers and the jobs
+are laid in by forge_publish.py figures; first person's Lattice frames go where the published frames of their kind lie;
+the Lattice's layers are filed in the forge's fitted lists under each move's current body (the mark most layers are
+filed under: a body drawn again moves every layer to its new mark), and their keys merged into the forge's."""
+import glob
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+
+REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+SPRITE = os.path.join(REPO, 'tools', 'forge', 'tools', 'sprite-forge')
+STUDIO = os.path.join(REPO, 'tools', 'forge', 'public', 'art', 'studio')
+LOOKS = os.path.join(REPO, 'tools', 'forge', 'src', 'systems', 'studioArt', 'forgeLooks.json')
+MIRROR = 'webdev689/no-shores-forge'
+
+
+def fetch(work, tag):
+    names = subprocess.run(['gh', 'api', f'repos/{MIRROR}/releases/tags/{tag}', '--jq', '.assets[].name'],
+                           check=True, capture_output=True, text=True).stdout.split()
+    os.makedirs(os.path.join(work, 'tars'), exist_ok=True)
+    for name in names:
+        path = os.path.join(work, 'tars', name)
+        if not os.path.exists(path):
+            subprocess.run(['curl', '-sSfL', '--retry', '3', '-o', path,
+                            f'https://github.com/{MIRROR}/releases/download/{tag}/{name}'], check=True)
+        with tarfile.open(path) as tar:
+            tar.extractall(os.path.join(work, 'jobs'), filter='data')
+    print(f'{len(names)} tars fetched and opened')
+
+
+def cut(folder):
+    """A job's index cut to the Lattice's layers: the rest is the published index it began from."""
+    path = os.path.join(folder, 'forgeLooks.json')
+    own = json.load(open(path))
+    for body in own['bodies'].values():
+        body['layers'] = {k: v for k, v in body.get('layers', {}).items() if 'lattice' in k}
+        body['cells'] = {k: v for k, v in body.get('cells', {}).items() if 'lattice' in k}
+    # the job's own body: the Lattice foes' bodies (bulwark ...) name lattice layers of their own
+    own['bodies'] = {name: body for name, body in own['bodies'].items() if name in ('male', 'female') and body['layers']}
+    json.dump(own, open(path, 'w'))
+
+
+def first_person(folder):
+    """First person's Lattice frames, each where the published frames of its kind lie."""
+    laid = 0
+    for path in glob.glob(os.path.join(folder, '**', '*.png'), recursive=True):
+        name = os.path.basename(path)
+        if 'Lattice' not in name:   # a run's hands in other sets are the published ones drawn again: never laid
+            continue
+        archive = re.match(r'(WEAPON\d\d)\.CIF_', name)
+        if archive and '_weapon_' in name:
+            to = os.path.join('forge', archive.group(1), 'layers')
+        elif archive:
+            to = os.path.join('forge', archive.group(1))
+        elif re.match(r'(CROSSBOW_|\d{6}_)', name):
+            to = os.path.join('forge', 'held')
+        else:
+            sys.exit(f'a first-person frame of no known kind: {name}')
+        os.makedirs(os.path.join(STUDIO, to), exist_ok=True)
+        shutil.copyfile(path, os.path.join(STUDIO, to, name))
+        laid += 1
+    print(f'{laid} first-person frames laid in')
+
+
+def fitted():
+    looks = json.load(open(LOOKS))
+    for body in ('male', 'female'):
+        path = os.path.join(SPRITE, 'fitted', f'{body}.json')
+        lists = json.load(open(path))
+        filed, unfiled = 0, set()
+        for layer, moves in looks['bodies'][body]['layers'].items():
+            if 'lattice' not in layer:
+                continue
+            for move in moves:
+                marks = lists.get(move)
+                if not marks:
+                    unfiled.add(move)
+                    continue
+                current = max(marks, key=lambda m: len(marks[m]))
+                for mark, names in marks.items():
+                    if mark != current and layer in names:
+                        names.remove(layer)
+                if layer not in marks[current]:
+                    marks[current] = sorted(marks[current] + [layer])
+                    filed += 1
+        with open(path, 'w') as out:
+            json.dump(lists, out, indent=1, sort_keys=True)
+            out.write('\n')
+        print(f'{body}: {filed} Lattice strips filed in the fitted lists; moves with no body there: {sorted(unfiled)}')
+
+
+def keys(folders):
+    for body in ('male', 'female'):
+        path = os.path.join(SPRITE, 'keys', f'keys-{body}.json')
+        ours = json.load(open(path))
+        for folder in folders:
+            theirs = os.path.join(folder, f'keys-{body}.json')
+            if os.path.exists(theirs):
+                ours.update({n: v for n, v in json.load(open(theirs)).items() if 'lattice' in n})
+        with open(path, 'w') as out:   # as fanout.py's merge writes them
+            out.write('{\n' + ',\n'.join(f' {json.dumps(n)}: {json.dumps(ours[n], separators=(",", ":"))}'
+                                         for n in sorted(ours)) + '\n}\n')
+
+
+def main():
+    work = os.path.abspath(sys.argv[1])
+    if len(sys.argv) > 2:
+        fetch(work, sys.argv[2])
+    jobs = sorted(glob.glob(os.path.join(work, 'jobs', '*')))
+    figures = [j for j in jobs if re.match(r'(suit|arms)-', os.path.basename(j))]
+    for folder in figures:
+        cut(folder)
+    subprocess.run([sys.executable, '-I', os.path.join(REPO, 'tools', 'forge_publish.py'), 'figures', *figures],
+                   check=True, cwd=REPO)
+    for folder in jobs:
+        if os.path.basename(folder) == 'firstperson':
+            first_person(folder)
+    fitted()
+    keys(figures)
+
+
+if __name__ == '__main__':
+    main()

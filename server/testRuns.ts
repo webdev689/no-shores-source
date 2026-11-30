@@ -7,6 +7,7 @@
  */
 
 import { GATE_SHUT } from './breach.ts';
+import { nodeRoom } from './roomNames.ts';
 import { ACCOUNTS_TROUBLE, SIGN_IN_FOR_RUN, TOKEN_WAIT_MS } from './keeping.ts';
 
 /** Why a test room sends away a player whose account is no developer's. */
@@ -30,6 +31,11 @@ export interface TestDeps {
   /** Waits `span` ms (a timer unless a test says). */
   readonly wait?: (span: number) => Promise<void>;
 }
+
+/** The story's task a test copy on the story's way starts each test character at (`--story-<task>`, `nodeRoom`);
+ *  none for any other room. */
+export const testStory = (name: string): number | undefined =>
+  name.startsWith('node-') ? nodeRoom(name.slice('node-'.length))?.story : undefined;
 
 /** A test room's sign-ins, in the shape of the keeper's (`Keeper`) where the host calls either. */
 export class TestRun {

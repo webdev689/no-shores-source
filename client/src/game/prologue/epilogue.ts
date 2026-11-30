@@ -188,7 +188,7 @@ export class Epilogue {
 
 /** Whether any of her figure, feet to the point over her head, is on the view: her head may have left its top while
  *  the player stands close or looks down at her. */
-function inSight(
+export function inSight(
   shot: Shot,
   viewport: { readonly width: number; readonly height: number },
   standing: Standing,

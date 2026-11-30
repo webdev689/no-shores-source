@@ -45,6 +45,7 @@ pub mod looks;
 pub mod lore;
 pub mod mail;
 mod max_test;
+pub mod missions;
 pub mod objectives;
 mod old_hands;
 pub mod passages;
@@ -53,6 +54,7 @@ pub mod power;
 mod quest_defs;
 mod quest_goals;
 mod quest_lessons;
+mod quest_rewards;
 pub mod quests;
 pub mod rarity;
 mod refusal;
@@ -156,6 +158,8 @@ mod shape_tests;
 mod shared_tests;
 #[cfg(test)]
 mod source_tests;
+#[cfg(test)]
+mod story_lane_tests;
 #[cfg(test)]
 mod vestige_tests;
 #[cfg(test)]

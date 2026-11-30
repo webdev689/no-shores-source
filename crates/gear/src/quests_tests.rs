@@ -67,6 +67,7 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
         Goal::Ride(ride) => Event::Ride { act: ride.act, at: ride.to.as_deref() },
         Goal::Sail(sail) => Event::Sail(sail.act),
         Goal::Use(done) => Event::Used(done.act),
+        Goal::Clear(clear) => Event::Cleared { node: &clear.node, place: &clear.place },
     }
 }
 

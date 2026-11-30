@@ -31,6 +31,8 @@ export interface Entrance {
 export interface EntranceLook {
   readonly style: StyleKey;
   readonly pictures: readonly [number, number];
+  /** A story mission's mouth, round which the Grey Tithe's works stand (`titheWorks.ts`). */
+  readonly works?: boolean;
 }
 
 /** The entrances in a patrol's `Gear.dungeons`, five numbers each, in the dungeons' order. */

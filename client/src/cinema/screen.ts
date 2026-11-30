@@ -12,6 +12,7 @@ import { touchesHeld } from '../ui/page.ts';
 import type { Layer, Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
 import { ease } from '../ui/ease.ts';
+import { type Face, lineHeight, widthOf } from '../ui/text.ts';
 import { breath, dropped, Eased, pageClock, ruleOf } from './cinemaParts.ts';
 import { loadingNode, logoNode, logoScale } from './logo.ts';
 
@@ -23,6 +24,12 @@ export const playedByTouch = (): boolean => globalThis.matchMedia?.('(pointer: c
 
 /** How the screen stands over every other layer of the interface, the HUD's and the menu's. */
 export const SCREEN_Z = 30;
+/** The skip hint's margin from the view's corner, the gap over its bar, and its letters' tracking. */
+const SKIP_MARGIN = 33;
+const SKIP_GAP = 6;
+const SKIP_TRACKING = 2;
+/** How many screens hold each view's touches: the touches given back only once none does. */
+const touchHolders = new WeakMap<object, number>();
 const BLACK = '#020305';
 const WHITE = '#f4f1ea';
 const TITLE_RULE = ruleOf('cinema rule', [
@@ -58,12 +65,12 @@ export class Screen {
   private readonly touched: boolean;
   private skipKey = 'Space';
   private readonly removeLayer: () => void;
+  private holding = false;
 
   constructor(stack: Stack, canvas: HTMLCanvasElement, clock: () => number = pageClock) {
     this.canvas = canvas;
     this.clock = clock;
     this.touched = playedByTouch();
-    touchesHeld(canvas, true);
     const layer: Layer = (ui) => this.node(ui);
     this.removeLayer = stack.add(layer);
   }
@@ -129,6 +136,20 @@ export class Screen {
     this.skipShown.set(share === null ? 0 : share > 0 ? 0.9 : 0.45, 0.4, this.clock(), 0);
   }
 
+  /** The skip hint's words: a hold on the view by touch, on its key otherwise. */
+  private get skipWords(): string {
+    return (this.touched ? 'Hold to skip' : `Hold ${this.skipKey} to skip`).toUpperCase();
+  }
+
+  /** The room the skip hint takes in the view's bottom right corner, its margin included, in `face`'s units: what a
+   *  caption keeps clear of whether or not the hint shows now. */
+  skipClear(face: Face): { width: number; height: number } {
+    return {
+      width: SKIP_MARGIN + widthOf(face, this.skipWords, 1, SKIP_TRACKING),
+      height: SKIP_MARGIN + 1 + lineHeight(1) + SKIP_GAP + 2,
+    };
+  }
+
   /** The logo and a breathing "Loading" over the black, while the next scene is still coming, or not. */
   showLoading(shown: boolean): void {
     const target = shown ? 1 : 0;
@@ -152,10 +173,20 @@ export class Screen {
     this.showLoading(false);
   }
 
+  /** Holds the view's touches for the story while `held` (a cutscene skipped by a held touch), giving them back after
+   *  once no other screen on the same view holds them. */
+  holdTouches(held: boolean): void {
+    if (held === this.holding) return;
+    this.holding = held;
+    const holders = (touchHolders.get(this.canvas) ?? 0) + (held ? 1 : -1);
+    touchHolders.set(this.canvas, holders);
+    if (holders === (held ? 1 : 0)) touchesHeld(this.canvas, held);
+  }
+
   /** Takes the screen away, giving the canvas back its own touches. */
   remove(): void {
     this.blur(0);
-    touchesHeld(this.canvas, false);
+    this.holdTouches(false);
     this.removeLayer();
   }
 
@@ -274,16 +305,16 @@ export class Screen {
     if (shown <= 0) return null;
     return {
       direction: 'column',
-      gap: 6,
+      gap: SKIP_GAP,
       opacity: shown,
-      float: { to: 'screen', anchor: [1, 1], at: [1, 1], x: -33, y: -33 },
+      float: { to: 'screen', anchor: [1, 1], at: [1, 1], x: -SKIP_MARGIN, y: -SKIP_MARGIN },
       children: [
         dropped(
           {
-            words: (this.touched ? 'Hold to skip' : `Hold ${this.skipKey} to skip`).toUpperCase(),
+            words: this.skipWords,
             size: 1,
             colour: '#efe6cf',
-            tracking: 2,
+            tracking: SKIP_TRACKING,
             wrap: false,
           },
           '#000',

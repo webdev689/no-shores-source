@@ -136,6 +136,7 @@ export async function startStory(game: StoryGame, from: BeatName | null): Promis
     took(() => flames.destroy());
     // The screen takes the page's touches for the game until it is removed.
     const screen = new Screen(stack, game.canvas);
+    screen.holdTouches(true);
     took(() => screen.remove());
     const dialogue = new DialogueBox(stack, worldOutput, continueCap);
     took(() => dialogue.remove());

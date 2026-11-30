@@ -16,8 +16,14 @@ export const FOUL_FLAG = 1024;
 
 /** The dungeon's own plain layers, below the city's: candle wax, a vault chest's gold and the dread's blood, bone and
  *  shrouds, lit as a surface; an ember's, a lantern's glass, a crystal's and a fungus cap's glow, the daylight down an
- *  open mouth and the eyes in the dark, each drawn as its colour. A dungeon's pictures never reach them. */
+ *  open mouth and the eyes in the dark, each drawn as its colour; and the dig's frost, canvas, rope and blackened iron,
+ *  lit, and the cold light under its canvas, drawn as its colour. A dungeon's pictures never reach them. */
 export const DUNGEON_LAYERS = {
+  soot: 236,
+  hum: 237,
+  rope: 238,
+  canvas: 239,
+  frost: 240,
   eyes: 241,
   shroud: 242,
   bone: 243,
@@ -80,6 +86,11 @@ export function smallBook(climate: CityClimate, wanted: Iterable<Wanted>): Small
       if (archive === COLOUR.bone) return DUNGEON_LAYERS.bone;
       if (archive === COLOUR.shroud) return DUNGEON_LAYERS.shroud;
       if (archive === COLOUR.eyes) return DUNGEON_LAYERS.eyes;
+      if (archive === COLOUR.frost) return DUNGEON_LAYERS.frost;
+      if (archive === COLOUR.canvas) return DUNGEON_LAYERS.canvas;
+      if (archive === COLOUR.rope) return DUNGEON_LAYERS.rope;
+      if (archive === COLOUR.hum) return DUNGEON_LAYERS.hum;
+      if (archive === COLOUR.soot) return DUNGEON_LAYERS.soot;
       if (archive === COLOUR.ember) return DUNGEON_LAYERS.ember;
       if (archive === COLOUR.lanternGlass) return DUNGEON_LAYERS.lanternGlass;
       if (archive === COLOUR.crystal) return DUNGEON_LAYERS.crystal;

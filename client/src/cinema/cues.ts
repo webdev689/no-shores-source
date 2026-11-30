@@ -35,14 +35,20 @@ export class Cues {
 export class HoldToSkip {
   readonly seconds: number;
   private held = 0;
+  /** Whether a hold counts: always, or only once let go since it was made (`fresh`). */
+  private armed: boolean;
 
-  constructor(seconds = 1) {
+  /** A skip held `seconds`; `fresh`, a key already held as it is made counts only once let go and pressed again, so
+   *  a hold that skipped one cutscene never skips the next. */
+  constructor(seconds = 1, fresh = false) {
     this.seconds = seconds;
+    this.armed = !fresh;
   }
 
   /** Steps the hold by a frame; true once it has been held long enough. */
   step(seconds: number, holding: boolean): boolean {
-    this.held = holding ? this.held + seconds : 0;
+    if (!holding) this.armed = true;
+    this.held = holding && this.armed ? this.held + seconds : 0;
     return this.held >= this.seconds;
   }
 

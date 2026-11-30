@@ -17,6 +17,7 @@ import {
   keptOf,
   metBetween,
   momentsBetween,
+  ordersBetween,
   stepsBetween,
 } from './questNews.ts';
 
@@ -44,16 +45,18 @@ export class QuestWatch {
   private readonly said = new Set<string>();
   private readonly keeping: Keeping | null;
   private readonly account: () => string | null;
+  private readonly story: boolean;
 
-  /** A watch keeping its begins said in `keeping` for the account `account` names; none keeps them in the page. */
-  constructor(keeping: Keeping | null = null, account: () => string | null = () => null) {
-    [this.keeping, this.account] = [keeping, account];
+  /** A watch keeping its begins said in `keeping` for the account `account` names; none keeps them in the page. One
+   *  watch hears the road, a second (`story`) the story beside it. */
+  constructor(keeping: Keeping | null = null, account: () => string | null = () => null, story = false) {
+    [this.keeping, this.account, this.story] = [keeping, account, story];
   }
 
   /** What is new in `gear`, `past` whether the story and the welcome are past: no scene while they are not, the
    *  scenes found held until they are, the moment's lines dropped. */
   look(gear: GearState | null, past: boolean): News {
-    const [before, after] = [this.kept, keptOf(gear)];
+    const [before, after] = [this.kept, keptOf(gear, this.story)];
     let [notices, moments]: [Notice[], string[]] = [[], []];
     if (after && !before) {
       // The first word: where the player stands. One from before the roads, on a first task with nothing counted,
@@ -62,7 +65,7 @@ export class QuestWatch {
       if (after.task === 0 && after.counts.every((count) => count === 0)) this.begin(after.quest);
     } else if (after && before && !behind(before, after)) {
       this.kept = after;
-      notices = [...stepsBetween(before, after), ...giftsBetween(before, after)];
+      notices = [...stepsBetween(before, after), ...ordersBetween(before, after), ...giftsBetween(before, after)];
       moments = past ? momentsBetween(before, after) : [];
       this.hold([...this.greet(before, after), ...metBetween(before, after), ...linesBetween(before, after)], 0);
       const begins = after.task === 0 && before.quest !== after.quest && this.begin(after.quest);
