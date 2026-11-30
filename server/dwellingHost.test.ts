@@ -307,6 +307,24 @@ test('a buy the accounts refuse gives its price back whole, though Aurem came in
   assert.deepEqual(sent, [], 'and she plays on');
 });
 
+test('a batch the accounts refuse gives back the piece it took, and its unique piece placed takes nothing back', async () => {
+  const { database, ids, tokens, kept } = await people();
+  const cabin = `cabin-${(ids['Ben'] ?? '').replaceAll('-', '')}`;
+  const { room, host, asked, join, last } = await opened(cabin, kept);
+  const ben = await join(tokens['Ben'] ?? '', 500, { chair: 1 }, ['lightning-rod-lamp']);
+  // Another change kept first, so the accounts refuse this one.
+  asked.before = async () => {
+    await database.prepare(`INSERT INTO dwellings (space, txn) VALUES ('${cabin}', 'another')`).run();
+  };
+  const lamp = { ...chair, id: 'lampone1', piece: 'lightning-rod-lamp', x: -2, y: 1.5 };
+  await host.heard(ben, JSON.stringify({ decor: [{ put: { ...chair, x: 3, y: 1.5 } }, { put: lamp }] }));
+  assert.deepEqual(last(ben), { said: 'That could not be done. Try again.' });
+  assert.deepEqual(room.dwellingPurse(ben)?.furniture, { chair: 1 }, 'the chair given back whole');
+  assert.deepEqual(room.dwellingPurse(ben)?.uniques, ['lightning-rod-lamp'], 'the lamp still found');
+  assert.equal(room.dwellingPurse(ben)?.aurem, 500, 'no Aurem moved');
+  assert.deepEqual(await keptIds(database, cabin), []);
+});
+
 test('a refused sale whose refund was spent meanwhile sends its seller away unsaved: no Aurem minted', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-7', ids['Ada'] ?? '');

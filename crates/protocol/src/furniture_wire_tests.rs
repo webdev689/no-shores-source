@@ -43,3 +43,16 @@ fn the_furnished_gear_for_the_clients_test_is_written() {
     std::fs::write(format!("{folder}/gear_furniture.bin"), gear_bytes(&room, player).expect("written"))
         .expect("written");
 }
+
+/// Each ordinary piece's price as the Cabinetmaker charges it, by id, for the page's test to hold `decorPrice` to
+/// (`furnitureWares.test.ts`).
+#[test]
+fn the_cabinetmakers_prices_are_written_for_the_page() {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let prices: Vec<String> = catalogue()
+        .iter()
+        .map(|piece| format!("\"{}\":{}", piece.id, gear::furniture::furniture_price(piece)))
+        .collect();
+    std::fs::write(format!("{folder}/furniture_prices.json"), format!("{{{}}}", prices.join(","))).expect("written");
+}

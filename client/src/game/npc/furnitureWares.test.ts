@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { CATALOGUE } from '../decor/catalogue.ts';
+import { decorPrice } from '../decor/decorLaw.ts';
 import { rowsOf } from './npcWares.ts';
 import { answerText } from '../../player/gear.ts';
 import { ASKS } from '../../network/gearMessages.ts';
@@ -43,4 +44,14 @@ test('the Cabinetmaker’s ask carries the number the protocol reads it by, and 
   const asks = JSON.parse(new TextDecoder().decode(await written('asks.json'))) as Record<string, number>;
   assert.equal(ASKS.buyFurniture, asks.BUY_FURNITURE);
   assert.equal(answerText(186), 'You hold the most of that piece.', 'gear::Refusal::FurnitureFull, plus one');
+});
+
+test('every piece costs on the page what the Cabinetmaker charges in the room', async () => {
+  // furniture_wire_tests.rs writes each price by gear::furniture::furniture_price.
+  const charged = JSON.parse(new TextDecoder().decode(await written('furniture_prices.json'))) as Record<
+    string,
+    number
+  >;
+  assert.equal(Object.keys(charged).length, CATALOGUE.length);
+  for (const piece of CATALOGUE) assert.equal(decorPrice(piece), charged[piece.id], piece.id);
 });
