@@ -17,6 +17,7 @@ import { DRAWN_MATERIALS, type Material, STRIDE } from '../eventPropsPack.ts';
 import { CATALOGUE, cataloguePiece } from './catalogue.ts';
 import type { Placed } from './decorLaw.ts';
 import { CABIN, HOME } from './dwellings.ts';
+import { UNIQUE_LAMPS, UNIQUE_LOOKS, uniqueModel } from './uniqueLooks.ts';
 
 /** The shells' modules, and the name a forged piece is drawn by. */
 export const HOME_SHELL = 'dwelling-home';
@@ -183,6 +184,8 @@ export function codeDwellings(table: PropTable): void {
       return model ? forgedModule(model, measure) : boxesModule([]);
     });
   }
+  for (const { id } of UNIQUE_LOOKS)
+    codeModule(forgedName(id), () => uniqueModel(id) ?? boxesModule([]), UNIQUE_LAMPS[id]);
 }
 
 /** A placed piece as the props drawer draws it, washed in `tint` while it is a ghost. */
