@@ -1,21 +1,29 @@
 // A reel's plates on the GPU: each plate drawn once by its drawer into its three layers (the far at half the size, as
-// it is soft and moves least), at the view's shape and `OVERSCAN` past it, off the page's thread (plateWorker.ts) and
-// only a little ahead of when it shows: the first two while the black's "loading" stands, each later one as the plate
-// two before it goes up. Sent to the device as they are needed, two plates at a time (the one shown and the one
-// bleeding into it), each picture let go once sent; and composited over the finished picture through the scene's
-// `after` hook in one pass (plateShader.ts).
+// it is soft and moves least), at the view's shape held within `PLATE_SHAPES` and `OVERSCAN` past it, off the page's
+// thread (plateWorker.ts) and only a little ahead of when it shows: the first two while the black's "loading" stands,
+// each later one as the plate two before it goes up. Sent to the device as they are needed, two plates at a time (the
+// one shown and the one bleeding into it), the next a layer a frame ahead of it, each picture let go once sent; and
+// composited over the finished picture through the scene's `after` hook in one pass (plateShader.ts).
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE, TEXTURE_USAGE } from '../../gpu.ts';
 import { PICTURES, type PlateLife } from './pictures/pictures.ts';
-import { BOIL_STEPS_A_SECOND, PLATE_WGSL } from './plateShader.ts';
+import { BOIL_STEPS_A_SECOND, PLATE_WGSL, SPECKS, speckPlaces } from './plateShader.ts';
 import type { PlateDone, PlateJob } from './plateWorker.ts';
 import { type Framing, framingAt, OVERSCAN, type Reel, type ReelMoment, viewRect } from './reel.ts';
 
-/** The longest side a plate is drawn at, pixels: past it a plate costs memory and drawing time and shows no more. */
-export const LONGEST_PLATE_PX = 2048;
+/** The longest side a plate is drawn at, pixels: a view up to 1440p gets its plates whole with their overscan, a
+ *  pixel of the plate no larger than the view's; a 4K view's are a little magnified (some 1.1 times), as past this a
+ *  plate's three layers cost more memory (some 85 MB on the device) and drawing time than its sharpness is worth.
+ *  Every WebGPU device holds a texture this size, its least limit being 8192. */
+export const LONGEST_PLATE_PX = 4096;
 /** How far each layer moves as the view pans and zooms, against the middle's: the far less, the near more. */
 export const DEPTH = { far: 0.55, middle: 1, near: 1.45 } as const;
 const LAYERS = ['far', 'middle', 'near'] as const;
-const UNIFORM_FLOATS = 8 + 2 * 40;
+/** The pass's numbers: the view's, the look's and the picture's box (12), each plate's side, its layers' parts and its
+ *  life (40 each), then each side's specks' places (`speckPlaces`). */
+const HEAD_FLOATS = 12;
+const SIDE_FLOATS = 40;
+const SPECKS_AT = HEAD_FLOATS + 2 * SIDE_FLOATS;
+const UNIFORM_FLOATS = SPECKS_AT + 2 * 4 * SPECKS;
 /** How many plates past the last one sent to the device are drawn ahead of it. */
 const AHEAD = 2;
 /** The longest a plate may take to draw before it is taken as lost. */
@@ -45,10 +53,26 @@ export interface PlatePainter {
   close(): void;
 }
 
-/** The size a plate is drawn at for a view `width` by `height`. */
+/** The narrowest and widest shapes a plate is drawn at, width over height: the drawers' pictures are composed for a
+ *  wide screen, so a phone held upright or an ultrawide view never squeezes or stretches them. */
+export const PLATE_SHAPES = [16 / 9, 21 / 9] as const;
+
+/** The size a plate is drawn at for a view `width` by `height`: the view's shape held within `PLATE_SHAPES`, as wide
+ *  as the view (as tall, past the widest) with its overscan, its longest side within `LONGEST_PLATE_PX`. */
 export function plateSize(width: number, height: number): [number, number] {
-  const scale = Math.min(OVERSCAN, LONGEST_PLATE_PX / Math.max(1, width, height));
-  return [Math.max(2, Math.round(width * scale)), Math.max(2, Math.round(height * scale))];
+  const viewShape = width / Math.max(1, height);
+  const shape = Math.min(PLATE_SHAPES[1], Math.max(PLATE_SHAPES[0], viewShape));
+  const [wide, tall] = viewShape > shape ? [height * shape, height] : [width, width / shape];
+  const scale = Math.min(OVERSCAN, LONGEST_PLATE_PX / Math.max(1, wide, tall));
+  return [Math.max(2, Math.round(wide * scale)), Math.max(2, Math.round(tall * scale))];
+}
+
+/** Where a plate of shape `plateShape` stands in a view of `viewShape` (left, top, width, height, as shares of the
+ *  view): the whole view, the plate cropped to it, unless the view is narrower, when the plate is seen whole in a band
+ *  across its middle. */
+export function pictureBox(viewShape: number, plateShape: number): [number, number, number, number] {
+  const tall = Math.min(1, viewShape / plateShape);
+  return [0, (1 - tall) / 2, 1, tall];
 }
 
 /** `framing` as a layer `depth` deep sees it: its pan and its zoom from the plate's middle and whole, times `depth`. */
@@ -68,10 +92,13 @@ export function drawPlates(
   return new DrawnPlates(reel, plateSize(width, height), painter);
 }
 
-/** Paints on a worker of its own, one plate at a time. */
-function workerPainter(): PlatePainter {
-  const worker = new Worker(new URL('./plateWorker.ts', import.meta.url), { type: 'module' });
+/** Paints on a worker of its own (`spawn`'s), one plate at a time. */
+export function workerPainter(
+  spawn = () => new Worker(new URL('./plateWorker.ts', import.meta.url), { type: 'module' }),
+): PlatePainter {
+  const worker = spawn();
   let waiting: { resolve: (layers: ImageBitmap[]) => void; reject: (error: Error) => void } | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const answer = (done: PlateDone) => {
     const asked = waiting;
     waiting = null;
@@ -88,14 +115,18 @@ function workerPainter(): PlatePainter {
     // A plate never answered (a worker lost without an error) fails after PAINT_MOST_MS, so no reel waits forever.
     paint: (job) =>
       new Promise((resolve, reject) => {
-        const timer = setTimeout(() => answer({ error: 'a plate took too long to draw' }), PAINT_MOST_MS);
+        timer = setTimeout(() => answer({ error: 'a plate took too long to draw' }), PAINT_MOST_MS);
         waiting = {
           resolve: (layers) => (clearTimeout(timer), resolve(layers)),
           reject: (error) => (clearTimeout(timer), reject(error)),
         };
         worker.postMessage(job);
       }),
-    close: () => worker.terminate(),
+    // Closed mid-plate (the reel skipped or left), nothing is told of the plate: its reel is gone.
+    close: () => {
+      clearTimeout(timer);
+      worker.terminate();
+    },
   };
 }
 
@@ -224,6 +255,10 @@ export class PlateView {
   private readonly reel: Reel;
   private readonly plates: PlateSource;
   private readonly seed: number;
+  /** A plate being sent ahead of showing, a layer a frame, until it takes its slot. */
+  private sending: { plate: number; layers: ImageBitmap[]; textures: GPUTexture[] } | null = null;
+  /** The pass's numbers, written afresh each frame. */
+  private readonly values = new Float32Array(UNIFORM_FLOATS);
 
   constructor(gpu: Gpu, reel: Reel, plates: PlateSource) {
     this.gpu = gpu;
@@ -252,19 +287,26 @@ export class PlateView {
   }
 
   /** The slot holding plate `index`'s layers, sent to the device into the slot not holding `keep` (if any) if they are
-   *  not there yet and are drawn; its pictures are let go once sent. */
-  private slotOf(index: number, keep: number | null): number | null {
+   *  not there yet and are drawn, `most` layers this frame (null until all are); its pictures are let go once sent. */
+  private slotOf(index: number, keep: number | null, most = Number.POSITIVE_INFINITY): number | null {
     const held = this.slots.findIndex((slot) => slot.plate === index);
     if (held >= 0) return held;
     // The slot holding the plate furthest behind, as plates are only ever shown forward.
     let free: { slot: { plate: number; textures: GPUTexture[] }; place: number } | undefined;
     for (const [place, slot] of this.slots.entries())
       if ((keep === null || slot.plate !== keep) && (!free || slot.plate < free.slot.plate)) free = { slot, place };
-    const layers = free ? this.plates.take(index) : null;
-    if (!free || !layers) return null;
+    if (!free) return null;
+    if (this.sending?.plate !== index) {
+      const layers = this.plates.take(index);
+      if (!layers) return null;
+      this.letGoSending();
+      this.sending = { plate: index, layers, textures: [] };
+    }
     const { device } = this.gpu;
-    free.slot.textures.forEach((texture) => texture.destroy());
-    free.slot.textures = layers.map((picture) => {
+    const { sending } = this;
+    for (let sent = 0; sent < most && sending.textures.length < sending.layers.length; sent++) {
+      const picture = sending.layers[sending.textures.length];
+      if (!picture) break;
       const texture = device.createTexture({
         size: [picture.width, picture.height],
         format: 'rgba8unorm',
@@ -275,11 +317,23 @@ export class PlateView {
         picture.height,
       ]);
       picture.close();
-      return texture;
-    });
-    free.slot.plate = index;
-    this.groups.clear();
+      sending.textures.push(texture);
+    }
+    if (sending.textures.length < sending.layers.length) return null;
+    free.slot.textures.forEach((texture) => texture.destroy());
+    [free.slot.textures, free.slot.plate, this.sending] = [sending.textures, index, null];
+    // Only the bind groups over the slot sent into are stale.
+    for (const key of this.groups.keys()) if (key.split(':').includes(String(free.place))) this.groups.delete(key);
     return free.place;
+  }
+
+  /** Lets go of a plate part sent and not yet in a slot: its textures, and its pictures not yet sent. */
+  private letGoSending(): void {
+    const sending = this.sending;
+    if (!sending) return;
+    sending.textures.forEach((texture) => texture.destroy());
+    sending.layers.slice(sending.textures.length).forEach((picture) => picture.close());
+    this.sending = null;
   }
 
   /** The bind group over the uniforms, the slots `current` and `next`'s layers, and the sampler. */
@@ -313,31 +367,36 @@ export class PlateView {
     const current = this.slotOf(moment.plate, moment.next);
     // Between bleeds the plate after is sent ahead, so no bleed waits on the device.
     const next = moment.next === null ? current : this.slotOf(moment.next, moment.plate);
-    if (moment.next === null && moment.plate + 1 < this.reel.plates.length) this.slotOf(moment.plate + 1, moment.plate);
+    // A layer a frame, so no frame stalls sending a whole plate.
+    if (moment.next === null && moment.plate + 1 < this.reel.plates.length)
+      this.slotOf(moment.plate + 1, moment.plate, 1);
     if (current === null || next === null) return;
     const viewShape = size.width / Math.max(1, size.height);
     const { shape } = this.plates;
-    const side = (index: number, pan: number) => {
+    // A view narrower than the plate (a phone held upright) shows it whole in a band across its middle, as composed.
+    const box = pictureBox(viewShape, shape);
+    const shownShape = Math.max(viewShape, shape);
+    const { values } = this;
+    const time = still ? 0 : seconds;
+    /** Plate `index`'s side at `pan`, the `nth` of the pass's two. */
+    const side = (index: number, pan: number, nth: number) => {
+      const start = HEAD_FLOATS + nth * SIDE_FLOATS;
+      values.fill(0, start, start + SIDE_FLOATS);
       const plate = this.reel.plates[index];
-      if (!plate) return new Array<number>(40).fill(0);
+      if (!plate) return;
       const framing = framingAt(plate, pan);
-      const rects = LAYERS.flatMap((layer) =>
-        viewRect(framingAtDepth(framing, DEPTH[layer]), OVERSCAN, shape, viewShape),
-      );
-      return [...rects, ...lifeFloats(PICTURES[plate.picture]?.life, shape)];
+      for (const [layered, layer] of LAYERS.entries())
+        values.set(viewRect(framingAtDepth(framing, DEPTH[layer]), OVERSCAN, shape, shownShape), start + 4 * layered);
+      const life = PICTURES[plate.picture]?.life;
+      values.set(lifeFloats(life, shape), start + 12);
+      if (life?.specks) speckPlaces(life.specks.within, life.specks.rise, time, values, SPECKS_AT + nth * 4 * SPECKS);
     };
-    const values = new Float32Array([
-      size.width,
-      size.height,
-      Math.floor(seconds * BOIL_STEPS_A_SECOND),
-      moment.bleed,
-      moment.black,
-      still ? 0 : 1,
-      this.seed,
-      still ? 0 : seconds,
-      ...side(moment.plate, moment.pan),
-      ...side(moment.next ?? moment.plate, moment.next === null ? moment.pan : moment.nextPan),
-    ]);
+    values.set([size.width, size.height, Math.floor(seconds * BOIL_STEPS_A_SECOND), moment.bleed]);
+    values.set([moment.black, still ? 0 : 1, this.seed, time], 4);
+    values.set(box, 8);
+    side(moment.plate, moment.pan, 0);
+    // Between bleeds the pass draws no second plate: its side is not worked out.
+    if (moment.next !== null) side(moment.next, moment.nextPan, 1);
     this.gpu.device.queue.writeBuffer(this.uniforms, 0, values);
     const pass = encoder.beginRenderPass({ colorAttachments: [{ view, loadOp: 'load', storeOp: 'store' }] });
     pass.setPipeline(this.pipeline);
@@ -348,6 +407,7 @@ export class PlateView {
 
   /** Lets go of everything it holds, on the device and off it. */
   destroy(): void {
+    this.letGoSending();
     for (const slot of this.slots) slot.textures.forEach((texture) => texture.destroy());
     this.plates.close();
     this.uniforms.destroy();

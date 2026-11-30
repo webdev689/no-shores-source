@@ -11,6 +11,36 @@ export const BOIL_STEPS_A_SECOND = 8;
 /** How many specks a plate carries at most. */
 export const SPECKS = 56;
 
+/** Where each of a plate's specks stands `time` seconds into its life, in its part `within` (left, top, right, bottom,
+ *  as shares of the plate), rising or falling (`rise`): x and y in the plate, its reach in pixels and its brightness,
+ *  four numbers a speck written into `into` from `from`, worked out once a frame for the pass rather than at every
+ *  pixel. */
+export function speckPlaces(
+  within: readonly number[],
+  rise: number,
+  time: number,
+  into: Float32Array,
+  from: number,
+): void {
+  const hash = (own: number, salt: number) => {
+    const wave = Math.sin(own * 127.1 + salt * 311.7) * 43758.5453;
+    return wave - Math.floor(wave);
+  };
+  const [left = 0, top = 0, right = 0, bottom = 0] = within;
+  for (let index = 0; index < SPECKS; index++) {
+    const own = index + 1;
+    const speed = 0.025 + hash(own, 2) * 0.05;
+    const along = (hash(own, 3) + time * speed) % 1;
+    const height = rise > 0 ? 1 - along : along;
+    const across = hash(own, 1) + Math.sin(time * 0.9 + own) * 0.01;
+    const place = from + 4 * index;
+    into[place] = left + (right - left) * across;
+    into[place + 1] = top + (bottom - top) * height;
+    into[place + 2] = 1 + hash(own, 4) * 1.6;
+    into[place + 3] = Math.sin(along * Math.PI);
+  }
+}
+
 export const PLATE_WGSL = /* wgsl */ `
 // One plate: the part of each layer the view shows (left, top, width, height, as shares of it), then its life.
 struct Side {
@@ -34,8 +64,14 @@ struct Plates {
   screen: vec4f,
   // How black the view is; 1 while the drawing may move; the reel's seed; the seconds its life has run.
   look: vec4f,
+  // Where the picture stands in the view (left, top, width, height, as shares of it): the whole view, or a band
+  // across a view narrower than the plate, black round it, so the plate is seen whole as it was composed.
+  picture: vec4f,
   current: Side,
   next: Side,
+  // Each speck this frame, the current plate's then the next's: where it stands in the plate, its reach in pixels,
+  // how bright it is (\`speckPlaces\`). Kept out of \`Side\`, which each pixel copies.
+  specks: array<vec4f, ${2 * SPECKS}>,
 };
 @group(0) @binding(0) var<uniform> plates: Plates;
 @group(0) @binding(1) var current_far: texture_2d<f32>;
@@ -90,8 +126,8 @@ fn inside(part: vec4f, at: vec2f) -> f32 {
 }
 
 // One plate at the view's point \`uv\`, shifted by the boil's \`jitter\`, its life \`time\` seconds on.
-fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: texture_2d<f32>, uv: vec2f, jitter: vec2f, time: f32) -> vec3f {
-  let size = plates.screen.xy;
+fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: texture_2d<f32>, uv: vec2f, jitter: vec2f, time: f32, first: u32) -> vec3f {
+  let size = plates.screen.xy * plates.picture.zw;
   let spot = side.middle.xy + uv * side.middle.zw;
   // Water's ripples crawl: what lies on it wavers sideways, in two waves moving against each other.
   let wet = inside(side.water, spot);
@@ -102,9 +138,11 @@ fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: tex
   // The layers come premultiplied, so a stroke's soft edge never darkens toward the clear around it.
   var colour = back.rgb * (1.0 - main.a) + main.rgb;
   // Fog drifting through its band, over the far and the middle and under the near.
-  let band = 1.0 - smoothstep(0.0, side.fog.y * 0.5, abs(spot.y - side.fog.x));
-  let drift = layered(spot * vec2f(3.0, 9.0) + vec2f(time * 0.03, time * 0.004));
-  colour = mix(colour, FOG, clamp(side.fog.z * band * (0.35 + drift * 0.9), 0.0, 0.9));
+  if (side.fog.z > 0.0) {
+    let band = 1.0 - smoothstep(0.0, side.fog.y * 0.5, abs(spot.y - side.fog.x));
+    let drift = layered(spot * vec2f(3.0, 9.0) + vec2f(time * 0.03, time * 0.004));
+    colour = mix(colour, FOG, clamp(side.fog.z * band * (0.35 + drift * 0.9), 0.0, 0.9));
+  }
   colour = colour * (1.0 - front.a) + front.rgb;
   // The reds: where the colour runs to red, fire's flickers fast and unevenly; the crystal's breathes slowly.
   let warm = clamp((colour.r - max(colour.g, colour.b) * 1.3) * 4.0, 0.0, 1.0);
@@ -117,20 +155,19 @@ fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: tex
   let breath = 0.82 + 0.18 * noise(vec2f(time * 4.5, 3.0));
   let glow = side.light.w * breath * exp(-away * away * 3.0);
   colour = 1.0 - (1.0 - colour) * (1.0 - glow * side.light_colour.rgb);
-  // The specks, each a pixel or two carried up or down through their part, swaying as it goes.
+  // The specks, each a pixel or two carried up or down through their part, swaying as it goes: where each stands
+  // this frame is worked out once for the whole view (\`speckPlaces\`), so a pixel only measures how near it is.
   let speck_part = side.specks;
-  if (speck_part.z > speck_part.x) {
-    let here = uv * size;
+  // Only a pixel within reach of the part (its specks sway a hundredth of it to either side) measures them.
+  let sway = vec2f((speck_part.z - speck_part.x) * 0.01, 0.0);
+  let part_from = (speck_part.xy - sway - side.middle.xy) / side.middle.zw * size - 3.0;
+  let part_to = (speck_part.zw + sway - side.middle.xy) / side.middle.zw * size + 3.0;
+  let here = uv * size;
+  if (speck_part.z > speck_part.x && all(here >= part_from) && all(here <= part_to)) {
     for (var index = 0u; index < ${SPECKS}u; index++) {
-      let own = f32(index) + 1.0;
-      let speed = 0.025 + hash(vec2f(own, 2.0)) * 0.05;
-      let along = fract(hash(vec2f(own, 3.0)) + time * speed);
-      let height = select(along, 1.0 - along, side.speck_colour.w > 0.0);
-      let across = hash(vec2f(own, 1.0)) + sin(time * 0.9 + own) * 0.01;
-      let at = vec2f(mix(speck_part.x, speck_part.z, across), mix(speck_part.y, speck_part.w, height));
-      let seen = (at - side.middle.xy) / side.middle.zw * size;
-      let reach = 1.0 + hash(vec2f(own, 4.0)) * 1.6;
-      let lit = (1.0 - smoothstep(reach * 0.5, reach, length(here - seen))) * sin(along * 3.14159);
+      let speck = plates.specks[first + index];
+      let seen = (speck.xy - side.middle.xy) / side.middle.zw * size;
+      let lit = (1.0 - smoothstep(speck.z * 0.5, speck.z, length(here - seen))) * speck.w;
       colour = mix(colour, side.speck_colour.rgb, lit * 0.9);
     }
   }
@@ -138,8 +175,8 @@ fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: tex
 }
 
 @fragment fn plate_fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
-  let size = plates.screen.xy;
-  let uv = position.xy / size;
+  let size = plates.screen.xy * plates.picture.zw;
+  let uv = (position.xy / plates.screen.xy - plates.picture.xy) / plates.picture.zw;
   let shape = vec2f(size.x / size.y, 1.0);
   let seed = plates.look.z;
   let time = plates.look.w;
@@ -150,16 +187,18 @@ fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: tex
   let shift = (vec2f(hash(vec2f(boil, seed)), hash(vec2f(seed, boil + 7.0))) - 0.5) * 0.9;
   let wander = (vec2f(noise(uv * shape * 9.0 + boil * 3.1), noise(uv * shape * 9.0 - boil * 2.3)) - 0.5) * 0.8;
   let jitter = (shift + wander) * moving / size;
-  var colour = plate_at(plates.current, current_far, current_middle, current_near, uv, jitter, time);
-  let coming = plate_at(plates.next, next_far, next_middle, next_near, uv, jitter, time);
+  var colour = plate_at(plates.current, current_far, current_middle, current_near, uv, jitter, time, 0u);
   let bleed = plates.screen.w;
   // The bleed: the next plate's own dark takes the paper first, then its front spreads out through the rest along a
-  // ragged edge, ringed darker where the ink runs.
-  let field = (1.0 - shade(coming)) * 0.5 + layered(uv * shape * 3.0 + seed) * 0.5;
-  let front = 1.15 - bleed * 1.3;
-  let taken = smoothstep(front - 0.035, front + 0.035, field);
-  let rim = (1.0 - smoothstep(0.0, 0.05, abs(field - front))) * step(0.001, bleed) * step(bleed, 0.999);
-  colour = mix(colour, coming, taken) * (1.0 - rim * 0.6);
+  // ragged edge, ringed darker where the ink runs. Between bleeds the next is not drawn at all.
+  if (bleed > 0.0) {
+    let coming = plate_at(plates.next, next_far, next_middle, next_near, uv, jitter, time, ${SPECKS}u);
+    let field = (1.0 - shade(coming)) * 0.5 + layered(uv * shape * 3.0 + seed) * 0.5;
+    let front = 1.15 - bleed * 1.3;
+    let taken = smoothstep(front - 0.035, front + 0.035, field);
+    let rim = (1.0 - smoothstep(0.0, 0.05, abs(field - front))) * step(bleed, 0.999);
+    colour = mix(colour, coming, taken) * (1.0 - rim * 0.6);
+  }
   // The paper's grain, still, and its tooth catching the light a little.
   let grain = hash(floor(position.xy) + seed) - 0.5;
   let tooth = layered(uv * shape * 60.0 + seed) - 0.5;
@@ -169,6 +208,7 @@ fn plate_at(side: Side, far: texture_2d<f32>, middle: texture_2d<f32>, near: tex
   let vignette = smoothstep(0.35, 1.05, away);
   colour = mix(colour, colour * vec3f(0.42, 0.34, 0.26), vignette * 0.75);
   colour *= 1.0 - plates.look.x;
-  return vec4f(colour, 1.0);
+  let shown = all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0));
+  return vec4f(select(vec3f(0.0), colour, shown), 1.0);
 }
 `;
