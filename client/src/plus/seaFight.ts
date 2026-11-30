@@ -40,6 +40,8 @@ export interface SeaFightModel {
     readonly sail: number;
     readonly crew: number;
     readonly fire: boolean;
+    /** The helm's step, named under its bars (`RUNG_WORDS`). */
+    readonly helm: string;
     readonly abilities: readonly ShipAbility[];
   } | null;
   readonly card: {

@@ -1,11 +1,12 @@
 import type { Helm } from '../rules/landRules.ts';
 
-/** What each rung of the helm's ladder is, as the panel says it: DFO's words for the oars, and the sails above them. */
+/** What each rung of the helm's ladder is called, as the World Editor's panel and the sea fight's plate say it. */
 export const RUNG_WORDS: Readonly<Record<number, string>> = {
-  [-1]: 'Oars: backing water.',
-  0: 'Oars: at rest.',
-  1: 'Oars: pulling ahead.',
-  2: 'Sails set.',
+  [-1]: 'Row back',
+  0: 'Stop',
+  1: 'Row forward',
+  2: 'Sail 50%',
+  3: 'Sail 100%',
 };
 
 const CLIMB_KEYS = ['w', 'arrowup'];

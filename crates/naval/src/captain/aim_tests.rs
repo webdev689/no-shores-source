@@ -8,7 +8,16 @@ use sailing::ship::Ship;
 const LEVEL: Pose = Pose { heave: 0.0, pitch: 0.0, roll: 0.0, aground: false };
 
 fn heading_north() -> Ship {
-    Ship { x: 0.0, y: 0.0, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 2 }
+    Ship {
+        x: 0.0,
+        y: 0.0,
+        heading: 0.0,
+        ahead: 0.0,
+        abeam: 0.0,
+        turn: 0.0,
+        sail_way: 0.0,
+        rung: sailing::ship::FULL_SAIL,
+    }
 }
 
 /// A still target `range` metres east of it: abeam to starboard, lying north-south.

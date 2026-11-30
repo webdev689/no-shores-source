@@ -1,10 +1,11 @@
 // The sea fight's readout as the interface draws it, built as the on-foot display is (`plus/seaFight.ts` holds what it
 // shows and its words): the player's ship's plate at the top left is the vitals' long thin bars (Hull over Sails over
-// Crew, the hull's frame flashing low as health's does, a fire chip under them); the ship's abilities stand at the
-// bottom left as the Arts' bar does on foot (`shipAbilityBar.ts`); the target card under the compass is the target's
-// plate (the faction's emblem, its name, one hull bar in its rank's colour, its class, distance and state as small
-// words); the tally of the last volley under the view's middle; and the broadside warning under the card while a
-// battery is run out at the player's ship, written over the sea as the game's other warnings are, with no panel.
+// Crew, the hull's frame flashing low as health's does, the helm's step named and a fire chip under them); the ship's
+// abilities stand at the bottom left as the Arts' bar does on foot (`shipAbilityBar.ts`); the target card under the
+// compass is the target's plate (the faction's emblem, its name, one hull bar in its rank's colour, its class, distance
+// and state as small words); the tally of the last volley under the view's middle; and the broadside warning under the
+// card while a battery is run out at the player's ship, written over the sea as the game's other warnings are, with no
+// panel.
 import { BAR_TONES, CORNER, VITAL_SIZES } from '../plus/barFrame.ts';
 import { PIECE_LEAST } from '../plus/barLoss.ts';
 import { UNDER_COMPASS } from '../plus/compass.ts';
@@ -213,7 +214,8 @@ export class SeaFightReadout {
     );
   }
 
-  /** The ship's plate at the top left: the thin bars, and the fire's chip under them while it burns. */
+  /** The ship's plate at the top left: the thin bars, the helm's step under them, and the fire's chip while it
+   *  burns. */
   private plateNode(ship: NonNullable<SeaFightModel['ship']>): Node {
     const { length, wide, zoom } = this.layout;
     const sizes = wide ? VITAL_SIZES.wide : VITAL_SIZES.base;
@@ -248,6 +250,7 @@ export class SeaFightReadout {
         bar('hull', 'Hull', FILLS.health),
         bar('sail', 'Sails', FILLS.sails),
         bar('crew', 'Crew', FILLS.stamina),
+        { label: `Helm: ${ship.helm}`, text: { ...words(ship.helm, TONES.wordDim), size: zoom } },
         ship.fire && {
           direction: 'row',
           padding: [4 * zoom, 0, 0, 0],

@@ -38,8 +38,8 @@ pub const HOSTILE_NEAR_M: f64 = 700.0;
 pub const STRUCK_GRACE_S: f64 = 2.0;
 /// A captain who struck lies hove to this long (seconds) for a player to board; with no one aboard by then, scuttled.
 pub const STRUCK_HOLD_S: f64 = 90.0;
-/// How much faster every ship sails and rows in a sea fight than at sea (half again, and a fifth on that), and how much
-/// faster it swings and answers its helm.
+/// How much faster every ship rows in a sea fight than at sea (half again, and a fifth on that; it sails twice that,
+/// `FIGHT_SAIL`), and how much faster it swings and answers its helm.
 pub const FIGHT_PACE: f64 = 1.8;
 pub const FIGHT_TURN: f64 = 2.0;
 
@@ -564,7 +564,7 @@ pub use events::{End, Event, Part, Piece, Refusal};
 pub mod fitting;
 #[path = "fight_helm.rs"]
 mod helm;
-pub use helm::{Hurts, sail_hurt};
+pub use helm::{FIGHT_SAIL, Hurts, sail_hurt};
 #[path = "fight_ram.rs"]
 mod ram;
 #[path = "fight_step.rs"]

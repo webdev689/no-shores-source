@@ -6,7 +6,7 @@ use crate::gunnery::reload_seconds;
 use crate::guns::SWIVEL;
 use crate::ranks::{GREY_TITHE, PLAYERS, Rank};
 use crate::shots::ShotEvent;
-use sailing::ship::SAILS_SET;
+use sailing::ship::FULL_SAIL;
 use sailing::waters::Spot;
 
 /// Deep, still water everywhere.
@@ -23,7 +23,7 @@ const FIRST: ShipId = 1;
 const SECOND: ShipId = 2;
 
 fn sloop_at(x: f64, y: f64) -> Ship {
-    Ship { x, y, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: SAILS_SET }
+    Ship { x, y, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: FULL_SAIL }
 }
 
 /// Two captains 400 m apart abeam, both heading north under sail and bold: the first of `first`, the second of

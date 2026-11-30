@@ -10,6 +10,7 @@ use crate::laying::Sighted;
 use crate::shots::ShotEvent;
 use crate::shots::step_balls;
 use sailing::TICK_SECONDS;
+use sailing::ship::{FULL_SAIL, HALF_SAIL};
 use sailing::waters::Spot;
 
 /// Deep, still water everywhere.
@@ -540,15 +541,22 @@ fn sailed_from(ship: Ship, helm: Helm, fighting: bool, ticks: u32) -> Ship {
 }
 
 #[test]
-fn in_a_fight_a_sound_ship_sails_and_rows_at_the_fights_pace() {
-    let under_sail = Helm { climb: 2, ..STILL };
-    let ratio = sailed(under_sail, true, 1200).ahead / sailed(under_sail, false, 1200).ahead;
-    assert!((ratio - FIGHT_PACE).abs() < 0.02, "under sail, {ratio}");
+fn in_a_fight_a_sound_ship_sails_at_twice_the_pace_it_rows_at() {
+    let (full, half) = (Helm { climb: FULL_SAIL, ..STILL }, Helm { climb: HALF_SAIL, ..STILL });
+    let ratio = sailed(full, true, 1200).ahead / sailed(full, false, 1200).ahead;
+    assert!((ratio - FIGHT_SAIL).abs() < 0.02, "under full sail, {ratio}");
     let quartering = Ship { heading: std::f64::consts::FRAC_PI_4, ..sloop_at(0.0, 0.0) };
-    let way = sailed_from(quartering, under_sail, true, 1200).ahead;
-    assert!((way - 4.8).abs() < 0.05, "about 4.8 m/s with the rated wind on its quarter: {way}");
+    let way = sailed_from(quartering, full, true, 1200).ahead;
+    assert!((way - 9.6).abs() < 0.1, "about 9.6 m/s with the rated wind on its quarter: {way}");
+    let halved = sailed_from(quartering, half, true, 1200).ahead;
+    assert!((halved - way / 2.0).abs() < 0.05, "half sail, half that: {halved}");
     let ratio = sailed(STILL, true, 1200).ahead / sailed(STILL, false, 1200).ahead;
     assert!((ratio - FIGHT_PACE).abs() < 0.02, "under oars, {ratio}");
+    assert!(
+        sailed(STILL, true, 1200).ahead < halved,
+        "rowing slower than half sail: {}",
+        sailed(STILL, true, 1200).ahead
+    );
 }
 
 #[test]
@@ -558,8 +566,11 @@ fn in_a_fight_a_ship_swings_twice_as_fast_and_answers_its_helm_twice_as_soon() {
     assert_eq!(swing(true, 600), FIGHT_TURN * swing(false, 600), "on its oars, at its most");
     assert_eq!(swing(false, 600), sailing::helm::HANDLING.turn_speed_oar);
     assert!((swing(true, 15) - FIGHT_TURN * swing(false, 15)).abs() < 1e-9, "a quarter second after the wheel");
-    let sail_and_swing = Helm { steer: 1.0, climb: 2 };
+    let sail_and_swing = Helm { steer: 1.0, climb: FULL_SAIL };
     let turn = sailed(sail_and_swing, true, 1200).turn;
-    assert!(turn > 2.0 * sailed(sail_and_swing, false, 1200).turn, "under sail, more than twice: {turn}");
-    assert!(turn > 25.0 && turn <= 2.0 * sailing::helm::STEER_PEAK, "near twice its steerage's peak: {turn}");
+    assert!(turn > 2.0 * sailed(sail_and_swing, false, 1200).turn, "under full sail, more than twice: {turn}");
+    // At a fight's full sail it runs past the way its steerage peaks at, so it swings a little under that peak twice.
+    assert!(turn > 22.0 && turn < 2.0 * sailing::helm::STEER_PEAK, "a little under twice its steerage's peak: {turn}");
+    let half = sailed(Helm { steer: 1.0, climb: HALF_SAIL }, true, 1200).turn;
+    assert!(half > turn, "half sail swings it tighter: {half} against {turn}");
 }

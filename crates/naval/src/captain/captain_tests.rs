@@ -20,7 +20,16 @@ struct Deck {
 
 impl Deck {
     fn new() -> Self {
-        let ship = Ship { x: 0.0, y: 0.0, heading: 0.0, ahead: 2.5, abeam: 0.0, turn: 0.0, sail_way: 2.5, rung: 2 };
+        let ship = Ship {
+            x: 0.0,
+            y: 0.0,
+            heading: 0.0,
+            ahead: 2.5,
+            abeam: 0.0,
+            turn: 0.0,
+            sail_way: 2.5,
+            rung: sailing::ship::FULL_SAIL,
+        };
         Self { ship, damage: Damage::new(&TITHE_SLOOP, false), guns: Guns::new() }
     }
 
@@ -235,7 +244,9 @@ fn inside_its_dead_zone_it_opens_the_range_hard() {
 fn a_quarry_running_from_the_captain_it_runs_down_and_sheers_out_to_its_beam() {
     let deck = Deck::new();
     let mut mind = captain(Temper::Bold);
-    let running = Ship { ahead: 3.0, rung: 2, ..player_at(0.0, -60.0).ship };
+    // Running at its sea pace of 3 m/s as a fight sails it, the captain reckoning its own at a fight's too.
+    let running =
+        Ship { ahead: 3.0 * crate::fight::FIGHT_SAIL, rung: sailing::ship::FULL_SAIL, ..player_at(0.0, -60.0).ship };
     let quarry = Sighting { ship: running, ..player_at(0.0, -60.0) };
     let plan = mind.engage(&deck.own(), &quarry, 60.0, &open);
     assert!(plan.want > 0.3, "out to his starboard beam, not dead astern of him: {}", plan.want);
@@ -246,7 +257,8 @@ fn its_lookout_reckons_its_turning_circle_at_its_own_pace_even_lying_still() {
     let mut deck = Deck::new();
     deck.ship = Ship { ahead: 0.0, sail_way: 0.0, ..deck.ship };
     let mind = captain(Temper::Bold);
-    assert!(mind.lookout(&deck.own()).near < 30.0, "{}", mind.lookout(&deck.own()).near);
+    // Its bow and its circle at a fight's full sail, about 25 m: never the circle of a ship with no way to swing by.
+    assert!(mind.lookout(&deck.own()).near < 40.0, "{}", mind.lookout(&deck.own()).near);
 }
 
 #[test]

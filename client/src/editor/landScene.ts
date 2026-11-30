@@ -338,8 +338,7 @@ export class LandScene {
     const ships: DrawnShip[] = [];
     if (this.sailing && this.rig) {
       const place = this.sailing.place(view, shown);
-      const set = this.sailing.sailsSet;
-      this.rig.step(wind.seconds, { offDeg: windOff(place.heading, wind.bearing), set }, time);
+      this.rig.step(wind.seconds, { offDeg: windOff(place.heading, wind.bearing), ...this.sailing.sails }, time);
       ships.push({ hull: this.hull, place, rig: this.rig, look: PLAYER_LOOK });
     }
     ships.push(...(fleet ? fleet.ships(view, shown, wind, time) : this.naval.ships(view, shown, wind, time)));

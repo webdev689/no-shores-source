@@ -35,6 +35,7 @@ const MODEL: SeaFightModel = {
     sail: 0.5,
     crew: 1,
     fire: false,
+    helm: 'Sail 100%',
     // Braced, its guns holding fire, and its burst recharging.
     abilities: [
       ability('port', 'port', 'Port broadside', { unable: true }),
@@ -85,7 +86,7 @@ test('nothing shows with no fight', () => {
   assert.equal(readoutOf(null).node(), null);
 });
 
-test("the ship's plate is the vitals' thin bars: Hull over Sails over Crew, each saying its percent to a reader", () => {
+test("the ship's plate is the vitals' thin bars, Hull over Sails over Crew, each saying its percent, and the helm's step", () => {
   const readout = readoutOf(MODEL);
   const plate = labelled(readout.node(), 'Your ship');
   assert.deepEqual(
@@ -94,6 +95,7 @@ test("the ship's plate is the vitals' thin bars: Hull over Sails over Crew, each
       ['Hull: 20%', VITAL_SIZES.base.health],
       ['Sails: 50%', VITAL_SIZES.base.stamina],
       ['Crew: 100%', VITAL_SIZES.base.stamina],
+      ['Helm: Sail 100%', undefined],
     ],
   );
   assert.deepEqual(plate?.float && [plate.float.x, plate.float.y], [28, 14], "at the vitals' corner");
@@ -102,11 +104,11 @@ test("the ship's plate is the vitals' thin bars: Hull over Sails over Crew, each
   assert.deepEqual([wide?.width, wide?.height], [333, VITAL_SIZES.wide.health], 'laid as the vitals are');
 });
 
-test("the plate keeps only its bars and the fire's chip: the burst, the brace and the guns stand on the ship's bar", () => {
+test("the plate keeps only its bars, the helm's step and the fire's chip: the burst, the brace and the guns stand on the ship's bar", () => {
   const plate = (model: SeaFightModel) => labelled(readoutOf(model).node(), 'Your ship');
-  assert.deepEqual(wordsIn(plate(MODEL)), [], 'braced and recharging, yet no words on the plate');
+  assert.deepEqual(wordsIn(plate(MODEL)), ['Sail 100%'], 'braced and recharging, yet only its step in words');
   assert.ok(MODEL.ship);
-  assert.deepEqual(wordsIn(plate({ ...MODEL, ship: { ...MODEL.ship, fire: true } })), ['On fire']);
+  assert.deepEqual(wordsIn(plate({ ...MODEL, ship: { ...MODEL.ship, fire: true } })), ['Sail 100%', 'On fire']);
   const shown = allOf(plate(MODEL));
   assert.equal(
     shown.some((node) => /Boost|Braced|Bow|Stern|broadside/.test(`${node.label ?? ''} ${node.text?.words ?? ''}`)),

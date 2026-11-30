@@ -13,7 +13,7 @@ use room::sea_weather::open_sea_at;
 use sailing::HullKind;
 use sailing::floats::{HELM_FLOATS, POSE_FLOATS, SHIP_FLOATS};
 use sailing::pose::{Pose, pose_of};
-use sailing::ship::{Helm, SAILS_SET, Ship};
+use sailing::ship::{FULL_SAIL, Helm, Ship};
 use sailing::waters::OpenSea;
 use std::cell::RefCell;
 
@@ -37,7 +37,7 @@ fn with_weather<T>(use_weather: impl FnOnce(&Swell, [f64; 2]) -> T) -> T {
 
 fn ship_of(numbers: &[f64]) -> Option<Ship> {
     let [x, y, heading, ahead, abeam, turn, sail_way, rung] = numbers[..] else { return None };
-    let rung = (rung == rung.trunc() && (-1.0..=f64::from(SAILS_SET)).contains(&rung)).then_some(rung as i8)?;
+    let rung = (rung == rung.trunc() && (-1.0..=f64::from(FULL_SAIL)).contains(&rung)).then_some(rung as i8)?;
     Some(Ship { x, y, heading, ahead, abeam, turn, sail_way, rung })
 }
 

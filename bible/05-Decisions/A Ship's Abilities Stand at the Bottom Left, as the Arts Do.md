@@ -29,4 +29,7 @@ status: in force
 | The plate | Keeps Hull, Sails, Crew and On fire; its boost ring, Braced chip and battery rose go to the bar, without the rose's red outline on the side a blow came from or its flash as a side comes ready (asked of the owner) | Each shown once; the bar has two broadsides, no side for a blow from the bow or stern |
 | A narrow view | The key strip moves up over the bar where it would come within 8 px of it | The bar has no weapons to stack over |
 
+Replaced in part by [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]:
+the plate also names the helm's step under its bars.
+
 Links: [[Naval Combat]], [[Interface]].

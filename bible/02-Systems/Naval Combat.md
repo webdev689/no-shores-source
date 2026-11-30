@@ -192,12 +192,15 @@ sea's soundscape ([[Ambience]]).
   or its rig where that sail is gone; a sail torn away; a mast fallen; colours struck; a ship going down; a piece of
   what floats laid, and gathered; and players gone aboard a ship.
 - **Chance** is one seeded stream (DFO's mulberry32), drawn in a fixed order, so a fight is the same on every machine.
-- **The pace** of every ship in a fight, a player's or a captain's, is 1.8 times its pace at sea, under sail and under
-  oars alike (`FIGHT_PACE`: half again, [[Ships Sail and Hit Half Again Harder in Sea Fights]], and a fifth on that,
-  [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]),
-  and it swings twice as fast and answers its helm twice as soon (`FIGHT_TURN`): the Sloop makes about 4.8 m/s with
-  the usual breeze on its quarter, swings at up to about 28 degrees a second under sail and 40 on its oars, and from
-  slow its rudder takes hold twice as fast. A captain reckons its own swing at a fight's (`swing_rate`).
+- **The pace** of every ship in a fight, a player's or a captain's, is 1.8 times its pace at sea on its oars
+  (`FIGHT_PACE`: half again, [[Ships Sail and Hit Half Again Harder in Sea Fights]], and a fifth on that,
+  [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]) and twice that under sail (`FIGHT_SAIL`,
+  [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
+  and it swings twice as fast and answers its helm twice as soon (`FIGHT_TURN`): with the usual breeze on its quarter
+  the Sloop makes about 9.6 m/s at full sail, 4.8 at half sail and 3.6 rowing; with it on its beam it swings at about
+  23 degrees a second at full sail, past the way its steerage is best at, 32 at half sail and 40 on its oars; and from
+  slow its rudder takes hold twice as fast. A captain reckons its own pace and swing at a fight's (`pace`,
+  `swing_rate`), and chooses half sail as it chooses any step, by the way it wants.
 - **The burst** (`boost.rs`, [[Ships Sail Faster, Turn Twice as Fast and Burst on Shift in Sea Fights]]): a tap of Shift
   drives a player's ship's sails and oars half again for 4 s; once the burst is over it recharges for 12 s, so it may
   burst again 16 s after the tap. A tap while it bursts or recharges does nothing, nor does one on a ship going down
@@ -261,9 +264,10 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
   3°), each at their whole want of skill and a Major's rank, scaled by both, and most often small (the mean of two
   draws). The volley flies wide by what they misjudge across the mark, as the ship swings under them, but never more
   than the 13° off its beam it ever fires within (`BEAR_DEG`), so the broadside stays square
-  ([[Ship Guns Keep Square Broadsides]]). Against a Sloop sailing on or weaving, a Minor's balls strike its hull 14 to
-  33 times in a hundred (0.3 to 1.2 hull hits a minute), a Major's about half (1.5 to 8), an Elite's to a Boss's 44 to
-  64 in a hundred (5 to 34 a minute) (`captain_gunnery`, six fights of 4 minutes a rank). Their misjudged elevation
+  ([[Ship Guns Keep Square Broadsides]]). Against a Sloop at half sail, sailing on or weaving, a Minor's balls strike
+  its hull 22 to 30 times in a hundred (2.3 to 4.5 hull hits a minute), a Major's 32 to 34 (3.4 to 5.9), an Elite's
+  and a Miniboss's 35 to 39 (6.6 to 13.9), a Boss's 38 to 46 (22 to 23 a minute) (`captain_gunnery`, six fights of 4
+  minutes a rank). Their misjudged elevation
   never passes what their carriage depresses or raises to. One run out too long unfired, or that loses its mark, is run
   in.
 - **When they break off.** A captain runs below their rank's share of their hull (a Major's 30%); a wary one runs from a
@@ -643,7 +647,7 @@ left to beat.
   turning it up to a degree a unit of jar, the jars at once added together.
 - **The readout** (drawn by `combat/seaReadout.ts` from `plus/seaFight.ts`'s words, fed by `ships/fightDisplay.ts`,
   shown by the HUD at sea and over the World Editor's view): the Sloop's plate at the top left (its hull, canvas and
-  crew, and whether it burns); its abilities at the bottom left, where the Arts stand on foot
+  crew, the helm's step, and whether it burns); its abilities at the bottom left, where the Arts stand on foot
   ([[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]), each in a ring over its key (each broadside's
   reload, the side laid glowing gold, the burst, the brace and the shot loaded); the card under the compass on the ship
   the look is on (the captain nearest where the Sloop's laid guns fall, else the nearest), and its volley's tally under

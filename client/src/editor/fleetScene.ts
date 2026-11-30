@@ -17,7 +17,7 @@ import type { FleetSloop } from './fleetPlay.ts';
 import { AimCamera } from './aimCamera.ts';
 import { aimOf, easedAimOf, type MarkDrawer, SHIP_RUNG } from './naval.ts';
 import type { Orbit } from './orbit.ts';
-import { SAILS_RUNG } from './sailing.ts';
+import { sailsAt } from './sailing.ts';
 
 /** Another player's Sloop is drawn this light: the same model as the player's own. */
 const OTHER_SHADE = 0.85;
@@ -161,8 +161,8 @@ export class FleetScene {
         this.rigs.set(vessel.id, rigged);
       }
       const place = placeOf(vessel, view, shown);
-      const set = vessel.ship[SHIP_RUNG] === SAILS_RUNG;
-      rigged.rig.step(wind.seconds, { offDeg: windOff(place.heading, wind.bearing), set }, now);
+      const sails = sailsAt(vessel.ship[SHIP_RUNG] ?? 0);
+      rigged.rig.step(wind.seconds, { offDeg: windOff(place.heading, wind.bearing), ...sails }, now);
       const look = vessel.captain
         ? { side: factionSide(vessel.faction) }
         : { side: 'player' as const, shade: OTHER_SHADE };
