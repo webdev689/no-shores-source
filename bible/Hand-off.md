@@ -377,16 +377,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   blank ride strips on R2; a hide and mane mask for coats.
 - **The Lattice's armour and weapons** (#299,
   [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]): designed, approved and drawn in
-  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`). Left:
+  checks (`tools/lattice/armoury.py`, `arsenal.py`, `firstperson.py`), and audited ([[Auditing Forge Work]]: the
+  page is linked in #299), its fixes made and the owner's answers recorded. Left:
   - The full render: every move of every Lattice layer (the suit's eight, the weapons' sixteen, a pair's left hand,
     the worn dagger) on both bodies, and every first-person kind, on the public forge mirror's runners by the owner's
-    word ("Nothing is private"), once every design is audited thoroughly ("No render yet"). The mirror holds
+    word ("Nothing is private"), once the owner says to start it after the audit. The mirror holds
     `tools/forge` alone: `tools/lattice` must join it, and a job must run `arsenal.py --held` and `armoury.py` with
     `--force` (the forge's cache does not see `tools/lattice`) and `firstperson.py --weapon <each>`. The strips come
     back to be laid in and staged (`R2_STAGE`), then uploaded by `forge-stage.yml`: a write to R2 that needs the owner's
     named yes.
-  - The worn weapons other than the dagger (sheathed staff, bows, blunts, shields and crossbow) go through the
-    patched builders, unchecked in a picture; the sheathed swords are the forge's generic ones.
+  - The sheathed swords and the great axe on the back are the forge's generic ones, not the Lattice's.
   - The page's crossbow is drawn from a strip per metal (`heldPictures.ts` `CROSSBOW_METALS`): what makes that strip
     from the first-person frames is untraced, so `lattice` joins that list only with the publish.
   - Merge needs the owner's yes; the Abyssal lines are read and kept.
