@@ -83,6 +83,18 @@ pub struct NamedDef {
     /// faction's and a Breach's its Breach's, whatever is written (`source`).
     #[serde(default, rename = "source")]
     pub written_source: Source,
+    /// How it is had when no Vestige, drop or ware gives it: an Atheric quest's, or the Hard Breach's Steward's.
+    #[serde(default)]
+    pub given: Option<Given>,
+}
+
+/// The one way a named piece is had that no Vestige, drop or Shape's ware ever gives, as the owner chose (Gear,
+/// "Atherics"): its Atheric quest's last step, or the Steward's fall at Hard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Given {
+    Quest,
+    Steward,
 }
 
 impl NamedDef {
@@ -258,15 +270,15 @@ impl Catalogue {
     }
 
     /// The named items of this rarity and slot that a Vestige's Atheric or ship's module, or Shape's ware, is drawn
-    /// among: Breach items come from Breaches alone, a faction's from its counter alone, and an Atheric bounty's from
-    /// its bounty alone (`atheric_bounty.rs`).
+    /// among: Breach items come from Breaches alone, a faction's from its counter alone, and one given its own way
+    /// (an Atheric quest's, the Steward's) from that way alone.
     pub fn vestige_pool(&self, rarity: Rarity, slot: Slot) -> impl Iterator<Item = &NamedDef> {
         self.items.iter().filter(move |found| {
             found.rarity == rarity
                 && !found.breach
                 && found.faction.is_none()
+                && found.given.is_none()
                 && found.kind.fits(slot)
-                && !crate::atheric_bounty::is_bounty_item(&found.id)
         })
     }
 
@@ -345,11 +357,16 @@ impl Catalogue {
             }
         }
         problems.extend(crate::atheric_bounty::problems());
+        // An Atheric drop where its place has none of its slot comes as a Legendary (`vestige::make`), so only the
+        // Legendaries must stand for every slot.
         for slot in Slot::VESTIGE.into_iter().chain(Slot::SHIP) {
-            for rarity in [Rarity::Legendary, Rarity::Atheric] {
-                if self.vestige_pool(rarity, slot).next().is_none() {
-                    problems.push(format!("no {rarity:?} item found for {slot:?}"));
-                }
+            if self.vestige_pool(Rarity::Legendary, slot).next().is_none() {
+                problems.push(format!("no Legendary item found for {slot:?}"));
+            }
+        }
+        for found in self.items.iter().filter(|found| found.given.is_some()) {
+            if found.rarity != Rarity::Atheric {
+                problems.push(format!("{}: only an Atheric is given its own way", found.id));
             }
         }
         problems

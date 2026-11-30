@@ -132,17 +132,22 @@ pub fn opens_to(colour: Rarity, level: u8, dice: &Dice) -> Rarity {
     Rarity::ALL[dice.weighted(Purpose::Opens, 0, &gated(OPENS[colour as usize], level))]
 }
 
-/// The item a Vestige of this slot and level from `source` makes at this rarity, numbered `id`: an Atheric (or a
-/// ship's Legendary module) is a named one of its slot, chosen evenly among its source's, else among every source's
-/// while its own has none, at level 20, keeping its own source; anything else an item of a kind the slot takes, its
-/// look and traits rolled, from `source`. A weapon may roll an element.
+/// The item a Vestige of this slot and level from `source` makes at this rarity, numbered `id`: an Atheric is a named
+/// one of its slot from `source` alone, chosen evenly, and where `source` has none of the slot a Legendary is made in
+/// its place, as the owner chose (Gear, "Atherics"); a ship's Legendary module is a named one of its slot, its
+/// source's, else any source's; either at level 20, keeping its own source. Anything else is an item of a kind the
+/// slot takes, its look and traits rolled, from `source`. A weapon may roll an element.
 #[must_use]
 pub fn make(id: u32, rarity: Rarity, slot: Slot, level: u8, source: Source, dice: &Dice) -> Option<Item> {
     let named = rarity == Rarity::Atheric || (rarity == Rarity::Legendary && Slot::SHIP.contains(&slot));
     let mut item = if named {
         let every: Vec<&NamedDef> = catalogue().vestige_pool(rarity, slot).collect();
         let own: Vec<&NamedDef> = every.iter().copied().filter(|named| named.source() == source).collect();
-        let pool = if own.is_empty() { every } else { own };
+        let pool = match (own.is_empty(), rarity) {
+            (true, Rarity::Atheric) => return make(id, Rarity::Legendary, slot, level, source, dice),
+            (true, _) => every,
+            (false, _) => own,
+        };
         named_item(id, pool.get(dice.pick(Purpose::Which, 0, pool.len()))?, slot)
     } else {
         let kinds: Vec<Kind> = slot.kinds().collect();

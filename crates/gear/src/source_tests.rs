@@ -70,15 +70,16 @@ fn every_named_piece_wears_a_look_of_its_own_source() {
     for named in &catalogue().items {
         let entry = looked["items"].as_array().expect("items").iter().find(|each| each["id"] == named.id.as_str());
         let Some(look) = entry.and_then(|each| each["look"].as_str()) else { continue };
-        // A gun's look is its finish, plain or gilded, which no source owns.
-        if matches!(look, "plain" | "gilded") || named.faction.is_some() {
+        // A gun's look is its finish, plain or gilded, which no source owns; an Atheric given its own way (a quest's,
+        // the Steward's) drops from no place, so its look is its own.
+        if matches!(look, "plain" | "gilded") || named.faction.is_some() || named.given.is_some() {
             continue;
         }
         let own = home(named.source(), named.kind.armour());
         assert!(own.iter().any(|each| each == look), "{} wears {look}, not of {:?}", named.id, named.source());
         checked += 1;
     }
-    assert!(checked >= 30, "only {checked} named pieces were checked: is each entry's look still under \"look\"?");
+    assert!(checked >= 25, "only {checked} named pieces were checked: is each entry's look still under \"look\"?");
 }
 
 #[test]
@@ -89,10 +90,65 @@ fn an_atheric_vestige_opens_to_its_own_sources_named_piece_where_it_has_one() {
     for seed in 0..40 {
         assert_eq!(from(Source::Elite, seed).as_deref(), Some("wreckhide"));
     }
-    // The world has no Atheric torso of its own, so its Vestige opens to another source's, which keeps its own.
-    let opened: Vec<Item> =
-        (0..40).filter_map(|seed| make(1, Rarity::Atheric, Slot::Torso, 20, Source::World, &dice(seed))).collect();
-    assert!(opened.iter().all(|item| item.named.is_some() && item.source != Source::World));
+}
+
+#[test]
+fn an_atheric_vestige_where_its_place_has_none_of_its_slot_opens_to_a_legendary_of_that_place() {
+    // The world has no Atheric torso, and no place keeps an Atheric for the legs, Driftwalkers being a quest's.
+    for (slot, source) in [(Slot::Torso, Source::World), (Slot::Legs, Source::Abyss), (Slot::Ranged, Source::Elite)] {
+        for seed in 0..40 {
+            let item = make(1, Rarity::Atheric, slot, 20, source, &dice(seed)).expect("a piece");
+            assert_eq!((item.rarity, item.named.is_none(), item.source), (Rarity::Legendary, true, source), "{slot:?}");
+        }
+    }
+}
+
+#[test]
+fn every_atheric_comes_from_its_own_home_alone() {
+    let homes = [
+        ("the_last_bell", Source::Elite),
+        ("wreckhide", Source::Elite),
+        ("the_drowned_oath", Source::Abyss),
+        ("the_ninth_wave", Source::Abyss),
+        ("crown_of_the_drowned", Source::Abyss),
+        ("tidecallers_grips", Source::Abyss),
+        ("brass_chorus", Source::World),
+        ("krakens_roar", Source::World),
+        ("leviathans_rib", Source::World),
+        ("stormcallers_sheet", Source::World),
+        ("the_spiders_web", Source::World),
+    ];
+    for (id, home) in homes {
+        let named = catalogue().named(id).expect(id);
+        let slot = named.kind.slot();
+        for source in Source::ALL {
+            let opened = (0..60).filter_map(|seed| make(1, Rarity::Atheric, slot, 20, source, &dice(seed)));
+            let found = opened.filter(|item| item.named.as_deref() == Some(id)).count();
+            assert_eq!(found > 0, source == home, "{id} from {source:?}");
+        }
+    }
+}
+
+#[test]
+fn no_vestige_or_ware_gives_an_atheric_its_quest_or_the_steward_gives() {
+    let given: Vec<&str> =
+        catalogue().items.iter().filter(|named| named.given.is_some()).map(|named| named.id.as_str()).collect();
+    for id in ["lanternfall", "the_reefwall", "saltfang", "deepwatch", "gullwing", "widows_walk", "driftwalkers"] {
+        assert!(given.contains(&id), "{id} is a quest's");
+    }
+    for slot in Slot::VESTIGE.into_iter().chain(Slot::SHIP) {
+        for source in Source::ALL {
+            for seed in 0..30 {
+                let item = make(1, Rarity::Atheric, slot, 20, source, &dice(seed)).expect("a piece");
+                assert!(!item.named.as_deref().is_some_and(|id| given.contains(&id)), "{slot:?} from {source:?}");
+            }
+        }
+    }
+    for week in 0..400 {
+        for ware in crate::shape::wares(week) {
+            assert!(!ware.named.as_deref().is_some_and(|id| given.contains(&id)), "Shape sold {:?}", ware.named);
+        }
+    }
 }
 
 #[test]
