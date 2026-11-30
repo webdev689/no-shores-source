@@ -24,6 +24,10 @@ export const SCAPE_BED_SHARE = 0.2;
 export const SCAPE_CALL_SHARE = 0.25;
 /** How far the world's own ambience is drawn back while a reel plays. */
 export const WORLD_UNDER_REEL = 0.15;
+/** Every bed's top, and a call of noise's: its noise (water, a fire's roar, wind, a room's air, sand, a gust, a crash)
+ *  cut above this, hertz, gently, so its body stays and its hiss is gone; the owner heard the hiss over the whole film.
+ *  Other calls (a bell, a gull, ice, the crystal) keep their whole range. */
+export const BED_TOP_HZ = 3500;
 /** A recording levelled as a bed, to this loudness over its whole, and as a call, to this over its loudest 0.4 s with
  *  its peak held under 0.5 (`like` in soundSamples.ts). */
 export const BED_LOUD = 0.1;
@@ -317,7 +321,7 @@ export class ReelSound {
       if (voice.kind === 'bed') {
         const level = engine.audio.createGain();
         level.gain.value = 0;
-        level.connect(pannerAt(engine.audio, voice.pan)).connect(gain);
+        level.connect(cutTop(engine.audio)).connect(pannerAt(engine.audio, voice.pan)).connect(gain);
         beds.push({ voice, gain: level, play: null });
       } else if (plate) {
         const span = plate.close - plate.open;
@@ -373,7 +377,9 @@ export class ReelSound {
     const { audio } = engine;
     const gain = audio.createGain();
     gain.gain.value = call.voice.gain * SCAPE_CALL_SHARE * shapeAt(call.voice.shape ?? 'held', plan, nth, this.time);
-    gain.connect(pannerAt(audio, between(this.random, call.voice.pan))).connect(sound.gain);
+    (call.voice.noise ? gain.connect(cutTop(audio)) : gain)
+      .connect(pannerAt(audio, between(this.random, call.voice.pan)))
+      .connect(sound.gain);
     const source = this.callSource(audio, gain, call.voice.sound, now);
     if (source) source.addEventListener('ended', () => gain.disconnect());
     else gain.disconnect();
@@ -430,6 +436,13 @@ function heard(param: AudioParam, level: number, now: number): void {
   param.cancelScheduledValues(now);
   param.setTargetAtTime(0, now + STILL_S, EASE_S * 2);
   param.setTargetAtTime(level, now, EASE_S);
+}
+
+/** A gentle lowpass at BED_TOP_HZ, cutting a noise's hiss. */
+function cutTop(audio: BaseAudioContext): BiquadFilterNode {
+  const top = audio.createBiquadFilter();
+  [top.type, top.frequency.value, top.Q.value] = ['lowpass', BED_TOP_HZ, 0.5];
+  return top;
 }
 
 /** A stereo panner standing at `pan`, -1 left to 1 right. */

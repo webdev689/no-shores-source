@@ -28,6 +28,8 @@ export interface ScapeCall {
   readonly every?: readonly [number, number];
   readonly at?: readonly number[];
   readonly shape?: ScapeShape;
+  /** A gust, a crash or falling stone: noise, its hiss cut as a bed's is. */
+  readonly noise?: boolean;
 }
 
 export type ScapeVoice = ScapeBed | ScapeCall;
@@ -52,6 +54,8 @@ const calls = (
   when: { every: readonly [number, number] } | { at: readonly number[] },
   shape?: ScapeShape,
 ): ScapeCall => ({ kind: 'call', sound, gain, pan, ...when, ...(shape && { shape }) });
+/** Calls of noise (a gust of sand, timbers crashing, rubble or dust falling), their hiss cut as a bed's is. */
+const noise = (...args: Parameters<typeof calls>): ScapeCall => ({ ...calls(...args), noise: true });
 
 /** Each picture's sounds. */
 export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
@@ -81,8 +85,8 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
     bed(cue('story.fire'), 1, 0.1),
     hiss(cue('amb.sea.swell'), 0.6, -0.45),
     hiss(cue('amb.sea.wind'), 0.4, 0),
-    calls(cue('sea.ship.break'), 0.8, [-0.6, 0.7], { every: [4.5, 8] }),
-    calls(cue('amb.dungeon.rubble'), 0.7, [-0.5, 0.6], { every: [5, 9] }),
+    noise(cue('sea.ship.break'), 0.8, [-0.6, 0.7], { every: [4.5, 8] }),
+    noise(cue('amb.dungeon.rubble'), 0.7, [-0.5, 0.6], { every: [5, 9] }),
     calls(cue('amb.breach.bell.far'), 0.6, [0.6, 0.85], { every: [5, 9] }),
   ],
   // The changed ruin: a cold wind down the street, falling to a hush; under it a low hum grows, and the crystal rings
@@ -117,14 +121,14 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
     hiss(cue('amb.breach.chapel'), 0.8, 0),
     hiss(cue('amb.sea.wind'), 0.4, -0.5),
     calls(cue('amb.breach.creak'), 0.35, [0.4, 0.85], { every: [7, 12] }),
-    calls(cue('amb.dungeon.dust'), 0.3, [-0.6, -0.2], { every: [8, 12] }),
+    noise(cue('amb.dungeon.dust'), 0.3, [-0.6, -0.2], { every: [8, 12] }),
   ],
   // The two ports side by side: the desert's wind on the left, ice and a cold sea on the right.
   ports: [
     hiss(cue('amb.desert.sand'), 0.6, -0.6),
     hiss(cue('amb.tundra.snow'), 0.5, 0.6),
     hiss(cue('amb.sea.swell'), 0.5, 0.55),
-    calls(cue('amb.sand.gust'), 0.6, [-0.9, -0.3], { every: [5, 9] }),
+    noise(cue('amb.sand.gust'), 0.6, [-0.9, -0.3], { every: [5, 9] }),
     calls(cue('amb.ice.crack'), 0.6, [0.45, 0.9], { every: [5, 9] }),
     calls(cue('amb.ice.ping'), 0.5, [0.35, 0.9], { every: [7, 11] }),
   ],
@@ -134,7 +138,7 @@ export const REEL_SCAPES: Readonly<Record<string, readonly ScapeVoice[]>> = {
     hiss(cue('amb.dungeon.mine'), 0.7, 0.3),
     bed(cue('breach.spire.fill'), 0.45, -0.1, 'grows'),
     calls(cue('amb.breach.drip'), 0.5, [0.3, 0.8], { every: [3, 6] }),
-    calls(cue('amb.dungeon.dust'), 0.45, [-0.6, 0.6], { every: [5, 8] }),
+    noise(cue('amb.dungeon.dust'), 0.45, [-0.6, 0.6], { every: [5, 8] }),
   ],
   // Overlook from the water at night: the sea, the beacon's fire high and far, a ship's bell coming in.
   overlook: [

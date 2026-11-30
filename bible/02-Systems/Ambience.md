@@ -101,10 +101,13 @@ its every sound a Freesound recording the owner picked
   crackle, turned up with the bed) stands no louder than a call:
   a bed of steady noise (wind, a room's air, a town's murmur, the swell, blown sand) set 10 dB further down
   (`HISS`), the owner having heard it as a constant hiss over the music: each plate's beds sum to -33 dBFS at most at
-  the full world volume, a plate of steady noise alone some -45. Each plate's sounds come in at equal power as it
-  bleeds in and go as it bleeds away, the first rising out of the black before its plate does, the last falling with the
-  music into the black; they fall 8 dB under each of the teller's lines. While a reel plays the world's own ambience is
-  drawn back to 0.15, and comes back as the view does.
+  the full world volume, a plate of steady noise alone some -45. Every bed, and every call of noise (a gust of sand,
+  timbers crashing, rubble or dust falling), is cut above 3.5 kHz by a gentle lowpass (`BED_TOP_HZ`), so its body
+  stays and its hiss is gone; the other calls (a bell, a gull, ice, the crystal) keep their whole range. Measured as the
+  player hears it, the sounds above 6 kHz fell 15 to 40 dB with it, and none of what is left there is noise-like. Each
+  plate's sounds come in at equal power as it bleeds in and go as it bleeds away, the first rising out of the black
+  before its plate does, the last falling with the music into the black; they fall 8 dB under each of the teller's
+  lines. While a reel plays the world's own ambience is drawn back to 0.15, and comes back as the view does.
 - **Beds.** A recording played over and over, 14 to 30 s at a time from a point drawn anew, each play fading into
   the next over 4 s at equal power, so a short one (the rain's patter, Saltmere's gutters) is never heard coming round
   from the same start; one shorter than 8 s loops on itself instead, so no copies of it overlap. A bed is wide

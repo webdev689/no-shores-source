@@ -18,7 +18,7 @@ import {
 } from './reelPlayer.ts';
 import { REEL_SCAPES } from './reelScapes.ts';
 import { drawnAtOnce } from './reelsForTests.ts';
-import { ReelSound, SCAPE_LIMIT_DB, WORLD_UNDER_REEL } from './reelSound.ts';
+import { BED_TOP_HZ, ReelSound, SCAPE_LIMIT_DB, WORLD_UNDER_REEL } from './reelSound.ts';
 import { MUSIC_UNDER_LINE, musicLevelAt, sectionLiftAt, soundPlan } from './reelSoundPlan.ts';
 
 /** A stand-in audio context that makes any node asked of it, each remembering what was set on it and every value
@@ -45,7 +45,7 @@ function fakeAudio(label: string) {
   const PARAMS = ['gain', 'frequency', 'detune', 'Q', 'pan', 'offset', 'playbackRate', 'threshold', 'knee', 'ratio'];
   const make = (kind: string) => {
     const node: Record<string, unknown> = {
-      connect: (next: unknown) => next,
+      connect: (next: unknown) => ((node.next = next), next),
       disconnect: () => undefined,
       start: () => undefined,
       stop: () => undefined,
@@ -202,6 +202,34 @@ test('the plates’ sounds play under a ceiling, so a recording’s pop is held 
   assert.equal(world.nodes.filter((each) => each.kind === 'press').length, 0, 'and no compressor raising the scene');
 });
 
+test("each plate's steady beds and its calls of noise are cut above BED_TOP_HZ, so their hiss is gone", () => {
+  const { player, world, run } = staged();
+  void player.playReel('expanse');
+  run(() => player.stage === 'reel');
+  const firstBeds = (REEL_SCAPES.expanse ?? []).filter((voice) => voice.kind === 'bed').length;
+  const cuts = () => world.nodes.filter((each) => each.kind === 'filter');
+  assert.ok(firstBeds > 0 && cuts().length === firstBeds, `a cut a bed of the first plate: ${cuts().length}`);
+  const tops = cuts();
+  for (const { node } of tops) {
+    assert.equal(node.type, 'lowpass');
+    assert.equal((node.frequency as { value: number }).value, BED_TOP_HZ);
+    const into = world.nodes.filter((each) => each.node.next === node);
+    assert.ok(into.length === 1 && into[0]?.kind === 'gain', "a bed's level goes through it");
+    assert.equal(world.nodes.find((each) => each.node === node.next)?.kind, 'panner', 'on to where it stands');
+  }
+  // On through the burning port, where timbers crash and rubble falls as calls of noise.
+  const alone = soundAlone();
+  alone.sound.begin(alone.plan, 0.1);
+  alone.sound.start();
+  alone.frames(33);
+  const builtBeds = alone.plan.plates
+    .filter((plate) => plate.open < 33)
+    .flatMap((plate) => REEL_SCAPES[plate.picture] ?? [])
+    .filter((voice) => voice.kind === 'bed').length;
+  const fireCuts = alone.world.nodes.filter((each) => each.kind === 'filter').length;
+  assert.ok(fireCuts > builtBeds, `the fire's crashes cut too: ${fireCuts} cuts for ${builtBeds} beds`);
+});
+
 test('a skip ends the score and the sounds with a short fall, never a cut', async () => {
   const { player, world, music, run, now } = staged();
   const played = player.playReel('expanse');
@@ -245,7 +273,7 @@ function soundAlone() {
   const frames = (seconds: number) => {
     for (let time = 0; time < seconds; time += 1 / 20) sound.frame(1 / 20);
   };
-  return { sound, plan: soundPlan(reel, timed, scene), ducks, fetched, released, frames };
+  return { sound, plan: soundPlan(reel, timed, scene), ducks, fetched, released, frames, world };
 }
 
 test('a skip in the black, before the plates show, still falls silent and lets everything go', () => {

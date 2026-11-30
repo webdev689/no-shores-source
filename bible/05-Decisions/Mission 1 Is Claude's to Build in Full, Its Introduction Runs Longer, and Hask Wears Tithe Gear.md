@@ -81,6 +81,15 @@ chose:
 
 > "The choir"
 
+Watching it, the owner asked:
+
+> "Whats the loud hiss sound"
+
+Told it was the pictures' own sounds (the harbour's water, the fire's roar, the wind, a room's air and blowing sand),
+the owner wrote:
+
+> "Fix the hiss sound"
+
 ## What it settles
 
 - **Mission 1 and its introduction are Claude's to build**, extremely detailed and immersive, with amazing
@@ -99,5 +108,6 @@ chose:
 - **The constant hiss under its pictures is pulled well down**, under the music.
 - **The introduction's music is drastically improved**, to the fidelity of the game's other music.
 - **No horn or violin repeats a tune through it: the choir carries the music through the pictures.**
+- **The hiss in the pictures' sounds is taken out.**
 - **Bailiff Hask wears the Grey Tithe gear already drawn**, so his figure needs no new render.
 - **The build goes out on one branch**, in one pull request.
