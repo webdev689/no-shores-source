@@ -14,10 +14,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
-- #297 Characters and ships rank up with a notice of their own, over a thin gold XP bar
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #298 Hand-off: #295 merged and deployed; a format check waits on the owner
-- #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
 - #306 A player's feedback, acted on: reach, quest points, bounds, the first lessons, sea speed, fires, guns, looks
 
 ## Built
@@ -171,23 +168,30 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **A player's feedback (#306)**, on the owner's "Make the best and most detailed decisions"
   ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested
-  offline only, the gilt guns and the helm's look window pictured headless. Not seen on a real GPU, played by hand or
-  in a deployed room: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on
-  foot, the wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn
-  flames, a ship's guns by day, the beasts' shades and the new hair colours in the storm. Left:
-  - Candles, braziers in pairs, the outposts' fire pits and braziers and the stalls' candles keep their glowing shapes:
-    a module's glows are gathered into 3 m lights, so their flames want marking apart in their modules, a modules bake
-    that publishes to R2 (the owner's yes).
-  - The reach line ends 0.3 m short of a thing, so one within that of a thinner wall is still reached; a knee-high
-    block between refuses. The page judges a quest point, a node and lore at the ground's height: one on a block's top
-    could hide its prompt though the room takes it (unchecked whether any stands so). `foot.ts` and `footEntries.ts`
+  offline only, audited by seven independent reviewers and each finding fixed or recorded; the gilt guns and the helm's
+  look window pictured headless. Not seen on a real GPU, played by hand or in a deployed room: a pickup refused
+  through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the wreck's notices, the shot
+  step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a Frigate's dark lower ports beside
+  gilt guns, the beasts' shades and the new hair colours in the storm. Left:
+  - Candles, braziers in pairs, the outposts' fire pits and braziers, the stalls' candles and the keeper's statue at an
+    outpost keep their glowing shapes: their flames want marking apart in their modules, a modules bake that publishes
+    to R2 (the owner's yes). A flame modelled in Blender and baked to 2D, as the player put it, is a render on the
+    owner's computer.
+  - Reach: the line ends 0.3 m short of a thing, so one within that of a thinner wall is still reached; a knee-high
+    block between refuses. The page judges a quest point at the ground's height and the room at its navmesh height:
+    one on a block's top could hide its prompt (unchecked whether any stands so). Found and left as it was: an
+    outpost's Take, Deliver and Deposit ask no place of the player at all (`outpost.rs`).
+  - Bounds: a claim's edge across open ground is still out of bounds, as near as 14 m to a way; dry ground within some
+    20 m of the sea stays outside; ground reached only by stepping down a drop stays outside; whether rock between two
+    floors under about two cells apart beside a rampart run is closed in is unchecked. A layout's walked ground takes
+    a field of some 1.9 million samples (about 30 MB) in the land's worker for the Saltgrass Downs, built again on each
+    editor stroke; unmeasured.
+  - A quest step's first ticks bake its place's ground: 160 to 570 ms natively on the first landmass's puzzles
+    (Moorhold's the longest), as before this change; the walked placement's share is within that run's noise.
+  - Looks: a page of the build before rejects a kept look holding a made hair colour and draws the first look until it
+    reloads; the palette's snap of the made colours is untested (the palette is on R2). `foot.ts` and `footEntries.ts`
     import each other, used only inside functions.
-  - A Felid's or an Anole's look kept before draws in the tone it held; a page of the build before draws a made hair
-    colour in the forge's own colours until it reloads.
-  - The sections now hold the open ground walked to from their trails (in the Saltgrass Downs some 974,000 m² where
-    780,000 stood): more of each zone's boxes and plantings stand in its room and page (the Tithe Barns' gatehouse roof
-    among them), its cost to open a room and draw unmeasured. Where a claim crosses open ground, its edge is still out
-    of bounds there.
+  - The page's run headings and the bake's agree to a few units in the last place (one through degrees).
   - Waiting on the player: where the invisible collision and the textures they meant are.
 - **Emblems, the Compendium and titles (#300, merged and deployed)**, tested offline only, pictured headless, audited by
   four independent reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],

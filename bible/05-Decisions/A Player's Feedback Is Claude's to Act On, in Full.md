@@ -21,5 +21,5 @@ found in the code for each, and asked the calls, the owner answered:
 
 - Claude decides each item and builds it; every call is in [[A Player's Feedback as Claude Acts On It]], each the
   owner's to change.
-- What needs the player's own places (the invisible collision and the textures they meant) waits on them naming
-  where.
+
+Links: [[A Player's Feedback as Claude Acts On It]], [[Decisions]].

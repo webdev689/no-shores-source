@@ -29,7 +29,9 @@ top beside a rampart or a ledge outside it.
   body judges it as the [[Server]] does.
 - **A section** is a ring of points on the land in metres, x east and y south, its last point not repeating its
   first, and its spawns. A body stands inside it by the even-odd rule; a point on the ring is inside. A ring of
-  fewer than three points holds nothing.
+  fewer than three points holds nothing. The check passes over an edge wholly north or south of the point at once, so
+  a section's thousands of corners cost little more than its few edges across the point's row
+  ([[A Player's Feedback as Claude Acts On It]]).
 - **One tick at a time**, 60 a second, the tick [[Movement]] steps bodies by. A body's standing moves on with where
   it stands:
 

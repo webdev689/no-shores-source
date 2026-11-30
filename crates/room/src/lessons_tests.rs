@@ -1,5 +1,5 @@
 //! The Tack's riding lesson in a room: each act is ticked from what the room stepped, whatever pressed it; a step done
-//! early stays done; and an arrival counts only in the saddle, at the counter its goal names.
+//! early stays done; and an arrival counts ridden or walked up, at the counter its goal names.
 
 use crate::asks::{Counter, CounterKind};
 use crate::players::Input;

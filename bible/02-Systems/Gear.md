@@ -600,12 +600,12 @@ DFO's spoils ([[Pick - Loot Drops]]).
 
 ## What a player reaches
 
-Everything a player takes, opens, searches, gathers, reads or uses lying or standing in the world asks the same reach
-of the room (`combat::sight::reaches`), beside how near across each thing asks: a drop walked over, a patrol's or a
-dungeon's chest or container, a public event's chest, a Fissure's shard, a resource node, a chapter of the lore, a
-wreck, a quest's puzzle point, the Breach's Lodestone and its hidden chests, and a passage's dead lamps, reliquary and
-lamp. A keeper's counter, the bounty board and a dungeon's door are not among them: a keeper is reached across their
-counter, and the marks over them are seen through walls.
+The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a player takes, opens, searches, gathers,
+reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
+across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a public event's chest, a
+Fissure's shard, a resource node, a chapter of the lore, a wreck, a quest's puzzle point, the Breach's Lodestone and its
+hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
+are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
 
 - **On its level.** The thing's foot lies within 2 m of the player's feet, up or down, so nothing is taken from a
   storey above or below.

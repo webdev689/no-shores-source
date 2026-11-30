@@ -146,8 +146,8 @@ link's start and end stand in it, one after the other. There is no path when an 
 them. The bake numbers the islands of polys a walk or a link joins, so a goal on another island has no path without a
 search. A path's length, as a foe weighs a walk, counts each link at its cost rather than its leg across. A walk's
 length (`walk_length`) is the same search taking no link at all, only the polys' own steps: no climb, vault, mantle or
-drop, so ground up a bank, on a roof or atop a wall has none; a quest's search point stands only where it has one
-([[Quests]]). The search
+drop, so ground up a bank, on a roof or atop a wall has none; a quest's search point stands where it has one first,
+the nearer fallbacks only where none does ([[Quests]]). The search
 keeps its buffers from one path to the next, so a path costs the polys it visits, not the whole mesh.
 
 **Obstacles** are circles that can be laid over the mesh, such as a big foe's body; no room lays any yet, so they are

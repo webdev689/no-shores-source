@@ -222,11 +222,12 @@ on Cloudflare.
   the Tailor's, a horse or barding at the Tack's, a faction's asks and its Art's at that faction's counter, and Shape's
   at his place of the week while he is there ([[Factions]], [[Gear]]); the Test Ground's course serves them all within
   4 m of its stall. A resource node is gathered by a player alive and on foot within
-  2.5 m of it who holds E two seconds: the gather ask begins it, and the room gathers it two seconds on unless they
-  were hurt (from their health the tick before), fell, mounted or filled its resource; or they let go (the stop-gather
-  ask) or stirred 0.3 m before its last quarter second, which the room, counting from its answer while the page counts
-  from the press, gathers all the same. A stop-gather ask is heard at once, past the queue, and lets go of every gather
-  asked before it. Starting and keeping a gather share one check (`gather_refused`). It is then
+  2.5 m of it, reaching it ([[Gear]], "What a player reaches"), who holds E two seconds: the gather ask begins it, and
+  the room gathers it two seconds on unless they were hurt (from their health the tick before), fell, mounted or filled
+  its resource; or they let go (the stop-gather ask) or stirred 0.3 m before its last quarter second, which the room,
+  counting from its answer while the page counts from the press, gathers all the same. A stop-gather ask is heard at
+  once, past the queue, and lets go of every gather asked before it. Starting and keeping a gather share one check
+  (`gather_refused`), and each asks the reach too, the keeping its line alone each tick. It is then
   spent for them until it returns; a kept character's is spent for its account, however often its player
   rejoins. One whose resource the player holds the most of is left standing, and a body dead past the edge gathers
   nothing. A chest or a container to search (`finds.rs`, below) is opened the same way by the open-find ask (81, its

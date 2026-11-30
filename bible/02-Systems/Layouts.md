@@ -307,10 +307,11 @@ from the sea, fresh water and the claim's edge), then:
    continent 1's patrol to four or more (`crates/room/tests/chests_planned.rs`).
 10. **The section** is the land the carving left as floor, a few metres onto its cliffs' feet, no cell of it touching
     the sea, and the bridges over water a cell wider either side, in the claim, as one piece with its holes filled,
-    traced into a ring: the layout's bounds are its cliffs and walls. It holds the open ground beside its trails too:
-    the land is walked from the floor on a grid of 2 m, over its heights as carved, onto ground no steeper than a body
-    walks up (movement's slope, read half a metre either side) and up no steeper rise, never onto the rock the carving
-    raises more than a step (the massif, reached only up its faces) nor the rock's top beside a rampart or a ledge,
+    traced into a ring: the layout's bounds are its cliffs and walls. It holds the open ground beside its trails too
+    ([[A Player's Feedback as Claude Acts On It]]): the land is walked from the floor on a grid of 2 m, over its heights
+    as carved, onto ground no steeper than a body walks up (movement's slope, read half a metre either side) and by no
+    steeper rise or fall, never onto the rock the carving raises more than a step (the massif, reached only up its
+    faces) nor the rock's top beside a rampart or a ledge,
     and every cell holding ground so walked to is taken, with each cell beside it, and the middle of each cell taken for
     it is held as a walked point is, so the edge comes where walking ground ends: at a cliff's foot or its first step,
     or at the claim's edge (`walked_ground::walked_cells`; `crates/bake/tests/bounds_walked.rs` walks the first

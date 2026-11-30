@@ -97,13 +97,15 @@ and sets it within 6 m of the middle. A shard lies 30 seconds; a carrier who fal
 last stood. It needs 16 shards and 6 more for each player seen at it at once beyond the first, 40 at most; once sealed,
 more players coming never raise it. Its four crystal spires (the module's parts) are boxes a body runs into while it
 stands open; its mouth is open ground. Sealed, it closes: every foe of it still standing shatters, sharing no kill, and
-it is won. - **Heroic.** At 40% of the seal a crystal growth (an Idol's Elite health, named "Crystal Growth") rises at
-its spot for 45 seconds, rising over its first 2.4 and sinking over its last 3, as the page draws it, then is gone. A
-body walks through it: a box round it would stop every blow and shot at it. Broken in time, the event turns heroic: half
-of the shards still needed are added, every wave after holds an Elite (a Bulwark or a Ravager by turns), and the seal
-complete brings out the Warden (a Bulwark Miniboss, "The Warden of the Fissure"), posted where it climbs out 4 m from
-the middle under a crown of its own, clear of the spires that stand until it falls, who must fall to win; then the rest
-shatter. - **Bonus:** sealed with at least half of the 8 minutes left; a Warden falling later keeps it.
+it is won.
+- **Heroic.** At 40% of the seal a crystal growth (an Idol's Elite health, named "Crystal Growth") rises at its spot
+  for 45 seconds, rising over its first 2.4 and sinking over its last 3, as the page draws it, then is gone. A body
+  walks through it: a box round it would stop every blow and shot at it. Broken in time, the event turns heroic: half of
+  the shards still needed are added, every wave after holds an Elite (a Bulwark or a Ravager by turns), and the seal
+  complete brings out the Warden (a Bulwark Miniboss, "The Warden of the Fissure"), posted where it climbs out 4 m from
+  the middle under a crown of its own, clear of the spires that stand until it falls, who must fall to win; then the
+  rest shatter.
+- **Bonus:** sealed with at least half of the 8 minutes left; a Warden falling later keeps it.
 
 **The raid.** Its banners are planted and its first wave is brought by a Grey Tithe airship, set down 14 m beyond its
 approach, away from the hamlet ([[Enemies]], "Arrivals"), and marches in: two Collectors, two Runners and a

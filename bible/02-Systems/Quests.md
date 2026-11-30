@@ -452,15 +452,15 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   sent it. Waves stand 25 to 30 m out. A puzzle's point stands at its bearing and distance from its place's middle: at
   an area, its bearing from north; at a run (a keep, a mine, ...), whose middle is its mouth at the foot of the rock,
   its bearing from the way straight in (0 straight in, the bake's `headings` in the node's file, which a page playing
-  alone writes as its layout reads them, `headingsOf`), so its points stand in the run, not in the rock. It stands only
-  on ground the player walks to from the middle's ground by a walk alone (no climb, vault, mantle or drop: `walk_length`
-  in [[Navmesh]]), inside the node's section, and within 3 m of the middle's ground's height, so never on a roof, a
-  wall's top or up a bank. A point that cannot stand where it is meant moves to the nearest ground that can, out to its
-  place's reach; failing that, onto the nearest ground any path reaches from the middle, as far out as the point stands
-  (6 m at least), or, where the middle is off the mesh, onto the mesh within 6 m
-  ([[What a Body Meets Keeps to What Is Drawn]]). A failed defence waits 10 s, then 20, then 40 (its foes after the
-  first failure in a task drop nothing, and so do those of a wave or an escort's ambush (its one wave) the character
-  stood before in the task, kept with their road, so a rejoin or a return pays no wave twice:
+  alone writes as its layout reads them, `headingsOf`), so its points stand in the run, not in the rock
+  ([[A Player's Feedback as Claude Acts On It]]). It stands only on ground the player walks to from the middle's ground
+  by a walk alone (no climb, vault, mantle or drop: `walk_length` in [[Navmesh]]), inside the node's section, and within
+  3 m of the middle's ground's height, so never on a roof, a wall's top or up a bank. A point that cannot stand where it
+  is meant moves to the nearest ground that can, out to its place's reach; failing that, onto the nearest ground any
+  path reaches from the middle, as far out as the point stands (6 m at least), or, where the middle is off the mesh,
+  onto the mesh within 6 m ([[What a Body Meets Keeps to What Is Drawn]]). A failed defence waits 10 s, then 20, then
+  40 (its foes after the first failure in a task drop nothing, and so do those of a wave or an escort's ambush (its one
+  wave) the character stood before in the task, kept with their road, so a rejoin or a return pays no wave twice:
   [[The Audit's Leftovers Are Fixed as Claude Suggested]]); a tail noticed waits 10 s and walks back, whichever is
   longer; an unseen step seen waits 10 s. A wave with no ground to stand on counts as fallen. A figure that arrived
   stays standing at its end for its player until they leave the node. A ward, a wave, an ambush or a watch stands only

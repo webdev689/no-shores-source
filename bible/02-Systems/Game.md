@@ -373,7 +373,8 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   open sound and the chest's clunk heard as an event chest's; one that moves on goes at once (`finds.ts`). Each drop
   lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's line (`combat/drops.ts`;
   [[Gear]], "Drops"), taken by walking over it.
-- **E** uses what is within reach, shown as Destiny shows it, a keycap and the deed low in the middle of the view
+- **E** uses what is within reach and reached as the room judges it, nothing through a wall or from another floor
+  ([[Gear]], "What a player reaches"), shown as Destiny shows it, a keycap and the deed low in the middle of the view
   (`UsePrompt`): at a counter, or within 3 m of Shape while he is here, it opens the keeper's screen in the menu
   ([[Interface]], "The social space's counters"), and at the bounty board its bounties, offered as "The Bounty Board:
   the day’s bounties"; within 2.5 m of a chapter of the lore lying there for the player it reads "Read" and its

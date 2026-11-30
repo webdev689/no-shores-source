@@ -49,8 +49,8 @@ moves and figure are DFO's ([[The Player Plays as in DFO]]); the Test Ground's n
   on foot. With none, a press does nothing and the frame it was pressed in says "No horse." once for it,
   ashore or at sea; the story says nothing. Getting down is never refused. A new character's first horse is the
   Bay the Tack gives on the opening's round ([[Gear]]), and the opening's next task teaches riding it: getting up,
-  a walk, a gallop, the boost, getting down, and riding up to the Harbourmaster's stall, each ticked by the room from
-  what the body did ([[Quests]], "The lessons").
+  a walk, a gallop, the boost, getting down, and coming up to the Harbourmaster's stall, ridden or walked, each ticked
+  by the room from what the body did ([[Quests]], "The lessons").
 - **The boost**
   ([[Other Ships Wear Their Players' Marks, the Sea Map Has No Fog, and New Players Ride a Bay That Bursts]]): a rider
   taps the jump's key (Space, or the pad's A, as the jump is rebound; a horse never jumps, so a rider's jump is its

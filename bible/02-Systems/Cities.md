@@ -334,16 +334,18 @@ in the paving stands 5 mm over it. The glow is lit warm and unshaded, brighter a
 game's fire on them, as tall as they are wide and a fifth more, casting its own light; a lantern (narrower than 0.65
 m: a station's, a courtyard's, a mail rack's, a lamp post's at each of its glows) shows no flame, its glass glowing
 and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); a sconce's candle and a wall
-brazier burn the game's fire where their mesh's glowing flame stands, lit by a fire's lamp, the glowing shape itself
-left undrawn (`OPEN_MODULE_FLAMES`, `solidMesh.ts`), so the flame seen is the drawn fire alone; the Beacon's 22 m glass
-burns eight great fires round its foot and lights one great lamp; a lantern room wider than 2 m (a lighthouse's) is its
-glass alone; a dome (a sunstone) breathes. A city's lights are laid once it is whole, its modules' meshes come. Faces
-are lit as the land is, with a little light thrown back onto walls from the ground, the lamps' light at night, and the
-rain's darkening and sheen. In the game the solids cast into the sun's near and far shadow maps, the near cells' models
-into the near one, and each building's masses (its hull past where the masses are drawn) into the far one, a few boxes
-standing in for a model whose shadow at the far map's 1.2 m texels is the same; every face and plate is lit through both
-([[Game]]). An open building's windows let the sun into its rooms through their clear panes: its models cast through a
-pass that reads their pictures (`MODEL_CLEAR_CAST_SHADER`), every other model through one that reads none.
+brazier, and the raised lamp of the Beacon's keeper's statue, burn the game's fire where their mesh's glowing flame
+stands, lit by a fire's lamp, the glowing shape itself
+left undrawn (`OPEN_MODULE_FLAMES`, `solidMesh.ts`, [[A Player's Feedback as Claude Acts On It]]), so the flame seen is
+the drawn fire alone; the Beacon's 22 m glass burns eight great fires round its foot and lights one great lamp; a
+lantern room wider than 2 m (a lighthouse's) is its glass alone; a dome (a sunstone) breathes. A city's lights are laid
+once it is whole, its modules' meshes come. Faces are lit as the land is, with a little light thrown back onto walls
+from the ground, the lamps' light at night, and the rain's darkening and sheen. In the game the solids cast into the
+sun's near and far shadow maps, the near cells' models into the near one, and each building's masses (its hull past
+where the masses are drawn) into the far one, a few boxes standing in for a model whose shadow at the far map's 1.2 m
+texels is the same; every face and plate is lit through both ([[Game]]). An open building's windows let the sun into its
+rooms through their clear panes: its models cast through a pass that reads their pictures (`MODEL_CLEAR_CAST_SHADER`),
+every other model through one that reads none.
 
 | Material | Temperate | Desert | Mountain | Swamp |
 |---|---|---|---|---|
