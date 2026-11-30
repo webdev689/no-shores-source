@@ -80,7 +80,7 @@ screen sells the catalogue's ordinary pieces for Aurem, after Destiny 2's vendor
 - **Their words**: three greetings, two thanks and one for a player short of Aurem, in a voice of their own.
 - **The screen's order**: the catalogue's ordinary pieces under Plain, Fine and Grand, each row in the catalogue's
   order, each at the catalogue's own price at its own size (50 Aurem a metre of its reach, 25 to 500), saying how many
-  are held, "Most held" at 99. A piece's tile shows its initials until pieces have pictures of their own.
+  are held, "Most held" at 99. A piece's tile shows its picture, the same as the Compendium's (below).
 - **What decorating takes**: placing an ordinary piece takes one held, taking it down gives it back, and moving,
   turning or sizing one moves nothing; nothing is paid at placement. A unique piece shows as Unique on its card, with
   where it is found.
@@ -109,7 +109,13 @@ once all of its pieces are found. Claude's calls, as rare as the sources' other 
 - **The Compendium's Furniture tab**: each source of unique pieces in this table's order, headed by its words, then
   the catalogue's ordinary pieces under "Hollis Thorne, the Cabinetmaker". An ordinary piece can always be bought, so
   it is never locked: it always stands lit, with how many are held; a unique piece stands dark until found. A unique
-  piece wears Legendary's frame, an ordinary one Normal, Magic or Rare by how fine it is. A tile shows the piece's
-  initials, as the Cabinetmaker's screen marks it, lengthened to three letters where two would read the same: the
-  Compendium draws pictures of forged items only, not of a model. The sources stand three across.
+  piece wears Legendary's frame, an ordinary one Normal, Magic or Rare by how fine it is. The sources stand three
+  across, each row of them tall enough that a card beside a tile, its top at the tile's, ends above the next row's
+  headings; a tile so near the screen's foot that its card cannot stand there keeps its card on the screen, as every
+  tab's does.
+- **A piece's picture**, the same on the Cabinetmaker's screen and in the Compendium: drawn on the page from its own
+  model, a unique piece's by its own and an ordinary one's as a home draws it, in its materials' colours lit from the
+  upper left. Every piece is seen one way: from the front, turned about 29° to show its right side, looked down on at
+  about 22°, fitted to its tile with a small clear margin. A piece whose model has not come has an empty tile until it
+  does. A locked unique piece's picture is darkened as every locked entry's is.
 - **The ordinary finds go**: no chest gives an ordinary piece; they are bought.

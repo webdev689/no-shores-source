@@ -21,6 +21,7 @@ code:
   - client/src/game/codedModules.ts
   - client/src/game/builtModule.ts
   - client/src/game/decor/uniqueLooks.ts#uniqueModel
+  - client/src/game/decor/piecePicture.ts#piecePicture
   - server/dwellingHost.ts#DwellingHost
   - server/accounts/homes.ts
   - server/accounts/migrations/20261129210000_homes.sql
@@ -61,8 +62,16 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   its front toward +y as a module's, all within the size its list gives. It is drawn as the page-made module
   `decor-<id>`, as a forged piece is, so a placed piece, the placer's ghost and a guest's view all draw it; it stands
   as its footprint in the walk as every piece does once the catalogue holds it; its lamps, where its fire lights the
-  room, burn as a lantern's. `uniqueModel(id)` gives the model alone, for the Compendium. Each stands still. A test
+  room, burn as a lantern's. `uniqueModel(id)` gives the model alone, for its picture in the Compendium (below). Each
+  stands still. A test
   holds every piece of the list to a model within its size, on 0 and in surfaces the props' list knows.
+- **A piece's picture** (`piecePicture.ts`), one for the Cabinetmaker's wares and the Compendium's Furniture tab, as
+  Destiny 2's vendor screens and Collections show the item itself: drawn on the page from the piece's own model, a
+  unique piece's by `uniqueModel(id)`, an ordinary one's by what draws it in a home (its kit module, or its forged
+  model as `forgedModule` makes it), in its materials' colours as the props' shader works them (a test reads them
+  there). Every piece is seen the one way, from the front, a little to its right and a little from above, lit from the
+  upper left, fitted to its tile. A piece whose model has not come has an empty tile until it does, its model's reading
+  begun as a home's would be.
 - **The placer** (`decorPlacing.ts`, `decorPlace.ts`), DFO's refined: the piece's ghost stands a metre past its own
   reach before the player, green where it may stand and red where not; `[` and `]` turn it 15 degrees (with Shift, 1),
   PgUp and PgDn lift it 5 cm (1), `-` and `=` size it by a tenth, `;` `'` `P` `/` nudge it 5 cm (1) along the floor's

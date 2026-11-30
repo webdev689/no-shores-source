@@ -11,6 +11,7 @@ import { type ShipMesh, VERTEX_BYTES } from '../../ships/shipMesh.ts';
 import { GLASS_SHELL } from '../../ships/lanternMesh.ts';
 import { propModel } from '../../models/props.ts';
 import type { PropMeasure, PropTable } from '../../models/tables.ts';
+import { worldText } from '../../terrain/landTexts.ts';
 import type { EventProp } from '../../city/eventProps.ts';
 import { type Coded, type CodedBox, boxesModule, codeModule } from '../codedModules.ts';
 import { DRAWN_MATERIALS, type Material, STRIDE } from '../eventPropsPack.ts';
@@ -187,6 +188,22 @@ export function codeDwellings(table: PropTable): void {
   for (const { id } of UNIQUE_LOOKS)
     codeModule(forgedName(id), () => uniqueModel(id) ?? boxesModule([]), UNIQUE_LAMPS[id]);
 }
+
+/** Reads something once for the page's life; a read that fails is let go, so the next way in reads it again. */
+export function once(read: (base: string) => Promise<void>): (base: string) => Promise<void> {
+  let reading: Promise<void> | null = null;
+  return (base) =>
+    (reading ??= read(base).catch((error: unknown) => {
+      reading = null;
+      throw error;
+    }));
+}
+
+/** Makes the forged pieces' modules from the forged models' table under `base`, once: for a dwelling's room, and for
+ *  the pieces' pictures (`piecePicture.ts`). */
+export const codeForged = once(async (base) =>
+  codeDwellings(JSON.parse(await worldText(base, 'forged/props.json')) as PropTable),
+);
 
 /** A placed piece as the props drawer draws it, washed in `tint` while it is a ghost. */
 export function pieceProp(placed: Pick<Placed, 'piece' | 'x' | 'y' | 'z' | 'turn' | 'size'>, tint?: Point3): EventProp {

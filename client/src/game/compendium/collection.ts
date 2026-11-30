@@ -57,6 +57,9 @@ export interface Section {
 
 /** How wide a section standing beside others is, CSS pixels: room for its heading's longest words and three tiles. */
 const BESIDE_WIDTH = 360;
+/** How tall a section standing beside others keeps its tiles at the least, CSS pixels, by its labels' step: a plain
+ *  card's height, so the card beside a tile, its top at the tile's, ends above the headings of the row below. */
+const BESIDE_ROOM: readonly number[] = [0, 114, 179];
 
 /** How many of some things are found, and of how many. */
 export function countOf(sections: readonly Section[]): { readonly found: number; readonly total: number } {
@@ -213,7 +216,7 @@ export function headingNode(said: string, found?: number, total?: number): Node 
 /** A tab's sections, each its heading and its tiles wrapped across the page's width. */
 export function sectionsNode(context: CompendiumContext, id: string, sections: readonly Section[]): Node {
   const size = context.sizes.short ? TILE_SHORT : TILE;
-  const laid = sections.map((section): [Section, Node] => {
+  const laid = sections.map((section, place): [Section, Node] => {
     const found = section.entries.filter((entry) => entry.found).length;
     return [
       section,
@@ -221,11 +224,12 @@ export function sectionsNode(context: CompendiumContext, id: string, sections: r
         width: section.beside ? BESIDE_WIDTH : 'grow',
         direction: 'column',
         children: [
-          headingNode(section.heading, found, section.entries.length),
+          { ...headingNode(section.heading, found, section.entries.length), id: `${id}-heading-${place}` },
           {
             width: 'grow',
             gap: 6,
             wrap: true,
+            ...(section.beside && { minHeight: BESIDE_ROOM[context.sizes.label] ?? 0 }),
             children: section.entries.map((entry) => entryTile(context, entry, size)),
           },
         ],
