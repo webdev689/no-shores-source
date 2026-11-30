@@ -213,3 +213,17 @@ fn a_chest_is_never_opened_through_a_post_nor_a_storey_up() {
     place(&mut room, player, [at[0] + 1.5, at[1]]);
     assert_eq!(room.open_chest(player, chest), 0, "in the open, beside it");
 }
+
+#[test]
+fn an_event_won_in_the_saltgrass_downs_finds_storm_slate_by_the_rooms_own_rolls() {
+    let (mut room, players) = room_at(0, 1);
+    let mut kept = std::collections::BTreeSet::new();
+    for seed in 0..400 {
+        room.seed = seed;
+        room.players.get_mut(&players[0]).expect("joined").character = gear::Character::starting();
+        room.lay_chest(players[0], (1, ZONE), FISSURE_AT, 5);
+        kept.extend(room.players[&players[0]].character.cosmetics.kept.iter().cloned());
+    }
+    assert!(kept.contains("storm_slate"), "an event won in the Downs: {kept:?}");
+    assert!(kept.iter().all(|id| ["storm_slate", "own_colours", "bare"].contains(&id.as_str())), "{kept:?}");
+}

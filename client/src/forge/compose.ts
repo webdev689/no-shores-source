@@ -11,6 +11,7 @@ import {
   lookCell,
 } from './looks.ts';
 import type { PaletteSnap, Rgb } from './dyes.ts';
+import { markAlpha } from './dyeMotion.ts';
 import { type HairColours, type RaceSkins, hairRamp, raceSkinOf, toneSkinOf } from './skins.ts';
 
 /** A decoded strip: RGBA, top row first. */
@@ -85,9 +86,15 @@ export function onRamp(
   steps: CoverSteps | null,
 ): Rgb | null | undefined {
   if (!ramp) return null;
-  if (steps) return ramp[steps[lightOf(rgb)] ?? 0];
+  const step = rampStep(rgb, steps);
+  return step === null ? null : ramp[step];
+}
+
+/** The step of a ramp a texel takes (as `onRamp` lays it), or null where it keeps its own colour. */
+export function rampStep(rgb: ArrayLike<number>, steps: CoverSteps | null): number | null {
+  if (steps) return steps[lightOf(rgb)] ?? 0;
   const grey = rgb[0] === rgb[1] && rgb[1] === rgb[2];
-  return grey ? ramp[Math.max(0, Math.min(15, ((rgb[0] ?? 0) * 16) >> 8))] : null;
+  return grey ? Math.max(0, Math.min(15, ((rgb[0] ?? 0) * 16) >> 8)) : null;
 }
 
 /**
@@ -110,6 +117,7 @@ export async function composeFrame(
   strip: (path: string) => Promise<Strip | null>,
   held: ReadonlySet<string> = new Set(),
   covers: ReadonlyMap<string, CoverSteps> = new Map(),
+  moves: Readonly<Record<string, number>> = {},
 ): Promise<Frame | null> {
   const box = lookCell(figure, anim, looks);
   if (!box) return null;
@@ -154,6 +162,8 @@ export async function composeFrame(
     const ramp = hair ?? (dyeable.has(layer) ? (ramps[layer] ?? null) : null);
     const coat = layer === HORSE_LAYER ? (ramps[layer] ?? null) : null;
     const steps = ramp ? (covers.get(layer) ?? null) : null;
+    // A dye that moves marks the texels it lies on, with the step it laid, for the shader to move (`dyeMotion.ts`).
+    const motion = ramp && !hair ? (moves[layer] ?? 0) : 0;
     // A ramp on a layer the forge draws in its own colours (a faction's blade) lies on its marked trim alone, laid
     // across the trim's span of light (`covers`). The horse's ramp is its coat's.
     const trim = !dyeable.has(layer) && layer !== HORSE_LAYER ? (ramps[layer] ?? null) : null;
@@ -219,13 +229,14 @@ export async function composeFrame(
         rgb[2] = colour.data[source + 2] ?? 0;
         skin?.(rgb);
         if (coat) hideShade(rgb, coat);
-        const dyed =
-          trim && colour.data[source + 3] === TRIM_ALPHA ? onRamp(rgb, trim, trimSteps) : onRamp(rgb, ramp, steps);
+        const trimmed = trim && colour.data[source + 3] === TRIM_ALPHA;
+        const dyed = trimmed ? onRamp(rgb, trim, trimSteps) : onRamp(rgb, ramp, steps);
+        const step = motion && !trimmed ? rampStep(rgb, steps) : null;
         const out = spot * 4;
         pixels[out] = dyed?.[0] ?? rgb[0] ?? 0;
         pixels[out + 1] = dyed?.[1] ?? rgb[1] ?? 0;
         pixels[out + 2] = dyed?.[2] ?? rgb[2] ?? 0;
-        pixels[out + 3] = 255;
+        pixels[out + 3] = step === null ? 255 : markAlpha(motion, step);
       }
     }
   }

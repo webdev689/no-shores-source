@@ -109,7 +109,7 @@ const BREACH_SCREEN: PlaylistScreenState = {
     ...breachEntries(
       {
         ...{ id: 'drowned-vale', name: 'The Drowned Vale', zone: 'saltgrass-downs', spaces: [], seals: [], slabs: [] },
-        ...{ slabCycle: 660, slabStands: 420, encounters: [], shores: {}, banner: '', dye: '', horse: '' },
+        ...{ slabCycle: 660, slabStands: 420, encounters: [], shores: {}, banner: '', dyes: [], horse: '' },
         tiers: [
           { key: 'normal', name: 'Normal', level: 26, opens: 24, revives: null },
           { key: 'hard', name: 'Hard', level: 30, opens: 28, revives: 5 },

@@ -59,13 +59,31 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
     "A chance with the Steward's first clear each week, likelier at Hard.",
   );
   assert.equal(howHad({ kind: 'sold', aurem: 9000, level: 20 }, 'barding'), 'Sold by the Tack from level 20.');
+  assert.equal(howHad({ kind: 'package', faction: 1 }, 'dye'), "Found very rarely in the Stormcallers' packages.");
+  assert.equal(
+    howHad({ kind: 'breach', tier: 'hard' }, 'dye'),
+    "A chance with the Steward's first clear each week, on Hard.",
+  );
+  assert.equal(howHad({ kind: 'dungeon' }, 'dye'), "Found now and then as a dungeon's run is finished.");
+  assert.equal(
+    howHad({ kind: 'dungeon', tier: 'abyss' }, 'dye'),
+    "Found very rarely as an Abyss Dungeon's run is finished.",
+  );
+  assert.equal(
+    howHad({ kind: 'event', zone: 'saltgrass-downs' }, 'dye'),
+    'Found very rarely as a public event is won in the Saltgrass Downs.',
+  );
+  assert.equal(
+    howHad({ kind: 'felled', zone: 'saltgrass-downs' }, 'dye'),
+    'Found very rarely on a foe felled in the Saltgrass Downs.',
+  );
   assert.equal(howHad({ kind: 'faction', faction: 2, rank: 2 }, 'dye'), "Reach the Lamplighters' second rank.");
   assert.equal(howHad({ kind: 'faction', faction: 3, rank: 2 }, 'dye'), "Reach the Veiled's second rank.");
   assert.equal(howHad({ kind: 'start' }, 'coat'), 'Yours from the start.');
   const rows = appearanceRows(gear({}));
   assert.equal(
     rows[1]?.tiles.find((tile) => tile.id === 'stormcaller_blue')?.how,
-    "Reach the Stormcallers' second rank.",
+    "Found very rarely in the Stormcallers' packages.",
   );
   assert.equal(rows[0]?.tiles[2]?.how, 'Reach level 10.', "an emblem's words say how it is had");
 });

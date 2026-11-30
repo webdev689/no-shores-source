@@ -284,6 +284,19 @@ test("a faction's shield, bow and staff are covered whole by its colour, in hand
   assert.deepEqual(ramps['formal_cloak_plated'], cosmeticRamp('stormcaller_blue', table.palette), 'the cape its dye');
 });
 
+test('a moving dye worn moves on every layer it lies on, a still one on none, and never on a faction piece', () => {
+  const table = { palette: [], clothing: {}, armour: {} };
+  const layers = ['cuirass_iron', 'under_iron', 'shirt_long_v', 'helm_mages', 'casual_cloak_drape', 'sword_iron'];
+  const looks = { bodies: {}, dye: layers.slice(0, 5), metal: ['sword_iron'] };
+  const armour = { cuirass: 'iron', helm: 'mages' } as const;
+  const dyes = { helm_mages: 'lamplighters' };
+  const worn = (dye: string) => layerRamps(layers, { ...outfit, armour, dyes, dye }, looks, table).moves;
+  assert.deepEqual(worn('drowned-embers'), { cuirass_iron: 4, under_iron: 4, shirt_long_v: 4 });
+  assert.deepEqual(worn('stormcaller_blue'), { cuirass_iron: 1, under_iron: 1, shirt_long_v: 1 });
+  assert.deepEqual(worn('drowned-vale'), {}, 'its still twin');
+  assert.deepEqual(worn('coral'), {});
+});
+
 test("a faction's blade takes its faction's colour on its trim alone, put away too; a content's blade none", () => {
   const table = { palette: [], clothing: {}, armour: { Elven: [[3, 3, 3] as const] } };
   const layers = ['sword_elven', 'sheath_dagger_ebony', 'shield_kite_elven', 'formal_cloak_plated'];

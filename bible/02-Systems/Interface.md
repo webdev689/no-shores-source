@@ -991,13 +991,14 @@ never while a press is held. Each press is an ask the room answers.
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
   go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
-  a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
-  head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
-  Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its
-  preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and the barding
-  tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back to the
-  button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
+  how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters' packages."); the worn one
+  of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and
+  the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows
+  and the head stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves,
+  a piece keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or
+  barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown.
+  Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at
+  1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows

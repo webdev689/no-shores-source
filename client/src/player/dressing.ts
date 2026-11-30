@@ -2,6 +2,7 @@ import looks from '../../../content/gear/looks.json' with { type: 'json' };
 import type { GlowLook } from '../elementGlow.ts';
 import { CLOTHING_DYES, type DyeTable, type Rgb, metalOfLayer } from '../forge/dyes.ts';
 import { type CosmeticKind, bardingLayer, cosmeticOf, cosmeticRamp, factionRamp } from '../forge/cosmetics.ts';
+import { motionOf } from '../forge/dyeMotion.ts';
 import { type Figure, type ForgeBody, type ForgeLooks, HORSE_LAYER, type IndexLook } from '../forge/looks.ts';
 import { ARMOUR_PIECES, type ArmourPiece, type Outfit, outfitLayers } from '../forge/outfit.ts';
 
@@ -213,6 +214,8 @@ export function layerRamps(
   readonly ramps: Record<string, readonly Rgb[]>;
   readonly whole: string[];
   readonly trimmed: string[];
+  /** A moving dye's motion on each layer it lies on (`dyeMotion.ts`): the dye worn's, or a cape's. */
+  readonly moves: Record<string, number>;
 } {
   const { metal, dyed } = metalAndDyed(looks);
   const worn = cosmeticRamp(outfit.dye, table.palette);
@@ -225,22 +228,33 @@ export function layerRamps(
   const ramps: Record<string, readonly Rgb[]> = {};
   const whole: string[] = [];
   const trimmed: string[] = [];
+  const moves: Record<string, number> = {};
   for (const layer of gear) {
     const garment = outfit.dyes[layer.replace(HANG, '')] ?? PLAIN_DYE;
     const own = factionRamp(outfit.dyes[layer.replace(PUT_AWAY, '')], table.palette);
     const cosmetic = own ?? (worn && takesDye(layer) ? worn : null);
+    const clothing = table.clothing[garment];
     const ramp =
       cosmetic ??
       (metal.has(layer)
         ? table.armour[metalOfLayer(layer) ?? '']
         : dyed.has(layer)
-          ? (table.clothing[garment] ?? cosmeticRamp(garment, table.palette) ?? undefined)
+          ? (clothing ?? cosmeticRamp(garment, table.palette) ?? undefined)
           : undefined);
     if (ramp) ramps[layer] = ramp;
     if (own ? ownWhole(layer) : cosmetic && piece(layer)) whole.push(layer);
     else if (own && !dyed.has(layer)) trimmed.push(layer);
+    // A dye that moves moves wherever it lies: the dye worn, and a garment in a cosmetic dye (a faction's cape).
+    const motion = own
+      ? 0
+      : cosmetic
+        ? motionOf(outfit.dye)
+        : ramp && !metal.has(layer) && !clothing
+          ? motionOf(garment)
+          : 0;
+    if (motion) moves[layer] = motion;
   }
   const coat = cosmeticRamp(outfit.coat, table.palette);
   if (coat) ramps[HORSE_LAYER] = coat;
-  return { ramps, whole, trimmed };
+  return { ramps, whole, trimmed, moves };
 }
