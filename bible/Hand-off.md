@@ -109,7 +109,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **#305's hair, beards and brow**: the owner approved the looks, the brow on everyone with hair, the forge's half and
   its render on GitHub's runners; the render of every move the hair is drawn in is published and in the pull request's
-  manifest. Merging waits on the owner's yes.
+  manifest. It also carries the Helmet toggle in Settings' new Gameplay tab the owner asked for. Merging waits on the
+  owner's yes.
 
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
