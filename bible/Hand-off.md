@@ -167,6 +167,20 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Emblems, the Compendium and titles (#300)**, tested offline only, pictured headless, audited by four independent
+  reviewers and each finding fixed or recorded ([[The Emblems Are Gone Through One by One]],
+  [[The Compendium Becomes Destiny 2's Collections and Triumphs]],
+  [[Titles Are Earned Through Triumphs and Seen by Everyone]],
+  [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Titles]]). Not seen on a real GPU or in a deployed
+  room: the Compendium's weapon and armour tiles with the forge's renders (headless shows the kinds' drawn glyphs),
+  Forged in the Vale's embers, the scenes on the darkest banners (Lightless, Fathomless, Bone Mark, Forged, faint by the
+  owner's "Subtle"), a title over another player's head and at character select, an island's or a playlist's emblem
+  dropping in play (1 in 500 foes, 1 in 50 a Miniboss or Boss; 1 in 8 runs), and the triumphs counting from real fights.
+  Left: the four hulls share one sprite in the Ship tab and the bardings one plated head; Recently found lists only the
+  record's keys (no emblems, cosmetics or titles); a short character-select banner has no room clear of its words, so
+  its scene is a silhouette; the menu's words' clear room is set in cells from the banner's layout (`emblemScenes.ts`),
+  not read from the words' boxes. The Founder emblem is given while `open` is true on its source in
+  `content/gear/emblems.json`: turning it off is a one-word change when the owner says.
 - **#297, tested offline only**: the rank-up notices and the XP bar pictured headless at 1080, 2160 and 360x640,
   audited and fixed, not seen on a real GPU or heard in the game. The character's diamond reads broken where the
   words' rows are cleared; Hard's Breach is never named at 29 (the page is not told Normal was won); at 360 px the
