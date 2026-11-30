@@ -114,7 +114,8 @@ Every cloth's dye wears the one weave. What wears them, and where a mesh has no 
 [[Island Drawing]], [[Cities]] and [[Dungeons]]. A forged prop's plain swatch (archive 0 or 1, one palette colour) is
 painted by the city's workers as the surface its colour reads as, a brown as boards, a light grey as ashlar, a dark
 grey as iron and any other hue as the weave, in that colour (`swatchPicture`); `paintPicture` itself still paints
-DFO's swatch one colour throughout.
+DFO's swatch one colour throughout. A picture a forged prop wears that strays less than a fifth from its mean, as the
+ground's grass on a mound does, is lifted to a fifth about its own colour as the workers paint it (`liftFaint`).
 
 Daggerfall's archives 121 and 321 are arches, so No Shores files its own sets 1000 further on. The dressing is 1021 in
 the desert, 1121 in the mountains, 1321 in temperate lands and 1421 in the swamp, and `climateArchive` turns it as it

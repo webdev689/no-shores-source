@@ -11,7 +11,15 @@ export const DETAIL_CONTRAST = 0.2;
 
 /** Turns an RGBA picture into a surface's detail in place: each channel over its own mean, so a prop tinted by it keeps
  *  its colour, laid about DETAIL_MIDDLE; a picture of less contrast than DETAIL_CONTRAST is lifted to it. */
-export function asDetail(rgba: Uint8Array): void {
+export const asDetail = (rgba: Uint8Array): void => aboutMeans(rgba, true);
+
+/** Lifts a faint picture in place to DETAIL_CONTRAST about each channel's own mean, its colour kept: a prop's grass
+ *  or timber painted too even to read. A picture of more contrast is left as it is. */
+export const liftFaint = (rgba: Uint8Array): void => aboutMeans(rgba, false);
+
+/** Each channel's texels about its mean, lifted to DETAIL_CONTRAST, laid about DETAIL_MIDDLE (`toMiddle`) or about
+ *  the mean itself. */
+function aboutMeans(rgba: Uint8Array, toMiddle: boolean): void {
   const texels = rgba.length / 4;
   const means = [0, 1, 2].map((channel) => {
     let sum = 0;
@@ -25,7 +33,8 @@ export function asDetail(rgba: Uint8Array): void {
   for (let texel = 0; texel < texels; texel++)
     for (let channel = 0; channel < 3; channel++) {
       const share = 1 + gain * (rgba[texel * 4 + channel] / means[channel] - 1);
-      rgba[texel * 4 + channel] = Math.max(0, Math.min(255, Math.round(DETAIL_MIDDLE * share)));
+      const middle = toMiddle ? DETAIL_MIDDLE : means[channel];
+      rgba[texel * 4 + channel] = Math.max(0, Math.min(255, Math.round(middle * share)));
     }
 }
 

@@ -13,6 +13,7 @@ import { PALETTE_RGB } from '../textures/palette.ts';
 import {
   asDetail,
   DETAIL_CONTRAST,
+  liftFaint,
   DETAIL_MIDDLE,
   SURFACE_TEXELS_PER_METRE,
   swatchPicture,
@@ -166,6 +167,7 @@ test('a surface is laid as the forged props lay their pictures, and the dungeons
     ['BLOOD', 'BLOOD'],
     ['BONE', 'BONE'],
     ['SHROUD', 'SHROUD'],
+    ['CLAY', 'CLAY'],
   ])
     assert.ok(
       DUNGEON_SHADER.includes(
@@ -173,4 +175,21 @@ test('a surface is laid as the forged props lay their pictures, and the dungeons
       ),
       layer,
     );
+});
+
+test('a prop’s faint picture is lifted about its own colour, and one that reads already is left as it is', () => {
+  const grass = paintPicture(302, 2, 0, new Map());
+  assert.ok(grass);
+  const before = grass.rgba.slice();
+  liftFaint(grass.rgba);
+  const meanOf = (rgba: Uint8Array, channel: number): number =>
+    rgba.reduce((sum, value, k) => (k % 4 === channel ? sum + value : sum), 0) / (rgba.length / 4);
+  for (let channel = 0; channel < 3; channel++)
+    assert.ok(Math.abs(meanOf(grass.rgba, channel) - meanOf(before, channel)) < 3, `channel ${channel} keeps its mean`);
+  assert.notDeepEqual(grass.rgba, before, 'the grass, sd 8 of 57, lifted');
+  const ironwork = paintPicture(1025, 0, 0, new Map());
+  assert.ok(ironwork);
+  const kept = ironwork.rgba.slice();
+  liftFaint(ironwork.rgba);
+  assert.deepEqual(ironwork.rgba, kept, 'the iron reads already');
 });
