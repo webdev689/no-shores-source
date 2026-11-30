@@ -1,5 +1,5 @@
 ---
-id: 401
+id: 418
 title: "The kit's Bash guard refuses gh for CI while the GitHub MCP tools it names are retired, so a cloud session cannot read a pull request's checks at all"
 status: open
 type: friction
