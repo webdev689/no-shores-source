@@ -309,6 +309,13 @@ along the bottom (`creationEye`). Its eye stands half a metre up for each metre 
 to the feet with room for a heavy swell's roll, and never higher than 2.5 m over the deck, under the spanker's boom; it
 rides the deck's rise and fall at the helm.
 
+**The look** ([[Character Creation Gains Skyrim's Hair, Beards and Brows]]): the body, the race, a Human's skin tone,
+the hair, a man's beard, the brows, and one colour for all three. A man's hair is Crop, Shoulder, Tied, Shaved bald,
+Topknot, Warrior braids or Crest; a woman's Long, Short, Braid, Tails, Crown braid, Bun, Shaved side braid or High
+ponytail. A man's beard is None, Stubble, Moustache or Full beard, and a change of body leaves none; the brows are Thin,
+Thick or Furrowed. A Felid chooses as a Human does; an Anole has no hair, beard or brows. A look kept before beards and
+brows wears none and Thin brows. None of the three is drawn under a helm or a raised hood.
+
 **The player** is dressed for the story in steel with no helm, a steel sword sheathed at the hip and a kite shield
 slung on the back (`armouredDress`; [[The Player's Sword and Shield Are Holstered]]): they stand at the helm with
 their hands free. The ram throws the sword and shield from them: they wake on the wreck without them (`unarmed`), in
