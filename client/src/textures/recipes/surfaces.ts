@@ -93,7 +93,8 @@ function bone(surf: Surface, mats: Materials, seed: number): void {
 }
 
 /** A plain weave, undyed: warp and weft over and under, each thread its own thickness, slubs here and there, and the
- *  cloth faded and soiled in broad patches. The dye is the prop's own, laid over it. */
+ *  cloth faded faintly in patches. Cloth lays it four times finer, so a picture repeats every 0.4 m: a stronger fade
+ *  reads from afar as a grid of quilted squares. The dye is the prop's own, laid over it. */
 function weave(surf: Surface, mats: Materials, seed: number): void {
   const index = mats.index;
   surf.each((x, y, i) => {
@@ -109,7 +110,7 @@ function weave(surf: Surface, mats: Materials, seed: number): void {
       (thread - 0.5) * 0.2 +
       (warpOver ? 0.07 : -0.07) +
       (slub > 0.9 ? 0.1 : 0) +
-      (fade - 0.5) * 0.24 +
+      (fade - 0.5) * 0.06 +
       speckle(seed, x, y) * 0.03;
     surf.relief[i] = 0.4 + thread * 0.3 + (warpOver ? 0.4 : 0);
   });

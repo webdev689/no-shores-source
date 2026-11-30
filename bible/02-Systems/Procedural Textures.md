@@ -101,10 +101,11 @@ in the mountains, weld green in temperate lands, lichen purple in the swamp.
 Archive 1025 is the props' own: eight pictures 64 by 64 that tile, for the materials no other archive paints. Record 0
 is wrought iron, hammered into facets, pitted, its pits weeping rust and rust bloomed in patches. Record 1 is bone,
 its grain running one way with fine pores, yellowed in patches. Record 2 is an undyed plain weave, each thread its own
-thickness, with slubs, faded in broad patches. Record 3 is wax, clouded, with runs of drips and a few dents. Record 4
-is fired clay, ringed by the wheel, flecked with grit and crazed. Record 5 is bark, ridges split by wandering furrows.
-Record 6 is lime plaster, pale and even under a soft cloud, with fine sand, pin-holes and a hairline crack. Record 7 is
-dressed stone, tooled smooth in bands of fine chisel strokes, with no joint in it and a few pits.
+thickness, with slubs, faded faintly in patches, so its repeat never shows as squares from afar. Record 3 is wax,
+clouded, with runs of drips and a few dents. Record 4 is fired clay, ringed by the wheel, flecked with grit and crazed.
+Record 5 is bark, ridges split by wandering furrows. Record 6 is lime plaster, pale and even under a soft cloud, with
+fine sand, pin-holes and a hairline crack. Record 7 is dressed stone, tooled smooth in bands of fine chisel strokes,
+with no joint in it and a few pits.
 
 The props' surfaces (`client/src/city/surfaces.ts`) are eighteen pictures in one small texture array every place
 shares, painted once by the city's workers: boards (171.3), wrought iron, gilt brass (the dressing's 1321.5), bone, the

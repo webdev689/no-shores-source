@@ -31,7 +31,7 @@ const digest = (bytes: Uint8Array): string => createHash('sha256').update(bytes)
 const OWN_SURFACES: readonly string[] = [
   'iron 7b265b454c1f3a39',
   'bone 3dcbfcdbc852e184',
-  'weave 7a0baa7916bdf08c',
+  'weave d76f0ce1e6b40c8c',
   'wax e34e382ac44f454b',
   'clay 097124474931fe7b',
   'bark 071da781e24aa348',
