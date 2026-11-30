@@ -1,5 +1,5 @@
 ---
-id: 417
+id: 420
 title: "A commit the commit-msg hook refuses leaves its files staged, and the next commit in a batch sweeps them in"
 status: open
 type: workflow-gap
