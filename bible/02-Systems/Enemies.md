@@ -487,7 +487,9 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   and Pistoleer women in leather; the Marksman under a grey hooded cloak; Collector and Tithe-Mate iron under a grey
   surcoat; the Hookman in leather and a vest; the Enforcer in full iron and a short grey cloak; the Bosun in iron with
   a grey sash; the Reeve in iron with a grey surcoat and cloak; Thule in full steel plate, a grey surcoat and a long
-  grey cloak; Corvane in full iron plate, a grey surcoat and a long grey cloak); the crew's own five types in the Test
+  grey cloak; Corvane in full iron plate, a grey surcoat and a long grey cloak), its bareheaded men bearded (the Runner
+  in stubble, the Tithe-Taker in a moustache, the Deckhand, the Hookman and the Bosun in a full beard,
+  [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]); the crew's own five types in the Test
   Ground's first foes' clothes. A page may dress a foe in clothes of its own instead, its type's weapons drawn: the
   wreck dresses its crew as the Brig's hands ([[Prologue]]).
 - **Arriving**, a foe is drawn only once it is let down or begins forming, and wears no plate, nor stops a player's

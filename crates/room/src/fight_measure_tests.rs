@@ -10,7 +10,7 @@ use naval::damage::State;
 use naval::fight::{Aim, Fight, Sailor};
 use naval::ranks::{Commission, GREY_TITHE, Rank};
 use naval::shots::ShipId;
-use sailing::ship::{Helm, SAILS_SET};
+use sailing::ship::{FULL_SAIL, Helm};
 use world::waters::Holder;
 
 const TICKS_A_SECOND: u64 = 60;
@@ -56,7 +56,7 @@ pub(crate) fn plain_orders(fight: &Fight, me: ShipId, tick: u64, close: f64) -> 
         .min_by(|one, other| {
             distance(at, [one.ship.x, one.ship.y]).total_cmp(&distance(at, [other.ship.x, other.ship.y]))
         });
-    let climb = i8::from(mine.ship.rung < SAILS_SET && tick.is_multiple_of(20));
+    let climb = i8::from(mine.ship.rung < FULL_SAIL && tick.is_multiple_of(20));
     let Some(target) = target else {
         return Orders { helm: Helm { steer: 0.0, climb }, ..QUIET };
     };

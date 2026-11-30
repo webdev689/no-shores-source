@@ -991,13 +991,14 @@ never while a press is held. Each press is an ask the room answers.
   slot's. The Character page's card for the button says so: "Emblem, Dye", and "Emblem and armour dye. Horse and barding
   go in the Mount slot." At its right, under engraved headings counting what is kept, EMBLEM (five a row) and DYE (eight
   a row), every one of the catalogues: kept pieces lit and worn with a click or Enter, the rest dim, each card saying
-  how it is had ("Sold by the Tailor.", "Reach the Lamplighters' second rank."); the worn one of each kind in brass with
-  a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and the Tack's) the horse's
-  head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows and the head stays in.
-  Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves, a piece keeps its
-  preview only if the keys focused it. The display keeps the figure's pictures without coat or barding, and the barding
-  tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown. Escape goes back to the
-  button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at 1280 by 720.
+  how it is had ("Sold by the Tailor from level 5.", "Found very rarely in the Lamplighters' packages."); the worn one
+  of each kind in brass with a brass corner. A dye's tile is its ramp over a cuirass; a barding's (the Mount slot's and
+  the Tack's) the horse's head and chest wearing it, cut from 4 to 16 texels over the bare horse's ears so a crest shows
+  and the head stays in. Hovering or focusing a dye shows it on the display before it is worn; after the pointer leaves,
+  a piece keeps its preview only if the keys focused it. The display keeps the figure's pictures without coat or
+  barding, and the barding tiles' horse pictures without the dyes, 96 at most, letting go of the least lately shown.
+  Escape goes back to the button. On a screen 800 px tall or less the tiles are 52 px, so every row shows at
+  1280 by 720.
 - **The card.** An item's name (its set's and its kind's, "Portwatch Helm", or a named piece's own; [[Gear]],
   "Names") on its rarity's band, its kind, pips and element; its picture in a sunk well (its initials while there is
   none) beside its main number large and its lines (level, Prestige, where it was earned); its fight numbers as rows
@@ -1284,15 +1285,15 @@ never while a press is held. Each press is an ask the room answers.
 - **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
   and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
-  set out in tabs, as other games set theirs out: Graphics, Audio, Controls and Account down a rail at its left, each
-  its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the menu's own
-  tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly shown stands
-  from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is kept while the
-  page is open, the credits put away and a binding under way given up each time it is opened. The page keeps room
-  for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off; under 600 px
-  across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch character
-  (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to the
-  menu"), in the warn role; the account's mark shows Account, from
+  set out in tabs, as other games set theirs out: Graphics, Audio, Controls, Gameplay and Account down a rail at its
+  left, each its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the
+  menu's own tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly
+  shown stands from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is
+  kept while the page is open, the credits put away and a binding under way given up each time it is opened. The page
+  keeps room for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off;
+  under 600 px across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch
+  character (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to
+  the menu"), in the warn role; the account's mark shows Account, from
   Settings too. Exit to Menu loads the page at its title, the tap to start, keeping the rooms asked for in its
   address, the place, the story's start and any fragment taken off (`titleAddress`), and where nothing is taken off,
   loads it again. Exit to Desktop closes the window where the browser lets a page close its own (the
@@ -1320,6 +1321,11 @@ never while a press is held. Each press is an ask the room answers.
     on by itself and that lines said in a fight always do; then every control as the sheet of every control lists it,
     each key and button bound anew there the same way ("Binding a control"), and Reset to defaults; its line says what a
     waiting key wants or what the last binding came to.
+  - **Gameplay** ([[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]): under Appearance, whether the
+    player's helm is drawn ("Helmet": Shown, the first, or Hidden), kept in this browser (`gameplayChoices.ts`), a
+    line under it saying that hidden, everyone sees the head bare and the helm still protects. Hidden, the figure is
+    dressed without it on foot and on the character screen, and the room passes that dress on to other players; an
+    item's own picture keeps its helm.
   - **Account** ([[Accounts]]): whether the player is a guest, signed in, or linked with Discord; a username and
     password to keep a guest by or sign in with; Discord; and signing out, here or everywhere, each held. Under it,
     the players blocked, each with a press to unblock them, and the muted.
@@ -1747,7 +1753,9 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
   over Crew (hull red as health and at its height, sails bone, crew green as stamina, both at stamina's height), each as
   long as the vitals' health is laid for the view, stepping and doubling with the display, with no words inside; a
   reader hears each by its name and percentage. The hull's frame flashes blood at a quarter or less as health's does.
-  Under them an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
+  Under them the helm's step in the plate's dim words (Row back, Stop, Row forward, Sail 50% or Sail 100%), heard as
+  "Helm" ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
+  and an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
   place's name gives way to the plate.
 - **The ship's bar** (`combat/shipAbilityBar.ts`) holds the ship's abilities at the bottom left, where the Arts'
   bar stands on foot ([[Arts]], "The ability bar"): the same corner (28 px in, 22 up), the same rings (44 px, 66 at

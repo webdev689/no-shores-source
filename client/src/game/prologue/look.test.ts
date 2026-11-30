@@ -9,6 +9,7 @@ import type { Placed } from '../../player/figures.ts';
 import { OtherPlayers } from '../../player/others.ts';
 import type { Body } from '../../rules/movementRules.ts';
 import {
+  BEARDS,
   FIRST_LOOK,
   HAIR_COLOURS,
   type Look,
@@ -33,7 +34,13 @@ function shelf(): Storage & { readonly held: Map<string, string> } {
   } as unknown as Storage & { readonly held: Map<string, string> };
 }
 
-const felid: Look = { body: 'female', race: 'felid', tone: 0.3, hair: { style: 'braid', colour: 'auburn' } };
+const felid: Look = {
+  body: 'female',
+  race: 'felid',
+  tone: 0.3,
+  hair: { style: 'braid', colour: 'auburn', beard: null },
+};
+const plain = { colour: 'red', beard: null } as const;
 
 test('a kept look comes back as it was kept, under noshores.look', () => {
   const kept = shelf();
@@ -57,8 +64,10 @@ test('nothing kept, or anything malformed, is no look', () => {
     { ...felid, tone: 2 },
     { ...felid, tone: Number.NaN },
     { ...felid, tone: '0.5' },
-    { ...felid, hair: { style: 'crop', colour: 'auburn' } },
-    { ...felid, hair: { style: 'braid', colour: 'purple' } },
+    { ...felid, hair: { ...felid.hair, style: 'crop' } },
+    { ...felid, hair: { ...felid.hair, colour: 'purple' } },
+    { ...felid, hair: { ...felid.hair, beard: 'full' } },
+    { ...felid, body: 'male', hair: { ...felid.hair, style: 'crop', beard: 'goatee' } },
     { ...felid, hair: 'braid' },
     { ...felid, race: 'anole' },
     { ...felid, hair: null },
@@ -109,7 +118,7 @@ test('the everyday dress is the plain one, in the look', () => {
 test('an Anole has no hair, and hair comes back on leaving it', () => {
   const anole = withRace(felid, 'anole');
   assert.equal(anole.hair, null);
-  assert.equal(withHair(anole, { style: 'braid', colour: 'red' }), anole);
+  assert.equal(withHair(anole, { ...plain, style: 'braid' }), anole);
   const human = withRace(anole, 'human');
   assert.ok(human.hair && hairStylesOf('female').includes(human.hair.style));
   assert.deepEqual(withRace(felid, 'human').hair, felid.hair);
@@ -132,7 +141,41 @@ test('a body change keeps the hair colour but takes a style that body has', () =
   assert.ok(male.hair && hairStylesOf('male').includes(male.hair.style));
   assert.equal(male.hair?.colour, 'auburn');
   assert.equal(withBody({ ...felid, race: 'anole', hair: null }, 'male').hair, null);
-  assert.equal(withHair(male, { style: 'braid', colour: 'red' }), male);
+  assert.equal(withHair(male, { ...plain, style: 'braid' }), male);
+});
+
+test('a look kept before beards wears none', () => {
+  const kept = shelf();
+  const old = { body: 'male', race: 'human', tone: 0.5, hair: { style: 'tied', colour: 'grey' } };
+  kept.held.set('noshores.look', JSON.stringify(old));
+  assert.deepEqual(keptLook(kept)?.hair, { style: 'tied', colour: 'grey', beard: null });
+});
+
+test('a man chooses a beard, and a body change drops it', () => {
+  const man = withBody(felid, 'male');
+  assert.ok(man.hair);
+  for (const beard of BEARDS) assert.equal(withHair(man, { ...man.hair, beard }).hair?.beard, beard);
+  const bearded = withHair(man, { ...man.hair, style: 'bald', beard: 'full' });
+  assert.deepEqual(bearded.hair, { style: 'bald', colour: 'auburn', beard: 'full' });
+  assert.deepEqual(withBody(bearded, 'female').hair, { style: 'long', colour: 'auburn', beard: null });
+  assert.equal(withHair(felid, { ...plain, style: 'braid', beard: 'full' }), felid);
+  const kept = shelf();
+  keepLook(kept, bearded);
+  assert.deepEqual(keptLook(kept), bearded);
+});
+
+test("Skyrim's styles stand beside the first ones on each body", () => {
+  assert.deepEqual(hairStylesOf('male'), ['crop', 'shoulder', 'tied', 'bald', 'topknot', 'warrior', 'crest']);
+  assert.deepEqual(hairStylesOf('female'), [
+    'long',
+    'short',
+    'braid',
+    'tails',
+    'crown',
+    'bun',
+    'sidebraid',
+    'ponytail',
+  ]);
 });
 
 test('a browser that keeps nothing still lets the look be chosen: keeping it never throws', () => {
@@ -146,7 +189,7 @@ test('a browser that keeps nothing still lets the look be chosen: keeping it nev
 
 test('the five made hair colours are chosen and kept; a look kept before them still reads', () => {
   for (const colour of ['raven', 'chestnut', 'copper', 'ash', 'platinum']) {
-    const look = withHair(felid, { style: 'braid', colour });
+    const look = withHair(felid, { style: 'braid', colour, beard: null });
     assert.equal(look.hair?.colour, colour);
     const kept = new Map<string, string>();
     keepLook({ setItem: (key, value) => kept.set(key, value) }, look);
@@ -158,7 +201,7 @@ test('the five made hair colours are chosen and kept; a look kept before them st
     body: 'male',
     race: 'felid',
     tone: 0.8,
-    hair: { style: 'crop', colour: 'grey' },
+    hair: { style: 'crop', colour: 'grey', beard: null },
   });
   assert.equal(HAIR_COLOURS.length, 12);
   assert.ok(
@@ -178,7 +221,12 @@ test("another page draws a player's chosen shade and made hair colour from the d
     remove: () => undefined,
   });
   // The dress as the player's own page writes it for the room to pass on (walker.ts `lookDress`).
-  const look = { body: 'male', race: 'felid', tone: 0.15, hair: { style: 'crop', colour: 'chestnut' } } as const;
+  const look = {
+    body: 'male',
+    race: 'felid',
+    tone: 0.15,
+    hair: { style: 'crop', colour: 'chestnut', beard: null },
+  } as const;
   const written = JSON.stringify(plainDressOf(look));
   others.take({ dressed: [{ player: 7, dress: written }] });
   const forge = { draws: () => false } as unknown as Cards;

@@ -2,6 +2,7 @@ import looks from '../../../content/gear/looks.json' with { type: 'json' };
 import type { GlowLook } from '../elementGlow.ts';
 import { CLOTHING_DYES, type DyeTable, type Rgb, metalOfLayer } from '../forge/dyes.ts';
 import { type CosmeticKind, bardingLayer, cosmeticOf, cosmeticRamp, factionRamp } from '../forge/cosmetics.ts';
+import { motionOf } from '../forge/dyeMotion.ts';
 import { type Figure, type ForgeBody, type ForgeLooks, HORSE_LAYER, type IndexLook } from '../forge/looks.ts';
 import { ARMOUR_PIECES, type ArmourPiece, type Outfit, outfitLayers } from '../forge/outfit.ts';
 
@@ -11,12 +12,12 @@ export type Race = keyof typeof RACES;
 
 /** Each body's hair styles, as the forge renders them. */
 const HAIR_STYLES: Readonly<Record<string, readonly string[]>> = {
-  male: ['crop', 'shoulder', 'tied'],
-  female: ['long', 'short', 'braid', 'tails'],
+  male: ['crop', 'shoulder', 'tied', 'topknot', 'warrior', 'crest'],
+  female: ['long', 'short', 'braid', 'tails', 'crown', 'bun', 'sidebraid', 'ponytail'],
 };
 const WEAPON = /^(sword|dagger|axe|mace|flail|warhammer|staff|bow|crossbow|pistolet|thunderlock)(_|$)/;
 const NOT_GARMENT =
-  /^(body|face|under_|hair_|horse(_|$)|quiver$|spark$|torch|prop_|lute$|flute$|recorder$|tambourine$|sheath_|scabbard_|slung_|shield_)/;
+  /^(body|face|under_|hair_|beard_|brows(_|$)|horse(_|$)|quiver$|spark$|torch|prop_|lute$|flute$|recorder$|tambourine$|sheath_|scabbard_|slung_|shield_)/;
 const HANG = /_(drape|plated_skirted|plated|skirted)$/;
 /** A weapon or shield put away, drawn on the back or the hip: it wears what the one in hand wears. */
 const PUT_AWAY = /^(sheath|slung)_/;
@@ -115,7 +116,9 @@ export function dressFrom(text: string): Dress | null {
   if (!isRecord(dyes) || !Object.entries(dyes).every(([garment, dye]) => isName(garment) && isName(dye))) return null;
   if (!(right === null || isName(right)) || !(left === null || isName(left)) || typeof drawn !== 'boolean') return null;
   if (!(grip === undefined || grip === null || grip === 'hilt')) return null;
+  const named = (value: unknown) => value === undefined || value === null || isName(value);
   if (!(hair === null || (isRecord(hair) && isName(hair['style']) && isName(hair['colour'])))) return null;
+  if (hair !== null && !named(hair['beard'])) return null;
   if (!isWorn(outfit['dye'], 'dye') || !isWorn(outfit['coat'], 'coat') || !isWorn(outfit['barding'], 'barding'))
     return null;
   // A glow it cannot read (a later page's element, a broken one) is left out, the rest of the dress kept.
@@ -211,6 +214,8 @@ export function layerRamps(
   readonly ramps: Record<string, readonly Rgb[]>;
   readonly whole: string[];
   readonly trimmed: string[];
+  /** A moving dye's motion on each layer it lies on (`dyeMotion.ts`): the dye worn's, or a cape's. */
+  readonly moves: Record<string, number>;
 } {
   const { metal, dyed } = metalAndDyed(looks);
   const worn = cosmeticRamp(outfit.dye, table.palette);
@@ -223,22 +228,33 @@ export function layerRamps(
   const ramps: Record<string, readonly Rgb[]> = {};
   const whole: string[] = [];
   const trimmed: string[] = [];
+  const moves: Record<string, number> = {};
   for (const layer of gear) {
     const garment = outfit.dyes[layer.replace(HANG, '')] ?? PLAIN_DYE;
     const own = factionRamp(outfit.dyes[layer.replace(PUT_AWAY, '')], table.palette);
     const cosmetic = own ?? (worn && takesDye(layer) ? worn : null);
+    const clothing = table.clothing[garment];
     const ramp =
       cosmetic ??
       (metal.has(layer)
         ? table.armour[metalOfLayer(layer) ?? '']
         : dyed.has(layer)
-          ? (table.clothing[garment] ?? cosmeticRamp(garment, table.palette) ?? undefined)
+          ? (clothing ?? cosmeticRamp(garment, table.palette) ?? undefined)
           : undefined);
     if (ramp) ramps[layer] = ramp;
     if (own ? ownWhole(layer) : cosmetic && piece(layer)) whole.push(layer);
     else if (own && !dyed.has(layer)) trimmed.push(layer);
+    // A dye that moves moves wherever it lies: the dye worn, and a garment in a cosmetic dye (a faction's cape).
+    const motion = own
+      ? 0
+      : cosmetic
+        ? motionOf(outfit.dye)
+        : ramp && !metal.has(layer) && !clothing
+          ? motionOf(garment)
+          : 0;
+    if (motion) moves[layer] = motion;
   }
   const coat = cosmeticRamp(outfit.coat, table.palette);
   if (coat) ramps[HORSE_LAYER] = coat;
-  return { ramps, whole, trimmed };
+  return { ramps, whole, trimmed, moves };
 }

@@ -40,4 +40,9 @@ sideways goes away. It's rarely useful with faster turning."
 
 Replaces the speed of [[Ships Sail and Hit Half Again Harder in Sea Fights]]; its damage stands.
 
+Replaced in part by [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]:
+in a sea fight sails pull twice what oars do, full sail about twice as fast as here, and at that way it runs past the
+way its steerage is best at, swinging about 25 degrees a second with the wind on its beam; the oars' pace, the
+doubled turn and the burst stand.
+
 Links: [[Naval Combat]], [[Sailing]].

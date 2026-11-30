@@ -68,14 +68,15 @@ const WARDEN_BODIES: readonly string[] = [
  *  The crew's own five types wear the Test Ground's five foes' clothes. The Brig's crew wear a plain hand's white shirt
  *  and brown breeches. The Lattice's foes wear what the ruined ports' people wore when it took them, torn and soaked;
  *  the Tithe-Taker, a Grey Tithe officer, a dark coat over grey under a grey cloak; Bailiff Hask, iron over leather.
- *  Wildlife wear their own hides. */
+ *  The Grey Tithe's bareheaded men are bearded: the Runner in stubble, the Tithe-Taker in a moustache, the Deckhand,
+ *  the Hookman and the Bosun in a full beard. Wildlife wear their own hides. */
 const CLOTHES: Readonly<Record<number, Clothes>> = {
   1: clothes(
     'male',
     0.4,
     { cuirass: 'leather', gauntlets: 'leather', boots: 'leather' },
     { shirt_short_v: 'Grey', breeches: 'Grey', casual_cloak_short: 'Grey' },
-    { style: 'crop', colour: 'black' },
+    { style: 'crop', colour: 'black', beard: 'stubble' },
   ),
   2: clothes(
     'male',
@@ -109,14 +110,14 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     0.6,
     { cuirass: 'leather', boots: 'leather' },
     { shirt_short_round: 'Grey', casual_pants: 'DarkBrown', waist_sash: 'Grey' },
-    { style: 'tied', colour: 'black' },
+    { style: 'tied', colour: 'black', beard: 'full' },
   ),
   8: clothes(
     'male',
     0.35,
     { cuirass: 'leather', gauntlets: 'iron', boots: 'leather' },
     { shirt_long_round: 'Grey', breeches: 'Grey', vest: 'DarkBrown' },
-    { style: 'crop', colour: 'brown' },
+    { style: 'crop', colour: 'brown', beard: 'full' },
   ),
   9: clothes(
     'female',
@@ -130,7 +131,7 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     0.8,
     { pauldrons: 'iron', cuirass: 'iron', boots: 'iron' },
     { casual_pants: 'Grey', waist_sash: 'Grey' },
-    { style: 'tied', colour: 'brown' },
+    { style: 'tied', colour: 'brown', beard: 'full' },
   ),
   11: clothes(
     'male',
@@ -190,7 +191,7 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     0.3,
     { gauntlets: 'leather', boots: 'leather' },
     { shirt_long_v: 'Grey', breeches: 'DarkBrown', formal_tunic: 'DarkBrown', formal_cloak: 'Grey' },
-    { style: 'crop', colour: 'black' },
+    { style: 'crop', colour: 'black', beard: 'moustache' },
   ),
   // The Drowned Vale's Bosses wear the Lattice's own bodies until their own art is drawn: the Scrivener shoots, as
   // the Idol does; the Steward is the Breach's last Boss, as the Heart is the Fissure's. A Bell (46) is no figure:

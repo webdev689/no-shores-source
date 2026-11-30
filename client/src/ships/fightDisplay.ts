@@ -6,6 +6,7 @@ import type { FightCaptain, FightVessel, FightView, SideName } from '../rules/fi
 import type { FightFeel } from './fightFeel.ts';
 import { rankBand } from '../rules/roster.ts';
 import { hullOfCaptain, HULL_NAMES } from './hulls.ts';
+import { RUNG_WORDS } from './helmKeys.ts';
 import { SHIP_KEYS, shipAbilities, type ShipKeys } from './shipAbilities.ts';
 
 /** A captain's tell (crates/naval/src/captain/aim.rs): seconds a side stands run out before it may fire, and how far
@@ -100,6 +101,7 @@ export function fightDisplay(
       sail: share(player.sail, player.max_sail),
       crew: share(player.crew, player.max_crew),
       fire: player.fires > 0,
+      helm: RUNG_WORDS[player.ship[7] ?? 0] ?? '',
       abilities: shipAbilities(player, lay?.side ?? null, board.keys ?? SHIP_KEYS),
     },
     card: near

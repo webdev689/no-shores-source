@@ -333,7 +333,10 @@ def jobs(moves, sets=''):
     for kind in kinds or SETS:
         for body in FIGURE_BODIES:
             for run in ([','.join(named)] if kind in WHOLE_SETS else named):
-                out.append({'set': kind, 'body': body, 'anims': run, 'name': f'{kind}-{body}-{run.replace(",", "-")}'})
+                # a whole set's job, every move in one, is named by its set and body alone: its moves would run past a
+                # folder name's length
+                name = f'{kind}-{body}' if kind in WHOLE_SETS else f'{kind}-{body}-{run}'
+                out.append({'set': kind, 'body': body, 'anims': run, 'name': name})
     return out
 
 

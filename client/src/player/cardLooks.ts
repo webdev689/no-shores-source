@@ -218,7 +218,8 @@ fn status_dissolve(element: u32, share: f32, texel: vec2i, high: f32, colour: ve
   return vec4f(status_ramp(0u, floor(light * 3.99)), 1.0);
 }
 
-// The colour a card shows at a drawn texel of its picture, its own colour 'colour' as lit; alpha 0 for none.
+// The colour a card shows at a drawn texel of its picture, its own colour 'colour' as lit; alpha 0 for none. 'pad' is
+// the clear texels its picture is grown by at each side and above (an embers dye's), left out of its height and size.
 fn card_shade(
   status: vec4f,
   look: vec4f,
@@ -227,8 +228,9 @@ fn card_shade(
   texel: vec2i,
   colour: vec3f,
   root: vec2f,
+  pad: vec2f,
 ) -> vec4f {
-  let height = max(root.y, 1.0);
+  let height = max(root.y - pad.y, 1.0);
   let high = clamp((root.y - f32(texel.y)) / height, 0.0, 1.0);
   // A smear: the striking figure's own shape above its hips, in one colour.
   if (tint.w > 0.5) { return select(vec4f(0.0), vec4f(tint.rgb, 1.0), root.y - f32(texel.y) > 0.95 * STATUS_PX_PER_M); }
@@ -242,9 +244,10 @@ fn card_shade(
   var out = colour;
   if (status.x > 0.5) {
     // Veiled: its outline in Cosmic's light, an eighth of its inside in dusk, and a band of shimmer crossing it.
-    let size = vec2f(textureDimensions(picture));
+    let size = vec2f(textureDimensions(picture)) - vec2f(pad.x * 2.0, pad.y);
     let band = fract(status.z / 0.8) * (size.x + size.y) * 1.3 - size.x * 0.15;
-    if (abs(f32(texel.x + texel.y) - band) < 1.5) { return vec4f(status_ramp(3u, 3.0), 1.0); }
+    let own = vec2f(texel) - pad;
+    if (abs(own.x + own.y - band) < 1.5) { return vec4f(status_ramp(3u, 3.0), 1.0); }
     if (edge) { return vec4f(status_ramp(3u, 2.0), 1.0); }
     if (status_order(texel) >= 0.125) { return vec4f(0.0); }
     out = mix(out, status_ramp(3u, 0.0), 0.45);

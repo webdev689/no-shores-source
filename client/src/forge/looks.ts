@@ -35,12 +35,13 @@ export interface ForgeLooks {
 
 /** A figure as it is dressed: a body; a race whose own body it wears (the forge's `khajiit`, `argonian`), or none for
  *  a human's; a tone from 0 (lightest) to 1 (darkest), a human's skin tone or a race's shade of its own skin, or none
- *  for the body as rendered; hair; and the layers it wears and holds, in the order they stack. */
+ *  for the body as rendered; the layers its hair's colour lies on (its hair, beard and brows); and the layers it wears
+ *  and holds, in the order they stack. */
 export interface Figure {
   readonly body: string;
   readonly race: string | null;
   readonly tone: number | null;
-  readonly hair: { readonly layer: string; readonly colour: string } | null;
+  readonly hair: { readonly layers: readonly string[]; readonly colour: string } | null;
   readonly gear: readonly string[];
   /** The barding stacked over a ridden horse (`horse_warhorse`), or none. */
   readonly barding?: string | null;
@@ -50,6 +51,10 @@ export interface Figure {
 export const HORSE_LAYER = 'horse';
 /** A face in a helm's shade (`face_<set>`) or a raised hood's (`face_hooded`): the head is covered. */
 const SHADED_FACE = /^face_/;
+/** A layer the hair's colour lies on: its style, a beard or the brows. */
+export const HAIRY = /^(hair_|beard_|brows(_|$))/;
+/** A beard or the brows, which a beast race wears cut from its own face (`beard_full_khajiit`, `brows_khajiit`). */
+const FACE_HAIR = /^(beard_|brows$)/;
 
 /** The bare body a figure stacks in `anim`: a beast race's own where the body draws it, helmed under a shaded face. */
 function bodyLayer(figure: Figure, anim: string, drawn: ForgeBody['layers']): { layer: string; beast: string | null } {
@@ -96,8 +101,17 @@ export function mirroredGear(
   return gear.map((layer) => swapped.get(layer) ?? layer);
 }
 
+/** A figure's hair as a mirrored view of `anim` composes it: a style shaved on one side worn as its twin, shaved on the
+ *  other (`<layer>_l`), so the mirror lays the shaved side back where it was. */
+export function mirroredHair(hair: Figure['hair'], anim: string, drawn: ForgeBody['layers']): Figure['hair'] {
+  if (!hair) return hair;
+  const layers = hair.layers.map((layer) => (drawn[`${layer}_l`]?.includes(anim) ? `${layer}_l` : layer));
+  return { ...hair, layers };
+}
+
 /** The layers a figure stacks in `anim`, bottom first: bare body, hair, gear, a ridden horse and its barding.
- *  A beast race's face under a helm or a hood is its own. Only layers the body draws in `anim` are kept. */
+ *  A beast race's face under a helm or a hood is its own, and so are its beard and brows. Only layers the body draws
+ *  in `anim` are kept. */
 export function layersOf(figure: Figure, anim: string, looks: ForgeLooks): string[] {
   const drawn = looks.bodies[figure.body]?.layers ?? {};
   const { layer: body, beast } = bodyLayer(figure, anim, drawn);
@@ -109,7 +123,10 @@ export function layersOf(figure: Figure, anim: string, looks: ForgeLooks): strin
         : SHADED_FACE.test(layer)
           ? `face_${beast}`
           : layer;
-  const stacked = [body, figure.hair?.layer, ...figure.gear.map(faceOf), HORSE_LAYER, figure.barding];
+  const hair = (figure.hair?.layers ?? []).map((layer) =>
+    beast && FACE_HAIR.test(layer) ? `${layer}_${beast}` : layer,
+  );
+  const stacked = [body, ...hair, ...figure.gear.map(faceOf), HORSE_LAYER, figure.barding];
   return stacked.filter((layer): layer is string => !!layer && !!drawn[layer]?.includes(anim));
 }
 
