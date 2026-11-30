@@ -215,7 +215,10 @@ fn a_weapons_finish_moves_the_body_while_it_is_drawn() {
 fn every_ranged_weapons_quick_shots_strike_less_a_second_than_any_melee_loadouts_blows() {
     let rates = |loadout: Loadout| -> Vec<(Kind, f64)> {
         let kinds = Kind::ALL.into_iter().map(|kind| (kind, stats(kind, NONE).0));
-        kinds.filter(|(_, stats)| stats.loadout == loadout).map(|(kind, stats)| (kind, stats.impact * stats.rate)).collect()
+        kinds
+            .filter(|(_, stats)| stats.loadout == loadout)
+            .map(|(kind, stats)| (kind, stats.impact * stats.rate))
+            .collect()
     };
     let (melee, ranged) = (rates(Loadout::Melee), rates(Loadout::Ranged));
     let weakest = melee.iter().copied().min_by(|a, b| a.1.total_cmp(&b.1)).expect("melee loadouts");
@@ -224,5 +227,8 @@ fn every_ranged_weapons_quick_shots_strike_less_a_second_than_any_melee_loadouts
         assert!(quick < weakest.1, "{kind:?}'s quick shots strike {quick:.2} a second, a dagger's {:.2}", weakest.1);
     }
     let (gun, _) = stats(Kind::Pistolet, NONE);
-    assert!((gun.impact - 27.0).abs() < 1e-9 && (gun.aimed - 54.0).abs() < 1e-9, "the room's 45 and 67.5, cut: {gun:?}");
+    assert!(
+        (gun.impact - 27.0).abs() < 1e-9 && (gun.aimed - 54.0).abs() < 1e-9,
+        "the room's 45 and 67.5, cut: {gun:?}"
+    );
 }

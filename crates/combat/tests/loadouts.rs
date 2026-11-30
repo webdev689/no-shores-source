@@ -107,7 +107,8 @@ fn a_swap_once_a_blow_has_landed_cuts_its_follow_through_and_a_pull_in_it_fires_
     let cut = following.holding(BRACE);
     assert_eq!((cut.arms, cut.swap, cut.action), (BRACE, SWAP_TICKS, Action::Idle), "the swap cuts it short");
     let (_, shots) = run(cut, asking(0.0, TRIGGER), SWAP_TICKS + 1, None);
-    let fired: Vec<u32> = shots.iter().filter(|(_, shot)| matches!(shot, Happening::Loosed(_))).map(|(at, _)| *at).collect();
+    let fired: Vec<u32> =
+        shots.iter().filter(|(_, shot)| matches!(shot, Happening::Loosed(_))).map(|(at, _)| *at).collect();
     assert_eq!(fired, [SWAP_TICKS], "a pull in the swap fires as it ends");
 }
 
