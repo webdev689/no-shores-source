@@ -6,6 +6,7 @@ import { propModel } from '../models/props.ts';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
 import type { MeshData } from './mesh.ts';
 import { CLEAR_GLASS } from './pictures.ts';
+import { swatchUvScale } from '../textures/surfaceList.ts';
 import { finished } from './steps.ts';
 
 /** Numbers a model vertex takes: position, normal, UV, and its layer as a whole number. */
@@ -135,11 +136,18 @@ export function* modelBufferSteps(
       floats.set(model.uvs.subarray(k * 2, k * 2 + 2), slot + 6);
     }
     const pieces = windowed(number) ? pieceNumbers(model.indices, model.positions) : null;
+    const scaled = new Set<number>();
     for (const part of model.parts) {
       const layer = layerOf(part.archive, part.record) | (part.clear ? CLEAR_GLASS : 0);
+      // a plain swatch is painted as its surface, so laid at that surface's scale
+      const swatch = part.archive <= 1 ? swatchUvScale(part.archive, part.record) : null;
       for (let k = part.start; k < part.start + part.count; k++) {
         const vertex = model.indices[k];
-        whole[(vertexAt + vertex) * MODEL_FLOATS + 8] = layer | ((pieces?.[vertex] ?? 0) << PIECE_SHIFT);
+        const slot = (vertexAt + vertex) * MODEL_FLOATS;
+        whole[slot + 8] = layer | ((pieces?.[vertex] ?? 0) << PIECE_SHIFT);
+        if (!swatch || scaled.has(vertex)) continue;
+        scaled.add(vertex);
+        [floats[slot + 6], floats[slot + 7]] = [floats[slot + 6] * swatch[0], floats[slot + 7] * swatch[1]];
       }
     }
     indices.set(model.indices, indexAt);

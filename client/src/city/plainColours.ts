@@ -2,13 +2,30 @@
 // each painted in the shader on the texels a picture would have, and the sampled picture's colour for every other
 // layer. It reads the city's view, its noise and its plain surfaces, which the shaders it is put in declare.
 import { CLOTH_COLOURS, COLOUR_LAYERS } from './pictures.ts';
+import type { ClothMaterial } from './plan.ts';
+import { type SurfaceName, surfaceLayer } from '../textures/surfaceList.ts';
+
+/** The surface each plain colour wears under what the shader paints on it: gilt, wrought iron, bone, and every
+ *  cloth the one weave. */
+export const PLAIN_SURFACES: Readonly<Record<'gold' | 'iron' | 'bone' | ClothMaterial, SurfaceName>> = {
+  gold: 'gilt',
+  iron: 'iron',
+  bone: 'bone',
+  ...(Object.fromEntries(Object.keys(CLOTH_COLOURS).map((cloth) => [cloth, 'weave'])) as Record<
+    ClothMaterial,
+    'weave'
+  >),
+};
+
+/** A plain colour's surface at its uv (surfaces.ts `plain_surface`). */
+const wears = (plain: keyof typeof PLAIN_SURFACES): string => `plain_surface(${surfaceLayer(PLAIN_SURFACES[plain])}u)`;
 
 /** Each cloth's case of `colour_of`: its dye under the weave. */
 const CLOTH_CASES = Object.entries(CLOTH_COLOURS)
   .map(([cloth, colour]) => {
-    const layer = COLOUR_LAYERS[cloth as keyof typeof CLOTH_COLOURS];
+    const layer = COLOUR_LAYERS[cloth as ClothMaterial];
     const dye = `vec3f(${colour.map((channel) => channel.toFixed(3)).join(', ')})`;
-    return `    case ${layer}u: { return ${dye} * weave_of(texel, threads, fade) * plain_surface(WEAVE); }`;
+    return `    case ${layer}u: { return ${dye} * weave_of(texel, threads, fade) * ${wears(cloth as ClothMaterial)}; }`;
   })
   .join('\n');
 
@@ -42,19 +59,19 @@ fn colour_of(layer: u32, sampled: vec3f, uv: vec2f, place: vec3f, normal: vec3f)
       let worn = smoothstep(0.62, 0.8, sky_noise(texel / 5.0));
       let glint = select(0.0, 0.16, texel_hash(cell + vec2i(31, 17)) > 0.93);
       let gilt = vec3f(0.86, 0.66, 0.26) * (1.0 + 0.18 * mark + glint);
-      return mix(gilt, vec3f(0.5, 0.33, 0.14) * (1.0 + 0.2 * mark), worn * 0.8) * plain_surface(GILT);
+      return mix(gilt, vec3f(0.5, 0.33, 0.14) * (1.0 + 0.2 * mark), worn * 0.8) * ${wears('gold')};
     }
     case IRON: {
       let pit = select(1.0, 0.55, texel_hash(cell + vec2i(7919, 1049)) > 0.94);
       let bloom = smoothstep(0.55, 0.85, sky_noise(texel / 6.0) + 0.25 * max(normal.z, 0.0));
       let iron = vec3f(0.24, 0.25, 0.27) * (1.0 + 0.22 * mark) * pit;
-      return mix(iron, vec3f(0.35, 0.19, 0.11) * (1.0 + 0.3 * mark), bloom * 0.7) * plain_surface(WROUGHT);
+      return mix(iron, vec3f(0.35, 0.19, 0.11) * (1.0 + 0.3 * mark), bloom * 0.7) * ${wears('iron')};
     }
     case BONE: {
       let grain = sin(texel.y * 0.9 + sky_noise(texel / 9.0) * 9.0) * 0.5 + 0.5;
       let aged = sky_noise(texel / 12.0);
       let bone = mix(vec3f(0.88, 0.86, 0.78), vec3f(0.8, 0.72, 0.55), aged * 0.6) * (0.94 + 0.08 * grain + 0.06 * mark);
-      return bone * plain_surface(BONE_SURFACE);
+      return bone * ${wears('bone')};
     }
     case WATER: {
       // still water, deep green-blue, its face stirring slowly in light and shade

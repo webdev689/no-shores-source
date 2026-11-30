@@ -188,6 +188,8 @@ function plainTiles(gpu: Gpu): GroundTiles {
 export interface Surfaces {
   readonly view: GPUTextureView;
   readonly sampler: GPUSampler;
+  /** Whether they are still painting. */
+  painting(): boolean;
 }
 
 /** A climate's ground tiles (`TILE_LAYERS`' pictures, in that order, in one array), as the game paints the land's,
@@ -286,19 +288,20 @@ export class IslesView {
     for (const kit of new Set(next.flatMap((drawn) => drawn.kits))) this.ask(kit);
   }
 
-  /** Fetches the kits `isle` is drawn with and paints its climate's ground tiles before it is shown, so a place gone to
-   *  has them by the time it is shown (the kits go on the GPU as it is drawn): resolves once each has come or failed,
-   *  never failing. */
+  /** Fetches the kits `isle` is drawn with and paints its climate's ground tiles and the props' surfaces before it is
+   *  shown, so a place gone to has them by the time it is shown (the kits go on the GPU as it is drawn): resolves once
+   *  each has come or failed, never failing. */
   async warm(isle: IsleShown): Promise<void> {
     const biome = kitOfClimate(isle.climate);
     const { runs } = instancesOf(isle.plan.placements, this.leaves);
     const kits = new Set([...(biome ? [biome] : []), ...runs.map((run) => run.kit)]);
     const urls = [...kits].map((kit) => [kit, packUrl(kit, this.manifest, this.prefix)] as const);
     const tiles = this.tilesOf(isle.climate);
-    // Its climate's ground tiles painted too, waiting no longer than TILES_WAIT_MS.
+    // Its climate's ground tiles and the modules' surfaces painted too, waiting no longer than TILES_WAIT_MS.
     const painted = async () => {
       const until = performance.now() + TILES_WAIT_MS;
-      while (tiles.painting() && performance.now() < until) await new Promise((wake) => setTimeout(wake, 50));
+      while ((tiles.painting() || this.surfaces.painting()) && performance.now() < until)
+        await new Promise((wake) => setTimeout(wake, 50));
     };
     await Promise.all([...urls.map(([kit, url]) => url && loadKitPack(kit, url)), painted()]);
   }
@@ -365,6 +368,7 @@ export class IslesView {
       else if (distance < MIDDLE_M) frame.middle++;
       else frame.far++;
       if (drawn.tiles.painting()) standIn('ground pictures');
+      if (this.surfaces.painting()) standIn('surfaces');
       pass.setPipeline(ground);
       pass.setBindGroup(0, drawn.group);
       pass.setBindGroup(1, shadow.receiverGroup(ground));

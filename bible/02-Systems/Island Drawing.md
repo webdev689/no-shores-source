@@ -55,8 +55,9 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   The low ground wears the grass tile and the high ground the dirt; a passage's floor of one ground the tile its colour
   is nearest (grass, dirt, sand or stone), a paved one the paving (`groundTilesOf`); the beach the sand, the snow the
   winter grass, and the steep rock the climate's caverns' layered rock, cast from the three axes so a face is not
-  stretched ([[Island Textures as Claude Builds Them]]). A place is warmed (`warm`) until its climate's tiles are
-  painted, at most 5 s; until then the ground is drawn in its plain colours.
+  stretched ([[Island Textures as Claude Builds Them]]). A place is warmed (`warm`) until its climate's tiles and the
+  props' surfaces its modules wear are painted, at most 5 s; until then the ground is drawn in its plain colours and
+  the modules in their colours alone, each a stand-in.
 - **The view.** `IslesView.show(isles)` keeps an island shown before with the same plan; `drawInto` and `castInto`
   have the game scene's drawer's shape. Each island is drawn at its world place, its offset from the eye worked out
   in doubles. The modules are instanced: a kit's pack is one vertex buffer read as the pack holds it, an island's
