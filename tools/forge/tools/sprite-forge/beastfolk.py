@@ -19,6 +19,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 import anatomy
 import fabric
+import hair
 import materials
 import model
 import shape
@@ -29,10 +30,12 @@ from rig import rest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKINS = os.path.join(HERE, 'specs', 'beast-skins.json')
 RACES = ('khajiit', 'argonian')
+HAIRED = ('khajiit',)   # a race with hair wears beards and brows cut from its own face (hair.py `face_layers`)
 # each race's body; its body under a helm or a raised hood, no ear standing through it and its frills laid close
 # under it; and its own face in a helm's shade and in a hood's, in place of a man's (forgeLayers.js `beastOf`)
 LAYERS = tuple(name for race in RACES
-               for name in (f'body_{race}', f'body_{race}_helmed', f'face_{race}', f'face_hooded_{race}'))
+               for name in (f'body_{race}', f'body_{race}_helmed', f'face_{race}', f'face_hooded_{race}')) + tuple(
+    f'{name}_{race}' for race in HAIRED for name in hair.FACE)
 FRILL_HELMED = 0.0   # an Argonian's frills under a helm: none, so none stands out of its back
 F = -1   # a painted mark on the body's front (materials.py `paint`)
 
@@ -400,6 +403,8 @@ def beast_layers(body, classify):
                    *[ob for ob, _ in b.parts if ob.name.startswith('toeclaws_')]]
             out.append(layers.Layer(f'body_{race}_helmed' if helmed else f'body_{race}', b, obs, classify))
             if not helmed:
+                if race in HAIRED:
+                    out += hair.face_layers(b, body, classify, race)
                 continue
             woman = body == 'female'
             for name, skin in zip((f'face_{race}', f'face_hooded_{race}'), face_skins(race, body)):
