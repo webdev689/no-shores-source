@@ -10,6 +10,8 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
+- [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]
 - [[No Sound in the Patrol Zone Plays at Random]]
 - [[Characters and Ships Rank Up as Destiny Shows It, Over a Thin Gold Bar]]
 - [[A Boarded Deck Is Won by Its Crew, Its Flag and Its Captain, After Black Flag]]

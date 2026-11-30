@@ -9,6 +9,9 @@ Claude's choices in marking dungeons and the passages' mouths on the land's map 
 sense, on the owner's [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]],
 after two audits of the maps' legends. Each is the owner's to change.
 
+Replaced in part by [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]: the land's
+map keys none of the lines it draws, so the row that keyed them is gone.
+
 ## The land's map
 
 | Call | Choice | Why |
@@ -22,8 +25,7 @@ after two audits of the maps' legends. Each is the owner's to change.
 | The public event | A pennant on the route's red-brown diamond | Its "!" was the bounty board's own sign over the board |
 | The bounty board | Its sign's "!" on a gold diamond, "The Bounty Board" | The board players use daily had no mark |
 | The Chandler | "The Chandler", as "The Mage" | The keepers' titles read alike |
-| The table's order | In groups: keepers and the board, factions, ways in and through, what is met on the land, the passages' lamps and deals, the loss's red, lines, you and the players; a group never split where a column could hold it | A legend scanned by kind, not by the glyph list's history |
-| Lines keyed | The area's edge (dashed), roofs and arches overhead (dashed round), low walls and benches, beside tracks, paths and walls | The edge's dash read as a footpath; what is drawn, keyed |
+| The table's order | In groups: keepers and the board, factions, ways in and through, what is met on the land, the passages' lamps and deals, the loss's red, a web's ways, you and the players; a group never split where a column could hold it | A legend scanned by kind, not by the glyph list's history |
 
 ## The passages' web
 
