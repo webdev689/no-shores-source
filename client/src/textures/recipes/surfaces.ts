@@ -9,7 +9,8 @@ import { ellipse, stroke, Surface } from '../surface.ts';
 import { cracks } from '../weathering.ts';
 import { kitMats } from './thingMats.ts';
 
-/** How each record is finished: the iron, the bone, the weave, the wax, the clay and the bark. */
+/** How each record is finished: the iron, the bone, the weave, the wax, the clay, the bark, the plaster and the
+ *  dressed stone. */
 const FINISHES: readonly FinishOptions[] = [
   { strength: 1.1, cast: 0.3, occlusion: 0.2, contrast: 0.7 },
   { strength: 0.8, soften: 0.5 },
@@ -17,11 +18,13 @@ const FINISHES: readonly FinishOptions[] = [
   { strength: 0.6, soften: 1 },
   { strength: 0.9, cast: 0.3, spread: 1.2 },
   { strength: 1.2, cast: 0.6, occlusion: 0.3, spread: 1.2 },
+  { strength: 0.4, soften: 1 },
+  { strength: 0.8, cast: 0.3, occlusion: 0.15 },
 ];
 
-/** A record of the props' surfaces: 0 iron, 1 bone, 2 weave, 3 wax, 4 clay, 5 bark. */
+/** A record of the props' surfaces: 0 iron, 1 bone, 2 weave, 3 wax, 4 clay, 5 bark, 6 lime plaster, 7 dressed stone. */
 export function paintSurface(ctx: RecipeContext): Job {
-  const mats = kitMats('ivory', 'roofTile', 'bark', 'adobe');
+  const mats = kitMats('ivory', 'roofTile', 'bark', 'adobe', 'plasterWhite');
   const surf = new Surface(ctx.width, ctx.height);
   const { record, seed } = ctx;
   if (record === 0) iron(surf, mats, seed);
@@ -29,7 +32,9 @@ export function paintSurface(ctx: RecipeContext): Job {
   else if (record === 2) weave(surf, mats, seed);
   else if (record === 3) wax(surf, mats, seed);
   else if (record === 4) clay(surf, mats, seed);
-  else bark(surf, mats, seed);
+  else if (record === 5) bark(surf, mats, seed);
+  else if (record === 6) lime(surf, mats, seed);
+  else dressed(surf, mats, seed);
   return { surf, mats, finish: FINISHES[record] ?? FINISHES[0] };
 }
 
@@ -182,4 +187,48 @@ function bark(surf: Surface, mats: Materials, seed: number): void {
     const angle = rng.range(-0.3, 0.3);
     stroke(x, y, x + cos(angle) * 3, y + sin(angle) * 3, 0.6, 0.6, (placeX, placeY) => surf.nudge(placeX, placeY, -1));
   }
+}
+
+/** Lime plaster: pale and even, a soft cloud of lighter and darker over it, fine sand in it, a few hairline cracks and
+ *  pin-holes; quiet at any distance. */
+function lime(surf: Surface, mats: Materials, seed: number): void {
+  const index = mats.index;
+  surf.each((x, y, i) => {
+    const cloud = fbm(seed, x, y, surf.width, surf.height, { cells: 2, octaves: 4 });
+    surf.material[i] = index.plasterWhite;
+    surf.tone[i] = 0.55 + (cloud - 0.5) * 0.16 + (hash01(seed + 1, x, y) - 0.5) * 0.05;
+    surf.relief[i] = (cloud - 0.5) * 0.4 + (hash01(seed + 2, x, y) - 0.5) * 0.1;
+  });
+  const rng = stream(seed + 3);
+  for (let k = 0; k < 14; k++)
+    surf.put(rng.next() * surf.width, rng.next() * surf.height, {
+      material: index.plasterWhite,
+      tone: 0.42,
+      relief: -0.4,
+    });
+  cracks(surf, { seed: seed + 4, count: 1 });
+}
+
+/** Dressed stone: one face tooled smooth with no joint in it, the chisel's fine strokes running across it in bands,
+ *  the stone clouded, and pitted here and there where a grain fell out. */
+function dressed(surf: Surface, mats: Materials, seed: number): void {
+  const index = mats.index;
+  surf.each((x, y, i) => {
+    const cloud = fbm(seed, x, y, surf.width, surf.height, { cells: 3, octaves: 4 });
+    const band = Math.floor(wrap(y + 0.5, surf.height) / 8);
+    const slant = (hash01(seed + 1, band) - 0.5) * 0.8;
+    const stroke = sin((Math.PI * 2 * 16 * (x + 0.5 + (y + 0.5) * slant)) / surf.width);
+    surf.material[i] = index.stone;
+    surf.tone[i] = 0.5 + (cloud - 0.5) * 0.3 + stroke * 0.04 + speckle(seed, x, y) * 0.06;
+    surf.relief[i] = (cloud - 0.5) * 0.5 + stroke * 0.12;
+  });
+  const rng = stream(seed + 2);
+  for (let k = 0; k < 24; k++)
+    ellipse(
+      rng.next() * surf.width,
+      rng.next() * surf.height,
+      rng.range(0.5, 1.1),
+      rng.range(0.5, 1),
+      (placeX, placeY) => surf.put(placeX, placeY, { material: index['stone:dim'], tone: 0.3, relief: -0.6 }),
+    );
 }

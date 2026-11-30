@@ -8,29 +8,35 @@ import { paintPicture, pictureSize, type Picture } from './picture.ts';
 export const DETAIL_MIDDLE = 128;
 /** The least contrast a detail keeps: a share of its mean, the deviation each channel's texels take from it. */
 export const DETAIL_CONTRAST = 0.2;
+/** The contrast a quiet surface is laid at exactly, more or less than painted: lime plaster, even at arm's length. */
+export const QUIET_CONTRAST = 0.05;
+
+/** How a surface's detail is made: keeping its own hues ('colour'), its light alone ('grey'), or its light alone at
+ *  QUIET_CONTRAST ('quiet'). */
+export type DetailKind = 'colour' | 'grey' | 'quiet';
 
 /** Turns an RGBA picture into a surface's detail in place: each channel over its own mean, so a prop tinted by it keeps
  *  its colour, laid about DETAIL_MIDDLE; a picture of less contrast than DETAIL_CONTRAST is lifted to it. A `grey` one
  *  keeps only its light, every channel the texel's light over the picture's: a stone whose lavender flecks would
- *  blotch a plastered wall pink. */
-export const asDetail = (rgba: Uint8Array, grey = false): void => {
-  if (grey)
+ *  blotch a plastered wall pink; a `quiet` one too, laid at QUIET_CONTRAST. */
+export const asDetail = (rgba: Uint8Array, kind: DetailKind = 'colour'): void => {
+  if (kind !== 'colour')
     for (let texel = 0; texel < rgba.length; texel += 4)
       rgba.fill(
         Math.round((rgba[texel] * 299 + rgba[texel + 1] * 587 + rgba[texel + 2] * 114) / 1000),
         texel,
         texel + 3,
       );
-  aboutMeans(rgba, true);
+  aboutMeans(rgba, true, kind === 'quiet' ? QUIET_CONTRAST : null);
 };
 
 /** Lifts a faint picture in place to DETAIL_CONTRAST about each channel's own mean, its colour kept: a prop's grass
  *  or timber painted too even to read. A picture of more contrast is left as it is. */
 export const liftFaint = (rgba: Uint8Array): void => aboutMeans(rgba, false);
 
-/** Each channel's texels about its mean, lifted to DETAIL_CONTRAST, laid about DETAIL_MIDDLE (`toMiddle`) or about
- *  the mean itself. */
-function aboutMeans(rgba: Uint8Array, toMiddle: boolean): void {
+/** Each channel's texels about its mean, lifted to DETAIL_CONTRAST (or laid at `exactly`), laid about DETAIL_MIDDLE
+ *  (`toMiddle`) or about the mean itself. */
+function aboutMeans(rgba: Uint8Array, toMiddle: boolean, exactly: number | null = null): void {
   const texels = rgba.length / 4;
   const means = [0, 1, 2].map((channel) => {
     let sum = 0;
@@ -40,7 +46,8 @@ function aboutMeans(rgba: Uint8Array, toMiddle: boolean): void {
   let spread = 0;
   for (let texel = 0; texel < texels; texel++)
     for (let channel = 0; channel < 3; channel++) spread += (rgba[texel * 4 + channel] / means[channel] - 1) ** 2;
-  const gain = Math.max(1, DETAIL_CONTRAST / Math.max(1e-3, Math.sqrt(spread / (texels * 3))));
+  const deviation = Math.max(1e-3, Math.sqrt(spread / (texels * 3)));
+  const gain = exactly === null ? Math.max(1, DETAIL_CONTRAST / deviation) : exactly / deviation;
   for (let texel = 0; texel < texels; texel++)
     for (let channel = 0; channel < 3; channel++) {
       const share = 1 + gain * (rgba[texel * 4 + channel] / means[channel] - 1);
@@ -66,16 +73,23 @@ export const SURFACES = {
   rubble: [302, 3],
   grass: [302, 2],
   earth: [302, 1],
-  plaster: [126, 1],
+  plaster: [1025, 6],
   paving: [324, 2],
   shingles: [369, 3],
   leaves: [89, 0],
+  dressed: [1025, 7],
 } as const satisfies Readonly<Record<string, readonly [number, number]>>;
 export type SurfaceName = keyof typeof SURFACES;
 export const SURFACE_NAMES = Object.keys(SURFACES) as SurfaceName[];
 
 /** The surfaces whose pictures' own hues would stain what wears them: each keeps its light alone (`asDetail`). */
-export const GREY_SURFACES: ReadonlySet<SurfaceName> = new Set(['stone', 'rubble', 'plaster', 'paving']);
+export const GREY_SURFACES: ReadonlySet<SurfaceName> = new Set(['stone', 'dressed', 'rubble', 'paving', 'gilt']);
+/** The surfaces laid quiet, their light alone at QUIET_CONTRAST. */
+export const QUIET_SURFACES: ReadonlySet<SurfaceName> = new Set(['plaster']);
+
+/** How each surface's detail is made. */
+export const detailOf = (name: SurfaceName): DetailKind =>
+  QUIET_SURFACES.has(name) ? 'quiet' : GREY_SURFACES.has(name) ? 'grey' : 'colour';
 
 /** A surface's layer in the array. */
 export const surfaceLayer = (name: SurfaceName): number => SURFACE_NAMES.indexOf(name);

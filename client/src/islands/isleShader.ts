@@ -69,7 +69,8 @@ const KIT_PARTS: Readonly<Record<string, Readonly<Record<string, Colour>>>> = {
 };
 
 /** The surface each part wears (surfaces.ts), tinted its colour: a part with none (the rock, which wears the caverns'
- *  rock cast on its faces, and an ember) is its colour alone. */
+ *  rock cast on its faces, and an ember) is its colour alone. The stone wears dressed stone, no joint in it: the kit
+ *  models its walls' blocks and its columns' drums itself. */
 export const PART_SURFACES: Readonly<Partial<Record<string, SurfaceName>>> = {
   sand: 'earth',
   earth: 'earth',
@@ -81,8 +82,8 @@ export const PART_SURFACES: Readonly<Partial<Record<string, SurfaceName>>> = {
   plank: 'timber',
   rope: 'rope',
   iron: 'iron',
-  stone: 'stone',
-  stoneAlt: 'stone',
+  stone: 'dressed',
+  stoneAlt: 'dressed',
   moss: 'grass',
   snow: 'plaster',
   cloth: 'weave',

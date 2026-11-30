@@ -7,13 +7,14 @@ import { PROP_SURFACES, PROPS_SHADER } from './eventPropsShader.ts';
 import { PARTS } from '../islands/isleModules.ts';
 import { DRAW_SHADER, PART_SURFACES } from '../islands/isleShader.ts';
 import { MODEL_SHADER } from '../city/cityShaders.ts';
-import { CLOTH_COLOURS, COLOUR_LAYERS } from '../city/pictures.ts';
+import { CLOTH_COLOURS, COLOUR_LAYERS, pictureBook } from '../city/pictures.ts';
 import props from '../../../content/forged/props.json' with { type: 'json' };
 import { PALETTE_RGB } from '../textures/palette.ts';
 import {
   asDetail,
   DETAIL_CONTRAST,
   liftFaint,
+  QUIET_CONTRAST,
   DETAIL_MIDDLE,
   SURFACE_TEXELS_PER_METRE,
   swatchPicture,
@@ -34,9 +35,11 @@ const OWN_SURFACES: readonly string[] = [
   'wax e34e382ac44f454b',
   'clay 097124474931fe7b',
   'bark 071da781e24aa348',
+  'lime da31fe34751a93d4',
+  'dressed 45d3094b16f56991',
 ];
 
-test('the props’ own surfaces are painted the same bytes each time: iron, bone, weave, wax, clay and bark', () => {
+test('the props’ own surfaces are painted the same bytes each time: iron to bark, lime plaster and dressed stone', () => {
   const painted = OWN_SURFACES.map((pinned, record) => {
     const picture = paintPicture(1025, record, 0, new Map());
     assert.ok(picture, `1025.${record} is painted`);
@@ -60,9 +63,9 @@ test('every surface, painted and made a detail, keeps its mean as the prop’s c
       new Map([[`${picture.archive}.${picture.record}`, new Set(picture.uses)]]),
     );
     assert.ok(painted, `${name} is painted`);
-    asDetail(painted.rgba, picture.detail === 'grey');
+    asDetail(painted.rgba, picture.detail);
     const texels = painted.width * painted.height;
-    if (picture.detail === 'grey')
+    if (picture.detail !== 'colour')
       for (let texel = 0; texel < texels; texel++)
         assert.ok(painted.rgba[texel * 4] === painted.rgba[texel * 4 + 2], `${name} keeps its light alone, no hue`);
     let spread = 0;
@@ -75,7 +78,9 @@ test('every surface, painted and made a detail, keeps its mean as the prop’s c
         spread += (painted.rgba[texel * 4 + channel] / DETAIL_MIDDLE - mean) ** 2;
     }
     const deviation = Math.sqrt(spread / (texels * 3));
-    assert.ok(deviation >= FLOOR, `${name}: ${deviation.toFixed(3)} from its mean is flat`);
+    if (picture.detail === 'quiet')
+      assert.ok(Math.abs(deviation - QUIET_CONTRAST) < 0.01, `${name}: quiet, not ${deviation.toFixed(3)}`);
+    else assert.ok(deviation >= FLOOR, `${name}: ${deviation.toFixed(3)} from its mean is flat`);
   }
 });
 
@@ -195,4 +200,19 @@ test('a prop’s faint picture is lifted about its own colour, and one that read
   const kept = ironwork.rgba.slice();
   liftFaint(ironwork.rgba);
   assert.deepEqual(ironwork.rgba, kept, 'the iron reads already');
+});
+
+test('a city’s stalls wear their timber lifted where faint, and the walls that wear the same picture keep it as painted', () => {
+  const book = pictureBook(
+    { climate: 'temperate', season: 'summer' },
+    [{ archive: 364, record: 1, weight: 5, uses: new Set(['wall']) }],
+    [2],
+    () => ['wall'],
+  );
+  const timber = book.pictures[book.materials.timber];
+  const wall = book.pictures[book.layerOf(364, 1)];
+  assert.ok(timber && wall);
+  assert.deepEqual([timber.archive, timber.record, timber.lift], [364, 1, true]);
+  assert.notEqual(book.materials.timber, book.layerOf(364, 1), 'a layer of their own');
+  assert.equal(wall.lift, undefined);
 });

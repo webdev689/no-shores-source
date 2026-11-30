@@ -8,7 +8,7 @@ import { CityPainter } from './painter.ts';
 import type { BookPicture } from './pictures.ts';
 import {
   DETAIL_MIDDLE,
-  GREY_SURFACES,
+  detailOf,
   SURFACE_NAMES,
   SURFACES,
   surfaceLayer,
@@ -30,7 +30,7 @@ export const SURFACE_PICTURES: readonly BookPicture[] = SURFACE_NAMES.map((name)
     uses: ['prop'],
     tint: null,
     guess: [middle, middle, middle],
-    detail: GREY_SURFACES.has(name) ? 'grey' : 'colour',
+    detail: detailOf(name),
   };
 });
 

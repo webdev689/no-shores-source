@@ -477,7 +477,7 @@ const CATALOG: Readonly<Record<number, string>> = {
   1121: '64x64*6',
   1321: '64x64*6',
   1421: '64x64*6',
-  1025: '64x64*6',
+  1025: '64x64*8',
 };
 
 /** A record's size in texels and its frames (an animated record has more than one). */
