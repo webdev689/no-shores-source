@@ -68,3 +68,21 @@ Shown the four beasts drawn on a page of pictures before their render
 - **The animals get sounds of their own**, searched for in the sound library as the foes' were.
 
 Links: [[Enemies]], [[Foes]], [[Sprite Forge]].
+
+## Claude's calls
+
+Each is the owner's to change.
+
+| Call | Chosen | Why |
+|---|---|---|
+| The faction | Wildlife, number 4 | The owner's word; number 2 stays free, as a test holds it |
+| The types | 49 Giant Rat, 50 Giant Bat, 51 Giant Spider, 52 Giant Scorpion | The roster's next numbers |
+| How each fights | The rat, the bat and the spider as skirmishers (light and quick, dodging, a Major's one telegraphed blow a lunge, fleeing once at a fifth of their health); the scorpion as a brute (heavy, never guarding, its slam the sting) | The roles that fit each; the brute's slam is the heavy sting the owner kept |
+| Their arms | Bare, a fist's reach and damage | Plain bites, claws and stings; no new kind of weapon for teeth |
+| A pack | One kind: rats 3 to 4, bats 2 to 3, spiders 2 to 3, scorpions 1 to 2; a pack of spiders or scorpions led by a Major, the rest Minor | Fodder in numbers by size, as the patrol's smaller groups lead with a Major |
+| Where packs roam | Dens on the zone's ways, every 150 m along, clear of its places, the Tithe's sites and its landings; three dens hold a pack at a time, each walking its way | Where players travel, so a pack crosses their path |
+| A pack replaced | 120 s after its last falls (a patrol group's wait), at a den no player is within 150 m of; it stands already on the ground as a player comes near | Unseen, and no timer |
+| In a dungeon | One room in four of those that hold bands, never the end room; each band there a pack of its count | A few rooms, the Tithe's draws elsewhere unchanged |
+| Their deaths | Posed new: the rat rolled on its side, the bat falling to lie, the spider's legs drawn in, the scorpion slumped flat | The forge's beasts had none |
+| Where a bar sits | Just over the animal: the rat's top at 0.8 m, the bat's body in flight at 1.5 m, the spider's at 1.35 m, the scorpion's at 1 m | The owner's answer, each by its drawing |
+| Their voices | Each animal its own, at the four moments the foes' have, searched as a squeak, hiss, squeal and dying squeal for the rat, screeches and chirps for the bat, hisses, chitters and a squish for the spider, claw clicks, a rattle, a hiss and a cracking shell for the scorpion | An animal sounds as itself, where a faction of people shares one voice |

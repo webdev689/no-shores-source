@@ -13,6 +13,8 @@ code:
   - tools/forge/tools/sprite-forge/quaff.py
   - tools/forge/tools/sprite-forge/whistle.py
   - tools/forge_dyes.mjs
+  - tools/beasts/render.py
+  - tools/beasts/moves.py
   - content/forge/renders.json
 ---
 # Sprite Forge
@@ -117,6 +119,19 @@ side, 6 texels apart. They are published as `@art/armour/<body>/<look>.png`. A p
 those the gear wears (`armourArt.test.ts`).
 
 The Lattice's foes are drawn by it, with their own looks and moves, from beside it: [[Lattice]].
+
+**Wildlife's beasts** (`tools/beasts/`,
+[[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the forge's own giant rat, bat, spider and
+scorpion (`beasts/`, DFO's creature bodies fitted to Daggerfall's), drawn as figures, without touching `tools/forge/`.
+Each is built with its spec's shape, tints and grade, posed by its own keys (never by its fits to Daggerfall's views,
+which were made for Daggerfall's camera), at 62 pixels a metre times its fitted size (the scorpion at 0.42 of it,
+about 2 m claw to sting), the camera looking down 8 degrees, from the five views. Its moves are its module's walk,
+attack and hurt, its idle (the bat's is its flight; the scorpion's is posed new) and a death posed new for each
+(`moves.py`): the rat rolled onto its side, the bat folding as it falls, the spider sinking with its legs drawn in, the
+scorpion slumping flat; each frame of a death is let down toward lying on the ground by its share of the fall. A move
+is a strip of one layer, `body`, with its depth twin, written as `<beast>/body_<beast>_<move>.png`; its index names the
+body among its `beasts`, so the publish gives it no skin and its colours are its own.
+`python -I ../beasts/render.py --beast rat --out <folder> [--moves idle,walk] [--samples 32]`, from `tools/forge/`.
 
 ## Where it lives
 
@@ -234,7 +249,8 @@ uploaded by `forge-stage.yml` with the repository's token, by `python3 -I tools/
 for it, and a request that is `main`'s own asks for nothing
 ([[Heavy Forge Renders May Run on the Public Forge Mirror]]).
 
-The `lattice` workflow runs only when asked: by a push to a branch other than `main` that changes
+The `lattice` workflow renders Wildlife's beasts too, a job a beast (`jobs.py`), when its request names them (`rat`,
+`bat`, `spider`, `scorpion`). It runs only when asked: by a push to a branch other than `main` that changes
 `tools/lattice/render-request.txt`, whose first line names the foes (not when it is `main`'s own, as for the
 figures), or by hand on `main`. Its actions are pinned by
 commit, as `ci.yml`, `pages.yml` and `rooms.yml` pin theirs. A job plans one render job for each move of each foe asked
