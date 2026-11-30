@@ -2,13 +2,15 @@
 // of its shell, where a side's paint goes; and which of its spars are the yards of its square sails, which turn
 // round their masts as each sail is braced. The tags ride in the vertex's spare part bytes.
 import { SHIP_PARTS } from '../textures/shipPictures.ts';
+import { GLASS_SHELL } from './lanternMesh.ts';
 import type { SailCorners } from './sails.ts';
 import { mastsOf } from './shipHarm.ts';
 import { type ShipMesh, VERTEX_BYTES } from './shipMesh.ts';
 
 type Point = readonly [number, number, number];
 
-/** The vertex's part bytes: the part, then 1 where it is the outside of its shell, then its yard's number plus one. */
+/** The vertex's part bytes: the part, then 1 where it is the outside of its shell (or iron set in it), then its
+ *  yard's number plus one. */
 const PART_BYTE = 24;
 const SHELL_BYTE = 25;
 const YARD_BYTE = 26;
@@ -29,6 +31,11 @@ const NOT_RIG = new Set(['hull', 'deck', 'sail']);
  *  breadth in its slice, facing outboard, is its shell. */
 const SLICE = { alongM: 0.25, acrossM: 0.25, upM: 0.1 } as const;
 const SHELL_M = 0.15;
+/** An iron pane set in its side (a lower deck's port, dark within its planks), whose tag is 1 so a finish laid on its
+ *  guns and fittings passes it by: a piece at least this long and high, metres, every face of it looking out of its
+ *  side by at least this share of a normal's length, lying in its side: within its breadth there, past `TOPSIDE_SHARE`
+ *  of it. */
+const SET_IN = { longM: 0.5, highM: 0.4, facing: 0.7 } as const;
 /** A face facing inboard is its shell only this close to its breadth, metres: under any bulwark's thickness. */
 const FLUSH_M = 0.03;
 /** A slice is its side only where it is this share of its greatest breadth at that station at or below it: a
@@ -213,6 +220,22 @@ function tagShell(
     };
     const shell = side || (topside && (end([ahead, aheadAt, 1]) || end([astern, asternAt, -1])));
     view.setUint8(vertex * VERTEX_BYTES + SHELL_BYTE, shell ? 1 : 0);
+  }
+  const iron = SHIP_PARTS.indexOf('iron');
+  for (const piece of pieces) {
+    const points = piece.map(pointOf);
+    const span = (axis: number) =>
+      Math.max(...points.map((point) => point[axis])) - Math.min(...points.map((point) => point[axis]));
+    const onSide = piece.every((vertex, index) => {
+      const [x, y, z] = points[index] ?? [0, 0, 0];
+      const outward = view.getInt8(vertex * VERTEX_BYTES + 13) * Math.sign(y);
+      const broadest = breadth.get(sliceOf(stationOf(x), z)) ?? -Infinity;
+      const glass = view.getUint8(vertex * VERTEX_BYTES + SHELL_BYTE) === GLASS_SHELL;
+      const beside = Math.abs(y) <= broadest + FLUSH_M && Math.abs(y) >= TOPSIDE_SHARE * broadest;
+      return partOf(vertex) === iron && !glass && outward > SET_IN.facing * 127 && beside;
+    });
+    if (onSide && span(0) >= SET_IN.longM && span(2) >= SET_IN.highM)
+      for (const vertex of piece) view.setUint8(vertex * VERTEX_BYTES + SHELL_BYTE, 1);
   }
 }
 

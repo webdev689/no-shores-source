@@ -15,10 +15,10 @@ use combat::sight::apart;
 use core::f64::consts::TAU;
 use std::collections::BTreeMap;
 
-/// A shard lies this long; a player takes one within this reach, across and up; sets it within this of the middle.
+/// A shard lies this long; a player takes one within this reach across, on its level with nothing solid between
+/// (`Room::within_reach`); sets it within this of the middle.
 pub const SHARD_TICKS: u64 = 30 * 60;
 pub const SHARD_REACH: f64 = 1.5;
-const SHARD_HEIGHT: f64 = 2.0;
 pub const LIP_REACH: f64 = 6.0;
 /// Shards needed: this many, this many more for each player at the event beyond the first, at most this many.
 pub const SHARDS_FIRST: u16 = 16;
@@ -223,13 +223,14 @@ impl Room {
                 fissure.next_shard += 1;
             }
         }
-        let walkers: Vec<(PlayerId, [f64; 3])> = self
+        let walkers: Vec<(PlayerId, movement::Body)> = self
             .players
             .iter()
             .filter(|(_, found)| found.living())
-            .map(|(id, found)| (*id, [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z]))
+            .map(|(id, found)| (*id, found.fighter.body))
             .collect();
-        for (player, at) in walkers {
+        for (player, body) in walkers {
+            let at = [body.x, body.y, body.z];
             if fissure.carried.contains_key(&player) {
                 if apart([at[0], at[1]], [fissure.at[0], fissure.at[1]]) <= LIP_REACH {
                     fissure.carried.remove(&player);
@@ -240,8 +241,7 @@ impl Room {
                 continue;
             }
             let near = |shard: &Shard| {
-                apart([at[0], at[1]], [shard.at[0], shard.at[1]]) <= SHARD_REACH
-                    && (at[2] - shard.at[2]).abs() <= SHARD_HEIGHT
+                apart([at[0], at[1]], [shard.at[0], shard.at[1]]) <= SHARD_REACH && self.within_reach(&body, shard.at)
             };
             if let Some(taken) = fissure.shards.iter().position(near) {
                 let shard = fissure.shards.remove(taken);

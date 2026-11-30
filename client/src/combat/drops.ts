@@ -1,7 +1,7 @@
 // The drops lying for the player, seen in the world as project-final throws its loot: each popped up out of the fallen
 // foe, or poured higher out of a chest as its lid opens as project-final's cache pours, bouncing until it settles where
 // the room put it, then rising to hover, bobbing and turning. A Vestige is its crystal, at twice its frame's size,
-// and an Ammo box or crate its Blender model, at 0.6 of its own, each turn baked into frames and turned to the eye.
+// and an Ammo box its Blender model, at 0.6 of its own, its turn baked into frames and turned to the eye.
 // Each lies in its rarity's light (dropLight.ts): a glow about it, a burst as it lands, then a pillar over it and motes
 // rising. Each is drawn as the marks are, the light added to what stands behind it. An Ammo box stepped onto with the
 // ammunition full, which the room leaves lying, is told of. An item found as itself flies and hovers as a Vestige does,
@@ -24,7 +24,6 @@ import {
   pillarPulse,
 } from './dropLight.ts';
 import { AMMO_BOX_TURN } from './ammoBoxPictures.ts';
-import { AMMO_CRATE_TURN } from './ammoCratePictures.ts';
 import { AMMO_BOX, type PixelPicture } from './dropPictures.ts';
 import { CROWN_M, SPIN_FRAMES, crystalFrame, hashOf } from './vestigeCrystal.ts';
 import type { Landing } from './worldSounds.ts';
@@ -212,7 +211,6 @@ const topOf = (frames: readonly PixelPicture[]): number =>
     }),
   );
 const BOX_TOP_M = topOf(AMMO_BOX_TURN);
-const CRATE_TOP_M = topOf(AMMO_CRATE_TURN);
 
 /** Whether a drop is ammunition, which stands under a white line, rather than a Vestige or an item. */
 const isAmmo = (kind: number): boolean => kind !== DROPPED.vestige && kind !== DROPPED.item;
@@ -228,8 +226,7 @@ export function pictureOf(
   turn = 0,
 ): { readonly body: PixelPicture; readonly halo: PixelPicture | null } {
   if (drop.kind === DROPPED.vestige) return crystalFrame(drop.rarity, frameOf(turn, SPIN_FRAMES));
-  const turning = drop.kind === DROPPED.crate ? AMMO_CRATE_TURN : AMMO_BOX_TURN;
-  return { body: turning[frameOf(turn, turning.length)] ?? AMMO_BOX, halo: null };
+  return { body: AMMO_BOX_TURN[frameOf(turn, AMMO_BOX_TURN.length)] ?? AMMO_BOX, halo: null };
 }
 
 /** Which of `frames` frames of a whole turn shows `turn` radians round. */
@@ -559,9 +556,7 @@ export class DropsShown {
       const rise = Math.min(1, motion.since / RISE_S);
       const tall = (ammo ? AMMO_PILLAR_M : (PILLAR_M[drop.rarity] ?? AMMO_PILLAR_M)) * rise;
       const strength = rise * pillarPulse(ammo ? null : drop.rarity, seconds, still) * (ammo ? AMMO_LIGHT : 1);
-      const top = item
-        ? tallM / 2
-        : (drop.kind === DROPPED.crate ? CRATE_TOP_M : drop.kind === DROPPED.ammoBox ? BOX_TOP_M : CROWN_M) * scale;
+      const top = item ? tallM / 2 : (drop.kind === DROPPED.ammoBox ? BOX_TOP_M : CROWN_M) * scale;
       const crown: Point = [middle[0], middle[1], middle[2] + top + LIFT_M];
       // With motion reduced its glint holds where it is.
       markPillar(marks, crown, tall, colour, strength, still ? 0 : seconds, eye);
@@ -576,11 +571,17 @@ export class DropsShown {
   }
 
   /** Whether the player, their feet at `feet` and their ammunition `full`, has just stepped onto an Ammo box at rest,
-   *  which the room leaves lying for that: once each time they step onto one, never while they stand there. Asked
-   *  after `frame`, which knows which drops rest. */
-  ammoFull(drops: readonly GearDrop[], feet: Point, full: boolean): boolean {
+   *  which the room leaves lying for that: once each time they step onto one, never while they stand there, nor where
+   *  `clear` says a wall or a floor stands between (the room's own rule, the game's `reach.ts`). Asked after `frame`,
+   *  which knows which drops rest. */
+  ammoFull(
+    drops: readonly GearDrop[],
+    feet: Point,
+    full: boolean,
+    clear: (rest: Point) => boolean = () => true,
+  ): boolean {
     const was = this.refused;
-    const under = (drop: GearDrop) => inReach(feet, drop.at);
+    const under = (drop: GearDrop) => inReach(feet, drop.at) && clear(drop.at);
     const boxes = drops.filter((drop) => drop.kind === DROPPED.ammoBox && this.rested.has(keyOf(drop)) && under(drop));
     this.refused = new Set(full ? boxes.map(keyOf) : []);
     return [...this.refused].some((key) => !was.has(key));

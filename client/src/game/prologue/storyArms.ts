@@ -5,9 +5,22 @@ import type { GearState } from '../../network/gearMessages.ts';
 import type { RoomThread } from '../../network/roomThread.ts';
 import type { CardAt, Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
+import { type Notice, notify } from '../obtained.ts';
 import type { Arms, Bow } from './tutorial.ts';
 import type { WreckLayout } from './wreckLayout.ts';
 import { ARMS_ITEM, armsAt, armsOf, BOW, BOW_ITEM, LyingArms, type Point, SWORD_AND_SHIELD } from './wreckTeaching.ts';
+
+/** The notice at the foot as an item of the story's goes into the pack: what it is, and where it is equipped from. */
+export function takenNotice(kind: number): Notice {
+  const [title, slot] = kind === BOW ? ['Bow', 'Ranged'] : ['Sword & Shield', 'Melee'];
+  return {
+    title,
+    line: `In your pack. Press {key} to equip it from the ${slot} slot.`,
+    icon: null,
+    key: 'character',
+    opens: 'Open Character',
+  };
+}
 
 export class StoryArms {
   private readonly forge: Cards;
@@ -58,6 +71,7 @@ export class StoryArms {
       this.asked.add(kind);
       void room.story({ ask: 'take', kind }).then((given) => {
         if (given === 0) this.asked.delete(kind);
+        else notify(takenNotice(kind));
       });
     }
   }

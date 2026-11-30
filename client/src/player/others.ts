@@ -58,10 +58,12 @@ export function showOther(placed: Placed, seen: SeenPlayer, draws: (anim: string
 }
 
 /** Another player's dress as their figure wears it now: the weapon put away while the room's snapshot shows them
- *  drinking, at once, though the dress their page sends, at most once a second, says so only later. */
-export function dressNow(dress: Dress, fighter: ArrayLike<number> | null): Dress {
+ *  drinking, riding (`anim`, a horse's move) or whistling, at once, though the dress their page sends, at most once a
+ *  second, says so only later; nothing draws a weapon from the saddle. */
+export function dressNow(dress: Dress, fighter: ArrayLike<number> | null, anim = ''): Dress {
   const drinking = fighter !== null && fighter.length > 0 && glanceView(glanceFrom(fighter)).action.kind === 'drink';
-  return drinking ? { ...dress, outfit: { ...dress.outfit, drawn: false } } : dress;
+  const away = drinking || anim.startsWith('horse') || anim === 'whistle';
+  return away && dress.outfit.drawn ? { ...dress, outfit: { ...dress.outfit, drawn: false } } : dress;
 }
 
 /** Every other player in a room as their figures: each in their own dress, standing where the room last saw them, and
@@ -103,7 +105,7 @@ export class OtherPlayers {
       const dress = this.dresses.get(number) ?? plainDress('human', 0.6);
       const placed = this.figures.get(number) ?? this.page.place(dress, body.x, body.y, body.facing);
       this.figures.set(number, placed);
-      placed.dress = dressNow(dress, seen.fighter);
+      placed.dress = dressNow(dress, seen.fighter, seen.anim);
       showOther(placed, seen, (anim) => forge.draws(placed.dress.body, anim, null));
     }
     // One no longer seen has left the room, whose every snapshot holds all its players: nothing of them is kept.

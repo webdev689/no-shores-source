@@ -118,9 +118,9 @@ fn shape_stands_on_the_plaza_from_friday_to_sunday_and_sells_there() {
     assert_eq!(room.shape_at(), None, "he keeps to a social space");
     let tuesday_nine = THURSDAY + 5 * 1_440 + 9 * 60;
     room.set_minute(tuesday_nine - 1);
-    assert_eq!(room.here(player, &Ask::UseCrate).week, week, "his week runs to Tuesday 09:00 UTC, the clock's");
+    assert_eq!(room.here(player, &Ask::FinishPrologue).week, week, "his week runs to Tuesday 09:00 UTC, the clock's");
     room.set_minute(tuesday_nine);
-    assert_eq!(room.here(player, &Ask::UseCrate).week, week + 1);
+    assert_eq!(room.here(player, &Ask::FinishPrologue).week, week + 1);
 }
 
 /// The Shapes a foe of a rank gives its one striker when slain at a sea's difficulty.

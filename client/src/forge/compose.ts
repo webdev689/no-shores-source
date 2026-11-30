@@ -85,10 +85,10 @@ export function onRamp(
  * One frame of a figure, composed as the forge's game draws it: each layer's cell (a row a view, a column a frame)
  * laid on the figure's cell by its root; at each pixel the nearest texel, a layer drawn nearer by its order where it
  * meets another on one part, armour over the clothes under it by its cover, a worn weapon and a drape by `under`.
- * The skin takes the race or the human tone, the hair its colour's ramp, a dyed layer's grey its dye's ramp (every
- * texel of a layer in `covers`, by its set's steps), the horse's hide its coat's (its ramp under
- * HORSE_LAYER, `hideShade`); the frame is then snapped to the palette. The layers in `held` count as the weapon in
- * its mask, whatever part they name.
+ * The skin takes a Human's tone, or a beast's own body and face shaded (`raceSkinOf`), the hair its colour's ramp, a
+ * dyed layer's grey its dye's ramp (every texel of a layer in `covers`, by its set's steps), the horse's hide its
+ * coat's (its ramp under HORSE_LAYER, `hideShade`); the frame is then snapped to the palette. The layers in `held`
+ * count as the weapon in its mask, whatever part they name.
  */
 export async function composeFrame(
   figure: Figure,
@@ -150,9 +150,11 @@ export async function composeFrame(
     const trim = !dyeable.has(layer) && layer !== HORSE_LAYER ? (ramps[layer] ?? null) : null;
     const trimSteps = trim ? (covers.get(layer) ?? OWN_LIGHT) : null;
     const skin =
-      figure.tone === null
-        ? raceSkinOf(colours.skins, layer, figure.body, figure.race, view)
-        : toneSkinOf(colours.skins, layer, figure.body, figure.tone, view);
+      figure.race !== null
+        ? raceSkinOf(colours.skins, layer, figure.body, figure.race, view, figure.tone ?? undefined)
+        : figure.tone !== null
+          ? toneSkinOf(colours.skins, layer, figure.body, figure.tone, view)
+          : null;
     const column = Math.min(frame, own.frames - 1) * cellW;
     for (let row = 0; row < height; row++) {
       const cellY = row + shiftY;

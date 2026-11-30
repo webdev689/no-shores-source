@@ -154,6 +154,11 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
   the guild raised none, so a member's company draws it too ([[Accounts]]). A player stands at an outpost only while
   its room holds their character. Outpost asks and the rooms' errands are 600 an hour an account, past which an errand
   is given back as "Too many tries. Wait a while."; plot reads are 600 an hour of their own.
+- **On the site, E** at a structure's socket from its front opens the Guild tab on it (to a guest, only the Delve
+  Gate, which goes down), at a piece of decoration held takes it up for one who runs the outpost, and at a bare site's
+  staff says how to raise it; the searchable container's glass stands over each, to whom E offers it, at a crown's
+  height (`outpostHere.ts` `marksAt`; [[Game]], "Over what a player can use";
+  [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]).
 
 ## Limits
 

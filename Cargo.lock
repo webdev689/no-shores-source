@@ -23,6 +23,8 @@ dependencies = [
  "land",
  "layout",
  "libm",
+ "movement",
+ "reach",
  "serde",
  "serde_json",
  "world",

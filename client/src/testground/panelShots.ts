@@ -167,7 +167,6 @@ export const sampleGearState = (): GearState =>
     drops: [{ id: 1, rarity: 0, slot: 0, at: [0, 0, 0], kind: 0, from: [0, 0, 0], flying: 0, tier: 0, poured: false }],
     ammo: 18,
     ammoMost: 24,
-    crates: 2,
   });
 
 export const SAMPLE_ARTS: ArtState = {

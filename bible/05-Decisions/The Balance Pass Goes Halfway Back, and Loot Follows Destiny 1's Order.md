@@ -114,3 +114,5 @@ Essence) and [[The Sea as Claude Shapes It]] (a ship's drop).
   kill on land is.
 - **Measured and left.** A cove's wreckage seemed to beat a piece of any ship, but by the whole find it holds about a
   Minor ship's lot and an isle's about a Major's, below an Elite's, so it is left.
+
+Replaced in part by [[Ranged Picks Off and Melee Kills, After Vermintide]]: a ship's drop holds no Ammo crate.

@@ -289,6 +289,85 @@ fn a_puzzles_point_where_a_box_stands_is_nudged_onto_ground_a_player_stands_on()
     assert!(clear && apart(first, meant) < 6.0, "off the box, near where it was meant: {first:?}");
 }
 
+/// The file's first puzzle, the place of its farthest point, and a room of its node with its place at the middle, run
+/// in at `turn` plus the farthest point's bearing back, so that point is meant at its distance along `turn`.
+fn turned_puzzle(turn: f64) -> (Room, [usize; 3], &'static Puzzle, usize) {
+    let (key, goal) = step_of(GoalKind::Puzzle, |_| true);
+    let Goal::Puzzle(puzzle) = &goal.goal else { unreachable!("a puzzle") };
+    let by_reach = |one: &&gear::quests::PointDef, two: &&gear::quests::PointDef| one.at.total_cmp(&two.at);
+    let far = puzzle.points.iter().max_by(by_reach).expect("a point");
+    let far_at = puzzle.points.iter().position(|point| point == far).unwrap_or_default();
+    let mut room = node_room(&puzzle.node, &[(puzzle.place.as_str(), [0.0, 0.0], 30.0)]);
+    room.set_headings([(puzzle.place.clone(), turn - far.bearing.to_radians())].into());
+    (room, key, puzzle, far_at)
+}
+
+/// A puzzle's points as its step stands them, x, y and z.
+fn stood_points(room: &Room, player: PlayerId) -> Vec<[f64; 3]> {
+    let Some(Step { kind: Stepping::Puzzle(lit), .. }) = room.quests.steps.get(&player) else { return Vec::new() };
+    lit.points.clone()
+}
+
+#[test]
+fn a_runs_points_read_from_its_way_in() {
+    let (mut room, key, puzzle, _) = turned_puzzle(core::f64::consts::FRAC_PI_2);
+    let heading = room.quests.headings[&puzzle.place];
+    let player = joined(&mut room, &on_goal(key), [0.0, 20.0]);
+    run_baked(&mut room, 1);
+    for (point, def) in stood_points(&room, player).iter().zip(&puzzle.points) {
+        let meant = ahead([0.0, 0.0], heading + def.bearing.to_radians(), def.at);
+        let off = apart([point[0], point[1]], meant);
+        assert!(off < 1.0, "{} where it is meant, read from the way in: {off:.1} m off", def.name);
+    }
+}
+
+#[test]
+fn a_puzzles_point_in_a_pen_only_a_mantle_reaches_stands_outside_it_on_ground_walked_to() {
+    // The farthest point meant due east of the middle, in a pen of walls 1 m high and 2 m thick.
+    let (mut room, key, puzzle, far) = turned_puzzle(core::f64::consts::FRAC_PI_2);
+    let [x, y] = ahead([0.0, 0.0], core::f64::consts::FRAC_PI_2, puzzle.points[far].at);
+    let wall = |min_x: f64, min_y: f64, max_x: f64, max_y: f64| movement::Block {
+        min_x,
+        min_y,
+        max_x,
+        max_y,
+        top: 1.0,
+        bottom: 0.0,
+    };
+    let (inner, outer) = (2.5, 4.5);
+    room.blocks = vec![
+        wall(x - outer, y - outer, x + outer, y - inner),
+        wall(x - outer, y + inner, x + outer, y + outer),
+        wall(x - outer, y - inner, x - inner, y + inner),
+        wall(x + inner, y - inner, x + outer, y + inner),
+    ]
+    .into();
+    let player = joined(&mut room, &on_goal(key), [0.0, 20.0]);
+    run_baked(&mut room, 1);
+    let [east, south, up] = stood_points(&room, player)[far];
+    let outside = (east - x).abs() > outer || (south - y).abs() > outer;
+    assert!(
+        outside && up.abs() < 0.5,
+        "{} out of the pen on the ground: {east:.1}, {south:.1}, {up:.1}",
+        puzzle.points[far].name
+    );
+    assert!(apart([east, south], [x, y]) < 6.0, "near where it was meant: {east:.1}, {south:.1}");
+}
+
+#[test]
+fn a_puzzles_point_meant_past_its_sections_edge_stands_inside_it() {
+    // The farthest point meant due north of the middle, and the section's edge halfway out to it.
+    let (mut room, key, puzzle, far) = turned_puzzle(0.0);
+    let edge = -puzzle.points[far].at / 2.0;
+    let ring = vec![[-200.0, edge], [200.0, edge], [200.0, 200.0], [-200.0, 200.0]];
+    room.section = Some(crate::Section { ring: ring.clone(), spawns: vec![[0.0, 180.0]], falls_kill: false });
+    let player = joined(&mut room, &on_goal(key), [0.0, 20.0]);
+    run_baked(&mut room, 1);
+    for (point, def) in stood_points(&room, player).iter().zip(&puzzle.points) {
+        assert!(reach::inside(&ring, point[0], point[1]), "{} inside the section: {point:?}", def.name);
+    }
+}
+
 #[test]
 fn a_places_mesh_is_the_nodes_own_where_its_square_holds_it_else_baked_a_slice_a_tick_and_kept() {
     let mut room = node_room("elsewhere", &[]);

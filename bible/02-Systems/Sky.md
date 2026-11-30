@@ -137,8 +137,12 @@ what show the ground there.
   lit again only as a view's fires really change (`CityLamps.set` compares them by `fireKey`), and then only the new
   are lit and the gone put out (`relightFires`): a fire on coals casts its light as a lamp reaching eight times its
   height (at least four metres), seeded as its flames are; the Beacon's fires are lit by its own lamp, seeded alike.
-  A flame is hidden by whatever stands nearer, and its smoke leans with the wind. A lantern is an enclosed light and
-  burns no fire: its glass glows and flickers with its lamp (`lanternLamp`, [[An Enclosed Light Hides Its Flame]]).
+  A flame is hidden by whatever stands nearer, and its smoke and embers lean with the wind, the same weather's wind
+  the ships' sails take, until they meet a solid of the place on foot: each fire's column is cast once along its line
+  against the place's boxes ([[A Player's Feedback as Claude Acts On It]]; `smokeClearM`, measured again as the wind
+  moves half a metre a second either way), and its drift downwind held short of the first face it meets by half the
+  fire's height, so it rises up that face. A lantern is an enclosed light and burns no fire: its glass glows and
+  flickers with its lamp (`lanternLamp`, [[An Enclosed Light Hides Its Flame]]).
 - **Lamps at sea.** Each ship's lanterns are lamps where they burn, moved with it each frame, reaching thirteen metres
   as a carried lantern does; a ship running dark lights none ([[Sailing]], "Lanterns at night";
   [[Ships' Lanterns Come Over From DFO]]). A sea fight's flashes, blasts and fires are lamps for as long as each lasts

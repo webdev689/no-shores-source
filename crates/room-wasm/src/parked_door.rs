@@ -6,7 +6,7 @@ use crate::{Opened, hand_over, with_open};
 use room::PlayerId;
 use room::sea::ShipLook;
 use room::sea::parked::Ashore;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// A place's room's word to the sea: the players it holds (`NamedWord`), its island, a continent's id or a sea
 /// island's number and seed (a decimal, as JSON's numbers cannot hold 64 bits), neither for a run started at sea, and
@@ -34,7 +34,8 @@ struct Named {
 struct NamedWord {
     account: String,
     hull: u8,
-    dress: [u16; 4],
+    #[serde(deserialize_with = "dresses")]
+    dress: [u16; 5],
     name: [u8; 2],
     emblem: u16,
     level: u8,
@@ -56,9 +57,22 @@ struct ParkedWord {
     y: f64,
     heading: f64,
     hull: u8,
-    dress: [u16; 4],
+    #[serde(deserialize_with = "dresses")]
+    dress: [u16; 5],
     name: [u8; 2],
     emblem: u16,
+}
+
+/// A ship's dresses as a word carries them: its five, or the four a room built before the guns took a finish writes,
+/// its guns then as built, so a room of this build still hears one of the build before while a deploy runs both.
+fn dresses<'de, Words: Deserializer<'de>>(words: Words) -> Result<[u16; 5], Words::Error> {
+    let told = Vec::<u16>::deserialize(words)?;
+    let [.., built] = gear::ship::fleet::Dress::default().numbers();
+    match *told.as_slice() {
+        [paint, stripe, canvas, flag] => Ok([paint, stripe, canvas, flag, built]),
+        [paint, stripe, canvas, flag, guns] => Ok([paint, stripe, canvas, flag, guns]),
+        _ => Err(serde::de::Error::invalid_length(told.len(), &"four or five dresses")),
+    }
 }
 
 /// The sea's answer to a place's room, and what an island's room is given of its seas' answers: each parked ship seen

@@ -9,7 +9,9 @@ status: in force
 
 Replaced in part by [[Every Chest Is DFO's Chest, and Its Vestige Pours Out as project-final's Cache Pours]]: every
 chest is DFO's chest, and a chest's Vestige is poured out of it; the rows on the chests' looks, their lids and the
-Vestige laid before a chest stay as they were, and the rows after them are Claude's calls under it.
+Vestige laid before a chest stay as they were, and the rows after them are Claude's calls under it. The row "Not on
+horseback" is replaced by [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]: both
+are offered from the saddle, and E gets the rider down first.
 
 ## What it settles
 

@@ -30,8 +30,6 @@ pub const WITHDRAW_VESTIGE: u8 = 11;
 pub const VEND: u8 = 12;
 pub const WEAR_EMBLEM: u8 = 13;
 pub const BUY_EMBLEM: u8 = 14;
-pub const USE_CRATE: u8 = 15;
-pub const BUY_CRATE: u8 = 16;
 /// A module fed into another: the kept one in `item`, the fed one in `count`.
 pub const INFUSE: u8 = 17;
 /// The crew's asks: an officer of the day signed on (`column` the faction, `node` the offer), one stationed (`item` the
@@ -55,9 +53,8 @@ pub const GRANT_XP: u8 = 34;
 pub const GRANT_STATUS: u8 = 35;
 /// The Test Ground's grant of the Anima full and both Tenets ready.
 pub const GRANT_ARTS: u8 = 36;
-/// The Ranged loadout's ammunition set to `count` parts of `gear::ammo::AMMO_FULL`, and `count` Ammo crates more.
+/// The Ranged loadout's ammunition set to `count` parts of `gear::ammo::AMMO_FULL`.
 pub const GRANT_AMMO: u8 = 37;
-pub const GRANT_CRATES: u8 = 38;
 /// A loadout of `item_kind` worn: one carried, or a Normal one handed out.
 pub const GRANT_WORN: u8 = 39;
 /// An Art worn, by its number in `column`; a fragment set in its Core, the Art in `column`, the slot (0 to 2) in
@@ -111,6 +108,8 @@ pub const TO_SHIP: u8 = 73;
 pub const CUT_COLOURS: u8 = 100;
 /// A title kept worn, by its number plus one in `item`; 0 takes the worn one off.
 pub const WEAR_TITLE: u8 = 101;
+/// A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`).
+pub const WHISTLE: u8 = 102;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -168,8 +167,6 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         WEAR_EMBLEM => Asked::Gear(Ask::WearEmblem { emblem: u16::try_from(item).ok()? }),
         BUY_EMBLEM => Asked::Gear(Ask::BuyEmblem { emblem: u16::try_from(item).ok()? }),
         WEAR_TITLE => Asked::Gear(Ask::WearTitle { title: u8::try_from(item).ok()? }),
-        USE_CRATE => Asked::Gear(Ask::UseCrate),
-        BUY_CRATE => Asked::Gear(Ask::BuyCrate),
         FINISH_PROLOGUE => Asked::Gear(Ask::FinishPrologue),
         TAKE_BOUNTY => Asked::Gear(Ask::TakeBounty { place: node, day: u64::from(item) }),
         TURN_IN_BOUNTY => Asked::Gear(Ask::TurnInBounty { place: node, day: u64::from(item) }),
@@ -207,7 +204,6 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         WEAR_ART => Asked::Art(ArtAsk::Wear { art: column }),
         SET_CORE => Asked::Art(ArtAsk::SetCore { art: column, slot: ask.slot(), fragment: node }),
         GRANT_AMMO => Asked::Grant(Grant::Ammo(u16::try_from(ask.count()).unwrap_or(u16::MAX))),
-        GRANT_CRATES => Asked::Grant(Grant::Crates(u16::try_from(ask.count()).unwrap_or(u16::MAX))),
         GRANT_OFFICERS => Asked::Grant(Grant::Officers(ask.level())),
         GRANT_WORN => Asked::Grant(Grant::Worn(Kind::from_number(ask.item_kind())?)),
         GRANT_ART_LEVEL => Asked::Grant(Grant::ArtLevel { art: column, level: ask.level() }),
@@ -227,6 +223,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         OPEN_FIND => Asked::Find { number: item },
         TO_SHIP => Asked::ToShip,
         CUT_COLOURS => Asked::CutColours,
+        WHISTLE => Asked::Whistle,
         CLAIM_GUILD_BOUNTY => Asked::ClaimGuild { slot: column },
         OUTPOST_DEPOSIT => Asked::Outpost(OutpostAsk::Deposit { count: ask.count() }),
         OUTPOST_DELIVER => {
@@ -282,8 +279,6 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             }
             Ask::BuyEmblem { emblem } => args = messages::AskArgs { kind: BUY_EMBLEM, item: u32::from(emblem), ..args },
             Ask::WearTitle { title } => args = messages::AskArgs { kind: WEAR_TITLE, item: u32::from(title), ..args },
-            Ask::UseCrate => args = messages::AskArgs { kind: USE_CRATE, ..args },
-            Ask::BuyCrate => args = messages::AskArgs { kind: BUY_CRATE, ..args },
             Ask::Infuse { item, fed } => args = messages::AskArgs { kind: INFUSE, item, count: fed, ..args },
             Ask::Recruit { faction, offer } => {
                 args = messages::AskArgs { kind: RECRUIT, column: faction, node: offer, ..args }
@@ -346,6 +341,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },
         Asked::CutColours => args = messages::AskArgs { kind: CUT_COLOURS, ..args },
+        Asked::Whistle => args = messages::AskArgs { kind: WHISTLE, ..args },
         Asked::Find { number } => args = messages::AskArgs { kind: OPEN_FIND, item: *number, ..args },
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),
@@ -390,9 +386,6 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         }
         Asked::Grant(Grant::Ammo(count)) => {
             args = messages::AskArgs { kind: GRANT_AMMO, count: u32::from(*count), ..args }
-        }
-        Asked::Grant(Grant::Crates(count)) => {
-            args = messages::AskArgs { kind: GRANT_CRATES, count: u32::from(*count), ..args };
         }
         Asked::Grant(Grant::Officers(level)) => {
             args = messages::AskArgs { kind: GRANT_OFFICERS, level: *level, ..args };

@@ -8,7 +8,11 @@ import { BODY_HEIGHT } from '../player/crosshair.ts';
 import type { StationInfo } from './nodes.ts';
 import { keeperPicture } from './npc/npcMarks.ts';
 import { entrancesOf } from './entrances.ts';
-import { DOOR_PICTURE, keeperLit, markOfKind, markedHere } from './overheadMarks.ts';
+import { DOOR_PICTURE, SEARCH_PICTURE, glassOver, keeperLit, markOfKind, markedHere } from './overheadMarks.ts';
+import { OVER_NODE_M } from '../combat/marksOver.ts';
+import type { DungeonLayout } from './dungeonLayout.ts';
+import { STOCK_MOST } from './footGear.ts';
+import { QUESTS } from './quests/questBook.ts';
 import { countersOf } from './plazaLife.ts';
 import { STATIONS } from './welcome/plazaForTests.ts';
 
@@ -179,5 +183,64 @@ test('the Postmaster is lit while letters wait for the player, whether or not a 
     keeperLit(gear, 'mail', () => false),
     true,
     'letters wait',
+  );
+});
+
+test('the glass stands over each unmarked use the gear tells of, and a dungeon’s way out wears its door', () => {
+  const gear = {
+    nodes: [
+      { index: 0, x: 4, y: 0, resource: 0 },
+      { index: 1, x: 8, y: 0, resource: 1 },
+    ],
+    resources: [0, STOCK_MOST],
+    beacons: [{ number: 0, x: 0, y: 20 }],
+    quest: null,
+  } as unknown as GearState;
+  const marked = glassOver(gear, () => 2);
+  assert.ok(marked.every((mark) => mark.picture === SEARCH_PICTURE));
+  assert.deepEqual(
+    marked.map((mark) => mark.at),
+    [
+      [4, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
+      [0, 20, 2 + 2.1 + OVER_HEAD_M],
+    ],
+    'the node over its picture and the beacon over its brazier; none over a node of a resource they are full of',
+  );
+  const layout = {
+    exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },
+    portal: { x: 9, y: 9, z: 0, side: 0, width: 2, height: 3 },
+  } as unknown as DungeonLayout;
+  assert.deepEqual(
+    glassOver(null, () => 0, { layout, passage: true }),
+    [],
+    'a passage zone under ground: no way out',
+  );
+  const shut = glassOver(null, () => 0, { layout });
+  assert.deepEqual(
+    shut,
+    [{ picture: DOOR_PICTURE, at: [1, 2, 2.4 + OVER_HEAD_M] }],
+    'the way out its door; the portal shut',
+  );
+  assert.equal(
+    glassOver(null, () => 0, { layout }, true).at(-1)?.picture,
+    SEARCH_PICTURE,
+    'the portal open, its glass',
+  );
+});
+
+test('the glass stands over each puzzle point not yet lit, at a crown’s height over its ring', () => {
+  const quest = QUESTS.findIndex((line) =>
+    line.tasks.some((task) => task.goals.some((goal) => goal.kind === 'puzzle')),
+  );
+  const task = QUESTS[quest]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'puzzle')) ?? -1;
+  const points = [
+    { x: 1, y: 2, lit: false },
+    { x: 3, y: 4, lit: true },
+  ];
+  const state = { quest: quest + 1, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null, points };
+  const gear = { nodes: [], resources: [], beacons: [], quest: state } as unknown as GearState;
+  assert.deepEqual(
+    glassOver(gear, () => 1).map((mark) => mark.at),
+    [[1, 2, 1 + BODY_HEIGHT + OVER_HEAD_M]],
   );
 });

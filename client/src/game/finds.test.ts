@@ -39,46 +39,41 @@ test("the page's reach and holds are the room's", async () => {
 
 test('E held by a chest within reach opens it by its number, a second', () => {
   const asked: GearAsk[] = [];
-  const use = findUse([10 + CHEST_REACH_M - 0.1, 0, 2], gear, (each) => asked.push(each), false);
+  const use = findUse([10 + CHEST_REACH_M - 0.1, 0, 2], gear, (each) => asked.push(each));
   assert.equal(use?.words, 'Hold to open the chest');
   assert.deepEqual(use?.hold, { kind: 'find', index: 7, seconds: OPEN_S });
   use?.run();
   assert.deepEqual(asked, [{ kind: ASKS.openFind, item: 7 }]);
   assert.equal(
-    findUse([10 + CHEST_REACH_M + 0.1, 0, 2], gear, () => undefined, false),
+    findUse([10 + CHEST_REACH_M + 0.1, 0, 2], gear, () => undefined),
     null,
     'past its reach',
   );
   assert.equal(
-    findUse([10, 0, 2 + FIND_HEIGHT_M + 0.5], gear, () => undefined, false),
+    findUse([10, 0, 2 + FIND_HEIGHT_M + 0.5], gear, () => undefined),
     null,
     'a floor above',
   );
   assert.equal(
-    findUse([10, 0, 2], gear, () => undefined, true),
-    null,
-    'none on horseback',
-  );
-  assert.equal(
-    findUse([10, 0, 2], null, () => undefined, false),
+    findUse([10, 0, 2], null, () => undefined),
     null,
     'no gear, no chest',
   );
 });
 
 test('E held beside a container searches it a second and a half, naming it by its kind', () => {
-  const use = findUse([0.5, 20 - SEARCH_REACH_M + 0.1, 0], gear, () => undefined, false);
+  const use = findUse([0.5, 20 - SEARCH_REACH_M + 0.1, 0], gear, () => undefined);
   assert.equal(use?.words, 'Hold to search the wardrobe');
   assert.deepEqual(use?.hold, { kind: 'find', index: 9, seconds: SEARCH_S });
   assert.equal(
-    findUse([0.5, 20 - SEARCH_REACH_M - 0.1, 0], gear, () => undefined, false),
+    findUse([0.5, 20 - SEARCH_REACH_M - 0.1, 0], gear, () => undefined),
     null,
     'past its side',
   );
   const above = { ...WARDROBE, number: 10, box: [0, 19.6, 1, 19.9] as const, foot: 3, top: 4.8 };
   const twoFloors = state({ chests: [], searchables: [above, WARDROBE] });
   assert.equal(
-    findUse([0.5, 20 - SEARCH_REACH_M + 0.1, 0], twoFloors, () => undefined, false)?.hold?.index,
+    findUse([0.5, 20 - SEARCH_REACH_M + 0.1, 0], twoFloors, () => undefined)?.hold?.index,
     9,
     'one on the floor above, nearer across, never hides one beside them',
   );

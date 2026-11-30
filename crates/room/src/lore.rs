@@ -3,6 +3,7 @@
 
 use crate::{PlayerId, Room, Standing};
 use gear::lore::{Found, LoreDef};
+use movement::Terrain;
 
 /// How near a chapter lying in the world a player must stand to find it, metres: a resource node's reach.
 pub const LORE_REACH: f64 = crate::asks::NODE_REACH;
@@ -52,16 +53,20 @@ impl Room {
         self.lore_lying().into_iter().filter(|(number, _)| unfound(*number)).collect()
     }
 
-    /// A player finds a chapter lying here, by its number: alive, within reach of it, and not found before. Answers 0,
+    /// A player finds a chapter lying here, by its number: alive, within reach of it on its level with nothing solid
+    /// between, and not found before. Answers 0,
     /// or why not.
     pub(crate) fn find_lore(&mut self, player: PlayerId, chapter: u16) -> u8 {
         let Some(fighter) = self.fighter(player).copied() else { return crate::asks::OUT_OF_REACH };
         let lying = self.lore_here(player).into_iter().find(|(number, _)| *number == chapter);
         let Some((_, [x, y])) = lying else { return crate::asks::OUT_OF_REACH };
         let Some(key) = self.lore().key_at(chapter) else { return crate::asks::OUT_OF_REACH };
+        // A chapter lies on the open ground at its place, never on a roof over it.
+        let reached = libm::hypot(fighter.body.x - x, fighter.body.y - y) <= LORE_REACH
+            && self.within_reach(&fighter.body, [x, y, self.floor.height_at(x, y)]);
         let Some(found) = self.players.get_mut(&player) else { return crate::asks::OUT_OF_REACH };
         let dead = fighter.dead() || matches!(found.standing, Standing::Dead { .. });
-        if dead || libm::hypot(fighter.body.x - x, fighter.body.y - y) > LORE_REACH {
+        if dead || !reached {
             return crate::asks::OUT_OF_REACH;
         }
         found.character.keep_lore(&key);

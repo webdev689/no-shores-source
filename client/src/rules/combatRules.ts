@@ -99,7 +99,20 @@ export interface CombatRules {
   parryWindow(player: boolean): number;
   /** An item's fight numbers and its traits' trim, as the room's stats lay them out; empty for no kind of item. */
   itemStats(kind: number, traits: readonly string[]): Float64Array;
+  /** Whether a body with its feet at `feet` reaches a thing with its foot at `foot` on the course and the ground last
+   *  kept, as the room judges a take or a use: on its level, nothing solid between (`combat::sight::reaches`). */
+  reaches(feet: Point3, foot: Point3): boolean;
+  /** The same of a thing whose own solids stand over its foot, as a wreck's hull does (`reaches_solid`). */
+  reachesSolid(feet: Point3, foot: Point3): boolean;
+  /** The same of a thing standing as a box: west, north, east, south, its foot and its top
+   *  (`combat::sight::reaches_box`). */
+  reachesBox(feet: Point3, held: readonly [number, number, number, number, number, number]): boolean;
+  /** The height of the ground last kept at (x, y), never a block's top over it. */
+  groundAt(x: number, y: number): number;
 }
+
+/** A point in the world: x east, y south, z up, metres. */
+type Point3 = readonly [number, number, number];
 
 interface FightExports {
   readonly memory: WebAssembly.Memory;
@@ -121,6 +134,10 @@ interface FightExports {
   fighter_stroke_arc(stroke: number): number;
   fighter_parry_window(player: number): number;
   fighter_item_stats(address: number, length: number): bigint;
+  fighter_reaches(x: number, y: number, z: number, toX: number, toY: number, toZ: number): number;
+  fighter_reaches_solid(x: number, y: number, z: number, toX: number, toY: number, toZ: number): number;
+  fighter_reaches_box(...numbers: readonly number[]): number;
+  fighter_ground_at(x: number, y: number): number;
 }
 
 /** The page's own count of the numbers in a fighter, an intent and a glance (`fighters.ts`). */
@@ -244,5 +261,9 @@ export function startCombatRules(module: WebAssembly.Module): CombatRules {
       const bytes = take(lend(text, (address) => exports.fighter_item_stats(address, text.length)));
       return new Float64Array(bytes.buffer, bytes.byteOffset, bytes.length / 8).slice();
     },
+    reaches: (feet, foot) => exports.fighter_reaches(...feet, ...foot) === 1,
+    reachesSolid: (feet, foot) => exports.fighter_reaches_solid(...feet, ...foot) === 1,
+    reachesBox: (feet, held) => exports.fighter_reaches_box(...feet, ...held) === 1,
+    groundAt: (x, y) => exports.fighter_ground_at(x, y),
   };
 }

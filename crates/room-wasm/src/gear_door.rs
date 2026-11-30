@@ -18,6 +18,8 @@ pub fn furnish(bytes: &[u8]) -> bool {
     let nodes = nodes.chunks_exact(3).map(|node| room::ResourceNode {
         x: node[0],
         y: node[1],
+        // A course stands on open ground at 0 m.
+        z: 0.0,
         resource: u8::try_from(node[2] as u32).unwrap_or_default(),
     });
     let nodes = nodes.collect();

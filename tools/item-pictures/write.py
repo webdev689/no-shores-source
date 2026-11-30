@@ -1,7 +1,7 @@
-"""Bakes the item pictures in Blender and writes them into the client: each island's resource, and the Ammo box's and
-crate's still and turn, into `client/src/combat/` (`resourcePictures.ts`, `ammoBoxPictures.ts`, `ammoCratePictures.ts`);
-the ship's materials and modules, with the officers' posts drawn by hand in `posts.py`, into
-`client/src/game/shipGlyphs.ts`; and a sheet of them all at 8 x to look at.
+"""Bakes the item pictures in Blender and writes them into the client: each island's resource, and the Ammo box's
+still and turn, into `client/src/combat/` (`resourcePictures.ts`, `ammoBoxPictures.ts`); the ship's materials and
+modules, with the officers' posts drawn by hand in `posts.py`, into `client/src/game/shipGlyphs.ts`; and a sheet of
+them all at 8 x to look at.
 Run from the repository root with Blender's module (`pip install bpy==5.3.0`):
 `python3 -I tools/item-pictures/write.py [sheet.png]`.
 """
@@ -19,12 +19,12 @@ from scene import bake  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 COMBAT = ROOT / 'client/src/combat'
 RESOURCE_FILE = COMBAT / 'resourcePictures.ts'
-AMMUNITION_FILES = [COMBAT / 'ammoBoxPictures.ts', COMBAT / 'ammoCratePictures.ts']
+AMMUNITION_FILES = [COMBAT / 'ammoBoxPictures.ts']
 GLYPHS = ROOT / 'client/src/game/shipGlyphs.ts'
 # A resource's and ammunition's cells, drawn twice over in a glyph's 36; the ship's, as the posts are.
 CELLS = 18
 SHIP_CELLS = 24
-# The frames of ammunition's turn, as the crystal's, and its pixel in the world: a crate about 0.4 m across.
+# The frames of ammunition's turn, as the crystal's, and its pixel in the world: a box about half a metre long.
 FRAMES = 12
 AMMO_PIXEL_M = 0.038
 
@@ -159,4 +159,4 @@ if __name__ == '__main__':
     written = [RESOURCE_FILE, *AMMUNITION_FILES, GLYPHS]
     subprocess.run([str(ROOT / 'node_modules/.bin/prettier'), '--write', *map(str, written)], cwd=ROOT, check=True)
     if len(sys.argv) > 1:
-        sheet(resources + stills + ammunition[1][:3] + list(glyphs.values()), sys.argv[1])
+        sheet(resources + stills + ammunition[0][:3] + list(glyphs.values()), sys.argv[1])

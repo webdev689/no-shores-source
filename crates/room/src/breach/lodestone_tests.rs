@@ -78,3 +78,21 @@ fn a_bearer_fallen_into_the_dark_sends_the_stone_home_to_its_plinth_and_none_set
     assert!(!room.players[&players[1]].fighter.dead(), "and no unwriting comes of it");
     assert!(room.take_lodestone(players[1]), "within reach again");
 }
+
+#[test]
+fn the_lodestone_is_never_taken_up_through_a_post_nor_from_a_storey_up() {
+    let (mut room, players) = run(Tier::Normal, 1);
+    let mut breach_box = room.breach.take().expect("run");
+    room.set_on_plinth(&mut breach_box, "choir", false);
+    room.breach = Some(breach_box);
+    let plinth = at(&room, "choir", "plinth");
+    let beside = [plinth[0] + 1.5, plinth[1], plinth[2]];
+    stand_at(&mut room, players[0], beside);
+    let kept = crate::drops::drops_tests::post_between(&mut room, [beside[0], beside[1]], [plinth[0], plinth[1]]);
+    assert!(!room.take_lodestone(players[0]), "a post between");
+    room.blocks = kept;
+    stand_at(&mut room, players[0], [beside[0], beside[1], beside[2] + 3.2]);
+    assert!(!room.take_lodestone(players[0]), "a storey up");
+    stand_at(&mut room, players[0], beside);
+    assert!(room.take_lodestone(players[0]), "in the open, beside it");
+}
