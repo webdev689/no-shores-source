@@ -751,7 +751,10 @@ fn a_page_saying_its_player_is_mounted_rides_only_with_a_horse_and_never_on_a_bo
     let player = room.join().expect("a room with space");
     assert!(!ask_mounted(&mut room, player, 1), "a new rider has no horse, so stays on foot");
     horsed(&mut room, player);
-    assert!(ask_mounted(&mut room, player, 2), "with a horse worn in the Mount slot, mounted");
+    assert!(!ask_mounted(&mut room, player, 2), "one worn, but not here: it is whistled for (`horses.rs`)");
+    let rider = room.join().expect("a room with space");
+    horsed(&mut room, rider);
+    assert!(ask_mounted(&mut room, rider, 1), "with a horse worn in the Mount slot, one who came riding rides");
     let mut deck = Room::deck(&crate::deck::test_deck(), 1, ::foes::Rank::Minor, 1);
     let boarder = deck.join().expect("a deck with space");
     assert!(!ask_mounted(&mut deck, boarder, 1), "no horse comes aboard");
@@ -787,10 +790,11 @@ fn a_player_on_foot_shows_others_no_horse_whatever_the_page_sends() {
     let shown = &room.player(player).expect("in").shown;
     assert_eq!((shown.anim.as_str(), shown.facing), ("idle", 0.5), "no horse worn: the body stands");
     horsed(&mut room, player);
+    crate::horses_tests::beside(&mut room, player);
     let mut riding = asking(2, &room, CombatInput::default());
     riding.intent.controls.mounted = true;
     riding.shown = crate::players::Shown { anim: "horsegallop".to_owned(), frame: 2, facing: 0.5 };
     room.input(player, riding).unwrap();
     room.tick();
-    assert_eq!(room.player(player).expect("in").shown.anim, "horsegallop", "with one, the horse shows");
+    assert_eq!(room.player(player).expect("in").shown.anim, "horsegallop", "with one at hand, the horse shows");
 }
