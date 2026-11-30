@@ -95,4 +95,5 @@ export const REFUSALS: Readonly<Record<number, string>> = {
   183: 'Already lit.',
   184: 'Not while fallen.',
   185: 'Not while foes are near.',
+  186: 'You hold the most of that piece.',
 };

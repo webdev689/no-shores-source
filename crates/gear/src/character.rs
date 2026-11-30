@@ -190,6 +190,9 @@ pub struct Character {
     /// The furniture they own to decorate with, by its catalogue id, each with how many (`furniture.rs`).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub furniture: std::collections::BTreeMap<String, u16>,
+    /// The unique pieces of furniture they have found, by id (`content/decor/unique.json`), never a count.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub uniques: std::collections::BTreeSet<String>,
     /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
@@ -304,6 +307,7 @@ impl Character {
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             furniture: std::collections::BTreeMap::new(),
+            uniques: std::collections::BTreeSet::new(),
             laid: None,
             boxes_taken: 0,
             unknown: UnknownKeys::new(),

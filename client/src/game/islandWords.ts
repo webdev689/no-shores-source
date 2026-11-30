@@ -107,6 +107,7 @@ const COUNTERS: Readonly<Record<string, string>> = {
   harbourmaster: 'Harbourmaster',
   chandler: 'Chandler',
   mail: 'Postmaster',
+  cabinetmaker: 'Cabinetmaker',
 };
 
 /** The places by kind, in the order the panel lists them after the port and the Playlist. */

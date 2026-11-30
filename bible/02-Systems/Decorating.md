@@ -40,10 +40,13 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   centimetre, turned to the degree, lifted from a metre under the floor to three over it, half its size to twice;
   never through the space's walls (a hair, 5 cm, into one at most) or its ceiling, nor where the space is kept clear
   (a home's way in, the cabin's built furniture and stairs). Pieces may stand into each other, as the owner chooses.
-  A piece costs 50 Aurem a metre of its reach at its size (half its footprint's diagonal), 25 at least and 500 at most;
-  sized up it pays the difference, sized down and taken down half comes back. A space holds one and a half pieces a
-  square metre of its floor, never under 40: a home 72, the cabin 96. An outpost keeps its own cap by its hall and
-  its own quarter-metre, fifteen-degree law ([[Outposts]]), with the same prices.
+  Nothing is paid at placement: an ordinary piece put anew takes one from what its owner holds and taken down gives
+  it back; a unique piece found costs nothing, takes nothing and gives nothing back; moving, turning or sizing a piece
+  moves nothing. A space holds one and a half pieces a square metre of its floor, never under 40: a home 72, the cabin
+  96. An outpost keeps its own cap by its hall and its own quarter-metre, fifteen-degree law ([[Outposts]]), and still
+  prices each piece placed as the Cabinetmaker does.
+- **Prices** (`decorPrice`, `gear::furniture::furniture_price`): a piece costs 50 Aurem a metre of its reach at its
+  own size (half its footprint's diagonal), 25 at least and 500 at most.
 - **The catalogue** (`content/decor/catalogue.json`): 45 pieces under ids of their own, each its name, how fine a find
   it is (plain, fine or grand) and its size. 25 are the forged furniture the patrols' rooms are furnished with (beds,
   wardrobes, cupboards, tables, chairs, hearths, shelves, a lectern, a counter: [[Forged Models]]), turned to face as a
@@ -58,24 +61,34 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   places it and holds another; facing a placed piece, E moves it, Backspace takes it down and Home copies it. 1 to
   0 take a piece from the hotbar, the last ten chosen, kept on the device. Escape lets go. While a piece is held,
   these keys are the placer's alone: none of them reaches a control of the game's, so 1 does not strike.
-- **The Decorate page** (the menu's, opened with E anywhere in one's own home or cabin): what Confirm pays and gives
-  back (or why it would be refused), Confirm and Discard, the catalogue with each piece's price or how many the player
-  owns, its hover card (how fine, its size, whether it hangs), who may come in, and a home's sale. A piece chosen
-  closes the menu and is held in the room, its ghost its live preview.
+- **The Decorate page** (the menu's, opened with E anywhere in one's own home or cabin): why Confirm would be refused,
+  if it would, Confirm and Discard, the furniture the player holds (each ordinary piece held with how many are left
+  to place, then each unique piece found; none held, it names the Cabinetmaker), its hover card (how fine or unique,
+  its size, whether it hangs, how many are left or where a unique one is found), who may come in, and a home's sale. A
+  piece chosen closes the menu and is held in the room, its ghost its live preview; one with none left to place, or a
+  unique one not found, stands red and is not placed ("You hold none of it."), and a copy is placed the same way.
 - **The draft** (`decorDraft.ts`). Everything placed, moved, copied or taken down in a visit changes only the draft,
   drawn as it will stand and walked through until kept. Confirm sends its difference from what the space holds as one
-  batch, at most 64 changes: the host judges it whole, settles what it pays and gives back on the owner's character in
-  the room (`gear::furniture`, never short and never past 50,000 Aurem), keeps it, and tells everyone there; any change
+  batch, at most 64 changes: the host judges it whole, settles on the owner's character in the room the held pieces it
+  takes and gives back and the unique pieces it places (`gear::furniture`, refused for a piece not held or not found,
+  and never past 99 of a piece), keeps it, and tells everyone there; any change
   refused refuses the batch with nothing changed. Discard puts the draft back as the space stands. Each time the host
   says how the space stands (after a Confirm, another's change or a rejoin), the draft's own changes not yet kept
   stand on it; a piece it moved that the space no longer holds is dropped.
-- **Unique furniture and the furniture vendor**: decided, not yet built
-  ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]).
-- **Furniture owned.** A character keeps furniture by its catalogue id, 99 of a piece at most. A piece owned is
-  placed at no cost and goes back to its owner when taken down; a copy is bought. A find of furniture is one piece as
-  fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`. No chest gives one yet: a
-  hidden vault's chest gives loot, lore and Aurem, and furniture drops join as their own change
-  ([[Every Dungeon Hides a Vault Behind a Cracked Wall]]).
+- **The Cabinetmaker** ([[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]],
+  drafted in [[Unique Furniture as Claude Drafts It]]). Hollis Thorne keeps a counter in Overlook's West Court
+  ([[Cities]]); their screen, as the other keepers' are, lists the catalogue's ordinary pieces under Plain, Fine and
+  Grand in the catalogue's order, each at its price, how many are held, and "Most held" at 99. One is bought at a
+  time (ask 103), only at their counter, into what the character holds: refused short of Aurem or past 99 of a piece
+  ("You hold the most of that piece.").
+- **Furniture held.** A character keeps the ordinary pieces by catalogue id with how many, 99 of a piece at most,
+  and the unique pieces found by id (`content/decor/unique.json`), never a count. The gear message carries both
+  (`furniture`, each catalogue piece's count in its order; `uniques`, the places of those found), for the
+  Cabinetmaker's screen and the Compendium; a dwelling's host tells the placer the same in its purse.
+  `Character::find_unique(id)` keeps a unique piece found and answers whether it was new: the factions' packages,
+  the hard content, the Breaches, world drops and the hidden vaults are to call it, none yet. A find of furniture is
+  one ordinary piece as fine as its rank or plainer, each as likely: `Character::find_furniture(rank, dice)`, which
+  nothing calls. The unique pieces have no models of their own yet: one is drawn by the placer's stand-in.
 - **Homes** ([[Cities]], "Homes"). Each of the hub's eighteen plank doors under its ranges' arcades is a home: 8 m along
   its range and 6 m deep behind its door, one storey (5.2 m) high, plastered over a stone dado, boarded, beamed, its
   door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its
@@ -101,7 +114,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   kept them. A player who leaves mid-ask is saved last only once it is answered.
 - **Who reaches a cabin.** Its room lets a character in only from the sea or back from the cabin itself; that the ship
   is at rest and its owner by its companionway, the page alone judges. Played alone, the same
-  law judges in the page, its homes, pieces and purse (20,000 Aurem, a bed and two chairs) kept for the page's session.
+  law judges in the page, its homes, pieces and purse (20,000 Aurem, a bed and two chairs, no unique piece) kept for
+  the page's session.
 
 ## Limits
 

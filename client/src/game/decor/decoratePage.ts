@@ -1,14 +1,13 @@
-// The menu's Decorate page, opened in a home or a cabin of the player's own: the visit's draft (what Confirm pays
-// and gives back, or why it may not go through), Confirm and Discard; the catalogue, each piece with its size, how
-// fine it is and its price, or how many of it the player owns, its hover card saying more, a piece chosen held
-// before the player in the room (its ghost the live preview) and kept first on the hotbar; who else may come in;
-// and a home's sale, pressed twice. Anyone else's page names whose it is.
+// The menu's Decorate page, opened in a home or a cabin of the player's own: the visit's draft (why it may not go
+// through, if it may not), Confirm and Discard; the furniture the player holds, each ordinary piece with how many of
+// it are left to place and each unique piece found, its hover card saying more, a piece chosen held before the player
+// in the room (its ghost the live preview) and kept first on the hotbar; who else may come in; and a home's sale,
+// pressed twice. Anyone else's page names whose it is.
 import type { Node } from '../../ui/node.ts';
 import type { MenuContext } from '../menuPage.ts';
 import { INK, label, pressNode, words } from '../gearNodes.ts';
 import { openGearWindow } from '../gearScreen.ts';
-import { CATALOGUE, type CataloguePiece } from './catalogue.ts';
-import { decorPrice } from './decorLaw.ts';
+import { CATALOGUE, type CataloguePiece, UNIQUE } from './catalogue.ts';
 import { keepOnHotbar } from './decorHotbar.ts';
 import { type DwellingHere, dwellingNow } from './dwellingHere.ts';
 import { ENTRIES, ENTRY_WORDS, dwellingIn, saleBack } from './dwellings.ts';
@@ -33,26 +32,36 @@ const metres = (value: number) => `${value.toFixed(1)} m`;
 let sellArmed = 0;
 const SELL_WITHIN_MS = 6_000;
 
-/** A piece's press's words: its name and price, or how many of it the player owns. */
+/** A piece's press's words: its name, and how many of an ordinary one are left to place. */
 function pieceWords(here: DwellingHere, piece: CataloguePiece): string {
-  const owned = here.ownedLeft(piece.id);
-  return owned > 0 ? `${piece.name} · yours ×${owned}` : `${piece.name} · ${aurem(decorPrice(piece))}`;
+  return piece.source !== undefined ? `${piece.name} · unique` : `${piece.name} ×${here.ownedLeft(piece.id)}`;
 }
 
-/** A piece's hover card: its name, how fine, its size and price, and whether it hangs. */
+/** The pieces the player may decorate with: the ordinary ones they hold, then the unique ones they have found. */
+function heldPieces(here: DwellingHere): CataloguePiece[] {
+  const purse = here.view?.purse;
+  const held = CATALOGUE.filter((piece) => (purse?.furniture[piece.id] ?? 0) > 0);
+  return [...held, ...UNIQUE.filter((piece) => purse?.uniques?.includes(piece.id))];
+}
+
+/** A piece's hover card: its name, how fine, its size, whether it hangs, and what placing it takes. */
 function pieceCard(here: DwellingHere, piece: CataloguePiece, size: number): Node {
   const [across, deep, high] = piece.size;
-  const owned = here.ownedLeft(piece.id);
+  const unique = piece.source !== undefined;
   return {
     direction: 'column',
     gap: 4,
     padding: [10, 12],
     children: [
       words(piece.name, size, INK.word),
-      words(`${RANKS[piece.rank] ?? ''} · ${metres(across)} × ${metres(deep)} × ${metres(high)}`, size, INK.faint),
+      words(
+        `${unique ? 'Unique' : (RANKS[piece.rank] ?? '')} · ${metres(across)} × ${metres(deep)} × ${metres(high)}`,
+        size,
+        INK.faint,
+      ),
       words(piece.hangs ? 'Hangs on a wall.' : 'Stands on the floor.', size, INK.faint),
-      words(owned > 0 ? `You own ${owned}: placed at no cost.` : `${aurem(decorPrice(piece))} at its own size.`, size),
-      words('Half its price comes back when it is taken down.', size, INK.faint),
+      words(unique ? 'Found: placed as often as you like.' : `${here.ownedLeft(piece.id)} left to place.`, size),
+      words(unique ? (piece.source ?? '') : 'Taken down, it comes back to you.', size, INK.faint),
     ],
   };
 }
@@ -75,7 +84,8 @@ export function decoratePage(context: Pick<MenuContext, 'ui' | 'sizes' | 'card'>
   const refused = settled && 'refusal' in settled ? settled.refusal : null;
   if (ui.clicked(DECORATE_IDS.confirm) && settled && !refused) here.confirm();
   if (ui.clicked(DECORATE_IDS.discard)) here.draft.discard();
-  for (const piece of CATALOGUE) {
+  const pieces = heldPieces(here);
+  for (const piece of pieces) {
     if (!ui.clicked(DECORATE_IDS.piece(piece.id))) continue;
     keepOnHotbar(piece.id);
     here.hold(piece.id);
@@ -90,12 +100,8 @@ export function decoratePage(context: Pick<MenuContext, 'ui' | 'sizes' | 'card'>
     } else sellArmed = Date.now();
   }
   const purse = view.purse;
-  const line = !settled
-    ? 'No changes yet.'
-    : 'refusal' in settled
-      ? settled.refusal
-      : `${aurem(settled.pay)} to confirm${settled.back ? `, ${aurem(settled.back)} back` : ''}`;
-  for (const piece of CATALOGUE) context.card(DECORATE_IDS.piece(piece.id), () => pieceCard(here, piece, size));
+  const line = !settled ? 'No changes yet.' : 'refusal' in settled ? settled.refusal : 'Confirm to keep your changes.';
+  for (const piece of pieces) context.card(DECORATE_IDS.piece(piece.id), () => pieceCard(here, piece, size));
   const selling = Date.now() - sellArmed < SELL_WITHIN_MS;
   return {
     width: 'grow',
@@ -114,12 +120,18 @@ export function decoratePage(context: Pick<MenuContext, 'ui' | 'sizes' | 'card'>
           pressNode(DECORATE_IDS.discard, 'Discard', 'warn', '', size, { disabled: !settled }),
         ],
       },
-      label('Catalogue', size),
-      words('Choose a piece to hold it before you in the room.', size, INK.faint),
+      label('Furniture', size),
+      words(
+        pieces.length > 0
+          ? 'Choose a piece to hold it before you in the room.'
+          : 'You hold no furniture. The Cabinetmaker in Overlook sells it.',
+        size,
+        INK.faint,
+      ),
       {
         gap: 6,
         wrap: true,
-        children: CATALOGUE.map((piece) =>
+        children: pieces.map((piece) =>
           pressNode(DECORATE_IDS.piece(piece.id), pieceWords(here, piece), 'button', '', size),
         ),
       },

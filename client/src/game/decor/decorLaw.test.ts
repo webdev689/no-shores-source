@@ -10,9 +10,7 @@ import {
   type Space,
   capOf,
   decorPrice,
-  decorRefund,
   footprintOf,
-  goldMove,
   placedRefusal,
   settleBatch,
 } from './decorLaw.ts';
@@ -29,11 +27,7 @@ const asked = (id: string, piece = 'chair', more: Partial<Asked> = {}): Asked =>
   size: 1,
   ...more,
 });
-const standing = (id: string, piece: string, paid: number, more: Partial<Placed> = {}): Placed => ({
-  ...asked(id, piece),
-  paid,
-  ...more,
-});
+const standing = (id: string, piece: string, more: Partial<Placed> = {}): Placed => ({ ...asked(id, piece), ...more });
 
 test("every catalogue piece's size is its module's or its forged model's own, and a forged one is furniture", () => {
   const modules = new Map(manifest.modules.map((module) => [module.name, module]));
@@ -57,7 +51,7 @@ test("every catalogue piece's size is its module's or its forged model's own, an
   assert.equal(new Set(CATALOGUE.map((piece) => piece.id)).size, CATALOGUE.length, 'one id a piece');
 });
 
-test('a piece costs 50 Aurem a metre of its reach at its size, never under 25 nor over 500; half comes back', () => {
+test('a piece costs 50 Aurem a metre of its reach at its size, never under 25 nor over 500', () => {
   const chair = cataloguePiece('chair');
   assert.equal(decorPrice(chair), 28, 'a chair reaching 0.56 m');
   assert.equal(decorPrice(chair, 2), 56, 'twice the size, twice the price');
@@ -68,11 +62,6 @@ test('a piece costs 50 Aurem a metre of its reach at its size, never under 25 no
     CATALOGUE.every((piece) => decorPrice(piece, 2) <= 500),
     'never over the most',
   );
-  assert.equal(decorRefund(57), 28, 'half, rounded down');
-  assert.equal(goldMove(null, standing('aaaaaaaa', 'chair', 28)), -28, 'put anew, it pays its price');
-  assert.equal(goldMove(standing('aaaaaaaa', 'chair', 28), null), 14, 'taken down, half back');
-  assert.equal(goldMove(standing('aaaaaaaa', 'chair', 28), standing('aaaaaaaa', 'chair', 56)), -28, 'sized up');
-  assert.equal(goldMove(standing('aaaaaaaa', 'chair', 56), standing('aaaaaaaa', 'chair', 28)), 14, 'sized down');
 });
 
 test('a piece stands on the floor to the centimetre, turned by the degree, sized half to twice, under the ceiling', () => {
@@ -99,27 +88,26 @@ test('a piece stands against a wall, a hair into it at most, never through, and 
   assert.equal(placedRefusal(room, asked('aaaaaaaa', 'chair', { x: 4, y: 0.8 })), 'Keep the way clear.');
 });
 
-test('a batch goes through whole: placed, moved, sized and taken down together, paying and giving back as each does', () => {
-  const before = [standing('keptkept', 'chair', 28), standing('goneaway', 'table', 53)];
+test('a batch goes through whole: placed, moved, sized and taken down together, taking and giving back held pieces', () => {
+  const before = [standing('keptkept', 'chair'), standing('goneaway', 'table')];
   const settled = settleBatch(room, before, [
     { put: asked('newpiece', 'crate', { x: 6 }) },
     { put: { ...asked('keptkept'), x: 1.5, size: 2 } },
     { drop: 'goneaway' },
   ]);
   assert.ok(!('refusal' in settled), 'it goes through');
-  assert.equal(settled.pay, decorPrice(cataloguePiece('crate')) + 28, 'the crate, and the chair sized up');
-  assert.equal(settled.back, 26, "half the table's 53");
+  assert.deepEqual([settled.takes, settled.gives, settled.uses], [{ crate: 1 }, { table: 1 }, []], 'sizing moves none');
   assert.deepEqual(
-    settled.after.map((placed) => [placed.id, placed.x, placed.paid]),
+    settled.after.map((placed) => [placed.id, placed.x, placed.size]),
     [
-      ['keptkept', 1.5, 56],
-      ['newpiece', 6, decorPrice(cataloguePiece('crate'))],
+      ['keptkept', 1.5, 2],
+      ['newpiece', 6, 1],
     ],
   );
 });
 
 test("one change refused refuses the batch and leaves what stands as it was, and a batch keeps to the space's cap", () => {
-  const before = [standing('keptkept', 'chair', 28)];
+  const before = [standing('keptkept', 'chair')];
   const refused = settleBatch(room, before, [
     { put: asked('newpiece', 'crate') },
     { put: asked('blocking', 'chair', { x: 4, y: 0.6 }) },
@@ -144,12 +132,12 @@ test("one change refused refuses the batch and leaves what stands as it was, and
   assert.deepEqual(settleBatch(room, before, []), { refusal: 'Nothing to confirm.' });
 });
 
-test('an owned piece is placed at no cost and taken from the owner, and taken down it goes back to them', () => {
+test('a held piece is taken from its owner when placed and goes back to them taken down', () => {
   const settled = settleBatch(
     room,
-    [standing('ownedone', 'bed', 0, { owned: true })],
+    [standing('ownedone', 'bed')],
     [
-      { put: asked('ownedtwo', 'bed', { owned: true, x: 5 }) },
+      { put: asked('ownedtwo', 'bed', { x: 5 }) },
       { drop: 'ownedone' },
       { put: { ...asked('ownedtwo', 'bed'), size: 1.5 } },
     ],
@@ -157,12 +145,30 @@ test('an owned piece is placed at no cost and taken from the owner, and taken do
   assert.deepEqual(settled, { refusal: 'Each piece changes once a batch.' });
   const placed = settleBatch(
     room,
-    [standing('ownedone', 'bed', 0, { owned: true, x: 2, y: 3 })],
-    [{ put: asked('ownedtwo', 'bed', { owned: true, x: 5 }) }, { drop: 'ownedone' }],
+    [standing('ownedone', 'bed')],
+    [{ put: asked('ownedtwo', 'bed', { x: 5 }) }, { drop: 'ownedone' }],
   );
   assert.ok(!('refusal' in placed));
-  assert.deepEqual([placed.pay, placed.back, placed.takes, placed.gives], [0, 0, { bed: 1 }, { bed: 1 }]);
-  assert.equal(placed.after[0]?.owned, true);
+  assert.deepEqual([placed.takes, placed.gives], [{ bed: 1 }, { bed: 1 }]);
+  const kept = { ...asked('withpaid', 'bed'), paid: 90, owned: false } as Placed;
+  const stripped = settleBatch(room, [], [{ put: kept }]);
+  assert.ok(!('refusal' in stripped));
+  assert.deepEqual(Object.keys(stripped.after[0] ?? {}).sort(), ['id', 'piece', 'size', 'turn', 'x', 'y', 'z']);
+});
+
+test('a unique piece placed anew is asked of what its owner found, once, and costs and gives back nothing', () => {
+  const lamp = 'lightning-rod-lamp';
+  assert.ok(cataloguePiece(lamp), 'the unique pieces stand as the catalogue does');
+  const placed = settleBatch(
+    { ...room, height: 6 },
+    [standing('lampkept', lamp, { x: 6 })],
+    [{ put: asked('lampone1', lamp) }, { put: asked('lamptwo2', lamp, { x: 4, y: 4 }) }, { drop: 'lampkept' }],
+  );
+  assert.ok(!('refusal' in placed));
+  assert.deepEqual([placed.takes, placed.gives, placed.uses], [{}, {}, [lamp]]);
+  const moved = settleBatch(room, [standing('lampkept', lamp)], [{ put: asked('lampkept', lamp, { x: 3 }) }]);
+  assert.ok(!('refusal' in moved));
+  assert.deepEqual(moved.uses, [], 'one moved is asked of nothing');
 });
 
 test('a space holds one and a half pieces a square metre of its floor, never under 40', () => {

@@ -153,15 +153,17 @@ export async function enterDwelling(
 
 /** The account a player alone plays as, and what they hold to pay with: kept for the page's session. */
 const ALONE = 'alone';
-export const alonePurse: { aurem: number; furniture: Record<string, number> } = {
+export const alonePurse: { aurem: number; furniture: Record<string, number>; uniques: string[] } = {
   aurem: 20_000,
   furniture: { bed: 1, chair: 2 },
+  uniques: [],
 };
 const aloneKept = new Map<string, Kept>();
 
 /** Settles on the purse played alone as the room would (`gear::furniture`): 0 when done, else why not. */
 function settleAlone(settling: Settling): number {
-  const { pay, back, takes, gives } = settling;
+  const { pay, back, takes, gives, uses = [] } = settling;
+  if (!uses.every((piece) => alonePurse.uniques.includes(piece))) return 6;
   if (alonePurse.aurem < pay) return 1;
   if (alonePurse.aurem - pay + back > AUREM_MOST) return 2;
   const after = (piece: string) => (alonePurse.furniture[piece] ?? 0) - (takes[piece] ?? 0) + (gives[piece] ?? 0);
@@ -185,7 +187,11 @@ export function aloneHost(into: DwellingInto, told: (words: string) => void): (w
   };
   const tell = () => {
     const kept = aloneKept.get(into.room) ?? fresh;
-    const purse: Purse = { aurem: alonePurse.aurem, furniture: { ...alonePurse.furniture } };
+    const purse: Purse = {
+      aurem: alonePurse.aurem,
+      furniture: { ...alonePurse.furniture },
+      uniques: [...alonePurse.uniques],
+    };
     told(JSON.stringify({ dwelling: viewOf(into.kind, into.key, kept, ALONE, purse) }));
   };
   return (words) => {
