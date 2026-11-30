@@ -467,6 +467,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Emblems Are Gone Through One by One]]
 - [[Each Place's Tile Bears Its Emblem on Engraved Rings, and Leaving a Place Goes Back to the Tiles]]
 - [[Ranged Picks Off and Melee Kills, After Vermintide]]
+- [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]
 
 ## Claude's calls
 
