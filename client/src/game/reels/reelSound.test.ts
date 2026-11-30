@@ -19,7 +19,7 @@ import {
 import { REEL_SCAPES } from './reelScapes.ts';
 import { drawnAtOnce } from './reelsForTests.ts';
 import { ReelSound, SCAPE_LIMIT_DB, WORLD_UNDER_REEL } from './reelSound.ts';
-import { MUSIC_UNDER_LINE, musicLevelAt, soundPlan } from './reelSoundPlan.ts';
+import { MUSIC_UNDER_LINE, musicLevelAt, sectionLiftAt, soundPlan } from './reelSoundPlan.ts';
 
 /** A stand-in audio context that makes any node asked of it, each remembering what was set on it and every value
  *  its parameters were sent, with the clock the test moves. */
@@ -141,11 +141,17 @@ test("the introduction plays its own score under its plates, under Kerra's lines
     music.nodes.some((each) => each.kind === 'oscillator' || each.kind === 'source'),
     'its notes are built',
   );
+  const reel = reels.expanse;
+  assert.ok(reel);
+  const scene = { hold: LAST_HOLD_S - LINE_GAP_S, blackIn: BLACK_IN_S, rise: RISE_S, blackOut: BLACK_OUT_S };
+  const plan = soundPlan(reel, timeReel(reel, typedSeconds), scene);
+  // Read as written, each section's measured lift divided out.
   const readings: { time: number; value: number }[] = [];
   const start = now();
   while (player.stage === 'reel') {
     run(() => false, false, 0.05);
-    readings.push({ time: now() - start, value: level.sent.at(-1)?.value ?? 0 });
+    const lift = sectionLiftAt(plan, player.reelTime);
+    readings.push({ time: now() - start, value: (level.sent.at(-1)?.value ?? 0) / lift });
   }
   const lines = (reels.expanse?.plates ?? []).flatMap((plate) => plate.lines);
   assert.ok(
