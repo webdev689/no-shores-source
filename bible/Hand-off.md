@@ -18,6 +18,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #298 Hand-off: #295 merged and deployed; a format check waits on the owner
 - #302 A public event's sounds are heard on its ground alone; the worker makes periodic waves
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
 
 ## Built
 
@@ -107,6 +108,12 @@ yet played by hand or with other players in a deployed room.
 ## Waiting on the owner
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
+
+- **#305's hair, beards and brow**: whether the looks after the design pass stand; whether the game's own people wear
+  the one standard brow too (they do now) or players alone; a yes to push the forge's half, which starts
+  `modules.yml`; and where the full render runs (GitHub's runners are free for this public repository). The forge's
+  half is five commits on the local branch `hair-forge-local` of the session that made it, never pushed on the owner's
+  word: a container that ends loses them, and they are drawn again from the pull request's text.
 
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
