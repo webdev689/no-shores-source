@@ -1,5 +1,5 @@
 ---
-id: 402
+id: 409
 title: "foot.ts, players.rs, messages.ts and fighting.ts sit at 595-599 lines: each new feature first has to move code out"
 status: open
 type: friction

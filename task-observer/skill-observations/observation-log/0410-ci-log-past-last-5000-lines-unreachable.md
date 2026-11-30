@@ -1,5 +1,5 @@
 ---
-id: 403
+id: 410
 title: "A CI failure above a job log's last 5000 lines could not be read by the sanctioned tools: get_job_logs caps its tail, and the log's download host is refused"
 status: open
 type: friction
