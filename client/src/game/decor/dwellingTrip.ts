@@ -22,7 +22,7 @@ import {
   viewOf,
   wallsOf,
 } from './dwellingKeep.ts';
-import { AUREM_MOST, dwellingIn } from './dwellings.ts';
+import { AUREM_MOST, FURNITURE_MOST, dwellingIn } from './dwellings.ts';
 import { codeCabin, codeDwellings } from './dwellingLooks.ts';
 import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 import { contentBytes } from '../../contentCache.ts';
@@ -60,15 +60,22 @@ export function dwellingNode(into: DwellingInto): NodeInfo {
   };
 }
 
-let tabled: Promise<void> | null = null;
-/** Reads the forged models' table once and makes the dwellings' modules from it (`dwellingLooks.ts`). */
-const coded = () =>
-  (tabled ??= worldText(import.meta.env.BASE_URL, 'forged/props.json').then(async (text) => {
-    codeDwellings(JSON.parse(text) as PropTable);
-    // Once its mesh is published (tools/ships/export_cabin.py), the cabin is drawn by it.
-    const cabin = (ships as { readonly cabin?: { readonly mesh: string } }).cabin;
-    if (cabin) codeCabin(readShipMesh((await contentBytes(ships.base + cabin.mesh)).bytes));
-  }));
+/** Reads something once for the page's life; a read that fails is let go, so the next way in reads it again. */
+function once(read: (base: string) => Promise<void>): (base: string) => Promise<void> {
+  let reading: Promise<void> | null = null;
+  return (base) =>
+    (reading ??= read(base).catch((error: unknown) => {
+      reading = null;
+      throw error;
+    }));
+}
+const tabled = once(async (base) => codeDwellings(JSON.parse(await worldText(base, 'forged/props.json')) as PropTable));
+const meshed = once(async () => codeCabin(readShipMesh((await contentBytes(ships.base + ships.cabin.mesh)).bytes)));
+
+/** Makes the modules a dwelling of `kind` is drawn by (`dwellingLooks.ts`), the pages' texts under `base`: the forged
+ *  models' table, and for the cabin its published mesh (tools/ships/export_cabin.py). */
+export const coded = (base: string, kind: 'home' | 'cabin') =>
+  Promise.all([tabled(base), kind === 'cabin' ? meshed(base) : undefined]);
 
 /** Takes the player into a dwelling's room at its way in and joins it; `tell` says its host's words, `leave` goes
  *  back out by its door. */
@@ -77,7 +84,7 @@ export async function enterDwelling(
   into: DwellingInto,
   ways: { readonly tell: (words: string) => void; readonly leave: () => void },
 ): Promise<Foot> {
-  const [rules] = await Promise.all([rulesOf(context), coded()]);
+  const [rules] = await Promise.all([rulesOf(context), coded(import.meta.env.BASE_URL, into.kind)]);
   const { movement } = context;
   const dwelling = dwellingIn(into.kind);
   let blocks: readonly DwellingBlock[] = wallsOf(dwelling);
@@ -145,7 +152,7 @@ export async function enterDwelling(
 
 /** The account a player alone plays as, and what they hold to pay with: kept for the page's session. */
 const ALONE = 'alone';
-const alonePurse: { aurem: number; furniture: Record<string, number> } = {
+export const alonePurse: { aurem: number; furniture: Record<string, number> } = {
   aurem: 20_000,
   furniture: { bed: 1, chair: 2 },
 };
@@ -156,18 +163,18 @@ function settleAlone(settling: Settling): number {
   const { pay, back, takes, gives } = settling;
   if (alonePurse.aurem < pay) return 1;
   if (alonePurse.aurem - pay + back > AUREM_MOST) return 2;
-  if (Object.entries(takes).some(([piece, count]) => (alonePurse.furniture[piece] ?? 0) < count)) return 3;
+  const after = (piece: string) => (alonePurse.furniture[piece] ?? 0) - (takes[piece] ?? 0) + (gives[piece] ?? 0);
+  if (Object.keys(takes).some((piece) => after(piece) < 0)) return 3;
+  if (Object.keys(gives).some((piece) => after(piece) > FURNITURE_MOST)) return 4;
+  for (const piece of new Set([...Object.keys(takes), ...Object.keys(gives)]))
+    alonePurse.furniture[piece] = after(piece);
   alonePurse.aurem += back - pay;
-  for (const [piece, count] of Object.entries(takes))
-    alonePurse.furniture[piece] = (alonePurse.furniture[piece] ?? 0) - count;
-  for (const [piece, count] of Object.entries(gives))
-    alonePurse.furniture[piece] = (alonePurse.furniture[piece] ?? 0) + count;
   return 0;
 }
 
 /** A dwelling's host played alone: the same judging as the server's, its words handed to `told`; '' asks only for
  *  the dwelling as it stands. */
-function aloneHost(into: DwellingInto, told: (words: string) => void): (words: string) => void {
+export function aloneHost(into: DwellingInto, told: (words: string) => void): (words: string) => void {
   const fresh: Kept = {
     owner: into.kind === 'cabin' ? ALONE : null,
     ownerName: null,

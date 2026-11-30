@@ -2,8 +2,8 @@
 // events' props drawer as its pieces are, under the dark of a room with no sky, lit by its own lamps and by whatever
 // lanterns its owner hangs. A home is its range's share behind its door: plastered walls over a stone dado, a
 // boarded floor, beams across its ceiling, its plank door in a stone surround and two windows at its back, as the
-// range shows them outside. The cabin is drawn from `tools/ships/build_cabin.py`'s and `cabin_props.py`'s numbers
-// until its own mesh is published (bible Hulls): its leaning sides, beams, stairs, stern windows and furniture.
+// range shows them outside. The cabin is drawn by its published mesh (`tools/ships/export_cabin.py`, bible Hulls),
+// which holds its leaning sides, beams, stairs, stern windows and built furniture.
 // A forged piece of the catalogue is its forged model turned to face as a module does and dressed in the kit's own
 // materials.
 import type { ForgedModel } from '../../models/model.ts';
@@ -124,72 +124,6 @@ function lanternPosts(flame: Point3, half: number, high: number): CodedBox[] {
 /** Where the home's own lantern burns. */
 const HOME_LAMP: Point3 = [HOME.space.floor[2] / 2, HOME.space.floor[3] / 2, 3.6];
 
-/** The cabin's room, in the world's frame of its room: its bow east, its port north (`dwellings.ts`). */
-export function cabinShell(): CodedBox[] {
-  const [west, north, east, south] = CABIN.space.floor;
-  const high = CABIN.space.height;
-  const boxes: CodedBox[] = [
-    box([west, north, -0.1], [east, south, 0], 'timber', ['bottom']),
-    box([west, north - 0.5, high], [east, south + 0.5, high + 0.2], 'timber', ['top']),
-    box([west - 0.3, north - 0.5, 0], [west, south + 0.5, high], 'timber'),
-    box([east, north - 0.5, 0], [east + 0.3, south + 0.5, high], 'timber'),
-  ];
-  // Its sides lean out as a ship's do: drawn as steps of plank, each a little further out than the last.
-  for (let step = 0; step < 6; step++) {
-    const [low, top] = [(step * high) / 6, ((step + 1) * high) / 6];
-    const out = (0.5 * (step + 0.5)) / 6;
-    boxes.push(
-      box([west, north - out - 0.3, low], [east, north - out, top], 'timber'),
-      box([west, south + out, low], [east, south + out + 0.3, top], 'timber'),
-    );
-  }
-  for (let x = west + 0.4; x < 1.5; x += 0.9)
-    boxes.push(box([x - 0.08, north - 0.5, high - 0.22], [x + 0.08, south + 0.5, high], 'timber'));
-  // The six stern windows across its aft wall, and the stairs up to the hatch at its forward end.
-  for (let window = 0; window < 6; window++) {
-    const y = north + 0.55 + (window * (south - north - 1.1)) / 5;
-    boxes.push(
-      box([west + 0.01, y - 0.38, 1.15], [west + 0.04, y + 0.38, 2.1], 'black'),
-      box([west + 0.04, y - 0.02, 1.15], [west + 0.06, y + 0.02, 2.1], 'timber'),
-      box([west + 0.04, y - 0.38, 1.6], [west + 0.06, y + 0.38, 1.64], 'timber'),
-      box([west + 0.02, y - 0.45, 1.08], [west + 0.07, y + 0.45, 1.15], 'trim'),
-    );
-  }
-  const treads = 23;
-  const run = (4.9 - 1.1) / treads;
-  for (let step = 0; step < treads; step++) {
-    const x = 1.1 + step * run;
-    const z = (high * (step + 1)) / treads;
-    boxes.push(box([x, -0.55, Math.max(0, z - 0.06)], [x + run + 0.03, 0.55, z], 'timber'));
-  }
-  boxes.push(box([1.1, -0.66, 0], [4.9, -0.6, 1], 'timber'), box([1.1, 0.6, 0], [4.9, 0.66, 1], 'timber'));
-  // What its furniture's own models do not carry: a rug under the table, a decanter and two cups on it, the desk's
-  // book and inkwell, the bookshelf's books.
-  boxes.push(
-    box([-3.7, -1.35, 0], [-1.5, 1.35, 0.012], 'crimson'),
-    box([-3.62, -1.27, 0.012], [-1.58, 1.27, 0.016], 'straw'),
-    box([-2.12, -0.32, 0.77], [-2.02, -0.22, 0.95], 'glass'),
-    box([-2.09, -0.29, 0.95], [-2.05, -0.25, 1.02], 'glass'),
-    box([-2.95, 0.2, 0.77], [-2.88, 0.27, 0.85], 'gold'),
-    box([-3.1, -0.27, 0.77], [-3.03, -0.2, 0.85], 'gold'),
-    box([-3.65, -2.95, 0.95], [-3.35, -2.75, 1.0], 'crimson'),
-    box([-3.2, -2.95, 0.95], [-3.14, -2.89, 1.03], 'black'),
-  );
-  [0.45, 1.02, 1.59].forEach((shelf, row) => {
-    for (let book = 0; book < 9; book++) {
-      const x = -2.7 + book * 0.2 + row * 0.04;
-      const look: Material = (['crimson', 'verdant', 'linen', 'timber'] as const)[(book + row) % 4] ?? 'linen';
-      boxes.push(box([x, -3.12, shelf], [x + 0.13, -2.95, shelf + 0.24 - ((book * 7) % 5) * 0.02], look));
-    }
-  });
-  // The table's lantern over it, and one on each side before the stairs.
-  for (const [x, y, z] of CABIN_LAMPS) {
-    boxes.push(...lanternPosts([x, y, z], 0.1, 0.15));
-    boxes.push(box([x - 0.04, y - 0.04, z - 0.06], [x + 0.04, y + 0.04, z + 0.06], 'glow'));
-  }
-  return boxes;
-}
-
 /** Where the cabin's lanterns burn: over its table, and either side before its stairs. */
 const CABIN_LAMPS: readonly Point3[] = [
   [-2.6, 0, 2.24],
@@ -236,11 +170,10 @@ export function forgedModule(model: ForgedModel, measure: PropMeasure): Coded {
   return { vertices, indices: Uint32Array.from(model.indices), crystalFrom: model.indices.length, size };
 }
 
-/** Makes the shells and every forged piece of the catalogue modules the props drawer draws, the forged ones from the
- *  forged models' table. */
+/** Makes the home's shell and every forged piece of the catalogue modules the props drawer draws, the forged ones
+ *  from the forged models' table. */
 export function codeDwellings(table: PropTable): void {
   codeModule(HOME_SHELL, () => boxesModule(homeShell()), dwellingLamps('home'));
-  codeModule(CABIN_SHELL, () => boxesModule(cabinShell()), dwellingLamps('cabin'));
   for (const piece of CATALOGUE) {
     const { forged } = piece;
     const measure = forged === undefined ? undefined : table[forged];
@@ -306,35 +239,7 @@ export function cabinModule(mesh: ShipMesh): Coded {
   return { vertices, indices: mesh.indices, crystalFrom: mesh.indices.length, size };
 }
 
-/** Draws the cabin by its published mesh in place of the one drawn from its numbers. */
+/** Makes the cabin's room the module the props drawer draws, from its published mesh. */
 export function codeCabin(mesh: ShipMesh): void {
   codeModule(CABIN_SHELL, () => cabinModule(mesh), dwellingLamps('cabin'));
-  cabinPublished = true;
 }
-
-/** Whether the cabin is drawn by its published mesh, which holds its furniture. */
-let cabinPublished = false;
-
-/** The cabin's built furniture as the forged furniture a home's pieces are (`build_cabin.py`, `cabin_props.py`), each a
- *  catalogue piece where its solid stands (`CABIN.solids`): the cushioned bench under the stern windows, the table and
- *  its two chairs, the curtained bunk and its sea chest, the desk, the bookshelf, the weapon rack and the stores by the
- *  stairs. None once the published mesh, which holds them, draws the cabin. */
-export const CABIN_FURNISHED: readonly Pick<Placed, 'piece' | 'x' | 'y' | 'z' | 'turn' | 'size'>[] = [
-  { piece: 'stool-bench', x: -4.75, y: -2.1, z: 0, turn: 90, size: 1 },
-  { piece: 'stool-bench', x: -4.75, y: 0, z: 0, turn: 90, size: 1 },
-  { piece: 'stool-bench', x: -4.75, y: 2.1, z: 0, turn: 90, size: 1 },
-  { piece: 'table', x: -2.6, y: 0, z: 0, turn: 0, size: 1 },
-  { piece: 'chair', x: -2.5, y: -0.85, z: 0, turn: 0, size: 1 },
-  { piece: 'chair', x: -2.5, y: 0.85, z: 0, turn: 180, size: 1 },
-  { piece: 'bed-canopy', x: -3, y: 2.56, z: 0, turn: 180, size: 1 },
-  { piece: 'crate', x: -1.45, y: 2.82, z: 0, turn: 180, size: 1 },
-  { piece: 'counter', x: -3.4, y: -2.86, z: 0, turn: 0, size: 1 },
-  { piece: 'shelf-wide', x: -1.7, y: -3.04, z: 0, turn: 0, size: 1 },
-  { piece: 'rack', x: -0.05, y: 3.08, z: 0, turn: 180, size: 1 },
-  { piece: 'crate', x: 4.45, y: 2.7, z: 0, turn: 0, size: 0.75 },
-  { piece: 'crate', x: 3.65, y: 2.7, z: 0, turn: 20, size: 0.8 },
-];
-
-/** What a dwelling's own room draws besides its shell: the cabin's furniture, until its mesh is published. */
-export const builtProps = (kind: 'home' | 'cabin'): EventProp[] =>
-  kind === 'cabin' && !cabinPublished ? CABIN_FURNISHED.map((placed) => pieceProp(placed)) : [];

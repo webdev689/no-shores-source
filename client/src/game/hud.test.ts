@@ -640,3 +640,13 @@ test('the display says whether the loading screen covers the view, as a fast tra
   hud.veil(null);
   assert.equal(hud.veiled, false);
 });
+
+test("a piece held in a home or a cabin shows every one of its placer's controls, All controls last", async () => {
+  const { HOLDING_STRIP } = await import('./guild/decorPlacing.ts');
+  const [ui, hud] = [new Interface(renderer()), new Hud()];
+  hud.veil(null);
+  hud.strip(HOLDING_STRIP);
+  const said = stripWords(frame(ui, hud));
+  for (const [, doing] of HOLDING_STRIP.hints) assert.ok(said.includes(doing), `${doing} is shown: ${said.join(', ')}`);
+  assert.equal(said.at(-1), 'All controls');
+});

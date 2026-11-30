@@ -289,9 +289,9 @@ export class Foot {
     return gearInRoom(this.link, this.held.gear, (ask) => this.fight.askGear(ask), { forge, dress: walker.you.dress });
   }
 
-  /** Whether the place has no land's map: a dungeon, or a Breach's run over the dark. */
+  /** Whether the place has no land's map: a dungeon, a Breach's run over the dark, or a home's or a cabin's room. */
   get mapless(): boolean {
-    return this.dungeon !== null || this.run !== null;
+    return this.dungeon !== null || this.run !== null || this.node.dwelling !== undefined;
   }
 
   /** Whether the player has fallen and waits to respawn. */

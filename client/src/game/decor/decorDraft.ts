@@ -78,10 +78,21 @@ export class DecorDraft {
     for (const [id, placed] of this.kept) this.held.set(id, placed);
   }
 
-  /** The space as it now stands, after a Confirm or another's: the draft starts again from it. */
+  /** The space as it now stands, after a Confirm, another's ask or a rejoin: the draft's own changes not yet kept
+   *  stand on it, those it now holds no longer changes. */
   standing(pieces: readonly Placed[]): void {
+    const puts = [...this.held.values()].filter((now) => {
+      const was = this.kept.get(now.id);
+      return !was || !same(was, now);
+    });
+    const drops = [...this.kept.keys()].filter((id) => !this.held.has(id));
     this.kept = new Map(pieces.map((placed) => [placed.id, placed]));
     this.discard();
+    for (const placed of puts) {
+      const kept = this.kept.get(placed.id);
+      if (!kept || !same(kept, placed)) this.held.set(placed.id, placed);
+    }
+    for (const id of drops) this.held.delete(id);
   }
 }
 
