@@ -213,3 +213,24 @@ fn a_chest_is_never_opened_through_a_post_nor_a_storey_up() {
     place(&mut room, player, [at[0] + 1.5, at[1]]);
     assert_eq!(room.open_chest(player, chest), 0, "in the open, beside it");
 }
+
+#[test]
+fn a_won_events_chest_now_and_then_gives_a_public_events_piece_of_furniture_not_yet_found() {
+    use crate::dungeon_room::unique_sources_tests::rolling_unique;
+    use gear::furniture::{EVENT_UNIQUE, UniqueSource};
+    let (mut room, player, chest) = chested();
+    let at = chest_at(&room, player).unwrap();
+    place(&mut room, player, [at[0] + 1.0, at[1]]);
+    rolling_unique(&mut room, player, UniqueSource::Public, EVENT_UNIQUE..1.0);
+    assert_eq!(room.open_chest(player, chest), 0);
+    assert!(room.players[&player].character.uniques.is_empty(), "a roll over its chance");
+    room.lay_chest(player, (3, ZONE), FISSURE_AT, 5);
+    let chest = room.drops_for(player).find(|drop| matches!(drop.what, Dropped::Chest { .. })).expect("another").id;
+    let at = chest_at(&room, player).unwrap();
+    place(&mut room, player, [at[0] + 1.0, at[1]]);
+    rolling_unique(&mut room, player, UniqueSource::Public, 0.0..EVENT_UNIQUE);
+    assert_eq!(room.open_chest(player, chest), 0);
+    let found: Vec<&str> = room.players[&player].character.uniques.iter().map(String::as_str).collect();
+    assert_eq!(found, ["fissure-crystals"], "the public events' first");
+    assert!(room.players[&player].gear_changed, "the gear sent again");
+}

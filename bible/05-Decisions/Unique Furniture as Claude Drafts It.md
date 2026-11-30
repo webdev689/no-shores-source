@@ -86,7 +86,30 @@ screen sells the catalogue's ordinary pieces for Aurem, after Destiny 2's vendor
   where it is found.
 - **Outposts** keep their own pricing, as a guild's hall is not a home or a cabin.
 
-## Not drafted yet
+## How each source gives
 
-How often each source gives a piece, and in what order a source's pieces come, are numbers Claude sets once the list
-stands, recorded here.
+Each source gives one of its own pieces the player has not found, the first of them in the table's order, and none
+once all of its pieces are found. Claude's calls, as rare as the sources' other rare finds:
+
+| Source | How often | When |
+|---|---|---|
+| A faction's rank-up package | 1 in 4 | each package collected at its counter |
+| Elite Dungeons | 1 in 8 | an Elite Dungeon won below Abyss, once a run for each account |
+| Abyss dungeons | 1 in 4 | any dungeon won at Abyss, once a run for each account, in place of the Elite Dungeons' |
+| Public events and the raid | 1 in 8 | each event's chest, the raid's among them |
+| The Breaches | 1 in 3 | the last encounter's first clear in a week, at either tier |
+| World drops | 1 in 500; 1 in 50 from a Miniboss or a Boss | a foe of the Grey Tithe or the Lattice felled in the world, to each player who shares its kill |
+| Hidden vaults | always | the hidden vault's chest opened |
+
+- **What counts as the world**: out of every dungeon, Breach and its gate's Waking, off a ship's deck and not in a
+  defence tried again, as the islands' emblems are rolled.
+- **An Elite Dungeon won at Abyss** gives the Abyss's pieces, not both; a playlist's run is an Elite Dungeon's.
+- **Found, told**: the room sends the gear again at once, and the page toasts "Found: Drowned Bell" as it toasts a
+  chapter of the lore found.
+- **The Compendium's Furniture tab**: each source of unique pieces in this table's order, headed by its words, then
+  the catalogue's ordinary pieces under "Hollis Thorne, the Cabinetmaker". An ordinary piece can always be bought, so
+  it is never locked: it always stands lit, with how many are held; a unique piece stands dark until found. A unique
+  piece wears Legendary's frame, an ordinary one Normal, Magic or Rare by how fine it is. A tile shows the piece's
+  initials, as the Cabinetmaker's screen marks it, lengthened to three letters where two would read the same: the
+  Compendium draws pictures of forged items only, not of a model. The sources stand three across.
+- **The ordinary finds go**: no chest gives an ordinary piece; they are bought.

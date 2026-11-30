@@ -15,6 +15,7 @@ import { Lore } from './lore.ts';
 import { SAMPLE_LORE, storage } from './loreForTests.ts';
 import { NOT_FOUND, UNFOUND_GROUND } from './collection.ts';
 import { SEAL_BACK, TITLE_WEAR, sealId } from './titlesTab.ts';
+import { MARKS } from './furnitureTab.ts';
 
 /** The Compendium drawn frame by frame in the menu's window over `gear`: the last tree built, the asks it made, the
  *  cards it offered by their press, and steps of frames hearing events. */
@@ -87,7 +88,7 @@ test("its tabs run across its top in Destiny's order, each with how many of its 
   const tabs = COMPENDIUM_TABS.map((tab) => byId(tree(), compendiumTabId(tab)));
   assert.deepEqual(
     tabs.map((tab) => tab?.label?.split(':')[0]),
-    ['Titles', 'Lore', 'Emblems', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Materials'],
+    ['Titles', 'Lore', 'Emblems', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Furniture', 'Materials'],
   );
   assert.equal(tabs[0]?.role, 'primary', 'the Titles open first, lit');
   assert.match(tabs[0]?.label ?? '', new RegExp(`^Titles: 1 of ${TITLES.length} found, new$`));
@@ -386,4 +387,34 @@ test('each tab holds its icon, name and count inside its frame, clear of its edg
       assert.ok(icon.x >= frame.x + 4 && icon.x + icon.width <= frame.x + frame.width - 4, `${tab}'s icon inside`);
     }
   }
+});
+
+test('furniture shows every piece by where it comes from: a unique one dark until found, an ordinary one lit, held', async () => {
+  // furniture_wire_tests.rs writes it: three beds and a chair held, the Squall Banner found, 1,000 Aurem.
+  const bytes = await readFile(new URL('../../../../target/protocol/gear_furniture.bin', import.meta.url));
+  const gear = readFromRoom(new Uint8Array(bytes));
+  if (gear?.kind !== 'gear') return assert.fail('gear');
+  const { tree, open, cardOf } = compendiumOf(gear);
+  open('furniture');
+  const words = wordsIn(tree());
+  assert.ok(words.includes("THE STORMCALLERS' RANK-UP PACKAGES"), 'each unique source its own section');
+  assert.ok(words.includes("THE DUNGEONS' HIDDEN VAULTS"));
+  assert.ok(words.includes('HOLLIS THORNE, THE CABINETMAKER'), 'the ordinary pieces under their seller');
+  assert.ok(words.includes('1/3'), "the Stormcallers' three, one found");
+  assert.match(byId(tree(), 'compendium-furniture-squall-banner')?.label ?? '', /, found$/);
+  const bell = byId(tree(), 'compendium-furniture-drowned-bell');
+  assert.match(bell?.label ?? '', /not found$/);
+  assert.equal(bell?.fill, UNFOUND_GROUND, 'dark until found');
+  assert.ok(cardOf('compendium-furniture-drowned-bell').includes(NOT_FOUND));
+  assert.ok(cardOf('compendium-furniture-drowned-bell').includes('The Breaches'), 'saying where it comes from');
+  assert.match(byId(tree(), 'compendium-furniture-crate')?.label ?? '', /, found$/, 'an ordinary piece, never locked');
+  assert.ok(cardOf('compendium-furniture-bed').includes('Found. 3 held.'));
+  assert.ok(cardOf('compendium-furniture-bed').includes('Hollis Thorne, the Cabinetmaker'));
+  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 69 found$/);
+});
+
+test("every piece of furniture's mark reads apart from every other's", () => {
+  const marks = [...MARKS.values()];
+  assert.equal(new Set(marks).size, marks.length, marks.join(' '));
+  assert.ok(marks.every((mark) => mark.length > 0 && mark.length <= 3));
 });

@@ -62,7 +62,7 @@ pub enum Purpose {
     /// Whether a rare emblem drops: an island's for a kill, a playlist's for a run, a faction's from a package (the
     /// kind added).
     EmblemDrop = 3_200,
-    /// Which piece a find of furniture is (`furniture::furniture_find`).
+    /// Whether a source gives one of its unique pieces of furniture (`furniture::UniqueSource`, its number added).
     Furniture = 3_400,
 }
 

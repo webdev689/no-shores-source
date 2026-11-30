@@ -169,7 +169,9 @@ alone:
   Hard. Each encounter won and each hidden chest first opened in a week counts toward the Valebreaker's triumphs
   ([[Titles]]). Each week's first clear of it at a
   tier rolls the dye Drowned Vale (1 in 5 at Normal, 1 in 3 at Hard) and the horse barding Drowned (1 in 20, 1 in 8),
-  each until kept.
+  each until kept, and, 1 in 3 at either tier, one of the Breach's unique pieces of furniture not yet found (the
+  Drowned Bell, the Lattice Shard Lamp, then the Gullwing Weathervane; [[Decorating]], "Where a unique piece is
+  found").
 - **Hidden chests** pay Essence once a week to a player standing within 2 m of one, within 1.5 m of its foot up or
   down and reaching it ([[Gear]], "What a player reaches"); every find keeps its lore chapter of the book *Soundings*
   ([[Lore]]).

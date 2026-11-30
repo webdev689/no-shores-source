@@ -29,8 +29,8 @@ building it ([[Decorating]]); each is the owner's to change.
 - **The catalogue**: 45 pieces under ids of their own, 25 forged furniture pieces and 20 of No Shores' modules, each
   plain, fine or grand for finds; the forged pieces drawn in the kit's timber and linen.
 - **Furniture owned**: kept on the character, 99 of a piece at most; placed at no cost, back to its owner when taken
-  down; a copy is bought. A find is one piece as fine as its rank or plainer, each as likely
-  (`Character::find_furniture`); no chest gives one yet: furniture drops join as their own change.
+  down; a copy is bought. No chest gives an ordinary piece; the unique pieces are found as
+  [[Unique Furniture as Claude Drafts It]] has them.
 - **Homes are the eighteen plank doors under the hub's two ranges' arcades** (`west-1` to `east-9`), the walked hub's
   only buildings with doors (the city's buildings stand 12 m below the platform, keyed by Daggerfall's blocks). Each is
   8 m along its range and 6 m deep, one storey of 5.2 m, its range's share behind its door: plastered over a stone

@@ -47,11 +47,16 @@ export interface Entry {
   readonly record?: string;
 }
 
-/** A section of a tab: its heading and its things. */
+/** A section of a tab: its heading and its things, and whether it holds so few that it stands beside its
+ *  neighbours that do too, rather than across the page. */
 export interface Section {
   readonly heading: string;
   readonly entries: readonly Entry[];
+  readonly beside?: boolean;
 }
+
+/** How wide a section standing beside others is, CSS pixels: room for its heading's longest words and three tiles. */
+const BESIDE_WIDTH = 360;
 
 /** How many of some things are found, and of how many. */
 export function countOf(sections: readonly Section[]): { readonly found: number; readonly total: number } {
@@ -208,22 +213,35 @@ export function headingNode(said: string, found?: number, total?: number): Node 
 /** A tab's sections, each its heading and its tiles wrapped across the page's width. */
 export function sectionsNode(context: CompendiumContext, id: string, sections: readonly Section[]): Node {
   const size = context.sizes.short ? TILE_SHORT : TILE;
-  const children: Child[] = sections.map((section) => {
+  const laid = sections.map((section): [Section, Node] => {
     const found = section.entries.filter((entry) => entry.found).length;
-    return {
-      width: 'grow',
-      direction: 'column',
-      children: [
-        headingNode(section.heading, found, section.entries.length),
-        {
-          width: 'grow',
-          gap: 6,
-          wrap: true,
-          children: section.entries.map((entry) => entryTile(context, entry, size)),
-        },
-      ],
-    };
+    return [
+      section,
+      {
+        width: section.beside ? BESIDE_WIDTH : 'grow',
+        direction: 'column',
+        children: [
+          headingNode(section.heading, found, section.entries.length),
+          {
+            width: 'grow',
+            gap: 6,
+            wrap: true,
+            children: section.entries.map((entry) => entryTile(context, entry, size)),
+          },
+        ],
+      },
+    ];
   });
+  // Each run of sections that stand beside each other is one row, wrapped across the page.
+  const runs: { readonly beside: boolean; readonly nodes: Node[] }[] = [];
+  for (const [section, node] of laid) {
+    const last = runs.at(-1);
+    if (section.beside && last?.beside) last.nodes.push(node);
+    else runs.push({ beside: section.beside === true, nodes: [node] });
+  }
+  const children: Child[] = runs.map(({ beside, nodes }, place) =>
+    beside ? { id: `${id}-beside-${place}`, width: 'grow', gap: 24, wrap: true, children: nodes } : nodes[0],
+  );
   return { id, width: 'grow', direction: 'column', gap: 14, children };
 }
 

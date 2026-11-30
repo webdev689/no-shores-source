@@ -1175,26 +1175,26 @@ never while a press is held. Each press is an ask the room answers.
   [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]]): Destiny 2's Collections and
   Triumphs in one page (`compendium/`).
   - **Its tabs**: a row across its top, sorted by icon as Destiny's are: Titles (a seal's shield), Lore (a bound book),
-    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot) and Materials
-    (a fragment), each its icon (12 cells at twice their size) over its name in small capitals, spaced wide where the
-    tab holds it so and closer where it would not, and how many of its things are found of all ("8/30", in lit brass
-    once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or the arrows (the pad's
-    cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a chapter found waits
-    unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read, `title:<id>`). It
-    opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu. The counts are
-    made again only as the character's gear changes.
+    Emblems (a hanging banner), Weapons (a sword), Armour (a helm), Ship (a hull), Cosmetics (a dye pot), Furniture (a
+    chair) and Materials (a fragment), each its icon (12 cells at twice their size) over its name in small capitals,
+    spaced wide where the tab holds it so and closer where it would not, and how many of its things are found of all
+    ("8/30", in lit brass once all are), the one chosen a lit brass press underlined in brass. A click chooses one, or
+    the arrows (the pad's cross) from the tab focused, as the menu's own tabs are. Lore wears Destiny's diamond while a
+    chapter found waits unread, Titles while a title earned waits unseen (kept in the browser beside the chapters read,
+    `title:<id>`). It opens at the Titles; Escape steps out of a seal's page or a lore category, then leaves the menu.
+    The counts are made again only as the character's gear changes.
   - **Recently found**: beside the Titles, the Lore's front and the Armour on a menu 1100 px wide or more, a column as
     Destiny's Collections keep one: "RECENTLY FOUND" over up to twelve small tiles (48 px, four across), the things
     last added to the character's record (`collected`, in the order found), newest first.
-  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Materials; `collection.ts`): sections, each its
-    heading in spaced capitals centred on its rule with how many of its things are found beside it ("2/18"), then its
-    tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its rarity's ground (its
-    hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's pips at its foot; one
-    not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour shown. A tile hovered
-    or focused lifts a pixel and lights (still under reduced motion). A material's count stands on a dark strip at its
-    foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else left, else under or
-    over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how many are held) or
-    "Not found yet.", and where it comes from where anything gives it.
+  - **A collection's page** (Emblems, Weapons, Armour, Ship, Cosmetics, Furniture, Materials; `collection.ts`):
+    sections, each its heading in spaced capitals centred on its rule with how many of its things are found beside it
+    ("2/18"), then its tiles, 64 px (56 px on a short screen), wrapped across the page. A thing found stands on its
+    rarity's ground (its hue falling from a lit top edge to dark at its foot) in its rarity's frame, with its rarity's
+    pips at its foot; one not found is a flat dark silhouette in a dim rim, its icon toned dark and no rarity's colour
+    shown. A tile hovered or focused lifts a pixel and lights (still under reduced motion). A material's count stands on
+    a dark strip at its foot. Hovered, or reached with the keys, a tile shows its card beside it (right of it, else
+    left, else under or over it, never on it): its name on its rarity's band and its kind, its words, "Found." (with how
+    many are held) or "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
       playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
       words), with where it comes from only where that says more than its words (an island's, the Breach's and the
@@ -1217,6 +1217,14 @@ never while a press is held. Each press is an ask the room answers.
       kept).
     - **Cosmetics**: the dyes, the horses' coats (a horse's head filled in the coat's four tones) and the bardings (a
       head plated over brow and nose until the forge draws the barding), found once kept.
+    - **Furniture** ([[Unique Furniture as Claude Drafts It]], `furnitureTab.ts`): each source of unique pieces in
+      `content/decor/unique.json`'s order, headed by its words ("The Stormcallers' rank-up packages"), each piece dark
+      until found (the gear's `uniques`); then the catalogue's 45 ordinary pieces under "Hollis Thorne, the
+      Cabinetmaker", always lit, as one can always be bought, with how many are held. A unique piece is Legendary's
+      frame, an ordinary one Normal, Magic or Rare by how fine it is. A tile shows the piece's initials, as the
+      Cabinetmaker's screen marks it, three letters at most and lengthened where an earlier piece's would read the same
+      (`MARKS`); its card says where it comes from. The sources stand three across, each holding two or three pieces;
+      the ordinary pieces fill the page's width under them.
     - **Materials**: Aurem and Shapes; the fragments, Essence and Fruit of Dagon; the islands' resources;
       the ship's materials: each its inventory glyph, how many are held, and where it comes from; one never held
       (`material:<name>` not collected and none held) a silhouette.

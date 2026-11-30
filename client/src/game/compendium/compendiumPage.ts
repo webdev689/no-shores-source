@@ -1,10 +1,11 @@
 // The menu's Compendium, drawn by the game, after Destiny 2's Collections and Triumphs: a row of tabs across its top
-// sorted by icon (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Materials), each its icon over its name and
-// how many of its things are found of all, the chosen one lit, pressed with the pointer, the arrows or the pad as the
-// menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on Titles while a title earned
-// waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books (`loreTab.ts`), and every
-// other tab's sections of icon tiles (`collection.ts`); beside the Titles, the Lore and the Armour on a wide menu, the
-// things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
+// sorted by icon (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Furniture, Materials), each its icon over
+// its name and how many of its things are found of all, the chosen one lit, pressed with the pointer, the arrows or the
+// pad as the menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on Titles while a
+// title earned waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books
+// (`loreTab.ts`), and every other tab's sections of icon tiles (`collection.ts`); beside the Titles, the Lore and the
+// Armour on a wide menu, the things most recently found. Escape steps back a level (a seal, a lore category), then
+// leaves.
 import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -27,6 +28,7 @@ import { tabIconSvg } from './tabIcons.ts';
 import { cosmeticSections } from './cosmeticsTab.ts';
 import { emblemSections } from './emblemsTab.ts';
 import { fleetSections } from './fleetTab.ts';
+import { furnitureSections } from './furnitureTab.ts';
 import { armourSections, weaponSections } from './gearTabs.ts';
 import type { Lore } from './lore.ts';
 import { NEW_PIXELS, NEW_SVG } from './loreArt.ts';
@@ -45,6 +47,7 @@ export const COMPENDIUM_TABS = [
   'armour',
   'ship',
   'cosmetics',
+  'furniture',
   'materials',
 ] as const;
 export type CompendiumTab = (typeof COMPENDIUM_TABS)[number];
@@ -56,6 +59,7 @@ const NAMES: Readonly<Record<CompendiumTab, string>> = {
   armour: 'Armour',
   ship: 'Ship',
   cosmetics: 'Cosmetics',
+  furniture: 'Furniture',
   materials: 'Materials',
 };
 /** Each collection tab's sections. */
@@ -65,6 +69,7 @@ const SECTIONS: Readonly<Partial<Record<CompendiumTab, (context: CompendiumConte
   armour: armourSections,
   ship: fleetSections,
   cosmetics: cosmeticSections,
+  furniture: furnitureSections,
   materials: materialSections,
 };
 
