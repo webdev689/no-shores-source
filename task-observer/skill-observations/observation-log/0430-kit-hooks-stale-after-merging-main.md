@@ -4,7 +4,7 @@ title: Kit hooks stay at the session start's version after a merge of main bring
 date: 2026-11-30
 kind: tool-misfire
 skill: claude-toolkit (install-all.sh, hooks/rtk-guard.py)
-status: open
+status: actioned
 ---
 
 ## What happened
