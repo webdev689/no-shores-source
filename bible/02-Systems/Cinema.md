@@ -298,7 +298,9 @@ with no lines of its own is a picture held under someone's words.
 - **A film of it.** `node tools/reelFilm.mjs <out.mp4>` films a reel with its sound for the owner to watch
   (`reelFilm.ts`): its pictures stepped a frame at a time through the real player, from two seconds of black before
   the plates rise to the black after; its sound played once in real time through the game's own audio into a
-  recorder; ffmpeg joining them where the plates rise. A loaded machine stutters the recorded sound.
+  recorder; ffmpeg joining them where the plates rise, turned up as a whole so the loudest moment is at -1 dBFS.
+  `--only score` or `--only sounds` records one part alone, to find which a sound is; `--pass join` joins again from
+  what the passes kept. A loaded machine stutters the recorded sound.
 
 ### Trying it
 

@@ -39,6 +39,9 @@ const STOP_S = 0.1;
  *  falling; and how far the score may drift from the reel's time before it is begun again where the reel stands. */
 const STILL_S = 0.4;
 const OUT_OF_STEP_S = 0.3;
+/** The plates' sounds held under this, dBFS, about the loudest call's peak: a recording's pop or click (the burning
+ *  wreck's crackle, turned up with its bed to the bed's loudness) is held there, never leaping 30 dB over the scene. */
+export const SCAPE_LIMIT_DB = -18;
 
 export interface ReelSoundParts {
   /** Where the scapes play (the world's output) and where the score plays (the music's). */
@@ -74,6 +77,7 @@ interface Engine {
   readonly audio: AudioContext;
   readonly out: AudioNode;
   readonly master: GainNode;
+  readonly limit: AudioNode;
   readonly plates: Map<number, PlateSound>;
 }
 
@@ -260,8 +264,10 @@ export class ReelSound {
     this.dropScapes();
     const master = output.audio.createGain();
     master.gain.value = 0;
-    master.connect(output.out);
-    this.engine = { audio: output.audio, out: output.out, master, plates: new Map() };
+    // A soft ceiling, not a compressor: the browser's compressor would raise the whole scene by its make-up gain.
+    const limit = ceilingOn(output.audio, output.out, SCAPE_LIMIT_DB);
+    master.connect(limit);
+    this.engine = { audio: output.audio, out: output.out, master, limit, plates: new Map() };
     const { plan, song } = this;
     const cues = plan ? scapeCues(plan.plates.map((plate) => plate.picture)) : [];
     this.fetched = [...cues, ...(song ? cuesOf([song]) : [])];
@@ -365,7 +371,7 @@ export class ReelSound {
     if (!engine) return;
     const end = engine.audio.currentTime + after;
     for (const sound of engine.plates.values()) for (const bed of sound.beds) bed.play?.source.stop(end + 0.05);
-    const nodes: AudioNode[] = [engine.master, ...[...engine.plates.values()].map((sound) => sound.gain)];
+    const nodes: AudioNode[] = [engine.master, engine.limit, ...[...engine.plates.values()].map((sound) => sound.gain)];
     letGoAt(engine.audio, end, nodes);
     if (this.fetched.length > 0) this.parts.release(this.fetched);
     this.fetched = [];

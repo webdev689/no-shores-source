@@ -87,15 +87,23 @@ export async function filmReel(key: string, width: number, height: number, fps: 
 }
 
 /** Plays the reel `key` in real time through the game's own sound (its score, each plate's sounds and the voice) into
- *  a recorder, its pictures never drawn: the recording as a base64 WebM, and its times. */
-export async function recordReel(key: string): Promise<FilmTimes & { readonly webm: string }> {
+ *  a recorder, its pictures never drawn: the recording as a base64 WebM, and its times. `only` keeps the score alone
+ *  or the plates' sounds and voice alone, to hear which a sound is. */
+export async function recordReel(
+  key: string,
+  only: 'score' | 'sounds' | null = null,
+): Promise<FilmTimes & { readonly webm: string }> {
   const audio = new AudioContext();
   await audio.resume();
   const into = audio.createMediaStreamDestination();
   const mix = audio.createGain();
   mix.connect(into);
   const out = () => ({ audio, out: mix });
-  const { clock, player } = await staged(640, 360, { soundOut: out, musicOut: out, duck: () => undefined });
+  const { clock, player } = await staged(640, 360, {
+    soundOut: only === 'score' ? () => null : out,
+    musicOut: only === 'sounds' ? () => null : out,
+    duck: () => undefined,
+  });
   const recorder = new MediaRecorder(into.stream, { mimeType: 'audio/webm;codecs=opus' });
   const parts: Blob[] = [];
   recorder.ondataavailable = (event) => parts.push(event.data);

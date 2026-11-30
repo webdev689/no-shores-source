@@ -96,7 +96,9 @@ its every sound a Freesound recording the owner picked
   sea, the story or a Breach (the room's air the drowned chapel's, the hum the Spire's), never one synthesised
   ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]); a sound with no pick (a candle, paper, a
   quill, dividers, coins, oars, a far call) is left out until the owner picks one. A bed is levelled to 0.1 over its
-  whole and a call to 0.063 over its loudest 0.4 s, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that:
+  whole and a call to 0.063 over its loudest 0.4 s, then set by its gain at 0.2 (a bed) or 0.25 (a call) of that,
+  all under a soft ceiling at -18 dBFS (`SCAPE_LIMIT_DB`), so a pop a bed's recording holds (the burning wreck's
+  crackle, turned up with the bed) stands no louder than a call:
   each plate's beds sum to -30 to -36 dBFS at the full world volume. Each plate's sounds come in at equal power as it
   bleeds in and go as it bleeds away, the first rising out of the black before its plate does, the last falling with the
   music into the black; they fall 8 dB under each of the teller's lines. While a reel plays the world's own ambience is

@@ -18,7 +18,7 @@ import {
 } from './reelPlayer.ts';
 import { REEL_SCAPES } from './reelScapes.ts';
 import { drawnAtOnce } from './reelsForTests.ts';
-import { ReelSound, WORLD_UNDER_REEL } from './reelSound.ts';
+import { ReelSound, SCAPE_LIMIT_DB, WORLD_UNDER_REEL } from './reelSound.ts';
 import { MUSIC_UNDER_LINE, musicLevelAt, soundPlan } from './reelSoundPlan.ts';
 
 /** A stand-in audio context that makes any node asked of it, each remembering what was set on it and every value
@@ -180,6 +180,18 @@ test("the introduction plays its own score under its plates, under Kerra's lines
     .filter((each) => each.kind === 'panner')
     .map((each) => (each.node.pan as { value: number }).value);
   assert.ok(pans.some((pan) => pan < -0.3) && pans.some((pan) => pan > 0.3), 'placed left and right');
+});
+
+test('the plates’ sounds play under a ceiling, so a recording’s pop is held at the loudest call, never far over the scene', () => {
+  const { player, world, run } = staged();
+  void player.playReel('expanse');
+  run(() => player.stage === 'reel');
+  const ceilings = world.nodes.filter((each) => each.kind === 'shaper');
+  assert.equal(ceilings.length, 1, 'one ceiling over all the plates');
+  const curve = ceilings[0]?.node.curve as Float32Array;
+  const top = 10 ** (SCAPE_LIMIT_DB / 20);
+  assert.ok(Math.abs(Math.max(...curve) - top) < 1e-3, `never past ${SCAPE_LIMIT_DB} dBFS`);
+  assert.equal(world.nodes.filter((each) => each.kind === 'press').length, 0, 'and no compressor raising the scene');
 });
 
 test('a skip ends the score and the sounds with a short fall, never a cut', async () => {
