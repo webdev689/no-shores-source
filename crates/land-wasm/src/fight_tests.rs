@@ -424,7 +424,7 @@ fn a_captain_given_its_way_comes_on_under_sail_and_one_without_lies_at_rest() {
     ));
     assert!(begun.get("error").is_none(), "{begun}");
     let (coming, resting) = (&begun["captain"]["ship"], &begun["others"][0]["ship"]);
-    assert_eq!((coming[3].as_f64(), coming[7].as_f64()), (Some(5.0), Some(f64::from(SAILS_SET))), "{coming}");
+    assert_eq!((coming[3].as_f64(), coming[7].as_f64()), (Some(5.0), Some(f64::from(FULL_SAIL))), "{coming}");
     assert_eq!((resting[3].as_f64(), resting[7].as_f64()), (Some(0.0), Some(0.0)), "{resting}");
     let refused = answer(&fight_begin_json(
         br#"{ "ship": [180000, 360000, 0, 0, 0, 0, 0, 0], "seed": 4, "time": 1000, "captains": [

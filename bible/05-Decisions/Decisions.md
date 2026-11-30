@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]
 - [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
 - [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]

@@ -24,8 +24,8 @@ const middle = (canvas: Float32Array): number[] => {
   const point = (Math.floor(SAIL_ROWS / 2) * SAIL_COLUMNS + Math.floor(SAIL_COLUMNS / 2)) * 3;
   return [canvas[point] ?? Number.NaN, canvas[point + 1] ?? Number.NaN, canvas[point + 2] ?? Number.NaN];
 };
-const sailFor = (rig: SailRig, seconds: number, offDeg: number, set = true): void => {
-  for (let tick = 0; tick < seconds * 60; tick++) rig.step(1 / 60, { offDeg, set }, tick / 60);
+const sailFor = (rig: SailRig, seconds: number, offDeg: number, set = true, half = false): void => {
+  for (let tick = 0; tick < seconds * 60; tick++) rig.step(1 / 60, { offDeg, set, half }, tick / 60);
 };
 
 test("a sail's wind is Come Sail Away's: a gaff fullest square to the wind, a staysail with it astern", () => {
@@ -78,6 +78,37 @@ test('struck, its sails furl over two seconds, the gaff home on its luff', () =>
   assert.equal(rig.sails[0]?.trimDeg, 0);
   assert.ok((furled[0] ?? 0) > -0.4, 'brailed in near the mast');
   assert.ok((half[0] ?? 0) < (furled[0] ?? 0), 'still coming in a second on');
+});
+
+test('at half sail its sails stand partly set, between furled and full, and come there from either', () => {
+  const [full, half, furled] = [new SailRig([GAFF, STAY]), new SailRig([GAFF, STAY]), new SailRig([GAFF, STAY])];
+  sailFor(full, 5, 90);
+  sailFor(half, 5, 90, true, true);
+  sailFor(furled, 5, 90, false);
+  const lowered = new SailRig([GAFF, STAY]);
+  sailFor(lowered, 5, 90);
+  sailFor(lowered, 5, 90, true, true);
+  // How far its middle stands out from its luff, whichever way its trim swings it about that luff.
+  const luffs = [
+    [GAFF.tack, GAFF.throat],
+    [STAY.tack, STAY.head],
+  ] as const;
+  const out = (rig: SailRig, sail: 0 | 1): number => {
+    const [foot, head] = luffs[sail];
+    const point = middle(rig.canvas()[sail] ?? new Float32Array());
+    const axis = [0, 1, 2].map((index) => head[index] - foot[index]);
+    const from = [0, 1, 2].map((index) => (point[index] ?? 0) - foot[index]);
+    const along =
+      ((axis[0] ?? 0) * (from[0] ?? 0) + (axis[1] ?? 0) * (from[1] ?? 0) + (axis[2] ?? 0) * (from[2] ?? 0)) /
+      Math.hypot(...axis);
+    return Math.sqrt(Math.max(0, Math.hypot(...from) ** 2 - along ** 2));
+  };
+  for (const sail of [0, 1] as const) {
+    const [set = 0, between = 0, stowed = 0] = [full, half, furled].map((rig) => out(rig, sail));
+    assert.ok(stowed < between && between < set, `sail ${sail}: ${stowed} < ${between} < ${set}`);
+    const [came, went] = [lowered, half].map((rig) => middle(rig.canvas()[sail] ?? new Float32Array()));
+    assert.deepEqual(came, went, 'brought down from full too');
+  }
 });
 
 test("the wind's way off its bow is to starboard positive, whichever way round the compass", () => {

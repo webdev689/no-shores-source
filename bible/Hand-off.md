@@ -56,6 +56,8 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
+  fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
   fire; the light layer of the attack visuals; ships and marks under the lamps; the meadow (some 180,000 tufts on open
   grass); the curved wake; the loading screen; everything the performance pass changed ([[Game]], "Limits").

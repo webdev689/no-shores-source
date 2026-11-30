@@ -479,7 +479,7 @@ fn a_boarder_who_leaves_the_sea_from_the_deck_keeps_the_hands_who_fell_there_los
 fn a_boarder_back_aboard_finds_their_sails_set_as_they_left_them() {
     let (mut sea, player) = met(20.0, Rank::Minor);
     strike(&mut sea, player);
-    vessel_mut(&mut sea, player, PLAYER).ship.rung = 2;
+    vessel_mut(&mut sea, player, PLAYER).ship.rung = sailing::ship::FULL_SAIL;
     sea.board(player).unwrap();
     assert_eq!(vessel_mut(&mut sea, player, PLAYER).ship.rung, 0, "furled while they stand on its deck");
     for foe in sea.decks.boarded[0].room.foes.values_mut() {
@@ -488,7 +488,11 @@ fn a_boarder_back_aboard_finds_their_sails_set_as_they_left_them() {
     sea.decks.boarded[0].room.take_deck();
     sea.tick();
     sea.leave_deck(player).unwrap();
-    assert_eq!(vessel_mut(&mut sea, player, PLAYER).ship.rung, 2, "set again as they come back aboard");
+    assert_eq!(
+        vessel_mut(&mut sea, player, PLAYER).ship.rung,
+        sailing::ship::FULL_SAIL,
+        "set again as they come back aboard"
+    );
 }
 
 #[test]

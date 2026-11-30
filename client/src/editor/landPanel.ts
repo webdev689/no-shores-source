@@ -295,8 +295,8 @@ export function landPanel(ui: Interface, view: LandPanelView, handlers: LandPane
       view.walking,
     ),
     hint(
-      'Sailing: W and S climb and come down from oars to sails, A and D steer, B to stop. ?hull=brig in the address' +
-        ' sails another hull (sloop, schooner, brig or frigate); a fleet sails the Sloop.',
+      'Sailing: W and S step the helm from Row back to Sail 100%, A and D steer, B brings it in. ?hull=brig in the' +
+        ' address sails another hull (sloop, schooner, brig or frigate); a fleet sails the Sloop.',
       view.sailing,
     ),
     hint(

@@ -1746,7 +1746,9 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
   over Crew (hull red as health and at its height, sails bone, crew green as stamina, both at stamina's height), each as
   long as the vitals' health is laid for the view, stepping and doubling with the display, with no words inside; a
   reader hears each by its name and percentage. The hull's frame flashes blood at a quarter or less as health's does.
-  Under them an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
+  Under them the helm's step in the plate's dim words (Row back, Stop, Row forward, Sail 50% or Sail 100%), heard as
+  "Helm" ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]),
+  and an "On fire" chip while it burns, the kit's chip, as the buffs stand under the vitals. In a fight the
   place's name gives way to the plate.
 - **The ship's bar** (`combat/shipAbilityBar.ts`) holds the ship's abilities at the bottom left, where the Arts'
   bar stands on foot ([[Arts]], "The ability bar"): the same corner (28 px in, 22 up), the same rings (44 px, 66 at
