@@ -76,26 +76,29 @@ test('the last line names what the rules open at the level, else an emblem earne
   assert.equal(characterLine(19, 20, rules), 'ABYSS SEAS OPEN');
   assert.equal(characterLine(23, 24, rules), 'THE ELITE DUNGEON OF THE WEEK OPENS');
   assert.equal(characterLine(24, 25, rules), 'A BREACH AT NORMAL OPENS', 'the rules’ Breach, before an emblem');
-  assert.equal(characterLine(4, 5, rules), 'DECKHAND EMBLEM EARNED');
+  assert.equal(characterLine(4, 5, rules), 'ATTACK AND DEFENCE RISE', 'no emblem at 5');
   assert.equal(characterLine(2, 3, rules), 'ATTACK AND DEFENCE RISE');
   assert.equal(characterLine(3, 12, rules), 'ELITE SEAS OPEN', 'several levels: the highest thing opened');
-  assert.equal(characterLine(9, 16, rules), 'FIRST MATE EMBLEM EARNED', 'the highest level’s, over a lower gate');
-  assert.equal(characterLine(9, 10, null), 'BOATSWAIN EMBLEM EARNED', 'the rules unread: the emblem alone');
+  assert.equal(characterLine(19, 30, rules), 'FIRST MATE EMBLEM EARNED', 'the highest level’s, over a lower gate');
+  assert.equal(characterLine(9, 10, null), 'DECKHAND EMBLEM EARNED', 'the rules unread: the emblem alone');
+  assert.equal(characterLine(19, 20, null), 'BOATSWAIN EMBLEM EARNED');
   assert.equal(shipLine(6, 7), 'THE SHIPYARD SELLS THE SCHOONER');
   assert.equal(shipLine(6, 14), 'THE SHIPYARD SELLS THE BRIG');
   assert.equal(shipLine(7, 8), 'SHIP POWER RISES');
+  assert.equal(shipLine(9, 10), 'CAPTAIN EMBLEM EARNED', 'a ship’s emblem where no hull is sold');
+  assert.equal(shipLine(29, 30), 'ADMIRAL EMBLEM EARNED');
   assert.equal(shipLine(19, 20), 'THE SHIPYARD SELLS THE FRIGATE');
   // Hard opens at 29 only once Normal is won, which the page is not told: it is never named.
   assert.equal(characterLine(27, 28, rules), 'THE ABYSS DUNGEON OF THE WEEK OPENS');
   assert.equal(characterLine(28, 29, rules), 'ATTACK AND DEFENCE RISE');
-  assert.equal(characterLine(29, 30, rules), 'ADMIRAL EMBLEM EARNED');
+  assert.equal(characterLine(29, 30, rules), 'FIRST MATE EMBLEM EARNED');
 });
 
 test('a character who has not played the prologue is told only of what they may enter: the seas, never a Breach', () => {
   const rules = levelRules(module, false);
   assert.equal(characterLine(9, 10, rules), 'ELITE SEAS OPEN', 'the seas ask no prologue');
   assert.equal(characterLine(23, 24, rules), 'ATTACK AND DEFENCE RISE', 'the week’s dungeon still shut');
-  assert.equal(characterLine(24, 25, rules), 'COMMODORE EMBLEM EARNED', 'no Breach before the prologue');
+  assert.equal(characterLine(24, 25, rules), 'ATTACK AND DEFENCE RISE', 'no Breach before the prologue');
 });
 
 /** A message of the room's stand-in character (`claimed` false), or of the player's own. */

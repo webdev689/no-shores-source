@@ -63,6 +63,7 @@ pub mod ship;
 pub mod shown;
 pub mod source;
 pub mod story;
+pub mod triumphs;
 mod vault;
 pub mod vendor;
 pub mod vestige;

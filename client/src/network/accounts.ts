@@ -20,6 +20,8 @@ export interface Person {
   readonly name: string;
   readonly tag: string | null;
   readonly emblem: string | null;
+  /** The title they wear, by its id (content/gear/triumphs.json); null or absent for none. */
+  readonly title?: string | null;
   readonly level: number | null;
   readonly place: string | null;
 }
@@ -204,6 +206,8 @@ export interface Details extends Person {
     readonly defense: number;
     readonly attack: number;
     readonly emblem: string;
+    /** The title worn, by its id; absent for none. */
+    readonly title?: string;
     readonly worn: readonly ShownPiece[];
     /** Their Prestige and the Art they wear at its level (0 for none); none from a room that kept neither. */
     readonly prestige?: number;

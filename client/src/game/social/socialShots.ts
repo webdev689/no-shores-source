@@ -9,22 +9,24 @@ import { ChatPanel } from './chatPanel.ts';
 import { InspectWindow } from './inspectWindow.ts';
 import { interactNode, interactRows } from './interactMenu.ts';
 import { type PlatedPlayer, PlayerPlates } from '../../combat/playerPlates.ts';
+import { rowNode } from '../rosterTab.ts';
 
 const DUSK = '#3d4a58';
 
-const plate = (player: number, name: string, level: number, menu = false, tag = ''): PlayerPlate => ({
+const plate = (player: number, name: string, level: number, menu = false, tag = '', title = ''): PlayerPlate => ({
   player,
   name,
   level,
   menu,
   tag,
+  title,
 });
 
 /** Four players east of the eye: a stranger at level 6 close by, aimed at and Use half held; a company member at
  *  level 24, in gold; one with a menu open; and a guest, nameless, farther off. */
 const PLAYERS: readonly PlatedPlayer[] = [
-  { id: 1, feet: [4, 0, 0], plate: plate(1, 'WoodenOsprey782', 6), company: false },
-  { id: 2, feet: [9, -4, 0], plate: plate(2, 'ChiefKabr', 24, false, 'SALT'), company: true },
+  { id: 1, feet: [4, 0, 0], plate: plate(1, 'WoodenOsprey782', 6, false, '', 'saltwarden'), company: false },
+  { id: 2, feet: [9, -4, 0], plate: plate(2, 'ChiefKabr', 24, false, 'SALT', 'fathomless'), company: true },
   { id: 3, feet: [12, 5, 0], plate: plate(3, 'xDR_EXOx', 6, true), company: false },
   { id: 4, feet: [30, -9, 0], plate: plate(4, '', 3), company: false },
 ];
@@ -139,7 +141,7 @@ const piece = (slot: number, gilded: boolean) => ({
 export const INSPECTED: Details = {
   name: 'ChiefKabr',
   tag: 'SWK',
-  emblem: 'stormborn',
+  emblem: 'deep_kraken',
   level: 24,
   place: null,
   playing: true,
@@ -148,7 +150,8 @@ export const INSPECTED: Details = {
     level: 24,
     defense: 60,
     attack: 310,
-    emblem: 'stormborn',
+    emblem: 'deep_kraken',
+    title: 'valebreaker',
     worn: [piece(0, true), piece(3, false)],
     prestige: 84,
     art: 1,
@@ -159,4 +162,17 @@ const inspect = new InspectWindow(() => null);
 export function inspectShot(ui: Interface): Node {
   const window = inspect.node(ui, ui.size, { name: 'ChiefKabr', details: INSPECTED, dress: null }, () => undefined);
   return { width: 'grow', height: 'grow', fill: DUSK, children: [window] };
+}
+
+/** Three Roster rows as the Social tab lays them: two players wearing titles and one wearing none. */
+export function rosterRowsShot(ui: Interface): Node {
+  const people = [
+    { name: 'ChiefKabr', tag: 'SALT', emblem: 'deep_kraken', title: 'fathomless', level: 24, place: null },
+    { name: 'Ada', tag: 'SWK', emblem: 'isle_saltmere', title: 'saltwarden', level: 12, place: null },
+    { name: 'WoodenOsprey782', tag: null, emblem: 'plain_sail', title: null, level: 6, place: null },
+  ];
+  const rows = people.map((person) =>
+    rowNode(ui, { key: person.name, person, words: 'Overlook', dim: false, leads: false, actions: [] }, false, 460),
+  );
+  return { width: 'grow', height: 'grow', fill: DUSK, padding: 40, direction: 'column', gap: 6, children: rows };
 }

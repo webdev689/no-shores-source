@@ -58,8 +58,9 @@ export function factionPicture(faction: number): PixelPicture {
       if (reach > middle) return '.';
       if (reach === middle) return 'a';
       if (reach === middle - 1) return 'b';
-      // The sign's pixel under this cell, as the nearest of the emblem's own colours.
-      const [x, y] = [Math.floor(((column + 0.5) * SIGN) / SIDE), Math.floor(((row + 0.5) * SIGN) / SIDE)];
+      // The sign's pixel under this cell, one for one from its middle so no line is lost, as the nearest of the
+      // emblem's own colours.
+      const [x, y] = [column + ((SIGN - SIDE) >> 1), row + ((SIGN - SIDE) >> 1)];
       const place = (y * SIGN + x) * 4;
       const [red, green, blue] = [pixels[place] ?? 0, pixels[place + 1] ?? 0, pixels[place + 2] ?? 0];
       const far = palette.map(

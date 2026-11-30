@@ -4,6 +4,8 @@
 // are and all that may be done with them. What cannot be undone is held. The Roster is asked for again now and then
 // while it is seen.
 
+import { bandWidth, titleBand } from '../ui/titleBand.ts';
+import { titleOf } from '../plus/titles.ts';
 import type { AccountLink, Details, Person, Roster } from '../network/accounts.ts';
 import { button } from '../ui/controls.ts';
 import { announce } from '../ui/announce.ts';
@@ -34,6 +36,8 @@ const LOOK_MS = 15_000;
 const ROW_STEP_PX = 50;
 /** A row's height, the panel's width, and the gap between the columns. */
 const ROW_PX = 48;
+/** About how wide a letter of a size-2 name or tag stands, as a row reckons what its name has room for. */
+const TAG_LETTER_PX = 14;
 const PANEL_PX = 320;
 const COLUMN_GAP = 28;
 type Column = 'game' | 'friends' | 'guild';
@@ -63,12 +67,14 @@ export interface RosterWith {
 }
 
 /** One row as a press: the player's emblem and its nameplate behind their name and tag, greyed with none when away. */
-function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node {
+export function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node {
   const id = rowId(row);
   const emblem = emblemOf(row.person.emblem);
   const lit = ui.hovered(id) || (ui.focused(id) && ui.keyFocused);
   const ink = row.dim ? INK.faint : INK.word;
   const shade = { edge: 'shadow', edgeColour: '#000' } as const;
+  const title = titleBand(row.person.title, 1);
+  const worn = titleOf(row.person.title)?.title;
   const sign: Node = {
     width: ROW_PX,
     height: ROW_PX,
@@ -86,10 +92,24 @@ function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node 
       {
         width: 'grow',
         gap: 8,
+        alignY: 'center',
         children: [
-          { ...words(row.person.name, 2, ink, { ...shade, ellipsis: true }), maxWidth: width - ROW_PX - 30 },
+          // The name gives way to its tag and title, which stand whole beside it.
+          {
+            ...words(row.person.name, 2, ink, { ...shade, ellipsis: true }),
+            maxWidth: Math.max(
+              48,
+              width -
+                ROW_PX -
+                30 -
+                (row.person.tag ? (row.person.tag.length + 2) * TAG_LETTER_PX + 8 : 0) -
+                (title ? bandWidth(row.person.title) + 8 : 0),
+            ),
+          },
           Boolean(row.person.tag) &&
             words(`[${row.person.tag}]`, 2, row.dim ? INK.faint : 'rgba(242,239,230,0.7)', shade),
+          // The title they wear beside their name, in its band, as Destiny 2's roster shows it.
+          title,
         ],
       },
       words(row.words, 1, row.dim ? INK.faint : 'rgba(242,239,230,0.78)', { ...shade, ellipsis: true }),
@@ -111,7 +131,7 @@ function rowNode(ui: Interface, row: Row, chosen: boolean, width: number): Node 
     press: true,
     width: 'grow',
     height: ROW_PX,
-    label: `${nameWithTag(row.person)}${row.leads ? ', company leader' : ''}, ${row.words}`,
+    label: `${nameWithTag(row.person)}${worn ? `, ${worn}` : ''}${row.leads ? ', company leader' : ''}, ${row.words}`,
     children: [
       body,
       (chosen || lit) && {

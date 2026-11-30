@@ -28,8 +28,8 @@ impl Sea {
     }
 
     /// A player's plate as others read it over their ship: their name (empty for a guest), their character's level, a
-    /// new character's for one who plays unkept, whose character the sea never holds, and their guild's tag; none for
-    /// a player not at sea.
+    /// new character's for one who plays unkept, whose character the sea never holds, their guild's tag and the title
+    /// they wear; none for a player not at sea.
     #[must_use]
     pub fn plate(&self, player: PlayerId) -> Option<Plate> {
         if !self.berths.contains_key(&player) {
@@ -39,7 +39,8 @@ impl Sea {
         let level = held.map_or_else(|| gear::Character::starting().level(), gear::Character::level);
         let name = self.harbour.names.get(&player).cloned().unwrap_or_default();
         let tag = self.harbour.tags.get(&player).cloned().unwrap_or_default();
-        Some(Plate { name, level, menu: false, tag })
+        let title = held.map(|character| character.title.clone()).unwrap_or_default();
+        Some(Plate { name, level, menu: false, tag, title })
     }
 
     /// The ship a player sails as others see it (`ShipLook::of` their character, the one the sea holds); none for a

@@ -54,7 +54,7 @@ const TOWN: Emblem = {
   rarity: 'normal',
   words: '',
   source: { kind: 'board' },
-  art: { ground: ['#34404e', '#141a22'], ink: '#f1e6c8', accent: '#9fb3c8', pattern: 'plain', motif: '' },
+  art: { ground: ['#34404e', '#141a22'], ink: '#f1e6c8', accent: '#9fb3c8', texture: 'plain', icon: '' },
 };
 
 /** A faction as the factions' file names it, by its number; none for one not there. */

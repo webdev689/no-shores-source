@@ -123,9 +123,6 @@ impl Character {
         (difficulty, share): (Difficulty, f64),
     ) -> Reward {
         let worth = worth(foe, rank);
-        if difficulty == Difficulty::Abyss {
-            self.earn(crate::emblems::Deed::AbyssFoe);
-        }
         let shared = |amount: u32| libm::round(f64::from(amount) * share) as u32;
         self.pay((shared(worth.xp), shared(worth.aurem)), foe_level, weapon, difficulty)
     }
@@ -343,11 +340,17 @@ impl Character {
     }
 
     /// Gathers a resource node of an island's resource (its place in the catalogue's list): three, four with Forager
-    /// worn; what was taken under the stock's most.
+    /// worn; what was taken under the stock's most. It counts toward the triumphs once a node, and goes in the
+    /// Compendium's record as it is held, though spent before anything else keeps the record.
     pub fn gather(&mut self, resource: usize) -> u16 {
         let count = NODE_YIELD + u16::from(self.has_trait("forager"));
-        self.earn(crate::emblems::Deed::Gathered);
-        self.haul_material(Stuff::Resource(resource), count)
-            .unwrap_or_else(|| self.materials.add(Stuff::Resource(resource), count))
+        if let Some(found) = crate::catalogue::catalogue().resources.get(resource) {
+            self.count(&crate::triumphs::Moment::new("gathered", &[("resource", found.id.as_str())]));
+        }
+        let taken = self
+            .haul_material(Stuff::Resource(resource), count)
+            .unwrap_or_else(|| self.materials.add(Stuff::Resource(resource), count));
+        self.collect_due();
+        taken
     }
 }

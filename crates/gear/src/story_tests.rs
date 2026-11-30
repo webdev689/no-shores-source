@@ -95,6 +95,7 @@ fn the_prologue_s_end_takes_back_every_story_item_wherever_it_lies_and_the_storm
 fn a_character_that_finished_the_prologue_before_keeps_what_it_has() {
     let (mut character, _) = in_the_prologue();
     character.story.prologue = true;
+    character.collect_due();
     let before = character.clone();
     character.ask(Ask::FinishPrologue, Here::default(), &DICE).expect("asked");
     assert_eq!(character, before);

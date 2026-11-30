@@ -1,7 +1,7 @@
 //! What a Breach's run pays and weighs, and its rules kept for Hard: an encounter's first win in a week pays each kept
-//! player a Vestige of its tier, the Steward two and the banner; a hidden chest pays once; the Lodestone's Strike,
-//! Hold True and the Steward laid bare weigh their blows; the Two Shores are won with both Keepers fallen and no one
-//! away; the Scrivener's writing unwrites the Rewritten; and Hard's fusions, ebb and Bulwarks.
+//! player a Vestige of its tier, the Steward two and the tier's emblem; a hidden chest pays once; the Lodestone's
+//! Strike, Hold True and the Steward laid bare weigh their blows; the Two Shores are won with both Keepers fallen and
+//! no one away; the Scrivener's writing unwrites the Rewritten; and Hard's fusions, ebb and Bulwarks.
 
 use super::breach_tests::{at, breach, run, stand_at, told};
 use super::fights_tests::{begin_at, put_at, won_to};
@@ -39,7 +39,7 @@ pub(super) fn swing(striker: FighterId) -> Blow {
 }
 
 #[test]
-fn an_encounters_first_win_in_a_week_pays_a_vestige_of_its_tier_and_the_steward_two_and_its_banner() {
+fn an_encounters_first_win_in_a_week_pays_a_vestige_of_its_tier_and_the_steward_two_and_its_emblem() {
     let (mut room, players) = run(Tier::Hard, 2);
     assert!(room.own(players[0], "ada"));
     let vestiges = |room: &Room| {
@@ -54,8 +54,16 @@ fn an_encounters_first_win_in_a_week_pays_a_vestige_of_its_tier_and_the_steward_
     assert!(room.players[&players[1]].character.vestiges.is_empty(), "nothing for one the room does not keep");
     won(&mut room, STEWARD);
     assert_eq!(vestiges(&room).len(), 3, "the Steward pays two");
-    let banner = gear::breach::DROWNED_VALE.banner;
-    assert!(room.players[&players[0]].character.emblems.iter().any(|kept| kept == banner), "and the banner");
+    let character = &room.players[&players[0]].character;
+    assert!(character.keeps_emblem("forged_in_the_vale"), "and Hard's emblem");
+    assert!(!character.keeps_emblem("stewardfall"), "not Normal's");
+    let progress = |id: &str| gear::triumphs::progress_of(character, id);
+    assert_eq!(progress("forged-in-the-deep"), 1, "the Steward laid to rest at Hard, toward Valebreaker");
+    assert_eq!(progress("no-ground-given"), 2, "the Mending and the Steward won at Hard");
+    assert_eq!(progress("again-and-again"), 1);
+    won(&mut room, STEWARD);
+    let again = gear::triumphs::progress_of(&room.players[&players[0]].character, "again-and-again");
+    assert_eq!((vestiges(&room).len(), again), (3, 2), "counted again, though not paid again");
 }
 
 #[test]
@@ -165,4 +173,31 @@ fn a_hidden_chest_tells_itself_once_to_a_character_whose_week_is_past_the_rooms(
     room.tick();
     room.tick();
     assert_eq!(told(&mut room, EventKind::ChestOpened), 1, "its lore found once, and then no more");
+}
+
+#[test]
+fn a_foe_of_the_waking_felled_at_the_gate_counts_as_felled_in_the_drowned_vale_and_one_of_the_patrol_does_not() {
+    let (mut room, players) = gate_room(1);
+    let player = players[0];
+    assert!(room.breach_company(player, "run-a", Tier::Normal), "a launched company");
+    let mooring = room.breach_gate.as_ref().and_then(|gate| gate.socket(MOORINGS[0])).expect("a mooring");
+    stand_at(&mut room, player, mooring);
+    let mut waking = None;
+    for _ in 0..10 * 60 {
+        room.tick();
+        waking =
+            room.breach_gate.as_ref().and_then(|gate| gate.foes.iter().copied().find(|id| room.foes.contains_key(id)));
+        if waking.is_some() {
+            break;
+        }
+    }
+    let waking = waking.expect("the Waking stood a foe");
+    let patrol = crate::arts::arts_tests::stand_foe(&mut room, 30.0, 30.0, 1.0);
+    let host = |room: &Room| gear::triumphs::progress_of(&room.players[&player].character, "the-drowned-host");
+    for foe in [patrol, waking] {
+        let clock = room.clock;
+        room.foes.get_mut(&foe).expect("standing").struck_by.insert(player, (clock, gear::Slot::Melee));
+        room.pay_kill(foe);
+        assert_eq!(host(&room), u32::from(foe == waking), "foe {foe}");
+    }
 }

@@ -12,6 +12,7 @@ fn a_character_kept_as_json_comes_back_as_it_was() {
     character.materials.add_aurem(1_234);
     let id = character.take_id();
     character.items.insert(id, (Item::new(id, Kind::Pistolet, Rarity::Legendary, 20, Slot::Ranged), At::Vault));
+    character.collect_due();
     assert_eq!(Character::from_json(&character.to_json()), Some(character));
 }
 

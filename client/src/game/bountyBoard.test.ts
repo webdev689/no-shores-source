@@ -357,7 +357,7 @@ test('a faction’s card is marked by its faction’s emblem, and ticks its requ
     (node.children ?? []).some((child) => child && child.text?.words === 'Lamplighters bounty'),
   );
   const mark = (kindLine?.children ?? []).find((child) => child && child.picture);
-  assert.equal(mark && mark.picture?.key, 'emblem lamplighters sign 24', 'the Lamplighters’ emblem by its kind');
+  assert.equal(mark && mark.picture?.key, 'emblem lamplighters sign 24 24 0', 'the Lamplighters’ emblem by its kind');
   assert.ok(
     keys().some((key) => key.startsWith('journal icon taken')),
     'ticked: pledged, its cape worn',

@@ -9,15 +9,15 @@ code:
   - crates/room/src/lore.rs#find_lore
   - client/src/game/compendium/loreBook.ts#shelfOf
   - client/src/game/compendium/lore.ts#Lore
-  - client/src/game/compendium/compendiumPage.ts#Compendium
+  - client/src/game/compendium/loreTab.ts#LoreTab
   - client/src/game/compendium/loreArt.ts#coverPixels
 ---
 # Lore
 
 The lore books, after Destiny's ([[The Compendium Holds the Lore Books, After Destiny's]]): books in categories, each
 of several chapters, each chapter found once, through the world, through a quest or through the story, and read in the
-menu's Compendium ([[Interface]], "Compendium"). The rules keep what each player has found; the page shows it, and keeps
-what they have read.
+menu's Compendium, in its Lore tab ([[Interface]], "Compendium"). The rules keep what each player has found; the page
+shows it, and keeps what they have read.
 
 ## The mystery
 
@@ -120,7 +120,8 @@ number in `item`.
 - **Read** is kept in the browser for the account (`noshores.lore.read.<account>`); a chapter is read as the
   Compendium shows it. A chapter found and unread wears Destiny's small diamond, as do its book, its category's tile
   and the Compendium's tab.
-- **The Compendium** shows it all ([[Interface]], "Compendium").
+- **The Compendium** shows it all in its Lore tab, one of its tabs beside the Titles, the emblems, the gear and the
+  materials ([[The Compendium Becomes Destiny 2's Collections and Triumphs]], [[Interface]], "Compendium").
 
 ## Limits
 

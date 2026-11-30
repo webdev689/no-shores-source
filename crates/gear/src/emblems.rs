@@ -1,7 +1,9 @@
 //! Emblems, after Destiny's: a square sign and the nameplate it heads, shown beside a player's name wherever others see
 //! it. A player keeps every emblem they have earned or bought, as Destiny's kiosks kept them, and wears one. Each comes
-//! from one place: the start, a level reached, a deed done, or the Tailor, who sells a few each day for Aurem, as
-//! Destiny's Outfitter did. Their art is the page's; here are what they are and how they are had.
+//! from one place (`EmblemSource`): the start, the Founder's while it is open, a level of the character or the ship, a
+//! rare drop on an island, from an Elite or Abyss playlist run or from a faction's package, a Breach's first clear at a
+//! tier, or the Tailor, who sells all of his each day for Aurem. Their art is the page's; here are what they are and
+//! how they are had.
 
 use crate::asks::{Done, Here, Refusal};
 use crate::character::Character;
@@ -13,29 +15,11 @@ use std::sync::OnceLock;
 /// How many emblems the Tailor shows a day.
 pub const SOLD_A_DAY: usize = 6;
 
-/// A deed that earns an emblem.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Deed {
-    FullyUpgraded,
-    OpenedLegendary,
-    OpenedAtheric,
-    ShieldBroken,
-    AbyssFoe,
-    Gathered,
-}
-
-/// Where an emblem comes from.
+/// Where a cosmetic or a ship's piece comes from (`cosmetics.rs`, `ship::fleet`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Source {
     Start,
-    Level {
-        level: u8,
-    },
-    Deed {
-        deed: Deed,
-    },
     Sold {
         aurem: u32,
         level: u8,
@@ -45,10 +29,56 @@ pub enum Source {
         faction: u8,
         rank: u32,
     },
-    /// Won in a Breach: its banner at its last encounter's first fall, its dye and its horse by chance there
-    /// (`crate::breach`).
+    /// Won in a Breach: its dye and its horse by chance at its last encounter (`crate::breach`).
     Breach,
 }
+
+/// Where an emblem comes from.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum EmblemSource {
+    Start,
+    /// Kept by every character while `open`; those who have it keep it once it closes.
+    Founder {
+        open: bool,
+    },
+    /// The character's level reached.
+    Level {
+        level: u8,
+    },
+    /// The ship's level reached (`Character::ship_level`).
+    ShipLevel {
+        level: u8,
+    },
+    /// A rare drop for a foe felled on an island, by its continent's id (`ISLAND_CHANCE`).
+    Island {
+        island: String,
+    },
+    /// A Breach's first clear at a tier, by their keys.
+    Breach {
+        breach: String,
+        tier: String,
+    },
+    /// A rare drop for an Elite Dungeon playlist run finished at a tier, by its name (`PLAYLIST_CHANCE`).
+    Playlist {
+        tier: String,
+    },
+    /// A rare drop from a faction's package, by its number (`PACKAGE_CHANCE`).
+    Faction {
+        faction: u8,
+    },
+    Sold {
+        aurem: u32,
+        level: u8,
+    },
+}
+
+/// An island's emblem's chance for each foe felled there, and for a Miniboss or a Boss.
+pub const ISLAND_CHANCE: (f64, f64) = (1.0 / 500.0, 1.0 / 50.0);
+/// A playlist's emblem's chance for each run finished at its tier.
+pub const PLAYLIST_CHANCE: f64 = 1.0 / 8.0;
+/// A faction's emblem's chance for each of its packages collected.
+pub const PACKAGE_CHANCE: f64 = 1.0 / 10.0;
 
 /// An emblem as the catalogue holds it.
 #[derive(Clone, Debug, Deserialize)]
@@ -56,7 +86,7 @@ pub struct EmblemDef {
     pub id: String,
     pub name: String,
     pub rarity: Rarity,
-    pub source: Source,
+    pub source: EmblemSource,
 }
 
 #[derive(Deserialize)]
@@ -84,17 +114,33 @@ pub fn number_of(id: &str) -> Option<u16> {
     emblems().iter().position(|emblem| emblem.id == id).and_then(|at| u16::try_from(at).ok())
 }
 
+/// Whether an emblem from `source` is due a character at `level` with a ship at `ship_level`: the starting one, the
+/// Founder's while it is open, and a level's once it is reached.
+pub(crate) fn due_now(source: &EmblemSource, level: u8, ship_level: u8) -> bool {
+    match *source {
+        EmblemSource::Start | EmblemSource::Founder { open: true } => true,
+        EmblemSource::Level { level: wanted } => level >= wanted,
+        EmblemSource::ShipLevel { level: wanted } => ship_level >= wanted,
+        _ => false,
+    }
+}
+
 /// The emblem every player starts with and wears.
 #[must_use]
 pub fn starting() -> String {
-    emblems().iter().find(|emblem| emblem.source == Source::Start).map(|emblem| emblem.id.clone()).unwrap_or_default()
+    emblems()
+        .iter()
+        .find(|emblem| emblem.source == EmblemSource::Start)
+        .map(|emblem| emblem.id.clone())
+        .unwrap_or_default()
 }
 
-/// The emblems the Tailor sells on a day, by number: six of those sold, the same for everyone that day.
+/// The emblems the Tailor sells on a day, by number: `SOLD_A_DAY` of those sold (all of them), the same for everyone
+/// that day.
 #[must_use]
 pub fn sold_on(day: u64) -> Vec<u16> {
     let mut sold: Vec<u16> = (0..emblems().len())
-        .filter(|&at| matches!(emblems()[at].source, Source::Sold { .. }))
+        .filter(|&at| matches!(emblems()[at].source, EmblemSource::Sold { .. }))
         .filter_map(|at| u16::try_from(at).ok())
         .collect();
     // Each day shuffles the list by its own dice and shows its first few.
@@ -125,38 +171,46 @@ impl Character {
         true
     }
 
-    /// Keeps the emblems a deed earns.
-    pub fn earn(&mut self, deed: Deed) {
-        let earned: Vec<String> = emblems()
-            .iter()
-            .filter(|emblem| emblem.source == Source::Deed { deed })
-            .map(|emblem| emblem.id.clone())
-            .collect();
-        for id in earned {
-            self.keep_emblem(&id);
-        }
+    /// Keeps the first emblem `wanted` names that the player does not keep yet, when `roll` falls under `chance`:
+    /// the emblem kept, if one was.
+    pub fn keep_by_chance(&mut self, wanted: impl Fn(&EmblemSource) -> bool, chance: f64, roll: f64) -> Option<String> {
+        let id = emblems().iter().find(|emblem| wanted(&emblem.source) && !self.keeps_emblem(&emblem.id))?.id.clone();
+        (roll < chance && self.keep_emblem(&id)).then_some(id)
     }
 
-    /// Keeps every emblem the player's level, their gear and their factions have earned so far: the starting one,
-    /// each level reached, a piece fully upgraded and each faction's rank; and the cosmetics due with them.
+    /// An island's emblem's chance for a foe of `rank` (1 Minor to 5 Boss) felled on `island`, rolled on `dice`.
+    pub fn felled_on(&mut self, island: &str, rank: u8, dice: &Dice) -> Option<String> {
+        let chance = if rank >= 4 { ISLAND_CHANCE.1 } else { ISLAND_CHANCE.0 };
+        let on = |source: &EmblemSource| matches!(source, EmblemSource::Island { island: of } if of == island);
+        self.keep_by_chance(on, chance, dice.roll(Purpose::EmblemDrop, 0))
+    }
+
+    /// A playlist's emblem's chance for a run finished at `tier` (a difficulty's name), rolled on `dice`.
+    pub fn playlist_finished(&mut self, tier: &str, dice: &Dice) -> Option<String> {
+        let of = |source: &EmblemSource| matches!(source, EmblemSource::Playlist { tier: at } if at == tier);
+        self.keep_by_chance(of, PLAYLIST_CHANCE, dice.roll(Purpose::EmblemDrop, 1))
+    }
+
+    /// Keeps every emblem due now and lets go of any the file no longer holds: the starting one, the Founder's while
+    /// it is open, and each level of the character and the ship reached; one worn that is gone gives way to the
+    /// starting one. Then the cosmetics, ship, gifts, lore, Compendium record and titles due with them.
     pub fn earn_due(&mut self) {
-        let level = self.level();
-        let due: Vec<String> = emblems()
+        self.earn_due_by(emblems());
+    }
+
+    /// `earn_due` by the emblems of `defs`, the catalogue as the file has it.
+    pub(crate) fn earn_due_by(&mut self, defs: &[EmblemDef]) {
+        self.emblems.retain(|id| number_of(id).is_some());
+        let (level, ship_level) = (self.level(), self.ship_level());
+        let due: Vec<String> = defs
             .iter()
-            .filter(|emblem| match emblem.source {
-                Source::Start => true,
-                Source::Level { level: wanted } => level >= wanted,
-                Source::Faction { faction, rank } => self.rank(faction) >= rank,
-                _ => false,
-            })
+            .filter(|emblem| due_now(&emblem.source, level, ship_level))
             .map(|emblem| emblem.id.clone())
             .collect();
         for id in due {
             self.keep_emblem(&id);
         }
-        if self.items.values().any(|(item, _)| item.rarity >= Rarity::Legendary && item.fully_upgraded()) {
-            self.earn(Deed::FullyUpgraded);
-        }
+        self.keep_breach_emblems_won();
         if !self.keeps_emblem(&self.emblem) {
             self.emblem = starting();
         }
@@ -164,6 +218,8 @@ impl Character {
         self.give_ship_due();
         self.give_gifts_due();
         self.find_lore_due(crate::lore::lore());
+        self.collect_due();
+        self.count_kept();
     }
 
     /// Wears an emblem the player keeps.
@@ -182,7 +238,7 @@ impl Character {
             return Err(Refusal::NotHere);
         }
         let emblem = emblems().get(usize::from(number)).ok_or(Refusal::NoSuchEmblem)?;
-        let Source::Sold { aurem, level } = emblem.source else { return Err(Refusal::NotSold) };
+        let EmblemSource::Sold { aurem, level } = emblem.source else { return Err(Refusal::NotSold) };
         if !sold_on(here.day).contains(&number) {
             return Err(Refusal::NotSold);
         }

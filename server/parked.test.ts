@@ -38,7 +38,7 @@ const ANN = { account: 'ann', hull: 0, dress: [0, 10, 18, 30], name: [255, 255],
 /** crates/room-wasm/src/parked_door_tests.rs pins the same word on Ann once she sails the Brig at level 9, before the
  *  room is told her username or guild tag (`REFIT`). */
 const REFIT =
-  '{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":""}';
+  '{"account":"ann","hull":2,"dress":[0,10,18,30],"name":[255,255],"emblem":0,"level":9,"username":"","tag":"","title":""}';
 
 /** A sea island's word, as its sea gives it, for its room to open on. */
 const ISLAND = '{"seed":"41","climate":"desert","at":[700000,300000],"guards":0,"levels":null}';

@@ -456,6 +456,9 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]
 - [[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]
 - [[Windows Unfold and Fold as DFO's Do]]
+- [[The Compendium Becomes Destiny 2's Collections and Triumphs]]
+- [[Titles Are Earned Through Triumphs and Seen by Everyone]]
+- [[The Emblems Are Gone Through One by One]]
 
 ## Claude's calls
 
@@ -522,6 +525,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[Foes Answer Every Blow as Claude Fixes It]]
 - [[Rank-Ups and the XP Bar as Claude Builds Them]]
 - [[The Text Pass as Claude Makes It]]
+- [[The Compendium, Triumphs and Titles as Claude Builds Them]]
 
 ## Replaced
 

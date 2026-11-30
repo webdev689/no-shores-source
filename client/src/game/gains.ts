@@ -1,12 +1,13 @@
 // What the player gained between two words from the room on their gear: Aurem and Shapes, XP, each faction's
 // reputation, each Art's progress and fragments, fragments, essence and Fruit of Dagon, each island's resource, the
 // ship's materials and XP, ammunition from an Ammo box, Ammo crates, every item, Vestige, emblem and cosmetic new to
-// them, every ship and ship's dress new to them, the letters sent to their mail, each bounty taken and the quest
-// acquired. What they spent or moved is not a gain, nor the ammunition a crate they used gave back. Currency, XP,
-// reputation and an Art's progress are short lines, as Destiny shows them over the items' rows. Prestige is not a gain:
-// it is what the armour worn is worth. The feed at the right of the screen shows these as Destiny shows what is picked
-// up.
+// them, each title earned and triumph done, every ship and ship's dress new to them, the letters sent to their mail,
+// each bounty taken and the quest acquired. What they spent or moved is not a gain, nor the ammunition a crate they
+// used gave back. Currency, XP, reputation and an Art's progress are short lines, as Destiny shows them over the items'
+// rows. Prestige is not a gain: it is what the armour worn is worth. The feed at the right of the screen shows these as
+// Destiny shows what is picked up.
 
+import { TITLES, TRIUMPHS } from '../plus/titles.ts';
 import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json' };
 import factions from '../../../content/gear/factions.json' with { type: 'json' };
 import { DROPPED, type GearItem, type GearState } from '../network/gearMessages.ts';
@@ -52,6 +53,8 @@ export interface Gain {
   readonly bare?: boolean;
   /** A bounty's poster, as the Journal's tile wears it: the faction posting it by its number, 0 the town's. */
   readonly bounty?: number;
+  /** A title's number (content/gear/triumphs.json), whose seal's sign stands for a title earned or a triumph done. */
+  readonly seal?: number;
   /** A quest's banner by its key, as its Journal card wears it. */
   readonly banner?: string;
   /** Whether it stands as a short line, a count beside its icon (and its word, where the icon alone is not enough),
@@ -220,6 +223,30 @@ const LAMP_SVG = iconSvg('lamp');
 const CHEST_SVG = markSvg(CHEST_PICTURE.rows, CHEST_PICTURE.colours);
 const SEARCH_SVG = markSvg(SEARCH_PICTURE.rows, SEARCH_PICTURE.colours);
 
+/** Each title earned and each triumph done since `before`, under its seal's sign. */
+function triumphGains(before: GearState, after: GearState): Gain[] {
+  const gains: Gain[] = [];
+  const [done, now] = [before.triumphs ?? [], after.triumphs ?? []];
+  // A character's record landing whole (the claimed character's after a starting one's blank record) is what they
+  // held before, not a gain: a blank record followed by more than one triumph done at once, or a title. Play finishes
+  // one at a time, though one run may move several counts.
+  const blank = done.every((count) => count === 0) && (before.titles ?? []).length === 0;
+  const finished = TRIUMPHS.filter(
+    ({ place, triumph }) => (done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target,
+  ).length;
+  if (blank && (finished > 1 || (after.titles ?? []).length > 0)) return gains;
+  for (const { title, place, triumph } of TRIUMPHS)
+    if ((done[place] ?? 0) < triumph.target && (now[place] ?? 0) >= triumph.target)
+      gains.push(gain(`triumph-${place}`, `Triumph: ${triumph.name}`, 1, { seal: title, bare: true }));
+  const earned = new Set(before.titles ?? []);
+  for (const number of after.titles ?? []) {
+    const title = TITLES[number];
+    if (title && !earned.has(number))
+      gains.push(gain(`title-${number}`, `Title earned: ${title.title}`, 1, { seal: number, bare: true }));
+  }
+  return gains;
+}
+
 /** What `after` holds that `before` did not: counts grown, and items, Vestiges and emblems new; a chest opened, or a
  *  container searched; a bounty taken, or a quest acquired. */
 export function gainsOf(before: GearState, after: GearState): Gain[] {
@@ -265,6 +292,7 @@ export function gainsOf(before: GearState, after: GearState): Gain[] {
   const worn = new Set(before.emblems ?? []);
   for (const emblem of after.emblems ?? [])
     if (!worn.has(emblem)) gains.push(gain(`emblem-${emblem}`, EMBLEMS[emblem]?.name ?? 'Emblem', 1, { emblem }));
+  gains.push(...triumphGains(before, after));
   const owned = new Set(before.cosmetics ?? []);
   for (const number of after.cosmetics ?? []) if (!owned.has(number)) gains.push(...cosmeticGain(number));
   gains.push(...fleetGains(before, after));

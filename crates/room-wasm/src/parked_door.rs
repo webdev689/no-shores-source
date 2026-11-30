@@ -28,7 +28,8 @@ struct Named {
 
 /// A player a place's room names to the sea: their account, the ship their character sails now as others see it
 /// (`ShipLook::of`), their level, and their username and guild tag as the accounts told the room (each empty until
-/// it is told, and the tag for no guild), which their ship lying parked takes on (`Sea::refit`).
+/// it is told, and the tag for no guild) and the title they wear (its id, empty for none), which their ship lying
+/// parked takes on (`Sea::refit`).
 #[derive(Deserialize, Serialize)]
 struct NamedWord {
     account: String,
@@ -41,6 +42,8 @@ struct NamedWord {
     username: String,
     #[serde(default)]
     tag: String,
+    #[serde(default)]
+    title: String,
 }
 
 /// A parked ship as the sea tells a place's room of it, and as the room is given it: its account, the number it is
@@ -85,7 +88,7 @@ pub fn sea_ashore(text: &[u8]) -> String {
             named.afloat.iter().for_each(|account| sea.unpark(account));
             for each in &named.named {
                 let look = ShipLook { hull: each.hull, dress: each.dress, name: each.name, emblem: each.emblem };
-                sea.refit(&each.account, look, each.level, (&each.username, &each.tag));
+                sea.refit(&each.account, look, each.level, (&each.username, &each.tag, &each.title));
             }
             Some((sea.ashore(place, &accounts), sea.taken()))
         }
@@ -104,8 +107,8 @@ pub fn sea_ashore(text: &[u8]) -> String {
 }
 
 /// The open room on land's word on one of its players for the seas it names them to (`sea_ashore`'s `named`), as
-/// JSON: their account, their ship and level as their character has them now, and the username and guild tag on their
-/// plate. Empty for a player of no account here, or with no room on land open.
+/// JSON: their account, their ship and level as their character has them now, and the username, guild tag and title
+/// on their plate. Empty for a player of no account here, or with no room on land open.
 #[must_use]
 pub fn land_named(player: PlayerId) -> String {
     let word = with_open(|opened| match opened {
@@ -114,8 +117,8 @@ pub fn land_named(player: PlayerId) -> String {
             let ShipLook { hull, dress, name, emblem } = ShipLook::of(Some(&found.character));
             let level = found.character.level();
             let (_, plate) = room.plates().find(|(each, _)| *each == player)?;
-            let (username, tag) = (plate.name, plate.tag);
-            Some(NamedWord { account: found.owner.clone()?, hull, dress, name, emblem, level, username, tag })
+            let (username, tag, title) = (plate.name, plate.tag, plate.title);
+            Some(NamedWord { account: found.owner.clone()?, hull, dress, name, emblem, level, username, tag, title })
         }
         _ => None,
     });
