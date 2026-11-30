@@ -299,7 +299,7 @@ function eliteDoor(pen: Pen): void {
 }
 
 /** The outposts' banner over a palisade: a guild's banner hung from the crossbar of a tall pole, a gem at its heart
- *  and its foot cut in a swallowtail, the pole planted behind a row of sharpened stakes lashed twice across, lowest
+ *  and its foot cut in a swallowtail, the pole planted behind a row of sharpened stakes lashed twice across, tallest
  *  in the middle where the pole rises, on a line of ground. */
 function banner(pen: Pen): void {
   poly(

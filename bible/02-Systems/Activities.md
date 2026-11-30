@@ -380,7 +380,9 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   island, resource nodes gathered, ships sunk or taken in a water, a dungeon cleared at a tier. A rank or a tier
   counts it and every one above; a place named counts only a feat known to be there. The room tells the rules each
   feat (`Feat`) as it happens, and `Character::saw` counts it toward each bounty held today, up to its target; the
-  account keeps the count. A room whose day is not the record's counts no bounty.
+  account keeps the count. A room whose day is not the record's counts no bounty. While a bounty, a guild bounty or a
+  patrol task would count a gather, a stock full of the resource still gathers, what it cannot hold lost
+  ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **The rooms count** each foe felled for each player who shares its kill, but on a ship's deck, which is no island,
   so a boarding counts toward no bounty; each resource node gathered as its hold ends, and each
   dungeon cleared for each player the room keeps as its cache opens, the way the clear pays. A dungeon's room counts

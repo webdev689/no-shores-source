@@ -404,8 +404,8 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   event's chest (`findUse`). The finds are read from the room's word on the gear online or alone, as a public event's
   chests are, so a page playing alone stands, marks and opens them too. Letting go of E before the ring is full asks the
   room to stop, as does leaving or the page losing its focus; a step or a blow stops it there, and a refusal ends it. A
-  node is not offered while its resource is full. Every use is offered on horseback too, a revive among them, and E
-  there gets the rider down first, so it is done on foot (`Foot.use`;
+  node is not offered while the room says its resource is full (`full`). Every use is offered on horseback too, a revive
+  among them, and E there gets the rider down first, so it is done on foot (`Foot.use`;
   [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). On a
   patrol or an Elite Dungeon's node within 2.5 m of an entrance's door E goes into its dungeon, and in a dungeon within
   2.5 m of its exit door it goes out ([[#A dungeon]]). None is offered while a menu is up or the player lies dead, past

@@ -38,5 +38,5 @@ How it works: [[Interface]], "The island's tiles"; [[Outposts]], "Reaching a sit
 |---|---|---|
 | "For overlook" | The region holding Overlook, docked or ashore; on an island not cut into regions, wherever Overlook is its port | Overlook is a port, and the outposts are its region's |
 | The sites | Pressing the tile stands the region's sites' tiles in the tiles' place, each landed at as a patrol zone is; Escape, the pad's B or the island's Back goes back to the tiles | As a patrol zone's landing map opens in the tiles' place |
-| Their words | The tile "Outposts", its sites named on its card; each site its own name, "Outpost", no levels | An outpost is no fight |
-| The emblem | A banner hung from a crossbar with a gem at its heart and a swallowtail foot; eight stakes lashed twice, lowest in the middle where the pole rises; in the bronze of a place of no tier | The owner's "Banner over a palisade", in the tiles' metal |
+| Their words | The tile "Outposts", its sites named on its card; each site its own name, "Outpost", no levels; while the sites stand open, the island's own tile reads "Outposts" before where the ship lies | An outpost is no fight; the view says what it holds |
+| The emblem | A banner hung from a crossbar with a gem at its heart and a swallowtail foot; eight stakes lashed twice, tallest in the middle where the pole rises; in the bronze of a place of no tier | The owner's "Banner over a palisade", in the tiles' metal |

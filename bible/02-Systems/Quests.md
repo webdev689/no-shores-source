@@ -89,7 +89,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `pledge` | A pledge at any house's chapel | |
 | `reach` | Standing within a place's reach in a node | `node`, `place`: a name its layout gives an area or a run |
 | `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `spawn` (below) |
-| `gather` | A resource node gathered, anywhere | |
+| `gather` | A resource node gathered, anywhere, of any resource; while it is unmet a full stock still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]) | |
 | `cast` | A spell cast | `spell`: its name in `content/arts/arts.json` |
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |

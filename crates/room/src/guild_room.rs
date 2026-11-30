@@ -9,8 +9,10 @@ use gear::objectives::Feat;
 
 impl Room {
     /// Notes a player's guild as the accounts told the host, none for no guild; false for a player not in the room.
+    /// Their gear is sent again, as a guild bounty may now ask for a gather their full stock refused (`full_of`).
     pub fn guild_player(&mut self, player: PlayerId, seen: Option<GuildSeen>) -> bool {
-        let Some(found) = self.players.get(&player) else { return false };
+        let Some(found) = self.players.get_mut(&player) else { return false };
+        found.gear_changed = true;
         self.guilds.set(player, seen, found.character.xp);
         true
     }

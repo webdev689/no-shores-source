@@ -56,7 +56,7 @@ export interface OutpostsEntry extends IslandEntry {
   readonly sites: readonly IslandEntry[];
 }
 
-/** The city whose region alone shows the Outposts tile for now, as the owner brought it back for Overlook. */
+/** The city whose region alone shows the Outposts tile. */
 const OUTPOSTS_AT = 'overlook';
 
 /** Each kind of tile in a word or two, said after its levels ("Lv 1–5 · Patrol zone"). */
@@ -297,7 +297,14 @@ function outpostsEntry(id: string, sites: readonly NodeInfo[]): OutpostsEntry {
   });
   const rows: [string, string][] = [['Sites', sites.map((site) => site.name).join(', ')]];
   return {
-    ...{ id, kind: 'outposts', name: 'Outposts', line: `${sites.length} guild outpost sites`, levels: null, rows },
+    ...{
+      id,
+      kind: 'outposts',
+      name: 'Outposts',
+      line: `${sites.length} guild outpost site${sites.length === 1 ? '' : 's'}`,
+      levels: null,
+      rows,
+    },
     ...{ glyphs: detailGlyphs(rows), shut: null, act: { words: 'Choose a site', does: 'outposts' } },
     sites: sites.map((site) => siteOf(site, shutOf(site))),
   };

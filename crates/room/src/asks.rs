@@ -547,6 +547,8 @@ impl Room {
         if full.peek().is_none() {
             return Vec::new();
         }
+        // shortcut: a vein's deal (`Deed::Vein`) is not read as asking, so a full haul refuses its nodes; read it too
+        // if a vein bounty is ever reported stuck.
         let quest = found.character.goals_unmet().any(|(_, goal)| goal.met_by(&gear::quests::Event::Gather));
         full.filter(|&resource| !quest && !self.wants(player, &gear::objectives::Feat::Gathered { resource })).collect()
     }

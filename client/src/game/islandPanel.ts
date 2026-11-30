@@ -458,17 +458,21 @@ export function islandScreen(game: IslandGame): {
     };
     const panel = islandPanelOf(game.landmass(), sea.view.docked, read, sea.position);
     const outposts = panel.groups.flatMap((group) => group.entries).find((entry) => entry.id === siting);
-    if (!outposts) return panel;
+    // Sites whose tile this view no longer holds (another region, another island) are let go.
+    if (!outposts) return ((siting = null), panel);
     const { sites } = outposts as OutpostsEntry;
-    return { ...panel, port: null, playlist: null, groups: [{ title: outposts.name, entries: sites }] };
+    const where = `${outposts.name} · ${panel.where}`;
+    return { ...panel, where, port: null, playlist: null, groups: [{ title: outposts.name, entries: sites }] };
   };
   // The flow lands only at the node chosen, so a landing chooses its node first.
   const landAt = (id: string, chose?: number) => ((zoning = siting = null), game.choose(id), game.does.land(id, chose));
-  // Closing the zone's map or the sites lights their tile again, so Enter on the tiles never holds an id no tile has.
+  // Closing the zone's map or the sites lights their tile again, so Enter on the tiles never holds an id no tile has;
+  // a zone's map opened from the sites closes back to them.
   const close = () => {
     const open = zoning ?? siting;
     if (open !== null) game.choose(open);
-    zoning = siting = null;
+    if (zoning === null) siting = null;
+    zoning = null;
   };
   const zoned = () => (zoning === null ? undefined : game.landmass().nodes.find((node) => node.id === zoning));
   const act = (entry: IslandEntry) => {
@@ -527,6 +531,7 @@ export function islandScreen(game: IslandGame): {
     // Escape and the pad's B close the zone's map or the sites first, back to the tiles; else they go back to the sea,
     // as the island's own tile's Back does.
     back: () => {
+      panelNow();
       const open = zoned() !== undefined || siting !== null;
       close();
       return open;

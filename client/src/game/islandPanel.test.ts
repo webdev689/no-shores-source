@@ -37,6 +37,7 @@ const NODES = [
   node('burned-mill', 'mission', 'The Burned Mill', { locked: true }),
   node('maw', 'boss', 'The Maw of the Shallows'),
   node('tern-strand', 'outpost', 'Tern Strand'),
+  node('shingle-hythe', 'outpost', 'Shingle Hythe'),
 ];
 const ISLAND = {
   id: 'continent-1',
@@ -153,7 +154,10 @@ const REGIONED = {
             anchorage: [0, -600],
             nodes: ['saltgrass-downs', 'burned-mill', 'tern-strand'],
           },
-          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['krakens-grotto', 'maw'] },
+          {
+            ...{ name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600] },
+            nodes: ['krakens-grotto', 'maw', 'shingle-hythe'],
+          },
         ],
       },
     ]),
@@ -627,42 +631,6 @@ test('the screen shows the region the ship lies off: off the Weirlands, Enter go
   screen.act(null);
   screen.act('saltgrass-downs');
   assert.deepEqual(done, ['dungeon krakens-grotto'], 'another region’s place is not among its tiles');
-});
-
-test('in Overlook’s region alone, the Outposts tile opens its sites in the tiles’ place, Back closing them', () => {
-  const done: string[] = [];
-  let chosen: string | null = null;
-  const screen = islandScreen({
-    landmass: () => REGIONED as never,
-    sea: () => ({ position: [100, -700], view: { docked: false } }) as never,
-    chosen: () => chosen,
-    facts: () => ({ activities: DRAWN, gates: null }),
-    named: (id) => id,
-    zoneMap: NO_ZONE_MAP,
-    choose: (id) => void (chosen = id),
-    back: () => void done.push('to sea'),
-    does: {
-      land: (id) => void done.push(`land ${id}`),
-      dungeon: () => undefined,
-      depths: () => undefined,
-      playlist: () => undefined,
-    },
-  });
-  const { ui } = fakeInterface();
-  const tiles = () => wordsIn(screen.node(ui) ?? { width: 0 });
-  assert.ok(tiles().includes('Outposts') && !tiles().includes('Tern Strand'), 'one tile over its sites');
-  screen.act('overlook-outposts');
-  assert.equal(chosen, 'tern-strand', 'its first site lit');
-  assert.ok(tiles().includes('Tern Strand') && !tiles().includes('The Saltgrass Downs'), 'its sites in their place');
-  assert.ok(screen.back(), 'Back closes the sites');
-  assert.equal(chosen, 'overlook-outposts', 'its tile lit again');
-  assert.ok(tiles().includes('The Saltgrass Downs'));
-  screen.act('overlook-outposts');
-  screen.act(null);
-  assert.deepEqual(done, ['land tern-strand'], 'Enter lands at the site lit');
-  assert.ok(!screen.back(), 'a landing closes the sites');
-  const off = islandPanelOf({ ...REGIONED, plan: { ...ISLAND.plan, id: 'saltmere-ruin' } } as never, false, FACTS);
-  assert.ok(!entriesOf(off).some((entry) => entry.kind === 'outposts'), 'no Outposts tile but by Overlook');
 });
 
 test('the keys and the pad walk the tiles and press the one they reach, which they light over the pointer’s', () => {

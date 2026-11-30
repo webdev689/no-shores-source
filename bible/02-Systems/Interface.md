@@ -1564,13 +1564,15 @@ words stand, dithered from 60% of its height to solid at 95%:
   voussoirs, keystone and courses cut, the dark within lit from below (its name is the dungeon's own and its kind its
   tier, "Elite dungeon"; a click opens its card to go in from the sea at that tier, [[Activities]], "A region's
   dungeons"); the Outposts tile and each outpost site a guild's banner hung from a pole's crossbar, a gem at its heart
-  and its foot a swallowtail, the pole planted behind eight sharpened stakes lashed twice across, lowest in the middle
+  and its foot a swallowtail, the pole planted behind eight sharpened stakes lashed twice across, tallest in the middle
   (the Outposts tile's card names its sites, and a click stands their tiles in the tiles' place, "Outpost" under each
   name and no levels, a click on one landing there; Escape, the pad's B or the island's Back goes back to the tiles).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
-1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon and a region's dungeon's
-tier), the kind left out where the name says it already, as the Playlist's does. Beside a region's dungeon's name stand
+1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon, a region's dungeon's
+tier, Outposts and Outpost), the kind left out where the name says it already, as the Playlist's and the Outposts tile's
+do; the Outposts tile's one glyph, a landing, names its sites, and while they stand open the island's own tile reads
+"Outposts" before where the ship lies. Beside a region's dungeon's name stand
 its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
 wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
 other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's
