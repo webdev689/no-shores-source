@@ -1,5 +1,5 @@
 ---
-id: 403
+id: 416
 title: "The kit's Bash guard refuses reading a head's check runs with gh, pointing to the GitHub MCP tools, which the org has retired"
 status: open
 type: tool-clash

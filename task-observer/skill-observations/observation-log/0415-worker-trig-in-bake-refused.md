@@ -1,5 +1,5 @@
 ---
-id: 402
+id: 415
 title: "A worker needing an angle in the bake found libm refused as its dependency and f64::atan2 refused by clippy; layout::pieces::yaw_toward passes both"
 status: open
 type: friction
