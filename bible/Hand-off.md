@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #315 The Lattice's art published: its armour and weapons worn, held and in first person on Breach gear
+- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
 
 ## Built
 
@@ -167,6 +168,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The Atheric pass**
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
+  #321, bible only). Claude's drafts of the six quests and of the Hard Breach's Atheric (a pistolet, Errata) are on a
+  page shared with the owner, waiting on their yes ([[Open Questions]]); asked there too: whether a quest's Atheric
+  keeps dropping where it does now until its quest is built. To build once the owner says go: each Atheric dropping
+  only from its home, a Legendary where a place has none of the slot, Shape selling none a quest or the Breach gives,
+  and the Compendium's Atheric section (Melee, Ranged, Armour, Ship) with any Atheric once held taken back out for
+  Aurem and a little Essence; then each quest and the Breach's Atheric as its draft is approved.
 - **A player's feedback (#306, merged on the owner's yes; the rooms and the GitHub Pages copy deployed, noshores.online
   unchecked)**, on the owner's "Make the best and most detailed decisions"
   ([[A Player's Feedback Is Claude's to Act On, in Full]], [[A Player's Feedback as Claude Acts On It]]): tested offline
