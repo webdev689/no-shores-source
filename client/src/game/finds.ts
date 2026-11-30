@@ -45,15 +45,15 @@ export function offBox([west, north, east, south]: readonly number[], x: number,
   return Math.hypot(across, down);
 }
 
-/** The use of the nearest chest within reach of a player at (x, y, z), else the nearest container: none on horseback,
- *  where the room opens none. With no height (`z` null) any level is taken as theirs. */
+/** The use of the nearest chest within reach of a player at (x, y, z), else the nearest container; offered on
+ *  horseback too, where E gets the rider down first (`Foot.use`). With no height (`z` null) any level is taken as
+ *  theirs. */
 export function findUse(
   feet: readonly [number, number, number | null],
   gear: GearState | null,
   ask: (asked: GearAsk) => void,
-  mounted: boolean,
 ): Use | null {
-  if (!gear || mounted) return null;
+  if (!gear) return null;
   const [x, y, z] = feet;
   // Only finds on the player's own level, so one on a floor above never hides one beside them.
   const level = (foot: number) => z === null || Math.abs(z - foot) <= FIND_HEIGHT_M;

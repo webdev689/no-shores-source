@@ -5,7 +5,7 @@ import type { Uses } from '../footPlace.ts';
 import type { NodeLayout } from '../../layout/layouts.ts';
 import type { PassageWeb } from '../../rules/passageRules.ts';
 import { MouthsCardView } from './passagePanels.ts';
-import { MOUTH_REACH_M, mouthAt } from './passageReach.ts';
+import { MOUTH_REACH_M, mouthAt, mouthsMarks } from './passageReach.ts';
 import { mouthsChoice, type Route } from './passageWords.ts';
 
 /** How far past a mouth's reach the mouths' card stays open, metres: walked further, it closes. */
@@ -37,13 +37,15 @@ export class MouthsCard {
 
   /** What E does at the sealed doors of `runs`, the patrol zone's, whose mouths `web` leads from. */
   uses(web: PassageWeb, runs: NonNullable<NodeLayout['runs']>): Uses {
-    return (x, y) => {
+    const marks = (floor: (x: number, y: number) => number) => mouthsMarks(web, runs, floor);
+    const uses = (x: number, y: number) => {
       const door = mouthAt(web, runs, x, y);
       if (!door) return null;
       const sealed = runs.find((run) => run.name === door.run)?.door ?? [x, y];
       const opened = () => void this.open(web, door.mouth, door.run, [sealed[0], sealed[1]]);
       return { words: 'Into the passages', run: opened };
     };
+    return Object.assign(uses, { marks });
   }
 
   private async open(web: PassageWeb, mouth: number, run: string, door: readonly [number, number]): Promise<void> {

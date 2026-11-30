@@ -5,7 +5,10 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { SeenIsle, SeenMark } from '../network/seaHarbour.ts';
 import type { Point2 } from '../overworld/ground.ts';
+import { type Marked, OVER_HEAD_M } from '../combat/marksOver.ts';
 import type { Use } from './footGear.ts';
+import type { Uses } from './footPlace.ts';
+import { DOOR_PICTURE, glassAt } from './overheadMarks.ts';
 import type { IsleHeld } from './isles.ts';
 import type { NodeInfo } from './worldData.ts';
 import type { IslePlan } from '../islands/islePlan.ts';
@@ -200,20 +203,41 @@ const DOOR_WORDS: Readonly<Record<string, string>> = {
   mines: 'Enter the mine',
 };
 
+/** How high over its ground a wreck's glass stands, and each door's mark over its door, by the dungeon's style
+ *  (content/islands/kits.json's wreck hulls and doors), metres. */
+const WRECK_TOP_M = 2.5;
+const DOOR_TOP_M: Readonly<Record<string, number>> = { caverns: 6, crypt: 4, mines: 4.5 };
+
+/** The marks over what E does on an island, on `floor`'s ground: the glass over each wreck not spent for the player,
+ *  and the door a dungeon's entrance wears over the island's door. */
+export function isleMarks(held: IsleHeld, gear: GearState | null, floor: (x: number, y: number) => number): Marked[] {
+  const [atX, atY] = held.seen.at;
+  const wrecks = held.plan.wrecks.flatMap(([x, y], index): Marked[] => {
+    if (gear?.scavenged?.includes(index)) return [];
+    return [glassAt(x + atX, y + atY, floor(x + atX, y + atY), WRECK_TOP_M)];
+  });
+  const { at, style } = held.plan.door;
+  const [doorX, doorY] = [at[0] + atX, at[1] + atY];
+  const top = floor(doorX, doorY) + (DOOR_TOP_M[style] ?? 4) + OVER_HEAD_M;
+  return [...wrecks, { picture: DOOR_PICTURE, at: [doorX, doorY, top] }];
+}
+
 /** What E does on an island where the player stands: a wreck the room has not told them is spent (`gear.scavenged`, for
- *  their account, however often they come), and not asked of and still unanswered; else the door. */
+ *  their account, however often they come), and not asked of and still unanswered; else the door. Its marks are
+ *  `isleMarks`'. */
 export function isleUses(
   held: IsleHeld,
   enter: (door: DungeonDoor) => void,
   gear: { readonly gear: GearState | null },
   { continent, seas }: { readonly continent: string; readonly seas: Difficulty },
-): (x: number, y: number, ask: (asked: GearAsk) => void) => Use | null {
+): Uses {
+  const marks = (floor: (x: number, y: number) => number) => isleMarks(held, gear.gear, floor);
   const [atX, atY] = held.seen.at;
   // Each wreck asked of, and how many asks the room had answered then.
   const asked = new Map<number, number>();
   const spent = (index: number) =>
     (gear.gear?.scavenged?.includes(index) ?? false) || asked.get(index) === (gear.gear?.answered ?? 0);
-  return (x, y, ask) => {
+  const uses = (x: number, y: number, ask: (asked: GearAsk) => void): Use | null => {
     const wreck = held.plan.wrecks.findIndex(
       ([wreckX, wreckY], index) => !spent(index) && Math.hypot(wreckX + atX - x, wreckY + atY - y) <= ISLE_USE_M,
     );
@@ -231,4 +255,5 @@ export function isleUses(
     const door: DungeonDoor = { room, at: [at[0] + atX, at[1] + atY], facing };
     return { words: DOOR_WORDS[style] ?? 'Enter', run: () => enter(door) };
   };
+  return Object.assign(uses, { marks });
 }

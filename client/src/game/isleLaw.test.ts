@@ -18,6 +18,8 @@ import {
   keptClear,
 } from './isleLaw.ts';
 import type { IsleHeld } from './isles.ts';
+import { OVER_HEAD_M } from '../combat/marksOver.ts';
+import { DOOR_PICTURE, SEARCH_PICTURE } from './overheadMarks.ts';
 
 const seen = (id: number, middle: Point2, kind: SeenIsle['kind'] = 'cove'): SeenIsle => ({
   id,
@@ -158,6 +160,18 @@ test('E scavenges a wreck within reach until the room says it is spent, else ope
   atDoor?.run();
   assert.deepEqual(doors, [{ room: 'sea-dungeon-continent-4-caverns-000000ff--elite', at: [1000, 2030], facing: 2.5 }]);
   assert.equal(uses(1000, 2100, ask), null);
+  const marks = uses.marks?.(() => 1.5) ?? [];
+  assert.deepEqual(
+    marks.map((mark) => [
+      mark.picture === DOOR_PICTURE ? 'door' : mark.picture === SEARCH_PICTURE ? 'glass' : '?',
+      mark.at,
+    ]),
+    [
+      ['glass', [1040, 2000, 1.5 + 2.5 + OVER_HEAD_M]],
+      ['door', [1000, 2030, 1.5 + 6 + OVER_HEAD_M]],
+    ],
+    "the glass over the wreck not spent for them, and a dungeon entrance's door over the island's door",
+  );
 });
 
 test('a voyage keeps clear of an island marked on the map that the room has not told of, as of one not built', () => {

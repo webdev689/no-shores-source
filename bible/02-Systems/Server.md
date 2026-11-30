@@ -3,6 +3,8 @@ type: system
 status: live
 code:
   - crates/room/src/lib.rs#Room
+  - crates/room/src/horses.rs#Horse
+  - crates/room/src/riding.rs#ride
   - crates/room/src/floor.rs#Floor
   - crates/room/src/dungeon_room.rs#dungeon
   - crates/room/src/finds.rs#keep_finds
@@ -127,10 +129,28 @@ on Cloudflare.
   bodies, looks and shots meet it; each snapshot on land sends it (`boss_ring`: its middle and radius).
 - **Riding:** a player rides wherever they walk, in a node's room, a dungeon, a run or on an island, on the room's
   word: it takes a page's mounted input only from a character with a horse worn in the Mount slot (`may_ride`,
-  [[Horses Are Items Worn in a Mount Slot]]); on a deck, the ship's own or one boarded, the
-  room walks every body on foot (`riding.rs`). A player on foot shows others no horse: a horse move their page sends
-  is relayed as the body's own, walking while it moves, else standing. Nothing is fought from the saddle, as the page
-  asks nothing there: a mounted input's swing, guard, shot and aim are dropped, and its cast refused.
+  [[Horses Are Items Worn in a Mount Slot]]), and only onto their own horse ("Horses" below); on a deck, the ship's own
+  or one boarded, the room walks every body on foot (`riding.rs`). A player on foot shows others no horse: a horse move
+  their page sends is relayed as the body's own, walking while it moves, else standing. Nothing is fought from the
+  saddle, as the page asks nothing there: a mounted input's swing, guard, shot and aim are dropped, and its cast
+  refused.
+- **Horses** (`horses.rs`; [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]): the
+  room keeps each player's horse. A player's first input says whether they came riding; one who came on foot has
+  theirs away. A rider who gets down leaves it standing 0.9 m to their right on the ground there where it stands clear,
+  else where they stood, facing as they faced, seen by everyone in the room, and a page's ride is let through only
+  from within 4 m of it, 2 m up or down. A whistle (ask 102, heard at once and answered with no word) begins for one on
+  foot with a horse to ride, standing still on the ground, alive and doing nothing of the fight's, whose horse is not
+  already coming; moving, leaving the ground, any action of the fight's or a fall stops it, and while it lasts the room
+  shows them in `whistle`, its four frames over its 120 ticks, and never a page's whistle otherwise. At its end the
+  horse gallops from where it stands, when that is within 40 m on a clear way; else from 40 m behind the bearing the
+  player last looked along, then 30, 20 and 12 m, trying behind and then 30, 60 and 90 degrees to either side, never
+  ahead; else it stands called at their side at once. A way is clear tried every metre: no wall across it, room for the
+  horse's 1.6 m there among the blocks, no rise or drop steeper than a body walks, ground over the sea on land and an
+  island, and inside the section where the room has one. It gallops straight at the gallop's 12 m/s toward the player
+  as they now stand, its feet on the ground under it, and stands at their side 1.4 m off, called, waiting 180 ticks for
+  the page to mount them; a stride whose way is blocked, or a run of 600 ticks, leaves it standing where it got to. A
+  horse taken off is away. Each snapshot on land sends every horse standing or galloping whole (`horses`: whose, its
+  feet, its facing, whether it gallops and whether it waits called).
 - **Foes:** on a course, a player may ask for a foe by its type and rank, at a level and with a shield (the
   [[Test Ground]]'s panel), one with each input; the room stands it 5 m along the player's aim, which follows their
   look, on its navmesh, facing them, and holds at most twelve. A foe of level 0 has none and fights by combat's own

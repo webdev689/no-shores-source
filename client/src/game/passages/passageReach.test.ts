@@ -4,7 +4,9 @@ import type { LaidRun } from '../../layout/layouts.ts';
 import type { PassagePlan, PassageWeb } from '../../rules/passageRules.ts';
 import type { NodeInfo } from '../worldData.ts';
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
-import { holdAt, homeSpot, mouthAt, onwardAt, zonePlace } from './passageReach.ts';
+import { OVER_HEAD_M } from '../../combat/marksOver.ts';
+import type { PassageSeenState } from '../../network/passageMessages.ts';
+import { holdAt, homeSpot, mouthAt, mouthsMarks, onwardAt, zoneMarks, zonePlace } from './passageReach.ts';
 
 const run = (name: string, door: readonly [number, number]): LaidRun => ({
   name,
@@ -69,4 +71,30 @@ test('a vein zone holds its node pieces as its island resource’s nodes, in the
     { at: [2, 5], holds: resource.id },
   ]);
   assert.equal(zonePlace({ ...vein, pieces: [] }, patrol, 'z').resources, undefined, 'none where no node stands');
+});
+
+test('the glass stands over what E does in a zone: the lamp, a dead lamp unlit, the reliquary undone, open mouths', () => {
+  const pieces = [
+    { module: 'lamp', kind: 'lamp', number: 0, at: [0, 20, 1], facing: 0 },
+    { module: 'kindle', kind: 'kindle', number: 2, at: [30, 20, 0], facing: 0 },
+    { module: 'reliquary', kind: 'reliquary', number: 0, at: [5, 5, 0], facing: 0 },
+    { module: 'mouth', kind: 'mouth', number: 0, at: [10, 0, 0], facing: 0 },
+    { module: 'post', kind: 'post', number: 0, at: [50, 0, 0], facing: 0 },
+  ];
+  const zone = { ...plan, pieces } as unknown as PassagePlan;
+  const tops = (seen: Partial<PassageSeenState> | null) =>
+    zoneMarks(zone, seen as PassageSeenState | null).map((mark) => Math.round((mark.at[2] - OVER_HEAD_M) * 100) / 100);
+  assert.deepEqual(tops(null), [3, 2.4, 0.9], 'the lamp over its stone, a dead lamp, the reliquary; mouths shut');
+  assert.deepEqual(tops({ lit: 1 << 2, done: true, open: true }), [3, 3], 'the dead lamp lit and the deal done');
+});
+
+test('the glass stands over each of a patrol zone’s mouths into the passages, at its run’s sealed door', () => {
+  const runs = [run('The Beacon Stair', [100, 100]), run('The Chalk Adit', [0, 0])];
+  assert.deepEqual(
+    mouthsMarks(web, runs, () => 4).map((mark) => mark.at),
+    [
+      [0, 0, 4 + 3 + OVER_HEAD_M],
+      [100, 100, 4 + 3 + OVER_HEAD_M],
+    ],
+  );
 });

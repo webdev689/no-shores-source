@@ -68,15 +68,16 @@ test('the Appearance screen keeps the emblem and the dye alone; a horse is worn 
   assert.equal(previewDress(dress, dye).outfit.dye, 'coral');
 });
 
-test('the mount key mounts only with a horse worn; without one it does nothing and is told once a press', () => {
+test('the mount key whistles only with a horse worn; without one it does nothing and is told once a press', () => {
   const pressed = { pressed: (action: string) => action === 'mount' };
   const none = mountAsked(pressed, false, false);
-  assert.equal(none.refused, true);
+  assert.deepEqual([none.refused, none.whistles], [true, false]);
   assert.equal(none.controls.pressed('mount'), false, 'the press is dropped');
   const horse = mountAsked(pressed, false, true);
-  assert.equal(horse.refused, false);
-  assert.equal(horse.controls.pressed('mount'), true);
-  assert.equal(mountAsked(pressed, true, false).refused, false, 'a rider gets down whatever is worn');
+  assert.deepEqual([horse.refused, horse.whistles], [false, true], 'on foot with a horse, a whistle');
+  const rider = mountAsked(pressed, true, false);
+  assert.deepEqual([rider.refused, rider.whistles], [false, false], 'a rider gets down whatever is worn');
+  assert.equal(rider.controls.pressed('mount'), true);
   assert.equal(mountAsked({ pressed: () => false }, false, false).refused, false, 'no press, no word');
   assert.equal(WORN + MOUNT_SLOT, 13, 'worn in the Mount slot on the wire');
 });

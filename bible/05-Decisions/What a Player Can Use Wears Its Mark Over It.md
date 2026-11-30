@@ -43,4 +43,6 @@ they wear?", the owner chose "!, letter, door (Recommended)":
 | A quest's puzzle points and the ward it defends | Their rings under beams, gold once lit, as the quests draw them; no mark | They came with the quests beside this change; a mark of their own waits on the owner |
 
 Changed in part by [[A Mark Over What a Player Can Use Is Seen Through Walls]]: a mark is seen, faded, through what
-stands before it.
+stands before it. Changed in part by [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]:
+every use with no mark of its own wears the searchable container's glass, a resource node and a quest's puzzle points
+among them.

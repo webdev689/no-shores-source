@@ -50,3 +50,25 @@ The owner's answers to the questions that followed:
 Replaces in part [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]] (a node not offered on
 horseback) and [[Chests and Searchable Containers as Claude Builds Them]] ("Not on horseback"). How it is built:
 [[Player]], [[Game]], [[Server]], [[Sprite Forge]].
+
+## Claude's calls
+
+| Call | Chosen | Why |
+|---|---|---|
+| Where the horse stands as its rider gets down | 0.9 m to their right on the ground there, facing as they faced; where they stood if that is blocked | Beside them, not under them |
+| Who sees it and rides it | Everyone in the room sees it; its rider alone rides it, from within 4 m (E offers it within 2.5 m) | It is their gear |
+| Leaving the place | It goes with its rider; a player who comes riding rides on | A room keeps no one who left |
+| "Out of view" | Behind the bearing the player last looked along, then 30, 60 and 90 degrees to either side, never ahead; 40 m off, else 30, 20 or 12 m, on a way clear of blocks, walls, water and the section's edge | The room knows the look, not the camera |
+| No clear way in | It stands at their side at once, called | The whistle always brings it |
+| The gallop | Straight at the gallop's 12 m/s toward the player as they move, stopping 1.4 m off | The rider's own gallop |
+| A blocked or long run | It stands where it got to after a blocked stride or 10 s; E there, or another whistle, brings it | No horse runs into a wall for ever |
+| Mounted on arrival | At once while the player is on their feet and doing nothing of the fight's; it waits 3 s at their side, then stands | "You auto mount", never mid-blow |
+| What stops the whistle | Moving, leaving the ground, any action of the fight's, a cast or a fall | The owner's moving, dodging or being knocked down, and the room's one rule for all |
+| The weapon as the whistle begins | Put away | The hand goes to the mouth |
+| A whistle while the horse is coming | Nothing | It is already on its way |
+| Until the pose is published | The figure stands as it is; in first person the weapon is put away and no hand is drawn | The owner chose the forge's pose, which a render brings |
+| The sound | 1250 to 1650 Hz over 0.3 s, then 1500 to 2400 Hz over 0.55 s with a 6 Hz warble; as loud as it is within 10 m, none past 90 m | Two rising notes, heard nearby |
+| A ride the room did not take | The page gets down after 0.75 s | The room is the authority |
+| The words | E: "Ride your horse"; the Tack's gift: "Press {key} to whistle for it."; the controls: "Whistle; get down" | What the key now does |
+| A horse taken off | Gone from the world | Nothing is worn to ride |
+

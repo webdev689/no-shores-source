@@ -1,8 +1,10 @@
 // Where the passages are used on foot, as the room judges them (crates/room `passage_asks.rs`): a patrol zone's
 // mouths, the sealed doors of its runs, within 4 m; in a zone, an onward mouth within 4 m, the lamp, a dead lamp or a
 // reliquary within 3 m (`passage_holds.rs`). And what a zone's room is named and stood as.
+import type { Marked } from '../../combat/marksOver.ts';
 import type { LaidRun } from '../../layout/layouts.ts';
-import { HOLDING_LAMP, HOLDING_RELIQUARY } from '../../network/passageMessages.ts';
+import { HOLDING_LAMP, HOLDING_RELIQUARY, type PassageSeenState } from '../../network/passageMessages.ts';
+import { glassAt } from '../overheadMarks.ts';
 import type { PassagePlan, PassageWeb } from '../../rules/passageRules.ts';
 import type { NodeInfo } from '../worldData.ts';
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
@@ -27,6 +29,33 @@ export function mouthAt(
     if (door && near(door, x, y, MOUTH_REACH_M)) return { mouth, run };
   }
   return null;
+}
+
+/** How high each piece E uses stands, metres (`passagePieces.ts`): the lamp's light, a dead lamp's, a reliquary's
+ *  lid, and a mouth's doorway. */
+const PIECE_TOP_M: Readonly<Record<string, number>> = { lamp: 2, kindle: 2.4, reliquary: 0.9, mouth: 3 };
+
+/** The glass over what E does in a zone, as the room says it stands for the player (`seen`): the lamp, each dead
+ *  lamp not yet lit, the reliquary while the deal is not done, and each onward mouth once the zone's are open. */
+export function zoneMarks(plan: PassagePlan, seen: PassageSeenState | null): Marked[] {
+  const lit = seen?.lit ?? 0;
+  const used = plan.pieces.filter(
+    (piece) =>
+      piece.kind === 'lamp' ||
+      (piece.kind === 'kindle' && !((lit >> piece.number) & 1)) ||
+      (piece.kind === 'reliquary' && !(seen?.done ?? false)) ||
+      (piece.kind === 'mouth' && (seen?.open ?? false)),
+  );
+  return used.map(({ at, kind }) => glassAt(at[0], at[1], at[2], PIECE_TOP_M[kind] ?? 2));
+}
+
+/** The glass over each of a patrol zone's mouths into the passages, the sealed doors of its runs, on `floor`'s
+ *  ground. */
+export function mouthsMarks(web: PassageWeb, runs: readonly LaidRun[], floor: (x: number, y: number) => number) {
+  return web.mouths.flatMap(({ run }): Marked[] => {
+    const door = runs.find((each) => each.name === run)?.door;
+    return door ? [glassAt(door[0], door[1], floor(door[0], door[1]), PIECE_TOP_M['mouth'] ?? 3)] : [];
+  });
 }
 
 /** A hold's target as the room's word carries it (`passage_asks.rs`): a dead lamp's number, the lamp's or a

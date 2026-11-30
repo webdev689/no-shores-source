@@ -1,14 +1,12 @@
-// What wears a mark over it on foot (combat/marksOver.ts lays them): over each keeper who deals with a player their
-// sign in its brass diamond, or a faction's emblem in the diamond edged in its Art's colour, as their screen shows them
-// (npc/npcMarks.ts), lit while the keeper has something for the player (a quest step to speak with them, or the
-// Postmaster's letters waiting), so it pulses and is seen from everywhere; over the bounty board its gold "!";
-// over Shape on his week's spot his own; over each dungeon entrance's door a door; over each chapter of the lore
-// lying there for the player a closed book (compendium/loreArt.ts); and over each chest standing for them a chest,
-// over each container they may search a glass (finds.ts). A resource node wears none: its own picture stands on the
-// ground (nodeCards.ts).
+// What wears a mark over it on foot (combat/marksOver.ts lays them): each keeper who deals with a player their sign or
+// faction's emblem, lit while they have something for the player (npc/npcMarks.ts); the bounty board its gold "!";
+// Shape his own; each dungeon entrance's door, and a dungeon's way out, a door; each chapter of the lore lying there a
+// closed book (compendium/loreArt.ts); each chest a chest and each container to search a glass (finds.ts). Every use
+// with no mark of its own wears that glass (`glassOver`, and each place's own through its uses' `marks`), a resource
+// node over its picture on the ground (nodeCards.ts) among them.
 
 import type { PixelPicture } from '../combat/dropPictures.ts';
-import { type Marked, OVER_HEAD_M, WIDTH_M } from '../combat/marksOver.ts';
+import { type Marked, OVER_HEAD_M, OVER_NODE_M, WIDTH_M } from '../combat/marksOver.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { BODY_HEIGHT } from '../player/crosshair.ts';
@@ -22,6 +20,9 @@ import { offerAt } from './plazaLife.ts';
 import { shapeSpot } from './townsfolk.ts';
 import type { NodeInfo } from './worldData.ts';
 import { LORE_PICTURE } from './compendium/loreArt.ts';
+import type { DungeonLayout } from './dungeonLayout.ts';
+import { STOCK_MOST } from './footGear.ts';
+import { puzzlePoints } from './quests/questBook.ts';
 
 type Point = readonly [number, number, number];
 
@@ -30,6 +31,8 @@ type Point = readonly [number, number, number];
 const BOARD_TOP_M = 3.7;
 /** How high over the ground a chapter of the lore lying there floats, metres, under its mark's foot. */
 const LORE_TOP_M = 0.9;
+/** How high a patrol beacon's brazier stands, metres, as the layout builds it (crates/layout `marks.rs`). */
+const BEACON_TOP_M = 2.1;
 /** Every mark's outline, and the brass of a faction diamond with no Art's colour. */
 const OUTLINE = '#2a1b08';
 const BRASS = '#f3cf86';
@@ -183,5 +186,38 @@ export function markedHere(
     const [[x, y], [outX, outY]] = [door.middle, door.out];
     marked.push({ picture: DOOR_PICTURE, at: [x + outX * WIDTH_M, y + outY * WIDTH_M, door.top + OVER_HEAD_M] });
   }
+  return marked;
+}
+
+/** The glass over `at` (x, y and the ground's height there), standing `up` metres over that ground. */
+export const glassAt = (x: number, y: number, ground: number, up: number): Marked => ({
+  picture: SEARCH_PICTURE,
+  at: [x, y, ground + up + OVER_HEAD_M],
+});
+
+/** The marks over the uses the gear and a dungeon tell of that wear none of their own (the owner's "Unmarked ones"):
+ *  the glass over each resource node standing for the player of a resource they are not full of, each patrol beacon,
+ *  each quest puzzle point not yet lit, and a dungeon's portal once it opens; and over a dungeon's way out its door,
+ *  over its lintel. */
+export function glassOver(
+  gear: GearState | null,
+  floor: (x: number, y: number) => number,
+  dungeon: DungeonLayout | null = null,
+  portalOpen = false,
+): Marked[] {
+  const resource = (index: number) => gear?.resources[index] ?? 0;
+  const nodes = (gear?.nodes ?? []).filter((node) => resource(node.resource) < STOCK_MOST);
+  const marked = [
+    ...nodes.map(({ x, y }) => glassAt(x, y, floor(x, y), OVER_NODE_M)),
+    ...(gear?.beacons ?? []).map(({ x, y }) => glassAt(x, y, floor(x, y), BEACON_TOP_M)),
+    ...puzzlePoints(gear?.quest)
+      .filter((point) => !point.lit)
+      .map(({ x, y }) => glassAt(x, y, floor(x, y), BODY_HEIGHT)),
+  ];
+  if (!dungeon) return marked;
+  const { exitDoor, portal } = dungeon;
+  const lintel = (exitDoor.z ?? 0) + exitDoor.height + OVER_HEAD_M;
+  marked.push({ picture: DOOR_PICTURE, at: [exitDoor.x, exitDoor.y, lintel] });
+  if (portalOpen) marked.push(glassAt(portal.x, portal.y, portal.z ?? 0, portal.height));
   return marked;
 }
