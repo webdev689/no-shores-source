@@ -1,5 +1,5 @@
 ---
-id: 420
+id: 435
 title: "A kit hook changed on main stays the old copy in ~/.claude/hooks until the installer runs again"
 status: open
 type: internal
