@@ -1,22 +1,23 @@
-// The setup: it makes the subreddit's rules, removal reasons, flairs, sidebar, wiki and guide post, and the checklist
-// of what only a moderator can do. Its plan runs the same code without writing, so a plan says exactly what a build
-// does. Each part is made once: one a moderator deletes stays deleted, and a page a person wrote last is left as they
-// wrote it.
+// The setup: it makes the subreddit's rules, removal reasons, flairs, sidebar, wiki, boards and welcome post, and the
+// checklist of what only a moderator can do. Its plan runs the same code without writing, so a plan says exactly what
+// a build does. Each part is made once: one a moderator deletes stays deleted, and a page a person wrote last is left
+// as they wrote it.
 
+import { entriesOf } from '../boards.ts';
 import { automodConfig } from '../law/automod.ts';
-import type { FlairSpec, Step } from '../law/words.ts';
+import type { BoardKey } from '../law/boards.ts';
+import { BOARDS, boardPage, boardWidget, SIDEBAR_BOARDS } from '../law/boards.ts';
+import type { Step } from '../law/guide.ts';
+import { checklistPage, GUIDE_PICTURE, guidePage, guidePost, markdownOf, steps } from '../law/guide.ts';
+import type { FlairSpec } from '../law/words.ts';
 import {
   BROWSED_FLAIRS,
-  checklistPage,
   FLAIR_WIDGET,
-  guidePage,
-  guidePost,
   PLAY_WIDGET,
   POST_FLAIRS,
   reasonMessage,
   reasonTitle,
   RULES,
-  steps,
   USER_FLAIRS,
 } from '../law/words.ts';
 import type { Named, Reddit, Store } from '../port.ts';
@@ -123,11 +124,14 @@ export async function runLayout(
     const postFlairs = await flairs(layout, reddit, 'post', POST_FLAIRS);
     const userFlairs = await flairs(layout, reddit, 'user', USER_FLAIRS);
     await founder(layout, reddit, store, userFlairs.get('founder'));
-    await widgets(layout, reddit, postFlairs);
+    await widgets(layout, reddit, store, subreddit, postFlairs);
     const facts = await reddit.facts();
     if (facts.wiki) {
       await page(layout, reddit, 'index', guidePage(subreddit), true);
       await page(layout, reddit, 'config/automoderator', automodConfig(), undefined);
+      for (const key of Object.keys(BOARDS) as BoardKey[]) {
+        await page(layout, reddit, BOARDS[key].page, boardPage(key, await entriesOf(store, key)), true);
+      }
     } else layout.note('Wiki: off, so its pages wait.', 'Wiki: off, so its pages wait.');
     await guide(layout, reddit, store, subreddit, postFlairs.get('announcement'));
     const taken = steps(facts);
@@ -183,49 +187,89 @@ async function founder(layout: Layout, reddit: Reddit, store: Store, flairId: st
   await store.set('given:founder', top.name);
 }
 
-async function widgets(layout: Layout, reddit: Reddit, postFlairs: ReadonlyMap<string, string>) {
+async function widgets(
+  layout: Layout,
+  reddit: Reddit,
+  store: Store,
+  subreddit: string,
+  postFlairs: ReadonlyMap<string, string>,
+) {
   const existing = await reddit.widgets();
   let made = false;
-  const play = await layout.part('Sidebar widgets', 'widget:play', PLAY_WIDGET.name, existing, () => {
+  const kind = 'Sidebar widgets';
+  const play = await layout.part(kind, 'widget:play', PLAY_WIDGET.name, existing, () => {
     made = true;
     return reddit.addWidget({ type: 'button', ...PLAY_WIDGET });
   });
+  const boards = [];
+  for (const key of SIDEBAR_BOARDS) {
+    const name = BOARDS[key].widget!;
+    const text = boardWidget(key, await entriesOf(store, key), subreddit);
+    boards.push(
+      await layout.part(kind, `widget:${key}`, name, existing, () => {
+        made = true;
+        return reddit.addWidget({ type: 'textarea', name, text });
+      }),
+    );
+  }
   const order = BROWSED_FLAIRS.flatMap((key) => postFlairs.get(key) ?? []);
-  const browse = await layout.part('Sidebar widgets', 'widget:flairs', FLAIR_WIDGET.name, existing, () => {
+  const browse = await layout.part(kind, 'widget:flairs', FLAIR_WIDGET.name, existing, () => {
     made = true;
     return reddit.addWidget({ type: 'post-flair', name: FLAIR_WIDGET.name, order });
   });
   if (!made) return;
-  const ours = [play, browse].flatMap((id) => id ?? []);
+  const ours = [play, ...boards, browse].flatMap((id) => id ?? []);
   await reddit.orderWidgets([...ours, ...existing.map((each) => each.id).filter((id) => !ours.includes(id))]);
 }
 
-/** A wiki page, made when missing and rewritten only while the app wrote it last. */
+/** Wiki text as Reddit may hand it back: its own escapes undone, its line ends and trailing spaces evened out. */
+const evened = (text: string) =>
+  text
+    .replaceAll('&gt;', '>')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&amp;', '&')
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+$/gm, '')
+    .trim();
+
+/**
+ * A wiki page, made when missing and rewritten only while the app wrote it last. A page Reddit holds empty, as it may
+ * hold AutoModerator's before anyone writes it, counts as missing.
+ */
 async function page(layout: Layout, reddit: Reddit, name: string, content: string, listed: boolean | undefined) {
   const found = await reddit.wikiPage(name);
-  if (found && !found.byApp) {
+  const blank = !found?.content.trim();
+  if (found && !blank && !found.byApp) {
     layout.note(`Wiki ${name}: left, a person wrote it last.`, `Wiki ${name}: left, a person wrote it last.`);
     return;
   }
-  if (found?.content === content) return;
-  layout.note(`Wiki ${name}: ${found ? 'rewrite' : 'write'} it.`, `Wiki ${name}: ${found ? 'rewritten' : 'written'}.`);
+  if (found && evened(found.content) === evened(content)) return;
+  const fresh = !found || blank;
+  layout.note(`Wiki ${name}: ${fresh ? 'write' : 'rewrite'} it.`, `Wiki ${name}: ${fresh ? 'written' : 'rewritten'}.`);
   if (layout.isBuilding) await reddit.writeWikiPage(name, content, !found, listed);
 }
 
-/** The guide post, pinned first and locked; a later build updates its words in place. */
+/**
+ * The welcome post, opening on the game's picture, pinned first and locked. Its words are compared with those the
+ * app last wrote, not with Reddit's copy, which Reddit may reshape; a later build updates them in place.
+ */
 async function guide(layout: Layout, reddit: Reddit, store: Store, subreddit: string, flairId: string | undefined) {
-  const written = guidePost(subreddit);
+  const post = { ...guidePost(subreddit), picture: GUIDE_PICTURE };
+  const words = markdownOf(post.blocks);
   const recorded = await store.get('part:guidePost');
   if (recorded) {
     const found = await reddit.item(recorded);
     if (!found || found.gone) return layout.note('Guide post: left out, deleted by hand.', 'Guide post: left out.');
-    if (found.text === written.text) return;
+    if ((await store.get('part:guidePost:words')) === words) return;
     layout.note('Guide post: update its words.', 'Guide post: words updated.');
-    if (layout.isBuilding) await reddit.editPost(recorded, written.text);
+    if (!layout.isBuilding) return;
+    await reddit.editPost(recorded, post);
+    await store.set('part:guidePost:words', words);
     return;
   }
   layout.note('Guide post: post it and pin it first.', 'Guide post: posted and pinned first.');
   if (!layout.isBuilding) return;
-  const id = await reddit.post(written, { flairId, pin: 1, lock: true });
+  const id = await reddit.post(post, { flairId, pin: 1, lock: true });
   await store.set('part:guidePost', id);
+  await store.set('part:guidePost:words', words);
 }

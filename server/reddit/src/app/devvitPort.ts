@@ -2,17 +2,20 @@
 // subreddit the request came from; the app posts and replies as its own account, distinguished as the moderators'.
 
 import type { WikiPagePermissionLevel } from '@devvit/web/server';
-import { context, reddit, redis } from '@devvit/web/server';
+import { context, media, reddit, redis } from '@devvit/web/server';
 import type { T1, T3 } from '@devvit/web/shared';
 
-import type { Facts, FlairSpec, RuleSpec } from '../law/words.ts';
-import type { Written } from '../law/posts.ts';
-import type { Item, Moderator, Named, PostOptions, Reddit, Store, WidgetSpec } from '../port.ts';
+import type { Facts } from '../law/guide.ts';
+import type { FlairSpec, RuleSpec } from '../law/words.ts';
+import type { Composed, Item, Moderator, Named, PostOptions, Reddit, Store, WidgetSpec } from '../port.ts';
+import { richTextOf } from './richText.ts';
 
 /** Reddit's wiki permission for a page only moderators edit. */
 const MODS_ONLY = 2 as WikiPagePermissionLevel;
 
 const isPost = (id: string): id is T3 => id.startsWith('t3_');
+
+const REDDIT = 'https://www.reddit.com';
 
 export class DevvitReddit implements Reddit, Store {
   private appUserId: string | undefined;
@@ -28,6 +31,8 @@ export class DevvitReddit implements Reddit, Store {
       wiki: settings.wikiEnabled,
       postFlairs: subreddit.postFlairsEnabled,
       membersPickFlair: subreddit.usersCanAssignPostFlairs,
+      media: settings.allowImages && settings.allowVideos,
+      spoilers: settings.spoilersEnabled,
       description: !!subreddit.description?.trim(),
       icon: !!settings.communityIcon,
       banner: !!(settings.bannerImage || settings.bannerBackgroundImage),
@@ -84,28 +89,27 @@ export class DevvitReddit implements Reddit, Store {
   }
 
   async addWidget(spec: WidgetSpec) {
-    const made =
-      spec.type === 'button'
-        ? await reddit.addWidget({
-            type: 'button',
-            subreddit: this.name,
-            shortName: spec.name,
-            description: spec.description,
-            buttons: spec.buttons.map((button) => ({
-              kind: 'text',
-              text: button.text,
-              url: button.url,
-              color: spec.color,
-            })),
-          })
-        : await reddit.addWidget({
-            type: 'post-flair',
-            subreddit: this.name,
-            shortName: spec.name,
-            display: 'list',
-            order: [...spec.order],
-          });
-    return made.id;
+    const subreddit = this.name;
+    const shortName = spec.name;
+    if (spec.type === 'textarea')
+      return (await reddit.addWidget({ type: 'textarea', subreddit, shortName, text: spec.text })).id;
+    if (spec.type === 'post-flair') {
+      return (
+        await reddit.addWidget({ type: 'post-flair', subreddit, shortName, display: 'list', order: [...spec.order] })
+      ).id;
+    }
+    const buttons = spec.buttons.map((button) => ({
+      kind: 'text',
+      text: button.text,
+      url: button.url,
+      color: spec.color,
+    }));
+    return (await reddit.addWidget({ type: 'button', subreddit, shortName, description: spec.description, buttons }))
+      .id;
+  }
+
+  async updateTextWidget(id: string, name: string, text: string) {
+    await reddit.updateWidget({ type: 'textarea', subreddit: this.name, id, shortName: name, text });
   }
 
   orderWidgets(ids: readonly string[]) {
@@ -148,19 +152,40 @@ export class DevvitReddit implements Reddit, Store {
   async item(id: string): Promise<Item | undefined> {
     try {
       const found = isPost(id) ? await reddit.getPostById(id) : await reddit.getCommentById(id as T1);
+      const post = 'title' in found ? found : await reddit.getPostById(found.postId);
       const author = found.authorName;
       const gone = found.removed || found.spam || author === '[deleted]';
-      return { id, author, isPost: isPost(id), gone, text: found.body ?? '' };
+      return { id, author, isPost: isPost(id), gone, title: post.title, url: `${REDDIT}${found.permalink}` };
     } catch {
       return undefined;
     }
   }
 
-  async post(written: Written, options: PostOptions) {
+  /**
+   * A post's body as Reddit takes it: Markdown as it is, or blocks as rich text under a picture Reddit hosts. The
+   * picture is uploaded once and its Reddit copy kept; one Reddit cannot fetch leaves the words standing alone.
+   */
+  private async body(composed: Composed) {
+    if ('text' in composed) return { text: composed.text };
+    const key = `media:${composed.picture.url}`;
+    let mediaUrl = await redis.get(key);
+    if (!mediaUrl) {
+      try {
+        mediaUrl = (await media.upload({ url: composed.picture.url, type: 'image' })).mediaUrl;
+        await redis.set(key, mediaUrl);
+      } catch (error) {
+        console.error('No Shores: the picture was not uploaded', error);
+      }
+    }
+    const picture = mediaUrl ? { mediaUrl, caption: composed.picture.caption } : undefined;
+    return { richtext: richTextOf(composed.blocks, picture) };
+  }
+
+  async post(composed: Composed, options: PostOptions) {
     const made = await reddit.submitPost({
       subredditName: this.name,
-      title: written.title,
-      text: written.text,
+      title: composed.title,
+      ...(await this.body(composed)),
       runAs: 'APP',
     });
     if (options.flairId) await this.setPostFlair(made.id, options.flairId);
@@ -170,8 +195,8 @@ export class DevvitReddit implements Reddit, Store {
     return made.id;
   }
 
-  async editPost(id: string, text: string) {
-    await (await reddit.getPostById(id as T3)).edit({ text });
+  async editPost(id: string, composed: Composed) {
+    await (await reddit.getPostById(id as T3)).edit(await this.body(composed));
   }
 
   async unpin(id: string) {
@@ -186,6 +211,11 @@ export class DevvitReddit implements Reddit, Store {
     const made = await reddit.submitComment({ id: itemId as T1 | T3, text, runAs: 'APP' });
     await made.distinguish(sticky);
     await made.lock();
+    return made.id;
+  }
+
+  async editComment(id: string, text: string) {
+    await (await reddit.getCommentById(id as T1)).edit({ text });
   }
 
   async remove(itemId: string) {

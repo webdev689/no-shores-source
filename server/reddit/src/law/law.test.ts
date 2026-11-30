@@ -2,21 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { automodConfig, CAPS_PATTERN, INVITE_PATTERN, quoted } from './automod.ts';
-import { announcement, banMessage, items, patchNotes, removalComment, stateComment, titleOf } from './posts.ts';
+import { announcement, banMessage, items, patchNotes, removalComment, titleOf } from './posts.ts';
 import { readStrikes, stepFor, strike } from './strikes.ts';
-import {
-  BROWSED_FLAIRS,
-  checklistPage,
-  DESCRIPTION,
-  guidePage,
-  guidePost,
-  POST_FLAIRS,
-  reasonTitle,
-  RULES,
-  STATES,
-  steps,
-  USER_FLAIRS,
-} from './words.ts';
+import { BROWSED_FLAIRS, DESCRIPTION, POST_FLAIRS, reasonTitle, RULES, STATES, USER_FLAIRS } from './words.ts';
 
 const DAY = 86_400_000;
 
@@ -42,28 +30,10 @@ test('every flair the app names is one it makes, and members pick none of the st
   }
 });
 
-test('the guide names every rule and links the wiki, and no text the app writes holds a dash for a pause', () => {
-  const page = guidePage('NoShores');
-  for (const rule of RULES) assert.ok(page.includes(rule.name), rule.name);
-  assert.match(guidePost('NoShores').text, /reddit\.com\/r\/NoShores\/wiki\/index/);
-  assert.equal(guidePost('NoShores').title, 'Welcome to r/NoShores: start here');
-  for (const text of [page, guidePost('NoShores').text, automodConfig()]) assert.doesNotMatch(text, /[–—]/);
-});
-
-test('the checklist lists the steps not taken, and says when none are left', () => {
-  const none = { wiki: true, postFlairs: false, membersPickFlair: false, description: false, icon: true, banner: true };
-  const open = checklistPage('NoShores', steps(none));
-  assert.match(open, /post flair on/);
-  assert.match(open, /description/);
-  assert.doesNotMatch(open, /icon/);
-  const all = { ...none, postFlairs: true, membersPickFlair: true, description: true };
-  assert.match(checklistPage('NoShores', steps(all)), /Nothing: the setup is finished/);
-});
-
 test("AutoModerator's strings are quoted so YAML reads them back unchanged", () => {
   assert.equal(quoted("Reddit's rules"), "'Reddit''s rules'");
   const config = automodConfig();
-  assert.equal(config.split('\n---\n').length, 6);
+  assert.equal(config.split('\n---\n').length, 8);
   assert.match(config, /~domain: \['noshores\.online', 'youtube\.com'/);
   assert.match(config, /author:\n {4}account_age: '< 1 days'/);
   assert.match(config, /comment_stickied: true/);
@@ -146,6 +116,5 @@ test('what a member is told names the rule, the note and where they stand', () =
   assert.match(warned, /strike 1 in 30 days\./);
   assert.match(removalComment(2, '', { kind: 'ban', days: 1 }, 3), /strike 3 in 30 days, which brings a ban of a day/);
   assert.match(banMessage(2, 7), /a week: a strike for rule 3, No spam or advertising, was your fifth/);
-  assert.match(stateComment('fixed', ' In the next update. '), /^\*\*Marked Fixed\*\* by the moderators\.\n\nIn the/);
   assert.match(announcement('We are open.', 'Open').text, /^We are open\.\n\n\*\*\[Play now\]/);
 });

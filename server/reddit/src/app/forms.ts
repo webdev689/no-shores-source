@@ -39,7 +39,7 @@ export const strikeForm: Form = {
 
 export const stateForm: Form = {
   title: 'Mark its state',
-  description: 'Sets its flair and pins a comment saying so.',
+  description: 'Sets its flair and the card pinned at its top. Known issues and planned ideas join their boards.',
   acceptLabel: 'Mark',
   fields: [
     {

@@ -1,8 +1,9 @@
 // The posts and comments the app writes, each in the same shape every time: patch notes as a line, then New, Changed,
-// Fixed and Known issues; an announcement as a headline and a few sentences; and the comments that tell a member why.
+// Fixed and Known issues; an announcement as a headline and a few sentences; the weekly Crew Call; the card pinned at
+// a thread's top with its state and the developers' replies; and the comments that tell a member why.
 
 import type { State } from './words.ts';
-import { flairText, LADDER, PLAY, RULES, SITE } from './words.ts';
+import { flairText, LADDER, PLAY, RULES, SITE, STATES } from './words.ts';
 import type { Step } from './strikes.ts';
 
 /** Reddit's longest title. */
@@ -61,10 +62,63 @@ export function announcement(text: string | undefined, title: string): Written {
   return { title, text: [(text ?? '').trim(), footer].filter(Boolean).join('\n\n') };
 }
 
-/** The comment that marks a bug report's or a suggestion's state, with the moderator's note when there is one. */
-export function stateComment(state: State, note: string | undefined): string {
-  const said = (note ?? '').trim();
-  return [`**Marked ${flairText(state)}** by the moderators.`, said].filter(Boolean).join('\n\n');
+/** A developer's reply a thread's card links to. */
+export interface Reply {
+  readonly author: string;
+  readonly url: string;
+}
+
+/** The card pinned at the top of a thread: the state moderators marked, and the replies the developers left. */
+export interface Card {
+  readonly state?: State;
+  readonly note?: string;
+  readonly replies: readonly Reply[];
+  /** The card's comment, once posted. */
+  readonly commentId?: string;
+}
+
+export function cardText(card: Card): string {
+  const said = (card.note ?? '').trim();
+  const marked = card.state ? [`**Marked ${flairText(card.state)}** by the moderators.`, said] : [];
+  const replies = card.replies.length
+    ? [
+        '**Developer replies in this thread**',
+        card.replies.map((reply) => `- u/${reply.author}: [read the reply](${reply.url})`).join('\n'),
+      ]
+    : [];
+  return [...marked, ...replies].filter(Boolean).join('\n\n');
+}
+
+/** A card as the store keeps it, read back; a malformed one starts empty. */
+export function readCard(saved: string | undefined): Card {
+  try {
+    const parsed = JSON.parse(saved ?? '') as Partial<Card>;
+    const replies = Array.isArray(parsed.replies)
+      ? parsed.replies.filter((each) => typeof each?.author === 'string' && typeof each.url === 'string')
+      : [];
+    return {
+      ...(typeof parsed.state === 'string' && STATES.includes(parsed.state) ? { state: parsed.state } : {}),
+      ...(typeof parsed.note === 'string' ? { note: parsed.note } : {}),
+      ...(typeof parsed.commentId === 'string' ? { commentId: parsed.commentId } : {}),
+      replies,
+    };
+  } catch {
+    return { replies: [] };
+  }
+}
+
+/** The weekly thread where members find people to sail with, named for the Monday it went up (UTC). */
+export function crewCall(now: number): Written {
+  const week = new Date(now).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return {
+    title: `Crew Call: find people to sail with, week of ${week}`,
+    text: [
+      'Looking for a crew this week? Leave a comment with:',
+      '- your region or time zone\n- when you usually play\n- what you would like to do together',
+      'Then reply to the captains you would like to sail with. A new Crew Call goes up each Monday.',
+      footer,
+    ].join('\n\n'),
+  };
 }
 
 /** What a member is told on their removed post or comment: the rule, the moderator's note, and where they stand. */

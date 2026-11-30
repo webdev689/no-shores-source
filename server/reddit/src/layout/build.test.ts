@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { automodConfig } from '../law/automod.ts';
 import { POST_FLAIRS, RULES, USER_FLAIRS } from '../law/words.ts';
 import { SubredditForTests } from '../subredditForTests.ts';
+import { BOARDS } from '../law/boards.ts';
 import { CHECKLIST_PAGE, runLayout } from './build.ts';
 
 const NOW = 1_000_000;
@@ -32,9 +33,13 @@ test('a build makes every part once, and a second build makes nothing more', asy
   assert.equal(subreddit.userFlairs.length, USER_FLAIRS.length);
   assert.equal(subreddit.wiki.get('config/automoderator')?.content, automodConfig());
   assert.match(subreddit.wiki.get(CHECKLIST_PAGE)!.content, /description/);
+  for (const board of Object.values(BOARDS))
+    assert.match(subreddit.wiki.get(board.page)!.content, new RegExp(board.empty));
   const [guide] = [...subreddit.posts.values()];
   assert.equal(guide!.pin, 1);
   assert.equal(guide!.locked, true);
+  assert.equal(guide!.picture, 'https://noshores.online/art/share.png');
+  assert.match(guide!.text, /^No Shores is a pirate action RPG/);
   assert.equal(guide!.flairId, subreddit.postFlairs.find((each) => each.name === 'Announcement')!.id);
 
   const writes = subreddit.writes.length;
@@ -73,9 +78,13 @@ test('the guide post is updated in place, and one deleted by hand stays gone', a
   const subreddit = new SubredditForTests();
   await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
   const id = subreddit.kept.get('part:guidePost')!;
-  subreddit.items.set(id, { ...subreddit.items.get(id)!, text: 'older words' });
+  const words = subreddit.posts.get(id)!.text;
+  await subreddit.set('part:guidePost:words', 'older words');
+  subreddit.posts.get(id)!.text = 'older words';
   await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 1);
   assert.ok(subreddit.writes.includes(`edit ${id}`));
+  assert.equal(subreddit.posts.get(id)!.text, words);
+  assert.equal(await subreddit.get('part:guidePost:words'), words);
 
   subreddit.items.set(id, { ...subreddit.items.get(id)!, gone: true });
   await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 2);
@@ -98,7 +107,9 @@ test("the sidebar's own widgets come first, the flair list in the order members 
   const subreddit = new SubredditForTests();
   await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
   const names = subreddit.widgetOrder.map((id) => subreddit.widgetList.find((each) => each.id === id)!.name);
-  assert.deepEqual(names, ['Play No Shores', 'Browse by flair', 'Moderators']);
+  assert.deepEqual(names, ['Play No Shores', 'From the developers', 'Known issues', 'Browse by flair', 'Moderators']);
+  const replies = subreddit.widgetList.find((each) => each.name === 'From the developers')!.id;
+  assert.match(subreddit.widgetTexts.get(replies)!, /^Replies from the developers show here\./);
 });
 
 test('with the wiki off its pages wait, and the checklist says to turn it on', async () => {
@@ -116,4 +127,17 @@ test('one build runs at a time, and a claim left by a build that died is taken o
   assert.equal((await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 1000)).ran, false);
   assert.equal((await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 11 * 60_000)).ran, true);
   assert.equal(await subreddit.get('layout:claim'), '');
+});
+
+test('a wiki page Reddit holds empty is written, and one Reddit hands back with its own escapes is not rewritten', async () => {
+  const subreddit = new SubredditForTests();
+  subreddit.wiki.set('config/automoderator', { content: '  ', byApp: false });
+  await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
+  assert.equal(subreddit.wiki.get('config/automoderator')!.content, automodConfig());
+
+  const index = subreddit.wiki.get('index')!;
+  subreddit.wiki.set('index', { ...index, content: index.content.replaceAll('>', '&gt;').replaceAll('\n', '\r\n') });
+  const writes = subreddit.writes.length;
+  await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 1);
+  assert.deepEqual(subreddit.writes.slice(writes), []);
 });

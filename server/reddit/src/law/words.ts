@@ -1,12 +1,10 @@
-// What the subreddit is started with: its rules, flairs, sidebar, guide and checklist. The colours are the website's,
-// so a flair reads as the game's: lantern gold for news, sea blue for patch notes, brass for ideas.
+// What the subreddit is made of: its rules, removal reasons, flairs and the sidebar's Play widget. The colours are
+// the website's, so a flair reads as the game's: lantern gold for news, sea blue for patch notes, brass for ideas.
 
 export const SITE = 'https://noshores.online/';
 export const PLAY = 'https://noshores.online/play/';
 export const WORLD = 'https://noshores.online/world/';
 export const DISCORD = 'https://discord.gg/RdDURveYus';
-const ICON = 'https://noshores.online/art/server-icon.png';
-const SHARE_PICTURE = 'https://noshores.online/art/share.png';
 
 const GOLD = '#ffd36e';
 const BRASS = '#d99a36';
@@ -122,6 +120,7 @@ export const POST_FLAIRS: readonly FlairSpec[] = [
   flair('knownIssue', 'Known Issue', RUST, 'light', true),
   flair('fixed', 'Fixed', SEA, 'dark', true),
   flair('planned', 'Planned', GOLD, 'dark', true),
+  flair('added', 'Added', SEA, 'dark', true),
   flair('declined', 'Declined', MIST, 'dark', true),
 ];
 
@@ -137,8 +136,8 @@ export const BROWSED_FLAIRS = [
   'lookingForCrew',
 ] as const;
 
-/** The states a moderator marks a bug report or a suggestion with. */
-export const STATES = ['knownIssue', 'fixed', 'planned', 'declined'] as const;
+/** The states a moderator marks a bug report (Known Issue, Fixed) or an idea (Planned, Added, Declined) with. */
+export const STATES = ['knownIssue', 'fixed', 'planned', 'added', 'declined'] as const;
 export type State = (typeof STATES)[number];
 
 /** User flairs only moderators give. Moderators are marked by Reddit itself. */
@@ -164,109 +163,3 @@ export const PLAY_WIDGET = {
 } as const;
 
 export const FLAIR_WIDGET = { name: 'Browse by flair' } as const;
-
-const links = `**[Play now](${PLAY})** | [Website](${SITE}) | [The World](${WORLD}) | [Discord](${DISCORD})`;
-
-const flairTable = [
-  '| Flair | For |',
-  '|---|---|',
-  '| Discussion | Talk about the game |',
-  '| Question | Ask for help |',
-  '| Bug Report | Something broke |',
-  '| Suggestion | One idea for the game |',
-  '| Screenshot or Clip | Show your voyages |',
-  '| Looking for Crew | Find people to sail with |',
-].join('\n');
-
-/** The pinned post a newcomer reads first; the full guide is the wiki's index. */
-export function guidePost(subreddit: string): { title: string; text: string } {
-  return {
-    title: `Welcome to r/${subreddit}: start here`,
-    text: [
-      ABOUT,
-      links,
-      '## Find your way',
-      `Every post carries a flair:\n\n${flairTable}`,
-      'News is flaired Announcement and Patch Notes, and the newest of each is pinned here at the top.',
-      `## Read more`,
-      `The [guide](https://www.reddit.com/r/${subreddit}/wiki/index) answers the common questions, and the rules ` +
-        'are in the sidebar.',
-    ].join('\n\n'),
-  };
-}
-
-/** The wiki's index: everything a newcomer needs in one place. */
-export function guidePage(subreddit: string): string {
-  return [
-    `# Welcome to r/${subreddit}`,
-    `${ABOUT}\n\nRuns in your browser with WebGPU. Keyboard and mouse or gamepad.`,
-    links,
-    '## Find your way',
-    `Every post carries a flair. Pick the one that fits:\n\n${flairTable}`,
-    'News is flaired Announcement and Patch Notes, and the newest of each is pinned at the top.',
-    '## Report a bug',
-    'Post it with the Bug Report flair, one bug a post: what you did, what you expected, what happened instead, ' +
-      'your browser and graphics card, and a screenshot or a clip if you can. Moderators mark a bug Known Issue ' +
-      'once it is confirmed, and Fixed once the fix is out.',
-    '## Suggest an idea',
-    'Post it with the Suggestion flair, one idea a post, and upvote the ideas you want. Moderators mark an idea ' +
-      'Planned or Declined.',
-    '## Common questions',
-    '**The game says WebGPU is not available.** No Shores runs on a computer with a recent browser. Update your ' +
-      'browser, make sure its hardware acceleration is on, and try again.',
-    `**Where do I play?** In your browser at ${PLAY}. The website also offers a desktop app.`,
-    `**How do I keep my captain?** You start as a guest straight away. Open the game at ${PLAY}, then in Settings ` +
-      'open Account to add a username or link your Discord, and play the same captain on any device.',
-    '## The rules',
-    RULES.map((rule, index) => `${index + 1}. **${rule.name}.** ${rule.description}`).join('\n'),
-    LADDER,
-  ].join('\n\n');
-}
-
-/** A step of the setup only the owner can take in Reddit itself, and whether it is taken. */
-export interface Step {
-  readonly done: boolean;
-  readonly text: string;
-}
-
-/** What the app can read of the subreddit, to tell which steps are taken. */
-export interface Facts {
-  readonly wiki: boolean;
-  readonly postFlairs: boolean;
-  readonly membersPickFlair: boolean;
-  readonly description: boolean;
-  readonly icon: boolean;
-  readonly banner: boolean;
-}
-
-export function steps(facts: Facts): readonly Step[] {
-  return [
-    { done: facts.wiki, text: 'Turn on the wiki in Mod Tools, then run the setup again.' },
-    {
-      done: facts.postFlairs && facts.membersPickFlair,
-      text: 'In Mod Tools, under Post flair, turn post flair on and let members pick their own.',
-    },
-    { done: facts.description, text: `Give the community its description:\n\n> ${DESCRIPTION}` },
-    { done: facts.icon, text: `Give the community its icon: ${ICON}` },
-    { done: facts.banner, text: `Give the community a banner, such as the website's share picture: ${SHARE_PICTURE}` },
-  ];
-}
-
-/** Settings the app cannot read, so the checklist names them every time. */
-export const UNSEEN_STEPS: readonly string[] = [
-  'Require post flair, under Posts and comments.',
-  'Turn on Crowd Control, the ban evasion filter and the harassment filter, under Safety.',
-];
-
-export function checklistPage(subreddit: string, taken: readonly Step[]): string {
-  const open = taken.filter((step) => !step.done);
-  return [
-    `# Setting up r/${subreddit}`,
-    'What only a moderator can do in Reddit itself. The No Shores app rewrites this page each time its setup runs.',
-    '## To do',
-    open.length ? open.map((step) => `- ${step.text}`).join('\n') : 'Nothing: the setup is finished.',
-    '## Worth checking in Mod Tools',
-    'The app cannot see these, so they are always listed.',
-    UNSEEN_STEPS.map((text) => `- ${text}`).join('\n'),
-  ].join('\n\n');
-}

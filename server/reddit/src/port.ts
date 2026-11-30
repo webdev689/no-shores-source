@@ -1,7 +1,8 @@
 // What the app asks of Reddit and of its own store, in its own words. Devvit's client answers it on Reddit
 // (`app/devvitPort.ts`); the tests answer it with a subreddit held in memory (`subredditForTests.ts`).
 
-import type { Facts, FlairSpec, RuleSpec } from './law/words.ts';
+import type { Block, Facts } from './law/guide.ts';
+import type { FlairSpec, RuleSpec } from './law/words.ts';
 import type { Written } from './law/posts.ts';
 
 /** Anything Reddit keeps by an id and shows by a name: a removal reason, a flair, a widget. */
@@ -25,7 +26,10 @@ export interface Item {
   readonly isPost: boolean;
   /** Gone: removed, or deleted by its author. */
   readonly gone: boolean;
-  readonly text: string;
+  /** A post's title, or the title of the post a comment is in. */
+  readonly title: string;
+  /** Its address on Reddit. */
+  readonly url: string;
 }
 
 export interface WikiRead {
@@ -42,12 +46,22 @@ export type WidgetSpec =
       readonly buttons: readonly { readonly text: string; readonly url: string }[];
       readonly color: string;
     }
-  | { readonly type: 'post-flair'; readonly name: string; readonly order: readonly string[] };
+  | { readonly type: 'post-flair'; readonly name: string; readonly order: readonly string[] }
+  | { readonly type: 'textarea'; readonly name: string; readonly text: string };
+
+/** A post as the app writes it: Markdown, or blocks of rich text opening on a picture where Reddit takes one. */
+export type Composed =
+  | Written
+  | {
+      readonly title: string;
+      readonly blocks: readonly Block[];
+      readonly picture: { readonly url: string; readonly caption: string };
+    };
 
 export interface PostOptions {
   readonly flairId: string | undefined;
   /** The pinned slot it takes, if any; Reddit keeps four. */
-  readonly pin?: 1 | 2 | 3;
+  readonly pin?: 1 | 2 | 3 | 4;
   readonly lock?: boolean;
 }
 
@@ -61,6 +75,7 @@ export interface Reddit {
   addFlair(kind: 'post' | 'user', spec: FlairSpec): Promise<string>;
   widgets(): Promise<Named[]>;
   addWidget(spec: WidgetSpec): Promise<string>;
+  updateTextWidget(id: string, name: string, text: string): Promise<void>;
   orderWidgets(ids: readonly string[]): Promise<void>;
   wikiPage(page: string): Promise<WikiRead | undefined>;
   /** Writes a page; a page just made gets the settings `listed` asks for, editable by moderators alone. */
@@ -69,12 +84,13 @@ export interface Reddit {
   setUserFlair(username: string, flairId: string): Promise<void>;
   item(id: string): Promise<Item | undefined>;
   /** Posts as the app, distinguished as the moderators'. */
-  post(written: Written, options: PostOptions): Promise<string>;
-  editPost(id: string, text: string): Promise<void>;
+  post(composed: Composed, options: PostOptions): Promise<string>;
+  editPost(id: string, composed: Composed): Promise<void>;
   unpin(id: string): Promise<void>;
   setPostFlair(postId: string, flairId: string): Promise<void>;
   /** Replies as the app, distinguished; a reply to a post may be stickied, and locked so it stays the last word. */
-  reply(itemId: string, text: string, sticky: boolean): Promise<void>;
+  reply(itemId: string, text: string, sticky: boolean): Promise<string>;
+  editComment(id: string, text: string): Promise<void>;
   remove(itemId: string): Promise<void>;
   note(username: string, itemId: string, text: string): Promise<void>;
   ban(username: string, days: number, reason: string, message: string): Promise<void>;

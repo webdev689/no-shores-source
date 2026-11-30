@@ -1,11 +1,29 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
   "name": "noshores-bot",
-  "server": { "dir": "dist/server", "entry": "index.cjs" },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
   "permissions": {
-    "http": { "enable": false },
+    "http": {
+      "enable": false
+    },
     "redis": true,
-    "reddit": { "enable": true, "scope": "moderator" }
+    "reddit": {
+      "enable": true,
+      "scope": "moderator"
+    },
+    "media": true
+  },
+  "settings": {
+    "subreddit": {
+      "crewCall": {
+        "type": "boolean",
+        "label": "Post the weekly Crew Call each Monday, pinned fourth",
+        "defaultValue": false
+      }
+    }
   },
   "menu": {
     "items": [
@@ -39,7 +57,7 @@
       },
       {
         "label": "No Shores: mark its state",
-        "description": "Known Issue, Fixed, Planned or Declined",
+        "description": "Known Issue or Fixed for a bug; Planned, Added or Declined for an idea",
         "location": "post",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/state"
@@ -53,6 +71,19 @@
     "patchNotesForm": "/internal/form/patch-notes",
     "announcementForm": "/internal/form/announcement"
   },
-  "triggers": { "onAppInstall": "/internal/triggers/install" },
-  "scripts": { "build": "vite build --config vite.config.ts" }
+  "triggers": {
+    "onAppInstall": "/internal/triggers/install",
+    "onCommentCreate": "/internal/triggers/comment-create"
+  },
+  "scheduler": {
+    "tasks": {
+      "crew-call": {
+        "endpoint": "/internal/cron/crew-call",
+        "cron": "0 17 * * 1"
+      }
+    }
+  },
+  "scripts": {
+    "build": "vite build --config vite.config.ts"
+  }
 }

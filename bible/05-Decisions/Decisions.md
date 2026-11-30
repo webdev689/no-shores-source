@@ -479,6 +479,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
 - [[The Subreddit Is Claude's to Build, as Detailed as the Discord Bot]]
 - [[The Reddit App Updates on Each Merge]]
+- [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
 
 ## Claude's calls
 

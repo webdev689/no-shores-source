@@ -1,12 +1,12 @@
-// The app's server on Reddit: each menu item, form and trigger `devvit.json` names is a POST to one route here, and
-// each answers with what the moderator sees next, a form, a toast or a page to open.
+// The app's server on Reddit: each menu item, form, trigger and scheduled task `devvit.json` names is a POST to one
+// route here, and each answers with what the moderator sees next, a form, a toast or a page to open.
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import type { JsonObject, MenuItemRequest, UiResponse } from '@devvit/web/shared';
-import { context, createServer, getServerPort } from '@devvit/web/server';
+import type { JsonObject, MenuItemRequest, OnCommentCreateRequest, UiResponse } from '@devvit/web/shared';
+import { context, createServer, getServerPort, settings } from '@devvit/web/server';
 
-import { markState, postNews, strikeItem, topModerator } from '../actions.ts';
+import { developerReplied, markState, postCrewCall, postNews, strikeItem, topModerator } from '../actions.ts';
 import type { Answer } from '../actions.ts';
 import { CHECKLIST_PAGE, runLayout } from '../layout/build.ts';
 import type { State } from '../law/words.ts';
@@ -74,8 +74,10 @@ const ROUTES: Record<string, Route> = {
     const port = new DevvitReddit();
     const state = picked(body, 'state');
     if (!STATES.includes(state as State)) return { showToast: 'Pick a state.' };
-    const ask = { moderator: context.username, postId: text(body, 'postId') ?? '', state: state as State };
-    return answered(await markState(port, port, { ...ask, note: text(body, 'note') }));
+    const ask = { moderator: context.username, subreddit: context.subredditName, postId: text(body, 'postId') ?? '' };
+    return answered(
+      await markState(port, port, { ...ask, state: state as State, note: text(body, 'note'), now: Date.now() }),
+    );
   },
   '/internal/menu/patch-notes': async () => ({ showForm: { name: 'patchNotesForm', form: patchNotesForm } }),
   '/internal/form/patch-notes': (body) => news('patchNotes', body),
@@ -87,6 +89,28 @@ const ROUTES: Record<string, Route> = {
       'To set the subreddit up, open its moderator menu, the three dots beside its name, and pick **No Shores: set ' +
         'up the subreddit**. It shows everything it will make before it makes anything.',
     );
+    return {};
+  },
+  '/internal/triggers/comment-create': async (body) => {
+    const { comment, author, post } = body as unknown as OnCommentCreateRequest;
+    if (!comment || !author || !post) return {};
+    const port = new DevvitReddit();
+    await developerReplied(port, port, {
+      subreddit: context.subredditName,
+      commentId: comment.id,
+      author: author.name,
+      flairId: author.flair?.templateId ?? '',
+      postId: post.id,
+      postTitle: post.title,
+      url: `https://www.reddit.com${comment.permalink}`,
+      now: Date.now(),
+    });
+    return {};
+  },
+  '/internal/cron/crew-call': async () => {
+    if ((await settings.get<boolean>('crewCall')) !== true) return {};
+    const port = new DevvitReddit();
+    await postCrewCall(port, port, Date.now());
     return {};
   },
 };
@@ -102,7 +126,7 @@ async function news(kind: 'patchNotes' | 'announcement', body: JsonObject): Prom
     known: text(body, 'known'),
     text: text(body, 'text'),
   };
-  const ask = { moderator: context.username, subreddit: context.subredditName, kind, form };
+  const ask = { moderator: context.username, subreddit: context.subredditName, kind, form, now: Date.now() };
   return answered(await postNews(port, port, ask));
 }
 

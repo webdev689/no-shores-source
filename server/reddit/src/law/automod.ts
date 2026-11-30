@@ -113,6 +113,36 @@ const RULES: readonly (readonly [string, Rule])[] = [
       ['comment_stickied', 'true'],
     ],
   ],
+  [
+    'An idea is told how ideas are weighed.',
+    [
+      ['type', 'submission'],
+      ['flair_text', 'Suggestion'],
+      [
+        'comment',
+        block(
+          'Thanks for the idea. Members upvote the ideas they want, and the moderators mark each Planned, Added once ' +
+            'it is in the game, or Declined. One idea a post keeps the votes clear.',
+        ),
+      ],
+      ['comment_stickied', 'true'],
+    ],
+  ],
+  [
+    'A crew call is told what helps others answer it.',
+    [
+      ['type', 'submission'],
+      ['flair_text', 'Looking for Crew'],
+      [
+        'comment',
+        block(
+          'Good luck finding a crew. If the post does not say them yet, add your region or time zone, when you ' +
+            'usually play, and what you would like to do together.',
+        ),
+      ],
+      ['comment_stickied', 'true'],
+    ],
+  ],
 ];
 
 /** Values AutoModerator reads as numbers or yes and no, written bare. */
