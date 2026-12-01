@@ -433,7 +433,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   `hollow:<seed>` from the rock-backed sides of a room off the main way (any room but the way in's and the end where
   none is off it), never the exit door, the return portal, a stone's side or a side with a torch, so it is the same
   every run and the layout is the pinned one. Nothing marks it: it is an Enforcer the room keeps still, with health past
-  any tick's blows and made whole each tick, dropping nothing, under the name `Worm-Bored Wall`, standing a body's width
+  any tick's blows and made whole each tick, dropping nothing, held by no lock and its blows counting for neither the
+  fight's heat nor an Art's charge, under the name `Worm-Bored Wall`, standing a body's width
   off the face and turned into the room. Struck by a swing, it booms a low knock on the page. One player's swings
   landing on it in a row with twin daggers, from level 22, count as rows of swings are counted (`PerkCounts::in_row`): a
   swing landing elsewhere or with another weapon breaks the row, one parried or dodged ends it, a sweep striking it
@@ -445,7 +446,8 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
 - **The Worm's Throat** (`saltfang.rs`). A run of its own behind the wall, `node-saltworm-warrens--worms-throat--run-
   <instance>` by its Warrens run's own instance, opened at Elite alone from `{ "dungeon": { "throat": <place> } }`.
   Its host lets a character in only once that Warrens run's room says its wall has given way and the character's
-  account is of its company, one the run has kept (`hollow.ts` asks `Room::hollow_lets` over the rooms' word the
+  account is of its company, one the run has kept, each account once, so a Throat lost is not tried again through that
+  wall (`hollow.ts` asks `Room::hollow_lets` over the rooms' word the
   Breach uses, of that room only while it is open), and lets an account it let in once in again for the Throat's life,
   as its Warrens room may close once its company is all inside; it refuses any other with "The wall stands whole:
   there is no way through it.". It is come into from that run alone, out again the way that run is left; a company
