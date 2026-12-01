@@ -1,9 +1,9 @@
-"""The Old Saltworm, the great worm in the den at the foot of the Saltworm Warrens' Worm's Throat: no man, a worm as long
-as a ship, of which the fight sees the forepart risen out of the salt, its hide grey-brown and ringed, crusted white
-with salt, a churned mound of salt round where it breaks out of the floor; its head a blunt round maw ringed with bone
-teeth turned inward, one fang longer than the rest (Saltfang, which is cut from it). Built on the forge's body only for
-its rig: the man's body is never drawn (BODY), and each ring of the worm hangs on the trunk's joints from the hips up,
-so the trunk's turns bend the worm. Its layers are its own (`saltworm_coils`, `saltworm_jaw`), not the Lattice's.
+"""The Old Saltworm, the great worm in the den at the foot of the Saltworm Warrens' Worm's Throat: no man, a worm as
+long as a ship, of which the fight sees the forepart risen out of the salt, its hide grey-brown and ringed, crusted
+white with salt, a churned mound of salt round where it breaks out of the floor; its head a blunt round maw ringed with
+bone teeth turned inward, one fang longer than the rest (Saltfang, which is cut from it). Built on the forge's body only
+for its rig: the man's body is never drawn (BODY), and each ring of the worm hangs on the trunk's joints from the hips
+up, so the trunk's turns bend the worm. Its layers are its own (`saltworm_coils`, `saltworm_jaw`), not the Lattice's.
 Drawn by render.py; its moves are saltworm_moves.py's."""
 import numpy as np
 
