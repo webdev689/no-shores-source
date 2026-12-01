@@ -6,7 +6,9 @@ import { stripOf } from './hints.ts';
 import type { Hud } from './hud.ts';
 import type { Sea } from './sea.ts';
 import type { SeaFrame } from './seaFrame.ts';
-import { hideSeaHud, seaPlace, type SeaHudState, seaShipMarks, showSeaHud } from './seaHud.ts';
+import { hideSeaHud, openSeaOf, seaPlace, type SeaHudState, seaShipMarks, showSeaHud } from './seaHud.ts';
+import type { WaterNamed } from './seaHostiles.ts';
+import type { Point2 } from '../overworld/ground.ts';
 
 /** The roads as a sea display with no quest walked reads them. */
 const ROADS = {
@@ -377,4 +379,21 @@ test("in the Harbourmaster's hulk's fight the tracker keeps the quest; in any ot
     seaFightQuest('Sea fight', { left: 1, men: 0, load: 'round' }),
     'a Tithe ship met meanwhile shows its own task',
   );
+});
+
+test('the open sea is asked of the water where the ship lies now, though home waters end inside the square it was found in', () => {
+  // Home waters end 7.5 km north of the line y = 0: one kilometre's square holds both sides of their edge.
+  const waterAt = (point: Point2): WaterNamed => ({
+    island: 'continent-1',
+    name: 'The Lantern Sea',
+    holder: point[1] > -7_500 ? 'home' : 'grey-tithe',
+    levels: [1, 4],
+  });
+  const sea = { waterAt, passage: { locked: { at: () => false } } } as unknown as Sea;
+  assert.deepEqual(openSeaOf(sea, [500, -7_400]), [500, -8_400], 'in home waters: the open sea ahead');
+  assert.equal(openSeaOf(sea, [500, -7_600]), null, 'sailed out in the same square: nothing to point at');
+  assert.deepEqual(openSeaOf(sea, [500, -7_400]), [500, -8_400], 'back in: the way out again');
+  const fresh = { waterAt, passage: { locked: { at: () => false } } } as unknown as Sea;
+  assert.equal(openSeaOf(fresh, [500, -7_600]), null);
+  assert.ok(openSeaOf(fresh, [500, -7_450]), 'found out first, then in home waters in the same square');
 });

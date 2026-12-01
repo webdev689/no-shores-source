@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SeenHostile } from '../network/messages.ts';
+import type { Point2 } from '../overworld/ground.ts';
 import { eyeFor, poseOf, TILT } from '../overworld/overworldCamera.ts';
 import type { Mark } from '../overworld/overworldMarks.ts';
 import { emblemSvg, markPicture } from '../plus/emblems.ts';
@@ -17,6 +18,7 @@ import {
   sightedHostiles,
   sightOf,
   type WaterNamed,
+  openSeaNear,
   waterWords,
 } from './seaHostiles.ts';
 import { seaMarks } from './seaMarks.ts';
@@ -163,4 +165,37 @@ test('a click meets a hostile ship before the sea behind it, but never before a 
     { kind: 'land', point: along(100) },
     'a headland in front',
   );
+});
+
+test('the nearest open sea from home waters is the first ring out past them, in no locked sea, and none from outside', () => {
+  // Home waters reach 7.5 km north of the ship and 20.5 km every other way.
+  const waters = (point: Point2): WaterNamed => {
+    const [east, south] = [point[0] - ship[0], point[1] - ship[1]];
+    return water('The Lantern Sea', south < -7_500 || Math.hypot(east, south) > 20_500 ? 'grey-tithe' : 'home', [1, 4]);
+  };
+  assert.deepEqual(
+    openSeaNear(ship, waters, () => false),
+    [ship[0], ship[1] - 8_000],
+  );
+  const north = (point: Point2) => point[1] - ship[1] < -7_500;
+  const found = openSeaNear(ship, waters, north);
+  assert.ok(found && !north(found) && Math.round(Math.hypot(found[0] - ship[0], found[1] - ship[1])) === 21_000);
+  assert.equal(
+    openSeaNear([ship[0], ship[1] - 9_000], waters, () => false),
+    null,
+    'out of home waters already',
+  );
+  assert.equal(
+    openSeaNear(
+      ship,
+      () => water('The Lantern Sea', 'home', [1, 4]),
+      () => false,
+    ),
+    null,
+    'none in reach',
+  );
+  // Open sea as near east as west: the search turns clockwise from north, so east is met first.
+  const sides = (point: Point2) =>
+    water('The Lantern Sea', Math.abs(point[0] - ship[0]) > 7_500 ? 'grey-tithe' : 'home', [1, 4]);
+  assert.ok((openSeaNear(ship, sides, () => false)?.[0] ?? 0) > ship[0], 'east before west');
 });

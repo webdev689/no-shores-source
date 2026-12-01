@@ -36,7 +36,7 @@ in [[Quests]].
 | Lines in a row | A task's closing lines and the next task's opening ones are heard as one, so they keep the rule of two lines a speaker in a row across the join ([[Dialogue]]) |
 | Speaking from afar | Each house speaks to its own across the island: the Stormcallers on the wind, the Lamplighters by their lamps, the Veiled in a whisper. So a keeper's lines are heard in the field |
 | Foes for the road | A task that asks for foes at a place stands them there for the player as they come near, the island's Tithe or pirates at its levels; others nearby may fight them too |
-| The sea and the islands | The sea's tasks ask for a ship beaten, or boarded, in hostile water (the Cairn Straits is the nearest); the island's for an isle or a cove landed on and searched |
+| The sea and the islands | The sea's tasks ask for a ship beaten, or boarded, in hostile water (the Cairn Straits is the nearest; replaced in part: the open Lantern Sea, north of Overlook, [[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]]); the island's for an isle or a cove landed on and searched |
 | The instances | Each road ends in a different one: the Stormcallers' at the Maw of the Shallows against High Assessor Corvane, the Lamplighters' in the Pearl Tomb, the Veiled's in Kraken's Grotto |
 
 ## The Stormcallers: The Stolen Storm
