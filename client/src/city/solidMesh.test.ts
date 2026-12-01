@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { cross, dot, emptyMesh, type MeshData, minus } from './mesh.ts';
 import type { Solid, SolidShape } from './plan.ts';
 import { rockMesh } from '../rules/rockMesh.ts';
-import { meshSolid, SOLID_TEXELS_PER_METRE, solidTurn, stretchedNormal } from './solidMesh.ts';
+import { meshSolid, SOLID_TEXELS_PER_METRE, solidTurn } from './solidMesh.ts';
+import { stretchedNormal } from './solidModule.ts';
 import type { Grain } from './walkGrain.ts';
 
 const SURFACE = { layer: 7, width: 64, height: 128 };
