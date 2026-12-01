@@ -12,4 +12,4 @@ take turns", "Two-handed", or "Strikes at once" for a gun. The owner wrote:
 
 ## What it settles
 
-- **No weapon's page shows that box**: its stats stand alone ([[Interface]], "The menu").
+- **No weapon's page shows that box**: its stats stand alone ([[Menu]]).

@@ -36,7 +36,7 @@ Asked which to build, the owner chose from Claude's options:
 - Tab binds as any key does, and the two side buttons bind any control ([[Interface]], "Binding a control").
 - Each row of the sheet of every control, and of Settings' Controls, reads its words first, its keys beside them
   ([[Interface]], "The sheet of every control").
-- Settings' Audio has a master volume over every sound, and Graphics an interface size ([[Interface]], "Settings").
+- Settings' Audio has a master volume over every sound, and Graphics an interface size ([[Menu]], "Settings").
 - The held map's legend hides and shows again ([[Held Map]], "The legend").
 - The pointer on a landing tile's icon says what it means ([[Interface]], the island's tiles).
 - A window shut where the mouse looks round gives the mouse back at once ([[Game]]), and the sea map lays its names

@@ -99,7 +99,7 @@ one that did nothing says why on the console, which the driver prints.
   time drives (a breath, a light's breathing, water's ripples); the room's own clock is not moved.
 - `__qaRank({ level, toNext, fruitGrowing, prologueDone, ship: { level, toNext } }, seconds)` stands in for the gear
   the rank-ups and the XP bar read, each call a message of its own, and stands their clock at `seconds`, as headless
-  frames are too slow for a notice's own ([[Interface]], "Rank-ups and the XP bar"); `null` gives the room's back.
+  frames are too slow for a notice's own ([[Rank-Ups]]); `null` gives the room's back.
 - `__qaGame` is the game's state (`flow`, `sea`, `helmMap`) for an `eval` to read and drive.
 - `&minute=<Unix minute>` stands the clock of a node's room played alone, and the page's, at that minute. The world's
   day lasts a wall hour, so the hour of minute `m` is `((m - 29891520) mod 60) × 0.4`; hold a clear one for a

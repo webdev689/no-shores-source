@@ -94,7 +94,7 @@ copied from `cabin_props.py`. Leaving it stands the player on her deck at her co
 (the deck's `cabin` spot, `deck_door.rs`).
 
 Each ship's deck entry names where a player stands to open her cabin's doors (`cabin`, in the deck's walk frame), the
-doorstep a boarded deck's captain climbs up at too ([[Naval Combat]], "Its goals"): the
+doorstep a boarded deck's captain climbs up at too ([[Sinking and Boarding]], "Its goals"): the
 export measures it from her `Cabin.Entrance` and `deck.py` keeps it; the Sloop, whose model has no companionway,
 keeps the spot set for her on her main deck before her hatch. Walking her deck at rest (no voyage under way: docked,
 anchored or stopped), within 1.2 m of it, E (or the offer over the strip, "Enter cabin") opens her cabin, a room of its
