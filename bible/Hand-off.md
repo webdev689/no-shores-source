@@ -16,6 +16,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 - #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
+- #334 The Arts' fragments are called cores wherever a player reads them
 
 ## Built
 
@@ -111,6 +112,10 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **The Destiny-heavy screens**: pick a layout for each in the sweep
+  (https://claude.ai/artifact/TRK8HwanKpWZteiGhrJeVL): the keeper frame, the section labels, the diamond, the emblem
+  bar, then the Character page, character select, the Playlist, the Compendium, quest notices and the item page.
+  Each pick replaces the Destiny decision its card names; nothing is built until the owner picks.
 - **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
   caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
   ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
