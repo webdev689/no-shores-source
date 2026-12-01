@@ -7,6 +7,7 @@
 
 pub mod anima;
 pub mod arms;
+pub mod draw;
 pub mod drink;
 pub mod fighter;
 pub mod floats;

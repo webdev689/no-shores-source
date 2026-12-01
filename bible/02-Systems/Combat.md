@@ -268,6 +268,8 @@ gives every one through one door, `Room::give`, for the status's own time unless
 | Charge | Cuts what its fighter was doing, as a stagger of its own cause, and holds it still: no action, no step. It counts as staggered, so it takes a quarter more. Given while its fighter is staggered by another cause, down, overreached or reloading, it waits, still, for that to end, then holds for its whole time. None begins while one holds, or for 3 s after it has held | By rank: Minor 2 s, Major 1.5, Elite 1, Miniboss 0.6, Boss 0.4; a player's as a Minor's |
 | Haste | Its fighter moves 1.3 times as fast on the ground | 6 s |
 | Linked | Heals 8 health at each second of the room's clock, and its fighter deals 1.3 times | 3 s |
+| Tempest | Holds its fighter aloft in its Anima: it glides at three quarters of its pace and its hands cast, so it neither jumps, crouches, dodges, swings, guards, shoots nor drinks, and a guard, a parry or a draw in hand ends as it takes hold ([[Arts]]) | The Anima's time |
+| Lashes | Holds the Shadow Lashes in its fighter's hands: each swing is a crack, the hands taking turns, its blow 9 ticks in and the next able 24 ticks in, at full pace, judged as the spell, which no guard stops; it neither guards nor shoots, and a guard, a parry or a draw in hand ends as it takes hold ([[Arts]]) | The Anima's time |
 | Veiled | Foes do not notice it, take it as a target or aim at it, and a foe fighting it lets it go; a wind-up already under way still lands. Its swing landing within 60 degrees of a fighter's back is a crit. Its own blow or shot ends it, and so does casting any spell but Vanish: the veil holds through the tick that blow lands or that spell is cast, and is gone the next | 4 s |
 
 - **Weighing a blow.** The room weighs a blow's damage as it settles it, whatever struck it: a crit's 1.5, its
@@ -278,8 +280,9 @@ gives every one through one door, `Room::give`, for the status's own time unless
   counter, a telegraphed or iron blow, a shot, a spell, or an Atheric's leap, burst, bite or shot struck again
   ([[Gear]], "Atherics"); a leap's, a burst's and a shot struck again's say too which fighter they came from.
 - **Haste in the movement rules.** The movement rules step a body at a share of its pace on the ground; a Hasted
-  fighter's share is 1.3, everyone else's 1, so a browser predicting its player moves them as the room does. A Hasted
-  player's figure is lit round its edge in Volt, and leaves no trail ([[Arts]], "Statuses";
+  fighter's share is 1.3, one aloft in a Tempest 0.75 (both, their product), everyone else's 1, so a browser
+  predicting its player moves them as the room does. A Hasted player's figure is lit round its edge in Volt, and
+  leaves no trail ([[Arts]], "Statuses";
   [[Volt's Boost Lights the Character, House Pieces Drop in Dungeons, and a Lip Hangs as Caught]]).
 - **A foe walking home** sheds its Expose and its Charge, with the Charge's stagger and the immunity after one, as it
   turns home, so its next fight is fresh ([[Foes]], "The leash").
@@ -293,7 +296,7 @@ gives every one through one door, `Room::give`, for the status's own time unless
 - **On the wire.** A player's statuses travel in their fighter's numbers, after its action's: their browser predicts
   its own from them, and another browser reads a player's veil there. A foe's Expose, its Charge and the immunity after
   it cross with the foe ([[Server]]). Foes' plates and the player's vitals show them ([[Interface]]), and the
-  [[Test Ground]] gives each one to try.
+  [[Test Ground]] gives each one to try but Tempest and Lashes, which come only with their Anima.
 
 ## Healing charges
 
@@ -303,7 +306,8 @@ A foe never drinks.
 - **The drink.** A press begins it only at rest, standing on the ground and on foot, out of a loadout swap, with a
   charge held and health short of its most; it is kept 8 ticks as any press, so one made in a swing's or a dodge's
   last 8 ticks begins as it ends. It lasts a second (60 ticks), in which the player walks, never running, jumping or
-  crouching (Haste still quickens the walk), facing the look, the weapon put away, and casts no Art ([[Arts]]). As it
+  crouching (Haste still quickens the walk), facing the look, the weapon put away, and casts no Art ([[Arts]]); none
+  begins aloft in a Tempest, whose hands cast. As it
   ends it spends its charge and gives back 40% of the player's most health, never past the most (half that under a
   run's Exposure, as every heal on a player, carried in the trim the page predicts by: [[Activities]]), and the room
   tells the heal. A blow that lands cuts it short with its charge kept, as it flinches the drinker; a stagger, a fall
