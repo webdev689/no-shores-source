@@ -264,7 +264,8 @@ function spellTile(context: MenuContext, art: Art, spell: Spell, look: ArtLook):
           float: { to: 'parent', clipped: true, x: -2, y: -2 },
           outline: { width: 2, colour: `rgba(${look.tone.rgb},${0.25 + 0.35 * swelling})` },
         },
-        {
+        // A phone casts by its drawn buttons, so no key stands under the tile there (`hudKeys`).
+        key !== '' && {
           ...keycap(key, look.text),
           ...(face ? { children: [face] } : {}),
           float: { to: 'parent', anchor: [0.5, 0], at: [0.5, 1], y: look.wide ? -14 : -11 },

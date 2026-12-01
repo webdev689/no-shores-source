@@ -39,30 +39,45 @@ export interface LaidToast {
   readonly box: Box;
   readonly lines: readonly { readonly words: string; readonly x: number; readonly y: number }[];
   readonly come: number;
+  /** Its words' size: 22 px, a phone's 11 held upright. */
+  readonly size: number;
 }
 
 /** Lays `toasts` in a view `width` by `height` CSS pixels at `clock`: a column centred, its foot `FOOT` above the
- *  view's. Still when motion is reduced. */
+ *  view's; or as `place` says (a phone's, `toastsOf`): its foot or its top, its middle across, and its widest. Still
+ *  when motion is reduced. */
 export function layToasts(
   face: Face,
   toasts: readonly Toast[],
   view: { readonly width: number; readonly height: number },
   clock: number,
   still: boolean,
+  place: {
+    readonly foot?: number;
+    readonly top?: number;
+    readonly middle: number;
+    readonly most: number;
+    readonly size?: number;
+    readonly floor?: number;
+  } | null = null,
 ): LaidToast[] {
-  const most = view.width - 56;
+  const most = place?.most ?? view.width - 56;
+  const size = place?.size ?? SIZE;
   const inset = 2 * (PAD.across + BORDER);
-  const tall = lineHeight(SIZE);
+  const tall = lineHeight(size);
   const shaped = toasts.map((toast) => {
-    const lines = wrapped(face, toast.text, SIZE, Math.max(1, most - inset));
-    const widths = lines.map((line) => widthOf(face, line, SIZE));
+    const lines = wrapped(face, toast.text, size, Math.max(1, most - inset));
+    const widths = lines.map((line) => widthOf(face, line, size));
     // A toast that wraps takes the column's whole width, as a browser's does.
     const width = lines.length > 1 ? most : Math.min(most, Math.max(...widths) + inset);
     return { toast, lines, widths, width, height: lines.length * tall + 2 * (PAD.down + BORDER) };
   });
-  let top = view.height - FOOT - shaped.reduce((sum, each) => sum + each.height, 0) - GAP * (shaped.length - 1);
+  const column = shaped.reduce((sum, each) => sum + each.height, 0) + GAP * (shaped.length - 1);
+  let top = place?.top ?? view.height - (place?.foot ?? FOOT) - column;
+  // A column too tall for its room rises from its floor rather than run past it.
+  if (place?.floor !== undefined) top = Math.min(top, place.floor - column);
   return shaped.map(({ toast, lines, widths, width, height }) => {
-    const x = Math.round((view.width - width) / 2);
+    const x = Math.round((place?.middle ?? view.width / 2) - width / 2);
     const share = still ? 1 : Math.min(1, Math.max(0, (clock - toast.since) / RISE_S));
     const come = cubicBezier(0.16, 1, 0.3, 1, share);
     const box = { x, y: top, width, height };
@@ -72,20 +87,20 @@ export function layToasts(
       y: top + BORDER + PAD.down + index * tall,
     }));
     top += height + GAP;
-    return { box, lines: laid, come };
+    return { box, lines: laid, come, size };
   });
 }
 
 /** Draws `laid` with `ui` at `scale` device pixels a CSS pixel: each a chip, fading and rising in as it comes. */
 export function drawToasts(ui: UiRenderer, laid: readonly LaidToast[], scale: number): void {
-  for (const { box, lines, come } of laid) {
+  for (const { box, lines, come, size } of laid) {
     const risen = Math.round((1 - come) * RISE);
     const placed = (left: number, top: number) => ({ x: left * scale, y: (top + risen) * scale });
     const device = { ...placed(box.x, box.y), width: box.width * scale, height: box.height * scale };
     const tiles = ui.tileTexels.bind(ui);
     paint(ui.quads, tiles, 'chip', { box: device, scale, fade: come });
     for (const line of lines) {
-      const where = { ...placed(line.x, line.y), size: SIZE, scale };
+      const where = { ...placed(line.x, line.y), size, scale };
       ui.text(line.words, where, { colour: TONES.ink, shadow: { colour: TONES.outline, step: 1 }, fade: come });
     }
   }

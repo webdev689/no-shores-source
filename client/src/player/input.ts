@@ -129,6 +129,7 @@ export class Input {
   private letGo = new Set<string>();
   private readonly padHeard = new Set<(pressed: ReadonlySet<Action>, buttons: ReadonlySet<string>) => void>();
   private readonly shutHeard = new Set<() => void>();
+  private readonly buttonsHeard = new Set<(pressed: ReadonlySet<Action>) => void>();
   /** Where the player is, whose binds say which of the pad's buttons wait to be told a tap from a hold. */
   context: Context = 'foot';
   /** The pad's part of the last frame alone, for what hears the keys as they come and the pad each frame. */
@@ -264,6 +265,12 @@ export class Input {
     this.padHeard.add(listener);
   }
 
+  /** Hears the controls a phone's drawn buttons pressed each frame (`buttonsHeld` newly held), as `onPad` hears the
+   *  pad's: what the keys do outside the body's own moves (the menu, the map, the chat) is done for them too. */
+  onButtons(listener: (pressed: ReadonlySet<Action>) => void): void {
+    this.buttonsHeard.add(listener);
+  }
+
   /** The pad's buttons down now, for a control being bound. */
   get padButtons(): ReadonlySet<string> {
     return this.pad.buttonsDown;
@@ -301,7 +308,8 @@ export class Input {
       PHONE.on && this.windowUp === null ? touchActs(this.touchNow, this.context, ranged, this.usableAt) : NO_ACTS;
     const buttons = PHONE.on && this.windowUp === null ? this.buttonsHeld : [];
     const touchHeld = new Set([...acts.held, ...acts.taps, ...buttons]);
-    const touchPressed = new Set([...acts.taps, ...[...acts.held].filter((id) => !this.touchHeld.has(id))]);
+    const buttonsPressed = new Set([...buttons].filter((id) => !this.touchHeld.has(id)));
+    const touchPressed = new Set([...acts.taps, ...[...acts.held, ...buttons].filter((id) => !this.touchHeld.has(id))]);
     const touchReleased = new Set([...this.touchHeld].filter((id) => !touchHeld.has(id)));
     this.touchHeld = touchHeld;
     const touchAmount = (action: Action) => acts.amounts.get(action) ?? Number(touchHeld.has(action));
@@ -335,6 +343,7 @@ export class Input {
     this.wheel = 0;
     const pressed = new Set(BIND_IDS.filter((id) => binds[id].pad.some((name) => read.pressed.has(name))));
     if (read.pressed.size > 0) for (const listener of this.padHeard) listener(pressed, read.pressed);
+    if (buttonsPressed.size > 0) for (const listener of this.buttonsHeard) listener(buttonsPressed);
     return snapshot;
   }
 }

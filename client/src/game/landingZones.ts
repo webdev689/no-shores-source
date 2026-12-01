@@ -3,6 +3,7 @@
 // click on one, or Enter on the one lit, lands there (the decisions "The Saltgrass Downs Plays as Destiny 2's EDZ,
 // Its Three Landing Zones Spread Across It" and "The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a
 // Road").
+import { PHONE } from '../player/phone.ts';
 import {
   onParchment,
   paintZoneMap,
@@ -16,7 +17,7 @@ import type { LandSheet } from '../heldmap/landSheet.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
-import { boundWord, noKey } from './controls.ts';
+import { noKey, withKey } from './controls.ts';
 import { DIM } from './hudPieces.ts';
 import { hudPress, said } from './hudParts.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -128,8 +129,8 @@ export function landingsNode(ui: Interface, node: NodeInfo, art: ZoneArt, lit: n
         alignY: 'center',
         children: [
           { width: 'grow' },
-          hudPress(ui, 'landings-land', `Land  ${boundWord('confirm')}`, () => acts.land(lit)),
-          hudPress(ui, 'landings-back', `Back  ${noKey()}`, acts.close),
+          hudPress(ui, 'landings-land', withKey('Land', 'confirm'), () => acts.land(lit)),
+          hudPress(ui, 'landings-back', PHONE.on ? 'Back' : `Back  ${noKey()}`, acts.close),
         ],
       },
     ],

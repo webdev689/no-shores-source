@@ -220,4 +220,10 @@ export function listenForControls(game: Controlled): void {
       if (hud.controls.open) document.exitPointerLock();
     }
   });
+  // A phone's drawn buttons do as the keys do (`phoneControls.ts`): the menu, the map, the chat, a trip tried again.
+  input.onButtons((pressed) => {
+    if (playing.flow.mode === 'story') return;
+    act((id) => pressed.has(id), false);
+    if (pressed.has('character') && !playing.sea?.travelling) openGearWindow({ view: 'character', toggle: true });
+  });
 }

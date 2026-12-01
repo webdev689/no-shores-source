@@ -126,7 +126,7 @@ export class Foot {
   readonly outpost: OutpostHere | null;
   readonly folk: Placed[];
   private readonly prompt: UsePrompt;
-  private using: Use | null = null;
+  using: Use | null = null;
   /** The player's own figure as last drawn; null while it is not. */
   ownFigure: CardAt | null = null;
   /** The zone's public events as the page plays them. */

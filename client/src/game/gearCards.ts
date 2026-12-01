@@ -2,6 +2,7 @@
 // traits and, against the piece it would replace, what changes), a slot's flyout of the nine it carries, the
 // inventory page's currencies and its shelves of cells, and the vault's. The page draws these in the Enhanced Plus kit.
 
+import { PHONE } from '../player/phone.ts';
 import { ASKS, type GearItem, type GearState, NONE } from '../network/gearMessages.ts';
 import {
   CARRIED,
@@ -296,7 +297,7 @@ export function inventoryPageOf(state: GearState): InventoryPage {
     .filter((each) => !each.vaulted)
     .map((each) =>
       vestigeCell(each, vestigeHolds(each), {
-        words: state.atMage ? 'Click to open.' : 'Open at the Mage.',
+        words: state.atMage ? `${PHONE.on ? 'Tap' : 'Click'} to open.` : 'Open at the Mage.',
         press: state.atMage ? { label: 'Open', ask: { kind: ASKS.identify, item: each.id }, role: 'primary' } : null,
       }),
     );

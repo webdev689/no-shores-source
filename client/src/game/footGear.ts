@@ -71,6 +71,8 @@ export interface Use {
   readonly idle?: boolean;
   readonly under?: string | null;
   readonly revive?: number;
+  /** Where the thing used stands on the ground (x, y), where it is known: a phone's tap near it uses it. */
+  readonly at?: readonly [number, number];
 }
 
 /** What E does at a counter of a kind (its offer's view) besides opening it: speaking with its keeper, while a quest
@@ -104,7 +106,11 @@ export function useAt(
   const point = puzzlePoints(gear?.quest).find((each) => !each.lit && reached(each));
   if (point) {
     const named = point.name.replace(/^The /, 'the ');
-    return { words: `Use ${named}`, run: () => ask({ kind: ASKS.usePoint, column: point.index }) };
+    return {
+      words: `Use ${named}`,
+      run: () => ask({ kind: ASKS.usePoint, column: point.index }),
+      at: [point.x, point.y],
+    };
   }
   const lying = gear?.loreHere?.find(
     (each) => Math.hypot(each.at[0] - x, each.at[1] - y) <= LORE_REACH_M && there([each.at[0], each.at[1]]),
@@ -112,7 +118,7 @@ export function useAt(
   if (lying) {
     // Its book named, where this page's lore holds the chapter the room numbers.
     const words = `Read ${chapterAt(lying.chapter)?.book.name ?? 'the lore'}`;
-    return { words, run: () => ask({ kind: ASKS.findLore, item: lying.chapter }) };
+    return { words, run: () => ask({ kind: ASKS.findLore, item: lying.chapter }), at: [lying.at[0], lying.at[1]] };
   }
   const beacon = beaconUse(x, y, gear, ask);
   if (beacon) return beacon;
@@ -124,6 +130,7 @@ export function useAt(
     words: `Hold to gather ${resourceName(node.resource)}`,
     run: () => ask({ kind: ASKS.gather, node: node.index }),
     hold: { kind: 'node', index: node.index, seconds: GATHER_S },
+    at: [node.x, node.y],
   };
 }
 

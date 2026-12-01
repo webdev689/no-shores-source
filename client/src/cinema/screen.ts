@@ -20,7 +20,11 @@ import { loadingNode, logoNode, logoScale } from './logo.ts';
 export const TITLE = 'No Shores';
 
 /** Whether the page is played by touch, so its prompts say tap and hold rather than name keys. */
-export const playedByTouch = (): boolean => globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+export const playedByTouch = (): boolean =>
+  PLAYED.byPhone || (globalThis.matchMedia?.('(pointer: coarse)').matches ?? false);
+
+/** Whether the game plays as on a phone, as the game says each frame: its words then ask for touches too. */
+export const PLAYED = { byPhone: false };
 
 /** How the screen stands over every other layer of the interface, the HUD's and the menu's. */
 export const SCREEN_Z = 30;
@@ -136,7 +140,7 @@ export class Screen {
 
   /** The skip hint's words: a hold on the view by touch, on its key otherwise. */
   private get skipWords(): string {
-    return (this.touched ? 'Hold to skip' : `Hold ${this.skipKey} to skip`).toUpperCase();
+    return (this.touched || PLAYED.byPhone ? 'Hold to skip' : `Hold ${this.skipKey} to skip`).toUpperCase();
   }
 
   /** The room the skip hint takes in the view's bottom right corner, its margin included, in `face`'s units: what a

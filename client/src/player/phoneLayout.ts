@@ -1,0 +1,181 @@
+// Where a phone's HUD stands on its view, CSS pixels: the stick's zone low on the left is kept clear of everything
+// drawn (`inStickZone`); the right thumb's buttons stand in an arc by the bottom right, the Anima's at the corner; the
+// top's buttons in a row at the top right, four to a row held upright; the notices, the quest tracker, and upright the
+// place's name in one column at the right, held upright in the right half under the compass's column; the weapons
+// over the arc upright, beside it sideways; the use prompt over the weapons.
+import { inStickZone } from './touch.ts';
+
+/** The view's edge kept clear, a round button's side (past the least a finger takes, 44), the Anima's, a top
+ *  button's and the gap between two. */
+export const PHONE_EDGE = 12;
+export const ROUND = 54;
+export const ANIMA_ROUND = 76;
+export const TOP_BUTTON = 44;
+export const GAP = 6;
+/** How far the arc's buttons stand from the Anima's middle, and how far its corner stands over the view's foot, past
+ *  the edge, for a phone's own bar at its foot. */
+const ARC_REACH = 92;
+const FOOT_LIFT = 8;
+
+/** A box on the view, CSS pixels from its top left. */
+export interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+const upright = (width: number, height: number): boolean => height >= width;
+
+/** The right thumb's arc on a view `width` by `height`: the Anima's middle at the corner, and the middles of the
+ *  three round buttons round it (the first Tenet's to its left, the second's up and left, the drink's above it); and
+ *  the box they stand in. */
+export function arcOf(width: number, height: number): { anima: Spot; round: readonly [Spot, Spot, Spot]; box: Box } {
+  const anima = { x: width - PHONE_EDGE - ANIMA_ROUND / 2, y: height - PHONE_EDGE - FOOT_LIFT - ANIMA_ROUND / 2 };
+  const toward = (degrees: number): Spot => ({
+    x: Math.round(anima.x + Math.cos((degrees * Math.PI) / 180) * ARC_REACH),
+    y: Math.round(anima.y - Math.sin((degrees * Math.PI) / 180) * ARC_REACH),
+  });
+  const reach = ARC_REACH + ROUND / 2;
+  const box = {
+    x: anima.x - reach,
+    y: anima.y - reach,
+    width: width - (anima.x - reach),
+    height: height - (anima.y - reach),
+  };
+  return { anima, round: [toward(180), toward(135), toward(90)], box };
+}
+
+/** How many of the top's buttons stand in its row held upright, the rest going down under the first; the row's
+ *  width. */
+export const TOP_ROW = 4;
+export const TOP_ROW_WIDTH = TOP_ROW * TOP_BUTTON + (TOP_ROW - 1) * GAP;
+
+/** The top's buttons' boxes, `count` of them, the first at the right: a row at the top right, held upright four to a
+ *  row and the rest down the right edge under the first. */
+export function topButtonsOf(width: number, height: number, count: number): Box[] {
+  const row = upright(width, height) ? TOP_ROW : count;
+  return Array.from({ length: count }, (unused, index) => {
+    const [across, down] = index < row ? [index, 0] : [0, index - row + 1];
+    return {
+      x: width - PHONE_EDGE - (across + 1) * TOP_BUTTON - across * GAP,
+      y: PHONE_EDGE + down * (TOP_BUTTON + GAP),
+      width: TOP_BUTTON,
+      height: TOP_BUTTON,
+    };
+  });
+}
+
+/** The column at the right holding the place's name, the notices and the tracker: its right edge's inset, its top
+ *  and its width. Upright it stands in the right half, so nothing in it reaches the stick's zone however long it
+ *  runs; sideways it stands under the top's buttons and over the arc. */
+export function railOf(
+  width: number,
+  height: number,
+): { readonly right: number; readonly top: number; readonly width: number } {
+  const top = PHONE_EDGE + TOP_BUTTON + GAP;
+  if (upright(width, height)) return { right: PHONE_EDGE, top, width: Math.floor(width / 2 - 2 * PHONE_EDGE) };
+  // Sideways right of the target's plate (340 at most) under the compass.
+  return { right: PHONE_EDGE, top, width: Math.min(264, Math.floor(width / 2 - 170 - 2 * PHONE_EDGE)) };
+}
+
+/** Where the weapons' rows stand, their right edge's inset and their foot's over the view's foot: over the arc
+ *  upright, beside it at the foot sideways. */
+export function weaponsOf(width: number, height: number): { readonly right: number; readonly foot: number } {
+  const arc = arcOf(width, height).box;
+  return upright(width, height)
+    ? { right: PHONE_EDGE, foot: height - arc.y + GAP }
+    : { right: width - arc.x + GAP, foot: PHONE_EDGE };
+}
+
+/** Where the use prompt's foot stands over the view's foot, its middle across and its widest: upright in the right
+ *  half over the weapons, under the right thumb; sideways between the stick's zone and the arc, over the weapons. */
+export function promptOf(
+  width: number,
+  height: number,
+): { readonly foot: number; readonly middle: number; readonly most: number } {
+  const arc = arcOf(width, height).box;
+  if (upright(width, height))
+    return {
+      foot: height - arc.y + GAP + WEAPONS_TALL + GAP,
+      middle: Math.round((width * 3) / 4 - PHONE_EDGE / 2),
+      most: Math.floor(width / 2 - 2 * PHONE_EDGE),
+    };
+  const zone = Math.ceil(width * 0.42);
+  return {
+    foot: PHONE_EDGE + WEAPONS_TALL + GAP,
+    middle: Math.round((zone + arc.x) / 2),
+    most: arc.x - zone - 2 * GAP,
+  };
+}
+
+/** Whether `box` keeps out of the stick's zone on a view `width` by `height`: none of its corners nor its middle in it
+ *  (the zone is a rectangle low on the left, so a box clear at its corners is clear). */
+export function clearOfStick(box: Box, width: number, height: number): boolean {
+  const corners = [
+    [box.x, box.y],
+    [box.x + box.width - 1, box.y],
+    [box.x, box.y + box.height - 1],
+    [box.x + box.width - 1, box.y + box.height - 1],
+  ] as const;
+  return corners.every(([x, y]) => !inStickZone(x, y, width, height));
+}
+
+/** Where the toasts' column stands, a step smaller than a computer's: from `under` (the compass's column's foot) down
+ *  to its floor, upright in the left half, the right being the notices' and the tracker's, sideways between the stick's
+ *  zone and the column at the right; its middle across and its widest. */
+export function toastsOf(
+  width: number,
+  height: number,
+  under: number,
+): {
+  readonly top: number;
+  readonly floor: number;
+  readonly middle: number;
+  readonly most: number;
+  readonly size: number;
+} {
+  // Never down into the stick's zone upright, nor onto the use prompt sideways: a column too tall rises instead.
+  if (upright(width, height)) {
+    const floor = Math.floor(height * 0.42) - GAP;
+    return { top: under + GAP, floor, middle: width / 4 + PHONE_EDGE / 2, most: width / 2 - 2 * PHONE_EDGE, size: 1 };
+  }
+  // Sideways between the stick's zone and the column at the right.
+  const zone = Math.ceil(width * 0.42);
+  const rail = railOf(width, height);
+  const right = Math.min(arcOf(width, height).box.x, width - rail.right - rail.width);
+  const floor = height - promptOf(width, height).foot - PROMPT_TALL - GAP;
+  return { top: under + GAP, floor, middle: Math.round((zone + right) / 2), most: right - zone - 2 * GAP, size: 1 };
+}
+
+/** Where the Acquired feed's foot stands, its right edge's inset and its foot's over the view's: upright over the
+ *  weapons and the use prompt's room, sideways left of the arc over the use prompt. */
+export function feedOf(width: number, height: number): { readonly right: number; readonly foot: number } {
+  const arc = arcOf(width, height).box;
+  if (upright(width, height)) return { right: PHONE_EDGE, foot: promptOf(width, height).foot + PROMPT_TALL + GAP };
+  return { right: width - arc.x + GAP, foot: promptOf(width, height).foot + PROMPT_TALL + GAP };
+}
+
+/** How tall the weapons' two rows stand on a phone, at most, and the use prompt over them held upright, its words on
+ *  two lines, CSS pixels. */
+export const WEAPONS_TALL = 96;
+const PROMPT_TALL = 56;
+
+/** Where a notice of what is obtained stands on a phone, its band's box: upright in the left half just over the
+ *  stick's zone, sideways between the zone and the column at the right, over the weapons. */
+export function bandOf(width: number, height: number, tall: number): Box {
+  // Upright in the left half, the right being the notices' and the tracker's.
+  if (upright(width, height))
+    return { x: 0, y: Math.round(height * 0.42) - tall, width: Math.floor(width / 2 - GAP), height: tall };
+  const zone = Math.ceil(width * 0.42);
+  const arc = arcOf(width, height).box;
+  const foot = height - PHONE_EDGE - WEAPONS_TALL - GAP;
+  // Left of the arc and of the column at the right, whose tracker it would cover.
+  const rail = railOf(width, height);
+  const right = Math.min(arc.x, width - rail.right - rail.width);
+  return { x: zone, y: foot - tall, width: right - GAP - zone, height: tall };
+}

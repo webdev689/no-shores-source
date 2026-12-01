@@ -5,6 +5,8 @@
 // compass's column with the boss bar and the target's plate, at twice their first size, as the rest doubles there.
 import { COMPASS } from '../plus/compass.ts';
 import { CORNER, tipOf, VITAL_SIZES } from '../plus/barFrame.ts';
+import { PHONE } from '../player/phone.ts';
+import { GAP, PHONE_EDGE, TOP_ROW_WIDTH } from '../player/phoneLayout.ts';
 
 /** The least view that takes the larger step, and the least that doubles the first. */
 export const WIDE = { width: 1500, height: 900 } as const;
@@ -35,8 +37,15 @@ export interface HudLayout {
   readonly compassTop: number;
 }
 
+/** The room the compass's column (the compass, the banner, the boss bar, the target's plate) takes its shares of, in a
+ *  view `width` by `height`: the view's width, but on a phone held sideways 60% of it, so the column stands between
+ *  the vitals and the top's buttons. */
+export const columnRoom = (width: number, height: number): number =>
+  PHONE.on && width > height ? Math.round(width * 0.6) : width;
+
 /** The compass's width in a view `width` wide, its column zoomed `zoom` times, in the view's own pixels. */
-export const compassWidth = (width: number, zoom = 1): number => Math.min(COMPASS.width * zoom, COMPASS.share * width);
+export const compassWidth = (width: number, zoom = 1, height = 0): number =>
+  Math.min(COMPASS.width * zoom, COMPASS.share * columnRoom(width, height));
 
 /** How far down the vitals reach, the healing charges and the buffs' row under them, at a step, at their own size. */
 export function vitalsDepth(wide: boolean): number {
@@ -46,11 +55,16 @@ export function vitalsDepth(wide: boolean): number {
 
 /** The layout for a view `width` by `height` CSS pixels. */
 export function hudLayout(width: number, height: number): HudLayout {
+  // A phone held upright stands the vitals left of the top's buttons' row, and the compass's column under them.
+  if (PHONE.on && height >= width) {
+    const length = Math.round(width - TOP_ROW_WIDTH - 3 * PHONE_EDGE - 2 * GAP);
+    return { wide: false, zoom: 1, length, stacked: true, compassTop: vitalsDepth(false) };
+  }
   const zoom = width >= DOUBLE.width && height >= DOUBLE.height ? 2 : 1;
   const wide = zoom === 1 && width >= WIDE.width && height >= WIDE.height;
   const { share, least, most, clear } = VITAL_LENGTH;
   // What stands beside the compass is measured in the view's pixels, the compass at its zoom, then laid at the zoom.
-  const beside = (width - compassWidth(width, zoom)) / 2 - (CORNER.side + clear) * zoom;
+  const beside = (width - compassWidth(width, zoom, height)) / 2 - (CORNER.side + clear) * zoom;
   const wanted = width * share;
   if (beside >= least * zoom) {
     const length = Math.round(Math.min(wanted, beside, most * zoom) / zoom);

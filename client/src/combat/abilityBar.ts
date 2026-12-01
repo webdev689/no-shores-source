@@ -179,15 +179,44 @@ export class AbilityBar {
   /** The bar at its step (`wide`) and `zoom`: the Anima's diamond and the two Tenets' rings, each over its key; none
    *  without an Art drawn. */
   node(wide: boolean, zoom = 1): Node | null {
+    const faces = this.faces(wide, zoom);
+    if (!faces) return null;
+    const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const words = this.words();
+    const texel = (cell === 2 ? 1 : 2) * zoom;
+    const slot = (made: Node, index: number) => {
+      const key = this.keys[index] ?? '';
+      return slotNode(made, capWords(key), words[index] ?? '', cell, zoom, this.face?.(key, texel) ?? null);
+    };
+    return {
+      label: 'Your Art',
+      direction: 'row',
+      alignY: 'end',
+      gap: gap * zoom,
+      children: faces.map(slot),
+    };
+  }
+
+  /** Which of the Anima and the two Tenets can be cast now: charged or ready, earned, and the player able to cast; none
+   *  without an Art shown. */
+  get ready(): readonly [boolean, boolean, boolean] | null {
+    const shown = this.shown;
+    if (!shown) return null;
+    const able = (index: number, charged: boolean) => charged && !(shown.locked[index] ?? true) && !this.unable;
+    return [able(0, shown.animaFull), able(1, shown.tenets[0].ready), able(2, shown.tenets[1].ready)];
+  }
+
+  /** The Anima's diamond and the two Tenets' rings at the bar's step (`wide`) and `zoom`, with no keycaps: the bar's,
+   *  and a phone's buttons' faces; none without an Art drawn. */
+  faces(wide: boolean, zoom = 1): readonly [Node, Node, Node] | null {
     const shown = this.shown;
     const pictures = shown && this.pictures(shown.art);
     const element = shown && ELEMENTS[arts.arts.find((each) => each.id === shown.art)?.element ?? 0];
     if (!shown || !pictures || !element) return null;
-    const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const { cell } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
     const unit = cell * zoom;
     const still = motionReduced();
     const unable = this.unable;
-    const words = this.words();
     const turned = this.turned;
     const keyOf = (name: string) => `art ${shown.art} ${name}`;
     const glowing = (this.clock / 0.4) % 8;
@@ -284,17 +313,6 @@ export class AbilityBar {
       } as const;
       return ringNode(look, turned, cell, zoom, still);
     };
-    const texel = (cell === 2 ? 1 : 2) * zoom;
-    const slot = (made: Node, index: number) => {
-      const key = this.keys[index] ?? '';
-      return slotNode(made, capWords(key), words[index] ?? '', cell, zoom, this.face?.(key, texel) ?? null);
-    };
-    return {
-      label: 'Your Art',
-      direction: 'row',
-      alignY: 'end',
-      gap: gap * zoom,
-      children: [slot(anima, 0), slot(tenet(0), 1), slot(tenet(1), 2)],
-    };
+    return [anima, tenet(0), tenet(1)];
   }
 }

@@ -1,11 +1,13 @@
 // What Use (E, or as bound) does where the player stands, shown as Destiny shows it: a keycap and the deed, low in the
 // middle of the view, above the player's bars; gone when nothing is within reach. The game draws it as a layer of its
 // own.
+import { promptOf } from '../player/phoneLayout.ts';
+import { PHONE } from '../player/phone.ts';
 import { TONES } from '../plus/tones.ts';
 import { boundCap } from './controls.ts';
 import { keycap } from './hudParts.ts';
 import { announce } from '../ui/announce.ts';
-import type { Drawing, Node } from '../ui/node.ts';
+import type { Drawing, Float, Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
 
@@ -62,6 +64,17 @@ const heldCap =
     if (held !== null) heldRing(held, RING_OUT, RING_LINE)(ui, box, scale, clip, shown);
   };
 
+/** Where the prompt stands in a view `width` by `height`: low in the middle, standing taller where the fight's display
+ *  takes its larger step; on a phone, clear of the stick's zone and the arc (`promptOf`). */
+export function promptFloat(view: { readonly width: number; readonly height: number }): Float {
+  if (PHONE.on) {
+    const { foot, middle } = promptOf(view.width, view.height);
+    return { to: 'screen', at: [0, 1], anchor: [0.5, 1], x: Math.round(middle), y: -foot };
+  }
+  const big = view.width >= 1500 && view.height >= 900;
+  return { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: big ? -154 : -110 };
+}
+
 export class UsePrompt {
   private said: string | null = null;
   private held: number | null = null;
@@ -89,11 +102,12 @@ export class UsePrompt {
    *  step; none while nothing is within reach. */
   node(view: { readonly width: number; readonly height: number }): Node | null {
     if (this.said === null) return null;
-    const big = view.width >= 1500 && view.height >= 900;
     return {
       ...promptChip(this.said, this.held, this.idle ? null : boundCap('use'), this.under),
       id: PROMPT_ID,
-      float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: big ? -154 : -110 },
+      float: promptFloat(view),
+      // A phone's words wrap within its room (`promptOf`).
+      ...(PHONE.on && { maxWidth: promptOf(view.width, view.height).most }),
     };
   }
 }
@@ -107,7 +121,9 @@ export function promptChip(
   cap: string | null = boundCap('use'),
   under: string | null = null,
 ): Node {
-  const said = { text: { words: deed, colour: '#efe8d6', edge: 'shadow', edgeColour: '#000', wrap: false } } as const;
+  const said = {
+    text: { words: deed, colour: '#efe8d6', edge: 'shadow', edgeColour: '#000', wrap: PHONE.on },
+  } as const;
   return {
     role: 'chip',
     through: true,
@@ -115,7 +131,7 @@ export function promptChip(
     alignY: 'center',
     padding: [8, 16, 8, 10],
     children: [
-      cap === null
+      cap === null || cap === ''
         ? null
         : {
             minWidth: 36,

@@ -1,0 +1,355 @@
+// A phone's drawn controls, a layer over the HUD: the thumb stick (its ring and knob where a thumb holds it, faint
+// where it waits); on foot the right thumb's arc (the Anima, the Tenets and the drink, each wearing what the Arts bar
+// and the vitals show, dimmed while unusable; riding, the boost; on a ledge or a wall, Let go and Kick off), presses
+// over the weapons' rows, and the top's buttons; fallen, Follow; under a failed trip's veil, Try again. What fingers
+// hold on them is read from the touches the interface took (`TouchPad.taken`), so a thumb on the stick and a finger on
+// a Tenet act together, and fed to the input as held controls (`Input.buttonsHeld`). A tap on the use prompt, or near
+// the thing it offers, uses it (`usable`).
+import type { PhoneArms } from '../combat/hud.ts';
+import { weaponRowId } from '../combat/weapons.ts';
+import { TONES } from '../plus/tones.ts';
+import type { Context } from '../player/binds.ts';
+import { MELEE, RANGED_SLOT } from '../player/gear.ts';
+import type { Action } from '../player/input.ts';
+import { PHONE } from '../player/phone.ts';
+import { ANIMA_ROUND, arcOf, ROUND, type Spot, TOP_BUTTON, topButtonsOf } from '../player/phoneLayout.ts';
+import { type Ring, stickHome, type Taken, TOUCH } from '../player/touch.ts';
+import type { Child, Node, Picture } from '../ui/node.ts';
+import type { Interface } from '../ui/ui.ts';
+import { onScreen, type Shot } from './camera.ts';
+import { PROMPT_ID } from './usePrompt.ts';
+
+/** How near a tap must land to the thing the use prompt offers, as the shot projects it, to use it, CSS pixels. */
+export const USE_REACH = 70;
+/** The stick's knob's side, CSS pixels; and how faint its ring stands while no thumb holds it. */
+const KNOB = 46;
+const WAITING = 0.35;
+/** A button that cannot be used now stands this faint. */
+const DIM = 0.45;
+
+/** What the phone's controls show and do this frame, as the game says each frame (`show`). */
+export interface PhoneNow {
+  /** Where the player plays (the controls' context), or null while nothing of the game's is played: a window, the
+   *  sheet or the chat over it, a cutscene, the veil. */
+  readonly where: Context | null;
+  /** The stick where a thumb holds it (`TouchRead.ring`). */
+  readonly ring: Ring | null;
+  /** On foot, what the arc's buttons wear (`Hud.phoneArms`). */
+  readonly arms: PhoneArms | null;
+  /** How the body stands: on the ground, hanging from a ledge, climbing a wall, or riding. */
+  readonly body: 'ground' | 'hang' | 'climb' | 'mounted';
+  /** Which of the top's buttons act here: the held map, the chat, the horse, and the way back to the ship (how far it
+   *  is held, 0 to 1; null where it is not offered). */
+  readonly top: {
+    readonly map: boolean;
+    readonly chat: boolean;
+    readonly horse: boolean;
+    readonly leave: number | null;
+  };
+  /** Fallen in a Breach with a company member to follow. */
+  readonly follow: boolean;
+  /** A trip failed under the veil and waits to be tried again. */
+  readonly retry: boolean;
+  /** The thing the use prompt offers, its point in the world and the shot it is seen through; null for none. */
+  readonly use: { readonly shot: Shot; readonly at: readonly [number, number, number] } | null;
+}
+
+export const NOTHING: PhoneNow = {
+  where: null,
+  ring: null,
+  arms: null,
+  body: 'ground',
+  top: { map: false, chat: false, horse: false, leave: null },
+  follow: false,
+  retry: false,
+  use: null,
+};
+
+/** A drawn button as last laid: its node's id, the control it presses, and whether a finger on it holds the control
+ *  (the Arts, the drink, the leave) or presses it once as it goes down. */
+interface Laid {
+  readonly id: string;
+  readonly action: Action;
+  readonly held: boolean;
+}
+
+/** A disc `side` CSS pixels across, dark glass in a brass rim (bright where `lit`), its rim traced in brass `share` of
+ *  the way round from the top (a hold's progress) where one is held. */
+function disc(side: number, lit: boolean, share: number | null = null): Picture {
+  const steps = share === null ? -1 : Math.round(share * 24);
+  return {
+    key: `phone disc ${side} ${lit} ${steps}`,
+    pixel: { width: side * 2, height: side * 2 },
+    source: {
+      draw: (context, width, height) => {
+        const line = Math.max(2, Math.round(width / 28));
+        const radius = width / 2 - line;
+        context.beginPath();
+        context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(8,9,12,0.62)';
+        context.fill();
+        context.lineWidth = line;
+        context.strokeStyle = lit ? TONES.brass : 'rgba(192,138,62,0.45)';
+        context.stroke();
+        if (steps <= 0) return;
+        context.beginPath();
+        context.arc(width / 2, height / 2, radius, -Math.PI / 2, -Math.PI / 2 + (steps / 24) * Math.PI * 2);
+        context.lineWidth = line * 2;
+        context.strokeStyle = TONES.brassHi;
+        context.stroke();
+      },
+    },
+  };
+}
+
+/** A ring `side` across, its line light on the dark: the stick's. */
+function ringPicture(side: number): Picture {
+  return {
+    key: `phone stick ring ${side}`,
+    pixel: { width: side * 2, height: side * 2 },
+    source: {
+      draw: (context, width, height) => {
+        const line = Math.max(2, Math.round(width / 40));
+        context.beginPath();
+        context.arc(width / 2, height / 2, width / 2 - line, 0, Math.PI * 2);
+        context.fillStyle = 'rgba(8,9,12,0.28)';
+        context.fill();
+        context.lineWidth = line;
+        context.strokeStyle = 'rgba(239,232,214,0.7)';
+        context.stroke();
+      },
+    },
+  };
+}
+
+/** A round button `side` across with `id`, its middle `at`, wearing `face`, faint where it cannot be used; `share` of a
+ *  hold traced round its rim. */
+function round(
+  id: string,
+  middle: Spot,
+  side: number,
+  face: Child,
+  label: string,
+  usable = true,
+  share?: number,
+): Node {
+  return {
+    id,
+    label,
+    width: side,
+    height: side,
+    alignX: 'center',
+    alignY: 'center',
+    opacity: usable ? 1 : DIM,
+    float: { to: 'screen', x: Math.round(middle.x - side / 2), y: Math.round(middle.y - side / 2), z: 2 },
+    children: [
+      { width: side, height: side, picture: disc(side, usable, share ?? null), float: { to: 'parent', z: 0 } },
+      face && { ...face, float: { to: 'parent', at: [0.5, 0.5], anchor: [0.5, 0.5], z: 1 } },
+    ],
+  };
+}
+
+/** A button's words, in the face's small step. */
+const said = (words: string): Node => ({
+  text: { words, size: 1, colour: TONES.ink, edge: 'shadow', edgeColour: '#000', wrap: false },
+});
+
+/** The thumb stick drawn: its ring and knob where a thumb holds it (`ring`), else its ring faint where it waits. */
+export function stickNode(ring: Ring | null, width: number, height: number): Node {
+  const reach = TOUCH.reach;
+  const home = stickHome(width, height);
+  const middle = ring ?? home;
+  const knob = ring ? { x: ring.knobX, y: ring.knobY } : home;
+  return {
+    id: 'phone:stick',
+    width: 'grow',
+    height: 'grow',
+    through: true,
+    float: { to: 'screen', z: 1 },
+    opacity: ring ? 1 : WAITING,
+    children: [
+      {
+        width: reach * 2,
+        height: reach * 2,
+        picture: ringPicture(reach * 2),
+        float: { to: 'screen', x: Math.round(middle.x - reach), y: Math.round(middle.y - reach) },
+      },
+      {
+        width: KNOB,
+        height: KNOB,
+        picture: disc(KNOB, true),
+        float: { to: 'screen', x: Math.round(knob.x - KNOB / 2), y: Math.round(knob.y - KNOB / 2), z: 1 },
+      },
+    ],
+  };
+}
+
+/** The phone's drawn controls, a layer of the interface drawn each frame from what the game last showed it. */
+export class PhoneControls {
+  private now: PhoneNow = NOTHING;
+  /** The buttons as last laid, and the interface they were laid by. */
+  private laid: readonly Laid[] = [];
+  private ui: Interface | null = null;
+
+  /** What the controls show and do this frame. */
+  show(now: PhoneNow): void {
+    this.now = now;
+  }
+
+  /** The controls the fingers the interface took (`taken`, CSS pixels) hold on the buttons as last laid: a held
+   *  button's while a finger stays on it, a pressed one's on the frame a finger went down on it. */
+  held(taken: readonly Taken[]): ReadonlySet<Action> {
+    const ui = this.ui;
+    const held = new Set<Action>();
+    if (!ui || !PHONE.on) return held;
+    for (const button of this.laid) {
+      const box = ui.boxOf(button.id);
+      const onIt = (finger: Taken) => {
+        const [x, y] = [finger.x * ui.inward, finger.y * ui.inward];
+        return !!box && x >= box.x && y >= box.y && x < box.x + box.width && y < box.y + box.height;
+      };
+      if (taken.some((finger) => (button.held || finger.fresh) && onIt(finger))) held.add(button.action);
+    }
+    return held;
+  }
+
+  /** Whether a tap at `spot` (CSS pixels) uses what the use prompt offers: on the prompt itself, or within
+   *  `USE_REACH` of the thing as its shot projects it. */
+  readonly usable = (spot: Spot): boolean => {
+    const ui = this.ui;
+    const prompt = ui?.boxOf(PROMPT_ID);
+    const [x, y] = [spot.x * (ui?.inward ?? 1), spot.y * (ui?.inward ?? 1)];
+    if (prompt && x >= prompt.x && y >= prompt.y && x < prompt.x + prompt.width && y < prompt.y + prompt.height)
+      return true;
+    const use = this.now.use;
+    const seen = use && onScreen(use.shot, { width: PHONE.width, height: PHONE.height }, use.at);
+    return !!seen && Math.hypot(seen[0] - spot.x, seen[1] - spot.y) <= USE_REACH;
+  };
+
+  /** The layer over the view `ui` lays, none off a phone. */
+  node(ui: Interface): Node | null {
+    this.ui = ui;
+    const now = this.now;
+    const laid: Laid[] = [];
+    this.laid = laid;
+    if (!PHONE.on) return null;
+    const { width, height } = ui.size;
+    const children: Child[] = [];
+    const press = (id: string, action: Action, held = false) => (laid.push({ id, action, held }), id);
+    if (now.retry)
+      children.push({
+        id: press('phone:retry', 'confirm'),
+        role: 'primary',
+        padding: [12, 24],
+        float: { to: 'screen', at: [0.5, 1], anchor: [0.5, 1], y: -Math.round(height * 0.2), z: 3 },
+        children: [said('Try again')],
+      });
+    const where = now.where;
+    if (where === 'foot' || where === 'helm' || where === 'fight') children.push(stickNode(now.ring, width, height));
+    if (where === 'foot') children.push(...this.arc(width, height, press), ...this.weapons(ui, press));
+    // Under death's Respawn, as its words stand.
+    const respawn = ui.boxOf('hud:respawn');
+    const under = respawn ? respawn.y + respawn.height + 12 : Math.round(height * 0.6);
+    if (where === 'dead' && now.follow)
+      children.push({
+        id: press('phone:follow', 'follow'),
+        role: 'button',
+        padding: [12, 20],
+        float: { to: 'screen', at: [0.5, 0], anchor: [0.5, 0], y: under, z: 2 },
+        children: [said('Follow next')],
+      });
+    if (where !== null) children.push(...this.top(width, height, where, press));
+    // Not let through as a whole: its buttons take the fingers on them; the rest of it takes none, nor does the stick.
+    return { width: 'grow', height: 'grow', children };
+  }
+
+  /** The right thumb's arc on foot: the Anima's button (riding, the boost's), the Tenets' and the drink's; on a ledge
+   *  or a wall, Let go and Kick off in their place. */
+  private arc(width: number, height: number, press: (id: string, action: Action, held?: boolean) => string): Node[] {
+    const { arms, body } = this.now;
+    const {
+      anima,
+      round: [first, second, third],
+    } = arcOf(width, height);
+    if (body === 'hang' || body === 'climb')
+      return [
+        round(press('phone:crouch', 'crouch'), first, ROUND, said('Let go'), 'Let go'),
+        body === 'climb' && round(press('phone:jump', 'jump'), second, ROUND, said('Kick off'), 'Kick off'),
+      ].filter((made): made is Node => !!made);
+    if (!arms) return [];
+    const made: Node[] = [];
+    if (arms.boost)
+      made.push(
+        round(
+          press('phone:boost', 'jump', true),
+          anima,
+          ANIMA_ROUND,
+          arms.boost.face,
+          arms.boost.words,
+          arms.boost.ready,
+        ),
+      );
+    else if (arms.arts) {
+      const [animaFace, oneFace, twoFace] = arms.arts;
+      const ready = arms.ready ?? [false, false, false];
+      const words = arms.artWords;
+      made.push(
+        round(press('phone:anima', 'anima', true), anima, ANIMA_ROUND, animaFace, words[0] ?? 'Anima', ready[0]),
+        round(press('phone:tenetOne', 'tenetOne', true), first, ROUND, oneFace, words[1] ?? 'First Tenet', ready[1]),
+        round(press('phone:tenetTwo', 'tenetTwo', true), second, ROUND, twoFace, words[2] ?? 'Second Tenet', ready[2]),
+      );
+    }
+    const { node, held } = arms.drink;
+    made.push(round(press('phone:heal', 'heal', true), third, ROUND, node, `Drink, ${held} held`, held > 0));
+    return made;
+  }
+
+  /** Over each weapon's row, where the fight's display laid it, a press as large: tapped, it takes up that loadout, or
+   *  puts the one drawn away. */
+  private weapons(ui: Interface, press: (id: string, action: Action) => string): Node[] {
+    const shown = this.now.arms?.weapons;
+    if (!shown || this.now.body !== 'ground') return [];
+    return [MELEE, RANGED_SLOT].flatMap((slot): Node[] => {
+      const box = ui.boxOf(weaponRowId(slot));
+      if (!box) return [];
+      const action: Action = slot === shown.inHand && !shown.away ? 'ready' : slot === RANGED_SLOT ? 'ranged' : 'melee';
+      return [
+        {
+          id: press(`phone:weapon-${slot}`, action),
+          label: action === 'ready' ? 'Put the weapon away' : slot === RANGED_SLOT ? 'Ranged loadout' : 'Melee loadout',
+          solid: true,
+          width: box.width,
+          height: box.height,
+          float: { to: 'screen', x: box.x, y: box.y, z: 2 },
+        },
+      ];
+    });
+  }
+
+  /** The top's buttons where they act: the menu everywhere; on foot the held map, the chat, the horse (a whistle, or
+   *  getting down) and the way back to the ship, held; fallen, the chat; at the helm and in a sea fight, the chat. */
+  private top(
+    width: number,
+    height: number,
+    where: Context,
+    press: (id: string, action: Action, held?: boolean) => string,
+  ): Node[] {
+    const { top, body } = this.now;
+    const foot = where === 'foot';
+    const shown: [string, Action, string, boolean, number?][] = [
+      ['phone:menu', 'character', 'Menu', true],
+      ['phone:map', 'landMap', 'Map', foot && top.map],
+      ['phone:chat', 'chat', 'Chat', top.chat],
+      ['phone:horse', 'mount', body === 'mounted' ? 'Get down' : 'Horse', foot && (top.horse || body === 'mounted')],
+      ['phone:leave', 'leave', 'Ship', foot && top.leave !== null, top.leave ?? undefined],
+    ];
+    const offered = shown.filter(([, , , acts]) => acts);
+    const boxes = topButtonsOf(width, height, offered.length);
+    return offered.map(([id, action, words, , share], index) => {
+      const box = boxes[index] ?? { x: 0, y: 0, width: TOP_BUTTON, height: TOP_BUTTON };
+      const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      const shortWords = words === 'Get down' ? 'Down' : words;
+      return round(press(id, action, action === 'leave'), middle, TOP_BUTTON, said(shortWords), words, true, share);
+    });
+  }
+}

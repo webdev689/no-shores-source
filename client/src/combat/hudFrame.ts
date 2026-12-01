@@ -7,7 +7,8 @@ import type { MarkedFoe } from './foeBars.ts';
 import type { PublicShown } from './publicBanner.ts';
 import type { CrosshairFrame } from './reticle.ts';
 import type { PlatedPlayer } from './playerPlates.ts';
-import { type ArmsShown, LOADOUT_KEYS } from './weapons.ts';
+import { type ArmsShown, LOADOUT_KEYS, type WeaponRows } from './weapons.ts';
+import type { Node } from '../ui/node.ts';
 
 /** What the display is drawn from each frame: the player's fighter, the foes, every fighter's place by number, how the
  *  camera projects a point, the canvas's size in CSS pixels, the fight's events since the last frame, whether the view
@@ -71,3 +72,16 @@ export interface HudKeys {
 
 /** The keys the game binds at first, for a display given none. */
 export const FIRST_KEYS: HudKeys = { arts: ABILITY_KEYS, loadouts: LOADOUT_KEYS, boost: 'Space' };
+
+/** What a phone's right thumb's buttons wear (`Hud.phoneArms`): the Art's abilities' faces (the Anima's, then each
+ *  Tenet's; none without an Art, or while riding), which can be cast now and what a screen reader says of each; a
+ *  rider's boost's face, whether it is ready, and its words; the healing charges' diamonds and how many are held; and
+ *  the loadouts as their rows show them. */
+export interface PhoneArms {
+  readonly arts: readonly [Node, Node, Node] | null | undefined;
+  readonly ready: readonly [boolean, boolean, boolean] | null;
+  readonly artWords: readonly string[];
+  readonly boost: { readonly face: Node; readonly ready: boolean; readonly words: string } | null;
+  readonly drink: { readonly node: Node; readonly held: number };
+  readonly weapons: WeaponRows['shown'];
+}
