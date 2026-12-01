@@ -1,0 +1,20 @@
+---
+id: 438
+date: 2026-12-01
+status: open
+kind: rule-miss
+skill: sprite-forge / CLAUDE.md "Musts"
+---
+# A render question named the drawing, not where it runs
+
+What happened: the owner said yes to "draw the Lattice armour in the 28 missing moves and publish". The session then
+pushed tools/forge/figures-request.txt, which started a figures run on GitHub's runners (56 jobs). The decision
+"Heavy Renders Run on the Owner's PC, Not on Actions" says a session asks before starting a render on GitHub's
+runners; the question asked never named where it would run. Noticed when reading Sprite Forge.md's figures section;
+the run was cancelled about 20 s into each job (58 short jobs). The hand-off also called the repository public; it is
+private, so Actions minutes count.
+
+Proposed rule change: before any push that changes a render request file (figures-request.txt, lattice
+render-request.txt, modules/ships requests) or a hand dispatch, the session's question names where it runs (the
+owner's PC, the public forge mirror, or GitHub's runners with an estimate of minutes). A pre-push guard could refuse a
+change to a render request file unless ALLOW_RENDER=1 is set, as ALLOW_PUBLISH guards publishing.
