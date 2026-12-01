@@ -14,6 +14,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
+- #347 The intro waits for Saltmere's town and rises over a whole sea of cloud; a home grants no gear; the audits'
+  fixes
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
 
 ## Built
