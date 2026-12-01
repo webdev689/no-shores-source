@@ -1,5 +1,5 @@
 ---
-id: 445
+id: 451
 title: "Three forge publishing runs started together each built the shared manifest from main's, so the last committed would drop the others' art; a main merge mid-way forced the chain again"
 status: open
 type: friction
