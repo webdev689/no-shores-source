@@ -326,3 +326,27 @@ test('the buttons stand by the right thumb, clear of the stick, held upright and
     assert.ok(pressed && typeof pressed === 'object' && (pressed.minHeight ?? 0) >= 44, 'a thumb-sized target');
   }
 });
+
+test('a held button let go as it is laid no more, and the buttons always shown keep their place as others come', () => {
+  const presses = new FingerPresses();
+  const told: boolean[] = [];
+  const brace = { id: 'phone:brace', words: 'Brace', hold: (down: boolean) => void told.push(down) };
+  const box = { x: 0, y: 0, width: 148, height: 44 };
+  const side = { ...FAKE_UI, size: { width: 844, height: 390 } } as unknown as Interface;
+  const rowsOf = (column: ReturnType<typeof thumbColumn>) =>
+    (column.children ?? []).flatMap((row) =>
+      row && typeof row === 'object' && 'children' in row && row.gap !== undefined
+        ? [(row.children ?? []).map((one) => (one && typeof one === 'object' && 'id' in one ? one.id : ''))]
+        : [],
+    );
+  const fixed = [brace, { id: 'phone:burst', words: 'Burst' }, { id: 'phone:shot', words: 'Shot' }];
+  thumbColumn(side, presses, fixed);
+  presses.frame([{ id: 9, x: 10, y: 10 }], () => box);
+  const aiming = thumbColumn(side, presses, [{ id: 'phone:hold-fire', words: 'Hold fire' }, ...fixed]);
+  assert.deepEqual(told, [true], 'held');
+  assert.deepEqual(rowsOf(aiming), [['phone:hold-fire'], ['phone:brace', 'phone:burst', 'phone:shot']]);
+  presses.frame([{ id: 9, x: 10, y: 10 }], () => box);
+  thumbColumn(side, presses, []);
+  presses.frame([{ id: 9, x: 10, y: 10 }], () => box);
+  assert.deepEqual(told, [true, false], 'gone from the view, it is let go');
+});

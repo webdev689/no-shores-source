@@ -47,6 +47,9 @@ export class FingerPresses {
   private readonly held = new Set<string>();
   private readonly pressed = new Set<string>();
   private readonly released = new Set<string>();
+  /** The held buttons told they are down, each by what lets it go: told up as its finger lifts, or as it is laid no
+   *  more (the fight over, a deck boarded), so nothing it holds stays held. */
+  private readonly holding = new Map<string, (down: boolean) => void>();
 
   /** The fingers down now, over the buttons laid the frame before, each where `boxOf` laid it (in the interface's
    *  pixels, `inward` of them to a CSS pixel). */
@@ -68,6 +71,11 @@ export class FingerPresses {
       if (fingersOn.some((finger) => !this.seen.has(finger.id))) this.pressed.add(id);
     }
     for (const id of wasHeld) if (!this.held.has(id)) this.released.add(id);
+    for (const [id, hold] of this.holding)
+      if (!this.laid.includes(id)) {
+        this.holding.delete(id);
+        hold(false);
+      }
     this.seen = new Set(fingers.map((finger) => finger.id));
   }
 
@@ -84,9 +92,27 @@ export class FingerPresses {
     return this.held.has(id);
   }
 
-  /** Let go this frame, or gone from the view while held. */
+  /** Let go this frame. */
   isReleased(id: string): boolean {
     return this.released.has(id);
+  }
+
+  /** Holds button `id` down by `hold`, told down now and up once it is let go (`letGo`) or laid no more. */
+  holdDown(id: string, hold: (down: boolean) => void): void {
+    this.holding.set(id, hold);
+    hold(true);
+  }
+
+  /** Lets go of button `id`, if it was held down. */
+  letGo(id: string): void {
+    const hold = this.holding.get(id);
+    this.holding.delete(id);
+    hold?.(false);
+  }
+
+  /** Whether button `id` is held down now. */
+  isHolding(id: string): boolean {
+    return this.holding.has(id);
   }
 }
 
@@ -106,9 +132,9 @@ function buttonNode(ui: Interface, presses: FingerPresses, button: PhoneButton):
   const { id, disabled = false } = button;
   presses.lay(id);
   if (!disabled && presses.isPressed(id)) button.press?.();
-  if (button.hold && !disabled && presses.isPressed(id)) button.hold(true);
-  if (button.hold && presses.isReleased(id)) button.hold(false);
-  const role = button.primary || (button.hold && presses.isHeld(id)) ? 'primary' : 'button';
+  if (button.hold && !disabled && presses.isPressed(id)) presses.holdDown(id, button.hold);
+  if (presses.isReleased(id)) presses.letGo(id);
+  const role = button.primary || presses.isHolding(id) ? 'primary' : 'button';
   return hudPress(ui, id, button.words, () => undefined, {
     role,
     disabled,
@@ -132,11 +158,13 @@ export function thumbColumn(
 ): Node {
   const abreast = abreastOn(ui);
   const shown = buttons.filter((button): button is PhoneButton => !!button);
+  // Rows filled from the last, so those listed last (the buttons always shown) keep their place at the foot as one
+  // listed before them comes or goes, under a thumb holding one.
   const rows: Node[] = [];
-  for (let first = 0; first < shown.length; first += abreast)
-    rows.push({
+  for (let last = shown.length; last > 0; last -= abreast)
+    rows.unshift({
       gap: GAP,
-      children: shown.slice(first, first + abreast).map((button) => buttonNode(ui, presses, button)),
+      children: shown.slice(Math.max(0, last - abreast), last).map((button) => buttonNode(ui, presses, button)),
     });
   return {
     direction: 'column',

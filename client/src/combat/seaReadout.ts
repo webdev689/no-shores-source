@@ -180,7 +180,8 @@ export class SeaFightReadout {
     // The warning under the card, or the compass while none shows: clear of the sight and the ship aimed at; the
     // ships' plates under both.
     const { wide, zoom, compassTop } = this.layout;
-    this.cardTop = UNDER_COMPASS + compassTop - COMPASS.top * zoom;
+    // On a phone, where the layout stacks the compass under the vitals, the card stands under it; the PC's stays.
+    this.cardTop = UNDER_COMPASS + (PHONE.on ? compassTop - COMPASS.top * zoom : 0);
     this.under = this.cardTop + (model && card ? cardTall(card.band === 'ally') + CARD_GAP : 0);
     const count = PHONE.on && model ? this.abilities.count : 0;
     this.barTop = this.under;
