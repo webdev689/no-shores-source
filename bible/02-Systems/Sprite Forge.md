@@ -68,8 +68,8 @@ The [[Test Ground]] shows them.
   There its rig keeps it off capsules round the bones, no fatter than a limb's middle, and the legs of a still move
   are fitted to each view, so a calf or a knee may reach past them; once it rests, the cloth below its yoke is pushed
   back, level the way the back faces, past any leg behind it (`drape.py` `Cloak._lie_off`), so from behind no leg
-  shows through it. Astride and lying it is left as it rests. `cloakclip.py` counts, on the composed strips, the leg texels drawn over a cloak inside its outline
-  from the back and the back three-quarters.
+  shows through it. Astride and lying it is left as it rests. `cloakclip.py` counts, on the composed strips, the leg
+  texels drawn over a cloak's near panel inside its outline from the back and the back three-quarters.
   Its lining is its own cloth, graded as bright as its outside (`clothes.py` `LINING_GRADE`), so an inside turned to
   the eye takes the dye, never black ([[A Cloak's Inside Is as Bright as Its Outside]]).
 - **The dodge roll**: drawn by DFO for No Shores, outside its own studio, on both adult bodies and what they wear, but
