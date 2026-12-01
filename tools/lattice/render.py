@@ -28,12 +28,17 @@ import poses  # noqa: E402
 THROUGH_CLOTH = clothes.ORDER['belt'] + 0.0015
 
 
+def prefix(foe):
+    """What its layers' names begin with: `lattice_<foe>_`, or a foe's own that is not the Lattice's (`PREFIX`)."""
+    return getattr(foe, 'PREFIX', f'lattice_{foe.__name__}_')
+
+
 def grown_layers(foe):
     """The layers the foe draws beside its body and clothes."""
     name = foe.__name__
     grows = foe.CLUSTERS or hasattr(foe, 'wounds')
     return ([f'lattice_{name}', f'lattice_{name}_gore', f'lattice_{name}_veins'] if grows else []) + \
-        [f'lattice_{name}_{part}' for part in getattr(foe, 'PARTS', ())]
+        [f'{prefix(foe)}{part}' for part in getattr(foe, 'PARTS', ())]
 
 
 def foe_layers(foe, body, classify):
@@ -53,7 +58,7 @@ def foe_layers(foe, body, classify):
     under = ([layers.Layer(f'lattice_{name}_veins', fighter, veins, classify, order=clothes.ORDER['skin'])]
              if veins else [])   # on the skin, under any cloth
     grown = [(f'lattice_{name}', crystal), (f'lattice_{name}_gore', gore),
-             *((f'lattice_{name}_{part}', obs) for part, obs in own.items())]
+             *((f'{prefix(foe)}{part}', obs) for part, obs in own.items())]
     made = under + [layers.Layer(layer, fighter, obs, classify, order=THROUGH_CLOTH) for layer, obs in grown if obs]
     assert {layer.name for layer in made} == set(grown_layers(foe)), f'{name}: its layers are not those it draws'
     return body + made
