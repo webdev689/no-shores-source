@@ -16,6 +16,7 @@ export interface RoomExports {
   room_breach_company(player: number, address: number, length: number): number;
   room_breach_inside(address: number, length: number): number;
   room_breach_opened(address: number, length: number): number;
+  room_hollow_lets(address: number, length: number): number;
   room_breach_progress(): bigint;
   room_breach_kept(): bigint;
   room_breach_restore(address: number, length: number): number;

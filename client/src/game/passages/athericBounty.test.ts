@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { wordsIn } from '../../ui/uiForTests.ts';
-import { athericCardNode, athericCards, lampCold } from './athericBounty.ts';
+import {
+  athericCardNode,
+  athericCards,
+  athericFinds,
+  athericOffered,
+  athericTalkAt,
+  lampCold,
+} from './athericBounty.ts';
 
 test('Lanternfall’s bounty held on its third step: two done, the third under way with its count, the last to come', () => {
   const [card] = athericCards([{ id: 'lanternfall', step: 2, count: 37, finished: false }]);
@@ -40,4 +47,45 @@ test('the fourth lamp stands cold only for one on Lanternfall’s last step, on 
   assert.equal(lampCold([{ ...last[0]!, step: 2 }], 'continent-1', 4), false, 'an earlier step');
   assert.equal(lampCold([{ ...last[0]!, finished: true }], 'continent-1', 4), false, 'finished');
   assert.equal(lampCold(undefined, 'continent-1', 4), false);
+});
+
+test('a keeper’s quest’s card says who gave it and ticks each piece held; a found one names its find', () => {
+  const [reef] = athericCards([{ id: 'the_reefwall', step: 0, count: 1, finished: false, pieces: ['reef_iron'] }]);
+  assert.equal(reef?.start, 'From the Armorsmith');
+  assert.deepEqual(
+    reef?.steps[0]?.pieces.map((piece) => [piece.name, piece.held]),
+    [
+      ['Living Coral', false],
+      ['Reef Iron', true],
+      ['The Old Boss', false],
+    ],
+  );
+  const said = reef ? wordsIn(athericCardNode(reef)) : [];
+  assert.ok(said.includes('ATHERIC QUEST') && said.includes('Reef Iron'));
+  assert.ok(!said.includes('1/3'), 'a step of pieces ticks each, with no gauge');
+  const [gullwing] = athericCards([{ id: 'gullwing', step: 1, count: 12, finished: false }]);
+  assert.equal(gullwing?.start, 'Found: Storm-Split Stave');
+  assert.ok(gullwing && wordsIn(athericCardNode(gullwing)).includes('12/150'));
+});
+
+test('a find and each piece are told as they come; the cold lantern is told in its passages instead', () => {
+  const found = athericFinds([], [{ id: 'gullwing', step: 0, count: 0, finished: false }]);
+  assert.deepEqual(found, [
+    {
+      key: 'atheric-find-gullwing',
+      name: 'Storm-Split Stave',
+      words: 'Bowwood split by lightning. It hums when the weather turns.',
+    },
+  ]);
+  assert.deepEqual(athericFinds([], [{ id: 'lanternfall', step: 0, count: 0, finished: false }]), []);
+  const before = [{ id: 'deepwatch', step: 0, count: 1, finished: false, pieces: ['keepers_lens'] }];
+  const after = [{ ...before[0]!, count: 2, pieces: ['keepers_lens', 'drowned_log'] }];
+  assert.deepEqual(
+    athericFinds(before, after).map((each) => each.name),
+    ['The Drowned Log'],
+  );
+  assert.equal(athericTalkAt(after, 'mage'), false, 'the pieces not all held');
+  assert.equal(athericTalkAt([{ ...before[0]!, step: 1 }], 'mage'), true, 'bring them to the Mage');
+  assert.equal(athericOffered(undefined, 24, 'mage')?.id, 'deepwatch');
+  assert.equal(athericOffered(before, 30, 'mage'), null, 'held');
 });

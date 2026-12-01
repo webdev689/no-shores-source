@@ -15,6 +15,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
+- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
+- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
 - #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 
 ## Built
@@ -216,6 +218,22 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - To judge: the Thunderhead Basin's cloud reads as lumps of stone; the counter has no shop sign; the keeper stands
     in the West Court, not an alcove (a call); the tab's source rows stand apart so a hover card clears the next
     headings, which puts the Cabinetmaker's section below the fold. Not seen on a real GPU or in a deployed room.
+- **The Atheric pass**
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]],
+  #321), built whole on the owner's yes to every draft, waiting on their merge yes. Each Atheric drops only from its
+  home, a Legendary where a place has none of the slot; the Compendium's Atherics tab and the take-back (ask 104,
+  refusal 186); Errata, the Hard Steward's pistolet (how 11); the quests' framework with Gullwing, Driftwalkers, The
+  Reefwall and Deepwatch (ask 105); Saltfang (the Warrens' hollow wall, the Worm's Throat, the Old Saltworm, foe type
+  54); Widow's Walk at Grey Point Light (its stair, lamp, door and the Long Wait); no box under a weapon's stats
+  ([[A Weapon's Page Shows No Box Under Its Stats]]). Tested offline on the merged head; CI on the pull request.
+  - Renders on the owner's PC, each a publishing yes: Errata's layers (the recipe comes back with
+    `git revert b3eb0141e`; until then Errata is drawn gilded) and the Old Saltworm (77 frames, the command in #321;
+    until then a stand-in).
+  - Not pictured: the worm in its den; Widow's Walk's fires, the Reeve and the lamp since it was raised. To judge: the
+    lamp reads as a glowing block, the opened wall's bore as a flat dark face.
+  - Put to the owner: Gullwing's last step waits on a storm over the Downs, about one a day there (unchecked probe).
+  - A merge of main whose forge, sound or ship changes would start a publishing workflow is pushed marked
+    `[skip actions]` with `ALLOW_PUBLISH=1` only on the owner's yes for that push; CI then runs on the next push.
 - **Mission 1, Under the Downs (#316, merged on the owner's yes; the rooms, the accounts, the page and the site
   deployed, the bot and the desktop app with nothing to deploy)**, held for the Test Room
   ([[Mission 1 as Claude Builds It]], [[Mission 1 Plays in the Test Room Before It Ships Live]]): tested offline only,

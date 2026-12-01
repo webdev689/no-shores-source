@@ -310,7 +310,19 @@ export function startGearWindow(
     let aside: readonly Hint[] | null = null;
     let answer = '';
     let colour: string = INK.answer;
+    /** The room's newest answer, said once as it comes: what a Vestige opened to, or why an ask was refused. */
+    const hear = (held: GearState) => {
+      const opened = held.items.find((each) => each.id === held.identified);
+      const fresh = held.answered !== heard;
+      // A refusal is heard once, when it comes.
+      if (fresh && answerSaid(held.answer) !== '' && held.answered !== refusedAt) play('refused');
+      if (fresh) refusedAt = held.answered;
+      answer = !fresh ? '' : opened ? `Opened: ${itemName(opened)}.` : answerSaid(held.answer);
+      colour = opened ? (RARITIES[opened.rarity]?.colour ?? INK.answer) : INK.answer;
+    };
     if (!ofGear(shown)) {
+      // The Compendium's take-back is refused in its words, as the gear's pages say theirs.
+      if (shown === 'compendium' && gear) hear(gear);
       // The Compendium wears an emblem or a title, and draws pieces, while a room holds the player.
       const more = now ? { ask: (asked: GearAsk) => now.ask(asked), picture, forge: now.forge ?? null, dress } : {};
       page = plainPage(shown, { ui: frame, room, sizes, holds, card: cardFor }, more);
@@ -329,13 +341,7 @@ export function startGearWindow(
               children: [{ maxWidth: 420, text: { words: why, size: sizes.name, colour: INK.faint, align: 'center' } }],
             };
     } else {
-      const opened = gear.items.find((each) => each.id === gear.identified);
-      const fresh = gear.answered !== heard;
-      // A refusal is heard once, when it comes.
-      if (fresh && answerSaid(gear.answer) !== '' && gear.answered !== refusedAt) play('refused');
-      if (fresh) refusedAt = gear.answered;
-      answer = !fresh ? '' : opened ? `Opened: ${itemName(opened)}.` : answerSaid(gear.answer);
-      colour = opened ? (RARITIES[opened.rarity]?.colour ?? INK.answer) : INK.answer;
+      hear(gear);
       const context: MenuContext = {
         ui: frame,
         gear,

@@ -724,3 +724,14 @@ test('the Materials shelf shows thirty places, three rows of ten, held stacks fi
   const tiles = laid.filter((each) => each.node.width === 64 && each.node.height === 64);
   assert.equal(tiles.length, 10 + 30, "the ten Vestige places, then the shelf's thirty");
 });
+
+test('on the Compendium a refused take-back says why in the footer, once it comes', () => {
+  const { ui, frame, open, state } = menu();
+  open('compendium');
+  assert.ok(!laidWords(ui).includes('Never held: find it first.'), 'nothing said before an answer');
+  const gear = sampleGear();
+  state.gear = { ...gear, answered: gear.answered + 1, answer: 187 };
+  frame();
+  frame();
+  assert.ok(laidWords(ui).includes('Never held: find it first.'), laidWords(ui).slice(-20).join(' | '));
+});

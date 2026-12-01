@@ -4,6 +4,7 @@ status: live
 code:
   - crates/gear/src/breach.rs#DROWNED_VALE
   - crates/gear/src/breach.rs#breach_cleared
+  - crates/gear/src/breach.rs#keep_errata
   - crates/gear/src/gate.rs#BreachHard
   - crates/room/src/breach/mod.rs#breach_run
   - client/src/game/breachLook.ts#runSky
@@ -84,11 +85,12 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
 - **The opening, in the patrol zone.** The bake writes where the layout stood the Sunken Gate (the `breach-gate`
   module, area kind `breach`) into the Saltgrass Downs' node file, and its room stands the gate there. A launched player
   joins the zone with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's company.
-  One company holds the gate at a time: **the Waking**. Its three moorings held at once by its living players fill
-  the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a Bulwark sent out claims
-  a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two and one
-  more for every two of the company's living holders, six at most, each growth's foes forming under a crown of the
-  Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
+  One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may give
+  Gullwing's find, the Storm-Split Stave ([[Quests]], "Atheric quests"). Its three moorings held at once by its living
+  players fill the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a Bulwark sent
+  out claims a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two
+  and one more for every two of the company's living holders, six at most, each growth's foes forming under a crown of
+  the Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
   mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a navmesh
   baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it ([[Navmesh]]), so
   each comes from its growth to any mooring and the Ravagers climb down off their perches to the company, and each
@@ -172,6 +174,12 @@ alone:
   Drowned (1 in 20, 1 in 8), each until kept ([[The Armour Shaders Are Gone Through One by One]]), and, 1 in 3 at either
   tier, one of the Breach's unique pieces of furniture not yet found (the Drowned Bell, the Lattice Shard Lamp, then the
   Gullwing Weathervane; [[Decorating]], "Where a unique piece is found").
+- **Errata**, the Hard Breach's own Atheric pistolet
+  ([[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]];
+  [[Gear]], "Atherics"): each player's first clear of the Steward at Hard in a week gives it 1 time in 10, until it is
+  kept: never once the character has held it (the Compendium gives it back then) or while it waits in their mail. It
+  is kept as a found item is, with its slot's nine, else the vault, else the mail, and told in the loot feed and the
+  Acquired toast as any new item is ([[Interface]]). Nothing else in the game gives it.
 - **Hidden chests** pay Essence once a week to a player standing within 2 m of one, within 1.5 m of its foot up or
   down and reaching it ([[Gear]], "What a player reaches"); every find keeps its lore chapter of the book *Soundings*
   ([[Lore]]).

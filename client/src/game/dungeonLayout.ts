@@ -109,6 +109,8 @@ export interface DungeonLayout {
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
   /** A story mission's run: what its dressing hangs on (`dungeonDig.ts`); none in any other dungeon. */
   readonly mission?: MissionLaid;
+  /** The Worm's Throat behind an Elite Dungeon's hollow wall, by that dungeon's place; none in any other dungeon. */
+  readonly throat?: { readonly place: string };
 }
 
 /** A story mission's run as its room lays it (crates/room-wasm/src/dungeon_door.rs `mission_json`): its id, its
@@ -217,7 +219,8 @@ export type DungeonAsk =
   | { readonly patrol: string; readonly name: string; readonly number: number }
   | { readonly place: string; readonly name: string }
   | { readonly seed: number; readonly style: StyleKey; readonly name: string }
-  | { readonly mission: string; readonly name: string };
+  | { readonly mission: string; readonly name: string }
+  | { readonly throat: string; readonly name: string };
 
 /** The dungeon an ask names, laid by the room module's own rules; an ask it does not answer throws. */
 export function askLayout(module: WebAssembly.Module, ask: DungeonAsk): DungeonLayout {

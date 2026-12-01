@@ -161,8 +161,9 @@ export class Keeper {
     return this;
   }
 
-  /** Keeps a gate: a character is let in only once `shut` says '' (a Breach's run, once its gate's zone says its
-   *  company woke it; a home's, by the account), and any other is let go untouched with its words. */
+  /** Keeps a gate: a character is let in only once `shut` says '' for its account (a Breach's run, once its gate's
+   *  zone says its company woke it; the Worm's Throat, `hollow.ts`; a home's), and any other is let go untouched with
+   *  its words. */
   behindGate(shut: (account: string) => Promise<string>): this {
     this.gate = shut;
     return this;

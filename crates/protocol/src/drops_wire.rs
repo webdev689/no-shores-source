@@ -21,7 +21,9 @@ pub(crate) fn drops_offset<'built>(
                 Dropped::Vestige(vestige) => (0, vestige.rarity as u8, vestige.slot as u8, 0, None),
                 Dropped::AmmoBox => (1, 0, 0, 0, None),
                 Dropped::Chest { tier, .. } => (3, 0, 0, *tier, None),
-                Dropped::Item(item, _) => (4, item.rarity as u8, item.bucket as u8, 0, Some(item)),
+                Dropped::Item(item, _) | Dropped::Quest(_, item) => {
+                    (4, item.rarity as u8, item.bucket as u8, 0, Some(item))
+                }
             };
             // An item lying is none of the player's yet: it crosses as one carried, for its picture and its card.
             let item = item.map(|item| crate::item_wire::item_offset(builder, item, At::Carried, 0));

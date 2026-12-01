@@ -117,6 +117,18 @@ const MOVES: Readonly<Record<string, Moves>> = {
     thrust: 'heart_stomp',
     shot: 'heart_tear',
   },
+  // The Old Saltworm's, from its own forge pictures (tools/lattice/saltworm_moves.py): no Lattice foe, but its moves
+  // are played as theirs are.
+  saltworm: {
+    idle: 'saltworm_idle',
+    walk: 'saltworm_crawl',
+    hurt: 'saltworm_hurt',
+    stagger: 'saltworm_stagger',
+    overhead: 'saltworm_slam',
+    side: 'saltworm_sweep',
+    thrust: 'saltworm_lunge',
+    shot: 'saltworm_lunge',
+  },
 };
 /** The Bulwark once it has changed: its shield gone, the maul that formed in its hand swung and slammed down. */
 const CHANGED: Moves = {

@@ -23,6 +23,7 @@ mod character_traits;
 pub mod chests;
 pub mod clears;
 pub mod clock;
+pub mod compendium;
 pub mod cosmetics;
 pub mod crew;
 pub mod dice;
@@ -103,6 +104,8 @@ mod breach_perks_tests;
 mod clock_tests;
 #[cfg(test)]
 mod commons_tests;
+#[cfg(test)]
+mod compendium_tests;
 #[cfg(test)]
 mod cosmetics_tests;
 #[cfg(test)]

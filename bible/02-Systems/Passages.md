@@ -311,7 +311,8 @@ one whose dive downed a lamp's guard before a reload finds it down still in a ro
   a lamp reaches no depth by itself. They are the town's, at places 15 and 16 after the factions' 6 to
   14 (`PASSAGE_PLACES_FROM`, `town_places`), so the town's six keep 0 to 5; the day's record keeps them under the town's
   keys (`is_town_place`).
-- **Lanternfall** comes only from the first Atheric bounty, its data in `content/gear/atheric_bounties.json`: the
+- **Lanternfall** comes only from the first Atheric quest ([[Quests]], "Atheric quests"), its data in
+  `content/gear/atheric_bounties.json`: the
   cold lantern drops into the haul from a cache past depth 14, 3 times in a hundred, or from the fourth lamp's, 12, for
   a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
   the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
@@ -340,6 +341,8 @@ player is down; and `FoesNear`, a hold begun with a foe within 8 m of its piece.
 
 ## On the server
 
+- **The Keeper's Lens**: a reliquary's cache paid past depth 10 on Saltmere gives Deepwatch's Keeper's Lens to one
+  gathering its pieces ([[Quests]], "Atheric quests").
 - **A zone's room** is named `passage-<island>-w<week>-z<zone>` for its first public room, `--2` to `--9` after it
   for the next when one is full (eight accounts), and `--run-<instance>` for a company's route ([[Server]], "A passage
   zone's room"). It opens from its name with `open_passage`, this week's web alone; last week's answers "The passage

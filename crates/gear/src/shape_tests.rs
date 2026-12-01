@@ -57,6 +57,13 @@ fn each_week_has_its_place_and_its_six_pieces() {
         assert_eq!(piece.level, 20);
         assert!(piece.bucket != Slot::Cloak);
     }
+    // His two Atherics are never a quest's or the Steward's, which are had only their own way.
+    for week in 0..200 {
+        for piece in wares(week).iter().filter(|piece| piece.rarity == Rarity::Atheric) {
+            let named = crate::catalogue::catalogue().named(piece.named.as_deref().unwrap_or_default());
+            assert!(named.is_some_and(|named| named.given.is_none()), "week {week}: {:?}", piece.named);
+        }
+    }
     assert_eq!(wares(week), pieces);
 }
 

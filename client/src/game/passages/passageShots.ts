@@ -535,3 +535,20 @@ export function athericShot(ui: Interface): Node {
     children: [card ? { width, children: [athericCardNode(card)] } : null],
   };
 }
+
+/** The Reefwall's quest as the Journal shows it, the Reef Iron held of its three pieces, and Gullwing's, 12 of 150 foes
+ *  down on the Downs. */
+export function athericQuestsShot(ui: Interface): Node {
+  const cards = athericCards([
+    { id: 'gullwing', step: 1, count: 12, finished: false },
+    { id: 'the_reefwall', step: 0, count: 1, finished: false, pieces: ['reef_iron'] },
+  ]);
+  const width = Math.min(320, ui.size.width - 32);
+  return {
+    width: 'grow',
+    height: 'grow',
+    padding: 24,
+    gap: 16,
+    children: cards.map((card) => ({ width, children: [athericCardNode(card)] })),
+  };
+}

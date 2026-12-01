@@ -5,6 +5,8 @@
 //! any sea.
 
 use crate::hostiles::HOSTILE_WAY_M_S;
+/// Widow's Walk, whose night is judged by `daylight_at`: its door's numbers the page holds its own to.
+pub use crate::quests::widows_walk;
 use crate::sea::SHIP_SPEED_M_S;
 use core::f64::consts::{PI, TAU};
 use naval::ranks::{GREY_TITHE, Rank};

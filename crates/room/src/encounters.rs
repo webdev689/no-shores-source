@@ -451,9 +451,13 @@ impl Room {
         self.wake_boss();
     }
 
-    /// The encounters as a snapshot carries them; none in a room with no encounters.
+    /// The encounters as a snapshot carries them; in the Worm's Throat its clock's ticks left as Fury's and its worm as
+    /// the Boss (`saltfang.rs`); none in a room with no encounters.
     #[must_use]
     pub fn encounter_seen(&self) -> Option<EncounterSeen> {
+        if let Some(left) = self.throat_left() {
+            return Some(self.throat_seen(left));
+        }
         let encounters = self.encounters.as_ref()?;
         let living_in = |plan: &crate::encounter_plan::SealPlan| self.players_in(&encounters.plan, &plan.cells).len();
         let seals = encounters

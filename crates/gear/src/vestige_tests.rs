@@ -214,12 +214,13 @@ fn what_a_vestige_makes_belongs_to_its_slot_and_never_offers_a_trait_twice() {
                 for (column, traits) in item.columns().iter().filter(|column| column.traits()).zip(&item.layout) {
                     assert_eq!(traits.len(), usize::from(column.nodes()));
                 }
-                if rarity == Rarity::Atheric {
+                // An Atheric where the world has none of the slot comes as a Legendary.
+                if item.rarity == Rarity::Atheric {
                     assert_eq!(item.level, NAMED_LEVEL);
                     let named = catalogue().named(item.named.as_deref().expect("a named item")).expect("in it");
                     assert!(!named.breach, "Breach items come from Breaches alone");
                 } else {
-                    assert_eq!(item.level, if rarity == Rarity::Legendary { NAMED_LEVEL } else { 12 });
+                    assert_eq!(item.level, if item.rarity == Rarity::Legendary { NAMED_LEVEL } else { 12 });
                     assert!(
                         item.named.is_none() && usize::from(item.name) < LOOK_ROLLS,
                         "a rolled look: {}",

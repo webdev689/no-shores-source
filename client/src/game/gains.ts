@@ -27,7 +27,7 @@ import { SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { rarityNamed } from './npc/npcWares.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { pennantOf } from './journalWords.ts';
-import { athericCards } from './passages/athericBounty.ts';
+import { athericCards, athericFinds } from './passages/athericBounty.ts';
 import { iconSvg } from './journalIcons.ts';
 
 /** One gain: what merges with the same gain shown already, its name, how many, and how it is drawn. */
@@ -60,6 +60,8 @@ export interface Gain {
    *  over the items' rows: currency, XP, reputation, an Art's progress. */
   readonly compact: boolean;
   readonly word: string | null;
+  /** A find's or a quest piece's words, told at the foot of the screen as it comes. */
+  readonly words?: string;
 }
 
 /** Each stock's glyph, in `stocks`' order. */
@@ -214,7 +216,11 @@ function takenGains(before: GearState, after: GearState): Gain[] {
   const atheric = athericCards(after.athericBounties)
     .filter((card) => !kept.has(card.id))
     .map((card) => gain(`atheric-${card.id}`, card.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true }));
-  return [...quests, ...bounties, ...atheric];
+  // A quest's find and each piece of one, told as they come, as the cold lantern is in its passages.
+  const finds = athericFinds(before.athericBounties, after.athericBounties).map((found) =>
+    gain(found.key, found.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true, words: found.words }),
+  );
+  return [...quests, ...bounties, ...atheric, ...finds];
 }
 
 /** The Atheric rarity, and the passages' lamp an Atheric bounty is kept at. */
@@ -304,10 +310,16 @@ export function gainsOf(before: GearState, after: GearState): Gain[] {
 const NOTICED_RARITY = 3;
 
 /** The notices of the finest things gained (`obtained.ts`): each Legendary or Atheric piece or Vestige, its key to
- *  the inventory; the rest stand in the feed alone. */
+ *  the inventory, and an Atheric quest's find or piece with its words; the rest stand in the feed alone. */
 export function lootNotices(gains: readonly Gain[]): Notice[] {
   return gains.flatMap((gain): Notice[] => {
     const rarity = RARITIES[gain.rarity ?? -1];
+    // An Atheric quest's find or piece is told by its name and its words, as the cold lantern is.
+    if (gain.words !== undefined) {
+      return [
+        { title: gain.name, line: gain.words, icon: gain.icon ? { key: `gain ${gain.key}`, svg: gain.icon } : null },
+      ];
+    }
     // A piece or a Vestige found; a cosmetic or a ship's dress bought at its rarity is no find.
     const found = gain.key.startsWith('item-') || gain.key.startsWith('vestige-');
     if (!rarity || !found || (gain.rarity ?? 0) < NOTICED_RARITY || gain.compact) return [];

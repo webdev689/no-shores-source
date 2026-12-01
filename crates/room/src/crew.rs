@@ -27,6 +27,10 @@ pub fn of_the_ship(ask: &Ask, character: &Character) -> bool {
         | Ask::Train { .. }
         | Ask::ChooseOfficer { .. } => true,
         Ask::Vend { vendor, .. } => vendor.for_ship(),
+        // A ship's module taken back out of the Compendium is the ship's, as one bought is.
+        Ask::TakeOut { named } => {
+            gear::catalogue::catalogue().items.get(usize::from(*named)).is_some_and(|found| found.kind.module())
+        }
         _ => false,
     }
 }
@@ -45,7 +49,7 @@ impl Room {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::asks::{Counter, CounterKind, counter_for};
+    use crate::asks::{Counter, CounterKind, answer_code, counter_for};
 
     #[test]
     fn officers_are_signed_on_at_the_counter_of_the_faction_named() {
@@ -69,5 +73,29 @@ mod tests {
         assert!(!gear::crew::recruit::offers(pledge, day, 1, ranked).is_empty(), "the officers of the day");
         room.counters = Some(vec![Counter { kind: CounterKind::Faction(3), at }]);
         assert_eq!(room.recruiting_at(player), None, "another faction's counter signs none on for them");
+    }
+
+    #[test]
+    fn an_atheric_is_taken_back_out_anywhere_on_foot_and_a_ships_module_not_on_a_deck() {
+        use crate::asks::Asked;
+        use gear::compendium::named_number;
+        let mut room = Room::new(Vec::new(), (0.0, 0.0));
+        let player = room.join().expect("a room with space");
+        let character = &mut room.players.get_mut(&player).expect("in").character;
+        character.materials.aurem = 50_000;
+        character.materials.weapon_essence = 9;
+        character.materials.ship.heartwood = 9;
+        character.collected.extend(["named:the_last_bell".to_owned(), "named:krakens_roar".to_owned()]);
+        let take_out = |room: &mut Room, id: &str| {
+            room.answer(player, Asked::Gear(Ask::TakeOut { named: named_number(id).expect("in the catalogue") }));
+            room.player(player).expect("in").answer
+        };
+        assert_eq!(take_out(&mut room, "the_last_bell"), 0, "no counter asked");
+        assert_eq!(take_out(&mut room, "wreckhide"), answer_code(Err(gear::Refusal::NeverHeld)));
+        room.floor = crate::Floor::Deck(Box::new(crate::deck::test_deck().heights.clone()));
+        assert_eq!(take_out(&mut room, "krakens_roar"), answer_code(Err(gear::Refusal::NotHere)), "the sea's");
+        assert_eq!(take_out(&mut room, "the_last_bell"), 0, "a weapon is the player's own, on a deck too");
+        let held = room.player(player).expect("in").character.items.values();
+        assert_eq!(held.filter(|(item, _)| item.named.as_deref() == Some("the_last_bell")).count(), 2);
     }
 }

@@ -1,11 +1,11 @@
 // The menu's Compendium, drawn by the game, after Destiny 2's Collections and Triumphs: a row of tabs across its top
-// sorted by icon (Titles, Lore, Emblems, Weapons, Armour, Ship, Cosmetics, Furniture, Materials), each its icon over
-// its name and how many of its things are found of all, the chosen one lit, pressed with the pointer, the arrows or the
-// pad as the menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on Titles while a
-// title earned waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's books
-// (`loreTab.ts`), and every other tab's sections of icon tiles (`collection.ts`); beside the Titles, the Lore and the
-// Armour on a wide menu, the things most recently found. Escape steps back a level (a seal, a lore category), then
-// leaves.
+// sorted by icon (Titles, Lore, Emblems, Atherics, Weapons, Armour, Ship, Cosmetics, Furniture, Materials), each its
+// icon over its name and how many of its things are found of all, the chosen one lit, pressed with the pointer, the
+// arrows or the pad as the menu's own tabs are; Destiny's diamond on Lore while a chapter found waits unread, and on
+// Titles while a title earned waits unseen. Under it the tab's page: the Titles' seals (`titlesTab.ts`), the Lore's
+// books (`loreTab.ts`), and every other tab's sections of icon tiles (`collection.ts`), the Atherics before the Weapons
+// as Destiny 2's Collections keep their exotics first (`athericsTab.ts`); beside the Titles, the Lore and the Armour on
+// a wide menu, the things most recently found. Escape steps back a level (a seal, a lore category), then leaves.
 import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -25,6 +25,7 @@ import {
   sectionsNode,
 } from './collection.ts';
 import { tabIconSvg } from './tabIcons.ts';
+import { athericSections } from './athericsTab.ts';
 import { cosmeticSections } from './cosmeticsTab.ts';
 import { emblemSections } from './emblemsTab.ts';
 import { fleetSections } from './fleetTab.ts';
@@ -43,6 +44,7 @@ export const COMPENDIUM_TABS = [
   'titles',
   'lore',
   'emblems',
+  'atherics',
   'weapons',
   'armour',
   'ship',
@@ -55,6 +57,7 @@ const NAMES: Readonly<Record<CompendiumTab, string>> = {
   titles: 'Titles',
   lore: 'Lore',
   emblems: 'Emblems',
+  atherics: 'Atherics',
   weapons: 'Weapons',
   armour: 'Armour',
   ship: 'Ship',
@@ -65,6 +68,7 @@ const NAMES: Readonly<Record<CompendiumTab, string>> = {
 /** Each collection tab's sections. */
 const SECTIONS: Readonly<Partial<Record<CompendiumTab, (context: CompendiumContext) => Section[]>>> = {
   emblems: emblemSections,
+  atherics: athericSections,
   weapons: weaponSections,
   armour: armourSections,
   ship: fleetSections,
@@ -86,7 +90,7 @@ const WIDE_LETTER_PX = 9;
 const RECENT_TABS: ReadonlySet<CompendiumTab> = new Set(['titles', 'lore', 'armour']);
 const RECENT_FROM = 1100;
 /** The collection tabs whose things the Recently found column draws from. */
-const RECORDED: readonly CompendiumTab[] = ['weapons', 'armour', 'ship', 'materials'];
+const RECORDED: readonly CompendiumTab[] = ['atherics', 'weapons', 'armour', 'ship', 'materials'];
 
 /** What the menu gives the Compendium beyond its plain part, while a room holds the player. */
 export type CompendiumMore = Partial<{
@@ -105,6 +109,9 @@ export class Compendium {
   private readonly titles: TitlesTab;
   /** Where the focus goes once laid: to the tab reached with the arrows. */
   private focusing: string | null = null;
+  /** How many asks the room had answered when the page last asked, while it waits for that ask's answer: one click
+   *  takes one copy out, however fast the next comes. */
+  private waiting: number | null = null;
   /** Each tab's count for the gear it was counted from. */
   private counted: {
     readonly gear: GearState | null;
@@ -135,7 +142,7 @@ export class Compendium {
   reset(): void {
     this.lorePage.reset();
     this.titles.reset();
-    [this.tab, this.focusing] = ['titles', null];
+    [this.tab, this.focusing, this.waiting] = ['titles', null, null];
   }
 
   /** Whether the menu's Compendium tab wears the diamond: a chapter unread, or a title unseen. */
@@ -155,10 +162,19 @@ export class Compendium {
   /** The page: the tabs and the tab chosen. */
   page(plain: PlainContext, more: CompendiumMore = {}): Node {
     const { ui } = plain;
+    const gear = this.source?.kept() ?? null;
+    if (this.waiting !== null && gear?.answered !== this.waiting) this.waiting = null;
+    const asking = more.ask;
     const context: CompendiumContext = {
       ...plain,
-      gear: this.source?.kept() ?? null,
-      ask: more.ask ?? null,
+      gear,
+      ask: asking
+        ? (asked: GearAsk) => {
+            if (this.waiting !== null) return;
+            this.waiting = gear?.answered ?? null;
+            asking(asked);
+          }
+        : null,
       picture: more.picture ?? null,
       forge: more.forge ?? null,
       dress: more.dress ?? null,

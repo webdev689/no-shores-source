@@ -41,6 +41,7 @@ import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
 import { PlazaLife, countersOf, floorOver } from './plazaLife.ts';
 import { PublicView } from './publicView.ts';
+import { WalkView } from './widowsWalk.ts';
 import { hearRoom, type InDungeon, roomNameAt, unheard, useOnFoot } from './footTrips.ts';
 import { type Fallen, fallenMarks, fallenOf, reviveHere } from './footRevive.ts';
 import { cameraFelt } from './dungeonCanvas.ts';
@@ -127,6 +128,7 @@ export class Foot {
   ownFigure: CardAt | null = null;
   /** The zone's public events as the page plays them. */
   private readonly publicView: PublicView;
+  private readonly walkView = new WalkView();
   /** Fallen in a Breach, whom the camera follows, and while anyone living may be followed, the name of the one it does
    *  (null while none may be). */
   private readonly follow = new FollowCamera();
@@ -384,7 +386,10 @@ export class Foot {
     figures.push(...horse.cards);
     const uses = this.outpost?.uses ?? this.uses ?? this.context.passageUses?.() ?? null;
     const marked = markedHere(gearNow, countersOf(this.node), floor, trips.props(), speak, doors.entrances);
-    const glass = [...glassOver(gearNow, floor, this.dungeon, this.held.cache?.open), ...this.publicView.glass()];
+    const glass = [
+      ...glassOver(gearNow, floor, this.dungeon, this.held.cache?.open, this.held.hollow),
+      ...this.publicView.glass(),
+    ];
     marked.push(...found.marks, ...fallenMarks(fight.others), ...glass, ...(uses?.marks?.(floor) ?? []));
     marked.push(...horse.marks);
     const lit = litMarksSeen(marked, shot.eye, clock);
@@ -401,7 +406,7 @@ export class Foot {
     const where = figureWhere(fight, foes.placed, this.otherPlayers.placed);
     const [feet, others] = [[body.x, body.y, body.z] as const, this.otherPlayers.placed];
     const seen = { player: fight.player, shot, firstPerson, feet, yaw: walker.player.facing, where, others };
-    const shownPublic = this.publicView.frame(fight.public, publicEvents, chests, seen, clock, dropped.marks, floor, {
+    const zone = this.publicView.frame(fight.public, publicEvents, chests, seen, clock, dropped.marks, floor, {
       quiet: paused,
       held: fight.publicHeld,
       encounter: { layout: this.dungeon?.layout, seen: this.held.encounter },
@@ -409,6 +414,8 @@ export class Foot {
       arrivals: fight,
       ring: fight.bossRing,
     });
+    // Widow's Walk's lamp, door and fires, and its banner near the light (`widowsWalk.ts`).
+    const shownPublic = this.walkView.over(zone, fight.public?.marks ?? [], feet, floor);
     const [{ facing, mounted }, boosting] = [walker.player, body.boosting ?? 0];
     const marks = effects.marks(fight, seconds, {
       eye: shot.eye,
@@ -464,6 +471,7 @@ export class Foot {
     const here = {
       dungeon: this.dungeon,
       portalOpen: this.held.cache?.open ?? false,
+      hollow: this.held.hollow,
       patrol: this.node,
       entrances: this.held.entrances,
       module: this.module,

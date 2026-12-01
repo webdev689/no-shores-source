@@ -176,10 +176,14 @@ test('where a player stands crosses as the server wrote it, away from Shape and 
   assert.equal(here.shapes, 9);
   assert.equal(here.shape?.place, 6);
   const wares = here.shape?.wares ?? [];
+  // An Atheric's armour costs 13 Shapes and its weapon 23 (`shape::price`), whichever two the week draws.
+  const armour = ['head', 'torso', 'arms', 'legs'];
+  const priced = (named: string | null): number =>
+    armour.includes(items.items.find((entry) => entry.id === named)?.kind ?? '') ? 13 : 23;
   assert.deepEqual(
     wares.map((ware) => [ware.rarity, ware.price, ware.level, ware.named === null]),
-    [0, 1, 2, 3, 4, 5].map((place) => [place < 4 ? 3 : 4, [7, 7, 7, 7, 23, 13][place], 20, place < 4]),
-    'four rolled Legendary, then two named Atheric (this week a weapon, 23, and an armour piece, 13), priced in Shapes',
+    wares.map((ware, place) => [place < 4 ? 3 : 4, place < 4 ? 7 : priced(ware.named), 20, place < 4]),
+    'four rolled Legendary at 7, then two named Atheric priced by their kind, in Shapes',
   );
   // Each is numbered as a page asks for it: an Atheric by its place in the catalogue, a rolled piece by its hash.
   const atheric = wares[4];
@@ -463,6 +467,8 @@ test("the roads' asks carry the numbers the protocol reads them by, with the kee
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [number('SPEAK'), number('CHOOSE_FRAGMENT')]);
   assert.equal(ASKS.acquire, number('ACQUIRE'));
   assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
+  assert.equal(ASKS.takeOut, number('TAKE_OUT'), 'an Atheric taken back out of the Compendium');
+  assert.equal(ASKS.takeQuest, number('TAKE_QUEST'), 'an Atheric quest taken from its keeper');
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),

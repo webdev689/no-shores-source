@@ -1,8 +1,8 @@
 // What every tab of the Compendium but the Lore and Titles lays, after Destiny's Collections: sections, each a heading
 // with how many of its things are found and a grid of icon tiles. A thing found stands bright in its rarity's frame;
 // one not found stands dark and dimmed, its shape still shown. Hovered or reached with the keys, a tile shows its card:
-// its name, its rarity and kind, whether it is found, and where it comes from; a thing that can be worn from here
-// (an emblem kept) is worn with a click, or with Enter.
+// its name, its rarity and kind, whether it is found, and where it comes from; a thing that can be had from here (an
+// emblem kept, worn; an Atheric once held, taken back out) is had with a click, or with Enter.
 import type { GearAsk, GearItem, GearState } from '../../network/gearMessages.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -27,7 +27,8 @@ export interface CompendiumContext extends PlainContext {
 
 /** A thing the Compendium shows: its tile's id, name, rarity (null for none), the kind its card names, whether it is
  *  found, where it comes from, its words, how many are held (a material), whether it is worn, the ask a click makes
- *  (none for none), its icon at a size, and a card of its own in place of the plain one. */
+ *  (none for none) and what its card calls it (Wear unless said), its icon at a size, and a card of its own in place
+ *  of the plain one. */
 export interface Entry {
   readonly id: string;
   readonly name: string;
@@ -38,7 +39,10 @@ export interface Entry {
   readonly words?: string;
   readonly held?: number;
   readonly worn?: boolean;
-  readonly wear?: GearAsk | null;
+  readonly ask?: GearAsk | null;
+  readonly asking?: string;
+  /** What its ask costs, said under where it comes from. */
+  readonly price?: string;
   readonly icon: (size: number) => Node;
   readonly card?: () => Node;
   /** Whether its tile leaves out its rarity's pips: a picture filling its tile, its frame alone naming its rarity. */
@@ -111,7 +115,7 @@ function silhouette(node: Node): Node {
 }
 
 /** A thing's plain card: its name on its rarity's band with its kind, then its words, whether it is found (and how
- *  many are held), and where it comes from. */
+ *  many are held), where it comes from, and what its ask costs. */
 export function entryCard(context: Pick<CompendiumContext, 'sizes' | 'ask'>, entry: Entry): Node {
   const { sizes } = context;
   const rarity = entry.found ? entry.rarity : null;
@@ -129,8 +133,9 @@ export function entryCard(context: Pick<CompendiumContext, 'sizes' | 'ask'>, ent
       entry.words ? line(entry.words, INK.faint) : null,
       line(state, entry.found ? INK.brassLit : INK.faint),
       entry.source ? line(entry.source, INK.word) : null,
+      entry.price ? line(entry.price, INK.faint) : null,
     ],
-    entry.wear && !entry.worn && context.ask ? [['Click', 'Wear']] : [],
+    entry.ask && !entry.worn && context.ask ? [['Click', entry.asking ?? 'Wear']] : [],
   );
 }
 
@@ -139,7 +144,7 @@ export function entryCard(context: Pick<CompendiumContext, 'sizes' | 'ask'>, ent
  *  strip at its foot. A click makes its ask, where the room can be asked. */
 export function entryTile(context: CompendiumContext, entry: Entry, size: number, id = entry.id): Node {
   const { ui } = context;
-  if (ui.clicked(id) && entry.wear && !entry.worn) context.ask?.(entry.wear);
+  if (ui.clicked(id) && entry.ask && !entry.worn) context.ask?.(entry.ask);
   context.card(id, () => entry.card?.() ?? entryCard(context, entry));
   const lit = ui.hovered(id) || (ui.focused(id) && ui.keyFocused);
   const state = entry.worn ? 'open' : lit ? 'lit' : 'rest';

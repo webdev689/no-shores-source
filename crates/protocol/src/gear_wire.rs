@@ -112,6 +112,10 @@ pub const CUT_COLOURS: u8 = 100;
 pub const WEAR_TITLE: u8 = 101;
 /// A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`).
 pub const WHISTLE: u8 = 102;
+/// An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere.
+pub const TAKE_OUT: u8 = 104;
+/// The Atheric quest a keeper offers taken (`column`: the keeper's number, as `SPEAK`'s): at their counter.
+pub const TAKE_QUEST: u8 = 105;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -218,8 +222,10 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         BUY_COSMETIC => Asked::Gear(Ask::BuyCosmetic { cosmetic: u16::try_from(item).ok()? }),
         BUY_FURNITURE => Asked::Gear(Ask::BuyFurniture { piece: u16::try_from(item).ok()? }),
         BUY_FROM_SHAPE => Asked::Gear(Ask::BuyFromShape { ware: node, shown: item }),
+        TAKE_OUT => Asked::Gear(Ask::TakeOut { named: gear::compendium::named_number(ask.named()?)? }),
         SPEAK => Asked::Gear(Ask::Speak { keeper: column }),
         ACQUIRE => Asked::Gear(Ask::Acquire { keeper: column }),
+        TAKE_QUEST => Asked::Gear(Ask::TakeQuest { keeper: column }),
         CHOOSE_FRAGMENT => Asked::Gear(Ask::ChooseFragment { art: column, fragment: node }),
         USE_POINT => Asked::UsePoint { point: column },
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
@@ -323,6 +329,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             }
             Ask::Speak { keeper } => args = messages::AskArgs { kind: SPEAK, column: keeper, ..args },
             Ask::Acquire { keeper } => args = messages::AskArgs { kind: ACQUIRE, column: keeper, ..args },
+            Ask::TakeQuest { keeper } => args = messages::AskArgs { kind: TAKE_QUEST, column: keeper, ..args },
             Ask::ChooseFragment { art, fragment } => {
                 args = messages::AskArgs { kind: CHOOSE_FRAGMENT, column: art, node: fragment, ..args };
             }
@@ -338,6 +345,10 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
                 args = messages::AskArgs { kind: TURN_IN_BOUNTY, item, node: place, ..args };
             }
             Ask::Ship(ship) => args = crate::ship_wire::ship_ask_args(ship, args),
+            Ask::TakeOut { named } => {
+                let id = gear::catalogue::catalogue().items.get(usize::from(named)).map_or("", |found| &found.id);
+                args = messages::AskArgs { kind: TAKE_OUT, named: Some(builder.create_string(id)), ..args };
+            }
         },
         Asked::Gather { node } => args = messages::AskArgs { kind: GATHER, node: *node, ..args },
         Asked::OpenChest { chest } => args = messages::AskArgs { kind: OPEN_CHEST, item: *chest, ..args },

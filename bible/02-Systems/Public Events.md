@@ -126,8 +126,9 @@ broken with a store standing, the Tithe give up and march out, and it is won.
   heroic: the third wave holds an Enforcer Elite and a Marksman Elite more (they come at once if it is already in,
   eased for a small party as the wave is),
   and a fourth comes, led by Reeve Ancel
-  Marrow, the Tithe's Hand (a Reeve Miniboss), with two Collectors and an Enforcer Elite. A raid waits for the
-  tithe-taker to go before it can be won.
+  Marrow, the Tithe's Hand (a Reeve Miniboss), with two Collectors and an Enforcer Elite; each player who struck him
+  within the share's time of his fall, as a kill's pay is shared, is given the Reefwall's Old Boss if they gather its
+  pieces ([[Quests]], "Atheric quests"). A raid waits for the tithe-taker to go before it can be won.
 - **Bonus:** no store lost.
 
 **Failing** by time or by stores leaves nothing lasting. Its foes withdraw, the room moving them: the Lattice into the
@@ -164,11 +165,13 @@ not yet, 1 offered, 2 met, 3 missed) and its window's ticks; whether its bonus h
 comes in (0 while none is on its way); and its marks, each a 24-byte struct, its place in f32: the fissure (how far
 open), the growth (rising, standing, sinking, broken), each store (whole, plundered; always, even waiting), each shard
 lying (its life left) and carried (by whom), the tithe-taker (arriving, counting, leaving), each banner and the
-approach. New fight events: 16 begun, 17 next stage, 18 a shard taken, 19 a shard set, 20 heroic met, 21 heroic missed,
-22 won, 23 failed, 24 a store plundered, 25 a chest opened. A heroic window still open as the event is won or failed is
-told missed before the result, so the result is the last beat of its tick. A foe carries the name it stands under, if
-any; a drop of kind 3 is
-a chest, with its tier. The browser reads it all in `client/src/network/publicMessages.ts`.
+approach; and, in the Saltgrass Downs, Widow's Walk's lamp (9: its phase, 0 dark, 1 burning, 2 the Long Wait, 3 the
+Reeve, 4 won, 5 lost; its number the signal-men still to come or standing; its health the fires lit of three) and each
+of its warning fires (10: 1 cold, 2 lit) ([[Quests]], "Hidden missions").
+New fight events: 16 begun, 17 next stage, 18 a shard taken, 19 a shard set, 20 heroic met, 21 heroic missed, 22 won,
+23 failed, 24 a store plundered, 25 a chest opened. A heroic window still open as the event is won or failed is told
+missed before the result, so the result is the last beat of its tick. A foe carries the name it stands under, if any; a
+drop of kind 3 is a chest, with its tier. The browser reads it all in `client/src/network/publicMessages.ts`.
 
 **Agreement.** Every path is tested natively in `crates/room/src/public/`. Two scripted players, reading only their
 snapshots, play a whole Fissure and a whole raid through the room's door

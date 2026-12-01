@@ -8,7 +8,6 @@ import type { GlowLook } from '../elementGlow.ts';
 import { COSMETICS } from '../forge/cosmetics.ts';
 import { ASKS, type GearAsk, type GearItem, type GearState } from '../network/gearMessages.ts';
 import type { Wardrobe } from './dressing.ts';
-import { REFUSALS } from './refusals.ts';
 import { STORY_SET, numberOf, rolledArmourSet, rolledMetal, setName, sourceLooks } from './sourceLooks.ts';
 
 /** The kinds of item, by the gear crate's numbers: the Melee and Ranged loadouts, the armour and the cloak. */
@@ -110,13 +109,7 @@ export const CARRIED = 0;
 export const VAULTED = 1;
 export const WORN = 2;
 
-export { NO_SHIP_YET } from './refusals.ts';
-
-/** What a room's answer to an ask says: nothing for done. */
-export function answerText(answer: number): string {
-  // 107 is a return to the ship's yes (`toShip.ts`): no refusal either.
-  return answer === 0 || answer === 107 ? '' : (REFUSALS[answer] ?? `Refused (${answer}).`);
-}
+export { NO_SHIP_YET, answerText } from './refusals.ts';
 
 /** Each armour and weapon kind's word, said after its set's name ("Portwatch Helm"). */
 const KIND_WORDS: Readonly<Record<string, string | undefined>> = rolled.kinds;

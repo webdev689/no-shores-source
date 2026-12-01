@@ -1,10 +1,11 @@
-// Why an ask was refused, in a player's words (`answerText`, gear.ts).
+// Why a room refused an ask, by its answer number, in the game's short words: the gear crate's refusals (each its
+// number plus one, `gear::Refusal`), then the room's own.
 
 /** What the page says to a player who keeps no ship yet, as the room's gate to the sea says it (`gear::gate`). */
 export const NO_SHIP_YET = "No ship yet. The Harbourmaster in Overlook's market has one for you.";
 
 /** Why an ask was refused, by the room's answer numbers: the gear crate's refusals, then the room's own. */
-export const REFUSALS: Readonly<Record<number, string>> = {
+const REFUSALS: Readonly<Record<number, string>> = {
   1: 'No such item.',
   2: 'No such Vestige.',
   3: 'It does not go there.',
@@ -96,4 +97,11 @@ export const REFUSALS: Readonly<Record<number, string>> = {
   184: 'Not while fallen.',
   185: 'Not while foes are near.',
   186: 'You hold the most of that piece.',
+  187: 'Never held: find it first.',
 };
+
+/** What a room's answer to an ask says: nothing for done. */
+export function answerText(answer: number): string {
+  // 107 is a return to the ship's yes (`toShip.ts`): no refusal either.
+  return answer === 0 || answer === 107 ? '' : (REFUSALS[answer] ?? `Refused (${answer}).`);
+}

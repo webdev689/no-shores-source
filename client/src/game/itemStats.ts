@@ -29,11 +29,8 @@ const FIELDS = [
 type Field = (typeof FIELDS)[number];
 export type ItemStats = Readonly<Record<Field, number>>;
 
-/** Which loadout the numbers are of (`room::stats::Loadout`), and how one is held (`Hands`): a shield, a pair (by what
- *  it strikes with) and both hands each their note; a hand left free, or one held, none. */
+/** Which loadout the numbers are of (`room::stats::Loadout`). */
 export const LOADOUT = { none: 0, melee: 1, ranged: 2 } as const;
-const HANDS = ['', 'Blocks with its shield', 'A pair', 'Two-handed'];
-
 type Rules = Pick<CombatRules, 'itemStats'>;
 let rules: Rules | null = null;
 const asked = new Map<string, ItemStats | null>();
@@ -105,10 +102,9 @@ export interface StatRow {
   readonly change: string;
 }
 
-/** What an item's numbers show: its rows, and the lines that say how it is held. */
+/** What an item's numbers show: its rows. */
 export interface StatSheet {
   readonly rows: readonly StatRow[];
-  readonly notes: readonly string[];
 }
 
 /** A number's row: its name, its field, the places it is shown to (a share shown in hundredths, as a percentage), its
@@ -229,10 +225,5 @@ export function sheetOf(
     stats.loadout === LOADOUT.none
       ? BODY
       : [...(stats.loadout === LOADOUT.melee ? MELEE : RANGED), ...DRAWN.filter(moved)];
-  const notes: string[] = [];
-  if (stats.loadout === LOADOUT.ranged && stats.flight === 0) notes.push('Strikes at once');
-  const held = HANDS[stats.hands];
-  if (stats.loadout !== LOADOUT.none && held)
-    notes.push(held === 'A pair' ? `A pair: ${stats.loadout === LOADOUT.ranged ? 'shots' : 'blows'} take turns` : held);
-  return { rows: measures.map((stat) => rowOf(stat, stats, compared)), notes };
+  return { rows: measures.map((stat) => rowOf(stat, stats, compared)) };
 }

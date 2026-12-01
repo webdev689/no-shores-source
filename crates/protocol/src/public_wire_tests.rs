@@ -67,6 +67,7 @@ fn public_bytes() -> (usize, usize) {
         passage: None,
         boss_ring: None,
         horses: &[],
+        hollow: None,
         broken: &[],
     };
     let mark =

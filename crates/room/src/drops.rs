@@ -43,6 +43,9 @@ pub enum Dropped {
         tier: u8,
         level: u8,
     },
+    /// An Atheric a hidden mission gives, by its quest's id, laid for one who has not had it: taken, left lying or left
+    /// behind, its quest is finished and the Atheric kept (`gear::Character::finish_quest`), so it is never lost.
+    Quest(String, Item),
 }
 
 /// A drop lying for one player: their number for it, what it is, where it rests and where it was thrown from (the
@@ -147,7 +150,7 @@ impl Room {
             Dropped::Vestige(vestige) => (vestige.id, VESTIGE_REST_TICKS),
             // An item flies as a Vestige does.
             Dropped::Item(..) if poured => (found.character.take_id(), POURED_REST_TICKS),
-            Dropped::Item(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
+            Dropped::Item(..) | Dropped::Quest(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
             Dropped::AmmoBox | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
         };
         found.gear_changed = true;
@@ -174,6 +177,7 @@ impl Room {
                     Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
                     // A chest never goes unopened: it pays its player as it goes.
                     Dropped::Chest { tier, level } => expired.push((drop.player, (tier, level), drop.at)),
+                    Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                     Dropped::AmmoBox => {}
                 }
                 continue;
@@ -183,9 +187,21 @@ impl Room {
                 && near
                 && match &drop.what {
                     Dropped::Vestige(vestige) => character.pick_up(vestige.clone()),
-                    Dropped::Item(item, _) => character.pick_up_item(item.clone()),
+                    // A quest's Atheric is taken up as its quest finished, which gives it, once a character.
+                    Dropped::Item(item, _) => match quest_of(item) {
+                        Some(quest) => {
+                            character.finish_quest(quest);
+                            true
+                        }
+                        None => character.pick_up_item(item.clone()),
+                    },
                     Dropped::AmmoBox => character.take_ammo_box(),
                     Dropped::Chest { .. } => false,
+                    // Never refused: a quest's Atheric is kept over the vault's limit if it must be.
+                    Dropped::Quest(quest, _) => {
+                        character.finish_quest(quest);
+                        true
+                    }
                 };
             if taken {
                 found.gear_changed = true;
@@ -215,6 +231,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftBehind, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftBehind),
+                Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                 Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
@@ -229,6 +246,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftLying, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
+                Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                 Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
@@ -261,11 +279,23 @@ pub(crate) fn spoils(vestiges: impl IntoIterator<Item = Vestige>, items: Vec<(It
 }
 
 /// An item left lying, kept as a found item is (its nine, else the vault, else a Normal one posted); a finer one
-/// with no room comes as a Vestige of its colour, posted as a Vestige left lying is, so nothing found is lost.
+/// with no room comes as a Vestige of its colour, posted as a Vestige left lying is, so nothing found is lost; a
+/// quest's Atheric is kept as its quest finished.
 fn keep_lying(character: &mut Character, (item, level): (Item, u8), source: Source) {
+    if let Some(quest) = quest_of(&item) {
+        character.finish_quest(quest);
+        return;
+    }
     if let Some(vestige) = character.keep_found(item, level) {
         character.post(source, Posted::Vestige(vestige));
     }
+}
+
+/// The quest an item laid as itself finishes when taken: a quest's Atheric, as a hidden mission lays it
+/// (`widows_walk.rs`).
+fn quest_of(item: &Item) -> Option<&'static str> {
+    let named = item.named.as_deref()?;
+    gear::atheric_bounty::bounties().iter().find(|bounty| bounty.item == named).map(|bounty| bounty.id.as_str())
 }
 
 /// The way each of `count` drops thrown from `from` goes: in a fan toward `body`, `FAN_HALF` either side.

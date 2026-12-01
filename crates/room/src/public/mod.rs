@@ -195,7 +195,7 @@ fn reach(grounds: &Grounds, kind: Kind) -> f64 {
 
 /// Navmesh over the rectangle round a ground's circle and the points given, SQUARE_PAST further, baked as the
 /// garrison's is among the boxes inside it: a bake's cost grows far faster than its area.
-fn square(floor: &Floor, blocks: &[Block], (middle, radius): ([f64; 2], f64), also: &[[f64; 2]]) -> NavMesh {
+pub(crate) fn square(floor: &Floor, blocks: &[Block], (middle, radius): ([f64; 2], f64), also: &[[f64; 2]]) -> NavMesh {
     let start = [middle[0] - radius, middle[1] - radius, middle[0] + radius, middle[1] + radius];
     let [west, north, east, south] = also
         .iter()
@@ -591,7 +591,7 @@ mod fissure_rules_tests;
 #[cfg(test)]
 mod fissure_tests;
 #[cfg(test)]
-mod fixture;
+pub(crate) mod fixture;
 #[cfg(test)]
 mod raid_rules_tests;
 #[cfg(test)]

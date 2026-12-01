@@ -65,6 +65,29 @@ pub(super) fn met(out: f64, rank: Rank) -> (Sea, PlayerId) {
     (sea, player)
 }
 
+/// The flotsam rig for other systems' tests: a point of the Lattice's waters on this sea's chart, and a sinking's
+/// flotsam laid by the sea for player 1 holding `character`, each piece gathered.
+impl Sea {
+    pub(crate) fn lattice_point_for_tests(&self) -> Option<[f64; 2]> {
+        let lattice = |at: [f64; 2]| {
+            self.chart.water(at).is_some_and(|(water, _)| water.holder == world::waters::Holder::Lattice)
+        };
+        (0..100_i32)
+            .flat_map(|x| (0..100_i32).map(move |y| [f64::from(x) * 10_000.0, f64::from(y) * 10_000.0]))
+            .find(|at| lattice(*at))
+    }
+
+    pub(crate) fn sunk_and_gathered_for_tests(&mut self, sank: &Sank, character: gear::Character) -> gear::Character {
+        self.harbour.characters.insert(1, character);
+        let before = self.harbour.flotsam.pieces.len();
+        self.lay_flotsam(sank, (1, 0));
+        let legs: Vec<(PlayerId, [[f64; 2]; 2])> =
+            self.harbour.flotsam.pieces[before..].iter().map(|piece| (1, [piece.at; 2])).collect();
+        self.harbour.flotsam.tick(self.clock + 1, &legs, &mut self.harbour.characters);
+        self.harbour.characters.remove(&1).expect("theirs")
+    }
+}
+
 pub(super) fn vessel_mut(sea: &mut Sea, player: PlayerId, ship: naval::shots::ShipId) -> &mut naval::fight::Vessel {
     sea.fights.of_mut(player).unwrap().0.fight.ships.get_mut(&ship).unwrap()
 }

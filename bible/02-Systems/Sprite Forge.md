@@ -128,7 +128,8 @@ down 8 degrees), the body left out; a slot's layers are joined by depth, and a p
 side, 6 texels apart. They are published as `@art/armour/<body>/<look>.png`. A page test holds the garment looks to
 those the gear wears (`armourArt.test.ts`).
 
-The Lattice's foes are drawn by it, with their own looks and moves, from beside it: [[Lattice]].
+The Lattice's foes are drawn by it, with their own looks and moves, from beside it: [[Lattice]]; so is the Old
+Saltworm ([[Enemies]], type 54), a worm and no man, through the same entry point (`saltworm.py`).
 
 **Wildlife's beasts** (`tools/beasts/`,
 [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the forge's own giant rat, bat, spider and

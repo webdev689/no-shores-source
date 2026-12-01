@@ -359,6 +359,9 @@ impl Room {
             {
                 found.character.toward_bounties(gear::atheric_bounty::Toward::Kindled { island });
             }
+            if deal == Deal::Reliquary {
+                self.quest_drop(player, gear::atheric_bounty::At::Reliquary { island, depth });
+            }
         }
     }
 

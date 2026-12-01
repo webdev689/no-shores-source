@@ -282,10 +282,12 @@ the owner approved ([[Where You Go and the Seas You Choose Set the Difficulty]])
   Three a day at most, under the rules every Vestige keeps now (no Legendary from foes
   under level 18).
 - **The Elite Dungeon of the week**, once: a Legendary Vestige (its item at level 20) and 3 Essence of each stock.
-- **The Abyss Dungeon of the week**, once: a Legendary Vestige, Atheric one time in five, 5 Essence of each stock,
-  10 Shapes, the only Shapes there are ([[Gear]], "Vendors"), and the Abyss boon until the week turns: a quarter more
-  of each kill's XP, rounded down, to the player, their Art and the faction pledged while its cape is worn
-  ([[Factions]]), as `boon_xp` pays it. A kill on a ship's
+- **The Abyss Dungeon of the week**, once: a Legendary Vestige, Atheric one time in five (one of the Abyss's own
+  Atherics, or a Legendary where the Abyss has none of the Vestige's slot:
+  [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]),
+  5 Essence of each stock, 10 Shapes, the only Shapes there are ([[Gear]], "Vendors"), and the Abyss boon until the week
+  turns: a quarter more of each kill's XP, rounded down, to the player, their Art and the faction pledged while its cape
+  is worn ([[Factions]]), as `boon_xp` pays it. A kill on a ship's
   deck earns no boon, as it pays no officer ([[Naval Combat]]).
 - **Where it is paid.** The room pays as the cache opens, each player then in it whose character it keeps, and keeps the
   Vestige with the record that pays it, in the carried ten, else the vault, else the mail ([[Gear]], "The mail"), so a

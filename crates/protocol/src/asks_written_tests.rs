@@ -35,10 +35,59 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("TAKE_PATROL", gear_wire::TAKE_PATROL),
         ("WEAR_TITLE", gear_wire::WEAR_TITLE),
         ("WHISTLE", gear_wire::WHISTLE),
+        ("TAKE_OUT", gear_wire::TAKE_OUT),
+        ("TAKE_QUEST", gear_wire::TAKE_QUEST),
         ("BUY_FURNITURE", gear_wire::BUY_FURNITURE),
     ];
     let listed: Vec<String> = asks.iter().map(|(name, number)| format!("\"{name}\":{number}")).collect();
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/asks.json"), format!("{{{}}}", listed.join(","))).expect("written");
+}
+
+/// What taking an Atheric back out of the Compendium costs, for the page's cards to hold their prices to.
+#[test]
+fn the_take_out_prices_are_written_for_the_page() {
+    use gear::compendium::{ESSENCE, HEARTWOOD, PIECE_AUREM, WEAPON_AUREM};
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let written = format!(
+        "{{\"weaponAurem\":{WEAPON_AUREM},\"pieceAurem\":{PIECE_AUREM},\"essence\":{ESSENCE},\"heartwood\":{HEARTWOOD}}}"
+    );
+    std::fs::write(format!("{folder}/take_out.json"), written).expect("written");
+}
+
+/// Widow's Walk's door at Grey Point Light, for the page's leaf and its prediction to hold their own numbers to.
+#[test]
+fn the_lights_door_is_written_for_the_page() {
+    use room::sighting::widows_walk::{DOOR_AT_M, DOOR_LEAF_ACROSS_M, DOOR_LEAF_HIGH_M, DOOR_LEAF_OUT_M};
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let [east, south] = DOOR_AT_M;
+    let written = format!(
+        "{{\"at\":[{east},{south}],\"leafOut\":{DOOR_LEAF_OUT_M},\"across\":{DOOR_LEAF_ACROSS_M},\"high\":{DOOR_LEAF_HIGH_M}}}"
+    );
+    std::fs::write(format!("{folder}/light_door.json"), written).expect("written");
+}
+
+/// Widow's Walk's marks among the zone's public event marks, and its phases, for the page's to hold its own to.
+#[test]
+fn the_walks_marks_are_written_for_the_page() {
+    use room::sighting::widows_walk::{COLD, FIRES_LOSE, LAMP, LIT, Phase, WARNING_FIRE};
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).expect("the folder");
+    let phases = [
+        ("dark", Phase::Dark),
+        ("burning", Phase::Burning),
+        ("waiting", Phase::Waiting),
+        ("reeve", Phase::Reeve),
+        ("won", Phase::Won),
+        ("lost", Phase::Lost),
+    ];
+    let phases: Vec<String> = phases.iter().map(|(name, phase)| format!("\"{name}\":{}", *phase as u8)).collect();
+    let written = format!(
+        "{{\"lamp\":{LAMP},\"fire\":{WARNING_FIRE},\"phases\":{{{}}},\"cold\":{COLD},\"lit\":{LIT},\"firesLose\":{FIRES_LOSE}}}",
+        phases.join(",")
+    );
+    std::fs::write(format!("{folder}/walk_marks.json"), written).expect("written");
 }
