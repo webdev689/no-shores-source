@@ -141,9 +141,10 @@ const GAP_S = 0.1;
  *  the same shot, blow or step is never heard as one recording over and over. */
 const STRAY = 0.12;
 const STRAY_DB = 3;
-/** Cues whose pitch and level are their own, never strayed: the ambience's, a Breach's notes and tolls, the story's,
- *  the interface's, a drop's chime and a respawn. A cue played at a pitch asked for (a bell's note) keeps it too. */
-const STEADY = /^(amb|breach|story|ui|drop|respawn)\b/;
+/** Cues whose pitch and level are their own, never strayed: the ambience's (a drop's chime among them), a Breach's
+ *  notes and tolls, the story's, the interface's and a respawn. A cue played at a pitch asked for (a bell's note) keeps
+ *  it too. A drop's thud strays, so several landing together are never one recording stacked. */
+const STEADY = /^(amb|breach|story|ui|respawn)\b/;
 /** A figure that moved farther than this in a frame was placed afresh, not walked. */
 const LEAP_M = 3;
 /** A shot or spell first seen within this many ticks of its start is heard starting. */

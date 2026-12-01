@@ -72,12 +72,16 @@ const BED_FADE_S = 4;
 /** How long before its fade a bed's next play begins: a late tick (a worker's long frame) still finds its last play
  *  sounding through the whole fade, never cut at its recording's end mid-fade, a click. */
 const BED_EARLY_S = 0.5;
+/** How far a bed's play strays in speed, and so in pitch: a natural texture takes it unnoticed. */
+const BED_RATE: readonly [number, number] = [0.96, 1.04];
 /** How long a bed's play runs, seconds, from a point drawn anew each time, so a short recording is never heard coming
  *  round again. */
 const BED_STRETCH_S: readonly [number, number] = [14, 30];
 /** A bed is as loud as its recording's whole length; a thunder, as its loudest 0.4 s. */
 const BED_MEASURED_S = Infinity;
 const THUNDER_MEASURED_S = 0.4;
+/** How far into its recording a thunder begins while another still rolls, seconds. */
+const THUNDER_INTO_S: readonly [number, number] = [1, 5];
 /** Each thunder's recording, and its loudest 0.4 s at a strike's whole level, as the thunder it took the place of. */
 const THUNDERS = {
   'thunder.crack': { cue: 'amb.thunder.crack', loud: 0.3328 },
@@ -245,7 +249,10 @@ export class ScapePlayer {
       windowS: THUNDER_MEASURED_S,
       most: THUNDER_MOST / Math.max(1e-3, thunder.gain),
     };
-    this.recorded(cue, point, heard, shape, after, like, this.thunders);
+    // One coming while another still rolls begins a few seconds into its recording, so the copies of the one roll
+    // never line up and phase against each other; one alone is heard whole, its crack and all.
+    const into = this.thunders.count > 0 ? between(this.random, THUNDER_INTO_S) : 0;
+    this.recorded(cue, point, heard, shape, after, like, this.thunders, (seconds) => Math.min(into, seconds / 2));
   }
 
   /** A step of the player's own on wooden planks. */
@@ -339,11 +346,9 @@ export class ScapePlayer {
     // A bed lies far under the mix's ceiling (BED_LEVEL), so its recording takes the bed's loudness, spiky or not.
     const loud = SOFTER_BEDS[layer.bed] ?? BED_LOUD;
     const like = { measured: { peak: 1, loud }, windowS: BED_MEASURED_S, most: Infinity };
-    const [rate, share, stretch] = [
-      between(this.random, [0.98, 1.02]),
-      this.random(),
-      between(this.random, BED_STRETCH_S),
-    ];
+    // Each play a little faster or slower, as well as from a point drawn anew: one recording's rain (the patter's 38 s)
+    // is heard as rain, never the same take come round.
+    const [rate, share, stretch] = [between(this.random, BED_RATE), this.random(), between(this.random, BED_STRETCH_S)];
     const played = (seconds: number) => bedPlayOf(seconds, rate, now, share, stretch);
     const source = playSample(audio, gain, layer.recorded, rate, { like, from: (seconds) => played(seconds).from });
     playing.waiting = source?.buffer ? null : gain;
@@ -412,6 +417,7 @@ export class ScapePlayer {
     after = 0,
     like?: SamplePlay['like'],
     tally = this.calls,
+    from?: SamplePlay['from'],
   ): boolean {
     const audio = liveContext(this.audio);
     if (!audio || (this.missing.get(cue) ?? -Infinity) > audio.currentTime) return false;
@@ -422,7 +428,7 @@ export class ScapePlayer {
       this.gain,
       this.send,
     );
-    const source = playSample(audio, chain.input, cue, shape.pitch, { when, like });
+    const source = playSample(audio, chain.input, cue, shape.pitch, { when, like, ...(from ? { from } : {}) });
     if (!source) {
       chain.done();
       this.missing.set(cue, audio.currentTime + RECORDING_AGAIN_S);

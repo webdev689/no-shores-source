@@ -127,7 +127,9 @@ its every sound a Freesound recording the owner picked
   in the hull or the rigging, or at the ear. Where there is no such spot near, it is not called. A call is heard
   through its own panner (by the ear's shape, HRTF, within 60 m; panned beyond), darkened by the air with distance,
   and sent to the place's room, more of it the farther it is. At most 20 sound at once; thunder is counted apart
-  (below).
+  (below). A thunder coming while another still rolls begins 1 to 5 s into its recording, so copies of the one roll
+  never line up and phase; one alone is heard whole. A bed's play strays 4% in speed either way, as well as beginning
+  anew, so one recording's rain is never the same take come round.
 - **Rooms.** Each place answers in its own way: a forest's long, soft tail; a valley's echoes; the plaza's walls; the
   open steppe's short, dry air. Each room's reverberation is made once a sample rate and kept, so a place coming
   back (a doorway in a Breach's run) costs nothing.

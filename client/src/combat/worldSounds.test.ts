@@ -167,7 +167,7 @@ test("the player's sword cuts a foe where the foe stands, the listener at the ey
     "east, up and south are the listener's x, y and z; the Grey Tithe's foe cries out",
   );
   const rate = played[0]?.rate ?? 0;
-  assert.ok(rate !== 1 && Math.abs(rate - 1) <= 0.04, 'a blow strays a little in pitch');
+  assert.ok(rate !== 1 && Math.abs(rate - 1) <= 0.06 + 1e-9, 'a blow strays a little in pitch');
   assert.deepEqual([listener.positionX.value, listener.positionY.value, listener.positionZ.value], [0, 2, 3]);
   assert.deepEqual([listener.forwardX.value, listener.forwardZ.value], [0, -1], 'yaw 0 looks north');
 });

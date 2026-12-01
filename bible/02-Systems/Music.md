@@ -227,7 +227,8 @@ on, and the sky over it.
 - **Stings.** A boss engaged plays its wake if its score has one, straight into its first phase. A boss fallen plays
   its fall; the player dead plays the score's defeat. A fight that ends plays the family's cadence, or its victory
   if the player killed a foe in it; a family has two of each, heard in its own turn (`stingOf`). A sting holds the
-  next song until it ends; where none is written, silence stands in.
+  next song until it ends; where none is written, silence stands in. A sting coming while another still sounds (a boss
+  falling in his wake) plays on a second player, the first fading over a beat, never cut where it stands.
 - **Calm pieces.** Out of danger a calm piece comes now and then, played whole and once through, the ambience at 0.8
   under it; none in rain or snow, a storm or fog, and a sky turning foul fades the one playing. Each place has its own
   pieces and silences (`RESTS`): at sea the sky's two in turn (the sea at night's once dusk is gone, the still sea's in

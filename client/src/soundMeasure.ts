@@ -67,6 +67,41 @@ export function measuredOf(channels: readonly Float32Array[], sampleRate: number
   const measures = Object.fromEntries(
     MEASURED_WINDOWS.map((windowS) => [String(windowS), measureOf(channels, sampleRate, windowS)]),
   );
+  return measuredFrom(measures, channels, sampleRate);
+}
+
+/** `measuredOf`, a window and a channel at a time, the thread let go between (`pause`): the page measures each
+ *  recording it decodes, and a long one held its thread, and every sound it was to play, for tens of milliseconds. */
+export async function measuredOfSlowly(
+  channels: readonly Float32Array[],
+  sampleRate: number,
+  pause: () => Promise<void> = () => new Promise((done) => setTimeout(done, 0)),
+): Promise<Measured> {
+  const measures: Record<string, Measure> = {};
+  for (const windowS of MEASURED_WINDOWS) {
+    let whole: Measure = { peak: 0, loud: 0, centre: 0 };
+    for (const samples of channels) {
+      await pause();
+      const one = measureOf([samples], sampleRate, windowS);
+      // As measureOf takes its channels in turn: the loudest stretch the first to be loudest.
+      const louder = one.loud > whole.loud;
+      whole = {
+        peak: Math.max(whole.peak, one.peak),
+        loud: louder ? one.loud : whole.loud,
+        centre: louder ? one.centre : whole.centre,
+      };
+    }
+    measures[String(windowS)] = whole;
+  }
+  return measuredFrom(measures, channels, sampleRate);
+}
+
+/** A recording's measure from its windows' measures. */
+function measuredFrom(
+  measures: Readonly<Record<string, Measure>>,
+  channels: readonly Float32Array[],
+  sampleRate: number,
+): Measured {
   const own = measures[String(WINDOW_S)] ?? { peak: 0, loud: 0, centre: 0 };
   const onset = onsetOf(channels, sampleRate, own.peak);
   return { level: levelFrom(own), rush: Math.max(0, own.centre - onset), onset, measures };

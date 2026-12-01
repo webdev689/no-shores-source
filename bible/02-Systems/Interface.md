@@ -1405,8 +1405,8 @@ fight's sounds are whole within 4 m, fading past it, at one and a half times the
 whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
 volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
 gives way to a nearer one. One fighter's cue plays once in 0.1 s, and every one-shot but a tonal or a scene's own (the
-ambience's, a Breach's notes and tolls, the story's, the interface's, a drop's chime, a respawn) strays up to 6% in
-pitch and 1.5 dB in level, a note asked for keeping its own; a voice given way to a nearer one fades over 30 ms; a
+ambience's, a drop's chime among them, a Breach's notes and tolls, the story's, the interface's, a respawn) strays up to
+6% in pitch and 1.5 dB in level, a note asked for keeping its own; a voice given way to a nearer one fades over 30 ms; a
 recording cut late is played from its sound (`Measured.onset`). A figure first seen makes no sound for what it was
 already doing. In the game they play through the interface's engine at the World volume, beside the interface's in
 Settings (80% at first); nothing new plays while a menu is open on foot or the page is hidden, and nothing at sea but on

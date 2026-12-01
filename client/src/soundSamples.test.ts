@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import bank from '../../content/audio/sounds.json' with { type: 'json' };
-import { levelOf, matchedLevel, measureOf, measuredOf, rushOf } from './soundMeasure.ts';
+import { levelOf, matchedLevel, measureOf, measuredOf, measuredOfSlowly, rushOf } from './soundMeasure.ts';
 import { keysOf, soundCredits, variantOf } from './soundSamples.ts';
 
 test("every recorded sound is kept under its hash; Freesound's carry their whole credit, DFO's say where they came from", () => {
@@ -99,4 +99,17 @@ test('a recording cut late, its sound a tenth of a second in, is played from its
   // A short gap before a sound is no cut: played from the start.
   const tight = Float32Array.from({ length: rate / 2 }, (unused, index) => (index / rate < 0.01 ? 0 : Math.sin(index)));
   assert.equal(measuredOf([tight], rate).onset, 0);
+});
+
+test('the page measures a recording a window and a channel at a time, letting its thread go between, to the same measure', async () => {
+  const rate = 8000;
+  let seed = 3;
+  const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const channel = () =>
+    Float32Array.from({ length: rate * 6 }, (unused, index) => noise() * (index % 9000 < 700 ? 0.9 : 0.1));
+  const channels = [channel(), channel()];
+  let yielded = 0;
+  const slowly = await measuredOfSlowly(channels, rate, async () => void yielded++);
+  assert.deepEqual(slowly, measuredOf(channels, rate));
+  assert.ok(yielded >= channels.length * 2, `its thread let go ${yielded} times`);
 });

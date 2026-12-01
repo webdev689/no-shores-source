@@ -485,3 +485,33 @@ test("in a mission's dig the next post's picks are heard from its room, and the 
   step(1, { ...dig, picks: 0, hum: 0, dig: { pit: null, picks: null } });
   assert.deepEqual([last.heard?.drives.hum, last.heard?.dig?.pit], [0, null]);
 });
+
+test('a roll coming while another still rolls begins seconds into its recording, so the two never phase; one alone is whole', (context) => {
+  const froms: ((seconds: number) => number)[] = [];
+  const played = mock.method(
+    ScapePlayer.prototype as unknown as { recorded: (...args: unknown[]) => boolean },
+    'recorded',
+    (...args: unknown[]) => {
+      (args[6] as { count: number }).count++;
+      froms.push(args[7] as (seconds: number) => number);
+      return true;
+    },
+  );
+  context.after(() => played.mock.restore());
+  const fake = fakeAudio();
+  const player = new ScapePlayer(fake.audio, fake.out, 'sea', seeded(4), { count: 0 });
+  const heard = { ear: [0, 0, 2], origin: [0, 0, 0] } as unknown as Parameters<ScapePlayer['thunder']>[1];
+  const roll = {
+    sound: 'thunder.roll' as const,
+    arrivesS: 0,
+    gain: 0.3,
+    corner: 2000,
+    pitch: 1,
+    toward: [1, 0] as const,
+  };
+  player.thunder(roll, heard, 0);
+  player.thunder(roll, heard, 0);
+  const [alone, over] = froms.map((from) => from(20));
+  assert.equal(alone, 0, 'the first heard whole');
+  assert.ok(over !== undefined && over >= 1 && over <= 5, `the next begun ${over} s in`);
+});

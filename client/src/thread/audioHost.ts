@@ -1,7 +1,7 @@
 // The page's side of the game's sound: its one audio context, made and woken by the player's first press or key, and
 // every call the game's worker sends (`audioAway.ts`) carried out on it, each number held for what it stands for
 // until the worker lets it go.
-import { channelsOf, measuredOf } from '../soundMeasure.ts';
+import { channelsOf, measuredOfSlowly } from '../soundMeasure.ts';
 import {
   type AudioOp,
   type AudioReply,
@@ -156,10 +156,11 @@ export class AudioHost {
         // Kept here alone: the game is told only the buffer's shape and how it measures, never its samples.
         const [, id, data] = told;
         audio.decodeAudioData(data).then(
-          (buffer) => {
+          async (buffer) => {
             this.held.set(id, buffer);
             const { length, numberOfChannels, sampleRate } = buffer;
-            const measured = measuredOf(channelsOf(buffer), sampleRate);
+            // Measured a little at a time, so the sound the page plays meanwhile never waits on it.
+            const measured = await measuredOfSlowly(channelsOf(buffer), sampleRate);
             this.reply({ kind: 'measured', id, length, numberOfChannels, sampleRate, measured });
           },
           (error: unknown) => this.reply({ kind: 'decoded', id, error: String(error) }),
