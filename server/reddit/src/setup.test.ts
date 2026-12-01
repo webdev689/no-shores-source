@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { POST_FLAIRS, RULES } from './law/words.ts';
 import { claimSetup, runLayout, setupRunning } from './layout/build.ts';
-import { MOST_STEPS, setupStep } from './setup.ts';
+import { MOST_STEPS, setupStep, startSetup } from './setup.ts';
 import { SubredditForTests } from './subredditForTests.ts';
 
 /** A clock that moves a second each time it is read, so a step runs out of time after a few writes. */
@@ -46,12 +46,15 @@ test("a paused chain keeps its claim, so another build waits, but the chain's ow
   assert.deepEqual([own.ran, own.finished], [true, true]);
 });
 
-test('with the wiki off, the result says to turn it on; a chain past its last step stops and says so', async () => {
+test('with the wiki refused, the result says to turn it on; a chain past its last step stops and says so', async () => {
   const subreddit = new SubredditForTests();
   subreddit.heldFacts = { ...subreddit.heldFacts, wiki: false };
+  subreddit.refuse = (write) => (write.startsWith('wiki ') ? 'WIKI_DISABLED' : undefined);
   const ask = { subreddit: 'noshores', chain: 'c', step: 1, now: 0, clock: () => 0 };
   assert.equal(await setupStep(subreddit, subreddit, ask, async () => {}), 'done');
   assert.match(subreddit.noticeBodies[0]!, /Turn on the wiki, then run the setup again/);
+  assert.match(subreddit.noticeBodies[0]!, /- Wiki index: Reddit said "WIKI_DISABLED"/);
+  assert.equal(subreddit.notices[0], 'No Shores: the setup is done, but Reddit refused 1');
 
   const late = { ...ask, chain: 'd', step: MOST_STEPS + 1 };
   assert.equal(await setupStep(subreddit, subreddit, late, async () => {}), 'stopped');
@@ -107,4 +110,81 @@ test('the result counts every part, whichever step made it, and names the welcom
   assert.match(report, /- Welcome post: pinned first\./);
   assert.match(report, /- Founder flair: worn by u\/owner\./);
   assert.doesNotMatch(report, /already there/);
+});
+
+test('Build makes the first part at once, asks for the next step, and says the rest follows', async () => {
+  const subreddit = new SubredditForTests();
+  const asked: number[] = [];
+  const said = await startSetup(
+    subreddit,
+    subreddit,
+    { subreddit: 'noshores', chain: 'h', now: 0, clock: ticking(0) },
+    async (step) => void asked.push(step),
+  );
+  assert.match(said, /^Made the first part of the setup; the rest builds in the background/);
+  assert.deepEqual(asked, [2]);
+  assert.ok(subreddit.ruleNames.length > 0, 'something was made while the moderator waited');
+  assert.equal(await setupRunning(subreddit, 1), true, 'the chain keeps its claim for its next step');
+});
+
+test('when the next step cannot be scheduled, Build gives up the claim, and each press makes the next part', async () => {
+  const subreddit = new SubredditForTests();
+  const refuse = async () => {
+    throw new Error('the scheduler said no');
+  };
+  let said = '';
+  for (let press = 1; press < 40 && !said.startsWith('Set up.'); press++) {
+    const now = press * 100_000;
+    said = await startSetup(
+      subreddit,
+      subreddit,
+      { subreddit: 'noshores', chain: `p${press}`, now, clock: ticking(now) },
+      refuse,
+    );
+    if (!said.startsWith('Set up.')) assert.match(said, /Run it again to carry on/);
+  }
+  assert.equal(said, 'Set up. Your Modmail has the result and the checklist.');
+  assert.deepEqual(
+    subreddit.ruleNames,
+    RULES.map((rule) => rule.name),
+    'no rule made twice',
+  );
+  assert.equal(subreddit.posts.size, 1, 'one welcome post');
+  assert.equal(subreddit.notices.at(-1), 'No Shores: the setup is done');
+});
+
+test('a setup already running turns Build away with a line saying so', async () => {
+  const subreddit = new SubredditForTests();
+  await claimSetup(subreddit, 'other', 0);
+  const said = await startSetup(
+    subreddit,
+    subreddit,
+    { subreddit: 'noshores', chain: 'i', now: 1000, clock: () => 1000 },
+    async () => {},
+  );
+  assert.match(said, /^A setup is running already/);
+  assert.equal(subreddit.ruleNames.length, 0);
+});
+
+test('a part Reddit refuses is asked for once in a chain, and Build says so in its line', async () => {
+  const subreddit = new SubredditForTests();
+  let asked = 0;
+  subreddit.refuse = (write) => (write === 'widget Play No Shores' && ++asked ? 'SUBREDDIT_NOTALLOWED' : undefined);
+  let outcome = 'paused';
+  for (let step = 1; outcome === 'paused'; step++) {
+    const now = step * 100_000;
+    const ask = { subreddit: 'noshores', chain: 'j', step, now, clock: ticking(now) };
+    outcome = await setupStep(subreddit, subreddit, ask, async () => {});
+  }
+  assert.equal(asked, 1);
+  assert.match(subreddit.noticeBodies.at(-1)!, /Sidebar widgets, Play No Shores: Reddit said "SUBREDDIT_NOTALLOWED"/);
+
+  const said = await startSetup(
+    subreddit,
+    subreddit,
+    { subreddit: 'noshores', chain: 'k', now: 9e9, clock: () => 9e9 },
+    async () => {},
+  );
+  assert.equal(asked, 2, 'a new run asks again');
+  assert.match(said, /^Set up, but Reddit refused one part: your Modmail says which/);
 });

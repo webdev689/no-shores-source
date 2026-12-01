@@ -6,6 +6,7 @@ import { context, media, reddit, redis } from '@devvit/web/server';
 import type { T1, T3 } from '@devvit/web/shared';
 
 import type { Facts } from '../law/guide.ts';
+import { markdownOf } from '../law/guide.ts';
 import type { FlairSpec, RuleSpec } from '../law/words.ts';
 import type { Composed, Item, Moderator, Named, PostOptions, Reddit, Store, WidgetSpec } from '../port.ts';
 import { richTextOf } from './richText.ts';
@@ -181,17 +182,35 @@ export class DevvitReddit implements Reddit, Store {
     return { richtext: richTextOf(composed.blocks, picture) };
   }
 
+  /** Submits a post; one with a picture Reddit refuses goes up as its words alone rather than not at all. */
+  private async submit(composed: Composed) {
+    const base = { subredditName: this.name, title: composed.title, runAs: 'APP' as const };
+    try {
+      return await reddit.submitPost({ ...base, ...(await this.body(composed)) });
+    } catch (error) {
+      if ('text' in composed) throw error;
+      console.error('No Shores: the post with its picture was refused; posting its words alone', error);
+      return reddit.submitPost({ ...base, text: markdownOf(composed.blocks) });
+    }
+  }
+
   async post(composed: Composed, options: PostOptions) {
-    const made = await reddit.submitPost({
-      subredditName: this.name,
-      title: composed.title,
-      ...(await this.body(composed)),
-      runAs: 'APP',
-    });
-    if (options.flairId) await this.setPostFlair(made.id, options.flairId);
-    await made.distinguish();
-    if (options.pin) await made.sticky(options.pin);
-    if (options.lock) await made.lock();
+    const made = await this.submit(composed);
+    // The post stands once Reddit takes it: a refused flair, pin or lock is logged, never thrown, so the caller keeps
+    // the post's id and a later run does not post it twice.
+    const dressing: [string, () => Promise<unknown>][] = [
+      ['flair', async () => options.flairId && this.setPostFlair(made.id, options.flairId)],
+      ['distinguish', () => made.distinguish()],
+      ['pin', async () => options.pin && made.sticky(options.pin)],
+      ['lock', async () => options.lock && made.lock()],
+    ];
+    for (const [what, run] of dressing) {
+      try {
+        await run();
+      } catch (error) {
+        console.error(`No Shores: the post's ${what} was refused`, error);
+      }
+    }
     return made.id;
   }
 
