@@ -12,12 +12,12 @@ use crate::senses::{Here, Sight};
 use crate::shoot::{draw_ticks, fire, shooting, turn};
 use crate::steer::{Ask, way_to};
 use crate::tell::aim_ready;
+use crate::tuning::HOME_REACHED;
 use crate::tuning::{
     AIMED_SHARE, ASIDE_STRIDE, ASIDE_WEIGHT, BAND_BOW, BAND_CROSSBOW, BAND_PISTOLET, BAND_THUNDERLOCK, BAND_WEIGHT,
     COVER_WEIGHT, DEFEND_HIDE, EYE, FLANK_WEIGHT, HIDE, KITE_OUT, NEAR_WEIGHT, PEEK, POST_GAP, POST_LEAVE, POST_NEARER,
     POST_RETRY, POST_SEEK, POST_STUCK, POST_TRIES, REPICK, ROUTE_TRIES, RUN_FROM, SHOOT_RANGE, STEP_ASIDE,
 };
-use crate::tuning::{GUARD_RESERVE, HOME_REACHED};
 use combat::fighter::Action;
 use combat::sight::{apart, bearing, clear_line, off};
 use combat::tuning::CHEST;
@@ -242,7 +242,7 @@ pub(crate) fn cover_from(here: &Here<'_, '_>, board: &Board, sight: &Sight) -> O
 
 /// Holding the cover it fell back to: it runs there, then stands facing its target, its guard up if it bears a shield.
 pub(crate) fn hide_at(here: &Here<'_, '_>, cover: [f64; 3], sight: &Sight) -> Ask {
-    let guard = here.numbers.block > 0.0 && here.fighter.stamina > GUARD_RESERVE;
+    let guard = here.numbers.block > 0.0;
     let way = (apart(here.at(), flat(cover)) > HOME_REACHED).then(|| way_to(here, cover)).flatten();
     way.map_or_else(|| Ask::facing(sight.toward).guarded(guard), |way| Ask::walking(way, 1.0, true))
 }

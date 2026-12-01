@@ -16,7 +16,7 @@ dungeon.agreed dce8e4464bce419a
 sky.weather 9ad102e7d7c276ec
 node.run 467e3da9bc5b6f9b
 movement.run f3c408c9a9782f6f
-combat.fight ea928425bcd3ab23
+combat.fight fdd082b064057b45
 climb.run ec2c4d58
 garrison.run f6022af2
 garrison.patrol_site 40e5f5ec

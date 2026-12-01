@@ -66,7 +66,7 @@ fn a_miniboss_captain_throws_its_whole_set_closing_from_afar_feinting_and_chaini
 }
 
 #[test]
-fn a_miniboss_roars_into_its_second_phase_once_with_its_poise_refilled_and_strikes_harder_after() {
+fn a_miniboss_roars_into_its_second_phase_once_with_its_grace_made_whole_and_strikes_harder_after() {
     let mut room = Room::new(5).player(PLAYER, 0.0, 0.0, 0.0).foe(10, CAPTAIN, Miniboss, 0.0, -2.0, PI);
     room.run(30, &mut still(0.0));
     let might = 1.2 * 1.25;
@@ -77,7 +77,7 @@ fn a_miniboss_roars_into_its_second_phase_once_with_its_poise_refilled_and_strik
     // Struck down to it while winding up or swinging, it roars as soon as it is free.
     room.set(10, |captain| {
         captain.health = 0.34 * captain.health_max;
-        captain.poise = 0.5 * captain.poise_max;
+        captain.grace = 0.5 * captain.grace_max;
     });
     let free = (room.tick..room.tick + 120).find(|_| {
         let idle = matches!(room.fighter(10).action, combat::fighter::Action::Idle);
@@ -91,7 +91,7 @@ fn a_miniboss_roars_into_its_second_phase_once_with_its_poise_refilled_and_strik
     assert_eq!(roar.windup + combat::ticks(combat::shapes::IRON_EXTRA), 72, "a roar of 1.2 s");
     assert!((room.brain(10).might() - might * 1.25).abs() < 1e-12 && room.brain(10).phase() == 2);
     assert!((room.fighter(10).might - might * 1.25).abs() < 1e-12, "its blows strike harder");
-    assert!(room.fighter(10).poise < 0.5 * room.fighter(10).poise_max, "its poise refilled as it roared");
+    assert!(room.fighter(10).grace > 0.5 * room.fighter(10).grace_max, "its Grace made whole as it roared");
     let rings = room.orders(10).iter().filter(|(_, order)| order.shape == Shape::Ring).count();
     assert_eq!(rings, 1, "once");
     assert!(room.crew_calls.is_empty(), "a Miniboss calls no crew");

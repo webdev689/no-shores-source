@@ -1,9 +1,9 @@
-//! One tick of a fighter by its own hand: its stamina and poise resting, its statuses running down (a Charge holding it
+//! One tick of a fighter by its own hand: its Grace mending, its statuses running down (a Charge holding it
 //! still), what it is doing carried on or ended, a new swing, guard, dodge, shot or telegraphed blow begun, its body
 //! moved by the movement rules as that allows (faster Hasted), and its aim turned. What it does to others is the
 //! host's: a blow that lands now is said, and the host judges it.
 
-use crate::arms::{Ranged, weapon};
+use crate::arms::Ranged;
 use crate::fighter::{Action, Attack, CombatInput, Fighter, Held, Intent, Kept, Swing};
 use crate::shapes::Telegraph;
 use crate::shots::{BRACE_GAP, DRAW_FULL, Shot, aimed_power, by_foe, loose, player_power, shot_numbers, toward};
@@ -11,8 +11,8 @@ use crate::sight::{apart, bearing, off, turned, wrap};
 use crate::strike::reach_of;
 use crate::tuning::{
     AIM_TURN, ATTACK_PACE, BODY_RADIUS, DODGE_ATTACK, DODGE_LIFT, DODGE_SPEED, DODGE_TICKS, FLINCH, FLINCH_DODGE,
-    GUARD_PACE, GUARD_TURN, LOCK_ARC, PARRY_PLAYS, PARRY_RUSHED, POISE_REST, PRESS_KEPT, STAMINA, STAMINA_GUARDING,
-    STAMINA_PER_TICK, STAMINA_REST, STEER_REACH, parry_window,
+    GRACE_GUARDING, GRACE_HURT, GRACE_MEND, GRACE_REST, GUARD_PACE, GUARD_TURN, LOCK_ARC, PARRY_PLAYS, PARRY_RUSHED,
+    PRESS_KEPT, STEER_REACH, parry_window,
 };
 use core::f64::consts::FRAC_PI_2;
 use movement::blocks::{ground_at, room_at};
@@ -153,20 +153,23 @@ fn kept(fighter: &Fighter, input: &CombatInput, now: Held) -> Kept {
     kept
 }
 
-/// Stamina comes back once it has rested, slower behind a guard; poise drains once nothing has filled it for a
-/// while; the windows a fight opened run down.
+/// Grace stands whole once its fighter is no longer Felled, and otherwise mends once nothing has worn it for a while:
+/// half again faster behind a raised guard, slower as health falls, as its gear trims; the windows a fight opened run
+/// down.
 fn rest(next: &mut Fighter) {
-    if next.stamina_rest >= STAMINA_REST {
-        let share = if matches!(next.action, Action::Guard { .. }) { STAMINA_GUARDING } else { 1.0 };
-        let low = if next.health < next.health_max / 2.0 { next.trim.regen_low } else { 1.0 };
-        next.stamina = (next.stamina + STAMINA_PER_TICK * share * next.trim.regen * low).min(STAMINA);
+    if next.grace <= 0.0 && !next.felled() {
+        next.grace = next.grace_max;
     }
-    next.stamina_rest = next.stamina_rest.saturating_add(1);
-    if next.poise_rest >= POISE_REST {
-        next.poise = (next.poise - next.poise_max / 4.0 * TICK_SECONDS).max(0.0);
+    if next.grace_rest >= GRACE_REST && !next.felled() {
+        let guarding = if matches!(next.action, Action::Guard { .. }) { GRACE_GUARDING } else { 1.0 };
+        let health = if next.health_max > 0.0 { (next.health / next.health_max).clamp(0.0, 1.0) } else { 1.0 };
+        let hurt = GRACE_HURT + (1.0 - GRACE_HURT) * health;
+        let low = if next.health < next.health_max / 2.0 { next.trim.mend_low } else { 1.0 };
+        let mended = GRACE_MEND * next.grace_max * TICK_SECONDS * guarding * hurt * next.trim.mend * low;
+        next.grace = (next.grace + mended).min(next.grace_max);
     }
-    next.poise_rest = next.poise_rest.saturating_add(1);
-    next.poise_immune = next.poise_immune.saturating_sub(1);
+    next.grace_rest = next.grace_rest.saturating_add(1);
+    next.grace_immune = next.grace_immune.saturating_sub(1);
     next.counter = next.counter.saturating_sub(1);
     next.punished = next.punished.saturating_sub(1);
     next.riposte = next.riposte.and_then(|(foe, left)| (left > 1).then_some((foe, left - 1)));
@@ -193,11 +196,6 @@ fn reeled(action: Action) -> Option<Action> {
         Action::Reload { left } => on(left, Action::Reload { left: left.saturating_sub(1) }),
         _ => return None,
     })
-}
-
-fn spend(next: &mut Fighter, stamina: f64) {
-    next.stamina = (next.stamina - stamina).max(0.0);
-    next.stamina_rest = 0;
 }
 
 /// Whether a fighter can raise a guard: never with a bow, a crossbow or a gun in hand.
@@ -340,7 +338,7 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
         next.aim = order.bearing;
         return None;
     }
-    // A kept click that cannot swing yet (no stamina, a swap) leaves a guard free to rise.
+    // A kept click that cannot swing yet (in a swap, riding off the ground) leaves a guard free to rise.
     if next.kept.attack > 0 && can_swing(next, intent) {
         return swing(next, intent);
     }
@@ -376,7 +374,7 @@ fn raise_guard(next: &mut Fighter) -> Happening {
 }
 
 /// A swing begun with the stroke held, or the one a kept press was made with: a riposte at the foe it parried, a
-/// counter a perfect dodge earned, or a plain one. None without stamina, riding off the ground, or in a swap.
+/// counter a perfect dodge earned, or a plain one. None riding off the ground, or in a swap.
 fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
     if !can_swing(next, intent) {
         return None;
@@ -392,7 +390,6 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
         Swing::Plain
     };
     let left_hand = next.arms.off_hand == crate::arms::OffHand::Weapon && next.blows % 2 == 1;
-    spend(next, weapon(next.arms.melee).stamina * next.trim.swing_stamina);
     next.blows = next.blows.wrapping_add(1);
     next.kept.attack = 0;
     next.kept.stroke = None;
@@ -401,17 +398,16 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
     Some(Happening::Swung(attack))
 }
 
-/// Whether a swing could start now: a stroke held or kept, stamina left, the hands free, footed when riding, and no
-/// swap under way.
+/// Whether a swing could start now: a stroke held or kept, the hands free, footed when riding, and no swap under way.
 fn can_swing(next: &Fighter, intent: &Intent) -> bool {
     let stroke = intent.combat.attack.is_some() || (next.kept.attack > 0 && next.kept.stroke.is_some());
     let riding_aloft = intent.controls.mounted && next.body.mode != Mode::Ground;
-    stroke && next.stamina > 0.0 && hands_free(next) && !riding_aloft && next.swap == 0
+    stroke && hands_free(next) && !riding_aloft && next.swap == 0
 }
 
 fn can_dodge<B: Near + ?Sized>(next: &Fighter, controls: Controls, around: &Surroundings<'_, B>) -> bool {
     let footed = next.body.mode == Mode::Ground || touching_down(&next.body, around);
-    footed && !controls.mounted && next.stamina > 0.0
+    footed && !controls.mounted
 }
 
 /// The dodge's hop: the way the controls point (straight back with none), fast and low, facing the lock's target if
@@ -426,7 +422,6 @@ fn dodge<B: Near + ?Sized>(next: &mut Fighter, controls: Controls, around: &Surr
     let body = next.body;
     let facing =
         around.target_at.map_or_else(|| bearing([0.0, 0.0], toward), |at| bearing([body.x, body.y], [at[0], at[1]]));
-    spend(next, next.dodge_stamina());
     next.body = Body {
         mode: Mode::Air,
         vx: toward[0] * DODGE_SPEED,

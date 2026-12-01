@@ -1,7 +1,7 @@
 //! An item's fight numbers as its page shows them, by the rules the room fights by: what its weapon does under the
-//! traits it gives (a blow's or a shot's damage on a foe, how often it comes, how far a blow reaches, the poise it
-//! fills, what a swing costs, the shots it carries), and what a body wearing it keeps (its stamina's return, a dodge's
-//! cost, its poise, a healing charge), a weapon's while it is drawn.
+//! traits it gives (a blow's or a shot's damage on a foe, how often it comes, how far a blow reaches, the Grace it
+//! takes, the Grace a blow landed mends, the shots it carries), and what a body wearing it keeps (its Grace's mending,
+//! a perfect dodge's, the Grace it holds, a healing charge), a weapon's while it is drawn.
 
 use crate::perks::trim_by;
 use crate::power::{PLAYER_HARM, loadout_arms};
@@ -10,7 +10,7 @@ use combat::arms::{OffHand, PAIR_DAMAGE, Ranged, Stroke, WeaponClass, pair_swing
 use combat::shots::{BRACE_GAP, DRAW_FULL, aimed_power, player_power, shot_numbers};
 use combat::step::AIM_PACE;
 use combat::strike::stroke_reach;
-use combat::tuning::{DODGE_STAMINA, DRINK_HEALS, PLAYER_POISE, POISE_PER_WEIGHT, STAMINA_PER_TICK};
+use combat::tuning::{DODGE_MEND, DRINK_HEALS, GRACE_MEND, GRACE_PER_WEIGHT, PLAYER_GRACE};
 use gear::Kind;
 use movement::TICK_SECONDS;
 
@@ -48,10 +48,10 @@ pub struct Stats {
     pub rate: f64,
     /// How far a diagonal blow reaches in a player's hands, from their feet to a body's middle, in metres.
     pub reach: f64,
-    /// The poise a blow or a shot fills.
-    pub poise: f64,
-    /// The stamina a swing costs.
-    pub stamina: f64,
+    /// The Grace a blow or a shot takes from a foe as it lands.
+    pub grace: f64,
+    /// The Grace a blow it lands mends of its wielder's.
+    pub hit_grace: f64,
     /// The shots it carries.
     pub ammo: f64,
     /// How fast an arrow or a bolt flies, in metres a second; a ball reaches its mark at once (0).
@@ -59,12 +59,12 @@ pub struct Stats {
     /// The share of their pace a player keeps while aiming it.
     pub aim_pace: f64,
     pub hands: Hands,
-    /// The stamina that comes back each second, resting.
-    pub stamina_back: f64,
-    /// The stamina a dodge costs.
-    pub dodge_cost: f64,
-    /// The poise a body holds before a stagger: the blows it can take, as their poise is filled less.
-    pub poise_held: f64,
+    /// The Grace mended each second, resting at whole health.
+    pub mend: f64,
+    /// The Grace a perfect dodge mends.
+    pub dodge_mend: f64,
+    /// The Grace a body holds before it is felled: the blows it can take, as they take less of it.
+    pub grace_held: f64,
     /// The share of the most health a healing charge restores.
     pub healing: f64,
 }
@@ -82,15 +82,15 @@ impl Stats {
             self.aimed,
             self.rate,
             self.reach,
-            self.poise,
-            self.stamina,
+            self.grace,
+            self.hit_grace,
             self.ammo,
             self.flight,
             self.aim_pace,
             f64::from(self.hands as u8),
-            self.stamina_back,
-            self.dodge_cost,
-            self.poise_held,
+            self.mend,
+            self.dodge_mend,
+            self.grace_held,
             self.healing,
         ]
     }
@@ -108,12 +108,12 @@ pub fn stats<'a>(kind: Kind, traits: impl IntoIterator<Item = &'a str>) -> (Stat
         None if kind.weapon() => swinging(arms.melee, arms.off_hand, kind, &trim),
         None => ZERO,
     };
-    // A weapon's finish trims the body while it is drawn (`Fighter::dodge_stamina`, `judge`'s poise taken).
-    let drawn = if kind.weapon() { (trim.drawn_dodge_stamina, trim.drawn_poise_taken) } else { (1.0, 1.0) };
+    // A weapon's finish trims the body while it is drawn (`Fighter::dodge_mend`, `judge`'s Grace taken).
+    let drawn = if kind.weapon() { (trim.drawn_dodge_grace, trim.drawn_grace_taken) } else { (1.0, 1.0) };
     let body = Stats {
-        stamina_back: STAMINA_PER_TICK / TICK_SECONDS * trim.regen,
-        dodge_cost: DODGE_STAMINA * trim.dodge_stamina * drawn.0,
-        poise_held: PLAYER_POISE / (trim.poise_taken * drawn.1),
+        mend: GRACE_MEND * PLAYER_GRACE * trim.mend,
+        dodge_mend: DODGE_MEND * PLAYER_GRACE * trim.dodge_grace * drawn.0,
+        grace_held: PLAYER_GRACE / (trim.grace_taken * drawn.1),
         healing: DRINK_HEALS * trim.drink_heal,
         ..fights
     };
@@ -126,15 +126,15 @@ const ZERO: Stats = Stats {
     aimed: 0.0,
     rate: 0.0,
     reach: 0.0,
-    poise: 0.0,
-    stamina: 0.0,
+    grace: 0.0,
+    hit_grace: 0.0,
     ammo: 0.0,
     flight: 0.0,
     aim_pace: 0.0,
     hands: Hands::Held,
-    stamina_back: 0.0,
-    dodge_cost: 0.0,
-    poise_held: 0.0,
+    mend: 0.0,
+    dodge_mend: 0.0,
+    grace_held: 0.0,
     healing: 0.0,
 };
 
@@ -155,8 +155,8 @@ fn swinging(class: WeaponClass, off_hand: OffHand, kind: Kind, trim: &Trim) -> S
         impact: held.damage * if pair { PAIR_DAMAGE } else { 1.0 } * PLAYER_HARM * trim.damage,
         rate: 1.0 / (f64::from(ends.max(1)) * TICK_SECONDS),
         reach: stroke_reach(class, Stroke::DownLeft, true),
-        poise: held.weight * POISE_PER_WEIGHT * trim.poise_given,
-        stamina: held.stamina * trim.swing_stamina,
+        grace: held.weight * GRACE_PER_WEIGHT * trim.grace_given,
+        hit_grace: trim.hit_grace,
         hands,
         ..ZERO
     }
@@ -177,8 +177,8 @@ fn shooting(kind: Kind, ranged: Ranged, trim: &Trim) -> Stats {
         impact: shot * player_power(ranged),
         aimed: shot * aimed_power(ranged, DRAW_FULL) * trim.aimed,
         rate: shots / (cycle * TICK_SECONDS),
-        // A shot's poise is its weight's alone (`judge::shot_blow`): no trait trims it.
-        poise: weight * POISE_PER_WEIGHT,
+        // A shot's Grace is its weight's alone (`judge::shot_blow`): no trait trims it.
+        grace: weight * GRACE_PER_WEIGHT,
         ammo: gear::ammo::capacity(kind).map_or(0.0, f64::from),
         flight: speed,
         aim_pace: (AIM_PACE * trim.aim_pace).min(1.0),

@@ -32,7 +32,7 @@ fn a_blow_heavier_than_all_its_health_never_fells_the_warded_scrivener() {
         kind: combat::BlowKind::Swing(combat::Stroke::Down),
         from: [0.0, 0.0],
         damage: 1.0e6,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -42,7 +42,7 @@ fn a_blow_heavier_than_all_its_health_never_fells_the_warded_scrivener() {
         element: 0,
         crit: false,
     };
-    room.settle(&blow, How::Swing, scrivener, combat::Verdict::Hit { damage: 1.0e6, poise: 0.0 }, None);
+    room.settle(&blow, How::Swing, scrivener, combat::Verdict::Hit { damage: 1.0e6, grace: 0.0 }, None);
     room.tick();
     let foe = &room.foes[&scrivener].fighter;
     assert!(!foe.dead(), "warded, it stands");

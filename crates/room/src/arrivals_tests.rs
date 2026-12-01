@@ -41,7 +41,7 @@ fn blow(striker: FighterId) -> Blow {
         kind: BlowKind::Spell(1),
         from: [0.0, 0.0],
         damage: 30.0,
-        poise: 10.0,
+        grace: 10.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -95,12 +95,12 @@ fn a_foe_arriving_is_seen_by_no_one_and_touched_by_nothing_until_it_lands() {
     assert!(room.fighters().iter().all(|(id, _)| !foes.contains(id)), "no foe sees one arriving, nor a blow finds it");
     assert!(room.foes_seen().any(|seen| seen.foe == foe && seen.arrival.is_some()), "the page sees it come");
     let health = room.foes[&foe].fighter.health;
-    room.settle(&blow(player), How::Swing, foe, Verdict::Hit { damage: 30.0, poise: 10.0 }, None);
+    room.settle(&blow(player), How::Swing, foe, Verdict::Hit { damage: 30.0, grace: 10.0 }, None);
     assert_eq!(room.foes[&foe].fighter.health.to_bits(), health.to_bits(), "a blow on it does nothing");
     let lands = room.arrival_of(foe).unwrap().lands;
     run_to(&mut room, lands);
     assert!(room.arrival_of(foe).is_none() && room.fighters().iter().any(|(id, _)| *id == foe), "landed");
-    room.settle(&blow(player), How::Swing, foe, Verdict::Hit { damage: 30.0, poise: 10.0 }, None);
+    room.settle(&blow(player), How::Swing, foe, Verdict::Hit { damage: 30.0, grace: 10.0 }, None);
     assert!(room.foes[&foe].fighter.health < health, "once landed, it is struck as any foe");
 }
 

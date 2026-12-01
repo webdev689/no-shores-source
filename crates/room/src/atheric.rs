@@ -291,7 +291,7 @@ impl Room {
             kind: BlowKind::Spell(CHAIN),
             from: at,
             damage: raw * self.power_on(player, hand, foe),
-            poise: 0.0,
+            grace: 0.0,
             guard: 0.0,
             parryable: false,
             blockable: false,

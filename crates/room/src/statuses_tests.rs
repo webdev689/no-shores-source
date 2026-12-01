@@ -36,7 +36,7 @@ fn lost(room: &mut Room, player: PlayerId, foe: FighterId, from: [f64; 2]) -> f6
         kind: BlowKind::Swing(Stroke::Down),
         from,
         damage: 10.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -46,7 +46,7 @@ fn lost(room: &mut Room, player: PlayerId, foe: FighterId, from: [f64; 2]) -> f6
         element: 0,
         crit: false,
     };
-    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 10.0, poise: 0.0 }, None);
+    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 10.0, grace: 0.0 }, None);
     before - room.fighter(foe).expect("standing").health
 }
 
@@ -92,7 +92,7 @@ fn a_settled_blow_tells_whether_it_was_a_crit_and_the_element_it_carried() {
             kind: BlowKind::Swing(Stroke::Down),
             from: [0.0, -3.0],
             damage: 10.0,
-            poise: 0.0,
+            grace: 0.0,
             guard: 0.0,
             parryable: true,
             blockable: true,
@@ -102,7 +102,7 @@ fn a_settled_blow_tells_whether_it_was_a_crit_and_the_element_it_carried() {
             element,
             crit: false,
         };
-        room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 10.0, poise: 0.0 }, None);
+        room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 10.0, grace: 0.0 }, None);
         room.take_events().iter().map(|event| (event.crit, event.element)).collect::<Vec<_>>()
     };
     assert_eq!(told(&mut room, 0), vec![(false, 0)], "a plain blow");

@@ -8,7 +8,7 @@ use crate::cover::cover_from;
 use crate::roles::Role;
 use crate::senses::{Here, Sight};
 use crate::steer::{Ask, way_to};
-use crate::tuning::{DEFEND, GUARD_RESERVE, HOME_REACHED, PATIENCE, SHARE_HOLD};
+use crate::tuning::{DEFEND, HOME_REACHED, PATIENCE, SHARE_HOLD};
 use combat::sight::apart;
 
 /// Broken by its leader's fall, for the break's time it gives its turn up and falls back behind the nearest cover from
@@ -59,7 +59,7 @@ pub(crate) fn hold_ground(brain: &mut Brain, here: &Here<'_, '_>, board: &mut Bo
         brain.plan = Plan::Wait;
     }
     brain.ready_at = None;
-    let guard = here.numbers.block > 0.0 && here.fighter.stamina > GUARD_RESERVE;
+    let guard = here.numbers.block > 0.0;
     let left = apart(here.at(), [home.at[0], home.at[1]]);
     let back = (left > HOME_REACHED).then(|| way_to(here, home.at)).flatten();
     let ask = back.map_or_else(|| Ask::facing(sight.toward), |way| Ask::stepping(way, 1.0, sight.toward));

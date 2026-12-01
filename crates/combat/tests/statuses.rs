@@ -23,7 +23,7 @@ fn blow_from(kind: BlowKind, from: [f64; 2]) -> Blow {
         kind,
         from,
         damage: 10.0,
-        poise: 10.0,
+        grace: 10.0,
         guard: 10.0,
         parryable: true,
         blockable: true,
@@ -197,7 +197,7 @@ fn a_fighter_cleansed_sheds_its_expose_and_its_charge_with_the_stagger_and_immun
     assert!(clean.statuses.has(Status::Haste), "what it was given for itself it keeps");
     let mut immune = foe;
     immune.statuses.charge_immune = 90;
-    immune.action = Action::Staggered { left: 30, cause: Cause::Poise };
+    immune.action = Action::Staggered { left: 30, cause: Cause::Felled };
     let clean = combat::status::cleansed(&immune);
     assert_eq!((clean.statuses.charge_immune, clean.action), (0, immune.action), "another stagger stays");
 }
@@ -210,7 +210,7 @@ fn a_charge_waits_out_a_reload_an_overreach_a_fall_or_another_stagger_then_holds
     waits_out(overreached, charge_ticks(3), 30);
     let down = Fighter { action: Action::Down { left: 50 }, ..player_at(0.0, 0.0) };
     waits_out(down, charge_ticks(1), 50);
-    // Thunderclap on a Boss: its Charge waits out the guard-broken stagger, then holds.
-    let broken = Fighter { action: Action::Staggered { left: 48, cause: Cause::GuardBroken }, ..foe_at(0.0, 0.0, 0.0) };
+    // Thunderclap on a Boss: its Charge waits out the fell through its guard, then holds.
+    let broken = Fighter { action: Action::Staggered { left: 48, cause: Cause::Felled }, ..foe_at(0.0, 0.0, 0.0) };
     waits_out(broken, charge_ticks(5), 48);
 }

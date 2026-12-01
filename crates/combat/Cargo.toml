@@ -4,7 +4,7 @@ version = "0.0.0"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
-description = "How fighters fight: swings, guards, parries, dodges, stamina, poise and the soft lock, the same on the server and in every browser."
+description = "How fighters fight: swings, guards, parries, dodges, Grace and the soft lock, the same on the server and in every browser."
 
 [dependencies]
 movement = { path = "../movement" }

@@ -132,12 +132,14 @@ fn arc_holding(bearings: &[f64]) -> f64 {
 
 #[test]
 fn the_waiting_hold_a_line_before_their_group_s_side() {
-    // Shield-bearers come from the player's right: those waiting stand in a line there, not round it.
-    for seed in [1, 3] {
+    // Shield-bearers come from the player's right: those waiting stand in a line there, not round it. The line's
+    // middle is where the group stands, so over a long fight it wanders round as turns go round; its first half
+    // minute is where it formed.
+    for seed in 1..=6 {
         let foes = [(SWORDSMAN, 70.0), (SWORDSMAN, 80.0), (SWORDSMAN, 90.0), (SWORDSMAN, 100.0), (SWORDSMAN, 110.0)];
         let mut room = group(seed, 0.1, &foes);
         let (mut lined, mut counted, mut side) = (0, 0, 0);
-        for tick in 0..3600 {
+        for tick in 0..1800 {
             room.step(&mut still(0.0));
             let waiting: Vec<f64> = (10..15)
                 .filter(|id| room.brain(*id).plan() == Plan::Wait && room.distance(PLAYER, *id) <= 6.5)
@@ -289,7 +291,7 @@ fn a_foe_with_no_shield_flanks_though_it_blocks_with_its_blade() {
 fn a_foe_struck_from_idle_and_picked_to_rage_keeps_its_rage_as_it_thinks() {
     let mut room = Room::new(1).player(PLAYER, 0.0, 0.0, 0.0).foe(10, SWORDSMAN, Major, 0.0, -6.0, PI);
     // A blow stirs it fully and gives it its target, though it has not yet thought itself alert.
-    room.tell(10, foes::Seen::Struck { by: PLAYER, verdict: combat::Verdict::Hit { damage: 1.0, poise: 0.0 } });
+    room.tell(10, foes::Seen::Struck { by: PLAYER, verdict: combat::Verdict::Hit { damage: 1.0, grace: 0.0 } });
     let tick = room.tick;
     room.brains[0].1.breaks(tick, true);
     room.run(1, &mut still(0.0));

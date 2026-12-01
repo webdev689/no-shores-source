@@ -29,7 +29,7 @@ fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64) {
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,
@@ -39,7 +39,7 @@ fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64) {
         element: 0,
         crit: false,
     };
-    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage, poise: 0.0 }, Some(gear::Slot::Melee));
+    room.settle(&blow, How::Swing, foe, Verdict::Hit { damage, grace: 0.0 }, Some(gear::Slot::Melee));
 }
 
 /// A point in the end room, by its first cell's middle.
@@ -179,7 +179,7 @@ fn fury_weighs_the_foes_blows_a_tenth_more_every_thirty_seconds_from_eight_minut
         kind: BlowKind::Swing(Stroke::Down),
         from: [0.0, 0.0],
         damage: 10.0,
-        poise: 0.0,
+        grace: 0.0,
         guard: 0.0,
         parryable: true,
         blockable: true,

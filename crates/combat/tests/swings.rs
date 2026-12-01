@@ -1,9 +1,9 @@
-//! Swings: DFO's timing, the stamina they cost, holding to swing again, a pair's hands taking turns, moving slowly
+//! Swings: DFO's timing, costing no Grace, holding to swing again, a pair's hands taking turns, moving slowly
 //! while swinging, the soft lock steering the blow, and who it reaches.
 
 mod common;
 
-use combat::arms::{OffHand, PAIR_DAMAGE, WeaponClass, foe_swing_ticks, pair_swing_ticks, swing_ticks, weapon};
+use combat::arms::{OffHand, PAIR_DAMAGE, WeaponClass, foe_swing_ticks, pair_swing_ticks, swing_ticks};
 use combat::fighter::{Action, Swing};
 use combat::strike::{struck, weapon_reach};
 use combat::{CombatInput, Happening, Intent, Stroke, Surroundings, step_fighter};
@@ -20,7 +20,7 @@ fn a_sword_swing_lands_its_blow_as_the_third_of_five_frames_begins_and_ends_at_t
     assert!(matches!(happenings[0], (0, Happening::Swung(_))));
     assert!(matches!(happenings[1], (18, Happening::Struck(attack)) if attack.elapsed == 18));
     assert_eq!(happenings.len(), 2);
-    assert!((fighter.stamina - (100.0 - weapon(WeaponClass::Sword).stamina)).abs() < 1e-9);
+    assert_eq!(fighter.grace, fighter.grace_max, "a swing costs nothing");
 }
 
 #[test]
@@ -41,14 +41,10 @@ fn holding_the_button_swings_again_as_each_blow_ends_and_a_tap_swings_once() {
 }
 
 #[test]
-fn a_fighter_with_no_stamina_cannot_swing_and_stamina_comes_back_after_its_rest() {
-    let mut tired = player_at(0.0, 0.0);
-    tired.stamina = 0.0;
-    let (still_tired, happenings) = run(tired, swinging(0.0, Stroke::Up), 29, None);
-    assert!(happenings.is_empty());
-    assert!(still_tired.stamina < 0.6, "it rests half a second before it comes back");
-    let (rested, _) = run(still_tired, idle(0.0), 60, None);
-    assert!(rested.stamina > 30.0, "35 a second once rested");
+fn a_fighter_however_worn_swings() {
+    let worn = combat::Fighter { grace: 1.0, ..player_at(0.0, 0.0) };
+    let (_, happenings) = run(worn, swinging(0.0, Stroke::Up), 1, None);
+    assert!(matches!(happenings.as_slice(), [(0, Happening::Swung(_))]), "{happenings:?}");
 }
 
 #[test]

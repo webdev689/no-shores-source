@@ -181,7 +181,7 @@ fn a_blow_alerts_a_foe_at_once_to_its_striker_and_it_shouts() {
     let mut room = Room::new(1).player(PLAYER, 0.0, 0.0, 0.0).foe(10, SWORDSMAN, Major, 0.0, -1.5, 0.0);
     room.run(30, &mut still(0.0));
     assert_eq!(room.brain(10).alertness(), Idle, "the player stands at its back");
-    room.tell(10, Seen::Struck { by: PLAYER, verdict: Verdict::Hit { damage: 5.0, poise: 0.0 } });
+    room.tell(10, Seen::Struck { by: PLAYER, verdict: Verdict::Hit { damage: 5.0, grace: 0.0 } });
     room.step(&mut still(0.0));
     assert_eq!((room.brain(10).target(), room.brain(10).alertness()), (Some(PLAYER), Alert));
     assert_eq!(room.shouts, [(30, 10)]);

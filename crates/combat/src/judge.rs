@@ -1,15 +1,14 @@
 //! A blow judged against the fighter it reaches, and what the verdict does to both: a parry staggers the striker and
-//! opens a riposte; a guard takes the blow at a cost in stamina, or breaks; a dodge lets it pass, and a perfect one
-//! earns a counter; anything else lands, filling poise until the fighter staggers.
+//! opens a riposte; a guard takes the blow at a cost in Grace, or is felled; a dodge lets it pass, and a perfect one
+//! earns a counter and mends Grace; anything else lands, wearing Grace until the fighter is felled.
 
 use crate::arms::{OffHand, PAIR_DAMAGE, Ranged, Stroke, stroke_shape, weapon};
 use crate::fighter::{Action, Attack, Cause, Fighter, FighterId, Swing};
 use crate::shapes::{Shape, Telegraph, numbers};
 use crate::sight::{bearing, off};
 use crate::tuning::{
-    BEHIND, COUNTER_DAMAGE, COUNTER_POISE, COUNTER_STAMINA, COUNTER_TICKS, FLINCH, GUARD_BROKEN, GUARD_BROKEN_TAKEN,
-    KNOCKED_DOWN, PARRIED, POISE_BEHIND, POISE_IMMUNE, POISE_PER_WEIGHT, PUNISH_IRON, PUNISH_PERFECT, PUNISH_TAKEN,
-    RIPOSTE_DAMAGE, STAGGER_TAKEN, STAMINA,
+    BEHIND, COUNTER_DAMAGE, COUNTER_GRACE, COUNTER_TICKS, FELLED_THROUGH, FLINCH, GRACE_BEHIND, GRACE_IMMUNE,
+    GRACE_PER_WEIGHT, KNOCKED_DOWN, PARRIED, PUNISH_IRON, PUNISH_PERFECT, PUNISH_TAKEN, RIPOSTE_DAMAGE, STAGGER_TAKEN,
 };
 
 /// What struck the blow.
@@ -30,8 +29,8 @@ pub struct Blow {
     pub kind: BlowKind,
     pub from: [f64; 2],
     pub damage: f64,
-    pub poise: f64,
-    /// The stamina a guard pays for it, before a shield's share.
+    /// The Grace it takes as it lands; and the Grace a guard pays for it, before a shield's share.
+    pub grace: f64,
     pub guard: f64,
     pub parryable: bool,
     pub blockable: bool,
@@ -59,10 +58,21 @@ impl Blow {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Verdict {
     Parried,
-    Blocked { damage: f64, stamina: f64 },
-    GuardBroken { damage: f64 },
-    Dodged { perfect: bool },
-    Hit { damage: f64, poise: f64 },
+    Blocked {
+        damage: f64,
+        grace: f64,
+    },
+    /// A guard felled: the blow cost more Grace than was left.
+    GuardBroken {
+        damage: f64,
+    },
+    Dodged {
+        perfect: bool,
+    },
+    Hit {
+        damage: f64,
+        grace: f64,
+    },
 }
 
 /// The blow a swing lands on `defender`: a riposte at the fighter its striker parried strikes harder and cannot be
@@ -75,7 +85,7 @@ pub fn swing_blow(striker_id: FighterId, striker: &Fighter, attack: &Attack, def
     let counter = attack.swing == Swing::Counter;
     let pair = if striker.swings_a_pair() { PAIR_DAMAGE } else { 1.0 };
     let damage = held.damage * shape.damage * striker.might * pair;
-    let weight = held.weight * POISE_PER_WEIGHT;
+    let weight = held.weight * GRACE_PER_WEIGHT;
     let trim = &striker.trim;
     Blow {
         striker: striker_id,
@@ -89,7 +99,7 @@ pub fn swing_blow(striker_id: FighterId, striker: &Fighter, attack: &Attack, def
             } else {
                 1.0
             },
-        poise: weight * shape.poise * if counter { COUNTER_POISE } else { 1.0 } * trim.poise_given,
+        grace: weight * shape.grace * if counter { COUNTER_GRACE } else { 1.0 } * trim.grace_given,
         guard: weight * shape.guard * trim.guard_wear,
         parryable: !riposte,
         blockable: !riposte,
@@ -106,13 +116,13 @@ pub fn swing_blow(striker_id: FighterId, striker: &Fighter, attack: &Attack, def
 #[must_use]
 pub fn telegraph_blow(striker_id: FighterId, striker: &Fighter, telegraph: &Telegraph) -> Blow {
     let held = weapon(striker.arms.melee);
-    let weight = held.weight * POISE_PER_WEIGHT * 1.5;
+    let weight = held.weight * GRACE_PER_WEIGHT * 1.5;
     Blow {
         striker: striker_id,
         kind: BlowKind::Telegraph(telegraph.shape),
         from: [telegraph.origin[0], telegraph.origin[1]],
         damage: held.damage * numbers(telegraph.shape).damage * striker.might,
-        poise: weight,
+        grace: weight,
         guard: weight,
         parryable: !telegraph.iron,
         blockable: !telegraph.iron,
@@ -127,13 +137,13 @@ pub fn telegraph_blow(striker_id: FighterId, striker: &Fighter, telegraph: &Tele
 /// The blow a shot lands: never parried, and guarded only behind a shield.
 #[must_use]
 pub fn shot_blow(shot: &crate::shots::Shot, from: [f64; 2]) -> Blow {
-    let weight = shot.weight * POISE_PER_WEIGHT;
+    let weight = shot.weight * GRACE_PER_WEIGHT;
     Blow {
         striker: shot.owner,
         kind: BlowKind::Shot(shot.ranged),
         from,
         damage: shot.damage,
-        poise: weight,
+        grace: weight,
         guard: weight,
         parryable: false,
         blockable: true,
@@ -162,18 +172,19 @@ pub fn judge(blow: &Blow, defender: &Fighter) -> Verdict {
                 return Verdict::Parried;
             }
             if blockable {
-                let stamina = blow.guard * share * defender.trim.guard_stamina;
-                if stamina >= defender.stamina {
-                    return Verdict::GuardBroken { damage: taken(defender, blow, behind) * GUARD_BROKEN_TAKEN };
+                // Just after a fell no blow wears Grace, through a guard or not.
+                let worn = if defender.grace_immune > 0 { 0.0 } else { blow.guard * share * defender.trim.guard_grace };
+                if worn > 0.0 && worn >= defender.grace {
+                    return Verdict::GuardBroken { damage: taken(defender, blow, behind) * FELLED_THROUGH };
                 }
                 return Verdict::Blocked {
                     damage: blow.damage * chip * blow.through * telegraphed(defender, blow) * by_health(defender),
-                    stamina,
+                    grace: worn,
                 };
             }
         }
     }
-    Verdict::Hit { damage: taken(defender, blow, behind), poise: blow.poise * if behind { POISE_BEHIND } else { 1.0 } }
+    Verdict::Hit { damage: taken(defender, blow, behind), grace: blow.grace * if behind { GRACE_BEHIND } else { 1.0 } }
 }
 
 /// A blow's damage as this fighter takes it: more while staggered (but a riposte, the stagger's own answer, does not
@@ -217,24 +228,25 @@ pub fn suffer(defender: &Fighter, blow: &Blow, verdict: &Verdict) -> Fighter {
             next.riposte = Some((blow.striker, PARRIED));
             next.missed_parry = 0;
         }
-        Verdict::Blocked { damage, stamina } => {
+        Verdict::Blocked { damage, grace } => {
             next.health -= damage;
-            next.stamina = (next.stamina - stamina).max(0.0);
-            next.stamina_rest = 0;
+            if grace > 0.0 {
+                next.grace = (next.grace - grace).max(0.0);
+                next.grace_rest = 0;
+            }
         }
         Verdict::GuardBroken { damage } => {
             next.health -= damage;
-            next.stamina = 0.0;
-            next.stamina_rest = 0;
-            next.action = Action::Staggered { left: GUARD_BROKEN, cause: Cause::GuardBroken };
+            fell(&mut next, blow);
         }
         Verdict::Dodged { perfect } => {
             if perfect {
                 next.counter = COUNTER_TICKS;
-                next.stamina = (next.stamina + COUNTER_STAMINA).min(STAMINA);
+                let mended = next.dodge_mend();
+                next.mend(mended);
             }
         }
-        Verdict::Hit { damage, poise } => landed(&mut next, blow, damage, poise),
+        Verdict::Hit { damage, grace } => landed(&mut next, blow, damage, grace),
     }
     if next.health <= 0.0 {
         next.health = 0.0;
@@ -243,29 +255,36 @@ pub fn suffer(defender: &Fighter, blow: &Blow, verdict: &Verdict) -> Fighter {
     next
 }
 
-/// A blow that landed: its poise fills the meter (not through an iron wind-up, nor while no poise stagger can begin),
-/// and the fighter staggers when the meter is full or it was overreached (that opening was earned, immune or not), is
-/// knocked down by an iron slam, or as a player flinches.
-fn landed(next: &mut Fighter, blow: &Blow, damage: f64, poise: f64) {
+/// A blow that landed: it wears Grace (not through an iron wind-up, nor while no blow wears it), and the fighter is
+/// felled when its Grace is gone or it was overreached (that opening was earned, immune or not), is knocked down by an
+/// iron slam, or as a player flinches.
+fn landed(next: &mut Fighter, blow: &Blow, damage: f64, grace: f64) {
     next.health -= damage;
     let iron_windup = matches!(next.action, Action::Telegraph(telegraph) if telegraph.iron);
-    if !iron_windup && next.poise_immune == 0 {
-        let drawn = if next.arms == crate::arms::BARE_HANDS { 1.0 } else { next.trim.drawn_poise_taken };
-        next.poise = (next.poise + poise * next.trim.poise_taken * drawn).min(next.poise_max);
-        next.poise_rest = 0;
+    if !iron_windup && next.grace_immune == 0 {
+        let drawn = if next.arms == crate::arms::BARE_HANDS { 1.0 } else { next.trim.drawn_grace_taken };
+        next.grace = (next.grace - grace * next.trim.grace_taken * drawn).max(0.0);
+        next.grace_rest = 0;
     }
-    let stagger = (f64::from(next.weight.stagger_ticks()) * blow.stagger).round() as u32;
-    let may_stagger = (next.poise_immune == 0 || next.punished > 0) && !next.staggered();
-    if may_stagger && (next.punished > 0 || next.poise >= next.poise_max) && !iron_windup {
-        next.action = Action::Staggered { left: stagger, cause: Cause::Poise };
-        next.poise = 0.0;
-        next.punished = 0;
-        next.poise_immune = stagger + POISE_IMMUNE;
+    let may_fell = (next.grace_immune == 0 || next.punished > 0) && !next.staggered();
+    if may_fell && (next.punished > 0 || next.grace <= 0.0) && !iron_windup {
+        fell(next, blow);
     } else if blow.knocks_down {
         next.action = Action::Down { left: KNOCKED_DOWN };
     } else if next.is_player() && flinches(&next.action) {
         next.action = Action::Flinch { left: FLINCH };
     }
+}
+
+/// Grace Felled: none left, staggered for its weight's time (as long again as the striker's gear makes it), and no blow
+/// wears its Grace until a while after; it stands whole as the stagger ends (`step::rest`).
+fn fell(next: &mut Fighter, blow: &Blow) {
+    let stagger = (f64::from(next.weight.stagger_ticks()) * blow.stagger).round() as u32;
+    next.action = Action::Staggered { left: stagger, cause: Cause::Felled };
+    next.grace = 0.0;
+    next.grace_rest = 0;
+    next.punished = 0;
+    next.grace_immune = stagger + GRACE_IMMUNE;
 }
 
 /// A player flinches out of rest, a swing's wind-up, a guard turned the wrong way, a draw or a drink (cut short, its

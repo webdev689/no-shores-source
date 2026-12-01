@@ -326,14 +326,12 @@ impl Room {
         }
         let (element, held) = (gear::Element::from_number(blow.element), shield.left);
         let verdict = match verdict {
-            // A blow the shield holds whole does not reach the foe at all, so it fills no poise either.
-            Verdict::Hit { damage, poise } => {
+            // A blow the shield holds whole does not reach the foe at all, so it takes no Grace either.
+            Verdict::Hit { damage, grace } => {
                 let reached = shield.struck(damage, element);
-                Verdict::Hit { damage: reached, poise: if reached > 0.0 { poise } else { 0.0 } }
+                Verdict::Hit { damage: reached, grace: if reached > 0.0 { grace } else { 0.0 } }
             }
-            Verdict::Blocked { damage, stamina } => {
-                Verdict::Blocked { damage: shield.struck(damage, element), stamina }
-            }
+            Verdict::Blocked { damage, grace } => Verdict::Blocked { damage: shield.struck(damage, element), grace },
             Verdict::GuardBroken { damage } => Verdict::GuardBroken { damage: shield.struck(damage, element) },
             other => return (other, None),
         };
