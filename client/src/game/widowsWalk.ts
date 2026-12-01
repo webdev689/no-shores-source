@@ -21,17 +21,17 @@ export const FIRE = { cold: 1, lit: 2 } as const;
 export const FIRES_LOSE = 3;
 /** How near the light the mission's banner shows, metres: its fires stand 32 m out. */
 export const NEAR_LIGHT_M = 45;
-/** The lamp as drawn: a hung lantern in the lantern room, its foot under its mark (1.2 m over the gallery's floor),
- *  how large, and how far its light reaches, metres. */
-const LAMP = { underM: 1.0, scale: 1.6, burns: [0.6, 40] as const } as const;
+/** The lamp as drawn (`light-lamp`): its foot on the gallery's floor, under its mark by this much, and how high its
+ *  light stands and how far it reaches, metres. */
+const LAMP = { underM: 1.2, burns: [1.0, 40] as const } as const;
 /** A warning fire burns this high over its woodpile's foot, its light reaching this far, metres. */
 const FIRE_BURNS = [0.8, 12] as const;
 /** The door's hinge from the light's middle, metres: its opening's north jamb where the room keeps the leaf's box
- *  (`LIGHT_DOOR`); shut, the leaf runs south across the opening, and open it swings back against the stair's first
- *  steps. */
+ *  (`LIGHT_DOOR`); shut, the leaf runs south across the opening, and open it swings out to the west along that jamb,
+ *  standing out of the arch toward the way up to it, where it is seen open. */
 const DOOR_HINGE = [LIGHT_DOOR.at[0] + LIGHT_DOOR.leafOut, LIGHT_DOOR.at[1] - LIGHT_DOOR.across / 2] as const;
 const DOOR_SHUT = Math.PI / 2;
-const DOOR_OPEN = Math.PI / 2 - 1.75;
+const DOOR_OPEN = Math.PI;
 /** What is heard as a fire is lit. */
 export const KINDLED_CUE = 'amb.dungeon.torch';
 
@@ -70,7 +70,7 @@ export function walkProps(marks: readonly PublicMark[], floor: (x: number, y: nu
   ];
   if (burning) {
     const foot: Point = [lamp.at[0], lamp.at[1], lamp.at[2] - LAMP.underM];
-    props.push(burnt('lantern-hung', foot, { scale: LAMP.scale, glow: 1.5, burns: LAMP.burns }));
+    props.push(burnt('light-lamp', foot, { burns: LAMP.burns }));
   }
   for (const mark of marks.filter((each) => each.kind === WALK_MARK.fire)) {
     const lit = mark.state === FIRE.lit;

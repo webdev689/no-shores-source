@@ -604,7 +604,10 @@ company of up to four:
   before a host gives one; judged by `naval::night::is_night`), a lamp nobody lit burns in the light's gallery and the
   door at its foot stands open; by day there is no lamp and the door is shut. The shut leaf is a box of the node's
   (the layout lays it, nothing drawn): the room takes it out of its blocks by night and stands it again, at their end,
-  by day, as a Breach's seal opens, and the page's prediction does the same from the lamp's mark (`doorKeeper`). A line
+  by day, as a Breach's seal opens, and the page's prediction does the same from the lamp's mark (`doorKeeper`); a body
+  standing where the leaf shuts is put out of the doorway to the nearer side, on the ground or the stair's first step.
+  The lamp is a block of the props' own fire on the gallery's floor among the lantern room's posts, lit by nothing but
+  itself as the old lighthouse's lantern room glows, so it is seen from the shore, its light reaching 40 m. A line
   in the Veiled's book hints at it ([[Lore]]).
 - **The Long Wait.** A player of 22 or more standing on the gallery (within 3.85 m of the tower's middle, on its floor)
   while the lamp burns begins it; the company is every living player within the light's place, nearest first, up to

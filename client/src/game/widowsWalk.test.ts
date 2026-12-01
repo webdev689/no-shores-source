@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moduleMesh, moduleNumber, moduleShape } from '../city/modules.ts';
-import { propLamps } from '../city/eventProps.ts';
+import { propLamps, propPoint } from '../city/eventProps.ts';
 import type { PublicMark } from '../network/publicMessages.ts';
 import type { PublicFrame } from './publicView.ts';
 import { readFile } from 'node:fs/promises';
@@ -48,14 +48,14 @@ test('by day the door at the light stands shut, with no lamp; by night it opens 
   const night = walkProps([lamp(WALK_PHASE.burning)], flat);
   assert.deepEqual(
     night.map((prop) => prop.module),
-    ['light-door', 'lantern-hung'],
+    ['light-door', 'light-lamp'],
   );
   assert.notEqual(night[0]?.turn, day[0]?.turn, 'the door swung open');
   const lit = propLamps(night);
   assert.equal(lit.length, 1, 'the lamp lights the night round the light');
   assert.ok((lit[0]?.reachM ?? 0) >= 30 && Math.abs((lit[0]?.at[0] ?? 0) - LIGHT[0]) < 1e-9);
   assert.ok(moduleMesh(moduleNumber('light-door'), 0), "the door's leaf made in code, nothing to fetch");
-  assert.ok(moduleNumber('woodpile') >= 0 && moduleNumber('lantern-hung') >= 0, 'its other props are modules');
+  assert.ok(moduleNumber('woodpile') >= 0 && moduleNumber('light-lamp') >= 0, 'its other props are modules');
   assert.deepEqual(moduleShape(moduleNumber('light-door')).materials, ['timber']);
 });
 
@@ -149,4 +149,21 @@ test("the walk's marks and phases are the room's, as its test writes them", asyn
     lit: FIRE.lit,
     firesLose: FIRES_LOSE,
   });
+});
+
+test('the lamp is a block of fire standing on the gallery, nothing of it floating, lit as the old lantern room is', () => {
+  const [, burning] = walkProps([lamp(WALK_PHASE.burning)], flat);
+  assert.equal(burning?.module, 'light-lamp');
+  assert.deepEqual(moduleShape(moduleNumber('light-lamp')).materials, ['glow'], 'its own fire, lit by nothing else');
+  assert.ok(Math.abs((burning?.at[2] ?? 0) - (LIGHT[2] - 1.2)) < 1e-9, "its foot on the gallery's floor");
+  const [, day] = walkProps([lamp(WALK_PHASE.dark)], flat);
+  assert.equal(day, undefined, 'no lamp by day');
+});
+
+test('the open leaf stands out of the arch toward the way up to it, where it is seen', () => {
+  const [open] = walkProps([lamp(WALK_PHASE.burning)], flat);
+  assert.ok(open);
+  const far = propPoint(open, [LIGHT_DOOR.across, 0, 0]);
+  const archWest = LIGHT[0] + LIGHT_DOOR.at[0] - 0.25;
+  assert.ok(far[0] < archWest - 1.0, `its free edge out past the arch's west face: ${far[0]} of ${archWest}`);
 });
