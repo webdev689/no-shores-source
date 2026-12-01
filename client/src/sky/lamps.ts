@@ -129,6 +129,15 @@ export function coalsFire(top: Point, wide: number, coalsM: number): FirePlace {
   return { at: base, sizeM: Math.min(4, Math.max(0.5, wide * 1.2)), seed: seedAt(top), casts: true };
 }
 
+/** The fire in a bowl of coals `wide` across and `coalsM` deep standing at `foot`, the coals not drawn (a plaza's
+ *  brazier's, a camp's): it burns from their foot to where it would burn on them, filling the bowl. */
+export function bowlFire(foot: Point, wide: number, coalsM: number): FirePlace {
+  const top: Point = [foot[0], foot[1], foot[2] + coalsM];
+  const onCoals = coalsFire(top, wide, coalsM);
+  // Its top where it stood on the coals, burning down to their foot, so it fills the bowl they filled.
+  return { ...onCoals, at: foot, sizeM: Math.min(4, onCoals.sizeM + coalsM * 0.8) };
+}
+
 /** The lights a hand carries: a torch reaches less and flickers more than a lantern's shielded flame. */
 const CARRIED = {
   torch: { reachM: 11, light: [1.0, 0.58, 0.26], flicker: 1 },

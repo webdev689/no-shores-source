@@ -338,7 +338,8 @@ other joint's they reach, the walks' strips over every joint and over each other
 over them all; a stone band laid across another in the paving stands 5 mm over it. The glow is lit warm and unshaded,
 brighter at night, moving with its own light ([[Sky]], "Lamps"). Each glowing solid gives light by its shape and size
 (`cityLights.ts`, [[Lights as Claude Builds Them]]): coals (a brazier's, a hoop's, a pyramid's camp fire, a
-watchtower's) burn the game's fire on them, as tall as they are wide and a fifth more, casting its own light; a lantern
+watchtower's) are not drawn: the game's fire fills their bowl from their foot up to as tall over their top as they are
+wide and a fifth more, casting its own light (`isCoals`, `bowlFire`); a lantern
 (narrower than 0.65 m: a station's, a courtyard's, a mail rack's, a lamp post's at each of its glows) shows no flame,
 its glass glowing and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); every open flame
 of a module (a candle's, a brazier's three tongues as one, a sconce's, a wall brazier's, a fire pit's, the raised lamp
