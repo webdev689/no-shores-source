@@ -25,8 +25,8 @@ import { FIGURE_KEPT, bodyWidth, crestNode, figureHeight, keeperFrame, stageOf }
 import { type FigureKind, keeperFigure } from './npcFigure.ts';
 import { letterPresses, mailOpened, mailPage } from './mailPage.ts';
 import { keeperMarkSvg } from './npcMarks.ts';
-import { athericOfferNode } from './athericOffer.ts';
-import { athericTalkAt } from '../passages/athericBounty.ts';
+import { TAKE, athericOfferNode } from './athericOffer.ts';
+import { athericOffered, athericTalkAt } from '../passages/athericBounty.ts';
 import { type Asked, answeredWith, nameOf } from './npcLines.ts';
 import { hush, keeperSays, sayInScreen, screenOpened, speechBand } from './npcSpeech.ts';
 import { type KeeperLook, coinGlyph, rowsNode } from './npcTiles.ts';
@@ -251,15 +251,17 @@ function greet(context: MenuContext, kind: FigureKind): void {
   const state = context.gear.quest;
   const offered = offeredAt(state, kind);
   const speaker = keeperOf(kind)?.speaker ?? '';
+  const column = COUNTERS[kind];
+  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is, even while their road
+  // quest still waits to be acquired.
+  const atheric = athericTalkAt(context.gear.athericBounties, kind);
   if (offered && !offered.acquired) {
     const story = offered.offer.story;
     if (story !== offered.quest.begin) sayInScreen(storyLines(offered.offer).map((say) => ({ who: speaker, say })));
+    if (column !== undefined && atheric) context.ask({ kind: ASKS.speakWith, column });
     return;
   }
-  const column = COUNTERS[kind];
   const asked = talkAt(state, kind) ?? talkAt(context.gear.story, kind);
-  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is.
-  const atheric = athericTalkAt(context.gear.athericBounties, kind);
   if (column !== undefined && (asked || atheric)) return context.ask({ kind: ASKS.speakWith, column });
   keeperSays(kind, 'Hello');
 }
@@ -469,6 +471,8 @@ export function npcPage(context: MenuContext, kind: KeeperKind, more: readonly C
   // a row of its own over them while a quest waits, to the first under it once acquired.
   const offered = offeredAt(gear.quest, kind);
   const presses = [
+    // Take at the scroll's head while an Atheric quest is offered, so a focus on it moves on once it is taken.
+    ...(athericOffered(gear.athericBounties, gear.level, kind) ? [[TAKE]] : []),
     // Acquire over the wares while a quest waits; once acquired its tile, so a focus on it is not lost when it is done.
     ...(offered ? [[offered.acquired ? QUEST_TILE : ACQUIRE]] : []),
     ...(kind === 'mail' ? letterPresses(gear) : rows.map((row) => row.wares.map((ware) => `npc-${ware.key}`))),

@@ -19,7 +19,12 @@ import { SEAL_BACK, TITLE_WEAR, sealId } from './titlesTab.ts';
 
 /** The Compendium drawn frame by frame in the menu's window over `gear`: the last tree built, the asks it made, the
  *  cards it offered by their press, and steps of frames hearing events. */
-function compendiumOf(gear: GearState, width = 1280, asking = true, picture?: (item: GearItem) => null) {
+function compendiumOf(
+  gear: GearState | (() => GearState),
+  width = 1280,
+  asking = true,
+  picture?: (item: GearItem) => null,
+) {
   const { ui, step } = fakeInterface(width, 900);
   const read = new Lore(
     storage(),
@@ -27,7 +32,7 @@ function compendiumOf(gear: GearState, width = 1280, asking = true, picture?: (i
     () => 0,
     SAMPLE_LORE,
   );
-  const compendium = new Compendium({ kept: () => gear }, read);
+  const compendium = new Compendium({ kept: typeof gear === 'function' ? gear : () => gear }, read);
   const sizes = sizesOf(width, 900, 1);
   const asked: GearAsk[] = [];
   let cards = new Map<string, () => Node>();
@@ -443,4 +448,16 @@ test("a found Atheric's card says its cost and a click takes one out; one never 
   const atSea = compendiumOf(gear, 1280, false);
   atSea.open('atherics');
   assert.ok(!atSea.cardOf('compendium-named-the_last_bell').includes('Take one out'), 'no room to ask, no click');
+});
+
+test('a quick second click takes no second copy out: the page waits for the room to answer the first', () => {
+  let gear = state({ collected: ['named:the_last_bell'], answered: 4 });
+  const { open, click, asked } = compendiumOf(() => gear);
+  open('atherics');
+  click('compendium-named-the_last_bell');
+  click('compendium-named-the_last_bell');
+  assert.equal(asked.length, 1, 'one copy while the room has not answered');
+  gear = { ...gear, answered: 5 };
+  click('compendium-named-the_last_bell');
+  assert.equal(asked.length, 2, 'the room answered: the next click takes another');
 });

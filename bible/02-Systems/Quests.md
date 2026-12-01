@@ -537,10 +537,11 @@ time; the last done, the Atheric is kept as found, stowed with its slot's carrie
 finished for good (`finish_quest`).
 
 - **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
-  character of its level who holds the quest not and has not finished it, held from its first step as it is found;
-  a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on that keeper's
-  screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask 64 counts only a
-  held quest's talk and bring). **Hidden**: a mission finishes it with
+  character of its level who holds the quest not and has not finished it, held from its first step as it is found
+  (but Lanternfall's cold lantern, which goes into the dive's haul, so a death loses it, until it is kept at a lamp:
+  [[Passages]]); a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on
+  that keeper's screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask
+  64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
   `finish_quest`, the one call; it has no steps.
 - **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
   patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a
@@ -583,8 +584,9 @@ finished for good (`finish_quest`).
 
 ## Limits
 
-- **The Downs' thunderstorms are rare**: their temperate coast's sky storms over a point some 0.07% of the time, so
-  Gullwing's last step waits on the weather.
+- **The Downs' thunderstorms are rare**: over a year of the sky's minutes on the temperate coast, a storm stands over
+  a point 0.11% of the time, about 250 storms a year of at most 6 minutes each, some 23 hours apart at the median
+  (`sky::weather`, sampled minute by minute), so Gullwing's last step waits on the weather.
 - **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds

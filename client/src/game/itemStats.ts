@@ -29,8 +29,7 @@ const FIELDS = [
 type Field = (typeof FIELDS)[number];
 export type ItemStats = Readonly<Record<Field, number>>;
 
-/** Which loadout the numbers are of (`room::stats::Loadout`), and how one is held (`Hands`): a shield, a pair (by what
- *  it strikes with) and both hands each their note; a hand left free, or one held, none. */
+/** Which loadout the numbers are of (`room::stats::Loadout`). */
 export const LOADOUT = { none: 0, melee: 1, ranged: 2 } as const;
 type Rules = Pick<CombatRules, 'itemStats'>;
 let rules: Rules | null = null;

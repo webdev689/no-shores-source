@@ -123,7 +123,7 @@ export function namedSource(named: Named): string {
     const bounty = bounties.find((each) => each.item === named.id);
     const home = (bounty && 'island' in bounty && bounty.island) || '';
     const island = (islands as Readonly<Record<string, string>>)[home] ?? 'its island';
-    return `Its Atheric bounty: find the ${bounty?.find ?? 'find'} in ${island}'s passages, then see its steps through.`;
+    return `Its Atheric quest: find the ${bounty?.find ?? 'find'} in ${island}'s passages, then see its steps through.`;
   }
   // No known place gives it: its card says only that it is not found yet.
   return '';

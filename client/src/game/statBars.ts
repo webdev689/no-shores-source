@@ -74,7 +74,7 @@ export function statRowNode(row: StatRow, size: number, wide: boolean): Node {
   };
 }
 
-/** An item's bars, and under them how it is held, each a chip; a card's chips are left to its page. */
+/** An item's bars, one row each. */
 export function statSheetNode(sheet: StatSheet, size: number, wide: boolean): Node {
   return {
     width: 'grow',
