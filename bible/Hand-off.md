@@ -61,10 +61,12 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
-- **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame (the scene's
-  own pass: uiShot does not draw it, and no QA hook sets the player's health for webgpu-shot); the heartbeat, the toll,
-  and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes now swing whatever
-  their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last wave.
+- **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
+  and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
+  webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
+  the heartbeat, the toll, and Grace Felled's crack and blow by ear; Grace played by hand, its balance above all: foes
+  now swing whatever their Grace, so a player who turtles is felled, and the dev page's bots lose Marrow's heroic last
+  wave.
 - **The helm's half sail** (#314): the sails standing half raised, and the step's line on the ship's plate, in a sea
   fight and the World Editor.
 - **Timed on a real GPU**: the game in and out of its worker; the hub with some 125 figures; the wreck with every
