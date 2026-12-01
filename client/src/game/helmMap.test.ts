@@ -95,10 +95,18 @@ test('a fight met at sea on the way down to the helm, or with its map up, lets t
   descending.map.open(descending.sea);
   step(descending.map, fightingOf(descending.sea));
   assert.ok(!descending.map.busy, 'nothing is left wanted');
-  // Up, the fight takes every key that would lower it.
+  // Up, the fight takes every key that would lower it: it is lowered as Escape lowers it, so a destination set as it
+  // was lowering still sails.
   const up = helm();
-  const raised = { shown: true, drop: () => (raised.shown = false), frame: () => assert.fail('drawn over the fight') };
+  const lowered: string[] = [];
+  const raised = {
+    ...{ shown: true, frame: () => null },
+    close: () => lowered.push('lowered'),
+    drop: () => lowered.push('put away, a destination lost'),
+  };
   Object.assign(up.map, { map: raised });
   step(up.map, fightingOf(up.sea));
-  assert.ok(!raised.shown && !up.map.busy, 'put away');
+  assert.deepEqual(lowered, ['lowered']);
+  raised.shown = false;
+  assert.ok(!up.map.busy, 'nothing is left keeping the player busy once it is down');
 });

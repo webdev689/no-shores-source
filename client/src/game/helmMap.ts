@@ -179,10 +179,11 @@ export class HelmMap {
       if (this.map?.shown) this.map.drop();
     }
     // A fight met takes the view off the helm and every key that would lower the map: the way down is let go, and the
-    // map put away at once, not drawn over the fight nor left keeping the player busy after it.
+    // map lowered as Escape lowers it (one lowering with a destination sails for it still), not left over the fight
+    // nor keeping the player busy after it.
     if (here.fight) {
       this.wanted = false;
-      if (this.map?.shown) this.map.drop();
+      if (this.map?.shown) this.map.close();
     }
     if (this.wanted && here.view.atHelm && helm.free) {
       this.wanted = false;
