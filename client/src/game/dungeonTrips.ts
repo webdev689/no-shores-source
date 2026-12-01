@@ -330,6 +330,13 @@ export function dungeonTrips(
     intoRun: (node, run) => {
       const where = nodeOfRoom(run);
       if (!where || where.id !== node.id || where.run === null) return;
+      // The Worm's Throat, out again to its Elite Dungeon at Elite before its door.
+      if (where.throat) {
+        const ask = { throat: node.id, name: THROAT_NAME };
+        const work = into({ node, text: '' }, { number: 0, ask }, 'elite', async () => run, toNode(node, 'elite', 0));
+        game.travel({ kind: 'enter', node: `${node.id}--worms-throat`, name: THROAT_NAME }, work);
+        return;
+      }
       // A story mission's run, out again before its mouth.
       const mission = MISSIONS.find((each) => each.id === where.mission && each.node === node.id);
       const mouth = mission ? mouthOf(node.id, mission.id) : null;
