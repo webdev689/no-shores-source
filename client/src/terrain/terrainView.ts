@@ -425,9 +425,10 @@ export class TerrainView {
     const slack = Math.max(0, highest - lowest) * HEIGHT_SLACK.share + HEIGHT_SLACK.metres;
     const drawn = [(lowest - slack) * options.exaggeration, (highest + slack) * options.exaggeration] as const;
     // With no ground read yet nothing bounds it: every ring is drawn whole.
-    this.draws = Number.isFinite(slack)
-      ? ringDraws(viewPlanes(frame.fromEye), frame.rings, frame.eye, drawn, ORDER)
-      : [0, ORDER.quads.length, 0, CLIPMAP_LEVELS];
+    this.draws =
+      Number.isFinite(lowest) && Number.isFinite(highest)
+        ? ringDraws(viewPlanes(frame.fromEye), frame.rings, frame.eye, drawn, ORDER)
+        : [0, ORDER.quads.length, 0, CLIPMAP_LEVELS];
   }
 
   /** Draws the terrain into a pass whose uniforms `prepare` wrote, in the sun's shadows when a map is given. */
