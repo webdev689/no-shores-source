@@ -158,6 +158,23 @@ impl Room {
         self.quests.walk = walk;
     }
 
+    /// Each body standing where the leaf shuts goes out of the doorway to the nearer side of it, on what stands
+    /// there, so none is left inside it or stuck: a Breach's seal shuts on no one, a door at dawn may.
+    fn out_of_the_doorway(&mut self, leaf: movement::Block) {
+        let reach = movement::TUNING.radius + 0.05;
+        let middle = (leaf.min_x + leaf.max_x) / 2.0;
+        for found in self.players.values_mut() {
+            let body = &mut found.fighter.body;
+            let across = body.y > leaf.min_y - reach && body.y < leaf.max_y + reach;
+            let high = body.z < leaf.top && body.z + movement::TUNING.height > leaf.bottom;
+            if !across || !high || body.x <= leaf.min_x - reach || body.x >= leaf.max_x + reach {
+                continue;
+            }
+            body.x = if body.x < middle { leaf.min_x - reach } else { leaf.max_x + reach };
+            body.z = ground_at(&self.blocks, &self.floor, body.x, body.y, body.z + movement::TUNING.step);
+        }
+    }
+
     /// The door's leaf among the node's boxes: the box across the opening at its place.
     fn door_of(&self, middle: [f64; 2]) -> Option<movement::Block> {
         let at = [middle[0] + DOOR_AT_M[0] + DOOR_LEAF_OUT_M, middle[1] + DOOR_AT_M[1]];
@@ -176,6 +193,7 @@ impl Room {
             return;
         }
         if want {
+            self.out_of_the_doorway(leaf);
             self.stand_block(leaf);
         } else {
             self.take_block(leaf);

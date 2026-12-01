@@ -235,6 +235,9 @@ pub const DOOR_LEAF_OUT_M: f64 = 0.2;
 pub const DOOR_LEAF_THICK_M: f64 = 0.1;
 pub const DOOR_LEAF_ACROSS_M: f64 = DOOR[0] * 0.8;
 pub const DOOR_LEAF_HIGH_M: f64 = DOOR[2] * DOOR_OPENING;
+/// How far each corner's post stands out from the corner's middle, along each axis, metres: past the landing and the
+/// door's jamb.
+const POST_OUT_M: f64 = STAIR_WIDTH_M / 2.0 + 0.4;
 /// How far the keeper's hut stands from the tower, metres: clear of the stair's corners.
 const HUT_OUT_M: f64 = 13.0;
 
@@ -308,7 +311,8 @@ fn light_stair(kit: &mut Kit, middle: [f64; 2], floor: f64) -> [f64; 2] {
     for nth in 0..4 {
         let corner = stair_corner(middle, nth);
         let out = [(corner[0] - middle[0]).signum(), (corner[1] - middle[1]).signum()];
-        let post = [corner[0] + out[0] * (STAIR_WIDTH_M / 2.0 - 0.2), corner[1] + out[1] * (STAIR_WIDTH_M / 2.0 - 0.2)];
+        // Out past the landing's corner, so the first corner's post stands clear of the door's line.
+        let post = [corner[0] + out[0] * POST_OUT_M, corner[1] + out[1] * POST_OUT_M];
         let ground = kit.height(post) - 0.5;
         let column = Shape::Column { sides: 6, top: 1.0 };
         built.push(Solid::upright(column, [post[0], post[1], ground], [0.4, 0.4, floor - ground], Material::Timber));

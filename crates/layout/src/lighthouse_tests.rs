@@ -158,3 +158,21 @@ fn another_lighthouse_keeps_its_own_shape_with_no_stair_door_or_rail() {
     assert!(!seating.solids.iter().any(|solid| solid.material == city::solids::Material::Timber), "no stair");
     assert_eq!(seating.solids.len(), 6, "its tower, gallery, glowing lantern room, dome and hut");
 }
+
+#[test]
+fn nothing_stands_on_the_doors_line_before_its_arch() {
+    let at = [0.0, 0.0];
+    let (_, boxes, ground) = built(at, 3);
+    let (door, _) = light_door(at);
+    // The way to the door from the west, a body's width either side of its middle, a body's height over the ground.
+    let reach = DOOR_LEAF_ACROSS_M / 2.0 - 0.5;
+    let in_the_way = boxes.iter().any(|found| {
+        found[2] > door[0] - 4.0
+            && found[0] < door[0] - 1.0
+            && found[3] > door[1] - reach
+            && found[1] < door[1] + reach
+            && found[5] < ground + 1.8
+            && found[4] > ground + 0.5
+    });
+    assert!(!in_the_way, "the way up to the door is open");
+}

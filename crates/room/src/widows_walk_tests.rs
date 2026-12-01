@@ -437,3 +437,43 @@ fn two_fires_kindled_on_one_tick_never_light_one_past_the_third() {
     ticks(&mut room, 2);
     assert_eq!(room.quests.walk.lit(), FIRES_LOSE, "the night lost at the third, never a fourth");
 }
+
+#[test]
+fn a_body_in_the_doorway_as_the_door_shuts_at_dawn_is_left_outside_the_leaf_and_walks_on() {
+    // Just short of the leaf's middle it goes out on the ground; just past it, onto the stair.
+    for off in [-0.03, 0.03] {
+        in_the_doorway_at_dawn(off);
+    }
+}
+
+fn in_the_doorway_at_dawn(off: f64) {
+    let (mut room, players) = light_room(1, 30, true);
+    room.tick();
+    let (leaf, _) = room.quests.walk.door.expect("the leaf");
+    assert_eq!(room.quests.walk.phase, Phase::Burning, "open by night");
+    let middle = [(leaf.min_x + leaf.max_x) / 2.0, (leaf.min_y + leaf.max_y) / 2.0];
+    stand(&mut room, players[0], [middle[0] + off, middle[1], leaf.bottom + 0.3]);
+    room.tick();
+    room.minute = minute_when(false);
+    let inside = |room: &Room| {
+        let body = room.players[&players[0]].fighter.body;
+        let reach = movement::TUNING.radius;
+        body.x + reach > leaf.min_x && body.x - reach < leaf.max_x && body.y > leaf.min_y && body.y < leaf.max_y
+    };
+    ticks(&mut room, 3);
+    assert_eq!(room.quests.walk.phase, Phase::Dark, "shut at dawn");
+    assert!(!inside(&room), "not left inside the leaf: {:?}", room.players[&players[0]].fighter.body);
+    // And it walks on, away from the door on the side it was put out to: up the stair, or out on the ground.
+    let before = room.players[&players[0]].fighter.body.x;
+    let away = if before > middle[0] { core::f64::consts::FRAC_PI_2 } else { -core::f64::consts::FRAC_PI_2 };
+    let walk = combat::Intent {
+        controls: movement::Controls { forward: 1.0, yaw: away, ..Default::default() },
+        ..combat::Intent::default()
+    };
+    for sequence in 1..=60 {
+        room.input(players[0], crate::Input { sequence, intent: walk, ..crate::Input::default() }).expect("taken");
+        room.tick();
+    }
+    let after = room.players[&players[0]].fighter.body;
+    assert!((after.x - before).abs() > 1.0, "not stuck: from {before} to {after:?}");
+}
