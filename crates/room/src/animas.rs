@@ -264,6 +264,13 @@ impl Room {
         };
     }
 
+    /// A player leaving: their last Tempest beat and any crack under way let go, so a room kept open for days keeps
+    /// none for those gone.
+    pub(crate) fn forget_hands(&mut self, player: PlayerId) {
+        self.spells.beats.remove(&player);
+        self.spells.cracking.remove(&player);
+    }
+
     /// Whether the swing a fighter has under way is a crack (`swung`).
     pub(crate) fn cracking(&self, caster: PlayerId) -> bool {
         self.spells.cracking.contains_key(&caster)
@@ -285,14 +292,18 @@ impl Room {
         let (def, feet, chest) = (lash.def, feet_of(fighter), fighter.chest());
         let half = def.cone_degrees.to_radians() / 2.0;
         self.break_near(caster, feet, (def.reach, SPELL_HEIGHT), Some((fighter.aim, half)));
-        let mut first = None;
+        // The crack is shown landing on the struck foe nearest the aim, as the caster's own page predicts it.
+        let mut first: Option<(FighterId, f64)> = None;
         for foe in self.foes_near(feet, def.reach, SPELL_HEIGHT) {
             let Some(body) = self.foes.get(&foe).map(|found| found.fighter.body) else { continue };
-            if off(fighter.aim, bearing([feet[0], feet[1]], [body.x, body.y])) > half {
+            let angle = off(fighter.aim, bearing([feet[0], feet[1]], [body.x, body.y]));
+            if angle > half {
                 continue;
             }
             let Some(took) = self.spell_strikes(&lash, foe, feet, def.damage) else { continue };
-            first = first.or(Some(foe));
+            if first.is_none_or(|(_, nearest)| angle < nearest) {
+                first = Some((foe, angle));
+            }
             self.give(foe, Status::Expose, Some(lash.last(Status::Expose.ticks())), Some(caster));
             let share = lash.fragment("hunger").map_or(def.heal_share, |hunger| hunger.heal_share);
             self.heal(caster, took * share);
@@ -301,8 +312,15 @@ impl Room {
         let hand = in_body(fighter, [if attack.left_hand { -right } else { right }, ahead, up]);
         let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
         let heads = [feet[0] + east * def.reach, feet[1] + south * def.reach, chest[2]];
-        let shown =
-            Spell { kind: CRACK, at: hand, heads: Some(heads), seeks: first, age: 0, life: CRACK_TICKS, ..lash };
+        let shown = Spell {
+            kind: CRACK,
+            at: hand,
+            heads: Some(heads),
+            seeks: first.map(|(foe, _)| foe),
+            age: 0,
+            life: CRACK_TICKS,
+            ..lash
+        };
         self.add_spell(Spell { radius: def.reach, ..shown });
     }
 

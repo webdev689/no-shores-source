@@ -349,6 +349,28 @@ fn a_crack_strikes_within_fifty_five_degrees_of_the_aim_and_through_a_guard() {
 }
 
 #[test]
+fn a_crack_is_shown_landing_on_the_struck_foe_nearest_the_aim_not_the_first_stood() {
+    let (mut room, player) = room_with_player();
+    wearing(&mut room, player, 3, &[]);
+    let at = |degrees: f64| {
+        let radians = degrees.to_radians();
+        (4.0 * libm::sin(radians), -4.0 * libm::cos(radians))
+    };
+    let (x, y) = at(40.0);
+    let wide = stand_foe(&mut room, x, y, 1000.0);
+    let (x, y) = at(5.0);
+    let near = stand_foe(&mut room, x, y, 1000.0);
+    cast(&mut room, player, LASHES, None, 0);
+    let swing = CombatInput { attack: Some(Stroke::Down), ..CombatInput::default() };
+    for _ in 0..LASH_TICKS.0 + 2 {
+        send(&mut room, player, Controls::default(), swing);
+    }
+    assert!(health(&room, wide) < 1000.0 && health(&room, near) < 1000.0, "both struck");
+    let crack = room.spells.list.iter().find(|spell| spell.kind == CRACK).expect("shown");
+    assert_eq!(crack.seeks, Some(near), "shown on the foe nearest the aim, as the page predicts");
+}
+
+#[test]
 fn a_crack_begun_under_the_lashes_lands_as_one_after_they_end() {
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 3, &[]);
