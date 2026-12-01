@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]
 - [[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]]
 - [[Stamina and Poise Become Grace, After Sekiro's Posture]]
 - [[Braziers, Fire Pits and Candles Burn the Game's Own Fire, Each Flame Its Own]]
@@ -518,6 +519,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Perk Pass as Claude Shapes It]]
 - [[The Roster and Emblems as Claude Shapes Them]]
 - [[Arts and Loadouts as Claude Shapes Them]]
+- [[The Roaming Animas as Claude Builds Them]], by [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]
 - [[The Ships as Claude Shapes Them]]
 - [[The Sea as Claude Shapes It]]
 - [[The Ship's Power, Crew and Islands as Claude Shapes Them]]

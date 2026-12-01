@@ -588,15 +588,16 @@ route (`taken`) and each friendly ship it keeps at sea that the player's ship ke
 ship sent, as a player whose fighter is only their body on its deck, in its frame, with the number of their last step
 taken; in a fleet every ship with its hull, a captain's with its faction and rank, the balls aloft (each where and when
 it left its gun, its launch and its radius), the fight's events since the last snapshot, and the fight's clock; and on
-land every spell: its number, kind (1 Tempest's orb to 9 Vanish's veil, 10 a Duskraven's bolt), caster and Art, where it
-is and where it heads, the foe it seeks, the ticks it has lasted and its whole life, and how far it reaches; and in a
-zone's room its public event (`public_event`, left out of one built on a base while it stands as the base's counted on:
-[[Public Events]], "The wire"); and on land whether the room is a darkness zone (`darkness`) and each fallen player
-being revived, with their reviver and the hold's share per mille (`reviving`, [[Revives]]); and on an island's own
-ground (a node's room or a sea island's) every ship parked at the room's island, the player's own too, as the sea sends
-a ship (`ships`, at rest), left out of one built on a base while they stand as the base's, one that has none where its
-base had some sent whole, and every traffic id its seas have taken off their routes, whole each time (`taken`); and in a
-passage zone its deal as it stands for the player (`passage`, [[Passages]], "On the wire") |
+land every spell: its number, kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's crack), caster and
+Art, where it is and where it heads, the foe it seeks or a crack struck first, the ticks it has lasted and its whole
+life, and how far it reaches; and in a zone's room its public event (`public_event`, left out of one built on a base
+while it stands as the base's counted on: [[Public Events]], "The wire"); and on land whether the room is a darkness
+zone (`darkness`) and each fallen player being revived, with their reviver and the hold's share per mille (`reviving`,
+[[Revives]]); and on an island's own ground (a node's room or a sea island's) every ship parked at the room's island,
+the player's own too, as the sea sends a ship (`ships`, at rest), left out of one built on a base while they stand as
+the base's, one that has none where its base had some sent whole, and every traffic id its seas have taken off their
+routes, whole each time (`taken`); and in a passage zone its deal as it stands for the player (`passage`, [[Passages]],
+"On the wire") |
 
 **Plates.** On land each player's plate, what others read over their head ([[Interface]], "Players"), crosses as a table
 of its own: their number, their username (none for a guest), their level, whether a menu is open on their screen, as

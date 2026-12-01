@@ -16,6 +16,8 @@ code:
   - client/src/firstperson/fpPlaces.ts#swayedQuad
   - client/src/firstperson/climbHands.ts#ClimbHands
   - client/src/firstperson/climbing.ts#climbPlace
+  - client/src/firstperson/animaHands.ts#animaWanted
+  - client/src/firstperson/animaHands.ts#castSteps
 ---
 # First Person
 
@@ -201,6 +203,25 @@ so it never fills the view, and its parry ring stands round its head as drawn
 ([[First Person Widens and Its Weapon Sways, and the Parry Ring Reads Bolder]]). In third person
 no figure is moved off the eye, so the player's own stays where they stand when the camera pulls in by a wall.
 
+### Under an Anima
+
+Each Anima shows in first person from the forge's own first-person pictures ([[Arts]],
+[[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]):
+
+- **Tempest.** Aloft, the eye rides the hover's height with the figure, and the weapon is put away. The right casting
+  hand alone stands in the bottom right corner, aimed, in Storm's light: as each orb leaves it the hand shows its
+  release (the cast's sixth record), then gathers (the fourth) and holds the light gathered round the palm (the fifth),
+  on the orbs' beat. The orbs fly out past it along the look.
+- **The call to the sun.** The Sunwell's cast raises both casting hands into fire pouring down onto them (the cast's
+  second and third records), holds them there and lowers them, over the cast's half second; the sun's shaft falls a
+  little ahead, where the sun will ride, and its ring lies round the player on the ground.
+- **The Shadow Lashes.** The weapon is put away and both fists stand up, bare or in the gauntlets worn, glowing in
+  dusk as an elemental weapon's outline does, a landed crack's rim and jolt with them. Each crack the rules begin
+  throws its hand's fist up and brings it down (the fists' sixth record, its four frames through the crack's four),
+  the other fist lowered by 0.12 of its height; the left is the right's picture mirrored. The lashes are drawn from
+  each fist's knuckles, as the fist lies on the screen this frame, out into the world: at rest lying ahead on the ground
+  where the player can see them, cracking straight out to what they strike.
+
 ### Climbing
 
 A climb lowers what is held out of the bottom of the screen and brings both hands up onto the wall from under it, the
@@ -250,5 +271,6 @@ and motes drift up its sides, drawn with the fight's display ([[Combat]], "Heali
   feeling its weapon heavier. A Greatsword's swings are the sword's pictures in first person, at its own pace.
 - The Wraith Mist barding draws nothing from the saddle, and about a tenth of the hide keeps the bay's colour under a
   coat ([[Gear]], "Limits"). There is no cart, bench wagon, petting or feeding.
-- A cast always shows both casting hands; no spell is held ready in a free hand beside a weapon.
+- A cast always shows both casting hands, but for Tempest's aimed one; no spell is held ready in a free hand beside a
+  weapon.
 - The tools and the instruments are not drawn.

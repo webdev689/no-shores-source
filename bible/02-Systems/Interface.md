@@ -1422,10 +1422,10 @@ has picked its recording on the sound sheet ([[The World Sounds From the Sound P
 `content/audio/sounds.json`; until then it is silent, with no synthesised sound in its place. A pick is Freesound's,
 put in by `tools/freesound/publish.py` through the `freesound` workflow ([[Code Map]]), or one of DFO's own, by
 `tools/freesound/own.py` ([[DFO's Own Sounds Join the Sound Sheet]]); a cue with several files, as the steps have,
-plays any but the one it played last. The Duskraven plays its raven with a fire of its own under it
-([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the Lattice's
-crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings until
-the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
+plays any but the one it played last. Shadow's Anima, now the Shadow Lashes, rises with the Duskraven's raven and the
+fire under it ([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the
+Lattice's crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings
+until the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
 chosen by pure rules (`combat/worldCues.ts`):
 
 - **Blows.** A swing as its blade sweeps to its blow, started so its recording's loudest 20 ms meet the tick the blow
@@ -1459,7 +1459,8 @@ chosen by pure rules (`combat/worldCues.ts`):
   player's and every other player's horse, another's riding read from its moves. Each is silent until it has its pick on
   the sound sheet, but a hoofbeat on stone or in water, which plays its gait's on the ground until then.
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
-  Art's release, once a cast; a Tempest orb bursting on what it sought; each Duskraven bolt; Linked and Veiled as
+  Art's release, once a cast; each Tempest orb as it leaves the hand (Tempest's own cast) and as it bursts on what it
+  sought; each crack of the lashes (the raven bolt's quick dark cast); Linked and Veiled as
   they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
   (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],

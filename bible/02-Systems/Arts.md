@@ -50,12 +50,22 @@ code:
   - client/src/player/cardLooks.ts#STATUS_WGSL
   - client/src/forge/compose.ts#composeFrame
   - client/src/testground/artsPanel.ts#artsNodes
+  - crates/combat/src/anima.rs#aloft
+  - crates/combat/src/anima.rs#lashing
+  - crates/room/src/animas.rs#Aimed
+  - crates/room/src/animas.rs#hand_of
+  - client/src/player/animaPoses.ts#gripAt
+  - client/src/combat/animaDrawers.ts#shadowLashes
+  - client/src/combat/animaDrawers.ts#storm
+  - client/src/combat/hover.ts#liftIn
+  - client/src/player/animaShown.ts#animaMove
 ---
 # Arts
 
 The Arts are the game's subclasses ([[Arts Are Overlook's Subclasses]]): Storm, Divine and Shadow, each with an
-Anima, two Tenets and a Core of cores ([[Arts and Loadouts as Claude Shapes Them]],
-[[The Arts' Fragments Are Called Cores]]). Every name, word and number
+Anima that roams with its caster ([[Each Anima Gets Its Own Forge Move and Roams With Its Caster]],
+[[The Roaming Animas as Claude Builds Them]]), two Tenets and a Core of cores
+([[Arts and Loadouts as Claude Shapes Them]], [[The Arts' Fragments Are Called Cores]]). Every name, word and number
 the client shows comes from `content/arts/arts.json`, the file the rules read too, the cores' numbers with it.
 An Art, its Anima and each Tenet are earned on its house's road ([[Quests]]): a new character wears none until
 then, and a character made before earns them all. This note covers what the player sees (the Art's screen in the menu,
@@ -140,7 +150,9 @@ asks for a cast, and how each spell looks.
   9 seconds or fewer left, the seconds stand in it, rounded up, the icon stepping back so they read. Ready, its ring is
   lit in the element. Each key stands on a keycap under its icon, and a screen reader hears it after the ability's name:
   the key bound now (R, Q and G at first), or while the pad was played last its button, drawn on the cap as the ship's
-  bar draws one (`hudKeys`, `capFace`). A spell just cast flashes its frame white for 0.5 s; while the player cannot
+  bar draws one (`hudKeys`, `capFace`). While the player's Anima is out it glows as it does full and its rows drain
+  from the top with its time left, read aloud as "out" with the share left. A spell just cast flashes its frame white
+  for 0.5 s; while the player cannot
   cast (staggered, down, drinking or dead), every icon greys under a hatch. While a house's horde runs for the player
   (the room's `quest_horde`; [[Quests]], "A house's horde";
   [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]]), the Art is
@@ -161,6 +173,9 @@ asks for a cast, and how each spell looks.
   empty, one from before levels owns what its Cores held
   ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
   on reading ([[Gear]]).
+- **An Anima out.** Each Anima goes with its caster for its time: no Anima charges while one is out, by its recharge
+  or a kill's share, as a Super's bar drains in Destiny. A caster's fall ends it, and the status it holds them in with
+  it. One cast while another is out (an Art held unbounded, or the Test Ground's grant) takes its place.
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a core of the
   player's choice owned at each rise; the faction also sells cores ([[Factions]]). The level weighs every spell's
   harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
@@ -199,7 +214,8 @@ asks for a cast, and how each spell looks.
   ([[Three Healing Charges, Refilled by Blows and Kills]]), dead or dead past a section's edge. It releases 18 ticks
   (0.3 s) after the tick that took it. If the player is staggered, Charged, drinking, dead or dead past the edge by
   then, it is lost and costs nothing; else its share empties and the spell is cast. Casting is attacking: any spell
-  but Vanish ends the caster's veil as it is cast, though a spell already out, a raven's bolt or a ring, does not; and
+  but Vanish ends the caster's veil as it is cast, though a spell already out, an orb or a ring, does not (a lash's
+  crack is a swing, which does); and
   any spell ends the grace of one stood again ([[Server]], "The dead").
 - **Power.** A spell strikes foes alone, never players, in its Art's element: a foe's shield takes three times from a
   matching element and half from another. Its damage is weighed by the power of the Melee loadout's Attack (the Ranged
@@ -210,34 +226,39 @@ asks for a cast, and how each spell looks.
 - **Gives back.** A Volt kill with Recharge set takes 4% off both Tenets; a Blaze kill while Linked, with Zeal, 5%;
   a weapon's kill with the perk Spellfeed on its loadout, 3% ([[Gear]], "Verbs"). A crit landed out of Vanish's veil,
   with Hunt, gives back half of Vanish's cooldown, once a Vanish. A Cosmic kill on an Exposed foe, with Dread, keeps
-  the player's Duskraven 2 s longer. With Cruelty, the player's crits on Exposed foes deal 1.1 times. With Overload,
-  every foe the player Charges, by any means, is Exposed too.
+  the player's Shadow Lashes 2 s longer, and the status that holds them with them. With Cruelty, the player's crits on
+  Exposed foes deal 1.1 times. With Overload, every foe the player Charges, by any means, is Exposed too.
 
 The numbers are an Art's at level 5.
 
 | Spell | What the room does | Numbers | Core |
 |---|---|---|---|
-| Tempest | Orbs leave the chest one by one over 1 s, fanned over 90 degrees ahead and rising. Each seeks the living foe nearest it within reach, keeps it while it lives and stays in reach, turns toward it, and is spent on the first foe it touches | 6 orbs, 30 m, 14 m/s, 4 rad/s, 4 s, 48 damage (72 on a foe of the player's level, felling a Major skirmisher, swordsman or archer) | Pursuit: 8 orbs |
+| Tempest | Its caster is held aloft (the status Tempest) for its time, its storm riding their raised right hand at the shoulder 1.2 m up. While they may act, an orb leaves the hand at once and every half second after, making for the living foe nearest the line the caster aims along (the crosshair's point each input carries, else the look), within 4 m of it and ahead, else for the point aimed at; it turns after the aim as it flies, and is spent on the first foe it touches, on reaching a point with no foe, or after one and a half times its reach's flight | 8 s, an orb every 0.5 s, 30 m, 18 m/s, 6 rad/s, 20 damage | Pursuit: an orb every 0.4 s |
 | Quicken | Haste on the caster and every living player within reach | 12 m, Haste's 6 s | Gale: 18 m and 9 s. Momentum: Crit on the caster as long |
 | Arc Lash | Each foe within 7 m in a 70-degree cone along the aim is struck, then Charged | 16 damage, Charge by rank | Conduction: Charge 1.5 times as long. Overload: Exposed |
-| Sunwell | An orb at the caster's feet. Each tick, every living player within reach is Linked, so it lingers 3 s after | 10 m, 12 s | Radiance: 13 m, 16 s |
+| Sunwell | A ring riding at the caster's feet, ending with their fall. Each tick, every living player within reach is Linked, so it lingers 3 s after | 10 m, 12 s | Radiance: 13 m, 16 s |
 | Mend | Heals the caster | 40 | Mercy: players within 8 m heal 20. Resolve: Crit |
 | Dawnflare | A bird flies from 3 m behind the chest along the aim, burning each foe within 3 m of it once a pass | 24 m in 1.6 s, 14 damage | Wings: a second pass back. Searing: Exposes |
-| Duskraven | A raven at the right shoulder. On its first tick and every 0.8 s it fires a bolt at the foe nearest it within reach. The bolt flies at its foe, strikes, Exposes and heals the caster half the health it took, or fizzles if its foe falls first | 12 s, 22 m, 30 m/s, 16 damage | Hunger: heals all it took. Dread: see above |
+| Shadow Lashes | Held in both hands (the status Lashes) for their time, the weapon put away. Each swing is a crack, the hands taking turns, its blow 9 ticks in and the next crack able to start 24 ticks in, run at full pace; no guard or shot. As a crack lands, every living foe within reach in a cone along the aim is struck as the spell, Exposed and heals the caster half the health it took; what breaks there breaks | 10 s, 5.5 m, 110 degrees, a crack every 0.4 s, 14 damage | Hunger: heals all it took. Dread: see above |
 | Dusk Daggers | Aimed while held, then a ring where it was aimed, drawn in to the reach, always on the ground there under the caster's own height, so in a dungeon on the caster's storey. Every 0.5 s from its first tick, each foe inside is struck and Exposed | 16 m, 4 m ring, 5 s, 3 damage | Blades: 5.5 m ring, 7 s |
 | Vanish | On the ground, where a dodge could start, a dodge's hop the way the body moves, or back when still, landing the roll away, blows passing through it as a dodge's do. Then Veiled; out of what a dodge cannot leave (a dodge, a flinch's first 8 ticks, the tick before a blow lands, a reload, an overreach), the veil without the hop, and what the player was doing runs on | 3 m, the veil's 4 s | Night: 6 s. Hunt: see above |
 
-- **Seen by all.** Each spell that lasts or moves is an entity every player is sent: an orb, the Sunwell, the
-  Dawnflare, the Duskraven, each bolt and the daggers' ring. Quicken, Arc Lash, Mend and Vanish each leave one for
-  half a second, so every screen can show them. A spell whose caster leaves goes with them.
+- **Seen by all.** Each spell that lasts or moves is an entity every player is sent: each Anima going with its caster
+  (Tempest's storm at the raised hand, the Sunwell at the feet, the Shadow Lashes at the chest), each orb, the
+  Dawnflare and the daggers' ring. Quicken, Arc Lash, Mend and Vanish each leave one for half a second, and each crack
+  of the lashes one for a quarter of a second from its hand toward its reach, naming the foe it struck first, so every
+  screen can show them. A spell whose caster leaves goes with them.
 
 ## On the wire
 
 - **The input** carries `cast`, the spell's number (0 none), and `cast_aim`, a point: with Dusk Daggers while it is
   held (spell 0) and as it is let go.
-- **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, or 10
-  for a bolt), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's reach ahead), the foe it
-  seeks, its age and life in ticks, and its radius.
+- **The input** carries the crosshair's point as `mark` whenever the player is aloft in a Tempest, and the room keeps
+  each player's last (`Aimed`), which their orbs follow.
+- **The snapshot** carries `spells`, left out when there are none: each one's number, kind (its spell's number, 10 for
+  an orb, 11 for a crack), caster, Art, where it is, where it heads (the Dawnflare's end, Arc Lash's or a crack's reach
+  ahead), the foe it seeks or a crack struck first, its age and life in ticks, and its radius. The statuses Tempest and
+  Lashes cross with the fighter's others, so the browser predicts its own player aloft or lashing.
 - **The player's own gear** carries `art` (0 where none works), `cores` (three slots an Art in the Arts' order, 255 for
   none), `anima` and `tenets`, each share as the tick that sent it had it, and `recharge`, how much longer the room
   takes to recharge them (1.5 under a run's Trickle, [[Activities]]). It is sent whenever a cast releases, a kill gives
@@ -252,8 +273,9 @@ The numbers are an Art's at level 5.
   ability ready, the pointer held and the player on foot, not staggered, down, drinking or dead; then no other is
   sent until the room's word shows that ability spent (its share under full) or another Art worn, 2 s at most (a cast
   the room lets fall sends no word). Any other word from the room in between leaves the keys waiting. Crouching stays
-  on `C`, and the
-  guard on the left button or `F`, as DFO has them. With the menu open the game takes no keys, so `F` still dismantles a
+  on `C`, and the guard on the left button or `F`, as DFO has them. While an Anima holds the hands (aloft, or the
+  lashes held) the weapon is put away and is not drawn by a click; the swing's button cracks the lashes whatever the
+  loadout holds; neither guards nor aims. With the menu open the game takes no keys, so `F` still dismantles a
   piece there.
 - **Dusk Daggers.** Pressed, `Q` aims: the input asks for the crosshair's point as it is, and a faint ring in
   Shadow's purple lies where the room will lay it: that point drawn in to 16 m, on the ground's height there, as
@@ -262,8 +284,18 @@ The numbers are an Art's at level 5.
   recoloured by its brightness to the Art's element and glowing in it (the forge draws the spark as hanging free, so
   the compositor is told to count it as the weapon, and only the spark is recoloured, never a weapon in the hand);
   in first person both casting hands, under the Art's light
-  (Divine fire, Storm shock, Shadow magic) recoloured the same way. Another player's cast plays the same, in the Art
-  of the last spell of theirs the room sent.
+  (Divine fire, Storm shock, Shadow magic) recoloured the same way. An Anima's cast plays its own move instead where
+  the forge draws it for the figure ([[Sprite Forge]], "The Animas"): Tempest's `hover`, the Sunwell's `suncall`,
+  the Shadow Lashes' `lashr` (a crack as they uncoil); the cast's stands in until then. Another player's cast plays
+  the same, in the Art of the last spell of theirs the room sent.
+- **The Animas' figure.** Aloft, the figure plays the hover on its orbs' beat (an orb leaving as its first frame
+  shows), its spark recoloured as the cast's is, the figure, its eyes and its camera drawn up the hover's height
+  (`hover.ts`: up over the storm's first 0.3 s, a 4 cm bob, down over its last 0.3 s; no contact shade under it).
+  Each crack of the lashes plays its hand's move, its four frames through the crack (thrown back, brought over,
+  cracked out as its blow lands, followed through), on the move its twin; at rest the figure runs and stands as it
+  would, empty-handed. Where the forge's moves are not yet drawn, the cast's thrust stands for the hover and its
+  throw for a crack. Another player's figure shows the move their page sends, and is lifted by their status. The first
+  person's own: [[First Person]], "Under an Anima".
 - **A room joined afresh** forgets a cast still waiting to be sent, the room's word on the Arts, the keys' wait and
   any aim: nothing from the old room goes to the new one.
 - **The bar** is the fight display's, in the game and the Test Ground alike, written each frame from the room's word
@@ -288,18 +320,24 @@ The numbers are an Art's at level 5.
   its glow, however far off; a line or ring on the ground is widened where it is seen aslant, up to 1 m, so a spell
   20 m away still reads.
 - **Where it is drawn.** Each spell glides between the room's snapshots as the figures do, a tick behind the newest,
-  and what a spell lays on a figure (a crackle, a slash, a beam, a raven) is laid where that figure is drawn. What
+  and what a spell lays on a figure (a crackle, a slash, a beam, a lash, a hand's storm) is laid where that figure is
+  drawn. What
   lies on the ground is drawn first, then what stands, the farthest first. With no snapshot for a quarter of a second
   (the link lost, or the player sent away), no spell is drawn.
 - **Start, life and end.** Every spell shows as it starts, while it lasts and as it ends: what lasts (the Sunwell,
-  the Duskraven, Dusk Daggers) blinks every other four frames over its last half second, and each leaves a mark the
-  frame after the room lets it go. A burst or puff left nearer the eye than 1.2 m for each of its sizes is not drawn,
-  so none fills the view in first person.
-- **Tempest.** Each orb is 21 cells, a white-hot heart in Volt's steps, its rim broken and three arcs thrown off it
+  Tempest's storm, the Shadow Lashes, Dusk Daggers) blinks every other four frames over its last half second, and each
+  leaves a mark the frame after the room lets it go. A burst or puff left nearer the eye than 1.2 m for each of its
+  sizes is not drawn, so none fills the view in first person.
+- **Tempest.** A ball of lightning crackles in the caster's raised hand (the orb's own picture at three quarters of its
+  cells), three arcs leaping off it struck afresh 12 times a second; a ring of static lies on the ground under the
+  caster, 0.9 m across, jagged by each strike, and a spark drops to it every 0.22 s while they hang aloft; Volt motes
+  fall off them. It pops in the hand as it comes and as it goes. Through the caster's own eyes, the first person's hand
+  is the storm's. Each orb is 21 cells, a white-hot heart in Volt's steps, its rim broken and three arcs thrown off it
   at each strike, with an afterimage of itself on every other row three frames behind, trailing a line that narrows
-  and darkens in three steps over a quarter of a second, and Volt motes. It pops as it leaves the chest. An orb that
-  ends early has struck: a nova bursts there (a star for 3 frames, a ring for 3, a broken ring for 4, 1.2 m across)
-  with eight forks of lightning; one spent at its time pops.
+  and darkens in three steps over a quarter of a second, and Volt motes; a diamond broken at its corners blinks over
+  the foe it makes for. It pops as it leaves the hand. An orb that ends early has struck, or reached where it was
+  aimed: a nova bursts there (a star for 3 frames, a ring for 3, a broken ring for 4, 1.2 m across) with eight forks
+  of lightning; one spent at its time pops.
 - **Quicken.** A jagged ring of lightning on the ground at the caster's feet, swelling in three steps from 0.8 m to
   2 m over its half second, three bolts climbing the caster's front from the ground to the chest for eight frames,
   and a burst of sparks. A Hasted player leaves no trail; their figure is lit round its edge while the Haste lasts
@@ -308,12 +346,12 @@ The numbers are an Art's at level 5.
   cone and reach, nearest first, the rest fanned through it. A flash at the caster's hand; as they reach, an impact
   star on each foe struck and sparks at each end; a zigzag scorch in the element's dark under each bolt, breaking up
   over 1.2 s.
-- **Sunwell.** A sun 3.5 m over the ground, 1.5 m along where its caster aimed as it was cast, high in their view
-  and never over their head, bobbing a cell at a time, its eight rays turning; a white-hot flash as it comes, and a
-  burst as it goes. Twelve dashes on the ground at its radius, turning, and inside them three bands 0.2 m wide
-  pulsing in four steps a second. Every other Linked player inside it has a beam a metre long falling onto their
-  head (never the player's own, which would stand in the middle of their view), and each Linked player six motes
-  rising off them, cooling a step as they rise.
+- **Sunwell.** Its ring stands at its caster's feet as the page draws them (the player's own as predicted, never a
+  round trip behind): twelve dashes at its radius, turning, and inside them three bands 0.2 m wide pulsing in four steps
+  a second. Its sun rides 3.5 m over their feet and 1.5 m along their aim, high in their view and never over their
+  head, bobbing a cell at a time, its eight rays turning; a white-hot flash as it comes, and a burst as it goes. Every
+  other Linked player inside it has a beam a metre long falling onto their head (never the player's own, which would
+  stand in the middle of their view), and each Linked player six motes rising off them, cooling a step as they rise.
 - **Mend.** Over the caster's chest and nearer the eye than their cast, a white-hot flash with a cross through it,
   then a ring swelling and cooling in four steps, 33 cells across; eight crosses of light rising off the caster; a
   burst of embers.
@@ -323,11 +361,15 @@ The numbers are an Art's at level 5.
   The ground burns where it passed: a lane 1.5 m wide, a core of light flaring white-hot between broken tongues of the
   element's body, flickering 12 times a second and cooling to its dark over 1.5 s. A foe it burns bursts in three
   tongues of flame with an impact star; at its flight's end the bird bursts in flame and embers.
-- **Duskraven.** A raven of Cosmic light off its caster's right shoulder, the forge's raven (below), its cells a
-  figure's own pixels, its wings beating six times a second; the player's own sits on their figure as the page predicts
-  it, and is not drawn within a metre of the eye, as in first person. It comes in a pop and goes in a pop and smoke.
-  While a bolt flies, a diamond broken at its corners blinks over the foe it seeks. Each bolt is a star of four points
-  trailing a line of light 0.1 s long, glinting stars and Cosmic motes, and it ends in an impact star.
+- **Shadow Lashes.** Two lashes of dusk, each from a grip where the figure's frame holds it (`player/animaPoses.ts`, the
+  forge's own keys) or, through the caster's own eyes, from the first person's fists: two figure pixels wide in
+  Cosmic's body over a core a pixel wide in its light, the last 18% of each split into two prongs spreading 0.14 m. At
+  rest each drops to the ground and trails 2.4 m behind its caster, curling to its side and swaying; seen through the
+  caster's own eyes it lies ahead, where they can see it. Through a crack, its lash is flung back and up over the
+  shoulder through its first two frames, then straight out to the foe the crack struck first (or its full reach
+  ahead), sagging a little, its core white-hot; then it falls back to rest over the crack's last 40%. Each crack's tip
+  flashes a white-hot star for its first frames with dusk sparks and an impact star. As they come, smoke rises at
+  each grip and dusk sparks burst; as they go, a pop and smoke.
 - **Dusk Daggers.** Its ring, as it is aimed and where it lies, is a rune ring: a floor dithered an eighth in the
   element's dark, a dotted circle in its body 0.35 m in, and an edge in its light, white-hot for two ticks at each
   strike, when a slash crosses each foe inside it (white-hot one frame, light two). Eight blades whirl over it, each
@@ -335,17 +377,18 @@ The numbers are an Art's at level 5.
 - **Vanish.** A puff of dusk where the roll began, half again as large, swelling and thinning in four steps, a burst
   of Cosmic motes, and six small puffs of smoke left round it that rise and thin over a second.
 - **Landing.** A spell that lands on a foe bursts in its caster's Art's element, whatever weapon is drawn
-  ([[Weapon Glow]]), with an impact star where the orbs', bolts', lash's and slashes' own marks are not.
+  ([[Weapon Glow]]), with an impact star where the orbs', Arc Lash's and the daggers' slashes' own marks are not.
 - **An Anima's moment.** While the player's own Anima charges (its 18 ticks), its Art's sigil lies 3 m across at their
   feet: four rings lighting from the outside in, the newest white-hot, then its figure (Storm's eight spokes, Divine's
   sun, Shadow's crescent). As it is released, on every screen: the sigil white-hot for two frames, then cooling and
   breaking up in three steps of four frames; a ring bursting out across the ground, white-hot, light, then body, 4 m to
-  7.2 m across over six frames; and the Art's flourish: lightning from 9 m up onto the caster, the sun's shaft falling
-  to the ground under it, or a pop at the raven's shoulder with smoke round the caster (none of it through the caster's
-  own eyes, nor sparks thrown within 2 m of the eye). The caster's own screen takes a frame of the element round its
-  edge, bands of 8 pixels in its light outside its body, at a quarter opacity for two frames, then a sixth, then a
-  tenth, gone after six, and the view pushes in 5% and eases back in held steps over 20 frames, in third person and
-  first. No flash fills the screen.
+  7.2 m across over six frames; and the Art's flourish: lightning from 9 m up onto the caster; the sun called down, a
+  broad shaft falling onto the caster from 14 m up (through their own eyes, ahead of them, where the sun will ride) and
+  the sun's own shaft to the ground under it; or the lashes rising, a pop and smoke at each grip (none of it through
+  the caster's own eyes, nor sparks thrown within 2 m of the eye). The caster's own screen takes a frame of the element
+  round its edge, bands of 8 pixels in its light outside its body, at a quarter opacity for two frames, then a sixth,
+  then a tenth, gone after six, and the view pushes in 5% and eases back in held steps over 20 frames, in third person
+  and first. No flash fills the screen.
 - **Statuses.** Each shows in the figure's own pixels, on the player's figure as on a foe's. Exposed edges the
   figure two pixels thick, stepping between Cosmic's body and light four times a second, with a cracked diamond of
   nine cells beside a foe's head, clear of its plate. Veiled keeps the figure's outline in Cosmic's light, an eighth
@@ -353,17 +396,16 @@ The numbers are an Art's at level 5.
   and has no contact shade. Charged strikes three jagged Volt arcs inside the figure, never past its edge, 12 times a
   second, edges it on alternate strikes and shakes it a pixel either way, and a foe throws 24 Volt sparks a second.
   Hasted lights the figure's edge in Volt, its light on the outline and its blue a pixel in, held still: no flicker,
-  so it asks nothing of reduced motion. A figure both Charged and Hasted shows each.
-- **The birds** are drawn by the [[Sprite Forge]] in Blender (`artbirds.py`,
+  so it asks nothing of reduced motion. A figure both Charged and Hasted shows each. Tempest and the Lashes show as the
+  Animas' own looks above; each stands first in the player's buff row, a ball of lightning and two crossed lashes.
+- **The bird** is drawn by the [[Sprite Forge]] in Blender (`artbirds.py`,
   [[The Arts' Birds Are Forged in Blender]]), each beat as light alone, which the
-  page turns into its element's four steps, so a bird shows in whatever element its caster's Art is. Each is drawn in
-  the forge's five views and turned to the eye as a figure is (eight directions, three of them mirrored), Dawnflare's
-  by the way it flies and Duskraven's by its caster's aim; at its flight's end Dawnflare keeps the way it flew.
-  Dawnflare's is a phoenix in a frame 110 pixels square: a crest of flame, a white-hot body, wings swept back and a
-  long tail of plumes curling up. Duskraven's is a raven in a frame 40 square: a heavy beak, a shaggy throat, fingered
-  wings and a wedge of a tail, pale with its own light. Side on, each is as long as the spell's own bird. From ahead
-  and behind its wings are edge on, and their twist through each stroke turns their face to the eye once a beat.
-  Until all of a bird's frames have come, the spell draws its own, coarser and side on, in their place.
+  page turns into its element's four steps, so the bird shows in whatever element its caster's Art is. It is drawn in
+  the forge's five views and turned to the eye as a figure is (eight directions, three of them mirrored), by the way it
+  flies; at its flight's end it keeps the way it flew. Dawnflare's is a phoenix in a frame 110 pixels square: a crest of
+  flame, a white-hot body, wings swept back and a long tail of plumes curling up. Side on, it is as long as the spell's
+  own bird. From ahead and behind its wings are edge on, and their twist through each stroke turns their face to the
+  eye once a beat. Until all its frames have come, the spell draws its own, coarser and side on, in their place.
 - **What it costs.** Each picture is made once for each of its steps (the sun's 32 turns, the blades' 16, the orb's 16
   crackles, the birds' four beats each in eight flickers) and each run of its cells worked out once, and the spells' own
   layers are written over the last frame's in place. With every spell up at once, a frame of them takes under a
@@ -378,8 +420,13 @@ The numbers are an Art's at level 5.
 - Another player's first cast shows the forge's own spark until the room sends a spell of theirs; after they change
   Art, their next cast shows the old Art's colour until its spell comes.
 - A spell's pictures stand upright, as the figures do: seen from straight above they are thin.
+- The hover is drawn, not flown: the body walks the ground beneath, so it crosses no gap a walker cannot, and a foe's
+  blow aimed at the ground's height still reaches it.
+- A lash's grip is laid where the forge's keys put the hand, not read from each frame's drawn hand, so on another
+  body's proportions it may stand a few centimetres off; the first person's fists are exact.
+- A crack's blow lands as the rules land it; the hit's own marks are laid where each foe is drawn.
 - A cast is refused on horseback only as it is asked: one taken on foot still releases if the player mounts within
   its 0.3 s.
-- A spell looks through walls: an orb, a bolt or an area finds a foe behind a block, and an orb flies through one.
+- A spell looks through walls: an orb, a crack or an area finds a foe behind a block, and an orb flies through one.
 - Another player's Anima shows no charging sigil, only its release: the room sends no cast until it is out.
 - What a spell leaves as it lands is laid at a foe's figure as drawn, not as the attack feel shifts it.
