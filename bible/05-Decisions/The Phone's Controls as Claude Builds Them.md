@@ -30,3 +30,5 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | An item's details | A finger held still 0.5 s, its lift pressing nothing | A phone has no right button |
 | A card | A tapped thing keeps its card shown | A phone has no pointer to hover |
 | The menu on a phone | 8 px from the edges; tabs in two rows of four; the banner's Aurem under its words, no banner held sideways; the Character page's columns stacked, the figure first; the Guild page one column | The PC's windows, built for a phone's narrow screen, as the owner chose |
+| A phone's graphics | Half the grass and no shadows until the player chooses in Settings | A phone's GPU and memory are slighter than a PC's |
+| The page on a phone | No overscroll, no tap flash or held-finger menu; full screen from the home screen | So a finger's drag is the game's alone |
