@@ -39,6 +39,8 @@ status: in force
   social space or another land zone, across the water at that landing, the tracker saying to hold M to return to the
   ship; in a zone whose gate leads to it, the gate; in its own zone, the objective. Replaced in part by
   [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]: the leave is held on N, not M.
-- An objective with no single place points at the nearest place it can be done.
+- An objective with no single place points at the nearest place it can be done. Replaced in part by
+  [[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]]: at sea in
+  home waters, with none in sight, at the nearest open sea past them.
 - An objective that can be done anywhere shows no waypoint, and the tracker says it can be done anywhere.
 - The waypoint shows its distance under its mark: metres, or kilometres at sea.

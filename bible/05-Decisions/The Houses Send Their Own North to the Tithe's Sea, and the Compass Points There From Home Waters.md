@@ -46,7 +46,7 @@ every sea but Saltmere's is locked ([[Locked Seas Are Not Sailed or Travelled In
 | Call | What it does | Why |
 | --- | --- | --- |
 | The Hours say north too | The Stormcallers' page sending the player to the rods' isle and the Lamplighters' page after Saltgrass say "Take a ship north" and "Sail north", as the lines do | Their pages repeat the same way to sea, and an isle lies only past home waters |
-| The nearest open sea | Rings round the ship a kilometre apart out to 40 km, each at 48 bearings, the first point clockwise from north whose water home does not hold and no locked sea holds; none past 40 km | From Overlook's roadstead it is 8 km due north, found in under a millisecond |
-| Found again a kilometre on | The search runs again only once the ship sails into another kilometre's square | It reads the waters some hundreds of times, too many for every frame |
+| The nearest open sea | Rings round the ship a kilometre apart out to 40 km, each at 48 bearings, the first point clockwise from north whose water home does not hold and no locked sea holds; none past 40 km. So it is the nearest to within about 1.5 km | From Overlook's roadstead it is 8 km due north, found in under a millisecond; from every point of Saltmere's home waters 2 km apart one is found within 40 km |
+| Found again a kilometre on | The search runs again only once the ship sails into another kilometre's square; whether the ship lies in home waters is read every frame | It reads the waters some hundreds of times, too many for every frame; home waters' edge can cross a square |
 
 Links: [[Quests]], [[Every Objective Has a Waypoint on the Compass, on Land and at Sea]], [[Decisions]].

@@ -119,10 +119,11 @@ const logs = new WeakMap<Sea, ShipLog>();
 const openSeas = new WeakMap<Sea, { readonly square: string; readonly at: Point2 | null }>();
 
 /** The nearest open sea to the ship at `from` while it lies in home waters (`openSeaNear`), found again only once it
- *  sails into another kilometre's square: the search reads the waters some hundreds of times. */
-function openSeaOf(here: Sea, from: Point2): Point2 | null {
+ *  sails into another kilometre's square: the search reads the waters some hundreds of times. Whether it lies in them
+ *  is read every time, as their edge may cross a square. */
+export function openSeaOf(here: Sea, from: Point2): Point2 | null {
   const waterAt = here.waterAt;
-  if (!waterAt) return null;
+  if (waterAt?.(from)?.holder !== 'home') return null;
   const square = `${Math.floor(from[0] / 1_000)} ${Math.floor(from[1] / 1_000)}`;
   const kept = openSeas.get(here);
   if (kept?.square === square) return kept.at;

@@ -194,4 +194,8 @@ test('the nearest open sea from home waters is the first ring out past them, in 
     null,
     'none in reach',
   );
+  // Open sea as near east as west: the search turns clockwise from north, so east is met first.
+  const sides = (point: Point2) =>
+    water('The Lantern Sea', Math.abs(point[0] - ship[0]) > 7_500 ? 'grey-tithe' : 'home', [1, 4]);
+  assert.ok((openSeaNear(ship, sides, () => false)?.[0] ?? 0) > ship[0], 'east before west');
 });
