@@ -6,9 +6,8 @@ import { Fighting } from '../../combat/fighting.ts';
 import { crosshairOf } from '../../combat/reticle.ts';
 import { FoeFigures } from '../../combat/foeFigures.ts';
 import { PlayerFight } from '../../combat/playerFight.ts';
-import { hastedIn, veiledIn } from '../../combat/spellLooks.ts';
 import type { Vector } from '../../combat/swingArcs.ts';
-import { figureMuzzle, screenMuzzle } from '../../combat/tracers.ts';
+import { figureMuzzle, screenFists, screenMuzzle } from '../../combat/tracers.ts';
 import { WorldSounds } from '../../combat/worldSounds.ts';
 import { FIELD_OF_VIEW } from '../../editor/orbit.ts';
 import type { Gpu } from '../../gpu.ts';
@@ -27,7 +26,7 @@ import type { Block, MovementRules } from '../../rules/movementRules.ts';
 import { rosterOf } from '../../rules/roster.ts';
 import { type Shot, shotOfOrbit } from '../camera.ts';
 import type { FootFight, FootFrame } from '../foot.ts';
-import { fightShown, figureWhere, figuresEye, strikersOf } from '../footFigures.ts';
+import { fightShown, figureWhere, figuresEye, ownCard, strikersOf } from '../footFigures.ts';
 import { footStrip, onFoot, withoutLeave } from '../hints.ts';
 import { worldOutput } from '../uiSounds.ts';
 import type { GearHere } from '../gearScreen.ts';
@@ -456,7 +455,7 @@ export class WreckRun {
     walker.fought(ownWeapon.surge, ownWeapon.contact);
     feel.frame(events, fight.own, fight.player, seconds, new Set(), effects.foreseen);
     const firstPerson = walker.inFirstPerson;
-    const sights = shown.aiming || (shown.rangedDrawn && firstPerson);
+    const sights = shown.aiming || shown.animaSights || (shown.rangedDrawn && firstPerson);
     const kicked = pushedIn(feel.camera(aimed(), fight.player, fight.own, firstPerson, sights), effects.anima.push);
     const shot = shotOfOrbit(kicked, LENS, groundAt, CAMERA_CLEARANCE_M);
     const ear = headOf(walker.player, movement);
@@ -470,17 +469,10 @@ export class WreckRun {
     const drawnAt = new Map<number, DrawnFigure>();
     const figures: CardAt[] = [];
     const body = shownBody(walker.player);
-    const ownShift = shift(fight.player, fight.own);
-    const own = walker.figure(eyeX, eyeY, effects.flashes.flashOf(fight.player), ownShift, eye.held);
-    const statuses = fight.own?.statuses;
-    const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
-    if (own) {
-      const arrival = this.arrivals.ownShareOf(fight.player, clock);
-      const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: smear(fight.player), arrival };
-      figures.push({ ...own, ...looks, hasted: hastedIn(fight, fight.player) });
-      const feet: Vector = [body.x + ownShift[0], body.y + ownShift[1], body.z + ownShift[2]];
-      drawnAt.set(fight.player, { feet, anim: walker.look.anim, flip: own.flip });
-    }
+    // The player's own figure as on foot: a hovering one with no shade under it.
+    const arrival = this.arrivals.ownShareOf(fight.player, clock);
+    const own = ownCard(walker, fight, effects.flashes, arrival, eye, { shift, smear, drawnAt });
+    if (own) figures.push(own);
     const foeFeel = { held: (id: number, view: FighterView) => feel.held(id, view), shift, drawn: drawnAt, smear };
     const { tickSeconds } = movement;
     figures.push(
@@ -506,7 +498,15 @@ export class WreckRun {
         muzzle ? screenMuzzle(kicked, aspect, muzzle) : figureMuzzle([body.x, body.y, body.z], walker.you.facing),
       origin: seen,
       groundAt,
-      drawn: { foes: foes.placed, others: new Map() },
+      drawn: {
+        foes: foes.placed,
+        others: new Map(),
+        figures: drawnAt,
+        right,
+        points: (body) => forge.points.ofBody(body),
+      },
+      clock,
+      ownHands: screenFists(kicked, aspect, walker.fists),
       more: [...this.storyArms.marks(foes.overheads(seen, clock), clock, seen), ...(cutscene?.marks ?? [])],
     });
     this.sounds.frame({
@@ -534,7 +534,7 @@ export class WreckRun {
     const where = figureWhere(fight, foes.placed);
     const fought: FootFight = {
       ...fightShown(fight, foes, where, events, this.course, firstPerson),
-      ammo: sights ? (ownView?.ammo ?? null) : null,
+      ammo: sights && !shown.animaSights ? (ownView?.ammo ?? null) : null,
       ammoMost: null,
       crosshair: crosshairOf(shown.reticle, sights, ownView, fight.reach),
     };

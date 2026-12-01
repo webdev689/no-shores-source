@@ -9,6 +9,8 @@ import { rosterOf } from '../rules/roster.ts';
 import type { Vector } from '../combat/swingArcs.ts';
 import { Glides } from '../player/glide.ts';
 import { pushedIn } from '../combat/animaMoment.ts';
+import { liftIn } from '../combat/hover.ts';
+import { figureShown } from '../player/forgeHands.ts';
 import { AttackFeel, type DrawnFigure } from '../combat/attackFeel.ts';
 import { Fighting } from '../combat/fighting.ts';
 import { DropsShown } from '../combat/drops.ts';
@@ -388,7 +390,7 @@ async function start(): Promise<void> {
     const frameTicks = seconds / movement.tickSeconds;
     const body = shownBody(player.player);
     const inFirstPerson = player.inFirstPerson;
-    const sights = shown.aiming || aimHeld || (shown.rangedDrawn && inFirstPerson);
+    const sights = shown.aiming || shown.animaSights || aimHeld || (shown.rangedDrawn && inFirstPerson);
     const feltCamera = feel.camera(aimView(player.player), fighting.player, own, inFirstPerson, sights);
     const camera = pushedIn(feltCamera, effects.anima.push);
     // Through the player's own eyes no other figure stands so near that it fills the view, as in the game.
@@ -406,9 +408,13 @@ async function start(): Promise<void> {
       const statuses = own?.statuses;
       const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
       const [veiled, hasted] = [veiledIn(fighting, fighting.player), hastedIn(fighting, fighting.player)];
-      drawn.push({ ...ownCard, veiled, charged, exposed, hasted, smear: smear(fighting.player) });
+      // Aloft, no shade lies under the feet: the ring of static on the ground is the Tempest's own.
+      const hovers = (player.player.lift ?? 0) > 0.05;
+      drawn.push({ ...ownCard, veiled, charged, exposed, hasted, smear: smear(fighting.player), hovers });
       const feet: Vector = [body.x + ownShift[0], body.y + ownShift[1], body.z + ownShift[2]];
-      figuresDrawn.set(fighting.player, { feet, anim: player.look.anim, flip: ownCard.flip });
+      const { anim, frame: shownFrame } = player.look;
+      const shown = figureShown(you.dress.body, anim, shownFrame, you.facing, feet, eye);
+      figuresDrawn.set(fighting.player, { feet, anim, flip: ownCard.flip, shown });
     }
     for (const [number, placed] of others) {
       const seen = fighting.others.get(number)?.body;
@@ -437,12 +443,16 @@ async function start(): Promise<void> {
       const card = forge.card(placed.id, placed.dress, placed.anim, view, shownFrame, flip, glow);
       const flash = effects.flashes.flashOf(number ?? -1);
       const moved: Vector = number === undefined ? [0, 0, 0] : shift(number, otherViews.get(number) ?? null);
-      const drawnAt: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + moved[2]];
-      if (number !== undefined) figuresDrawn.set(number, { feet: drawnAt, anim: placed.anim, flip });
+      // A Tempest holds another player aloft: their figure is drawn up there, no shade under it.
+      const lifted = number === undefined ? 0 : liftIn(fighting, number, clock);
+      const drawnAt: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
+      const shown = figureShown(placed.dress.body, placed.anim, shownFrame, placed.facing, drawnAt, eye);
+      if (number !== undefined) figuresDrawn.set(number, { feet: drawnAt, anim: placed.anim, flip, shown });
       const veiled = number !== undefined && veiledIn(fighting, number);
       const hasted = number !== undefined && hastedIn(fighting, number);
       const stand = cardStand(drawnAt[0], drawnAt[1], eye.x, eye.y, eye.nearest);
-      if (card) drawn.push({ card, ...stand, z: drawnAt[2], flip, flash, veiled, hasted });
+      const hovers = lifted > 0.05;
+      if (card) drawn.push({ card, ...stand, z: drawnAt[2], flip, flash, veiled, hasted, hovers });
     }
     const foeFeel = { held: (id: number, view: FighterView) => feel.held(id, view), shift, drawn: figuresDrawn, smear };
     const { tickSeconds } = movement;
@@ -465,7 +475,8 @@ async function start(): Promise<void> {
         ...dropped.marks,
         ...foes.overheads(cameraOf(camera).eye, clock),
       ],
-      drawn: { foes: foes.placed, others },
+      drawn: { foes: foes.placed, others, figures: figuresDrawn, right, points: (body) => forge.points.ofBody(body) },
+      clock,
       ownHands: screenFists(camera, aspect, inFirstPerson ? firstPerson.fists : null),
     });
     sounds.frame({

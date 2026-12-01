@@ -20,6 +20,7 @@ import { CARD_NEAREST_M, cardStand, frameAt, type Placed, viewOf } from '../play
 import type { Glides } from '../player/glide.ts';
 import type { OtherPlayers } from '../player/others.ts';
 import { shownBody } from '../player/player.ts';
+import { figureShown } from '../player/forgeHands.ts';
 import type { PlacedLoop } from '../player/playerMoves.ts';
 import type { Walker } from '../player/walker.ts';
 import type { GearState } from '../network/gearMessages.ts';
@@ -80,7 +81,12 @@ export function otherCards(
     const [veiled, hasted] = [veiledIn(fight, number), hastedIn(fight, number)];
     const moved = feel.shift(number, feel.otherViews.get(number) ?? null);
     const atFeet: Vector = [placed.x + moved[0], placed.y + moved[1], placed.z + lifted + moved[2]];
-    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip });
+    const shown = figureShown(placed.dress.body, placed.anim, frame, placed.facing, atFeet, {
+      ...feel,
+      x: eyeX,
+      y: eyeY,
+    });
+    feel.drawnAt.set(number, { feet: atFeet, anim: placed.anim, flip, shown });
     // One dead of a fall leans to face the eye, so it shows whole seen from the ledge above.
     const theirs = fight.others.get(number)?.standing;
     const facesEye = theirs?.kind === 'dead' && theirs.fell;
@@ -157,7 +163,9 @@ export function ownCard(
   if (!own) return null;
   const body = shownBody(walker.player);
   const feet: Vector = [body.x + shift[0], body.y + shift[1], body.z + shift[2]];
-  feel.drawnAt.set(fight.player, { feet, anim: walker.look.anim, flip: own.flip });
+  const { anim, frame } = walker.look;
+  const shown = figureShown(walker.you.dress.body, anim, frame, walker.you.facing, feet, eye);
+  feel.drawnAt.set(fight.player, { feet, anim, flip: own.flip, shown });
   const statuses = fight.own?.statuses;
   const [charged, exposed] = [(statuses?.charge ?? 0) > 0, (statuses?.expose ?? 0) > 0];
   const looks = { veiled: veiledIn(fight, fight.player), charged, exposed, smear: feel.smear(fight.player), arrival };

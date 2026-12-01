@@ -30,7 +30,8 @@ const lash: { readonly key: string; readonly coneDegrees?: number } | undefined 
 export const LASH_HALF = ((lash?.coneDegrees ?? 0) * Math.PI) / 360;
 
 /** A player as the spells' looks need them: their number, where their figure's feet stand (on the ground, under any
- *  hover), where they aim, their statuses, what they are doing, and how high a Tempest holds their figure. */
+ *  hover), where they aim, their statuses, what they are doing, how high a Tempest holds their figure, and its hands
+ *  as drawn. */
 export interface SeenPlayer {
   readonly id: number;
   readonly feet: Point;
@@ -38,6 +39,8 @@ export interface SeenPlayer {
   readonly statuses: Statuses | undefined;
   readonly action?: Action;
   readonly lift: number;
+  /** The drawn figure's hands in the world (left, then right), where the page knows them (`forgeHands.ts`). */
+  readonly hands?: readonly [Point, Point] | null;
 }
 
 /** A foe as the spells' looks need it: its number and where its figure's feet are drawn. */
@@ -61,7 +64,7 @@ export interface Frame {
   readonly players: readonly SeenPlayer[];
   readonly foes: readonly SeenFoe[];
   readonly own: number;
-  readonly ownHands?: readonly [Point, Point] | null;
+  readonly ownHands?: readonly [Point | null, Point | null] | null;
   readonly cracks: ReadonlyMap<number, number>;
 }
 

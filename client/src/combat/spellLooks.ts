@@ -8,7 +8,11 @@ import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
 import { Glides } from '../player/glide.ts';
-import { type Statuses, fighterView, statusesOf } from '../rules/fighters.ts';
+import type { Statuses } from '../rules/fighters.ts';
+import { type ForgePoints, shownHands } from '../player/forgeHands.ts';
+import { LASH_HALF_CONE, LASH_REACH_M, crackOf } from '../player/animaPoses.ts';
+import type { DrawnFigure } from './attackFeel.ts';
+import { seenFighter } from './seenFighters.ts';
 import { AnimaMoments, type AnimaScreen, QUIET, animaOf } from './animaMoment.ts';
 import { chainMarks, chainVerdict } from './chainLooks.ts';
 import { EVENT, HOW } from './cues.ts';
@@ -44,10 +48,16 @@ const STALE_S = 0.25;
 /** An Anima first seen this young (ticks) was cast just now: its moment plays. Older, a player came upon it. */
 const RELEASE_FRESH_TICKS = 12;
 
-/** Where the page draws each figure: the foes' and the other players', by the room's number. */
+/** Where the page draws each figure: the foes' and the other players', by the room's number; and, where the page
+ *  knows them, each player's figure as drawn (`figures`, the player's own among them), the eye's right across the
+ *  ground that every card is turned along, and each body's forge points as they have come, from which the spells
+ *  read the drawn hands (`forgeHands.ts`). */
 export interface Drawn {
   readonly foes: ReadonlyMap<number, { readonly x: number; readonly y: number; readonly z: number }>;
   readonly others: ReadonlyMap<number, { readonly x: number; readonly y: number; readonly z: number }>;
+  readonly figures?: ReadonlyMap<number, DrawnFigure>;
+  readonly right?: readonly [number, number];
+  readonly points?: (body: string) => ForgePoints | undefined;
 }
 
 /** The element an Art glows in, by its number; none for one unknown. */
@@ -56,12 +66,16 @@ export function elementOfArt(art: number | undefined): GlowLook {
   return element === 1 || element === 2 || element === 3 ? element : 0;
 }
 
-/** Every player in the fight at `clock`: the player's own fighter as the page predicts it, the others where `drawn`
- *  has their figures (as the room sent them, with none), each with what they are doing and how high a Tempest holds
- *  them. */
-function playersOf(fight: Fighting, drawn: Drawn | null, clock: number): SeenPlayer[] {
+/** Every player in the fight at `clock`, seen from `eye`: the player's own fighter as the page predicts it, the
+ *  others where `drawn` has their figures (as the room sent them, with none), each with what they are doing, how high
+ *  a Tempest holds them, and their drawn hands where the page knows them. */
+function playersOf(fight: Fighting, drawn: Drawn | null, clock: number, eye: Point): SeenPlayer[] {
   const own = fight.own;
   const lift = (id: number) => liftIn(fight, id, clock);
+  const handsOf = (id: number) => {
+    const shown = drawn?.figures?.get(id)?.shown;
+    return shown && drawn?.right ? shownHands(drawn.points?.(shown.body), shown, eye, drawn.right) : null;
+  };
   const seen: SeenPlayer[] = own
     ? [
         {
@@ -71,27 +85,32 @@ function playersOf(fight: Fighting, drawn: Drawn | null, clock: number): SeenPla
           statuses: own.statuses,
           action: own.action,
           lift: lift(fight.player),
+          hands: handsOf(fight.player),
         },
       ]
     : [];
   for (const [id, other] of fight.others) {
     const { x, y, z } = drawn?.others.get(id) ?? other.body;
-    const statuses = other.fighter ? statusesOf(other.fighter) : undefined;
-    const action = other.fighter ? fighterView(other.fighter).action : undefined;
-    seen.push({ id, feet: [x, y, z], aim: other.body.facing, statuses, action, lift: lift(id) });
+    const { statuses, action } = other.fighter
+      ? seenFighter(other.fighter)
+      : { statuses: undefined, action: undefined };
+    seen.push({ id, feet: [x, y, z], aim: other.body.facing, statuses, action, lift: lift(id), hands: handsOf(id) });
   }
   return seen;
 }
 
-/** The foe each caster's newest lash's crack struck first, by the caster's number. */
-function cracksOf(fight: Fighting): Map<number, number> {
-  const newest = new Map<number, { readonly age: number; readonly seeks: number | null }>();
-  for (const spell of fight.spells.spells.values()) {
-    const was = newest.get(spell.caster);
-    if (spell.kind === SPELLS.crack && (!was || spell.age < was.age)) newest.set(spell.caster, spell);
+/** The living foe nearest `caster`'s aim within a lash's reach and cone, as the room's crack strikes (combat's
+ *  `crack`); none for a crack that strikes none. */
+function crackStrikes(fight: Fighting, caster: SeenPlayer, foes: readonly SeenFoe[]): number | null {
+  let struck: number | null = null;
+  let nearest = LASH_HALF_CONE;
+  for (const foe of foes) {
+    const [east, south] = [foe.feet[0] - caster.feet[0], foe.feet[1] - caster.feet[1]];
+    if (Math.hypot(east, south) > LASH_REACH_M || fight.foes.get(foe.id)?.view.action.kind === 'dead') continue;
+    const turn = Math.atan2(east, -south) - caster.aim;
+    const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
+    if (off <= nearest) [struck, nearest] = [foe.id, off];
   }
-  const struck = new Map<number, number>();
-  for (const [caster, { seeks }] of newest) if (seeks !== null) struck.set(caster, seeks);
   return struck;
 }
 
@@ -108,7 +127,7 @@ function foesOf(fight: Fighting, drawn: Drawn | null): SeenFoe[] {
 /** Player `id`'s statuses as the fight last had them: the player's own as predicted, another's as the room sent. */
 function statusesIn(fight: Fighting, id: number): Statuses | undefined {
   const fighter = fight.others.get(id)?.fighter;
-  return id === fight.player ? fight.own?.statuses : fighter ? statusesOf(fighter) : undefined;
+  return id === fight.player ? fight.own?.statuses : fighter ? seenFighter(fighter).statuses : undefined;
 }
 
 /** Whether player `id` is Veiled: their figure is drawn faint and shimmering. */
@@ -160,6 +179,9 @@ export class SpellLooks {
   private readonly anima = new AnimaMoments();
   private readonly heals = new HealLights();
   private readonly hits: FightEvent[] = [];
+  /** Each caster's lash's foe and their newest crack's age, made again each frame in place. */
+  private readonly cracks = new Map<number, number>();
+  private readonly crackAges = new Map<number, number>();
   private readonly chains: FightEvent[] = [];
   /** The room tick of the last snapshot drawn from, and the seconds since it came. */
   private tick = Number.NaN;
@@ -203,7 +225,7 @@ export class SpellLooks {
     seconds: number,
     clock: number,
     drawn: Drawn | null = null,
-    ownHands: readonly [Point, Point] | null = null,
+    ownHands: readonly [Point | null, Point | null] | null = null,
   ): number[] {
     if (fight.roomTick !== this.tick) [this.tick, this.since] = [fight.roomTick, 0];
     else this.since += seconds;
@@ -217,7 +239,7 @@ export class SpellLooks {
       this.heals.clear();
       return ground.laid();
     }
-    const [players, foes] = [playersOf(fight, drawn, clock), foesOf(fight, drawn)];
+    const [players, foes] = [playersOf(fight, drawn, clock, eye), foesOf(fight, drawn)];
     const frame: Frame = {
       ground,
       out: standing,
@@ -230,7 +252,7 @@ export class SpellLooks {
       foes,
       own: fight.player,
       ownHands,
-      cracks: cracksOf(fight),
+      cracks: this.cracksOf(fight, players, foes),
     };
     const jobs: Job[] = [];
     this.spells(fight, frame, jobs);
@@ -243,6 +265,32 @@ export class SpellLooks {
     for (const job of jobs) job.run();
     ground.append(standing);
     return ground.laid();
+  }
+
+  /** The foe each caster's lash cracks out to, by the caster's number: another's newest crack's first foe, as the room
+   *  sent it; the player's own, at once where their predicted crack strikes (`crackStrikes`), the room's word taking
+   *  over only once it is of this crack, never an earlier one's. One that strikes none has none. */
+  private cracksOf(fight: Fighting, players: readonly SeenPlayer[], foes: readonly SeenFoe[]): Map<number, number> {
+    const { cracks, crackAges } = this;
+    cracks.clear();
+    crackAges.clear();
+    for (const spell of fight.spells.spells.values()) {
+      const was = crackAges.get(spell.caster);
+      if (spell.kind !== SPELLS.crack || (was !== undefined && spell.age >= was)) continue;
+      crackAges.set(spell.caster, spell.age);
+      if (spell.seeks === null) cracks.delete(spell.caster);
+      else cracks.set(spell.caster, spell.seeks);
+    }
+    const own = players.find((player) => player.id === fight.player);
+    const action = own?.action;
+    if (!own || action?.kind !== 'attack' || !crackOf(action) || (own.statuses?.lashes ?? 0) <= 0) return cracks;
+    // The room's crack is this one's only if it is no older than this crack's blow: an older one is the last crack's.
+    const roomAge = crackAges.get(own.id);
+    if (roomAge !== undefined && roomAge <= action.elapsed - action.strike + 1) return cracks;
+    const struck = crackStrikes(fight, own, foes);
+    if (struck === null) cracks.delete(own.id);
+    else cracks.set(own.id, struck);
+    return cracks;
   }
 
   /** Every spell's job this frame, each glided to its place; an Anima's moment as it is first seen, the mark each

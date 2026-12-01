@@ -206,9 +206,9 @@ export class Walker {
     return this.inFirstPerson ? this.firstPerson.muzzle : null;
   }
 
-  /** Where the first person's fists hold the Shadow Lashes on the design screen (left, then right) while the view is
-   *  the player's own eyes, or null. */
-  get fists(): readonly [readonly [number, number], readonly [number, number]] | null {
+  /** Where an Anima's hands are on the design screen (left, then right, each null while not drawn) while the view is
+   *  the player's own eyes: the fists holding the Shadow Lashes, the hand a Tempest's storm crackles in; or null. */
+  get fists(): readonly [readonly [number, number] | null, readonly [number, number] | null] | null {
     return this.inFirstPerson ? this.firstPerson.fists : null;
   }
 
@@ -323,9 +323,11 @@ export class Walker {
     const body = shownBody(player);
     const own = fight?.own ?? null;
     const fighting = own !== null && own.action.kind !== 'idle' && own.action.kind !== 'dead';
-    // The aim held faces the look even in the rules' idle ticks (a swap, a reload's end), as it does drawn.
-    const facing =
-      this.fall?.facing ?? (fighting || (own && fight?.aiming) ? (dodgeFacing(own.action) ?? own.aim) : player.facing);
+    // The aim held faces the look even in the rules' idle ticks (a swap, a reload's end), as it does drawn; aloft in a
+    // Tempest the figure faces the aim, as the rules hold it.
+    const aloft = (own?.statuses?.tempest ?? 0) > 0;
+    const aimed = own && (fighting || aloft || fight?.aiming);
+    const facing = this.fall?.facing ?? (aimed ? (dodgeFacing(own.action) ?? own.aim) : player.facing);
     Object.assign(you, { x: body.x, y: body.y, z: body.z, facing });
     const holding = player.mounted || body.mode === 'ground' || body.mode === 'air';
     const worn = shownDress(you.dress, holding);

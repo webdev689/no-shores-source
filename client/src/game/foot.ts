@@ -352,7 +352,7 @@ export class Foot {
     const firstPerson = walker.inFirstPerson;
     // The crosshair shows while a ranged weapon aims, and whenever the Ranged loadout is drawn in first person (a bow's
     // draw rings it); while it shows, the kick moves the view but never turns it, so it stays where shots land.
-    const sights = shown.aiming || (shown.rangedDrawn && firstPerson);
+    const sights = shown.aiming || shown.animaSights || (shown.rangedDrawn && firstPerson);
     const kicked = pushedIn(feel.camera(aimed(), fight.player, fight.own, firstPerson, sights), effects.anima.push);
     const { x: fallX, y: fallY, z: fallZ } = walker.player.body;
     const orbit = shotOfOrbit(kicked, WALK_LENS, cameraGround, CAMERA_CLEARANCE_M);
@@ -429,7 +429,8 @@ export class Foot {
       origin: shot.eye,
       groundAt,
       sea,
-      drawn: { foes: foes.placed, others: this.otherPlayers.placed },
+      drawn: { foes: foes.placed, others, figures: drawnAt, right, points: (body) => forge.points.ofBody(body) },
+      clock,
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
       ownHands: screenFists(kicked, aspect, walker.fists),
@@ -503,7 +504,7 @@ export class Foot {
       ...fightShown(fight, foes, where, events, this.boxes, firstPerson),
       rider: walker.player.mounted ? walker.player.body : null,
       // The shots left stand beside the crosshair, wherever it shows; the Lodestone's bearer holds no weapon.
-      ammo: sights && !bearer ? (ownView?.ammo ?? null) : null,
+      ammo: sights && !bearer && !shown.animaSights ? (ownView?.ammo ?? null) : null,
       ammoMost: held?.ammoMost ?? null,
       ammoFull:
         !!ownView &&

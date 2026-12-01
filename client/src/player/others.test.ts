@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SeenPlayer } from '../network/messages.ts';
-import { ACTION_AT, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
+import { ACTION_AT, STATUS_FLOATS, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
 import type { Body } from '../rules/movementRules.ts';
 import type { Cards } from './cards.ts';
 import { plainDress } from './dressing.ts';
 import type { Placed } from './figures.ts';
-import { OtherPlayers, dressNow, moveOf, ridersOf } from './others.ts';
+import { OtherPlayers, dressNow, moveOf, ridersOf, showOther } from './others.ts';
 
 const body: Body = {
   x: 0,
@@ -169,4 +169,19 @@ test('other players ride as they are drawn, each boosted as the room last steppe
     { id: 8, feet: [8, 2, 0.5], facing: 1, mounted: false, boosting: 0 },
     { id: 9, feet: [9, 2, 0.5], facing: 1, mounted: true, boosting: 0 },
   ]);
+});
+
+test('another player an Anima holds has their weapon put away, and aloft faces their aim as the rules hold them', () => {
+  const armed = { ...plainDress('human', 0.6), outfit: { ...plainDress('human', 0.6).outfit, drawn: true } };
+  const holding = (status: number) =>
+    Object.assign(new Float64Array(UNTRIMMED_FLOATS), { [UNTRIMMED_FLOATS - STATUS_FLOATS + status]: 300 });
+  assert.equal(dressNow(armed, holding(7)).outfit.drawn, false, 'holding the Lashes: put away');
+  assert.equal(dressNow(armed, holding(6)).outfit.drawn, false, 'aloft: put away');
+  assert.equal(dressNow(armed, null, 'lashrwalk').outfit.drawn, false, "in an Anima's move: put away");
+  const placed: Placed = { id: 2, x: 0, y: 0, z: 0, facing: 0, dress: armed, anim: 'idle', frame: null, spin: false };
+  const seen = { player: 2, body: { ...body, facing: 1.5 }, anim: 'cast', frame: 2, facing: 0.2 };
+  showOther(placed, { ...seen, fighter: holding(6) } as unknown as SeenPlayer, () => true);
+  assert.equal(placed.facing, 1.5, 'aloft, as the rules face their body: along the aim');
+  showOther(placed, { ...seen, fighter: holding(7) } as unknown as SeenPlayer, () => true);
+  assert.equal(placed.facing, 0.2, 'on foot, as their own screen faced');
 });

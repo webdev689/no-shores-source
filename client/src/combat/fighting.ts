@@ -24,7 +24,7 @@ import { animaOf } from './animaMoment.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
-import { SpellEffects } from './spellEffects.ts';
+import { type KeptSpell, SpellEffects } from './spellEffects.ts';
 import { CHAIN, CHAIN_RESTS, Latch, STROKES, chained, strokesReaching } from './fightChain.ts';
 
 /** Where an arms code keeps the ranged weapon's number. A swing begun moves the swings so far on (`BLOWS_AT`); the
@@ -252,9 +252,9 @@ export class Fighting {
    *  time left of the player's own Anima while it goes with them. */
   get abilities(): AbilityState | null {
     const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick);
-    const out = [...this.spells.spells.values()].find(
-      (spell) => spell.caster === this.player && animaOf(spell.kind) !== null,
-    );
+    let out: KeptSpell | undefined;
+    for (const spell of this.spells.spells.values())
+      if (!out && spell.caster === this.player && animaOf(spell.kind) !== null) out = spell;
     return state && out ? { ...state, out: 1 - out.age / Math.max(1, out.life) } : state;
   }
 

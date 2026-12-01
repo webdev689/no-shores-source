@@ -9,7 +9,13 @@ import { Sparks } from './sparks.ts';
 import { SpellEffects } from './spellEffects.ts';
 import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
 import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
-import { CRACK_KEYS, GRIP_REST, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
+import { CRACK_KEYS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
+import { PX_PER_M } from '../player/figures.ts';
+import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
+import { type Where, landed } from './spellDrawers.ts';
+import type { Lands } from './spellLands.ts';
+import { Laid } from './spellPixels.ts';
+import { CHEST_M as CHEST, type Frame } from './spellPlaces.ts';
 import type { Action } from '../rules/fighters.ts';
 
 type Point = readonly [number, number, number];
@@ -121,9 +127,21 @@ test('a picture flying across the view to the left is mirrored; one flying right
 test("a lash's grip hangs at the hip at rest, is thrown back over the shoulder as its crack begins, left mirrored", () => {
   assert.deepEqual(gripAt(false, null), GRIP_REST);
   assert.deepEqual(gripAt(true, null), [-GRIP_REST[0], GRIP_REST[1], GRIP_REST[2]], 'the left is the right mirrored');
-  assert.deepEqual(gripAt(false, { left: false, share: 0.05 }), CRACK_KEYS[0], 'thrown back as it begins');
-  assert.deepEqual(gripAt(false, { left: false, share: 0.4 }), CRACK_KEYS[2], 'cracked out as its blow lands');
-  assert.deepEqual(gripAt(true, { left: false, share: 0.4 }), [-GRIP_REST[0], GRIP_REST[1], GRIP_REST[2]], 'the other');
+  assert.deepEqual(
+    gripAt(false, { left: false, share: 0.05, lands: 0.375 }),
+    CRACK_KEYS[0],
+    'thrown back as it begins',
+  );
+  assert.deepEqual(
+    gripAt(false, { left: false, share: 0.4, lands: 0.375 }),
+    CRACK_KEYS[2],
+    'cracked out as its blow lands',
+  );
+  assert.deepEqual(
+    gripAt(true, { left: false, share: 0.4, lands: 0.375 }),
+    [-GRIP_REST[0], GRIP_REST[1], GRIP_REST[2]],
+    'the other',
+  );
   const [x, y, z] = inWorld([5, 5, 1], 0, [0.3, 0.45, 1.1]);
   assert.ok(Math.abs(x - 5.3) < 1e-9 && Math.abs(y - 4.55) < 1e-9, 'aiming north: right is east, ahead is north');
   assert.ok(Math.abs(z - 2.1) < 1e-9);
@@ -399,4 +417,109 @@ test("Arc Lash's bolts pass a foe still arriving, as the room's spells do, and f
   const arriving = { ...foe, arrival: { kind: 1, from: 1, drops: 50, lands: 200 } };
   assert.deepEqual(marksWith(new Map([[7, arriving]])), marksWith(new Map()));
   assert.notDeepEqual(marksWith(new Map([[7, foe]])), marksWith(new Map()), 'a landed foe is found');
+});
+
+/** How near any mark's vertex comes to `point`. */
+function nearestTo(marks: readonly number[], point: Point): number {
+  let near = Infinity;
+  for (let start = 0; start < marks.length; start += MARK_FLOATS) {
+    const [x = 0, y = 0, z = 0] = [marks[start], marks[start + 1], marks[start + 2]];
+    near = Math.min(near, Math.hypot(x - point[0], y - point[1], z - point[2]));
+  }
+  return near;
+}
+
+/** The marks' height, on average over their vertices. */
+function meanHeight(marks: readonly number[]): number {
+  let [height, count] = [0, 0];
+  for (let start = 0; start < marks.length; start += MARK_FLOATS) {
+    height += marks[start + 2] ?? 0;
+    count += 1;
+  }
+  return height / Math.max(1, count);
+}
+
+test('the own lash lands at once where its predicted crack strikes, never on an earlier crack’s foe', () => {
+  const crackAt = (elapsed: number) =>
+    ({ kind: 'attack', stroke: 1, elapsed, strike: 9, end: 24, swing: 'plain', leftHand: false }) as const;
+  const foe = (id: number, x: number, y: number) => ({ id, view: { x, y, z: 0, action: { kind: 'idle' } } });
+  // Aimed north: one foe 3 m ahead, another 45° off to the east, both in the cone and the reach.
+  const foes = new Map([
+    [50, foe(50, 0, -3)],
+    [51, foe(51, 3, -3)],
+  ]);
+  const lashes = spellOf(SPELLS.shadowLashes, 3, { at: [0, 0, 1.1], age: 60, life: 600 });
+  const marks = (...cracks: SeenSpell[]) => {
+    const own = { ...NONE, lashes: 500 };
+    const fight = fightOf({ spells: withSpells(lashes, ...cracks), own, action: crackAt(11), foes });
+    return new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, [6, 3, 2], 0, 3);
+  };
+  const chestOf = (x: number, y: number): Point => [x, y, CHEST];
+  // The room's word on the crack before, 20 ticks old, struck the other foe: this crack's blow landed 2 ticks ago.
+  const earlier = spellOf(SPELLS.crack, 3, { id: 70, age: 20, life: 15, seeks: 51 });
+  const predicted = marks(earlier);
+  // At its forked tip, the prongs a hand's breadth either side.
+  assert.ok(nearestTo(predicted, chestOf(0, -3)) < 0.2, 'out to the foe nearest the aim, at once');
+  assert.ok(nearestTo(predicted, chestOf(3, -3)) > 0.5, "not the earlier crack's foe");
+  // The room's word on this very crack corrects it where it differs.
+  const said = marks(earlier, spellOf(SPELLS.crack, 3, { id: 71, age: 1, life: 15, seeks: 51 }));
+  assert.ok(nearestTo(said, chestOf(3, -3)) < 0.2, "the room's word on this crack");
+});
+
+test('a lash is two figure pixels across and its core one, as decided', () => {
+  assert.equal(Math.round(LASH_WIDE * PX_PER_M * 1e9) / 1e9, 2);
+  assert.equal(Math.round(LASH_CORE * PX_PER_M * 1e9) / 1e9, 1);
+});
+
+test('through the caster’s own eyes a lash flung back over the shoulder never passes behind the eye', () => {
+  const swing = { kind: 'attack', stroke: 1, elapsed: 1, strike: 9, end: 24, swing: 'plain', leftHand: false } as const;
+  const lashes = spellOf(SPELLS.shadowLashes, 3, { at: [0, 0, 1.1], age: 60, life: 600 });
+  const fight = fightOf({ spells: withSpells(lashes), own: { ...NONE, lashes: 500 }, action: swing });
+  // The eye at the head, aimed north; the fists half a metre ahead of it.
+  const eye: Point = [0, 0, 1.6];
+  const fists: readonly [Point, Point] = [
+    [-0.2, -0.5, 1.3],
+    [0.2, -0.5, 1.3],
+  ];
+  const out = new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, eye, 0, 3, null, fists);
+  assert.ok(out.length > 0);
+  for (let start = 0; start < out.length; start += MARK_FLOATS)
+    assert.ok((out[start + 1] ?? 0) <= -0.3, `every joint ahead of the eye: ${out[start + 1]}`);
+});
+
+test('Arc Lash cast aloft leaves the caster’s chest up where a Tempest holds the figure', () => {
+  const lash = spellOf(SPELLS.arcLash, 1, { at: [0, 0, CHEST], heads: [0, -7, CHEST], age: 3, life: 30, radius: 7 });
+  const aloft = fightOf({ spells: withSpells(lash), own: { ...NONE, tempest: 300 } });
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  looks.marks(aloft, EYE, 0, 3);
+  const out = looks.marks(aloft, EYE, 0, 3);
+  assert.ok(nearestTo(out, [0, 0, CHEST + HOVER_M]) < 0.3, 'from the chest aloft');
+  assert.ok(nearestTo(out, [0, 0, CHEST]) > 0.6, 'not from the ground beneath');
+});
+
+test('the storm’s closing pop is at the settled hand, not a hover’s height over it', () => {
+  const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+  const storm = spellOf(SPELLS.tempest, 1, { at: [0, -0.55, 1.35 + HOVER_M], age: 470, life: 480 });
+  looks.marks(fightOf({ spells: withSpells(storm), tick: 100 }), EYE, TICK, 1);
+  const after = looks.marks(fightOf({ spells: withSpells(), tick: 101 }), EYE, TICK, 1 + TICK);
+  assert.ok(after.length > 0, 'its pop');
+  assert.ok(Math.abs(meanHeight(after) - 1.35) < 0.15, `at the hand as the figure has settled: ${meanHeight(after)}`);
+});
+
+test("a crack's first foe has one star, where the hit lands; a crack striking nothing flashes its own", () => {
+  const kinds: string[] = [];
+  const lands = { add: (kind: string) => kinds.push(kind) } as unknown as Lands;
+  const frame = { foes: [{ id: 50, feet: [0, -3, 0] }], eye: EYE, clock: 1, out: new Laid(), sparks: new Sparks() };
+  const struck = spellOf(SPELLS.crack, 3, { seeks: 50, heads: [0, -4, 1.1], age: 0 });
+  crack(frame as unknown as Frame, struck, { at: [0, 0, 1], first: true } as unknown as Where, lands);
+  landed(frame as unknown as Frame, new Set([SPELLS.crack]), [0, -3, 0], 3, lands);
+  assert.deepEqual(kinds, ['impact'], 'one star');
+  kinds.length = 0;
+  crack(
+    frame as unknown as Frame,
+    { ...struck, seeks: null },
+    { at: [0, 0, 1], first: true } as unknown as Where,
+    lands,
+  );
+  assert.deepEqual(kinds, ['impact'], 'its own where it struck nothing');
 });

@@ -211,7 +211,8 @@ Each Anima shows in first person from the forge's own first-person pictures ([[A
 - **Tempest.** Aloft, the eye rides the hover's height with the figure, and the weapon is put away. The right casting
   hand alone stands in the bottom right corner, aimed, in Storm's light: as each orb leaves it the hand shows its
   release (the cast's sixth record), then gathers (the fourth) and holds the light gathered round the palm (the fifth),
-  on the orbs' beat. The orbs fly out past it along the look.
+  starting again on each orb the room looses. The storm crackles where the light gathers on the hand's picture (its
+  fingers as an orb is loosed), its arcs leaping off it there. The orbs fly out past it along the look.
 - **The call to the sun.** The Sunwell's cast raises both casting hands into fire pouring down onto them (the cast's
   second and third records), holds them there and lowers them, over the cast's half second; the sun's shaft falls a
   little ahead, where the sun will ride, and its ring lies round the player on the ground.
@@ -219,8 +220,11 @@ Each Anima shows in first person from the forge's own first-person pictures ([[A
   dusk as an elemental weapon's outline does, a landed crack's rim and jolt with them. Each crack the rules begin
   throws its hand's fist up and brings it down (the fists' sixth record, its four frames through the crack's four),
   the other fist lowered by 0.12 of its height; the left is the right's picture mirrored. The lashes are drawn from
-  each fist's knuckles, as the fist lies on the screen this frame, out into the world: at rest lying ahead on the ground
-  where the player can see them, cracking straight out to what they strike.
+  each fist's knuckles, measured on each of the fist's pictures (at rest, and each frame of the crack, whose fist is a
+  larger picture), as the fist lies on the screen this frame, out into the world: at rest lying ahead on the ground
+  where the player can see them, flung up (never back past the eye) and cracking straight out to what they strike.
+- **Over an Anima's hands.** The flask of a drink, the hands of a climb and the reins show over the Anima's hands
+  while they last, the Anima's hands staying under them.
 
 ### Climbing
 

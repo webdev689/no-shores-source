@@ -13,6 +13,7 @@ import type { FightEvent } from '../network/messages.ts';
 import { blowWay } from '../player/playerMoves.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import { type FighterView, STROKE_DIRECTIONS, directionOf } from '../rules/fighters.ts';
+import type { ShownFigure } from '../player/forgeHands.ts';
 
 /** Each effect on or off, and its sliders: 1 each as made. The weapon's glow shows the gear's own element (`glowLook`
  *  0) or the element chosen in its place. The light is the light layer's: the brightest effects lighting what stands
@@ -73,11 +74,13 @@ export interface Striker {
   readonly looks?: readonly [GlowLook, GlowLook];
 }
 
-/** A fighter's figure as drawn this frame: where its feet are, its move, and whether it is drawn mirrored. */
+/** A fighter's figure as drawn this frame: where its feet are, its move, and whether it is drawn mirrored; and its
+ *  card as shown, where the page knows it, which the spells read its hands from (`forgeHands.ts`). */
 export interface DrawnFigure {
   readonly feet: Vector;
   readonly anim: string;
   readonly flip: boolean;
+  readonly shown?: ShownFigure;
 }
 
 /** A fight's attack feel, as made or as the Test Ground's panel sets it. */

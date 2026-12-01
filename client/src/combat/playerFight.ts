@@ -1,27 +1,32 @@
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
-import { BINDS, type InputFrame } from '../player/input.ts';
+import { type Action as Control, BINDS, type InputFrame } from '../player/input.ts';
 import { SHOOTERS, type Walker } from '../player/walker.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { CastKeys } from './casting.ts';
 import { type Reticle, reticleOf } from './reticle.ts';
 import type { Fighting } from './fighting.ts';
-import { liftIn, stormAge } from './hover.ts';
+import { liftIn, orbAge } from './hover.ts';
 import { animaDoing } from '../player/animaShown.ts';
 
 type Point = readonly [number, number, number];
 type Outfit = Walker['wornDress']['outfit'];
 
+/** The presses that draw the weapon: a swing, the ready key and either loadout's. */
+const DRAWS: ReadonlySet<Control> = new Set(['swing', 'ready', 'melee', 'ranged']);
+
 /** What the display needs of the player's frame in a fight: whether a ranged weapon is out to fight with, whether the
  *  Ranged loadout is drawn on a body free to shoot (from the outfit shown, the pointer held or not), the reticle of the
- *  weapon drawn on a free body (none while none is), whether it aims, and whether its trigger was pulled (an empty
- *  gun clicks). */
+ *  weapon drawn on a free body (none while none is), whether it aims, whether Tempest or the Shadow Lashes hold the
+ *  hands (the plain crosshair shows, with no weapon of its own to set it), and whether its trigger was pulled (an
+ *  empty gun clicks). */
 export interface PlayerFightFrame {
   readonly shooter: boolean;
   readonly ranged: boolean;
   readonly rangedDrawn: boolean;
   readonly reticle: Reticle | null;
   readonly aiming: boolean;
+  readonly animaSights: boolean;
   readonly pulled: boolean;
 }
 
@@ -117,7 +122,11 @@ export class PlayerFight {
     // The fight steps only while the room's clock runs: inputs sent while it is held (a cutscene) would wait in its
     // queue after, and every blow with them. A slow frame's ticks are made up, a room in the page's clock with them.
     const ticked = running ? seconds + fight.late : 0;
-    walker.step(controls, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle');
+    // Under an Anima no press draws the weapon: the swing's cracks the lashes, and it is as it was once the Anima ends.
+    const stepped = animaHeld
+      ? { ...controls, pressed: (action: Control) => !DRAWS.has(action) && controls.pressed(action) }
+      : controls;
+    walker.step(stepped, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle');
     if (running) fight.pump(ticked);
     const shown = {
       own: fight.own,
@@ -127,7 +136,7 @@ export class PlayerFight {
       aiming,
       handsSeconds,
       holds: (outfit: Outfit) => fight.own?.arms === this.armsOf(outfit),
-      anima: animaDoing(fight.own, stormAge(fight, fight.player)),
+      anima: animaDoing(fight.own, orbAge(fight, fight.player)),
       lift: liftIn(fight, fight.player, clock),
     };
     [fight.swingsBegun, fight.drawsDropped, fight.shotsLoosed] = [0, 0, 0];
@@ -143,7 +152,9 @@ export class PlayerFight {
     const rangedDrawn = reticle !== null && reticle !== 'melee';
     // A ranged weapon drawn turns the pad's triggers round, on whichever page the player fights.
     BINDS.ranged = rangedDrawn;
-    return { shooter, ranged, rangedDrawn, reticle, aiming, pulled: ranged && controls.pressed('guard') };
+    // Under Tempest and the Lashes the weapon is away, yet the crosshair shows where the orbs and the cracks go.
+    const animaSights = animaHeld;
+    return { shooter, ranged, rangedDrawn, reticle, aiming, animaSights, pulled: ranged && controls.pressed('guard') };
   }
 
   /** Tells the fight the arms `outfit` holds, when they change. */

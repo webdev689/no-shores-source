@@ -304,11 +304,17 @@ export class FirstPerson {
     }
     const light = { element: state.element ?? 'shock', glow: state.castGlow ?? null };
     const anima = animaWanted(state.anima, this.source, worn, drop, light);
-    if (anima) return anima;
+    const drinking = state.drinking ?? null;
+    if (anima) {
+      // The reins, a drink's flask and a climb's hands show over the Anima's hands while they last.
+      const over: Wanted[] = [...anima, ...(shot ? this.rideWanted(shot, worn) : [])];
+      if (drinking !== null) over.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
+      if (this.lower > 0.001 && !shot) over.push(...this.climbWanted(worn));
+      return over;
+    }
     const wanted: Wanted[] = shot ? this.rideWanted(shot, worn) : [];
     // On a horse an empty hand holds its rein, not its fist up.
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
-    const drinking = state.drinking ?? null;
     if (this.lower < LOWERED_GONE) {
       if (drinking !== null) wanted.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
@@ -493,9 +499,9 @@ export class FirstPerson {
     return muzzle && zoomedOnScreen(muzzle[0], muzzle[1], this.zoom);
   }
 
-  /** Where the Shadow Lashes leave the fists on the design screen, left then right, zoomed as the hands are; none
-   *  unless both fists are drawn holding them. */
-  get fists(): readonly [readonly [number, number], readonly [number, number]] | null {
+  /** Where an Anima's hands are on the design screen, left then right, zoomed as the hands are: the fists the Shadow
+   *  Lashes leave, and the hand a Tempest's storm crackles in; each null while not drawn, none while neither is. */
+  get fists(): readonly [readonly [number, number] | null, readonly [number, number] | null] | null {
     const fistAt = (hand: Hand) => {
       const wanted = this.wanted.find((each) => each.knuckle && each.hand === hand);
       const kept = wanted?.knuckle && this.kept.get(wanted.key);
@@ -504,7 +510,7 @@ export class FirstPerson {
       return zoomedOnScreen(x, y, this.zoom);
     };
     const [left, right] = [fistAt('left'), fistAt('right')];
-    return left && right ? [left, right] : null;
+    return left || right ? [left, right] : null;
   }
 
   /** A kept weapon picture's outline field in `look`, made the first time it glows in it: its blade where a blade is

@@ -7,7 +7,16 @@
 // is the first person's and the lashes leave the first person's fists.
 import { SPELLS } from '../network/artMessages.ts';
 import { sunAbove } from './animaMoment.ts';
-import { type Crack, HOVER_M, LASH_REACH_M, RAISED_HAND, crackOf, gripAt, inWorld } from '../player/animaPoses.ts';
+import {
+  type Crack,
+  HOVER_M,
+  LASH_REACH_M,
+  crackFrame,
+  crackOf,
+  followsFrom,
+  gripAt,
+  inWorld,
+} from '../player/animaPoses.ts';
 import type { Kept, Where } from './spellDrawers.ts';
 import type { KeptSpell } from './spellEffects.ts';
 import type { Lands } from './spellLands.ts';
@@ -77,17 +86,29 @@ const BAND_PULSES = [
 const BEAM = { core: 0.04, glow: 0.12, opacity: 1 } as const;
 const BEAM_M = 1;
 const HEAD_M = 1.9;
-/** A lash: its joints, its length at rest (metres), how wide it and its core are (two figure pixels and one), the
- *  share of it that forks, how far its prongs spread, and the least it stands across far off. */
+/** A lash: its joints, its length at rest (metres), how wide it and its core are across (two figure pixels and one),
+ *  the share of it that forks, how far its prongs spread, and the least it stands across far off. */
 const LASH_JOINTS = 16;
 const LASH_M = 2.8;
-const LASH_WIDE = 2 * CELL_M;
-const LASH_CORE = CELL_M;
+export const LASH_WIDE = CELL_M;
+export const LASH_CORE = CELL_M / 2;
 const FORK_SHARE = 0.18;
 const FORK_M = 0.14;
 const LASH_LEAST = 0.0024;
 /** The last stretch of a lasting spell, in which it blinks out (ticks). */
 const ENDING_TICKS = 30;
+/** Where a lash's joints are laid each frame, at rest and swung, its stem and its two prongs: kept, never made anew. */
+type Joint = [number, number, number];
+const joints = (count: number): Joint[] => Array.from({ length: count }, (): Joint => [0, 0, 0]);
+const FORK_AT = Math.round(LASH_JOINTS * (1 - FORK_SHARE));
+const RESTING = joints(LASH_JOINTS + 1);
+const SWUNG = joints(LASH_JOINTS + 1);
+const STEM: Point[] = RESTING.slice(0, FORK_AT + 1);
+const PRONGS = [joints(LASH_JOINTS - FORK_AT + 1), joints(LASH_JOINTS - FORK_AT + 1)] as const;
+const set = (joint: Joint, x: number, y: number, z: number): Joint => {
+  [joint[0], joint[1], joint[2]] = [x, y, z];
+  return joint;
+};
 
 const shareOf = (spell: KeptSpell) => Math.min(1, spell.age / Math.max(1, spell.life));
 const strikeOf = (frame: Frame, spell: KeptSpell) => Math.floor(frame.clock * STRIKE_HZ) + spell.id * 7;
@@ -103,14 +124,16 @@ const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player)
 /** Whether the eye looks out through `caster`'s own eyes. */
 const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && seenFrom(frame.eye, caster.feet);
 
-/** Tempest's storm: a ball crackling in the caster's raised hand, arcs off it, a ring of static under them and sparks
- *  dropping to it; through the caster's own eyes, the arcs off the first person's hand. */
+/** Tempest's storm: a ball crackling in the caster's raised hand as the figure is drawn, arcs off it, a ring of static
+ *  under them and sparks dropping to it; through the caster's own eyes, the arcs off the first person's aimed hand.
+ *  Where the page does not know the drawn hand, it stands where the room holds it (`at`, its hover's height), at the
+ *  figure's own. */
 export function storm(frame: Frame, spell: KeptSpell, { at, first, kept }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
   const feet = caster?.feet ?? lift(at, -CHEST_M - HOVER_M);
   const hovering = lift(feet, caster?.lift ?? 0);
   const mine = caster && ownEyes(frame, caster);
-  const hand = mine ? frame.ownHands?.[1] : inWorld(hovering, caster?.aim ?? 0, RAISED_HAND);
+  const hand = mine ? frame.ownHands?.[1] : (caster?.hands?.[1] ?? lift(at, (caster?.lift ?? HOVER_M) - HOVER_M));
   const strike = strikeOf(frame, spell);
   if (hand && !blinking(frame, spell)) {
     if (!mine) billboard(frame.out, orbSprite(strike), VOLT, hand, frame.eye, { cell: 0.75 * CELL_M });
@@ -183,75 +206,84 @@ export function sunwell(frame: Frame, spell: KeptSpell, { at, first, kept }: Whe
     const inside = Math.hypot(player.feet[0] - feet[0], player.feet[1] - feet[1]) <= spell.radius;
     // Never on the player's own head: from their camera it would stand in the middle of their view.
     if (!inside || player.id === frame.own || (player.statuses?.linked ?? 0) <= 0) continue;
-    const head = lift(player.feet, HEAD_M);
+    const head = lift(player.feet, HEAD_M + player.lift);
     boltLine(frame.out, frame.eye, [lift(head, BEAM_M), head], BLAZE, BEAM);
   }
 }
 
 /** A lash at rest from `grip`, lying away along `way` (a unit across the ground) and curling to `side` (+1 the
- *  caster's right), dropped to `ground`, swaying by `clock`. */
-function lashAtRest(grip: Point, way: readonly [number, number], side: number, ground: number, clock: number): Point[] {
+ *  caster's right), dropped to `ground`, swaying by `clock`: laid in `RESTING`. */
+function lashAtRest(grip: Point, way: readonly [number, number], side: number, ground: number, clock: number): Joint[] {
   const across = [-way[1] * side, way[0] * side] as const;
-  return Array.from({ length: LASH_JOINTS + 1 }, (unused, joint) => {
+  RESTING.forEach((point, joint) => {
     const share = joint / LASH_JOINTS;
     const along = LASH_M * share * 0.85;
     const sway = Math.sin(clock * 2.2 + share * 6 + side) * 0.18 * share + 0.25 * share;
     const fallen = Math.min(1, share / 0.3);
     const up = ground + 0.03 + (grip[2] - ground - 0.03) * (1 - fallen * (2 - fallen));
-    return [grip[0] + way[0] * along + across[0] * sway, grip[1] + way[1] * along + across[1] * sway, up];
+    set(point, grip[0] + way[0] * along + across[0] * sway, grip[1] + way[1] * along + across[1] * sway, up);
   });
+  return RESTING;
 }
 
-/** A lash cracking from `grip` along `ahead` (a unit across the ground): flung back and up over the shoulder through
- *  its first frames, straight out to `tip` as it lands, falling back to `rest` after. */
-function lashCracking(grip: Point, ahead: readonly [number, number], crack: Crack, tip: Point, rest: Point[]): Point[] {
-  const { share } = crack;
-  if (share >= 0.6) {
-    const back = (share - 0.6) / 0.4;
-    return rest.map((point, joint) => mix(mix(grip, tip, joint / LASH_JOINTS), point, back));
-  }
-  if (share >= 0.375) {
-    return Array.from({ length: LASH_JOINTS + 1 }, (unused, joint) => {
-      const along = joint / LASH_JOINTS;
-      return lift(mix(grip, tip, along), -0.12 * Math.sin(along * Math.PI));
-    });
-  }
-  // Swung from behind and low over the top toward ahead: the tip turns through the upright plane along the aim.
-  const turn = (0.12 + (share / 0.375) * 0.75) * Math.PI;
-  return Array.from({ length: LASH_JOINTS + 1 }, (unused, joint) => {
+/** A lash cracking from `grip` along `ahead` (a unit across the ground), laid in `SWUNG`: flung back and up over the
+ *  shoulder through its first frames (through the caster's own eyes, `mine`, only up, never back past the eye),
+ *  straight out to `tip` from its blow, falling back to `rest` after. */
+function lashCracking(
+  grip: Point,
+  ahead: readonly [number, number],
+  crack: Crack,
+  tip: Point,
+  rest: readonly Point[],
+  mine: boolean,
+): Joint[] {
+  const { share, lands } = crack;
+  const falls = followsFrom(lands);
+  SWUNG.forEach((point, joint) => {
     const along = joint / LASH_JOINTS;
-    const lag = turn - along * 0.9;
-    const reach = LASH_M * 0.8 * along;
-    const out = -Math.cos(lag) * reach;
-    return [grip[0] + ahead[0] * out, grip[1] + ahead[1] * out, grip[2] + Math.sin(lag) * reach];
+    const out = mix(grip, tip, along);
+    if (share >= falls) {
+      const back = (share - falls) / (1 - falls);
+      const resting = rest[joint] ?? out;
+      set(point, ...mix(out, resting, back));
+    } else if (share >= lands) set(point, out[0], out[1], out[2] - 0.12 * Math.sin(along * Math.PI));
+    else {
+      // Swung from behind and low over the top toward ahead: the tip turns through the upright plane along the aim.
+      const lag = (0.12 + (share / lands) * 0.75) * Math.PI - along * 0.9;
+      const reach = LASH_M * 0.8 * along;
+      const forth = (mine ? Math.max(0, -Math.cos(lag)) : -Math.cos(lag)) * reach;
+      set(point, grip[0] + ahead[0] * forth, grip[1] + ahead[1] * forth, grip[2] + Math.abs(Math.sin(lag)) * reach);
+    }
   });
+  return SWUNG;
 }
 
-/** A lash laid along `points`: its body two figure pixels wide in dusk, its core in the element's light (white-hot as
- *  it cracks), its last stretch split into two prongs. */
+/** A lash laid along `points`: its body two figure pixels across in dusk, its core one in the element's light
+ *  (white-hot as it cracks), its last stretch split into two prongs. */
 function layLash(frame: Frame, points: readonly Point[], hot: boolean): void {
-  const forkAt = Math.round(LASH_JOINTS * (1 - FORK_SHARE));
-  const stem = points.slice(0, forkAt + 1);
   const end = points[points.length - 1];
-  const from = points[forkAt];
+  const from = points[FORK_AT];
   if (!end || !from) return;
+  for (let joint = 0; joint <= FORK_AT; joint++) STEM[joint] = points[joint] ?? from;
   const [alongX, alongY] = [end[0] - from[0], end[1] - from[1]];
   const length = Math.hypot(alongX, alongY) || 1;
-  const prongs = [-1, 1].map((side) =>
-    points.slice(forkAt).map((point, joint, tail) => {
-      const spread = (FORK_M * side * joint) / Math.max(1, tail.length - 1);
-      return [point[0] - (alongY / length) * spread, point[1] + (alongX / length) * spread, point[2]] as Point;
-    }),
-  );
-  for (const line of [stem, ...prongs]) {
+  PRONGS.forEach((prong, index) => {
+    const side = index === 0 ? -1 : 1;
+    prong.forEach((joint, step) => {
+      const point = points[FORK_AT + step] ?? end;
+      const spread = (FORK_M * side * step) / Math.max(1, prong.length - 1);
+      set(joint, point[0] - (alongY / length) * spread, point[1] + (alongX / length) * spread, point[2]);
+    });
+  });
+  for (const line of [STEM, ...PRONGS]) {
     lineRibbon(frame.out, frame.eye, line, LASH_WIDE, colourOf(COSMIC, BODY, 1), LASH_LEAST);
     lineRibbon(frame.out, frame.eye, line, LASH_CORE, colourOf(COSMIC, hot ? HOT : LIGHT, 1), LASH_LEAST / 2);
   }
 }
 
-/** The Shadow Lashes in their caster's hands: each grip where the figure's frame holds it (the first person's fists
- *  through the caster's own eyes), each lash at rest, or cracking as the caster's swing in that hand goes, out to the
- *  foe its crack struck first or its full reach ahead. */
+/** The Shadow Lashes in their caster's hands: each grip at the drawn figure's hand (the first person's fists through
+ *  the caster's own eyes; the figure's keys where the page does not know its hands), each lash at rest, or cracking as
+ *  the caster's swing in that hand goes, out to the foe its crack strikes first or its full reach ahead. */
 export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Where, lands: Lands): void {
   const caster = casterOf(frame, spell);
   if (!caster || blinking(frame, spell)) return;
@@ -264,14 +296,15 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { at, first }: Wher
   const reached: Point = [chest[0] + east * LASH_REACH_M, chest[1] + south * LASH_REACH_M, chest[2]];
   const tip = struck ? lift(struck.feet, CHEST_M) : reached;
   for (const left of [false, true]) {
-    const grip =
-      (mine ? frame.ownHands?.[left ? 0 : 1] : null) ?? inWorld(caster.feet, caster.aim, gripAt(left, crack));
+    const drawn = mine ? frame.ownHands?.[left ? 0 : 1] : caster.hands?.[left ? 0 : 1];
+    const grip = drawn ?? inWorld(caster.feet, caster.aim, gripAt(left, crack));
     // Through the caster's own eyes a lash at rest lies ahead, where they can see it, not trailing behind them.
     const way = mine ? ([east, south] as const) : ([-east, -south] as const);
     const rest = lashAtRest(grip, way, left ? -1 : 1, ground, frame.clock);
     const cracking = crack && crack.left === left ? crack : null;
-    const points = cracking ? lashCracking(grip, [east, south], cracking, tip, rest) : rest;
-    layLash(frame, points, !!cracking && cracking.share >= 0.375 && cracking.share < 0.6);
+    const points = cracking ? lashCracking(grip, [east, south], cracking, tip, rest, mine) : rest;
+    const hot = !!cracking && crackFrame(cracking) === 2;
+    layLash(frame, points, hot);
     if (first) lands.add('smoke', grip, COSMIC, frame.clock, { seed: spell.id * 3 + (left ? 1 : 0) });
   }
   if (first) frame.sparks.burst(at, [0, 0], 16, COSMIC);
@@ -282,8 +315,8 @@ function crackStruck(frame: Frame, caster: number): number | null {
   return frame.cracks.get(caster) ?? null;
 }
 
-/** A lash's crack: as it lands, its tip flashes white-hot where it reaches, a star there for its first frames, sparks
- *  of dusk thrown off it. */
+/** A lash's crack: as it lands, its tip flashes white-hot where it reaches, sparks of dusk thrown off it, and a star
+ *  there where it struck nothing: each foe it strikes has its one star where the hit lands (`landed`). */
 export function crack(frame: Frame, spell: KeptSpell, { first }: Where, lands: Lands): void {
   const struck = frame.foes.find((foe) => foe.id === spell.seeks);
   const tip = struck ? lift(struck.feet, CHEST_M) : spell.heads;
@@ -291,7 +324,7 @@ export function crack(frame: Frame, spell: KeptSpell, { first }: Where, lands: L
   if (spell.age < 4) billboard(frame.out, GLINTS[HOT - stepOf(shareOf(spell), 3)] ?? STAR, COSMIC, tip, frame.eye);
   if (!first) return;
   frame.sparks.burst(tip, [0, 0], 12, COSMIC);
-  lands.add('impact', tip, COSMIC, frame.clock, { size: struck ? 0.9 : 0.6 });
+  if (!struck) lands.add('impact', tip, COSMIC, frame.clock, { size: 0.6 });
 }
 
 /** What the Animas leave the frame after the room lets them go: an orb that ends before its time struck, or reached
@@ -306,7 +339,8 @@ export function animaEnded(frame: Frame, spell: KeptSpell, last: Point, kept: Ke
       if (early) sparks.burst(spell.at, [0, 0], 16, VOLT);
       return true;
     case SPELLS.tempest:
-      lands.add('pop', last, VOLT, clock, { size: 1.2 });
+      // The room holds the storm at its hover's height to the last; the figure has settled by then.
+      lands.add('pop', lift(last, -HOVER_M), VOLT, clock, { size: 1.2 });
       return true;
     case SPELLS.shadowLashes:
       lands.add('smoke', last, COSMIC, clock, { seed: spell.id, size: 1.4 });

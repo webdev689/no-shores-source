@@ -39,6 +39,8 @@ test("aloft, the right casting hand alone is aimed in Storm's light, loosing, ga
   const placed = hand?.place(picture(135, 200));
   assert.equal(placed?.flip, true, 'the right, mirrored at the right edge');
   assert.ok((placed?.x ?? 0) > DESIGN_WIDTH / 2);
+  assert.equal(hand?.hand, 'right', 'the aimed hand says where it is, so the storm crackles there');
+  assert.deepEqual(hand?.knuckle, [0.74, 0.62], "at the light gathered at its palm, measured on the forge's picture");
   assert.equal(animaWanted(null, source, worn, 0, light), null, 'none while no Anima holds the hands');
 });
 
@@ -53,6 +55,9 @@ test('holding the lashes, both fists stand up glowing; a crack throws its own fi
   const [right, left] = cracking;
   assert.ok(left?.key.includes('|5-3|'), `the left thrown, cracked out as it lands: ${left?.key}`);
   assert.ok(right?.key.includes('|0-0|'), 'the right at rest');
+  // The crack's fist is a larger picture than the fist at rest: its knuckles are measured on its own frames.
+  assert.deepEqual(left?.knuckle, [0.54, 0.1], 'at the knuckles of the fist cracked out');
+  assert.deepEqual(right?.knuckle, [0.25, 0.14], 'at the knuckles of the fist at rest');
   const lowered = right?.place(picture(60, 80));
   const still = rest[0]?.place(picture(60, 80));
   assert.ok((lowered?.y ?? 0) > (still?.y ?? 0), 'and lowered while the other cracks');

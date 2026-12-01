@@ -639,13 +639,13 @@ below).
   strip only while it shows.
 - **Status icons** ([[Combat]], "Statuses"): each a 12 by 12 pixel glyph drawn as the elements' are, in its element's
   colours (Crit a burst and Linked two rings in Blaze; Expose a diamond cracked through, the mark the Arts' cores
-  give it, and Veiled a crescent in Cosmic; Charge a crackling bolt and Haste two chevrons in Volt), over a thin line
-  in the element's colour that shrinks from the most time it held since it began or was refreshed. Each is labelled
-  with what it is and the whole seconds it has left. The player's buffs (Crit, Haste, Linked, Veiled) stand in a row
-  under the vitals, 24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A
-  foe's debuffs (Expose, then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its
-  plates, 24 px each: over a figure the row keeps its size as the plate shrinks with distance, so it never reads
-  smaller.
+  give it, Veiled a crescent and the Shadow Lashes two lashes crossed in Cosmic; Charge a crackling bolt, Haste two
+  chevrons and Tempest a ball of lightning in Volt), over a thin line in the element's colour that shrinks from the
+  most time it held since it began or was refreshed. Each is labelled with what it is and the whole seconds it has
+  left. The player's buffs (Tempest, the Shadow Lashes, Crit, Haste, Linked, Veiled) stand in a row under the vitals,
+  24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A foe's debuffs (Expose,
+  then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its plates, 24 px each: over
+  a figure the row keeps its size as the plate shrinks with distance, so it never reads smaller.
 - **A bar's losses.** After a loss a strip holds where the bar stood for 0.55 s (1.2 s at most however the losses
   keep coming), then drains at 70% of the bar a second: on a vital it is the bar's own colour, faint; on a foe's or a
   ship's, pale. A frame that takes a real bite (1.5% of a vital, 0.5% of a foe's health, 1% of a hull) breaks the
@@ -1164,7 +1164,9 @@ never while a press is held. Each press is an ask the room answers.
   that shows (aiming, or in first person, the pointer held or not), counted as the fight's rules count them on the
   player's own fighter, so a shot takes one at once: 22 px with the HUD's outline, in brass at a fifth of the capacity
   or less, and "No ammo" at none, in the loss colour. Whether the Ranged loadout is drawn is read from the outfit
-  shown.
+  shown. While Tempest or the Shadow Lashes hold the hands the weapon is away and the plain crosshair shows, the one
+  shown when no weapon sets its own, in third and first person and in the prologue, with no count beside it
+  ([[Arts]]).
 - **Sounds.** Every control makes a sound: a tick as the pointer or the keys reach it, a press, a step back, a tab
   turned, the menu opened and shut, a hold's charge rising, a dismantle, a feed, a gain's chime by its rarity, a
   refusal. Each is the owner's pick on the sound sheet ([[Sounds Come From Freesound, Judged on a Test Sheet]]): the
@@ -1422,8 +1424,8 @@ has picked its recording on the sound sheet ([[The World Sounds From the Sound P
 `content/audio/sounds.json`; until then it is silent, with no synthesised sound in its place. A pick is Freesound's,
 put in by `tools/freesound/publish.py` through the `freesound` workflow ([[Code Map]]), or one of DFO's own, by
 `tools/freesound/own.py` ([[DFO's Own Sounds Join the Sound Sheet]]); a cue with several files, as the steps have,
-plays any but the one it played last. Shadow's Anima, now the Shadow Lashes, rises with the Duskraven's raven and the
-fire under it ([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the
+plays any but the one it played last. The Shadow Lashes rise with the Duskraven's raven and the fire under
+it ([[The Duskraven Sounds With Fire Under Its Raven]]). The foes' arrivals, the Tithe's airships and the
 Lattice's crowns, are heard through it too: their engines, hatch and forming (`arrival.*`) borrow other cues' recordings
 until the owner picks their own on the arrivals' sound sheet ([[Enemies]], "On screen"). Which cue a moment calls for is
 chosen by pure rules (`combat/worldCues.ts`):

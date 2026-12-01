@@ -18,7 +18,7 @@ export type FpAnima =
   | { readonly kind: 'lashes'; readonly crack: { readonly left: boolean; readonly frame: number } | null };
 
 /** A picture the first person wants, as `firstPerson.ts` keeps them; a fist's `knuckle` is where on its picture (its
- *  share across, then down, as drawn unmirrored) a lash leaves it. */
+ *  share across, then down, as drawn unmirrored) a lash leaves it, and the aimed hand's where its storm crackles. */
 export interface AnimaWanted {
   readonly key: string;
   readonly ask: () => Promise<Picture | null>;
@@ -51,8 +51,18 @@ const FIST_CRACK = 5;
 const CRACK_FIST_FRAMES = [1, 2, 3, 4] as const;
 /** While one fist cracks, the other lowers by this share of its own height. */
 const OTHER_LOWERS = 0.12;
-/** Where a lash leaves a fist's picture: at its knuckles, toward the top of the picture on the fist's side. */
-const KNUCKLE: readonly [number, number] = [0.22, 0.12];
+/** Where a lash leaves a fist's picture, at its knuckles, as measured on the forge's pictures (share across, then
+ *  down): at rest, and through a crack's four frames, the last thrown out to the side. */
+const KNUCKLE_REST: readonly [number, number] = [0.25, 0.14];
+const CRACK_KNUCKLES: readonly (readonly [number, number])[] = [
+  [0.74, 0.46],
+  [0.65, 0.14],
+  [0.54, 0.1],
+  [0.08, 0.72],
+];
+/** Where the storm crackles in the aimed hand's picture, by its record, as measured on the forge's pictures: in the
+ *  light gathered at the palm, and at the fingers as an orb is loosed. */
+const PALMS: Readonly<Record<number, readonly [number, number]>> = { 3: [0.74, 0.62], 4: [0.7, 0.66], 5: [0.42, 0.45] };
 
 /** The first person's pictures under an Anima, `drop` design pixels down by the bob; none while none holds it. */
 export function animaWanted(
@@ -71,6 +81,8 @@ export function animaWanted(
         key: `cast|${element}|${glow}|${record}|${worn.hands}`,
         ask: () => castPicture(source, element, record, worn.hands, glow),
         place: castPlace(record, element, true),
+        hand: 'right',
+        knuckle: PALMS[record] ?? PALMS[3],
       },
     ];
   }
@@ -80,13 +92,14 @@ export function animaWanted(
     const [record, frame] = cracking
       ? [FIST_CRACK, CRACK_FIST_FRAMES[cracking.frame] ?? CRACK_FIST_FRAMES[0]]
       : [FIST_REST, 0];
+    const knuckle = cracking ? (CRACK_KNUCKLES[cracking.frame] ?? KNUCKLE_REST) : KNUCKLE_REST;
     const lower = anima.crack && !cracking ? OTHER_LOWERS : 0;
     return {
       key: `weapon|fists|lash|${worn.hands}|${worn.feet}|${record}-${frame}|${left}|${hand}`,
       ask: () => weaponPicture(source, FISTS, worn, record, frame, left, left),
       place: atOwnPlace(left, drop, lower),
       hand,
-      knuckle: KNUCKLE,
+      knuckle,
     };
   });
 }
