@@ -15,7 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #328 Hand-off: #318 merged on the owner's yes
+- #328 Hand-off: #318 merged and deployed
 
 ## Built
 
@@ -178,7 +178,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **Wildlife as fodder (#318, merged on the owner's yes; deploys unchecked)**
+- **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
+  bot, the Reddit app and the desktop app with nothing to deploy)**
   ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
   drawn by the forge's beasts and published to R2; three packs roaming dens on each patrol zone's ways, replaced unseen;
   a pack in one dungeon room in four; each bar just over its animal; all sixteen of their sounds picked by the owner
