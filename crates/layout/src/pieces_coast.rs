@@ -119,7 +119,8 @@ pub fn wreck(kit: &mut Kit, area: &Area, seaward: [f64; 2]) {
     fire(kit, ahead(middle, toward, -18.0, -0.6), 1.4);
 }
 
-/// A lighthouse on the point: a tall tapering stone tower, a gallery, a lantern room that glows, a keeper's hut.
+/// A lighthouse on the point: a tall tapering stone tower, a railed gallery round a lantern room that glows (glass at
+/// `ROOMS_LAMP`), a stair winding up outside the tower to the gallery through a door at its foot, a keeper's hut.
 pub fn lighthouse(kit: &mut Kit, area: &Area) {
     let middle = area.at;
     let base = kit.height(middle) - 1.0;
@@ -134,14 +135,14 @@ pub fn lighthouse(kit: &mut Kit, area: &Area) {
     kit.solid(Solid::upright(
         Shape::Column { sides: 16, top: 1.0 },
         [middle[0], middle[1], top],
-        [6.2, 6.2, 0.4],
+        [GALLERY_M, GALLERY_M, GALLERY_DEPTH_M],
         Material::Stone,
     ));
     kit.solid(Solid::upright(
         Shape::Column { sides: 8, top: 1.0 },
-        [middle[0], middle[1], top + 0.4],
-        [3.0, 3.0, 2.6],
-        Material::Glow,
+        [middle[0], middle[1], top + GALLERY_DEPTH_M],
+        [3.0, 3.0, 2.5],
+        if area.name == ROOMS_LAMP { Material::Glass } else { Material::Glow },
     ));
     kit.solid(Solid::upright(
         Shape::Dome { sides: 12 },
@@ -149,10 +150,147 @@ pub fn lighthouse(kit: &mut Kit, area: &Area) {
         [3.6, 3.6, 1.8],
         Material::Iron,
     ));
-    let hut = ahead(middle, [0.0, 1.0], 9.0, kit.draw() * 6.0);
+    let landed = light_stair(kit, middle, top + GALLERY_DEPTH_M);
+    gallery_rail(kit, middle, top + GALLERY_DEPTH_M, landed);
+    let hut = ahead(middle, [0.0, 1.0], HUT_OUT_M, kit.draw() * 6.0);
     let hut_base = kit.height(hut) - 0.3;
     kit.solid(Solid::upright(Shape::Block, [hut[0], hut[1], hut_base], [5.0, 4.0, 2.8], Material::Stone));
     kit.solid(Solid::upright(Shape::Gable, [hut[0], hut[1], hut_base + 2.8], [5.4, 4.4, 1.8], Material::Roof));
+}
+
+/// The light whose lamp its room lights, by night and while the mission it begins is fought (the room's
+/// `widows_walk.rs`, the page's `widowsWalk.ts`): its lantern room is glass, and only the page's lamp lights it.
+pub const ROOMS_LAMP: &str = "Grey Point Light";
+/// The lighthouse's gallery across and its depth, metres: a walk round the lantern room, wide enough for a fight, and
+/// deep enough to be a box a body stands on (`collide::STEPPED_OVER_M`).
+pub const GALLERY_M: f64 = 8.4;
+const GALLERY_DEPTH_M: f64 = 0.5;
+/// Its rail: how far out from the tower's middle it stands, how high, and in how many lengths round, metres.
+pub const RAIL_OUT_M: f64 = 3.95;
+const RAIL_HIGH_M: f64 = 1.0;
+const RAIL_LENGTHS: u32 = 32;
+/// How far either side of where the stair lands the rail is left open, metres: wide enough that a foe's navmesh,
+/// eroded by its body, still finds the way through.
+pub const RAIL_OPEN_M: f64 = 1.15;
+/// The stair: the half-width of the square it winds round (clear of the gallery's edge), its width, and the
+/// steepest it climbs (rise over run), metres.
+pub const STAIR_IN_M: f64 = 4.3;
+pub const STAIR_WIDTH_M: f64 = 1.4;
+const STAIR_STEEPEST: f64 = 0.65;
+/// The door at the stair's foot: its arch's width, depth and height, and how high its opening reaches of that,
+/// metres.
+pub const DOOR: [f64; 3] = [STAIR_WIDTH_M + 0.8, 0.5, 2.9];
+const DOOR_OPENING: f64 = 0.85;
+/// How far the keeper's hut stands from the tower, metres: clear of the stair's corners.
+const HUT_OUT_M: f64 = 13.0;
+
+/// The corners of the square the stair winds round, as it climbs them: north-west, north-east, south-east, south-west,
+/// each at the middle of the stair's width.
+fn stair_corner(middle: [f64; 2], nth: usize) -> [f64; 2] {
+    let out = STAIR_IN_M + STAIR_WIDTH_M / 2.0;
+    let [east, south] = [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]][nth % 4];
+    [middle[0] + east * out, middle[1] + south * out]
+}
+
+/// The unit way from one corner of the stair's square to the next.
+fn along(from: [f64; 2], to: [f64; 2]) -> [f64; 2] {
+    let length = libm::hypot(to[0] - from[0], to[1] - from[1]);
+    [(to[0] - from[0]) / length, (to[1] - from[1]) / length]
+}
+
+/// Where the door at the light's foot stands and the way through it: at the stair's first step, facing up it.
+#[must_use]
+pub fn light_door(middle: [f64; 2]) -> ([f64; 2], [f64; 2]) {
+    let (from, to) = (stair_corner(middle, 0), stair_corner(middle, 1));
+    let way = along(from, to);
+    (ahead(from, way, STAIR_WIDTH_M / 2.0, 0.0), way)
+}
+
+/// A stair winding up outside the tower from a door at its foot to the gallery's floor at `floor`: flights square to
+/// the world round a square clear of the gallery's edge, a landing at each corner held up by a post from the ground,
+/// the last flight half a side, ending at the gallery's edge. Answers the way out from the middle to where it lands.
+fn light_stair(kit: &mut Kit, middle: [f64; 2], floor: f64) -> [f64; 2] {
+    let foot = kit.height(stair_corner(middle, 0));
+    let rise = (floor - foot).max(1.0);
+    let side = 2.0 * STAIR_IN_M;
+    let half = side / 2.0;
+    let full = ((rise / STAIR_STEEPEST - half) / side).ceil().max(0.0) as usize;
+    let slope = rise / (full as f64 * side + half);
+    let mut built = Vec::new();
+    let level = |nth: usize| foot + slope * side * nth as f64;
+    for nth in 0..=full {
+        let (corner, next) = (stair_corner(middle, nth), stair_corner(middle, nth + 1));
+        let way = along(corner, next);
+        let start = ahead(corner, way, STAIR_WIDTH_M / 2.0, 0.0);
+        let (run, to) = if nth == full { (half, floor) } else { (side, level(nth + 1)) };
+        let end = ahead(start, way, run, 0.0);
+        crate::halls::stair(
+            &mut built,
+            [start[0], start[1], level(nth)],
+            [end[0], end[1], to],
+            STAIR_WIDTH_M,
+            Material::Timber,
+        );
+        let landing = Solid::upright(
+            Shape::Block,
+            [corner[0], corner[1], level(nth) - GALLERY_DEPTH_M],
+            [STAIR_WIDTH_M, STAIR_WIDTH_M, GALLERY_DEPTH_M],
+            Material::Timber,
+        );
+        built.push(landing);
+        if nth == full {
+            // The last step's landing reaches in over the gallery's edge.
+            let (out, inner) = (along(middle, end), RAIL_OUT_M - 0.1);
+            let (from_middle, reach) = ((inner + STAIR_IN_M + STAIR_WIDTH_M) / 2.0, STAIR_IN_M + STAIR_WIDTH_M - inner);
+            let at = ahead(middle, out, from_middle, 0.0);
+            let size = if way[0] == 0.0 {
+                [reach, STAIR_WIDTH_M, GALLERY_DEPTH_M]
+            } else {
+                [STAIR_WIDTH_M, reach, GALLERY_DEPTH_M]
+            };
+            built.push(Solid::upright(Shape::Block, [at[0], at[1], floor - GALLERY_DEPTH_M], size, Material::Timber));
+        }
+    }
+    for nth in 0..4 {
+        let corner = stair_corner(middle, nth);
+        let out = [(corner[0] - middle[0]).signum(), (corner[1] - middle[1]).signum()];
+        let post = [corner[0] + out[0] * (STAIR_WIDTH_M / 2.0 - 0.2), corner[1] + out[1] * (STAIR_WIDTH_M / 2.0 - 0.2)];
+        let ground = kit.height(post) - 0.5;
+        let column = Shape::Column { sides: 6, top: 1.0 };
+        built.push(Solid::upright(column, [post[0], post[1], ground], [0.4, 0.4, floor - ground], Material::Timber));
+    }
+    let (door, way) = light_door(middle);
+    let arch = Shape::Arch { opening: DOOR_OPENING };
+    built.push(Solid::upright(arch, [door[0], door[1], foot - 0.3], DOOR, Material::Stone).turned(turn_along(way)));
+    for solid in built {
+        kit.solid(solid);
+    }
+    let last = full % 4;
+    let (corner, next) = (stair_corner(middle, last), stair_corner(middle, last + 1));
+    let landed = [(corner[0] + next[0]) / 2.0 - middle[0], (corner[1] + next[1]) / 2.0 - middle[1]];
+    let length = libm::hypot(landed[0], landed[1]);
+    [landed[0] / length, landed[1] / length]
+}
+
+/// The gallery's rail, in lengths round its edge on the gallery's floor at `floor`, open where the stair lands.
+fn gallery_rail(kit: &mut Kit, middle: [f64; 2], floor: f64, landed: [f64; 2]) {
+    let step = std::f64::consts::TAU / f64::from(RAIL_LENGTHS);
+    let length = 2.0 * RAIL_OUT_M * libm::sin(step / 2.0);
+    for nth in 0..RAIL_LENGTHS {
+        let angle = step * f64::from(nth);
+        let out = [libm::sin(angle), -libm::cos(angle)];
+        // The lengths the stair lands among are left open.
+        let across = (out[0] * landed[1] - out[1] * landed[0]).abs() * RAIL_OUT_M;
+        if out[0] * landed[0] + out[1] * landed[1] > 0.0 && across < RAIL_OPEN_M {
+            continue;
+        }
+        let at = [
+            middle[0] + out[0] * RAIL_OUT_M * libm::cos(step / 2.0),
+            middle[1] + out[1] * RAIL_OUT_M * libm::cos(step / 2.0),
+        ];
+        let rail = Solid::upright(Shape::Block, [at[0], at[1], floor], [length, 0.12, RAIL_HIGH_M], Material::Iron);
+        kit.solid(rail.turned(turn_along(out)));
+    }
 }
 
 /// A graveyard of ships: great hulls and smaller ones driven up and left at every angle, half sunk in the ground,
@@ -200,3 +338,7 @@ pub fn hulks(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     // The scavengers' fire beside the salvage at the middle, in the open ground the hulls leave there.
     fire(kit, ahead(middle, toward, 10.0, 1.6), 1.6);
 }
+
+#[cfg(test)]
+#[path = "lighthouse_tests.rs"]
+mod lighthouse_tests;

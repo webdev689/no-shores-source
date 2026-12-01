@@ -408,6 +408,16 @@
             "quest": "veiled",
             "task": "burn-page"
           }
+        },
+        {
+          "id": "grey-point",
+          "title": "Grey Point",
+          "text": "*Written round a Tithe page of lamp oil, paid for and never delivered.*\n\nNobody keeps Grey Point Light. The Tithe like it dark. A dark point puts ships on the rocks, and what comes ashore off the rocks is counted.\n\nSome nights the lamp burns anyway. Nobody carries the oil up, and nobody is seen on the stair. The door at its foot stands open until morning.\n\nThe Tithe do not like it either. On those nights their signal-men come along the shore with fire, to tell the Reeve the light is lit, and the Reeve comes to put it out.\n\nIf you go up, take something that reaches. Whoever lit it is waiting for a ship, and will wait the whole night, and does not mind company.",
+          "found": {
+            "kind": "quest",
+            "quest": "veiled",
+            "task": "burn-page"
+          }
         }
       ]
     },

@@ -70,6 +70,9 @@ export type EventProp = {
   /** Leaning about its own y, radians (an airship banking; `airshipFlight.ts`), before its lid's swing; none for a
    *  module that opens. */
   readonly roll?: number;
+  /** A fire or a lamp burning on it, `burns[0]` metres over its foot, its light reaching `burns[1]` metres: a warning
+   *  fire on its woodpile, a lighthouse's lamp (`game/widowsWalk.ts`); none for a prop that burns nothing. */
+  readonly burns?: readonly [number, number];
 };
 
 /** A mark of the running event as the room sends it (protocol PublicMark): what it is, its id, where it stands, its
@@ -373,7 +376,15 @@ export function propLamps(props: readonly EventProp[]): LampPlace[] {
     if (strength <= 0) return;
     const place = (local: Point) => propPoint(each, local);
     const seed = index * 0.618;
-    if (each.module === 'lattice-fissure')
+    if (each.burns)
+      lamps.push({
+        at: place([0, 0, each.burns[0]]),
+        reachM: each.burns[1],
+        light: fire(strength),
+        seed,
+        motion: 'fire',
+      });
+    else if (each.module === 'lattice-fissure')
       for (const along of LAMPS.fissureAlong)
         lamps.push({
           at: place([along, 0, 0.6]),

@@ -1,0 +1,162 @@
+// Widow's Walk at Grey Point Light as the page shows it (crates/room/src/widows_walk.rs): the room marks the light's
+// lamp and its warning fires among the zone's public event marks. The door at the light's foot stands shut by day and
+// open while the lamp burns or the Long Wait is fought, the lamp burning in the gallery; each fire stands as a
+// woodpile, burning once lit, its kindling heard there; near the light, the mission's banner tells the fires lit of
+// three and what comes, and slides in afresh as the Long Wait begins, is won or is lost.
+import type { Banner, BannerBeat } from '../combat/publicBanner.ts';
+import type { HeardSound } from '../combat/worldSounds.ts';
+import type { EventProp } from '../city/eventProps.ts';
+import type { PublicMark } from '../network/publicMessages.ts';
+import type { PublicFrame } from './publicView.ts';
+
+type Point = readonly [number, number, number];
+
+/** The marks the room gives it, the lamp's state (the mission's phase), a fire's state, and the fires that lose the
+ *  night (widows_walk.rs `LAMP`, `WARNING_FIRE`, `Phase`, `COLD`, `LIT`, `FIRES_LOSE`). */
+export const WALK_MARK = { lamp: 9, fire: 10 } as const;
+export const WALK_PHASE = { dark: 0, burning: 1, waiting: 2, reeve: 3, won: 4, lost: 5 } as const;
+export const FIRE = { cold: 1, lit: 2 } as const;
+export const FIRES_LOSE = 3;
+/** How near the light the mission's banner shows, metres: its fires stand 32 m out. */
+export const NEAR_LIGHT_M = 45;
+/** The lamp as drawn: a hung lantern in the lantern room, its foot under its mark (1.2 m over the gallery's floor),
+ *  how large, and how far its light reaches, metres. */
+const LAMP = { underM: 1.0, scale: 2.2, burns: [0.6, 40] as const } as const;
+/** A warning fire burns this high over its woodpile's foot, its light reaching this far, metres. */
+const FIRE_BURNS = [0.8, 12] as const;
+/** The door's hinge from the light's middle, metres: its opening's north jamb at the stair's foot (pieces_coast.rs
+ *  `light_door`: the stair's first corner 5 m north-west, half its width on); shut, the leaf runs south across the
+ *  opening, and open it swings in toward the stair. */
+const DOOR_HINGE = [-4.3, -5.85] as const;
+const DOOR_SHUT = Math.PI / 2;
+const DOOR_OPEN = Math.PI / 2 - 1.75;
+/** What is heard as a fire is lit. */
+export const KINDLED_CUE = 'amb.dungeon.torch';
+
+const PHASES_BURNING: readonly number[] = [WALK_PHASE.burning, WALK_PHASE.waiting, WALK_PHASE.reeve];
+
+const burnt = (module: string, foot: Point, more: Partial<EventProp> = {}): EventProp => ({
+  module,
+  at: foot,
+  turn: 0,
+  scale: 1,
+  rise: 1,
+  lid: 0,
+  glow: 1,
+  ...more,
+});
+
+/** The lamp's mark among the event's, if the room is at the light. */
+export function lampOf(marks: readonly PublicMark[]): PublicMark | null {
+  return marks.find((mark) => mark.kind === WALK_MARK.lamp) ?? null;
+}
+
+/** The fires lit. */
+export function litOf(marks: readonly PublicMark[]): number {
+  return marks.filter((mark) => mark.kind === WALK_MARK.fire && mark.state === FIRE.lit).length;
+}
+
+/** The props of the light's mission: its door, its lamp while it burns, and each fire. */
+export function walkProps(marks: readonly PublicMark[], floor: (x: number, y: number) => number): EventProp[] {
+  const lamp = lampOf(marks);
+  if (!lamp) return [];
+  const burning = PHASES_BURNING.includes(lamp.state);
+  const hinge = [lamp.at[0] + DOOR_HINGE[0], lamp.at[1] + DOOR_HINGE[1]] as const;
+  const props = [
+    burnt('light-door', [hinge[0], hinge[1], floor(hinge[0], hinge[1])], { turn: burning ? DOOR_OPEN : DOOR_SHUT }),
+  ];
+  if (burning) {
+    const foot: Point = [lamp.at[0], lamp.at[1], lamp.at[2] - LAMP.underM];
+    props.push(burnt('lantern-hung', foot, { scale: LAMP.scale, glow: 1.5, burns: LAMP.burns }));
+  }
+  for (const mark of marks.filter((each) => each.kind === WALK_MARK.fire)) {
+    const lit = mark.state === FIRE.lit;
+    props.push(
+      burnt('woodpile', mark.at, { turn: mark.id * 1.3, glow: lit ? 1 : 0, ...(lit ? { burns: FIRE_BURNS } : {}) }),
+    );
+  }
+  return props;
+}
+
+/** The mission's banner, in its own short words: none while the lamp burns unclaimed or the light is dark. */
+export function walkBanner(marks: readonly PublicMark[]): Banner | null {
+  const lamp = lampOf(marks);
+  if (
+    !lamp ||
+    !([WALK_PHASE.waiting, WALK_PHASE.reeve, WALK_PHASE.won, WALK_PHASE.lost] as number[]).includes(lamp.state)
+  )
+    return null;
+  const lit = litOf(marks);
+  const bar = { share: Math.min(1, lit / FIRES_LOSE), label: `Fires lit ${lit} / ${FIRES_LOSE}` };
+  const shared = { title: 'The Long Wait', place: 'Grey Point Light', clock: '', heroic: null, bonus: null };
+  if (lamp.state === WALK_PHASE.won)
+    return {
+      ...shared,
+      tone: 'won',
+      kicker: 'Mission complete',
+      objective: "Widow's Walk lies against the rail",
+      bar: null,
+    };
+  if (lamp.state === WALK_PHASE.lost)
+    return {
+      ...shared,
+      tone: 'failed',
+      kicker: 'Mission failed',
+      objective: 'Three fires lit · The night is lost',
+      bar,
+    };
+  const objective =
+    lamp.state === WALK_PHASE.reeve
+      ? 'The Tithe Reeve lands · Down him on the gallery'
+      : `Down the signal-men before they light their fires · ${lamp.id} to come`;
+  return { ...shared, tone: 'running', kicker: 'Mission', objective, bar };
+}
+
+/** The mission as each frame shows it, over the zone's event's frame: its props always, and near the light its
+ *  banner in place of the event's, each fire's kindling heard, and the beat its banner slides in for. */
+export class WalkView {
+  private phase: number = WALK_PHASE.dark;
+  private lit = new Set<number>();
+
+  over(
+    frame: PublicFrame,
+    marks: readonly PublicMark[],
+    feet: Point,
+    floor: (x: number, y: number) => number,
+  ): PublicFrame {
+    const lamp = lampOf(marks);
+    const props = [...frame.props, ...walkProps(marks, floor)];
+    const sounds: HeardSound[] = [];
+    const lit = new Set(
+      marks.filter((mark) => mark.kind === WALK_MARK.fire && mark.state === FIRE.lit).map((mark) => mark.id),
+    );
+    for (const mark of marks)
+      if (mark.kind === WALK_MARK.fire && lit.has(mark.id) && !this.lit.has(mark.id))
+        sounds.push({ cue: KINDLED_CUE, at: mark.at });
+    this.lit = lit;
+    const phase = lamp?.state ?? WALK_PHASE.dark;
+    const beat: BannerBeat | null =
+      phase === this.phase
+        ? null
+        : phase === WALK_PHASE.waiting
+          ? 'begun'
+          : phase === WALK_PHASE.reeve
+            ? 'stage'
+            : phase === WALK_PHASE.won
+              ? 'won'
+              : phase === WALK_PHASE.lost
+                ? 'failed'
+                : null;
+    this.phase = phase;
+    const near = lamp !== null && Math.hypot(feet[0] - lamp.at[0], feet[1] - lamp.at[1]) <= NEAR_LIGHT_M;
+    const banner = near ? walkBanner(marks) : null;
+    if (!banner) return { ...frame, props, sounds: [...frame.sounds, ...sounds] };
+    const shown = frame.shown ?? { banner: null, beat: null, places: [], stores: [] };
+    return {
+      ...frame,
+      props,
+      sounds: [...frame.sounds, ...sounds],
+      shown: { ...shown, banner, beat: beat ?? shown.beat },
+    };
+  }
+}
