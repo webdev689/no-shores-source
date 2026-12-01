@@ -6,10 +6,11 @@
 use crate::brain::Brain;
 use crate::factions::{CREW, GREY_TITHE, LATTICE, faction};
 use crate::ranks::{CORVANE, Phase, Rank, SCRIVENER_PHASES, STEWARD_PHASES, THULE, phase, phases, ranked};
-use crate::roles::{Numbers, Role, numbers};
+use crate::roles::{Numbers, Role, Shapes, numbers};
 use Domain::{Deck, Land};
 use Role::{Archer, Brute, Captain, Skirmisher, Swordsman};
 use combat::fighter::Side;
+use combat::shapes::Shape;
 use combat::{Fighter, arms_of};
 
 /// Where a type is met: on land, or on a ship's deck.
@@ -30,8 +31,9 @@ impl Domain {
 }
 
 /// An enemy type: its number, faction, name, domain, role, right and left forge layers, the ranks it comes in (the
-/// first its plainest), how many times a plain shooter's distance it stands off at, and the phases it fights in as a
-/// Boss (none for a type that is never one).
+/// first its plainest), how many times a plain shooter's distance it stands off at, the phases it fights in as a
+/// Boss (none for a type that is never one), and the telegraphed blows it throws in its role's place (none to throw
+/// its role's).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FoeType {
     pub number: u8,
@@ -44,6 +46,7 @@ pub struct FoeType {
     pub ranks: &'static [Rank],
     pub standoff: f64,
     pub boss_phases: &'static [Phase],
+    pub shapes: &'static [Shape],
 }
 
 const LOW: &[Rank] = &[Rank::Minor, Rank::Major];
@@ -65,7 +68,7 @@ const fn row(
     left: &'static str,
     ranks: &'static [Rank],
 ) -> FoeType {
-    FoeType { number, faction, name, domain, role, right, left, ranks, standoff: 1.0, boss_phases: &[] }
+    FoeType { number, faction, name, domain, role, right, left, ranks, standoff: 1.0, boss_phases: &[], shapes: &[] }
 }
 
 /// An Elite Dungeon's Boss: a land Captain of the dungeon garrison's own faction, the Reeve's, at Boss rank, fighting
@@ -101,12 +104,15 @@ pub const SCRIVENER: u8 = 47;
 pub const STEWARD: u8 = 48;
 /// The first story mission's boss under the Downs, a Grey Tithe officer fighting as the wardens do.
 pub const BAILIFF: u8 = 49;
+/// The great worm in the den at the foot of the Saltworm Warrens' Worm's Throat (`room::run::saltfang`).
+pub const OLD_SALTWORM: u8 = 54;
 /// Every type. The marksman stands off half as far again as an archer; each Boss fights in its own phases. The Brig's
 /// crew fight by a swordsman's and a skirmisher's numbers, as the boarders they fight do. Types 21 to 38 are the Elite
 /// Dungeons' Bosses, one each, in `gear::activities`' order. The Lattice fight by their roles' numbers in arms of the
 /// same reach; the Heart is a Boss with no phases of its own yet, the Scrivener and the Steward each have theirs, and
-/// Bailiff Hask fights in Corvane's.
-pub const ROSTER: [FoeType; 49] = [
+/// Bailiff Hask fights in Corvane's. The Old Saltworm is a beast with nothing in its hands: a brute that lunges and
+/// sweeps, and as a Miniboss charges and leaps too, of the Grey Tithe's side so the Warrens' own never fight it.
+pub const ROSTER: [FoeType; 50] = [
     row(RUNNER, GREY_TITHE, Land, "Runner", Skirmisher, "dagger_iron", "dagger_iron_l", LOW),
     row(COLLECTOR, GREY_TITHE, Land, "Collector", Swordsman, "sword_iron", "shield_kite_iron", LOW),
     row(CROSSBOWMAN, GREY_TITHE, Land, "Crossbowman", Archer, "crossbow_iron", "", LOW),
@@ -178,6 +184,10 @@ pub const ROSTER: [FoeType; 49] = [
         ..row(STEWARD, LATTICE, Land, "The Steward", Captain, "flail_iron", "", &[Rank::Boss])
     },
     warden(BAILIFF, "Bailiff Hask", "mace_iron", "shield_kite_iron"),
+    FoeType {
+        shapes: &[Shape::Lunge, Shape::Sweep],
+        ..row(OLD_SALTWORM, GREY_TITHE, Land, "The Old Saltworm", Brute, "", "", &[Rank::Miniboss])
+    },
 ];
 
 /// The type a number names, or none.
@@ -212,7 +222,8 @@ impl FoeType {
         let role = numbers(self.role);
         let shielded = role.block == 0.0 && self.left.starts_with("shield");
         let block = if shielded { numbers(Swordsman).block } else { role.block };
-        Numbers { right: self.right, left: self.left, standoff: self.standoff, block, ..role }
+        let shapes = if self.shapes.is_empty() { role.shapes } else { Shapes::of(self.shapes) };
+        Numbers { right: self.right, left: self.left, standoff: self.standoff, block, shapes, ..role }
     }
 
     /// Its numbers at a rank, in phase `phase_number` (1 and up).

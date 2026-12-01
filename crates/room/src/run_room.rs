@@ -30,6 +30,8 @@ pub enum RunOf {
     Sea { seed: u32, style: String, continent: String },
     /// A story mission's, by its id in `content/quests/missions.json`, at Normal alone (`mission.rs`).
     Mission { id: String },
+    /// The Worm's Throat behind an Elite Dungeon's hollow wall, by its node's id, at Elite alone (`saltfang.rs`).
+    Throat { place: String },
 }
 
 /// An Elite Dungeon's seed and style, fixed by its place: none for a place that is none.
@@ -50,6 +52,9 @@ impl Room {
         let mut room = match of {
             RunOf::Mission { id } => {
                 return (tier == Difficulty::Normal).then(|| Self::mission_run(id, minute)).flatten();
+            }
+            RunOf::Throat { place } => {
+                return (tier == Difficulty::Elite).then(|| Self::throat_run(place, minute)).flatten();
             }
             RunOf::Patrol { patrol, number } => {
                 let island = island_of(patrol).filter(|island| island.patrols.contains(&patrol.as_str()))?;
@@ -104,6 +109,10 @@ impl Room {
                 };
                 let name = format!("{place}--elite-dungeon");
                 let mut room = Self::laid_dungeon(&name, &laid, levels, (elite.boss, Rank::Boss), Some(run))?;
+                // Saltfang's hidden wall, in the Warrens' run at Elite alone.
+                if tier == Difficulty::Elite && matches!(of, RunOf::Elite { .. }) && place == super::saltfang::WARRENS {
+                    room.lay_hollow_wall(&laid, seed);
+                }
                 room.place = Some(gated);
                 room.island = Some(island.continent);
                 room
@@ -122,7 +131,7 @@ impl Room {
             RunOf::Patrol { .. } => gear::Source::Dungeon,
             RunOf::Elite { .. } | RunOf::Playlist { .. } => gear::Source::elite_at(tier),
             RunOf::Sea { .. } => gear::Source::Sea,
-            RunOf::Mission { .. } => gear::Source::Dungeon,
+            RunOf::Mission { .. } | RunOf::Throat { .. } => gear::Source::Dungeon,
         };
         if let (RunOf::Elite { place } | RunOf::Playlist { place, .. }, Some(run)) = (of, room.run.as_mut()) {
             run.place = Some(place.clone());

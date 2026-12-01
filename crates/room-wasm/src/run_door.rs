@@ -1,8 +1,8 @@
 //! A dungeon's run for its host, and what is on for a page. A run's room opens from a JSON ask naming its dungeon (a
-//! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, or a story
-//! mission's by its id), its tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's
-//! run also reads its patrol's node file, whose lock it keeps. What is on is `gear::activities`' draws at a minute, as
-//! JSON.
+//! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, a story
+//! mission's by its id, or an Elite Dungeon's Worm's Throat by its place), its tier and the minute it opens
+//! (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's run also reads its patrol's node file, whose lock it
+//! keeps. What is on is `gear::activities`' draws at a minute, as JSON.
 
 use crate::{Opened, hand_over, keep};
 use gear::Difficulty;
@@ -23,6 +23,7 @@ enum DungeonAsked {
     Place { place: String },
     Seed { seed: u32, style: String, continent: String },
     Mission { mission: String },
+    Throat { throat: String },
 }
 
 /// A run's ask: its dungeon, its tier (0 Normal, 1 Elite, 2 Abyss) and the Unix minute it opens; for a playlist's run
@@ -67,6 +68,7 @@ pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
         },
         DungeonAsked::Seed { seed, style, continent } => (RunOf::Sea { seed, style, continent }, None),
         DungeonAsked::Mission { mission } => (RunOf::Mission { id: mission }, None),
+        DungeonAsked::Throat { throat } => (RunOf::Throat { place: throat }, None),
     };
     let guild = asked.guild.filter(|_| matches!(of, RunOf::Sea { .. }));
     let Some(mut room) = Room::dungeon_run(&of, tier, asked.minute) else { return false };
@@ -213,6 +215,18 @@ pub fn gates_json(level: u8, prologue: bool) -> String {
 #[unsafe(no_mangle)]
 pub extern "C" fn room_gates(level: u32, prologue: u32) -> u64 {
     hand_over(gates_json(u8::try_from(level).unwrap_or(u8::MAX), prologue != 0).into_bytes())
+}
+
+/// Whether the open room, the Saltworm Warrens' run, lets a character of the account written at `address`, `length`
+/// bytes long, into the Worm's Throat behind its wall (`Room::hollow_lets`); 1 if so, 0 if not or in any other room.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes, as `reserve` gives.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn room_hollow_lets(address: *const u8, length: usize) -> u32 {
+    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
+    let account = String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned();
+    u32::from(crate::on_land(|room| room.hollow_lets(&account)).unwrap_or(false))
 }
 
 #[cfg(test)]

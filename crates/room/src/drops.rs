@@ -43,6 +43,9 @@ pub enum Dropped {
         tier: u8,
         level: u8,
     },
+    /// An Atheric a hidden mission gives, by its quest's id, laid for one who has not had it: taken, left lying or left
+    /// behind, its quest is finished and the Atheric kept (`gear::Character::finish_quest`), so it is never lost.
+    Quest(String, Item),
 }
 
 /// A drop lying for one player: their number for it, what it is, where it rests and where it was thrown from (the
@@ -147,7 +150,7 @@ impl Room {
             Dropped::Vestige(vestige) => (vestige.id, VESTIGE_REST_TICKS),
             // An item flies as a Vestige does.
             Dropped::Item(..) if poured => (found.character.take_id(), POURED_REST_TICKS),
-            Dropped::Item(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
+            Dropped::Item(..) | Dropped::Quest(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
             Dropped::AmmoBox | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
         };
         found.gear_changed = true;
@@ -174,6 +177,7 @@ impl Room {
                     Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
                     // A chest never goes unopened: it pays its player as it goes.
                     Dropped::Chest { tier, level } => expired.push((drop.player, (tier, level), drop.at)),
+                    Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                     Dropped::AmmoBox => {}
                 }
                 continue;
@@ -193,6 +197,11 @@ impl Room {
                     },
                     Dropped::AmmoBox => character.take_ammo_box(),
                     Dropped::Chest { .. } => false,
+                    // Never refused: a quest's Atheric is kept over the vault's limit if it must be.
+                    Dropped::Quest(quest, _) => {
+                        character.finish_quest(quest);
+                        true
+                    }
                 };
             if taken {
                 found.gear_changed = true;
@@ -222,6 +231,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftBehind, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftBehind),
+                Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                 Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }
@@ -236,6 +246,7 @@ impl Room {
             match drop.what {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftLying, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
+                Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                 Dropped::AmmoBox | Dropped::Chest { .. } => {}
             }
         }

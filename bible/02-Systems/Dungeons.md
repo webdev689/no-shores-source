@@ -27,6 +27,16 @@ code:
   - crates/dungeon/src/props.rs#nearest_middle
   - crates/dungeon/src/torches.rs#Torch
   - crates/room-wasm/src/dungeon_door.rs#dungeon_json
+  - crates/dungeon/src/dungeon.rs#hollow_wall
+  - crates/room/src/saltfang.rs#hollow_struck
+  - crates/room/src/saltfang.rs#throat_run
+  - crates/room/src/saltfang.rs#keep_throat
+  - crates/room/src/saltfang.rs#hollow_lets
+  - server/hollow.ts#throatGate
+  - client/src/game/hollowMesh.ts#layHollow
+  - server/roomNames.ts#THROAT
+  - client/src/game/saltfang.ts#throatBanner
+  - client/src/combat/saltworm.ts#HOLLOW_KNOCK
   - crates/room/src/dungeon_ground.rs#DungeonGround
   - crates/dungeon/src/storeys.rs#spans
   - crates/dungeon/src/hand_made.rs#two_storeys
@@ -417,6 +427,45 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
   grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
   the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+- **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
+  Elite, and no other run or tier, stands
+  a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane
+  `hollow:<seed>` from the rock-backed sides of a room off the main way (any room but the way in's and the end where
+  none is off it), never the exit door, the return portal, a stone's side or a side with a torch, so it is the same
+  every run and the layout is the pinned one. Nothing marks it: it is an Enforcer the room keeps still, with health past
+  any tick's blows and made whole each tick, dropping nothing, held by no lock and its blows counting for neither the
+  fight's heat nor an Art's charge, under the name `Worm-Bored Wall`, standing a body's width
+  off the face and turned into the room. Struck by a swing, it booms a low knock on the page. One player's swings
+  landing on it in a row with twin daggers, from level 22, count as rows of swings are counted (`PerkCounts::in_row`): a
+  swing landing elsewhere or with another weapon breaks the row, one parried or dodged ends it, a sweep striking it
+  beside another foe keeps it. At 30 it gives way: its foe is gone and the wall stands open as a mouth (`Room::hollow`,
+  sent on the snapshot as its foot, facing and 1 only once open, so no page knows where it stands before). The page then
+  draws it broken open there (`hollowMesh.ts`): a dark bore in soot over the wall's face, ragged at its rim, broken
+  stones of the wall's own rock round it and rubble across the floor before it; marks it with the glass; and E within
+  reach of it enters the Worm's Throat.
+- **The Worm's Throat** (`saltfang.rs`). A run of its own behind the wall, `node-saltworm-warrens--worms-throat--run-
+  <instance>` by its Warrens run's own instance, opened at Elite alone from `{ "dungeon": { "throat": <place> } }`.
+  Its host lets a character in only once that Warrens run's room says its wall has given way and the character's
+  account is of its company, one the run has kept, each account once, so a Throat lost is not tried again through that
+  wall (`hollow.ts` asks `Room::hollow_lets` over the rooms' word the
+  Breach uses, of that room only while it is open), and lets an account it let in once in again for the Throat's life,
+  as its Warrens room may close once its company is all inside; it refuses any other with "The wall stands whole:
+  there is no way through it.". It is come into from that run alone, out again the way that run is left; a company
+  member's Throat is joined from the Roster as a dungeon run is (`nodeOfRoom` reads it), but its gate lets in only one
+  of that Warrens run's company. Its way is laid as a mission's is,
+  `Dungeon::forge_linear` on the lane `throat:<place>`, three blocks of the Mines of a storey each, its rooms named the
+  Old Bore and its last the Den; its foes stand at the week's Elite level and drop nothing, and it is gated as the
+  week's Elite Dungeon is. Its clock begins with its first player it plays (a joiner its host has yet to let in starts
+  nothing) and runs six minutes whatever happens, sent as an Elite Dungeon's Fury's countdown with no seals (none once
+  the worm falls), which the page's banner reads as m:ss, red in its last minute. Every 25 seconds a wave of the
+  Warrens' own foe table comes down it, one for each living player (two to four), standing seven cells of its way ahead
+  of the foremost player (behind them in the den) and hunting the nearest; no more than ten of them stand at once. The
+  Old Saltworm stands in the den, the end room, as a living player comes into it ([[Enemies]], type 54), as a post of
+  its own so the cache by it opens with its portal home as it falls, paying nothing. Downed before the clock runs out,
+  Saltfang lies at its jaw for each player there who has not had it, from level 22: taken, left lying or left behind,
+  the quest is finished and Saltfang kept (`Dropped::Quest`, `finish_quest`). The clock run out, the run is lost: every
+  player in it, and any who comes after, is told Wiped and sent back to the Warrens, nothing more stands, and a new
+  Warrens run stands its wall again.
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe

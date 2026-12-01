@@ -386,7 +386,10 @@ export class Foot {
     figures.push(...horse.cards);
     const uses = this.outpost?.uses ?? this.uses ?? this.context.passageUses?.() ?? null;
     const marked = markedHere(gearNow, countersOf(this.node), floor, trips.props(), speak, doors.entrances);
-    const glass = [...glassOver(gearNow, floor, this.dungeon, this.held.cache?.open), ...this.publicView.glass()];
+    const glass = [
+      ...glassOver(gearNow, floor, this.dungeon, this.held.cache?.open, this.held.hollow),
+      ...this.publicView.glass(),
+    ];
     marked.push(...found.marks, ...fallenMarks(fight.others), ...glass, ...(uses?.marks?.(floor) ?? []));
     marked.push(...horse.marks);
     const lit = litMarksSeen(marked, shot.eye, clock);
@@ -468,6 +471,7 @@ export class Foot {
     const here = {
       dungeon: this.dungeon,
       portalOpen: this.held.cache?.open ?? false,
+      hollow: this.held.hollow,
       patrol: this.node,
       entrances: this.held.entrances,
       module: this.module,

@@ -1,35 +1,8 @@
 import type { Errand } from './accounts/errand.ts';
 
-/** A block of a room's course: its footprint (x east, y south, metres), its top and its underside. */
-export interface CourseBlock {
-  readonly minX: number;
-  readonly minY: number;
-  readonly maxX: number;
-  readonly maxY: number;
-  readonly top: number;
-  readonly bottom: number;
-}
+import { ANSWERS, type CourseBlock, type CourseNode, type InputAnswer } from './roomDoorTypes.ts';
 
-/** A resource node on a course: where it stands, and its island's resource by its place in the gear's list. */
-export interface CourseNode {
-  readonly x: number;
-  readonly y: number;
-  readonly resource: number;
-}
-
-/** What became of a player's input: the room took it, or why not. At sea, `too soon` is a second course in one tick,
- *  and `refused` a course the sea's law will not sail: across land, at a pace off the steps, or too long. */
-export type InputAnswer = 'taken' | 'not an input' | 'out of order' | 'no such player' | 'too soon' | 'refused';
-
-/** By the door's numbers (room-wasm's TAKEN, NOT_AN_INPUT, OUT_OF_ORDER, NO_SUCH_PLAYER, TOO_SOON, REFUSED). */
-const ANSWERS: readonly InputAnswer[] = [
-  'taken',
-  'not an input',
-  'out of order',
-  'no such player',
-  'too soon',
-  'refused',
-];
+export type { CourseBlock, CourseNode, InputAnswer } from './roomDoorTypes.ts';
 
 /** One room, running in the `room-wasm` module: the room crate and its messages. */
 export interface RoomDoor {
@@ -61,6 +34,9 @@ export interface RoomDoor {
   breachInside(word: string): boolean;
   /** In a patrol's room with a Breach's gate: whether a run's gate has opened, its Spire woken by its company. */
   breachOpened(run: string): boolean;
+  /** In the Saltworm Warrens' run: whether its wall has given way and `account` is of its company, so the Throat
+   *  behind it lets them in (crates/room/src/saltfang.rs `hollow_lets`). */
+  hollowLets(account: string): boolean;
   /** In a Breach's run: how far its company has come, as JSON (`{"tier","encounter"}`), or `null`. */
   breachProgress(): string;
   /** What a run's or a gate's Breach keeps past the room's life, as JSON (`kept_json`), or `null`. */
@@ -295,6 +271,7 @@ interface RoomExports {
   room_breach_company(player: number, address: number, length: number): number;
   room_breach_inside(address: number, length: number): number;
   room_breach_opened(address: number, length: number): number;
+  room_hollow_lets(address: number, length: number): number;
   room_breach_progress(): bigint;
   room_breach_kept(): bigint;
   room_breach_restore(address: number, length: number): number;
@@ -442,6 +419,7 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
       openWith((address, length) => exports.room_breach_company(player >>> 0, address, length), word),
     breachInside: (word) => openWith(exports.room_breach_inside, word),
     breachOpened: (run) => openWith(exports.room_breach_opened, run),
+    hollowLets: (account) => openWith(exports.room_hollow_lets, account),
     breachProgress: () => new TextDecoder().decode(take(exports.room_breach_progress())),
     breachKept: () => new TextDecoder().decode(take(exports.room_breach_kept())),
     breachRestore: (kept) => openWith(exports.room_breach_restore, kept),

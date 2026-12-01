@@ -6,6 +6,9 @@ code:
   - crates/foes/src/factions.rs#FACTIONS
   - crates/foes/src/roles.rs#numbers
   - crates/foes/src/roster.rs#ROSTER
+  - crates/foes/src/roster.rs#OLD_SALTWORM
+  - crates/room/src/saltfang.rs#burrow
+  - client/src/combat/saltworm.ts#SALTWORM_STAND_IN
   - crates/foes/src/roster.rs#spawn
   - crates/foes/src/ranks.rs#ranked
   - crates/foes/src/ranks.rs#phases
@@ -145,6 +148,7 @@ out among them ([[Foes]]).
 | 47 | The Scrivener (Lattice) | Archer, standing off half as far again | `bow_short_iron` | | Boss |
 | 48 | The Steward (Lattice) | Captain | `flail_iron` | | Boss |
 | 49 | Bailiff Hask (the first story mission's Boss) | Captain | `mace_iron` | `shield_kite_iron` | Boss |
+| 54 | The Old Saltworm (the Worm's Throat's den) | Brute: lunge, sweep | | | Miniboss |
 
 Types 21 to 38 are the Elite Dungeons' Bosses, one each ([[Activities]]): each a Grey Tithe land Captain, the faction
 of the dungeon garrison it ends, at Boss rank, fighting in Corvane's three phases under a name of its own over its
@@ -160,6 +164,15 @@ stands alone in the run's end room, with 0.45 more of his health for each player
 Breach's great foes have, grown as the company grows while he stands. He wears the Grey Tithe's own layers in a cut
 of his own, iron over leather under a grey tunic and a dark cloak, never the High Assessor's, and his fight plays
 Corvane's score.
+
+Type 54 is the Old Saltworm, the great worm in the den of the Worm's Throat behind the Saltworm Warrens' hollow wall
+([[Dungeons]], "The Worm's Throat"). A beast with nothing in its hands, it fights as a Brute but throws its own blows
+in its role's place, a lunge and a sweep, and as a Miniboss charges and leaps as well; it never guards or dodges. It
+is of the Grey Tithe's side, so the Warrens' own foes coming down the Throat never fight it. The room burrows it:
+after 15 seconds of fighting, idle between its blows, it goes under, 6 m below its floor and thinking nothing, out of
+every reach; 3 seconds on it rises 2 m from the living player nearest it and fights on. It is drawn from its own forge
+pictures once they are published ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are, and until
+then as a plain bare figure in the salt's dun and grey.
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a

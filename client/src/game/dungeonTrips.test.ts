@@ -563,3 +563,18 @@ test('the page counts a patrol zone’s dungeons as the rules lay them, so its m
   assert.ok(askLayout(laying, ask(PER_PATROL - 1)).name, 'its last dungeon');
   assert.throws(() => askLayout(laying, ask(PER_PATROL)), 'no dungeon past them: the first mouth is a mission’s');
 });
+
+test('a company member’s Worm’s Throat is joined by its name at Elite, and left back to the Warrens before its door', async () => {
+  const warrens = elite('saltworm-warrens', 'The Saltworm Warrens');
+  const joined = recorded({ foot: null });
+  joined.trips.join(warrens, 'node-saltworm-warrens--worms-throat--run-k3j4h5g6');
+  await joined.settled();
+  const [room, name, seas] = joined.ways[0]?.slice(2) ?? [];
+  assert.deepEqual(
+    [room, name, seas],
+    ['node-saltworm-warrens--worms-throat--run-k3j4h5g6', "The Worm's Throat", 'elite'],
+  );
+  joined.trips.leave();
+  await joined.settled();
+  assert.deepEqual(joined.ways.find((way) => way[0] === 'onto')?.slice(1, 4), ['saltworm-warrens', 0, 'elite']);
+});

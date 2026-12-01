@@ -16,7 +16,7 @@ import { type HarbourPart, harbourOf } from './seaHarbour.ts';
 import { type PlayerPlate, platesOf } from './plateMessages.ts';
 import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './arrivalMessages.ts';
 import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
-import { ringOf } from './bossRingMessages.ts';
+import { type RingPart, ringPartOf } from './bossRingMessages.ts';
 import { type HorsesPart, horsesOf } from './horseMessages.ts';
 
 /** What a player's figure shows on their own screen: the forge's move, its frame, and the way it faces. */
@@ -305,11 +305,10 @@ export type FromRoomMessage =
       readonly arrivals: readonly ArrivalSeen[];
       /** In a passage zone, its deal as it stands for the player; none in any other room. */
       readonly passage?: PassageSeenState | null;
-      /** A boss's ring standing round its fight: its middle's x, y and radius; null while down and elsewhere. */
-      readonly bossRing?: readonly [number, number, number] | null;
     } & FleetPart &
       HarbourPart &
-      HorsesPart)
+      HorsesPart &
+      RingPart)
   | ({ readonly kind: 'gear' } & GearState)
   /** How many messages the room has taken from this socket, told every 30th (`roomConnection.ts`, `quiet`). */
   | { readonly kind: 'taken'; readonly messages: number };
@@ -587,7 +586,7 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       ),
       arrivals: arrivalsOf(snapshot),
       passage: passageSeenOf(snapshot),
-      bossRing: ringOf(snapshot.bossRingArray()),
+      ...ringPartOf(snapshot),
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
       ...horsesOf(snapshot),

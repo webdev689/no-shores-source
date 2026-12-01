@@ -8,12 +8,14 @@ import type { GearAsk } from '../network/gearMessages.ts';
 import { RoomThread } from '../network/roomThread.ts';
 import type { Reviving, SeenShip } from '../network/messages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import type { Hollow } from '../network/bossRingMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
 import { TIERS } from './activityWords.ts';
 import { askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
 import { missionAt } from './missions.ts';
+import { THROAT_NAME } from './saltfang.ts';
 import { cacheOf } from './dungeonChest.ts';
 import { DOOR_REACH_M, type Entrance, entranceAt, type EntranceLook, entrancesOf } from './entrances.ts';
 import type { PropTable } from '../models/tables.ts';
@@ -51,6 +53,8 @@ export interface Trips {
   ): void;
   enterBreach?(): void;
   leaveBreach?(): void;
+  /** Through the Warrens' hollow wall, given way, into the Worm's Throat behind it (`dungeonTrips.ts`). */
+  throat?(): void;
   /** Says a word of the Breach's to the player: a refusal, a moment. */
   tell?(words: string): void;
 }
@@ -126,6 +130,7 @@ export function hearRoom(
       [held.ships, held.taken] = [snapshot.ships, new Set(snapshot.taken)];
       held.passage = snapshot.passage ?? null;
       held.horses = snapshot.horses ?? [];
+      held.hollow = snapshot.hollow ?? null;
     },
     gear: (sent) => {
       if (online) held.gear = sent;
@@ -249,15 +254,16 @@ export class Entrances {
 }
 
 /** What E offers about going in and out where a player stands at (x, y), feet at `feet` (0 if unsaid): in a dungeon,
- *  "Leave" within reach of its exit door, or of its return portal while that stands open, on its storey, and none in a
- *  passage zone; on a patrol or an Elite Dungeon's node, "Enter" and the dungeon's name within reach of an entrance's
- *  door. */
+ *  "Leave" within reach of its exit door, or of its return portal while that stands open, on its storey, "Enter the
+ *  Worm's Throat" within reach of the Warrens' hollow wall once it has given way, and none in a passage zone; on a
+ *  patrol or an Elite Dungeon's node, "Enter" and the dungeon's name within reach of an entrance's door. */
 export function tripAt(
   x: number,
   y: number,
   here: {
     dungeon: InDungeon | null;
     portalOpen: boolean;
+    hollow?: Hollow | null;
     patrol: NodeInfo;
     entrances: Entrances;
     module: WebAssembly.Module;
@@ -272,6 +278,9 @@ export function tripAt(
     const reaches = (door: { x: number; y: number; z?: number }) =>
       Math.hypot(door.x - x, door.y - y) <= DOOR_REACH_M && Math.abs((door.z ?? 0) - (here.feet ?? 0)) < STOREY_M / 2;
     const out = reaches(exitDoor) || (here.portalOpen && reaches(portal));
+    const [wallX, wallY, wallZ] = here.hollow?.at ?? [0, 0, 0];
+    if (here.hollow?.open && trips.throat && reaches({ x: wallX, y: wallY, z: wallZ }))
+      return { words: `Enter ${THROAT_NAME}`, run: () => trips.throat?.() };
     return out ? { words: 'Leave', run: () => trips.leave() } : null;
   }
   const props = trips.props();
@@ -315,4 +324,5 @@ export const unheard = () => ({
   ships: [] as readonly SeenShip[],
   taken: new Set() as ReadonlySet<number>,
   horses: [] as readonly SeenHorse[],
+  hollow: null as Hollow | null,
 });

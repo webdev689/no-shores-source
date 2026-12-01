@@ -86,6 +86,8 @@ export function dungeonRoom(patrol: { readonly id: string }, difficulty: Difficu
 
 /** Other names for Elite and Abyss, which a place the accounts kept may still carry. */
 const OLD_NAMES: Readonly<Record<string, Difficulty>> = { rough: 'elite', storm: 'abyss' };
+/** The one Elite Dungeon with a Worm's Throat behind its wall. */
+const THROATED = 'saltworm-warrens';
 
 /** The node and difficulty a node's room is for (`node-<id>`, `node-<id>--elite`, a guild's outpost's
  *  `node-<id>--guild-<key>` at Normal), the patrol's dungeon it is
@@ -105,23 +107,27 @@ export function nodeOfRoom(room: string): {
   readonly breach: number | null;
   /** A story mission's id: its run, after its patrol zone (`missions.ts`). */
   readonly mission: string | null;
+  /** The Worm's Throat behind the Saltworm Warrens' wall: only ever a run, at Elite (server/roomNames.ts). */
+  readonly throat?: true;
   /** A developer's test room: its instance after `--test-` where a run's is after `--run-`. */
   readonly test?: true;
   /** A test copy on the story's way: the story's task its test character begins at (`--story-<task>`). */
   readonly story?: number;
 } | null {
   const found =
-    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard)|--(mission-[1-9][0-9]?))?(?:--story-([0-9]{1,2}))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
+    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard)|--(mission-[1-9][0-9]?)|--(worms-throat))?(?:--story-([0-9]{1,2}))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
       room,
     );
   if (!found?.[1]) return null;
-  const [, id, guild, named, number, listed, atSea, tier, mission, told, kind, run] = found;
+  const [, id, guild, named, number, listed, atSea, tier, mission, throat, told, kind, run] = found;
   // A story mission's run is only ever a run (or its test run), at Normal, of its zone alone (server/roomNames.ts).
   const plain = guild === undefined && named === undefined && number === undefined;
   if (mission !== undefined && (!plain || kind === undefined || mouthOf(id, mission) === null)) return null;
   if (told !== undefined && kind !== 'test') return null;
+  if (throat !== undefined && (!plain || kind !== 'run' || id !== THROATED)) return null;
   const dungeon = number === undefined ? null : Number(number);
-  const seas = named === undefined ? 'normal' : (OLD_NAMES[named] ?? (named as Difficulty));
+  const seas =
+    throat !== undefined ? 'elite' : named === undefined ? 'normal' : (OLD_NAMES[named] ?? (named as Difficulty));
   const playlist = listed === undefined ? null : Number(listed);
   // A run started from the Playlist is an Elite Dungeon's alone, at Elite or Abyss, as the rooms read it; one started
   // at sea may be at Normal too, from the island's tiles (server/roomNames.ts).
@@ -146,6 +152,7 @@ export function nodeOfRoom(room: string): {
     guild: guild ?? null,
     breach,
     mission: mission ?? null,
+    ...(throat !== undefined && { throat: true }),
     ...(kind === 'test' && { test: true }),
     ...(told !== undefined && { story: Number(told) }),
   };

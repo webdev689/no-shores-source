@@ -6,7 +6,7 @@ import { arrives, cameOutOf, type JoinPlaces, joinPlace, joinPlacesOf, shipOf } 
 import { nodeText, roomReach } from './nodeFiles.ts';
 import { Ashore, placeOf } from './ashore.ts';
 import { addressKey } from './address.ts';
-import { Breach, breachAsked, breachRoom, restoring, toldBreach } from './breach.ts';
+import { Breach, type Word, breachAsked, breachRoom, restoring, toldBreach } from './breach.ts';
 import { type Count, MESSAGE_MOST, admitsFrom, counted, tellsTaken } from './budget.ts';
 import { delveAsk } from './delveHost.ts';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
@@ -168,9 +168,9 @@ export class RoomHost extends DurableObject<Env> {
     return this.guarded(() => this.room.seaAshore(word), '');
   }
 
-  /** A Breach's word between its zone and its run (`breach.ts`), the zone's room opened for it where it is not yet. */
-  async breachWord(kind: 'opened' | 'inside', text: string, zone: string): Promise<boolean> {
-    if (!(await this.openOnce(zone))) return false;
+  /** The rooms' word (`breach.ts`): a Breach's zone opened for it where not yet; a hollow wall's asked only open. */
+  async breachWord(kind: Word, text: string, zone: string): Promise<boolean> {
+    if (!(await (kind === 'hollow' ? (this.opened ?? false) : this.openOnce(zone)))) return false;
     return this.guarded(() => this.breach?.heard(this.room, kind, text, Date.now()) ?? false, false);
   }
 

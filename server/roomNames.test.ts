@@ -669,3 +669,25 @@ test("a test copy on the story's way names the story's task its test character b
   ])
     assert.equal(nodeRoom(other), null, `${other} is no copy on the story's way`);
 });
+
+test('the Worm’s Throat is a run behind the Warrens’ hollow wall alone, at Elite, and opens from its own ask', () => {
+  const name = 'node-saltworm-warrens--worms-throat--run-k3j4h5g6';
+  assert.deepEqual(nodeRoom(name.slice('node-'.length)), {
+    id: 'saltworm-warrens',
+    seas: 1,
+    run: 'k3j4h5g6',
+    dungeon: null,
+    playlist: null,
+    guild: null,
+    breach: null,
+    mission: null,
+    throat: true,
+  });
+  assert.deepEqual(JSON.parse(runAsk(name, 29_919_420) ?? 'null'), {
+    dungeon: { throat: 'saltworm-warrens' },
+    tier: 1,
+    minute: 29_919_420,
+  });
+  assert.equal(nodeRoom('barrow-halls--worms-throat--run-k3j4h5g6'), null, 'no other place has one');
+  assert.equal(nodeRoom('saltworm-warrens--worms-throat'), null, 'only ever a run');
+});

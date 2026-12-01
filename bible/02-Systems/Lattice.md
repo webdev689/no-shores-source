@@ -18,6 +18,9 @@ code:
   - tools/lattice/bulwark_moves.py
   - tools/lattice/heart.py
   - tools/lattice/heart_moves.py
+  - tools/lattice/saltworm.py#parts
+  - tools/lattice/saltworm_moves.py
+  - tools/lattice/render.py#prefix
   - tools/lattice/armoury.py
   - tools/lattice/arsenal.py
   - tools/lattice/firstperson.py
@@ -77,6 +80,18 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   light, then gone. It is drawn once at a man's size from one side, as a brightness map, as the forge draws the Arts'
   birds; the game tints it in the foe's crystal and scales it to the foe as it fades the foe's figure.
   `python -I ../lattice/wave.py --out <folder>`.
+- **A foe that is no Lattice's** (`saltworm.py`, `saltworm_moves.py`). The Old Saltworm ([[Enemies]], type 54) is
+  drawn through the same entry point: the forge's body is its rig alone (`BODY`, `HANDS` false, never drawn), and the
+  worm is its own parts hung on the trunk's joints from the hips up, so turning the trunk bends it: a ringed grey-brown
+  hide crusted with salt from a mound of salt on the floor, and a round maw of teeth turned in, one fang half as long
+  again. It grows no crystal and its layers are named for it (`PREFIX`): `saltworm_coils` and `saltworm_jaw`. Its
+  moves turn the trunk alone: `saltworm_stand`, `_idle` (12 frames), `_crawl` (12), `_lunge` (12), `_sweep` (14),
+  `_slam` (14), `_hurt` (4) and `_stagger` (8), each attack held a frame or more coiled before it lands. It is not in
+  `jobs.py`: its strips are rendered on the owner's PC, `python -I ../lattice/render.py --enemy saltworm --anims
+  saltworm_stand,saltworm_idle,saltworm_crawl,saltworm_lunge,saltworm_sweep,saltworm_slam,saltworm_hurt,saltworm_stagger
+  --out <folder>` from `tools/forge/`, then laid in and published as the Lattice's are. The game plays it from body
+  `saltworm` once `saltworm_idle` is published, its moves as a Lattice foe's (`latticeMove`), and until then a plain
+  stand-in (`SALTWORM_STAND_IN`).
 - **The Lattice's armour** (`armoury.py`), in Daedric's place
   ([[The Lattice's Armour and Weapons Take Daedric's Place]]): a set registered beside the forge's own, every piece
   its own make, built from the forge's armour kit (its bands, plates, blades, cuffs and helm shells), so it is graded
