@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Breach, breachHeard } from './breach.ts';
+import type { Keeper } from './keeping.ts';
+import type { RoomDoor } from './roomDoor.ts';
 import { WALL_STANDS, throatGate, wallRuns } from './hollow.ts';
 import { startRoomDoor } from './roomDoor.ts';
 import { readFileSync } from 'node:fs';
@@ -55,4 +58,39 @@ test("a Warrens run's room answers for its wall through the room door", (context
   const room = startRoomDoor(module);
   // A room that is no Warrens run lets no one through a wall it has not.
   assert.equal(room.hollowLets('account-a'), false);
+});
+
+test("a Throat's host asks its Warrens run's room through the rooms' word, and lets in whom that room says", async () => {
+  // The Warrens run's room, its wall opened to account-a's company, saying yes once an account (`hollow_lets`).
+  const through = new Set<string>();
+  const warrens = {
+    hollowLets: (account: string) => account === 'account-a' && !through.has(account) && !!through.add(account),
+    minute: () => undefined,
+  } as unknown as RoomDoor;
+  const asked: string[] = [];
+  let gate: ((account: string) => Promise<string>) | null = null;
+  const keeper = {
+    behindGate(shut: (account: string) => Promise<string>) {
+      gate = shut;
+      return this;
+    },
+    arrivingLaunched() {
+      return this;
+    },
+  } as unknown as Keeper;
+  const room = { breachKept: () => 'null' } as unknown as Pick<RoomDoor, 'breachKept'>;
+  const breach = new Breach(THROAT, {
+    room: room as never,
+    zone: (name) => ({
+      breachWord: async (kind, text) => (asked.push(name), breachHeard(warrens, kind, text, 0)),
+    }),
+    launched: async () => false,
+  });
+  breach.keep(keeper);
+  assert.ok(gate, 'the Throat keeps a gate');
+  const shut = gate as (account: string) => Promise<string>;
+  assert.equal(await shut('account-a'), '', 'its company let in');
+  assert.equal(await shut('account-a'), '', 'and again on a rejoin, without asking the run');
+  assert.equal(await shut('account-b'), WALL_STANDS, 'another refused');
+  assert.equal(asked.filter((name) => name === 'node-saltworm-warrens--elite--run-k3j4h5g6').length, 2);
 });

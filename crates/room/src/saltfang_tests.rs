@@ -127,6 +127,7 @@ fn thirty_swings_in_a_row_with_twin_daggers_break_the_wall_and_another_target_or
     }
     assert!(opened(&room), "30 in a row: it gives way");
     assert!(room.hollow_lets("account-a"), "its company may go in now");
+    assert!(!room.hollow_lets("account-a"), "each account once: a Throat lost is not tried again through this wall");
     assert!(!room.hollow_lets("account-b"), "an account the run never kept may not");
     assert!(wall_foe(&room).is_none() && !room.foes.contains_key(&wall), "its foe gone, a mouth open");
     // Another weapon never breaks it.
@@ -137,6 +138,26 @@ fn thirty_swings_in_a_row_with_twin_daggers_break_the_wall_and_another_target_or
         swing_at(&mut room, player, wall);
     }
     assert!(!opened(&room), "a sword's swings count nothing");
+    // A swing with another weapon mid-row breaks it: 29 with twin daggers, one with a sword, one with daggers again.
+    let mut room = warrens(Difficulty::Elite);
+    let player = kept(&mut room, &high(Kind::DoubleDaggers), "account-a");
+    let wall = wall_foe(&room).expect("the wall");
+    for _ in 1..ROW_BREAKS {
+        swing_at(&mut room, player, wall);
+    }
+    let wield = |room: &mut Room, kind: Kind| {
+        let found = room.players.get_mut(&player).expect("in");
+        found
+            .character
+            .items
+            .insert(990, (Item::new(990, kind, Rarity::Legendary, 20, kind.slot()), At::Worn(kind.slot())));
+    };
+    wield(&mut room, Kind::Sword);
+    swing_at(&mut room, player, wall);
+    wield(&mut room, Kind::DoubleDaggers);
+    swing_at(&mut room, player, wall);
+    assert!(!opened(&room), "the sword's swing broke the row: the daggers' begin it again");
+    let player = kept(&mut room, &high(Kind::Sword), "account-b");
     // Not the hardest blow a tick holds either: struck for ten million, it stands, whole again on the tick.
     strike(&mut room, player, wall, 1.0e7);
     room.tick();
@@ -264,4 +285,55 @@ fn the_clock_run_out_sends_the_company_back_and_a_new_runs_wall_stands_again() {
     assert!(!room.player(players[0]).expect("in").character.atheric_bounties.finished.contains(QUEST));
     let again = warrens(Difficulty::Elite);
     assert!(wall_foe(&again).is_some() && again.hollow().is_none(), "the wall stands again next run");
+}
+
+#[test]
+fn the_hollow_wall_takes_no_lock_and_its_blows_charge_nothing_nor_heat_the_fight() {
+    let mut room = warrens(Difficulty::Elite);
+    let player = kept(&mut room, &high(Kind::DoubleDaggers), "account-a");
+    let wall = wall_foe(&room).expect("the wall");
+    room.players.get_mut(&player).expect("in").fighter.target = Some(wall);
+    let heat = room.director;
+    strike(&mut room, player, wall, 1.0e7);
+    assert_eq!(room.director, heat, "the fight's heat counts none of it");
+    assert!(!room.players[&player].struck.contains_key(&wall), "nor does it charge an Art");
+    room.tick();
+    assert_eq!(room.players[&player].fighter.target, None, "no lock holds it");
+}
+
+#[test]
+fn the_throats_clock_waits_for_a_player_the_room_plays() {
+    let minute = week_of(WARRENS, Weekly::Elite).expect("its week");
+    let mut room = Room::dungeon_run(&RunOf::Throat { place: WARRENS.into() }, Difficulty::Elite, minute).expect("in");
+    let player = room.join().expect("a socket");
+    room.hold(player, true);
+    room.tick();
+    assert_eq!(room.throat().expect("the Throat").started, None, "one its host has not let in starts nothing");
+    room.hold(player, false);
+    room.tick();
+    assert!(room.throat().expect("the Throat").started.is_some(), "one let in starts it");
+}
+
+#[test]
+fn saltfang_falls_on_the_den_floor_though_the_worm_dies_under_it() {
+    let character = high(Kind::DoubleDaggers);
+    let (mut room, players) = throat_with(&[(&character, "account-a")]);
+    into_den(&mut room, &players);
+    room.tick();
+    let worm_id = worm(&room).expect("the Old Saltworm stands");
+    let floor = room.foes[&worm_id].fighter.body.z;
+    if let Some(Saltfang::Throat(throat)) = room.run.as_mut().and_then(|run| run.saltfang.as_mut()) {
+        throat.burrowed = true;
+    }
+    room.inert.insert(worm_id);
+    let foe = room.foes.get_mut(&worm_id).expect("the worm");
+    foe.fighter.body.z -= super::BURROW_M;
+    (foe.fighter.health, foe.fighter.action) = (0.0, combat::Action::Dead { elapsed: 0 });
+    for _ in 0..5 {
+        into_den(&mut room, &players);
+        room.tick();
+    }
+    assert!(room.throat().expect("the Throat").won);
+    let drop = room.drops_for(players[0]).find(|drop| matches!(drop.what, Dropped::Quest(..))).expect("Saltfang");
+    assert!((drop.at[2] - floor).abs() < 0.5, "on the floor, not {} m under it", floor - drop.at[2]);
 }

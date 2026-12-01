@@ -61,6 +61,8 @@ pub struct Wall {
     pub open: bool,
     /// Every account the run has kept: the Throat lets in no other.
     company: BTreeSet<String>,
+    /// The accounts it has let through into the Throat: each once, so a Throat lost is never entered again by this run.
+    through: BTreeSet<String>,
 }
 
 /// The Worm's Throat as it goes: its way's points from the way in to the den, the den's span (west, north, east,
@@ -120,6 +122,7 @@ impl Room {
                 rows: BTreeMap::new(),
                 open: false,
                 company: BTreeSet::new(),
+                through: BTreeSet::new(),
             }));
         }
     }
@@ -275,6 +278,14 @@ impl Room {
                     foe.fighter.health = foe.fighter.health_max;
                 }
                 wall.company.extend(self.players.values().filter_map(|found| found.owner.clone()));
+                // No lock holds it: a swing is never steered at bare rock.
+                for found in self
+                    .players
+                    .values_mut()
+                    .filter(|found| found.fighter.target.is_some() && found.fighter.target == wall.foe)
+                {
+                    found.fighter.target = None;
+                }
             }
             Saltfang::Throat(throat) => self.keep_throat(throat),
         }
@@ -283,12 +294,18 @@ impl Room {
         }
     }
 
-    /// Whether the Throat lets in a character of `account` from this run: only once its wall has given way, and only
-    /// one of its company, an account it has kept. The Throat's host asks the run's room this (`server/hollow.ts`).
-    #[must_use]
-    pub fn hollow_lets(&self, account: &str) -> bool {
-        let Some(Saltfang::Wall(wall)) = self.run.as_ref().and_then(|run| run.saltfang.as_ref()) else { return false };
-        wall.open && wall.company.contains(account)
+    /// Whether the Throat lets in a character of `account` from this run: only once its wall has given way, only one
+    /// of its company, an account it has kept, and each account once, so the run's Throat lost is never tried again
+    /// through the same wall. The Throat's host asks the run's room this (`server/hollow.ts`), and keeps those it let
+    /// in.
+    pub fn hollow_lets(&mut self, account: &str) -> bool {
+        let Some(Saltfang::Wall(wall)) = self.run.as_mut().and_then(|run| run.saltfang.as_mut()) else { return false };
+        wall.open && wall.company.contains(account) && wall.through.insert(account.to_owned())
+    }
+
+    /// Whether a foe is the hollow wall's, which no lock takes and whose blows charge nothing.
+    pub(crate) fn hollow_wall_foe(&self, id: FighterId) -> bool {
+        matches!(self.run.as_ref().and_then(|run| run.saltfang.as_ref()), Some(Saltfang::Wall(wall)) if wall.foe == Some(id))
     }
 
     fn keep_throat(&mut self, throat: &mut Throat) {
@@ -301,14 +318,17 @@ impl Room {
             }
             return;
         }
-        if throat.won || (self.players.is_empty() && throat.started.is_none()) {
+        // The clock begins with the first player the room plays: a run's host holds a joiner until it lets them in.
+        if throat.won || (throat.started.is_none() && self.players.values().all(|found| found.held)) {
             return;
         }
         let started = *throat.started.get_or_insert(self.clock);
         if let Some((id, at)) = throat.worm.as_mut()
             && let Some(foe) = self.foes.get(id)
         {
-            *at = [foe.fighter.body.x, foe.fighter.body.y, foe.fighter.body.z];
+            // Where it lies on the floor, though it fell while under it.
+            let under = if throat.burrowed { BURROW_M } else { 0.0 };
+            *at = [foe.fighter.body.x, foe.fighter.body.y, foe.fighter.body.z + under];
         }
         let fallen =
             throat.worm_post.and_then(|post| self.garrison.get(post)).is_some_and(|post| post.cleared_at.is_some());

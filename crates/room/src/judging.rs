@@ -236,16 +236,20 @@ impl Room {
         // a fight as it always has. A companion's health is a player's, unraised by level, so what they take counts
         // as a player's.
         let (lost, took) = (before.health - after.health, shielded.map_or(0.0, |(took, _)| took));
+        // The hollow wall's blows count for neither the heat nor a charge: it is rock, not a foe (`saltfang.rs`).
+        let wall = self.hollow_wall_foe(defender);
         if self.on_players_side(defender) {
             self.director.taken(lost / crate::power::FOE_HARM);
-        } else if self.on_players_side(blow.striker) {
+        } else if self.on_players_side(blow.striker) && !wall {
             let level = self.foes.get(&defender).map_or(0, |foe| foe.level);
             self.director.dealt((lost + took) / gear::power::foe_health_times(level) / crate::power::PLAYER_HARM);
             if after.dead() {
                 self.director.killed();
             }
         }
-        self.recharge(blow.striker, defender, lost + took);
+        if !wall {
+            self.recharge(blow.striker, defender, lost + took);
+        }
         // A blow too far below its foe's level to harm it shares nothing of its kill; a companion's is their leader's.
         if let Some((sharer, hand)) = self.credited(blow.striker, hand)
             && blow.damage > 0.0
