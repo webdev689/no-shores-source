@@ -18,6 +18,10 @@ const BREACH = /^breach-(normal|hard)$/;
 /** A story mission's run's mark after its patrol zone, before its instance: its id in content/quests/missions.json,
  *  `mission-1`; only ever a run, at Normal. */
 const MISSION = /^mission-[1-9][0-9]?$/;
+/** The Worm's Throat's mark after its Elite Dungeon's place, before its instance: behind the Saltworm Warrens' hollow
+ *  wall, only ever a run, at Elite (crates/room/src/saltfang.rs). */
+const THROAT = 'worms-throat';
+const THROATED = new Set(['saltworm-warrens']);
 
 /** The mark of an Elite Dungeon's run started at sea, before its instance: `--sea`, after the week's tier from the
  *  Playlist, or after the node's id alone at Normal. */
@@ -54,6 +58,7 @@ export function nodeRoom(name: string): {
   readonly guild: string | null;
   readonly breach: number | null;
   readonly mission: string | null;
+  readonly throat?: true;
   readonly test?: true;
   readonly story?: number;
 } | null {
@@ -94,6 +99,12 @@ function realNode(parts: string[], testing: boolean): ReturnType<typeof nodeRoom
       breach: null,
       mission: mission ?? null,
     };
+  }
+  // The Worm's Throat's run is of an Elite Dungeon whose wall is hollow alone, at Elite.
+  if (run !== null && parts.length === 2 && mission === THROAT) {
+    if (!THROATED.has(zone)) return null;
+    const none = { dungeon: null, playlist: null, guild: null, breach: null, mission: null };
+    return { id: zone, seas: 1, run, ...none, throat: true };
   }
   const tier = run !== null && parts.length === 2 ? BREACH.exec(parts.at(-1) ?? '')?.[1] : undefined;
   if (tier !== undefined) parts.pop();
@@ -223,6 +234,7 @@ export function runAsk(room: string, minute: number): string | null {
   const named = room.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null;
   if (!named || named.run === null || named.guild !== null || named.breach !== null) return null;
   if (named.mission !== null) return JSON.stringify({ dungeon: { mission: named.mission }, tier: 0, minute });
+  if (named.throat) return JSON.stringify({ dungeon: { throat: named.id }, tier: named.seas, minute });
   const dungeon = named.dungeon === null ? { place: named.id } : { patrol: named.id, number: named.dungeon };
   const playlist = named.playlist === null ? {} : { playlist: named.playlist };
   return JSON.stringify({ dungeon, tier: named.seas, minute, ...playlist });

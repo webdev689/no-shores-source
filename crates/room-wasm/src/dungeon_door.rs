@@ -10,12 +10,13 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// Which dungeon: its place's name, and either its patrol's id and its number among the patrol's, an Elite Dungeon's
-/// place (its node's id), the seed and the style's key it is laid by where no patrol lays it (a sea island's), or a
-/// story mission's id (`content/quests/missions.json`).
+/// place (its node's id), the seed and the style's key it is laid by where no patrol lays it (a sea island's), a
+/// story mission's id (`content/quests/missions.json`), or the Elite Dungeon whose Worm's Throat it is (`throat`).
 #[derive(Deserialize)]
 struct Asked {
     patrol: Option<String>,
     mission: Option<String>,
+    throat: Option<String>,
     name: String,
     #[serde(default)]
     number: usize,
@@ -56,9 +57,12 @@ pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))
 /// The dungeon an ask names, laid: a story mission's as its run lays it, any other as `asked` names it; none for
 /// an ask neither reads.
 pub(crate) fn laid(text: &[u8]) -> Option<Dungeon> {
-    let mission = serde_json::from_slice::<Asked>(text).ok().and_then(|asked| asked.mission);
-    if let Some(id) = mission {
-        return room::mission_laid(gear::missions::mission(&id)?);
+    let found = serde_json::from_slice::<Asked>(text).ok();
+    if let Some(id) = found.as_ref().and_then(|asked| asked.mission.as_deref()) {
+        return room::mission_laid(gear::missions::mission(id)?);
+    }
+    if let Some(place) = found.as_ref().and_then(|asked| asked.throat.as_deref()) {
+        return room::throat_laid(place);
     }
     asked(text).map(|(seed, style, blocks)| Dungeon::forge_within(seed, style, blocks))
 }
@@ -120,6 +124,16 @@ pub fn dungeon_json(text: &[u8]) -> String {
     let found = serde_json::from_slice::<Asked>(text).ok();
     if let Some((id, name_only)) = found.as_ref().and_then(|found| Some((found.mission.as_deref()?, found.name_only))) {
         return mission_layout(id, name_only).to_string();
+    }
+    // The Worm's Throat behind an Elite Dungeon's hollow wall, under the name asked, marked with its place.
+    if let Some(found) = found.as_ref().filter(|found| found.throat.is_some()) {
+        let place = found.throat.as_deref().unwrap_or_default();
+        let Some(laid) = (!found.name_only).then(|| room::throat_laid(place)).flatten() else {
+            return if found.name_only { json!({ "name": found.name }) } else { Value::Null }.to_string();
+        };
+        let mut layout = layout_json(&laid, &found.name);
+        layout["throat"] = json!({ "place": place });
+        return layout.to_string();
     }
     let (Some(found), Some((seed, style, blocks))) = (found, asked(text)) else {
         return Value::Null.to_string();

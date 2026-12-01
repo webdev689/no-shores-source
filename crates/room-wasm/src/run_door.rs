@@ -1,6 +1,6 @@
 //! A dungeon's run for its host, and what is on for a page. A run's room opens from a JSON ask naming its dungeon (a
-//! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, or a story
-//! mission's by its id), its tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's
+//! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, a story
+//! mission's by its id, or an Elite Dungeon's Worm's Throat by its place), its tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's
 //! run also reads its patrol's node file, whose lock it keeps. What is on is `gear::activities`' draws at a minute, as
 //! JSON.
 
@@ -23,6 +23,7 @@ enum DungeonAsked {
     Place { place: String },
     Seed { seed: u32, style: String, continent: String },
     Mission { mission: String },
+    Throat { throat: String },
 }
 
 /// A run's ask: its dungeon, its tier (0 Normal, 1 Elite, 2 Abyss) and the Unix minute it opens; for a playlist's run
@@ -67,6 +68,7 @@ pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
         },
         DungeonAsked::Seed { seed, style, continent } => (RunOf::Sea { seed, style, continent }, None),
         DungeonAsked::Mission { mission } => (RunOf::Mission { id: mission }, None),
+        DungeonAsked::Throat { throat } => (RunOf::Throat { place: throat }, None),
     };
     let guild = asked.guild.filter(|_| matches!(of, RunOf::Sea { .. }));
     let Some(mut room) = Room::dungeon_run(&of, tier, asked.minute) else { return false };

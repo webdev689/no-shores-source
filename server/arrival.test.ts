@@ -526,3 +526,13 @@ test('a story mission’s run is entered from its patrol zone and left back befo
   assert.equal(cameOutOf(zone, run, mouth), live, 'out before its mouth');
   assert.equal(cameOutOf(zone, run, 0), false, 'not before a dungeon’s door');
 });
+
+test('the Worm’s Throat is come into from its Warrens’ run at Elite alone, and left back to the Warrens at Elite', () => {
+  const throat = 'node-saltworm-warrens--worms-throat--run-k3j4h5g6';
+  assert.equal(arrives(throat, 'node-saltworm-warrens--elite--run-a1b2c3d4', null, reach()), true, 'through the wall');
+  assert.equal(arrives(throat, 'node-saltworm-warrens--elite', null, reach()), false, 'never from outside');
+  assert.equal(arrives(throat, 'node-saltworm-warrens--abyss--run-a1b2c3d4', null, reach()), false, 'nor at Abyss');
+  assert.equal(arrives(throat, 'node-barrow-halls--elite--run-a1b2c3d4', null, reach()), false, 'nor elsewhere');
+  assert.equal(arrives('node-saltworm-warrens--elite', throat, null, reach()), true, 'out to the Warrens');
+  assert.equal(cameOutOf('node-saltworm-warrens--elite', throat, 0), true, 'before its entrance');
+});
