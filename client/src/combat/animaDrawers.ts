@@ -248,7 +248,7 @@ function lashCracking(
     const along = joint / LASH_JOINTS;
     const out = mix(grip, tip, along);
     if (share >= falls) {
-      const back = (share - falls) / (1 - falls);
+      const back = Math.min(1, (share - falls) / Math.max(1e-6, 1 - falls));
       const resting = rest[joint] ?? out;
       set(point, ...mix(out, resting, back));
     } else if (share >= lands) set(point, out[0], out[1], out[2] - 0.12 * Math.sin(along * Math.PI));
@@ -257,7 +257,8 @@ function lashCracking(
       const lag = (0.12 + (share / lands) * 0.75) * Math.PI - along * 0.9;
       const reach = LASH_M * 0.8 * along;
       const forth = (mine ? Math.max(0, -Math.cos(lag)) : -Math.cos(lag)) * reach;
-      set(point, grip[0] + ahead[0] * forth, grip[1] + ahead[1] * forth, grip[2] + Math.abs(Math.sin(lag)) * reach);
+      const rise = mine ? Math.abs(Math.sin(lag)) : Math.sin(lag);
+      set(point, grip[0] + ahead[0] * forth, grip[1] + ahead[1] * forth, grip[2] + rise * reach);
     }
   });
   return SWUNG;

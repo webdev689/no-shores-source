@@ -94,6 +94,9 @@ export function shownHands(
   return left && rightHand ? [left, rightHand] : null;
 }
 
+/** How long after a failed fetch a body's points table is asked for again (milliseconds). */
+const RETRY_MS = 10_000;
+
 /** Each body's points table, fetched from the forge's store as first asked for; none until it has come. */
 export class FigurePoints {
   private readonly tables = new Map<string, ForgePoints | null>();
@@ -109,7 +112,8 @@ export class FigurePoints {
       this.tables.set(body, null);
       this.store.table<ForgePoints>(`points-${body}`).then(
         (table) => this.tables.set(body, table),
-        () => undefined,
+        // Asked again a while after a failed fetch; the keys stand in meanwhile.
+        () => setTimeout(() => this.tables.delete(body), RETRY_MS),
       );
     }
     return this.tables.get(body) ?? undefined;

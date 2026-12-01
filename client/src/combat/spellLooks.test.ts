@@ -442,10 +442,15 @@ function meanHeight(marks: readonly number[]): number {
 test('the own lash lands at once where its predicted crack strikes, never on an earlier crack’s foe', () => {
   const crackAt = (elapsed: number) =>
     ({ kind: 'attack', stroke: 1, elapsed, strike: 9, end: 24, swing: 'plain', leftHand: false }) as const;
-  const foe = (id: number, x: number, y: number) => ({ id, view: { x, y, z: 0, action: { kind: 'idle' } } });
+  const foe = (id: number, x: number, y: number, side = 'foes') => ({
+    id,
+    view: { x, y, z: 0, side, action: { kind: 'idle' } },
+  });
   // Aimed north: one foe 3 m ahead, another 45° off to the east, both in the cone and the reach.
+  // A crewman on the players' side stands dead ahead, nearer the aim than either: no lash lands on an ally.
   const foes = new Map([
-    [50, foe(50, 0, -3)],
+    [49, foe(49, 0, -2, 'players')],
+    [50, foe(50, 0.3, -3)],
     [51, foe(51, 3, -3)],
   ]);
   const lashes = spellOf(SPELLS.shadowLashes, 3, { at: [0, 0, 1.1], age: 60, life: 600 });
@@ -459,7 +464,7 @@ test('the own lash lands at once where its predicted crack strikes, never on an 
   const earlier = spellOf(SPELLS.crack, 3, { id: 70, age: 20, life: 15, seeks: 51 });
   const predicted = marks(earlier);
   // At its forked tip, the prongs a hand's breadth either side.
-  assert.ok(nearestTo(predicted, chestOf(0, -3)) < 0.2, 'out to the foe nearest the aim, at once');
+  assert.ok(nearestTo(predicted, chestOf(0.3, -3)) < 0.2, 'out to the foe nearest the aim, at once');
   assert.ok(nearestTo(predicted, chestOf(3, -3)) > 0.5, "not the earlier crack's foe");
   // The room's word on this very crack corrects it where it differs.
   const said = marks(earlier, spellOf(SPELLS.crack, 3, { id: 71, age: 1, life: 15, seeks: 51 }));

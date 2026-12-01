@@ -40,6 +40,8 @@ import {
 } from './spellPlaces.ts';
 import { GLINTS, Laid, STAR, billboard } from './spellPixels.ts';
 
+/** How far up or down a lash's crack reaches a foe (metres), as the room's spells do (`SPELL_HEIGHT`). */
+const CRACK_HEIGHT_M = 2;
 /** The sparks a Charged foe throws a second. */
 const CRACKLE_SPARKS = 24;
 /** Past this long with no new snapshot (seconds), the room's word has stopped (the link lost, or sent away): its
@@ -99,14 +101,16 @@ function playersOf(fight: Fighting, drawn: Drawn | null, clock: number, eye: Poi
   return seen;
 }
 
-/** The living foe nearest `caster`'s aim within a lash's reach and cone, as the room's crack strikes (combat's
- *  `crack`); none for a crack that strikes none. */
+/** The living foe nearest `caster`'s aim within a lash's reach, height and cone, among those the room's crack strikes
+ *  (room's `crack`: foes, not the players' side); none for a crack that strikes none. */
 function crackStrikes(fight: Fighting, caster: SeenPlayer, foes: readonly SeenFoe[]): number | null {
   let struck: number | null = null;
   let nearest = LASH_HALF_CONE;
   for (const foe of foes) {
     const [east, south] = [foe.feet[0] - caster.feet[0], foe.feet[1] - caster.feet[1]];
-    if (Math.hypot(east, south) > LASH_REACH_M || fight.foes.get(foe.id)?.view.action.kind === 'dead') continue;
+    const view = fight.foes.get(foe.id)?.view;
+    const across = Math.hypot(east, south) > LASH_REACH_M || Math.abs(foe.feet[2] - caster.feet[2]) > CRACK_HEIGHT_M;
+    if (across || !view || view.side !== 'foes' || view.action.kind === 'dead') continue;
     const turn = Math.atan2(east, -south) - caster.aim;
     const off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
     if (off <= nearest) [struck, nearest] = [foe.id, off];

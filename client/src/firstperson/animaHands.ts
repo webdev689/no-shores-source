@@ -104,13 +104,16 @@ export function animaWanted(
   });
 }
 
-const knuckles = new WeakMap<Picture, readonly [number, number]>();
+const knuckles = {
+  top: new WeakMap<Picture, readonly [number, number]>(),
+  left: new WeakMap<Picture, readonly [number, number]>(),
+};
 
 /** Where a fist's knuckles are on its picture, as a share across and down: the middle of its opaque pixels in the
  *  rows (or columns) at its `edge`, a little in. Read once a picture. */
 export function knuckleOn(picture: Picture, edge: Knuckle): readonly [number, number] {
   if (typeof edge !== 'string') return edge;
-  const known = knuckles.get(picture);
+  const known = knuckles[edge].get(picture);
   if (known) return known;
   const { width, height, pixels } = picture;
   const opaque = (x: number, y: number) => (pixels[(y * width + x) * 4 + 3] ?? 0) > 0;
@@ -125,7 +128,7 @@ export function knuckleOn(picture: Picture, edge: Knuckle): readonly [number, nu
   const middle = count > 0 ? sum / count / across : 0.5;
   const into = (Math.max(0, first) + KNUCKLE_ROWS / 2) / rows;
   const found = edge === 'top' ? ([middle, into] as const) : ([into, middle] as const);
-  knuckles.set(picture, found);
+  knuckles[edge].set(picture, found);
   return found;
 }
 
