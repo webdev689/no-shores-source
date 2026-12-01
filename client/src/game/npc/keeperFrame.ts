@@ -9,6 +9,8 @@ import { INK, rgba, words } from '../gearNodes.ts';
 
 /** A room narrower than this, in pixels, stands the keeper over the rest. */
 export const NARROW = 600;
+/** A body shorter than this, in pixels (a phone held sideways), names the keeper a step smaller. */
+const SHORT = 320;
 /** The share of a wide room the keeper's side takes. */
 const STAGE_SHARE = 0.4;
 /** The keeper's whole height against the room's, and how far down their head stands: so the room's foot cuts them off
@@ -191,7 +193,9 @@ export function keeperFrame(
   const side: Node = {
     ...(id !== undefined && { id: `${id}-stage` }),
     width: stage.width,
-    height: stage.height,
+    // Wide, the keeper's side takes the body's height as it is now, so the room asked last frame never holds the
+    // screen taller than it has become (a phone's foot wrapping under it).
+    height: stage.narrow ? stage.height : 'grow',
     clip: true,
     children: [
       parts.figure && {
@@ -212,7 +216,8 @@ export function keeperFrame(
         // On a phone the line stands at the head of the body instead, clear of the keeper's face.
         children: [
           !stage.narrow && parts.speech,
-          nameBlock(parts, stage.narrow ? 1 : text, stage.width - 2 * gutter, stage.narrow),
+          // A phone held sideways has the narrow name too, so the longest keeps to the keeper's side.
+          nameBlock(parts, stage.narrow ? 1 : text, stage.width - 2 * gutter, stage.narrow || room.height < SHORT),
         ],
       },
     ],
@@ -235,8 +240,8 @@ export function keeperFrame(
   };
   return {
     ...(id !== undefined && { id }),
-    width: room.width,
-    height: room.height,
+    width: 'grow',
+    height: 'grow',
     direction: stage.narrow ? 'column' : 'row',
     picture: frameGround(parts.glow, stage.narrow ? 1 : stage.width / Math.max(1, room.width), stage.narrow),
     children: [side, body],

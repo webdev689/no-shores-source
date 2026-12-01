@@ -81,6 +81,8 @@ export class Interface {
   private scale = 1;
   /** The interface's pixels a CSS pixel of the page: its ratio over the interface's whole scale. */
   inward = 1;
+  /** On a phone, the least a press stands across and down, CSS px (`LayoutContext.thumbs`); 0 elsewhere. */
+  thumbs = 0;
   private view = { width: 0, height: 0 };
 
   constructor(renderer: UiRenderer) {
@@ -301,7 +303,7 @@ export class Interface {
       : root;
     const cursor = this.padCursor.node();
     const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;
-    const laid = layout(shown, view, { face: this.renderer.face, scrollOf });
+    const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
       field: (id) => this.fields.get(id) ?? null,

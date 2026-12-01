@@ -144,6 +144,9 @@ export function bannerNode(
     id: 'gear-banner',
     width: 'grow',
     height: BANNER_HEIGHT,
+    // Its emblem is as wide as the banner was last laid: clipped, the banner can narrow (a phone's inspect window)
+    // and the emblem follows it the next frame.
+    clip: true,
     children: [
       {
         ...(cells >= SIGN_CELLS
@@ -204,6 +207,8 @@ export function footerNode(
     padding: [8, 16],
     gap: 16,
     alignY: 'center',
+    // A hint too long to share a phone's line with the presses puts them on the line under it.
+    wrap: true,
     children: [
       {
         width: 'grow',
@@ -262,6 +267,18 @@ export function screenNode(
 }
 
 /** The top line: the tabs or a station's name, and the account's mark at its right. */
+/** A station's name, where the tabs stand, in brass capitals spaced wide (on a phone's narrow view, less wide). */
+export function stationHead(station: string, view: { readonly width: number }): Node {
+  const tracking = view.width < PHONE_VIEW.width ? 1 : 3;
+  return {
+    width: 'grow',
+    height: 48,
+    alignX: 'center',
+    alignY: 'center',
+    children: [words(station.toUpperCase(), 2, INK.brassLit, { tracking })],
+  };
+}
+
 export function topNode(left: Node, mark: Node): Node {
   return { id: 'gear-top', width: 'grow', padding: [0, 18], gap: 12, alignY: 'center', children: [left, mark] };
 }

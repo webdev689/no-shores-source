@@ -12,6 +12,7 @@ import { Interface } from '../ui/ui.ts';
 import { UiRenderer } from '../ui/uiRenderer.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { FrameGuard } from '../frameGuard.ts';
+import { PHONE, THUMB, phoneNow } from '../player/phone.ts';
 import { drawnPress, drawnReach } from './uiSounds.ts';
 
 export class DrawnInterface {
@@ -74,6 +75,8 @@ export class DrawnInterface {
     const ui = this.ui;
     if (!ui) return;
     const view = this.view;
+    // Before the game's frames set `PHONE`, the page itself says whether it plays as a phone.
+    ui.thumbs = (this.framing ? PHONE.on : phoneNow()) ? THUMB : 0;
     ui.draw(stack.node(ui));
     // As a page's presses sound: a tick as a control is reached, the press unless what it did sounded already.
     if (ui.reached) drawnReach();

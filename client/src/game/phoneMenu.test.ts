@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import type { GearState } from '../network/gearMessages.ts';
+import { startCombatRules } from '../rules/combatRules.ts';
+import { Stack } from '../ui/stack.ts';
+import { Interface, type UiEvent } from '../ui/ui.ts';
+import { fakeInterface, phoneMisfits } from '../ui/uiForTests.ts';
+import { OPEN_AT, TABS, type View } from './gearScreen.ts';
+import { sampleGear } from './gearShots.ts';
+import { startGearWindow } from './gearWindow.ts';
+import { setItemRules } from './itemStats.ts';
+import { KEEPER_KINDS } from './keepers.ts';
+import { FakeEvent, fakeWindow } from './pageForTests.ts';
+
+// An item's fight numbers are the room's rules', as the game gives them to its pages.
+const ROOM_WASM = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+setItemRules(startCombatRules(new WebAssembly.Module(await readFile(ROOM_WASM))));
+
+/** A phone upright, a small one upright, and one held sideways. */
+const PHONES = [
+  [390, 844],
+  [360, 640],
+  [844, 390],
+] as const;
+const VIEWS: readonly View[] = [...TABS, ...KEEPER_KINDS, 'harbourmaster', 'board'];
+
+/** The menu on a fake page `width` by `height`, its presses a thumb's at least, as the game draws it on a phone. */
+function phoneMenu(width: number, height: number, gear: GearState = { ...sampleGear(), level: 24, prestige: 84 }) {
+  const { window } = fakeWindow();
+  Object.assign(globalThis, {
+    devicePixelRatio: 1,
+    innerWidth: width,
+    innerHeight: height,
+    setInterval: () => 0,
+    requestAnimationFrame: () => 0,
+  });
+  Object.assign(globalThis.document, { exitPointerLock: () => undefined, hidden: false });
+  const here = () => ({ gear, ask: () => undefined, forge: null, dress: null });
+  const stack = new Stack();
+  stack.add(
+    startGearWindow(
+      () => false,
+      null,
+      here,
+      () => null,
+      () => null,
+      () => false,
+      here,
+      {
+        week: () => null,
+        kept: () => null,
+      },
+    ),
+  );
+  const { ui } = fakeInterface(width, height);
+  ui.thumbs = 44;
+  const frame = (events: UiEvent[] = []) => {
+    ui.frame({ width, height, scale: 1 }, events, 1 / 60);
+    ui.draw(stack.node(ui));
+  };
+  const open = (view: View) => {
+    window.dispatchEvent(new FakeEvent(OPEN_AT, { detail: { view } }));
+    for (let each = 0; each < 4; each++) frame();
+  };
+  const tap = (id: string) => {
+    const box = ui.boxOf(id);
+    assert.ok(box, `${id} is laid`);
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    frame([
+      { kind: 'pointer', x, y },
+      { kind: 'down', x, y, button: 0 },
+      { kind: 'up', x, y, button: 0 },
+    ]);
+    for (let each = 0; each < 3; each++) frame();
+  };
+  return { ui, open, tap, misfits: () => phoneMisfits(ui.laid, width, height) };
+}
+
+for (const [width, height] of PHONES)
+  test(`on a ${width} by ${height} phone every tab and station stands in the view, each press a thumb's`, () => {
+    const { open, misfits } = phoneMenu(width, height);
+    const found = VIEWS.flatMap((view) => {
+      open(view);
+      return misfits().map((misfit) => `${view}: ${misfit}`);
+    });
+    assert.deepEqual(found, []);
+  });
+
+test("on a phone Settings' every tab and the Compendium's every book stand in the view, each press a thumb's", () => {
+  for (const [width, height] of PHONES) {
+    const { ui, open, tap, misfits } = phoneMenu(width, height);
+    const found: string[] = [];
+    open('settings');
+    for (const tab of ['graphics', 'audio', 'controls', 'gameplay', 'account']) {
+      tap(`settings-${tab}`);
+      found.push(...misfits().map((misfit) => `settings ${tab}: ${misfit}`));
+    }
+    open('compendium');
+    const books = ui.laid.flatMap((each) => (each.node.id?.match(/^compendium-tab-/) ? [each.node.id] : []));
+    assert.ok(books.length >= 8, 'the Compendium shows its books');
+    for (const book of books) {
+      tap(book);
+      found.push(...misfits().map((misfit) => `${book}: ${misfit}`));
+    }
+    assert.deepEqual(found, [], `${width} by ${height}`);
+  }
+});
+
+test('the PC draws its presses as sized, a thumb asked only on a phone', () => {
+  assert.equal(new Interface(fakeInterface().ui.renderer).thumbs, 0);
+});

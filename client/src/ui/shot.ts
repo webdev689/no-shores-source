@@ -44,6 +44,8 @@ export async function shot(
     readonly ground?: readonly number[];
     readonly frames?: number;
     readonly at?: number;
+    /** A phone's least press, CSS px (`Interface.thumbs`), for a picture of a phone. */
+    readonly thumbs?: number;
   } = {},
 ): Promise<string> {
   const adapter = await navigator.gpu.requestAdapter();
@@ -59,6 +61,7 @@ export async function shot(
   });
   const gpu = { device, format, context: { getCurrentTexture: () => target } } as unknown as Gpu;
   const ui = new Interface(new UiRenderer(gpu, await readFace()));
+  ui.thumbs = more.thumbs ?? 0;
   const frames = Math.max(2, more.frames ?? 9);
   const [red = 0.2, green = 0.25, blue = 0.3] = more.ground ?? [];
   for (let frame = 0; frame < frames; frame++) {

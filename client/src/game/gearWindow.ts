@@ -25,7 +25,7 @@ import { nameCard } from './gearCard.ts';
 import { emblemOf } from '../plus/emblemArt.ts';
 import { HINTS, SHELF_HINTS } from './gearHints.ts';
 import { Holds } from './gearHold.ts';
-import { type Hint, INK, pressNode, sizesOf, words } from './gearNodes.ts';
+import { type Hint, INK, pressNode, sizesOf } from './gearNodes.ts';
 import {
   ACCOUNT_CHANGED,
   type GearHere,
@@ -38,6 +38,7 @@ import {
 } from './gearScreen.ts';
 import { cardFloat } from './gearCardFloat.ts';
 import { PHONE_VIEW, TAB_PRESSES, bannerNode, footerNode, screenNode, tabId, tabsNode, topNode } from './gearShell.ts';
+import { stationHead } from './gearShell.ts';
 import { inventoryPage } from './inventoryPage.ts';
 import { Comparing, ITEM_NAME, itemPage } from './itemPage.ts';
 import { HOURGLASS, Journal, type JournalSource } from './journalPage.ts';
@@ -431,14 +432,7 @@ export function startGearWindow(
     const head: Child[] = [
       topNode(
         station
-          ? {
-              width: 'grow',
-              height: 48,
-              alignX: 'center',
-              alignY: 'center',
-              // A station's name stands where the tabs do, in brass capitals spaced wide.
-              children: [words(station.toUpperCase(), 2, INK.brassLit, { tracking: 3 })],
-            }
+          ? stationHead(station, layer)
           : tabsNode(
               frame,
               shown,
