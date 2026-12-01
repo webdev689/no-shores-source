@@ -32,3 +32,9 @@ are Claude's choices in building it, each the owner's to change; how it all work
 | The menu on a phone | 8 px from the edges; tabs in two rows of four; the banner's Aurem under its words, no banner held sideways; the Character page's columns stacked, the figure first; the Guild page one column | The PC's windows, built for a phone's narrow screen, as the owner chose |
 | A phone's graphics | Half the grass and no shadows until the player chooses in Settings | A phone's GPU and memory are slighter than a PC's |
 | The page on a phone | No overscroll, no tap flash or held-finger menu; full screen from the home screen | So a finger's drag is the game's alone |
+| A stick at the helm and in a sea fight | A way presses only leant past half, as the pad's stick; below, it is heard as an amount | Steering a little off level never sets sail or heaves to |
+| Tap where to sail | In either sea view, sailing the PC click's own planned voyage to the point | The voyage that already ends where it was asked |
+| The course's mark | A brass ring and dot on the point, held at the view's edge under the compass when off it, gone once reached or dropped | The player sees where the ship is bound |
+| The helm on a phone | A card over buttons by the right thumb in place of the console: the view, the map, sail on, stop or resume, dock or go ashore, manage, leave | The console covers the stick and runs past a 390 px view |
+| The sea fight's buttons | Hold fire while aiming, board when offered, brace while held, burst, one button cycling the shot | One button for the shot keeps the column short |
+| Buttons held while steering | Each pressed by the finger that lands on it, never by one slid onto it, let go as it lifts or the button goes | Steering and pressing at once never drops a press |

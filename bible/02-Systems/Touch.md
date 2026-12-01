@@ -12,6 +12,7 @@ code:
   - client/src/player/input.ts#Input
   - client/src/ui/fingers.ts#Fingers
   - client/src/game/gearShell.ts#PHONE_VIEW
+  - client/src/game/phoneSea.ts#FingerPresses
 ---
 # Touch
 
@@ -48,6 +49,18 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   nearest that way or the look within 45° and 40 m, else the foe fought, its pitch at the foe's chest; otherwise the
   look is the foe fought, the walk, or the way the figure faces. The stick's walk is told the movement rules ahead and
   to the right of the look, so a fighter backs off a foe it faces. A ring is laid on the foe fought, else 6 m ahead.
+- **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
+  stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
+  never sets sail. A tap on the sea sails there in either view, as the PC's click plans its voyage; a brass ring and
+  dot marks the point until it is reached or another control takes over, held at the view's edge under the compass
+  when off it. On a phone the console gives way to a card over buttons by the right thumb (one column upright, three
+  abreast sideways): the view, the map, sail on, stop or resume, dock or go ashore when offered, manage (repair in it),
+  leave the helm, and back to the sea while the map is up. In a sea fight the gesture finger held aims, its drag turns
+  the aim (about 120 px within 0.3 s swings it to the other side, as the PC's), and its lift fires, the aim held through
+  the lift's frame; buttons hold fire while aiming, board when offered, brace while held, burst, and cycle the shot. The
+  fight's ship bar stands under the target card, clear of the stick. A button held while the other thumb steers is
+  pressed by the finger that lands on it (`FingerPresses`), each finger its own. The story's sea fight plays alike, and
+  a boarded deck's tap aims through the deck's own shot.
 - **The windows** (`fingers.ts`, the menu's shell). The interface follows one finger at a time, the first to land on
   it, so a thumb on the stick never lets a held button go. A finger moved 10 px within 0.35 s scrolls what scrolls
   under it, pressing nothing, and a flick carries on and slows; a finger held still 0.5 s is a right-click (an item's
