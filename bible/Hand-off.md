@@ -61,10 +61,11 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
-- **The roaming Animas** (#348): Tempest's hover and its orbs following the aim, the Sunwell's ring at the
-  feet and its sun's shaft, the Shadow Lashes drawn from the hands and their cracks, each in third and first
-  person, in a real frame and by hand; the hover's lift over stairs and slopes; the cast standing in for the
-  forge's moves until they are published.
+- **The roaming Animas** (#348): each was cast and pictured headless on the Test Ground, in third and first
+  person (Tempest's ring, storm and aimed hand; the call's raised hands in the falling fire, the sun and the ring;
+  the lashes at rest, a crack flung back and landing, the fists taking turns). Left for a real GPU and a hand: the
+  orbs turning after the aim in play, the hover's lift over stairs and slopes, the ring walking with the caster,
+  and the cast standing in for the forge's moves until they are published.
 - **Grace** (#332): low health's grey at the view's edges and the death screen's drain in a real frame, in a dungeon
   and a run as on the land (the scene's own pass: uiShot does not draw it, and no QA hook sets the player's health for
   webgpu-shot); Grace Felled's words striking in on a phone, which may run past a view under about 480 px for 0.12 s;
