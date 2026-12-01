@@ -15,7 +15,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #328 Hand-off: #318 merged and deployed
+- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
 
 ## Built
 
@@ -182,7 +182,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
   drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
   guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
-  (`layin.py`, its cut now kept to what each job drew) and staged for `forge-stage.yml`. Tested offline: the
+  (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
   suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
   strips; not seen in the game. The figures workflow and `tools/forge_figures_local.py` draw the suit as a set
   of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
