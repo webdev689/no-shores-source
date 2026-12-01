@@ -127,8 +127,8 @@ broken with a store standing, the Tithe give up and march out, and it is won.
   eased for a small party as the wave is),
   and a fourth comes, led by Reeve Ancel
   Marrow, the Tithe's Hand (a Reeve Miniboss), with two Collectors and an Enforcer Elite; each player who struck him
-  as he fell is given the Reefwall's Old Boss if they gather its pieces ([[Quests]], "Atheric quests"). A raid waits for
-  the tithe-taker to go before it can be won.
+  within the share's time of his fall, as a kill's pay is shared, is given the Reefwall's Old Boss if they gather its
+  pieces ([[Quests]], "Atheric quests"). A raid waits for the tithe-taker to go before it can be won.
 - **Bonus:** no store lost.
 
 **Failing** by time or by stores leaves nothing lasting. Its foes withdraw, the room moving them: the Lattice into the

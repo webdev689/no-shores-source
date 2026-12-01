@@ -537,19 +537,20 @@ time; the last done, the Atheric is kept as found, stowed with its slot's carrie
 finished for good (`finish_quest`).
 
 - **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
-  character of its level who holds the quest not and has not finished it, held from its first step as it is found;
-  a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on that keeper's
-  screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask 64 counts only a
-  held quest's talk and bring). **Hidden**: a mission finishes it with
+  character of its level who holds the quest not and has not finished it, held from its first step as it is found
+  (but Lanternfall's cold lantern, which goes into the dive's haul, so a death loses it, until it is kept at a lamp:
+  [[Passages]]); a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on
+  that keeper's screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask
+  64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
   `finish_quest`, the one call; it has no steps. Saltfang's lies on the ground at the Old Saltworm's jaw for each who
   has not had it, finished as it is taken ([[Dungeons]], "The Worm's Throat").
 - **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
   patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a
-  house's leader at their counter; the Waking won; a place of a node reached while a thunderstorm stands over it;
-  wreckage scavenged on different sea islands, each island once; counters landed after a perfect dodge; a boarding won,
-  its colours cut, by a player who never fell aboard; **pieces**, several named pieces in any order, each dropped once,
-  surely, to a character holding the quest at that step; a **bring**, a talk with the keeper once every piece is held;
-  blows blocked and ripostes landed with a weapon kind; Tenets cast in the Abyss Playlist.
+  house's leader at their counter; the Waking won; a place of a node reached, living, while a thunderstorm stands over
+  it; wreckage scavenged on different sea islands, each island once; counters landed after a perfect dodge; a boarding
+  won, its colours cut, by a player who never fell aboard; **pieces**, several named pieces in any order, each dropped
+  once, surely, to a character holding the quest at that step; a **bring**, a talk with the keeper once every piece is
+  held; blows blocked and ripostes landed with a weapon kind; Tenets cast in the Abyss Playlist.
 - **What a character keeps** (`atheric_bounties` in its record): each quest held with its step and count, those
   finished, the pieces held, the sea islands scavenged on and the week a weekly find last rolled. A boarder's copy on
   the deck and the sea's are joined as they step off (`Bounties::merge`), so the deck's counts and the sea's flotsam
@@ -568,12 +569,14 @@ finished for good (`finish_quest`).
   counts with the weapon they hold drawn; a player's blow landed on a foe counts as a counter (`How::Counter`) or a
   riposte (`How::Riposte`), and its kill, in a node, as a foe downed, aimed if the arrow that killed it was loosed from
   the draw (`shot_loosed`). A player killed on a deck is kept as fallen there (`Goals::fallen`). Each tick of a node,
-  a player on a storm step standing in its place counts once `sky::weather::storm_at` there, in the land's climate
-  (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing. The Waking won pays
-  `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite Dungeon Boss's piece at Elite;
-  Marrow's fall gives each player in his `struck_by` his piece; a reliquary's cache paid gives its piece; a Tenet cast
+  a living player on a storm step standing in its place counts once `sky::weather::storm_at` there, in the land's
+  climate (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing. The Waking won
+  pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite Dungeon Boss's piece at Elite;
+  Marrow's fall gives his piece to each player who shares it as a kill's pay is shared, struck within the share's
+  time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
   counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
-  piece of flotsam for each player holds their finds and pieces, opened as it is gathered; the sea marks it as sunk in
+  piece of flotsam for each player holds their finds and pieces, opened as it is gathered, and a won deck's hold none,
+  as its ship sinks after: one roll a ship (`Floating::holds_quests`); the sea marks it as sunk in
   the Lattice's waters by the water's holder.
 - **Problems** (`atheric_bounty::problems`, in the catalogue's): each quest's item is a quest's Atheric of the
   catalogue, and each such Atheric has exactly one quest, a hidden one counting; each starts one way; each step
@@ -584,8 +587,9 @@ finished for good (`finish_quest`).
 
 ## Limits
 
-- **The Downs' thunderstorms are rare**: their temperate coast's sky storms over a point some 0.07% of the time, so
-  Gullwing's last step waits on the weather.
+- **The Downs' thunderstorms are rare**: over a year of the sky's minutes on the temperate coast, a storm stands over
+  a point 0.11% of the time, about 250 storms a year of at most 6 minutes each, some 23 hours apart at the median
+  (`sky::weather`, sampled minute by minute), so Gullwing's last step waits on the weather.
 - **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds

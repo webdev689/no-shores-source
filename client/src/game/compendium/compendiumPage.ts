@@ -105,6 +105,9 @@ export class Compendium {
   private readonly titles: TitlesTab;
   /** Where the focus goes once laid: to the tab reached with the arrows. */
   private focusing: string | null = null;
+  /** How many asks the room had answered when the page last asked, while it waits for that ask's answer: one click
+   *  takes one copy out, however fast the next comes. */
+  private waiting: number | null = null;
   /** Each tab's count for the gear it was counted from. */
   private counted: {
     readonly gear: GearState | null;
@@ -135,7 +138,7 @@ export class Compendium {
   reset(): void {
     this.lorePage.reset();
     this.titles.reset();
-    [this.tab, this.focusing] = ['titles', null];
+    [this.tab, this.focusing, this.waiting] = ['titles', null, null];
   }
 
   /** Whether the menu's Compendium tab wears the diamond: a chapter unread, or a title unseen. */
@@ -155,10 +158,19 @@ export class Compendium {
   /** The page: the tabs and the tab chosen. */
   page(plain: PlainContext, more: CompendiumMore = {}): Node {
     const { ui } = plain;
+    const gear = this.source?.kept() ?? null;
+    if (this.waiting !== null && gear?.answered !== this.waiting) this.waiting = null;
+    const asking = more.ask;
     const context: CompendiumContext = {
       ...plain,
-      gear: this.source?.kept() ?? null,
-      ask: more.ask ?? null,
+      gear,
+      ask: asking
+        ? (asked: GearAsk) => {
+            if (this.waiting !== null) return;
+            this.waiting = gear?.answered ?? null;
+            asking(asked);
+          }
+        : null,
       picture: more.picture ?? null,
       forge: more.forge ?? null,
       dress: more.dress ?? null,

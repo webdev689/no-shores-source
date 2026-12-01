@@ -1863,13 +1863,14 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
   a keeper of no faction their own mark and a plain rule. Under it the currencies they deal in, each its glyph and
   count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes), named by a card. The menu's
-  banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the quest
-  they offer (below), then the Atheric quest they offer (the Armorsmith the Reefwall from level 22, the Mage Deepwatch
-  from 24, to one who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card
-  with every step to come and Take at its foot (ask 105, which the room answers by giving it; a word alone gives
-  none), and beside it the Atheric's name over a rule, the keeper's words of it in italics, and its tile framed in
-  gold ([[Quests]], "Atheric quests"); the screen of a keeper a held Atheric quest's talk or bring is said to tells the
-  room the word as it opens, as a road's talk does; and their wares in rows under engraved headings, each a
+  banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the Atheric
+  quest they offer at the scroll's head (the Armorsmith the Reefwall from level 22, the Mage Deepwatch from 24, to one
+  who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card with every step to
+  come and Take at its foot (ask 105, which the room answers by giving it; a word alone gives none; a focus on Take
+  goes to the ware beside it once it is taken), and beside it the Atheric's name over a rule, the keeper's words of it
+  in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
+  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
+  does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
   gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the

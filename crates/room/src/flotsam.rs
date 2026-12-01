@@ -53,8 +53,9 @@ fn one_up(rank: Rank) -> Rank {
 
 /// A piece floating for one player: its number, what it looks like, where it floats, the rank its salvage is rolled
 /// for, the rank of the kill's drop it holds (the first piece laid alone), its level, the tick it is gone, the wind of
-/// the fight it came from, which it drifts down, and the sunk ship's own rank and whether it went down in the
-/// Lattice's waters, which the Atheric quests' finds and pieces in the first piece ask.
+/// the fight it came from, which it drifts down, the sunk ship's own rank and whether it went down in the Lattice's
+/// waters, which the Atheric quests' finds and pieces in the first piece ask, and whether it floats from a boarded
+/// ship's hold, whose sinking after lays the pieces those finds roll in.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Floating {
     pub player: PlayerId,
@@ -68,6 +69,7 @@ pub struct Floating {
     pub wind: [f64; 2],
     pub ship: Rank,
     pub lattice: bool,
+    pub hold: bool,
 }
 
 /// What a piece held once gathered: a Vestige and an Ammo box, each if it held one and there was room (a Vestige
@@ -127,7 +129,8 @@ impl Flotsam {
                 let id = self.next_id;
                 self.next_id = self.next_id.wrapping_add(1).max(1);
                 let until = clock + FLOAT_TICKS;
-                let (wind, ship, lattice) = (sank.wind, rank, false);
+                // A lay raised `chest_up` ranks is a won deck's hold (`Sea::tick_decks`); its ship sinks after.
+                let (wind, ship, lattice, hold) = (sank.wind, rank, false, chest_up > 0);
                 self.pieces.push(Floating {
                     player,
                     id,
@@ -140,6 +143,7 @@ impl Flotsam {
                     wind,
                     ship,
                     lattice,
+                    hold,
                 });
                 laid.push(Event::Flotsam { id, at, kind });
             }
@@ -179,6 +183,14 @@ impl Flotsam {
     }
 }
 
+impl Floating {
+    /// Whether opening it rolls the Atheric quests' finds and pieces of the ship it floats from: a sinking's first
+    /// piece, never a won hold's, so a ship boarded and then sunk rolls them once for each player.
+    pub(crate) fn holds_quests(&self) -> bool {
+        self.drop.is_some() && !self.hold
+    }
+}
+
 /// A piece opened into a character: its salvage, and for the piece holding the kill's drop, what a foe of that rank
 /// and its level drops, each part taken where there is room.
 fn open(piece: &Floating, seed: u64, difficulty: gear::Difficulty, character: &mut Character) -> Held {
@@ -188,9 +200,11 @@ fn open(piece: &Floating, seed: u64, difficulty: gear::Difficulty, character: &m
     let mut held = Held { salvage: ship_salvage(piece, difficulty, &dice, character), ..Held::default() };
     let Some(drop) = piece.drop else { return held };
     // The Atheric quests' finds and pieces of a sinking float in its first piece; a sea's drop is never weekly.
-    let sank = gear::atheric_bounty::At::Sank { rank: piece.ship.number(), lattice: piece.lattice };
-    for found in character.finds_at(sank, 0, &dice) {
-        character.take_found(&found);
+    if piece.holds_quests() {
+        let sank = gear::atheric_bounty::At::Sank { rank: piece.ship.number(), lattice: piece.lattice };
+        for found in character.finds_at(sank, 0, &dice) {
+            character.take_found(&found);
+        }
     }
     let rank = drop.number();
     // The best Vestige carried is the one told, the rest posted when the ten are full; the items a Miniboss or a Boss

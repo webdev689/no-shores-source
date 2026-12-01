@@ -210,13 +210,13 @@ impl Room {
     pub(crate) fn settle(&mut self, blow: &Blow, how: How, defender: FighterId, verdict: Verdict, hand: Option<Slot>) {
         let Some(before) = self.fighter(defender).copied() else { return };
         // A foe arriving is touched by nothing until it lands (`arrivals.rs`), nor a crewman who gave up
-        // (`deck_goals`).
-        if self.untouched(defender) {
-            return;
-        }
-        // No one harms their own side: a player never strikes a companion.
+        // (`deck_goals`); no one harms their own side, a player never striking a companion; and the fallen are past
+        // harm. A shot on any of them strikes no one, which breaks Strikethrough's row as a miss does.
         let ally = blow.striker != defender && self.fighter(blow.striker).is_some_and(|by| by.side == before.side);
-        if before.dead() || ally {
+        if self.untouched(defender) || before.dead() || ally {
+            if matches!(blow.kind, BlowKind::Shot(_)) {
+                self.shot_missed(blow.striker);
+            }
             return;
         }
         let harms = matches!(verdict, Verdict::Hit { .. } | Verdict::Blocked { .. } | Verdict::GuardBroken { .. });

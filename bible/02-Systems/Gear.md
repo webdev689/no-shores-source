@@ -121,7 +121,7 @@ number is one of [[Gear as Claude Shapes It]].
   islands' resources, each armour and weapon kind's word and a ship's rolled modules' names. The catalogue is checked
   whole by a test: every trait a named item offers exists, sits in the right kind of column and fits the item; no item
   offers a trait twice; each signature and each intrinsic belongs to one Atheric, and every Atheric weapon has an
-  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary and an Atheric; every armour
+  intrinsic; every kind of loadout has a named Legendary; every slot has a named Legendary; every armour
   and weapon kind has its word; every rolled pool holds enough traits for a Legendary; every faction perk is a perk of a
   faction the factions' file holds, and each faction's armour piece and weapon writes no traits and has one of its
   faction's perks that fits it; every Breach perk is a perk and no faction's, and every armour and weapon kind has as
@@ -492,8 +492,8 @@ shape.
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and
     Driftwalkers, each had once and never dropping ([[Quests]], "Atheric quests");
-  - the Steward (`"given": "steward"`, its `source` the Breach's): Errata, the Hard Breach Steward's alone, had once
-    and never dropping ([[Breaches]], "Rewards").
+  - the Steward (`"given": "steward"`, its `source` the Breach's): Errata, the Hard Breach Steward's own drop alone,
+    had once, never from a Vestige or a ware ([[Breaches]], "Rewards").
   A piece given its own way stands in no Vestige's pool nor Shape's (`Catalogue::vestige_pool`).
 - **Taken back out.** Every Atheric the character has ever held (`named:<id>` in the Compendium's record, or held now)
   is taken back out of the Compendium as Destiny 2's Collections give an exotic back ([[Interface]], "Compendium"):
