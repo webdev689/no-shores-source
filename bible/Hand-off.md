@@ -15,9 +15,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   back to it
 - #292 Hand-off: #285 merged and deployed
 - Drafts: #93 The toolkit's first review; #114 The gear message carries the pledge once
-- #305 Character creation gains Skyrim's hair and beards, and one standard brow (draft)
-- #321 The owner's Atheric pass: each one's home, quests, the Hard Breach's own, the Compendium gives them back
-- #328 The Lattice's armour drawn in every move, so a pistolet no longer leaves its wearer naked
+- #330 Braziers, fire pits and candles burn the game's own fire, each flame its own (draft)
+- #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 
 ## Built
 
@@ -180,9 +179,15 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
-- **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
-  wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
-  drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
+- **World 2.0's towns (#335)**: the owner's decision that World 2.0 grows every town with its own buildings and
+  Daggerfall's town blocks go ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]]),
+  in six stages ([[World 2.0's Towns as Claude Builds Them]]). Next: stage 1, the town plan in the rules, its plan
+  written from DFO's World 2.0 (`webdev689/dfo-online-reference` at `4383c9cb`; [[Porting from DFO]] still names
+  its old home). The streets' props and the rooms' furniture stay Daggerfall's measured models: not settled.
+- **The Lattice's suit in every move (#328, merged on the owner's yes; the page and the site deployed, the Reddit app
+  uploaded, the rooms, accounts, bot and desktop app with nothing to deploy)**, the owner's report from the Test Room (a
+  pistolet left a wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a
+  piece not drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
   guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
   (`layin.py`, its cut now kept to what each job drew) and published by `forge-stage.yml`. Tested offline: the
   suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
