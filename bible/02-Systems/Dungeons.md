@@ -455,16 +455,16 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   of that Warrens run's company. Its way is laid as a mission's is,
   `Dungeon::forge_linear` on the lane `throat:<place>`, three blocks of the Mines of a storey each; its foes stand at
   the week's Elite level and drop nothing, and it is gated as the week's Elite Dungeon is. Its clock begins with its
-  first player and runs six minutes whatever happens, sent as an Elite Dungeon's Fury's countdown with no seals (none
-  once the worm falls), which the page's banner reads as m:ss, red in its last minute. Every 25 seconds a wave of the
-  Warrens' own foe table comes down it, one for each living player (two to four), standing seven cells of its way ahead
-  of the foremost player (behind them in the den) and hunting the nearest; no more than ten of them stand at once. The
-  Old Saltworm stands in the den, the end room, as a living player comes into it ([[Enemies]], type 54), as a post of
-  its own so the cache by it opens with its portal home as it falls, paying nothing. Downed before the clock runs out,
-  Saltfang lies at its jaw for each player there who has not had it, from level 22: taken, left lying or left behind,
-  the quest is finished and Saltfang kept (`Dropped::Quest`, `finish_quest`). The clock run out, the run is lost: every
-  player in it, and any who comes after, is told Wiped and sent back to the Warrens, nothing more stands, and a new
-  Warrens run stands its wall again.
+  first player it plays (a joiner its host has yet to let in starts nothing) and runs six minutes whatever happens, sent
+  as an Elite Dungeon's Fury's countdown with no seals (none once the worm falls), which the page's banner reads as
+  m:ss, red in its last minute. Every 25 seconds a wave of the Warrens' own foe table comes down it, one for each living
+  player (two to four), standing seven cells of its way ahead of the foremost player (behind them in the den) and
+  hunting the nearest; no more than ten of them stand at once. The Old Saltworm stands in the den, the end room, as a
+  living player comes into it ([[Enemies]], type 54), as a post of its own so the cache by it opens with its portal home
+  as it falls, paying nothing. Downed before the clock runs out, Saltfang lies at its jaw for each player there who has
+  not had it, from level 22: taken, left lying or left behind, the quest is finished and Saltfang kept
+  (`Dropped::Quest`, `finish_quest`). The clock run out, the run is lost: every player in it, and any who comes after,
+  is told Wiped and sent back to the Warrens, nothing more stands, and a new Warrens run stands its wall again.
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
   `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe
