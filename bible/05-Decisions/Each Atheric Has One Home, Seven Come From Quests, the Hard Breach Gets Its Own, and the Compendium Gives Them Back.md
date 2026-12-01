@@ -126,6 +126,12 @@ Each is had once a character, as Lanternfall's is.
 | Strikethrough's row ends on a shot that strikes no one or is dodged, and begins again after each third (the 3rd, 6th, 9th strike again) | "Every third shot in a row to land" |
 | Strikethrough's strike again is the shot's whole damage before a crit, judged as every Atheric's extra blow is: the shot's own crit does not carry to it, the Crit status still crits it, a dodge passes it, a shield takes it as Cosmic | "In full, in Cosmic", as Gear.md judges leaps, bursts and bites |
 | An Errata waiting in the mail counts as held, so a second never drops | "Until kept" |
+| A thunderstorm stands over the High Downs while the sky's storm there is above none | The decision's words; the sky judges a storm |
+| The Reefwall's tempering is two steps in order: 100 blocks, then 25 ripostes | One count at a time, as Lanternfall's steps are |
+| A find outside the passages is held at once, its quest begun, told by a notice with its words | It has no haul to lose it in |
+| The pieces' names and words: Living Coral ("Still growing. It does not like the air."), Reef Iron ("Keel iron the reef took, and gave back harder."), The Old Boss ("A shield-boss older than the Tithe. Marrow never knew what he carried."), The Keeper's Lens ("Cracked glass from the lightship's lamp. It still finds the light."), The Lightship's Chain ("Three links of the anchor chain. The Lattice never let them rust."), The Drowned Log ("The keeper's last nights, in ink the sea could not lift.") | Short, in the game's voice |
+| The keepers' offers: "A shield that grew. Bring me what it grew from, and I'll set it." (the Armorsmith) and "The lightship keeper's staff, broken in three when the lightship went down. Find the pieces." (the Mage), each taken only by pressing Take | The drafts' words |
+| A kill counts for its killing blow's striker alone; a counter counts once a swing | So a shared kill or a sweep counts once |
 | Errata is drawn in old Vale silver (128, 132, 140) with dark rosewood and eight red crystal shards thinning toward the muzzle; until its layers are rendered on the owner's PC it shows gilded | The decision's look |
 | The Atherics tab stands before Weapons in the Compendium | Destiny 2's Collections keep the exotics first |
 | One click takes a copy out, its cost on the card, with no confirm | As Destiny 2's Collections do |
