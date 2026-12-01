@@ -61,7 +61,7 @@ export const FILLS = {
   ally: '#3f86c8',
   green: '#4fae4a',
   health: '#b53a2e',
-  grace: '#e6d39a',
+  grace: '#e9cd85',
   crew: '#2f9152',
   // A ship's sails, in a dusky bone the bar's light words still read on.
   sails: '#9c8f68',

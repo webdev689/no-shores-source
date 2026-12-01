@@ -257,3 +257,27 @@ test('a diamond flashes as its charge is gained or drunk, for a moment, and not 
   vitals.update({ ...fighter, charges: 3, meter: 0 }, 1 / 60, false);
   assert.deepEqual(lit(), [false, true, true], 'both a respawn fills');
 });
+
+test('Grace’s pale gold reads on the bars’ see-through track over a dark world and a bright one, apart from health’s red', () => {
+  const channels = (hex: string) => [1, 3, 5].map((from) => Number.parseInt(hex.slice(from, from + 2), 16));
+  const light = (rgb: readonly number[]) => {
+    const [red = 0, green = 0, blue = 0] = rgb.map((channel) => {
+      const share = channel / 255;
+      return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const contrast = (one: readonly number[], other: readonly number[]) => {
+    const [high = 0, low = 0] = [light(one), light(other)].sort((first, second) => second - first);
+    return (high + 0.05) / (low + 0.05);
+  };
+  // The track (TONES.groundTrack, rgba(6,7,9,0.8)) laid over the world at its darkest and its brightest.
+  const track = (world: number) => [6, 7, 9].map((channel) => channel * 0.8 + world * 0.2);
+  assert.equal(TONES.groundTrack, 'rgba(6,7,9,0.8)');
+  for (const world of [0, 255]) {
+    const ratio = contrast(channels(FILLS.grace), track(world));
+    assert.ok(ratio >= 7, `over a world at ${world}: ${ratio.toFixed(2)}:1`);
+  }
+  const apart = contrast(channels(FILLS.grace), channels(FILLS.health));
+  assert.ok(apart >= 3, `Grace and health told apart: ${apart.toFixed(2)}:1`);
+});

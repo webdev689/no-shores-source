@@ -15,7 +15,7 @@ export interface BarTone {
 export const BAR_TONES = {
   stone: { lit: TONES.stoneLit, shade: TONES.stoneDim, tip: TONES.brassHi },
   blood: { lit: '#e0584a', shade: '#7a1d16', tip: '#ff8a76' },
-  grace: { lit: '#f6e9bf', shade: '#9c8a52', tip: '#fff8dc' },
+  grace: { lit: '#f0d488', shade: '#8f7436', tip: '#fff1c0' },
 } as const satisfies Record<string, BarTone>;
 
 /** How far the display's corner pieces stand in from the view's side, top and foot, in CSS pixels at their own size. */

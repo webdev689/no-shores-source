@@ -1,7 +1,7 @@
 // The words a fight throws up where each thing happened, after DFO's damage numbers and Destiny's: a blow's number
 // in the game's own face, popped large for two frames and settling, then rising in held steps and blinking out; a
 // crit's and a kill's larger and in gold, stamped CRIT or SLAIN beside it. What the same blow did besides (it
-// staggered, or a wind-up held through it) rides on its number. Blows on one foe in quick succession add into one
+// felled, or a wind-up held through it) rides on its number. Blows on one foe in quick succession add into one
 // rising total. A number stands where the blow met the body, thrown to the side the stroke travelled, kept clear of
 // every plate drawn and of the other words, so a crowd of numbers never piles into one.
 import { GLOW_RAMPS, type Rgb } from '../elementGlow.ts';
@@ -183,7 +183,8 @@ export class Words {
 
   /** Says `said` over `place` (null for the player's own spot), thrown to `side` (-1 left, 1 right, 0 neither) and
    *  scattered beside that by `scatter` (0 to 1); a shield's word in its `shield`'s colour (the gear crate's number).
-   *  A number by the same striker on the same defender as one still young adds into it, and pops again. */
+   *  A number by the same striker on the same defender as one still young adds into it, keeping what either says
+   *  besides (a fell), and pops again. */
   say(
     said: Pick<Said, 'text' | 'tone' | 'tags'> & Partial<Said> & { readonly shield?: number },
     place: Word['at'],
@@ -196,7 +197,8 @@ export class Words {
     if (young && young.said.amount !== undefined && said.amount !== undefined) {
       const { crit = false, killed = false } = young.said;
       const amount = young.said.amount + said.amount;
-      young.said = { ...young.said, amount, crit: crit || !!said.crit, killed: killed || !!said.killed };
+      const tags = [...new Set([...young.said.tags, ...said.tags])];
+      young.said = { ...young.said, amount, tags, crit: crit || !!said.crit, killed: killed || !!said.killed };
       [young.frames, young.life] = [0, lifeOf(young.said)];
       return;
     }

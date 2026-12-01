@@ -21,9 +21,9 @@ const still = () => false;
 const brief = (said: ReturnType<typeof wordsOf>) =>
   said.map(({ text, tone, tags, killed = false, crit = false }) => ({ text, tone, tags, killed, crit }));
 
-test('what the player’s blow did besides rides on its number: a stagger as a word on it, a death as its stamp', () => {
+test('what the player’s blow did besides rides on its number: a fell as a word on it, a death as its stamp', () => {
   const said = wordsOf([event(EVENT.hit, PLAYER, 7, 12), event(EVENT.staggered, PLAYER, 7)], PLAYER, still);
-  assert.deepEqual(brief(said), [{ text: '12', tone: 'dealt', tags: ['Staggered'], killed: false, crit: false }]);
+  assert.deepEqual(brief(said), [{ text: '12', tone: 'dealt', tags: ['Felled'], killed: false, crit: false }]);
   const slain = wordsOf([event(EVENT.killed, PLAYER, 7), event(EVENT.hit, PLAYER, 7, 30)], PLAYER, still);
   assert.deepEqual(brief(slain), [{ text: '30', tone: 'dealt', tags: [], killed: true, crit: false }]);
 });
@@ -40,7 +40,7 @@ test('the player’s blow on a foe winding up that does not break it says it hol
   assert.deepEqual(wordsOf([event(EVENT.hit, PLAYER, 7, 5)], PLAYER, holding)[0]?.tags, [HOLDS]);
   assert.deepEqual(
     wordsOf([event(EVENT.hit, PLAYER, 7, 5), event(EVENT.staggered, PLAYER, 7)], PLAYER, holding)[0]?.tags,
-    ['Staggered'],
+    ['Felled'],
   );
   assert.deepEqual(wordsOf([event(EVENT.hit, 3, 7, 5)], PLAYER, holding)[0]?.tags, [], 'another’s blow, no word');
 });
@@ -92,6 +92,10 @@ test('blows on one foe in quick succession add into one number, popped again; a 
   const [shown] = words.standing;
   assert.equal(words.standing.length, 1, 'one number');
   assert.deepEqual([shown?.text, shown?.stamps], ['21', ['Crit']]);
+  words.say({ ...blow, amount: 4, tags: ['Felled'] }, [0, 0, 0], 1, 0.5);
+  assert.deepEqual(words.standing[0]?.tags, ['Felled'], 'the blow that fells keeps its word as it adds in');
+  words.say({ ...blow, amount: 1 }, [0, 0, 0], 1, 0.5);
+  assert.deepEqual(words.standing[0]?.tags, ['Felled'], 'and a blow after it keeps it too');
   const across = shown?.x ?? 0;
   assert.ok(across > 100 + 2 * WORD_THROW_PX, `thrown right, its near edge clear of the blow: ${across}`);
   words.update(project, 800, 600, (WORD_FRAMES.plain + 2) * FRAME);

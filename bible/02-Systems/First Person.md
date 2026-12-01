@@ -50,7 +50,7 @@ A weapon in an element glows in it while drawn, each hand in its own weapon's ([
 A click swings once. Holding the button swings again as each blow ends. Out of a fight each blow takes one of six
 directions at random: down, down and left, left, right, down and right, or up. In a fight, the game's or the
 [[Test Ground]]'s, the [[Combat]] rules decide when a swing begins and its stroke, the chain's next ([[Combat]],
-"Swings"), so the first person swings as the rules do; a swing the rules refuse (no stamina, a stagger) is not drawn. A
+"Swings"), so the first person swings as the rules do; a swing the rules refuse (a stagger) is not drawn. A
 swing the rules begin once the last blow has landed starts the strike again, a pair's from the other hand, so no held
 swing is lost to the frames' rounding; one the rules end early (a dodge, a flinch, a guard) ends in the first person at
 once, and a bow's draw let go too soon to shoot is put away without a loose. A swing takes five of DFO's strike frames,

@@ -19,8 +19,8 @@ export const FADE_S = 0.3;
 /** The edge's flash: how long it lasts, in held steps, and its bands' width in CSS pixels. */
 const EDGE_S = 0.45;
 const EDGE_STEPS = 3;
-const EDGE_BAND_PX = 10;
-const EDGE_BANDS = [1, 0.55, 0.25] as const;
+const EDGE_BAND_PX = 6;
+const EDGE_BANDS = [0.6, 0.3, 0.12] as const;
 /** Where the band stands, as a share of the view's height down to its middle: under the view's middle, so the foe
  *  that felled the player stays in sight. */
 const BAND_AT = 0.64;
@@ -32,7 +32,7 @@ const RULE = { length: 150, height: 5 } as const;
 const BAND_TALL = 64;
 /** The band's darkness at its middle, and how many held steps it fades in from each end over its outer third. */
 const BAND_DARK = 0.62;
-const BAND_STEPS = 6;
+const BAND_STEPS = 10;
 
 /** How Grace Felled shows now: how far (0 none to 1 whole), the words' size, and the edge flash's strength. */
 export interface FelledShown {
