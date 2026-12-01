@@ -208,6 +208,11 @@ fn gullwing_is_found_in_the_waking_brought_to_arlo_kestrel_earned_on_the_downs_a
     high_downs.tick();
     assert_eq!(held(&of(&high_downs, player), "gullwing"), Some((3, 0)), "nor off the High Downs");
     stand_at(&mut high_downs, player, [0.0, 0.0]);
+    let fallen = &mut high_downs.players.get_mut(&player).expect("theirs").fighter;
+    let standing = std::mem::replace(&mut fallen.action, combat::fighter::Action::Dead { elapsed: 0 });
+    high_downs.tick();
+    assert_eq!(held(&of(&high_downs, player), "gullwing"), Some((3, 0)), "nor by one fallen there");
+    high_downs.players.get_mut(&player).expect("theirs").fighter.action = standing;
     high_downs.tick();
     let strung = of(&high_downs, player);
     assert!(owns(&strung, "gullwing") && strung.atheric_bounties.finished.contains("gullwing"), "Gullwing is theirs");
@@ -559,4 +564,65 @@ fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_ab
     }
     let woken = of(&room, player);
     assert!(owns(&woken, "deepwatch") && woken.atheric_bounties.finished.contains("deepwatch"), "Deepwatch is theirs");
+}
+
+#[test]
+fn a_boarded_ships_hold_and_its_sinking_give_each_player_one_roll_for_its_finds_not_two() {
+    // A deck won lays its hold twice over (`sea_decks`), and the ship scuttled after sinks with its own flotsam: the
+    // Drift Soles' 1 in 20 is a ship's, so only one of those pieces rolls the quests' finds and pieces.
+    let mut flotsam = Flotsam::new(9);
+    let ship = sank(Rank::Elite, vec![1], 9);
+    flotsam.lay(&ship, 0, (2, 1));
+    flotsam.lay(&ship, 0, (1, 0));
+    let rolling = flotsam.pieces.iter().filter(|piece| piece.player == 1 && piece.holds_quests()).count();
+    assert_eq!(rolling, 1, "one roll a ship for each player");
+}
+
+#[test]
+fn the_old_boss_goes_to_those_who_shared_marrows_fall_not_to_one_who_struck_him_long_before() {
+    use crate::public::fixture::{RAID_MINUTE, place, room_at, running, ticks};
+    let mut holding = high();
+    holding.atheric_bounties.held.insert("the_reefwall".to_owned(), (0, 0));
+    let (mut room, players) = room_at(RAID_MINUTE, 2);
+    let [felled, early] = [players[0], players[1]];
+    for (player, at) in [(felled, [100.0, 0.0]), (early, [-100.0, 0.0])] {
+        assert!(room.restore_character(player, &holding.to_json()));
+        place(&mut room, player, at);
+    }
+    room.tick();
+    let wave_foes = |room: &Room| match &running(room).play {
+        crate::public::Play::Raid(raid) => (raid.wave, raid.wave_foes.clone(), raid.taker.as_ref().map(|t| t.foe)),
+        _ => panic!("a raid"),
+    };
+    for _ in 0..8 {
+        let (wave, foes, taker) = wave_foes(&room);
+        if let Some(taker) = taker {
+            strike(&mut room, felled, taker, 1.0e7);
+        }
+        if wave == 4 {
+            let marrow = *foes
+                .iter()
+                .find(|foe| room.names.get(foe).is_some_and(|name| name.contains("Marrow")))
+                .expect("Marrow in the fourth wave");
+            strike(&mut room, early, marrow, 1.0);
+            ticks(&mut room, gear::rewards::SHARE_TICKS + 1);
+            for foe in foes {
+                if room.foes.get(&foe).is_some_and(|found| !found.fighter.dead()) {
+                    strike(&mut room, felled, foe, 1.0e7);
+                }
+            }
+            room.tick();
+            let pieces = |player| of(&room, player).atheric_bounties.pieces.get("the_reefwall").cloned();
+            assert!(pieces(felled).is_some_and(|held| held.contains("old_boss")), "the one who felled him");
+            assert!(!pieces(early).is_some_and(|held| held.contains("old_boss")), "not one who struck him long before");
+            return;
+        }
+        for foe in foes {
+            if room.foes.get(&foe).is_some_and(|found| !found.fighter.dead()) {
+                strike(&mut room, felled, foe, 1.0e7);
+            }
+        }
+        ticks(&mut room, RAID_WAVE_GAP + 1);
+    }
+    panic!("Marrow never came");
 }
