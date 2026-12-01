@@ -262,7 +262,8 @@ anchorage. It has no words, a screen reader hears "The captain's chart", no one 
 **The sighting's ships are unknown**: the bosun's cry is "Three! No lights!", the mate's "Running dark in a storm like
 this?". The Grey Tithe fly their colours ([[Lore]]); these come running dark, no lantern lit to show their flag.
 
-**The intro** ([[The Intro Goes Straight to Saltmere]]) rises at first light over the cloud above Saltmere, goes
+**The intro** ([[The Intro Goes Straight to Saltmere]]) rises at first light over a sea of cloud above Saltmere,
+whole to the horizon but for a break here and there, under a clear sky (`OVER_CLOUD`), goes
 down into the cloud with a rush of air, the white whole for a second, and lifts on Saltmere's glide in from the sea to
 the title, each shot laid on the island's own town and harbour (`islandFrame`). Saltmere is the land the game opened,
 so nothing loads on the way but its town, which waits on its modules' meshes and is built a few steps a frame. A skip

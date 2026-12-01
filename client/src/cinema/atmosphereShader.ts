@@ -154,20 +154,35 @@ fn on_screen(offset: vec3f) -> vec3f {
     let enter = (frame.cloud.x - eye.z) / rise;
     let leave = (frame.cloud.y - eye.z) / rise;
     let start = max(min(enter, leave), 0.0);
-    let end = min(max(enter, leave), min(distance, 3000.0));
+    // Seen from over it, a layer is marched through whole, down to where the ray leaves it, so its sea of cloud
+    // runs unbroken to the horizon; from in or under it, 3 km from the eye.
+    let reach = select(3000.0, NO_HIT, eye.z > frame.cloud.y);
+    let end = min(max(enter, leave), min(distance, reach));
+    // How far over the layer the eye is, so its billows' light and shade come in as the eye rises off its top.
+    let above = smoothstep(frame.cloud.y, frame.cloud.y + 100.0, eye.z);
     if (end > start) {
       let step = (end - start) / 16.0;
       var through = 1.0;
+      var lit_share = 0.0;
       let drift = vec3f(frame.wind.xy * frame.eye.w, 0.0);
       for (var index = 0; index < 16; index++) {
         let point = eye + ray * (start + step * (f32(index) + 0.5)) - drift;
-        let thick = smoothstep(1.0 - cover, 1.0 - cover + 0.2, billows(point * vec3f(0.006, 0.006, 0.012)));
-        through *= exp(-thick * step * 0.012);
+        // The billows thin toward the layer's top, so a sea of cloud heaps and hollows rather than lying flat.
+        let height = smoothstep(frame.cloud.x, frame.cloud.y, point.z);
+        let field = billows(point * vec3f(0.006, 0.006, 0.012)) - smoothstep(0.5, 1.0, height) * 0.45;
+        let thick = smoothstep(1.0 - cover, 1.0 - cover + 0.2, field);
+        let kept = exp(-thick * step * 0.012);
+        lit_share += through * (1.0 - kept) * height;
+        through *= kept;
       }
       // Mottled broadly where it is entered, so a sea of cloud seen from over it is never one flat colour.
       let entry = eye + ray * start - drift;
       let mottle = 0.82 + 0.25 * billows(entry * vec3f(0.0025, 0.0025, 0.005));
-      let lit = mix(vec3f(0.93, 0.94, 0.96) * frame.cloud_light.rgb * mottle, ceiling_colour * 1.6, overcast);
+      let sunlit = vec3f(0.93, 0.94, 0.96) * frame.cloud_light.rgb * mottle;
+      // Seen from over it, the billows' tops catch the light and the hollows between them lie in the sky's cool shade.
+      let share = lit_share / max(1.0 - through, 1.0e-4);
+      let heaped = mix(sunlit * vec3f(0.62, 0.68, 0.82), sunlit * 1.1, share);
+      let lit = mix(mix(sunlit, heaped, above), ceiling_colour * 1.6, overcast);
       laid = over(laid, lit * (1.0 - through), through);
     }
   }

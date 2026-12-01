@@ -16,8 +16,14 @@ export interface Weather {
   readonly snow: number;
   /** 0 to 1: distance fog; at 1 a ship 300 m off is a shadow and 600 m off is gone. */
   readonly mist: number;
-  /** A layer of cloud to fly through, its base and top in world metres and how much of it is cloud. */
-  readonly clouds: { readonly base: number; readonly top: number; readonly cover: number } | null;
+  /** A layer of cloud to fly through, its base and top in world metres and how much of it is cloud; `sky`, how much
+   *  of the game's sky over it is cloud, its own cover where none is said. */
+  readonly clouds: {
+    readonly base: number;
+    readonly top: number;
+    readonly cover: number;
+    readonly sky?: number;
+  } | null;
   /** Metres a second east and south: the rain's slant and the clouds' drift. */
   readonly wind: readonly [number, number];
   /** 0 to 1: lightning's light this frame. */
@@ -67,6 +73,9 @@ function mixPart<Part extends Record<string, unknown>>(
   return mixed[amount] === 0 ? null : mixed;
 }
 
+/** How much of the game's sky over a cloud layer is cloud: none over a layer faded to nothing. */
+const skyOver = (layer: NonNullable<Weather['clouds']>): number => (layer.cover === 0 ? 0 : (layer.sky ?? layer.cover));
+
 /** The weather `share` of the way (0 to 1, eased by the caller) from `from` to `to`. A bolt is the nearer end's. */
 export function mixWeather(from: Weather, to: Weather, share: number): Weather {
   const part = Math.min(1, Math.max(0, share));
@@ -81,6 +90,7 @@ export function mixWeather(from: Weather, to: Weather, share: number): Weather {
       base: mix(start.base, end.base, along),
       top: mix(start.top, end.top, along),
       cover: mix(start.cover, end.cover, along),
+      sky: mix(skyOver(start), skyOver(end), along),
     })),
     wind: [mix(from.wind[0], to.wind[0], part), mix(from.wind[1], to.wind[1], part)],
     flash: eased('flash'),

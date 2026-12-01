@@ -123,7 +123,9 @@ rather than snap. A storm's flash and bolt come from `Lightning`, above.
 A weather may carry an hour of a story's day. A weather with one is told to the game's sky ([[Sky]]): the sky draws
 its light at that hour, its cloud, rain, snow, fog and lightning, and the atmosphere pass keeps only what the sky
 cannot draw (the cloud flown through, the deep, fire's glow from below). The cloud flown through takes the sky's
-light at the hour, gold at first light, as the sky's own clouds do. The hour eases with the rest of it.
+light at the hour, gold at first light, as the sky's own clouds do. The sky's own cover is the layer's, unless the
+layer names the cover of the sky over it (`sky`): a sea of cloud seen from above has a clear sky over it. The hour
+eases with the rest of it.
 
 The game's scene reads `scene.weather` every frame. The water is drawn on the swell with every wave's height and
 sideways carry times the weather's `seaGain` (`swellGained`); the waves' speeds and lengths stay the rules', so a ship
@@ -139,7 +141,10 @@ and adding its own colour, so the one draw both dims the fixed sun and adds the 
 - the overcast dims and cools the light and turns the sky into a low, mottled ceiling drifting with the wind;
 - mist, rain and snow thicken the air by distance (at a mist of 1 a ship 300 m off is a shadow and 600 m off is gone);
 - a cloud layer is marched through in sixteen steps between its base and top, only while one is set, so flying
-  through it whites out and opens again where the cloud is thin;
+  through it whites out and opens again where the cloud is thin. From in or under it, 3 km of it from the eye; from
+  over it, all of it from where the ray enters to where it leaves, so a sea of cloud runs to the horizon. Its billows
+  thin toward its top, so the sea heaps and hollows, and from over it the tops catch the light while the hollows lie
+  in a cool shade;
 - under the sea the deep's dark blue closes in, motes drift, and fire's glow flickers through the surface above;
 - rain and snow fall on four rings round the eye, each hidden behind what stands nearer, the rain's streaks slanted
   as the wind carries them across the view;
