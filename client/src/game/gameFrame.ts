@@ -9,6 +9,7 @@ import { holdTouchesOn } from '../ui/page.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
+import { fingersOnMaps } from './mapFingers.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
@@ -97,6 +98,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   let [last, clock, late] = [performance.now(), 0, 0];
   /** Whether the view was in the player's eyes before the land's held map took it there; null while it has not. */
   let eyesBeforeMap: boolean | null = null;
+  fingersOnMaps(
+    canvas,
+    () => playing.helmMap.held,
+    () => playing.flow.mode === 'foot',
+  );
 
   /** The drawers that stand on the open landmass this frame (`standingDrawers`); none of its own in a passage's
    *  hollow, which stands alone. */
