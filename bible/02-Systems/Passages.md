@@ -178,8 +178,8 @@ passages' own pieces standing in it with their solids.
 - **A dive is kept with the character** (`gear::dive::Dive`): its island and week, its route, the patrol zone's
   mouth it began at and the seas that zone's room was at (Home goes back to them), the zone it is in, that zone's
   depth and the depth it began at, whether the zone's deal was done while the player was in it, the deepest lamp lit,
-  the zones whose caches it was paid, whether the sea has kept it, and its haul. An old save reads with none, and a dive
-  kept before its seas at Normal; a later build's keys are kept.
+  the zones whose caches it was paid, whether the sea has kept it, and its haul. A save without them reads with none,
+  and a dive saved without its seas at Normal; keys a later build adds are kept.
 - **The haul** holds what is found in a passage zone: Vestiges picked up, items found as themselves, gathered
   resources, a cache's fragments, Vestiges left lying as the player goes on, and the cold lantern. While the player
   stands in a zone of their dive, the gear's own keeping (`pick_up`, `keep_found`, `gather`, `post`) sends each find

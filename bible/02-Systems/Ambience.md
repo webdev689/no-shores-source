@@ -215,4 +215,3 @@ its every sound a Freesound recording the owner picked
 - A reel's sounds are heard only on films of the reel (`tools/reelFilm.mjs`), never yet in a running game; their
   levels are measured as they play together on those films. A candle, paper, coins, dividers, oars and a far call over
   the dunes have no pick yet, so the plates that would have them are without them.
-- Not tested in a running game with WebGPU: tested offline, through the same code, in an offline audio context.

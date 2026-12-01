@@ -256,7 +256,7 @@ never while a press is held. Each press is an ask the room answers.
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]). The gear is on the Character page
   alone.
 - **Holds.** What cannot be undone is held. As a press is held, what it acts on charges: a wash of its rarity rises
-  through a tile, and its picture brightens and quivers toward the end, as Destiny's dismantle does. A piece is held
+  through a tile, and its picture quivers toward the end, as Destiny's dismantle does. A piece is held
   longer the rarer it is: 0.6 seconds for Normal up to 1.8 for Atheric. Once it acts, a dismantled piece breaks
   into shards of its rarity and a fed one gives off a ring; let go early, nothing happens. F dismantles the carried
   piece last pointed at or focused; with Ctrl, Cmd or Alt it is the browser's key. Moving the pointer off the piece,

@@ -111,6 +111,9 @@ yet played by hand or with other players in a deployed room.
   bought at the Quartermaster's and a Vestige opened at the Reader's; the water's order at a coast; the travel's hover
   and prompt on the pad; a road walked end to end; the plants' sway in a high wind; the Drowned Vale's light, tuned on
   SwiftShader pictures; a keeper's lit mark beating.
+- **Not yet tried live**: the chat; the Reddit app, no version of which has run on Reddit (nor is it known whether
+  Reddit fetches the welcome post's picture); the accounts' password hashing on Cloudflare's Free plan; the Lattice's
+  figures' night shading and glow and the seal's wave, never looked at in the game.
 - **The desktop app**: a Windows or Mac installer run, an update installed, a Discord sign-in in its window, the
   AppImage on Ubuntu 23.10 or later.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
@@ -172,7 +175,11 @@ yet played by hand or with other players in a deployed room.
   404 at the Test Ground: missing on R2, or slow); whether #70's dead code is cleared; a public event's chest
   (`public/chest.rs`) and a grant (`grants.rs`) still go through `pick_up`, which hauls a Vestige where the player
   stands in a passage zone; a Vein's nodes under ground, never pictured; whether the wreck scene's sunk Sloop still
-  wears the pirates' colours.
+  wears the pirates' colours; rock between the Maw ring test's sample points; how many territories the Saltgrass
+  Downs holds over its 14 areas; whether a real tab's close always stores the closing save (a closing test page did);
+  whether a Downs public event's ground overlaps the garrison's mesh; a public event's props in a server's room
+  (pictured only on a page playing alone). Unmeasured: the woods' cost on a real GPU (measured on SwiftShader alone),
+  the navmesh's bake on demand as WebAssembly, and the foot camera's reach into a passage module's mesh.
 
 ## Waiting on the owner
 
@@ -442,7 +449,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   uniform); Veiled Dusk's shadows barely show on its own near-black legs; the Appearance screen clips the highest
   embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade) have no
   behaviour test; the motion's hash has a TypeScript and a WGSL body.
-- **The longest system notes**: LONGEST_NOTES.
+- **The longest system notes**: Interface (1,485 lines, some 150 of them its `code:`), Dungeons (1,181), Gear (1,143),
+  Server (1,079) and Game (1,042) want splitting or tightening; Dungeons, Server and Game once #335 and #348, which edit
+  them, have merged.
+- **Status lines left in notes an open pull request edits** ("unchecked", "tested offline"): five in [[Layouts]] and
+  one in [[Server]] (the Saltgrass Downs' size); move them here once #335 and #348 merge.
+- **Gaps against DFO**, cut from the system notes' limits: Enhanced Plus's other themes (Stone, Iron, Ember, Forest,
+  Night) and a settings screen to choose them; DFO's setting to keep the vitals shown when whole; the compass's places
+  on a narrow screen; compass marks for the player's own boats, a party, the way out, a profession's nodes and Detect
+  spells; the helm bar under the compass with the target card under it; the battery rose (bow and stern, the side
+  struck outlined red); passkeys; DFO's crown waters and notoriety at sea, and its captains wandering between
+  waypoints.
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
 - **The cloud environment.** A session runs on the Default environment: its network is unrestricted, so R2's public

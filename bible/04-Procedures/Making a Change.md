@@ -10,9 +10,9 @@ type: procedure
 5. **Run `cargo xtask repo` and the tests of what changed** until they pass, after the last edit (`npm ci` once
    first): `node --test` on each TypeScript test of what changed, and `cargo test -p` on each crate changed, after a
    wire change on every crate that `cargo tree -i` lists for the changed crate; and on each crate changed
-   `cargo clippy -q -p <crate> --all-targets -- -D warnings`, which the push guard does not run. The kit's pre-push hook then runs the
-   quick checks on what the push changes (the types, ESLint, `cargo check`) and refuses the push at the first that
-   fails ([[Toolkit]], "Push guard"). CI runs the whole `cargo xtask check` on the pull request
+   `cargo clippy -q -p <crate> --all-targets -- -D warnings`, which the push guard does not run. The kit's pre-push hook
+   then runs the quick checks on what the push changes (the types, ESLint, `cargo check`) and refuses the push at the
+   first that fails ([[Toolkit]], "Push guard"). CI runs the whole `cargo xtask check` on the pull request
    ([[CI Is the Check Before a Merge]]).
 6. **Open a pull request.** Its description says what changed, why, and how it was tested. History goes here, not
    in the code or the bible. A change a player would notice carries `## Patch notes: <title>`, a list in plain words,

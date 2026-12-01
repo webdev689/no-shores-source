@@ -400,7 +400,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   ([[Standard and Faction Bounties Each Wear One Design, on a Board After the Bounty Tracker]],
   [[The Game's Loop Runs From Town to the Land and the Sea]], [[The Bounty Board as Claude Shapes It]]).
 - **The town's eight** (`gear::bounties::board`): places 0 and 1 on land, 2 and 3 at sea, 4 and 5 in dungeons, and
-  15 and 16 in the passages ([[Passages]]), after the factions' so that no place kept before the passages changes
+  15 and 16 in the passages ([[Passages]]), after the factions', so that no place a save already holds changes
   meaning (`town_places`); each pair two different ones of its pool. None names an island or a water, since the
   islands' bands run from 1 to 30. A character takes any of them; each pays once when turned in, by its tier as
   Destiny 1's three tiers paid (2,500, 3,750 and 5,000 XP): a first tier's 1,000 XP and 60 Aurem at level 5, a

@@ -53,7 +53,7 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   the piece; the page shows it as the
   leader's gift notice (`houseGiftNotice`). A pledge begins that house's road ([[Quests]]), on which its Art, its two
   Tenets and three of its cores are earned, the Art first shown off unbounded against a horde. Reputation with every
-  faction is kept across a switch. A saved character from before the factions reads pledged to none, and a broken one is
+  faction is kept across a switch. A saved character with no faction reads pledged to none, and a broken one is
   made whole.
 - **The houses introduced.** Before the pledge the opening quest has the player hear all three, each keeper
   introducing their house when spoken to at its counter (`content/story/houses.json`): Arlo Kestrel the Stormcallers,

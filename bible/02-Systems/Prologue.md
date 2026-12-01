@@ -337,7 +337,7 @@ beard, and a change of body leaves none. Every figure with hair wears one standa
 ([[Every Figure With Hair Wears One Standard Brow]]). An Anole has no hair, beard or brow. None of them is drawn under a
 helm or a raised hood. Turn and Done stand at the window's foot while the choices above them scroll. The look is kept
 as `noshores.look` in the browser and with the character on the accounts, which check only its shape; a kept look whose
-colour is none of the twelve reads as none, so the helm starts afresh, a look kept before beards wears none, and a
+colour is none of the twelve reads as none, so the helm starts afresh, a look saved without a beard wears none, and a
 Felid or an Anole takes its kept tone as its shade. The dress the page sends carries the tone, the colour's name and
 the beard, so other players' pages draw them too.
 

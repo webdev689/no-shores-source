@@ -181,7 +181,7 @@ A story quest is every house's (`faction` 0), offered by no keeper, and holds no
 one mission's clear, at its end, not one a task. A task's reward may give a piece of gear (`piece`: `kind` an armour's
 or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
 rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
-given once whatever the place reads as. A save kept before the story walks it from its first task as it is read, its
+given once whatever the place reads as. A save without the story walks it from its first task as it is read, its
 place kept by id as every quest's is. The rules, the room and the wire are each tested with a story quest of
 a test's own (`quests_with`, and `Room::set_quest_defs` for a room), and the file's own story is walked whole in the
 rules and down its run in a room.
@@ -313,7 +313,7 @@ A `use` goal names the counter its act is done at, and a dye none; the file is r
 the task begins is met as it begins and after every successful ask (`tell_held`): the Mage's Vestige (Magic, for the
 head) no longer held sealed, carried or vaulted; the Postmaster's letter (its Magic Vestige for the legs) no longer in
 the mail; a cloak held out of the vault, carried or worn; a dye worn other than the one every player starts in. A step
-undone since (the cloak put back, the starting dye worn again) is asked again; a save kept before the gifts, with
+undone since (the cloak put back, the starting dye worn again) is asked again; a save without the gifts, with
 nothing to open or take, is never stuck. Each step ticks in the tracker alone, as the lessons' do. The task
 pays no clear: it is done at the keepers'. A save on the round or on **Put them on** walks on into it; one on the houses
 or later is not sent back.
@@ -359,16 +359,16 @@ before the lessons keeps its place by its task's id: one on the round rides once
 or later is not sent back, and one that pledges midway through a lesson walks its house's road from then on.
 
 Every save keeps its place. A save on `arm-yourself` (a Melee weapon and the four armour pieces bought) reads on
-**Put them on** (its `was`), its counts at nothing. A save on **Put them on** from before the keepers' gifts, never
+**Put them on** (its `was`), its counts at nothing. A save on **Put them on** never
 given the Weaponsmith's choice, is given the Ranged weapon the task asks for, free at her counter once, as her gift is
 (`give_gifts_due`). A save kept partway round the counters with no gift recorded is
 given, as it is read, the gift of each keeper it has heard, and the rest as it hears them. One who pledges
 before the round is done is given, as they pledge, every gift the opening's tasks still held, the Weaponsmith's choice
-kept free at her counter, as the Tack gives the Bay. A character past the round before the gifts (on **Take your ship
-from the Harbourmaster** or later, or pledged) is owed nothing new, as one past the Tack's goal is given no Bay. A
-character whose log stood at the houses before keeps its place by its task's id, and one kept with no place in the
+kept free at her counter, as the Tack gives the Bay. A character past the round with no gift recorded (on **Take your
+ship from the Harbourmaster** or later, or pledged) is owed nothing new, as one past the Tack's goal is given no Bay. A
+character whose log stands at the houses keeps its place by its task's id, and one kept with no place in the
 opening reads at "Hear the three houses" (its `kept`): neither is walked round again, nor owed a gift. The Test Ground's
-player reads as one kept before, on the houses, which its stall serves; the stranger is heard in a social space alone,
+player reads as one at the houses, which its stall serves; the stranger is heard in a social space alone,
 never at the stall.
 
 ## A house's horde
@@ -430,14 +430,14 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Kept in the character** (`gear`, `quests.rs`), **by id**: for each quest by its `id`, the task reached by its task's
   `id` (so a quest or task added anywhere in the file keeps every save's place), each of that task's goals' counts, and
   whether it is done; and for each Art, the core choices waiting. A new character begins every quest at its first
-  task; one that holds no place in a quest (kept before it was laid out) reads at the quest's `kept` task, else its
+  task; one that holds no place in a quest (saved without it) reads at the quest's `kept` task, else its
   first; and one kept on a task this room does not hold (a task renamed keeps its old id in `was`) reads at the quest's
   `kept` task too, else its first, so the opening's round, before `kept`, is never walked twice. The keepers' gifts
   given are kept by name (`gifts`) and the Weaponsmith's slots still free (`free`), so none is given twice whatever the
   place reads as.
-- **Read leniently**: a quest log of a shape this room cannot read reads as one kept before (above) and is written back
-  as it was. A core choice waiting for an Art none of whose cores is left to own is paid at its price as soon as
-  the room answers any ask.
+- **Read leniently**: a quest log of a shape this room cannot read reads as one that holds no place (above) and is
+  written back as it was. A core choice waiting for an Art none of whose cores is left to own is paid at its price as
+  soon as the room answers any ask.
 - **The quest walked**: with no pledge, the opening, until it is done; pledged, the pledged house's road, until it is
   done; else none. A switch walks the new house's road from where it was left; every road keeps its place.
 - **Goals are judged by events** the rooms tell the character's quest log: a counter spoken at, a pledge, a place
@@ -713,7 +713,7 @@ company of up to four:
   news.
 - **A quest's `begin` is said once for an account in a browser**, which keeps it (`noshores.roads.begun.<account>`):
   as the quest is first walked from its first task, or on the first settled word for a character on its first task
-  with nothing counted (one from before the roads). A switch back to a road says nothing. What a step says while the
+  with nothing counted (one saved without the roads). A switch back to a road says nothing. What a step says while the
   story or the welcome holds the screen waits for it to pass; the begin of a quest left meanwhile (the opening, left by
   a pledge during the welcome) is never said.
 - **The tracker and the waypoint show on foot and at sea**; at sea a sea fight's task takes the tracker while it runs.

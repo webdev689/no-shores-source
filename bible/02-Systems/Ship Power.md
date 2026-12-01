@@ -46,7 +46,7 @@ are in [[Crew]].
   and carried nine to a slot beside it, kept in the vault with the ship's other modules (twenty). Each has a rarity,
   a level, experience and the gear's grid of nodes (`grid.rs`): its guns a weapon's grid (handling, finish, perks),
   the other three armour's (perks). Every module fitted earns all the experience the ship earns. A Fruit of Dagon grows
-  no module. A new ship, and one kept from before modules, is fitted once with a level 1 Normal module in each slot that
+  no module. A new ship, and one saved without modules, is fitted once with a level 1 Normal module in each slot that
   wears none.
 - **Its materials** (`ship::materials`): Timber, Canvas, Iron and Heartwood, the rare one, each to 999
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A module's

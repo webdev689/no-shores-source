@@ -128,8 +128,8 @@ answered only within reach of that counter (`ShipAsk`).
   gunports, its canvas (a colour, or two on alternate cloths), its flag (a ground with a device in its ink, or the
   emblem its player wears) and its guns, the finish of its ironwork (its guns and its fittings, the mesh's iron). Each
   part has a start entry, the ship as built. Prices follow the Tailor's dyes: Magic 1,000 Aurem, Rare 2,500, Legendary
-  5,000, each from a ship level; each house's canvas and colours are kept at its second rank, never sold. A ship kept
-  from before the guns were dressed wears Ship's Iron, their start entry. The helm is not dressed: on the mesh its wheel
+  5,000, each from a ship level; each house's canvas and colours are kept at its second rank, never sold. A ship saved
+  without a gun dress wears Ship's Iron, their start entry. The helm is not dressed: on the mesh its wheel
   is one of the spars, with no part of its own.
 
   | Guns | Rarity | Aurem | From ship level |

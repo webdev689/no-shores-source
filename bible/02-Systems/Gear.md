@@ -132,7 +132,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   [[Ship Power]]), a rarity, a level (1 to 20; a
   Legendary or Atheric is 20), its XP and the nodes bought and chosen. A faction's armour or weapon keeps the traits it
   rolled as it was made ("Verbs", "The factions' perks"), checked as a rolled item's are, its faction's perks among its
-  perk columns' pools; one kept from before keeps the traits its entry once wrote. A Breach's armour or weapon
+  perk columns' pools; one whose save holds no rolled traits keeps the traits
+  its entry writes. A Breach's armour or weapon
   (`breach`) keeps the traits it rolled too, the Breaches' perks its perk columns' pool, and one of those gone gives
   way to another of them ("The Breaches' perks"). Any other named item follows its
   catalogue entry: in

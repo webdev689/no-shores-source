@@ -34,7 +34,7 @@ one of them is done, worn one at a time and shown under the player's name wherev
   kept the moment its last triumph is done, for ever; one is worn or none (ask 101: the title's number plus one, 0 to
   take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
   the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
-- **Counted on read.** What the game kept before triumphs counts once as a character is read (`count_kept`): each
+- **Counted on read.** What a character's save already holds counts once as it is read (`count_kept`): each
   Breach's Steward laid to rest at a tier (`story.breaches`) and each house's road finished (`quests.roads`) is a
   moment, and a triumph's count is raised to how many of them it counts, never added to, so a Steward laid to rest at
   both tiers counts two toward `again-and-again` however often the character is read. The tier's emblem is kept apart

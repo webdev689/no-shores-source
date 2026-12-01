@@ -158,7 +158,7 @@ asks for a cast, and how each spell looks.
 - **Worn and kept.** A character wears one Art, Storm from the start, and keeps for each Art a Core (three slots,
   each holding a core's place in its Art's list or nothing), a level from 1 to 5, XP toward the next and the
   cores it owns. All are saved with the character; a save without them wears Storm at level 1 with every Core
-  empty, one from before levels owns what its Cores held
+  empty, one saved without levels owns what its Cores held
   ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
   on reading ([[Gear]]).
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a core of the
