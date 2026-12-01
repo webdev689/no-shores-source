@@ -57,8 +57,10 @@ export function lightDoorModule(): BuiltModule {
   return boxModule('light-door', [0, -thickM / 2, 0], [wideM, thickM / 2, highM], 'timber');
 }
 
-/** The lamp nobody lit, standing on the gallery's floor among the lantern room's posts: across and high, metres. */
-export const LIGHT_LAMP = { acrossM: 1.0, highM: 1.6 } as const;
+/** The lamp nobody lit, standing on the gallery's floor among the lantern room's posts up to its dome, so it shows
+ *  over the rail from the ground below (2.04 m over the floor from 55 m off at 16 m under it): across and high,
+ *  metres. */
+export const LIGHT_LAMP = { acrossM: 1.0, highM: 2.5 } as const;
 
 /** The lamp: a block of the props' own fire (`glow`), lit by nothing but itself as the old lighthouse's lantern room
  *  glows, so it reads as a light burning from the shore; standing on z = 0 round its middle. */
