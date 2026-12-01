@@ -33,10 +33,11 @@ function link(to: string, wordKey: string, current = false, className = ''): str
 
 const wordKeyOf = (id: string): string => `nav${id[0]?.toUpperCase() ?? ''}${id.slice(1)}`;
 
-/** The top of every page: the skip link and the bar with the logo, the pages it names, the Discord and Play. */
+/** The top of every page: the skip link and the bar with the logo, the pages it names, the Discord, the subreddit and
+ *  Play. */
 export function siteTop(page: SitePage): string {
   const links = SITE_PAGES.filter((each) => each.inBar).map((each) => link(each.id, wordKeyOf(each.id), each === page));
-  links.push(link('discord', 'navDiscord'));
+  links.push(link('discord', 'navDiscord'), link('reddit', 'navReddit'));
   return `<a class="skip" href="#main" data-t="shell.skip"></a>
   <header class="bar">
     <a class="bar-brand" data-to="home" data-t-aria-label="shell.brand"><img data-art="logo" alt="" /></a>
@@ -47,8 +48,8 @@ export function siteTop(page: SitePage): string {
   </header>`;
 }
 
-/** The foot of every page, in columns: the logo and the copyright, the pages by name, then Play and the Discord once
- *  it has an address. */
+/** The foot of every page, in columns: the logo and the copyright, the pages by name, then Play, the Discord and the
+ *  subreddit once each has an address. */
 export function siteFoot(page: SitePage): string {
   const items = SITE_PAGES.filter((each) => each.inFoot).map(
     (each) => `<li>${link(each.id, wordKeyOf(each.id), each === page)}</li>`,

@@ -23,6 +23,8 @@ const LAYERS = [
   'hair_long_cloaked',
   'hair_long_plated_cloaked',
   'hair_crop',
+  'beard_full',
+  'brows',
   'sword_iron',
   'sheath_sword',
   'scabbard_sword',
@@ -74,13 +76,27 @@ test('hair hangs clear of plate and over a cloak; a crop is always itself', () =
     garments: ['shirt_long_v'],
     hair: { style: 'long', colour: 'red' },
   };
-  assert.deepEqual(outfitLayers(plated, drawn).hair, { layer: 'hair_long_plated', colour: 'red' });
+  assert.deepEqual(outfitLayers(plated, drawn).hair, { layers: ['hair_long_plated', 'brows'], colour: 'red' });
   const cloaked = { ...plated, garments: ['casual_cloak'] };
-  assert.deepEqual(outfitLayers(cloaked, drawn).hair, { layer: 'hair_long_plated_cloaked', colour: 'red' });
+  assert.deepEqual(outfitLayers(cloaked, drawn).hair, { layers: ['hair_long_plated_cloaked', 'brows'], colour: 'red' });
   assert.deepEqual(outfitLayers({ ...bare, hair: { style: 'crop', colour: 'black' } }, drawn).hair, {
-    layer: 'hair_crop',
+    layers: ['hair_crop', 'brows'],
     colour: 'black',
   });
+});
+
+test('a beard and the brows are worn over the hair in its colour, on a shaved head too, and hidden by a helm', () => {
+  const bearded = { ...bare, hair: { style: 'crop', colour: 'red', beard: 'full' } };
+  assert.deepEqual(outfitLayers(bearded, drawn).hair, {
+    layers: ['hair_crop', 'beard_full', 'brows'],
+    colour: 'red',
+  });
+  const bald = { ...bearded, hair: { ...bearded.hair, style: 'bald' } };
+  assert.deepEqual(outfitLayers(bald, drawn).hair, { layers: ['beard_full', 'brows'], colour: 'red' });
+  // One the forge does not draw is passed over, the rest worn.
+  const unknown = { ...bearded, hair: { ...bearded.hair, beard: 'goatee' } };
+  assert.deepEqual(outfitLayers(unknown, drawn).hair?.layers, ['hair_crop', 'brows']);
+  assert.equal(outfitLayers({ ...bald, armour: { helm: 'iron' } }, drawn).hair, null);
 });
 
 test('weapons put away are worn on the body; drawn, they are in hand last, over everything', () => {

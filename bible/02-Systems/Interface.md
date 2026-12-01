@@ -1302,15 +1302,15 @@ never while a press is held. Each press is an ask the room answers.
 - **The company on the heads-up display**: each other member's nameplate under the place's name, with where they are,
   and an invite waiting; it stands over the veil, so the company shows while the player travels.
 - **Settings** ([[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]], `settingsPage.ts`) is
-  set out in tabs, as other games set theirs out: Graphics, Audio, Controls and Account down a rail at its left, each
-  its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the menu's own
-  tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly shown stands
-  from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is kept while the
-  page is open, the credits put away and a binding under way given up each time it is opened. The page keeps room
-  for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off; under 600 px
-  across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch character
-  (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to the
-  menu"), in the warn role; the account's mark shows Account, from
+  set out in tabs, as other games set theirs out: Graphics, Audio, Controls, Gameplay and Account down a rail at its
+  left, each its name in capitals at the names' size, the one shown a lit brass press edged with a brass bar, as the
+  menu's own tabs are. Beside the rail the tab's panel scrolls on its own, so the rail stands still; a tab newly
+  shown stands from its top, its list of resolutions shut, its words at the face's 11 px, and the one last shown is
+  kept while the page is open, the credits put away and a binding under way given up each time it is opened. The page
+  keeps room for the whole rail, so on a short view the menu's body scrolls to the exits rather than cut them off;
+  under 600 px across, the tabs stand in a row over the panel and the exits under it. At the rail's foot stand Switch
+  character (online alone; "The character screen" below), Exit to Menu and Exit to Desktop, each held ("Hold to exit to
+  the menu"), in the warn role; the account's mark shows Account, from
   Settings too. Exit to Menu loads the page at its title, the tap to start, keeping the rooms asked for in its
   address, the place, the story's start and any fragment taken off (`titleAddress`), and where nothing is taken off,
   loads it again. Exit to Desktop closes the window where the browser lets a page close its own (the
@@ -1338,6 +1338,11 @@ never while a press is held. Each press is an ask the room answers.
     on by itself and that lines said in a fight always do; then every control as the sheet of every control lists it,
     each key and button bound anew there the same way ("Binding a control"), and Reset to defaults; its line says what a
     waiting key wants or what the last binding came to.
+  - **Gameplay** ([[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]): under Appearance, whether the
+    player's helm is drawn ("Helmet": Shown, the first, or Hidden), kept in this browser (`gameplayChoices.ts`), a
+    line under it saying that hidden, everyone sees the head bare and the helm still protects. Hidden, the figure is
+    dressed without it on foot and on the character screen, and the room passes that dress on to other players; an
+    item's own picture keeps its helm.
   - **Account** ([[Accounts]]): whether the player is a guest, signed in, or linked with Discord; a username and
     password to keep a guest by or sign in with; Discord; and signing out, here or everywhere, each held. Under it,
     the players blocked, each with a press to unblock them, and the muted.

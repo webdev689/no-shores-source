@@ -10,6 +10,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[A Helmet Toggle in a Gameplay Tab Bares the Head to Everyone]]
+- [[The Game's Own People Wear the New Hair and Beards, as Claude Chooses]]
+- [[Every Figure With Hair Wears One Standard Brow]]
+- [[Character Creation Gains Skyrim's Hair, Beards and Brows]]
 - [[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]
 - [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]
@@ -479,6 +483,10 @@ a decision is a record. How to add one: [[Recording a Decision]].
 - [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]
 - [[The Brineglass Step Counts Brineglass Alone]]
 - [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]
+- [[The Subreddit Is Claude's to Build, as Detailed as the Discord Bot]]
+- [[The Reddit App Updates on Each Merge]]
+- [[The Subreddit Gets a Deep Audit and a Design Pass to Draw Players In]]
+- [[The Website Links the Subreddit Beside the Discord]]
 - [[Each Atheric Has One Home, Seven Come From Quests, the Hard Breach Gets Its Own, and the Compendium Gives Them Back]]
 - [[A Weapon's Page Shows No Box Under Its Stats]]
 
@@ -550,6 +558,7 @@ are not decisions: each links the owner's decision it builds on, and is typed `c
 - [[The Text Pass as Claude Makes It]]
 - [[Mission 1 as Claude Builds It]]
 - [[The Compendium, Triumphs and Titles as Claude Builds Them]]
+- [[The Subreddit as Claude Builds It]]
 
 ## Replaced
 

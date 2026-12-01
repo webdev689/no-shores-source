@@ -13,6 +13,8 @@ export const BRASS = '#d99a36';
 export const SITE = 'https://noshores.online/';
 export const PLAY = 'https://noshores.online/play/';
 const WORLD = 'https://noshores.online/world/';
+/** The game's subreddit, which the Reddit app sets up. */
+const SUBREDDIT = 'https://www.reddit.com/r/noshores/';
 /** The website's share picture: Overlook at night under the logo. */
 const SHARE_PICTURE = 'https://noshores.online/art/share.png';
 
@@ -66,7 +68,12 @@ export function guideMessage(ids: Ids): Message {
           'captain on any device.\n\nLink Discord and pledge to a house, and its role appears here beside your name.',
       }),
     ],
-    buttons: [button('Play now', PLAY), button('Website', SITE), button('The World', WORLD)],
+    buttons: [
+      button('Play now', PLAY),
+      button('Website', SITE),
+      button('The World', WORLD),
+      button('Reddit', SUBREDDIT),
+    ],
   };
 }
 

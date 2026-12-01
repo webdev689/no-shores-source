@@ -5,6 +5,7 @@ import { AccountPanel } from './accountTab.ts';
 import { drawn, fakeLink, fakePage, heard, settle } from './menuPagesForTests.ts';
 import { Rebinding } from './rebinding.ts';
 import { GRASS, SHADOWS, grassShare, shadowsOn } from './graphicsChoices.ts';
+import { HELMET, helmetShown } from './gameplayChoices.ts';
 import { resolution, setResolution } from './renderScale.ts';
 import { SETTINGS_TABS, SWITCH, Settings, type SettingsTab, titleAddress } from './settingsPage.ts';
 import { masterVolume, setMasterVolume } from './uiSounds.ts';
@@ -34,10 +35,13 @@ function hold(page: ReturnType<typeof settingsAt>, id: string, seconds: number):
   page.frame([{ kind: 'up', ...point, button: 0 }]);
 }
 
-test('Settings stands in tabs, Graphics, Audio, Controls and Account, each a press showing its own', () => {
+test('Settings stands in tabs, Graphics, Audio, Controls, Gameplay and Account, each a press showing its own', () => {
   const page = settingsAt('graphics');
   page.frame();
-  assert.match(page.shows(), /^GRAPHICS \| AUDIO \| CONTROLS \| ACCOUNT \| EXIT TO MENU \| EXIT TO DESKTOP/);
+  assert.match(
+    page.shows(),
+    /^GRAPHICS \| AUDIO \| CONTROLS \| GAMEPLAY \| ACCOUNT \| EXIT TO MENU \| EXIT TO DESKTOP/,
+  );
   assert.match(page.shows(), /DISPLAY \| Resolution \| Auto/);
   for (const { id } of SETTINGS_TABS) {
     page.click(`settings-${id}`);
@@ -120,6 +124,21 @@ test('Graphics sets how much grass is drawn and whether the sun casts shadows, a
   } finally {
     GRASS.set('full');
     SHADOWS.set('on');
+  }
+});
+
+test('Gameplay shows or hides the helmet, Shown unless chosen otherwise, and keeps the choice', () => {
+  const page = settingsAt('gameplay');
+  page.frame();
+  assert.match(page.shows(), /APPEARANCE \| Helmet \| Shown/);
+  assert.equal(helmetShown(), true);
+  try {
+    page.click('helmet');
+    page.click('helmet:hidden');
+    assert.equal(helmetShown(), false);
+    assert.match(page.shows(), /Helmet \| Hidden .* Hidden, everyone sees your head bare/);
+  } finally {
+    HELMET.set('shown');
   }
 });
 
