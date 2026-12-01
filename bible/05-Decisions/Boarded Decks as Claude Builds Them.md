@@ -16,7 +16,7 @@ goals".
 | Crew to cut down | All but one of them: 2, 3, 4, 4 and 5 by rank, so one may be left to give up when the deck is won |
 | Its captain | The Tithe-Mate, who stands at the wheel of every Tithe ship below a Boss's at sea, at the ship's rank (a Major's on a Minor's ship, as the Tithe-Mate comes in no lower); Captain Brannoc Thule on a Boss's |
 | When it comes up | Once all but one of its crew have fallen |
-| Where it comes up | At its companionway, the opening before its raised stern deck (the Sloop's down through its deck, the others' cabin entrance), on its doorstep on the middle line facing its bow, where a player opens her cabin's doors: 3.5 m aft of amidships on the Sloop, 4.15 on the Schooner, 6.115 on the Brig and 6.95 on the Frigate (each deck's `cabin` spot), tested against its deck grid |
+| Where it comes up | At its companionway, the opening before its raised stern deck (the Sloop's down through its deck, the others' cabin entrance), on its doorstep on the middle line facing its bow, where a player opens its cabin's doors: 3.5 m aft of amidships on the Sloop, 4.15 on the Schooner, 6.115 on the Brig and 6.95 on the Frigate (each deck's `cabin` spot), tested against its deck grid |
 | How it comes up | Climbing for 0.9 s, drawn rising from 1.8 m under the planks, a step on wood heard as it begins, untouched meanwhile as a foe arriving is |
 | At sea, struck | A ship that may be boarded keeps its captain below once it strikes, so none stands at or beside its wheel; its colours fly until each player's view of the fight names them cut, so a page joining later sees them down too |
 | Which mast | The one its colours fly from, its highest sail's |

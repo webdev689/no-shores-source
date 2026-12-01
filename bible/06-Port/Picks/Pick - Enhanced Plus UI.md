@@ -3,7 +3,7 @@ type: pick
 area: Presentation and Tooling
 verdict: Clean kit and pad, Cut windows
 effort: L
-status: approved
+status: ported
 dfo_paths:
   - src/ui/enhanced/
   - src/ui/plus/

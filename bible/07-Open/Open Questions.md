@@ -40,8 +40,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   "Covenant later".
   - How deep does the Covenant under the Grey Tithe go?
   - When does the player learn of it?
-- **The Lattice at sea** ([[The Lattice as Claude Shapes It]]). The owner: "Skip for now".
-  - Will Lattice ships sail the seas, beside the Grey Tithe's?
 - **The Lattice's armour and weapons** ([[The Lattice's Armour and Weapons Take Daedric's Place]],
   [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]], [[Gear]]).
   - How should its red and its purple crystal share the set?
@@ -56,7 +54,7 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Where do its props stand ([[The Lattice Has Props of Its Own, Made in Blender]])?
 - **The story's missions**, being talked through with the owner, not rushed
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
-  - Where does the first act's second mission go beyond Saltmere?
+  - What is the first act's second mission? It takes place on Saltmere.
   - What is the first act's third mission?
   - What happens in the second act?
   - What happens in the third act?
@@ -79,6 +77,11 @@ owner has said "later" or "not now", the owner's words follow the question.
   only from Privacy & Security, and cannot update itself. Should the app be signed? Signing takes the owner's accounts
   and keys: Apple's Developer Program for a Mac (a Developer ID and notarizing), and for Windows a code-signing
   certificate or Azure's Artifact Signing ([[Desktop App]], "Releases and downloads"). The owner: "Not yet".
+- **Where the forge mirror's pictures are laid in** ([[Heavy Forge Renders May Run on the Public Forge Mirror]]): that
+  decision brings them back through the owner's PC; for the Lattice's suit the owner chose the cloud session instead
+  ("Here, in this session (Recommended)",
+  [[The Lattice Keeps Its Crystal Plate, and Daedric Goes to the Abyss Dungeons]]). Should every mirror render be laid
+  in from the cloud session?
 - **Foe arrivals** ([[Foe Arrivals as Claude Builds Them]]):
   - Once seen in the game, is the airship's size right? Its 16 m hang? Its 8 s flight in?
   - Once seen in the game, is the crown's claw right? Its 6.4 m height?
@@ -136,6 +139,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Are the dungeons' rooms and their encounters as wanted?
   - Should the timers keep the rows DFO's timers window laid?
   - How should a run's modifiers bear on how hard its foes press?
+- **The Passages' depth** ([[Passages]]): the dungeons go five storeys deep. Should a Passage go deeper than one
+  storey?
 - **Patrol zones**:
   - May two sections of a patrol zone overlap a little? Two on the Cairn Straits' island overlap by 0.3 m. The owner:
     "Leave for now".
@@ -168,6 +173,3 @@ owner has said "later" or "not now", the owner's words follow the question.
     Elite and Abyss the Court starts over. Should a wipe at Normal start the Court over too?
   - A Breach space's foes never walk through a seal opened after the space was first reached. Should they, once it
     opens?
-- **The Roster** ([[The Roster and Emblems as Claude Shapes Them]]):
-  - Should there be more emblems?
-  - Where should they come from?
