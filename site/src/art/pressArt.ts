@@ -54,9 +54,28 @@ export function itchCover(): Sheet {
   return cover;
 }
 
+/**
+ * itch.io's page banner, 1200 by 400, shown across the top of the page: Home's bay lit, twice its size, the ships and
+ * the quay's lanterns along its foot and the logo twice its size over the sky between them.
+ */
+export function itchBanner(): Sheet {
+  const lit = litHero();
+  const banner = scaled(lit, 2, 20, 90, 600, 200);
+  const logo = scaled(logoSheet(), 2);
+  const left = Math.round((banner.width - logo.width) / 2);
+  const top = 36;
+  for (let row = 0; row < logo.height; row++)
+    for (let column = 0; column < logo.width; column++) {
+      const ink = logo.cells[row * logo.width + column];
+      if (ink) banner.cells[(top + row) * banner.width + left + column] = ink;
+    }
+  return banner;
+}
+
 export const PRESS_PICTURES: Readonly<Record<string, () => Sheet>> = {
   'press-hero': pressHero,
   'press-logo': pressLogo,
   'itch-cover': itchCover,
+  'itch-banner': itchBanner,
   ...Object.fromEntries(PRESS_SCENES.map((name) => [`press-${name}`, () => scaled(SCENES[name]!(), 4)])),
 };

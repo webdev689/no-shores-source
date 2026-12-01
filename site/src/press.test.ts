@@ -36,6 +36,7 @@ test('the press and itch.io pictures are the sizes their places ask for, every p
     }),
   );
   assert.equal(sizes['itch-cover'], '630x500');
+  assert.equal(sizes['itch-banner'], '1200x400');
   assert.equal(sizes['press-hero'], '1920x900');
   for (const name of PRESS_SCENES) assert.equal(sizes[`press-${name}`], '1280x720', name);
 });

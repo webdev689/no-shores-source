@@ -30,6 +30,7 @@ code:
   - site/src/art/logo.ts#serverIconSheet
   - site/src/art/pressArt.ts#PRESS_PICTURES
   - site/src/art/pressArt.ts#itchCover
+  - site/src/art/pressArt.ts#itchBanner
   - site/press/index.html
   - site/src/crawl.ts#sitemapXml
   - site/src/crawl.ts#robotsTxt
@@ -104,7 +105,7 @@ DFO Online's ([[The Website Is at noshores.online, After DFO's]], [[Pick - Websi
   icon (`server-icon`) is that letter on a night with the moon's halo behind it, 112 pixels drawn nine times over,
   the letter kept clear of the round crop Discord gives every server icon; the bot's layout sets it. The itch.io
   cover (`itch-cover`, 630 by 500) is the middle of Home's bay, lit, twice its size, the logo twice its size over its
-  sky (`pressArt.ts`).
+  sky, and its page banner (`itch-banner`, 1200 by 400) the bay's band the same way (`pressArt.ts`).
 - **Home, after DFO's.** The scene with the logo, the premise's first line, a line saying what the game is, Play and
   the Discord, and what it runs on; "What is No Shores?"; five numbered rows of what a player does, each a picture
   beside a few lines and its facts as tags (Overlook, a ship of your own, steel and the Arts, gear, dungeons, events
