@@ -78,9 +78,17 @@ fn village(kind: Settlement, land: &impl Land) -> Town {
 
 /// The unit way a building's door looks: its plan's -z turned by its yaw.
 fn facing(building: &Building) -> [f64; 2] {
-    let turn = building.yaw.to_radians();
+    facing_yaw(building.yaw)
+}
+
+/// The unit way a model's -z looks, turned by a yaw.
+fn facing_yaw(yaw: f64) -> [f64; 2] {
+    let turn = yaw.to_radians();
     [-libm::sin(turn), libm::cos(turn)]
 }
+
+/// A market's stalls: a counter, a canopy and carts.
+const STALLS: [u32; 5] = [41126, 41002, 41214, 41239, 41241];
 
 /// The nearest point of a way's middle to a point, and the distance.
 fn nearest(points: &[[f64; 3]], at: [f64; 2]) -> ([f64; 2], f64) {
@@ -227,7 +235,8 @@ fn no_building_stands_on_water_on_a_way_or_on_another() {
 
 #[test]
 fn a_market_s_shops_face_its_square() {
-    let town = town(&slope());
+    // a market wants gentle ground: on the 0.15 slope its shops' sills stand too far over its level for stairs
+    let town = town(&(|_x: f64, y: f64| 0.05 * y, |_x: f64, _y: f64| false));
     let markets: Vec<usize> =
         (0..town.squares.len()).filter(|&at| town.squares[at].kind == SquareKind::Market).collect();
     assert!(!markets.is_empty(), "no market square");
@@ -246,8 +255,15 @@ fn a_market_s_shops_face_its_square() {
             let look = facing(shop);
             assert!(look[0] * toward[0] + look[1] * toward[1] > 0.0, "a shop turned from its square: {shop:?}");
         }
-        let stalls = town.props.iter().filter(|prop| inside(&ring, [prop.at[0], prop.at[1]])).count();
-        assert!(stalls >= 4, "{stalls} stalls and wells in the square");
+        let stalls: Vec<_> = town.props.iter().filter(|prop| STALLS.contains(&prop.model)).collect();
+        assert!(stalls.len() >= 4, "{} stalls in the square", stalls.len());
+        assert!(town.props.iter().any(|prop| [43202, 43204].contains(&prop.model)), "no well");
+        for stall in stalls {
+            assert!(inside(&ring, [stall.at[0], stall.at[1]]), "a stall outside its square: {stall:?}");
+            let look = facing_yaw(stall.yaw);
+            let toward = [middle[0] - stall.at[0], middle[1] - stall.at[1]];
+            assert!(look[0] * toward[0] + look[1] * toward[1] > 0.0, "a stall turned out: {stall:?}");
+        }
     }
 }
 
@@ -330,28 +346,54 @@ fn footings_keep_to_a_plinth_s_0_6_m_and_a_podium_s_6_m() {
 }
 
 #[test]
-fn stairs_climb_from_a_sill_more_than_0_4_m_off_its_way() {
+fn stairs_climb_from_a_sill_more_than_0_4_m_off_its_way_and_end_short_of_it() {
     let town = town(&bumps());
-    let stairs = town.stands.iter().filter(|stand| stand.kind == StandKind::Stairs).count();
-    assert!(stairs > 0, "no stairs on bumpy ground");
+    let stairs: Vec<_> = town.stands.iter().filter(|stand| stand.kind == StandKind::Stairs).collect();
+    assert!(!stairs.is_empty(), "no stairs on bumpy ground");
     for building in &town.buildings {
         let Front::Way(way) = building.front else { continue };
-        let points = &town.ways[way].points;
+        let way = &town.ways[way];
         let door = [building.door[0], building.door[1]];
-        let ((point, _), height) = (nearest(points, door), building.door[2]);
-        let has = town
-            .stands
-            .iter()
-            .any(|stand| stand.kind == StandKind::Stairs && length(stand.at[0] - door[0], stand.at[1] - door[1]) < 6.0);
-        let off = (height - bumps_height(point)).abs();
-        if off > 0.6 {
-            assert!(has, "a door {off} m off its way without stairs: {building:?}");
+        let off = (building.door[2] - way_height(&way.points, door)).abs();
+        // its own stairs: on its door's line, before it
+        let look = facing(building);
+        let own = stairs.iter().any(|stand| {
+            let (across, out) = (stand.at[0] - door[0], stand.at[1] - door[1]);
+            (across * look[0] + out * look[1] - stand.size[1] / 2.0).abs() < 0.05
+                && (across * look[1] - out * look[0]).abs() < 0.05
+        });
+        assert_eq!(own, off > 0.4 + 0.02, "a door {off} m off its way, stairs {own}: {building:?}");
+    }
+    for stand in &stairs {
+        let turn = stand.turn.to_radians();
+        let look = [-libm::sin(turn), libm::cos(turn)];
+        let foot = [stand.at[0] + look[0] * stand.size[1] / 2.0, stand.at[1] + look[1] * stand.size[1] / 2.0];
+        for way in &town.ways {
+            assert!(nearest(&way.points, foot).1 >= way.width / 2.0, "stairs end on a way: {stand:?}");
+        }
+        let top = [stand.at[0] - look[0] * stand.size[1] / 2.0, stand.at[1] - look[1] * stand.size[1] / 2.0];
+        // another's ground: its own box takes in the open ground before its door
+        for building in
+            town.buildings.iter().filter(|building| length(building.door[0] - top[0], building.door[1] - top[1]) > 0.05)
+        {
+            assert!(!inside(&building.corners, foot) || on_edge(&building.corners, foot), "stairs end in a building");
         }
     }
 }
 
-fn bumps_height(at: [f64; 2]) -> f64 {
-    bumps().height(at[0], at[1])
+/// A way's height where it passes nearest a point.
+fn way_height(points: &[[f64; 3]], at: [f64; 2]) -> f64 {
+    let (point, _) = nearest(points, at);
+    let pair = points
+        .windows(2)
+        .min_by(|one, two| {
+            let gap = |pair: &[[f64; 3]]| nearest(pair, point).1;
+            gap(one).total_cmp(&gap(two))
+        })
+        .expect("a way has a segment");
+    let span = length(pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
+    let share = if span > 0.0 { length(point[0] - pair[0][0], point[1] - pair[0][1]) / span } else { 0.0 };
+    pair[0][2] + (pair[1][2] - pair[0][2]) * share
 }
 
 #[test]

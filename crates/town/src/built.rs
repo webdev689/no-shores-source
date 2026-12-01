@@ -9,13 +9,11 @@ use serde::Serialize;
 use crate::Draws;
 use crate::districts::{District, Use};
 use crate::kinds::{Kind, Trade};
-use crate::plots::{Plot, corners};
+use crate::plots::{Plot, SETBACK_M, corners};
 use crate::site::{Land, Settlement};
 use crate::standing::{Anchor, Front, Lot, Works, along, hypot};
 use crate::ways::WayKind;
 
-/// How far a plot's front stands back from its way's edge (the plots' setback), metres.
-const SETBACK_M: f64 = 1.0;
 /// How many of its best plots a service tries.
 const SERVICE_TRIES: usize = 8;
 /// How many markets a town opens at most, and how far apart, metres.
@@ -156,7 +154,9 @@ impl<L: Land> Works<'_, L> {
         let at = middle_of(plot);
         let offset = [at[0] - site.centre[0], at[1] - site.centre[1]];
         let mut out = (hypot(offset[0], offset[1]) / site.reach.toward(offset)).min(1.0);
-        let by_road = self.ways.list[plot.way].kind == WayKind::Road;
+        // a town's roads in, or a hamlet's ways in (its only streets)
+        let kind = self.ways.list[plot.way].kind;
+        let by_road = kind == WayKind::Road || (site.kind == Settlement::Hamlet && kind == WayKind::Street);
         if by_road || site.harbour.is_some_and(|harbour| distance(at, harbour) < HARBOUR_NEAR_M) {
             out /= 2.0;
         }

@@ -14,13 +14,15 @@ use crate::standing::{Anchor, Front, Lot, Works, along, hypot, placed};
 use crate::ways::{Way, resampled};
 use crate::yards::{SquareKind, middle};
 
+/// How far back a small place's door may stand for its stairs' room, metres.
+const DOOR_ROOM_M: f64 = 4.0;
 /// How far past a way's edge a lot at its end stands, metres.
 const END_GAP_M: f64 = 0.5;
 /// A keep's curtain wall: how far it stands out from its tower, a piece's most length, its thickness and height.
 const CURTAIN_OUT_M: f64 = 8.0;
 const CURTAIN_PIECE_M: f64 = 4.0;
 const CURTAIN_M: [f64; 2] = [1.2, 5.0];
-/// A coven's clearing's half side and its huts' number.
+/// How far from a coven's middle its huts' fronts stand, and its huts' number.
 const CLEARING_M: f64 = 12.0;
 const HUTS: usize = 6;
 /// A ruin's stones' reach about its middle, and how many are tried.
@@ -46,14 +48,15 @@ fn end_of(way: &Way) -> ([f64; 2], [f64; 2]) {
     (end, unit([end[0] - back[0], end[1] - back[1]]))
 }
 
-/// A lot for a kind at a point, facing back along `facing`, sized for the kind's largest plan.
+/// A lot for a kind at a point, facing back along `facing`, sized for the kind's largest plan and deep enough that
+/// its door may stand back from its way as far as it may, so stairs have room.
 fn lot_for(kind: Kind, front: [f64; 2], facing: [f64; 2], gap: f64, fronts: Front, sample: usize, side: i8) -> Lot {
     let size = kind.size();
     Lot {
         front,
         facing,
         width: size.width[1] + 1.0,
-        depth: size.depth[1] + 1.0,
+        depth: size.depth[1] + 1.0 + 2.0 * DOOR_ROOM_M,
         gap,
         fronts,
         anchor: Anchor { district: District::Residential, way: 0, sample, side },
@@ -182,7 +185,7 @@ impl<L: Land> Works<'_, L> {
                     continue;
                 }
                 let low = self.land.height(mid[0], mid[1]);
-                let turn = libm::atan2(run[1], run[0]).to_degrees();
+                let turn = libm::atan2(run[1], run[0]).to_degrees().rem_euclid(360.0);
                 self.stands.push(Stand::new(
                     StandKind::Wall,
                     [mid[0], mid[1], low],
@@ -208,7 +211,9 @@ impl<L: Land> Works<'_, L> {
     /// A coven's clearing past its path's end, its huts round it with their doors facing in, its pieces in it.
     fn coven(&mut self, end: [f64; 2], heading: [f64; 2], half: f64, draws: &mut Draws) {
         let centre = along(end, heading, half + CLEARING_M + 1.0);
-        let ring = corners(centre, heading, CLEARING_M, CLEARING_M);
+        // its square inside the ring its huts' fronts stand on
+        let inner = CLEARING_M * std::f64::consts::FRAC_1_SQRT_2;
+        let ring = corners(centre, heading, inner, inner);
         self.squares.push(crate::yards::Square {
             kind: SquareKind::Clearing,
             ring: ring.map(|corner| corner.map(crate::hundredth)),

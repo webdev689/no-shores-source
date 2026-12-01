@@ -34,7 +34,7 @@ pub struct Square {
 const MARKET_M: [f64; 2] = [24.0, 20.0];
 const MARKET_SPAN_M: f64 = 4.0;
 /// A shop's lot round a square, its width and depth; how far its front stands off the square; the gap between.
-const RING_LOT_M: [f64; 2] = [10.0, 12.5];
+const RING_LOT_M: [f64; 2] = [9.0, 16.0];
 const RING_GAP_M: f64 = 0.5;
 const RING_APART_M: f64 = 1.0;
 /// How far in from a square's sides its rows of stalls stand, and how far apart its stalls, metres.

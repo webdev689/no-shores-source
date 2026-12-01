@@ -12,8 +12,9 @@ pub struct Prop {
     pub yaw: f64,
 }
 
-/// Market stalls, and a crate among them.
-pub const STALLS: &[u32] = &[43725, 41106, 43736, 43731, 43727, 43720, 43702, 43721, 43735];
+/// A market's stalls: a counter, a canopy and carts (`client/src/models/propRoles.ts`; the block library's
+/// "stalls" are signposts there), each facing its -z.
+pub const STALLS: &[u32] = &[41126, 41002, 41214, 41239, 41241];
 /// Wells, the smaller first.
 pub const WELLS: &[u32] = &[43204, 43202];
 /// Fences, each 3.2 m along its z.
@@ -39,15 +40,11 @@ pub struct Foot {
 
 /// Each prop's ground, by model id.
 pub const FEET: &[(u32, Foot)] = &[
-    (43725, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
-    (41106, foot([-0.9, 0.9], [-0.25, 0.25], -0.35)),
-    (43736, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
-    (43731, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
-    (43727, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
-    (43720, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
-    (43702, foot([-0.1, 0.1], [-1.1, 1.1], -1.6)),
-    (43721, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
-    (43735, foot([-0.1, 0.1], [-1.0, 1.0], -1.6)),
+    (41126, foot([-1.003, 0.997], [-0.34, 0.335], -0.427)),
+    (41002, foot([-1.334, 1.078], [-0.67, 0.661], -1.02)),
+    (41214, foot([-1.2, 1.2], [-1.863, 1.837], -0.86)),
+    (41239, foot([-1.197, 1.203], [-1.853, 1.847], -0.905)),
+    (41241, foot([-1.197, 1.203], [-1.853, 1.847], -0.905)),
     // its shaft hangs 6.125 m under its origin, which stands at the ground
     (43204, foot([1.775, 8.05], [2.05, 7.875], 0.0)),
     (43202, foot([2.25, 9.25], [1.45, 11.0], -0.05)),

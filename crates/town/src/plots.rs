@@ -13,7 +13,7 @@ use crate::{Draws, hundredth};
 const WIDTH_M: [f64; 2] = [8.0, 14.0];
 const DEPTH_M: [f64; 2] = [10.0, 18.0];
 /// How far a plot's front stands back from its way's edge, metres.
-const SETBACK_M: f64 = 1.0;
+pub(crate) const SETBACK_M: f64 = 1.0;
 /// How far a plot keeps from another, each grown by this, metres.
 const APART_M: f64 = 1.0;
 /// How far past a way's edge a plot keeps, metres.

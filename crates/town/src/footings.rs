@@ -80,6 +80,12 @@ pub fn under(footing: Footing, floor: f64, middle: [f64; 2], size: [f64; 2], tur
     Stand::new(kind, [middle[0], middle[1], low], [size[0], size[1], (floor - low).max(0.0)], turn)
 }
 
+/// Whether stairs from a sill `rise` metres off its way fit the `room` before the way's edge at their least tread.
+#[must_use]
+pub fn stairs_fit(rise: f64, room: f64) -> bool {
+    rise.abs() <= STAIRS_FROM_M || libm::ceil(rise.abs() / STEP_RISE_M) * TREAD_M[0] <= room - 0.1
+}
+
 /// Stairs from a door's sill (at `floor`) out along `facing` toward its way, whose edge stands `room` metres off and
 /// `edge` high: None where the sill stands within `STAIRS_FROM_M` of it. Its treads drawn in so its foot ends short
 /// of the way's edge, never under the least tread.

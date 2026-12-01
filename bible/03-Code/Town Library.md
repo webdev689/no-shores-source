@@ -5,6 +5,7 @@ code:
   - crates/town/src/lay.rs
   - crates/town/src/plans.rs
   - crates/town/src/families.rs
+  - crates/town/src/grown.rs
 ---
 # Town Library
 
@@ -62,6 +63,19 @@ hips by the building's seed, or a flat one with a parapet; a ledge round three s
 upper floor; a lower wing behind. Their walls, windows, roofs and doors are the game's own texture sets: eight wall
 sets (1060 to 1067, record 3 each one's window), the roofs (1069) and the doors (1074), painted by the game's own
 painters ([[Procedural Textures]]).
+
+## Grown towns
+
+`grown::grow` grows a town on its own ground, not yet called by the cities or the layouts. It finds its roads in
+by the least climb, marches streets along the contour and lanes off them, and turns plots to every way. Services
+come first: a market square ringed by shops facing it, with stalls and a well; a hamlet's green and well; a tavern
+near the heart; a temple on high ground; warehouses by a harbour. The rest go by each district's shares, as many as
+the site's built share holds, thinning toward the reach; the rest stay gardens. Each building is a plan from the
+look's library with its door turned to its way and no more than 4.5 m from its edge. It stands on a plinth (0.6 m of
+ground) or a podium (6 m), with stairs where its sill stands more than 0.4 m off its way; past that, its plot is a
+garden. A farm, a keep, a graveyard, a coven, a shrine or a ruin stands at the end of its one path; a cave grows
+nothing. The town returns its ways, plots, squares, buildings, props, stands (footings, stairs, walls) and quarters
+(each way-side's run of plots).
 
 ## The seed
 

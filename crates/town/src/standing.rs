@@ -6,7 +6,7 @@
 use serde::Serialize;
 
 use crate::districts::District;
-use crate::footings::{Footing, Stand, seat, stairs, under};
+use crate::footings::{Footing, Stand, seat, stairs, stairs_fit, under};
 use crate::index::{Buckets, bounds};
 use crate::kinds::Kind;
 use crate::plan_library::plans_library;
@@ -231,6 +231,10 @@ impl<'a, L: Land> Works<'a, L> {
         let door = along(middle, lot.facing, deep / 2.0 - recess);
         let room = back + recess + lot.gap;
         let edge = self.edge_height(lot, door, room);
+        // a sill too high or low over its way for stairs before the way's edge: a garden
+        if !stairs_fit(floor - edge, room) {
+            return None;
+        }
         self.stands.push(under(footing, floor, middle, [wide - 2.0 * CELL_M, deep - 2.0 * CELL_M], yaw));
         self.stands.extend(stairs(door, lot.facing, floor, edge, room, yaw));
         self.take(ring);
