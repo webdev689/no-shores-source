@@ -541,7 +541,10 @@ below).
   px rule, showing a quarter of the circle. Its eight points (N, NE, E, SE, S, SW, W, NW, the four cardinals at 22 px
   and the others at 11, on the face's grid) stand by the bearing the view looks at, the shortest way round; one off the
   strip is hidden, never held at an end. A brass needle marks its middle. Its column stands what comes under it 10 px
-  under its rule, 56 px down: a public event's banner ([[Public Events]]), or in an Elite Dungeon its encounters'
+  under its rule, 56 px down: a public event's banner ([[Public Events]]); within 45 m of Grey Point Light while its
+  Long Wait is fought, won or lost, Widow's Walk's in its place, "The Long Wait" at Grey Point Light, its bar the fires
+  lit of three and its line what comes, sliding in afresh as it begins, the Reeve comes, and it is won or lost
+  ([[Quests]], "Hidden missions"); or in an Elite Dungeon its encounters'
   ([[Dungeons]], "Encounters"), then a boss's bar 26 px under the banner, then the target's plate.
   A view too narrow for health's bar to stand 150 px long beside the compass stands the whole column under the vitals
   instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and the target's plate) stands

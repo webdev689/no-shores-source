@@ -2,6 +2,8 @@
 type: system
 status: live
 code:
+  - crates/layout/src/pieces_coast.rs#lighthouse
+  - crates/layout/src/pieces_coast.rs#light_door
   - crates/layout/src/lib.rs#plan
   - crates/layout/src/settle.rs#settle
   - crates/layout/src/brief.rs#Briefs
@@ -121,9 +123,9 @@ from the sea, fresh water and the claim's edge), then:
    line out through it along the grid's rows or columns, whichever lie more across it, so a cell's middle always lies
    in the gap for a way to reach the camp by (measured so, as the owner kept it:
    [[What the Owner Kept, Walking the Open Questions]]); a watchtower with a brazier on its battlements; a
-   lighthouse; a jetty; a mill and its wheel; a quarry's stepped faces and crane; a wreck; a graveyard of hulls; ribs
-   and a skull; a broken causeway; a cave's mouth; the wilds' outcrops and broken walls, set every 10 m round a ring
-   at about 0.58 of its reach (an arena's every 8 m) with a share left out, round its standing stone.
+   lighthouse (below); a jetty; a mill and its wheel; a quarry's stepped faces and crane; a wreck; a graveyard of
+   hulls; ribs and a skull; a broken causeway; a cave's mouth; the wilds' outcrops and broken walls, set every 10 m
+   round a ring at about 0.58 of its reach (an arena's every 8 m) with a share left out, round its standing stone.
 5. **The paths.** A tree of the shortest links between the areas is laid as tracks (4.5 m, at most 18 % steep) and a
    loop or two closed with footpaths (2.6 m, at most 32 %), as Destiny's public areas form a loop; each gate is
    reached by a footpath. Each is the least-cost way over the 8 m grid in sixteen headings (Galin et al.): a step costs
@@ -349,6 +351,18 @@ from the sea, fresh water and the claim's edge), then:
     run's way (at least 6 m) and beats (2 m past them), a building's 10 m yard, a tile, a pad and a prop, and of a solid
     by its own turned footprint where it stands upright (by its box where it leans or rolls). The tundra plants no
     orchard and the swamp nothing.
+
+
+**The lighthouse** (`pieces_coast.rs` `lighthouse`) is a tapering plaster tower 7 m across and 22 to 28 m tall, a
+stone gallery 8.4 m across and 0.5 m deep on its top round a lantern room 3 m across under an iron dome, and a keeper's
+hut 13 m off. An iron rail 1 m high stands round the gallery 3.95 m out, in 32 lengths, open 1.15 m either side of where
+the stair lands. The stair winds up outside the tower, clockwise from its north-west corner: timber flights 1.4 m wide
+square to the world round a square 8.6 m across (clear of the gallery's edge), in risers of 0.2 m, never steeper than
+0.65, a landing at each corner, a timber post at each corner from the ground to the gallery, and the last flight half
+a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its foot is the door, its
+opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there ([[Quests]], "Hidden missions"). Every
+step, landing, post, rail and the gallery stands deep enough to be a box a body stands on or runs into, and a navmesh
+baked round the light walks from the ground at the door to the gallery.
 
 ## Runs
 
@@ -591,8 +605,9 @@ moved 1.5 km: a plan of placed pieces (each building and prop where its layout s
 its doorways open) and solids (plinths, set pieces, great works, rock, rooms), on a grid of cells just large enough
 to hold them, with no plates. Their lights are the city's ([[Cities]], `cityLights.ts`): a camp's, a watchtower's and
 a brazier's fire burns on its coals and casts its light, a post's lantern and the lighthouse's lantern room glow
-with their lamps, a sunstone breathes. Nature keeps off the buildings' yards, each place's open ground and the paths,
-and grows each layout's plantings where they were planted, as its own kind (`plantedOf`).
+with their lamps (Grey Point Light's is glass, lit by its room alone: [[Quests]], "Hidden missions"), a sunstone
+breathes. Nature keeps off the buildings' yards, each place's open ground and the paths, and grows each layout's
+plantings where they were planted, as its own kind (`plantedOf`).
 
 The paths and a block's streets are the terrain's own ground ([[Game]], "The ground's pictures"): painted within
 2.5 km of the eye (`paintOfLayouts`) as a distance from their edges, a metre a texel at finest, the paths and a

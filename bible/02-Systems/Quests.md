@@ -85,6 +85,13 @@ code:
   - client/src/game/passages/athericBounty.ts#athericFinds
   - client/src/game/passages/athericBounty.ts#questStart
   - client/src/game/npc/athericOffer.ts#athericOfferNode
+  - crates/room/src/widows_walk.rs#keep_widows_walk
+  - crates/room/src/widows_walk.rs#Walk
+  - crates/room/src/widows_walk.rs#walk_marks
+  - crates/room/src/drops.rs#quest_of
+  - client/src/game/widowsWalk.ts#WalkView
+  - client/src/game/widowsWalk.ts#walkBanner
+  - client/src/city/doorModule.ts#lightDoorModule
 ---
 # Quests
 
@@ -580,11 +587,43 @@ finished for good (`finish_quest`).
   `GearAthericBounty`). The Journal's card, the keepers' offers, the told finds and pieces and the Compendium's text
   are [[Interface]]'s ("Journal", "Keepers", "Acquired", "Compendium").
 
+## Hidden missions
+
+A hidden mission has no marker and no quest: nothing offers it and the Journal shows nothing until it is done. It
+finishes its Atheric quest through the framework's one call (`finish_quest`), once a character.
+
+**Widow's Walk** (`room::quests::widows_walk`), at Grey Point Light in the Saltgrass Downs, from level 22, alone or a
+company of up to four:
+
+- **The lamp.** By the room's own night (`sighting::daylight_at` at the light at the room's minute, judged by
+  `naval::night::is_night`, the sky the page draws), a lamp nobody lit burns in the light's gallery and the door at its
+  foot stands open; by day there is no lamp and the door is shut. A line in the Veiled's book hints at it ([[Lore]]).
+- **The Long Wait.** A player of 22 or more standing on the gallery (within 3.85 m of the tower's middle, on its floor)
+  while the lamp burns begins it; the company is every living player within the light's place, nearest first, up to
+  four. Its foes stand at the company's highest level, 22 at least. Six warning-fire points stand 32 m round the light
+  on dry ground. Signal-men (the Tithe's Runners, Minor) come one at a time, the first 5 s in, then every 14 s alone,
+  every 28 / (company + 1) s for a company; eight come for one, three more for each other of the company. Each comes
+  in 18 m along the shore from a cold fire no other makes for, walks to it at 2.4 m/s fighting no one, and kindles it
+  in 8 s; downed before then, his fire stays cold. Three fires lit and the night is lost: the Tithe are gone and the
+  lamp is out until the next night.
+- **The Reeve.** Every signal-man downed or done, 6 s later the Tithe Reeve (the Reeve, Miniboss, toughened for the
+  company as an event's great foe is) lands on the gallery by airship, posted there with a 12 m leash, and hunts the
+  nearest player. A square of navmesh is baked round the light the first time the Long Wait begins there (as a public
+  event's ground is), its stair and gallery among it.
+- **Widow's Walk.** The Reeve downed, the lamp goes out and the crossbow lies against the rail on the gallery's east
+  side for each of the company in the room of level 22 or more who has not had it, a drop for them alone. Taken up, or
+  let lie its time, it finishes the quest, which gives the crossbow (`drops.rs` `quest_of`). The lamp burns again the
+  next night.
+- **On the page.** The room marks the lamp and the fires among its zone's public event marks ([[Public Events]], "On
+  the wire"); the page draws the door, the lamp and each fire, and near the light its banner ([[Interface]]).
+
 ## Limits
 
 - **The Downs' thunderstorms are rare**: their temperate coast's sky storms over a point some 0.07% of the time, so
   Gullwing's last step waits on the weather.
 - **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
+- **Widow's Walk's signal-men walk the room's navmesh**, straight where it holds no way, so one may walk through a
+  rock between his start and his fire. A Long Wait under way runs on past dawn.
 - **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
 - **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds
   reads as its quest's first.
