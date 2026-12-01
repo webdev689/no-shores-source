@@ -7,8 +7,10 @@ Tests say what the code does ([[Tests Check Behaviour]]). They run in `cargo xta
 request's head, in three parts at once; before a push, the tests of what changed and `cargo xtask repo` run
 ([[CI Is the Check Before a Merge]], [[Main Deploys What Its Pull Request Passed, and the Check Runs in Three Parts]]).
 But the asset pipelines' tests run in their own workflows, as their tools change: `tools/flora`'s, `tools/islands`',
-`tools/dungeon`'s, `tools/modules`', `tools/freesound`'s and the Lattice's (`tools/test_forge_lattice.py`, whose
-`MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py` ([[Item Pictures]]) runs in no workflow. The build
+`tools/dungeon`'s, `tools/modules`' (`test_kit.py`), `tools/freesound`'s, `tools/ships`' (`ships.yml`), the forge
+figures' (`tools/test_forge_figures.py`, `figures.yml`) and the Lattice's (`tools/test_forge_lattice.py`, whose
+`MergeFoe` cases CI runs too). `tools/item-pictures/test_pixels.py` ([[Item Pictures]]), `tools/modules/test_bake.py`
+and `tools/rewrap/test_rewrap.py` run in no workflow. The build
 tools' own tests beside them (`tools/*.test.mjs`) run with the TypeScript tests. `client/src/ships/shipTags.test.ts`
 reads the published ship meshes, fetched from R2 once into the machine's temporary folder (`overlook-ships`); CI keeps
 that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, which names each mesh by its content).
@@ -50,8 +52,8 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   files: run it after any change under `crates/` or to a `.fbs`, and after every merge, or a test fails on the stale
   copy (a server test's "entry is not a function"). The rest (the schedule, the arts' first levels, the rooms'
   numbers, the Elite Dungeons' answers) come from the `room` and `room-wasm` crates' tests ([[Checks]], step 6).
-  The type check is `npm run -s types`, which covers the server's, the site's and the desktop app's; a bare
-  `tsc -p tsconfig.json` covers only the client.
+  The type check is `npm run -s types`, which covers the server's, the Reddit app's, the site's and the desktop app's;
+  a bare `tsc -p tsconfig.json` covers only the client.
 - **GPU code** is checked in a browser with WebGPU; the pure parts around it (sizes, layouts, maths) are unit-tested.
 - **The desktop app** is packed for Linux and started on the game's own build by `desktop.yml` whenever it changes,
   until its log says the game's adapter came up ([[Desktop App]]).

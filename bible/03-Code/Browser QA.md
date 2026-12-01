@@ -7,6 +7,10 @@ code:
   - client/src/game/footNode.ts
   - client/src/editor/isleEditor.ts
   - tools/modules/render.py
+  - tools/claude-toolkit/encounter-plan.ts
+  - tools/claude-toolkit/webgpu-stall.cjs
+  - tools/claude-toolkit/webgpu-perf.cjs
+  - tools/uiShot.mjs
 ---
 # Browser QA
 
@@ -20,8 +24,9 @@ How a session tests the game in a browser and takes pictures of it headless. The
 - Before a PR, drive an interactive feature once in the real editor with Playwright's keys and mouse.
 - Poll the panel for state, not the clock: headless frames run the sim at about a fifth of real time.
 - Pin a random outcome with an `addInitScript` stub of `crypto.getRandomValues`.
-- Before fixing a box's width to fit a text, lay the real element on the built page, its sheets and face loaded, and
-  compare `scrollWidth` with `clientWidth` for the longest text it holds: write the width only from that.
+- On the website (`site/`), the one place with HTML elements and stylesheets, fix a box's width to fit a text only
+  after laying the real element on the built page, its sheets and face loaded, and comparing `scrollWidth` with
+  `clientWidth` for the longest text it holds.
 
 ## The picture driver
 
@@ -133,7 +138,43 @@ one that did nothing says why on the console, which the driver prints.
   player, and `dungeon-plan.ts` writes the plan that pictures a patrol's dungeon storey by storey: it goes in by the
   address's `&run=` (a page of this checkout's Vite, `npm run dev`), stands each view on its storey's floor with
   `__qaEye`, and pictures each room, each flight from its head and foot, a gallery and its hall, and the map on each
-  storey ([[Toolkit]], Encounter pictures).
+  storey; its encounters' moments are in "Encounter pictures".
+
+## Encounter pictures
+
+Every moment of an Elite Dungeon's seals and Court a player meets, headless. Build the scratch room module
+(`QA_NOFOES=1 bash tools/claude-toolkit/dungeon-qa-build.sh <dir>`; `roomModuleShipped.test.ts` holds the shipped
+module to no QA hook), serve a development page from a worktree of its own (`npx vite --port <free port>`, so edits
+elsewhere do not reload it), write the plan with `tools/claude-toolkit/encounter-plan.ts` and run it with the picture
+driver. The two scripts' headers say the hooks, the moments and the arguments. The plan goes into the run with `&run=`
+and opens the QA hooks with `&spawn=`; it asks each stand again until `__qaWhere` stands there, failing if it never
+does, and turns the camera with `__qaLook`. A frame takes some 20 s, so a dungeon's two dozen pictures take about an
+hour.
+
+## Interface pictures
+
+`node tools/uiShot.mjs <shots.json> [--port 5173]` draws the interface the game draws, headless, through the real
+renderer; its header says the fields. On another port it still fetches R2's files as from 5173, the one origin R2
+answers. For a one-off menu state, write a scratch module under `target/` that imports `menuShot` from
+`/src/game/journalShots.ts`, and name it in the shot as `"module": "/@fs/<absolute path>"`. A copy of uiShot itself
+under `target/` cannot find its modules, since Vite's root is `client/`.
+
+## The probes
+
+Both run an unminified build (`npx vite build --minify false --outDir <dist>`) on port 5173 with the picture
+driver's patches, and drop the GPU's submissions unless asked, so the worker's JavaScript runs every frame. Their
+headers say the arguments and what each prints or writes. Run them on an idle machine, never beside cargo builds.
+
+- **A freeze or a hang** (the picture stops, a thread's heap climbs): `tools/claude-toolkit/webgpu-stall.cjs`, each
+  beat of the story in turn.
+- **Where a frame's time and garbage go**: `tools/claude-toolkit/webgpu-perf.cjs`, with a plan.
+
+## The desktop app
+
+Playwright's keys and mouse reach the page but never Electron's `before-input-event`, so the shell's own keys (F11,
+Alt+Enter, F12) need real X input: `xdotool windowfocus --sync <window>` (not `windowactivate`: xvfb has no window
+manager), then `xdotool key F11`. Playwright's `_electron` cannot attach to a packed app with the inspect fuse off:
+run the binary and read its `app.log`. The app loads at once, so a driver reloads the page after `context.route(...)`.
 
 ## Staging a picture
 

@@ -76,16 +76,19 @@ code:
 ## The toolkit
 
 The co-dev's Claude Code toolkit lives in `tools/claude-toolkit/` ([[The Co-Dev's Toolkit, Whole]]). Each cloud
-session starts with `bash tools/claude-toolkit/install-all.sh`, which installs its plugins, MCP servers and hooks and
-ends with a check of every tool; a session on the owner's own computer goes without it
+session starts, from the repository's root, with
+`KIT_DIR=$PWD/tools/claude-toolkit REPO_DIR=$PWD bash tools/claude-toolkit/install-all.sh`, which installs its plugins,
+MCP servers and hooks and ends with a check of every tool. Without `REPO_DIR`, Serena follows whatever folder the
+session starts in, and the install turns no impeccable hooks on, adds no `safe.directory`, restores no toolkit data
+and installs no Rust toolchain. A session on the owner's own computer goes without it
 ([[The Kit Runs Only in Cloud Sessions]]). How to use each tool and worker: [[Toolkit]]. Its working folders,
 `graphify-out/` and `.serena/`, are ignored by git.
 
 ## Python
 
 For the [[Sprite Forge]], which runs inside Blender: `pip install bpy==5.2.3` on Python 3.13, with `scipy`,
-`cma` and `pillow`. It is kept exactly as DFO ships it, so the size, comment and assets checks skip `tools/forge/`
-([[DFO's Sprite Forge Comes Over Exactly]]).
+`cma` and `pillow`. It is kept exactly as DFO ships it, so the repo checks that read code, and the assets check, skip
+`tools/forge/` ([[Checks]], [[DFO's Sprite Forge Comes Over Exactly]]).
 
 For the ship export (`tools/ships/export_ship.py`, [[Sailing]]): `pip install bpy==5.3.0` on Python 3.13. Its
 `--dry-run` writes the mesh into the working folder, so run it from one outside the repo. It reads the objects named
