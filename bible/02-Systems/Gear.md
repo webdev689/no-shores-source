@@ -537,9 +537,10 @@ shape.
   - Errata, a pistolet: "The Vale was written over. What was struck out, this kept." Every Hand: its shots strike any
     foe's shield as if they were the shield's own element, three times what they would do to health. Strikethrough:
     every third shot in a row to land on one foe strikes it again, in full, in Cosmic; a shot that does not land, one
-    that strikes no one, or one on another foe begins the row again. Its look is to be old Vale silver written over
-    with the Lattice's red crystal along the barrel (`pistolet_errata`); no layer of it is drawn yet, so it is worn
-    gilded.
+    that strikes no one, or one on another foe begins the row again. Its look is old Vale silver written over with
+    the Lattice's red crystal along the barrel, drawn in hand and holstered (`pistolet_errata`,
+    `sheath_pistolet_errata`) in every move the gilded pistolet is; in first person it shows as the plain pistolet
+    (`heldPictures.ts` asks `Gun`) until frames of its own are drawn.
 - **Leaps, bursts, bites and shots struck again** are the player's blows, made with the Attack of the loadout the
   Atheric is worn in against each foe's level, from the blow they came from, and judged as a spell's are: never parried
   or guarded, a dodge passes one whole, a foe's shield takes it by its element. A leap, a burst or a shot struck again
