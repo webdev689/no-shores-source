@@ -10,6 +10,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 
 ## In force
 
+- [[Unique Furniture Is Earned Across the Game, and a Keeper in Overlook Sells the Rest]]
 - [[Props Wear the Procedural Textures, Not Flat Colour]]
 - [[Every Dungeon Hides a Vault Behind a Cracked Wall]]
 - [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]]
@@ -497,6 +498,7 @@ a decision is a record. How to add one: [[Recording a Decision]].
 Claude's choices where the owner handed a system over ("take some autonomy"), each the owner's to change. They
 are not decisions: each links the owner's decision it builds on, and is typed `claude-calls`.
 
+- [[Unique Furniture as Claude Drafts It]] (a draft for the owner to review)
 - [[A Player's Feedback as Claude Acts On It]], by [[A Player's Feedback Is Claude's to Act On, in Full]]
 - [[The Open Questions' Answers as Claude Builds Them]], by the owner's answers to the Open Questions
 - [[The World as Claude Shapes It]]

@@ -496,8 +496,10 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   end foe stands; when it falls the cache opens and pays every player then in the room a dungeon's clear ([[Gear]],
   "A clear"): its XP and Aurem, an item, and one time in three a Vestige thrown 0.8 m before it, or on the post where
   no way has such floor (`pay_cache`); and, where the run's first clear in its period pays, a Vestige kept at once in
-  their carried ten, else their vault, else sent to their mail (`pay_clear`). It shuts when the end foe stands
-  again. Each snapshot carries it.
+  their carried ten, else their vault, else sent to their mail (`pay_clear`). Once a run for each account, as the
+  run counts toward the triumphs, a run won at Abyss gives 1 in 4 one of the Abyss's unique pieces of furniture not
+  yet found, and an Elite Dungeon won at another tier 1 in 8 one of the Elite Dungeons' (`count_run`; [[Decorating]],
+  "Where a unique piece is found"). It shuts when the end foe stands again. Each snapshot carries it.
 - **Its chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]]; Claude's
   calls in [[Chests and Searchable Containers as Claude Builds Them]]): every dungeon's room, whatever runs it, lays
   the places a chest may stand (`of_dungeon`): against each rock wall of each cell of every room past the way in's but
@@ -523,7 +525,9 @@ The patrol areas' dungeons: three in each patrol, each laid by DFO's Forge from 
   a foe's blow never does. One broken drops out of the ground, every player is told (`Broke`), and the snapshot
   carries what is broken, a bit each (`broken`). They stand again as the chests are drawn again, never at an Abyss
   wipe, a wall waiting while a living player stands in its box or in the vault. Opening the vault's chest pays the
-  hidden vault's grade ([[Gear]], "A find") and the next chapter of "What the Walls Kept" ([[Lore]]).
+  hidden vault's grade ([[Gear]], "A find") and the next chapter of "What the Walls Kept" ([[Lore]]), and always one of
+  the hidden vaults' unique pieces of furniture not yet found while any is left ([[Decorating]], "Where a unique piece
+  is found").
 - **What smashes** (`models::smashed`; [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]):
   its light props, benches, chairs, tables, cabinets, shelves, racks and crates no more than 2 m across and 1.6 m high,
   but in an Elite Dungeon's seals' rooms and its end room and but a piece candles burn on, are breakables after the

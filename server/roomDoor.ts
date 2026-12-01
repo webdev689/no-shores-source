@@ -285,19 +285,23 @@ export interface RoomDoor {
   dwellingSettle(player: number, settling: Settling): number;
 }
 
-/** What a player holds to furnish with: their Aurem, and their furniture by its catalogue id. */
+/** What a player holds to furnish with: their Aurem, their furniture by its catalogue id, and the unique pieces they
+ *  have found. */
 export interface Purse {
   readonly aurem: number;
   readonly furniture: Readonly<Record<string, number>>;
+  readonly uniques: readonly string[];
 }
 
 /** A dwelling's change on its player: Aurem paid and given back, owned pieces taken and given back, and whether it
- *  undoes a change not kept, so what that took comes back though more came in meanwhile. */
+ *  undoes a change not kept, so what that took comes back though more came in meanwhile; and the unique pieces it
+ *  places, which the player must have found. */
 export interface Settling {
   readonly pay: number;
   readonly back: number;
   readonly takes: Readonly<Record<string, number>>;
   readonly gives: Readonly<Record<string, number>>;
+  readonly uses?: readonly string[];
   readonly undo?: boolean;
 }
 

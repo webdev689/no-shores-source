@@ -86,89 +86,7 @@ impl Vestige {
     }
 }
 
-/// Every material a player holds: Aurem, each stock's fragments and Essence, Fruit of Dagon, and each island's
-/// resource in the catalogue's order.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
-pub struct Materials {
-    pub aurem: u32,
-    pub weapon_fragments: u16,
-    pub armor_fragments: u16,
-    pub weapon_essence: u16,
-    pub armor_essence: u16,
-    pub fruit: u16,
-    pub resources: Vec<u16>,
-    /// The ship's own materials (`ship::materials`).
-    #[serde(default)]
-    pub ship: crate::ship::materials::ShipStock,
-    /// Shapes, which only Shape takes (`shape.rs`).
-    #[serde(default)]
-    pub shapes: u16,
-    /// Keys this room does not know, from a later room's save, written back as read, so a room rolled back to
-    /// this one or later keeps them.
-    #[serde(flatten)]
-    pub unknown: crate::character::UnknownKeys,
-}
-
-impl Materials {
-    #[must_use]
-    pub fn fragments(&self, stock: Stock) -> u16 {
-        match stock {
-            Stock::Weapon => self.weapon_fragments,
-            Stock::Armor => self.armor_fragments,
-            Stock::Ship => 0,
-        }
-    }
-
-    #[must_use]
-    pub fn essence(&self, stock: Stock) -> u16 {
-        match stock {
-            Stock::Weapon => self.weapon_essence,
-            Stock::Armor => self.armor_essence,
-            Stock::Ship => 0,
-        }
-    }
-
-    #[must_use]
-    pub fn resource(&self, index: usize) -> u16 {
-        self.resources.get(index).copied().unwrap_or(0)
-    }
-
-    /// Adds Aurem, up to its most.
-    pub fn add_aurem(&mut self, aurem: u32) {
-        self.aurem = self.aurem.saturating_add(aurem).min(AUREM_MOST);
-    }
-
-    /// Adds fragments, Essence or a resource to a stock, up to its most; how much was taken.
-    pub fn add(&mut self, what: Stuff, count: u16) -> u16 {
-        let held = match what {
-            Stuff::Fragments(Stock::Weapon) => &mut self.weapon_fragments,
-            Stuff::Fragments(Stock::Armor) => &mut self.armor_fragments,
-            Stuff::Essence(Stock::Weapon) => &mut self.weapon_essence,
-            Stuff::Essence(Stock::Armor) => &mut self.armor_essence,
-            // A ship's materials are its own stock's.
-            Stuff::Fragments(Stock::Ship) | Stuff::Essence(Stock::Ship) => return 0,
-            Stuff::Fruit => &mut self.fruit,
-            Stuff::Resource(index) => {
-                if self.resources.len() <= index {
-                    self.resources.resize(index + 1, 0);
-                }
-                &mut self.resources[index]
-            }
-        };
-        let taken = count.min(STOCK_MOST.saturating_sub(*held));
-        *held += taken;
-        taken
-    }
-}
-
-/// A stock of material other than Aurem.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Stuff {
-    Fragments(Stock),
-    Essence(Stock),
-    Fruit,
-    Resource(usize),
-}
+pub use crate::materials::{Materials, Stuff};
 
 /// The keys of a kept object that this room's rules do not read.
 pub type UnknownKeys = serde_json::Map<String, serde_json::Value>;
@@ -286,6 +204,9 @@ pub struct Character {
     /// The furniture they own to decorate with, by its catalogue id, each with how many (`furniture.rs`).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub furniture: std::collections::BTreeMap<String, u16>,
+    /// The unique pieces of furniture they have found, by id (`content/decor/unique.json`), never a count.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub uniques: std::collections::BTreeSet<String>,
     /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
@@ -404,6 +325,7 @@ impl Character {
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
             furniture: std::collections::BTreeMap::new(),
+            uniques: std::collections::BTreeSet::new(),
             laid: None,
             boxes_taken: 0,
             testing: false,

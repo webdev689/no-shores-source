@@ -29,6 +29,7 @@ export const KEEPER_KINDS = [
   'lamplighters',
   'veiled',
   'mail',
+  'cabinetmaker',
   'shape',
 ] as const;
 export type KeeperKind = (typeof KEEPER_KINDS)[number];
@@ -182,6 +183,22 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
       { style: 'crop', colour: 'grey' },
       ['shirt_long_round', 'vest', 'breeches', 'shoes'],
       { shirt_long_round: 'White', vest: 'Blue', breeches: 'Grey', shoes: 'DarkBrown' },
+    ),
+  },
+  // Hollis Thorne, in a workman's shirt, a leather apron over it.
+  cabinetmaker: {
+    title: 'The Cabinetmaker',
+    role: 'Furniture',
+    words: 'Furniture for your home and your cabin.',
+    speaker: 'cabinetmaker',
+    dress: dressed(
+      'male',
+      'human',
+      0.6,
+      { style: 'crop', colour: 'brown' },
+      ['shirt_long_round', 'breeches', 'shoes'],
+      { shirt_long_round: 'White', breeches: 'LightBrown', shoes: 'DarkBrown' },
+      { cuirass: 'leather' },
     ),
   },
   shape: {

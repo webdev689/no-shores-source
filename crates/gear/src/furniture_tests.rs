@@ -1,6 +1,7 @@
-use super::{FURNITURE_MOST, Unsettled, catalogue, furniture_find};
+use super::{FURNITURE_MOST, UniqueSource, Unsettled, catalogue, furniture_price, uniques};
+use crate::asks::{Ask, Done, Here, Refusal};
 use crate::character::{AUREM_MOST, Character};
-use crate::dice::Dice;
+use crate::dice::{Dice, Purpose};
 use std::collections::BTreeMap;
 
 fn dice(tick: u64) -> Dice {
@@ -9,21 +10,6 @@ fn dice(tick: u64) -> Dice {
 
 fn counts(pairs: &[(&str, u16)]) -> BTreeMap<String, u16> {
     pairs.iter().map(|(piece, count)| ((*piece).to_owned(), *count)).collect()
-}
-
-#[test]
-fn a_find_of_furniture_is_a_piece_of_the_catalogue_as_fine_as_its_rank_or_plainer_and_every_one_may_come() {
-    let rank_of = |id: &str| catalogue().iter().find(|piece| piece.id == id).map(|piece| piece.rank);
-    let mut seen = std::collections::BTreeSet::new();
-    for tick in 0..4_000 {
-        for rank in 0..=2 {
-            let found = furniture_find(rank, &dice(tick)).expect("every rank finds something");
-            assert!(rank_of(found).is_some_and(|its| its <= rank), "{found} at rank {rank}");
-            seen.insert(found);
-        }
-    }
-    assert_eq!(seen.len(), catalogue().len(), "every piece is found at some roll");
-    assert!(catalogue().iter().any(|piece| piece.rank == 2), "the catalogue reads");
 }
 
 #[test]
@@ -76,18 +62,91 @@ fn a_settling_undone_gives_back_what_it_took_whatever_came_in_meanwhile_held_up_
 }
 
 #[test]
-fn a_hidden_vaults_find_of_furniture_is_kept_on_the_character_as_owned() {
-    let mut character = Character::starting();
-    let found = character.find_furniture(1, &dice(3)).expect("a find");
-    assert_eq!(character.owned(found), 1);
-    character.furniture.insert(found.to_owned(), FURNITURE_MOST);
-    assert_eq!(character.find_furniture(1, &dice(3)), None, "none kept past the most");
-}
-
-#[test]
 fn the_pages_dwelling_law_holds_the_most_aurem_the_gear_lets_a_character_hold() {
     // A home's sale is refused on the page and by its keeper when it would pass this (`dwellings.ts` `AUREM_MOST`).
     let page = include_str!("../../../client/src/game/decor/dwellings.ts");
     let written = format!("export const AUREM_MOST = {}_{:03};", AUREM_MOST / 1_000, AUREM_MOST % 1_000);
     assert!(page.contains(&written), "dwellings.ts holds {written}");
+}
+
+#[test]
+fn the_cabinetmaker_sells_one_ordinary_piece_at_a_time_at_its_price_never_past_the_most_nor_short() {
+    let here = Here { social: true, ..Here::default() };
+    let bed = catalogue().iter().position(|piece| piece.id == "bed").expect("a bed");
+    // Its reach, half its footprint's diagonal, at the catalogue's Aurem a metre (`decorPrice` on the page).
+    assert_eq!(furniture_price(&catalogue()[bed]), 68);
+    assert!(catalogue().iter().all(|piece| (25..=500).contains(&furniture_price(piece))));
+    let ask = Ask::BuyFurniture { piece: u16::try_from(bed).expect("few") };
+    let mut character = Character::starting();
+    character.materials.aurem = 100;
+    assert_eq!(character.ask(ask, Here::default(), &dice(0)), Err(Refusal::NotHere), "only at the counter");
+    assert_eq!(character.ask(ask, here, &dice(0)), Ok(Done::Done));
+    assert_eq!((character.owned("bed"), character.materials.aurem), (1, 32));
+    assert_eq!(character.ask(ask, here, &dice(0)), Err(Refusal::Short));
+    character.materials.aurem = 10_000;
+    character.furniture.insert("bed".to_owned(), FURNITURE_MOST);
+    assert_eq!(character.ask(ask, here, &dice(0)), Err(Refusal::FurnitureFull));
+    assert_eq!(character.ask(Ask::BuyFurniture { piece: u16::MAX }, here, &dice(0)), Err(Refusal::NoSuchItem));
+    assert_eq!(character.materials.aurem, 10_000, "a refusal takes nothing");
+}
+
+#[test]
+fn a_unique_piece_is_found_once_kept_by_id_and_placed_freely_only_once_found() {
+    assert_eq!(uniques().len(), 24, "content/decor/unique.json reads");
+    assert!(uniques().iter().all(|unique| catalogue().iter().all(|piece| piece.id != unique.id)), "never ordinary");
+    let mut character = Character::starting();
+    assert!(!character.to_json().contains("uniques"), "written only once one is found");
+    assert!(character.find_unique("lightning-rod-lamp"), "new");
+    assert!(!character.find_unique("lightning-rod-lamp"), "found already");
+    assert!(!character.find_unique("bed"), "an ordinary piece is never found so");
+    let read = Character::from_json(&character.to_json()).expect("read back");
+    assert_eq!(read.uniques, character.uniques);
+    assert!(character.purse_json().contains(r#""uniques":["lightning-rod-lamp"]"#), "the placer is told");
+    let before = character.clone();
+    assert_eq!(character.settle_words(br#"{"uses":["lightning-rod-lamp","lightning-rod-lamp"]}"#), 0, "placed freely");
+    assert_eq!(character, before, "costing nothing and taking nothing");
+    let unfound = br#"{"pay":0,"takes":{"bed":1},"uses":["squall-banner"]}"#;
+    assert_eq!(character.settle_words(unfound), Unsettled::NotFound as u8);
+}
+
+/// Dice whose roll for a source falls in `range`.
+pub(crate) fn rolling(source: UniqueSource, range: std::ops::Range<f64>) -> Dice {
+    (0..100_000)
+        .map(|seed| Dice { seed, tick: 0, player: 1 })
+        .find(|dice| range.contains(&dice.roll(Purpose::Furniture, source.nth())))
+        .expect("a seed rolls in range")
+}
+
+#[test]
+fn a_source_gives_its_own_pieces_not_yet_found_in_the_lists_order_by_chance_and_none_once_all_are_found() {
+    let mut character = Character::starting();
+    let source = UniqueSource::Breach;
+    assert_eq!(character.earn_unique(source, 0.5, &rolling(source, 0.5..1.0)), None, "a roll over its chance");
+    let mut found = Vec::new();
+    while let Some(piece) = character.earn_unique(source, 0.5, &rolling(source, 0.0..0.5)) {
+        found.push(piece);
+    }
+    let breach: Vec<&str> =
+        uniques().iter().filter(|unique| unique.source == "breach").map(|unique| unique.id.as_str()).collect();
+    assert_eq!(found, breach, "each of its own once, in the list's order");
+    assert_eq!(breach.len(), 3);
+    assert_eq!(character.uniques.len(), 3, "none of another source's");
+    let always = UniqueSource::HiddenVault;
+    assert!(character.earn_unique(always, 1.0, &rolling(always, 0.99..1.0)).is_some(), "a chance of one always gives");
+}
+
+#[test]
+fn every_source_the_list_names_is_one_the_rules_give_from() {
+    let keys = ["stormcallers", "lamplighters", "veiled"].map(UniqueSource::Faction).into_iter().chain([
+        UniqueSource::Elite,
+        UniqueSource::Abyss,
+        UniqueSource::Public,
+        UniqueSource::Breach,
+        UniqueSource::World,
+        UniqueSource::HiddenVault,
+    ]);
+    let keys: std::collections::BTreeSet<&str> = keys.map(UniqueSource::key).collect();
+    assert!(uniques().iter().all(|unique| keys.contains(unique.source.as_str())), "every piece has a giver");
+    let factions = crate::factions::factions().factions.iter().map(|faction| faction.key.as_str());
+    assert!(factions.into_iter().all(|key| uniques().iter().any(|unique| unique.source == key)), "every faction gives");
 }

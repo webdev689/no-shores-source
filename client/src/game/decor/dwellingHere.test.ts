@@ -21,8 +21,7 @@ const { propsHere } = await import('../guild/decorPlacing.ts');
 const { DECORATE_IDS, decoratePage } = await import('./decoratePage.ts');
 const { HOLDING_STRIP } = await import('../guild/decorPlacing.ts');
 const { hotbar } = await import('./decorHotbar.ts');
-const { decorPrice } = await import('./decorLaw.ts');
-const { cataloguePiece, CATALOGUE } = await import('./catalogue.ts');
+const { CATALOGUE } = await import('./catalogue.ts');
 const { wallsOf } = await import('./dwellingKeep.ts');
 const { HOME } = await import('./dwellings.ts');
 
@@ -39,8 +38,8 @@ const VIEW = {
   mine: true,
   entry: 'private' as const,
   price: 12_000,
-  pieces: [{ id: 'keptkept', piece: 'crate', x: 6, y: 4, z: 0, turn: 0, size: 1, paid: 25 }],
-  purse: { aurem: 5_000, furniture: { bed: 1 } },
+  pieces: [{ id: 'keptkept', piece: 'crate', x: 6, y: 4, z: 0, turn: 0, size: 1 }],
+  purse: { aurem: 5_000, furniture: { bed: 1, chair: 3, crate: 1, table: 2 }, uniques: ['lightning-rod-lamp'] },
 };
 
 /** A home of Ada's the player stands in, what it says to its host, the walk's last course and what it tells. */
@@ -118,22 +117,27 @@ test("the placer's keys turn, lift, size, nudge and grid a held piece's ghost, a
   assert.equal(sent.decor[0]?.put?.size, 1.1);
 });
 
-test('a piece the player owns is placed as theirs while they have one, and bought once they have none', () => {
+test('a held piece is placed while one is left and refused once none is; a unique one found, as often as liked', () => {
   const { here } = standing();
   here.hold('bed');
   here.props(undefined, [2.5, 2], Math.PI);
   here.place();
   here.props(undefined, [5.5, 2], Math.PI);
+  assert.equal(here.use(5.5, 2)?.words, 'You hold none of it.');
   here.place();
   letGo();
-  const beds = here.draft.pieces.filter((placed) => placed.piece === 'bed');
-  assert.deepEqual(
-    beds.map((bed) => [bed.owned === true, bed.paid]),
-    [
-      [true, 0],
-      [false, decorPrice(cataloguePiece('bed'))],
-    ],
-  );
+  assert.equal(here.draft.pieces.filter((placed) => placed.piece === 'bed').length, 1, 'the one bed held');
+  here.hold('lightning-rod-lamp');
+  for (const x of [2.5, 4.5, 6.5]) {
+    here.props(undefined, [x, 2], Math.PI);
+    here.place();
+  }
+  letGo();
+  assert.equal(here.draft.pieces.filter((placed) => placed.piece === 'lightning-rod-lamp').length, 3);
+  here.hold('squall-banner');
+  here.props(undefined, [2.5, 4], Math.PI);
+  assert.equal(here.use(2.5, 4)?.words, 'You hold none of it.', 'a unique piece not found');
+  letGo();
 });
 
 test('E at the door leaves, facing a piece moves it, and anywhere else opens Decorate; a visitor only leaves', () => {
@@ -159,7 +163,7 @@ test('E at the door leaves, facing a piece moves it, and anywhere else opens Dec
   assert.equal(visit.here.use(4, 0.6)?.words, 'Leave');
 });
 
-test("the Decorate page: the catalogue's every piece by its price or as owned, chosen held, Confirm sending the draft", async () => {
+test('the Decorate page: only the pieces held and found, chosen held, Confirm sending the draft', async () => {
   const { here, said } = standing();
   // The game finds the dwelling by the player on foot it draws there.
   const foot = { outpost: null };
@@ -168,9 +172,12 @@ test("the Decorate page: the catalogue's every piece by its price or as owned, c
   const page = drawn((context) => decoratePage(context));
   page.frame();
   const shown = page.shows();
-  for (const piece of CATALOGUE)
-    assert.ok(shown.includes(piece.id === 'bed' ? 'Bed · yours ×1' : piece.name), `${piece.name} is offered`);
-  assert.ok(shown.includes(`Chair · ${decorPrice(cataloguePiece('chair'))} Aurem`));
+  for (const words of ['Bed ×1', 'Chair ×3', 'Table ×2', 'Lightning Rod Lamp · unique'])
+    assert.ok(shown.includes(words), `${words} is offered`);
+  const held = new Set(['bed', 'chair', 'crate', 'table']);
+  for (const piece of CATALOGUE.filter((each) => !held.has(each.id)))
+    assert.ok(!shown.includes(`${piece.name} ×`), `${piece.name} is not held`);
+  assert.ok(!shown.includes('Squall Banner'), 'nor a unique piece not found');
   assert.ok(shown.includes('No changes yet.'));
   page.click(DECORATE_IDS.piece('table'));
   assert.equal(placingNow()?.piece, 'table', 'chosen, it is held before the player');
@@ -182,7 +189,7 @@ test("the Decorate page: the catalogue's every piece by its price or as owned, c
   letGo();
   here.draft.drop('keptkept');
   page.frame();
-  assert.ok(page.shows().includes('0 Aurem to confirm, 12 Aurem back'), page.shows());
+  assert.ok(page.shows().includes('Confirm to keep your changes.'), page.shows());
   page.click(DECORATE_IDS.confirm);
   assert.deepEqual(JSON.parse(said.at(-1) ?? '{}'), { decor: [{ drop: 'keptkept' }] });
   page.click(DECORATE_IDS.entry('guild'));
@@ -220,7 +227,7 @@ test("the host's word of the home as it stands keeps the player's unconfirmed dr
   here.place();
   letGo();
   here.heard(JSON.stringify({ done: 'decor' }));
-  here.heard(JSON.stringify({ dwelling: { ...VIEW, pieces: [{ ...chair, paid: 40 }] } }));
+  here.heard(JSON.stringify({ dwelling: { ...VIEW, pieces: [chair] } }));
   assert.deepEqual(
     here.draft.changes().map((change) => ('put' in change ? change.put.piece : change.drop)),
     ['table'],

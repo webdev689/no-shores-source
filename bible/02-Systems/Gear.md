@@ -327,6 +327,9 @@ number is one of [[Gear as Claude Shapes It]].
   (`Character::kitted`). A character kept before keeps its gear.
 - **Each player's gear** is held by the room they are in ([[Server]]), a new character's as they join, and sent to
   them alone whenever it changes, every column of every item spelled out so the browser draws it without the rules.
+- **Furniture** ([[Decorating]]). A character also keeps the ordinary pieces of furniture they hold, by catalogue id
+  with how many (99 of a piece at most), and the unique pieces they have found, by id, never a count; the gear message
+  carries both, each catalogue piece's count in its order and the places of the unique pieces found.
 - **Hands.** A player holds only what a loadout they wear puts in their hands, the fists with no Melee worn, or a
   torch beside a loadout that leaves the left hand free; the browser draws the hands from the loadout drawn, in a
   metal its rarity likes.

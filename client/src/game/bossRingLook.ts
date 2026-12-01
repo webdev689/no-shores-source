@@ -4,11 +4,11 @@
 // line, strands of light climbing it, and a halo round each orb. The pylons are props of a module made here; the
 // curtain and the halos are see-through marks. Both rise out of the ground with the ring and sink with it.
 import type { EventProp } from '../city/eventProps.ts';
-import { DRAWN_MATERIALS, type Material, STRIDE } from './eventPropsPack.ts';
+import { Built, packBuilt, type Point, unit } from './builtModule.ts';
+import type { Coded } from './codedModules.ts';
 
 /** A ring as the room sends it: its middle's x and y and its radius, metres. */
 export type Ring = readonly [number, number, number];
-type Point = readonly [number, number, number];
 
 /** The module a ring's pylons are drawn as, made here rather than baked. */
 export const PYLON_MODULE = 'ring-pylon';
@@ -44,117 +44,6 @@ const HALO_M = 0.8;
 const COLUMN_M = 2;
 const ROWS = 5;
 
-const materialOf = (material: Material): number => DRAWN_MATERIALS.indexOf(material);
-
-/** A module being built: its corners (position, normal, glow, material) and triangles, each face wound so (b - a) x
- *  (c - a) points out of its solid. */
-class Built {
-  readonly corners: number[] = [];
-  readonly triangles: number[] = [];
-
-  /** A flat face of three or four corners, wound out from `inside`, a point within its solid. */
-  face(material: Material, points: readonly Point[], inside: Point, glow = 0): void {
-    const [one, two, three] = points;
-    if (!one || !two || !three) return;
-    let normal = crossOf(
-      [two[0] - one[0], two[1] - one[1], two[2] - one[2]],
-      [three[0] - one[0], three[1] - one[1], three[2] - one[2]],
-    );
-    const middle = [0, 1, 2].map((axis) => points.reduce((sum, point) => sum + point[axis] / points.length, 0));
-    const outward = [0, 1, 2].reduce((sum, axis) => sum + (middle[axis] - inside[axis]) * normal[axis], 0) >= 0;
-    const order = outward ? points : [...points].reverse();
-    if (!outward) normal = normal.map((each) => -each);
-    const length = Math.hypot(normal[0], normal[1], normal[2]) || 1;
-    const first = this.corners.length / 8;
-    for (const point of order)
-      this.corners.push(...point, ...normal.map((each) => each / length), glow, materialOf(material));
-    this.triangles.push(first, first + 1, first + 2);
-    if (order.length === 4) this.triangles.push(first, first + 2, first + 3);
-  }
-
-  /** A frustum round the upright through the foot: `sides` faces from radius `from` at `low` to `to` at `high`,
-   *  turned half a side, capped at its top and foot where asked. */
-  frustum(
-    material: Material,
-    sides: number,
-    [from, to]: readonly number[],
-    [low, high]: readonly number[],
-    caps = false,
-  ) {
-    const corner = (side: number, radius: number, up: number): Point => {
-      const turn = ((side + 0.5) / sides) * 2 * Math.PI;
-      return [radius * Math.cos(turn), radius * Math.sin(turn), up];
-    };
-    const inside: Point = [0, 0, (low + high) / 2];
-    for (let side = 0; side < sides; side++)
-      this.face(
-        material,
-        [corner(side, from, low), corner(side + 1, from, low), corner(side + 1, to, high), corner(side, to, high)],
-        inside,
-      );
-    if (!caps) return;
-    for (let side = 0; side < sides; side++) {
-      this.face(material, [[0, 0, high], corner(side, to, high), corner(side + 1, to, high)], [0, 0, high - 0.01]);
-      this.face(material, [[0, 0, low], corner(side, from, low), corner(side + 1, from, low)], [0, 0, low + 0.01]);
-    }
-  }
-
-  /** A tapered four-sided run from `from` to `to`, `thick` and then `thin` half-widths across, closed at its end. */
-  run(material: Material, from: Point, to: Point, thick: number, thin: number): void {
-    const along = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
-    const side = Math.abs(along[2]) / Math.hypot(...along) > 0.9 ? [1, 0, 0] : [0, 0, 1];
-    const across = unit(crossOf(along, side));
-    const over = unit(crossOf(along, across));
-    const square = (middle: Point, half: number): Point[] =>
-      [
-        [1, 1],
-        [-1, 1],
-        [-1, -1],
-        [1, -1],
-      ].map(
-        ([sideways = 0, upward = 0]) =>
-          [0, 1, 2].map((k) => middle[k] + (across[k] * sideways + over[k] * upward) * half) as unknown as Point,
-      );
-    const [foot, end] = [square(from, thick), square(to, thin)];
-    const middle = [0, 1, 2].map((k) => (from[k] + to[k]) / 2) as unknown as Point;
-    for (let k = 0; k < 4; k++) this.face(material, [foot[k]!, foot[(k + 1) % 4]!, end[(k + 1) % 4]!, end[k]!], middle);
-    this.face(material, end, from);
-  }
-
-  /** A ball of `radius` round `centre`, eight faces round and six from pole to pole, glowing whole. */
-  ball(material: Material, centre: Point, radius: number): void {
-    const point = (round: number, high: number): Point => {
-      const [turn, tilt] = [(round / 8) * 2 * Math.PI, (high / 6) * Math.PI];
-      const across = Math.sin(tilt) * radius;
-      return [
-        centre[0] + across * Math.cos(turn),
-        centre[1] + across * Math.sin(turn),
-        centre[2] + Math.cos(tilt) * radius,
-      ];
-    };
-    for (let high = 0; high < 6; high++)
-      for (let round = 0; round < 8; round++) {
-        const corners = [
-          point(round, high),
-          point(round + 1, high),
-          point(round + 1, high + 1),
-          point(round, high + 1),
-        ];
-        this.face(material, high === 0 ? [corners[0]!, corners[2]!, corners[3]!] : corners, centre, 1);
-      }
-  }
-}
-
-const crossOf = (a: readonly number[], b: readonly number[]): number[] => [
-  (a[1] ?? 0) * (b[2] ?? 0) - (a[2] ?? 0) * (b[1] ?? 0),
-  (a[2] ?? 0) * (b[0] ?? 0) - (a[0] ?? 0) * (b[2] ?? 0),
-  (a[0] ?? 0) * (b[1] ?? 0) - (a[1] ?? 0) * (b[0] ?? 0),
-];
-const unit = (a: readonly number[]): number[] => {
-  const length = Math.hypot(...a) || 1;
-  return a.map((each) => each / length);
-};
-
 /** The pylon's corners and triangles, in the frame of its foot: x and y across, z up. */
 export function pylonShape(): Built {
   const built = new Built();
@@ -188,32 +77,9 @@ export function pylonShape(): Built {
 }
 
 /** The pylon packed as the props' drawer takes a module (eventPropsPack.ts), and its size across, along and up. */
-export function pylonModule(): {
-  readonly vertices: ArrayBuffer;
-  readonly indices: Uint32Array;
-  readonly crystalFrom: number;
-  readonly size: Point;
-} {
-  const { corners, triangles } = pylonShape();
-  const count = corners.length / 8;
-  const vertices = new ArrayBuffer(count * STRIDE);
-  const view = new DataView(vertices);
-  for (let corner = 0; corner < count; corner++) {
-    const [start, from] = [corner * STRIDE, corner * 8];
-    for (let axis = 0; axis < 3; axis++) {
-      view.setFloat32(start + axis * 4, corners[from + axis] ?? 0, true);
-      view.setInt8(start + 12 + axis, Math.round((corners[from + 3 + axis] ?? 0) * 127));
-    }
-    view.setInt8(start + 15, Math.round((corners[from + 6] ?? 0) * 127));
-    view.setUint8(start + 16, corners[from + 7] ?? 0);
-  }
+export function pylonModule(): Coded {
   const width = PYLON.plinth[0] * 2;
-  return {
-    vertices,
-    indices: Uint32Array.from(triangles),
-    crystalFrom: triangles.length,
-    size: [width, width, PYLON.horns.tip[1]],
-  };
+  return packBuilt(pylonShape(), [width, width, PYLON.horns.tip[1]]);
 }
 
 /** How many pylons stand round a ring of `radius`, and how many columns its curtain is drawn in. */

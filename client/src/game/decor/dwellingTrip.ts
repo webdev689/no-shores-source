@@ -1,11 +1,9 @@
 // The way into a home's or a cabin's room: the page's walk stood on its walled floor at its way in, and its room
 // joined, online the server's (`home-<key>`, `cabin-<owner>`, whose host speaks over its socket), alone a room in the
 // rooms' worker with the same law judging in the page, its pieces and its purse kept for the page's session.
-import type { PropTable } from '../../models/tables.ts';
 import type { CourseBlock } from '../../../../server/roomDoor.ts';
 import { RoomConnection } from '../../network/roomConnection.ts';
 import { RoomThread } from '../../network/roomThread.ts';
-import { worldText } from '../../terrain/landTexts.ts';
 import { Foot, type FootContext } from '../foot.ts';
 import { stand } from '../footPlace.ts';
 import { rulesOf } from '../footRoom.ts';
@@ -23,7 +21,7 @@ import {
   wallsOf,
 } from './dwellingKeep.ts';
 import { AUREM_MOST, FURNITURE_MOST, dwellingIn } from './dwellings.ts';
-import { codeCabin, codeDwellings } from './dwellingLooks.ts';
+import { codeCabin, codeForged, once } from './dwellingLooks.ts';
 import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 import { contentBytes } from '../../contentCache.ts';
 import { readShipMesh } from '../../ships/shipMesh.ts';
@@ -61,22 +59,12 @@ export function dwellingNode(into: DwellingInto): NodeInfo {
   };
 }
 
-/** Reads something once for the page's life; a read that fails is let go, so the next way in reads it again. */
-function once(read: (base: string) => Promise<void>): (base: string) => Promise<void> {
-  let reading: Promise<void> | null = null;
-  return (base) =>
-    (reading ??= read(base).catch((error: unknown) => {
-      reading = null;
-      throw error;
-    }));
-}
-const tabled = once(async (base) => codeDwellings(JSON.parse(await worldText(base, 'forged/props.json')) as PropTable));
 const meshed = once(async () => codeCabin(readShipMesh((await contentBytes(ships.base + ships.cabin.mesh)).bytes)));
 
 /** Makes the modules a dwelling of `kind` is drawn by (`dwellingLooks.ts`), the pages' texts under `base`: the forged
  *  models' table, and for the cabin its published mesh (tools/ships/export_cabin.py). */
 export const coded = (base: string, kind: 'home' | 'cabin') =>
-  Promise.all([tabled(base), kind === 'cabin' ? meshed(base) : undefined]);
+  Promise.all([codeForged(base), kind === 'cabin' ? meshed(base) : undefined]);
 
 /** Takes the player into a dwelling's room at its way in and joins it; `tell` says its host's words, `leave` goes
  *  back out by its door. */
@@ -153,15 +141,17 @@ export async function enterDwelling(
 
 /** The account a player alone plays as, and what they hold to pay with: kept for the page's session. */
 const ALONE = 'alone';
-export const alonePurse: { aurem: number; furniture: Record<string, number> } = {
+export const alonePurse: { aurem: number; furniture: Record<string, number>; uniques: string[] } = {
   aurem: 20_000,
   furniture: { bed: 1, chair: 2 },
+  uniques: [],
 };
 const aloneKept = new Map<string, Kept>();
 
 /** Settles on the purse played alone as the room would (`gear::furniture`): 0 when done, else why not. */
 function settleAlone(settling: Settling): number {
-  const { pay, back, takes, gives } = settling;
+  const { pay, back, takes, gives, uses = [] } = settling;
+  if (!uses.every((piece) => alonePurse.uniques.includes(piece))) return 6;
   if (alonePurse.aurem < pay) return 1;
   if (alonePurse.aurem - pay + back > AUREM_MOST) return 2;
   const after = (piece: string) => (alonePurse.furniture[piece] ?? 0) - (takes[piece] ?? 0) + (gives[piece] ?? 0);
@@ -185,7 +175,11 @@ export function aloneHost(into: DwellingInto, told: (words: string) => void): (w
   };
   const tell = () => {
     const kept = aloneKept.get(into.room) ?? fresh;
-    const purse: Purse = { aurem: alonePurse.aurem, furniture: { ...alonePurse.furniture } };
+    const purse: Purse = {
+      aurem: alonePurse.aurem,
+      furniture: { ...alonePurse.furniture },
+      uniques: [...alonePurse.uniques],
+    };
     told(JSON.stringify({ dwelling: viewOf(into.kind, into.key, kept, ALONE, purse) }));
   };
   return (words) => {

@@ -79,7 +79,9 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   leaves a package, one in ten holds the faction's emblem and one in forty its dye, each until it is kept
   ([[The Emblems Are Gone Through One by One]]): collected at the counter, it gives a Vestige at the
   player's level for a slot of the dice's (Rare, or Legendary one time in two from level 18) and 2,500 Aurem, and is
-  refused while ten Vestiges are carried.
+  refused while ten Vestiges are carried. One in four also holds one of the faction's three unique pieces of
+  furniture not yet found, in their list's order, and none once all three are ([[Decorating]], "Where a unique piece
+  is found").
 - **The faction's wares.** Each faction sells seven named Legendary pieces (`content/gear/items.json`, with its
   faction's key; `wares` lists them in that file's order, the cape first): its cape, level 1, for 500 Aurem, only to a
   player pledged to it, one kept at a time; a full armour set from rank 2 for 6,000 Aurem a piece; and a Melee and a

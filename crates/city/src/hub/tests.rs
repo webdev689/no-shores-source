@@ -526,3 +526,20 @@ fn the_platform_round_the_plaza_is_floored_as_the_plaza_is_never_left_to_the_lan
         &bare[..bare.len().min(4)]
     );
 }
+
+#[test]
+fn the_cabinetmaker_keeps_a_counter_beside_the_tailors_the_catalogues_pieces_stood_behind_them() {
+    let (_, plan) = planned();
+    let of = |kind| plan.social.stations.iter().filter(move |station| station.kind == kind);
+    let cabinet: Vec<_> = of(StationKind::Cabinetmaker).collect();
+    assert_eq!(cabinet.len(), 1, "one Cabinetmaker, in Overlook's hub");
+    let [station] = cabinet[..] else { unreachable!() };
+    let tailor = of(StationKind::Tailor).next().expect("the Tailor");
+    let apart = |one: [f64; 2], two: [f64; 2]| libm::hypot(one[0] - two[0], one[1] - two[1]);
+    assert!(apart(station.counter, tailor.counter) < 70.0, "in the West Court with the Tailor");
+    assert!((2.0..3.0).contains(&apart(station.keeper, station.counter)), "behind the counter, served before it");
+    for name in ["planter", "bench", "potted-tree"] {
+        let near = stood_named(plan, name).iter().any(|solid| apart([solid.at[0], solid.at[1]], station.keeper) < 5.0);
+        assert!(near, "a {name} of the catalogue behind the keeper");
+    }
+}

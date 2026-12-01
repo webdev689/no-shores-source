@@ -51,7 +51,8 @@ impl Room {
         0
     }
 
-    /// Pays a chest to its player: what it holds goes to their gear; its Vestige, poured out of it when they opened
+    /// Pays a chest to its player: what it holds goes to their gear, now and then with a public event's unique piece of
+    /// furniture not yet found; its Vestige, poured out of it when they opened
     /// it, else to their ten, else to their vault, else onto the ground where the chest stood when both are full; a
     /// leaver's into their vault however full. A Normal roll holds no Vestige but its item: poured out with it when
     /// opened, else kept as a found item is, in its slot's nine, else the vault, else the mail.
@@ -69,6 +70,8 @@ impl Room {
             (open(&mut found.character), Vec::new())
         };
         let Some(paid) = paid else { return };
+        let unique = gear::furniture::UniqueSource::Public;
+        found.character.earn_unique(unique, gear::furniture::EVENT_UNIQUE, &dice);
         found.gear_changed = true;
         if paid_as == Paid::Opened {
             self.pour(player, crate::drops::spoils(paid.vestige, items), at, None);

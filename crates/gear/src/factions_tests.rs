@@ -389,3 +389,21 @@ fn a_package_now_and_then_holds_its_factions_emblem_one_in_ten() {
     assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(0.0..0.1)).is_ok());
     assert!(character.keeps_emblem("veiled") && !character.keeps_emblem("stormcallers"), "its own faction's");
 }
+
+#[test]
+fn a_package_now_and_then_gives_its_factions_unique_furniture_not_yet_found_and_none_once_all_three_are() {
+    use crate::furniture::{PACKAGE_UNIQUE, UniqueSource, tests::rolling};
+    let veiled = UniqueSource::Faction("veiled");
+    let mut character = caped(3);
+    character.allegiance.reputation[2] = 10 * factions().reputation_per_rank;
+    assert!(
+        character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(veiled, PACKAGE_UNIQUE..1.0)).is_ok()
+    );
+    assert!(character.uniques.is_empty(), "three in four hold none");
+    for _ in 0..4 {
+        character.vestiges.clear();
+        assert!(character.ask(Ask::CollectPackage { faction: 3 }, AT_COUNTER, &rolling(veiled, 0.0..0.1)).is_ok());
+    }
+    let found: Vec<&str> = character.uniques.iter().map(String::as_str).collect();
+    assert_eq!(found, ["hooded-brazier", "shadow-mirror", "veiled-screen"], "its own three, then none");
+}

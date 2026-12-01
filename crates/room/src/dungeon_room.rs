@@ -367,7 +367,10 @@ impl Room {
             let (cleared, day) =
                 (gear::objectives::Feat::Cleared { island: self.island, tier: self.difficulty }, self.day());
             for player in players {
-                // Toward the triumphs once a room for each account, however often its cache opens again.
+                self.pay_cache(player, &cache, level);
+                self.pay_clear(player, level);
+                // Toward the triumphs once a room for each account, however often its cache opens again; after the
+                // pay, so the run's roll at a unique piece leaves the cache's and the clear's rolls as they were.
                 let owner = self.players.get(&player).and_then(|found| found.owner.clone());
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
@@ -375,8 +378,6 @@ impl Room {
                     // A dungeon's dyes' chance, once a room for each account, as its triumphs count.
                     self.find_run_dyes(player);
                 }
-                self.pay_cache(player, &cache, level);
-                self.pay_clear(player, level);
                 // Counted as the clear pays, for those the room keeps, once a day each however often the cache opens.
                 let first =
                     owner.is_some_and(|owner| self.run.as_mut().is_some_and(|run| run.count_clear(&owner, day)));
@@ -392,7 +393,8 @@ impl Room {
         self.cache = Some(Cache { open, ..cache });
     }
 
-    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon.
+    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon; and now and then a unique piece
+    /// of furniture, an Abyss one for any dungeon won at Abyss, else an Elite Dungeon's for one won.
     fn count_run(&mut self, player: PlayerId) {
         let Some(run) = self.run.as_ref() else { return };
         let kind = match (&run.pays, self.source) {
@@ -405,8 +407,18 @@ impl Room {
         let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];
         fields.extend(self.island.map(|island| ("island", island)));
         fields.extend(place.as_deref().map(|place| ("place", place)));
+        let unique = match (self.difficulty, kind) {
+            (gear::Difficulty::Abyss, _) => Some((gear::furniture::UniqueSource::Abyss, gear::furniture::ABYSS_UNIQUE)),
+            (_, "elite" | "playlist") => Some((gear::furniture::UniqueSource::Elite, gear::furniture::ELITE_UNIQUE)),
+            _ => None,
+        };
+        // Rolled only where a piece may come, so every other run's rolls stay as they were.
+        let dice = unique.map(|unique| (unique, self.dice(player)));
         if let Some(found) = self.players.get_mut(&player) {
             found.character.count(&gear::triumphs::Moment::new("run", &fields));
+            if let Some(((source, chance), dice)) = dice {
+                found.character.earn_unique(source, chance, &dice);
+            }
             found.gear_changed = true;
         }
     }
@@ -498,3 +510,7 @@ mod dungeon_room_tests;
 #[cfg(test)]
 #[path = "dungeon_storeys_room_tests.rs"]
 mod dungeon_storeys_room_tests;
+
+#[cfg(test)]
+#[path = "unique_sources_tests.rs"]
+pub(crate) mod unique_sources_tests;

@@ -134,6 +134,8 @@ impl Room {
         // A hidden vault's chest holds a chapter of the walls' book too.
         if kind == Find::HiddenChest {
             found.character.find_hidden_lore(lore);
+            // And a unique piece of furniture not yet found, always, while any is left to find.
+            found.character.earn_unique(gear::furniture::UniqueSource::HiddenVault, 1.0, &dice);
         }
         found.gear_changed = true;
         let body = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
