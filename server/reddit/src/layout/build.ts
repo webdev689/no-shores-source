@@ -8,7 +8,7 @@ import { automodConfig } from '../law/automod.ts';
 import type { BoardKey } from '../law/boards.ts';
 import { BOARDS, boardPage, boardWidget, SIDEBAR_BOARDS } from '../law/boards.ts';
 import type { Step } from '../law/guide.ts';
-import { checklistPage, GUIDE_PICTURE, guidePage, guidePost, markdownOf, steps } from '../law/guide.ts';
+import { CHECKLIST_PAGE, checklistPage, GUIDE_PICTURE, guidePage, guidePost, markdownOf, steps } from '../law/guide.ts';
 import type { FlairSpec } from '../law/words.ts';
 import {
   BROWSED_FLAIRS,
@@ -24,6 +24,8 @@ import type { Named, Reddit, Store } from '../port.ts';
 
 /** A build that died keeps its claim this long before another may take over. */
 const CLAIM_MS = 10 * 60_000;
+/** A chain renews its claim every step, seconds apart, so one that went quiet this long has died. */
+const CHAIN_CLAIM_MS = 2 * 60_000;
 const CLAIM = 'layout:claim';
 
 /**
@@ -54,14 +56,27 @@ function readClaim(saved: string | undefined): { chain: string; at: number } | u
   return undefined;
 }
 
-/** Whether a build holds a live claim, so a new one would be turned away. */
-export async function setupRunning(store: Store, now: number): Promise<boolean> {
-  const claim = readClaim(await store.get(CLAIM));
-  return !!claim && now - claim.at < CLAIM_MS;
+/** Whether a claim is still live at `now`: a chain's for two minutes after its last step, a single build's for ten. */
+function live(claim: { chain: string; at: number } | undefined, now: number): boolean {
+  if (!claim) return false;
+  const lasts = claim.chain && !claim.chain.startsWith('once:') ? CHAIN_CLAIM_MS : CLAIM_MS;
+  return now - claim.at < lasts;
 }
 
-/** The wiki page the checklist is written to. */
-export const CHECKLIST_PAGE = 'noshores/setup';
+/** Whether a build holds a live claim, so a new one would be turned away. */
+export async function setupRunning(store: Store, now: number): Promise<boolean> {
+  return live(readClaim(await store.get(CLAIM)), now);
+}
+
+/** Claims the setup for a chain before its first step runs, so a second Build is turned away at once. */
+export async function claimSetup(store: Store, chain: string, now: number): Promise<void> {
+  await store.set(CLAIM, JSON.stringify({ chain, at: now }));
+}
+
+/** Gives the claim up when a chain ends unfinished, so running the setup again is never turned away. */
+export async function releaseSetup(store: Store): Promise<void> {
+  await store.set(CLAIM, '');
+}
 
 export interface Outcome {
   /** What the build did, or the plan would do, one line a kind of part. */
@@ -72,6 +87,8 @@ export interface Outcome {
   readonly ran: boolean;
   /** False when a step's time ran out first; the next step of its chain carries on. */
   readonly finished: boolean;
+  /** What the subreddit holds of each kind of part, however many steps made it, and the notes of this run. */
+  readonly held: readonly string[];
 }
 
 /** How many parts of one kind were made, kept as found, and left out because a moderator deleted them. */
@@ -137,6 +154,15 @@ class Layout {
     return this.building;
   }
 
+  /** Each kind of part counted whole, made now or before, as the result of a chain of steps reports it. */
+  held(): string[] {
+    const counted = [...this.tallies].map(([kind, tally]) => {
+      const leftOut = tally.leftOut ? `, ${tally.leftOut} deleted by hand and left out` : '';
+      return `${kind}: ${tally.made + tally.kept}${leftOut}.`;
+    });
+    return [...counted, ...this.notes];
+  }
+
   lines(): string[] {
     const counted = [...this.tallies].map(([kind, tally]) => {
       const said = [
@@ -162,8 +188,8 @@ export async function runLayout(
   const chain = pace?.chain ?? `once:${now}`;
   if (building) {
     const claim = readClaim(await store.get(CLAIM));
-    if (claim && claim.chain !== chain && now - claim.at < CLAIM_MS) {
-      return { lines: [], steps: [], ran: false, finished: false };
+    if (claim && claim.chain !== chain && live(claim, now)) {
+      return { lines: [], steps: [], ran: false, finished: false, held: [] };
     }
     await store.set(CLAIM, JSON.stringify({ chain, at: now }));
   }
@@ -186,11 +212,11 @@ export async function runLayout(
     await guide(layout, reddit, store, subreddit, postFlairs.get('announcement'));
     const taken = steps(facts);
     if (facts.wiki) await page(layout, reddit, CHECKLIST_PAGE, checklistPage(subreddit, taken), false);
-    return { lines: layout.lines(), steps: taken, ran: true, finished: true };
+    return { lines: layout.lines(), steps: taken, ran: true, finished: true, held: layout.held() };
   } catch (error) {
     if (!(error instanceof Paused)) throw error;
     paused = true;
-    return { lines: layout.lines(), steps: [], ran: true, finished: false };
+    return { lines: layout.lines(), steps: [], ran: true, finished: false, held: layout.held() };
   } finally {
     // A paused chain keeps its claim for its next step; a finished or failed build gives it up.
     if (building) await store.set(CLAIM, paused ? JSON.stringify({ chain, at: pace!.clock() }) : '');
@@ -274,6 +300,7 @@ async function widgets(
     return reddit.addWidget({ type: 'post-flair', name: FLAIR_WIDGET.name, order });
   });
   if (!made) return;
+  layout.due();
   const ours = [play, ...boards, browse].flatMap((id) => id ?? []);
   await reddit.orderWidgets([...ours, ...existing.map((each) => each.id).filter((id) => !ours.includes(id))]);
 }

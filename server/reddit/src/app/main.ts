@@ -9,7 +9,7 @@ import { context, createServer, getServerPort, scheduler, settings } from '@devv
 
 import { developerReplied, markState, postCrewCall, postNews, strikeItem, topModerator } from '../actions.ts';
 import type { Answer } from '../actions.ts';
-import { runLayout, setupRunning } from '../layout/build.ts';
+import { claimSetup, releaseSetup, runLayout, setupRunning } from '../layout/build.ts';
 import type { State } from '../law/words.ts';
 import { STATES } from '../law/words.ts';
 import { setupStep } from '../setup.ts';
@@ -46,10 +46,21 @@ async function setupMenu(): Promise<UiResponse> {
 async function setupBuild(): Promise<UiResponse> {
   const port = new DevvitReddit();
   if (!(await topModerator(port, context.username))) return { showToast: 'Only the top moderator sets it up.' };
-  if (await setupRunning(port, Date.now())) {
-    return { showToast: 'A setup is running already. Its Modmail message comes when it is done.' };
+  const now = Date.now();
+  if (await setupRunning(port, now)) {
+    return {
+      showToast: 'A setup is running already. Its Modmail message comes when it is done; if none comes, run it again.',
+    };
   }
-  await runSetupStep({ chain: String(Date.now()), step: 1 }, new Date());
+  // the time and a random tail, so two presses in one moment are two chains and the second is turned away
+  const chain = `${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  await claimSetup(port, chain, now);
+  try {
+    await runSetupStep({ chain, step: 1 }, new Date());
+  } catch (error) {
+    await releaseSetup(port);
+    throw error;
+  }
   return { showToast: 'Building. It takes a minute or two; a Modmail message brings the checklist when it is done.' };
 }
 
@@ -73,11 +84,16 @@ async function setupStepRoute(body: JsonObject): Promise<JsonObject> {
     );
   } catch (error) {
     console.error('No Shores: a setup step failed', error);
-    await port.notify(
-      'The No Shores setup stopped',
-      `Reddit refused part of the setup of r/${context.subredditName}, so it stopped. Run it again from the ` +
-        'moderator menu: it carries on from where it stopped, and makes nothing twice.',
-    );
+    try {
+      await releaseSetup(port);
+      await port.notify(
+        'The No Shores setup stopped',
+        `Part of the setup of r/${context.subredditName} failed, so it stopped. Run it again from the moderator ` +
+          'menu: it carries on from where it stopped, and makes nothing twice.',
+      );
+    } catch (also) {
+      console.error('No Shores: telling the moderators the setup stopped failed too', also);
+    }
   }
   return {};
 }

@@ -3,12 +3,15 @@
 // checklist, so a long first setup never depends on the screen that started it.
 
 import type { Pace } from './layout/build.ts';
-import { runLayout } from './layout/build.ts';
+import { releaseSetup, runLayout } from './layout/build.ts';
 import { setupReport } from './law/guide.ts';
 import type { Reddit, Store } from './port.ts';
 
-/** How long a step writes before it stops, leaving room under Reddit's 30 seconds for the step's last call. */
-export const STEP_MS = 20_000;
+/**
+ * How long a step writes before it stops: well under Reddit's 30 seconds, so the step's last write, even the welcome
+ * post's picture fetched by Reddit, ends before Reddit cuts the request off.
+ */
+export const STEP_MS = 12_000;
 
 /** A chain still unfinished after this many steps is stopped, and the moderators told. */
 export const MOST_STEPS = 20;
@@ -31,6 +34,7 @@ export async function setupStep(
   next: () => Promise<void>,
 ): Promise<StepOutcome> {
   if (ask.step > MOST_STEPS) {
+    await releaseSetup(store);
     await reddit.notify(
       'The No Shores setup stopped',
       `The setup of r/${ask.subreddit} was still unfinished after ${MOST_STEPS} steps, so it stopped. Run it again ` +
@@ -42,10 +46,21 @@ export async function setupStep(
   const outcome = await runLayout(reddit, store, ask.subreddit, true, ask.now, pace);
   if (!outcome.ran) return 'busy';
   if (!outcome.finished) {
-    await next();
+    try {
+      await next();
+    } catch (error) {
+      await releaseSetup(store);
+      throw error;
+    }
     return 'paused';
   }
   const wiki = outcome.steps[0]?.done ?? false;
-  await reddit.notify('No Shores: the setup is done', setupReport(ask.subreddit, outcome.lines, outcome.steps, wiki));
+  const founder = await store.get('given:founder');
+  const held = [
+    ...outcome.held,
+    ...((await store.get('part:guidePost')) ? ['Welcome post: pinned first.'] : []),
+    ...(founder ? [`Founder flair: worn by u/${founder}.`] : []),
+  ];
+  await reddit.notify('No Shores: the setup is done', setupReport(ask.subreddit, held, outcome.steps, wiki));
   return 'done';
 }

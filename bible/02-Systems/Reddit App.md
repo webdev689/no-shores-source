@@ -71,14 +71,15 @@ the way the Discord bot does. Reddit itself fetches the welcome post's picture w
 permission, as only a Discord server's owner builds its layout. It first shows its plan, what it would make, keep and
 leave out, changing nothing; **Build** starts it in the background and says a Modmail message will bring the result.
 
-- **In steps.** Reddit answers a request within 30 seconds, and a first setup takes longer. The setup runs as a chain
-  of scheduled steps (`setup.ts`): each writes for 20 seconds, stops before its next write, and asks for the next
-  step, which carries on with the parts already made kept. A chain holds the setup's claim between its steps, so a
-  second Build waits for it. The last step sends the moderators a Modmail message: what the subreddit holds now, each
-  step only a moderator can take, and the checklist's address, or, with the wiki off, that the wiki is to be turned on
-  and the setup run again. A step Reddit refuses stops the chain and says so in Modmail; so does a chain still
-  unfinished after 20 steps. Running the setup again carries on from where it stopped.
-
+- **In steps.** Reddit answers a request within 30 seconds, and a first setup takes longer. Build claims the setup
+  at once, so a second press is turned away, and starts a chain of scheduled steps (`setup.ts`): each writes for 12
+  seconds, stops before its next write, and asks for the next step, which carries on with the parts already made
+  kept. The chain renews its claim each step, and a chain silent for two minutes has given it up. The last step sends
+  the moderators a Modmail message: every part the subreddit holds, counted whole, the welcome post and the Founder
+  flair, each step only a moderator can take, and the checklist's address, or, with the wiki off, that the wiki is
+  to be turned on and the setup run again. A step that fails, or a chain still unfinished after 20 steps, gives up
+  the claim and says so in Modmail; a step Reddit cuts off says nothing, and its claim lapses in two minutes. Running
+  the setup again carries on from where it stopped.
 - **Parts are made once.** Each rule, removal reason, flair and widget is kept by its key and Reddit's id. One
   already there by the layout's name the first time the layout meets it is adopted and left as its maker set it; one a
   moderator deletes is left out of every later build. Rules have no id, so a rule renamed by hand counts as deleted.
@@ -97,9 +98,8 @@ leave out, changing nothing; **Build** starts it in the background and says a Mo
   it, the post stands on its words alone. A later build updates its words in place when they differ from those the
   app last wrote, and one deleted by hand stays deleted.
 - **The checklist** is what only a moderator can do in Reddit itself: the wiki, post flair and members picking it,
-  pictures and videos, spoiler tags, the description (its words given to paste), the icon and the banner. Each is
-  ticked from what the app can read of the subreddit, and the result's Modmail message names it. Settings the app
-  cannot read,
+  pictures and videos, spoiler tags, the description (its words given to paste), the icon and the banner. Each is ticked
+  from what the app can read of the subreddit, and the result's Modmail message names it. Settings the app cannot read,
   such as requiring post flair, the safety filters and the community's topic, are always listed, and so is the Crew
   Call's switch.
 - One build runs at a time: another is turned away, and the claim of one that died is taken over after ten minutes.

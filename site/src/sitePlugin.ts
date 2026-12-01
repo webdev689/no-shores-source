@@ -65,7 +65,8 @@ export function sitePlugin(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        const crawl = CRAWL_FILES[(request.url ?? '').slice(1).split('?')[0] ?? ''];
+        const crawlName = (request.url ?? '').slice(1).split('?')[0] ?? '';
+        const crawl = Object.hasOwn(CRAWL_FILES, crawlName) ? CRAWL_FILES[crawlName] : undefined;
         if (crawl) {
           response.setHeader('content-type', crawl.type);
           return response.end(crawl.text());

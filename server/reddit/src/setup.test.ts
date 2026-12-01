@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { POST_FLAIRS, RULES } from './law/words.ts';
-import { runLayout } from './layout/build.ts';
+import { claimSetup, runLayout, setupRunning } from './layout/build.ts';
 import { MOST_STEPS, setupStep } from './setup.ts';
 import { SubredditForTests } from './subredditForTests.ts';
 
@@ -56,4 +56,55 @@ test('with the wiki off, the result says to turn it on; a chain past its last st
   const late = { ...ask, chain: 'd', step: MOST_STEPS + 1 };
   assert.equal(await setupStep(subreddit, subreddit, late, async () => {}), 'stopped');
   assert.equal(subreddit.notices.at(-1), 'The No Shores setup stopped');
+});
+
+test('a chain that stops, past its last step or when its next step cannot be asked for, gives up its claim', async () => {
+  const subreddit = new SubredditForTests();
+  await claimSetup(subreddit, 'e', 0);
+  const late = { subreddit: 'noshores', chain: 'e', step: MOST_STEPS + 1, now: 1000, clock: () => 1000 };
+  assert.equal(await setupStep(subreddit, subreddit, late, async () => {}), 'stopped');
+  assert.equal(await setupRunning(subreddit, 1000), false);
+
+  const ask = { subreddit: 'noshores', chain: 'f', step: 1, now: 0, clock: ticking(0) };
+  await assert.rejects(
+    setupStep(subreddit, subreddit, ask, async () => {
+      throw new Error('the scheduler said no');
+    }),
+  );
+  assert.equal(await setupRunning(subreddit, 1000), false);
+});
+
+test("Build's claim turns a second chain away at once, and a chain that went quiet for two minutes gives way", async () => {
+  const subreddit = new SubredditForTests();
+  await claimSetup(subreddit, 'first', 0);
+  assert.equal(await setupRunning(subreddit, 60_000), true);
+  const second = await runLayout(subreddit, subreddit, 'noshores', true, 60_000, {
+    chain: 'second',
+    stopAt: 1e9,
+    clock: () => 60_000,
+  });
+  assert.equal(second.ran, false);
+  assert.equal(await setupRunning(subreddit, 121_000), false);
+  const later = await runLayout(subreddit, subreddit, 'noshores', true, 121_000, {
+    chain: 'second',
+    stopAt: 1e9,
+    clock: () => 121_000,
+  });
+  assert.equal(later.ran, true);
+});
+
+test('the result counts every part, whichever step made it, and names the welcome post and the Founder flair', async () => {
+  const subreddit = new SubredditForTests();
+  let outcome = 'paused';
+  for (let step = 1; outcome === 'paused'; step++) {
+    const now = step * 100_000;
+    const ask = { subreddit: 'noshores', chain: 'g', step, now, clock: ticking(now) };
+    outcome = await setupStep(subreddit, subreddit, ask, async () => {});
+  }
+  const report = subreddit.noticeBodies.at(-1)!;
+  assert.match(report, new RegExp(`- Rules: ${RULES.length}\\.`));
+  assert.match(report, new RegExp(`- Post flairs: ${POST_FLAIRS.length}\\.`));
+  assert.match(report, /- Welcome post: pinned first\./);
+  assert.match(report, /- Founder flair: worn by u\/owner\./);
+  assert.doesNotMatch(report, /already there/);
 });

@@ -15,6 +15,8 @@ export type Block =
 
 /** The website's share picture, Overlook by night under the logo, at the top of the welcome post. */
 export const GUIDE_PICTURE = { url: 'https://noshores.online/art/share.png', caption: 'Overlook by night' } as const;
+/** The wiki page the checklist is written to. */
+export const CHECKLIST_PAGE = 'noshores/setup';
 const ICON = 'https://noshores.online/art/server-icon.png';
 const BANNER = 'https://noshores.online/art/reddit-banner.png';
 
@@ -208,7 +210,7 @@ export function setupReport(
     '**Worth checking too:**',
     UNSEEN_STEPS.map((text) => `- ${text}`).join('\n'),
     wiki
-      ? `The checklist is kept at ${wikiUrl(subreddit, 'noshores/setup')}, ticked each time the setup runs.`
+      ? `The checklist is kept at ${wikiUrl(subreddit, CHECKLIST_PAGE)}, ticked each time the setup runs.`
       : 'Turn on the wiki, then run the setup again: the guide, the boards, AutoModerator and the checklist wait for it.',
   ]
     .filter(Boolean)
