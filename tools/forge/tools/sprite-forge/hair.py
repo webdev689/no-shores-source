@@ -46,7 +46,8 @@ CRANIUM = (0.0, -0.03, 1.69)   # the bald head's cranium at rest (anatomy.HEAD):
 HAIRLINE = ([0.0, 0.55, 0.95, 1.35, 1.7, 2.1, 2.6, math.pi], [1.706, 1.7, 1.68, 1.668, 1.655, 1.63, 1.596, 1.586])
 # each style: the cap's push at the crown and at its edge; what falls loose (its length below the root at the back
 # and beside the face, how far round from the back it hangs, its flare); a tail's (its root's height and way round
-# from the back, its length, its girth at the root and the tip, how braided, how far it stands out from its root)
+# from the back, its length, its girth at the root and the tip, how braided, how far it stands out from its root, and
+# for one tied beside the face how far below its root it lies on the head before it clears the body: `lie`)
 STYLE = {
     'crop': {'cap': (0.009, 0.003)},
     'shoulder': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012}},
@@ -64,8 +65,8 @@ STYLE = {
     'topknot': {'cap': (0.008, 0.003), 'shave': ('crown', 1.72),
                 'knots': [((0.0, 0.01, 1.775), 0.028, 0.044), ((0.0, 0.045, 1.752), 0.018, 0.03)]},
     'warrior': {'cap': (0.011, 0.004), 'fall': {'back': 0.19, 'side': 0.115, 'span': 2.1, 'flare': 0.012},
-                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.019, 0.013), 'braid': 1.0, 'kick': 0.012}
-                          for a in (2.45, -2.45)]},
+                'tails': [{'z': 1.672, 'at': a, 'length': 0.24, 'girth': (0.019, 0.013), 'braid': 1.0, 'kick': 0.012,
+                           'lie': 0.08} for a in (2.45, -2.45)]},
     'crest': {'cap': (0.05, 0.012), 'shave': ('strip', 0.036)},
     'crown': {'cap': (0.004, 0.002), 'ring': (1.735, 1.69, 0.024, 0.009, 9)},
     'bun': {'cap': (0.006, 0.0025), 'knots': [((0.0, 0.058, 1.675), 0.036, 0.05)]},
@@ -450,7 +451,11 @@ class Tail(Hang, Drape):
             q2, qh = F.to2(line, mid)
             way = np.arctan2(q2[:, 1], q2[:, 0])
             need = self.reach(fighter, F, mid, qh, way) + self.ease + girth
-            R = np.maximum(np.linalg.norm(q2, axis=1), need)
+            free = np.linalg.norm(q2, axis=1)
+            if 'lie' in t:   # tied beside the face, it lies on the head and clears the body only from `lie` down
+                ease_in = np.clip(T * t['length'] / t['lie'], 0.0, 1.0) ** 2
+                need = free + (need - free) * ease_in
+            R = np.maximum(free, need)
             for i in range(1, rows):
                 R[i] = max(R[i], R[i - 1] * self.fall)
             centre = mid + (np.cos(way)[:, None] * F.x + np.sin(way)[:, None] * F.y) * R[:, None] + F.up * qh[:, None]
