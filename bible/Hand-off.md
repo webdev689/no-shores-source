@@ -408,12 +408,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   - The three landing zones, the zone's map to land at one and their fast travel from the held map are built
     ([[The Downs' Landing Zones as Claude Builds Them]]), tested offline only: the fires and the fade are not yet seen
     in a running game, nor a fast travel in a deployed room.
-  - #285 ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]], its calls in
+  - #285, merged on the owner's yes and deployed (rooms, page and site at 01ed2280;
+    [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]], its calls in
     [[The Saltgrass Downs' Design Pass as Claude Builds It]]): the zone's map is the held map's sheet on its parchment,
     the landing zones alone marked, read off the exact ground as it opens; every dungeon entrance stands 15 to 60 m
     off a way, facing it, its facade clear of boxes. Tested offline and the map pictured headless (real layout, exact
-    ground, R2's parchment); not seen in a running game. Each opening asks the land's worker for the zone's whole
-    ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
+    ground, R2's parchment); not seen in a running game or a deployed room. Each opening asks the land's worker for the
+    zone's whole ground again. Unchecked: how #282's dungeon marks on the held map sit with the entrances' new places.
   - The design pass, built under the owner's grant of autonomy
     ([[The Saltgrass Downs' Design Pass as Claude Builds It]]), tested offline only: camps standing again around
     players, six dungeons a patrol zone, patrols walking the Downs' ways (left unmarked on the held map), and the
