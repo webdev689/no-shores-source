@@ -1,0 +1,201 @@
+//! A town's ways: the roads in, the streets off them and the lanes off those; their index of segments; and the roads
+//! in themselves, found as the least climbing way from each way in to the heart, thinned and rounded without ever
+//! climbing steeper than they were found.
+
+use serde::Serialize;
+
+use crate::costs::{CELL_M, Grid};
+use crate::hundredth;
+use crate::index::{Buckets, bounds};
+use crate::site::{Land, Site};
+
+/// What a way is: a road in from the edge, a street off a road, a lane off a street.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum WayKind {
+    Road,
+    Street,
+    Lane,
+}
+
+impl WayKind {
+    /// Its width, metres: a road in broad and paved (the owner's 16 m), a street and a lane as World 2.0's.
+    #[must_use]
+    pub const fn width(self) -> f64 {
+        match self {
+            Self::Road => 16.0,
+            Self::Street => 6.0,
+            Self::Lane => 3.5,
+        }
+    }
+
+    /// The steepest it climbs, rise over run: a paved road for carts gently, a street or lane as World 2.0's.
+    #[must_use]
+    pub const fn steepest(self) -> f64 {
+        match self {
+            Self::Road => 0.12,
+            Self::Street | Self::Lane => 0.22,
+        }
+    }
+}
+
+/// A way, its points [x, y, the ground's height] along its middle.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Way {
+    pub kind: WayKind,
+    pub width: f64,
+    pub points: Vec<[f64; 3]>,
+}
+
+/// The ways grown so far, each segment in the buckets so a near-check is a few lookups.
+#[derive(Debug, Default)]
+pub struct Ways {
+    pub list: Vec<Way>,
+    /// Each segment: its way and its two ends.
+    segments: Vec<(usize, [f64; 2], [f64; 2])>,
+    buckets: Buckets,
+}
+
+impl Ways {
+    /// Adds a way and indexes its segments; its number.
+    pub fn add(&mut self, way: Way) -> usize {
+        let number = self.list.len();
+        for pair in way.points.windows(2) {
+            let (from, to) = ([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]);
+            let (low, high) = bounds(&[from, to]);
+            self.buckets.insert(low, high, self.segments.len());
+            self.segments.push((number, from, to));
+        }
+        self.list.push(way);
+        number
+    }
+
+    /// The segments that may lie within a box, with their ways.
+    pub fn segments_near(&self, low: [f64; 2], high: [f64; 2]) -> impl Iterator<Item = (usize, [f64; 2], [f64; 2])> {
+        self.buckets.near(low, high).into_iter().map(|at| self.segments[at])
+    }
+
+    /// Whether any way but `except` passes within `gap` of a point.
+    #[must_use]
+    pub fn near(&self, at: [f64; 2], gap: f64, except: usize) -> bool {
+        self.segments_near([at[0] - gap, at[1] - gap], [at[0] + gap, at[1] + gap])
+            .any(|(way, from, to)| way != except && to_segment(at, from, to) < gap)
+    }
+}
+
+/// A point's distance to a segment.
+#[must_use]
+pub fn to_segment(at: [f64; 2], from: [f64; 2], to: [f64; 2]) -> f64 {
+    let span = [to[0] - from[0], to[1] - from[1]];
+    let length = span[0] * span[0] + span[1] * span[1];
+    let share = if length > 0.0 {
+        land::exact::clamp(((at[0] - from[0]) * span[0] + (at[1] - from[1]) * span[1]) / length, 0.0, 1.0)
+    } else {
+        0.0
+    };
+    let off = [at[0] - from[0] - span[0] * share, at[1] - from[1] - span[1] * share];
+    (off[0] * off[0] + off[1] * off[1]).sqrt()
+}
+
+/// Points every `step` metres along a way, each with its unit heading (World 2.0's `resample`).
+#[must_use]
+pub fn resampled(points: &[[f64; 3]], step: f64) -> Vec<([f64; 2], [f64; 2])> {
+    let mut out = Vec::new();
+    let mut carry = 0.0;
+    for pair in points.windows(2) {
+        let span = [pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]];
+        let length = (span[0] * span[0] + span[1] * span[1]).sqrt();
+        if length == 0.0 {
+            continue;
+        }
+        let heading = [span[0] / length, span[1] / length];
+        let mut along = carry;
+        while along < length {
+            out.push(([pair[0][0] + heading[0] * along, pair[0][1] + heading[1] * along], heading));
+            along += step;
+        }
+        carry = along - length;
+    }
+    out
+}
+
+/// How steeply one point climbs to another.
+fn grade(from: [f64; 3], to: [f64; 3]) -> f64 {
+    let run = ((to[0] - from[0]) * (to[0] - from[0]) + (to[1] - from[1]) * (to[1] - from[1])).sqrt();
+    if run > 0.0 { (to[2] - from[2]).abs() / run } else { 0.0 }
+}
+
+/// A point at a place on the ground, rounded to the hundredth with the ground's height there.
+pub fn on_ground(land: &impl Land, at: [f64; 2]) -> [f64; 3] {
+    let (x, y) = (hundredth(at[0]), hundredth(at[1]));
+    [x, y, hundredth(land.height(x, y))]
+}
+
+/// A line with every point dropped that lies within `tolerance` of the chord its kept neighbours make, where that
+/// chord climbs no steeper than `steepest` (Douglas and Peucker, held to a grade); its ends kept.
+fn thinned(points: &[[f64; 3]], tolerance: f64, steepest: f64) -> Vec<[f64; 3]> {
+    let mut kept = vec![false; points.len()];
+    let mut spans = vec![(0, points.len() - 1)];
+    while let Some((first, last)) = spans.pop() {
+        kept[first] = true;
+        kept[last] = true;
+        if last <= first + 1 {
+            continue;
+        }
+        let ends = ([points[first][0], points[first][1]], [points[last][0], points[last][1]]);
+        let (far, off) = (first + 1..last)
+            .map(|at| (at, to_segment([points[at][0], points[at][1]], ends.0, ends.1)))
+            .fold((first + 1, -1.0), |best, next| if next.1 > best.1 { next } else { best });
+        if off > tolerance || grade(points[first], points[last]) > steepest {
+            spans.push((far, last));
+            spans.push((first, far));
+        }
+    }
+    points.iter().zip(kept).filter(|(_, keep)| *keep).map(|(point, _)| *point).collect()
+}
+
+/// One pass of corner cutting (Chaikin): each corner cut a quarter along its two legs, where the cut and the legs'
+/// remains climb no steeper than `steepest` or than the legs did; else the corner kept.
+fn rounded(land: &impl Land, points: &[[f64; 3]], steepest: f64) -> Vec<[f64; 3]> {
+    if points.len() < 3 {
+        return points.to_vec();
+    }
+    let mix = |from: [f64; 3], to: [f64; 3], share: f64| {
+        on_ground(land, [land::exact::lerp(from[0], to[0], share), land::exact::lerp(from[1], to[1], share)])
+    };
+    let mut out = vec![points[0]];
+    for trio in points.windows(3) {
+        let (before, corner, after) = (*out.last().unwrap_or(&trio[0]), trio[1], trio[2]);
+        let (into, out_of) = (mix(corner, trio[0], 0.25), mix(corner, after, 0.25));
+        let limit = steepest.max(grade(before, corner)).max(grade(corner, after));
+        if grade(before, into) <= limit && grade(into, out_of) <= limit && grade(out_of, after) <= limit {
+            out.extend([into, out_of]);
+        } else {
+            out.push(corner);
+        }
+    }
+    out.extend(points.last());
+    out
+}
+
+/// The road in from a way in to the heart: found by least climb, held to a road's steepest where the ground allows
+/// it, else the least climbing there is; thinned and rounded. None where no way reaches the heart at all.
+#[must_use]
+pub fn road_in(grid: &Grid, site: &Site, land: &impl Land, gate: [f64; 2]) -> Option<Way> {
+    let kind = WayKind::Road;
+    let (steepest, clear) = (kind.steepest(), kind.width() / 2.0);
+    let mut points =
+        grid.find(site, gate, steepest, true, clear).or_else(|| grid.find(site, gate, steepest, false, clear))?;
+    let limit = points.windows(2).map(|pair| grade(pair[0], pair[1])).fold(steepest, f64::max);
+    // It starts at its gate, not at the middle of the cell the gate stands in.
+    points[0] = [gate[0], gate[1], land.height(gate[0], gate[1])];
+    let mut points: Vec<[f64; 3]> =
+        thinned(&points, CELL_M * 0.6, limit).iter().map(|point| on_ground(land, [point[0], point[1]])).collect();
+    for _ in 0..3 {
+        points = rounded(land, &points, limit);
+    }
+    points.dedup_by(|later, earlier| {
+        let (across, down) = (later[0] - earlier[0], later[1] - earlier[1]);
+        across * across + down * down < 0.25
+    });
+    Some(Way { kind, width: kind.width(), points })
+}

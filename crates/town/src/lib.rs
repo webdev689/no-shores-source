@@ -2,13 +2,22 @@
 //! specification): each block's lanes (stage D), its plots along them (E), a building of our own on each plot (F) and
 //! its yards, wells, fields, graves and fences (G), on a 102.4 m square of 16 x 16 ground tiles. The blocks are
 //! written once as the town library (`content/world/town/`), in the form the cities, the layouts and the page read,
-//! and every building's plan with them, drawn by the Building Forge and furnished as a walk-in building is.
+//! and every building's plan with them, drawn by the Building Forge and furnished as a walk-in building is. The crate
+//! also grows towns along their ground (`grown::grow`): roads in by the least climb, streets turned to the contour,
+//! lanes off them, and plots turned to every way.
 
+pub mod costs;
 pub mod families;
 pub mod ground;
+pub mod grown;
+pub mod index;
 pub mod lay;
 pub mod library;
 pub mod plans;
+pub mod plots;
+pub mod site;
+pub mod streets;
+pub mod ways;
 
 use serde::Serialize;
 
