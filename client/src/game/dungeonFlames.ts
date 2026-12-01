@@ -47,14 +47,21 @@ export function pieceFlames(module: ModuleMesh): FlamesFound {
   if (known) return known;
   const fires: Run[] = [];
   for (const run of runsOf(module).filter((each) => isFlame(each, module.positions))) {
-    // A brazier's fire is several tongues, each its own run: those whose boxes meet are one fire.
-    const meets = fires.filter((fire) => [0, 1, 2].every((axis) => meet(fire.box, run.box, axis)));
-    const joined = [run, ...meets];
-    fires.splice(0, fires.length, ...fires.filter((fire) => !meets.includes(fire)), {
-      triangles: joined.flatMap((each) => each.triangles),
-      corners: [],
-      box: [0, 1, 2, 3, 4, 5].map((side) => (side < 3 ? Math.min : Math.max)(...joined.map((each) => each.box[side]))),
-    });
+    // A brazier's fire is several tongues, each its own run: those whose boxes meet are one fire, joined again as the
+    // fire's box grows to meet another.
+    let fire = run;
+    for (let meets = touching(fires, fire); meets.length > 0; meets = touching(fires, fire)) {
+      const joined = [fire, ...meets];
+      fires.splice(0, fires.length, ...fires.filter((each) => !meets.includes(each)));
+      fire = {
+        triangles: joined.flatMap((each) => each.triangles),
+        corners: [],
+        box: [0, 1, 2, 3, 4, 5].map((side) =>
+          (side < 3 ? Math.min : Math.max)(...joined.map((each) => each.box[side])),
+        ),
+      };
+    }
+    fires.push(fire);
   }
   const flames = fires.map(({ box }): PieceFlame => {
     const [middleX, middleY] = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2];
@@ -67,6 +74,9 @@ export function pieceFlames(module: ModuleMesh): FlamesFound {
 
 const meet = (one: readonly number[], other: readonly number[], axis: number) =>
   one[axis] <= other[axis + 3] && other[axis] <= one[axis + 3];
+/** The fires whose boxes meet `run`'s. */
+const touching = (fires: readonly Run[], run: Run) =>
+  fires.filter((fire) => [0, 1, 2].every((axis) => meet(fire.box, run.box, axis)));
 
 /** The glow's triangles in runs, joined where they share a corner or stand on the same spot. */
 function runsOf({ positions, indices, parts }: ModuleMesh): Run[] {
