@@ -92,8 +92,9 @@ impl Spell {
 
 /// The room's spells, the number the next takes, the players whose Shadow Lashes a kill keeps longer this tick (Dread),
 /// the casters with an Anima out as the spells began this tick's step, each Linked fighter's healing share from the
-/// Sunwell that Linked it, and each account's Arts as it left, with the Art it wore and the tick it left
-/// (`arts::keep_casting`).
+/// Sunwell that Linked it, each account's Arts as it left, with the Art it wore and the tick it left
+/// (`arts::keep_casting`), the tick of each caster's last Tempest beat, the Shadow Lashes each crack under way was
+/// begun under (`animas.rs`), and the players the story's Storm owes a full Anima once theirs ends (`story.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Spells {
     pub list: Vec<Spell>,
@@ -102,6 +103,9 @@ pub(crate) struct Spells {
     out: Vec<PlayerId>,
     pub linked: std::collections::BTreeMap<FighterId, f64>,
     pub kept: std::collections::BTreeMap<String, (crate::Casting, u8, u64)>,
+    beats: std::collections::BTreeMap<PlayerId, u64>,
+    cracking: std::collections::BTreeMap<PlayerId, Spell>,
+    pub owed: std::collections::BTreeSet<PlayerId>,
 }
 
 /// A spell as every player sees it: its number, its kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's

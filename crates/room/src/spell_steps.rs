@@ -21,8 +21,11 @@ impl Room {
         self.spells.out = super::animas::animas_of(&self.spells.list).collect();
         let mut kept = Vec::new();
         for spell in std::mem::take(&mut self.spells.list) {
-            let Some(caster) = self.players.get(&spell.caster).map(|found| found.fighter) else { continue };
-            if let Some(next) = self.step_spell(spell, &caster) {
+            let Some((caster, living)) = self.players.get(&spell.caster).map(|found| (found.fighter, found.living()))
+            else {
+                continue;
+            };
+            if let Some(next) = self.step_spell(spell, &caster, living) {
                 kept.push(next);
             }
         }
@@ -34,7 +37,9 @@ impl Room {
         self.spells.out.clear();
     }
 
-    fn step_spell(&mut self, mut spell: Spell, caster: &Fighter) -> Option<Spell> {
+    /// A tick of one spell; `living`, whether its caster stands alive (neither fallen in a fight nor killed by the
+    /// section), which each Anima goes on only while they do.
+    fn step_spell(&mut self, mut spell: Spell, caster: &Fighter, living: bool) -> Option<Spell> {
         let def = spell.def;
         match spell.kind {
             ORB => return self.step_orb(spell, caster),
@@ -45,12 +50,12 @@ impl Room {
             _ => {}
         }
         match def.key.as_str() {
-            "tempest" => return self.step_tempest(spell, caster),
-            "shadowLashes" => return self.step_lashes(spell, caster),
+            "tempest" => return self.step_tempest(spell, caster, living),
+            "shadowLashes" => return self.step_lashes(spell, caster, living),
             "sunwell" => {
-                // The ring goes with its caster, and with their fall.
+                // The ring goes with its caster, and with their fall, in a fight or to the section.
                 spell.at = feet_of(caster);
-                if caster.dead() {
+                if !living {
                     return None;
                 }
                 // Linked heals by the share kept from the cast, so it heals alike whether its caster stays or goes.

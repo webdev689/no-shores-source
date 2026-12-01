@@ -10,20 +10,21 @@ use combat::fighter::{Attack, FighterId};
 use combat::sight::{bearing, off};
 use combat::status::Given;
 use combat::{Fighter, Status, ticks};
+use core::f64::consts::FRAC_PI_2;
 use movement::TICK_SECONDS;
 
 /// An orb seeks the living foe nearest the line its caster aims along, within this of it (metres).
 const SEEK_NEAR_AIM: f64 = 4.0;
 /// An orb aimed at a point with no foe near it is spent on reaching it, within this (metres).
 const AIM_REACHED: f64 = 1.0;
-/// An orb flies at most this many times its reach's time, curving after the aim.
-const ORB_REACHES: f64 = 1.5;
-/// The raised hand of a Tempest's caster: this far right of its feet, ahead of them and up from them, lifted by the
-/// hover, as the forge's Anima moves pose it; and a crack's hand, this far to its side of the chest (metres).
-const HAND_SIDE: f64 = 0.28;
-const HAND_AHEAD: f64 = 0.55;
-const HAND_UP: f64 = 1.35;
-const CRACK_SIDE: f64 = 0.35;
+/// The raised hand of a Tempest's caster, right of its feet, ahead of them and up from them before the hover lifts it,
+/// as the forge's `hover` move poses it (metres).
+const RAISED_HAND: [f64; 3] = [0.28, 0.55, 1.35];
+/// A crack's right fist as its blow lands, as the forge's `lashr` move and the page's third crack key hold it; the
+/// left's is its mirror (metres: right, ahead, up from the feet).
+const CRACK_HAND: [f64; 3] = [0.24, 0.62, 1.38];
+/// The Animas that hold their caster's hands, by their spells' numbers: Tempest and the Shadow Lashes.
+pub(crate) const HANDS: [u8; 2] = [1, 7];
 /// A crack shows from its hand to its reach this long.
 const CRACK_TICKS: u32 = 15;
 
@@ -36,11 +37,13 @@ pub struct Aimed {
 }
 
 impl Aimed {
-    /// An input's aim, a mark that is not all numbers taken as none.
+    /// An input's aim, a mark that is not all numbers taken as none, and the pitch held within a quarter turn up or
+    /// down, as the look's is (`combat::step::clean`).
     #[must_use]
     pub fn of(input: &combat::CombatInput) -> Aimed {
         let mark = input.mark.filter(|mark| mark.iter().all(|value| value.is_finite()));
-        Aimed { mark, pitch: if input.pitch.is_finite() { input.pitch } else { 0.0 } }
+        let pitch = if input.pitch.is_finite() { input.pitch.clamp(-FRAC_PI_2, FRAC_PI_2) } else { 0.0 };
+        Aimed { mark, pitch }
     }
 }
 
@@ -50,30 +53,38 @@ pub(crate) fn animas_of(spells: &[Spell]) -> impl Iterator<Item = PlayerId> + '_
     spells.iter().filter(move |spell| anima(spell.kind)).map(|spell| spell.caster)
 }
 
+/// A point in a fighter's body space laid in the world: `[right, ahead, up]` from its feet, facing its aim.
+fn in_body(fighter: &Fighter, [right, ahead, up]: [f64; 3]) -> [f64; 3] {
+    let feet = feet_of(fighter);
+    let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
+    [feet[0] + east * ahead - south * right, feet[1] + south * ahead + east * right, feet[2] + up]
+}
+
 /// The raised hand of a fighter hovering `lift` metres up: at its shoulder's height, right of it and ahead along
 /// its aim.
 pub(crate) fn hand_of(fighter: &Fighter, lift: f64) -> [f64; 3] {
-    let feet = feet_of(fighter);
-    let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
-    let [x, y] = [east * HAND_AHEAD - south * HAND_SIDE, south * HAND_AHEAD + east * HAND_SIDE];
-    [feet[0] + x, feet[1] + y, feet[2] + HAND_UP + lift]
+    let [right, ahead, up] = RAISED_HAND;
+    in_body(fighter, [right, ahead, up + lift])
 }
 
-/// The point `from` aims at within `reach`: the crosshair's mark if it named one, else along the look.
+/// The point `from` aims at within `reach`: the crosshair's mark if it named one within `reach` of `from` and ahead of
+/// the look (across the ground, past the line square to the aim through `from`), else the point `reach` along the look.
 fn aim_point(from: [f64; 3], fighter: &Fighter, aimed: Aimed, reach: f64) -> [f64; 3] {
-    if let Some(mark) = aimed.mark {
+    let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
+    let ahead = |mark: &[f64; 3]| (mark[0] - from[0]) * east + (mark[1] - from[1]) * south > 0.0;
+    if let Some(mark) = aimed.mark.filter(|mark| distance(from, *mark) <= reach && ahead(mark)) {
         return mark;
     }
     let flat = libm::cos(aimed.pitch);
-    let along = [libm::sin(fighter.aim) * flat, -libm::cos(fighter.aim) * flat, libm::sin(aimed.pitch)];
+    let along = [east * flat, south * flat, libm::sin(aimed.pitch)];
     [0, 1, 2].map(|axis| from[axis] + along[axis] * reach)
 }
 
 /// How far a point lies from the line from `from` to `to`, and whether it lies ahead of `from` along it.
 fn off_line(point: [f64; 3], from: [f64; 3], to: [f64; 3]) -> (f64, bool) {
     let way = toward(from, to);
-    let rel = [0, 1, 2].map(|axis| point[axis] - from[axis]);
-    let along = (rel[0] * way[0] + rel[1] * way[1] + rel[2] * way[2]).clamp(0.0, distance(from, to));
+    let offset = [0, 1, 2].map(|axis| point[axis] - from[axis]);
+    let along = (offset[0] * way[0] + offset[1] * way[1] + offset[2] * way[2]).clamp(0.0, distance(from, to));
     let near = [0, 1, 2].map(|axis| from[axis] + way[axis] * along);
     (distance(point, near), along > 0.0)
 }
@@ -99,9 +110,23 @@ impl Room {
     }
 
     /// An Anima of the caster's still out, ended as another is cast in its place: none charges while one is out, so
-    /// only an Art held unbounded (a horde's, `steps_horde.rs`) or the Test Ground's grant casts one over another.
+    /// only an Art held unbounded (a horde's, `steps_horde.rs`) casts one over another.
     pub(crate) fn end_anima(&mut self, caster: PlayerId) {
-        let out = |spell: &Spell| spell.caster == caster && animas_of(std::slice::from_ref(spell)).next().is_some();
+        self.end_animas(caster, |_| true);
+    }
+
+    /// Tempest or the Shadow Lashes, if the caster has one out, let go as their hands are wanted (the Lodestone taken
+    /// up): their spell and its status end, as a recast's replacing does; the Sunwell, which leaves the hands free,
+    /// stays.
+    pub(crate) fn free_hands(&mut self, caster: PlayerId) {
+        self.end_animas(caster, |kind| HANDS.contains(&kind));
+    }
+
+    /// The caster's Animas of the kinds `which` takes ended, and the statuses Tempest and the Lashes held them in.
+    fn end_animas(&mut self, caster: PlayerId, which: impl Fn(u8) -> bool) {
+        let out = |spell: &Spell| {
+            spell.caster == caster && which(spell.kind) && animas_of(std::slice::from_ref(spell)).next().is_some()
+        };
         self.spells.list.retain(|spell| !out(spell));
         self.let_go(caster, Status::Tempest);
         self.let_go(caster, Status::Lashes);
@@ -113,29 +138,46 @@ impl Room {
         self.spells.out.contains(&player) || animas_of(&self.spells.list).any(|caster| caster == player)
     }
 
-    /// A tick of a Tempest: riding its caster's raised hand while they stay aloft and alive, and loosing an orb every
-    /// so often (Pursuit's sooner) while they may act; ended, its status goes with it.
-    pub(crate) fn step_tempest(&mut self, mut storm: Spell, caster: &Fighter) -> Option<Spell> {
+    /// Whether a cast may be released: Tempest and the Shadow Lashes take the hands, so neither is for a rider nor for
+    /// the Lodestone's bearer (whose hands are the stone's); every other spell is.
+    pub(crate) fn hands_free_for(&self, player: PlayerId, spell: u8) -> bool {
+        let riding = self.players.get(&player).is_some_and(|found| found.mounted);
+        !HANDS.contains(&spell) || !(riding || self.bears_lodestone(player))
+    }
+
+    /// A tick of a Tempest: riding its caster's raised hand while they stay aloft and `living` (neither fallen in a
+    /// fight nor killed by the section), and loosing an orb on each beat (Pursuit's shorter) that finds them able to
+    /// act; ended, its status goes with it. The beat is the caster's, kept from the last Tempest's, so a recast looses
+    /// no orb sooner than a beat after the last.
+    pub(crate) fn step_tempest(&mut self, mut storm: Spell, caster: &Fighter, living: bool) -> Option<Spell> {
         let def = storm.def;
         storm.at = hand_of(caster, def.hover_m);
         storm.age += 1;
-        let done = storm.age >= storm.life || caster.dead() || !caster.statuses.has(Status::Tempest);
+        let done = storm.age >= storm.life || !living || !caster.statuses.has(Status::Tempest);
         if done {
             self.let_go(storm.caster, Status::Tempest);
             return None;
         }
         let every = storm.fragment("pursuit").map_or(def.orb_every_s, |pursuit| pursuit.orb_every_s);
-        let able = !caster.staggered() && !caster.statuses.has(Status::Charge);
-        if able && (storm.age - 1).is_multiple_of(ticks(every).max(1)) {
-            let aimed = self.players.get(&storm.caster).map_or_else(Aimed::default, |found| found.casting.aimed);
-            let sought = self.orb_seeks(storm.at, caster, aimed, def.reach);
-            let target = sought.map_or_else(|| aim_point(storm.at, caster, aimed, def.reach), |(_, at)| at);
-            let life = ticks(ORB_REACHES * def.reach / def.speed.max(1.0));
-            let velocity = toward(storm.at, target).map(|part| part * def.speed);
-            let seeks = sought.map(|(id, _)| id);
-            let orb = Spell { kind: ORB, age: 0, life, radius: 0.0, velocity, seeks, from: storm.at, ..storm.clone() };
-            self.add_spell(orb);
+        let beat = u64::from(ticks(every).max(1));
+        let clock = self.clock;
+        if self.spells.beats.get(&storm.caster).is_some_and(|last| clock < last + beat) {
+            return Some(storm);
         }
+        // A beat that finds the caster staggered or Charged passes unused.
+        self.spells.beats.insert(storm.caster, clock);
+        if caster.staggered() || caster.statuses.has(Status::Charge) {
+            return Some(storm);
+        }
+        let aimed = self.players.get(&storm.caster).map_or_else(Aimed::default, |found| found.casting.aimed);
+        let sought = self.orb_seeks(storm.at, caster, aimed, def.reach);
+        let target = sought.map_or_else(|| aim_point(storm.at, caster, aimed, def.reach), |(_, at)| at);
+        // An orb flies its reach at most, however it curves.
+        let life = ticks(def.reach / def.speed.max(1.0));
+        let velocity = toward(storm.at, target).map(|part| part * def.speed);
+        let seeks = sought.map(|(id, _)| id);
+        let orb = Spell { kind: ORB, age: 0, life, radius: 0.0, velocity, seeks, from: storm.at, ..storm.clone() };
+        self.add_spell(orb);
         Some(storm)
     }
 
@@ -169,13 +211,15 @@ impl Room {
         close.min_by(|first, second| first.2.total_cmp(&second.2)).map(|(id, chest, _)| (id, chest))
     }
 
-    /// An orb: turning, as fast as it may, toward the foe nearest where its caster aims now or the point they aim at,
-    /// and spent on the first foe it touches, on reaching a point with no foe, or at its time.
+    /// An orb: turning, as fast as it may, toward the foe nearest where its caster aims now (along the line from their
+    /// hand, as an orb leaving it would seek) or the point they aim at, and spent on the first foe it touches, on
+    /// reaching a point with no foe, or at its time.
     pub(crate) fn step_orb(&mut self, mut orb: Spell, caster: &Fighter) -> Option<Spell> {
         let def = orb.def;
         let aimed = self.players.get(&orb.caster).map_or_else(Aimed::default, |found| found.casting.aimed);
-        let seeks = self.orb_seeks(orb.at, caster, aimed, def.reach);
-        let target = seeks.map_or_else(|| aim_point(orb.from, caster, aimed, def.reach), |(_, at)| at);
+        let hand = hand_of(caster, if combat::anima::aloft(caster) { def.hover_m } else { 0.0 });
+        let seeks = self.orb_seeks(hand, caster, aimed, def.reach);
+        let target = seeks.map_or_else(|| aim_point(hand, caster, aimed, def.reach), |(_, at)| at);
         orb.seeks = seeks.map(|(id, _)| id);
         if orb.seeks.is_none() && distance(orb.at, target) <= AIM_REACHED {
             return None;
@@ -198,23 +242,44 @@ impl Room {
         (orb.age < orb.life).then_some(orb)
     }
 
-    /// A tick of the Shadow Lashes: riding their caster's chest while they hold them and live; ended, the status goes.
-    pub(crate) fn step_lashes(&mut self, mut lashes: Spell, caster: &Fighter) -> Option<Spell> {
+    /// A tick of the Shadow Lashes: riding their caster's chest while they hold them and are `living` (neither fallen
+    /// in a fight nor killed by the section); ended, the status goes.
+    pub(crate) fn step_lashes(&mut self, mut lashes: Spell, caster: &Fighter, living: bool) -> Option<Spell> {
         lashes.at = caster.chest();
         lashes.age += 1;
-        if lashes.age >= lashes.life || caster.dead() || !caster.statuses.has(Status::Lashes) {
+        if lashes.age >= lashes.life || !living || !caster.statuses.has(Status::Lashes) {
             self.let_go(lashes.caster, Status::Lashes);
             return None;
         }
         Some(lashes)
     }
 
+    /// A swing begun: one begun holding the Shadow Lashes is a crack, which lands as one with the lashes it began
+    /// under whatever happens to them before its blow; any other is a weapon's.
+    pub(crate) fn swung(&mut self, caster: PlayerId, fighter: &Fighter) {
+        let lashes = combat::anima::lashing(fighter).then(|| self.lashes_of(caster).cloned()).flatten();
+        match lashes {
+            Some(lash) => self.spells.cracking.insert(caster, lash),
+            None => self.spells.cracking.remove(&caster),
+        };
+    }
+
+    /// Whether the swing a fighter has under way is a crack (`swung`).
+    pub(crate) fn cracking(&self, caster: PlayerId) -> bool {
+        self.spells.cracking.contains_key(&caster)
+    }
+
+    /// The caster's Shadow Lashes out: the spell itself, never a crack's copy of it.
+    fn lashes_of(&self, caster: PlayerId) -> Option<&Spell> {
+        let lashes = |spell: &&Spell| spell.caster == caster && spell.def.key == "shadowLashes" && spell.kind != CRACK;
+        self.spells.list.iter().find(lashes)
+    }
+
     /// A lash's crack, its blow landing: every living foe before the caster within its reach and cone struck as the
-    /// Shadow Lashes, Exposed, and healing the caster its share of what it took (all with Hunger); what breaks there
-    /// breaks; and the crack shown from its hand to its reach, at the first foe it struck.
+    /// Shadow Lashes it began under (`swung`), Exposed, and healing the caster its share of what it took (all with
+    /// Hunger); what breaks there breaks; and the crack shown from its fist to its reach, at the first foe it struck.
     pub(crate) fn crack(&mut self, caster: PlayerId, fighter: &Fighter, attack: &Attack) {
-        let lashes = self.spells.list.iter().find(|spell| spell.caster == caster && spell.def.key == "shadowLashes");
-        let Some(lash) = lashes.cloned() else { return };
+        let Some(lash) = self.spells.cracking.remove(&caster) else { return };
         let (def, feet, chest) = (lash.def, feet_of(fighter), fighter.chest());
         let half = def.cone_degrees.to_radians() / 2.0;
         self.break_near(caster, feet, (def.reach, SPELL_HEIGHT), Some((fighter.aim, half)));
@@ -230,9 +295,9 @@ impl Room {
             let share = lash.fragment("hunger").map_or(def.heal_share, |hunger| hunger.heal_share);
             self.heal(caster, took * share);
         }
+        let [right, ahead, up] = CRACK_HAND;
+        let hand = in_body(fighter, [if attack.left_hand { -right } else { right }, ahead, up]);
         let [east, south] = [libm::sin(fighter.aim), -libm::cos(fighter.aim)];
-        let side = if attack.left_hand { -CRACK_SIDE } else { CRACK_SIDE };
-        let hand = [chest[0] - south * side, chest[1] + east * side, chest[2]];
         let heads = [feet[0] + east * def.reach, feet[1] + south * def.reach, chest[2]];
         let shown =
             Spell { kind: CRACK, at: hand, heads: Some(heads), seeks: first, age: 0, life: CRACK_TICKS, ..lash };

@@ -87,8 +87,12 @@ impl Room {
         }
     }
 
-    /// The Test Ground's grant of a status from the player, on themselves or on every foe, for `ticks` or its own time.
+    /// The Test Ground's grant of a status from the player, on themselves or on every foe, for `ticks` or its own time;
+    /// never Tempest's or the Shadow Lashes', which come only with their spell, as their Anima is cast.
     pub(crate) fn grant_status(&mut self, player: PlayerId, status: Status, on_foes: bool, ticks: Option<u32>) {
+        if matches!(status, Status::Tempest | Status::Lashes) {
+            return;
+        }
         let foes = self.foes.iter().filter(|(_, foe)| !foe.fighter.side.is_players()).map(|(id, _)| *id);
         let whom: Vec<FighterId> = if on_foes { foes.collect() } else { vec![player] };
         for fighter in whom {

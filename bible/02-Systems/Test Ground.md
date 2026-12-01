@@ -119,7 +119,8 @@ the player's fight (`PlayerFight`), the foes' figures (`FoeFigures`), the fight'
 - **Statuses.** The panel gives any status ([[Combat]], "Statuses") to the player or to every foe, from the player,
   for its own time or for as many seconds as asked (ten minutes at most), through the room's own door, as a spell or a
   perk will: the icons show on the foes' plates and under the vitals, and the rules act on them. Only a course's room
-  grants them; a node's refuses.
+  grants them; a node's refuses. The room grants neither Tempest nor Lashes alone: each comes only with its Anima's
+  spell, cast with the Arts' grant ([[Arts]]).
 - **Arts.** The player joins with every Art at level 5 owning every core. The panel wears an Art, sets each slot of
   its Core and each Art's level (a row of buttons, 1 to 5: a press sets that level, the one shown too, and owns every
   core of that Art again), showing the room's word on all of them, and a button fills

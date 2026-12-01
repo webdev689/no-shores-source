@@ -3,7 +3,7 @@
 //! the foe nearest that aim; the Sunwell's ring riding at their feet; the Shadow Lashes in their hands, each crack
 //! striking every foe in its cone and reach, Exposing them and healing the caster, kept longer by Dread. Each ends with
 //! its time or its caster's fall, its status with it; while one is out no Anima charges, and one cast again (an
-//! unbounded Art's) takes its place.
+//! unbounded Art's) takes its place. The rules a caster could slip are `animas_rules_tests.rs`'s.
 
 use crate::arts::arts_tests::{cast, room_with_player, stand_foe, wearing};
 use crate::power::PLAYER_HARM;
@@ -151,8 +151,8 @@ fn no_anima_charges_while_one_is_out_and_one_cast_again_takes_its_place() {
     cast(&mut room, player, TEMPEST, None, 60);
     assert!(room.fighter(foe).expect("lying there").dead(), "a kill while it is out");
     assert_eq!(room.player(player).expect("in").casting.anima, 0.0, "neither its time nor the kill charges it");
-    // Full again only as the Test Ground grants it, or a horde holds the Art unbounded: the new one takes its place.
-    room.ready_arts(player);
+    // Full again only as a horde holds the Art unbounded: the new one takes its place.
+    room.players.get_mut(&player).expect("in").casting.anima = 1.0;
     let before = seen(&room, TEMPEST).first().map(|storm| storm.id);
     cast(&mut room, player, TEMPEST, None, 0);
     let storms = seen(&room, TEMPEST);

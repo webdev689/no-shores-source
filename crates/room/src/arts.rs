@@ -176,6 +176,11 @@ impl Room {
             if !out.contains(id) {
                 casting.anima = filled(casting.anima, tick_of(art.anima.recharge_s * slower));
             }
+            // The story's Storm, given while an Anima was out, charges it full once it has ended (`story.rs`).
+            if !out.contains(id) && self.spells.owed.remove(id) {
+                casting.anima = 1.0;
+                (found.gear_changed, found.gear_urgent) = (true, true);
+            }
             for (share, tenet) in casting.tenets.iter_mut().zip(&art.tenets) {
                 *share = filled(*share, tick_of(tenet.recharge_s * slower));
             }
@@ -190,6 +195,10 @@ impl Room {
             };
         }
         for (id, cast) in due {
+            // Let go for a rider or the Lodestone's bearer, a cast that takes the hands costs nothing (`animas.rs`).
+            if !self.hands_free_for(id, cast.spell) {
+                continue;
+            }
             let Some(found) = self.players.get_mut(&id).filter(|found| able(found)) else { continue };
             found.casting.spend(cast.ability());
             found.gear_changed = true;
@@ -298,14 +307,20 @@ impl Room {
         found.gear_changed = true;
     }
 
-    /// The Test Ground's grant: the player's Anima full and both Tenets ready.
+    /// The Test Ground's grant: the player's Anima full and both Tenets ready; the Anima left as it is while one is
+    /// out, as no charge is given then.
     pub(crate) fn ready_arts(&mut self, player: PlayerId) {
+        let out = self.anima_out(player);
         if let Some(found) = self.players.get_mut(&player) {
-            found.casting = Casting { anima: 1.0, tenets: [1.0, 1.0], ..found.casting };
+            let anima = if out { found.casting.anima } else { 1.0 };
+            found.casting = Casting { anima, tenets: [1.0, 1.0], ..found.casting };
         }
     }
 }
 
+#[cfg(test)]
+#[path = "animas_rules_tests.rs"]
+mod animas_rules_tests;
 #[cfg(test)]
 #[path = "animas_tests.rs"]
 mod animas_tests;

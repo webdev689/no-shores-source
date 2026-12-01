@@ -174,8 +174,14 @@ asks for a cast, and how each spell looks.
   ([[Characters Made Before the Arts' Levels Start Every Art at Level 1]]), and a broken one is made whole
   on reading ([[Gear]]).
 - **An Anima out.** Each Anima goes with its caster for its time: no Anima charges while one is out, by its recharge
-  or a kill's share, as a Super's bar drains in Destiny. A caster's fall ends it, and the status it holds them in with
-  it. One cast while another is out (an Art held unbounded, or the Test Ground's grant) takes its place.
+  or a kill's share, as a Super's bar drains in Destiny, nor is any given (the Test Ground's grant leaves it as it is,
+  and the story's Storm fills it only as it ends). A caster's fall ends it, in a fight or to the section (past its
+  edge, or a fall where falls kill), and the status it holds them in with it. One cast while another is out (an Art
+  held unbounded) takes its place.
+- **The hands.** Tempest and the Shadow Lashes take the hands: a guard, its parry or a draw in hand ends as either
+  takes hold, and none begins while it is out, whatever the input says. Neither is released for a rider or for the
+  Lodestone's bearer (a cast let go so costs nothing), no one mounts while either is out, and taking up the Lodestone
+  lets either go, its status with it, as a recast's replacing does. The Sunwell leaves the hands free.
 - **Levels.** Kills fill the worn Art's bar, and its faction raises it a level for a price, a core of the
   player's choice owned at each rise; the faction also sells cores ([[Factions]]). The level weighs every spell's
   harm and healing and how long it and what it gives last, at 0.6 of the numbers below at level 1 up to the numbers
@@ -188,9 +194,10 @@ asks for a cast, and how each spell looks.
   in an Art's element is no more than another; and the player's gear says Art 0, its Anima and Tenets empty.
 - **The story's Storm.** On the wreck, once the wisp engulfs the player, the room gives them the Storm
   (`Room::story_storm`): its Arts work again, and the Storm is worn, its Anima (Tempest) and both Tenets (Quicken,
-  Arc Lash) earned and charged full, so its bar shows and each is cast as anywhere ([[Prologue]], "The teaching"). The
-  prologue's end (`Ask::FinishPrologue`) takes it back from a character that had not finished it, unearned and
-  unworn ([[The Prologue Is Reworked With Real Armour, a Bow, the Storm and No Elites]]).
+  Arc Lash) earned and charged full (an Anima still out runs on, and the Storm's fills only as it ends), so its bar
+  shows and each is cast as anywhere ([[Prologue]], "The teaching"). The prologue's end (`Ask::FinishPrologue`) takes
+  it back from a character that had not finished it, unearned and unworn
+  ([[The Prologue Is Reworked With Real Armour, a Bow, the Storm and No Elites]]).
 - **A house's horde.** While a house's horde runs for a player, the room holds their worn Art unbounded
   (`Room::unbounded`): its Anima and both Tenets are full every tick, a cast spending its share for that tick alone,
   and all three abilities cast, earned or not; the page lends the worn Art whole to its bar and keys while the gear
@@ -233,13 +240,13 @@ The numbers are an Art's at level 5.
 
 | Spell | What the room does | Numbers | Core |
 |---|---|---|---|
-| Tempest | Its caster is held aloft (the status Tempest) for its time, its storm riding their raised right hand at the shoulder 1.2 m up. While they may act, an orb leaves the hand at once and every half second after, making for the living foe nearest the line the caster aims along (the crosshair's point each input carries, else the look), within 4 m of it and ahead, else for the point aimed at; it turns after the aim as it flies, and is spent on the first foe it touches, on reaching a point with no foe, or after one and a half times its reach's flight | 8 s, an orb every 0.5 s, 30 m, 18 m/s, 6 rad/s, 20 damage | Pursuit: an orb every 0.4 s |
+| Tempest | Its caster is held aloft (the status Tempest) for its time, its storm riding their raised right hand at the shoulder 1.2 m up. An orb leaves the hand at once and on each half second's beat after, the beat the caster's own: a recast's first orb leaves a beat after the last of the Tempest it replaces, and a beat that finds them staggered or Charged passes unused. Each tick an orb makes for the living foe nearest the line from the caster's hand along where they aim now (to the crosshair's point each input carries, if it is within 30 m of the hand and ahead of the look, else 30 m along the look, its pitch held within straight up or down), within 4 m of the line, ahead, and within 30 m of the hand, else for the point aimed at; it turns after it as it flies, and is spent on the first foe it touches, on reaching a point with no foe, or once it has flown 30 m | 8 s, an orb every 0.5 s, 30 m, 18 m/s, 6 rad/s, 20 damage | Pursuit: an orb every 0.4 s |
 | Quicken | Haste on the caster and every living player within reach | 12 m, Haste's 6 s | Gale: 18 m and 9 s. Momentum: Crit on the caster as long |
 | Arc Lash | Each foe within 7 m in a 70-degree cone along the aim is struck, then Charged | 16 damage, Charge by rank | Conduction: Charge 1.5 times as long. Overload: Exposed |
 | Sunwell | A ring riding at the caster's feet, ending with their fall. Each tick, every living player within reach is Linked, so it lingers 3 s after | 10 m, 12 s | Radiance: 13 m, 16 s |
 | Mend | Heals the caster | 40 | Mercy: players within 8 m heal 20. Resolve: Crit |
 | Dawnflare | A bird flies from 3 m behind the chest along the aim, burning each foe within 3 m of it once a pass | 24 m in 1.6 s, 14 damage | Wings: a second pass back. Searing: Exposes |
-| Shadow Lashes | Held in both hands (the status Lashes) for their time, the weapon put away. Each swing is a crack, the hands taking turns, its blow 9 ticks in and the next crack able to start 24 ticks in, run at full pace; no guard or shot. As a crack lands, every living foe within reach in a cone along the aim is struck as the spell, Exposed and heals the caster half the health it took; what breaks there breaks | 10 s, 5.5 m, 110 degrees, a crack every 0.4 s, 14 damage | Hunger: heals all it took. Dread: see above |
+| Shadow Lashes | Held in both hands (the status Lashes) for their time, the weapon put away. Each swing is a crack, the hands taking turns, its blow 9 ticks in and the next crack able to start 24 ticks in, run at full pace; no guard or shot. As a crack lands, every living foe within reach in a cone along the aim is struck as the spell (no guard stops it), Exposed and heals the caster half the health it took; what breaks there breaks. A crack begun holding the lashes lands as one, with that cast's Core, though they end before its blow. It is shown from the fist as the blow lands, 0.24 m to its hand's side, 0.62 m ahead and 1.38 m up | 10 s, 5.5 m, 110 degrees, a crack every 0.4 s, 14 damage | Hunger: heals all it took. Dread: see above |
 | Dusk Daggers | Aimed while held, then a ring where it was aimed, drawn in to the reach, always on the ground there under the caster's own height, so in a dungeon on the caster's storey. Every 0.5 s from its first tick, each foe inside is struck and Exposed | 16 m, 4 m ring, 5 s, 3 damage | Blades: 5.5 m ring, 7 s |
 | Vanish | On the ground, where a dodge could start, a dodge's hop the way the body moves, or back when still, landing the roll away, blows passing through it as a dodge's do. Then Veiled; out of what a dodge cannot leave (a dodge, a flinch's first 8 ticks, the tick before a blow lands, a reload, an overreach), the veil without the hop, and what the player was doing runs on | 3 m, the veil's 4 s | Night: 6 s. Hunt: see above |
 
@@ -265,7 +272,8 @@ The numbers are an Art's at level 5.
   charge or an ask changes them; between, the browser runs each share on by its recharge times `recharge`
   (`abilitiesAt`).
 - **The asks** are numbered 40 (`wearArt`, the Art in `column`), 41 (`setCore`, the Art in `column`, the slot in
-  `slot`, the core in `node`) and, in the Test Ground alone, 36 (the Anima full and the Tenets ready).
+  `slot`, the core in `node`) and, in the Test Ground alone, 36 (the Anima full, unless one is out, and the Tenets
+  ready).
 
 ## In the browser
 
@@ -426,7 +434,9 @@ The numbers are an Art's at level 5.
   body's proportions it may stand a few centimetres off; the first person's fists are exact.
 - A crack's blow lands as the rules land it; the hit's own marks are laid where each foe is drawn.
 - A cast is refused on horseback only as it is asked: one taken on foot still releases if the player mounts within
-  its 0.3 s.
+  its 0.3 s, unless it is Tempest or the Shadow Lashes, which are let go.
+- A hovering or lashing player strikes no Breach's bell for the Anima's time: spells pass the bells by, by design
+  ([[Breaches]]), and every orb and crack is a spell.
 - A spell looks through walls: an orb, a crack or an area finds a foe behind a block, and an orb flies through one.
 - Another player's Anima shows no charging sigil, only its release: the room sends no cast until it is out.
 - What a spell leaves as it lands is laid at a foe's figure as drawn, not as the attack feel shifts it.

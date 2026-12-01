@@ -124,3 +124,22 @@ fn a_lashs_crack_strikes_no_one_by_the_weapons_sweep() {
     };
     assert_eq!(struck(1, &swung, &attack, &[(1, swung), (2, foe)], &[], &movement::Flat), vec![2], "a sword's does");
 }
+
+#[test]
+fn a_guard_or_a_draw_begun_before_the_anima_ends_as_it_takes_hold_whatever_the_input_says() {
+    for status in [Status::Tempest, Status::Lashes] {
+        let (up, _) = run(player_at(0.0, 0.0), guarding(0.0), 10, None);
+        assert!(matches!(up.action, Action::Guard { .. }), "the guard up first");
+        let (held_on, _) = run(held(&up, status), guarding(0.0), 1, None);
+        assert_eq!(held_on.action, Action::Idle, "{status:?}: the guard ends at once, still held");
+        let mut archer = player_at(0.0, 0.0);
+        archer.arms.ranged = Some(combat::Ranged::Bow);
+        let aiming = asking(0.0, CombatInput { aim: true, ..CombatInput::default() });
+        let (drawn, _) = run(archer, aiming, 20, None);
+        assert!(matches!(drawn.action, Action::Draw { .. }), "the bow drawn first");
+        let pull = asking(0.0, CombatInput { aim: true, shoot: true, ..CombatInput::default() });
+        let (after, happenings) = run(held(&drawn, status), pull, 20, None);
+        assert!(happenings.iter().all(|(_, happening)| !matches!(happening, Happening::Loosed(_))), "{status:?}");
+        assert!(!matches!(after.action, Action::Draw { .. }), "{status:?}: lowered: {:?}", after.action);
+    }
+}
