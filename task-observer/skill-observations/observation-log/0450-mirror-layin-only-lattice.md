@@ -1,5 +1,5 @@
 ---
-id: 439
+id: 450
 title: "layin.py lays in only the Lattice's layers, so a mirror redraw of hair or cloaks is laid in with scratch scripts"
 status: open
 type: gap
