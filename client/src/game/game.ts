@@ -404,7 +404,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const leave = () => {
     const from = playing.foot;
     const walkTo = (node: NodeInfo, zone?: number) =>
-      travel({ kind: 'land', node: node.id, name: node.name }, () => goFoot({ ...node, landedAt: zone }, 0));
+      travel({ kind: 'enter', node: node.id, name: node.name }, () => goFoot({ ...node, landedAt: zone }, 0));
     if (leaveOnWalk(from?.node ?? null, from?.gear?.gear?.story, playing.landmass.nodes, walkTo)) return;
     returnToShip(from, () => void (playing.foot === from && travel({ kind: 'return-to-ship' }, backAboard)), tell);
   };

@@ -375,7 +375,8 @@ export function startActivities(
   // task the room last told.
   const toPlace = (id: string) => {
     const node = [...(game.landNodes?.() ?? []), ...nodes].find((each) => each.id === id);
-    if (node) game.travel({ kind: 'land', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+    // Entered as a dungeon is, on foot or at sea: a landing's step is the island's tiles' alone, from the sea.
+    if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
   };
   const story = () => game.foot()?.gear?.gear?.story ?? null;
   enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));

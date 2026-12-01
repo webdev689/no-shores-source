@@ -116,3 +116,14 @@ test('the introduction alone is a walk marked for its reel', () => {
   assert.equal(walking()?.reelOnly, true);
   endWalk();
 });
+
+test('a test kept once the page has started, as the character screen keeps its Launch after the title, is gone into', () => {
+  const watch = watching(null);
+  assert.equal(walking(), null, 'nothing kept yet');
+  keepTestRun(watch.tab, 'node-overlook-social--story-0--test-ab12cd34#reel');
+  watch.tick(null);
+  assert.equal(walking()?.reelOnly, true, 'the walk begun as soon as the Launch is kept, before the arrival');
+  watch.tick(['node-overlook-social', null, null]);
+  assert.deepEqual(watch.asked, ['place overlook-social']);
+  endWalk();
+});
