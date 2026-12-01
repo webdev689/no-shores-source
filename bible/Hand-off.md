@@ -199,9 +199,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   layouts were mended: a block's ways end a track's width off its buildings and bend off walk-in rooms, a way of one
   segment stops at a gate's rim, a stair leaves floor before its foot and is wider, furniture keeps off stairs and
   doors, a keep's ward holds its turrets, a ledge lands on walkable floor, the works keep off the runs; `town::SEED` is
-  the library's seed (the note's "The seed"). Tested offline with main merged: every test of town, layout, city, bake,
-  land-wasm and room, and the whole JavaScript suite. Not seen on a real GPU or played by hand: the buildings in each
-  climate, walking in and up a stair, a hamlet and a port city whole.
+  the library's seed (the note's "The seed"). Tested offline with main merged (`5965a43b`, #347): every test of town,
+  layout, city, bake, land-wasm and room, the whole JavaScript suite and the repo checks. Not seen on a real GPU or
+  played by hand: the buildings in each climate, walking in and up a stair, a hamlet and a port city whole.
   - The branch holds no merge of main: merging main trips the push guard on `modules.yml` (above). GitHub checks the
     pull request merged with main.
   - The streets' props and the rooms' furniture are still the forged props (Daggerfall's measured models): not
