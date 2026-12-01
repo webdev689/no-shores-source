@@ -168,6 +168,10 @@ its every sound a Freesound recording the owner picked
   sea's ([[The Sea's Sounds Come From Freesound]]), Saltmere's gutters and both thunders
   ([[The Weather's Gutters and Thunder Come From Freesound]]) among them; a Breach's are its own `amb.breach.*` (and
   the Spire's hum, `breach.spire.fill`), kept apart in `breachScapes.ts`. Each is silent until its recording has come.
+- **Searching again.** The `freesound` workflow's `only` input searches only the cues whose names begin with the
+  words given, and reads only their picks; `tools/freesound/publish.py` keeps every other cue's sound as published
+  while its picks in the list stand unchanged. A search asked again starts from the owner's own words (the cue's first
+  query, or the words they gave), with several phrasings run side by side.
 - **The sea fight.** A gun fired, a ball striking a ship, a ball falling in the sea and a ship breaking up as it goes
   down are heard where each happens, through the open sea's room, from the fight's own events, in the game's fights
   and the story's.

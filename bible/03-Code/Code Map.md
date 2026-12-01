@@ -46,6 +46,9 @@ decision, made in the same change as its entry here.
 | `client/src/shadowCache.ts` | What keeps the sun's far shadow map from frame to frame: drawn again only when what its casters draw or the view it is drawn from changes, or after a second |
 | `client/src/standIns.ts` | What a frame drew in place of what is still coming (a figure, ground, a city, plants, a hull, a sound), and whether a trip's veil may lift |
 | `client/src/elementGlow.ts` | The [[Weapon Glow]]'s colours, outline field, shader and bursts, which the figures, the first person and the fight's effects draw with |
+| `client/src/dyeMotionWgsl.ts` | The dyes' motions in WGSL, kept apart from the marks so the composer's worker never builds the shader's tables, for every drawing layer to take, the interface's too |
+| `client/src/boxesNear.ts` | A place's boxes binned on a grid of squares, so a question about a small part of it (a drop of blood's ray, a plate's sight, the camera's boom, a footstep, a shot's mark) reads only the few boxes there |
+| `client/src/laidBreakable.ts` | A patrol's breakable as its layout lists it, a file of its own so the rooms read it through the world's data without importing the layouts, whose breakables are the same |
 | `client/editor/`, `client/src/editor/` | The [[World Editor]]: its page, and the layer that paints the continents and shapes the land, in 2D, in 3D and close up, and sails the Sloop alone or, through what its page offers, in a fleet room |
 | `client/src/terrain/` | The terrain layer: the land drawn in rings round the eye on WebGPU, and the land crate's worker, for the [[World Editor]] and the game |
 | `client/testground/`, `client/src/testground/` | The [[Test Ground]]: its page, and the layer that plays and dresses the forge's figures on open ground, with a course to climb |
@@ -170,6 +173,8 @@ decision, made in the same change as its entry here.
 | `content/passages/` | Each island's passages as data: its patrol zone, climate, the mouths (its patrol zone's runs, by name) and the web's spine ([[Passages]]) |
 | `content/gear/atheric_bounties.json` | The Atheric quests: each one's item, level, how it starts (a find with its words and where it drops, a keeper and their words, or hidden) and its steps, a step of pieces with each piece's name, words and source ([[Quests]], "Atheric quests") |
 | `content/world/regions.json` | Each island's three regions: name, centre, anchorage and nodes, read by the bake, the page's land worker, its world data and the held map ([[World Map]], "Regions") |
+| `content/decor/` | The furniture a character decorates with ([[Decorating]]): the Cabinetmaker's ordinary pieces (`catalogue.json`) and the unique pieces, each kept once found, by the source that gives it (`unique.json`), built into the gear rules |
+| `content/quests/missions.json` | The story missions' runs, built into the gear rules: each one's patrol node, cave mouth, landing, dungeon, fights in order and boss, whose waking line and calls name the story's scenes ([[Quests]], [[Dialogue]]) |
 | `tools/claude-toolkit/` | The co-dev's Claude Code toolkit, kept as shipped ([[Toolkit]]) |
 | `.claude/settings.json` | The repository's Claude Code settings: a hook that says, as a session starts, when the toolkit is not installed in its container ([[Toolkit]]) |
 | `tools/forge/` | DFO's [[Sprite Forge]], kept as shipped in DFO's own layout ([[DFO's Sprite Forge Comes Over Exactly]]) |
@@ -201,8 +206,14 @@ decision, made in the same change as its entry here.
 | `tools/logo/` | Writes the owner's No Shores logo into the client as a pixel picture ([[Cinema]]) |
 | `tools/meadow/` | Writes the owner's meadow sprites into the client as pixel pictures ([[Meadow]]) |
 | `tools/forgedParts.mjs` | Writes the boxes each forged prop's drawn shape fills into `content/forged/parts.json` ([[Forged Models]]) |
+| `tools/forge_figures_local.py` | The `figures` workflow's run on one of the owner's machines: the jobs a GitHub run left undrawn drawn side by side, then every job laid in and published ([[Heavy Renders Run on the Owner's PC, Not on Actions]]) |
+| `tools/music/` | Measures the Drowned Vale's music as it plays, offline in headless Chromium through the game's own song player, and the fingerprint of the songs and instruments the figures were measured on ([[Music]]) |
+| `tools/botCommands.ts` | Writes the [[Discord Bot]]'s slash commands to its application, as each deploy of the bot does |
+| `tools/passageShots.json` | The standing set of the [[Passages]]' pictures, which `tools/uiShot.mjs` draws into `target/passages/` |
+| `tools/rewrap/` | Rewraps the note and comment lines `cargo xtask repo` finds past 120 characters, changing no word, only where lines break ([[Checks]]) |
 | `bible/` | This vault |
 | `.github/workflows/` | CI (`ci.yml`), which runs `cargo xtask check` and on `main` then calls `rooms.yml` to deploy the accounts and the rooms when their code changed, then `pages.yml` and `site.yml` to publish the client to GitHub Pages and the site, once the rooms deployed or had nothing to, while that commit is still `main`'s head or its own run deployed the rooms, `bot.yml` to deploy the Discord bot when its code changed, and `desktop.yml` to release the desktop app when what its installers are built from changed ([[Desktop App]]); `reddit.yml` to update the [[Reddit App]] on the subreddit when its code changed; actions are pinned by commit |
+| `.cargo/config.toml` | Cargo's alias `xtask`, so `cargo xtask <command>` runs the repository's checks ([[Checks]]) |
 
 ## The client's layers
 
