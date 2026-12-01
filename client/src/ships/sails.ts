@@ -185,9 +185,12 @@ export class SailRig {
   changes = 0;
   /** What a fight has done to its rig and hull, as drawn (`ShipHarm`). */
   harm: ShipHarm;
+  /** What its canvas read at its last step: the share set, then each sail's trim and its wind (none while furled). */
+  private readonly read: Float64Array;
 
   constructor(corners: readonly SailCorners[]) {
     this.harm = new ShipHarm(corners);
+    this.read = new Float64Array(1 + corners.length * 2);
     this.sails = corners.map((sail) => {
       const poseOf = (pose: number | 'stowed' | null) =>
         sail.kind === 'gaff'
@@ -204,15 +207,26 @@ export class SailRig {
   /** One step of `seconds` at `time` (seconds, for a luff's flapping). It counts as a change only when what its
    *  canvas reads moved: the share set, a sail's trim, or a sail's wind while any canvas is set. */
   step(seconds: number, wind: SailWind, time: number): void {
-    const before = this.drawn();
     this.stepped(seconds, wind, time);
-    if (this.drawn() !== before) this.changes += 1;
+    if (this.readAgain()) this.changes += 1;
   }
 
-  /** What its canvas reads, as one string. */
-  private drawn(): string {
-    const winds = this.setShare > 0 ? this.sails.map((sail) => Math.min(1, Math.max(-1, sail.wind))) : [];
-    return JSON.stringify([this.setShare, this.sails.map((sail) => sail.trimDeg), winds]);
+  /** Reads what its canvas reads now over what it read at the last step, a ship's every frame, making nothing;
+   *  whether any of it moved. */
+  private readAgain(): boolean {
+    const { read } = this;
+    const set = this.setShare > 0;
+    let moved = read[0] !== this.setShare;
+    read[0] = this.setShare;
+    for (let index = 0; index < this.sails.length; index++) {
+      const sail = this.sails[index];
+      if (!sail) continue;
+      const wind = set ? Math.min(1, Math.max(-1, sail.wind)) : 0;
+      moved ||= read[1 + index * 2] !== sail.trimDeg || read[2 + index * 2] !== wind;
+      read[1 + index * 2] = sail.trimDeg;
+      read[2 + index * 2] = wind;
+    }
+    return moved;
   }
 
   private stepped(seconds: number, wind: SailWind, time: number): void {
