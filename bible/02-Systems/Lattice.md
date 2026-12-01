@@ -114,7 +114,8 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   the weapons held and worn, by body and moves; first person), each begun from the published index so a move keeps
   its cell and only a Lattice strip that overruns it has its own, each tarred onto the run's release. `python3 -I
   tools/lattice/layin.py <folder> <release tag>` fetches the tars and lays them in: each job's index cut to the
-  Lattice's layers and laid in by `forge_publish.py figures`, first person where the published frames of its kind
+  Lattice's strips its folder holds (the published index it began from may name others) and laid in by
+  `forge_publish.py figures`, first person where the published frames of its kind
   lie, the layers filed in the fitted lists under each move's current body and their keys merged; then
   `UPDATE_DRAWN=1` on `forgeDrawn.test.ts` and the stage ([[Sprite Forge]]). The short sword is left out of what is
   published: no item wears it.

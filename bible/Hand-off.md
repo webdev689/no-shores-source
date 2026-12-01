@@ -181,9 +181,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The Lattice's suit in every move (#328)**, the owner's report from the Test Room (a pistolet left a
   wearer of the Lattice's armour naked): it was drawn in 82 of the 110 moves every other set has, and a piece not
   drawn in a move drops out of it. Drawn on the public forge mirror (run 46569674768) in the 28 it lacked: the
-  guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run. The figures
-  workflow and `tools/forge_figures_local.py` draw the suit as a set of their own from now on, and
-  `modelsWorn.test.ts` holds every set to every move.
+  guns' stances, a shield's guard and block, a pair's moves, the roll and the crossbow's run; laid in here
+  (`layin.py`, its cut now kept to what each job drew) and staged for `forge-stage.yml`. Tested offline: the
+  suit kept whole in the pistolet's stance against the new table, and one move pictured from the mirror's
+  strips; not seen in the game. The figures workflow and `tools/forge_figures_local.py` draw the suit as a set
+  of their own from now on, and `modelsWorn.test.ts` holds every set to the steel set's moves.
+  - The fitted lists file only the cloaks and the Lattice's suit under the roll, though every set's roll is
+    published: the forge's records, not the game, lack it.
 - **Wildlife as fodder (#318, merged on the owner's yes; the rooms, the page and the site deployed, the accounts, the
   bot, the Reddit app and the desktop app with nothing to deploy)**
   ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): the giant rat, bat, spider and scorpion,
