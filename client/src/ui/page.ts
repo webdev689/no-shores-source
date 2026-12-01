@@ -36,6 +36,17 @@ export function touchesHeld(surface: { readonly style: { touchAction: string } }
   surface.style.touchAction = held ? 'none' : '';
 }
 
+/** How many hold each surface's touches (`holdTouchesOn`). */
+const touchHolders = new WeakMap<object, number>();
+
+/** One more holder of `surface`'s touches while `held`, or one fewer as it lets them go: they are held while any
+ *  holder holds them (a story's screen, a phone's controls), and given back once none does. */
+export function holdTouchesOn(surface: { readonly style: { touchAction: string } }, held: boolean): void {
+  const holders = (touchHolders.get(surface) ?? 0) + (held ? 1 : -1);
+  touchHolders.set(surface, holders);
+  if (holders === (held ? 1 : 0)) touchesHeld(surface, held);
+}
+
 /** Puts `words` on the clipboard where the page lets it; where it does not, nothing happens. */
 export function copyText(words: string): void {
   globalThis.navigator?.clipboard?.writeText(words).catch(() => undefined);

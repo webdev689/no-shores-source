@@ -89,7 +89,11 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const { builtHulls: hulls } = boot;
   const dungeons = new DungeonDrawers(gpu, figureView, boot.cityAssets, boot.biomeOf, canvas);
   const { continents } = world;
-  const input = new Input(canvas, (name) => ui.typing || placerTakes(name));
+  const input = new Input(
+    canvas,
+    (name) => ui.typing || placerTakes(name),
+    (x, y) => ui.takes(x, y),
+  );
   const dress = plainDressOf(keptLook(localStorage) ?? FIRST_LOOK);
   const you: Placed = { id: 1, x: 0, y: 0, z: 0, facing: 0, dress, anim: 'idle', frame: null, spin: false };
   // Arriving, the camera stands back to show the whole figure; the address may ask for another view (`&view=`).

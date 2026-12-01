@@ -1,0 +1,70 @@
+// The phone's touches as the controls the game hears, where the player is
+// ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a Swipe to Dodge]]). On foot the stick walks and,
+// leant to its rim, runs; a tap swings (with a bow or a gun drawn, fires), or uses the thing tapped; a hold guards
+// (draws the bow), its start the guard's press that times the parry; a swipe dodges its way. At the helm the stick
+// steers and sails. In a sea fight the stick steers and sets the sails, and the gesture finger held brings the guns to
+// bear, dragged turns their aim, and lifted fires. A tap also moves a waiting line of the dialogue on.
+import type { BindId, Context } from './binds.ts';
+import type { Spot, TouchRead, Way } from './touch.ts';
+
+/** What the touches do this frame: the controls held, how far each is pressed (a lean), the controls pressed for this
+ *  frame alone (a tap's), and how far the view is turned by a drag, CSS pixels. */
+export interface TouchActs {
+  readonly held: ReadonlySet<BindId>;
+  readonly amounts: ReadonlyMap<BindId, number>;
+  readonly taps: ReadonlySet<BindId>;
+  readonly look: Way;
+}
+
+export const NO_ACTS: TouchActs = { held: new Set(), amounts: new Map(), taps: new Set(), look: { x: 0, y: 0 } };
+
+/** The four ways a stick leans, as the controls `[up, down, left, right]` hear them where the player is. */
+const STICK_WAYS: Partial<Record<Context, readonly [BindId, BindId, BindId, BindId]>> = {
+  foot: ['forward', 'back', 'left', 'right'],
+  helm: ['sailOn', 'heaveTo', 'steerLeft', 'steerRight'],
+  fight: ['sailsUp', 'sailsDown', 'fightLeft', 'fightRight'],
+};
+
+/** The touches `read` as controls in `context`: with a ranged weapon drawn on foot (`ranged`), a tap and a hold are
+ *  the guard's, which fires it; a tap on a thing `usable` says can be used uses it. */
+export function touchActs(
+  read: TouchRead,
+  context: Context,
+  ranged: boolean,
+  usable: (spot: Spot) => boolean = () => false,
+): TouchActs {
+  if (context === 'menu') return NO_ACTS;
+  const held = new Set<BindId>();
+  const amounts = new Map<BindId, number>();
+  const taps = new Set<BindId>();
+  const ways = STICK_WAYS[context];
+  if (ways) {
+    const [up, down, left, right] = ways;
+    const leans: readonly (readonly [BindId, number])[] = [
+      [up, read.stick.y],
+      [down, -read.stick.y],
+      [left, -read.stick.x],
+      [right, read.stick.x],
+    ];
+    for (const [id, lean] of leans)
+      if (lean > 0) {
+        held.add(id);
+        amounts.set(id, Math.min(1, lean));
+      }
+  }
+  if (read.tap) taps.add('continue');
+  let look: Way = { x: 0, y: 0 };
+  if (context === 'foot') {
+    if (read.running) held.add('run');
+    if (read.tap) taps.add(usable(read.tap) ? 'use' : ranged ? 'guard' : 'swing');
+    if (read.holding) held.add('guard');
+    // A hold begun and ended between two frames still presses the guard, for that frame.
+    else if (read.holdBegan) taps.add('guard');
+    if (read.swipe) taps.add('dodge');
+  } else if (context === 'fight') {
+    if (read.pressing) held.add('aim');
+    if (read.lifted) taps.add('fire');
+    look = read.drag;
+  }
+  return { held, amounts, taps, look };
+}

@@ -8,7 +8,7 @@
 import { motionReduced } from '../plus/kit.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node, PictureSource } from '../ui/node.ts';
-import { touchesHeld } from '../ui/page.ts';
+import { holdTouchesOn } from '../ui/page.ts';
 import type { Layer, Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
 import { ease } from '../ui/ease.ts';
@@ -28,8 +28,6 @@ export const SCREEN_Z = 30;
 const SKIP_MARGIN = 33;
 const SKIP_GAP = 6;
 const SKIP_TRACKING = 2;
-/** How many screens hold each view's touches: the touches given back only once none does. */
-const touchHolders = new WeakMap<object, number>();
 const BLACK = '#020305';
 const WHITE = '#f4f1ea';
 const TITLE_RULE = ruleOf('cinema rule', [
@@ -178,9 +176,7 @@ export class Screen {
   holdTouches(held: boolean): void {
     if (held === this.holding) return;
     this.holding = held;
-    const holders = (touchHolders.get(this.canvas) ?? 0) + (held ? 1 : -1);
-    touchHolders.set(this.canvas, holders);
-    if (holders === (held ? 1 : 0)) touchesHeld(this.canvas, held);
+    holdTouchesOn(this.canvas, held);
   }
 
   /** Takes the screen away, giving the canvas back its own touches. */

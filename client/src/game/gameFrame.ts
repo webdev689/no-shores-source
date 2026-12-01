@@ -4,6 +4,8 @@
 import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
+import { PHONE, phoneAsked, phoneFrame } from '../player/phone.ts';
+import { holdTouchesOn } from '../ui/page.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { HelmMap } from './helmMap.ts';
@@ -198,6 +200,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
         playing.quests.moment(scene, bossMoments.turnOf(scene));
     const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
+    // A phone's next tap is aimed through the shot it sees.
+    PHONE.shot = shown.shot;
     // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
@@ -465,7 +469,12 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const again = () => requestAnimationFrame(frame);
     void previous.then(again, again);
   };
+  // A phone plays with its fingers held for the game: no drag pans the page or pulls it to reload.
+  const [coarse, phoneSays] = [matchMedia('(pointer: coarse)'), phoneAsked(location.search)];
+  let phoneHeld = false;
   const step = (now: number) => {
+    phoneFrame(canvas.clientWidth, canvas.clientHeight, coarse.matches, phoneSays);
+    if (PHONE.on !== phoneHeld) holdTouchesOn(canvas, (phoneHeld = PHONE.on));
     const elapsed = (now - last) / 1000;
     const seconds = Math.min(FRAME_MOST_S, elapsed);
     late = lateSeconds(elapsed);

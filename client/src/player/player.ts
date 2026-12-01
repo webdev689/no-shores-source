@@ -3,6 +3,8 @@ import type { Block, Body, MovementRules } from '../rules/movementRules.ts';
 import { MELEE, RANGED_SLOT } from './gear.ts';
 import { type InputFrame, axis } from './input.ts';
 import { RUNNING } from './others.ts';
+import { PHONE } from './phone.ts';
+import { cameraYawEased, PHONE_CAMERA, phoneView, walkAlong, walkOf } from './phoneLook.ts';
 import {
   AIM,
   type AimPlace,
@@ -40,6 +42,9 @@ export interface Player {
   readonly facing: number;
   /** How far the camera has eased into aiming's view, 0 to 1. */
   readonly aim: number;
+  /** On a phone, the camera's own yaw and pitch, apart from the look (`yaw`, `pitch`) the fight follows
+   *  (`phoneLook.ts`); unset elsewhere, where the camera looks where the player does. */
+  readonly camera?: { readonly yaw: number; readonly pitch: number };
 }
 
 /** A cast lasts its four frames at 0.125 s each. */
@@ -81,7 +86,8 @@ export function newPlayer(movement: MovementRules, x: number, y: number): Player
  * moves in whole ticks of the movement rules; the view turns every frame.
  * `swinging` says a swing is under way, which turns the figure to the view; `toward` is the bearing to the soft lock's
  * target, which a figure on foot faces however it walks; `aiming` says a ranged weapon is held up to aim, which eases
- * the camera into aiming's view.
+ * the camera into aiming's view. On a phone the stick walks the way it leans on the screen, the camera following on its
+ * own, and the look turns to `aimed` (a tap's, or a bow's own aim), else the foe fought, the walk or the facing.
  */
 export function updatePlayer(
   player: Player,
@@ -91,17 +97,31 @@ export function updatePlayer(
   swinging = false,
   toward: number | null = null,
   aiming = false,
+  aimed: { readonly bearing: number; readonly pitch: number } | null = null,
 ): Player {
   const turn = axis(input, 'turnLeft', 'turnRight');
   const look = axis(input, 'lookUp', 'lookDown');
-  const yaw = player.yaw + input.lookX * MOUSE_TURN + turn * KEY_TURN * seconds;
-  const pitch = Math.max(
+  // A stick leant part of the way walks part of the pace.
+  let forward = axis(input, 'back', 'forward');
+  let sideways = axis(input, 'left', 'right');
+  let yaw = player.yaw + input.lookX * MOUSE_TURN + turn * KEY_TURN * seconds;
+  let pitch = Math.max(
     -PITCH_LIMIT,
     Math.min(PITCH_LIMIT, player.pitch + input.lookY * MOUSE_TURN + look * KEY_TURN * seconds),
   );
   let view = scrolled(player.view, Math.sign(input.wheel));
   if (input.pressed('perspective')) view = toggled(view);
   view = eased(view, seconds);
+  let camera: Player['camera'];
+  if (PHONE.on) {
+    const cameraYaw = player.camera?.yaw ?? player.yaw;
+    const walk = walkOf(sideways, forward, cameraYaw);
+    yaw = aimed?.bearing ?? toward ?? walk?.bearing ?? player.facing;
+    pitch = aimed?.pitch ?? 0;
+    [forward, sideways] = walkAlong(walk, yaw);
+    camera = { yaw: cameraYawEased(cameraYaw, seconds, walk, toward), pitch: PHONE_CAMERA.pitch };
+    view = phoneView(player.view, PHONE.upright, seconds);
+  }
   // The mount key gets a rider down; on foot it whistles for the horse (`whistle.ts`), ridden at its side.
   const mounted = player.mounted && !input.pressed('mount');
   // A rider's weapon stays put away: nothing draws it from the saddle.
@@ -116,9 +136,6 @@ export function updatePlayer(
   let act = player.act ? { ...player.act, elapsed: player.act.elapsed + seconds } : null;
   if (act && act.elapsed >= act.seconds) act = null;
 
-  // A stick leant part of the way walks part of the pace.
-  const forward = axis(input, 'back', 'forward');
-  const sideways = axis(input, 'left', 'right');
   let queued = {
     jump: player.queued.jump || input.pressed('jump'),
     crouch: player.queued.crouch || input.pressed('crouch'),
@@ -151,7 +168,8 @@ export function updatePlayer(
   const facing = acting ? yaw : locked ? toward : body.mode !== 'ground' ? body.facing : walked;
   const blend = carry / movement.tickSeconds;
   const aim = aimEased(player.aim, aiming, seconds);
-  return { body, previous, blend, carry, queued, yaw, pitch, view, mounted, drawn, loadout, cast, act, facing, aim };
+  const shown = { body, previous, blend, carry, queued, yaw, pitch, view, mounted, drawn, loadout, cast, act, facing };
+  return camera ? { ...shown, aim, camera } : { ...shown, aim };
 }
 
 /** The body as drawn: eased from the tick before toward the last, so it moves smoothly at any frame rate, a move over
@@ -209,7 +227,8 @@ export function playerCamera(
   roof: ((x: number, y: number) => number | null) | null = null,
 ): Orbit {
   const head = headOf(player, movement);
-  return cameraOrbit(head, player.yaw, player.pitch, player.view, blocks, player.aim, place, groundAt, roof);
+  const { yaw, pitch } = player.camera ?? player;
+  return cameraOrbit(head, yaw, pitch, player.view, blocks, player.aim, place, groundAt, roof);
 }
 
 /** The player with the third-person camera's boom eased over `seconds` clear of `blocks` and the ground: called
@@ -222,6 +241,7 @@ export function cameraFollowed(
   seconds: number,
 ): Player {
   const head = headOf(player, movement);
-  const { yaw, pitch, view, aim } = player;
+  const { yaw, pitch } = player.camera ?? player;
+  const { view, aim } = player;
   return { ...player, view: boomFollowed(head, yaw, pitch, view, blocks, aim, AIM, groundAt, seconds) };
 }

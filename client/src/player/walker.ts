@@ -266,7 +266,7 @@ export class Walker {
   }
 
   /** Steps the body by `rules` while the pointer is held, under DFO's controls: facing the bearing `toward` while a
-   *  soft lock holds a foe, and held to an aim's pace while `aiming`. */
+   *  soft lock holds a foe, and held to an aim's pace while `aiming`; on a phone its look turned to `aimed`. */
   step(
     controls: InputFrame,
     rules: MovementRules,
@@ -274,6 +274,7 @@ export class Walker {
     toward: number | null = null,
     aiming = false,
     idle = true,
+    aimed: { readonly bearing: number; readonly pitch: number } | null = null,
   ): void {
     const { you, firstPerson } = this;
     const wasDrawn = you.dress.outfit.drawn;
@@ -283,7 +284,8 @@ export class Walker {
     const mount = mountAsked(controls, this.player.mounted, this.rides);
     if (mount.refused) this.noHorse = true;
     const asked = mount.controls;
-    this.player = updatePlayer({ ...this.player, drawn: wasDrawn }, asked, rules, seconds, swinging, toward, aiming);
+    const before = { ...this.player, drawn: wasDrawn };
+    this.player = updatePlayer(before, asked, rules, seconds, swinging, toward, aiming, aimed);
     // A whistle puts the weapon away, the hand going to the mouth; it begins only where it would run on, as the room's.
     if (mount.whistles && idle && this.stillOnFoot() && this.whistle.begin())
       this.player = { ...this.player, drawn: false };

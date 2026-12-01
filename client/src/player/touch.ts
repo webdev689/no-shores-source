@@ -1,0 +1,247 @@
+// The phone's touches as the game reads them ([[On a Phone the Game Plays With a Thumb Stick, a Tap to Swing and a
+// Swipe to Dodge]]): the thumb that lands low on the left is a thumb stick; the first other finger off the interface is
+// the gesture finger, whose tap, hold and swipe the controls read (`touchControls.ts`). Fed each finger's moves in the
+// page's CSS pixels and seconds, and read once a frame.
+
+/** The gestures' measures, CSS pixels and seconds. */
+export const TOUCH = {
+  /** A finger lifted within this long is a tap; held longer, a hold. Pressed at once, every swing's tap would raise
+   *  the guard, which a tap holds up for its whole parry window. */
+  tapS: 0.18,
+  /** A finger that travels this far within `swipeS` of going down is a swipe, one only until it lifts. */
+  swipe: 40,
+  swipeS: 0.35,
+  /** How far the stick leans to its rim from where the thumb went down, the lean it ignores, and the lean it runs
+   *  past. A thumb drawn past the rim brings the ring after it. */
+  reach: 52,
+  rest: 0.12,
+  run: 0.9,
+  /** A swipe's way stands in for the stick's this long, so the tick that takes its dodge reads it. */
+  swipeHeld: 0.12,
+} as const;
+
+/** A way on the screen: x to the right, y up. */
+export interface Way {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A point on the view, CSS pixels from its top left. */
+export interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Where the stick is drawn: its ring's middle and the knob, CSS pixels, and its reach. */
+export interface Ring {
+  readonly x: number;
+  readonly y: number;
+  readonly knobX: number;
+  readonly knobY: number;
+  readonly reach: number;
+}
+
+/** A frame of the touches: the stick's lean and its run; and the gesture finger's doings since the last frame. */
+export interface TouchRead {
+  readonly stick: Way;
+  readonly running: boolean;
+  /** Where the stick stands while a thumb holds it. */
+  readonly ring: Ring | null;
+  /** The gesture finger went down, here. */
+  readonly down: Spot | null;
+  /** It lifted as a tap, here. */
+  readonly tap: Spot | null;
+  /** It swiped, this way (of length 1). */
+  readonly swipe: Way | null;
+  /** It is held past a tap, unswiped; and that hold began or ended since the last frame. */
+  readonly holding: boolean;
+  readonly holdBegan: boolean;
+  readonly holdEnded: boolean;
+  /** It is down now, whatever it does; it lifted since the last frame, here, unless the browser took it back. */
+  readonly pressing: boolean;
+  readonly lifted: Spot | null;
+  /** How far it moved since the last frame. */
+  readonly drag: Way;
+}
+
+export const NO_TOUCH: TouchRead = {
+  stick: { x: 0, y: 0 },
+  running: false,
+  ring: null,
+  down: null,
+  tap: null,
+  swipe: null,
+  holding: false,
+  holdBegan: false,
+  holdEnded: false,
+  pressing: false,
+  lifted: null,
+  drag: { x: 0, y: 0 },
+};
+
+/** Whether a thumb landing at `x`, `y` on a view `width` by `height` takes the stick: low on the left, a little lower
+ *  and narrower held upright, where the left thumb rests. */
+export function inStickZone(x: number, y: number, width: number, height: number): boolean {
+  return height >= width ? x < width * 0.5 && y > height * 0.42 : x < width * 0.42 && y > height * 0.3;
+}
+
+/** Where the stick waits while no thumb holds it, drawn there to show where it is. */
+export function stickHome(width: number, height: number): Spot {
+  const inset = TOUCH.reach + 28;
+  return { x: inset, y: height - inset - (height >= width ? 24 : 0) };
+}
+
+interface Finger {
+  readonly kind: 'stick' | 'gesture' | 'other';
+  readonly x0: number;
+  readonly y0: number;
+  readonly t0: number;
+  x: number;
+  y: number;
+  /** The stick's ring, where it stands. */
+  ringX: number;
+  ringY: number;
+  swiped: boolean;
+  holding: boolean;
+  /** Where it was at the last frame. */
+  seenX: number;
+  seenY: number;
+}
+
+/** The fingers on the view and what they did since the last frame's read. */
+export class TouchPad {
+  private readonly fingers = new Map<number, Finger>();
+  private down: Spot | null = null;
+  private tap: Spot | null = null;
+  private swipe: Way | null = null;
+  private holdBegan = false;
+  private holdEnded = false;
+  private lifted: Spot | null = null;
+  private swipeUntil = Number.NEGATIVE_INFINITY;
+  private swipeWay: Way = { x: 0, y: 0 };
+
+  /** A finger `id` went down at `x`, `y` at `now` on a view `width` by `height`; `taken` where the interface takes it
+   *  (a button, a window), so it is not the game's. */
+  press(id: number, x: number, y: number, now: number, width: number, height: number, taken: boolean): void {
+    const kinds = [...this.fingers.values()].map((finger) => finger.kind);
+    const kind: Finger['kind'] = taken
+      ? 'other'
+      : !kinds.includes('stick') && inStickZone(x, y, width, height)
+        ? 'stick'
+        : !kinds.includes('gesture')
+          ? 'gesture'
+          : 'other';
+    // The ring stands whole on the view, however near its edge the thumb lands.
+    const edge = TOUCH.reach + 4;
+    const ringX = kind === 'stick' ? Math.min(Math.max(x, edge), width - edge) : x;
+    const ringY = kind === 'stick' ? Math.min(Math.max(y, edge), height - edge) : y;
+    const finger = {
+      kind,
+      x0: x,
+      y0: y,
+      t0: now,
+      x,
+      y,
+      ringX,
+      ringY,
+      swiped: false,
+      holding: false,
+      seenX: x,
+      seenY: y,
+    };
+    this.fingers.set(id, finger);
+    if (kind === 'gesture') this.down = { x, y };
+  }
+
+  /** Finger `id` moved to `x`, `y` at `now`. */
+  move(id: number, x: number, y: number, now: number): void {
+    const finger = this.fingers.get(id);
+    if (!finger) return;
+    [finger.x, finger.y] = [x, y];
+    if (finger.kind === 'stick') {
+      const [acrossX, acrossY] = [x - finger.ringX, y - finger.ringY];
+      const apart = Math.hypot(acrossX, acrossY);
+      if (apart > TOUCH.reach) {
+        finger.ringX = x - (acrossX / apart) * TOUCH.reach;
+        finger.ringY = y - (acrossY / apart) * TOUCH.reach;
+      }
+      return;
+    }
+    if (finger.kind !== 'gesture' || finger.swiped || now - finger.t0 > TOUCH.swipeS) return;
+    const [travelX, travelY] = [x - finger.x0, y - finger.y0];
+    const apart = Math.hypot(travelX, travelY);
+    if (apart < TOUCH.swipe) return;
+    finger.swiped = true;
+    if (finger.holding) [finger.holding, this.holdEnded] = [false, true];
+    this.swipe = { x: travelX / apart, y: -travelY / apart };
+    [this.swipeWay, this.swipeUntil] = [this.swipe, now + TOUCH.swipeHeld];
+  }
+
+  /** Finger `id` lifted at `x`, `y` at `now`. */
+  lift(id: number, x: number, y: number, now: number): void {
+    const finger = this.fingers.get(id);
+    if (!finger) return;
+    this.move(id, x, y, now);
+    this.fingers.delete(id);
+    if (finger.kind !== 'gesture') return;
+    this.lifted = { x, y };
+    if (finger.swiped) return;
+    if (finger.holding) this.holdEnded = true;
+    else if (now - finger.t0 < TOUCH.tapS) this.tap = { x, y };
+    // Held past a tap but lifted before a frame read it: a hold begun and ended in one frame, as a quick press.
+    else [this.holdBegan, this.holdEnded] = [true, true];
+  }
+
+  /** Finger `id` was taken back by the browser (a gesture of its own): let go, doing nothing. */
+  cancel(id: number): void {
+    const finger = this.fingers.get(id);
+    this.fingers.delete(id);
+    if (finger?.holding) this.holdEnded = true;
+  }
+
+  /** Every finger let go, doing nothing: a window opened over the game, or the page lost the focus. */
+  clear(): void {
+    for (const id of [...this.fingers.keys()]) this.cancel(id);
+  }
+
+  /** The touches at `now`, and what the gesture finger did since the last read. */
+  read(now: number): TouchRead {
+    const stickFinger = [...this.fingers.values()].find((finger) => finger.kind === 'stick') ?? null;
+    const gesture = [...this.fingers.values()].find((finger) => finger.kind === 'gesture') ?? null;
+    if (gesture && !gesture.holding && !gesture.swiped && now - gesture.t0 >= TOUCH.tapS)
+      [gesture.holding, this.holdBegan] = [true, true];
+    const ring: Ring | null = stickFinger && {
+      x: stickFinger.ringX,
+      y: stickFinger.ringY,
+      knobX: stickFinger.x,
+      knobY: stickFinger.y,
+      reach: TOUCH.reach,
+    };
+    let stick: Way = { x: 0, y: 0 };
+    if (ring) {
+      const lean = { x: (ring.knobX - ring.x) / TOUCH.reach, y: -(ring.knobY - ring.y) / TOUCH.reach };
+      const size = Math.hypot(lean.x, lean.y);
+      stick = size < TOUCH.rest ? stick : size > 1 ? { x: lean.x / size, y: lean.y / size } : lean;
+    }
+    const swiping = now < this.swipeUntil;
+    const drag = gesture ? { x: gesture.x - gesture.seenX, y: -(gesture.y - gesture.seenY) } : { x: 0, y: 0 };
+    if (gesture) [gesture.seenX, gesture.seenY] = [gesture.x, gesture.y];
+    const read: TouchRead = {
+      stick: swiping ? this.swipeWay : stick,
+      running: !swiping && Math.hypot(stick.x, stick.y) >= TOUCH.run,
+      ring,
+      down: this.down,
+      tap: this.tap,
+      swipe: this.swipe,
+      holding: gesture?.holding ?? false,
+      holdBegan: this.holdBegan,
+      holdEnded: this.holdEnded,
+      pressing: gesture !== null,
+      lifted: this.lifted,
+      drag,
+    };
+    [this.down, this.tap, this.swipe, this.lifted] = [null, null, null, null];
+    [this.holdBegan, this.holdEnded] = [false, false];
+    return read;
+  }
+}

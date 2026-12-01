@@ -53,6 +53,12 @@ export class DrawnInterface {
     return Boolean(pointer && this.ui?.takes(pointer.x, pointer.y));
   }
 
+  /** Whether it takes a finger landing at `x`, `y` (the page's CSS pixels), so a phone's touch there is not the
+   *  world's: asked as the touch comes, before the interface's next frame hears it. */
+  takes(x: number, y: number): boolean {
+    return Boolean(this.ui?.takes(x, y));
+  }
+
   /** Hears the events since the last frame, `seconds` ago; with the pointer `free` it can be pressed, and with `keys`
    *  (a menu up) it takes the keys and the pad. Answers whether it took the wheel. */
   hear(seconds: number, free: boolean, keys: boolean): boolean {
