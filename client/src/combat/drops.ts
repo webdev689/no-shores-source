@@ -34,7 +34,7 @@ const TICK_S = 1 / 60;
 /** How much larger than its frame a Vestige is drawn on the ground, a weapon or armour piece lying as an item, and
  *  ammunition. */
 export const VESTIGE_SCALE = 2;
-export const ITEM_SCALE = 1.7;
+export const ITEM_SCALE = 1.25;
 export const AMMO_SCALE = 0.6;
 /** How long its pillar takes to rise once it settles, seconds. */
 export const RISE_S = 0.4;

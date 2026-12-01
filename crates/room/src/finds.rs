@@ -225,7 +225,11 @@ pub(crate) enum Standing {
 /// The places against the rock walls of a room's cell: its back OFF_WALL_M off the wall, facing into the room, the
 /// chest clear of rock and every solid; none on a doorway's cell, the way in's or the portal's, one holding a prop,
 /// a fixture or a landmark, or under a torch. A hidden vault of one cell stands its chest in its doorway's cell.
-fn against_walls(dungeon: &Dungeon, ground: &crate::dungeon_ground::DungeonGround, cell: usize) -> Vec<ChestPlace> {
+pub(crate) fn against_walls(
+    dungeon: &Dungeon,
+    ground: &crate::dungeon_ground::DungeonGround,
+    cell: usize,
+) -> Vec<ChestPlace> {
     // A hidden vault carved 1 by 1 has only its doorway's cell to stand its chest in.
     let lone =
         dungeon.room_at(cell).is_some_and(|room| dungeon.hidden == Some(room) && dungeon.rooms[room].cells.len() == 1);

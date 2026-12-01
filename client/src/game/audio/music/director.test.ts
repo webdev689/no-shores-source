@@ -16,7 +16,8 @@ function fakeAudio() {
   const starts: number[] = [];
   /** Sources stopped at once, with no time: a note cut where it stands. */
   const cut = { count: 0 };
-  const oscillators: { frequency: { value: number } }[] = [];
+  /** Each oscillator made, its frequency, and when it was started. */
+  const oscillators: { frequency: { value: number }; at: number }[] = [];
   const param = () => ({
     value: 0,
     setValueAtTime() {},
@@ -37,9 +38,10 @@ function fakeAudio() {
     sampleRate: 44100,
     createGain: () => node({ gain: param() }),
     createOscillator: () => {
-      const frequency = param();
-      oscillators.push({ frequency });
-      return source({ frequency, detune: param() });
+      const made = { frequency: param(), at: Number.NaN };
+      oscillators.push(made);
+      const start = (when: number) => void (starts.push(when), (made.at = when));
+      return source({ frequency: made.frequency, detune: param(), start });
     },
     createBufferSource: () => source({ buffer: null, loop: false }),
     createBiquadFilter: () => node({ frequency: param(), Q: param(), gain: param(), type: 'lowpass' }),
@@ -77,7 +79,21 @@ function directed(made: () => Scores = () => scores, random: () => number = Math
   /** Whether a note of `pitch` on the piano has sounded since the count `from` of oscillators made. */
   const sounded = (pitch: string, from = 0) =>
     oscillators.slice(from).some((each) => each.frequency.value === noteToHz(midiNote(pitch)) * fmVoice(0).car);
-  return { frames, starts, ducks, clock: () => now, sounded, made: () => oscillators.length, cut: () => cut.count };
+  /** When each note of `pitch` on the piano was started. */
+  const struck = (pitch: string) =>
+    oscillators
+      .filter((each) => each.frequency.value === noteToHz(midiNote(pitch)) * fmVoice(0).car)
+      .map((each) => each.at);
+  return {
+    frames,
+    starts,
+    ducks,
+    clock: () => now,
+    sounded,
+    struck,
+    made: () => oscillators.length,
+    cut: () => cut.count,
+  };
 }
 
 const island: Hearing = {
@@ -217,6 +233,36 @@ test("each family's two cadences and two victories come in their own turns, what
   assert.deepEqual(ending(island, false), ['G1'], "green's second cadence, a dry fight between");
   assert.deepEqual(ending(desert, true), ['A2'], "dry's own first victory");
   assert.deepEqual(ending(island, true), ['B1'], "green's second victory");
+});
+
+test("a fight begun while the last one's song still fades out lets that song go on the new one's bar line", () => {
+  /** A bar of piano on one pitch, in its own tempo: each of a family's two fight tunes. */
+  const piano = (name: string, bpm: number, pitch: string): Song =>
+    makeSong(
+      {
+        name,
+        bpm,
+        bars: 1,
+        tracks: { keys: { program: 0, volume: 100, pan: 64, role: 'bed' } },
+        kit: { volume: 100, role: 'combat', keys: {} },
+      },
+      (w) => w.note('keys', 0, 0, 2, pitch, 90),
+    );
+  const green = { song: piano('first', 120, 'C3'), second: piano('second', 90, 'G5') };
+  const { frames, struck } = directed(() => ({ ...scores, families: { ...scores.families, green } }));
+  const fight: Hearing = { ...island, foes: [brute({ engaged: true })], struck: true };
+  frames(island, ARRIVAL_HUSH_S + 1);
+  // The first tune's fight, then its danger alone, then nothing: its tension fades out over its two bars...
+  frames(fight, 4);
+  frames({ ...island, foes: [brute({})] }, 10);
+  frames(island, 4.6);
+  // ...and the next fight, in the other tune and tempo, begins while it fades.
+  frames(fight, 8);
+  const second = Math.min(...struck('G5'));
+  assert.ok(Number.isFinite(second), "the next fight plays the family's other tune");
+  // The first tune's beat is half a second: past one beat after the second comes in, none of it sounds.
+  const late = struck('C3').filter((when) => when > second + 0.5 + 0.06);
+  assert.deepEqual(late, [], 'the two tunes, each in its own tempo, never sound over each other');
 });
 
 test("a piece of the social space's plays a while after arriving there, the ambience a little under it", () => {

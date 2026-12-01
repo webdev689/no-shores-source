@@ -1,7 +1,7 @@
 // An item found as itself lying on the ground for the player: its own picture as the gear screens draw it (a weapon
 // the forge's large picture, dyed as its screens dye it; an armour piece as it is worn), laid as a drop's picture is.
 // A weapon's longest side is a Vestige's crystal frame, so it grows and shrinks with the Vestige; an armour piece is
-// its worn size, whether the forge's large picture of it or the figure's cut-out, so a helm lies 1.7 times a head's
+// its worn size, whether the forge's large picture of it or the figure's cut-out, so a helm lies 1.25 times a head's
 // size as a drop is drawn, not a sword's length.
 
 import type { GearItem } from '../network/gearMessages.ts';
