@@ -9,14 +9,14 @@ import type { Drawer } from './scene.ts';
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
 import { LIGHT_DEPTH, LIGHT_TARGET } from '../combat/lightLayer.ts';
 import { ShadowMap, farPlace, shadowLayouts } from '../shadow.ts';
-import { EVENT_LAMPS, type LampPlace } from '../sky/lamps.ts';
+import { CITY_LAMPS, EVENT_LAMPS, fireKey, type LampPlace } from '../sky/lamps.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import { type EventProp, OPENS, propLamps } from '../city/eventProps.ts';
 import { loadModuleOf, loadModules, moduleNumber, moduleShape } from '../city/modules.ts';
 import { surfacesOf } from '../city/surfaces.ts';
 import { BannerCloth, type Hung } from './guild/bannerCloth.ts';
-import { STRIDE, packLips, packModule } from './eventPropsPack.ts';
+import { STRIDE, packLips, packModule, propFires, withoutFlames } from './eventPropsPack.ts';
 import { LOOK, PROPS_CAST_SHADER, PROPS_SHADER } from './eventPropsShader.ts';
 import { PYLON_MODULE, pylonModule } from './bossRingLook.ts';
 import { codeModule, codedLamps, codedModule } from './codedModules.ts';
@@ -90,6 +90,8 @@ export class EventPropsDraw implements Drawer {
   private tableGroup: GPUBindGroup | null = null;
   private readonly made = new Map<string, Made>();
   private props: readonly EventProp[] = [];
+  /** The fires the props burned at the last `set`, by their keys: set again only as they change. */
+  private burning = '';
   /** The table's rows as written, kept between frames so a frame allocates none. */
   private rows = new Float32Array(16 * PROP_FLOATS);
   /** The props drawn this frame, and those split by whether they open, kept between frames likewise. */
@@ -191,10 +193,14 @@ export class EventPropsDraw implements Drawer {
     this.cloth.set(hung);
   }
 
-  /** The props the next frames draw (eventProps.ts), and the lamps their crystal lights. */
+  /** The props the next frames draw (eventProps.ts), the lamps their crystal lights and the fires their flames burn. */
   set(props: readonly EventProp[]): void {
     this.props = props;
     EVENT_LAMPS.current = props.length > 0 ? [...propLamps(props), ...codedLamps(props)] : NO_LAMPS;
+    const fires = propFires(props);
+    const burning = fires.map(fireKey).join(';');
+    if (burning !== this.burning) CITY_LAMPS.set(this, [], fires);
+    this.burning = burning;
   }
 
   /** Lets go of the modules `gone` names, made ready to draw before: a Breach's run's, once the player is out of it. */
@@ -215,7 +221,8 @@ export class EventPropsDraw implements Drawer {
     if (!this.ready && !codedModule(name)) return null;
     const number = moduleNumber(name);
     const coded = codedModule(name)?.() ?? null;
-    const packed = coded ?? (number >= 0 ? packModule(number) : null);
+    const whole = coded ?? (number >= 0 ? packModule(number) : null);
+    const packed = whole && withoutFlames(name, whole);
     if (!packed) {
       // A group of its that failed to come is asked for again, a while after it failed.
       if (number >= 0) void loadModuleOf(name);
