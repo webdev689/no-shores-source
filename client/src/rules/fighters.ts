@@ -90,7 +90,13 @@ export const GLANCE_FLOATS = 16 + ACTION_NUMBERS;
  *  meter toward the next charge, its statuses (each one's ticks, a Charge's immunity, each one's giver), then its
  *  gear's trim (combat's TRIM_FLOATS). */
 export const TRIM_FLOATS = 33;
-const AMMO_AT = BODY_FLOATS + 21 + ACTION_NUMBERS;
+/** Where the fight's numbers keep, in a fighter's whole numbers, its arms, the ticks since a parry window passed unused
+ *  (0 once a press may open another), its swings so far and its action's kind, the action's numbers after it. */
+export const ARMS_AT = COMBAT_AT + 1;
+export const MISSED_PARRY_AT = COMBAT_AT + 16;
+export const BLOWS_AT = COMBAT_AT + 18;
+export const ACTION_AT = COMBAT_AT + 20;
+const AMMO_AT = ACTION_AT + 1 + ACTION_NUMBERS;
 export const DRINKS_AT = AMMO_AT + 1;
 const METER_AT = AMMO_AT + 2;
 const STATUSES_AT = AMMO_AT + 3;

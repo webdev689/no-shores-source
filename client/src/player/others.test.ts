@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SeenPlayer } from '../network/messages.ts';
-import { UNTRIMMED_FLOATS } from '../rules/fighters.ts';
-import { BODY_FLOATS, type Body } from '../rules/movementRules.ts';
+import { ACTION_AT, UNTRIMMED_FLOATS } from '../rules/fighters.ts';
+import type { Body } from '../rules/movementRules.ts';
 import type { Cards } from './cards.ts';
 import { plainDress } from './dressing.ts';
 import type { Placed } from './figures.ts';
@@ -98,7 +98,7 @@ test('other players are placed in their own dress, moved as the room saw them, a
 
 test('another player drinking has their weapon put away at once, from the snapshot, and back in hand after', () => {
   const armed = { ...plainDress('human', 0.6), outfit: { ...plainDress('human', 0.6).outfit, drawn: true } };
-  const doing = (kind: number) => Object.assign(new Float64Array(UNTRIMMED_FLOATS), { [BODY_FLOATS + 23]: kind });
+  const doing = (kind: number) => Object.assign(new Float64Array(UNTRIMMED_FLOATS), { [ACTION_AT]: kind });
   assert.equal(dressNow(armed, doing(13)).outfit.drawn, false, 'drinking: put away');
   assert.equal(dressNow(armed, doing(0)), armed, 'at rest: as they dress');
   assert.equal(dressNow(armed, doing(0), 'horsegallop').outfit.drawn, false, 'riding: put away');
